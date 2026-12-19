@@ -470,7 +470,8 @@ class InsertPlanner:
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
-             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None):
+             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
+             retract_reverse=False):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -483,6 +484,7 @@ class InsertPlanner:
         stop_m: hand-to-rack clearance (m) at which the insert stops (default PUSH_STOP_M; -1 disables the stop).
         part_roll_deg: roll of the part about the slot (x) axis applied to ROT_X_90 (0 = planned orientation).
         walk_back_m: after the release retract, back the hand out this far along -x (m) before the walk drop (None = off).
+        retract_reverse: the release retract retraces the insert track (fingers at the release posture) instead of a straight -x line.
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
@@ -678,11 +680,24 @@ class InsertPlanner:
         # the torso completes its sweep to the end posture during the retract (the stop may be earlier)
         ts = base_q[19:22].copy()
         torso_r = [ts + (t_end - ts) * u for u in np.linspace(0., 1., N_MOVE)]
-        qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
-        for q in qr:
-            q[-7:] = fing_now if limp else opened     # limp: the fingers stay passive, they are not opened
-        stages.append(('retract', LIMP_BACK_M / LIMP_SPEED_M_S if limp else (RETRACT_S if push is None else RETRACT_S * .5),
-                       qr, 'free'))
+        if retract_reverse and place:
+            raise ValueError('retract_reverse is not defined with place (the track starts before the lowering)')
+        if retract_reverse and push is None and not limp:
+            # reverse the insert track: the same postures back to the align pose, with the release finger posture held
+            # (the retract then retraces the path the hand inserted along, instead of a straight -x line)
+            fing_rel = np.asarray(rel[-1][-7:], float).copy()
+            qr = []
+            for q in reversed(qi):
+                q2 = np.asarray(q, float).copy()
+                q2[-7:] = fing_rel
+                qr.append(q2)
+            stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
+        else:
+            qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
+            for q in qr:
+                q[-7:] = fing_now if limp else opened     # limp: the fingers stay passive, they are not opened
+            stages.append(('retract', LIMP_BACK_M / LIMP_SPEED_M_S if limp else (RETRACT_S if push is None else RETRACT_S * .5),
+                           qr, 'free'))
         # part origin per posture, for stages after release. Limp: the fingers stay on the part by design, so the
         # released-part check is not applied to the withdraw (the rack and hand-rack checks still are)
         pose_of = {} if limp else {'retract': [o_stop] * len(qr)}

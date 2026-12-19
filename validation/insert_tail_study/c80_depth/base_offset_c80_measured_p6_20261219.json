@@ -1,0 +1,676 @@
+{
+ "scope": "robot base offset sweep, kinematic only (no simulation); ey = base y offset from DOCK_BASE (m), yaw about base z (deg)",
+ "grasp": "part1-83-66784-c80",
+ "convention": "truth",
+ "setback_mm": 6.0,
+ "rows": [
+  {
+   "ey_m": -0.2,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.2,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.2,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.2,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.2,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.2,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.175,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.175,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.175,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.175,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.175,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.175,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.15,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.15,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.15,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.15,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.15,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.15,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.125,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.125,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.125,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.125,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.125,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.125,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.1,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.1,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.1,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.1,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.1,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.1,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.075,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.075,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.075,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.075,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.075,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.075,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.05,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.65,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.05,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.05,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.05,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.05,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: discontinuous insert track",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": -0.05,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.68,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.025,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.62,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.025,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.73,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.025,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.58,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.025,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.7,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.025,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.7,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": -0.025,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.81,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.0,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.69,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.0,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.7,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.0,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.7,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.0,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.81,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.0,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.69,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.0,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.8,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.025,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.7,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.025,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.81,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.025,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.68,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.025,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.79,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.025,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.64,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.025,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.78,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.05,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 3.58,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.05,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link",
+   "insert_ik_ok": true,
+   "hand_rack_min_mm": 2.75,
+   "hand_rack_body": "right_wrist_yaw_link"
+  },
+  {
+   "ey_m": 0.05,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.05,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.05,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.05,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.075,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.075,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.075,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.075,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.075,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.075,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.1,
+   "yaw_deg": -5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.1,
+   "yaw_deg": -5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.1,
+   "yaw_deg": 0.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.1,
+   "yaw_deg": 0.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.1,
+   "yaw_deg": 5.0,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  },
+  {
+   "ey_m": 0.1,
+   "yaw_deg": 5.0,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: wrist IK",
+   "insert_ik_ok": false
+  }
+ ]
+}

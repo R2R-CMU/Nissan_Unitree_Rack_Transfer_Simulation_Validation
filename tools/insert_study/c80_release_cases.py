@@ -22,6 +22,8 @@ def main(argv=None):
     ap.add_argument('--rolls', type=float, nargs='+', default=[0.0, -6.0])
     ap.add_argument('--grasp', default='part1-83-66784-c80', help='library grasp id; in-hand = inv(T_part_hand) (filter convention)')
     ap.add_argument('--open-frac', type=float, default=1.0, help='insert-mode release: fraction of the grip-to-open travel')
+    ap.add_argument('--retract-reverse', action='store_true', help='reversed insert-track retract')
+    ap.add_argument('--hold', choices=['nominal', 'truth'], default='nominal', help='in-hand: library nominal or the recorded hold')
     a = ap.parse_args(argv)
     if a.out.exists():
         sys.exit('choose a new output file')
@@ -29,8 +31,8 @@ def main(argv=None):
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.grasp)
     pl = InsertPlanner(ROOT, 'D01', DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                        torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.1232)
-    q_hold, _ = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
-    T_wp = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
+    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
+    T_wp = np.linalg.inv(np.asarray(cand['T_part_hand'], float)) if a.hold == 'nominal' else T_truth
     planned = round(SETBACK_M * 1e3, 2)
     cases = []
     for roll in a.rolls:
@@ -44,7 +46,7 @@ def main(argv=None):
             pl._ik_track = spy
             try:
                 pl.plan(q_hold, T_wp, cand, stop_insert=True, place=False, insert_depth_m=(s - planned) * 1e-3,
-                        stop_m=-1.0, part_roll_deg=roll, open_frac=a.open_frac)
+                        stop_m=-1.0, part_roll_deg=roll, open_frac=a.open_frac, retract_reverse=a.retract_reverse)
             except Unreachable:
                 print('plan fails (release/other): roll %g setback %g: %s' % (roll, s, pl.report.get('failure')))
             finally:

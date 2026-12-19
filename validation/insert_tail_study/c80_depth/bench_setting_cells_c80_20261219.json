@@ -1,0 +1,4002 @@
+{
+ "sim_sq03_slerp/sq03_slerp.json": {
+  "slot": "D01",
+  "settled_in": "D01",
+  "correct_opening": true,
+  "inside": false,
+  "no_overhang": false,
+  "stable": true,
+  "released": true,
+  "warnings": 0,
+  "final_half_second_span_mm": 0.006,
+  "final_half_second_angle_deg": 0.003,
+  "bounds_slot_mm": {
+   "lo": [
+    -59.87,
+    -67.5,
+    -43.74
+   ],
+   "hi": [
+    389.87,
+    48.24,
+    123.63
+   ]
+  },
+  "lean_side": "right (-Y)",
+  "partner_free_width_mm": 19.26,
+  "partner_side_clear": false,
+  "mouth_setback_mm": -59.87,
+  "orientation_error_deg": 25.07,
+  "right_orientation": "pending human review (KPI.md)",
+  "placed": false,
+  "failed": [
+   "inside",
+   "partner_side_clear"
+  ],
+  "label": "sq03_slerp",
+  "grip_before": 0.2197,
+  "robot_touching": false,
+  "pre_push": null,
+  "part_rack_ticks": 4773,
+  "hand_rack_ticks": 306,
+  "part_other_ticks": 0,
+  "part_robot_ticks": 6992,
+  "finger_tau_peak": 0.8469,
+  "finger_sat_ticks": 0,
+  "segments": [
+   {
+    "stage": "settle",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2197,
+    "grip_max": 0.2227,
+    "finger_tau_peak": 0.3575,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 0.06,
+    "slip_deg_max": 0.02,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7265
+   },
+   {
+    "stage": "squeeze",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2216,
+    "grip_max": 0.4399,
+    "finger_tau_peak": 0.8469,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 4.12,
+    "slip_deg_max": 0.87,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7282
+   },
+   {
+    "stage": "raise trim",
+    "seconds": 1.65,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 1650,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.4383,
+    "grip_max": 0.4744,
+    "finger_tau_peak": 0.8469,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 8.44,
+    "slip_deg_max": 2.28,
+    "seconds_run": 1.65,
+    "part_z_end": 1.1222
+   },
+   {
+    "stage": "align at mouth",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 600,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link"
+    ],
+    "grip_min": 0.4743,
+    "grip_max": 0.4873,
+    "finger_tau_peak": 0.6488,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 10.07,
+    "slip_deg_max": 2.92,
+    "seconds_run": 0.6,
+    "part_z_end": 1.1193
+   },
+   {
+    "stage": "insert",
+    "seconds": 2.7,
+    "part_rack_ticks": 321,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 2700,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "part_S15_h124|target_divider_D01",
+     "part_S15_h141|target_divider_D01",
+     "part_S15_h20|right_hand_middle_1_link",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h5|target_row1_shelf"
+    ],
+    "grip_min": 0.4873,
+    "grip_max": 0.5354,
+    "finger_tau_peak": 0.6249,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 13.12,
+    "slip_deg_max": 3.86,
+    "seconds_run": 2.7,
+    "part_z_end": 1.1197
+   },
+   {
+    "stage": "release",
+    "seconds": 0.6,
+    "part_rack_ticks": 500,
+    "hand_rack_ticks": 66,
+    "part_robot_ticks": 568,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h124|target_divider_D01",
+     "part_S15_h141|target_divider_D01",
+     "part_S15_h142|target_divider_D01",
+     "part_S15_h1|target_divider_D01",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h30|target_divider_D01",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h5|target_row1_shelf",
+     "right_hand_middle_0_link|target_cheek0_1"
+    ],
+    "grip_min": 0.0047,
+    "grip_max": 0.526,
+    "finger_tau_peak": 0.6246,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 24.63,
+    "slip_deg_max": 21.18,
+    "trace": [
+     [
+      0.001,
+      12.89,
+      3.67,
+      0.526,
+      [
+       -0.112,
+       -0.537,
+       -1.077,
+       0.136,
+       0.271,
+       0.329,
+       0.177
+      ]
+     ],
+     [
+      0.021,
+      12.91,
+      3.68,
+      0.519,
+      [
+       -0.112,
+       -0.537,
+       -1.077,
+       0.136,
+       0.271,
+       0.329,
+       0.177
+      ]
+     ],
+     [
+      0.041,
+      12.89,
+      3.68,
+      0.503,
+      [
+       -0.112,
+       -0.537,
+       -1.077,
+       0.136,
+       0.271,
+       0.328,
+       0.176
+      ]
+     ],
+     [
+      0.061,
+      12.85,
+      3.67,
+      0.479,
+      [
+       -0.112,
+       -0.537,
+       -1.076,
+       0.136,
+       0.27,
+       0.326,
+       0.175
+      ]
+     ],
+     [
+      0.081,
+      12.78,
+      3.66,
+      0.447,
+      [
+       -0.112,
+       -0.538,
+       -1.076,
+       0.135,
+       0.27,
+       0.323,
+       0.173
+      ]
+     ],
+     [
+      0.101,
+      12.71,
+      3.65,
+      0.407,
+      [
+       -0.113,
+       -0.539,
+       -1.075,
+       0.135,
+       0.269,
+       0.319,
+       0.17
+      ]
+     ],
+     [
+      0.121,
+      12.64,
+      3.64,
+      0.36,
+      [
+       -0.113,
+       -0.539,
+       -1.073,
+       0.134,
+       0.269,
+       0.314,
+       0.166
+      ]
+     ],
+     [
+      0.141,
+      12.56,
+      3.64,
+      0.308,
+      [
+       -0.114,
+       -0.54,
+       -1.072,
+       0.134,
+       0.268,
+       0.308,
+       0.162
+      ]
+     ],
+     [
+      0.161,
+      12.48,
+      3.64,
+      0.251,
+      [
+       -0.115,
+       -0.541,
+       -1.071,
+       0.133,
+       0.267,
+       0.301,
+       0.157
+      ]
+     ],
+     [
+      0.181,
+      12.4,
+      3.66,
+      0.192,
+      [
+       -0.116,
+       -0.543,
+       -1.069,
+       0.132,
+       0.266,
+       0.294,
+       0.152
+      ]
+     ],
+     [
+      0.201,
+      12.38,
+      3.72,
+      0.135,
+      [
+       -0.118,
+       -0.544,
+       -1.068,
+       0.13,
+       0.265,
+       0.286,
+       0.146
+      ]
+     ],
+     [
+      0.221,
+      12.45,
+      3.84,
+      0.086,
+      [
+       -0.121,
+       -0.546,
+       -1.066,
+       0.127,
+       0.263,
+       0.277,
+       0.14
+      ]
+     ],
+     [
+      0.241,
+      12.54,
+      3.92,
+      0.089,
+      [
+       -0.122,
+       -0.549,
+       -1.062,
+       0.125,
+       0.261,
+       0.268,
+       0.134
+      ]
+     ],
+     [
+      0.261,
+      12.7,
+      4.03,
+      0.059,
+      [
+       -0.123,
+       -0.551,
+       -1.057,
+       0.121,
+       0.261,
+       0.259,
+       0.127
+      ]
+     ],
+     [
+      0.281,
+      13.28,
+      4.38,
+      0.056,
+      [
+       -0.121,
+       -0.552,
+       -1.051,
+       0.116,
+       0.259,
+       0.249,
+       0.12
+      ]
+     ],
+     [
+      0.301,
+      14.54,
+      5.24,
+      0.055,
+      [
+       -0.12,
+       -0.549,
+       -1.045,
+       0.107,
+       0.255,
+       0.239,
+       0.114
+      ]
+     ],
+     [
+      0.321,
+      16.05,
+      6.49,
+      0.055,
+      [
+       -0.12,
+       -0.544,
+       -1.04,
+       0.099,
+       0.25,
+       0.229,
+       0.107
+      ]
+     ],
+     [
+      0.341,
+      17.6,
+      8.57,
+      0.054,
+      [
+       -0.12,
+       -0.538,
+       -1.034,
+       0.09,
+       0.246,
+       0.22,
+       0.1
+      ]
+     ],
+     [
+      0.361,
+      18.52,
+      11.17,
+      0.053,
+      [
+       -0.12,
+       -0.532,
+       -1.028,
+       0.081,
+       0.241,
+       0.21,
+       0.093
+      ]
+     ],
+     [
+      0.381,
+      20.1,
+      13.02,
+      0.048,
+      [
+       -0.122,
+       -0.526,
+       -1.022,
+       0.072,
+       0.236,
+       0.2,
+       0.086
+      ]
+     ],
+     [
+      0.401,
+      20.61,
+      14.53,
+      0.048,
+      [
+       -0.122,
+       -0.521,
+       -1.017,
+       0.065,
+       0.232,
+       0.191,
+       0.079
+      ]
+     ],
+     [
+      0.421,
+      21.79,
+      16.11,
+      0.049,
+      [
+       -0.123,
+       -0.516,
+       -1.012,
+       0.057,
+       0.228,
+       0.182,
+       0.073
+      ]
+     ],
+     [
+      0.441,
+      22.69,
+      17.53,
+      0.045,
+      [
+       -0.123,
+       -0.511,
+       -1.007,
+       0.049,
+       0.223,
+       0.173,
+       0.067
+      ]
+     ],
+     [
+      0.461,
+      23.53,
+      18.86,
+      0.042,
+      [
+       -0.123,
+       -0.506,
+       -1.003,
+       0.042,
+       0.22,
+       0.165,
+       0.061
+      ]
+     ],
+     [
+      0.481,
+      24.31,
+      20.0,
+      0.038,
+      [
+       -0.123,
+       -0.502,
+       -0.998,
+       0.035,
+       0.216,
+       0.158,
+       0.056
+      ]
+     ],
+     [
+      0.501,
+      24.54,
+      20.6,
+      0.033,
+      [
+       -0.122,
+       -0.498,
+       -0.995,
+       0.029,
+       0.213,
+       0.151,
+       0.052
+      ]
+     ],
+     [
+      0.521,
+      24.59,
+      20.84,
+      0.028,
+      [
+       -0.12,
+       -0.495,
+       -0.991,
+       0.024,
+       0.21,
+       0.145,
+       0.047
+      ]
+     ],
+     [
+      0.541,
+      24.62,
+      21.02,
+      0.023,
+      [
+       -0.12,
+       -0.492,
+       -0.988,
+       0.019,
+       0.208,
+       0.141,
+       0.044
+      ]
+     ],
+     [
+      0.561,
+      24.53,
+      21.1,
+      0.018,
+      [
+       -0.12,
+       -0.49,
+       -0.986,
+       0.015,
+       0.206,
+       0.138,
+       0.041
+      ]
+     ],
+     [
+      0.581,
+      24.45,
+      21.15,
+      0.011,
+      [
+       -0.12,
+       -0.488,
+       -0.984,
+       0.013,
+       0.205,
+       0.136,
+       0.039
+      ]
+     ]
+    ],
+    "seconds_run": 0.6,
+    "part_z_end": 1.1034
+   },
+   {
+    "stage": "retract",
+    "seconds": 1.5,
+    "part_rack_ticks": 1452,
+    "hand_rack_ticks": 240,
+    "part_robot_ticks": 474,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "part_S15_h109|target_row1_shelf",
+     "part_S15_h1|target_divider_D01",
+     "part_S15_h30|target_divider_D01",
+     "part_S15_h38|target_divider_D01",
+     "part_S15_h5|target_row1_shelf",
+     "right_hand_middle_0_link|target_cheek0_1"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.0043,
+    "finger_tau_peak": 0.0599,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 57.69,
+    "slip_deg_max": 25.17,
+    "seconds_run": 1.5,
+    "part_z_end": 1.0841
+   },
+   {
+    "stage": "walk posture",
+    "seconds": 1.5,
+    "part_rack_ticks": 1500,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "part_S15_h109|target_row1_shelf",
+     "part_S15_h1|target_divider_D01",
+     "part_S15_h5|target_row1_shelf"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.0008,
+    "finger_tau_peak": 0.0196,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 218.68,
+    "slip_deg_max": 25.76,
+    "seconds_run": 1.5,
+    "part_z_end": 1.0841
+   },
+   {
+    "stage": "free settle",
+    "seconds": 1.0,
+    "part_rack_ticks": 1000,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "part_S15_h109|target_row1_shelf",
+     "part_S15_h1|target_divider_D01",
+     "part_S15_h5|target_row1_shelf"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.0008,
+    "finger_tau_peak": 0.0197,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 219.21,
+    "slip_deg_max": 25.09,
+    "seconds_run": 1.0,
+    "part_z_end": 1.0841
+   }
+  ],
+  "replan": null,
+  "stop_replan": [],
+  "push": "old",
+  "push_cap_rad": 0.5,
+  "finger_limit_Nm": [
+   2.45,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4
+  ],
+  "z_c": 1.1232,
+  "place": false,
+  "open_order": "thumb_last",
+  "lean_wall": false,
+  "release": "open",
+  "open_frac": 1.0,
+  "free_settle_s": 1.0,
+  "stop_support": {
+   "hover": {
+    "com_inside_mm": 175.78,
+    "com_y_m": -0.2548,
+    "com_z_m": 1.1372,
+    "bottom_gap_mm": 8.01,
+    "origin": [
+     0.1699,
+     -0.2475,
+     1.1232
+    ],
+    "floor_support_frac": 0.0,
+    "com_short": false
+   },
+   "contact": null
+  },
+  "plan": {
+   "push": null,
+   "walk_drop_m": 0.25,
+   "stop_origin_x": 0.1699,
+   "hand_rack_min_mm": 0.1,
+   "clear_rack_min_mm": 8.94,
+   "err_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "grid": [],
+   "stages": [
+    {
+     "stage": "squeeze",
+     "n": 30,
+     "margin_min_rad": 0.0299,
+     "clear_rack_min_mm": 50.0,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.187
+    },
+    {
+     "stage": "raise trim",
+     "n": 40,
+     "margin_min_rad": 0.012,
+     "clear_rack_min_mm": 35.7,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.241
+    },
+    {
+     "stage": "align at mouth",
+     "n": 12,
+     "margin_min_rad": 0.3389,
+     "clear_rack_min_mm": 41.78,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.239
+    },
+    {
+     "stage": "insert",
+     "n": 120,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.94,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 8.37,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.278
+    },
+    {
+     "stage": "release",
+     "n": 12,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.99,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.278
+    },
+    {
+     "stage": "retract",
+     "n": 24,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": 4.8,
+     "torque_ratio_max": 0.265
+    },
+    {
+     "stage": "walk posture",
+     "n": 24,
+     "margin_min_rad": 0.0187,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 8.11,
+     "hand_part_min_mm": 21.34,
+     "torque_ratio_max": 0.259
+    }
+   ]
+  }
+ },
+ "sim_sq00_pitch/sq00_pitch.json": {
+  "slot": "D01",
+  "settled_in": null,
+  "correct_opening": false,
+  "inside": false,
+  "no_overhang": false,
+  "stable": true,
+  "released": true,
+  "warnings": 0,
+  "final_half_second_span_mm": 0.0,
+  "final_half_second_angle_deg": 0.0,
+  "bounds_slot_mm": {
+   "lo": [
+    -713.73,
+    -524.91,
+    -1030.02
+   ],
+   "hi": [
+    -401.8,
+    -122.96,
+    -940.28
+   ]
+  },
+  "lean_side": "right (-Y)",
+  "partner_free_width_mm": 190.46,
+  "partner_side_clear": true,
+  "mouth_setback_mm": -713.73,
+  "orientation_error_deg": 108.79,
+  "right_orientation": "pending human review (KPI.md)",
+  "placed": false,
+  "failed": [
+   "correct_opening",
+   "inside"
+  ],
+  "label": "sq00_pitch",
+  "grip_before": 0.2197,
+  "robot_touching": false,
+  "pre_push": null,
+  "part_rack_ticks": 0,
+  "hand_rack_ticks": 34,
+  "part_other_ticks": 0,
+  "part_robot_ticks": 1358,
+  "finger_tau_peak": 0.3575,
+  "finger_sat_ticks": 0,
+  "segments": [
+   {
+    "stage": "settle",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2197,
+    "grip_max": 0.2227,
+    "finger_tau_peak": 0.3575,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 0.06,
+    "slip_deg_max": 0.02,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7265
+   },
+   {
+    "stage": "raise trim",
+    "seconds": 1.65,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 858,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h21",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.2391,
+    "finger_tau_peak": 0.354,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1155.29,
+    "slip_deg_max": 142.86,
+    "seconds_run": 1.65,
+    "part_z_end": 0.0628
+   },
+   {
+    "stage": "align at mouth",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0001,
+    "finger_tau_peak": 0.0181,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1178.25,
+    "slip_deg_max": 137.99,
+    "seconds_run": 0.6,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "insert",
+    "seconds": 2.7,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0004,
+    "finger_tau_peak": 0.0187,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1345.01,
+    "slip_deg_max": 109.62,
+    "seconds_run": 2.7,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "release",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0001,
+    "grip_max": 0.0416,
+    "finger_tau_peak": 0.0358,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1345.27,
+    "slip_deg_max": 109.06,
+    "trace": [
+     [
+      0.001,
+      1345.02,
+      109.02,
+      0.0,
+      [
+       -0.12,
+       -0.575,
+       -1.071,
+       0.148,
+       0.276,
+       0.283,
+       0.145
+      ]
+     ],
+     [
+      0.021,
+      1345.17,
+      109.03,
+      0.003,
+      [
+       -0.12,
+       -0.575,
+       -1.07,
+       0.148,
+       0.276,
+       0.283,
+       0.144
+      ]
+     ],
+     [
+      0.041,
+      1345.25,
+      109.04,
+      0.008,
+      [
+       -0.12,
+       -0.574,
+       -1.07,
+       0.148,
+       0.276,
+       0.283,
+       0.144
+      ]
+     ],
+     [
+      0.061,
+      1345.27,
+      109.04,
+      0.013,
+      [
+       -0.12,
+       -0.573,
+       -1.069,
+       0.146,
+       0.275,
+       0.281,
+       0.143
+      ]
+     ],
+     [
+      0.081,
+      1345.24,
+      109.05,
+      0.018,
+      [
+       -0.12,
+       -0.572,
+       -1.068,
+       0.144,
+       0.274,
+       0.279,
+       0.141
+      ]
+     ],
+     [
+      0.101,
+      1345.16,
+      109.05,
+      0.021,
+      [
+       -0.12,
+       -0.57,
+       -1.066,
+       0.142,
+       0.273,
+       0.276,
+       0.139
+      ]
+     ],
+     [
+      0.121,
+      1345.04,
+      109.06,
+      0.025,
+      [
+       -0.12,
+       -0.568,
+       -1.064,
+       0.138,
+       0.271,
+       0.272,
+       0.136
+      ]
+     ],
+     [
+      0.141,
+      1344.9,
+      109.06,
+      0.028,
+      [
+       -0.12,
+       -0.565,
+       -1.061,
+       0.134,
+       0.269,
+       0.267,
+       0.133
+      ]
+     ],
+     [
+      0.161,
+      1344.73,
+      109.06,
+      0.031,
+      [
+       -0.12,
+       -0.562,
+       -1.058,
+       0.13,
+       0.266,
+       0.262,
+       0.129
+      ]
+     ],
+     [
+      0.181,
+      1344.56,
+      109.05,
+      0.034,
+      [
+       -0.12,
+       -0.559,
+       -1.055,
+       0.125,
+       0.263,
+       0.256,
+       0.125
+      ]
+     ],
+     [
+      0.201,
+      1344.38,
+      109.04,
+      0.036,
+      [
+       -0.12,
+       -0.555,
+       -1.051,
+       0.119,
+       0.261,
+       0.25,
+       0.121
+      ]
+     ],
+     [
+      0.221,
+      1344.19,
+      109.03,
+      0.038,
+      [
+       -0.12,
+       -0.552,
+       -1.048,
+       0.113,
+       0.257,
+       0.243,
+       0.116
+      ]
+     ],
+     [
+      0.241,
+      1344.02,
+      109.02,
+      0.039,
+      [
+       -0.12,
+       -0.548,
+       -1.044,
+       0.107,
+       0.254,
+       0.236,
+       0.112
+      ]
+     ],
+     [
+      0.261,
+      1343.84,
+      109.01,
+      0.04,
+      [
+       -0.12,
+       -0.543,
+       -1.039,
+       0.101,
+       0.251,
+       0.229,
+       0.106
+      ]
+     ],
+     [
+      0.281,
+      1343.68,
+      108.99,
+      0.041,
+      [
+       -0.12,
+       -0.539,
+       -1.035,
+       0.094,
+       0.247,
+       0.222,
+       0.101
+      ]
+     ],
+     [
+      0.301,
+      1343.52,
+      108.98,
+      0.042,
+      [
+       -0.12,
+       -0.535,
+       -1.031,
+       0.088,
+       0.244,
+       0.214,
+       0.096
+      ]
+     ],
+     [
+      0.321,
+      1343.37,
+      108.96,
+      0.042,
+      [
+       -0.12,
+       -0.53,
+       -1.026,
+       0.081,
+       0.24,
+       0.207,
+       0.091
+      ]
+     ],
+     [
+      0.341,
+      1343.22,
+      108.95,
+      0.041,
+      [
+       -0.12,
+       -0.526,
+       -1.022,
+       0.074,
+       0.237,
+       0.199,
+       0.085
+      ]
+     ],
+     [
+      0.361,
+      1343.07,
+      108.93,
+      0.041,
+      [
+       -0.12,
+       -0.522,
+       -1.018,
+       0.067,
+       0.233,
+       0.192,
+       0.08
+      ]
+     ],
+     [
+      0.381,
+      1342.93,
+      108.92,
+      0.039,
+      [
+       -0.12,
+       -0.517,
+       -1.014,
+       0.061,
+       0.23,
+       0.184,
+       0.075
+      ]
+     ],
+     [
+      0.401,
+      1342.79,
+      108.91,
+      0.038,
+      [
+       -0.12,
+       -0.513,
+       -1.009,
+       0.055,
+       0.226,
+       0.177,
+       0.07
+      ]
+     ],
+     [
+      0.421,
+      1342.65,
+      108.9,
+      0.036,
+      [
+       -0.12,
+       -0.509,
+       -1.005,
+       0.049,
+       0.223,
+       0.17,
+       0.065
+      ]
+     ],
+     [
+      0.441,
+      1342.52,
+      108.89,
+      0.034,
+      [
+       -0.12,
+       -0.505,
+       -1.002,
+       0.043,
+       0.22,
+       0.163,
+       0.06
+      ]
+     ],
+     [
+      0.461,
+      1342.39,
+      108.87,
+      0.032,
+      [
+       -0.12,
+       -0.502,
+       -0.998,
+       0.037,
+       0.217,
+       0.157,
+       0.056
+      ]
+     ],
+     [
+      0.481,
+      1342.27,
+      108.86,
+      0.029,
+      [
+       -0.12,
+       -0.499,
+       -0.995,
+       0.032,
+       0.214,
+       0.152,
+       0.052
+      ]
+     ],
+     [
+      0.501,
+      1342.16,
+      108.85,
+      0.025,
+      [
+       -0.12,
+       -0.496,
+       -0.992,
+       0.028,
+       0.212,
+       0.146,
+       0.048
+      ]
+     ],
+     [
+      0.521,
+      1342.06,
+      108.84,
+      0.022,
+      [
+       -0.12,
+       -0.493,
+       -0.989,
+       0.024,
+       0.21,
+       0.142,
+       0.045
+      ]
+     ],
+     [
+      0.541,
+      1341.96,
+      108.83,
+      0.018,
+      [
+       -0.12,
+       -0.491,
+       -0.987,
+       0.02,
+       0.208,
+       0.138,
+       0.042
+      ]
+     ],
+     [
+      0.561,
+      1341.88,
+      108.82,
+      0.013,
+      [
+       -0.12,
+       -0.489,
+       -0.985,
+       0.018,
+       0.207,
+       0.135,
+       0.04
+      ]
+     ],
+     [
+      0.581,
+      1341.81,
+      108.81,
+      0.008,
+      [
+       -0.12,
+       -0.488,
+       -0.984,
+       0.016,
+       0.206,
+       0.133,
+       0.039
+      ]
+     ]
+    ],
+    "seconds_run": 0.6,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "retract",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 34,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "right_hand_middle_0_link|target_cheek0_1"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.0034,
+    "finger_tau_peak": 0.019,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1341.76,
+    "slip_deg_max": 108.81,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "walk posture",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0016,
+    "finger_tau_peak": 0.0201,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1315.87,
+    "slip_deg_max": 109.45,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "free settle",
+    "seconds": 1.0,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0009,
+    "finger_tau_peak": 0.0196,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1118.81,
+    "slip_deg_max": 108.75,
+    "seconds_run": 1.0,
+    "part_z_end": 0.0367
+   }
+  ],
+  "replan": null,
+  "stop_replan": [],
+  "push": "old",
+  "push_cap_rad": 0.5,
+  "finger_limit_Nm": [
+   2.45,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4
+  ],
+  "z_c": 1.1232,
+  "place": false,
+  "open_order": "thumb_last",
+  "lean_wall": false,
+  "release": "open",
+  "open_frac": 1.0,
+  "free_settle_s": 1.0,
+  "stop_support": {
+   "hover": {
+    "com_inside_mm": 175.78,
+    "com_y_m": -0.2548,
+    "com_z_m": 1.1372,
+    "bottom_gap_mm": 8.01,
+    "origin": [
+     0.1699,
+     -0.2475,
+     1.1232
+    ],
+    "floor_support_frac": 0.0,
+    "com_short": false
+   },
+   "contact": null
+  },
+  "plan": {
+   "push": null,
+   "walk_drop_m": 0.25,
+   "stop_origin_x": 0.1699,
+   "hand_rack_min_mm": 0.1,
+   "clear_rack_min_mm": 4.88,
+   "err_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "squeeze": 0.0,
+   "raise_order": "pitch",
+   "grid": [],
+   "stages": [
+    {
+     "stage": "raise trim",
+     "n": 64,
+     "margin_min_rad": 0.0299,
+     "clear_rack_min_mm": 4.88,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.324
+    },
+    {
+     "stage": "align at mouth",
+     "n": 12,
+     "margin_min_rad": 0.3143,
+     "clear_rack_min_mm": 41.78,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.238
+    },
+    {
+     "stage": "insert",
+     "n": 120,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.94,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 6.32,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.281
+    },
+    {
+     "stage": "release",
+     "n": 12,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.98,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.277
+    },
+    {
+     "stage": "retract",
+     "n": 24,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": 4.8,
+     "torque_ratio_max": 0.264
+    },
+    {
+     "stage": "walk posture",
+     "n": 24,
+     "margin_min_rad": 0.012,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 8.11,
+     "hand_part_min_mm": 21.34,
+     "torque_ratio_max": 0.258
+    }
+   ]
+  }
+ },
+ "sim_open05_reverse_sq0/c80_sq0_pitch_open05_reverse_planned.json": {
+  "slot": "D01",
+  "settled_in": null,
+  "correct_opening": false,
+  "inside": false,
+  "no_overhang": false,
+  "stable": true,
+  "released": true,
+  "warnings": 0,
+  "final_half_second_span_mm": 0.0,
+  "final_half_second_angle_deg": 0.0,
+  "bounds_slot_mm": {
+   "lo": [
+    -713.73,
+    -524.91,
+    -1030.02
+   ],
+   "hi": [
+    -401.8,
+    -122.96,
+    -940.28
+   ]
+  },
+  "lean_side": "right (-Y)",
+  "partner_free_width_mm": 190.46,
+  "partner_side_clear": true,
+  "mouth_setback_mm": -713.73,
+  "orientation_error_deg": 108.79,
+  "right_orientation": "pending human review (KPI.md)",
+  "placed": false,
+  "failed": [
+   "correct_opening",
+   "inside"
+  ],
+  "label": "c80_sq0_pitch_open05_reverse_planned",
+  "grip_before": 0.2197,
+  "robot_touching": false,
+  "pre_push": null,
+  "part_rack_ticks": 0,
+  "hand_rack_ticks": 0,
+  "part_other_ticks": 0,
+  "part_robot_ticks": 1358,
+  "finger_tau_peak": 0.7506,
+  "finger_sat_ticks": 0,
+  "segments": [
+   {
+    "stage": "settle",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2197,
+    "grip_max": 0.2227,
+    "finger_tau_peak": 0.3575,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 0.06,
+    "slip_deg_max": 0.02,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7265
+   },
+   {
+    "stage": "raise trim",
+    "seconds": 1.65,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 858,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h21",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.2391,
+    "finger_tau_peak": 0.354,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1155.29,
+    "slip_deg_max": 142.86,
+    "seconds_run": 1.65,
+    "part_z_end": 0.0628
+   },
+   {
+    "stage": "align at mouth",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0001,
+    "finger_tau_peak": 0.0181,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1178.25,
+    "slip_deg_max": 137.99,
+    "seconds_run": 0.6,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "insert",
+    "seconds": 2.7,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0004,
+    "finger_tau_peak": 0.0187,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1378.68,
+    "slip_deg_max": 109.69,
+    "seconds_run": 2.7,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "release",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0001,
+    "grip_max": 0.0208,
+    "finger_tau_peak": 0.0269,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1379.07,
+    "slip_deg_max": 109.02,
+    "trace": [
+     [
+      0.001,
+      1378.69,
+      108.94,
+      0.0,
+      [
+       -0.12,
+       -0.575,
+       -1.071,
+       0.148,
+       0.276,
+       0.283,
+       0.145
+      ]
+     ],
+     [
+      0.021,
+      1378.89,
+      108.96,
+      0.002,
+      [
+       -0.12,
+       -0.575,
+       -1.07,
+       0.148,
+       0.276,
+       0.283,
+       0.145
+      ]
+     ],
+     [
+      0.041,
+      1379.02,
+      108.98,
+      0.005,
+      [
+       -0.12,
+       -0.574,
+       -1.07,
+       0.148,
+       0.276,
+       0.283,
+       0.144
+      ]
+     ],
+     [
+      0.061,
+      1379.07,
+      108.99,
+      0.007,
+      [
+       -0.12,
+       -0.574,
+       -1.07,
+       0.147,
+       0.276,
+       0.282,
+       0.144
+      ]
+     ],
+     [
+      0.081,
+      1379.06,
+      109.0,
+      0.009,
+      [
+       -0.12,
+       -0.573,
+       -1.069,
+       0.146,
+       0.275,
+       0.281,
+       0.143
+      ]
+     ],
+     [
+      0.101,
+      1379.0,
+      109.01,
+      0.011,
+      [
+       -0.12,
+       -0.572,
+       -1.068,
+       0.145,
+       0.274,
+       0.28,
+       0.142
+      ]
+     ],
+     [
+      0.121,
+      1378.9,
+      109.01,
+      0.013,
+      [
+       -0.12,
+       -0.571,
+       -1.067,
+       0.143,
+       0.273,
+       0.278,
+       0.14
+      ]
+     ],
+     [
+      0.141,
+      1378.77,
+      109.02,
+      0.014,
+      [
+       -0.12,
+       -0.57,
+       -1.066,
+       0.141,
+       0.272,
+       0.275,
+       0.139
+      ]
+     ],
+     [
+      0.161,
+      1378.61,
+      109.02,
+      0.016,
+      [
+       -0.12,
+       -0.568,
+       -1.064,
+       0.139,
+       0.271,
+       0.273,
+       0.137
+      ]
+     ],
+     [
+      0.181,
+      1378.43,
+      109.02,
+      0.017,
+      [
+       -0.12,
+       -0.567,
+       -1.063,
+       0.136,
+       0.27,
+       0.27,
+       0.135
+      ]
+     ],
+     [
+      0.201,
+      1378.25,
+      109.01,
+      0.018,
+      [
+       -0.12,
+       -0.565,
+       -1.061,
+       0.134,
+       0.268,
+       0.267,
+       0.133
+      ]
+     ],
+     [
+      0.221,
+      1378.05,
+      109.0,
+      0.019,
+      [
+       -0.12,
+       -0.563,
+       -1.059,
+       0.131,
+       0.267,
+       0.263,
+       0.13
+      ]
+     ],
+     [
+      0.241,
+      1377.86,
+      108.99,
+      0.02,
+      [
+       -0.12,
+       -0.561,
+       -1.057,
+       0.128,
+       0.265,
+       0.26,
+       0.128
+      ]
+     ],
+     [
+      0.261,
+      1377.67,
+      108.98,
+      0.02,
+      [
+       -0.12,
+       -0.559,
+       -1.055,
+       0.125,
+       0.264,
+       0.256,
+       0.126
+      ]
+     ],
+     [
+      0.281,
+      1377.49,
+      108.97,
+      0.021,
+      [
+       -0.12,
+       -0.557,
+       -1.053,
+       0.121,
+       0.262,
+       0.253,
+       0.123
+      ]
+     ],
+     [
+      0.301,
+      1377.32,
+      108.95,
+      0.021,
+      [
+       -0.12,
+       -0.555,
+       -1.051,
+       0.118,
+       0.26,
+       0.249,
+       0.12
+      ]
+     ],
+     [
+      0.321,
+      1377.15,
+      108.94,
+      0.021,
+      [
+       -0.12,
+       -0.552,
+       -1.048,
+       0.115,
+       0.258,
+       0.245,
+       0.118
+      ]
+     ],
+     [
+      0.341,
+      1376.99,
+      108.92,
+      0.021,
+      [
+       -0.12,
+       -0.55,
+       -1.046,
+       0.111,
+       0.256,
+       0.241,
+       0.115
+      ]
+     ],
+     [
+      0.361,
+      1376.83,
+      108.91,
+      0.02,
+      [
+       -0.12,
+       -0.548,
+       -1.044,
+       0.108,
+       0.255,
+       0.237,
+       0.112
+      ]
+     ],
+     [
+      0.381,
+      1376.68,
+      108.9,
+      0.02,
+      [
+       -0.12,
+       -0.546,
+       -1.042,
+       0.105,
+       0.253,
+       0.234,
+       0.11
+      ]
+     ],
+     [
+      0.401,
+      1376.54,
+      108.89,
+      0.019,
+      [
+       -0.12,
+       -0.544,
+       -1.04,
+       0.102,
+       0.251,
+       0.23,
+       0.107
+      ]
+     ],
+     [
+      0.421,
+      1376.4,
+      108.88,
+      0.018,
+      [
+       -0.12,
+       -0.542,
+       -1.038,
+       0.098,
+       0.25,
+       0.227,
+       0.105
+      ]
+     ],
+     [
+      0.441,
+      1376.27,
+      108.87,
+      0.017,
+      [
+       -0.12,
+       -0.54,
+       -1.036,
+       0.096,
+       0.248,
+       0.223,
+       0.102
+      ]
+     ],
+     [
+      0.461,
+      1376.14,
+      108.86,
+      0.016,
+      [
+       -0.12,
+       -0.538,
+       -1.034,
+       0.093,
+       0.247,
+       0.22,
+       0.1
+      ]
+     ],
+     [
+      0.481,
+      1376.02,
+      108.85,
+      0.014,
+      [
+       -0.12,
+       -0.537,
+       -1.033,
+       0.09,
+       0.245,
+       0.217,
+       0.098
+      ]
+     ],
+     [
+      0.501,
+      1375.91,
+      108.84,
+      0.013,
+      [
+       -0.12,
+       -0.535,
+       -1.031,
+       0.088,
+       0.244,
+       0.215,
+       0.096
+      ]
+     ],
+     [
+      0.521,
+      1375.81,
+      108.83,
+      0.011,
+      [
+       -0.12,
+       -0.534,
+       -1.03,
+       0.086,
+       0.243,
+       0.213,
+       0.095
+      ]
+     ],
+     [
+      0.541,
+      1375.72,
+      108.82,
+      0.009,
+      [
+       -0.12,
+       -0.533,
+       -1.029,
+       0.084,
+       0.242,
+       0.211,
+       0.093
+      ]
+     ],
+     [
+      0.561,
+      1375.64,
+      108.81,
+      0.007,
+      [
+       -0.12,
+       -0.532,
+       -1.028,
+       0.083,
+       0.241,
+       0.209,
+       0.092
+      ]
+     ],
+     [
+      0.581,
+      1375.57,
+      108.81,
+      0.004,
+      [
+       -0.12,
+       -0.531,
+       -1.027,
+       0.082,
+       0.241,
+       0.208,
+       0.092
+      ]
+     ]
+    ],
+    "seconds_run": 0.6,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "retract",
+    "seconds": 2.7,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0017,
+    "finger_tau_peak": 0.0194,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1375.52,
+    "slip_deg_max": 108.92,
+    "seconds_run": 2.7,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "walk posture",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.436,
+    "finger_tau_peak": 0.7506,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1174.24,
+    "slip_deg_max": 108.97,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0367
+   },
+   {
+    "stage": "free settle",
+    "seconds": 1.0,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0002,
+    "finger_tau_peak": 0.0185,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1127.77,
+    "slip_deg_max": 108.81,
+    "seconds_run": 1.0,
+    "part_z_end": 0.0367
+   }
+  ],
+  "replan": null,
+  "stop_replan": [],
+  "push": "old",
+  "push_cap_rad": 0.5,
+  "finger_limit_Nm": [
+   2.45,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4
+  ],
+  "z_c": 1.1232,
+  "place": false,
+  "open_order": "thumb_last",
+  "lean_wall": false,
+  "release": "open",
+  "open_frac": 0.5,
+  "free_settle_s": 1.0,
+  "stop_support": {
+   "hover": {
+    "com_inside_mm": 237.68,
+    "com_y_m": -0.2548,
+    "com_z_m": 1.1372,
+    "bottom_gap_mm": 8.01,
+    "origin": [
+     0.2318,
+     -0.2475,
+     1.1232
+    ],
+    "floor_support_frac": 0.0,
+    "com_short": false
+   },
+   "contact": null
+  },
+  "plan": {
+   "push": null,
+   "walk_drop_m": 0.05,
+   "stop_origin_x": 0.2318,
+   "hand_rack_min_mm": 2.69,
+   "clear_rack_min_mm": 4.88,
+   "err_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "squeeze": 0.0,
+   "raise_order": "pitch",
+   "grid": [],
+   "stages": [
+    {
+     "stage": "raise trim",
+     "n": 64,
+     "margin_min_rad": 0.0299,
+     "clear_rack_min_mm": 4.88,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.324
+    },
+    {
+     "stage": "align at mouth",
+     "n": 12,
+     "margin_min_rad": 0.3143,
+     "clear_rack_min_mm": 41.78,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.238
+    },
+    {
+     "stage": "insert",
+     "n": 120,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 7.98,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 3.7,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.297
+    },
+    {
+     "stage": "release",
+     "n": 12,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.01,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 2.82,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.297
+    },
+    {
+     "stage": "retract",
+     "n": 120,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.01,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 2.69,
+     "hand_part_min_mm": 0.9,
+     "torque_ratio_max": 0.283
+    },
+    {
+     "stage": "walk posture",
+     "n": 24,
+     "margin_min_rad": 0.0155,
+     "clear_rack_min_mm": 8.01,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": 50.0,
+     "torque_ratio_max": 0.18
+    }
+   ]
+  }
+ },
+ "sim_sq00_slerp/sq00_slerp.json": {
+  "slot": "D01",
+  "settled_in": null,
+  "correct_opening": false,
+  "inside": false,
+  "no_overhang": false,
+  "stable": true,
+  "released": true,
+  "warnings": 0,
+  "final_half_second_span_mm": 0.0,
+  "final_half_second_angle_deg": 0.0,
+  "bounds_slot_mm": {
+   "lo": [
+    -693.79,
+    -426.68,
+    -1030.04
+   ],
+   "hi": [
+    -314.32,
+    -73.91,
+    -946.11
+   ]
+  },
+  "lean_side": "right (-Y)",
+  "partner_free_width_mm": 141.41,
+  "partner_side_clear": true,
+  "mouth_setback_mm": -693.79,
+  "orientation_error_deg": 151.83,
+  "right_orientation": "pending human review (KPI.md)",
+  "placed": false,
+  "failed": [
+   "correct_opening",
+   "inside"
+  ],
+  "label": "sq00_slerp",
+  "grip_before": 0.2197,
+  "robot_touching": false,
+  "pre_push": null,
+  "part_rack_ticks": 519,
+  "hand_rack_ticks": 130,
+  "part_other_ticks": 0,
+  "part_robot_ticks": 4440,
+  "finger_tau_peak": 0.5884,
+  "finger_sat_ticks": 0,
+  "segments": [
+   {
+    "stage": "settle",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2197,
+    "grip_max": 0.2227,
+    "finger_tau_peak": 0.3575,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 0.06,
+    "slip_deg_max": 0.02,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7265
+   },
+   {
+    "stage": "raise trim",
+    "seconds": 1.65,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 1639,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h21",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.0666,
+    "grip_max": 0.3095,
+    "finger_tau_peak": 0.3822,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 111.43,
+    "slip_deg_max": 39.17,
+    "seconds_run": 1.65,
+    "part_z_end": 1.0123
+   },
+   {
+    "stage": "align at mouth",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 600,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_thumb|part_S15_h21",
+     "part_S15_h3|right_hand_index_0_link",
+     "part_S15_h3|right_hand_index_1_link"
+    ],
+    "grip_min": 0.3,
+    "grip_max": 0.3016,
+    "finger_tau_peak": 0.3458,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 111.97,
+    "slip_deg_max": 39.34,
+    "seconds_run": 0.6,
+    "part_z_end": 1.0106
+   },
+   {
+    "stage": "insert",
+    "seconds": 2.7,
+    "part_rack_ticks": 519,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 1701,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_thumb|part_S15_h21",
+     "part_S15_h109|right_hand_index_1_link",
+     "part_S15_h12|target_cheek1_1",
+     "part_S15_h1|target_divider_D07",
+     "part_S15_h30|target_divider_D07",
+     "part_S15_h38|target_divider_D07",
+     "part_S15_h38|target_row1_shelf",
+     "part_S15_h3|right_hand_index_0_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h44|target_row2_shelf",
+     "part_S15_h52|target_divider_D07",
+     "part_S15_h56|target_row1_shelf",
+     "part_S15_h5|target_row2_shelf",
+     "part_S15_h93|target_divider_D07"
+    ],
+    "grip_min": 0.0001,
+    "grip_max": 0.4129,
+    "finger_tau_peak": 0.5884,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1277.9,
+    "slip_deg_max": 179.73,
+    "seconds_run": 2.7,
+    "part_z_end": 0.0581
+   },
+   {
+    "stage": "release",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0003,
+    "grip_max": 0.0416,
+    "finger_tau_peak": 0.0342,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1300.26,
+    "slip_deg_max": 158.31,
+    "trace": [
+     [
+      0.001,
+      1278.08,
+      152.01,
+      0.0,
+      [
+       -0.12,
+       -0.575,
+       -1.071,
+       0.148,
+       0.276,
+       0.283,
+       0.145
+      ]
+     ],
+     [
+      0.021,
+      1282.19,
+      154.84,
+      0.003,
+      [
+       -0.12,
+       -0.575,
+       -1.07,
+       0.148,
+       0.276,
+       0.283,
+       0.144
+      ]
+     ],
+     [
+      0.041,
+      1287.14,
+      158.13,
+      0.008,
+      [
+       -0.12,
+       -0.574,
+       -1.07,
+       0.148,
+       0.276,
+       0.283,
+       0.144
+      ]
+     ],
+     [
+      0.061,
+      1288.8,
+      157.84,
+      0.013,
+      [
+       -0.12,
+       -0.573,
+       -1.069,
+       0.146,
+       0.275,
+       0.281,
+       0.143
+      ]
+     ],
+     [
+      0.081,
+      1290.19,
+      156.97,
+      0.017,
+      [
+       -0.12,
+       -0.572,
+       -1.068,
+       0.144,
+       0.274,
+       0.279,
+       0.141
+      ]
+     ],
+     [
+      0.101,
+      1291.68,
+      156.35,
+      0.021,
+      [
+       -0.12,
+       -0.57,
+       -1.066,
+       0.142,
+       0.273,
+       0.276,
+       0.139
+      ]
+     ],
+     [
+      0.121,
+      1293.36,
+      155.79,
+      0.024,
+      [
+       -0.12,
+       -0.568,
+       -1.064,
+       0.138,
+       0.271,
+       0.272,
+       0.136
+      ]
+     ],
+     [
+      0.141,
+      1295.21,
+      155.23,
+      0.028,
+      [
+       -0.12,
+       -0.565,
+       -1.061,
+       0.134,
+       0.269,
+       0.267,
+       0.133
+      ]
+     ],
+     [
+      0.161,
+      1296.74,
+      154.4,
+      0.031,
+      [
+       -0.12,
+       -0.562,
+       -1.058,
+       0.13,
+       0.266,
+       0.262,
+       0.129
+      ]
+     ],
+     [
+      0.181,
+      1298.05,
+      153.49,
+      0.033,
+      [
+       -0.12,
+       -0.559,
+       -1.055,
+       0.125,
+       0.263,
+       0.256,
+       0.125
+      ]
+     ],
+     [
+      0.201,
+      1299.52,
+      152.62,
+      0.036,
+      [
+       -0.12,
+       -0.555,
+       -1.051,
+       0.119,
+       0.261,
+       0.25,
+       0.121
+      ]
+     ],
+     [
+      0.221,
+      1300.19,
+      152.19,
+      0.038,
+      [
+       -0.12,
+       -0.551,
+       -1.048,
+       0.113,
+       0.257,
+       0.243,
+       0.116
+      ]
+     ],
+     [
+      0.241,
+      1299.78,
+      152.26,
+      0.039,
+      [
+       -0.12,
+       -0.547,
+       -1.044,
+       0.107,
+       0.254,
+       0.237,
+       0.112
+      ]
+     ],
+     [
+      0.261,
+      1300.03,
+      152.43,
+      0.04,
+      [
+       -0.12,
+       -0.543,
+       -1.039,
+       0.101,
+       0.251,
+       0.229,
+       0.106
+      ]
+     ],
+     [
+      0.281,
+      1300.1,
+      152.62,
+      0.041,
+      [
+       -0.12,
+       -0.539,
+       -1.035,
+       0.094,
+       0.247,
+       0.222,
+       0.101
+      ]
+     ],
+     [
+      0.301,
+      1299.26,
+      153.09,
+      0.042,
+      [
+       -0.12,
+       -0.535,
+       -1.031,
+       0.088,
+       0.244,
+       0.214,
+       0.096
+      ]
+     ],
+     [
+      0.321,
+      1298.45,
+      153.55,
+      0.042,
+      [
+       -0.12,
+       -0.53,
+       -1.026,
+       0.081,
+       0.24,
+       0.207,
+       0.091
+      ]
+     ],
+     [
+      0.341,
+      1297.71,
+      153.99,
+      0.041,
+      [
+       -0.12,
+       -0.526,
+       -1.022,
+       0.074,
+       0.237,
+       0.199,
+       0.085
+      ]
+     ],
+     [
+      0.361,
+      1296.97,
+      154.44,
+      0.041,
+      [
+       -0.12,
+       -0.521,
+       -1.018,
+       0.067,
+       0.233,
+       0.192,
+       0.08
+      ]
+     ],
+     [
+      0.381,
+      1296.2,
+      154.92,
+      0.039,
+      [
+       -0.12,
+       -0.517,
+       -1.014,
+       0.061,
+       0.23,
+       0.184,
+       0.075
+      ]
+     ],
+     [
+      0.401,
+      1295.38,
+      155.46,
+      0.038,
+      [
+       -0.12,
+       -0.513,
+       -1.009,
+       0.055,
+       0.226,
+       0.177,
+       0.07
+      ]
+     ],
+     [
+      0.421,
+      1294.39,
+      155.87,
+      0.036,
+      [
+       -0.12,
+       -0.509,
+       -1.005,
+       0.048,
+       0.223,
+       0.17,
+       0.065
+      ]
+     ],
+     [
+      0.441,
+      1293.4,
+      156.1,
+      0.034,
+      [
+       -0.12,
+       -0.505,
+       -1.002,
+       0.043,
+       0.22,
+       0.163,
+       0.06
+      ]
+     ],
+     [
+      0.461,
+      1292.5,
+      156.31,
+      0.032,
+      [
+       -0.12,
+       -0.502,
+       -0.998,
+       0.037,
+       0.217,
+       0.157,
+       0.056
+      ]
+     ],
+     [
+      0.481,
+      1291.67,
+      156.51,
+      0.029,
+      [
+       -0.12,
+       -0.499,
+       -0.995,
+       0.032,
+       0.214,
+       0.152,
+       0.052
+      ]
+     ],
+     [
+      0.501,
+      1290.88,
+      156.69,
+      0.025,
+      [
+       -0.12,
+       -0.496,
+       -0.992,
+       0.028,
+       0.212,
+       0.146,
+       0.048
+      ]
+     ],
+     [
+      0.521,
+      1290.1,
+      156.87,
+      0.022,
+      [
+       -0.12,
+       -0.493,
+       -0.989,
+       0.024,
+       0.21,
+       0.142,
+       0.045
+      ]
+     ],
+     [
+      0.541,
+      1289.32,
+      157.06,
+      0.018,
+      [
+       -0.12,
+       -0.491,
+       -0.987,
+       0.02,
+       0.208,
+       0.138,
+       0.042
+      ]
+     ],
+     [
+      0.561,
+      1288.54,
+      157.19,
+      0.013,
+      [
+       -0.12,
+       -0.489,
+       -0.985,
+       0.018,
+       0.207,
+       0.135,
+       0.04
+      ]
+     ],
+     [
+      0.581,
+      1287.83,
+      157.16,
+      0.008,
+      [
+       -0.12,
+       -0.488,
+       -0.984,
+       0.016,
+       0.206,
+       0.133,
+       0.039
+      ]
+     ]
+    ],
+    "seconds_run": 0.6,
+    "part_z_end": 0.0432
+   },
+   {
+    "stage": "retract",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 130,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "right_hand_middle_0_link|target_cheek0_1"
+    ],
+    "grip_min": 0.0,
+    "grip_max": 0.0088,
+    "finger_tau_peak": 0.1049,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1287.76,
+    "slip_deg_max": 157.11,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0349
+   },
+   {
+    "stage": "walk posture",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0008,
+    "finger_tau_peak": 0.0196,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1270.2,
+    "slip_deg_max": 151.83,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0349
+   },
+   {
+    "stage": "free settle",
+    "seconds": 1.0,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0,
+    "grip_max": 0.0008,
+    "finger_tau_peak": 0.0197,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 1064.27,
+    "slip_deg_max": 151.79,
+    "seconds_run": 1.0,
+    "part_z_end": 0.0349
+   }
+  ],
+  "replan": null,
+  "stop_replan": [],
+  "push": "old",
+  "push_cap_rad": 0.5,
+  "finger_limit_Nm": [
+   2.45,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4
+  ],
+  "z_c": 1.1232,
+  "place": false,
+  "open_order": "thumb_last",
+  "lean_wall": false,
+  "release": "open",
+  "open_frac": 1.0,
+  "free_settle_s": 1.0,
+  "stop_support": {
+   "hover": {
+    "com_inside_mm": 175.78,
+    "com_y_m": -0.2548,
+    "com_z_m": 1.1372,
+    "bottom_gap_mm": 8.01,
+    "origin": [
+     0.1699,
+     -0.2475,
+     1.1232
+    ],
+    "floor_support_frac": 0.0,
+    "com_short": false
+   },
+   "contact": null
+  },
+  "plan": {
+   "push": null,
+   "walk_drop_m": 0.25,
+   "stop_origin_x": 0.1699,
+   "hand_rack_min_mm": 0.1,
+   "clear_rack_min_mm": 8.94,
+   "err_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "squeeze": 0.0,
+   "raise_order": "slerp",
+   "grid": [],
+   "stages": [
+    {
+     "stage": "raise trim",
+     "n": 40,
+     "margin_min_rad": 0.012,
+     "clear_rack_min_mm": 35.7,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.24
+    },
+    {
+     "stage": "align at mouth",
+     "n": 12,
+     "margin_min_rad": 0.3389,
+     "clear_rack_min_mm": 41.78,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.239
+    },
+    {
+     "stage": "insert",
+     "n": 120,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.94,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 6.31,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.278
+    },
+    {
+     "stage": "release",
+     "n": 12,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.99,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.278
+    },
+    {
+     "stage": "retract",
+     "n": 24,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": 4.8,
+     "torque_ratio_max": 0.265
+    },
+    {
+     "stage": "walk posture",
+     "n": 24,
+     "margin_min_rad": 0.0187,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 8.11,
+     "hand_part_min_mm": 21.34,
+     "torque_ratio_max": 0.259
+    }
+   ]
+  }
+ },
+ "sim_sq03_pitch/sq03_pitch.json": {
+  "slot": "D01",
+  "settled_in": null,
+  "correct_opening": false,
+  "inside": false,
+  "no_overhang": false,
+  "stable": true,
+  "released": true,
+  "warnings": 0,
+  "final_half_second_span_mm": 0.0,
+  "final_half_second_angle_deg": 0.0,
+  "bounds_slot_mm": {
+   "lo": [
+    -2730.81,
+    -511.78,
+    -1030.04
+   ],
+   "hi": [
+    -2291.39,
+    -295.8,
+    -946.11
+   ]
+  },
+  "lean_side": "right (-Y)",
+  "partner_free_width_mm": 363.3,
+  "partner_side_clear": true,
+  "mouth_setback_mm": -2730.81,
+  "orientation_error_deg": 170.96,
+  "right_orientation": "pending human review (KPI.md)",
+  "placed": false,
+  "failed": [
+   "correct_opening",
+   "inside"
+  ],
+  "label": "sq03_pitch",
+  "grip_before": 0.2197,
+  "robot_touching": false,
+  "pre_push": null,
+  "part_rack_ticks": 728,
+  "hand_rack_ticks": 0,
+  "part_other_ticks": 0,
+  "part_robot_ticks": 5862,
+  "finger_tau_peak": 0.8492,
+  "finger_sat_ticks": 0,
+  "segments": [
+   {
+    "stage": "settle",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2197,
+    "grip_max": 0.2227,
+    "finger_tau_peak": 0.3575,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 0.06,
+    "slip_deg_max": 0.02,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7265
+   },
+   {
+    "stage": "squeeze",
+    "seconds": 0.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 500,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.2216,
+    "grip_max": 0.4399,
+    "finger_tau_peak": 0.8469,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 4.12,
+    "slip_deg_max": 0.87,
+    "seconds_run": 0.5,
+    "part_z_end": 0.7282
+   },
+   {
+    "stage": "raise trim",
+    "seconds": 1.65,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 1650,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_middle|part_S15_h20",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h20|right_hand_middle_1_link",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link",
+     "part_S15_h90|right_hand_thumb_2_link"
+    ],
+    "grip_min": 0.3489,
+    "grip_max": 0.4644,
+    "finger_tau_peak": 0.8469,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 15.02,
+    "slip_deg_max": 4.58,
+    "seconds_run": 1.65,
+    "part_z_end": 1.1184
+   },
+   {
+    "stage": "align at mouth",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 600,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link"
+    ],
+    "grip_min": 0.4549,
+    "grip_max": 0.4598,
+    "finger_tau_peak": 0.5305,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 16.27,
+    "slip_deg_max": 5.02,
+    "seconds_run": 0.6,
+    "part_z_end": 1.117
+   },
+   {
+    "stage": "insert",
+    "seconds": 2.7,
+    "part_rack_ticks": 728,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 2612,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [
+     "pad_index|part_S15_h109",
+     "pad_index|part_S15_h3",
+     "pad_thumb|part_S15_h21",
+     "pad_thumb|part_S15_h27",
+     "part_S15_h109|right_hand_index_1_link",
+     "part_S15_h115|target_divider_D01",
+     "part_S15_h20|right_hand_middle_1_link",
+     "part_S15_h21|right_hand_thumb_2_link",
+     "part_S15_h27|right_hand_thumb_2_link",
+     "part_S15_h3|right_hand_index_1_link"
+    ],
+    "grip_min": 0.0941,
+    "grip_max": 0.6789,
+    "finger_tau_peak": 0.8492,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 330.65,
+    "slip_deg_max": 47.3,
+    "seconds_run": 2.7,
+    "part_z_end": 0.0743
+   },
+   {
+    "stage": "release",
+    "seconds": 0.6,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0067,
+    "grip_max": 0.0908,
+    "finger_tau_peak": 0.0848,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 461.78,
+    "slip_deg_max": 155.51,
+    "trace": [
+     [
+      0.001,
+      337.51,
+      48.99,
+      0.091,
+      [
+       -0.118,
+       -0.592,
+       -1.095,
+       0.203,
+       0.3,
+       0.342,
+       0.179
+      ]
+     ],
+     [
+      0.021,
+      422.39,
+      73.53,
+      0.026,
+      [
+       -0.12,
+       -0.598,
+       -1.096,
+       0.194,
+       0.298,
+       0.334,
+       0.177
+      ]
+     ],
+     [
+      0.041,
+      442.72,
+      82.86,
+      0.01,
+      [
+       -0.121,
+       -0.601,
+       -1.096,
+       0.186,
+       0.297,
+       0.326,
+       0.176
+      ]
+     ],
+     [
+      0.061,
+      449.1,
+      90.63,
+      0.016,
+      [
+       -0.121,
+       -0.599,
+       -1.095,
+       0.184,
+       0.296,
+       0.325,
+       0.174
+      ]
+     ],
+     [
+      0.081,
+      450.36,
+      98.2,
+      0.021,
+      [
+       -0.12,
+       -0.595,
+       -1.093,
+       0.184,
+       0.295,
+       0.324,
+       0.173
+      ]
+     ],
+     [
+      0.101,
+      451.12,
+      106.01,
+      0.024,
+      [
+       -0.119,
+       -0.591,
+       -1.091,
+       0.183,
+       0.293,
+       0.322,
+       0.17
+      ]
+     ],
+     [
+      0.121,
+      452.0,
+      114.0,
+      0.028,
+      [
+       -0.119,
+       -0.589,
+       -1.088,
+       0.178,
+       0.291,
+       0.317,
+       0.167
+      ]
+     ],
+     [
+      0.141,
+      453.44,
+      122.32,
+      0.033,
+      [
+       -0.119,
+       -0.585,
+       -1.084,
+       0.173,
+       0.288,
+       0.311,
+       0.162
+      ]
+     ],
+     [
+      0.161,
+      455.28,
+      130.88,
+      0.036,
+      [
+       -0.119,
+       -0.581,
+       -1.08,
+       0.167,
+       0.285,
+       0.305,
+       0.158
+      ]
+     ],
+     [
+      0.181,
+      457.54,
+      139.6,
+      0.039,
+      [
+       -0.119,
+       -0.576,
+       -1.076,
+       0.161,
+       0.282,
+       0.298,
+       0.153
+      ]
+     ],
+     [
+      0.201,
+      460.05,
+      148.3,
+      0.041,
+      [
+       -0.119,
+       -0.571,
+       -1.071,
+       0.155,
+       0.278,
+       0.29,
+       0.147
+      ]
+     ],
+     [
+      0.221,
+      461.51,
+      155.02,
+      0.044,
+      [
+       -0.119,
+       -0.566,
+       -1.066,
+       0.147,
+       0.274,
+       0.282,
+       0.141
+      ]
+     ],
+     [
+      0.241,
+      458.13,
+      155.44,
+      0.045,
+      [
+       -0.119,
+       -0.56,
+       -1.061,
+       0.139,
+       0.27,
+       0.273,
+       0.135
+      ]
+     ],
+     [
+      0.261,
+      454.07,
+      154.64,
+      0.046,
+      [
+       -0.12,
+       -0.554,
+       -1.056,
+       0.132,
+       0.266,
+       0.264,
+       0.128
+      ]
+     ],
+     [
+      0.281,
+      449.95,
+      152.96,
+      0.048,
+      [
+       -0.119,
+       -0.549,
+       -1.05,
+       0.123,
+       0.261,
+       0.254,
+       0.121
+      ]
+     ],
+     [
+      0.301,
+      446.53,
+      150.59,
+      0.049,
+      [
+       -0.119,
+       -0.544,
+       -1.045,
+       0.114,
+       0.256,
+       0.244,
+       0.114
+      ]
+     ],
+     [
+      0.321,
+      443.34,
+      147.38,
+      0.048,
+      [
+       -0.119,
+       -0.538,
+       -1.039,
+       0.105,
+       0.252,
+       0.234,
+       0.107
+      ]
+     ],
+     [
+      0.341,
+      440.0,
+      143.09,
+      0.048,
+      [
+       -0.119,
+       -0.532,
+       -1.033,
+       0.096,
+       0.247,
+       0.224,
+       0.1
+      ]
+     ],
+     [
+      0.361,
+      436.69,
+      137.77,
+      0.047,
+      [
+       -0.119,
+       -0.527,
+       -1.028,
+       0.087,
+       0.242,
+       0.214,
+       0.093
+      ]
+     ],
+     [
+      0.381,
+      433.31,
+      132.46,
+      0.046,
+      [
+       -0.119,
+       -0.522,
+       -1.022,
+       0.079,
+       0.238,
+       0.204,
+       0.087
+      ]
+     ],
+     [
+      0.401,
+      431.72,
+      127.18,
+      0.044,
+      [
+       -0.119,
+       -0.516,
+       -1.017,
+       0.071,
+       0.233,
+       0.195,
+       0.08
+      ]
+     ],
+     [
+      0.421,
+      433.3,
+      121.85,
+      0.041,
+      [
+       -0.119,
+       -0.511,
+       -1.012,
+       0.063,
+       0.229,
+       0.186,
+       0.074
+      ]
+     ],
+     [
+      0.441,
+      436.1,
+      116.55,
+      0.038,
+      [
+       -0.119,
+       -0.506,
+       -1.007,
+       0.055,
+       0.225,
+       0.177,
+       0.068
+      ]
+     ],
+     [
+      0.461,
+      437.87,
+      118.47,
+      0.035,
+      [
+       -0.119,
+       -0.501,
+       -1.002,
+       0.048,
+       0.221,
+       0.169,
+       0.062
+      ]
+     ],
+     [
+      0.481,
+      440.65,
+      120.47,
+      0.031,
+      [
+       -0.119,
+       -0.497,
+       -0.998,
+       0.042,
+       0.218,
+       0.162,
+       0.057
+      ]
+     ],
+     [
+      0.501,
+      444.25,
+      122.09,
+      0.028,
+      [
+       -0.119,
+       -0.494,
+       -0.994,
+       0.035,
+       0.215,
+       0.154,
+       0.052
+      ]
+     ],
+     [
+      0.521,
+      447.79,
+      123.76,
+      0.026,
+      [
+       -0.118,
+       -0.491,
+       -0.991,
+       0.028,
+       0.212,
+       0.147,
+       0.048
+      ]
+     ],
+     [
+      0.541,
+      450.67,
+      125.92,
+      0.02,
+      [
+       -0.118,
+       -0.488,
+       -0.988,
+       0.024,
+       0.209,
+       0.142,
+       0.044
+      ]
+     ],
+     [
+      0.561,
+      453.01,
+      128.39,
+      0.025,
+      [
+       -0.119,
+       -0.486,
+       -0.986,
+       0.021,
+       0.208,
+       0.139,
+       0.041
+      ]
+     ],
+     [
+      0.581,
+      454.65,
+      131.21,
+      0.035,
+      [
+       -0.119,
+       -0.484,
+       -0.984,
+       0.019,
+       0.206,
+       0.137,
+       0.039
+      ]
+     ]
+    ],
+    "seconds_run": 0.6,
+    "part_z_end": 0.039
+   },
+   {
+    "stage": "retract",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0294,
+    "grip_max": 0.0414,
+    "finger_tau_peak": 0.0337,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 513.19,
+    "slip_deg_max": 148.77,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0349
+   },
+   {
+    "stage": "walk posture",
+    "seconds": 1.5,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0275,
+    "grip_max": 0.032,
+    "finger_tau_peak": 0.0322,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 736.25,
+    "slip_deg_max": 151.09,
+    "seconds_run": 1.5,
+    "part_z_end": 0.0349
+   },
+   {
+    "stage": "free settle",
+    "seconds": 1.0,
+    "part_rack_ticks": 0,
+    "hand_rack_ticks": 0,
+    "part_robot_ticks": 0,
+    "part_other_ticks": 0,
+    "robot_rack_ticks": 0,
+    "pairs": [],
+    "grip_min": 0.0313,
+    "grip_max": 0.0318,
+    "finger_tau_peak": 0.0298,
+    "finger_sat_ticks": 0,
+    "slip_mm_max": 737.52,
+    "slip_deg_max": 149.25,
+    "seconds_run": 1.0,
+    "part_z_end": 0.0349
+   }
+  ],
+  "replan": null,
+  "stop_replan": [],
+  "push": "old",
+  "push_cap_rad": 0.5,
+  "finger_limit_Nm": [
+   2.45,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4
+  ],
+  "z_c": 1.1232,
+  "place": false,
+  "open_order": "thumb_last",
+  "lean_wall": false,
+  "release": "open",
+  "open_frac": 1.0,
+  "free_settle_s": 1.0,
+  "stop_support": {
+   "hover": {
+    "com_inside_mm": 175.78,
+    "com_y_m": -0.2548,
+    "com_z_m": 1.1372,
+    "bottom_gap_mm": 8.01,
+    "origin": [
+     0.1699,
+     -0.2475,
+     1.1232
+    ],
+    "floor_support_frac": 0.0,
+    "com_short": false
+   },
+   "contact": null
+  },
+  "plan": {
+   "push": null,
+   "walk_drop_m": 0.25,
+   "stop_origin_x": 0.1699,
+   "hand_rack_min_mm": 0.1,
+   "clear_rack_min_mm": 4.88,
+   "err_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "squeeze": 0.3,
+   "raise_order": "pitch",
+   "grid": [],
+   "stages": [
+    {
+     "stage": "squeeze",
+     "n": 30,
+     "margin_min_rad": 0.0299,
+     "clear_rack_min_mm": 50.0,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.187
+    },
+    {
+     "stage": "raise trim",
+     "n": 64,
+     "margin_min_rad": 0.0299,
+     "clear_rack_min_mm": 4.88,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.324
+    },
+    {
+     "stage": "align at mouth",
+     "n": 12,
+     "margin_min_rad": 0.3143,
+     "clear_rack_min_mm": 41.78,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 50.0,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.238
+    },
+    {
+     "stage": "insert",
+     "n": 120,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.94,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 8.38,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.281
+    },
+    {
+     "stage": "release",
+     "n": 12,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.98,
+     "clear_robot_min_mm": 50.0,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": null,
+     "torque_ratio_max": 0.277
+    },
+    {
+     "stage": "retract",
+     "n": 24,
+     "margin_min_rad": 0.12,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 0.1,
+     "hand_part_min_mm": 4.8,
+     "torque_ratio_max": 0.264
+    },
+    {
+     "stage": "walk posture",
+     "n": 24,
+     "margin_min_rad": 0.012,
+     "clear_rack_min_mm": 8.97,
+     "clear_robot_min_mm": null,
+     "hand_rack_min_mm": 8.11,
+     "hand_part_min_mm": 21.34,
+     "torque_ratio_max": 0.258
+    }
+   ]
+  }
+ }
+}

@@ -538,7 +538,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
-                 open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None):
+                 open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
+                 retract_reverse=False):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
@@ -555,7 +556,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 release_mode=release_mode, open_frac=open_frac,
                                 insert_depth_m=insert_depth_m,
                                 part_roll_deg=part_roll_deg, walk_back_m=walk_back_m,
-                                **({} if stop_m is None else dict(stop_m=stop_m)))
+                                **({} if stop_m is None else dict(stop_m=stop_m)), retract_reverse=retract_reverse)
             rep, grid = dict(planner.report), []
         else:
             segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
@@ -567,7 +568,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 release_mode=release_mode, open_frac=open_frac,
                                 insert_depth_m=insert_depth_m,
                                 part_roll_deg=part_roll_deg, walk_back_m=walk_back_m,
-                                **({} if stop_m is None else dict(stop_m=stop_m)))
+                                **({} if stop_m is None else dict(stop_m=stop_m)), retract_reverse=retract_reverse)
         else:
             segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
                                 raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall,
@@ -686,6 +687,8 @@ def main(argv=None):
                     help='insert mode: trailing-end target offset from the planned end (mm, +x deeper; 0 = planned end)')
     ap.add_argument('--part-roll-deg', type=float, default=0.,
                     help='insert mode: roll of the part about the slot axis (deg, 0 = planned orientation)')
+    ap.add_argument('--retract-reverse', action='store_true',
+                    help='insert mode: the release retract retraces the insert track (fingers held at the release posture)')
     ap.add_argument('--insert-stop-m', type=float, default=None,
                     help='insert mode: hand-to-rack clearance (m) that stops the insert (default PUSH_STOP_M; -1 = no stop)')
     ap.add_argument('--walk-back-m', type=float, default=None,
@@ -718,7 +721,7 @@ def main(argv=None):
                                                                     open_frac=a.open_frac,
                                                                     insert_depth_m=a.insert_depth_mm * 1e-3,
                                                                     part_roll_deg=a.part_roll_deg, walk_back_m=a.walk_back_m,
-                                                                    stop_m=a.insert_stop_m)
+                                                                    stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,

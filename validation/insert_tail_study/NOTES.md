@@ -935,3 +935,31 @@ Consequence for c80: the release analysis already used the recorded hold (releas
 Open issues (not fixed): the default-raise part loss (trailing end -714 mm in the bench insert mode; cause not isolated). --replan (make_rest) does not forward roll, back-out, stop, depth or open-fraction options (fix not made; it touches the closed-loop path and was not tested).
 
 Development result; cause not isolated. No limitation claim.
+
+## c80 settings, clearance audit, partial open with reversed retract, base offset (development; cause not isolated)
+
+Correction: the earlier "squeeze 0.3 with slerp fails at -61.9 mm" was a unit error in a quick check (insert_depth_m is in metres; -61.9 was passed as metres). With the right units (setting_grid.json, validation c80_depth/setting_grid_c80_20261219.json), squeeze 0.3 with slerp plans the -55.9 mm release with stop disabled, as do squeeze 0 with slerp and squeeze 0.3 with pitch. The kinematic depth sweep used squeeze 0, pitch raise, stop disabled, insert without place: that is why its insert IK reached every depth.
+
+Bench cells (insert mode, no place, stop disabled, full depth -55.9 mm, roll 0; bench_setting_cells_c80_20261219.json):
+- squeeze 0.3, pitch: part lost (trailing end -2731 mm).
+- squeeze 0, slerp: part lost (-694 mm).
+- squeeze 0, pitch (default): part lost (-714 mm).
+- squeeze 0.3, slerp: part kept, trailing end -59.9 mm, not inside (partner 19 mm).
+So the default-raise loss is not only the raise order; the squeeze matters. Cause not isolated.
+
+Clearance audit (clearance_audit.json): the insert check includes the cheek bodies. The rack geoms are all geoms of RACK_BODIES (target_cart, source_cart), and the cheek target_cheek0_1 is in target_cart. The closed-finger insert minimum is right_hand_middle_0_link vs target_cheek0_1 at 4 to 6 mm (sweep's "target_cart"). With fingers open, the same posture penetrates target_cheek0_1 by 0.1 to 0.8 mm: that is the release collision. The planner's retract is a straight line along -x with the fingers opened (not the insert track reversed); its minima are right_hand_middle_1_link vs target_row1_shelf.
+
+Option added: retract_reverse (planner and insert_bench --retract-reverse): the release retract retraces the insert track with the fingers held at the release posture. It is not defined with place (raises ValueError). Default plan unchanged (plan hash identical).
+
+Partial open with the reversed retract (c80, recorded hold, roll 0; partial_open_reverse_c80_20261219.json): open fraction 0.5 plans at -35.9, -25.9, -15.9, -5.9 and +6.0 mm; 0.25 fails (hand-part penetration -1.4 mm in the retract); 1.0 fails at the release (cheek). The plan check does not include a retract IK check for the reversed track (it reuses the insert postures).
+
+Free-settle from the 0.5 release poses (free_settle_c80_open05_reverse_20261219.json): inside and stable only at +6.0 mm (trailing end 6.7 mm, partner 30.7 mm, orientation error 14.7 deg). At -35.9 to -5.9 mm the part settles outside the mouth (-36.1 to -5.2 mm) with partner 30.5 mm but not inside.
+
+Bench check of the planned end with open 0.5 and the reversed retract: squeeze 0 pitch: part lost (-714 mm, before the release). squeeze 0.3 slerp: planner rejects (hand penetrates the released part by 0.43 mm in the retract). So no real-hand release at the planned end is run yet.
+
+Base-offset sweep (kinematic, measured/recorded hold, default settings, stop disabled, base_offset_c80_measured_*_20261219.json): ey window for insert IK with min hand-rack (including cheeks) 2.7 to 6.4 mm:
+- +6.0 mm: ey -0.05 to +0.05 m (roll 0 and -6, yaws -5, 0, +5; roll -6 at yaw +5 spans -0.05 to +0.025).
+- -55.9 mm: ey -0.025 to +0.075 m (roll 0 and -6; yaw +5 at roll -6 spans -0.05 to +0.05).
+The |ey| <= 0.03 m docking aim is inside the window at both depths. The first-approach median ey -0.12 m is outside at all yaws tested, so the arm does not absorb it with these settings. Yaw -5, 0, +5 changes the window by under 0.025 m.
+
+Development result; cause not isolated. No limitation claim.
