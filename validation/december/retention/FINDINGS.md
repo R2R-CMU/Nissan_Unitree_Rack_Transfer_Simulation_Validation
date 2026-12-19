@@ -2578,3 +2578,25 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Next: a default-off effort-maintaining closure, with target = sensed + τ_hold/kp per joint, proprioception only.
 - **Rack yaw at dock.** The rack-front fit's heading is structurally about 0 (−0.005 to +0.004°), while truth yaw is −4.6 to +2.4°. So no yaw estimate exists yet, and yaw is the limiting term for the same-camera part-to-slot insert.
   - An offline study of a yaw source from the rack geometry (face-plane normal, vertical edges) is next.
+
+### 19 Dec, 15:10 EST: development update (gates pending)
+
+- **Placement tolerance to planner-base error (dev/insert-plan 69079066).** part1/D01, c80 bench, holds 0 and 2, isotropic error in ey, x and yaw, 40 draws per level. Wilson 95% intervals; "falls" means pelvis drop > 50 mm, from evaluation truth.
+
+  | planner-base error σ | placed | Wilson 95% | falls |
+  |---|---|---|---|
+  | 0 (reference) | 38/40 | 83.5–98.6 | – |
+  | 1 mm / 0.1° | 32/40 | 65.2–89.5 | 0 |
+  | 2 mm / 0.25° | 27/40 | 52.0–79.9 | 4 |
+  | 3 mm / 0.5° | 16/40 | 26.3–55.4 | 8 |
+
+- **In-hand creep between the dock estimate and release.** Measured carry creep direction, correctly transformed per hold (an earlier sweep used a direction about 48° off and is superseded). Planner-shift method; caveat recorded.
+  - Translation over 5.95 s (the sim's dock-to-release time): 0.3 mm/s 31/40 (62.5–87.7); 0.5 mm/s 29/40 (57.2–83.9).
+  - Translation over 2 s: 0.3 mm/s 35/40 (73.9–94.5); 0.5 mm/s 31/40 (62.5–87.7).
+  - Yaw-only rotation bound of 0.6°: +0.6° gives 40/40; −0.6° gives 20/40 (35.2–64.8). Negative yaw is the binding direction.
+- **Fall mechanism.** The robot tips over the HEEL edge. The static restoring moment there (about 44 N·m) is 3–4× the overturning moment of a 10–12 N lip contact (about 11–14 N·m). The toe-edge margin is thin (about 13 N·m) but is not the direction observed.
+  - Leg tracking error rises from 0.003 to 0.03 rad while the push is applied, so this is leg PD yielding, not a static-margin violation.
+  - Neither the bench nor the engine runs a balance controller during the insert.
+- **Reading.** The open-loop insert is not tolerant of realistic sensing error. Perception today: 4l in-hand about 1.6–2.3 mm; rack yaw not yet measured.
+  - Next: default-off compliant insert (reduced lateral/yaw arm stiffness or an effort cap during insert, proprioception only) and a stall-triggered back-off and single retry.
+  - These will be evaluated at 1 mm / 0.1° and 2 mm / 0.25°.
