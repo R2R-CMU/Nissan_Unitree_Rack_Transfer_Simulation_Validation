@@ -2244,3 +2244,30 @@ All results in this section are **development** on dev branches, unmerged. No ga
 
 - Baseline at 9dd7ebfa with the full flag stack (seeds 7000–7019): 15/20 full loops, 0 falls, 0 contacts, median loop 78.2 s, p95 84.3 s.
 - Diagnosed: S13 corridor stop (pelvis drift during the brake-settle; `NAV3_BRAKE_HOLD`, default off), return vis_back loss (a range clamp and zero bias seed). Not validated; no panel yet.
+
+## Development update, 19 December 2026 (early): placement studies, carry dock estimate, navigation fixes (development; gates pending)
+
+All results below are development runs (single seeds or small robot-free studies), not gate results. Raw evidence is on the workstation; numeric JSON and notes are on the dev branches named.
+
+### Destination placement (dev/insert-plan, `validation/insert_tail_study/NOTES.md`)
+
+- **Release map (robot-free, part1, D01, roll 90):** a repeatable rest with both support pads over the floor needs the trailing end at x ≥ about −25 mm at release (stable for −20…+6 mm). Released at −90 mm the part settles tail-down (elevation 16.6°, 4/4 stable, one pose). Released at −103 mm (the open-hand limit with grasp 66784) it is still moving after 2.5 s and after 5 s (3 runs).
+- **Grasp rule:** for the open fingers to stay outside the rack (x < 0) at a release with the trailing end at −20 mm, all contacts must lie within the trailing ~15 mm of the part (CAD x ≤ −211 mm). No library candidate qualifies (most-leading contacts −131…−176 mm).
+- **Unsupported end-face pushes from the tail-down rest fail (10 robot-free runs, probe on commanded positions, pose input a labelled simulator stand-in):** pushing along the part axis (B2/B3, 8 runs) or horizontally (B4, 2 runs) rotates the part about the floor lip and stalls with the trailing end 57–76 mm short. Not placed in any run.
+- **Retracted kinematic results:** an early tail re-grasp path (the part path itself penetrated the shelf), and two part2/D01 feasibility claims (slot-centre height convention; base set after the IK solve). At the physics rest pose the open hand penetrates the rack for essentially all part2 candidates at either dock. Offline kinematic sweeps now only screen; bench physics decides.
+- **Open:** a purpose-built tail pinch (contacts in the trailing band) with a lip-pivot lift-and-slide path, then one bench trial. A regression in the insertion bench (grip drops during the raise stage in the latest runs) is being bisected first. **No limitation claim** is made for part1/D01 until that route is tried.
+
+### Pick side for the other families (read-only survey of this file)
+
+Each family is currently blocked at one end: part1 picks reliably (gate 1) but is not yet placed; part2 has no full extraction (0/32 full draws; about 0.87 m pull needed; the near-CoM regrasp is 11/20 with a floating hand; the pick path caps pulls at 0.54 m and gives the long pull to part1 only); part3 needs 123–162 N of squeeze against about 78 N available.
+
+### Loaded carry (dev/carry, head 4c43db18; default path bit-identical to main 1fecadb6 on S15 s7, 17,987 ticks)
+
+- Dock inside the window again on S13 s7 (p75: x −0.512, y +0.097, yaw +0.3°) and in the dock-estimate runs p83/p84/p87.
+- **In-hand drift is not reduced** by grip squeeze (0.3: 36–37 mm; 0.6: 39–40 mm and finger saturation), a lower turn rate (turn timeouts) or a slower step-back (timeouts). A 30 s stand in the carry posture fell after about 2 s (p88); whether that is the stand primitive or balance is being checked with an unloaded control.
+- **Dock in-hand re-estimate (opt-in `inhand_dock`, one wrist frame after docking):** built; the estimator refuses the dock view (inlier fraction about 0.14, also when initialised at the true pose), so no estimate error is measured yet.
+- **Loaded lateral motion is not realised:** commanded −0.10…−0.12 m/s, realised −0.02…+0.01 m/s (S15 s9). A turn–walk–turn correction is being built.
+
+### Unloaded navigation (dev/nav3; flag-off traces identical to the baseline on seeds 7000 and 7008)
+
+Single-seed results with flags on: the closed-loop start correction completes 7016, 3405 and 3364 (3303 still fails: the y estimate does not converge); the brake hold completes 7000 (3322 still stops in the S13 corridor); 7009 still times out in a turn (the robot does not rotate under −0.19…−0.27 rad/s at a 0.06 rad residual). A command-response step test, a turn fix and a pre-registered 40-seed panel (7200–7239) are next.
