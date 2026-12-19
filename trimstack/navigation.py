@@ -339,6 +339,8 @@ class DestApproach(Approach):
     range_tol = 0.05            # range bound of the window gate (m); TRIM_DOCK_ACCEPT_TIGHT sets 0.02
     retry_ex_m = .03            # retry servo: forward and done bound on the range error (m); tight acceptance sets 0.015
     retry_yaw_rad = .04         # retry servo: yaw correction threshold (rad); tight acceptance sets 0.02
+    STEER = False               # TRIM_DOCK_STEER: heading pure pursuit on the approach walk (experiment, default off)
+    steer_target = None         # logging: target heading of the steering law (rad), None when not steering
     MAX_RETRIES = 0
     RETRY_TIMEOUT_S = 4.0
     retry_stage = False
@@ -533,6 +535,7 @@ class DestApproach(Approach):
         d, job = self.d, self.job
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
+        self.steer_target = None   # logging: set again only on a STEER walk tick
         self.gate_yaw = float(yaw)   # logging only: the yaw the window gate and the settle use this tick (dest log field 12)
         twist = np.zeros(3)
         clock_out = self.PULSE and self.retry_stage and self.t - self.retry_t0 > self.PULSE_TIMEOUT_S
@@ -594,8 +597,20 @@ class DestApproach(Approach):
                 else:
                     vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
                 vy = np.clip(self.LAT_GAIN * (self.goal[1] - self.y), -self.LAT_CLIP, self.LAT_CLIP)
-                twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw),
-                                  np.clip(-1.2 * yaw, -.32, .32)])
+                wz = np.clip(-1.2 * yaw, -.32, .32)
+                if self.STEER:
+                    # TRIM_DOCK_STEER (experiment, default off): the sidestep is not realised by the walk, so steer the heading
+                    # at a look-ahead point on the lateral-corrected goal line, pure pursuit as in _pp_twist. The target heading
+                    # blends to 0 over the 0.3 m before the brake point, so the walk arrives square (yaw 0 at the brake).
+                    # The command is body frame (forward along the body, yaw steering), as in _pp_twist: a rack-frame
+                    # rotation would cancel the sideways motion the heading produces.
+                    ex_rem = float(self.range + self.goal[0])
+                    blend = float(np.clip((ex_rem - self.brake_lead) / .3, 0., 1.))
+                    self.steer_target = blend * float(np.arctan2(self.goal[1] - self.y, self.PP_LOOK_M))
+                    wz = float(np.clip(self.PP_KP * (self.steer_target - yaw), -self.PP_WMAX, self.PP_WMAX))
+                    twist = np.array([vx, 0., wz])
+                else:
+                    twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
         elif self.halt is not None:
             twist = self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
         self.last_twist = twist

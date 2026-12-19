@@ -236,6 +236,8 @@ class TransferMission(NavMission):
             # the retry path, at most 2 attempts. Trigger is the lateral error above TWF_MIN_M (3 cm), from policy estimates only.
             self.dest.TWF = True
             self.dest.MAX_RETRIES = 2
+        if DOCK_STEER:
+            self.dest.STEER = True   # policy estimates only; the target heading blends to 0 over the last 0.3 m
         return ev
 
     def _dest_done(self, joints):
@@ -270,6 +272,7 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 DOCK_ACCEPT_TIGHT = os.environ.get('TRIM_DOCK_ACCEPT_TIGHT', '0') == '1'
 TIGHT_LAT_M, TIGHT_YAW_DEG, TIGHT_RANGE_M = 0.02, 1.5, 0.02
 DOCK_REAPPROACH = os.environ.get('TRIM_DOCK_REAPPROACH', '0') == '1'   # lateral re-approach on the dock retry path (default off)
+DOCK_STEER = os.environ.get('TRIM_DOCK_STEER', '0') == '1'   # heading pure pursuit on the approach walk (experiment, default off)
 # In-hand drift experiments (default off, unchanged when unset). TRIM_CARRY_SQUEEZE=s overdrives the finger targets
 # past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
@@ -806,7 +809,8 @@ class Carry:
                                   getattr(dest, 'reason', None), round(float(getattr(self.nav.skill, 'yaw_u', 0.)), 4),
                                   round(float(dest.bias), 5),   # 11th field: rack-front fit heading (evaluation log; the accepted fit's bias)
                                   None if getattr(dest, 'gate_yaw', None) is None else round(float(dest.gate_yaw), 5),   # 12th: window-gate yaw (None before the first walk tick)
-                                  round(float(getattr(self.nav.skill, 'heading', 0.)), 5)])  # 13th: skill heading (frozen at approach start if not updated)
+                                  round(float(getattr(self.nav.skill, 'heading', 0.)), 5),  # 13th: skill heading (frozen at approach start if not updated)
+                                  None if getattr(dest, 'steer_target', None) is None else round(float(dest.steer_target), 5)])  # 14th: steering target heading (STEER only)
             if int(round(obs.t * 1000)) % 5000 == 0 and os.environ.get('TRIM_DEST_LOG'):
                 # Periodic flush (logging only, TRIM_DEST_LOG set): a run cut by the trial clock still leaves its approach log.
                 with open(os.environ['TRIM_DEST_LOG'], 'w') as f:
