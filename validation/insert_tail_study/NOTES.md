@@ -74,3 +74,28 @@ Tools: tools/insert_study/ (see each file docstring). Data: this folder (JSON/JS
   below the tail in that study, so the palm-under contact is not made.
 - E: other part families and slots are not run.
 - Per-slot torso/base requirement (D02-D06, the shifted stop fails IK at its first step): unchanged.
+
+## B3 closed-loop end-face push (robot-free, stand-in pose input)
+
+Probe commands only (mocap position); pose input = sim state + bias 0 (stand-in). Stages: push1 to -20 mm, finish to +6 mm. Stall = 1 s without tail progress.
+
+| variant | stall tail (mm) | final tail | pad x | elev deg | lowest mm | stable | pads over floor | partner mm |
+|---|---|---|---|---|---|---|---|---|
+| com_v20 | -74.7 | -74.2 | -24.4 | 38.4 | -143.5 | F | F | 17.3 |
+| com_v10 | -74.4 | -73.7 | -24.5 | 38.0 | -142.3 | F | F | - |
+| low_v20 | -66.1 | -67.4 | -10.5 | 43.3 | -67.3 | F | F | 1.0 |
+| low_v10 | -63.1/-65.7 | -67.1 | -11.3 | 42.5 | -69.1 | F | F | - |
+| high_v20 | -57.0 | -57.0 | +29.3 | 58.5 | -125.1 | T | T | 11.6 |
+| high_v10 | -56.9 | -56.9 | +29.4 | 58.6 | -125.2 | T | T | - |
+
+Best variant (high contact, 10 mm/s), 3 seeds (closed_loop/B3_high_v10_s0/s1/s2.json; s2 also in out37):
+- s0: stall -56.91 / final tail -56.95, pad +29.29, elev 58.53, lowest -125.25, stable T, pads T, partner 12.92
+- s1: final tail -56.96, pad +29.37, elev 58.53, lowest -124.88, stable T, pads T, partner 10.40
+- s2: final tail -56.88, pad +29.41, elev 58.58, lowest -125.52, stable T, pads T, partner 13.76
+- push1 (-20) not reached in any seed; the 6 mm finish push does not complete (stall at -56.9 in all three).
+- Elev 58.5 deg is a tipped, non-rest state; the pads-over-floor and stable flags are true for this tipped state only.
+
+Reading: pushing along the inclined tail axis (which carries a +z component) lifts and tips the part; the stall
+occurs at -57 to -75 mm in every variant. No variant reaches -20 mm.
+
+Not done: fingertip (non-sphere) IK check along the B3 path with rack clearance >=5 mm.

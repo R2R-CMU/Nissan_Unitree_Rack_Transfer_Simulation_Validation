@@ -1,0 +1,241 @@
+{
+ "label": "B3_com_v20",
+ "contact": "com",
+ "speed_mm_s": 20.0,
+ "offset_mm": 3.0,
+ "seed": -1,
+ "pose_input": "simulator state + constant bias 0 (STAND-IN for the wrist-camera estimate)",
+ "release_x_mm": -90.0,
+ "trace": [
+  {
+   "t": 1.0,
+   "stage": "settled",
+   "tail_x_mm": -104.46,
+   "pad_x_mm": -76.47,
+   "lowest_mm": -136.64,
+   "elev_deg": 17.65,
+   "probe_contacts": 0,
+   "probe_mm": [
+    -600.0,
+    -247.5,
+    1117.2
+   ]
+  },
+  {
+   "t": 6.14,
+   "stage": "push1",
+   "tail_x_mm": -106.45,
+   "pad_x_mm": -79.28,
+   "lowest_mm": -132.38,
+   "elev_deg": 16.6,
+   "probe_contacts": 0,
+   "probe_mm": [
+    -121.0,
+    -210.6,
+    939.0
+   ]
+  },
+  {
+   "t": 6.64,
+   "stage": "push1",
+   "tail_x_mm": -101.05,
+   "pad_x_mm": -74.2,
+   "lowest_mm": -135.75,
+   "elev_deg": 17.42,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -112.1,
+    -209.2,
+    934.7
+   ]
+  },
+  {
+   "t": 7.14,
+   "stage": "push1",
+   "tail_x_mm": -94.35,
+   "pad_x_mm": -65.17,
+   "lowest_mm": -138.49,
+   "elev_deg": 21.31,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -104.1,
+    -206.9,
+    929.2
+   ]
+  },
+  {
+   "t": 7.64,
+   "stage": "push1",
+   "tail_x_mm": -89.45,
+   "pad_x_mm": -55.34,
+   "lowest_mm": -140.64,
+   "elev_deg": 25.11,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -95.9,
+    -205.1,
+    923.9
+   ]
+  },
+  {
+   "t": 8.14,
+   "stage": "push1",
+   "tail_x_mm": -84.39,
+   "pad_x_mm": -47.26,
+   "lowest_mm": -142.29,
+   "elev_deg": 28.97,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -87.4,
+    -203.2,
+    918.9
+   ]
+  },
+  {
+   "t": 8.66,
+   "stage": "push1",
+   "tail_x_mm": -78.87,
+   "pad_x_mm": -37.09,
+   "lowest_mm": -143.77,
+   "elev_deg": 33.04,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -78.3,
+    -201.2,
+    914.3
+   ]
+  },
+  {
+   "t": 9.18,
+   "stage": "push1",
+   "tail_x_mm": -75.47,
+   "pad_x_mm": -26.29,
+   "lowest_mm": -144.52,
+   "elev_deg": 37.14,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -68.9,
+    -199.3,
+    910.2
+   ]
+  },
+  {
+   "t": 9.7,
+   "stage": "push1",
+   "tail_x_mm": -75.25,
+   "pad_x_mm": -25.76,
+   "lowest_mm": -144.43,
+   "elev_deg": 37.36,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -63.2,
+    -198.5,
+    907.9
+   ]
+  },
+  {
+   "t": 10.2,
+   "stage": "push1_end",
+   "tail_x_mm": -75.07,
+   "pad_x_mm": -25.46,
+   "lowest_mm": -144.27,
+   "elev_deg": 37.53,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -63.1,
+    -198.9,
+    907.9
+   ]
+  },
+  {
+   "t": 10.22,
+   "stage": "finish",
+   "tail_x_mm": -75.06,
+   "pad_x_mm": -25.45,
+   "lowest_mm": -144.26,
+   "elev_deg": 37.54,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -63.1,
+    -198.9,
+    907.9
+   ]
+  },
+  {
+   "t": 10.74,
+   "stage": "finish",
+   "tail_x_mm": -74.87,
+   "pad_x_mm": -25.14,
+   "lowest_mm": -144.08,
+   "elev_deg": 37.72,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -62.9,
+    -199.3,
+    907.9
+   ]
+  },
+  {
+   "t": 11.22,
+   "stage": "finish_end",
+   "tail_x_mm": -74.68,
+   "pad_x_mm": -25.19,
+   "lowest_mm": -143.91,
+   "elev_deg": 37.89,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -62.8,
+    -199.7,
+    907.9
+   ]
+  },
+  {
+   "t": 12.72,
+   "stage": "hold_end",
+   "tail_x_mm": -74.19,
+   "pad_x_mm": -24.36,
+   "lowest_mm": -143.45,
+   "elev_deg": 38.35,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -62.8,
+    -199.7,
+    907.9
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "push1",
+   "target_mm": -20.0,
+   "reached": false,
+   "stalled": true,
+   "t_end_s": 10.2,
+   "tail_x_end_mm": -75.07
+  },
+  {
+   "name": "finish",
+   "target_mm": 6.0,
+   "reached": false,
+   "stalled": true,
+   "t_end_s": 11.22,
+   "tail_x_end_mm": -74.68
+  }
+ ],
+ "place_eval": {
+  "tail_x_mm": -74.19,
+  "pad_x_mm": -24.36,
+  "both_pads_over_floor": false,
+  "lowest_mm": -143.45,
+  "elev_deg": 38.35,
+  "span_mm_last_1p5s": 3.848,
+  "angle_deg_last_1p5s": 1.282,
+  "stable": false,
+  "inside": false,
+  "lean_side": "left (+Y)",
+  "partner_free_width_mm": 17.31,
+  "partner_half_clear": false,
+  "finish_to_plus6": false,
+  "warnings": 0
+ }
+}
