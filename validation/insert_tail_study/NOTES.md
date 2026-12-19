@@ -646,7 +646,7 @@ Solver: tail_slide_path.py --pivot --resolve-clearance 3. Free variables per ste
 - Result: feasible. 81 of 81 steps pass, no infeasible steps. Interior (57 steps, t 0.15 to 0.85) minimum clearance 3.08 mm at t=0.64 to target_divider_D01. 29 steps (t from about 0.64 to 1) use offsets (dy up to +3 mm). The path is unchanged up to step 51.
 - Output: /home/r2r/nissan-dev-IJSMMgIh/pivot_resolve_20261219/pivot_resolve3.json (not committed; scratch).
 
-Run (opp_first, open-extra 0.5, seed none, logging on): fails at step 51, origin error 21.0 mm, same as the nominal path. The re-solve does not change steps 0 to 51, so the clearance change does not touch the failure. The failure is the part-tracking error already decomposed (hinge and other rotation), not the clearance. place_eval not scored.
+Run (opp_first, open-extra 0.5, seed none, logging on): fails at step 51, origin error 21.0 mm, same as the nominal path. The re-solved path is identical to the nominal one up to step 51, so the clearance change was not tested at the failure point ("not tested at the failure point"). The rack contacts at steps 42 to 48 were with the shelf front edge (sim D_shelf1, the allowed support). The part-tracking error already decomposed (hinge and other rotation) is the working explanation; it is not isolated. place_eval not scored.
 
 ## Candidate-screen proposal: moment capacity about all three axes (no runs)
 
@@ -662,3 +662,35 @@ Proposed criterion (planning-side, from the candidate's contacts):
 - Continuity (checked): the largest offset change between consecutive steps is 1.5 mm (one grid step) in y, 0 in trailing-end offset.
 - End pose: the final step needs dy = +1.5 mm off the -20 rest in y to keep 1.5 mm clearance (the nominal end touches the divider at 0 mm). So the re-solved path ends 1.5 mm off the rest. This is a deviation from the release-map rest, not hidden.
 - Reviewer notes applied: --resolve-clearance requires --pivot; grid must be positive; resolve settings recorded in the output. Not changed: the default output now has no new keys unless the flag is set (the resolve key is only added with the flag).
+
+## Moment-capacity screen, rack-feasible candidates (19 Dec; development; cause not isolated)
+
+Tool: tools/insert_study/grip_capacity.py. Per candidate: close the Bench hand (opp_first, open-extra 0.5, seed none, close and hold only), read hand-part contacts, then a linear program per axis (8-facet inner friction cones, per-contact force bound from the Dex3 1.4 N m joint limit through the moment arm, moment s about the axis with the finger net force free; the rack balances it). Capacity = min(max s, -min s). Pure-couple variant (finger net force zero) is reported as a secondary column. Grip check: pad contacts only, per digit >= 3 N (link contacts reported separately, as in the earlier gate).
+Required moment: 17 N (rack force, this run's k42 spike) times the lever from the contact (0, 5.8, -140 mm) to the pinch point (about 66.5 mm) = 1.13 N m.
+
+Results (file: validation/insert_tail_study/close_study/grip_capacity_rack_20261219.json):
+- part1-tail-0-1205-0 (opp index): capacity min(x,y,z) 0.24 N m; grip FAILS (index pad 0 N; index loads through its link, 24.2 N on right_hand_index_1_link).
+- part1-tail-0-807-1 (opp middle): capacity 0.19 N m (x 0.19, y 0.80, z 13.4); grip PASSES (thumb pad 19.6 N, middle pad 17.2 N). Pinch line: 0.24 N m (free net force); pure couple about the pinch line 0.003 N m (the cross-check: near zero only for the pure-couple variant).
+- 1-113-1, 1-1205-0, 1-82-1, 3-82-1: no hand-part contact at the close; capacity 0; grip FAILS.
+- 3-807-0, 4-1205-0: 0.12 N and 0.03 N link or pad forces only; capacity 0; grip FAILS.
+- Ranking by min axis capacity: 0-1205-0 (0.24), 0-807-1 (0.19), then zeros.
+- Pass criteria (capacity >= 1.13 N m AND the 3 N per-digit pad grip): no candidate passes. Per the round rule, no pivot path run with a screened candidate.
+
+Interpretation: the screened pinches carry about 0.2 N m about the part axes, five times below the 1.13 N m the k42 spike needs. The LP is a planning-side bound (per-contact joint-limit force bound, 8 facets). Development label: the capacity numbers depend on the 1.4 N m limit (from NOTES) and the friction model; not isolated.
+
+### Moment-capacity screen, v2 (supersedes the v1 numbers above; development; cause not isolated)
+
+v1 errors found in review: (a) the force bound was per contact, so contacts sharing a finger joint were each credited the full joint torque; (b) the 1.4 N m limit was assumed, but the model's finger actuator ranges exist (Bench.fmax: thumb_0 2.45 N m, the other six 1.4 N m, from trial.xml), so v1 was not the model's limit; (c) the ranking used the net-force-free variant, which can use the rack reaction for free.
+v2 (tools/insert_study/grip_capacity.py): per finger joint torque rows |sum_i J_ij . F_i| <= fmax_j; 8-facet cones; the pure-couple variant (finger net force zero) ranks; the net-force-free variant is an upper bound; grip check on pad contacts (>= 3 N per digit).
+Required moment: 1.13 N m (17 N x 66.5 mm, this run's k42 lever).
+
+Results (validation/insert_tail_study/close_study/grip_capacity_rack_v2_20261219.json):
+- part1-tail-0-807-1 (opp middle): grip PASSES (thumb pad 19.6 N, middle pad 17.2 N). Pure-couple min(x,y,z) 0.007 N m (x 0.007, y 0.007, z 0.022); net-force-free min 0.058 N m (z 12.4, y 0.24). Pinch line: pure couple 0.005 N m (near zero, the cross-check holds for the pure-couple variant); net-force-free 0.073 N m.
+- part1-tail-0-1205-0 (opp index): grip FAILS (index pad 0 N; the index loads through its link). Pure couple 0; net-force-free min 0.20 N m.
+- part1-tail-1-113-1, 1-1205-0, 1-82-1, 3-82-1, 3-807-0, 4-1205-0: no pad grip (0 to 0.03 N on the pads); capacity 0.
+- Ranking (grip first, then pure-couple min): 0-807-1, then the rest. No candidate passes both checks at 1.13 N m (best pure-couple 0.007, best net-force-free 0.20). Per the round rule, no pivot path run with a screened candidate.
+
+Interpretation: the rack-feasible candidates in this list cannot resist the 1.13 N m moment that the k42 spike implies, even with the model's joint limits. The screen is a planning-side static bound; development label, not isolated.
+Note: the earlier file validation/insert_tail_study/close_study/grip_capacity_rack_20261219.json (v1) is not committed; v2 supersedes it.
+- v3 (final, after the second review): the pass flag uses the pure-couple value (passes_moment_pure_couple); the net-force-free value is only an upper bound. The LP records cap-limited or failed solves (lp_flags); none occurred in the v3 run. Ranking unchanged: 0-807-1 first (grip passes), no candidate passes 1.13 N m. Final file: validation/insert_tail_study/close_study/grip_capacity_rack_v3_20261219.json. The v2 file is superseded.
+- Known limits (stated, not isolated): joint-limit reactions, damping, and torsional friction are not in the LP (they can only understate capacity); the net-force-free variant is not a pure grasp bound.
