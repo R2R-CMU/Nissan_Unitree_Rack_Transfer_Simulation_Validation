@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, _quat_wxyz,
-                                   _undo_turn, _rot_y_world, mj_quat_to_mat)
+from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, PUSH_STANDOFF_M, _quat_wxyz,
+                                   _undo_turn, _rot_y_world, mj_quat_to_mat, end_face, pre_contact_target)
 
 ROOT = os.environ.get('TRIM_ROOT')
 
@@ -80,6 +80,31 @@ class TargetGeometry(unittest.TestCase):
         _, o_final = self._planner([-size[0] / 2, -size[1] / 2, -size[2] / 2],
                                    [size[0] / 2, size[1] / 2, size[2] / 2]).targets()
         self.assertAlmostEqual(o_final[0], s13['pos'][0], delta=2e-4)
+
+
+class PushGeometry(unittest.TestCase):
+    """Post-release push geometry from a synthetic box and pose (no model compile, no simulation)."""
+
+    def setUp(self):
+        lo, hi = np.array([-0.2258, -0.0852, -0.0406]), np.array([0.2258, 0.0852, 0.0406])
+        self.verts = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        self.lo = lo
+
+    def test_end_cap_centre_and_normal_under_roll_and_yaw(self):
+        # a leaning part: roll about the long axis (x), then a small yaw about z; the cap stays on the -x end
+        R = Rotation.from_euler('xyz', [0.26, 0., 0.05]).as_matrix()
+        p = np.array([0.11, -0.2475, 1.03])
+        face = end_face(self.verts, p, R)
+        self.assertTrue(np.allclose(face['centre'], p + R @ np.array([self.lo[0], 0., 0.]), atol=1e-9))
+        self.assertTrue(np.allclose(face['normal'], -R @ np.array([1., 0., 0.]), atol=1e-6))
+        self.assertAlmostEqual(face['x_min'], float((self.verts @ R.T + p)[:, 0].min()), delta=1e-12)
+        self.assertEqual(face['n_vertices'], 4)
+
+    def test_pre_contact_target_is_standoff_behind_the_centre(self):
+        face_c = np.array([0.1, -0.2475, 1.12])
+        t = pre_contact_target(face_c)
+        self.assertAlmostEqual(t[0], face_c[0] - PUSH_STANDOFF_M, places=12)
+        self.assertEqual(t[1:].tolist(), face_c[1:].tolist())
 
 
 class Guards(unittest.TestCase):

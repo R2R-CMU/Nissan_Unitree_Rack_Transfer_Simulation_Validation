@@ -14,7 +14,7 @@ import numpy as np, mujoco as mj
 from scipy.spatial.transform import Rotation
 from .engine import scene_for, model
 from .job import ROOT
-from .motion import _layout
+from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .place_eval import score
 
@@ -35,8 +35,11 @@ ARM = slice(29, 36)     # right arm motors in actuator (motor) order
 REF_ROT = np.array([[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]])   # ROT_X_90 (insertion orientation)
 STOP_REPLAN = True       # re-measure at the stop and shift the lower/release reference onto the slot line
 REPLAN_MAX = 2          # re-measure after each raise (the replanned raise slips the part too)
-CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract', 'push posture', 'push',
-                 'retract after push', 'walk posture')   # closed-loop wrist correction (encoders + FK only)
+CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract', 'push posture', 'push approach',
+                 'push', 'retract after push', 'walk posture')   # closed-loop wrist correction (encoders + FK only)
+PUSH_TRACE_TICKS = 100   # evaluator-only trace of the part during the push, every 100 ms
+PUSH_CAP_RAD = .5        # post-release push: arm tracking error rise (rad, policy signal) that stops the push early.
+                         # The default records the rise without stopping; set from the first run's arm_err_excess_max.
 CORR_EVERY = 20          # ticks between corrections (20 ms)
 CORR_MODE = 'pi'          # 'p' proportional (default) or 'pi'
 CORR_KP = 1.0            # proportional gain on the least-squares step (mode 'p')
@@ -224,7 +227,30 @@ class Bench:
                                              wrist_deg=round(float(np.degrees(np.linalg.norm(e_r))), 3),
                                              off_max_rad=round(float(np.abs(self.off).max()), 4)))
 
-    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False):
+    def push_state(self, t):
+        """Evaluator-only trace of the part during the push (truth): trailing-end x, lean roll, yaw, y-span, and the
+        largest x of any vertex under the floor top (an obstacle at the mouth edge shows here)."""
+        a = self.part_adr
+        R = mj_quat_to_mat(self.d.qpos[a + 3:a + 7])
+        W = self.verts @ R.T + self.d.qpos[a:a + 3]
+        euler = Rotation.from_matrix(R @ REF_ROT.T).as_euler('xyz', degrees=True)
+        below = W[W[:, 2] < self.P.floor_z - 1e-3]
+        return dict(t=t, x_end_mm=round(1e3 * float(W[:, 0].min()), 2), roll_deg=round(float(euler[0]), 2),
+                    yaw_deg=round(float(euler[2]), 2), y_span_mm=round(1e3 * float(np.ptp(W[:, 1])), 2),
+                    below_n=int(len(below)),
+                    below_x_max_mm=None if not len(below) else round(1e3 * float(below[:, 0].max()), 2),
+                    z_min_over_floor_mm=round(1e3 * float(W[:, 2].min() - self.P.floor_z), 2))
+
+    def measured_part(self, err_mm):
+        """Stand-in for the post-release part estimate: the bench truth pose plus err_mm (world frame, mm). The planner
+        receives only this pose. Labelled in the output."""
+        a = self.part_adr
+        T = np.eye(4)
+        T[:3, :3] = mj_quat_to_mat(self.d.qpos[a + 3:a + 7])
+        T[:3, 3] = self.d.qpos[a:a + 3] + np.asarray(err_mm, float) * 1e-3
+        return T
+
+    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
         angles, ff = np.asarray(angles, float), np.asarray(ff, float)
@@ -266,7 +292,7 @@ class Bench:
                 arm_err.append(e)
                 if i_tick == TRIG_BASE_TICKS - 1:
                     base = float(np.mean(arm_err))
-                if base is not None and e - base > TRIG_ARM_RAD:
+                if base is not None and e - base > thresh:
                     streak += 1
                     if streak >= TRIG_TICKS:
                         rec['trigger_tick'] = i_tick
@@ -294,6 +320,8 @@ class Bench:
             rec['pairs'] |= c['pairs']
             times.append(float(self.d.time))
             poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
+            if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
+                rec.setdefault('push_trace_evaluator_only', []).append(self.push_state(round(t, 3)))
             rel = self.in_hand()
             if self.ref is None:
                 self.ref = rel
@@ -320,9 +348,18 @@ def dest_slots(root):
     return {k: v for k, v in slots.items() if k.startswith('D')}
 
 
+def trailing_end_x(verts, pose):
+    """Evaluator-only: world x of the part's trailing (-x) end at a free-joint pose (truth), for the push distance."""
+    return float((verts @ mj_quat_to_mat(pose[3:7]).T + pose[:3])[:, 0].min())
+
+
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
-                limp=False):
-    """Warm start, settle and grip check, planned segments, free settle, placement score."""
+                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD):
+    """Warm start, settle and grip check, planned segments, free settle, placement score.
+
+    push_fn(bench) -> segments: post-release push replan, called after the retract (the plan is then re-measured).
+    post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
+    push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth)
     bench.corr_on = bool(corr)
     bench.limp = bool(limp)
@@ -343,13 +380,22 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     last_a = last_f = None
     rel_start, pre_push, settle_hand_ticks = None, None, None
     stop_rep = []
+    push_rep = dict(fail=None, x_before_mm=None, x_after_mm=None)
     while pending:
         name, seconds, angles, ff = pending.pop(0)
         n0 = len(poses)
         if name == 'release':
             rel_start = n0
-        rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower'),
-                        trace=(name in ('lower', 'release')))
+        if name == 'push':
+            push_rep['x_before_mm'] = round(1e3 * trailing_end_x(bench.verts, poses[-1]), 2)     # evaluator only
+        push_trig = name == 'push' and push_fn is not None      # the force cap belongs to the replan only
+        rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower' or push_trig),
+                        trace=(name in ('lower', 'release')),
+                        thresh=(push_cap if push_trig else TRIG_ARM_RAD))
+        if name == 'push':
+            push_rep['x_after_mm'] = round(1e3 * trailing_end_x(bench.verts, poses[-1]), 2)      # evaluator only
+            push_rep['stopped_early_by_cap'] = rec.get('trigger_tick') is not None
+            push_rep['arm_err_excess_max'] = rec.get('arm_err_excess_max')
         if name == 'settle':
             settle_hand_ticks = rec['hand_rack_ticks']
         last_a, last_f = angles[-1], ff[-1]
@@ -392,9 +438,33 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                             lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
                             settle_hand_rack_ticks=settle_hand_ticks)
+            below = wv[wv[:, 2] < planner.floor_z - 1e-3]      # evaluator diagnostic: vertices under the floor top
+            pre_push['below_floor'] = dict(n=int(below.shape[0]),
+                                           x_mm=None if not below.size else [round(1e3 * float(below[:, 0].min()), 1),
+                                                                              round(1e3 * float(below[:, 0].max()), 1)],
+                                           y_mm=None if not below.size else [round(1e3 * float(below[:, 1].min()), 1),
+                                                                              round(1e3 * float(below[:, 1].max()), 1)])
             pre_push['stable'] = all(ok.values())
             if not pre_push['stable']:
                 pending = []     # gate failed: no push, the plan stops here
+        if name == 'retract' and push_fn is not None:
+            # post-release push replan, after the retract: the part pose is re-measured where the retract left it
+            try:
+                pending = push_fn(bench)
+            except Unreachable as exc:
+                push_rep['fail'] = 'push plan: %s' % exc
+                pending = []
+        if name == 'push' and post_fn is not None:
+            # retract and walk planned from the measured posture after the push (early stop or full)
+            try:
+                pending = post_fn(bench)
+            except Unreachable as exc:
+                push_rep['fail'] = 'after push: %s' % exc
+                pending = []
+        if push_rep['fail'] is not None and not pending and (name == 'push' or name == 'retract'):
+            # the free settle must hold where the arm is, not at the planned push end (which would bypass the cap)
+            last_a = bench.d.qpos[7:50][bench.order].copy()
+            last_f = np.zeros_like(last_a)
         if name == 'raise trim' and rest_fn is not None and replans < REPLAN_MAX:
             # closed loop: after each raise, re-measure and plan the rest from the measured posture and in-hand
             # pose. The second re-measure matters: the in-hand pose moves (slips ~8 mm) during the replanned raise.
@@ -416,6 +486,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
+    if push_fn is not None:
+        res['push_replan'] = dict(push_rep, plan=getattr(bench, 'push_plan', None),
+                                  after=getattr(bench, 'push_after', None))
+        if push_rep['fail'] is None and not (res['push_replan']['plan'] or {}).get('gate', {}).get('approach_ok', True):
+            res['push_replan']['fail'] = 'approach clearance gate'
     return res
 
 
@@ -450,6 +525,28 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 release_mode=release_mode)
         rep, grid = dict(planner.report), []
     return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
+
+
+def make_push(planner, cand, err_mm):
+    """Post-release push replan (--push replan). push: after the retract, plan the push from the measured posture and
+    the measured part pose (truth + err_mm, stand-in). post: after the push, plan retract and walk from the measured
+    posture. The stop-replan shift and the correction offset are reset: the new plan is in world coordinates and
+    starts from the encoders."""
+    def push(bench):
+        bench.shift = None
+        bench.off[:] = 0.
+        segs, rep = planner.plan_push_from(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand)
+        bench.push_plan = rep
+        bench.push_fing = np.asarray(rep['fingers'], float)
+        return segs
+
+    def post(bench):
+        bench.off[:] = 0.
+        segs, rep = planner.plan_after_push(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand,
+                                            bench.push_fing)
+        bench.push_after = rep
+        return segs
+    return push, post
 
 
 def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, z_c=1.1232, place=False,
@@ -502,12 +599,25 @@ def main(argv=None):
     ap.add_argument('--correct', action='store_true', help='closed-loop wrist correction on align, insert, lower')
     ap.add_argument('--release', default='open', choices=['open', 'limp'], help='place mode release: open or limp')
     ap.add_argument('--lean', action='store_true', help='place mode: part rests on the lean (-y) slot wall')
+    ap.add_argument('--push', default='old', choices=['old', 'replan'],
+                    help='replan: after the release, settle and retract, plan the push from the measured part pose '
+                         '(replaces the old push; needs --place and no --dy)')
+    ap.add_argument('--push-cap-rad', type=float, default=PUSH_CAP_RAD,
+                    help='push force cap: right-arm tracking-error rise (rad) that stops the push early')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
-    if a.place and a.dy is None:
+    if a.place and a.dy is None and a.push == 'old':
         ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
+    if a.push == 'replan':
+        if not a.place:
+            ap.error('--push replan needs --place (release and settle come first)')
+        if a.release == 'limp':
+            ap.error('--push replan needs the open release (fingers are passive after limp)')
+        if a.dy is not None:
+            ap.error('--push replan replaces the old push: drop --dy')
+        a.mode = 'insert'      # plan to the stop, release and settle; the push is planned after the retract
     root = ROOT
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                     a.squeeze, a.raise_order, a.mode, a.zc, a.place,
@@ -518,8 +628,12 @@ def main(argv=None):
                                                   a.open_order, a.lean,
                                                   a.release)
             if a.replan else None)
+    push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
-                      corr=a.correct, limp=(a.release == 'limp'))
+                      corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
+                      push_cap=a.push_cap_rad)
+    res['push'] = a.push
+    res['push_cap_rad'] = a.push_cap_rad
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
     res['z_c'] = a.zc
     res['place'] = a.place

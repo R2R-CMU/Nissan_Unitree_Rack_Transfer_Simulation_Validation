@@ -56,6 +56,23 @@ SETTLE_S = .5                   # place: settle after release, before any push
 PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >= 29.9 mm)
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
+X_AXIS = np.array([1., 0., 0.])
+# post-release push replan (plan_push_from): all distances in metres, speeds in m/s
+PUSH_STANDOFF_M = .030          # the leading hand point stands this far behind the trailing end-face centre (-x)
+PUSH_CLEAR_MM = 10.             # hand-to-rack and hand-to-part clearance on the approach and the retract
+PUSH_SETBACK_M = SETBACK_M      # the trailing end finishes this far inside the mouth ...
+PUSH_OVERTRAVEL_M = .002        # ... and is driven this much further (overtravel)
+PUSH_SPEED_M_S = .020           # peak wrist speed on the push, approach and retract (smoothstep peak = 1.5 x mean)
+PUSH_DS_M = .002                # push waypoint spacing
+APPROACH_DS_M = .003            # approach waypoint spacing
+PUSH_PITCHES_DEG = tuple(float(p) for p in range(-60, 61, 15))   # palm: wrist pitch about world y, searched
+PUSH_EXT_M = (0., .01, .02, .03, .04, .05, .06)   # approach: extra back-off (-x) before the lateral move
+PUSH_AWAY_M = .05               # retract after the push: 50 mm in -x
+PUSH_AWAY_MAX_M = .10           # the retract is lengthened in 10 mm steps up to this while the hand is too close
+PUSH_FACE_TOL_M = .0015         # end-face vertices: within this of the minimum body-x (the -x cap)
+PUSH_QUERY_M = .2               # closest-point query range for the hand-to-part geometry
+PUSH_LEAD_M = .005              # hand points within this of the frontmost hand x form the leading surface
+PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
 
 
 def _cad(root, part_id):
@@ -114,6 +131,46 @@ def _quat_wxyz(R):
     return np.array([w, x, y, z])
 
 
+def end_face(verts, p, R):
+    """Trailing (-x) end cap of a part at world pose (p, R).
+
+    verts: (N, 3) part vertices in the part body frame (CAD frame; the long axis is body x). The cap is the set of
+    vertices within PUSH_FACE_TOL_M of the minimum body x, so it is found in the part frame and stays correct under
+    the roll and yaw of a leaning part. Returns the cap centre (world), its outward normal (world, toward -x), and
+    x_min: the minimum world x over all vertices (the trailing end that place_eval scores as the setback)."""
+    V = np.asarray(verts, float)
+    p, R = np.asarray(p, float), np.asarray(R, float)
+    cap = V[V[:, 0] <= V[:, 0].min() + PUSH_FACE_TOL_M]
+    c_body = cap.mean(axis=0)
+    if len(cap) >= 3:
+        n_body = np.linalg.svd(cap - c_body)[2][-1]        # least-variance direction of the cap footprint
+    else:
+        n_body = np.array([-1., 0., 0.])
+    n_w = R @ n_body
+    n_w = n_w / np.linalg.norm(n_w)
+    if n_w[0] > 0:
+        n_w = -n_w
+    W = V @ R.T + p
+    return dict(centre=R @ c_body + p, normal=n_w, x_min=float(W[:, 0].min()), n_vertices=int(len(cap)))
+
+
+def pre_contact_target(face_centre, standoff=PUSH_STANDOFF_M):
+    """Point the leading hand point must reach: `standoff` behind (-x) the end-face centre, at its y and z."""
+    return np.asarray(face_centre, float) - np.array([standoff, 0., 0.])
+
+
+def _steps(length):
+    """Number of approach waypoints for a leg of this length (m), at APPROACH_DS_M spacing, at least the two ends."""
+    return max(2, int(np.ceil(float(length) / APPROACH_DS_M)) + 1)
+
+
+def _lerp_poses(p_a, R_a, p_b, R_b, n):
+    """n wrist poses from (p_a, R_a) to (p_b, R_b): linear position, slerp rotation."""
+    sl = Slerp([0., 1.], Rotation.from_matrix([R_a, R_b]))
+    return [((1. - u) * np.asarray(p_a, float) + u * np.asarray(p_b, float), sl(u).as_matrix())
+            for u in np.linspace(0., 1., n)]
+
+
 class InsertPlanner:
     """Plan one insertion from an estimated dock base and an estimated in-hand transform.
 
@@ -141,6 +198,7 @@ class InsertPlanner:
         self.torso_align = None if torso_align is None else np.asarray(torso_align, float)
         self.torso_end = None if torso_end is None else np.asarray(torso_end, float)
         self.m, self.lo, self.hi, self.part = _insert_model(self.root, part_id)
+        self.hull_V = _cad(self.root, part_id)[0]     # CAD hull vertices in the part body frame (the mesh in the model)
         if np.abs(self.lo + self.hi).max() > 1e-3:
             raise ValueError('CAD origin is not at the bounding-box centre')
         self.mass = float(self.part['mass_kg'])
@@ -661,6 +719,334 @@ class InsertPlanner:
             raise Unreachable('no push offset is feasible')
         self.report = best[2]
         return best[1], best[2], grid
+
+    # ---- post-release push replan (plan_push_from / plan_after_push) ------------------------
+    def _place_part(self, pose):
+        """Put the part geom at world pose (p, R) in the planning copy (the origin is p, as in the model)."""
+        d = self.arm.d
+        p, Rb = pose
+        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
+        d.geom_xpos[self.part_geom] = p + Rb @ self.m.geom_pos[self.part_geom]
+        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
+
+    def _hand_closest(self, q, pose):
+        """Closest hand geom to the part at world pose: (distance m, hand point, part point), world frame."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        self._place_part(pose)
+        best = None
+        for g in self.hand_geoms:
+            ft = np.zeros(6)
+            dist = mj.mj_geomDistance(self.m, d, g, self.part_geom, PUSH_QUERY_M, ft)
+            if best is None or dist < best[0]:
+                best = (float(dist), ft[:3].copy(), ft[3:].copy())
+        return best
+
+    def _hand_points(self, q):
+        """World points of the hand collision geoms at posture q: mesh vertices, or a bounding cube for primitives."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        out = []
+        for g in self.hand_geoms:
+            R, p = d.geom_xmat[g].reshape(3, 3), d.geom_xpos[g]
+            if self.m.geom_type[g] == mj.mjtGeom.mjGEOM_MESH:
+                mid = self.m.geom_dataid[g]
+                adr, n = self.m.mesh_vertadr[mid], self.m.mesh_vertnum[mid]
+                V = self.m.mesh_vert[adr:adr + n].astype(float)
+            else:
+                s = float(np.max(self.m.geom_size[g]))
+                V = np.array([[sx, sy, sz] for sx in (-s, s) for sy in (-s, s) for sz in (-s, s)])
+            out.append(V @ R.T + p)
+        return np.vstack(out)
+
+    def _leading_flatness(self, q):
+        """Flatness of the hand's leading surface, from the hand geometry (not the part): the hand points within
+        PUSH_LEAD_MM of the frontmost x are spread over a plane x = const; the spread of their y-z footprint (mm,
+        sqrt of the determinant of the covariance) is large for a broad flat face and small for a fist's knuckles.
+        Returns (flatness mm, number of leading points)."""
+        P = self._hand_points(q)
+        S = P[P[:, 0] >= P[:, 0].max() - PUSH_LEAD_M]
+        if len(S) < 3:
+            return 0., int(len(S))
+        cov = np.cov((S[:, 1:] * 1e3).T)
+        return float(np.sqrt(max(float(np.linalg.det(cov)), 0.))), int(len(S))
+
+    def part_rack_detail(self, q, pose):
+        """Planning-copy diagnostic: the nearest rack geom to the part at pose (name, distance in mm)."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        self._place_part(pose)
+        best = None
+        for g in self.rack_geoms:
+            dist = mj.mj_geomDistance(self.m, d, self.part_geom, g, PUSH_QUERY_M, np.zeros(6))
+            if best is None or dist < best[0]:
+                best = (float(dist), self.m.geom(g).name)
+        return dict(geom=best[1], dist_mm=round(1e3 * best[0], 2))
+
+    def _push_shift(self, q, pose, dx_prev):
+        """Part shift along +x: the smallest dx >= dx_prev at which no hand geom penetrates the part (the leading hand
+        geom pushes it). The part never moves backward."""
+        p0, R0 = pose
+
+        def clear(dx):
+            return self._part_dist(q, (p0 + np.array([dx, 0., 0.]), R0), self.hand_geoms) >= 0.
+        if clear(dx_prev):
+            return dx_prev
+        lo, hi = dx_prev, dx_prev + PUSH_MAX_M
+        if not clear(hi):
+            raise Unreachable('push: hand cannot clear the part within %.2f m' % PUSH_MAX_M)
+        for _ in range(30):
+            mid = .5 * (lo + hi)
+            if clear(mid):
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    def _hand_clearance(self, qs, pose):
+        """Minimum hand-to-rack and hand-to-part clearance (mm) over a posture path, part at pose (p, R)."""
+        rack = min(1e3 * self._hand_rack(q) for q in qs)
+        part = min(1e3 * self._hand_part(q, pose) for q in qs)
+        return rack, part
+
+    def _pre_contact(self, q0, fingers, pitch_deg, R_w0, p_w0, pose, target, face):
+        """Pre-contact wrist pose for one hand shape (fingers, wrist pitch about world y). The shape's closest hand point
+        to the part is driven to `target` (PUSH_STANDOFF_M behind the trailing end-face centre); the surface normal from
+        the hand to the part is scored against +x (1.0 = a flat face presented squarely to the part)."""
+        R_w = _rot_y_world(np.radians(pitch_deg)) @ R_w0
+        q = q0.copy()
+        q[-7:] = fingers
+        p_w = np.asarray(p_w0, float).copy()
+        for _ in range(8):
+            q = self._solve_near(q, p_w, R_w)
+            _, h, _ = self._hand_closest(q, pose)
+            p_w = p_w + (target - h)
+        q = self._solve_near(q, p_w, R_w)
+        dist, h, pt = self._hand_closest(q, pose)
+        miss = float(np.linalg.norm(target - h))
+        if miss > PUSH_LOCK_TOL_M:
+            raise Unreachable('pre-contact point misses its target by %.1f mm' % (1e3 * miss))
+        if abs(dist - PUSH_STANDOFF_M) > 3e-3:
+            raise Unreachable('pre-contact clearance %.1f mm, not %.0f mm' % (1e3 * dist, 1e3 * PUSH_STANDOFF_M))
+        if pt[0] > face['centre'][0] + 5e-3:
+            raise Unreachable('nearest part point is not on the trailing end')
+        u = (pt - h) / max(dist, 1e-9)
+        flat, n_lead = self._leading_flatness(q)
+        return dict(score=round(flat, 3), q=q, p_w=p_w, R_w=R_w, fingers=np.asarray(fingers, float),
+                    dist_mm=round(1e3 * dist, 2), lead_points=n_lead, normal_hand_to_part=np.round(u, 3).tolist())
+
+    def _approach(self, q0, opt, pose):
+        """Approach to the pre-contact pose from the measured posture: back off in -x by ext (the smallest that clears),
+        move laterally at that x to the pre-contact y and z (the shape reorients on this leg), then straight +x. Every
+        waypoint keeps PUSH_CLEAR_MM to the rack and to the part. Raises Unreachable."""
+        p_w0, R_w0 = self._fk(q0)
+        p_B, R_B = opt['p_w'], opt['R_w']
+        qf = np.asarray(q0, float).copy()
+        qf[-7:] = opt['fingers']
+        last = 'no back-off reaches the pre-contact pose'
+        for ext in PUSH_EXT_M:
+            p_A = p_w0 - ext * X_AXIS
+            if p_A[0] > p_B[0] - .01:
+                continue
+            p_A1 = np.array([p_A[0], p_B[1], p_B[2]])
+            legs = []
+            if ext > 0:
+                legs.append(_lerp_poses(p_w0, R_w0, p_A, R_w0, _steps(ext)))
+            legs.append(_lerp_poses(p_A, R_w0, p_A1, R_B, _steps(np.linalg.norm(p_A1 - p_A))))
+            legs.append(_lerp_poses(p_A1, R_B, p_B, R_B, _steps(np.linalg.norm(p_B - p_A1))))
+            poses = [pz for leg in legs for pz in leg]
+            length = float(sum(np.linalg.norm(b[0] - a[0]) for a, b in zip(poses[:-1], poses[1:])))
+            try:
+                qs = self._ik_track(qf, poses)
+            except Unreachable as exc:
+                last = str(exc)
+                continue
+            rack, part = self._hand_clearance(qs, pose)
+            if rack < PUSH_CLEAR_MM or part < PUSH_CLEAR_MM:
+                last = 'ext %.0f mm: clearance rack %.1f mm, part %.1f mm' % (1e3 * ext, rack, part)
+                continue
+            return dict(qs=qs, ext_mm=round(1e3 * ext, 1), rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
+                        length_m=round(length, 4))
+        raise Unreachable('approach: ' + last)
+
+    def _push(self, opt, pose, face):
+        """Contact-driven push: the wrist moves +x from the pre-contact pose. The part shifts by the smallest amount no
+        hand geom penetrates, never backward, until its trailing end reaches setback + overtravel (measured on the
+        part's own end, as place_eval scores it). Raises Unreachable if the wrist runs out of travel first."""
+        target_end = self.mouth_x + PUSH_SETBACK_M + PUSH_OVERTRAVEL_M
+        s_max = PUSH_STANDOFF_M + (target_end - face['x_min']) + .03
+        q, dx, s = np.asarray(opt['q'], float).copy(), 0., 0.
+        qs, dxs = [q.copy()], [0.]
+        while True:
+            s += PUSH_DS_M
+            if s > s_max:
+                raise Unreachable('push: trailing end stops at %.1f mm, target %.1f mm'
+                                  % (1e3 * (face['x_min'] + dx), 1e3 * target_end))
+            q_new = self._solve_near(q, opt['p_w'] + s * X_AXIS, opt['R_w'])
+            if np.abs(q_new[36:43] - q[36:43]).max() > .28:
+                raise Unreachable('push: discontinuous posture at wrist travel %.3f m' % s)
+            q = q_new
+            dx = self._push_shift(q, pose, dx)
+            qs.append(q.copy())
+            dxs.append(dx)
+            if face['x_min'] + dx >= target_end:
+                break
+        return dict(qs=qs, dxs=dxs, travel_m=round(s, 4), end_mm=round(1e3 * (face['x_min'] + dx), 2))
+
+    def _walk(self, last_q, fingers):
+        """Walk posture from the last posture: the largest WALK_DROPS_M drop the arm reaches (orientation kept)."""
+        p_now, R_now = self._fk(last_q)
+        for drop in WALK_DROPS_M:
+            goal = p_now + np.array([0., 0., -drop])
+            try:
+                qw = self._ik_track(last_q, [(p_now + (goal - p_now) * u, R_now) for u in np.linspace(0., 1., N_MOVE)])
+            except Unreachable:
+                continue
+            for q in qw:
+                q[-7:] = fingers
+            return qw, drop
+        raise Unreachable('walk posture: no reachable drop')
+
+    def _bank_rows(self, stages):
+        """Arm feedforward and clearance rows for [(name, seconds, qs, released)]. The part lies on the floor in these
+        stages (no part weight in the arm); released is a list of (p, R) part poses, one per posture."""
+        out, rows = [], []
+        for name, seconds, qs, released in stages:
+            angles, ff = self.arm.bank(np.asarray(qs), [0.] * len(qs), [None] * len(qs))
+            out.append((name, seconds, angles, ff))
+            rows.append(self._stage_row(name, qs, ff, 'free', released=released))
+        return out, rows
+
+    def plan_push_from(self, q_now, T_part, candidate):
+        """Post-release push replan from a measured part pose (T_part: 4x4 world pose of the part origin and rotation).
+
+        Segments (name, seconds, angles, ff): push posture (fingers to the chosen shape), push approach (back off, lateral,
+        then +x to the pre-contact pose), push (contact-driven, peak PUSH_SPEED_M_S). The retract and the walk come from
+        plan_after_push, planned from the measured posture after this push ends, early or not.
+
+        Hand shape, chosen in the planning copy: the fist (library close posture, wrist as is) against the palm (fingers
+        open, wrist pitch searched). Each is scored by the flatness of the hand's own leading surface (_leading_flatness,
+        from the hand geometry); the flattest is tried first, and the approach must clear the rack and the part.
+        The trailing end is the -x end cap of the CAD (a small tab; the cap centre is off the part's mid-height).
+        Raises Unreachable. T_part is the caller's estimate: no truth here."""
+        T = np.asarray(T_part, float)
+        pose = (T[:3, 3].copy(), T[:3, :3].copy())
+        face = end_face(self.hull_V, *pose)
+        opened = self.arm.fingers_q(candidate['open'])
+        shut = self.closed_posture(candidate)
+        q0 = np.asarray(q_now, float).copy()
+        q0[:7] = self.base
+        q0[-7:] = opened
+        p_w0, R_w0 = self._fk(q0)
+        near = self.part_rack_detail(q0, pose)
+        if near['dist_mm'] < 0:
+            # fail closed: the planning copy already overlaps the rack at the measured pose, so no push is planned
+            raise Unreachable('measured part pose overlaps the rack (%s, %.1f mm, planning copy)'
+                              % (near['geom'], near['dist_mm']))
+        target = pre_contact_target(face['centre'])
+        table, opts = [], []
+        for shape, fingers, pitches in (('fist', shut, (0.,)), ('palm', opened, PUSH_PITCHES_DEG)):
+            for pitch in pitches:
+                try:
+                    o = self._pre_contact(q0, fingers, pitch, R_w0, p_w0, pose, target, face)
+                except Unreachable as exc:
+                    table.append(dict(shape=shape, pitch_deg=pitch, failure=str(exc)))
+                    continue
+                o.update(shape=shape, pitch_deg=pitch)
+                opts.append(o)
+                table.append(dict(shape=shape, pitch_deg=pitch, flatness_mm=o['score'], lead_points=o['lead_points'],
+                                  dist_mm=o['dist_mm'], normal_hand_to_part=o['normal_hand_to_part']))
+        chosen, approach_fail = None, []
+        for o in sorted(opts, key=lambda o: -o['score']):     # flattest first
+            try:
+                ap = self._approach(q0, o, pose)
+            except Unreachable as exc:
+                approach_fail.append(dict(shape=o['shape'], pitch_deg=o['pitch_deg'], failure=str(exc)))
+                continue
+            chosen = (o, ap)
+            break
+        if chosen is None:
+            raise Unreachable('no hand shape reaches the pre-contact pose clear of the rack and part')
+        o, ap = chosen
+        pu = self._push(o, pose, face)
+        fing = o['fingers']
+        pp = []
+        for u in np.linspace(0., 1., N_HOLD):
+            q = q0.copy()
+            q[-7:] = opened + (fing - opened) * u
+            pp.append(q)
+        qa = [q.copy() for q in ap['qs']]
+        for q in qa:
+            q[-7:] = fing
+        qp = [q.copy() for q in pu['qs']]
+        for q in qp:
+            q[-7:] = fing
+        stages = [
+            ('push posture', RELEASE_S, pp, [pose] * len(pp)),
+            ('push approach', max(RELEASE_S, 1.5 * ap['length_m'] / PUSH_SPEED_M_S), qa, [pose] * len(qa)),
+            ('push', 1.5 * pu['travel_m'] / PUSH_SPEED_M_S, qp,
+             [(pose[0] + dx * X_AXIS, pose[1]) for dx in pu['dxs']]),
+        ]
+        out, rows = self._bank_rows(stages)
+        by = {r['stage']: r for r in rows}
+        gate = dict(approach_ok=min(by['push posture']['hand_part_min_mm'], by['push approach']['hand_part_min_mm']) >= PUSH_CLEAR_MM
+                    and min(by['push posture']['hand_rack_min_mm'], by['push approach']['hand_rack_min_mm']) >= PUSH_CLEAR_MM,
+                    push_no_penetration=by['push']['hand_part_min_mm'] >= -.5 and by['push']['hand_rack_min_mm'] >= 0.,
+                    part_rack_ok=min(r['clear_rack_min_mm'] for r in rows) >= 0.)
+        failed = [k for k, v in gate.items() if not v]
+        if failed:      # enforced: a plan that fails its own gates is not commanded
+            raise Unreachable('push plan fails its gates: %s' % ', '.join(failed))
+        rep = dict(push_mode='replan', slot=self.slot, face_centre=np.round(face['centre'], 4).tolist(),
+                   face_normal=np.round(face['normal'], 3).tolist(), part_x_min_mm=round(1e3 * face['x_min'], 2),
+                   face_vertices=face['n_vertices'], shape=o['shape'], pitch_deg=o['pitch_deg'], score=o['score'],
+                   rack_nearest=near,
+                   shape_table=table, approach_fail=approach_fail, approach_ext_mm=ap['ext_mm'],
+                   approach_length_m=ap['length_m'], push_travel_m=pu['travel_m'], push_end_mm=pu['end_mm'],
+                   setback_target_mm=round(1e3 * PUSH_SETBACK_M, 2), overtravel_mm=round(1e3 * PUSH_OVERTRAVEL_M, 2),
+                   fingers=np.round(fing, 4).tolist(), gate=gate, stages=[{k: v for k, v in r.items()} for r in rows])
+        self.report = rep
+        return out, rep
+
+    def plan_after_push(self, q_now, T_part, candidate, fingers):
+        """Retract 50 mm in -x (fingers opened from the push shape, lengthened in 10 mm steps while the hand is too close
+        to the rack), then the walk posture. Planned from the measured posture and the measured part pose after the
+        push. Returns (segments, report). Raises Unreachable."""
+        T = np.asarray(T_part, float)
+        pose = (T[:3, 3].copy(), T[:3, :3].copy())
+        opened = self.arm.fingers_q(candidate['open'])
+        fing = np.asarray(fingers, float)
+        q = np.asarray(q_now, float).copy()
+        q[:7] = self.base
+        p0, R0 = self._fk(q)
+        back, last_rack, last_part = PUSH_AWAY_M, None, None
+        start_part = 1e3 * self._hand_part(q, pose)     # the hand may start in contact with the part (push end)
+        start_rack = 1e3 * self._hand_rack(q)           # and may start close to the rack: no retract may close it
+        while True:
+            qf = q.copy()
+            qf[-7:] = fing
+            qr = self._ik_track(qf, [(p0 - back * u * X_AXIS, R0) for u in np.linspace(0., 1., N_MOVE)])
+            for i, qq in enumerate(qr):
+                v = min(1., i / max(1, N_HOLD - 1))
+                qq[-7:] = fing + (opened - fing) * v
+            last_rack, last_part = self._hand_clearance(qr, pose)
+            # the retract must not press deeper into the part than it starts; rack clearance is required throughout
+            if last_rack >= min(PUSH_CLEAR_MM, start_rack) and last_part >= min(-.5, start_part):
+                break
+            back += .01
+            if back > PUSH_AWAY_MAX_M + 1e-9:
+                raise Unreachable('retract after push: hand clearance %.1f mm (rack), %.1f mm (part)'
+                                  % (last_rack, last_part))
+        qw, drop = self._walk(qr[-1], opened)
+        stages = [('retract after push', max(RETRACT_S, 1.5 * back / PUSH_SPEED_M_S), qr, [pose] * len(qr)),
+                  ('walk posture', WALK_S, qw, [pose] * len(qw))]
+        out, rows = self._bank_rows(stages)
+        rep = dict(back_mm=round(1e3 * back, 1), retract_rack_min_mm=round(last_rack, 2),
+                   retract_part_min_mm=round(last_part, 2), walk_drop_m=drop,
+                   stages=[{k: v for k, v in r.items()} for r in rows])
+        return out, rep
 
     def closed_posture(self, candidate):
         """Finger posture commanded while holding: the library close posture (the Pick command)."""
