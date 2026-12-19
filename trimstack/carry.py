@@ -280,7 +280,11 @@ class Carry:
             qh = q.copy(); qh[7:] = full
             if self.__dict__.get('_planner') is None:
                 self._planner = CarryPlanner(self.root, 'D01', qh)
-                set_inhand(self._planner, *NOMINAL_INHAND)
+                inhand = NOMINAL_INHAND
+                if os.environ.get('TRIM_QPLAN_INHAND'):   # experiment: 'x,y,z,qw,qx,qy,qz' for another slot's grasp
+                    v = [float(t) for t in os.environ['TRIM_QPLAN_INHAND'].split(',')]
+                    inhand = (v[:3], v[3:])
+                set_inhand(self._planner, *inhand)
             res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST)
             self.qplan = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in res.items() if k != 'joints'}
             if not res['success'] or not res['path_ok']:
