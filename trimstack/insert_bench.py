@@ -334,6 +334,9 @@ class Bench:
                                                     round(float(min(grips[-1:] or [0.])), 3),
                                                     np.round(sensed[-7:], 3).tolist()])
         rec['seconds_run'] = round(float(t), 4)
+        if arm_err:
+            rec['arm_err_p95'] = round(float(np.percentile(arm_err, 95)), 5)   # measured free-motion arm error (rad)
+            rec['arm_err_max'] = round(float(np.max(arm_err)), 5)
         rec['grip_min'] = round(min(grips), 4) if grips else None
         rec['grip_max'] = round(max(grips), 4) if grips else None
         rec['part_z_end'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
