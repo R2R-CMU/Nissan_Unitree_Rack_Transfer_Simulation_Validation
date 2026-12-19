@@ -1,0 +1,140 @@
+{
+ "label": "DEVELOPMENT; gate pending; not a pass claim. Creep window sweep (planner-shift method), leg-control paths, tag-noise MC. Summaries only.",
+ "window_T_s": {
+  "dock_estimate_to_release_measured": 5.95,
+  "reestimate_before_insert": 2.0,
+  "previous_wrong_window": 40.0
+ },
+ "creep_results": {
+  "0 mm/s (baseline mc_d0)": {
+   "counts": {
+    "placed": 38,
+    "missed_or_sim_fail": 2
+   },
+   "placed_wilson95_pct": [
+    83.5,
+    98.6
+   ],
+   "partner_min_max": [
+    30.27,
+    42.78
+   ]
+  },
+  "r0p3_T2": {
+   "counts": {
+    "placed": 33,
+    "missed_or_sim_fail": 7
+   },
+   "placed_wilson95_pct": [
+    68.0,
+    91.3
+   ],
+   "partner_min_max": [
+    30.63,
+    42.55
+   ]
+  },
+  "r0p3_T5p95": {
+   "counts": {
+    "placed": 27,
+    "missed_or_sim_fail": 13
+   },
+   "placed_wilson95_pct": [
+    52.0,
+    79.9
+   ],
+   "partner_min_max": [
+    30.08,
+    40.14
+   ]
+  },
+  "r0p5_T2": {
+   "counts": {
+    "placed": 29,
+    "missed_or_sim_fail": 11
+   },
+   "placed_wilson95_pct": [
+    57.2,
+    83.9
+   ],
+   "partner_min_max": [
+    30.04,
+    41.38
+   ]
+  },
+  "r0p5_T5p95": {
+   "counts": {
+    "placed": 19,
+    "missed_or_sim_fail": 21
+   },
+   "placed_wilson95_pct": [
+    32.9,
+    62.5
+   ],
+   "partner_min_max": [
+    29.94,
+    35.97
+   ]
+  }
+ },
+ "tag_noise_noise_only": {
+  "note": "IPPE_SQUARE, 60 mm 36h11 tag, 960x540 fovy 42, 2000 draws per row",
+  "rows": [
+   {
+    "Z_m": 0.25,
+    "sigma_px": 0.2,
+    "tag_px": 169,
+    "depth_p95_mm": 0.57,
+    "lateral_p95_mm": 0.14,
+    "inplane_yaw_p95_deg": 0.14,
+    "tilt_p95_deg": 1.5
+   },
+   {
+    "Z_m": 0.25,
+    "sigma_px": 0.84,
+    "tag_px": 169,
+    "depth_p95_mm": 2.45,
+    "lateral_p95_mm": 0.6,
+    "inplane_yaw_p95_deg": 0.55,
+    "tilt_p95_deg": 5.7
+   },
+   {
+    "Z_m": 0.35,
+    "sigma_px": 0.2,
+    "tag_px": 121,
+    "depth_p95_mm": 1.11,
+    "lateral_p95_mm": 0.19,
+    "inplane_yaw_p95_deg": 0.18,
+    "tilt_p95_deg": 2.2
+   },
+   {
+    "Z_m": 0.35,
+    "sigma_px": 0.84,
+    "tag_px": 121,
+    "depth_p95_mm": 4.83,
+    "lateral_p95_mm": 0.79,
+    "inplane_yaw_p95_deg": 0.77,
+    "tilt_p95_deg": 9.5
+   },
+   {
+    "Z_m": 0.45,
+    "sigma_px": 0.2,
+    "tag_px": 94,
+    "depth_p95_mm": 1.93,
+    "lateral_p95_mm": 0.25,
+    "inplane_yaw_p95_deg": 0.24,
+    "tilt_p95_deg": 2.8
+   },
+   {
+    "Z_m": 0.45,
+    "sigma_px": 0.84,
+    "tag_px": 94,
+    "depth_p95_mm": 8.01,
+    "lateral_p95_mm": 1.07,
+    "inplane_yaw_p95_deg": 1.01,
+    "tilt_p95_deg": 14.1
+   }
+  ],
+  "measured_corner_sigma_px_at_0p40m": 0.84
+ }
+}

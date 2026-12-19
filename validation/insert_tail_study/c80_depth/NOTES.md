@@ -154,3 +154,48 @@ The fall needs both a lateral planner error of about +2 mm or more and a yaw of 
 - (b) Compliant or force-limited insert using joint effort only. This does not correct the error; it caps the reaction that tips the body (the fall starts with 10 to 12 N of contact). Needed: a cap well below the 10 N contact seen before the fall, plus the stall trip. It would turn a fall into a missed insert, not a placement.
 - (c) Bounded search or retry. After an abort the part is held near the mouth (not lost), so a retry is possible. Search range must cover the error (a few mm, 0.5 deg) with steps of about 0.5 mm and 0.1 deg; the cost is retries and the risk of wearing the part edge.
 - Recommendation for the next item: a true in-hand truth-shift knob (to measure creep without the approximation), a stall-detector test on the yaw +0.5 case, and a hand-rack force log.
+## Follow-up 20261219d: balance during insert, creep window, re-estimate feasibility (DEVELOPMENT; gate pending; not a pass claim)
+
+**1. Leg control during insert: code path (no code change).**
+- Bench (`insert_bench.Bench.run`, the raw command line): `raw = f + kp*(target_cmd - sensed) - kd*qvel` on all 43 motors, clipped to actuator force limits. `kp`, `kd`, `limit` are `planner.arm.*`. `target` and `f` are the planned posture and feedforward of the insert segment, legs included. There is no balance feedback.
+- Gains (`motion._Arm.__init__`, the same class the engine uses): hip and knee 800/27, ankle 650/23, waist 600/25, shoulder and elbow 255/9, wrist 120/2.5, hand 10/0.12. The insert planner binds the same `_Arm` (`insert_plan._bind_arm`).
+- Engine docked path (`policy.step` -> `motion._Arm.step`, `engine.py` line ~357 `d.ctrl[:]=cmd`): the same PD law and gains, all 43 motors, legs to the planned posture. Docked runs (`walk=False`) use `g1_free.xml` with a free pelvis and no weld (the same model as the bench).
+- SONIC (`locomotion.py`, `unloaded.py`, `carry.py`, `approach.py`): used only for walking and carry stages. It is not in the docked insert or place path in this worktree.
+- Conclusion: the bench and the engine's docked insert use the same leg control. The fall is NOT a bench-only artifact of a missing balance controller relative to the engine path. It is a property of the docked stance in this sim, which has no balance controller during insert. Re-running the fall case would reproduce the same law (the bench already uses the engine gains), so no re-run was made. Whether the real robot's low-level controller would hold this is not established by this code.
+
+**2. Creep window (see table below).** T is the dock-estimate-to-release time, measured from the bench timeline: settle 0.5 + squeeze 0.5 + raise 1.65 + align 0.6 + insert 2.7 = 5.95 s to the start of release.
+
+**3. Re-estimate feasibility, offline (option a).**
+- Sensors in the workcell model: no wrist camera in `g1_free.xml` (no `wrist_cam` body or camera); no AprilTags in `scene.xml`, `approach.xml`, `destination.xml` or `scene.json`. The only robot-mounted camera in the stock scene is `g1_head_rgb` (RGB-D; depth model 0.6 mm sigma assumed, 5 percent dropout, engine). The head sees the rack during approach (8,000 to 14,000 part-free rack pixels in the study), and sees 0 part pixels during the hold. The wrist-camera mount (configuration D) exists only on a dev/sensors commit, not in this model.
+- Tag noise (noise-only, `tag_pnp_mc.py`, 2000 draws per row, IPPE_SQUARE, 60 mm 36h11 tag, wrist-camera intrinsics 960x540, fovy 42): measured corner sigma from the existing evaluator pipeline is 0.84 px at 0.40 m (`handeye_sim.measure_corner_sigma`, sigma_I 10/255, assumed sensor noise).
+
+| range | tag px | sigma px | depth p95 mm | lateral p95 mm | in-plane yaw p95 deg | tilt p95 deg |
+|---|---|---|---|---|---|---|
+| 0.25 m | 169 | 0.2 / 0.84 | 0.57 / 2.45 | 0.14 / 0.60 | 0.14 / 0.55 | 1.5 / 5.7 |
+| 0.35 m | 121 | 0.2 / 0.84 | 1.11 / 4.83 | 0.19 / 0.79 | 0.18 / 0.77 | 2.2 / 9.5 |
+| 0.45 m | 94 | 0.2 / 0.84 | 1.93 / 8.01 | 0.25 / 1.07 | 0.24 / 1.01 | 2.8 / 14.1 |
+
+- Need: depth about 2 mm (one-sided margin on the negative side), yaw about 0.25 deg (negative side). Single tag at the measured sigma (0.84 px) gives depth p95 2.5 to 5 mm and yaw p95 0.55 to 0.8 deg at 0.25 to 0.35 m. That does not meet the need. A 3x2 board pooling 24 corners reduces the noise roughly by sqrt(6) (estimate, not measured): depth about 1 to 2 mm, yaw about 0.3 deg, still above the need, and tilt stays large.
+- Hand-eye and encoder terms, added on top: the study's extrinsic assumption (plus or minus 2 mm and plus or minus 0.5 deg) alone gives about 2.6 mm at a 0.3 m lever, which already exceeds the 2 mm need. The Amendment 4c hand-eye calibration failed on dev (19 to 151 mm error). Encoder noise (0.2 mrad) through FK is about 0.1 mm at 0.5 m, negligible.
+- Head depth: not evaluated offline. Rack-face registration from the head depth could be tested, but the hand occludes the slot near the insert pose, and the head-to-hand chain adds the head mount and FK error. No head-depth accuracy number exists in this tree.
+- Verdict: the existing sensors do not meet the need for option (a). A tag-based re-estimate needs (i) a wrist camera on the hand, (ii) a verified hand-eye calibration well below the 2 mm and 0.25 deg level, and (iii) a multi-tag board, with the rack-to-slot survey accurate to better than 1 mm. Each is a new requirement; none is measured.
+
+**2. Creep window, planner-shift method (40 draws per row; 20 samples x holds 0 and 2; normal check; rotation creep not included; direction (2,-1,-1)/sqrt6 in the part frame, assumed).** Method caveat as in 20261219c: the bench has no truth-shift knob, so the creep is applied as a shift of the planner estimate. The placed error matches a blind planner with a truth shift, but the planned hand path includes the creep. Not a clean blind measurement.
+
+| creep rate | window T | total creep mm | placed / 40 | Wilson 95% | failures |
+|---|---|---|---|---|---|
+| 0 | none (baseline) | 0 | 38 | 83.5 to 98.6 | 2 |
+| 0.3 mm/s | 5.95 s (dock to release) | 1.8 | 27 | 52.0 to 79.9 | 13 partner_side_clear |
+| 0.5 mm/s | 5.95 s | 3.0 | 19 | 32.9 to 62.5 | 21 partner_side_clear |
+| 0.3 mm/s | 2 s (re-estimate before insert) | 0.6 | 33 | 68.0 to 91.3 | 7 |
+| 0.5 mm/s | 2 s | 1.0 | 29 | 57.2 to 83.9 | 11 |
+| 0.3 mm/s | 40 s (20261219c) | 12 | 0 | 0.0 to 8.8 | 40 |
+| 0.5 mm/s | 40 s (20261219c) | 20 | 0 | 0.0 to 8.8 | 40 |
+
+- Measured window: T = 5.95 s (settle 0.5 + squeeze 0.5 + raise 1.65 + align 0.6 + insert 2.7, to the start of release). The earlier T = 40 s was the wrong window. The physical dock-to-release time on the robot is not in this tree and must be confirmed.
+- Reading: a dock-time estimate with a 6 s window leaves roughly 50 to 70 percent placement at 0.3 to 0.5 mm/s. A re-estimate within about 2 s leaves roughly 60 to 80 percent. Neither is a placement claim; the planner-shift method and the sample count (40) carry wide intervals.
+- Failures at T = 5.95 s are partner_side_clear (partner gate). The creep here moves the partner margin, not the hand penetration.
+
+**3. Re-estimate feasibility (option a), offline.** Table and sensor inventory are in the section above. Result: existing sensors do not meet the need (depth about 2 mm, yaw about 0.25 deg). Single-tag noise at the measured 0.84 px is depth p95 2.5 to 5 mm and in-plane yaw p95 0.55 to 0.8 deg at 0.25 to 0.35 m. A board is an estimate only. A wrist camera, a verified hand-eye calibration and a rack survey to better than 1 mm would each be needed, none measured.
+
+Data: `creep_window_20261219d.json` (summaries only). Scratch run folders are kept outside the repo (creep T-sweep and tag-noise scripts).
