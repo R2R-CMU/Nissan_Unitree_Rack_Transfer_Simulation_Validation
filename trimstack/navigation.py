@@ -63,6 +63,8 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
+BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .02, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
+BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
@@ -203,6 +205,21 @@ def _trace_corridor(app, src):
         twist=app.last_twist))
 
 
+def _brake_hold_twist(app, yaw):
+    """dev/nav3 (env NAV3_BRAKE_HOLD=1): corridor-referenced hold during brake and settle. Uses the estimate the corridor
+    check uses (visual range, lateral y, yaw). Zero inside a deadband, so a settled robot is not disturbed."""
+    if os.environ.get('NAV3_BRAKE_HOLD') != '1' or app.nom is not None or app.stage != 'SONIC brake and settle':
+        return np.zeros(3)
+    vx = 0.
+    ex = float(app.range + app.goal[0])          # > 0: pelvis short of the goal (too far from the rack): step forward
+    if abs(ex) > BRAKE_HOLD_X_M:
+        vx = float(np.clip(np.sign(ex) * BRAKE_HOLD_VX, -BRAKE_HOLD_VX, BRAKE_HOLD_VX))
+    ey = float(app.goal[1] - app.y)
+    vy = float(np.clip(1.35 * ey, -.135, .135)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
+    wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
+    return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
+
+
 class S13Approach(Approach):
     """Leg 1 with the closed-loop re-approach (round 13): up to two re-walks before the observation transition."""
     max_retries = 2
@@ -212,6 +229,9 @@ class S13Approach(Approach):
     def _walk(self, obs):
         super()._walk(obs)
         _trace_corridor(self, 's13_walk')
+
+    def _settle_twist(self, yaw):
+        return _brake_hold_twist(self, yaw)
 
 
 class DestApproach(Approach):
@@ -240,6 +260,9 @@ class DestApproach(Approach):
     def _walk(self, obs):
         super()._walk(obs)
         _trace_corridor(self, 'dest_walk')
+
+    def _settle_twist(self, yaw):
+        return _brake_hold_twist(self, yaw)
 
     brake_lead = .06     # round 11: was .03. Stops overshot the goal by +0.013..+0.051 m (round 11f, 5 seeds); a
                          # transient +0.07 m put right_hand_index_1_link on target_row3_shelf (5 ms, seed 5).
@@ -973,7 +996,14 @@ class Mission:
         elif kind == 'vis_to':
             # Round 11: back-walk on the head-depth rack-front range until the target range (no 180 degree turn).
             seed = float(max(.5, -skill.p[0]))           # range seed from odometry (the dock range is stale here)
-            skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
+            if os.environ.get('NAV3_BACK_SEED') == '1':
+                # dev/nav3: seed the back-walk from the physical bound (0.3 m, not 0.5 m) and from the aisle heading
+                # measured by the start check, instead of 0. Trace seed 7008: range 0.50 vs 0.62 true; heading 0 vs -0.08.
+                seed = float(max(.3, -skill.p[0]))
+                skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
+                skill.last_bias = float(getattr(self, 'aisle_bias', 0.))
+            else:
+                skill.step_back_visual(max(.3, float(item[1]) - seed) + .5, seed)
             skill.prim['target_range'] = float(item[1])
             skill.prim['yaw_hold'] = float(skill.yaw_u)
             skill.prim['src_edge'] = self.src_edge
@@ -1041,6 +1071,7 @@ class Mission:
                 status['event'] = self._event('failed aisle fit')
                 return
             bias = float(np.median([f[1] for f in fits]))
+            self.aisle_bias = bias                              # dev/nav3: used by NAV3_BACK_SEED only
             yaw_abs = float(wrap(self.skill.heading + bias))     # absolute yaw of the robot (rack front is at yaw 0)
             edges = [f[2] for f in fits if f[2] is not None]
             rec = dict(kind='aisle_fit', ok=True, odo_y_before=float(self.skill.p[1]), yaw_visual=yaw_abs, n=len(fits),
