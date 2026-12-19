@@ -2313,3 +2313,19 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - The failed run, S23 seed 645, stopped with "Sensor process timed out" (a 70 s wall-clock sensor wait) during the hold. Development lanes were running at the same time (load about 40 on 32 cores).
 - Issued estimates: 0 of 4006 out of 5 mm / 3°. Pooled availability 95.4%; the per-run minimum over the OK runs is 95.7%. Worst issued error 4.43 mm / 1.15°.
 - Details: STUDY_PLAN.md, "Amendment 12 result". heldout_v2 is now spent.
+
+### 19 Dec, 06:20 EST: development update (gates pending)
+
+- **Carry: two part losses (dev/carry 720b6932, pre-dock station flag TRIM_DEST_STATION, default off).** Four development runs: 0 of 3 that exercised retry docked, and **2 dropped the part**.
+  - S15 seed 7 (p181) and S13 seed 9 (p182) both lost the part to the floor. The cause is being traced from logs.
+  - S15 seed 9 (p180) timed out undocked. The robot ended 0.49 m to the side. Across the three station walk/turn starts, the lateral offset grew from 0.29 to 0.55 m.
+  - S13 seed 7 (p183) docked with 32 mm / 10° in-hand drift. That was the default path (0 retry events), so it is not a station result. It has not yet been checked against the retention criterion.
+  - No left-arm contact in any of the four runs.
+  - The station rule keeps turns and TWF to 1.0 m visual range. Its test only checks code strings, so it is unverified.
+  - The final code keeps the plain pick bit-identical to main (S15 seed 7).
+  - Reading: retry-phase docking is stopped. Every variant tried has docked 0 runs, because each loaded turn translates the pelvis 0.15–0.25 m while the walks between turns realise 0.01–0.11 m. The next step is log analysis of first-arrival lateral error, to see whether a fixed locomotion calibration offset can make the first approach land in tolerance.
+- **Placement: carry grasp c80 direct insert (dev/insert-plan 65876aaa, kinematics and free-settle only).**
+  - The insert path is IK-reachable to the planned depth at roll 0 and −6°.
+  - Opening the fingers collides with the slot cheek (target_cheek0_1 vs right_hand_middle_0_link) from 45.9 mm short of full depth inward. The deepest feasible release is 55.9 mm short.
+  - Free-settle from there (hand removed): the part slides out and tips 39–43°, leaving partner free width 2.0–5.6 mm against 29.9 mm. No release run was made.
+  - Next: an insertion-feasibility filter over the whole part1 grasp library (depth, hand and part clearance, release clearance, grasp position and holding moment).
