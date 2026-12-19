@@ -31,7 +31,7 @@ def parse(text):
         return dict(kind='walk', vx=vx, wz=wz, sec=sec, budget=sec)
     if parts[0] == 'hold' and len(parts) == 2:     # control: zero twist for <sec>, no motion commanded
         sec = float(parts[1])
-        if not (0. < sec <= 10.):
-            raise ValueError('hold schedule out of range (0 < sec <= 10)')
+        if not (0. < sec <= 40.):   # long hold for creep-vs-time runs (development)
+            raise ValueError('hold schedule out of range (0 < sec <= 40)')
         return dict(kind='hold', sec=sec, budget=sec)
     raise ValueError('TRIM_CHAR must be turn:<rad>:<rate>, walk:<vx>:<wz>:<sec> or hold:<sec>')
