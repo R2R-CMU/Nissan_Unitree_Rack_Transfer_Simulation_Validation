@@ -39,6 +39,15 @@ def footprints(root):
     return out
 
 
+def _drift(ref, now):
+    """Drift of the part relative to the wrist against a reference snapshot: wrist-axis displacement (mm),
+    magnitude (mm), and the rotation vector of the in-hand orientation change (deg, reference axes)."""
+    from scipy.spatial.transform import Rotation
+    dp = (now['rel_p'] - ref['rel_p']) * 1000.
+    rot = Rotation.from_matrix(ref['rel_R'].T @ now['rel_R']).as_rotvec()
+    return dp, float(np.linalg.norm(dp)), np.degrees(rot)
+
+
 def _dist_rect(x, y, rect):
     dx = max(rect[0] - x, 0., x - rect[1])
     dy = max(rect[2] - y, 0., y - rect[3])
@@ -68,6 +77,9 @@ class CharEval:
         self.kin = []
         self.at_start = None
         self.watch = False
+        self.bo_ref = None
+        self.pre = []
+        self.series = []
         self.drop_phase = None
         self.left_hits = []
         self.drop_t = None
@@ -89,6 +101,7 @@ class CharEval:
         self.events.append(dict(k=int(k), t=round(float(d.time), 4), name=name))
         if name == 'Char back-out start':
             self.watch = True
+            self.bo_ref = self._snap(d)
         if name == 'Char back-out complete':
             self.reach = self._snap(d)
         elif name == 'Char segment start':
@@ -134,6 +147,11 @@ class CharEval:
                         self.left_seen.add(key)
                         self.left_hits.append(dict(k=int(k), t=round(float(d.time), 4), geom=self.m.geom(ga).name,
                                                    other=self.m.body(bb).name))
+        if self.watch and not self.active and k % 100 == 0 and self.bo_ref is not None:
+            # drift from back-out start, 0.1 s samples (evaluation only)
+            n = self._snap(d)
+            dp, mag, rv = _drift(self.bo_ref, n)
+            self.pre.append((round(float(d.time), 3), round(float(mag), 3), [round(float(v), 3) for v in dp], [round(float(v), 3) for v in rv]))
         if self.watch and not self.active and self.drop_t is None and float(d.xpos[self.part][2]) < DROP_Z_M:
             self.drop_t = round(float(d.time), 4)           # drops during back-out and settle (evaluation only)
             self.drop_phase = 'back-out or settle'
@@ -152,6 +170,8 @@ class CharEval:
         if self.start is not None:
             drift_mm = float(np.linalg.norm(s['rel_p'] - self.start['rel_p']) * 1000.)
             drift_deg = float(np.degrees(np.arccos(np.clip((np.trace(self.start['rel_R'].T @ s['rel_R']) - 1.) * .5, -1., 1.))))
+        dp_w, mag_w, rv_w = _drift(self.start, s) if self.start is not None else (np.zeros(3), 0., np.zeros(3))
+        self.series.append((round(float(d.time), 3), round(float(mag_w), 3), [round(float(v), 3) for v in dp_w], [round(float(v), 3) for v in rv_w]))
         if self.drop_t is None and s['part_z'] < DROP_Z_M:
             self.drop_t = round(float(d.time), 4)
             self.drop_phase = 'segment or hold'
@@ -211,6 +231,15 @@ class CharEval:
         out['left_arm_contacts'] = self.left_hits[:20]
         out['events'] = self.events
         out['at_segment_start'] = self.at_start
+        def _at_1s(samples, t0):
+            picks = []
+            for t, mag, dp, rv in samples:
+                if abs((t - t0) - round(t - t0)) < 0.05 and round(t - t0) >= 0:
+                    picks.append(dict(t_rel_s=round(t - t0, 1), drift_mm=mag, dx_mm=dp[0], dy_mm=dp[1], dz_mm=dp[2],
+                                      rot_deg=rv))
+            return picks
+        out['drift_series_1s'] = _at_1s(self.series, self.start['t']) if self.start is not None else []
+        out['pre_segment_drift_1s'] = _at_1s(self.pre, self.bo_ref['t']) if self.bo_ref is not None else []
         # Policy visual series (estimate against truth at each packet), for diagnosis and the lateral comparison.
         out['visual_series'] = self.visual
         import os

@@ -19,9 +19,11 @@ def parse(text):
     parts = str(text).split(':')
     if parts[0] == 'turn' and len(parts) == 3:
         ang, rate = float(parts[1]), float(parts[2])
-        if not (0.05 <= abs(ang) <= 3.2 and 0.2 <= rate <= 1.0):
-            raise ValueError('turn schedule out of range (|angle| 0.05..3.2 rad, rate 0.2..1.0 rad/s)')
-        return dict(kind='turn', angle=ang, rate=rate, budget=TURN_BUDGET_S)
+        if not (0.05 <= abs(ang) <= 5.0 and 0.2 <= rate <= 1.0):
+            raise ValueError('turn schedule out of range (|angle| 0.05..5.0 rad, rate 0.2..1.0 rad/s)')
+        # Budget: the 15 s default, or 2.5x the nominal time at the rate cap for large angles (a 270 deg turn at 0.42 rad/s
+        # needs about 11 s even at the cap). Existing turn schedules keep the 15 s budget.
+        return dict(kind='turn', angle=ang, rate=rate, budget=max(TURN_BUDGET_S, 2.5 * abs(ang) / rate))
     if parts[0] == 'walk' and len(parts) == 4:
         vx, wz, sec = float(parts[1]), float(parts[2]), float(parts[3])
         if not (abs(vx) <= 0.4 and abs(wz) <= 0.5 and 0. < sec <= 10.):
