@@ -137,3 +137,18 @@ Fixes behind flags (commits d9846099, 1a55e571):
 - NAV3_BRAKE_TIGHT=1 (with NAV3_BRAKE_HOLD=1): deadbands 0.02 m x, 0.02 m y, 0.05 rad yaw. Targets group A.
 - NAV3_VISBACK_HOLD=1: yaw hold toward the walk-back start heading while waiting for the first fit. Targets group B.
 Not yet tested: no runs were made with these flags. Group C has no fix yet (brake lead or coast at 0.19 m/s).
+
+### Destination brake analysis from existing panel logs (7200-7239, no new runs)
+Brake trigger = first accepted destination visual frame with range < goal + 0.06 m. Speed is pelvis truth over the 0.2 s before
+the trigger. The table covers 40 destination legs with a trigger.
+Trigger speed bins (x_err = pelvis x minus goal x, at +1.5 s after trigger):
+- v < 0.20 m/s (n=12): mean x_err -0.049; min -0.105; 3 of 12 below the -0.075 corridor edge (7204, 7206, 7226).
+- 0.20 to 0.25 (n=5): mean -0.049; min -0.070; none below the edge.
+- 0.25 to 0.30 (n=9): mean -0.012; min -0.054; 2 runs peak over +0.03.
+- 0.30 to 0.40 (n=12): mean -0.003; min -0.031; 7 runs peak over +0.03 (7222 peaked at +0.072, the contact run).
+Reading: the coast after trigger is roughly fixed, so the stop position depends on trigger speed. Slow triggers drift back
+(group A). Fast triggers coast past the goal (group C). The current brake lead (0.06 m) and the speed profile
+(min(0.32, 0.15 + 0.45 (range - 0.065)) outside the 0.25 m creep zone, creep 0.20 inside) do not hold trigger speed in a
+band. The realized trigger speed reached 0.36 m/s, above the 0.32 cap. Candidate for a flagged fix: cap speed near the goal
+at about 0.2 m/s so every trigger falls in the 0.20 to 0.25 bin (the least spread), and/or a speed-scaled brake lead.
+Not tested: no runs are allowed right now.
