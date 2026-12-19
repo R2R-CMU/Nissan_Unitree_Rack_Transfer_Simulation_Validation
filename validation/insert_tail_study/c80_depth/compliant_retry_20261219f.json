@@ -1,0 +1,16 @@
+{
+  "label": "DEVELOPMENT; gate pending; NEGATIVE for compliance; not a pass claim. Summaries only.",
+  "draws": "planner-base error draws identical to creep_v4 MC (L1 1 mm/0.1 deg, L2 2 mm/0.25 deg); exec base nominal",
+  "L1_1mm_0p1deg": {
+    "nominal_40": {"placed": 32, "n": 40, "wilson95": [65.2, 89.5], "fell_gt50mm": 0, "peak_rack_N_median": 8.09},
+    "compliant_ff0p5_40": {"placed": 20, "n": 40, "wilson95": [35.2, 64.8], "fell_gt50mm": 17, "peak_rack_N_median": 35.67, "legs_err_max_median_rad": 0.004},
+    "compliant_ff0p5_retry_40": {"placed": 20, "n": 40, "wilson95": [35.2, 64.8], "fell_gt50mm": 17, "peak_rack_N_median": 45.53, "legs_err_max_median_rad": 0.004},
+    "nominal_hold0_20": {"placed": 18, "n": 20, "wilson95": [69.9, 97.2], "fell_gt50mm": 0},
+    "nominal_retry_hold0_20": {"placed": 18, "n": 20, "wilson95": [69.9, 97.2], "fell_gt50mm": 0, "stall_trips": 0, "peak_rack_N_median": 7.39}
+  },
+  "L2_2mm_0p25deg": {
+    "nominal_hold0_20": {"placed": 14, "n": 20, "wilson95": [48.1, 85.5], "fell_gt50mm": 3},
+    "compliant_ff0p5_hold0_partial": {"placed": 4, "n_run": 15, "n_planned": 20, "wilson95": [10.9, 52.0], "fell_gt50mm": 10},
+    "nominal_retry_hold0_20": {"placed": 14, "n": 20, "wilson95": [48.1, 85.5], "fell_gt50mm": 3, "stall_trips": 3, "peak_rack_N_median": 9.15, "legs_err_max_median_rad": 0.0038}
+  }
+}

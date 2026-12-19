@@ -127,6 +127,7 @@ class Bench:
         self.corr_on = False
         self.limp = False
         self.limp_seen = False
+        self.insert_comp = None     # DEVELOPMENT, default off: insert-stage arm compliance {kp_factor, effort_cap}
         self.shift = None           # stop replan: (dy, dyaw, pivot) applied to the wrist reference after the insert
         self.off = np.zeros(43)     # accumulated arm target offset (motor order), from the integral term
         self.order = np.array([self.m.jnt_qposadr[self.m.actuator_trnid[a, 0]] - 7 for a in range(self.m.nu)])
@@ -371,6 +372,15 @@ class Bench:
                 rec['drift'][-1]['yaw_deg'] = round(float(np.degrees(np.arctan2(self.d.qpos[self.part_adr + 4] * self.d.qpos[self.part_adr + 3] * 2, 1 - 2 * self.d.qpos[self.part_adr + 4] ** 2))), 2)
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             raw = f + self.kp * (target_cmd - sensed) - self.kd * d.qvel[6:49][self.order]
+            if name == 'insert' and self.insert_comp is not None:
+                # DEVELOPMENT compliance: scaled arm stiffness and optional effort cap, arm motors only (proprioception)
+                kpf = float(self.insert_comp.get('kp_factor', 1.0))
+                ffa = float(self.insert_comp.get('ff_factor', 1.0))
+                raw_arm = ffa * f[ARM] + kpf * self.kp[ARM] * (target_cmd[ARM] - sensed[ARM]) - self.kd[ARM] * d.qvel[6:49][self.order][ARM]
+                cap = self.insert_comp.get('effort_cap')
+                if cap is not None:
+                    raw_arm = np.clip(raw_arm, -float(cap), float(cap))
+                raw[ARM] = raw_arm
             if self.limp:      # limp release: finger PD gains ramp to zero over the limp stage, then stay passive
                 g = (max(0., 1. - t / LIMP_RAMP_S) if name == 'limp' else 0.) if self.limp_seen else 1.
                 raw[-7:] = f[-7:] + g * (raw[-7:] - f[-7:])
@@ -381,6 +391,7 @@ class Bench:
                 rec['stall_leg_err_max'] = max(rec.get('stall_leg_err_max', 0.), round(leg_err, 5))
                 if stall_streak >= stall['ticks'] and stall.get('armed', True):
                     rec['stall_trip'] = dict(t=round(float(self.d.time), 4), u=round(u, 4), leg_err_rad=round(leg_err, 5),
+                                             arm_err=[round(float(x), 5) for x in (target_cmd[ARM] - sensed[ARM])],
                                              part_z_mm=round(1e3 * float(self.d.qpos[self.part_adr + 2]), 2))
                     break
             if trigger:
@@ -532,9 +543,49 @@ def part_trace(bench, times, poses, rel_start, trace_from=None):
                 flag_aligned=len(bench.hp_flag) == len(poses) and (bench.hp_force is None or len(bench.hp_force) == len(poses)))
 
 
+RETRY_BACK_U = 0.04     # DEVELOPMENT: back-off as a fraction of the insert segment (assumed about 10 mm of part travel)
+RETRY_RAD = 0.01        # DEVELOPMENT: arm motor offset (rad), opposite to the arm tracking error sign at the trip
+
+
+def _seg_at(angles, ff, u):
+    """Posture and feedforward of a segment at normalised time u (same smoothstep as Bench.run)."""
+    n = len(angles)
+    frac = (3. - 2. * u) * u * u * (n - 1)
+    k = min(int(frac), n - 2)
+    s = frac - k
+    return angles[k] + s * (angles[k + 1] - angles[k]), ff[k] + s * (ff[k + 1] - ff[k])
+
+
+def _retry_segments(bench, rec, angles, ff, rest):
+    """DEVELOPMENT, default off: proprioception-only retry after a stall trip. Hold, back off, re-insert with a small
+    arm offset whose sign opposes the arm tracking error at the trip. Encoders and commands only. The retry insert is
+    not named 'insert', so the stall detector does not re-arm on it (one retry per insert)."""
+    angles = np.asarray(angles, float)
+    ff = np.asarray(ff, float)
+    off = np.asarray(bench.off, float) if bench.corr_on else np.zeros(len(angles[0]))
+    now = np.asarray(bench.d.qpos[7:50][bench.order], float) - off
+    now[-7:] = angles[-1][-7:]
+    u_back = max(0., rec['stall_trip']['u'] - RETRY_BACK_U)
+    back_plan, ff_back = _seg_at(angles, ff, u_back)
+    trip_plan, _ = _seg_at(angles, ff, rec['stall_trip']['u'])
+    # back off from the MEASURED posture by the planned back-off displacement (not from the plan itself: a lagging arm
+    # must not be moved forward into the lip)
+    back = now + (back_plan - trip_plan)
+    back[-7:] = back_plan[-7:]
+    sig = np.sign(np.asarray(rec['stall_trip']['arm_err'], float))
+    delta = np.zeros(len(angles[0]))
+    delta[ARM] = -RETRY_RAD * sig
+    end = angles[-1] + delta
+    rec['stall_retry'] = dict(u_trip=rec['stall_trip']['u'], u_back=round(u_back, 4), arm_sign=[float(x) for x in sig])
+    return [('stall hold', 0.3, np.stack([now, now]), np.stack([ff[-1], ff[-1]])),
+            ('retry backout', 1.0, np.stack([now, back]), np.stack([ff[-1], ff_back])),
+            ('insert retry', 2.0, np.stack([back, end]), np.stack([ff_back, ff[-1]]))] + list(rest)
+
+
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
-                trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS):
+                trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
+                insert_comp=None, stall_retry=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -550,6 +601,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         stall_cfg = dict(thresh=stall_thresh, ticks=stall_ticks)
     bench.corr_on = bool(corr)
     bench.limp = bool(limp)
+    bench.insert_comp = insert_comp
     bench.reset()
     d, m = bench.d, bench.m
     body = m.body(BENCH_PART).id
@@ -592,7 +644,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # truth contact count, report only (the stop/go gate below uses the planner's view of the measured posture)
             settle_hand_ticks = rec['hand_rack_ticks']
         last_a, last_f = angles[-1], ff[-1]
-        if rec.get('stall_trip') is not None:
+        if rec.get('stall_trip') is not None and stall_retry:
+            pending = _retry_segments(bench, rec, angles, ff, pending)
+        elif rec.get('stall_trip') is not None:
             # ABORT: stop the insert, hold the part at the sensed posture, back out to the insert start posture.
             # The release and retract that followed are dropped (the part is not placed in this run).
             # the bench adds the correction offset to every command; the abort postures are planned postures, so remove it
@@ -925,6 +979,14 @@ def main(argv=None):
                     help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
     ap.add_argument('--stall-thresh-rad', type=float, default=STALL_LEG_RAD)
     ap.add_argument('--stall-ticks', type=int, default=STALL_TICKS)
+    ap.add_argument('--insert-kp-factor', type=float, default=None,
+                    help='DEVELOPMENT, default off: scale the right-arm PD stiffness during the insert stage only')
+    ap.add_argument('--insert-effort-cap', type=float, default=None,
+                    help='DEVELOPMENT, default off: cap the right-arm commanded torque (N m) during the insert stage only')
+    ap.add_argument('--insert-ff-factor', type=float, default=None,
+                    help='DEVELOPMENT, default off: scale the planned arm feedforward during the insert stage only')
+    ap.add_argument('--stall-retry', action='store_true',
+                    help='DEVELOPMENT, default off: on a stall trip, back off and retry the insert once (needs --stall-detector)')
     ap.add_argument('--log-rack', action='store_true',
                     help='DEVELOPMENT evaluation-only: per-tick part-rack contacts, hand pose, arm error and force')
     ap.add_argument('--trace-from', default=None,
@@ -974,6 +1036,8 @@ def main(argv=None):
     if (a.finger_open is not None or a.release_order is not None) and (a.mode != 'insert' or a.place or a.replan
                                                                       or a.push == 'replan' or a.release == 'limp'):
         ap.error('--finger-open and --release-order need --mode insert without --place, --replan, --push replan or --release limp')
+    if a.stall_retry and not a.stall_detector:
+        ap.error('--stall-retry needs --stall-detector')
     if a.seed is not None and hold_seed(a.hold_run) != a.seed:
         ap.error('--seed %d does not match the hold run seed %d' % (a.seed, hold_seed(a.hold_run)))
     exec_base = None
@@ -1022,7 +1086,9 @@ def main(argv=None):
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
-                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks)
+                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks,
+                      insert_comp=(None if (a.insert_kp_factor is None and a.insert_effort_cap is None and a.insert_ff_factor is None) else dict(kp_factor=1.0 if a.insert_kp_factor is None else a.insert_kp_factor, effort_cap=a.insert_effort_cap, ff_factor=1.0 if a.insert_ff_factor is None else a.insert_ff_factor)),
+                      stall_retry=a.stall_retry)
     trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad

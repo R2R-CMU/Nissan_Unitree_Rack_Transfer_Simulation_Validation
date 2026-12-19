@@ -214,3 +214,31 @@ Data: `creep_window_20261219d.json` (summaries only). Scratch run folders are ke
 - Planner-base MC, 1 mm / 0.1 deg: 32/40 (65.2 to 89.5). 2 mm / 0.25 deg: 27/40 (52.0 to 79.9), 4 pelvis drops over 50 mm. 3 mm / 0.5 deg: running.
 
 **Creep v4 and planner-base MC, COMPLETE (360 runs, all rc=0).** Planner-base MC 3 mm / 0.5 deg: 16/40 placed (26.3 to 55.4), 8 pelvis drops over 50 mm. Full table in `creep_planner_mc_v4_20261219.json`. Planner-base MC summary: 1 mm/0.1 deg 32/40 (65.2 to 89.5), 4 falls not reported at this level (0 drops over 50 mm); 2 mm/0.25 deg 27/40 (52.0 to 79.9), 4 drops over 50 mm; 3 mm/0.5 deg 16/40 (26.3 to 55.4), 8 drops over 50 mm.
+
+## Follow-up 20261219f: insert-stage compliance and stall retry (DEVELOPMENT; gate pending; NEGATIVE result for compliance)
+
+Code (default off, flags-off regression: nominal hold 0 places, partner 39.61 mm, unchanged): `--insert-kp-factor`, `--insert-ff-factor`, `--insert-effort-cap` (insert stage, arm motors only); `--stall-retry` (needs `--stall-detector`): on a trip, hold, back off about 10 mm (assumed as 4 percent of the insert segment) from the measured posture, then re-insert once with a 0.01 rad arm offset opposite the arm tracking error sign. Proprioception only. One retry per insert. Reviewer: no blocking defects; non-blocking: stop replan is skipped after a retry (matters only with `--correct`, not used here).
+
+Draws: planner-base error, identical to the creep v4 MC (L1 = 1 mm / 0.1 deg, L2 = 2 mm / 0.25 deg), exec base nominal, est x-error as in v4.
+
+Probe (single case, plan +3 mm / +0.5 deg, hold 0): kp x0.3 alone falls (partner 422 mm); kp x0.5 falls; effort cap 5 N m falls; feedforward x0.0 falls (sags); feedforward x0.5 places (33.2 mm, legs err 0.025 rad). The ff x0.5 result was one probe; it was then taken to the MC as the compliant condition. This selection is a dev-case choice and is not independent evidence.
+
+**MC, L1 (1 mm / 0.1 deg), 40 draws (hold 0 and 2), Wilson 95 percent:**
+- Nominal: placed 32/40 (65.2 to 89.5), 0 falls.
+- Compliant (feedforward x0.5): placed 20/40 (35.2 to 64.8), 17 falls (pelvis drop over 50 mm), median peak part-rack force 36 N (nominal 8 N), median leg error max 0.004 rad.
+- Compliant plus retry: placed 20/40 (35.2 to 64.8), 17 falls, median peak force 46 N.
+
+**MC, L2 (2 mm / 0.25 deg), hold 0 only (partial):**
+- Nominal: placed 14/20 (48.1 to 85.5), 3 falls.
+- Compliant (feedforward x0.5): 4/15 placed (10.9 to 52.0), 10 falls among 15 run; the remaining 5 draws of this condition were not started (queue stopped).
+- Compliant plus retry: not run.
+
+**Nominal plus retry (stiff arm, one retry), hold 0, same draws:**
+- L1: placed 18/20 (69.9 to 97.2), 0 falls, 0 stall trips. Identical to nominal hold 0 (18/20).
+- L2: placed 14/20 (48.1 to 85.5), 3 falls, 3 stall trips. Identical counts to nominal hold 0 (14/20, 3 falls). The retry did not change any outcome count; the three trips were all falls.
+
+**Mechanism hypothesis (not measured).** Reduced feedforward or stiffness lets the arm reach a wedged or lipped contact without the planned lift and lowering, so the contact reaction goes into the body instead of the slot. The peak rack force rises from about 8 N to 36 N, and the reaction then loads the legs, whose tracking error grows. The retry does not address it because the back-off starts after the leg error already rises (the fall timeline in 20261219e starts 0.1 to 0.2 s before the trip). This is consistent with, but does not prove, the coordinator's wedge hypothesis.
+
+**Reading.** Compliance by reducing arm gains or feedforward is negative at L1 (20/40 vs 32/40, 17 falls vs 0) and does not reduce peak force. The single probe that placed was not reproduced. The one-retry offset is not effective at L2 (same counts). Neither option is recommended on this evidence.
+
+Data: `compliant_retry_20261219f.json` (summary only). Scratch folders kept; the queue was stopped after the running jobs finished, so the unstarted L2 jobs have no folder.
