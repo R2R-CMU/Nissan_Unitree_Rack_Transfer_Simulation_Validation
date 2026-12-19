@@ -197,6 +197,8 @@ POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carr
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
+CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
+CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
 LEFT_FRAC = float(os.environ.get('TRIM_LEFT_FRAC', '0.5'))     # fraction of the left arm's hold angle removed (zero = full HOME)
 WAIST_TO_ZERO = False   # the waist ramps to zero with the arm (set False to keep the hold waist)
@@ -265,6 +267,16 @@ class Carry:
         ramp = np.array([i for i in self.arm_idx if 'waist' not in m.joint(m.actuator_trnid[i, 0]).name])
         for i in ramp:
             goal[i] = goal_q[m.jnt_qposadr[m.actuator_trnid[i, 0]]]
+        # Tolerance map (experiment, default F=1): right arm at HOME + F*(hold - HOME). Joints whose name matches
+        # TRIM_CARRY_F_FULL keep the full hold offset.
+        if CARRY_F != 1.0 or CARRY_F_FULL:
+            home = {int(m.actuator(n).id): float(sonic.HOME[k]) for k, n in enumerate(sonic.NAMES)}
+            for i in ramp:
+                name = m.joint(m.actuator_trnid[i, 0]).name
+                if 'right' not in name or 'waist' in name or i not in home:
+                    continue
+                f = 1.0 if any(w in name for w in CARRY_F_FULL) else CARRY_F
+                goal[i] = home[i] + f * (goal[i] - home[i])
         # Waist to zero, as navigation's own stance (WAIST_TO_ZERO). Holding -0.2 rad conditions SONIC on a leaning torso.
         waist = np.array([i for i in self.arm_idx if 'waist' in m.joint(m.actuator_trnid[i, 0]).name], int)
         if WAIST_TO_ZERO:
