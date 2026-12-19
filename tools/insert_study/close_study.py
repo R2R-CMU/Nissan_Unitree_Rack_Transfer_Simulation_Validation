@@ -35,6 +35,9 @@ ap.add_argument('--roll-sweep', action='store_true')
 ap.add_argument('--roll-step-deg', type=float, default=2.5)
 ap.add_argument('--roll-amp-deg', type=float, default=10.0)
 ap.add_argument('--roll-hold-s', type=float, default=0.5)
+ap.add_argument('--seed', type=int, default=None, help='perturb the part rest: +-1 mm in x and y, +-1 deg roll')
+ap.add_argument('--standoff', type=float, default=0.12, help='approach start: wrist this far back along -x (m)')
+ap.add_argument('--open-extra', type=float, default=0.0, help='open the digits this fraction of the close-open travel beyond the candidate open pose (joint limits respected)')
 a = ap.parse_args()
 if a.out.exists():
     sys.exit('choose a new output directory')
@@ -49,6 +52,7 @@ centre = np.asarray(pinch['slot_centre_m'], float)
 Twp = np.asarray(cand['T_wrist_part'], float)
 op = np.array([cand['open'][k] for k in NAMES])
 cl = np.array([cand['close'][k] for k in NAMES])
+_op_raw = op.copy()
 screen = json.loads((a.pinch.parent / 'pinch_rack_screen.json').read_text())
 digits = cand.get('digits') or cand.get('contact_digits') or next(c for c in screen['candidates'] if c['id'] == a.candidate)['digits']
 thumb_idx = [0, 1, 2]                                  # right_hand_thumb_0..2
@@ -57,13 +61,22 @@ opp_j = non_thumb
 
 b = Bench(ROOT, 'part1', spec={'source_slot': 'D01', 'rack_index': 1, 'quat_wxyz': rest0[3:7].tolist(), 'rack_full': True})
 m, d = b.m, b.d
+if a.open_extra:
+    _lo = np.array([m.jnt_range[m.joint(k).id][0] for k in NAMES]); _hi = np.array([m.jnt_range[m.joint(k).id][1] for k in NAMES])
+    op = np.clip(_op_raw - a.open_extra * (cl - _op_raw), _lo, _hi)
 DT = m.opt.timestep
 part_rest = np.r_[rest0[:3] - centre, rest0[3:7]]
+if a.seed is not None:
+    _rng = np.random.default_rng(a.seed)
+    part_rest[:2] += _rng.uniform(-1e-3, 1e-3, 2)
+    _dang = _rng.uniform(-np.deg2rad(1), np.deg2rad(1))
+    _q = Rot.from_rotvec([_dang, 0.0, 0.0]) * Rot.from_quat(np.r_[part_rest[4:7], part_rest[3]])
+    part_rest[3:7] = np.r_[_q.as_quat()[3], _q.as_quat()[:3]]          # xyzw -> wxyz
 d.qpos[-7:] = part_rest
 d.qvel[:] = 0.0
 b.T = Tq(d.qpos[-7:])
 mj.mj_forward(m, d)
-Rot_rest = Rot.from_quat(np.r_[rest0[4:7], rest0[3]])
+Rot_rest = Rot.from_quat(np.r_[part_rest[4:7], part_rest[3]])
 rpy0 = Rot_rest.as_euler('XYZ', degrees=True)
 
 
@@ -74,7 +87,7 @@ def wrist_for(p_bench, R):
 
 
 h_grasp = wrist_for(part_rest[:3], Rot_rest)
-h_pre = h_grasp.copy(); h_pre[0] -= 0.12
+h_pre = h_grasp.copy(); h_pre[0] -= a.standoff
 d.qpos[:7] = h_pre
 d.qpos[b.qi] = op
 mj.mj_forward(m, d)
@@ -193,7 +206,8 @@ opp_name = [k for k in digits if k != 'thumb'][0]
 gate = dict(thumb_N=last['normal_N']['thumb'], opp_N=last['normal_N'][opp_name], opp_digit=opp_name,
             part_disp_mm=last['disp_mm'], pass_gate=bool(last['normal_N']['thumb'] >= 3.0 and last['normal_N'][opp_name] >= 3.0
                                                        and last['disp_mm'] < 3.0))
-result = dict(label=a.label, candidate=a.candidate, variant=a.variant, digits=digits, gap_frac=a.gap_frac,
+result = dict(label=a.label, candidate=a.candidate, variant=a.variant, digits=digits, gap_frac=a.gap_frac, seed=a.seed,
+              standoff_m=a.standoff, open_extra=a.open_extra, open_used_rad=[round(float(v), 4) for v in op],
               first_touch_s=first_touch, first_touch_link_s=first_touch_link, gate=gate)
 
 # ---- roll sweep (step 2): hold the part at the rest origin, command wrist roll (absolute XYZ roll, deg)
