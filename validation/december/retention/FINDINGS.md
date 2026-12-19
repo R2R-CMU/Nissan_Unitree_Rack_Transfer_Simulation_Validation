@@ -2271,3 +2271,20 @@ Each family is currently blocked at one end: part1 picks reliably (gate 1) but i
 ### Unloaded navigation (dev/nav3; flag-off traces identical to the baseline on seeds 7000 and 7008)
 
 Single-seed results with flags on: the closed-loop start correction completes 7016, 3405 and 3364 (3303 still fails: the y estimate does not converge); the brake hold completes 7000 (3322 still stops in the S13 corridor); 7009 still times out in a turn (the robot does not rotate under −0.19…−0.27 rad/s at a 0.06 rad residual). A command-response step test, a turn fix and a pre-registered 40-seed panel (7200–7239) are next.
+
+### 19 Dec, 02:45 EST: development update (gates pending)
+
+- **Navigation panel (dev/nav3, pre-registered in 4d19624b, result 63451d4f).** Unloaded, seeds 7200–7239, flags BRAKE_HOLD, BACK_SEED, START_CORR and TURN_FIX on.
+  - Full loop 33/40 = 82.5%, Wilson 95% [68.0%, 91.3%]. Median 76.7 s, p95 82.2 s. 0 falls. 1 rack contact (7222, 39 ms).
+  - Pre-registered adoption rule (Wilson lower bound > 75%, zero falls and contacts) NOT met. Flags stay off.
+  - Failure diagnosis (8743b153, b1d3ed36):
+    - 5 runs drifted back after the brake and left the corridor.
+    - 1 run's yaw drifted while waiting for the visual walk-back fit.
+    - 1 run overshot into the shelf at a 0.36 m/s brake trigger.
+    - The stop position follows the speed at the brake trigger.
+  - New flags NAV3_BRAKE_TIGHT, NAV3_VISBACK_HOLD and NAV3_APPROACH_VCAP are untested. Seeds 7200–7239 are spent for adoption; 7300–7339 are reserved for the next pre-registered panel.
+- **Carry no-slip paired check (dev/carry; S13 s7, s8, s9; transfer).** Default docks 2/3; noslip_iterations 50 docks 0/3, although it halves in-hand drift at 37 s (about 15–19 mm vs 27–38 mm). Small n. No-slip is not proposed as a gate-profile change.
+  - Dock failures are approach dynamics: SONIC ignores forward commands ≤ 0.1 m/s, so the proportional retry servo stalls about 0.11 m short. A constant 0.15 m/s floor overshoots (99a618a5, failed).
+- **Placement, part1/D01 (dev/insert-plan).** The thumb–middle opposed pinch (0-807-1) holds about 15–20 N per digit, but it behaves as a hinge: the digits unload after about 4–10° of hand rotation, and the hand tracks its command. The roll-authority gate was dropped as inappropriate for this grip.
+  - The solved pivot path is feasible for 0-807-1. Its hand trial with the opposed close is pending.
+  - insert_bench needs `--mode insert`. Push mode fails in planning at every tested commit; this is not a regression. No limitation claimed.
