@@ -316,7 +316,7 @@ class DestApproach(Approach):
         if not self.TWF:
             return False
         ey = float(self.goal[1] - self.y)
-        if self.twf is None and abs(ey) > self.TWF_MIN_M and self.twf_retry != self.retries:
+        if (self.twf is None or self.twf['done']) and abs(ey) > self.TWF_MIN_M and self.twf_retry != self.retries:
             self.twf = dict(stage='turn', h=float(self.TWF_DIR * np.sign(ey) * np.pi / 2), lat=abs(ey),
                             t0=float(self.t), t1=float(self.t), done=False)
         return self.twf is not None and not self.twf['done']
@@ -330,7 +330,8 @@ class DestApproach(Approach):
         if tw['stage'] == 'turn':
             err = wrap(tw['h'] - yaw)
             if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
-                tw['stage'], tw['t1'] = 'walk', float(self.t)
+                # A turn that stalled short of the heading is not walked (the walk would go toward the rack): turn back.
+                tw['stage'], tw['t1'] = ('walk' if abs(err) < .15 else 'back'), float(self.t)
                 return np.zeros(3), False
             return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
         if tw['stage'] == 'walk':
