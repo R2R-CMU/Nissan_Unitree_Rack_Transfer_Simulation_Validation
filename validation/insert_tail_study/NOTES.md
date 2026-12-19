@@ -142,28 +142,25 @@ Part1 hand depth (from earlier tail study): full open clears 5 mm to X = -103 an
 
 ## Reach study, corrected sweep (part2 at D01, roll 90, bottom-rest z)
 
-Reviewer fixes applied to tools/insert_study/part_slot_reach.py: sweep seeded from the final pose, outward; joint-jump guard
-0.28 rad; part-rack >= 0 required; origin z = bottom-rest (2 mm above the floor) by default (--z-mode slot keeps the planner
-centre convention); torso argument removed (it had no effect).
-
-Result with the corrected tool (JSON: reach/reach4_part2_D01_bottom_z_fixed_sweep.json):
-- final IK solves at bases x -0.347 and -0.3, z 0.62 to 0.784 for 13 of 14 candidates
-- no candidate reaches the required X = +6 mm with hand-rack >= 5 mm and part-rack >= 0
-- at X = +6 mm the hand-rack is -15 mm (hand penetrates target_row1_shelf); at X <= -10 mm the outward IK jumps by 1.1 to 3.4 rad
-- the earlier pass results (slot-centre z, dock-seeded sweep, no jump guard) are superseded and are not valid
-
-Open issue: the bottom-rest z and the planner's slot-centre z give different hand clearances; which one is the true rest for part2 at
-D01 is not settled. Not checked: part-rack contact in physics.
+Tool fixes (407095ff, follow-up commit): sweep seeded from the final pose, outward; joint-jump guard 0.28 rad on arm joints;
+part-rack >= 0 required; origin z = bottom-rest (2 mm above the floor) by default; torso argument removed.
+JSON: reach/reach4_part2_D01_bottom_z_fixed_sweep.json.
+- final IK solves for all 14 candidates at some base in the grid (x -0.347, -0.3; z 0.62, 0.70, 0.784). Per base: part2-123-37306
+  solves at 1 of 6 bases; 76005 and 82102 at 4 of 6.
+- hand-rack at X = +6 mm over the outward sweep: -17.3 to +4.5 mm. part2-123-48126-c80 reaches +4.5 mm, just under 5 mm.
+- outward jumps begin at X = 0 mm in some candidates and range 0.29 to 4.9 rad; many first failures are "wrist IK", not jumps.
+- binding pairs include target_row1_shelf and target_divider_D01.
+- No candidate reaches X = +6 mm with hand-rack >= 5 mm and part-rack >= 0.
+- The earlier "13/14 pass" (slot-centre z, dock-seeded sweep, no jump guard) is superseded and not valid.
 
 ## Part2 at D01: hand-rack at the physics rest pose (one-off, kinematic, open hand)
 
 Pose: release_map_part2_D01_roll90.json, X = +6 mm, no jitter (world origin 0.40994, -0.268764, 1.043464 m; quat wxyz
 0.411036, 0.911618, 0.000812, -0.000671; lowest over floor -0.01 mm). Wrist from the planner convention (inv T_part_hand).
-- base (x -0.347, z 0.784), standing: hand-rack -4.0 to -15.7 mm for 6 IK-solved candidates (hand penetrates the rack);
-  part2-123-37306 IK fails
-- base (x -0.347, z 0.62), crouch: hand-rack +6.2 to +17.9 mm for 11 candidates; part2-123-105329 -0.3 mm, 83-82102-c42 -1.0 mm,
-  part2-123-48126 -11.0 mm; part2-123-37306 IK fails
-- part-rack +1.3 to +1.6 mm at z 0.62 (the part is in the opening at the physics rest)
-- Conclusion for the convention question: the physics rest pose is low (origin z 1.043 vs the slot centre 1.17). At the
-  standing dock the hand hits the rack; at the crouch stance (base z 0.62) most candidates clear 5 mm. The earlier 13/14
-  pass (slot-centre z) was the wrong convention.
+The base is set before the IK solve (a base set after the solve moved the wrist and gave invalid numbers; that version is retracted).
+The hand world pose is fixed by the part pose, so hand-rack does not depend on the base z; only the IK solvability does.
+- base z 0.784 (x -0.347): hand-rack -4.0 to -15.9 mm for 5 IK-solved candidates; part2-123-37306 IK fails.
+- base z 0.62 (x -0.347): hand-rack -4.1 to -17.8 mm for 13 candidates; part2-123-37306 +0.7 mm (the only positive).
+- part-rack -0.7 to +0.1 mm (the part sits on the floor at this pose).
+Conclusion: at the physics rest pose the open hand penetrates the rack for all candidates but one (+0.7 mm), at either dock.
+So the rest pose is not reachable with the hand in this grasp; the insertion stop must be shallower than the rest pose.

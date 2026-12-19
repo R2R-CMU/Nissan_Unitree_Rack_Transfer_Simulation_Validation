@@ -2,10 +2,10 @@
 x, z) grid, and a depth sweep of the gripped end from outside the mouth to the required trailing end X.
 
 Per candidate: set_in_hand(inv(T_part_hand)) (convention checked by wrist_convention_check.py). The part is placed in the
-slot at the given rotation (euler XYZ, deg) with its trailing end at --x-req mm and the bottom 2 mm above the floor.
-For each base in the grid the final wrist pose is solved from the D01 dock seed (arm and torso). If it solves, the
-trailing end is swept from --x-start to --x-req in --step mm with IK tracked; open and closed hand-to-rack clearance
-is recorded, and the binding pair is named at the first step below --clear mm.
+slot at the given rotation (euler XYZ, deg) with its trailing end at --x-req mm; z is the bottom-rest (default) or the slot centre.
+For each base in the grid the final wrist pose is solved from the D01 dock seed. If it solves, the trailing end is
+swept outward from --x-req to --x-start (IK seeded from the final pose, joint-jump guard 0.28 rad). A base is chosen only if
+open and closed sweeps keep hand-rack >= --clear and part-rack >= 0 over every step from --x-start to --x-req.
 Origin: slot centre (y_c, z_c) as the planner's targets(); x from the trailing end.
 Usage: python -B tools/insert_study/part_slot_reach.py --root R --worktree W --part part3 --slot D13 --euler 0 0 0 --lib LIB --out DIR
 """
@@ -148,7 +148,9 @@ def run_candidate(c):
             row['open'] = sweep_one(P, base, q_fin, c['open'], xs)
             row['close'] = sweep_one(P, base, q_fin, c['close'], xs)
             res['grid'].append(row)
-            if row['open'].get('reaches_x_req') and row['close'].get('reaches_x_req'):
+            x0 = round(float(xs[0]), 1)
+            if (row['open'].get('reaches_x_req') and row['close'].get('reaches_x_req')
+                    and row['open'].get('clear_from_mm') == x0 and row['close'].get('clear_from_mm') == x0):
                 res['chosen_base'] = [bx, bz]
                 return res
     return res
