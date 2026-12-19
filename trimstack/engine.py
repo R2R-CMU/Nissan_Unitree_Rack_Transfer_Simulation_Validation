@@ -574,7 +574,7 @@ def run(folder,config,live=False):
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
-    if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','2.0')))   # recorded only in characterisation runs
+    if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','1.8')))   # recorded only in characterisation runs
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:

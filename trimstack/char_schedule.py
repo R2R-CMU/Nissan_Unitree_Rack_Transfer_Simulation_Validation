@@ -12,7 +12,7 @@ TURN_HOLD_S = 0.5         # s: the heading must stay inside TURN_TOL_RAD this lo
 SETTLE_S = 1.0            # s: still time at the back-out target, before the segment
 HOLD_S = 2.0              # s: still time after the segment, then the trial ends
 BACK_TIMEOUT_S = 40.0     # s: back-out budget (a fit never reaching the target is a failure)
-BACK_RANGE_M = float(os.environ.get('TRIM_CHAR_RANGE', '2.0'))   # visual range target (m), default as specified
+BACK_RANGE_M = float(os.environ.get('TRIM_CHAR_RANGE', '1.8'))   # visual range target (m); 2.0 m is not reachable (fit lost at about 1.87 m)
 
 
 def parse(text):
@@ -27,4 +27,9 @@ def parse(text):
         if not (abs(vx) <= 0.4 and abs(wz) <= 0.5 and 0. < sec <= 10.):
             raise ValueError('walk schedule out of range (|vx| <= 0.4, |wz| <= 0.5, 0 < sec <= 10)')
         return dict(kind='walk', vx=vx, wz=wz, sec=sec, budget=sec)
-    raise ValueError('TRIM_CHAR must be turn:<rad>:<rate> or walk:<vx>:<wz>:<sec>')
+    if parts[0] == 'hold' and len(parts) == 2:     # control: zero twist for <sec>, no motion commanded
+        sec = float(parts[1])
+        if not (0. < sec <= 10.):
+            raise ValueError('hold schedule out of range (0 < sec <= 10)')
+        return dict(kind='hold', sec=sec, budget=sec)
+    raise ValueError('TRIM_CHAR must be turn:<rad>:<rate>, walk:<vx>:<wz>:<sec> or hold:<sec>')

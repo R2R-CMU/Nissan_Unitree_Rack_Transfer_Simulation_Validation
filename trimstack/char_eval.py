@@ -66,6 +66,9 @@ class CharEval:
         self.rows = []
         self.visual = []
         self.kin = []
+        self.at_start = None
+        self.watch = False
+        self.drop_phase = None
         self.left_hits = []
         self.drop_t = None
         self.reach = None
@@ -84,11 +87,17 @@ class CharEval:
     def event(self, name, k, d):
         """Called with the policy's event at the tick it is reported (pre-step state)."""
         self.events.append(dict(k=int(k), t=round(float(d.time), 4), name=name))
+        if name == 'Char back-out start':
+            self.watch = True
         if name == 'Char back-out complete':
             self.reach = self._snap(d)
         elif name == 'Char segment start':
             self.start = self._snap(d)
             self.active = True
+            # Both ranges at the segment start: the policy's visual range (last back-out fit) and the truth footprint distance.
+            seen = [v['range_est'] for v in self.visual if v.get('range_est') is not None]
+            self.at_start = dict(visual_range_m=seen[-1] if seen else None,
+                                 truth_dist_to_rack_m=round(min(_dist_rect(self.start['x'], self.start['y'], r) for r in self.racks), 4))
         elif name in ('Char segment complete', 'Char segment stalled'):
             self.end = self._snap(d)
         elif name == 'Char hold complete':
@@ -125,6 +134,9 @@ class CharEval:
                         self.left_seen.add(key)
                         self.left_hits.append(dict(k=int(k), t=round(float(d.time), 4), geom=self.m.geom(ga).name,
                                                    other=self.m.body(bb).name))
+        if self.watch and not self.active and self.drop_t is None and float(d.xpos[self.part][2]) < DROP_Z_M:
+            self.drop_t = round(float(d.time), 4)           # drops during back-out and settle (evaluation only)
+            self.drop_phase = 'back-out or settle'
         if not self.active:
             return
         s = self._snap(d)
@@ -142,6 +154,7 @@ class CharEval:
             drift_deg = float(np.degrees(np.arccos(np.clip((np.trace(self.start['rel_R'].T @ s['rel_R']) - 1.) * .5, -1., 1.))))
         if self.drop_t is None and s['part_z'] < DROP_Z_M:
             self.drop_t = round(float(d.time), 4)
+            self.drop_phase = 'segment or hold'
         self.rows.append((round(float(d.time), 4), s['x'], s['y'], self.yaw_unwrapped, dist, drift_mm, drift_deg, s['part_z']))
 
     def report(self, reason):
@@ -174,6 +187,7 @@ class CharEval:
                                 end_mm=round(float(seg[-1, 5]), 3), end_deg=round(float(seg[-1, 6]), 3),
                                 within_gate=bool(seg[:, 5].max() <= DRIFT_MM and seg[:, 6].max() <= DRIFT_DEG))
             out['drop_t'] = self.drop_t
+            out['drop_phase'] = self.drop_phase
             out['clearance_min_m'] = round(float(self.clear_min), 4)
         else:
             out['drop_t'] = None
@@ -196,6 +210,7 @@ class CharEval:
         out['invalid_reasons'] = reasons
         out['left_arm_contacts'] = self.left_hits[:20]
         out['events'] = self.events
+        out['at_segment_start'] = self.at_start
         # Policy visual series (estimate against truth at each packet), for diagnosis and the lateral comparison.
         out['visual_series'] = self.visual
         import os

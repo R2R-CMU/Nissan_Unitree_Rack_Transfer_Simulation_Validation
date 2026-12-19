@@ -138,10 +138,12 @@ class CharMission(TransferMission):
 
     def _seg_twist(self, t):
         sk, cs, spec = self.skill, self.cs, self.char
-        if spec['kind'] == 'walk':
+        if spec['kind'] in ('walk', 'hold'):
             if t - cs['seg_t'] >= spec['sec']:
                 self._end_segment(t, True)
                 return np.zeros(3)
+            if spec['kind'] == 'hold':
+                return np.zeros(3)                  # control: stationary for the same time as a segment
             return np.array([spec['vx'], 0., spec['wz']])
         err = cs['target'] - sk.yaw_u          # unwrapped heading: a turn beyond pi keeps its sign
         if abs(err) < TURN_TOL_RAD:
