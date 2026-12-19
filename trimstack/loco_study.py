@@ -33,6 +33,7 @@ ROOT_START = np.array([-1.65, .62, .765])
 DURATION = 8.0
 TURN_DURATION = 14.0   # a saturated raw turn runs at about 0.29 rad/s
 VIS_DURATION = 10.0
+CMD_CURVE_S = 3.0      # dev/nav3: window for cmd:vx,vy,wz step-table conditions
 YAW_CURVE_S = 3.0      # phase 4: constant yaw-rate command length for yawrate:<rad_per_s> conditions (empty floor)
 CONTROL = .02
 DEPTH_EVERY = 5        # head depth every 100 ms, as in the engine walk
@@ -103,6 +104,8 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
     spec = RAW.get(cond) if cond in RAW else (DBX[cond][0] if cond in DBX else None)
     if cond.startswith('yawrate:'):
         spec = ('const', (0., 0., float(cond.split(':')[1])), YAW_CURVE_S)
+    if cond.startswith('cmd:'):         # dev/nav3 step table: cmd:vx,vy,wz (body-frame command, 3 s from onset)
+        spec = ('const', tuple(float(v) for v in cond[4:].split(',')), CMD_CURVE_S)
     job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
     if cond.startswith('skillturn:'):      # phase 4: the mission's own turn_in_place primitive, signed angle in degrees
         job = ('turn', np.deg2rad(float(cond.split(':')[1])))
@@ -192,7 +195,7 @@ def run(out, cond, seed, load=0., solver='release'):
     rng = np.random.default_rng(seed)
     onset = float(rng.uniform(*ONSET))
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
-    if cond.startswith('yawrate:'):
+    if cond.startswith(('yawrate:', 'cmd:')):
         # Empty floor: racks, sources and parts take no part in the yaw-curve characterisation (robot and floor only).
         for g in range(m.ngeom):
             if (m.geom(g).name or '').startswith(('target', 'source', 'part')):
@@ -294,6 +297,8 @@ def run(out, cond, seed, load=0., solver='release'):
     t = np.array([x['t'] for x in tr])
     if cond.startswith('yawrate:'):
         window = YAW_CURVE_S
+    elif cond.startswith('cmd:'):
+        window = CMD_CURVE_S
     elif cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':
         window = RAW[cond][2]
     elif cond in DBX:
