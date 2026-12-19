@@ -2361,3 +2361,21 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - The head-depth rack fit is lost beyond about 1.87 m visual range, so segments start at 1.8 m.
   - The default TRIM_LEFT_HOME=1 carry posture collides (left_hand_thumb_1_link with left_hip_roll_link) on S15 seeds 9001 and 7 and S13 seed 7. Not yet fixed.
   - Batch of about 50 loaded turns and walks is running.
+
+### 19 Dec, 07:53 EST: development update (gates pending)
+
+- **Placement, part1/D01, carry grasp c80, real-hand bench (dev/insert-plan b7e0002a → 2e96dbae).**
+  - Force logging showed the cause of the earlier failures. After "open 0.5", the thumb and index still pressed the part at 10–15 N, and the retract dragged it 7–15 mm outward. The planned retract overlap ranked the drag exactly (n = 5). So the planner check was right, and it is kept.
+  - A per-finger release fixes this: thumb 1.0, index 1.0, middle 0.5 (default off; default plan hash unchanged; reviewed).
+  - With the NORMAL plan check and no override, **5 of 5 measured holds placed** (forced c80 picks, seeds 0–4).
+    - inside, no_overhang, stable;
+    - partner free width 34.99–39.61 mm (≥ 29.9 required);
+    - setback 9.4–10.7 mm;
+    - orientation error 10.4–14.0° (report-only).
+  - The retract now moves the part 0.006–0.016 mm, at a peak of about 1.2 N.
+  - Scope: a bench run, planned from the TRUE recorded hold and a nominal docked base. It is not the integrated pipeline. n = 5, Wilson 95% CI 0.57–1.00.
+  - Next: sensitivity to in-hand estimate error and base offset, then 15 more holds.
+- **Carry, loaded turn characterisation (dev/carry 27e461a0, TRIM_CHAR; in progress, about 30 runs).**
+  - Counter-clockwise loaded turns of 0.6 and 1.0 rad complete within about 2°. The pelvis translates 0.01–0.10 m. In-hand drift is about 2–3 mm in most runs.
+  - Clockwise turns (the direction away from the held part's side) stalled in every valid run so far, short of the commanded angle. Stalled runs show larger drift, 6–10 mm.
+  - Two part drops at small turns happened near the segment start, with the phase under analysis. Two runs are INVALID because the back-out lost the rack fit.
