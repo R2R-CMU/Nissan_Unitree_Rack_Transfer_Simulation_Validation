@@ -711,3 +711,13 @@ Quasi-static grip moment from pivot_resolve3 (plan, no sim; part mass 0.135 kg, 
 - Shelf share 1 (shelf carries the weight): max moments 0.003, 0.002, 0.005 N·m.
 - The 3.65 mm post-close offset (1.39 mm downward) on a plan that rides the shelf at -0.05 mm means the 17 N shelf force may be the hand pressing the part into the shelf rather than the grip load. This quasi-static figure excludes that push.
 - Requirement is the worst case over steps for each axis; compare axis-wise against the screen's per-axis capacities (pure-couple or free as chosen), not against the norm.
+
+## Opposed grip to release on pivot_resolve3, with plan shift (development; cause not isolated)
+
+Runs (0-807-1, --close-order opp_first, --open-extra 0.5, --variant release_no_push, --abort-mm 60, pivot_resolve3). Outputs in /home/r2r/nissan-dev-IJSMMgIh/release_shift_20261219/.
+- shift_rel (plan shift +2.93, +1.76, +1.39 mm = negative of measured post-close part offset): grip passes (thumb 19.6 N, middle 17.2 N); path completes (81 steps) and reaches release; place_eval: settled D01, inside false, no_overhang false, stable true, partner_free_width 0.88 mm (need 29.9, fails), orientation 15.5 deg, mouth_setback -16.5 mm. Shelf D_shelf1 force is under 1 N to step 26, then 5 N or more from step 27 (t 0.35), peaking 55 N near release. Cheek D_cheek0_1 and divider D_divider_D01 loads appear late (steps 48 to 80).
+- shift_up1 (plus 1 mm z more: +2.93, +1.76, +2.39 mm): same grip and path; shelf above 5 N still from step 27, peak 52 N. place_eval: inside true, no_overhang true, stable true, setback 29.7 mm, orientation 19.1 deg, partner_free_width 0.61 mm (fails).
+- Part-to-original-plan error (part minus the unshifted plan): about 4 mm at step 0 and 8 to 24 mm mid-path (shift_rel); about 3 mm at step 0 and 7 to 22 mm mid-path (shift_up1). The shift did not bring the part onto the designed trajectory.
+- Abort: the origin-error abort (20 mm, err against the commanded pose) was widened to 60 mm here. It was not reached in either run (max 26 mm against the shifted commanded pose).
+- Sign note: the first step error against the shifted commanded pose was 6.9 mm, above the unshifted 3.65 mm, because the part does not follow the hand shift while on the shelf. This suggests the post-close offset is not a rigid part-in-hand offset that a plan shift can cancel.
+- Code: hand_pinch_trial gained --plan-shift-mm, --abort-mm (default 20, unchanged), part_rack_by_geom (additive keys). The shift is stored in `path`.

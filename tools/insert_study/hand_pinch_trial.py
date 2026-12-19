@@ -51,6 +51,8 @@ ap.add_argument('--closed-loop', type=int, default=0, help='path-end pose correc
 ap.add_argument('--close-order', choices=['sim', 'opp_first'], default='sim', help='sim: all digits close together (default, earlier design); opp_first: opposing digits first, thumb second (close_study order)')
 ap.add_argument('--open-extra', type=float, default=0.0, help='open the digits this fraction of the close-open travel beyond the candidate open pose (close_study approach; joint limits respected). 0 = candidate open pose')
 ap.add_argument('--grip-min-N', type=float, default=3.0, help='post-close grip assertion (enforced only with --close-order opp_first): thumb and the opposing digit must each reach this force, else the path is not run')
+ap.add_argument('--plan-shift-mm', type=float, nargs=3, default=[0.0, 0.0, 0.0], metavar=('X', 'Y', 'Z'), help='add this bench-frame offset (mm) to every wrist path target; compensates the measured post-close part-in-hand offset (0 = unchanged)')
+ap.add_argument('--abort-mm', type=float, default=20.0, help='evaluator abort threshold on part origin error from the commanded pose (default 20 mm, unchanged)')
 ap.add_argument('--nudge-mm', type=float, default=0.0, help='after release: open-fingertip nudge toward -Y, this far')
 ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge if pad-part normal force exceeds this')
 a = ap.parse_args()
@@ -166,15 +168,18 @@ def rack_contacts():
     rack_g = set(np.where(b.groups == 0)[0].tolist())
     part_g = set(np.where(b.groups == 5)[0].tolist())
     hand_g = set(np.where((b.groups >= 1) & (b.groups <= 4))[0].tolist())
-    f6 = np.zeros(6); part_rack = 0.0; hand_rack = 0.0; n_hand = 0
+    f6 = np.zeros(6); part_rack = 0.0; hand_rack = 0.0; n_hand = 0; by_geom = {}
     for i in range(d.ncon):
         c = d.contact[i]
         g1, g2 = int(c.geom1), int(c.geom2)
         if (g1 in rack_g and g2 in part_g) or (g2 in rack_g and g1 in part_g):
             mj.mj_contactForce(m, d, i, f6); part_rack += abs(float(f6[0]))
+            rg = g1 if g1 in rack_g else g2
+            nm = mj.mj_id2name(m, mj.mjtObj.mjOBJ_GEOM, rg) or str(rg)
+            by_geom[nm] = round(by_geom.get(nm, 0.0) + abs(float(f6[0])), 3)
         elif (g1 in rack_g and g2 in hand_g) or (g2 in rack_g and g1 in hand_g):
             mj.mj_contactForce(m, d, i, f6); hand_rack += abs(float(f6[0])); n_hand += 1
-    return dict(part_rack_N=round(part_rack, 3), hand_rack_N=round(hand_rack, 3), hand_rack_contacts=n_hand)
+    return dict(part_rack_N=round(part_rack, 3), hand_rack_N=round(hand_rack, 3), hand_rack_contacts=n_hand, part_rack_by_geom=by_geom)
 
 def pose_log(plan_p=None, plan_R=None):
     """Evaluation logging only (read-only): part and hand poses (bench frame), pad centroids, rack and hand-rack contact points with normal forces.
@@ -230,7 +235,8 @@ def log_ori(tag):
                         origin_bench_mm=np.round(1e3 * part_now()[:3], 2).tolist(), normal_N=contact_normals())
 
 log = dict(label=a.label, candidate=a.candidate, variant=a.variant, seed=a.seed, hold_s=a.hold_s, steps=[],
-           close_order=a.close_order, open_extra=a.open_extra, open_used_rad=[round(float(v), 4) for v in op])
+           close_order=a.close_order, open_extra=a.open_extra, open_used_rad=[round(float(v), 4) for v in op],
+           plan_shift_mm=list(a.plan_shift_mm), abort_mm=a.abort_mm)
 
 # ---- A. approach (fingers open), 1.0 s
 drive(1.0, lerp(h_pre, h_grasp), lambda f: op)
@@ -256,6 +262,8 @@ slerp = Slerp([0.0, 1.0], Rot.concatenate([Rot_rest, Rend]))
 path = [(np.asarray(s['origin_mm'], float) * 1e-3 - centre, slerp(float(s['t']))) for s in pivot_steps]
 if grip_abort:
     path = []                                   # abort: the path is not run without the opposed grip
+_shift = np.asarray(a.plan_shift_mm, float) * 1e-3
+path = [(p_ + _shift, R_) for p_, R_ in path]   # shift stored in path so every later reader (closed loop, logged errors) sees the commanded pose
 prev = h_grasp
 fail = None
 for i, (p_k, R_k) in enumerate(path):
@@ -267,7 +275,7 @@ for i, (p_k, R_k) in enumerate(path):
     err = 1e3 * float(np.linalg.norm(qp[:3] - p_k))
     log['steps'].append(dict(k=i, t=round(float(pc['steps'][i]['t']), 3), origin_err_mm=round(err, 2), pose=pose_log(p_k, R_k),
                              tail_x_mm=round(tail_x_mm(qp), 2), normal_N=contact_normals(), **rack_contacts()))
-    if err > 20.0:
+    if err > a.abort_mm:
         fail = dict(step=i, reason='part did not follow the fixture, origin error %.1f mm' % err)
         break
 log['path_failure'] = fail
