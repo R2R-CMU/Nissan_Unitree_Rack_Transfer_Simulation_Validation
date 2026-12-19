@@ -152,3 +152,59 @@ Reading: the coast after trigger is roughly fixed, so the stop position depends 
 band. The realized trigger speed reached 0.36 m/s, above the 0.32 cap. Candidate for a flagged fix: cap speed near the goal
 at about 0.2 m/s so every trigger falls in the 0.20 to 0.25 bin (the least spread), and/or a speed-scaled brake lead.
 Not tested: no runs are allowed right now.
+
+## Addendum (19 December 2026, later): unloaded arms V and VT on development seeds 7000-7019 (pre-registered)
+
+Label: development; gate pending. Seeds 7000-7019 were used for the baseline failure table and diagnosis, so they are
+development seeds and not held-out. No result here is a held-out claim. Not used: 7200-7239 (spent for adoption),
+5000-5899, 3460-3619, 611-615, 641-645, and loaded dev seeds 9206 and up.
+
+### Code and trace check (done)
+- Code: commit dfe02e1e (NAV3_APPROACH_VCAP with non-finite fallback). The arms add no code change.
+- Trace check, all NAV3_* unset on dfe02e1e: seed 7000 gives trace_sha256 a29b5601... and seed 7008 gives 7191d8a8...,
+  both equal to logbase2. The check passes; the arms may run.
+
+### Flag encoding and scope (read from code)
+- NAV3_APPROACH_VCAP=0.20: value is the cap in m/s, parsed by `_float_env` (unset, 0, non-finite or unparsable = off).
+  Class DestApproach only (S13Approach is not affected). Inside 0.40 m of the goal (VCAP_ZONE_M), the walk speed is
+  min(vx, cap). The creep zone (inside 0.25 m) already uses CREEP_VX = 0.20, so the cap is inert there; it acts only on the
+  0.25-0.40 m band. The brake lead is also speed-scaled when the cap is on: lead = 0.06 + VCAP_LEAD_K (0.25) x
+  max(0, v - VCAP_REF_MS (0.20)), where v is the policy's visual range-rate estimate from the last six accepted frames (no
+  truth). Before 0.15 s of history the lead stays 0.06.
+- NAV3_BRAKE_HOLD=1: corridor-referenced hold in the brake and settle window. Only the exact string '1' enables it.
+- NAV3_BRAKE_TIGHT=1: deadbands 0.04 m x, 0.02 m y, 0.05 rad yaw. Takes effect only with NAV3_BRAKE_HOLD=1.
+- NAV3_TRACE and the other NAV3 flags (BACK_SEED, START_CORR, TURN_FIX, VISBACK_HOLD, DEST_REACQUIRE): unset in both arms.
+
+### Arm definitions (exact)
+- Profile for all arms: `--solver stick --turn-offset 0.04 --sensor-error --tag-board --start-check-v2`, no extra CLI flags.
+- Reference (paired baseline): flag off, all NAV3_* unset. Per-seed outcomes on 7000-7019 are taken from logbase2 (its
+  result.json records code_sha256 c3877405...). Its count is 15/20 full loops, which matches the historical 9dd7ebfa
+  count. Failing baseline seeds: 7000 (S13 stop), 7001 (destination stop), 7008 (vis_back rack front lost), 7009 (turn move
+  timeout), 7016 (start-check correction limit).
+- Arm V: `NAV3_APPROACH_VCAP=0.20` only. Seeds 7000-7019 in order.
+- Arm VT: `NAV3_APPROACH_VCAP=0.20 NAV3_BRAKE_HOLD=1 NAV3_BRAKE_TIGHT=1`. Seeds 7000-7019 in order.
+
+### Outcomes and decision rules (pre-registered)
+- Primary: full loop (mission done, no fall, no rack or invalid contact), k/20 with Wilson 95% CI. Scored with the panel
+  tabulator (nav3-tools panel_tab.py), so contact counts as a failure.
+- Paired: exact McNemar on the same 20 seeds against the baseline. Reported as measured (the exact two-sided p is
+  limited by the 5 baseline failures; the best case of 5 arm-only pairs gives p = 0.0625).
+- Mechanism endpoint: realised destination brake-trigger speed and stop x_err relative to the corridor (-0.075 m edge),
+  compared with the baseline on the same seeds. Trigger is the actual brake onset from the settle or debug logs, not the
+  "range < goal + 0.06" rule, because the arms use a speed-scaled lead. Baseline table is built from logbase2 on 7000-7019.
+  Realised speed is the body speed, not the commanded cap.
+- Secondary: failure class per run (A drift-back, B vis_back, C overshoot or contact, other) with stop reason and leg;
+  any rack or part contact; any fall; loop-time median and p95.
+- "Clearly helps" (a basis for a loaded proposal, not adoption): (i) no baseline-passing seed is lost in the arm;
+  (ii) arm-only full loops exceed baseline-only full loops; (iii) falls and rack or part contacts are not greater than
+  baseline; (iv) the mechanism endpoint moves in the predicted direction (trigger speed in the 0.20-0.25 band and no
+  group A drift-back among the baseline-passing seeds); (v) median loop time is not more than 2 s worse.
+- Nothing here sets a default. A 20-seed result is development evidence only. Any default change needs a new panel on new
+  seeds.
+- These rules are fixed. They are not changed after the arms are seen.
+
+### Execution
+- Sequential runner per arm (at most 2 lanes). Each run waits until at least 20 GB is available.
+- Store: one directory per seed under the development store (outside this repository), with a manifest per arm. Arm
+  directories are nav3V19 and nav3VT19. Trace-check directories are nav3trc19a (seed 7000) and nav3trc19b (seed 7008).
+  No run directory is overwritten.
