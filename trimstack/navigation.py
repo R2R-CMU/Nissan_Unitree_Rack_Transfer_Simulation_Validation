@@ -297,6 +297,7 @@ class DestApproach(Approach):
     pulse = None
     pulses = 0
     twf_starts = 0
+    TWF_BACK_W = .42            # back-turn rate cap (rad/s); TRIM_DEST_TWF_BACK_W, default .42 = unchanged
     FWD_MIN = 0.0               # test knob (TRIM_DEST_FWD_MIN, default 0 = off): floor the retry forward speed when ex > 3 cm
     TWF_FORCE_LAT = 0.0         # test knob (TRIM_DEST_TWF_FORCE_LAT, default 0 = off): force one TWF correction at the dock settle
     twf_forced = False
@@ -418,7 +419,7 @@ class DestApproach(Approach):
         if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
             tw['done'] = True
             return np.zeros(3), True
-        return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
+        return np.array([0., 0., float(np.clip(1.5 * err, -self.TWF_BACK_W, self.TWF_BACK_W))]), False
 
     def _walk(self, obs):
         d, job = self.d, self.job
