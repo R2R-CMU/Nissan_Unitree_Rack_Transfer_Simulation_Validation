@@ -106,8 +106,9 @@ class CarryPlanner:
         return float(dr), float(dl)
 
     def grasp_normal(self, q_hold, candidate, digit):
-        """Unit contact normal (wrist frame) of one digit, pointing from the digit toward the part (the library's
-        convention). Computed in the nominal hand model at the candidate's commanded
+        """Unit direction (wrist frame) from one digit toward the part, at the candidate's commanded closure. Used as
+        the gravity reference for TRIM_QPLAN_GRAV_REF=<digit>: gravity is held near digit->part, i.e. the part is
+        pushed AWAY from that digit, so the digit ends up ON TOP of the part rather than supporting it. Computed in the nominal hand model at the candidate's commanded
         closure ('close' joint targets) with the part at its in-hand pose. Uses only the nominal model, the candidate's
         commanded closure and T_part_hand. No run state, no sensed contacts."""
         m, d = self.m, self.d
@@ -201,35 +202,12 @@ class CarryPlanner:
                     cost=float(np.sum(self.w * (x - self.home) ** 2)))
 
 
-def inhand_from_scene(scene_model, scene_qpos, part_name, wrist='right_wrist_yaw_link'):
-    """Relative part pose in the wrist frame (pos, quat wxyz) from a full-scene qpos at the hold.
-    Used to set the planning copy's part so its geometry sits where the engine has it in the hand."""
-    d = mj.MjData(scene_model)
-    d.qpos[:] = scene_qpos
-    mj.mj_kinematics(scene_model, d)
-    bp = scene_model.body(part_name).id
-    bw = scene_model.body(wrist).id
-    Rw, pw = d.xmat[bw].reshape(3, 3), d.xpos[bw]
-    Rp, pp = d.xmat[bp].reshape(3, 3), d.xpos[bp]
-    rel_pos = Rw.T @ (pp - pw)
-    rel_R = Rw.T @ Rp
-    quat = np.zeros(4)
-    mj.mju_mat2Quat(quat, rel_R.flatten())
-    return rel_pos, quat
-
-
 def set_inhand(planner, rel_pos, rel_quat):
     """Write the relative in-hand pose into the planning copy's part body (wrist frame)."""
     b = planner.ip.part_body
     planner.m.body_pos[b] = rel_pos
     planner.m.body_quat[b] = rel_quat
     mj.mj_forward(planner.m, planner.d)
-
-
-# Nominal in-hand pose of the part1 grasp used for S15 (wrist-frame position m, quaternion wxyz). Measured once
-# from the sim at the hold of carry-s15-s7-p11 (t = 17.5 s). Design constant for the planner; it should come from the
-# grasp library, not from sim state at run time.
-NOMINAL_INHAND = ([0.3113, 0.0732, -0.0782], [0.7979, -0.5617, 0.1262, 0.1785])
 
 
 def inhand_from_library(T_part_hand):

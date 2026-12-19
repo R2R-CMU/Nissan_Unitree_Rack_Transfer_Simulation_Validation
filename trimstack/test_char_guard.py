@@ -6,6 +6,7 @@ reference simulator truth, the scene XML, the scene layout, or the evaluator. Ch
 import re
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -49,8 +50,16 @@ def _schedule():
         raise AssertionError(f'accepted bad schedule {bad}')
 
 
+class CharGuard(unittest.TestCase):
+    def test_static(self):
+        _static()
+
+    def test_schedule(self):
+        _schedule()
+
+    def test_behavioural(self):
+        _behavioural()
+
+
 if __name__ == '__main__':
-    _static()
-    _schedule()
-    _behavioural()
-    print('char guard: ok')
+    unittest.main()
