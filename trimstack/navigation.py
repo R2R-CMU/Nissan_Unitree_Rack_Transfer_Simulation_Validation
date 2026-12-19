@@ -209,7 +209,8 @@ def _trace_corridor(app, src):
 def _brake_hold_twist(app, yaw):
     """dev/nav3 (env NAV3_BRAKE_HOLD=1): corridor-referenced hold during brake and settle. Uses the estimate the corridor
     check uses (visual range, lateral y, yaw). Zero inside a deadband, so a settled robot is not disturbed."""
-    if os.environ.get('NAV3_BRAKE_HOLD') != '1' or app.nom is not None or app.stage != 'SONIC brake and settle':
+    if (os.environ.get('NAV3_BRAKE_HOLD') != '1' and not getattr(app, 'brake_hold', False)) \
+            or app.nom is not None or app.stage != 'SONIC brake and settle':
         return np.zeros(3)
     if app.t - app.last_seen > .1:               # stale visual estimate: do not act on it
         return np.zeros(3)
@@ -218,7 +219,8 @@ def _brake_hold_twist(app, yaw):
     if ex > BRAKE_HOLD_X_M:                      # forward only: a backward hold at 0.15 m/s steps in place and stalls the stop
         vx = BRAKE_HOLD_VX
     ey = float(app.goal[1] - app.y)
-    vy = float(np.clip(1.35 * ey, -.135, .135)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
+    gain, clip = getattr(app, 'LAT_GAIN', 1.35), getattr(app, 'LAT_CLIP', .135)
+    vy = float(np.clip(gain * ey, -clip, clip)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
     wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
     return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
 
@@ -257,6 +259,7 @@ class DestApproach(Approach):
         self.debug = None
         # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
         self.reacquire = os.environ.get('NAV3_DEST_REACQUIRE') == '1'
+        self.retry_log = []
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
@@ -267,12 +270,51 @@ class DestApproach(Approach):
                          # transient +0.07 m put right_hand_index_1_link on target_row3_shelf (5 ms, seed 5).
     CREEP_ZONE_M = .25
     CREEP_VX = .20
+    # Transfer-mode knobs (carry sets these on its instance; the navigation defaults are unchanged).
+    brake_hold = False          # NAV3 brake hold during the settle (transfer only)
+    LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
+    LAT_CLIP = .135
+    window = None               # (lateral_m, yaw_rad) gate before the corridor check, or None (navigation default)
+    MAX_RETRIES = 0
+    RETRY_TIMEOUT_S = 4.0
+    retry_stage = False
+    retries = 0
+
+    def _window_ok(self, yaw):
+        if self.window is None:
+            return True
+        lat, yaw_tol = self.window
+        fresh = self.t - self.last_seen <= .3
+        ex = float(self.range + self.goal[0])
+        return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and abs(ex) <= 0.05
+
+    def _retry_twist(self, yaw):
+        """Corrective micro-approach: forward if the visual range is too long, lateral servo on the visual y."""
+        ex = float(self.range + self.goal[0])
+        ey = float(self.goal[1] - self.y)
+        vx = float(np.clip(.6 * ex, 0., .15)) if ex > .03 else 0.
+        vy = float(np.clip(self.LAT_GAIN * ey, -self.LAT_CLIP, self.LAT_CLIP))
+        wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > .04 else 0.
+        done = (ex <= .03 and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
+        return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
 
     def _walk(self, obs):
         d, job = self.d, self.job
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
         twist = np.zeros(3)
+        if self.retry_stage:
+            twist, done = self._retry_twist(yaw)
+            self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
+                                       ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
+                                       retry=self.retries, done=bool(done)))
+            if done or self.t - self.retry_t0 > self.RETRY_TIMEOUT_S:
+                self.retry_stage = False
+                self.halt = None
+            self.last_twist = twist
+            self.network.command(twist)
+            self.info.update(twist=twist.tolist(), retry=self.retries)
+            return
         if self.t >= .5 and self.halt is None:
             if self.t - self.last_seen > .3:
                 self.reason = 'Rack lost'
@@ -287,7 +329,7 @@ class DestApproach(Approach):
                     vx = self.CREEP_VX
                 else:
                     vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
-                vy = np.clip(1.35 * (self.goal[1] - self.y), -.135, .135)
+                vy = np.clip(self.LAT_GAIN * (self.goal[1] - self.y), -self.LAT_CLIP, self.LAT_CLIP)
                 twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw),
                                   np.clip(-1.2 * yaw, -.32, .32)])
         elif self.halt is not None:
@@ -300,6 +342,16 @@ class DestApproach(Approach):
             if self.t - self.last_seen > .16:
                 self.reason = 'Lost rack while settling'
             elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
+                if self.window is not None and not self._window_ok(yaw):
+                    if self.retries < self.MAX_RETRIES:
+                        self.retries += 1
+                        self.retry_t0 = float(self.t)
+                        self.retry_stage = True
+                        self.halt = None
+                        self.stage = 'retry servo'
+                        self.retry_log.append(dict(t=round(float(self.t), 3), event='retry start', retry=self.retries))
+                        return
+                    self.retry_log.append(dict(t=round(float(self.t), 3), event='retries exhausted', retry=self.retries))
                 self._begin_transition()
             elif self.t - self.halt > 2.5:
                 self.reason = 'Leg motion still above settle tolerance'

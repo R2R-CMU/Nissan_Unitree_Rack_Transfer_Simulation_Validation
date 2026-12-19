@@ -281,7 +281,7 @@ def simulate(folder,config,live=False):
         assert reply()=='ready'
         with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
             start=time.monotonic()
-            for k in range(34000 if walk else (60000 if transfer else 22500)):
+            for k in range(34000 if walk else (int(os.environ.get('TRIM_TRANSFER_TICKS', '90000')) if transfer else 22500)):
                 if not k%25:
                     status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
                     if status=='pause':

@@ -193,6 +193,13 @@ class TransferMission(NavMission):
             self.dest.brake_lead = float(os.environ['TRIM_DEST_BRAKE_LEAD'])
         if os.environ.get('TRIM_DEST_CREEP_VX'):
             self.dest.CREEP_VX = float(os.environ['TRIM_DEST_CREEP_VX'])
+        # Transfer dock gate (opt-in with the transfer): NAV3 brake hold, a stop that waits for the visual window
+        # (|y - INSERT_Y| <= 30 mm, |yaw| <= 3 deg), up to DEST_RETRIES corrective micro-approaches before the corridor check.
+        self.dest.brake_hold = os.environ.get('TRIM_DEST_BRAKE_HOLD', '1') == '1'
+        self.dest.LAT_GAIN = float(os.environ.get('TRIM_DEST_LAT_GAIN', '1.35'))
+        self.dest.LAT_CLIP = float(os.environ.get('TRIM_DEST_LAT_CLIP', '0.135'))
+        self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
+        self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
         return ev
 
     def _dest_done(self, joints):
@@ -472,7 +479,8 @@ class Carry:
                                  encoders=[round(float(v), 5) for v in np.asarray(obs.joints, float)],
                                  in_hand_prior=self.inhand_source if self.__dict__.get('inhand_source') else None,
                                  carry_posture=self.qplan if self.__dict__.get('qplan') else None,
-                                 insert_target=dict(x=INSERT_X, y=INSERT_Y, yaw=0.0))
+                                 insert_target=dict(x=INSERT_X, y=INSERT_Y, yaw=0.0),
+                                 dest_retries=list(getattr(self.nav.dest, 'retry_log', [])) if getattr(self.nav, 'dest', None) is not None else [])
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
         return tau, phase, float(self.pick.grip_effort), reason, packet
