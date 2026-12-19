@@ -71,3 +71,27 @@ All ten depth runs placed. Mean partner: 36.93 (0), 35.47 (+10), 36.05 (+16). De
 - Depth is not an improvement under realistic error.
 
 **Item 4, shoulder pitch at its limit (seeds 19 and 21).** Noted as a reach-margin issue. The hold posture sits at the clamped upper limit of right shoulder pitch. Stand-off distance at docking may matter. No action now.
+
+## Follow-up 20261220b: mouth event, stall detector (DEVELOPMENT; not a pass claim)
+
+Data: `mouth_stall_20261220.json` (evaluation-only logs, 100 ms timelines). Labels: DEVELOPMENT DIAGNOSTIC; the stall detector is default OFF.
+
+**Item 1, mouth event (hold 2, executed base -0.03 m / -3 deg, nominal planner).**
+- First part-rack contact: t = 3.846 s, insert stage. Pair: `target_divider_D01` with `part_S15` (geom h119), world (0.0, -319.2, 1081.5) mm. In part frame this is (+225, -39, -12) mm: the leading end of the part, on the -y edge, at the slot mouth plane. Peak normal force 69 N, then 3 to 8 N for about 0.65 s (until 4.5 s), 650 contact ticks in total.
+- Why the part meets the divider: the executed offset (yaw -3 deg, y -30 mm) moves the hand and part about 40 mm to -y at the mouth (part y -307 mm, nominal -262 mm). The planner is unaware of the offset, so the leading end meets the divider edge. During the contact the part lifts by about 18 mm (z 1123 to 1141 mm) and advances only about 4 mm.
+- Why it is pulled out: the controller does not lift the part on purpose. The arm tracking error stays below 0.05 rad, so the arm follows its commands. The planned torso sweep (identical in the nominal run) runs on an offset stance. The pelvis then moves -x (-513 to -1165 mm) and drops (z 784 to 536 mm) from about 4.0 s, while the torso sweeps 0 to 0.76 rad. The hand and the still-gripped part go with the body. The contact ends at 4.5 s, and the part leaves the mouth at about 5.4 s.
+- Nominal control (same torso sweep, no offset): pelvis stays at x -513 to -509 mm, z 783.6 mm; part moves smoothly to +x; placed.
+- Mechanism label: whole-body collapse of the offset stance (the sim has no balance controller, so the legs keep their hold configuration after the base is shifted). Not an arm command.
+
+**Item 2, stall detector (proprioception only: commanded minus sensed, leg joints, motor indices 0:12).**
+- Trip rule: leg tracking error above 0.008 rad for 20 consecutive ticks during the insert. On trip, the insert stops, the part is held (sensed arm/torso/legs, finger closure command kept), and the arm backs out to the insert start posture. Release and retract are dropped; such runs are reported not placed.
+- Tuning set (no truth or contact input to the rule):
+  - Nominal holds 0 to 4: leg error maximum during the insert 0.0028 to 0.0030 rad; no trips; placements identical to baseline (39.61, 34.99, 35.57, 36.56, 37.93 mm).
+  - Informed ejection (planner given b2 offset): trips at 3.887 s, leg error 0.0100 rad.
+  - Blind ejection: trips at 3.971 s, leg error 0.0099 rad.
+- Margin: threshold 0.008 rad is 2.7x above the nominal maximum; both ejection cases exceed it by about 24%. The trip occurs about 1.5 s before the part leaves the mouth (5.4 s) and before the pelvis moves more than 12 mm.
+- Arm tracking error and arm actuator force are not usable on their own: nominal peaks reach 0.044 rad and 5.9 N, and the ejection shows high arm values only after the part is gone (0.18 rad and 25 N at about 5.9 s). Torso error is ambiguous too.
+- Abort outcome: both ejection cases end with the part held near the mouth at z about 1103 to 1110 mm (not on the floor) and not placed. Earlier attempt that dropped the finger closure during the hold (fixed: the hold keeps the closure command).
+- Status: default OFF. A reviewer pass found one defect (the correction offset was not removed from the abort postures under --correct); fixed; the default path is unchanged. Default plan hash checked: identical (planner file untouched).
+
+**Item 3, dock window:** see the separate dock-window section once the grid completes.
