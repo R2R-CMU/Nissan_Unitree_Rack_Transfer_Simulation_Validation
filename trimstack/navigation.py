@@ -215,9 +215,10 @@ def _trace_corridor(app, src):
 def _float_env(name, default):
     """Numeric opt-in env value; unset or unparsable returns the default (off)."""
     try:
-        return float(os.environ.get(name, default))
+        v = float(os.environ.get(name, default))
     except ValueError:
         return float(default)
+    return v if np.isfinite(v) else float(default)
 
 
 def _brake_hold_twist(app, yaw):
