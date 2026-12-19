@@ -43,6 +43,10 @@ PUSH_CLEAR_MIN_MM = 5.      # push variant: an offset is accepted only if the ha
 PUSH_FRAC = .5             # push variant: finger closure during the push (0 open, 1 closed)
 N_PUSH = 60
 PUSH_MAX_M = .40                 # palm push: search range for the contact origin
+LIMP_RAMP_S = .3                 # limp release: finger gains ramp to zero over this
+LIMP_HOLD_S = .3                 # limp release: wrist still before the withdraw
+LIMP_BACK_M = .06                # limp release: withdraw distance (60 mm)
+LIMP_SPEED_M_S = .02             # limp release: withdraw speed (<= 20 mm/s)
 PUSH_REACH_TOL_M = .003          # the palm must reach the setback to within this
 LOWER_S = .8                     # place: lower-to-contact segment (hover -> floor backstop)
 N_LOWER = 24
@@ -279,7 +283,7 @@ class InsertPlanner:
 
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
-             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False):
+             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open'):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -427,7 +431,21 @@ class InsertPlanner:
         # 4 release: fingers open at the stop posture; the arm is still.
         rel = []
         fing_now = base_q[-7:].copy()     # release opens from the posture actually held (squeezed)
-        if place:
+        limp = bool(place and release_mode == 'limp')
+        if limp:
+            # limp release: fingers keep their posture (the bench ramps their gains to zero: passive), the wrist
+            # is still for LIMP_HOLD_S, then the hand withdraws at LIMP_SPEED_M_S over LIMP_BACK_M
+            if release_mode not in ('open', 'limp'):
+                raise ValueError('release_mode must be open or limp')
+            lq = []
+            for u in np.linspace(0., 1., N_HOLD):
+                q = base_q.copy()
+                q[-7:] = fing_now
+                lq.append(q)
+            stages.append(('limp', LIMP_RAMP_S, lq, 'release'))
+            stages.append(('hold', LIMP_HOLD_S, [base_q.copy() for _ in range(N_HOLD)], 'release'))
+            rel = [base_q.copy()]
+        elif place:
             # slow open over RELEASE_OPEN_S: index and middle first (u .0-.6), thumb last (u .5-1)
             # open_order 'simultaneous' opens all fingers together over the same span (comparison variant)
             if open_order not in ('thumb_last', 'simultaneous'):
@@ -442,7 +460,7 @@ class InsertPlanner:
                 rel.append(q)
             stages.append(('release', RELEASE_OPEN_S, rel, 'release'))
             stages.append(('settle', SETTLE_S, [rel[-1]] * N_HOLD, 'free'))
-        else:
+        elif not limp:
             for u in np.linspace(0., 1., N_HOLD):
                 q = base_q.copy()
                 q[-7:] = fing_now + (opened - fing_now) * u
@@ -452,7 +470,7 @@ class InsertPlanner:
         # 5 retract: hand back -x, fingers open, no part load.
         p_end, R_end = self._wrist_for_part(ROT_X_90, o_stop)
         # a stopped insert leaves the hand near the mouth: back off the short distance (reach)
-        back = PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M
+        back = LIMP_BACK_M if limp else (PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M)
         def retract():
             return [(p_end + np.array([-back * u, 0., 0.]), R_end) for u in np.linspace(0., 1., N_MOVE)]
         # the torso completes its sweep to the end posture during the retract (the stop may be earlier)
@@ -460,9 +478,12 @@ class InsertPlanner:
         torso_r = [ts + (t_end - ts) * u for u in np.linspace(0., 1., N_MOVE)]
         qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
         for q in qr:
-            q[-7:] = opened
-        stages.append(('retract', RETRACT_S if push is None else RETRACT_S * .5, qr, 'free'))
-        pose_of = {'retract': [o_stop] * len(qr)}   # part origin per posture, for stages after release
+            q[-7:] = fing_now if limp else opened     # limp: the fingers stay passive, they are not opened
+        stages.append(('retract', LIMP_BACK_M / LIMP_SPEED_M_S if limp else (RETRACT_S if push is None else RETRACT_S * .5),
+                       qr, 'free'))
+        # part origin per posture, for stages after release. Limp: the fingers stay on the part by design, so the
+        # released-part check is not applied to the withdraw (the rack and hand-rack checks still are)
+        pose_of = {} if limp else {'retract': [o_stop] * len(qr)}
         if place:
             pose_of['settle'] = [o_stop] * N_HOLD
         last = qr
