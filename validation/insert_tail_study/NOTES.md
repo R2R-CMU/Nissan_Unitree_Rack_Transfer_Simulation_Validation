@@ -569,3 +569,16 @@ Axis (-0.737, 0.673, 0.058) through the rack contact centroid at rest, opp_first
 - Earlier lip draft (roll_lip_0807_20261219.json, superseded) had a 0 deg command offset from the close/lift slip and a drift metric that counted the commanded arc; its numbers are not valid evidence.
 - Caveats: the pivot is a force-weighted centroid of all rack contacts at rest and may not sit on the lip edge; with lift the pivot is still the pre-lift point.
 - Summary: close_study/roll_lip_0807_b_20261219.json. Full sample files stay in scratch: /home/r2r/nissan-dev-IJSMMgIh/lip_axis_20261219b/.
+
+## Round after lip sweep (19 Dec): classification and pivot solve for 0-807-1 (development; cause not isolated)
+
+Classification of roll_lip_0807_b_20261219 (from the samples on disk, no new runs):
+- Hand tracks command within 0.6 deg (both lift 0 and lift 20). Tracking error is therefore the part's, not the hand's.
+- Rack force stays 1 to 6 N (95th percentile 5.5 N at lift 0, 4.4 N at lift 20). Rack centroid wanders over the floor and -Y wall. No fixture clip (0 rows torque_sat, 0 rows force_sat; max force demand 9 N, max torque demand 0.7 N m).
+- Thumb and middle unload (under 0.5 N) at about 4 to 5 deg hand roll, which is about -10 deg on the lip angle. The part roll changes by about 13 deg in total and does not follow.
+- Verdict: the fingers rotated off the hinge (digits unload first; rack does not block the commanded motion). Hand-rack contact is not logged in these samples, so this is not fully excluded.
+
+Pivot solver (tail_slide_path.py --pivot) for part1-tail-0-807-1 (rack_candidates.json): complete, 81 steps, all ok. Part-rack min -0.05 mm (touching gate), hand-rack 7.7 to 12.3 mm, lift 80.9 mm at the end, origin at (206.46, -270.15, 1111.07) mm vs sim rest (207.22, -270.15, 1111.11) mm.
+
+Trial (hand_pinch_trial.py, release_no_push, 0-807-1, new path): path failed at step 52 (origin error 20.4 mm). After close only the thumb loads (22.3 N); index and middle are 0 N. This is NOT the opposed grip (close_study opp_first with open-extra 0.5 loaded thumb 19.6 N and middle 17.2 N). The trial script has no opp_first or open-extra option, so this run does not test the opposed pinch. place_eval not scored.
+- Next (proposal, not run): add the opp_first close and open-extra 0.5 approach to hand_pinch_trial, or screen candidates for a loaded opposed pair before the path run. Do not read the trial as a grip-capacity result.
