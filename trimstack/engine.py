@@ -24,9 +24,16 @@ def scene_for(slot,profile,stock,root=ROOT):
     if profile=='fine':sc=with_fine_contacts(sc)
     return make(sc,[next(p for p in sc['placements'] if p['slot']==slot)],'free')
 
+NOSLIP_EXP=int(os.environ.get('TRIM_EXP_NOSLIP','0') or 0)     # solver experiment only (default off)
+SOLVER_ITER_EXP=int(os.environ.get('TRIM_EXP_ITER','0') or 0)   # solver experiment only (default off)
+if NOSLIP_EXP or SOLVER_ITER_EXP:print(f'WARNING solver experiment active: noslip_iterations={NOSLIP_EXP} iterations={SOLVER_ITER_EXP}',file=sys.stderr)
+
 def model(xml):
     # Only the asset search path changes. MJCF names and coordinates are unchanged.
-    return mj.MjModel.from_xml_string(xml.replace('meshdir="."',f'meshdir="{ROOT}"'))
+    m=mj.MjModel.from_xml_string(xml.replace('meshdir="."',f'meshdir="{ROOT}"'))
+    if NOSLIP_EXP>0:m.opt.noslip_iterations=NOSLIP_EXP
+    if SOLVER_ITER_EXP>0:m.opt.iterations=SOLVER_ITER_EXP
+    return m
 
 def capture_depth(renderer,d,cam):
     """Depth-only frame for the in-hand estimate. Same clock convention as capture()."""
@@ -553,6 +560,8 @@ def run(folder,config,live=False):
     config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
     config=dict(config,revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
+    if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
+        config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:

@@ -517,7 +517,7 @@ class Carry:
             self.dest_log.append([round(float(obs.t), 3), self.nav.stage, round(float(dest.range), 4),
                                   round(float(dest.y), 4), bool(dest.acquired), round(float(self.nav.skill.p[0]), 4),
                                   round(float(self.nav.skill.p[1]), 4), dest.info.get('dest_fit'),
-                                  getattr(dest, 'reason', None)])
+                                  getattr(dest, 'reason', None), round(float(getattr(self.nav.skill, 'yaw_u', 0.)), 4)])
         if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
             # Waiting for the dock frame: keep the last walking leg command, not zero torque. Capped at 0.5 s.
             self.dock_wait += 1
