@@ -200,6 +200,9 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
+CARRY_QPLAN = os.environ.get('TRIM_CARRY_QPLAN', '0') == '1'   # collision-aware posture planner (experiment)
+_QW = os.environ.get('TRIM_QPLAN_WAIST', 'fixed')                 # fixed (0), free, or a number
+CARRY_QPLAN_WAIST = None if _QW == 'free' else (0.0 if _QW == 'fixed' else float(_QW))
 LEFT_DELAY = float(os.environ.get('TRIM_CARRY_LEFT_DELAY', '0'))
 LEFT_TGT = os.environ.get('TRIM_CARRY_LEFT_TGT', 'zero')
 LEFT_FRAC = float(os.environ.get('TRIM_LEFT_FRAC', '0.5'))     # fraction of the left arm's hold angle removed (zero = full HOME)
@@ -269,6 +272,23 @@ class Carry:
         ramp = np.array([i for i in self.arm_idx if 'waist' not in m.joint(m.actuator_trnid[i, 0]).name])
         for i in ramp:
             goal[i] = goal_q[m.jnt_qposadr[m.actuator_trnid[i, 0]]]
+        qplan_waist = False
+        if CARRY_QPLAN:
+            # Collision-aware planner (carry_plan): right arm and waist from the planned posture, with the clearance
+            # and path checks it runs at the hold. Experiment knob TRIM_CARRY_QPLAN=1.
+            from .carry_plan import CarryPlanner, NOMINAL_INHAND, set_inhand
+            qh = q.copy(); qh[7:] = full
+            if self.__dict__.get('_planner') is None:
+                self._planner = CarryPlanner(self.root, 'D01', qh)
+                set_inhand(self._planner, *NOMINAL_INHAND)
+            res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST)
+            self.qplan = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in res.items() if k != 'joints'}
+            if not res['success'] or not res['path_ok']:
+                self.posture = dict(status='failed', stage='qplan', reason=res['message'], path_ok=res['path_ok'])
+                return None
+            for k, i in enumerate(self._planner.act):
+                goal[i] = float(res['x'][k])
+            qplan_waist = True
         # Tolerance map (experiment, default F=1): right arm at HOME + F*(hold - HOME). Joints whose name matches
         # TRIM_CARRY_F_FULL keep the full hold offset.
         if CARRY_F != 1.0 or CARRY_F_FULL:
@@ -283,6 +303,8 @@ class Carry:
         waist = np.array([i for i in self.arm_idx if 'waist' in m.joint(m.actuator_trnid[i, 0]).name], int)
         if WAIST_TO_ZERO:
             goal[waist] = 0.
+            ramp = np.concatenate([ramp, waist])
+        if qplan_waist:
             ramp = np.concatenate([ramp, waist])
         # Legs ramp to SONIC's HOME stance. The navigation starts SONIC from HOME; from the pick's stance its gait
         # drifted forward (diagnosed: hip -0.10 / knee 0.30 at hand-off, against HOME -0.31 / 0.67).
