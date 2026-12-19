@@ -594,3 +594,14 @@ Run: opp_first, open-extra 0.5, seed none, pivot_0807.json (81 steps). Grip chec
 - No digit unloaded: at step 51 thumb 21.6 N, middle 23.3 N. Part-rack force spikes to 14 N at step 48. Hand-rack contacts 0 throughout.
 - So the failure is origin tracking (the part does not follow the planned origin), not a digit unloading. Seeds 3 and 4 not run (not promising).
 - place_eval not scored (path failed). Lift/roll/orientation not evaluated.
+
+## Path error decomposition, 0-807-1 opp_first run (19 Dec; no new runs; development; cause not isolated)
+
+Not decomposable from the logged data. The run logs origin error, tail position, digit normal forces, and part/hand-rack force only. Part orientation, hand pose, pad positions and rack contact points are not logged per step, so rotation about the pinch axis cannot be separated from translation. The hinge-dominance question is open.
+
+What the logged data does show:
+- Step 0 (t 0): the origin error 3.65 mm equals the grasp-time displacement from rest (after_close part_origin_mm (-2.93, -1.76, -1.39) mm, |.| = 3.65 mm). The initial offset is set at the close, before any path motion.
+- Tail position vs plan (sim min-x minus plan trailing_end_mm): at most -3.6 mm (k42 to k48). Origin error reaches 21 mm at k51. Most of the origin error is therefore not along the trailing end.
+- Part-rack force: 11 N at k36, 16.8 N at k42, 14.1 N at k48. The contact location is not logged, so the hinge angle and contact point at step 48 are unknown.
+
+Next (proposal, not run): log per step the part quaternion, hand wrist pose, the three pad centroids, and the rack contact points with normal forces. Then rerun the opp_first path once and decompose.
