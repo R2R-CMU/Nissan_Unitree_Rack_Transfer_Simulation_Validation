@@ -2306,3 +2306,10 @@ Single-seed results with flags on: the closed-loop start correction completes 70
   - Loaded in-place turns translate the robot (truth): back-turn −0.15 m forward, −0.25 m lateral (sd 0.04, n=13). Turn-compensation feedforward is in progress.
   - The default plain pick remains bit-identical to main.
 - **Navigation (dev/nav3).** NAV3_APPROACH_VCAP (speed cap 0.20 m/s near goal plus a speed-scaled brake lead), BRAKE_TIGHT and VISBACK_HOLD are implemented and reviewed. They are untested: the development runs await owner approval after a permission denial.
+
+### 19 Dec, 05:55 EST: Amendment 12 held-out in-hand test (heldout_v2), FAIL under the registered rule
+
+- Valid batch, 60 runs. 59/60 OK, so rule 2 fails.
+  - The failed run, S23 seed 645, stopped with "Sensor process timed out" (a 70 s wall-clock sensor wait) during the hold. Development lanes were running at the same time (load about 40 on 32 cores).
+- Issued estimates: 0 of 4006 out of 5 mm / 3°. Pooled availability 95.4%; the per-run minimum over the OK runs is 95.7%. Worst issued error 4.43 mm / 1.15°.
+- Details: STUDY_PLAN.md, "Amendment 12 result". heldout_v2 is now spent.

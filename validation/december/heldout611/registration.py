@@ -18,7 +18,7 @@ KNOWN = {   # name: (repo-relative path, sha256 of the registration file)
 }
 # Registrations whose test has run. Registration files are immutable once frozen (their sha stays pinned above, so an
 # analysis keeps matching it); a test is marked spent HERE, never by editing its file. The driver refuses spent names.
-SPENT = frozenset({'heldout611'})
+SPENT = frozenset({'heldout611', 'heldout_v2'})
 FIELDS = ('name', 'status', 'engine_seeds', 'slots', 'n_runs', 'redraws', 'block', 'threshold_mm', 'palm_n_frames', 'solver',
           'inhand_select', 'inhand_wrist', 'in_hand_cam', 'stock', 'relook', 'relook_max', 'index_clear', 'draws_file',
           'draws_sha', 'required_ancestors')

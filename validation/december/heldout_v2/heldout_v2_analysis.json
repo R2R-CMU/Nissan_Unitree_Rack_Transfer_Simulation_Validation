@@ -1,0 +1,3336 @@
+{
+ "scope": "Dev analysis, simulation only. Evaluator truth from result.json. No pass decision.",
+ "gate_mm": 5.0,
+ "gate_deg": 3.0,
+ "nominal_hold_frames": 70,
+ "floor": 0.9,
+ "batch": "<store>/heldout611/heldout_v2",
+ "valid": true,
+ "invalid_reasons": [],
+ "plan_spec": {
+  "single_plan_file": true,
+  "n_runs_60": true,
+  "full_grid_registered": true,
+  "redraws_2": true,
+  "blocks_3_frozen_in_order": true,
+  "threshold_4_94": true,
+  "engine_cmd_stick_4l_wrist": true,
+  "plan_palm_n_frames_12": true,
+  "records_palm_n_frames_12": true,
+  "complete_attempt1_finals": true,
+  "plan_registration": true,
+  "plan_ancestry_ok": true,
+  "revision_ancestry_recomputed": true,
+  "revision_pinned_blobs": true,
+  "plan_engine_env_exact": true,
+  "records_engine_env_exact": true,
+  "plan_relook": true,
+  "plan_index_clear": true,
+  "runs_config_relook": true,
+  "runs_config_index_clear": true
+ },
+ "plan_header": {
+  "n_plan_files": 1,
+  "heldout_flag": true,
+  "clean_tree": true,
+  "single_revision": true,
+  "revisions": [
+   "50b2dc125a83b817de163e17164ebc58453c31a2"
+  ],
+  "seeds_registered": true,
+  "slot_set_all_12": true,
+  "heldout_draws_sha": [
+   "3864bc6a4a3fece4cbb44746c2898d54833f81f38894c69b90c98f91531879f0"
+  ],
+  "heldout_draws_sha_pinned": true,
+  "draws_from_frozen_list": true,
+  "draws_frozen_list_in_order": true
+ },
+ "batch_problems": [],
+ "pooled": {
+  "runs": 60,
+  "ok": 59,
+  "failed": 1,
+  "expected_frames": 4200,
+  "issued": 4006,
+  "issued_out_of_gate": 0,
+  "availability": 0.9538095238095238,
+  "availability_floor_met": true,
+  "issued_in_gate_fraction": 1.0,
+  "per_run_floor_met": 59,
+  "palm_rejects": 4,
+  "calibration_failures": 0,
+  "palm_errors": 0,
+  "replay_differing_commands": 0,
+  "all_runs_calibrated_path": true
+ },
+ "failed_runs_raw": {
+  "runs": 1,
+  "recorded_frames": 0,
+  "issued": 0,
+  "issued_out_of_gate": 0,
+  "note": "As recorded in runs that are not OK; not part of the primary figures."
+ },
+ "runs": [
+  {
+   "slot": "S13",
+   "seed": 641,
+   "run_id": "heldout_v2-S13-s641-d85000",
+   "status": "OK",
+   "draws_tried": [
+    85000
+   ],
+   "accepted_draw": 85000,
+   "palm_beta_hat_mm": [
+    0.6149968372662158
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.35692251087128224,
+    "r_deg": 0.034450979132270944
+   },
+   "palm_beta_true_mm": 0.5751433497035131,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.2981,
+    "issued_err_deg_max": 0.5969,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S14",
+   "seed": 641,
+   "run_id": "heldout_v2-S14-s641-d85030",
+   "status": "OK",
+   "draws_tried": [
+    85030
+   ],
+   "accepted_draw": 85030,
+   "palm_beta_hat_mm": [
+    3.710127429129438
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.49332756595892,
+    "r_deg": 0.3577381207914541
+   },
+   "palm_beta_true_mm": 3.803391620687777,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.572,
+    "issued_err_deg_max": 0.7838,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S15",
+   "seed": 641,
+   "run_id": "heldout_v2-S15-s641-d85060",
+   "status": "OK",
+   "draws_tried": [
+    85060
+   ],
+   "accepted_draw": 85060,
+   "palm_beta_hat_mm": [
+    1.2893703153248248
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.678137062323053,
+    "r_deg": 0.10574868424953214
+   },
+   "palm_beta_true_mm": 1.364334791933286,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.3639,
+    "issued_err_deg_max": 0.6022,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S16",
+   "seed": 641,
+   "run_id": "heldout_v2-S16-s641-d85090",
+   "status": "OK",
+   "draws_tried": [
+    85090
+   ],
+   "accepted_draw": 85090,
+   "palm_beta_hat_mm": [
+    2.6782020535095103
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.0538291526113237,
+    "r_deg": 0.1818807623253213
+   },
+   "palm_beta_true_mm": 2.254260033135278,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.2798,
+    "issued_err_deg_max": 0.5258,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S17",
+   "seed": 641,
+   "run_id": "heldout_v2-S17-s641-d85120",
+   "status": "OK",
+   "draws_tried": [
+    85120
+   ],
+   "accepted_draw": 85120,
+   "palm_beta_hat_mm": [
+    2.1773353213281395
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.0705624355781103,
+    "r_deg": 0.10078738387318843
+   },
+   "palm_beta_true_mm": 1.6828242706846153,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.3012,
+    "issued_err_deg_max": 0.7485,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S18",
+   "seed": 641,
+   "run_id": "heldout_v2-S18-s641-d85150",
+   "status": "OK",
+   "draws_tried": [
+    85150
+   ],
+   "accepted_draw": 85150,
+   "palm_beta_hat_mm": [
+    1.707796778272081
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.7828214844448923,
+    "r_deg": 0.10080947109253698
+   },
+   "palm_beta_true_mm": 1.3766185052358215,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.896,
+    "issued_err_deg_max": 0.8741,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S19",
+   "seed": 641,
+   "run_id": "heldout_v2-S19-s641-d85180",
+   "status": "OK",
+   "draws_tried": [
+    85180
+   ],
+   "accepted_draw": 85180,
+   "palm_beta_hat_mm": [
+    1.5370364211795207
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.5263081154778141,
+    "r_deg": 0.1294508455108606
+   },
+   "palm_beta_true_mm": 1.3331490444761749,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.3664,
+    "issued_err_deg_max": 0.5684,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S20",
+   "seed": 641,
+   "run_id": "heldout_v2-S20-s641-d85210",
+   "status": "OK",
+   "draws_tried": [
+    85210
+   ],
+   "accepted_draw": 85210,
+   "palm_beta_hat_mm": [
+    1.6554112360993276
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.8837442524443649,
+    "r_deg": 0.1262204829569119
+   },
+   "palm_beta_true_mm": 1.7165985305144356,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.2682,
+    "issued_err_deg_max": 0.5999,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S21",
+   "seed": 641,
+   "run_id": "heldout_v2-S21-s641-d85250",
+   "status": "OK",
+   "draws_tried": [
+    85240,
+    85250
+   ],
+   "accepted_draw": 85250,
+   "palm_beta_hat_mm": [
+    7.402902377814723,
+    2.952314713496737
+   ],
+   "palm_rejects": 1,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 2.057151075723002,
+    "r_deg": 0.13369557864588336
+   },
+   "palm_beta_true_mm": 2.9010378407987454,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.4852,
+    "issued_err_deg_max": 0.6188,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S22",
+   "seed": 641,
+   "run_id": "heldout_v2-S22-s641-d85270",
+   "status": "OK",
+   "draws_tried": [
+    85270
+   ],
+   "accepted_draw": 85270,
+   "palm_beta_hat_mm": [
+    1.3690090970426751
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.0482888926639748,
+    "r_deg": 0.07511917929055309
+   },
+   "palm_beta_true_mm": 1.4954538877728383,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.7137,
+    "issued_err_deg_max": 0.5582,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S23",
+   "seed": 641,
+   "run_id": "heldout_v2-S23-s641-d85310",
+   "status": "OK",
+   "draws_tried": [
+    85300,
+    85310
+   ],
+   "accepted_draw": 85310,
+   "palm_beta_hat_mm": [
+    6.808933998014862,
+    1.7726885117908786
+   ],
+   "palm_rejects": 1,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.9511039934764655,
+    "r_deg": 0.05796090720544088
+   },
+   "palm_beta_true_mm": 1.336829327319075,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.7901,
+    "issued_err_deg_max": 0.7809,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S24",
+   "seed": 641,
+   "run_id": "heldout_v2-S24-s641-d85330",
+   "status": "OK",
+   "draws_tried": [
+    85330
+   ],
+   "accepted_draw": 85330,
+   "palm_beta_hat_mm": [
+    1.1631166224800877
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.2959227868445752,
+    "r_deg": 0.07484514890911674
+   },
+   "palm_beta_true_mm": 0.7658720588483668,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.2465,
+    "issued_err_deg_max": 0.7925,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S13",
+   "seed": 642,
+   "run_id": "heldout_v2-S13-s642-d85360",
+   "status": "OK",
+   "draws_tried": [
+    85360
+   ],
+   "accepted_draw": 85360,
+   "palm_beta_hat_mm": [
+    2.64940676707439
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.3843269349566367,
+    "r_deg": 0.2029088884295142
+   },
+   "palm_beta_true_mm": 2.5195336016830003,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.9283,
+    "issued_err_deg_max": 1.0712,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S14",
+   "seed": 642,
+   "run_id": "heldout_v2-S14-s642-d85390",
+   "status": "OK",
+   "draws_tried": [
+    85390
+   ],
+   "accepted_draw": 85390,
+   "palm_beta_hat_mm": [
+    2.028124322759975
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.9366823000512919,
+    "r_deg": 0.06860754588087582
+   },
+   "palm_beta_true_mm": 1.3300115569063338,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 67,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.9407,
+    "issued_err_deg_max": 0.6431,
+    "raw_accepted": 69,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {
+     "ambiguous fit": 1
+    }
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 67,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9571428571428572,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S15",
+   "seed": 642,
+   "run_id": "heldout_v2-S15-s642-d85420",
+   "status": "OK",
+   "draws_tried": [
+    85420
+   ],
+   "accepted_draw": 85420,
+   "palm_beta_hat_mm": [
+    2.5740227414093244
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.3258975207940418,
+    "r_deg": 0.1646301069753998
+   },
+   "palm_beta_true_mm": 2.3574919187544,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.4299,
+    "issued_err_deg_max": 1.1311,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S16",
+   "seed": 642,
+   "run_id": "heldout_v2-S16-s642-d85450",
+   "status": "OK",
+   "draws_tried": [
+    85450
+   ],
+   "accepted_draw": 85450,
+   "palm_beta_hat_mm": [
+    3.3958211323256737
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.4476198756789975,
+    "r_deg": 0.29826969846260043
+   },
+   "palm_beta_true_mm": 3.422378924158418,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.1981,
+    "issued_err_deg_max": 0.7409,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S17",
+   "seed": 642,
+   "run_id": "heldout_v2-S17-s642-d85480",
+   "status": "OK",
+   "draws_tried": [
+    85480
+   ],
+   "accepted_draw": 85480,
+   "palm_beta_hat_mm": [
+    2.1698203965540817
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.8133342378372086,
+    "r_deg": 0.18733158847782594
+   },
+   "palm_beta_true_mm": 2.0209747378193033,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.6906,
+    "issued_err_deg_max": 0.6335,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S18",
+   "seed": 642,
+   "run_id": "heldout_v2-S18-s642-d85510",
+   "status": "OK",
+   "draws_tried": [
+    85510
+   ],
+   "accepted_draw": 85510,
+   "palm_beta_hat_mm": [
+    0.6405607957434544
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.3943214880376018,
+    "r_deg": 0.06675282101565277
+   },
+   "palm_beta_true_mm": 0.8240049021620254,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.043,
+    "issued_err_deg_max": 0.4735,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S19",
+   "seed": 642,
+   "run_id": "heldout_v2-S19-s642-d85540",
+   "status": "OK",
+   "draws_tried": [
+    85540
+   ],
+   "accepted_draw": 85540,
+   "palm_beta_hat_mm": [
+    0.6495949344746823
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.5041106688965845,
+    "r_deg": 0.012514798727732195
+   },
+   "palm_beta_true_mm": 0.576226353249626,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.3094,
+    "issued_err_deg_max": 0.4663,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S20",
+   "seed": 642,
+   "run_id": "heldout_v2-S20-s642-d85570",
+   "status": "OK",
+   "draws_tried": [
+    85570
+   ],
+   "accepted_draw": 85570,
+   "palm_beta_hat_mm": [
+    2.823733004450063
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.3265265434719433,
+    "r_deg": 0.1884781297640031
+   },
+   "palm_beta_true_mm": 2.535888725625343,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.6111,
+    "issued_err_deg_max": 0.7282,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S21",
+   "seed": 642,
+   "run_id": "heldout_v2-S21-s642-d85600",
+   "status": "OK",
+   "draws_tried": [
+    85600
+   ],
+   "accepted_draw": 85600,
+   "palm_beta_hat_mm": [
+    0.9315166020817651
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.3710754892943606,
+    "r_deg": 0.07222809835407155
+   },
+   "palm_beta_true_mm": 0.8453276697385995,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 67,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.7459,
+    "issued_err_deg_max": 0.6169,
+    "raw_accepted": 69,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {
+     "outside hold phase": 1
+    }
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 67,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9571428571428572,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S22",
+   "seed": 642,
+   "run_id": "heldout_v2-S22-s642-d85630",
+   "status": "OK",
+   "draws_tried": [
+    85630
+   ],
+   "accepted_draw": 85630,
+   "palm_beta_hat_mm": [
+    1.520128897071448
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.2884523887616943,
+    "r_deg": 0.0877000466461532
+   },
+   "palm_beta_true_mm": 1.7907524725364479,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.6355,
+    "issued_err_deg_max": 0.5673,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S23",
+   "seed": 642,
+   "run_id": "heldout_v2-S23-s642-d85660",
+   "status": "OK",
+   "draws_tried": [
+    85660
+   ],
+   "accepted_draw": 85660,
+   "palm_beta_hat_mm": [
+    2.6656744480694337
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.2490160115560758,
+    "r_deg": 0.23363920933378535
+   },
+   "palm_beta_true_mm": 2.7446790701127712,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.8283,
+    "issued_err_deg_max": 0.5947,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S24",
+   "seed": 642,
+   "run_id": "heldout_v2-S24-s642-d85690",
+   "status": "OK",
+   "draws_tried": [
+    85690
+   ],
+   "accepted_draw": 85690,
+   "palm_beta_hat_mm": [
+    1.4284370768693289
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.5071097210499302,
+    "r_deg": 0.13070297344491702
+   },
+   "palm_beta_true_mm": 1.3652978780172842,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.6455,
+    "issued_err_deg_max": 0.8553,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S13",
+   "seed": 643,
+   "run_id": "heldout_v2-S13-s643-d85720",
+   "status": "OK",
+   "draws_tried": [
+    85720
+   ],
+   "accepted_draw": 85720,
+   "palm_beta_hat_mm": [
+    2.547998011590975
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.6311534880981202,
+    "r_deg": 0.15990808176046326
+   },
+   "palm_beta_true_mm": 2.628880390463551,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 67,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.4363,
+    "issued_err_deg_max": 0.8805,
+    "raw_accepted": 69,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {
+     "ambiguous fit": 1
+    }
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 67,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9571428571428572,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S14",
+   "seed": 643,
+   "run_id": "heldout_v2-S14-s643-d85750",
+   "status": "OK",
+   "draws_tried": [
+    85750
+   ],
+   "accepted_draw": 85750,
+   "palm_beta_hat_mm": [
+    3.587668733472933
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 2.0098695836432676,
+    "r_deg": 0.23355175260530078
+   },
+   "palm_beta_true_mm": 3.339134914830507,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.9021,
+    "issued_err_deg_max": 0.6875,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S15",
+   "seed": 643,
+   "run_id": "heldout_v2-S15-s643-d85780",
+   "status": "OK",
+   "draws_tried": [
+    85780
+   ],
+   "accepted_draw": 85780,
+   "palm_beta_hat_mm": [
+    2.081390690452025
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.6317073012811616,
+    "r_deg": 0.1405783609072116
+   },
+   "palm_beta_true_mm": 2.491399866690313,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.4865,
+    "issued_err_deg_max": 0.7216,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S16",
+   "seed": 643,
+   "run_id": "heldout_v2-S16-s643-d85820",
+   "status": "OK",
+   "draws_tried": [
+    85810,
+    85820
+   ],
+   "accepted_draw": 85820,
+   "palm_beta_hat_mm": [
+    14.476326145609127,
+    2.193308081758688
+   ],
+   "palm_rejects": 1,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.6828553646397117,
+    "r_deg": 0.22805225682535765
+   },
+   "palm_beta_true_mm": 2.1183584420739963,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.0994,
+    "issued_err_deg_max": 0.8936,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S17",
+   "seed": 643,
+   "run_id": "heldout_v2-S17-s643-d85840",
+   "status": "OK",
+   "draws_tried": [
+    85840
+   ],
+   "accepted_draw": 85840,
+   "palm_beta_hat_mm": [
+    3.0635136607843467
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 2.079651940737102,
+    "r_deg": 0.163642017943813
+   },
+   "palm_beta_true_mm": 3.13656716208509,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.8975,
+    "issued_err_deg_max": 0.9762,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S18",
+   "seed": 643,
+   "run_id": "heldout_v2-S18-s643-d85870",
+   "status": "OK",
+   "draws_tried": [
+    85870
+   ],
+   "accepted_draw": 85870,
+   "palm_beta_hat_mm": [
+    2.0826425915654765
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.0658504087790868,
+    "r_deg": 0.11191751970701413
+   },
+   "palm_beta_true_mm": 1.7456669392582036,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.323,
+    "issued_err_deg_max": 1.1078,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S19",
+   "seed": 643,
+   "run_id": "heldout_v2-S19-s643-d85900",
+   "status": "OK",
+   "draws_tried": [
+    85900
+   ],
+   "accepted_draw": 85900,
+   "palm_beta_hat_mm": [
+    1.8784455876873276
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.3378618500616077,
+    "r_deg": 0.14538228582137644
+   },
+   "palm_beta_true_mm": 2.1781293279661726,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.166,
+    "issued_err_deg_max": 0.654,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S20",
+   "seed": 643,
+   "run_id": "heldout_v2-S20-s643-d85930",
+   "status": "OK",
+   "draws_tried": [
+    85930
+   ],
+   "accepted_draw": 85930,
+   "palm_beta_hat_mm": [
+    2.231990811973675
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.4632968530576949,
+    "r_deg": 0.06176408181514319
+   },
+   "palm_beta_true_mm": 1.8126733732498779,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.2026,
+    "issued_err_deg_max": 0.5903,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S21",
+   "seed": 643,
+   "run_id": "heldout_v2-S21-s643-d85960",
+   "status": "OK",
+   "draws_tried": [
+    85960
+   ],
+   "accepted_draw": 85960,
+   "palm_beta_hat_mm": [
+    2.1595682163240904
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.6100544370191462,
+    "r_deg": 0.22800495516283065
+   },
+   "palm_beta_true_mm": 2.1339761878744667,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.3116,
+    "issued_err_deg_max": 0.8247,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S22",
+   "seed": 643,
+   "run_id": "heldout_v2-S22-s643-d85990",
+   "status": "OK",
+   "draws_tried": [
+    85990
+   ],
+   "accepted_draw": 85990,
+   "palm_beta_hat_mm": [
+    1.8154934824633704
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.0501218072515728,
+    "r_deg": 0.12889814952137033
+   },
+   "palm_beta_true_mm": 1.82177594227852,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.8813,
+    "issued_err_deg_max": 0.7347,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S23",
+   "seed": 643,
+   "run_id": "heldout_v2-S23-s643-d95020",
+   "status": "OK",
+   "draws_tried": [
+    95020
+   ],
+   "accepted_draw": 95020,
+   "palm_beta_hat_mm": [
+    3.558373364739671
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 3.189136799710656,
+    "r_deg": 0.08661071241551138
+   },
+   "palm_beta_true_mm": 3.7699460244505962,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 3.5369,
+    "issued_err_deg_max": 0.6835,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S24",
+   "seed": 643,
+   "run_id": "heldout_v2-S24-s643-d95050",
+   "status": "OK",
+   "draws_tried": [
+    95050
+   ],
+   "accepted_draw": 95050,
+   "palm_beta_hat_mm": [
+    1.8217411161656663
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.2987808951735307,
+    "r_deg": 0.1448673348332513
+   },
+   "palm_beta_true_mm": 2.152584044331041,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.8254,
+    "issued_err_deg_max": 0.6525,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S13",
+   "seed": 644,
+   "run_id": "heldout_v2-S13-s644-d95090",
+   "status": "OK",
+   "draws_tried": [
+    95080,
+    95090
+   ],
+   "accepted_draw": 95090,
+   "palm_beta_hat_mm": [
+    11.204792202863409,
+    2.3975844542750973
+   ],
+   "palm_rejects": 1,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.4944882846140954,
+    "r_deg": 0.11807965758597835
+   },
+   "palm_beta_true_mm": 2.269634188031394,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.5541,
+    "issued_err_deg_max": 1.1474,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S14",
+   "seed": 644,
+   "run_id": "heldout_v2-S14-s644-d95110",
+   "status": "OK",
+   "draws_tried": [
+    95110
+   ],
+   "accepted_draw": 95110,
+   "palm_beta_hat_mm": [
+    0.8613350961267165
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.3448524275902161,
+    "r_deg": 0.08054072934048286
+   },
+   "palm_beta_true_mm": 0.8858054038956352,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.8452,
+    "issued_err_deg_max": 0.7162,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S15",
+   "seed": 644,
+   "run_id": "heldout_v2-S15-s644-d95140",
+   "status": "OK",
+   "draws_tried": [
+    95140
+   ],
+   "accepted_draw": 95140,
+   "palm_beta_hat_mm": [
+    2.53632769387174
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.7232469092033326,
+    "r_deg": 0.3074384612846947
+   },
+   "palm_beta_true_mm": 2.468448432547666,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.2275,
+    "issued_err_deg_max": 0.6888,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S16",
+   "seed": 644,
+   "run_id": "heldout_v2-S16-s644-d95170",
+   "status": "OK",
+   "draws_tried": [
+    95170
+   ],
+   "accepted_draw": 95170,
+   "palm_beta_hat_mm": [
+    1.402274067192258
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.04337762235278628,
+    "r_deg": 0.05072819957896359
+   },
+   "palm_beta_true_mm": 0.3824245716961632,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.452,
+    "issued_err_deg_max": 0.7049,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S17",
+   "seed": 644,
+   "run_id": "heldout_v2-S17-s644-d95200",
+   "status": "OK",
+   "draws_tried": [
+    95200
+   ],
+   "accepted_draw": 95200,
+   "palm_beta_hat_mm": [
+    2.6537451135251953
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.9056215829860885,
+    "r_deg": 0.2913047541420457
+   },
+   "palm_beta_true_mm": 2.591916432427144,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 67,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.352,
+    "issued_err_deg_max": 0.9016,
+    "raw_accepted": 69,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {
+     "ambiguous fit": 1
+    }
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 67,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9571428571428572,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S18",
+   "seed": 644,
+   "run_id": "heldout_v2-S18-s644-d95230",
+   "status": "OK",
+   "draws_tried": [
+    95230
+   ],
+   "accepted_draw": 95230,
+   "palm_beta_hat_mm": [
+    2.3061842233790775
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.173401086220843,
+    "r_deg": 0.17234111705327332
+   },
+   "palm_beta_true_mm": 2.249111592992673,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.5578,
+    "issued_err_deg_max": 0.4736,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S19",
+   "seed": 644,
+   "run_id": "heldout_v2-S19-s644-d95260",
+   "status": "OK",
+   "draws_tried": [
+    95260
+   ],
+   "accepted_draw": 95260,
+   "palm_beta_hat_mm": [
+    2.4275804945987
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.8417314522629804,
+    "r_deg": 0.23765440784446384
+   },
+   "palm_beta_true_mm": 2.1554471464360487,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.564,
+    "issued_err_deg_max": 0.5368,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S20",
+   "seed": 644,
+   "run_id": "heldout_v2-S20-s644-d95290",
+   "status": "OK",
+   "draws_tried": [
+    95290
+   ],
+   "accepted_draw": 95290,
+   "palm_beta_hat_mm": [
+    4.048552512080584
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 2.1846302254199235,
+    "r_deg": 0.244192500560736
+   },
+   "palm_beta_true_mm": 3.6392651841771055,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.5744,
+    "issued_err_deg_max": 0.6414,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S21",
+   "seed": 644,
+   "run_id": "heldout_v2-S21-s644-d95320",
+   "status": "OK",
+   "draws_tried": [
+    95320
+   ],
+   "accepted_draw": 95320,
+   "palm_beta_hat_mm": [
+    3.370020962998227
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.001175144296958,
+    "r_deg": 0.39906728823739274
+   },
+   "palm_beta_true_mm": 3.3957152223013383,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.381,
+    "issued_err_deg_max": 0.9916,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S22",
+   "seed": 644,
+   "run_id": "heldout_v2-S22-s644-d95350",
+   "status": "OK",
+   "draws_tried": [
+    95350
+   ],
+   "accepted_draw": 95350,
+   "palm_beta_hat_mm": [
+    1.1459719712637808
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.4002415533864674,
+    "r_deg": 0.11703456733155355
+   },
+   "palm_beta_true_mm": 1.1852529218339594,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.2496,
+    "issued_err_deg_max": 0.502,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S23",
+   "seed": 644,
+   "run_id": "heldout_v2-S23-s644-d95380",
+   "status": "OK",
+   "draws_tried": [
+    95380
+   ],
+   "accepted_draw": 95380,
+   "palm_beta_hat_mm": [
+    2.8763800045423715
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.7283105051083079,
+    "r_deg": 0.17925066003880152
+   },
+   "palm_beta_true_mm": 2.7324198052093007,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.3103,
+    "issued_err_deg_max": 0.5465,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S24",
+   "seed": 644,
+   "run_id": "heldout_v2-S24-s644-d95410",
+   "status": "OK",
+   "draws_tried": [
+    95410
+   ],
+   "accepted_draw": 95410,
+   "palm_beta_hat_mm": [
+    2.9908158553374653
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.8220638609936577,
+    "r_deg": 0.3301067065428905
+   },
+   "palm_beta_true_mm": 3.0006075668915675,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 67,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.9137,
+    "issued_err_deg_max": 0.8611,
+    "raw_accepted": 69,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {
+     "ambiguous fit": 1
+    }
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 67,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9571428571428572,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S13",
+   "seed": 645,
+   "run_id": "heldout_v2-S13-s645-d95440",
+   "status": "OK",
+   "draws_tried": [
+    95440
+   ],
+   "accepted_draw": 95440,
+   "palm_beta_hat_mm": [
+    1.8255955451453252
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.6915841428038922,
+    "r_deg": 0.09531401651808341
+   },
+   "palm_beta_true_mm": 1.3107068241637707,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.6841,
+    "issued_err_deg_max": 1.0112,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S14",
+   "seed": 645,
+   "run_id": "heldout_v2-S14-s645-d95470",
+   "status": "OK",
+   "draws_tried": [
+    95470
+   ],
+   "accepted_draw": 95470,
+   "palm_beta_hat_mm": [
+    3.972008428657984
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 3.6054406449035388,
+    "r_deg": 0.014533367392033108
+   },
+   "palm_beta_true_mm": 3.700810698188676,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 4.4344,
+    "issued_err_deg_max": 0.7152,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 1,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S15",
+   "seed": 645,
+   "run_id": "heldout_v2-S15-s645-d95500",
+   "status": "OK",
+   "draws_tried": [
+    95500
+   ],
+   "accepted_draw": 95500,
+   "palm_beta_hat_mm": [
+    1.3572269826904453
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.1000548869770317,
+    "r_deg": 0.06914612935691439
+   },
+   "palm_beta_true_mm": 1.5368234169832775,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.9446,
+    "issued_err_deg_max": 0.5908,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S16",
+   "seed": 645,
+   "run_id": "heldout_v2-S16-s645-d95530",
+   "status": "OK",
+   "draws_tried": [
+    95530
+   ],
+   "accepted_draw": 95530,
+   "palm_beta_hat_mm": [
+    2.2904389306747013
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.7273443254207292,
+    "r_deg": 0.11457701415294208
+   },
+   "palm_beta_true_mm": 2.3954731866898697,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.4755,
+    "issued_err_deg_max": 0.5679,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S17",
+   "seed": 645,
+   "run_id": "heldout_v2-S17-s645-d95560",
+   "status": "OK",
+   "draws_tried": [
+    95560
+   ],
+   "accepted_draw": 95560,
+   "palm_beta_hat_mm": [
+    0.9978796263554663
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.47474432158443014,
+    "r_deg": 0.06469952348596446
+   },
+   "palm_beta_true_mm": 0.8957762699972693,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 67,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.3706,
+    "issued_err_deg_max": 0.7531,
+    "raw_accepted": 69,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {
+     "ambiguous fit": 1
+    }
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 67,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9571428571428572,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S18",
+   "seed": 645,
+   "run_id": "heldout_v2-S18-s645-d95590",
+   "status": "OK",
+   "draws_tried": [
+    95590
+   ],
+   "accepted_draw": 95590,
+   "palm_beta_hat_mm": [
+    1.8068279349960432
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.4769988912415581,
+    "r_deg": 0.23214810633102262
+   },
+   "palm_beta_true_mm": 1.8391463974200881,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 2.1308,
+    "issued_err_deg_max": 1.1017,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S19",
+   "seed": 645,
+   "run_id": "heldout_v2-S19-s645-d95620",
+   "status": "OK",
+   "draws_tried": [
+    95620
+   ],
+   "accepted_draw": 95620,
+   "palm_beta_hat_mm": [
+    1.4794416374494843
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.8499058370869025,
+    "r_deg": 0.13006605458736648
+   },
+   "palm_beta_true_mm": 1.6950017324988658,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.9419,
+    "issued_err_deg_max": 0.7495,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S20",
+   "seed": 645,
+   "run_id": "heldout_v2-S20-s645-d95650",
+   "status": "OK",
+   "draws_tried": [
+    95650
+   ],
+   "accepted_draw": 95650,
+   "palm_beta_hat_mm": [
+    1.4497893840553897
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.416912133855557,
+    "r_deg": 0.07946604886288383
+   },
+   "palm_beta_true_mm": 1.855568999781915,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.4693,
+    "issued_err_deg_max": 0.5103,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S21",
+   "seed": 645,
+   "run_id": "heldout_v2-S21-s645-d95680",
+   "status": "OK",
+   "draws_tried": [
+    95680
+   ],
+   "accepted_draw": 95680,
+   "palm_beta_hat_mm": [
+    2.9694416637365837
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 1.1312495386279315,
+    "r_deg": 0.2884968315184811
+   },
+   "palm_beta_true_mm": 2.9511830608932104,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.2165,
+    "issued_err_deg_max": 0.5493,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S22",
+   "seed": 645,
+   "run_id": "heldout_v2-S22-s645-d95710",
+   "status": "OK",
+   "draws_tried": [
+    95710
+   ],
+   "accepted_draw": 95710,
+   "palm_beta_hat_mm": [
+    2.6623049968594685
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.5048971919037184,
+    "r_deg": 0.326496628469454
+   },
+   "palm_beta_true_mm": 2.7132706882646596,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.4691,
+    "issued_err_deg_max": 0.978,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  },
+  {
+   "slot": "S23",
+   "seed": 645,
+   "run_id": "heldout_v2-S23-s645-d95740",
+   "status": "FAILED",
+   "draws_tried": [
+    95740
+   ],
+   "accepted_draw": 95740,
+   "palm_beta_hat_mm": [
+    1.1518874494521598
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [
+    "engine exit 1, state error",
+    "audit in_hand.camera is not wrist_cam (or no hold)",
+    "result.json missing",
+    "replay not exact or boundary checks failed (exit 1)",
+    "result.json: FileNotFoundError: [Errno 2] No such file or directory: '<store>/heldout_v2-S23-s645-d95740/result.json'",
+    "replay not exact"
+   ],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.5343054528335955,
+    "r_deg": 0.1055579780539801
+   },
+   "palm_beta_true_mm": 1.198260868399228,
+   "replay": {
+    "exact": false,
+    "different_commands": null,
+    "hold_exact": null
+   },
+   "ok": false,
+   "raw": null,
+   "recorded_frames": 0,
+   "expected_frames": 70,
+   "issued_counted": 0,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.0,
+   "availability_floor_met": false,
+   "attempt": 1
+  },
+  {
+   "slot": "S24",
+   "seed": 645,
+   "run_id": "heldout_v2-S24-s645-d95770",
+   "status": "OK",
+   "draws_tried": [
+    95770
+   ],
+   "accepted_draw": 95770,
+   "palm_beta_hat_mm": [
+    1.0431694611970137
+   ],
+   "palm_rejects": 0,
+   "calibration_failures": 0,
+   "palm_errors": 0,
+   "problems": [],
+   "calibrated_path": {
+    "inhand_wrist": true,
+    "inhand_select_4l": true,
+    "wrist_cam": true,
+    "solver_stick": true,
+    "run_calibration_matches": true,
+    "order_calibration_sha_matches": true
+   },
+   "revision": "50b2dc125a83b817de163e17164ebc58453c31a2",
+   "calibration_truth_err": {
+    "t_mm": 0.6785519771699934,
+    "r_deg": 0.1099231986459762
+   },
+   "palm_beta_true_mm": 1.3593576617064655,
+   "replay": {
+    "exact": true,
+    "different_commands": 0,
+    "hold_exact": true
+   },
+   "ok": true,
+   "raw": {
+    "recorded_frames": 70,
+    "issued": 68,
+    "issued_out_of_gate": 0,
+    "issued_err_mm_max": 1.2617,
+    "issued_err_deg_max": 0.5917,
+    "raw_accepted": 70,
+    "raw_out_of_gate": 0,
+    "raw_refused_by_reason": {}
+   },
+   "recorded_frames": 70,
+   "expected_frames": 70,
+   "issued_counted": 68,
+   "issued_out_of_gate_counted": 0,
+   "availability": 0.9714285714285714,
+   "availability_floor_met": true,
+   "attempt": 1
+  }
+ ],
+ "sensitivity_attempt2": [],
+ "sensitivity_note": "Attempt-2 reruns (identical inputs) after a killed attempt 1; not part of the primary figures."
+}

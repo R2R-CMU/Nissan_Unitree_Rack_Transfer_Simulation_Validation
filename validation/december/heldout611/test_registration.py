@@ -17,6 +17,12 @@ def args(**kw):
     return argparse.Namespace(**base)
 
 
+def v2_as_registered():
+    # heldout_v2 ran (19 Dec) and is in registration.SPENT, so the driver refuses it. The plan, refusal and analyze checks
+    # below exercise the registered rules as they stood before the run; the spent refusal itself is tested separately.
+    return dict(regmod.load(V2), _spent=False)
+
+
 class Registration(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -56,7 +62,7 @@ class Registration(unittest.TestCase):
         self.assertFalse(driver.reserved_draw(60000))
 
     def test_heldout_v2_plan_ok(self):
-        plan = self.drv.make_plan(args(), regmod.load(V2))
+        plan = self.drv.make_plan(args(), v2_as_registered())
         self.assertEqual(len(plan['runs']), 60)
         self.assertEqual(plan['runs'][0]['draws'], [85000, 85010, 85020])
         self.assertEqual((plan['relook'], plan['index_clear'], plan['registration']['name']), (True, 0.005, 'heldout_v2'))
@@ -73,7 +79,7 @@ class Registration(unittest.TestCase):
         for kw, msg in cases:
             with self.subTest(kw=kw):
                 with self.assertRaisesRegex(SystemExit, msg):
-                    self.drv.make_plan(args(**kw), regmod.load(V2))
+                    self.drv.make_plan(args(**kw), v2_as_registered())
 
     def test_heldout_needs_registration_and_spent_refused(self):
         with self.assertRaisesRegex(SystemExit, 'needs --registration'):
@@ -81,6 +87,11 @@ class Registration(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'spent'):
             self.drv.make_plan(args(runs=[r.replace(':64', ':61') for r in GRID], relook=False, index_clear=0.),
                                regmod.load('heldout611'))
+
+    def test_heldout_v2_spent_refused(self):
+        self.assertIn('heldout_v2', regmod.SPENT)
+        with self.assertRaisesRegex(SystemExit, 'spent'):
+            self.drv.make_plan(args(), regmod.load(V2))
 
     def test_dev_refusals(self):
         cases = [(dict(runs=['S14:641']), 'reserved'), (dict(runs=['S14:611']), 'reserved'),
@@ -102,7 +113,7 @@ class Registration(unittest.TestCase):
         self.assertEqual(plan['runs'][0]['draws'], [60000, 60010, 60020])
 
     def test_pinned_blobs(self):
-        reg = regmod.load(V2)
+        reg = v2_as_registered()
         self.assertEqual(set(reg['pinned_blobs']), {'trimstack/policy.py', 'trimstack/motion.py', 'trimstack/engine.py'})
         self.assertTrue(all(regmod.blob_checks(reg).values()))
         # gate-1 code before Amendment 8 (policy.py at cecb9999 lacks the re-look) must fail the pin
@@ -113,7 +124,7 @@ class Registration(unittest.TestCase):
 
     def test_analyze_registration_checks(self):
         import analyze
-        reg = regmod.load(V2)
+        reg = v2_as_registered()
         plan = self.drv.make_plan(args(), reg)
         env = dict(plan['engine_env'])
         recs = [dict(run_id='x', engine_cmd=['e'], engine_env=env), dict(run_id='y'), dict(run_id=None)]

@@ -1155,6 +1155,44 @@ The driver's own resume checks guard both for driver-written data.
 - **Store:** TRIM_RUNS=/home/r2r/nissan-dev-kXmuxC7U (fresh; it holds only `libraries/`, whose hashes are identical to the dev pass and heldout611 stores: part1 aea5952a…, part2 a9e5215d…, part3 9c81dcd3…); batch `heldout_v2`.
 - **Command:** `driver.py --batch heldout_v2 --heldout --registration validation/december/heldout_v2/registration.json --draws heldout --threshold-mm 4.94 --redraws 2 --relook --index-clear 0.005 --lanes 2 --runs <the 60 SLOT:SEED pairs>`.
 
+### Amendment 12 result (19 December 2026): FAIL under the registered rule (59 / 60 runs OK). The in-hand estimate itself had zero out-of-gate estimates.
+
+The batch `heldout_v2` ran at the launch commit 50b2dc12 (frozen worktree) and finished all 60 runs with attempt 1 only: no kills and no reruns.
+The analysis is `analyze.py --registration validation/december/heldout_v2/registration.json`, with `valid = True` and no invalid reasons. Every plan-spec check passed, including registration name and sha, recomputed ancestry and pinned blobs, exact engine_env, and relook / index_clear in every run config. The result is in `validation/december/heldout_v2/heldout_v2_analysis.json` (store paths redacted).
+
+Pre-analysis store scan: engine seeds 641–645 appear in 60 run configs, all inside the batch, and in 0 configs outside it.
+
+| Condition (Amendment 12 pass rule = Amendment 11 block) | Result | Pass |
+|---|---|---|
+| 1. valid (registered plan, complete, clean tree, single revision, registration checks) | True | yes |
+| 2. every run OK (attempt 1) | 59 / 60 (Wilson 0.911–0.997) | **no** |
+| 3a. issued estimates outside 5 mm or 3° | 0 of 4006 (exact one-sided 97.5% upper 0.09%) | yes |
+| 3b. issued estimates within gate | 100% | yes |
+| 4. availability ≥ 90%, per run and pooled | 59 / 60 runs; pooled 95.4% | **no** (per run) |
+
+**The failed run: S23, seed 645 (draw 95740).** Pre-listed stop class: *engine error or timeout*.
+- Calibration was accepted (palm β̂ 1.15 mm, 0 palm rejects) and the pick reached the hold.
+- The engine stopped at t = 11.46 s in "hold for visual check" with the reason, verbatim: "Sensor process timed out". The run issued no estimate, and its replay is not exact.
+- This is the 70 s wall-clock wait for a sensor reply. The machine was running development simulation lanes alongside the batch (load average about 40 on 32 cores). That is a stated fact about the conditions, not a rescue: the run counts as FAILED.
+
+**The 59 OK runs.**
+- 4006 of 4130 expected hold frames issued. The lowest per-run availability was 95.7%.
+- Zero issued and zero raw accepted frames out of gate.
+- Worst issued error: 4.43 mm (S14, seed 645) and 1.15° (S13, seed 644).
+- Every run used the calibrated wrist path, and every replay was exact.
+
+**Calibration.**
+- The palm screen rejected 4 draws in total, and each run's redraw was accepted.
+- There were no calibration QA failures and no palm-screen errors.
+- Evaluator-only truth calibration error: median 1.05 mm, max 3.61 mm.
+
+**Reading.**
+- Under the rule as registered, the held-out check **does not pass**. The gate is not changed.
+- Calibration validity end to end (Amendment 9 check 2) is not established, and no claim of it is made.
+- Secondary endpoint (descriptive, no pass power): conditional on reaching the hold, the estimator issued 0 out-of-gate estimates in 4006 frames.
+- The single failure is a wall-clock sensor timeout under heavy concurrent load. Any future held-out batch must run with no concurrent development lanes, or the engine's sensor wait must be made robust to load. That is to be decided before a new registration, not applied to this one.
+- heldout_v2 is added to `registration.SPENT` in this commit. Seeds 641–645 and the heldout_v2 draws are used.
+
 ## Amendment 13: owner decision to develop every phase now (18 December 2026; development scope only, no gate changes)
 
 The owner directed in chat on 18 December 2026: "focus on retention unlock all the phases!!! we need to get things done and then keep perfecting it", then widened minutes later to "focus not only on retention but everything and unlock all the phases!!!".
