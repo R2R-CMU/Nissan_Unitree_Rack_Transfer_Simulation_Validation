@@ -242,3 +242,27 @@ Probe (single case, plan +3 mm / +0.5 deg, hold 0): kp x0.3 alone falls (partner
 **Reading.** Compliance by reducing arm gains or feedforward is negative at L1 (20/40 vs 32/40, 17 falls vs 0) and does not reduce peak force. The single probe that placed was not reproduced. The one-retry offset is not effective at L2 (same counts). Neither option is recommended on this evidence.
 
 Data: `compliant_retry_20261219f.json` (summary only). Scratch folders kept; the queue was stopped after the running jobs finished, so the unstarted L2 jobs have no folder.
+
+## Follow-up 20261219h: contact diagnosis of nominal misses and falls (DEVELOPMENT; gate pending; evaluation-only truth)
+
+Logging (evaluation only, no control change): the rack record now also holds hand-rack contacts (`hand_rack`) and the part quaternion. Data: `contact_diagnosis_20261219h.json`. Reference: nominal hold 0 placed run (first contact at 3.89 s, insert progress -369 mm).
+
+| case | placed | partner mm | first contact (t s, part feature, rack feature) | lateral err at first contact (mm) | yaw err (deg) | insert progress vs ref (mm) | two-sided slot contact in insert | hand-rack contact | reading |
+|---|---|---|---|---|---|---|---|---|---|
+| L1 h0 s7 | no | 29.4 | 4.11, leading end (part frame x 215), target_divider_D01 | +0.45 | -0.12 | -418 (ref -369) | yes | retract, target_cheek0_1, 3.3 N | normal insert, over-travel, retract cheek contact |
+| L1 h0 s18 | no | 29.7 | 4.02, leading end, divider | +1.09 | -0.29 | -395 | yes | retract, cheek, 5.9 N | normal insert, retract cheek contact |
+| L1 h2 s1 | no | 28.2 | 3.78, leading end, 38 N first contact | -2.85 | +0.06 | -342 | yes | none | lip-side contact at first touch (38 N), shorter insert |
+| L1 h2 s4 | no | 28.0 | 4.06, leading end, divider | +0.37 | -0.10 | -397 | yes | retract, cheek, 7.0 N | normal insert, retract cheek contact |
+| L1 h2 s5 | no | 28.8 | 3.91, leading end, divider | -0.14 | +0.04 | -365 | yes | none | normal insert |
+| L1 h2 s12 | no | 28.5 | 4.11, leading end, divider | +0.32 | -0.09 | -411 | yes | retract, cheek, 6.9 N | normal insert, retract cheek contact |
+| L1 h2 s18 | no | 27.4 | 4.02, leading end, divider (2.8 N) | +0.69 | -0.18 | -387 | yes | none | normal insert |
+| L1 h2 s19 | no | 28.8 | 4.01, leading end, divider | +0.01 | -0.00 | -387 | yes | none | normal insert |
+| L2 h0 s3 | no (fell) | 477 | 3.78, lip (part frame y +8), divider, 11 N | -2.21 | +0.15 | -349 | yes | none | lateral lip catch, then fall |
+| L2 h0 s4 | no (fell) | 582 | 3.77, lip (part frame y +13), part_S15_h115, 25 N | -4.73 | -0.04 | -346 | one side (+y) | none | lateral lip catch, then fall |
+| L2 h0 s5 | no (fell) | 632 | 3.78, lip (part frame y +10), divider, 24 N | -2.73 | +0.07 | -348 | yes | none | lateral lip catch, then fall |
+
+Classification (this set only):
+- **L1 misses (8):** not a lip catch and not a short insert. First contact is the normal leading-end contact at zero force, lateral within 1.1 mm and yaw within 0.3 deg. Insert progress is within about 50 mm of the reference, and the two-sided slot contact persists (229 to 301 insert ticks) on both walls. Four of eight show a hand-cheek contact during retract (3 to 7 N), after the insert. Reading: a slot-wall wedge through the insert, with a retract cheek contact in half. Yaw at first contact is mostly negative (mean -0.1 deg); lateral has no consistent side.
+- **L2 falls (3):** a lateral lip catch. First contact is on the +y lip (part frame, +8 to +13 mm) with 11 to 25 N, and the lateral error at first contact is -2.2 to -4.7 mm. The insert is about 21 mm shorter than the reference, and the robot then falls. Yaw is small (under 0.15 deg). This is the one consistent lateral side in the set.
+- Hand-rack contact before the fall: none in the L2 cases (the hand does not contact the rack before the fall).
+- Lateral side: consistent only in the L2 falls (+y lip). The L1 misses show no consistent lateral side. A lateral bias may be the next step only for the L2 falls.

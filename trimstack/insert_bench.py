@@ -221,12 +221,19 @@ class Bench:
         Rp = np.zeros(9); mj.mju_quat2Mat(Rp, quat); Rp = Rp.reshape(3, 3)
         origin = d.qpos[pa:pa + 3].copy()
         cons = []
+        hand_cons = []      # DEVELOPMENT evaluation-only: hand-rack contacts (names, world position, normal force)
         f6 = np.zeros(6)
         for i in range(d.ncon):
             c = d.contact[i]
             if c.dist > 0:
                 continue
             k1, k2 = classify(m, c.geom1), classify(m, c.geom2)
+            if {k1, k2} == {'hand', 'rack'}:
+                mj.mj_contactForce(m, d, i, f6)
+                hand_cons.append(dict(geoms=[self.name(c.geom1), self.name(c.geom2)],
+                                      pos_mm=np.round(1e3 * np.asarray(c.pos, float), 2).tolist(),
+                                      normal_force_N=round(float(f6[0]), 3)))
+                continue
             if {k1, k2} != {'part', 'rack'}:
                 continue
             mj.mj_contactForce(m, d, i, f6)
@@ -241,6 +248,7 @@ class Bench:
                     hand_quat=np.round(d.xquat[hand], 5).tolist(), part_pos_mm=np.round(1e3 * origin, 2).tolist(),
                     err_arm_max_rad=round(float(err_arm), 5), arm_force_max_N=round(float(effort_arm), 3),
                     err_torso_max_rad=round(float(err_torso), 5), err_legs_max_rad=round(float(err_legs), 5),
+                    part_quat=np.round(quat, 5).tolist(), hand_rack=hand_cons,
                     pelvis_pos_mm=np.round(1e3 * d.xpos[self.m.body('pelvis').id], 2).tolist(),
                     pelvis_gyro=np.round(d.sensordata[self.m.sensor('imu-pelvis-angular-velocity').adr[0]:][:3], 4).tolist(),
                     pelvis_acc=np.round(d.sensordata[self.m.sensor('imu-pelvis-linear-acceleration').adr[0]:][:3], 3).tolist(),
@@ -985,6 +993,9 @@ def main(argv=None):
                     help='DEVELOPMENT, default off: cap the right-arm commanded torque (N m) during the insert stage only')
     ap.add_argument('--insert-ff-factor', type=float, default=None,
                     help='DEVELOPMENT, default off: scale the planned arm feedforward during the insert stage only')
+    ap.add_argument('--insert-yaw-offset-deg', type=float, default=0.0,
+                    help='DEVELOPMENT, default 0: commanded insert yaw offset (deg) of the placed part, applied through the '
+                         'planner estimate (est_rot z minus this value); the same sign as the favourable --est-rot-deg Z -0.6 case')
     ap.add_argument('--stall-retry', action='store_true',
                     help='DEVELOPMENT, default off: on a stall trip, back off and retry the insert once (needs --stall-detector)')
     ap.add_argument('--log-rack', action='store_true',
@@ -1038,6 +1049,12 @@ def main(argv=None):
         ap.error('--finger-open and --release-order need --mode insert without --place, --replan, --push replan or --release limp')
     if a.stall_retry and not a.stall_detector:
         ap.error('--stall-retry needs --stall-detector')
+    if a.insert_yaw_offset_deg:
+        if a.mode != 'insert':
+            ap.error('--insert-yaw-offset-deg needs --mode insert')
+        rot = list(a.est_rot_deg) if a.est_rot_deg is not None else [0., 0., 0.]
+        rot[2] -= a.insert_yaw_offset_deg
+        a.est_rot_deg = rot
     if a.seed is not None and hold_seed(a.hold_run) != a.seed:
         ap.error('--seed %d does not match the hold run seed %d' % (a.seed, hold_seed(a.hold_run)))
     exec_base = None

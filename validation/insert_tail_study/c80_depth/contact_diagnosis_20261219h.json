@@ -1,0 +1,353 @@
+{
+ "label": "DEVELOPMENT; gate pending; evaluation-only contact truth. Diagnosis of nominal L1 misses (8) and L2 falls (3), hold 0 and 2 as listed; reference = nominal hold 0 placed run.",
+ "reference": {
+  "first_t": 3.891,
+  "part_pos_mm": [
+   -197.74,
+   -261.28,
+   1122.03
+  ],
+  "insert_progress_mm": -369.17
+ },
+ "rows": [
+  {
+   "case": "L1_h0_s7",
+   "placed": false,
+   "partner_mm": 29.38,
+   "fell": false,
+   "first_contact_t_s": 4.113,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.03,
+    0.13,
+    40.54
+   ],
+   "first_force_N": 0.0,
+   "lateral_err_mm_at_first_contact": 0.45,
+   "yaw_err_deg_at_first_contact": -0.115,
+   "insert_progress_mm": -418.25,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 301,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": [
+    7.489,
+    "retract",
+    [
+     "target_cheek0_1"
+    ],
+    3.261
+   ],
+   "peak_part_rack_N": 5.89
+  },
+  {
+   "case": "L1_h0_s18",
+   "placed": false,
+   "partner_mm": 29.68,
+   "fell": false,
+   "first_contact_t_s": 4.018,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.05,
+    0.12,
+    40.53
+   ],
+   "first_force_N": 0.0,
+   "lateral_err_mm_at_first_contact": 1.09,
+   "yaw_err_deg_at_first_contact": -0.29,
+   "insert_progress_mm": -394.8,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 295,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": [
+    7.629,
+    "retract",
+    [
+     "target_cheek0_1"
+    ],
+    5.853
+   ],
+   "peak_part_rack_N": 5.88
+  },
+  {
+   "case": "L1_h2_s1",
+   "placed": false,
+   "partner_mm": 28.17,
+   "fell": false,
+   "first_contact_t_s": 3.78,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    221.38,
+    10.89,
+    37.21
+   ],
+   "first_force_N": 38.037,
+   "lateral_err_mm_at_first_contact": -2.85,
+   "yaw_err_deg_at_first_contact": 0.057,
+   "insert_progress_mm": -341.84,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 584,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 38.04
+  },
+  {
+   "case": "L1_h2_s4",
+   "placed": false,
+   "partner_mm": 28.03,
+   "fell": false,
+   "first_contact_t_s": 4.055,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.04,
+    0.13,
+    40.54
+   ],
+   "first_force_N": 0.0,
+   "lateral_err_mm_at_first_contact": 0.37,
+   "yaw_err_deg_at_first_contact": -0.098,
+   "insert_progress_mm": -396.62,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 239,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": [
+    7.684,
+    "retract",
+    [
+     "target_cheek0_1"
+    ],
+    6.957
+   ],
+   "peak_part_rack_N": 8.17
+  },
+  {
+   "case": "L1_h2_s5",
+   "placed": false,
+   "partner_mm": 28.8,
+   "fell": false,
+   "first_contact_t_s": 3.905,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.08,
+    0.13,
+    40.52
+   ],
+   "first_force_N": 0.0,
+   "lateral_err_mm_at_first_contact": -0.14,
+   "yaw_err_deg_at_first_contact": 0.04,
+   "insert_progress_mm": -364.65,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 248,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 8.0
+  },
+  {
+   "case": "L1_h2_s12",
+   "placed": false,
+   "partner_mm": 28.5,
+   "fell": false,
+   "first_contact_t_s": 4.114,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.03,
+    0.13,
+    40.54
+   ],
+   "first_force_N": 0.0,
+   "lateral_err_mm_at_first_contact": 0.32,
+   "yaw_err_deg_at_first_contact": -0.085,
+   "insert_progress_mm": -411.17,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 235,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": [
+    7.674,
+    "retract",
+    [
+     "target_cheek0_1"
+    ],
+    6.9
+   ],
+   "peak_part_rack_N": 6.9
+  },
+  {
+   "case": "L1_h2_s18",
+   "placed": false,
+   "partner_mm": 27.43,
+   "fell": false,
+   "first_contact_t_s": 4.016,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.05,
+    0.13,
+    40.54
+   ],
+   "first_force_N": 2.82,
+   "lateral_err_mm_at_first_contact": 0.69,
+   "yaw_err_deg_at_first_contact": -0.182,
+   "insert_progress_mm": -387.18,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 229,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 7.03
+  },
+  {
+   "case": "L1_h2_s19",
+   "placed": false,
+   "partner_mm": 28.78,
+   "fell": false,
+   "first_contact_t_s": 4.01,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    215.05,
+    0.13,
+    40.53
+   ],
+   "first_force_N": 0.0,
+   "lateral_err_mm_at_first_contact": 0.01,
+   "yaw_err_deg_at_first_contact": -0.0,
+   "insert_progress_mm": -386.79,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 250,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 8.11
+  },
+  {
+   "case": "L2_h0_s3",
+   "placed": false,
+   "partner_mm": 476.97,
+   "fell": true,
+   "first_contact_t_s": 3.778,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    220.26,
+    8.11,
+    38.5
+   ],
+   "first_force_N": 11.111,
+   "lateral_err_mm_at_first_contact": -2.21,
+   "yaw_err_deg_at_first_contact": 0.147,
+   "insert_progress_mm": -349.22,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 725,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 34.71
+  },
+  {
+   "case": "L2_h0_s4",
+   "placed": false,
+   "partner_mm": 582.29,
+   "fell": true,
+   "first_contact_t_s": 3.765,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h115"
+   ],
+   "first_part_frame_mm": [
+    223.2,
+    13.17,
+    35.02
+   ],
+   "first_force_N": 25.307,
+   "lateral_err_mm_at_first_contact": -4.73,
+   "yaw_err_deg_at_first_contact": -0.044,
+   "insert_progress_mm": -346.13,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 722,
+   "insert_contact_sides_part_y": [
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 29.17
+  },
+  {
+   "case": "L2_h0_s5",
+   "placed": false,
+   "partner_mm": 631.68,
+   "fell": true,
+   "first_contact_t_s": 3.776,
+   "first_geoms": [
+    "target_divider_D01",
+    "part_S15_h124"
+   ],
+   "first_part_frame_mm": [
+    221.12,
+    10.38,
+    37.59
+   ],
+   "first_force_N": 23.902,
+   "lateral_err_mm_at_first_contact": -2.73,
+   "yaw_err_deg_at_first_contact": 0.065,
+   "insert_progress_mm": -348.33,
+   "insert_progress_ref_mm": -369.17,
+   "insert_contact_ticks_gt0p5N": 814,
+   "insert_contact_sides_part_y": [
+    -1.0,
+    1.0
+   ],
+   "hand_rack_first": null,
+   "peak_part_rack_N": 60.24
+  }
+ ],
+ "classification": {
+  "L1_misses": "normal first contact at the leading end (zero force, lateral within 1.1 mm, yaw within 0.3 deg); two-sided slot-wall contact through the insert (229-301 ticks); insert progress within about 50 mm of reference; 4 of 8 show a hand-cheek contact (target_cheek0_1, 3-7 N) during retract",
+  "L2_falls": "first contact on the lip at part-frame y +8 to +13 mm with 11-25 N (single-sided in 1 case); lateral error -2.2 to -4.7 mm; short insert (about 21 mm less than reference); then fall"
+ }
+}
