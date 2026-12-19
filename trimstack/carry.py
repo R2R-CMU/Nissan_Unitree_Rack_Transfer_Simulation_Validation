@@ -212,7 +212,6 @@ class TransferMission(NavMission):
         self.dest.FWD_MIN = float(os.environ.get('TRIM_DEST_FWD_MIN', '0') or 0)   # test knob: retry forward speed floor
         self.dest.TWF_BACK_W = float(os.environ.get('TRIM_DEST_TWF_BACK_W', '0.42') or 0.42)   # back-turn rate cap (experiment)
         self.dest.TWF_CL = os.environ.get('TRIM_DEST_TWF_CL', '0') == '1'   # closed-loop walk on leg odometry (experiment)
-        self.dest.STANDOFF = os.environ.get('TRIM_DEST_STANDOFF', '0') == '1'   # standoff guard before out-turns (experiment)
         self.dest.TWF_COMP = os.environ.get('TRIM_DEST_TWF_COMP', '0') == '1'   # walk target shifted by the expected back-turn translation (loaded gait model, p117-p138)
         self.dest.PP = os.environ.get('TRIM_DEST_PP', '0') == '1'   # pure-pursuit re-approach (experiment)
         self.dest.PULSE = os.environ.get('TRIM_DEST_PULSE', '0') == '1' or self.dest.PP   # pulse servo for the retry phase (experiment)

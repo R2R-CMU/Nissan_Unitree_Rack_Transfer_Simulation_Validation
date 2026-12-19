@@ -307,17 +307,9 @@ class DestApproach(Approach):
     CL_TIMEOUT_S = 4.0
     CL_DELAY_S = 1.0            # step-table start latency of SONIC (measured about 1 s)
     odo = None
-    # Standoff guard (TRIM_DEST_STANDOFF, default off): before an out-turn, back off (straight back) until the predicted pelvis
-    # after the out-turn keeps the hand's swept radius clear of the source cart by STANDOFF_MARGIN. HAND_R is measured from the
-    # left arm in the carry posture (scene kinematics, trajectory of p150 at t=50 s): max left-body reach 0.236 m.
-    STANDOFF = False
-    HAND_R = .24                # swept radius (standoff guard, conservative)
-    HAND_LAT = .23              # left hand lateral offset from the pelvis (kinematics; hand body reached 0.21 m in the walk)
-    WALK_HAND_CLEAR = .05       # walk hard stop: left hand point within this of the cart footprint
-    STANDOFF_MARGIN = .10
-    BACKOFF_S = 4.0
-    TURN_FWD_M = .2             # out-turn forward translation toward the cart (start frame), from the audit
-    CART_RECT = (0.0, 0.83, 0.150, 1.05)    # source_cart frame footprint, world xy (scene geoms, y 0.15 to 1.05)
+    # Reach of the left hand from the pelvis, measured dynamically in simulation truth (evaluation only, not policy input):
+    # max forward 0.077 m, max lateral 0.257 m, max horizontal radius 0.258 m over p150 and p164 (45.6-90 s).
+    HAND_LAT_DYN = .257
     TWF_COMP_RIGHT_FWD = .169   # right back-turn (yaw -1.5, the h=+90 deg case): forward component
     TWF_COMP_LEFT_FWD = -.151   # left back-turn (yaw +1.5, the h=-90 deg case): forward component
     PP = False                  # TRIM_DEST_PP (experiment, default off): pure-pursuit re-approach in the retry phase (implies PULSE budget)
@@ -439,17 +431,6 @@ class DestApproach(Approach):
         wz = float(np.clip(self.PP_KP * (desired - yaw), -self.PP_WMAX, self.PP_WMAX))
         return np.array([self.PP_V, 0., wz]), False  # body-frame forward with yaw steering: sideways motion comes from the heading
 
-    def _rect_dist(self, x, y):
-        x0, x1, y0, y1 = self.CART_RECT
-        return float(np.hypot(max(x0 - x, 0., x - x1), max(y0 - y, 0., y - y1)))
-
-    def _standoff_ok(self, yaw):
-        if not self.STANDOFF:
-            return True
-        x, y = -float(self.range), float(self.y)              # policy estimate of the pelvis (as _estimated_pose)
-        px, py = x + self.TURN_FWD_M * np.cos(yaw), y + self.TURN_FWD_M * np.sin(yaw)
-        return self._rect_dist(px, py) - self.HAND_R >= self.STANDOFF_MARGIN
-
     def _twf_active(self, yaw):
         if not self.TWF or self.PP:
             return False
@@ -469,7 +450,7 @@ class DestApproach(Approach):
             # The back-turn (heading h -> 0) moves the pelvis along the walk direction by fwd_bt; walk less/more by that amount.
             fwd_bt = self.TWF_COMP_RIGHT_FWD if h > 0 else self.TWF_COMP_LEFT_FWD
             comp = -fwd_bt if (self.TWF_COMP and h < 0) else 0.   # h>0 (right back-turn) has no measured translation: left unshifted
-            self.twf = dict(stage='turn' if self._standoff_ok(yaw) else 'backoff', h=h, lat=lat, comp=float(comp),
+            self.twf = dict(stage='turn', h=h, lat=lat, comp=float(comp),
                             walk=float(max(lat + comp, 0.)), t0=float(self.t), t1=float(self.t), done=False)
             self.retry_log.append(dict(t=round(float(self.t), 3), event='twf start', h=round(self.twf['h'], 4),
                                        ey=round(float(ey), 4), lat=round(float(lat), 4), forced=bool(forced), retry=self.retries,
@@ -481,22 +462,10 @@ class DestApproach(Approach):
         tw = self.twf
         limit = 2 * self.TWF_TURN_S + self.TWF_STAGE_S
         if self.TWF_CL:
-            limit = 2 * self.TWF_TURN_S + max(self.TWF_STAGE_S, self.CL_TIMEOUT_S)
-        if self.STANDOFF:
-            limit += self.BACKOFF_S
+            limit = 2 * self.TWF_TURN_S + max(self.TWF_STAGE_S, self.CL_TIMEOUT_S) + (self.PULSE_WAIT_S if self.PULSE else 0.)
         if self.t - tw['t0'] > limit:
             tw['done'] = True
             return np.zeros(3), True
-        if tw['stage'] == 'backoff':
-            # Standoff guard: straight back (tracks well) until the predicted out-turn position clears the cart; abort on timeout.
-            if self._standoff_ok(yaw):
-                tw['stage'], tw['t1'] = 'turn', float(self.t)
-                return np.zeros(3), False
-            if self.t - tw['t1'] > self.BACKOFF_S:
-                tw['done'] = True
-                self.retry_log.append(dict(t=round(float(self.t), 3), event='standoff abort'))
-                return np.zeros(3), True
-            return np.array([-self.PP_V, 0., 0.]), False
         if tw['stage'] == 'turn':
             err = wrap(tw['h'] - yaw)
             if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
@@ -505,20 +474,13 @@ class DestApproach(Approach):
                 return np.zeros(3), False
             return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
         if tw['stage'] == 'walk' and self.TWF_CL:
-            # Pelvis during the walk: the visual estimate is frozen (bias > 0.18 rad is rejected), so dead-reckon it from the
-            # walk start along the walk direction at the commanded speed.
-            dr = np.array([np.cos(tw['h']), np.sin(tw['h'])])
-            if 'xy0' not in tw:
-                tw['xy0'] = np.array([-float(self.range), float(self.y)])
-            xy = tw['xy0'] + dr * self.TWF_V * (self.t - tw['t1'])
+            # Walk on leg odometry (self.odo, advanced per tick when TRIM_DEST_ODO=1). Without it: time plus CL_DELAY_S.
             prog = None
             if 'odo0' not in tw and self.odo is not None:
                 tw['odo0'] = np.array(self.odo, float)
-            hx, hy = xy[0] - self.HAND_LAT * np.sin(tw['h']), xy[1] + self.HAND_LAT * np.cos(tw['h'])   # left hand point
-            if self._rect_dist(hx, hy) < self.WALK_HAND_CLEAR:
-                done_walk, why = True, 'hand guard'
-            elif 'odo0' in tw and self.odo is not None:
-                prog = float((np.array(self.odo, float) - tw['odo0']) @ dr)
+                tw['dir'] = np.array([np.cos(tw['h'] - self.bias), np.sin(tw['h'] - self.bias)])   # odometry has no bias
+            if 'odo0' in tw and self.odo is not None:
+                prog = float((np.array(self.odo, float) - tw['odo0']) @ tw['dir'])
                 done_walk, why = prog >= tw['walk'], 'odometry'
             else:
                 done_walk, why = self.t - tw['t1'] >= (tw['walk'] + .01) / self.TWF_V + self.CL_DELAY_S, 'time+delay'
@@ -964,6 +926,17 @@ class Mission:
         self.stage = 'dest_approach'
         return self._event('Destination approach started')
 
+    def _dest_odometry(self, joints, gyro):
+        """Advance the policy's leg/IMU odometry (LocoSkill._odometry) during dest_approach, which otherwise does not run
+        skill.block. Policy-visible inputs only: pelvis IMU gyro and encoders."""
+        sk = self.skill
+        # Mission.step passes one 1 kHz pelvis gyro sample per call (3,), so one integration step per tick.
+        mj.mju_quatIntegrate(sk.quat, np.asarray(gyro, float).reshape(3), .001)
+        sk.data.qpos[3:7] = sk.quat
+        sk.data.qpos[7:] = joints
+        sk._odometry(joints)
+        self.dest.odo = np.array(sk.p, float)
+
     def _dest_done(self, joints):
         if self.crouch:
             # Opt-in: stand back up to walking height first. The dock event is recorded now (dock metric unchanged).
@@ -1017,6 +990,8 @@ class Mission:
         if self.stage == 'dest_approach':
             tl = t - self.dest_t0
             fs = tl if depth is not None else None
+            if os.environ.get('TRIM_DEST_ODO', '0') == '1':
+                self._dest_odometry(joints, gyro)                # leg/IMU odometry advanced per dest tick (experiment)
             tau, _, _, reason, info = self.dest.tick(Sample(tl, joints.copy(), rates.copy(), gyro.copy(),
                                                           accel.copy(), None, depth, fs))
             if self.dest.ready:
