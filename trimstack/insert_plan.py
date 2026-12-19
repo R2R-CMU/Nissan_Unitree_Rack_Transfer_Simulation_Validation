@@ -448,11 +448,16 @@ class InsertPlanner:
         elif place:
             # slow open over RELEASE_OPEN_S: index and middle first (u .0-.6), thumb last (u .5-1)
             # open_order 'simultaneous' opens all fingers together over the same span (comparison variant)
-            if open_order not in ('thumb_last', 'simultaneous'):
-                raise ValueError('open_order must be thumb_last or simultaneous')
+            if open_order not in ('thumb_last', 'simultaneous', 'index_last'):
+                raise ValueError('open_order must be thumb_last, simultaneous or index_last')
             for u in np.linspace(0., 1., N_RELEASE):
                 if open_order == 'thumb_last':
                     uf = np.array([min(1., max(0., (u - .5) / .5))] * 3 + [min(1., u / .6)] * 4)
+                elif open_order == 'index_last':   # thumb first (u 0-.5), middle (.2-.6), index last (.5-1)
+                    thumb = min(1., u / .5)
+                    middle = min(1., max(0., (u - .2) / .4))
+                    index = min(1., max(0., (u - .5) / .5))
+                    uf = np.array([thumb] * 3 + [middle] * 2 + [index] * 2)
                 else:
                     uf = np.full(7, u)
                 q = base_q.copy()

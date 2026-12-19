@@ -259,7 +259,9 @@ class Bench:
                 g = (max(0., 1. - t / LIMP_RAMP_S) if name == 'limp' else 0.) if self.limp_seen else 1.
                 raw[-7:] = f[-7:] + g * (raw[-7:] - f[-7:])
             if trigger:
-                e = np.abs(planned[ARM] - sensed[ARM]).max()
+                # lag against the COMMANDED target (planned plus the correction offset): the offset itself must not
+                # look like a floor contact (it cut the lower short in every corrected run)
+                e = np.abs(target_cmd[ARM] - sensed[ARM]).max()
                 arm_err.append(e)
                 if i_tick == TRIG_BASE_TICKS - 1:
                     base = float(np.mean(arm_err))
@@ -492,7 +494,7 @@ def main(argv=None):
     ap.add_argument('--zc', type=float, default=1.1232, help='insert height of the opening centre (m)')
     ap.add_argument('--replan', action='store_true', help='closed loop: replan the rest after the raise')
     ap.add_argument('--place', action='store_true', help='place-then-release: lower to the floor, slow open, settle')
-    ap.add_argument('--open-order', default='thumb_last', choices=['thumb_last', 'simultaneous'])
+    ap.add_argument('--open-order', default='thumb_last', choices=['thumb_last', 'simultaneous', 'index_last'])
     ap.add_argument('--correct', action='store_true', help='closed-loop wrist correction on align, insert, lower')
     ap.add_argument('--release', default='open', choices=['open', 'limp'], help='place mode release: open or limp')
     ap.add_argument('--lean', action='store_true', help='place mode: part rests on the lean (-y) slot wall')
