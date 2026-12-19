@@ -1070,3 +1070,31 @@ Seeds 9206-9215, dock_lane flags with the wire recipe (TRIM_TRANSFER_PLACE=1, 4l
 Result: 0 of 10 corridor passes. Placement started once (9208) and was rejected at the in-hand estimate. Drift at stop 31-38 mm for every run.
 
 False-dock finding (the coordinator's correction): the carry-tree 9201 run reported "docked with part" with truth base x 43 mm, y -12 mm, yaw 2.4 deg, outside the 2 cm / 2 deg corridor. The controller's acceptance is the navigation visual window (navigation.py _window_ok): lateral within TRIM_DEST_WINDOW_Y 0.03 m, yaw within TRIM_DEST_WINDOW_YAW 0.0524 rad (3 deg), and range error within 0.05 m. Those bounds are looser than the truth corridor (2 cm, 2 deg). The 4.3 cm x error sits inside the 5 cm range bound, so the acceptance is the window tolerance, and the navigation's fit error (odometry plus the visual estimate) is the input. The placement base estimate uses the same navigation range and lateral and the rack-front heading, so its error follows the navigation error; the planner has no corridor gate. Placement therefore can start on a false dock: with the flag on, the only gate before the plan is the in-hand estimate. No run in this set reached that case (the 9201 carry-tree false dock had in-hand 'low explanation', which would have stopped placement). This is a finding about the acceptance tolerance, not a fix.
+
+## Dock-rate error source, integ, seeds 9206-9215 (19 Dec; development; gate pending)
+
+Question: is the lateral miss at the stop actuation (controller sees it, does not correct) or perception (controller does not see it)?
+Method (evaluation only, no policy change): controller estimate from dest_log.json rows (t, stage, range, y, acquired, p, fit, reason, yaw_u, bias). Truth from trajectory.npz (base qpos over time, phase-aligned to the dest_log rows within 0.15 s), goal recovered as final truth minus audit carry base_error (goal = (-0.510, 0.072) m, yaw 0). Truth lateral is the base offset projected on the goal frame. Controller range + goal x equals minus truth x (the goal x is -0.510). Controller y is in the world y frame, so truth lateral = y_est - 0.072.
+
+Stop-time table (m, deg). Truth x is audit base_error x (sign: controller ex = range - 0.510 = -x).
+
+| seed | stop reason | ex est | x truth | lat est (rel) | lat truth | lat err | yaw_u est | yaw truth | yaw err | cause |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9206 | window (dock) | +0.022 | -0.021 | 0.053 | 0.054 | 0 | +4.8 | +4.5 | +0.3 | actuation (lat) |
+| 9207 | window (dock) | -0.143 | +0.143 | 0.154 | 0.154 | 0 | +7.3 | -0.6 | +7.9 | UNVERIFIED (yaw_u frozen) |
+| 9208 | placement rejected (ambiguous) | +0.002 | -0.002 | 0.006 | 0.006 | 0 | +2.7 | +0.6 | +2.1 | in-hand, not base |
+| 9209 | window (dock) | +0.060 | -0.060 | 0.156 | 0.154 | 0 | +7.4 | -4.7 | +12.1 | UNVERIFIED (yaw_u frozen) |
+| 9210 | window (dock) | +0.030 | -0.030 | 0.098 | 0.096 | 0 | +6.3 | +1.8 | +4.5 | UNVERIFIED (yaw_u frozen) |
+| 9211 | window (dock) | +0.055 | -0.055 | 0.195 | 0.195 | 0 | -0.2 | -3.4 | +3.3 | lat actuation; yaw UNVERIFIED |
+| 9212 | approach timeout | +0.076 | -0.076 | 0.121 | 0.121 | 0 | +7.8 | -1.4 | +9.2 | UNVERIFIED (yaw_u frozen) |
+| 9213 | approach timeout | +0.084 | -0.084 | 0.018 | 0.018 | 0 | +5.6 | -1.4 | +7.0 | UNVERIFIED (yaw_u frozen) |
+| 9214 | window (dock) | +0.044 | -0.044 | 0.096 | 0.095 | 0 | +0.1 | -0.6 | +0.7 | actuation (lat) |
+| 9215 | window (dock) | -0.119 | +0.119 | 0.120 | 0.120 | 0 | +9.5 | -2.8 | +12.3 | UNVERIFIED (yaw_u frozen) |
+
+Findings:
+1. Lateral: the controller estimate matches truth to about 1 mm (sd 1.0-1.6 mm over each approach, all 10 runs). The 72 mm gap seen in a first pass was a frame artefact (the estimate is in world y; goal y is 0.072), not a bias. The error is perceived correctly and grows during the approach in 6 of 10 runs (truth lateral rises from 8-123 mm at the first logged row to 120-195 mm at the stop, e.g. 9207 8 to 154, 9215 26 to 120). Lateral is not corrected by the close-range servo. Cause for lateral: ACTUATION (the controller sees the error and its correction does not realise).
+2. Range: the controller ex (range - 0.510) matches minus truth x to about 1 mm at the stop in all 10 runs. Range is not a cause.
+3. Yaw: NOT ESTABLISHED. The yaw_u column in dest_log is the skill heading (skill.yaw_u), and it is FROZEN for the whole dock approach in all 10 runs (identical value over the last 20 logged rows). It is not the window gate yaw, so the stop-time yaw_u values above say nothing about the gate. The gate yaw (sensor quaternion heading plus bias, navigation.py line 532) is not logged in dest_log. The retry-log rows carry it, but their t is on a different clock from the dest rows, so they cannot be aligned to the stop. A first version of this section called the yaw a perception error; that was an artefact of the frozen column and is withdrawn.
+Yaw check still open: log the gate yaw per 100 ms row (one-line logging change) and compare with truth at the stop. Until then, the yaw part of the window failure is unknown.
+4. Consequence for the window: the lateral failure (finding 1) is the one measured cause. The yaw window failure is not measured. Truth yaw at the stop was -4.7 deg (9209), -3.4 (9211), -2.8 (9215), outside the 3 deg window on truth, so the yaw window may fail on truth yaw as well.
+5. Correction to the earlier table: corridor_dev_ok in audit requires reason == 'docked with part', so 9208 reads corridor False even though its base error is within 2 cm / 2 deg at the stop (x -1.5 mm, y 6 mm, yaw 0.6 deg). Corridor pass on the base at the stop is 1 of 10 (9208); corridor_dev_ok as recorded is 0 of 10.
