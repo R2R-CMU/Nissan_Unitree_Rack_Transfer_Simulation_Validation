@@ -206,6 +206,8 @@ class TransferMission(NavMission):
         self.dest.brake_hold = os.environ.get('TRIM_DEST_BRAKE_HOLD', '1') == '1'
         self.dest.LAT_GAIN = float(os.environ.get('TRIM_DEST_LAT_GAIN', '1.35'))
         self.dest.LAT_CLIP = float(os.environ.get('TRIM_DEST_LAT_CLIP', '0.135'))
+        self.dest.TWF = os.environ.get('TRIM_DEST_TWF', '0') == '1'   # turn-walk-turn lateral correction (experiment)
+        self.dest.TWF_DIR = float(os.environ.get('TRIM_DEST_TWF_DIR', '1'))
         self.dest.LAT_MIN = min(float(os.environ.get('TRIM_DEST_LAT_MIN', '0')), self.dest.LAT_CLIP)   # floor never above the clip
         self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))

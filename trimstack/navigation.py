@@ -275,6 +275,17 @@ class DestApproach(Approach):
     LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
     LAT_CLIP = .135
     LAT_MIN = 0.0               # retry-only lateral speed floor (m/s); 0 = off (experiment)
+    # Turn-walk-turn lateral correction (experiment, TRIM_DEST_TWF=1, retry only): for |ey| > TWF_MIN_M, turn to +-90 deg
+    # toward the target, walk forward until the rack-frame lateral travel covers |ey|, then ALWAYS turn back to the rack yaw.
+    TWF = False
+    TWF_MIN_M = .03
+    TWF_V = .20
+    TWF_STAGE_S = 3.0
+    TWF_DIR = 1.0               # heading sign experiment (TRIM_DEST_TWF_DIR); +1 = turn toward sign(ey)
+    TWF_TURN_S = 6.0            # a 90 deg turn at the 0.42 rad/s cap takes about 4 s
+    TWF_TOL_RAD = .05
+    twf = None
+    twf_retry = None
     window = None               # (lateral_m, yaw_rad) gate before the corridor check, or None (navigation default)
     MAX_RETRIES = 0
     RETRY_TIMEOUT_S = 4.0
@@ -301,11 +312,56 @@ class DestApproach(Approach):
         done = (ex <= .03 and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
 
+    def _twf_active(self, yaw):
+        if not self.TWF:
+            return False
+        ey = float(self.goal[1] - self.y)
+        if self.twf is None and abs(ey) > self.TWF_MIN_M and self.twf_retry != self.retries:
+            self.twf = dict(stage='turn', h=float(self.TWF_DIR * np.sign(ey) * np.pi / 2), lat=abs(ey),
+                            t0=float(self.t), t1=float(self.t), done=False)
+        return self.twf is not None and not self.twf['done']
+
+    def _twf_twist(self, yaw):
+        """One tick of the turn-walk-turn correction. Returns (body twist, finished). Each stage has its own timeout."""
+        tw = self.twf
+        if self.t - tw['t0'] > 2 * self.TWF_TURN_S + self.TWF_STAGE_S:
+            tw['done'] = True
+            return np.zeros(3), True
+        if tw['stage'] == 'turn':
+            err = wrap(tw['h'] - yaw)
+            if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
+                tw['stage'], tw['t1'] = 'walk', float(self.t)
+                return np.zeros(3), False
+            return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
+        if tw['stage'] == 'walk':
+            # Time-based: DestApproach has no odometry. Distance = |ey| at the commanded speed; the retry servo corrects the rest.
+            if self.t - tw['t1'] >= (tw['lat'] + .01) / self.TWF_V or self.t - tw['t1'] > self.TWF_STAGE_S:
+                tw['stage'], tw['t1'] = 'back', float(self.t)
+                return np.zeros(3), False
+            return np.array([self.TWF_V, 0., 0.]), False
+        # back: always turn to the rack yaw (0 in the goal frame), as nav3 START_CORR v2 does
+        err = wrap(0. - yaw)
+        if abs(err) < self.TWF_TOL_RAD or self.t - tw['t1'] > self.TWF_TURN_S:
+            tw['done'] = True
+            return np.zeros(3), True
+        return np.array([0., 0., float(np.clip(1.5 * err, -.42, .42))]), False
+
     def _walk(self, obs):
         d, job = self.d, self.job
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
         twist = np.zeros(3)
+        if self.retry_stage and self._twf_active(yaw):
+            twist, tdone = self._twf_twist(yaw)
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='twf', stage=self.twf['stage'], yaw=round(float(yaw), 4),
+                                       ey=round(float(self.goal[1] - self.y), 4), retry=self.retries))
+            if tdone:
+                self.twf_retry = self.retries
+                self.retry_t0 = float(self.t)        # the retry clock restarts for the lateral servo after the turn back
+            self.last_twist = twist
+            self.network.command(twist)
+            self.info.update(twist=twist.tolist(), retry=self.retries, twf=self.twf['stage'])
+            return
         if self.retry_stage:
             if self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
                 twist, done = np.zeros(3), False
@@ -764,7 +820,7 @@ class Mission:
                 status['event'] = self._event('failed destination approach')
                 self.stage = 'failed'
             return tau, status
-        if self.stage in ('leg2_skill', 'leg3_skill'):
+        if self.stage in ('leg2_skill', 'leg3_skill', 'stand_test'):   # stand_test: carry stand experiment (TRIM_CARRY_STAND_TEST)
             return self._skill_step(t, joints, rates, depth, status, rgb)
         status.update(done=self.stage == 'done', fail=self.stage == 'failed')
         return np.zeros(43), status
