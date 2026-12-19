@@ -2402,3 +2402,19 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Failures and drops.** Two part drops happened at or before the segment start. Failures before the segment: 5 of 51 in the main batch (back-out lost the rack fit), and 2 of 5 hold controls (one back-out, one pick "opposed finger load lost"). These tripped the 20% stop rule for that set.
 - **Default posture.** The TRIM_LEFT_HOME=1 posture collides (left thumb with left hip) on S15 seeds 9001 and 7 and S13 seed 7. Not yet fixed.
 - **Next.** 2 s walks, 10 s hold control, and a counter-clockwise-only 270° turn as a substitute for clockwise 90°.
+
+### 19 Dec, 09:30 EST: development update (gates pending)
+
+- **Carry: the part creeps in the c80 carry posture (dev/carry 8a6cbb7b, TRIM_CHAR follow-up, S15 seeds 9061–9083).**
+  - Stationary hold, 10 s (n = 4 valid): in-hand drift grows roughly linearly at about 0.5–0.6 mm/s, reaching a mean of 5.7 mm at 10 s (range 4.1–8.1) and 6.2 mm at 12 s. The direction is stable (wrist-frame dy : dx : dz ≈ +2 : −1 : −1), and rotation is small (0.3–0.5°).
+  - During the back-out, drift grows at 1.0–1.5 mm/s: 15.2 mm after 10 s, 18.1 mm after 13 s.
+  - **Reading.** Drift is a carry-posture retention effect, not turn-induced. Over a full carry it accounts for the 32 mm (p183) and the drops seen earlier. The 5 mm / 3° carry criterion is not met even at rest. Gate 1's hold screen (2.4–3.7 mm) was measured in the pick posture.
+  - Next: contact-state diagnosis (friction-cone utilisation versus soft-contact creep), pick posture versus carry posture, and posture or squeeze candidates within the rules. Friction and the solver profile are not changed.
+- **Locomotion with the part held.**
+  - 2 s walks at vx 0.2 realise 0.10–0.16 m (high sd) with 8.6–16° yaw. 13 of 15 reached the segment, with 1 INVALID on clearance.
+  - A counter-clockwise 270° turn in one segment completes (2 of 2 valid, within 1° of command), translating 0.17 m (sd 0.035), mostly lateral. Drift is 8–16 mm, consistent with creep over the 14 s turn.
+  - Back-out "rack front lost": about 3 of 24 runs.
+- **Placement, part1/D01, c80 bench (dev/insert-plan e3698631 → 3382b52c).**
+  - Per-finger release places 16 of 20 forced-pick holds.
+  - Under deliberate estimate errors, partner width is most sensitive to depth: x −3 mm fails 5 of 5 holds (27.7–29.8 mm). Pitch −1° and yaw +1° fail some holds. In two runs the robot stood ±0.03 m off its spot and the planner was told the offset exactly; both placed.
+  - One base-offset case lost the part from the hand before release. The trace is pending.
