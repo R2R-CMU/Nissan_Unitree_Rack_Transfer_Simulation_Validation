@@ -32,6 +32,7 @@ TRIG_ARM_RAD = .02       # rise over the baseline (rad) on any right-arm motor
 TRIG_TICKS = 20         # sustained for this many 1 ms ticks
 TRIG_BASE_TICKS = 50    # baseline = mean arm error over the first ticks of the segment
 ARM = slice(29, 36)     # right arm motors in actuator (motor) order
+REPLAN_MAX = 2          # re-measure after each raise (the replanned raise slips the part too)
 CORR_STAGES = ('align at mouth', 'insert', 'lower')   # closed-loop wrist correction (encoders + FK only)
 CORR_EVERY = 20          # ticks between corrections (20 ms)
 CORR_MODE = 'p'           # 'p' proportional (default) or 'pi'
@@ -301,7 +302,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         return dict(label=label, placed=False, failed=['grip check before motion'], grip_before=settle['grip_min'],
                     log=bench.log)
     pending = list(segments)
-    replanned = False
+    replans = 0
     last_a = last_f = None
     rel_start, pre_push, settle_hand_ticks = None, None, None
     while pending:
@@ -350,10 +351,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             pre_push['stable'] = all(ok.values())
             if not pre_push['stable']:
                 pending = []     # gate failed: no push, the plan stops here
-        if name == 'raise trim' and rest_fn is not None and not replanned:
-            # closed loop: after the raise, plan the rest from the measured posture and the in-hand pose
+        if name == 'raise trim' and rest_fn is not None and replans < REPLAN_MAX:
+            # closed loop: after each raise, re-measure and plan the rest from the measured posture and in-hand
+            # pose. The second re-measure matters: the in-hand pose moves (slips ~8 mm) during the replanned raise.
             pending = rest_fn(bench)
-            replanned = True
+            replans += 1
     bench.run('free settle', FREE_SETTLE_S, np.repeat([last_a], 2, 0), np.repeat([last_f], 2, 0), times, poses)
     T, P = np.asarray(times), np.asarray(poses)
     robot_touching = bool(bench.contacts()['part_robot'] > 0)
