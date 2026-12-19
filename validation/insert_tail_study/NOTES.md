@@ -878,3 +878,26 @@ Free-settle from the release pose at -55.9 mm (hand removed, settle 3 s, planner
 - Predicted partner is far below the 31.9 mm gate, so no release run was made at any depth (step 4 not triggered).
 
 Development result; cause not isolated. No limitation claim. The c80 release at the planned end is blocked by the rack cheek vs the middle finger; whether a different release (opening order, lift) clears it is not tested here.
+
+## Insertion-feasibility filter over the part1 library (development; cause not isolated)
+
+Tool: tools/insert_study/insert_feasibility_filter.py (kinematic only). Each library grasp at the planned end (+6.0 mm) and -25.9 mm, roll 0 and -6, in-hand = inv(T_part_hand) (the library convention; checked: translation matches the measured c80 hold, rotation differs by 16 deg and 45 mm in y, so the nominal in-hand is approximate). Arm seed: the recorded c80 source-pick posture for all grasps. Data: validation/insert_tail_study/c80_depth/feasibility_filter_library_20261219.json. Columns per grasp: tools/insert_study/grasp_table_columns.py (trailing distance, holding moment, library max payload moment).
+
+Result (13 grasps):
+- 8 grasps reach the release stage clear at +6.0 mm and at -25.9 mm, both rolls: part1-83-28098-c80, part1-123-137929-c80, part1-123-137929-c42, part1-83-28098-c42, part1-37-8290-c80, part1-37-8290-c42, part1-123-100632-c42, part1-37-8290-c120. All 8 then fail after the release (walk posture: target_row1_shelf), which is not part of the release check.
+- 5 grasps fail in the insert stage at both depths (hand penetrates the cheek or the wrist link): part1-83-66784-c42, part1-83-66784-c80, part1-83-35696-c120, part1-83-35696-c80, part1-83-35696-c42. The truth-hold c80 run (65876aaa) does not show this, so this result depends on the in-hand convention.
+- Per-grasp columns: trailing distance 36 to 71 mm; holding moment 0.21 to 0.26 N m (weight x horizontal lever); library max payload moment 0.43 to 0.49 N m. grip_capacity not run for these 8.
+
+Free-settle from the 8 release poses (hand removed; data free_settle_clear8_20261219.json):
+- +6.0 mm, roll 0: inside, stable, partner 30.5 to 30.7 mm, orientation error about 14.7 deg.
+- +6.0 mm, roll -6: inside, stable, partner 30.5 to 31.1 mm, orientation error about 12 deg.
+- -25.9 mm: not inside (settles at -25.2 to -26.4 mm), partner 30.6 to 31.7 mm.
+- No prediction reaches the 31.9 mm gate with inside. No insert_bench release run was made.
+
+Partial-open release (c80, truth-hold convention; data partial_open_c80_*_20261219.json):
+- At -55.9 mm the release clears at open fractions 1.0 to 0.25. The free-settle prediction is unchanged, since the hand is removed in the settle and the part tips out (2.0 and 5.6 mm).
+- At -45.9 and -35.9 mm the release clears at open fraction 0.5 and below, but the retract along the slot axis collides (middle finger vs target_cheek0_1), even at open fraction 0.
+
+Not done: the right-hand fingertip push from the release pose to +6.0 mm. The planner's push variant ties the push target to the insert depth, so it cannot yet push to +6 from -55.9 mm; this needs a planner change, not made in this round.
+
+Development result; cause not isolated. No limitation claim.

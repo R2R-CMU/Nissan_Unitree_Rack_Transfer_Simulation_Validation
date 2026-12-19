@@ -20,14 +20,17 @@ def main(argv=None):
     ap.add_argument('--pinch', type=Path, required=True, help='JSON with slot_centre_m (bench frame origin)')
     ap.add_argument('--setbacks', type=float, nargs='+', required=True)
     ap.add_argument('--rolls', type=float, nargs='+', default=[0.0, -6.0])
+    ap.add_argument('--grasp', default='part1-83-66784-c80', help='library grasp id; in-hand = inv(T_part_hand) (filter convention)')
+    ap.add_argument('--open-frac', type=float, default=1.0, help='insert-mode release: fraction of the grip-to-open travel')
     a = ap.parse_args(argv)
     if a.out.exists():
         sys.exit('choose a new output file')
     centre = np.asarray(json.loads(a.pinch.read_text())['slot_centre_m'], float)
-    cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == 'part1-83-66784-c80')
+    cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.grasp)
     pl = InsertPlanner(ROOT, 'D01', DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                        torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.1232)
-    q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
+    q_hold, _ = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))
+    T_wp = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
     planned = round(SETBACK_M * 1e3, 2)
     cases = []
     for roll in a.rolls:
@@ -40,8 +43,8 @@ def main(argv=None):
                 return out
             pl._ik_track = spy
             try:
-                pl.plan(q_hold, T_truth, cand, stop_insert=True, place=False, insert_depth_m=(s - planned) * 1e-3,
-                        stop_m=-1.0, part_roll_deg=roll)
+                pl.plan(q_hold, T_wp, cand, stop_insert=True, place=False, insert_depth_m=(s - planned) * 1e-3,
+                        stop_m=-1.0, part_roll_deg=roll, open_frac=a.open_frac)
             except Unreachable:
                 print('plan fails (release/other): roll %g setback %g: %s' % (roll, s, pl.report.get('failure')))
             finally:
@@ -53,7 +56,7 @@ def main(argv=None):
             T = pl._part_pose(np.asarray(ins[0][-1], float))
             pos = T[:3, 3] - centre
             x, y, z, w = Rot.from_matrix(T[:3, :3]).as_quat()
-            cases.append(dict(name='c80_s%+.1f_roll%+g' % (s, roll), pos_bench_m=[round(float(v), 6) for v in pos],
+            cases.append(dict(name='%s_s%+.1f_roll%+g' % (a.grasp, s, roll), pos_bench_m=[round(float(v), 6) for v in pos],
                               quat_wxyz=[round(float(w), 6), round(float(x), 6), round(float(y), 6), round(float(z), 6)],
                               setback_mm=s, roll_deg=roll))
     a.out.write_text(json.dumps(cases, indent=1))
