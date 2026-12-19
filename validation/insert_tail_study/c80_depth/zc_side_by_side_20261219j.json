@@ -1,0 +1,162 @@
+{
+ "L1_zc1p1232": {
+  "n": 20,
+  "placed": 18,
+  "missed": 2,
+  "fell": 0,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   69.9,
+   97.2
+  ],
+  "peak_part_rack_N_max": 11.4,
+  "leg_err_max_rad": 0.0046
+ },
+ "L1_zc1p17": {
+  "n": 20,
+  "placed": 0,
+  "missed": 20,
+  "fell": 0,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   -0.0,
+   16.1
+  ],
+  "peak_part_rack_N_max": 23.8,
+  "leg_err_max_rad": 0.0052
+ },
+ "L1_zc1p17_failed_criteria": {
+  "partner_side_clear": 20
+ },
+ "L2_zc1p1232": {
+  "n": 20,
+  "placed": 14,
+  "missed": 6,
+  "fell": 3,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   48.1,
+   85.5
+  ],
+  "peak_part_rack_N_max": 60.2,
+  "leg_err_max_rad": 0.0731
+ },
+ "L2_zc1p17": {
+  "n": 20,
+  "placed": 1,
+  "missed": 19,
+  "fell": 1,
+  "plan_failed": 0,
+  "placed_wilson95": [
+   0.9,
+   23.6
+  ],
+  "peak_part_rack_N_max": 26.5,
+  "leg_err_max_rad": 0.076
+ },
+ "L2_zc1p17_failed_criteria": {
+  "partner_side_clear": 18,
+  "correct_opening": 1,
+  "inside": 1
+ },
+ "L0_zc1p1232_partner_mm": "see NOTES: nominal seed 0 partner 39.61 mm, placed",
+ "L0_zc1p17": {
+  "placed": false,
+  "failed": [
+   "partner_side_clear"
+  ],
+  "plan_failed": null,
+  "partner": 25.28,
+  "drop": 0.6,
+  "peak": 15.8,
+  "legmax": 0.004
+ },
+ "height_map_L0": {
+  "1.100": {
+   "placed": null,
+   "plan_failed": "discontinuous insert track",
+   "partner_mm": null,
+   "failed": null,
+   "drop_mm": null
+  },
+  "1.110": {
+   "placed": null,
+   "plan_failed": "walk posture: no reachable drop",
+   "partner_mm": null,
+   "failed": null,
+   "drop_mm": null
+  },
+  "1.115": {
+   "placed": null,
+   "plan_failed": "walk posture: no reachable drop",
+   "partner_mm": null,
+   "failed": null,
+   "drop_mm": null
+  },
+  "1.120": {
+   "placed": true,
+   "plan_failed": null,
+   "partner_mm": 42.76,
+   "failed": [],
+   "drop_mm": 0.6
+  },
+  "1.122": {
+   "placed": true,
+   "plan_failed": null,
+   "partner_mm": 38.35,
+   "failed": []
+  },
+  "1.1232": {
+   "placed": true,
+   "plan_failed": null,
+   "partner_mm": 39.61,
+   "failed": [],
+   "drop_mm": 0.6
+  },
+  "1.130": {
+   "placed": false,
+   "plan_failed": null,
+   "partner_mm": 28.84,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "drop_mm": 0.6
+  },
+  "1.140": {
+   "placed": false,
+   "plan_failed": null,
+   "partner_mm": 20.66,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "drop_mm": 0.6
+  },
+  "1.150": {
+   "placed": false,
+   "plan_failed": null,
+   "partner_mm": 21.23,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "drop_mm": 0.6
+  },
+  "1.160": {
+   "placed": false,
+   "plan_failed": null,
+   "partner_mm": 22.84,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "drop_mm": 0.6
+  },
+  "1.170": {
+   "placed": false,
+   "plan_failed": null,
+   "partner_mm": 25.28,
+   "failed": [
+    "partner_side_clear"
+   ],
+   "drop_mm": 0.6
+  }
+ }
+}

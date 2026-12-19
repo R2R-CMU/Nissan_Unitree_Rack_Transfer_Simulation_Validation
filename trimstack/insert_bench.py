@@ -590,11 +590,34 @@ def _retry_segments(bench, rec, angles, ff, rest):
             ('insert retry', 2.0, np.stack([back, end]), np.stack([ff_back, ff[-1]]))] + list(rest)
 
 
+def save_head_capture(bench, out_dir, width=640, height=480):
+    """DEVELOPMENT: render the G1 head camera (RGB and depth) at the current state and save it.
+    Policy inputs: rgb, depth, q50 (the encoder posture; the pelvis part of q50 is a stand-in for onboard estimates).
+    truth_part_qpos is evaluator-only and must never be read by the verifier."""
+    import mujoco as mj
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    r = mj.Renderer(bench.m, height, width)
+    try:
+        r.update_scene(bench.d, camera='g1_head_rgb')
+        rgb = r.render().copy()
+        r.enable_depth_rendering()
+        r.update_scene(bench.d, camera='g1_head_rgb')
+        depth = r.render().copy()
+    finally:
+        r.close()
+    a = bench.part_adr
+    np.savez(out / 'head_frame.npz', rgb=rgb, depth=depth.astype(np.float32), q50=bench.d.qpos[:50].copy(),
+             t_end=float(bench.d.time), truth_part_qpos=bench.d.qpos[a:a + 7].copy())
+
+
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                insert_comp=None, stall_retry=False):
+                insert_comp=None, stall_retry=False, verify_capture=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
+    verify_capture: DEVELOPMENT, default off. Directory: saves one head-camera RGB-D frame at the end of the run
+    (the policy-side inputs: frame, encoders) plus the truth part pose in a separate key for scoring only.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
     push_fn(bench) -> segments: post-release push replan, called after the separation (or the retract).
@@ -769,6 +792,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     robot_touching = bool(bench.contacts()['part_robot'] > 0)
     warnings = int(sum(d.warning[i].number for i in range(len(d.warning)))) - bench.warn0
     res = score(bench.verts, T, P, dest, list(slots.values()), robot_touching=robot_touching, warnings=warnings)
+    if verify_capture is not None:
+        save_head_capture(bench, verify_capture)
     if pre_push is not None and not pre_push.get('stable', True):
         res['failed'] = list(res.get('failed', [])) + ['pre-push stability']
         res['placed'] = False
@@ -999,6 +1024,8 @@ def main(argv=None):
     ap.add_argument('--insert-lateral-offset-mm', type=float, default=0.0,
                     help='DEVELOPMENT, default 0: commanded lateral insert offset (world y, mm), applied through the '
                          'planner estimate (est_dt y plus this value); needs --mode insert, not with --replan')
+    ap.add_argument('--verify-capture', type=Path, default=None,
+                    help='DEVELOPMENT, default off: save the end-of-run head camera RGB-D frame to this directory')
     ap.add_argument('--stall-retry', action='store_true',
                     help='DEVELOPMENT, default off: on a stall trip, back off and retry the insert once (needs --stall-detector)')
     ap.add_argument('--log-rack', action='store_true',
@@ -1120,7 +1147,7 @@ def main(argv=None):
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks,
                       insert_comp=(None if (a.insert_kp_factor is None and a.insert_effort_cap is None and a.insert_ff_factor is None) else dict(kp_factor=1.0 if a.insert_kp_factor is None else a.insert_kp_factor, effort_cap=a.insert_effort_cap, ff_factor=1.0 if a.insert_ff_factor is None else a.insert_ff_factor)),
-                      stall_retry=a.stall_retry)
+                      stall_retry=a.stall_retry, verify_capture=a.verify_capture)
     trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad

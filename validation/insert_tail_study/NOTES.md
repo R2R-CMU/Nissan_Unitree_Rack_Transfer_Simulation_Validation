@@ -1046,3 +1046,45 @@ Part families and per-part values. Only part1 has recorded holds (holdD-S13 to S
 | partner gate 29.9 mm | Amendment 10 (revision A): the minimum passing pair configuration in reports/pair_5090.json, for part1 pairs only. | part1 only; no gate for part2 or part3 |
 
 z_c = 1.1232 trace (git log -S and blame): the constant first appears as the default of `--zc` in commit 6fb04edb (19:04, 18 Dec). Commit 94b1791c later moved the bench default in insert_bench.py. The commit message gives no derivation, and I found no derivation in the code or notes. It is an undocumented default, not derived from slot geometry, and the notes do not show that it was tuned on runs. The notes do show that the reference insertion-stop configuration uses `--zc 1.17` (the scene slot pos z), while `--zc 1.1232` with squeeze 0.3 and place off fails at insert (setback -3039 mm). The part1 runs in the yaw and lateral sweeps did not pass `--zc`, so they use the bench default 1.1232. Those results therefore depend on an undocumented constant. Check: re-run the L1 hold-0 draws with `--zc 1.17` before any claim that depends on z_c. Per generalisation, z_c must come from the destination slot geometry, not a default.
+
+## z_c 1.17 rerun, height map, derivation attempt, verifier status (DEVELOPMENT; gate pending)
+
+Every earlier part1 bench Monte Carlo result (planner-base MC, creep, compliance, retry, yaw sweep, lateral sweep) ran at the undocumented bench default z_c 1.1232, not at the slot value 1.17 that the integrated transfer uses. Those numbers describe z_c 1.1232 only.
+
+Side by side, same planner-base draws, hold 0, placed / n with Wilson 95% (data: `zc_side_by_side_20261219j.json`):
+
+| level | z_c 1.1232 (earlier MC) | z_c 1.17 (rerun) | failing criterion at 1.17 |
+|---|---|---|---|
+| L1 | 18/20 (69.9 to 97.2), 0 falls | 0/20 (0.0 to 16.1), 0 falls | partner_side_clear 20 |
+| L2 | 14/20 (48.1 to 85.5), 3 falls | 1/20 (0.9 to 23.6), 1 fall | partner_side_clear 18, correct_opening 1, inside 1 |
+| L0 (n=1, deterministic) | placed, partner 39.61 mm | not placed, partner 25.28 mm | partner_side_clear |
+
+Peak part-rack force at 1.17: L1 23.8 N, L2 26.5 N (max over draws); max leg error 0.0052 and 0.076 rad. At 1.1232 the peaks were 11.4 N (L1) and 60.2 N (L2).
+
+Height map, L0, hold 0, n=1 each:
+
+| z_c (m) | placed | partner (mm) | result |
+|---|---|---|---|
+| 1.100 | plan failed | | discontinuous insert track |
+| 1.110 | plan failed | | walk posture: no reachable drop |
+| 1.115 | plan failed | | walk posture: no reachable drop |
+| 1.120 | yes | 42.76 | |
+| 1.122 | yes | 38.35 | |
+| 1.1232 | yes | 39.61 | |
+| 1.130 | no | 28.84 | partner_side_clear |
+| 1.140 | no | 20.66 | partner_side_clear |
+| 1.150 | no | 21.23 | partner_side_clear |
+| 1.160 | no | 22.84 | partner_side_clear |
+| 1.170 | no | 25.28 | partner_side_clear |
+
+Placement window in z_c for this draw: about 1.120 to 1.128 m (bounded by the planner failures below 1.120 and the partner failures from 1.130). The interval 1.115 to 1.120 is not refined.
+
+Derivation attempt (read-only, scene.json D01: slot pos z 1.17, floor 1.03, opening height 0.28, target z 1.076; part1 CAD z half-extent 0.0406 m in the rest frame, 0.0852 m rolled 90 deg):
+- slot pos z 1.17: outside the window (partner fails).
+- target z + 0.046 = floor + 0.092 = 1.122: inside the window. The 0.046 equals target minus floor, but I found no design reason for that offset; the match is a candidate, not a derivation.
+- floor + part half-thickness or target + part half-extent (1.07, 1.161): outside the window.
+- No design formula confirmed. Record z_c as an empirical per-destination value with the window above. It is not a design constant until a derivation is written and the candidate is tested on the L1/L2 draws.
+
+Verifier status (not scored). The placement verifier module is written (trimstack/placement_verifier.py, default off, not wired into any run). The head-camera pose fit is refused on the end-of-run frames of the z_c 1.17 rerun with "slot out of view": the D01 slot centre projects at about y = -325 px in the post-release head camera. The verifier therefore needs an observation posture (torso or head toward the destination) that the bench does not provide. Building that posture is a new control task, not a verifier change. No verifier confusion matrix is reported.
+
+Capture: `--verify-capture DIR` (default off) saves one end-of-run head RGB-D frame and the encoder posture, plus a truth_part_qpos key for scoring only. The z_c 1.17 rerun used it.
