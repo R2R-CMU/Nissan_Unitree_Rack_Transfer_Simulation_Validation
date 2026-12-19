@@ -46,6 +46,7 @@ CORR_LIMIT_RAD = .15     # clamp on the accumulated offset, per arm joint
 CORR_LAMBDA = .05        # damping of the least-squares solve
 PRE_PUSH_MM = 3.        # stability gate before any push: part displacement over the settle
 PRE_PUSH_DEG = 3.       # and tilt over the settle
+LEAN_MAX_DEG = 35.     # pre-push gate: roll toward -Y accepted up to this (settle study: ~15.6 deg is the wall lean)
 GATE_FLOOR_MM = 3.      # resting: lowest part vertex within this of the slot floor
 
 
@@ -374,6 +375,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # 'inside' is not gated: the push is what moves the part to the setback. The tilt is recorded, not gated
             # (see the report: the settle study has lateral lean data, not roll).
             Rp = mj_quat_to_mat(P_s[-1, 3:7])
+            lean_roll_deg = float(Rotation.from_matrix(Rp @ REF_ROT.T).as_euler('xyz', degrees=True)[0])
             wv = bench.verts @ Rp.T + P_s[-1, :3]
             zmin = float(wv[:, 2].min())
             # resting: the lowest vertex over the slot floor (x beyond the mouth) sits on the floor. A protruding
@@ -383,8 +385,10 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             ok = {'correct_opening': bool(pre.get('correct_opening')),
                   'resting': zmin_floor is not None and abs(zmin_floor - planner.floor_z) * 1e3 <= GATE_FLOOR_MM,
                   'still': disp <= PRE_PUSH_MM,
+                  # the settle-study reference placements lean ~15.6 deg toward -Y (wall-supported); accept up to 35
+                  'lean_ok': lean_roll_deg <= LEAN_MAX_DEG,
                   'hand_clear': settle_hand_ticks == 0}
-            pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2),
+            pre_push.update(gate=ok, settle_rot_deg=round(tilt, 2), lean_roll_deg=round(lean_roll_deg, 2),
                             lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
                             settle_hand_rack_ticks=settle_hand_ticks)
