@@ -537,7 +537,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
-                 z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open'):
+                 z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
+                 open_frac=1.0):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report)."""
     planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
@@ -551,7 +552,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         if mode == 'insert':
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
                                 stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall,
-                                release_mode=release_mode)
+                                release_mode=release_mode, open_frac=open_frac)
             rep, grid = dict(planner.report), []
         else:
             segs, rep, grid = planner.plan_push_search(q_hold, T_est, cand, squeeze=squeeze,
@@ -560,7 +561,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         if mode == 'insert':   # no push: insert to the stop, release, retract, walk
             segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
                                 stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall,
-                                release_mode=release_mode)
+                                release_mode=release_mode, open_frac=open_frac)
         else:
             segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
                                 raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall,
@@ -675,8 +676,15 @@ def main(argv=None):
                          '(replaces the old push; needs --place and no --dy)')
     ap.add_argument('--push-cap-rad', type=float, default=PUSH_CAP_RAD,
                     help='push force cap: right-arm tracking-error rise (rad) that stops the push early')
+    ap.add_argument('--open-frac', type=float, default=1.0,
+                    help='insert-mode release: fraction of the grip-to-open travel (1.0 = full open)')
+    ap.add_argument('--free-settle-s', type=float, default=None,
+                    help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
+    global FREE_SETTLE_S
+    if a.free_settle_s is not None:
+        FREE_SETTLE_S = float(a.free_settle_s)
     if a.place and a.dy is None and a.push == 'old':
         ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
@@ -692,7 +700,8 @@ def main(argv=None):
     root = ROOT
     planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                     a.squeeze, a.raise_order, a.mode, a.zc, a.place,
-                                                                    a.open_order, a.lean, a.release)
+                                                                    a.open_order, a.lean, a.release,
+                                                                    open_frac=a.open_frac)
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
@@ -712,6 +721,8 @@ def main(argv=None):
     res['open_order'] = a.open_order
     res['lean_wall'] = a.lean
     res['release'] = a.release
+    res['open_frac'] = a.open_frac
+    res['free_settle_s'] = FREE_SETTLE_S
     res['stop_support'] = rep.get('stop_support')
     res['plan'] = dict(push=rep.get('push'), walk_drop_m=rep.get('walk_drop_m'), stop_origin_x=rep.get('stop_origin_x'),
                        hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),

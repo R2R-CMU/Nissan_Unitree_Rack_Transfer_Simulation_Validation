@@ -459,7 +459,8 @@ class InsertPlanner:
 
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
-             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open'):
+             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
+             open_frac=1.0):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -622,6 +623,8 @@ class InsertPlanner:
             stages.append(('hold', LIMP_HOLD_S, [base_q.copy() for _ in range(N_HOLD)], 'release'))
             rel = [base_q.copy()]
         elif place:
+            # open_frac < 1: the release opens only this fraction of the way from the grip to the open posture
+            rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
             # slow open over RELEASE_OPEN_S: index and middle first (u .0-.6), thumb last (u .5-1)
             # open_order 'simultaneous' opens all fingers together over the same span (comparison variant)
             if open_order not in ('thumb_last', 'simultaneous', 'index_last'):
@@ -637,14 +640,15 @@ class InsertPlanner:
                 else:
                     uf = np.full(7, u)
                 q = base_q.copy()
-                q[-7:] = fing_now + (opened - fing_now) * uf
+                q[-7:] = fing_now + (rel_open - fing_now) * uf
                 rel.append(q)
             stages.append(('release', RELEASE_OPEN_S, rel, 'release'))
             stages.append(('settle', SETTLE_S, [rel[-1]] * N_HOLD, 'free'))
         elif not limp:
+            rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
             for u in np.linspace(0., 1., N_HOLD):
                 q = base_q.copy()
-                q[-7:] = fing_now + (opened - fing_now) * u
+                q[-7:] = fing_now + (rel_open - fing_now) * u
                 rel.append(q)
             stages.append(('release', RELEASE_S, rel, 'release'))
 

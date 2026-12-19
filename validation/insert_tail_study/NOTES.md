@@ -177,3 +177,20 @@ Same harness as B3 (`probe_closed_loop.py`, new `--direction horizontal`: world 
 Result: a horizontal push also rotates the part about the floor lip (elevation rises from 16.6° to 33–42°, tail goes lower)
 and stalls 65–76 mm short. With B2/B3 (8 runs, along-axis), no unsupported end-face push from the tail-down rest
 reached −20 mm. Remaining route for part1/D01 with the current carry grasps: lift/support the tail while sliding (C).
+
+## Part1 insertion trial with 66784, D01 (insert bench, real pick hold), 5 s free settle
+
+- R06_5s (release opening 0.6 of the grip-to-open travel): placed F; failed correct_opening, inside. The grip drops to 0.0
+  during 'raise trim' (part_z_end 0.063 m); the part is on the floor before align. The release never acts on the part.
+- R10_5s_baseline (full open, same settings): identical failure in the same stage (grip 0.0 at raise trim; part on the floor).
+  The raise-stage drop is therefore not caused by the 0.6 setting; it is pre-existing in this bench configuration.
+- Not answered by these trials: whether the part leaves the hand on release, and where it settles (the raise stage fails first).
+
+## Release map at -103 mm, 5 s free settle (2 seeds + nominal), roll 90, D01
+
+JSON: trials/release_map_m103_5s_seeds01.json
+- nominal: trailing pad -88.98 mm, elev 17.78 deg, lowest -139.89 mm, stable F, inside F, partner 7.75 mm
+- seed 0: pad -89.69, elev 17.79, lowest -139.96, stable F, inside F, partner 9.47 mm
+- seed 1: pad -88.77, elev 17.77, lowest -139.82, stable F, inside F, partner 8.75 mm
+- Versus the 2.5 s run (pad -88.7 to -89.3, elev 17.8 to 18.3): no change; the part does not reach the -90-type tail-down rest
+  (elev 16.5, stable) in 5 s from -103.

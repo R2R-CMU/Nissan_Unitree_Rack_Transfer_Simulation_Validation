@@ -1,0 +1,113 @@
+{
+ "slot": "D01",
+ "profile": "stick",
+ "part": "part1",
+ "scope": "physics, free part1 only, no hand; settle-study harness",
+ "cases": [
+  {
+   "tilt": "roll90",
+   "trailing_end_x_mm": -103.0,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.085087,
+      -0.245237,
+      1.026172,
+      0.455182,
+      0.875231,
+      -0.118533,
+      0.112827
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": -88.98,
+     "lowest_over_floor_mm": -139.89,
+     "long_axis_elev_deg": 17.78,
+     "rotation_from_release_deg": 39.65,
+     "stable": false,
+     "inside": false,
+     "span_mm": 0.683,
+     "angle_deg": 2.144,
+     "lean_side": "left (+Y)",
+     "partner_free_width_mm": 7.752,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.084583,
+      -0.245045,
+      1.026132,
+      0.454697,
+      0.875713,
+      -0.114796,
+      0.114885
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": -89.69,
+     "lowest_over_floor_mm": -139.96,
+     "long_axis_elev_deg": 17.79,
+     "rotation_from_release_deg": 39.65,
+     "stable": false,
+     "inside": false,
+     "span_mm": 1.376,
+     "angle_deg": 3.107,
+     "lean_side": "left (+Y)",
+     "partner_free_width_mm": 9.47,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.085323,
+      -0.244195,
+      1.02621,
+      0.455186,
+      0.875239,
+      -0.118586,
+      0.112692
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": -88.77,
+     "lowest_over_floor_mm": -139.82,
+     "long_axis_elev_deg": 17.77,
+     "rotation_from_release_deg": 39.64,
+     "stable": false,
+     "inside": false,
+     "span_mm": 0.719,
+     "angle_deg": 2.206,
+     "lean_side": "left (+Y)",
+     "partner_free_width_mm": 8.754,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    }
+   ],
+   "n_runs": 3,
+   "n_distinct_final": 1,
+   "all_stable": false,
+   "pad_over_floor_all": false
+  }
+ ]
+}
