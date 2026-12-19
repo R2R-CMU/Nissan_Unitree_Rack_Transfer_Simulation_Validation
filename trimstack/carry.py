@@ -200,8 +200,10 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
+LEFT_DELAY = float(os.environ.get('TRIM_CARRY_LEFT_DELAY', '0'))
+LEFT_TGT = os.environ.get('TRIM_CARRY_LEFT_TGT', 'zero')
 LEFT_FRAC = float(os.environ.get('TRIM_LEFT_FRAC', '0.5'))     # fraction of the left arm's hold angle removed (zero = full HOME)
-WAIST_TO_ZERO = False   # the waist ramps to zero with the arm (set False to keep the hold waist)
+WAIST_TO_ZERO = os.environ.get('TRIM_CARRY_WAIST0', '0') == '1'   # experiment knob (default off): waist ramps to zero with the arm
 POSTURE_DROP_M = .15    # the carry posture lowers the hand this far (world z), keeping its orientation
 
 
@@ -294,14 +296,19 @@ class Carry:
         # forward mass; in the control the left arm hangs. The left hand is not moved.
         left = [i for i in range(m.nu) if 'left' in m.joint(m.actuator_trnid[i, 0]).name
                 and any(w in m.joint(m.actuator_trnid[i, 0]).name for w in LEFT_WORDS)] if LEFT_TO_HOME else []
+        left_home = {int(m.actuator(n).id): float(sonic.HOME[k]) for k, n in enumerate(sonic.NAMES)}
         for i in left:
-            goal[i] = float(base[i]) * (1. - LEFT_FRAC)
+            # TRIM_CARRY_LEFT_TGT=home: left arm to SONIC HOME instead of hanging at zero (experiment, default zero).
+            goal[i] = left_home[i] if (LEFT_TGT == 'home' and i in left_home) else float(base[i]) * (1. - LEFT_FRAC)
         ramp = np.concatenate([ramp, np.array(left, int)])
         self.ramp_idx = ramp
         tgts, ffs = [], []
         try:
             for u in np.linspace(0., 1., POSTURE_STEPS):
                 ang = base + _smooth(u)*(goal - base)
+                if LEFT_DELAY > 0 and left:
+                    # Left arm starts after the right arm and waist (TRIM_CARRY_LEFT_DELAY, fraction of the ramp).
+                    ang[left] = base[left] + _smooth(float(np.clip((u - LEFT_DELAY) / (1. - LEFT_DELAY), 0., 1.)))*(goal[left] - base[left])
                 joints = full.copy()
                 joints[a.order[ramp]] = ang[ramp]          # only the right shoulder, elbow and wrist move
                 q[7:] = joints
