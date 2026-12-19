@@ -71,7 +71,11 @@ PUSH_AWAY_M = .05               # retract after the push: 50 mm in -x
 PUSH_AWAY_MAX_M = .10           # the retract is lengthened in 10 mm steps up to this while the hand is too close
 PUSH_FACE_TOL_M = .0015         # end-face vertices: within this of the minimum body-x (the -x cap)
 PUSH_QUERY_M = .2               # closest-point query range for the hand-to-part geometry
-PUSH_LEAD_M = .005              # hand points within this of the frontmost hand x form the leading surface
+PUSH_LEAD_M = .005
+PUSH_PATCH_DEPTH_M = .060       # push patch: CAD surface within this of the trailing end
+PUSH_PATCH_BAND_M = .015       # push patch: within this of the COM height (CAD y)
+PUSH_REST_M = .003             # whole-part gate: no vertex below the floor top by more than this
+SEPARATE_LIFT_M = .020         # release: the hand lifts this far (world +z) with the fingers open, before any -x motion              # hand points within this of the frontmost hand x form the leading surface
 PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
 
 
@@ -84,6 +88,15 @@ def _cad(root, part_id):
     V = np.unique(raw['xyz'].astype(float).reshape(-1, 3), axis=0)
     hull = ConvexHull(V)
     return V[hull.vertices], V.min(0), V.max(0), part
+
+
+def _cad_triangles(root, part_id):
+    """CAD visual triangles (N, 3, 3) in the part body frame (same origin as the hull)."""
+    scene = json.loads((Path(root) / 'scene.json').read_text())
+    part = [p for p in scene['parts'] if p['id'] == part_id][0]
+    raw = np.fromfile(Path(root) / part['visual'], offset=84,
+                      dtype=[('normal', '<f4', (3,)), ('xyz', '<f4', (3, 3)), ('tag', '<u2')])
+    return raw['xyz'].astype(float)
 
 
 def _insert_model(root, part_id):
@@ -131,7 +144,22 @@ def _quat_wxyz(R):
     return np.array([w, x, y, z])
 
 
-def end_face(verts, p, R):
+def end_patch(tris, com_y, depth=PUSH_PATCH_DEPTH_M, band=PUSH_PATCH_BAND_M):
+    """Push patch from the CAD: the -x facing triangles within `depth` of the trailing end and within `band` of the
+    COM height (CAD y, which maps to world z). tris: (N, 3, 3) body-frame triangles. Returns (centroid, area_m2) with
+    the centroid area-weighted, or None if no such surface exists."""
+    T = np.asarray(tris, float)
+    c = T.mean(axis=1)
+    cr = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    A = 0.5 * np.linalg.norm(cr, axis=1)
+    nu = cr / np.maximum(np.linalg.norm(cr, axis=1), 1e-15)[:, None]
+    m = (c[:, 0] <= T[:, :, 0].min() + depth) & (nu[:, 0] < -0.5) & (np.abs(c[:, 1] - com_y) <= band)
+    if not m.any():
+        return None
+    return np.average(c[m], axis=0, weights=A[m]), float(A[m].sum())
+
+
+def end_face(verts, p, R, patch=None):
     """Trailing (-x) end cap of a part at world pose (p, R).
 
     verts: (N, 3) part vertices in the part body frame (CAD frame; the long axis is body x). The cap is the set of
@@ -151,7 +179,11 @@ def end_face(verts, p, R):
     if n_w[0] > 0:
         n_w = -n_w
     W = V @ R.T + p
-    return dict(centre=R @ c_body + p, normal=n_w, x_min=float(W[:, 0].min()), n_vertices=int(len(cap)))
+    centre_body, src = c_body, 'cap'
+    if patch is not None:           # push patch (broad -x facing CAD surface at COM height) replaces the tab centre
+        centre_body, src = np.asarray(patch[0], float), 'patch'
+    return dict(centre=R @ centre_body + p, normal=n_w, x_min=float(W[:, 0].min()), n_vertices=int(len(cap)),
+                source=src, patch_area_mm2=None if patch is None else round(1e6 * float(patch[1]), 1))
 
 
 def pre_contact_target(face_centre, standoff=PUSH_STANDOFF_M):
@@ -199,6 +231,8 @@ class InsertPlanner:
         self.torso_end = None if torso_end is None else np.asarray(torso_end, float)
         self.m, self.lo, self.hi, self.part = _insert_model(self.root, part_id)
         self.hull_V = _cad(self.root, part_id)[0]     # CAD hull vertices in the part body frame (the mesh in the model)
+        self.tris = _cad_triangles(self.root, part_id)
+        self.patch = end_patch(self.tris, float(self.part['com_m'][1]))   # push patch at the COM height (CAD y)
         if np.abs(self.lo + self.hi).max() > 1e-3:
             raise ValueError('CAD origin is not at the bounding-box centre')
         self.mass = float(self.part['mass_kg'])
@@ -934,7 +968,7 @@ class InsertPlanner:
         Raises Unreachable. T_part is the caller's estimate: no truth here."""
         T = np.asarray(T_part, float)
         pose = (T[:3, 3].copy(), T[:3, :3].copy())
-        face = end_face(self.hull_V, *pose)
+        face = end_face(self.hull_V, *pose, patch=self.patch)
         opened = self.arm.fingers_q(candidate['open'])
         shut = self.closed_posture(candidate)
         q0 = np.asarray(q_now, float).copy()
@@ -946,6 +980,11 @@ class InsertPlanner:
             # fail closed: the planning copy already overlaps the rack at the measured pose, so no push is planned
             raise Unreachable('measured part pose overlaps the rack (%s, %.1f mm, planning copy)'
                               % (near['geom'], near['dist_mm']))
+        # whole-part gate on the measured pose: no vertex of the part may hang below the floor top (it would be
+        # supported by nothing, and the push would drag it)
+        zlow = float((self.hull_V @ pose[1].T + pose[0])[:, 2].min() - self.floor_z)
+        if zlow < -PUSH_REST_M:
+            raise Unreachable('part hangs %.1f mm below the floor top (whole part, measured)' % (-1e3 * zlow))
         target = pre_contact_target(face['centre'])
         table, opts = [], []
         for shape, fingers, pitches in (('fist', shut, (0.,)), ('palm', opened, PUSH_PITCHES_DEG)):
@@ -1009,6 +1048,26 @@ class InsertPlanner:
                    fingers=np.round(fing, 4).tolist(), gate=gate, stages=[{k: v for k, v in r.items()} for r in rows])
         self.report = rep
         return out, rep
+
+    def plan_separate(self, q_now, T_part, candidate, lift_m=SEPARATE_LIFT_M):
+        """Release separation: after the fingers open, the wrist lifts lift_m (world +z) with the fingers open and the
+        part held where it was released. Clears the pads that stay on the part before any -x motion. Returns
+        (segments, report). Raises Unreachable."""
+        T = np.asarray(T_part, float)
+        pose = (T[:3, 3].copy(), T[:3, :3].copy())
+        opened = self.arm.fingers_q(candidate['open'])
+        q = np.asarray(q_now, float).copy()
+        q[:7] = self.base
+        q[-7:] = opened
+        p0, R0 = self._fk(q)
+        poses = [(p0 + np.array([0., 0., lift_m * u]), R0) for u in np.linspace(0., 1., N_MOVE)]
+        qs = self._ik_track(q, poses)
+        for qq in qs:
+            qq[-7:] = opened
+        rack, part = self._hand_clearance(qs, pose)
+        out, rows = self._bank_rows([('separate', max(RELEASE_S, 1.5 * lift_m / PUSH_SPEED_M_S), qs, [pose] * len(qs))])
+        return out, dict(lift_mm=round(1e3 * lift_m, 1), rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
+                         stages=[{k: v for k, v in r.items()} for r in rows])
 
     def plan_after_push(self, q_now, T_part, candidate, fingers):
         """Retract 50 mm in -x (fingers opened from the push shape, lengthened in 10 mm steps while the hand is too close

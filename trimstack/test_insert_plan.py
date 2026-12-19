@@ -10,7 +10,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, PUSH_STANDOFF_M, _quat_wxyz,
-                                   _undo_turn, _rot_y_world, mj_quat_to_mat, end_face, pre_contact_target)
+                                   _undo_turn, _rot_y_world, mj_quat_to_mat, end_face, end_patch, pre_contact_target)
 
 ROOT = os.environ.get('TRIM_ROOT')
 
@@ -99,6 +99,19 @@ class PushGeometry(unittest.TestCase):
         self.assertTrue(np.allclose(face['normal'], -R @ np.array([1., 0., 0.]), atol=1e-6))
         self.assertAlmostEqual(face['x_min'], float((self.verts @ R.T + p)[:, 0].min()), delta=1e-12)
         self.assertEqual(face['n_vertices'], 4)
+
+    def test_push_patch_is_the_broad_minus_x_surface_at_com_height(self):
+        # two -x facing squares (at com height and far below it) and one +x facing square: only the first is chosen
+        def sq(x, y, z, s, normal_x):
+            a, b, c, d = [x, y - s, z - s], [x, y + s, z - s], [x, y + s, z + s], [x, y - s, z + s]
+            return [[a, c, b], [a, d, c]] if normal_x < 0 else [[a, b, c], [a, c, d]]
+        tris = np.array(sq(-0.2, 0.0, 0.0, 0.01, -1.) + sq(-0.2, -0.07, 0.0, 0.01, -1.)
+                        + sq(-0.19, 0.0, 0.0, 0.01, +1.) + sq(-0.1, 0.0, 0.0, 0.01, -1.))
+        centre, area = end_patch(tris, com_y=0.0, depth=0.02, band=0.015)
+        self.assertAlmostEqual(centre[0], -0.2, places=9)   # the +x face and the far one are excluded
+        self.assertAlmostEqual(centre[1], 0.0, places=9)
+        self.assertAlmostEqual(area, 0.02 * 0.02, places=12)   # only the square at COM height is in the band
+        self.assertIsNone(end_patch(tris, com_y=0.5, depth=0.02, band=0.015))
 
     def test_pre_contact_target_is_standoff_behind_the_centre(self):
         face_c = np.array([0.1, -0.2475, 1.12])

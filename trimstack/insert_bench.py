@@ -354,10 +354,11 @@ def trailing_end_x(verts, pose):
 
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
-                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD):
+                limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
-    push_fn(bench) -> segments: post-release push replan, called after the retract (the plan is then re-measured).
+    sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
+    push_fn(bench) -> segments: post-release push replan, called after the separation (or the retract).
     post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth)
@@ -389,9 +390,12 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         if name == 'push':
             push_rep['x_before_mm'] = round(1e3 * trailing_end_x(bench.verts, poses[-1]), 2)     # evaluator only
         push_trig = name == 'push' and push_fn is not None      # the force cap belongs to the replan only
-        rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower' or push_trig),
+        appr_log = name == 'push approach' and push_fn is not None   # free motion: arm error logged, never stops
+        rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower' or push_trig or appr_log),
                         trace=(name in ('lower', 'release')),
-                        thresh=(push_cap if push_trig else TRIG_ARM_RAD))
+                        thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)))
+        if name == 'push approach':
+            push_rep['approach_arm_excess_max'] = rec.get('arm_err_excess_max')
         if name == 'push':
             push_rep['x_after_mm'] = round(1e3 * trailing_end_x(bench.verts, poses[-1]), 2)      # evaluator only
             push_rep['stopped_early_by_cap'] = rec.get('trigger_tick') is not None
@@ -438,6 +442,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                             lowest_over_floor_mm=None if zmin_floor is None else round((zmin_floor - planner.floor_z) * 1e3, 2),
                             lowest_any_mm=round((zmin - planner.floor_z) * 1e3, 2),
                             settle_hand_rack_ticks=settle_hand_ticks)
+            pre_push['whole_part_lowest_mm'] = round(1e3 * (float(wv[:, 2].min()) - planner.floor_z), 2)   # report only
             below = wv[wv[:, 2] < planner.floor_z - 1e-3]      # evaluator diagnostic: vertices under the floor top
             pre_push['below_floor'] = dict(n=int(below.shape[0]),
                                            x_mm=None if not below.size else [round(1e3 * float(below[:, 0].min()), 1),
@@ -447,7 +452,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             pre_push['stable'] = all(ok.values())
             if not pre_push['stable']:
                 pending = []     # gate failed: no push, the plan stops here
-        if name == 'retract' and push_fn is not None:
+            elif sep_fn is not None:
+                pending = sep_fn(bench)   # release separation replaces the insert retract
+        if name == ('separate' if sep_fn is not None else 'retract') and push_fn is not None:
             # post-release push replan, after the retract: the part pose is re-measured where the retract left it
             try:
                 pending = push_fn(bench)
@@ -461,7 +468,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             except Unreachable as exc:
                 push_rep['fail'] = 'after push: %s' % exc
                 pending = []
-        if push_rep['fail'] is not None and not pending and (name == 'push' or name == 'retract'):
+        if push_rep['fail'] is not None and not pending and name in ('push', 'retract', 'separate'):
             # the free settle must hold where the arm is, not at the planned push end (which would bypass the cap)
             last_a = bench.d.qpos[7:50][bench.order].copy()
             last_f = np.zeros_like(last_a)
@@ -486,6 +493,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
+    if sep_fn is not None:
+        res['separate'] = getattr(bench, 'sep_plan', None)
     if push_fn is not None:
         res['push_replan'] = dict(push_rep, plan=getattr(bench, 'push_plan', None),
                                   after=getattr(bench, 'push_after', None))
@@ -525,6 +534,17 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 release_mode=release_mode)
         rep, grid = dict(planner.report), []
     return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
+
+
+def make_separate(planner, cand, err_mm):
+    """Release separation (--push replan): after the settle, the hand lifts with the fingers open (no -x motion yet)."""
+    def sep(bench):
+        bench.shift = None
+        bench.off[:] = 0.
+        segs, rep = planner.plan_separate(bench.d.qpos[:50].copy(), bench.measured_part(err_mm), cand)
+        bench.sep_plan = rep
+        return segs
+    return sep
 
 
 def make_push(planner, cand, err_mm):
@@ -629,9 +649,10 @@ def main(argv=None):
                                                   a.release)
             if a.replan else None)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
+    sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad)
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad
     res['finger_limit_Nm'] = planner.arm.limit[-7:].round(3).tolist()
