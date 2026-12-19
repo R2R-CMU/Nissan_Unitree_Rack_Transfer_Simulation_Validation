@@ -265,6 +265,11 @@ class LocoSkill:
             self._finish(False, 'move timeout')
         elif self.mode == 'moving':
             twist = self._twist()
+            if os.environ.get('NAV3_TRACE') and self.prim['kind'] in ('turn', 'walk_to', 'step_back', 'walk_hold'):
+                nav3_trace(dict(src='move', t=round(float(self.t), 3), kind=self.prim['kind'], elapsed=round(float(self.t - self.prim['t0']), 3),
+                                timeout=float(self._timeout()), yaw_u=float(self.yaw_u),
+                                target=self.prim.get('target'), err=None if self.prim.get('target') is None else float(self.prim['target'] - self.yaw_u),
+                                twist=twist, gyro_z=float(self.gyro_buf[-1][2]) if getattr(self, 'gyro_buf', None) else None))
             waiting = self.prim['kind'] == 'vis_back' and self.prim['r0'] is None
             if not np.any(twist) and not waiting:
                 self.mode = 'settling'
