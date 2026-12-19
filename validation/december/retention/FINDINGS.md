@@ -2556,3 +2556,15 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Wiring dock → insert waits on measuring the dock base-estimate error (dock_est against truth).
   - The placement tolerance is a few mm and about 0.25° in yaw.
 - **Evaluation coverage gap.** evaluation.npz stops at carry start, so in-carry part loss (s9202, s9205) cannot be explained. Evaluation-only carry logging is being added before further loaded batches are used for claims.
+
+### 19 Dec, 14:35 EST: development update (gates pending)
+
+- **Dock in-hand re-estimate works in a run.** Seed 9201, baseline flags plus TRIM_INHAND_DOCK_SELECTION=4l (dev/carry 40c904b4): docked, consistency check accepted (cluster 4 of 7). Error against truth (evaluation only) is 1.57 mm (wrist frame x +1.37, y −0.44, z +0.62 mm), with rotation ≤ 0.4°. This reproduces the offline result. n = 1.
+- **Base pose at dock (evaluation only, no new sims).**
+  - The dead-reckoning base estimate in dock_est is off by 0.10–0.35 m and 3.9–7.5° in the insert frame, so it is unusable for insert.
+  - The final visual dock leaves the base 2–43 mm and 0.2–2.4° from target.
+  - The policy's destination rack-front fit matches truth to 0.0 mm in range and 0.4–0.6 mm laterally on all 6 docked frames. Sim depth is noise-free, so this is optimistic.
+  - Yaw of the rack fit is not yet scored. Yaw is the limiting term: 1° at the 0.33 m part lever is about 6 mm.
+  - Insert design direction: measure part (4l) and slot (rack fit) in the same head-camera frame at dock, so base and hand-eye errors cancel.
+- **s9205 part loss, mechanism (dev/carry d356f167 carry trace, evaluation only).** Seed 9205 was re-run three ways: flags off, GRAV10 only, 3.0 s ramp only. In all three, the index and middle contacts release during the carry posture ramp and the part rotates and falls within about 0.3 s. No left-arm or rack contact preceded the loss, so neither knob causes it.
+- **Candidate root cause (hypothesis, under test).** The posture ramp includes the right-hand joints. Finger targets are interpolated from the pick closure toward the IK goal's hand values: middle-finger command 0.46 → about 0 N·m and index 0.17 → about 0 N·m. If the relaxed closure persists through the walk, it may also explain the transit creep plateau. A default-off knob that keeps the pick closure through the carry is being tested on s9205, stand and transfer.
