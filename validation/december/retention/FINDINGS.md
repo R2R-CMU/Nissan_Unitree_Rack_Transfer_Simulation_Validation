@@ -2517,3 +2517,16 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Creep Monte Carlo (planner-shift method, caveat recorded).** It assumed 40 s between the dock estimate and release and gave 0 of 40 placed at 0.3 and at 0.5 mm/s. The sim's own dock-to-release time is about 6 s, so a re-run at 6 s and at 2 s is in progress.
 - **Carry gravity-reference knob.** Pushed as a single squashed commit with design-derived normals, a leak guard (unittest), and bit-identical behaviour with flags off.
   - Per the reviewer, the reference as defined holds gravity along the digit's push direction, so the referenced digit sits on top of the part. The "thumb-20" result is described that way.
+
+### 19 Dec, 13:25 EST: development update (gates pending)
+
+- **Correction to the 12:55 entry.** "No part drops were reported" is withdrawn. Transfer runs do not log drops: evaluation.npz ends at carry start. Part-in-hand state is now taken from evaluation-only truth snapshots every 2 s during the walk (dev/carry 485bedf6, TRIM_TRUTH_PHASES, default off).
+- **Loaded transfer with transit snapshots, baseline posture (seeds 9200–9202): 1 of 3 docked with the part (first loaded destination dock).** The other two failed with "Dock window not reached after retries".
+  - In-hand creep from carry start was 9–11 mm and 2–2.6° at navigation start. It rose to about 28–31 mm and 9.5–10.6° about 16–28 s into the walk, then stayed roughly flat.
+  - The docked run arrived 30.1 mm and 10.4° off.
+  - In s9202 the part left its in-hand pose between 47.6 and 49.6 s (destination approach; truth moved by about 0.6 m and 97°; base upright). This is recorded as a lost hold, i.e. a possible lost part; the cause is unconfirmed.
+  - The dock-time in-hand re-estimate ran in the docked run but was rejected by its gate ("low explanation": inlier fraction below threshold), so no pose was available for placement. Diagnosis is in progress.
+- **Gravity constraint, TRIM_QPLAN_GRAV_DEG=10 hold reference, same seeds.** 3 of 3 reached the walk and 0 of 3 docked ("Rack lost" twice, "Dock window not reached" once).
+  - Creep at navigation start was unchanged (about 9 mm). Through the walk it was about 25–30% lower in translation and 30–50% lower in rotation (plateau 22–23 mm and 6.5–7.3°, against 28–31 mm and 10–10.5°). No lost hold. n = 3, so this is a direction only.
+- **Placement fall: the bench is not an artefact.** Both insert_bench and the engine's docked insert hold all 43 motors with the same PD law and gains, with legs driven to the planned posture. Neither runs a balance controller during the insert; SONIC is used only for walking and carry. A static CoM-margin check of the planned insert posture is in progress.
+- **Navigation.** The pending dev/nav3 switches act on navigation.DestApproach, which the loaded carry path uses. They were developed unloaded, so their loaded effect is untested; the runs await owner approval. Loaded-approach failure timelines and a retry-floor mismatch (navigation.py 0.15 m/s against approach.py 0.20) are recorded for the navigation stream.
