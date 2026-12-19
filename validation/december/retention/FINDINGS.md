@@ -2439,3 +2439,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - With the base off by 0.03 m / 3°, the insert can lift the part and eject it at the slot mouth before release, losing the part.
   - In progress: a proprioceptive insert-stall detector (joint tracking error or effort only; no contacts or truth) and an empirical dock-window map (ey −0.03 to +0.03 m × yaw −3/0/+3°).
 - Navigation development runs on seeds 7000–7019 await owner approval.
+
+### 19 Dec, 11:15 EST: development update (gates pending)
+
+- **Carry creep, root cause and lever (dev/carry e4500e2a config; no code change).**
+  - Under the dev config (TRIM_CARRY_QPLAN=1), the collision-aware CarryPlanner sets the right-arm goal and discards the IK wrist-orientation goal. Its cost has no orientation term, so carry rotates gravity in the wrist frame about 50° away from the pick direction. That puts the index finger at its friction-cone limit. This is why the earlier wrist knobs had no realised effect.
+  - An offline replica of the planner reproduces the sim's planned joints to within 0.0004 rad.
+  - The existing constraint TRIM_QPLAN_GRAV_DEG=10 (gravity in the wrist frame within 10° of the hold) is feasible: success, path_ok, position error 4.0 mm, grip torque within the 1.02× limit.
+
+  | condition (GRAV_DEG=10) | seeds | drift at 10 s, mm | rotation at 10 s | creep mm/s | index cone ratio |
+  |---|---|---|---|---|---|
+  | stand 10 s | 9154–9156 | 5.09 / 4.84 / 4.73 | 1.8–1.9° | 0.40–0.41 | 0.80–0.81 |
+  | back-out + 10 s hold | 9157–9159 | 5.71 / 4.53 / 4.72 | 1.6–1.9° | 0.37–0.48 | 0.71–0.77 |
+
+  - Baseline carry stand was 12.9–16.8 mm, 4.1–6.4°, 0.9–1.6 mm/s. The 5 mm / 3° limit is met on 4 of 6 runs at 10 s.
+  - Creep is still about 0.4 mm/s, so a full carry (tens of seconds) would still exceed 5 mm. Next: tighter gravity limits, the combination with index squeeze, 40 s holds, then loaded turn and walk.
+- **Back-out lateral drift (known failure mode, about 1 in 6 back-outs lose the rack front).** The back-out holds its start heading and has no lateral estimate, so it travels at −5° to −14° to the rack normal (0.15–0.3 m over 2 m). Handed to navigation; not fixed.
+- **Placement, part1/D01 (dev/insert-plan fd9d291d, 2d77bf7f).**
+  - With the base 0.03 m / 3° off, the planned torso sweep collapses the stance: pelvis z 784 → 536 mm. The part leaving the slot mouth (first divider contact 69 N at the part's leading end) follows from this near-fall. The nominal control keeps the pelvis still.
+  - A proprioceptive stall detector (leg tracking error > 0.008 rad for 20 ms; default off; tested off-by-default) stays silent on 5 nominal holds. It trips on both ejection cases about 1.5 s before the part leaves the mouth.
+  - The abort that follows keeps the part held (not lost) but does not place it.
+  - Dock-window grid (84 runs) in progress, now also recording balance collapse per cell.
