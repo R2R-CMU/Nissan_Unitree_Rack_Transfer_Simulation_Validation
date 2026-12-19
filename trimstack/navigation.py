@@ -284,6 +284,7 @@ class DestApproach(Approach):
     TWF_DIR = 1.0               # heading sign experiment (TRIM_DEST_TWF_DIR); +1 = turn toward sign(ey)
     TWF_TURN_S = 6.0            # a 90 deg turn at the 0.42 rad/s cap takes about 4 s
     TWF_TOL_RAD = .05
+    FWD_MIN = 0.0               # test knob (TRIM_DEST_FWD_MIN, default 0 = off): floor the retry forward speed when ex > 3 cm
     TWF_FORCE_LAT = 0.0         # test knob (TRIM_DEST_TWF_FORCE_LAT, default 0 = off): force one TWF correction at the dock settle
     twf_forced = False
     twf = None
@@ -307,6 +308,8 @@ class DestApproach(Approach):
         ex = float(self.range + self.goal[0])
         ey = float(self.goal[1] - self.y)
         vx = float(np.clip(.6 * ex, 0., .15)) if ex > .03 else 0.
+        if self.FWD_MIN > 0 and ex > .03:
+            vx = max(vx, min(self.FWD_MIN, .15))     # test knob (capped at the servo's own 0.15 m/s) (TRIM_DEST_FWD_MIN, default 0): SONIC does not realize forward commands below about 0.15
         vy = float(np.clip(self.LAT_GAIN * ey, -self.LAT_CLIP, self.LAT_CLIP))
         if self.LAT_MIN and abs(ey) > (self.window[0] if self.window else 0.) and abs(vy) < self.LAT_MIN:
             vy = float(np.sign(ey) * self.LAT_MIN)     # experiment (TRIM_DEST_LAT_MIN, default 0): floor the retry lateral speed
