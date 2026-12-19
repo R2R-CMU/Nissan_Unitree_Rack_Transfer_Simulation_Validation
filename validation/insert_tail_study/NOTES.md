@@ -558,3 +558,14 @@ Bench, released Dex3, rack D01 scene, part1 at the -90 rest. Four rack-screened 
 - Frame: place_eval mouth_setback_mm is the minimum x of the part vertices in the slot frame (mouth at x 0, positive inward): -105.9 mm means the trailing end sits 105.9 mm outside the mouth. The release-map -90 pose is the same quantity at the initial release (trailing end at -90 mm). The run label "release at -90" names the release map convention; the settled trailing end is -105.9 mm, 15.9 mm further out than the -90 start.
 - "stable True" vs pre-push "stable False": place_eval stability is the motion over the last half second (0.006 mm, 0.008 deg) of the part inside the slot bounds. The pre-push gate uses lowest_over_floor (-0.01 mm, on the floor) and whole_part_lowest (-21.7 mm, including the trailing part outside the mouth, which has no floor under it: below_floor points x -92 to -56 mm, y -264 to -215 mm world). The two checks cover different volumes.
 - Depth sweep (-90 to -25 mm): not run. The insert CLI has no target-depth argument; the insert stage stops at its planned end. Naming the first colliding link needs a planner change, which was not made.
+
+## Lip-axis roll sweep, 0-807-1 (development; cause not isolated)
+
+Axis (-0.737, 0.673, 0.058) through the rack contact centroid at rest, opp_first, open-extra 0.5, standoff 0.12, seed none, 0 to -20 deg in 2.5 deg steps and back, 1 s ramp per step, roll_hold 0.5 s.
+- lift 0 mm: slope -0.12, max drift 12.1 mm, max tracking error 14.6 mm. Thumb and middle fall to 0 N by about -12.5 deg; part angle stays within about -3 to +3 deg while the hand goes to -20 deg. Gate part_disp 3.69 mm (fails).
+- lift 20 mm: slope -0.03, max drift 7.3 mm, max tracking error 7.3 mm. Thumb and middle release by about -10 deg; part angle stays about 0 to 5 deg.
+- Result: both variants fail the 0.8 slope gate. Per the round rule, stopped; no new grips tried.
+- Hand-follows-command holds (0 deg step is a hold after the rigid-rotation fix).
+- Earlier lip draft (roll_lip_0807_20261219.json, superseded) had a 0 deg command offset from the close/lift slip and a drift metric that counted the commanded arc; its numbers are not valid evidence.
+- Caveats: the pivot is a force-weighted centroid of all rack contacts at rest and may not sit on the lip edge; with lift the pivot is still the pre-lift point.
+- Summary: close_study/roll_lip_0807_b_20261219.json. Full sample files stay in scratch: /home/r2r/nissan-dev-IJSMMgIh/lip_axis_20261219b/.

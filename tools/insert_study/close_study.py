@@ -35,6 +35,7 @@ ap.add_argument('--roll-sweep', action='store_true')
 ap.add_argument('--roll-step-deg', type=float, default=2.5)
 ap.add_argument('--roll-amp-deg', type=float, default=10.0)
 ap.add_argument('--roll-hold-s', type=float, default=0.5)
+ap.add_argument('--roll-axis', default='world_x', choices=['world_x', 'lip'], help='world_x: roll about world x (first XYZ angle); lip: 0 to -20 deg about the lip pivot axis through the rack contact point at rest')
 ap.add_argument('--diagnose', action='store_true', help='per-step fixture torque/force saturation, hand roll, rack and pad contacts (evaluation only)')
 ap.add_argument('--lift-mm', type=float, default=0.0, help='after the close, lift the grasp this far (fixture motion), hold, then sweep: the discriminator')
 ap.add_argument('--seed', type=int, default=None, help='perturb the part rest: +-1 mm in x and y, +-1 deg roll')
@@ -283,12 +284,58 @@ opp_name = [k for k in digits if k != 'thumb'][0]
 gate = dict(thumb_N=last['normal_N']['thumb'], opp_N=last['normal_N'][opp_name], opp_digit=opp_name,
             part_disp_mm=last['disp_mm'], pass_gate=bool(last['normal_N']['thumb'] >= 3.0 and last['normal_N'][opp_name] >= 3.0
                                                        and last['disp_mm'] < 3.0))
-result = dict(label=a.label, candidate=a.candidate, variant=a.variant, digits=digits, gap_frac=a.gap_frac, seed=a.seed, lift_mm=a.lift_mm, diagnose=a.diagnose,
+result = dict(label=a.label, candidate=a.candidate, variant=a.variant, digits=digits, gap_frac=a.gap_frac, seed=a.seed, lift_mm=a.lift_mm, diagnose=a.diagnose, roll_axis=a.roll_axis,
               standoff_m=a.standoff, open_extra=a.open_extra, open_used_rad=[round(float(v), 4) for v in op],
               first_touch_s=first_touch, first_touch_link_s=first_touch_link, gate=gate)
 
 # ---- roll sweep (step 2): hold the part at the rest origin, command wrist roll (absolute XYZ roll, deg)
-if a.roll_sweep:
+if a.roll_sweep and a.roll_axis == 'lip':
+    # lip-pivot sweep: rotate about LIP_AXIS through the rack contact centroid; --roll-step-deg/--roll-amp-deg are not used here
+    LIP_AXIS = np.array([-0.737, 0.673, 0.058]); LIP_AXIS = LIP_AXIS / np.linalg.norm(LIP_AXIS)
+    rc = contact_diag()['rack_centroid_mm']
+    if rc is None:
+        raise SystemExit('lip roll: no rack contact at rest; cannot place pivot (no result written)')
+    P_lip = np.asarray(rc, float) * 1e-3          # lip contact point, rack contact centroid at rest
+    result['lip_pivot_m'] = [round(float(v), 5) for v in P_lip]
+    result['lip_axis'] = [round(float(v), 5) for v in LIP_AXIS]
+    if a.lift_mm:
+        h_lift = wrist_for(part_rest[:3] + np.array([0.0, 0.0, a.lift_mm * 1e-3]), Rot_rest)
+        drive(1.0, lerp(h_grasp, h_lift), lambda f: cl, 'lift')
+        drive(1.0, lambda f: h_lift, lambda f: cl, 'lift_hold')
+    p_start = d.qpos[-7:-4].copy()
+    R_part0 = Rot.from_quat(np.r_[d.qpos[-3:], d.qpos[-4]])
+    R_hand0 = Rot.from_quat(np.r_[d.qpos[4:7], d.qpos[3]])
+    result['lift_check'] = dict(lift_mm=a.lift_mm, **contact_diag())
+    angles = list(np.arange(0.0, -20.001, -2.5)) + list(np.arange(-17.5, 0.001, 2.5))
+    # current wrist command (the pose the hand is driven to now); rotating it rigidly about the pivot
+    # makes the 0 deg step a hold rather than a jump by the close/lift slip
+    h0 = h_lift if a.lift_mm else h_grasp
+    h_prev = np.asarray(h0, float)
+    sweep = []
+    for th in angles:
+        Rth = Rot.from_rotvec(LIP_AXIS * np.radians(th))
+        p_cmd = P_lip + Rth.apply(p_start - P_lip)
+        p_h = P_lip + Rth.apply(h0[:3] - P_lip)
+        R_h = Rth * Rot.from_quat(h0[[4, 5, 6, 3]])
+        h_cmd = np.r_[p_h, R_h.as_quat()[[3, 0, 1, 2]]]
+        drive(1.0, lerp(h_prev, h_cmd), lambda f: cl, 'roll_ramp')
+        drive(a.roll_hold_s, lambda f, hc=h_cmd: hc, lambda f: cl, 'roll')
+        h_prev = h_cmd
+        Rp = Rot.from_quat(np.r_[d.qpos[-3:], d.qpos[-4]]) * R_part0.inv()
+        Rh = Rot.from_quat(np.r_[d.qpos[4:7], d.qpos[3]]) * R_hand0.inv()
+        ang_part = float(np.degrees(np.dot((Rp).as_rotvec(), LIP_AXIS)))
+        ang_hand = float(np.degrees(np.dot((Rh).as_rotvec(), LIP_AXIS)))
+        nrm = contacts_by_digit()[0]
+        sweep.append(dict(cmd_angle_deg=round(float(th), 3), part_angle_deg=round(ang_part, 3), hand_angle_deg=round(ang_hand, 3),
+                          drift_mm=round(1e3 * float(np.linalg.norm(d.qpos[-7:-4] - p_start)), 3),
+                          track_err_mm=round(1e3 * float(np.linalg.norm(d.qpos[-7:-4] - p_cmd)), 3),
+                          normal_N=nrm, rack_diag=contact_diag()))
+    cmd = np.array([x['cmd_angle_deg'] for x in sweep]); ach = np.array([x['part_angle_deg'] for x in sweep])
+    slope = float(np.polyfit(cmd, ach, 1)[0]) if np.ptp(cmd) > 0 else None
+    result['roll_sweep'] = dict(axis='lip', steps=sweep, slope_achieved_per_commanded=round(slope, 4) if slope is not None else None,
+                                max_drift_mm=round(max(x['drift_mm'] for x in sweep), 3),
+                                max_track_err_mm=round(max(x['track_err_mm'] for x in sweep), 3))
+elif a.roll_sweep:
     def rpy_cmd(dr):
         rr = rpy0.copy(); rr[0] = rpy0[0] + dr
         return Rot.from_euler('XYZ', rr, degrees=True)
