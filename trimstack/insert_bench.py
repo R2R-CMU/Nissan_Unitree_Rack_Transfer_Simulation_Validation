@@ -241,6 +241,8 @@ class Bench:
                     err_arm_max_rad=round(float(err_arm), 5), arm_force_max_N=round(float(effort_arm), 3),
                     err_torso_max_rad=round(float(err_torso), 5), err_legs_max_rad=round(float(err_legs), 5),
                     pelvis_pos_mm=np.round(1e3 * d.xpos[self.m.body('pelvis').id], 2).tolist(),
+                    pelvis_gyro=np.round(d.sensordata[self.m.sensor('imu-pelvis-angular-velocity').adr[0]:][:3], 4).tolist(),
+                    pelvis_acc=np.round(d.sensordata[self.m.sensor('imu-pelvis-linear-acceleration').adr[0]:][:3], 3).tolist(),
                     torso_qpos=np.round(d.qpos[19:22], 4).tolist(),
                     part_rack=cons)
 
