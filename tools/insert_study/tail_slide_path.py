@@ -61,6 +61,8 @@ def main():
                          'the step-0 rest clearance to this value at 15%% of the path and back to 0 at the end')
     ap.add_argument('--resolve-grid-mm', type=float, default=1.5, help='with --resolve-clearance: grid step of the offsets')
     ap.add_argument('--resolve-range-mm', type=float, default=6.0, help='with --resolve-clearance: offset range (+-)')
+    ap.add_argument('--pivot-roll-end-deg', type=float, default=0.0,
+                    help='with --pivot: rotate the end orientation (-20 rest) about world x by this many degrees before the slerp (0 = unchanged; recorded only when nonzero)')
     ap.add_argument('--roll-ramp-t', type=float, default=1.0,
                     help='with --hover-mm: fraction of the slide over which the commanded roll reaches --roll-end-deg, then holds')
     a = ap.parse_args()
@@ -68,6 +70,10 @@ def main():
         ap.error('--clearance-mm needs --pivot')
     if a.resolve_clearance is not None and not a.pivot:
         ap.error('--resolve-clearance needs --pivot')
+    if a.pivot_roll_end_deg != 0.0 and not a.pivot:
+        ap.error('--pivot-roll-end-deg needs --pivot')
+    if a.pivot_roll_end_deg != 0.0 and a.hover_mm is not None:
+        ap.error('--pivot-roll-end-deg is not applied in --hover-mm mode')
     if a.resolve_grid_mm <= 0:
         ap.error('--resolve-grid-mm must be positive')
     if a.hover_mm is None:
@@ -100,6 +106,9 @@ def main():
         rest_end = TP.rest_pose(-20.0)
         p_end = rest_end[:3].copy()
         R_end = np.empty(9); mj.mju_quat2Mat(R_end, rest_end[3:7]); R_end = R_end.reshape(3, 3)
+        if a.pivot_roll_end_deg != 0.0:
+            from scipy.spatial.transform import Rotation as _Rot
+            R_end = (_Rot.from_euler('x', a.pivot_roll_end_deg, degrees=True) * _Rot.from_matrix(R_end)).as_matrix()
         slerp = Slerp([0.0, 1.0], Rot.from_matrix(np.stack([R0, R_end])))
     if a.hover_mm is not None:
         assert a.pivot and a.roll_end_deg is not None, '--hover-mm needs --pivot and --roll-end-deg'
@@ -289,6 +298,8 @@ def main():
                           resolve_clearance_mm=a.resolve_clearance, resolve_grid_mm=a.resolve_grid_mm, resolve_range_mm=a.resolve_range_mm),
                trailing_end_rest_mm=round(X0, 2), trailing_end_target_mm=X_END_MM, candidates=out,
                hover_mm=a.hover_mm, roll_end_deg=a.roll_end_deg, roll_ramp_t=a.roll_ramp_t)
+    if a.pivot_roll_end_deg != 0.0:
+        doc['pivot_roll_end_deg'] = a.pivot_roll_end_deg
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, 'x') as fh:
         json.dump(doc, fh, indent=1)

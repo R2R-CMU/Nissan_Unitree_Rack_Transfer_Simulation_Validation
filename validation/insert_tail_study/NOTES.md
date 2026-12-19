@@ -808,3 +808,18 @@ Flags added (default off): --clean-retract (back the hand off along the mean pad
 - Open-hold probe, hand held still and open for 2 s (cleanretract_20261219/hold_probe): origin shift from after_open is 0.2 mm at 0.25 s, 107.3 mm at 0.75 s, then constant to 1.75 s (y and z move under 1 mm). The part slides +107 mm in x within about 0.5 s of opening, with no hand motion.
 - Conclusion: the +x displacement occurs at release (slide after the grip opens), not in the retract. The retract premise was not supported. The clean backoff does not prevent the slide. The setback is set by the slide at release, so the release sequence (grip opening and where the part comes to rest) is the place to look.
 - Not done: the pivot end-orientation parameter (tail_slide_path --pivot-roll-end-deg), the aimed re-solves at -6 and -10 deg, and seeds 3 and 4 with the best aim.
+
+## Slide question and pivot end-roll aim (development; cause not isolated)
+
+Model answer (from the model, no run): the destination shelves are flat boxes (target_row1_shelf and the other target rows, destination.xml line 35 onward, quat 1 0 0 0). There is no slope, so the post-release slide is not a slope-driven flow. The part is not at equilibrium while gripped and comes to rest after release (about +100 mm in x within about 0.5 s of opening, with roll and y nearly unchanged over the slide: the open-hold probe shows y +0.8 mm and z -0.9 mm). Roll change during the slide is not separately logged in that probe.
+
+Flag: tail_slide_path.py --pivot-roll-end-deg (default 0). With the default, the output of the seed-none candidate path matches pivot_resolve3.json (candidate trajectories identical; only the gates record differs, because the resolve settings were added after pivot_resolve3 was made).
+
+Re-solves (--pivot --resolve-clearance 3, rollend_20261219/):
+- aim -6 deg (aim_m6.json): stopped at step 80 of 81 (path_complete false); min hand-rack closed 4.55 mm, below the 5 mm gate; trailing end reached -20.0 mm; solved origin z is +3.2 mm from the sim rest.
+- aim -10 deg (aim_m10.json): stopped at step 78 (path_complete false); trailing end reached -22.2 mm; z +4.9 mm from the sim rest.
+- The aimed end orientation is not reached by the path before the kinematic stop, so a complete aimed path does not exist under the current gates.
+
+Partial releases on seed none (--allow-partial; not scored, because place_eval is not computed for an incomplete path): aim -6 path_end roll 5.13 deg, y -12.18 mm, final roll 6.78, y -11.58; aim -10 path_end roll 5.46, y -11.74, final roll 2.04, y -13.68. Baseline (pivot_resolve3) path_end roll 5.26, y -12.29. The aim barely changes the roll at the last executed step.
+
+Not done: place_eval for the aims, seeds 3 and 4. A complete aimed path needs a solver change (the hand gate and the final steps), not a flag change.
