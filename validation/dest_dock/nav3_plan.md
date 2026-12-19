@@ -111,3 +111,29 @@ Adoption rule: Wilson lower bound 68.0% does not exceed 75%, so the flags stay o
 panel, before the last seed finished, to count a run with rack contact as a failure; this matches the definition
 pre-registered above, and no run was re-scored.
 Outputs: /home/r2r/nissan-dev-2rsm0cZs/panel40 (per-seed dirs and lane manifests); tabulation /home/r2r/nav3-tools/panel40_tab.txt.
+
+### Diagnosis of the 7 panel failures (7200-7239, spent for adoption; read-only, truth for evaluation)
+Errors are truth minus goal at the stop (goal x, y from s13_goal / dest_goal; yaw is the world yaw).
+- Group A, longitudinal backward drift after the brake, 5 runs:
+  - 7200 (S13): stopped at t=5.28 s, x_err -0.083 (trips the 0.075 corridor), y -0.002, yaw +0.098. Walking at 0.18 m/s,
+    the robot was at x_err -0.02 at t=4.0 s, then drifted back 4 to 5 cm during the brake and settle, with yaw growing from +0.05 to +0.10.
+  - 7205 (S13): stopped at 5.34 s, x_err -0.059, y -0.014, yaw +0.157. The yaw tripped the 0.16 rad gate. Yaw drifted
+    during the brake with zero yaw command, because the brake hold's yaw deadband (0.16, set by fix 3) equals the corridor limit.
+  - 7204, 7206, 7226 (destination): the robot reached x_err -0.02 to -0.03 at about 4.2 s after the leg started, then drifted
+    back 7 to 9 cm within about 1 s (x_err -0.09 to -0.10, y within 0.03, yaw 0.05 to 0.12). The hold's x deadband (0.075) engaged only after the
+    drift had reached the tolerance edge.
+  - Lateral is not the cause: |y_err| at the stop is at most 0.02 in 4 of 5 runs and at most 0.014 in the S13 pair. The
+    lateral step-table stall does not apply to these stops.
+- Group B, 1 run: 7210 vis_back move timeout. After the turn to yaw +0.05 at 63 s, the robot stood still (x -0.60, y 1.20 stable) while its
+  yaw drifted from +0.007 to +0.27 over 66 to 84 s with zero command in the waiting state (no rack-front fit). The rack front fell
+  outside the fit window, and the primitive timed out at 84.26 s.
+- Group C, 1 run: 7222 target_cart contact, 39 ms. At t=36.93 s the right_hand_index_1_link touched target_row3_shelf and target_cart.
+  The pelvis was at x -0.275 (7 cm past the goal at -0.347), y -0.09 (3 cm off), at about 0.19 m/s, and it bounced back after contact. The
+  brake was triggered at about 36.3 s (brake_lead 0.06 m), and the robot coasted about 0.06 m before stopping. The planner margin was 0.06 m
+  of brake lead, which is short for 0.19 m/s.
+Grouping: A 5 (71%), B 1, C 1.
+
+Fixes behind flags (commits d9846099, 1a55e571):
+- NAV3_BRAKE_TIGHT=1 (with NAV3_BRAKE_HOLD=1): deadbands 0.02 m x, 0.02 m y, 0.05 rad yaw. Targets group A.
+- NAV3_VISBACK_HOLD=1: yaw hold toward the walk-back start heading while waiting for the first fit. Targets group B.
+Not yet tested: no runs were made with these flags. Group C has no fix yet (brake lead or coast at 0.19 m/s).
