@@ -408,8 +408,8 @@ def trailing_end_x(verts, pose):
     return float((verts @ mj_quat_to_mat(pose[3:7]).T + pose[:3])[:, 0].min())
 
 
-def part_trace(bench, times, poses, rel_start):
-    """Truth part pose every 10 ms from the release start (evaluator only), part-hand contact intervals, and the
+def part_trace(bench, times, poses, rel_start, trace_from=None):
+    """Truth part pose every 10 ms from the trace start (default: release start; --trace-from) (evaluator only), part-hand contact intervals, and the
     displacement over the retract. Development diagnostic; never used by the policy."""
     n = min(len(times), len(poses), len(bench.hp_flag))
     marks = bench.stage_marks
@@ -421,7 +421,10 @@ def part_trace(bench, times, poses, rel_start):
         return name
     forces = bench.hp_force or []
     samples = []
-    for i in range(rel_start or 0, n, 10):
+    s0 = rel_start or 0
+    if trace_from is not None:
+        s0 = next((st for nm, st in marks if nm == trace_from), s0)
+    for i in range(s0, n, 10):
         samples.append([round(float(times[i]), 4), stage_at(i), np.round(poses[i], 6).tolist(), bench.hp_flag[i],
                         forces[i] if i < len(forces) else None])
     # per-stage displacement and force over the open, nudge and retract (release start to the walk posture)
@@ -477,7 +480,7 @@ def part_trace(bench, times, poses, rel_start):
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
-                trace_part=False, exec_base=None):
+                trace_part=False, exec_base=None, trace_from=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -647,7 +650,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
     if trace_part:
-        res['part_trace'] = part_trace(bench, times, poses, rel_start)
+        res['part_trace'] = part_trace(bench, times, poses, rel_start, trace_from=trace_from)
     if getattr(bench, 'push_fail', None) and push_rep['fail'] is None:
         push_rep['fail'] = bench.push_fail
     if sep_fn is not None:
@@ -847,6 +850,8 @@ def main(argv=None):
                     help='DEVELOPMENT: dock base y the planner is given (m; default nominal). Informed-planner runs.')
     ap.add_argument('--plan-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: dock base yaw the planner is given (deg)')
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
+    ap.add_argument('--trace-from', default=None,
+                    help='DEVELOPMENT: first stage name for the part trace samples (default: release)')
     ap.add_argument('--trace-part', action='store_true',
                     help='DEVELOPMENT: write <label>_part_trace.json (truth part pose every 10 ms from the release, part-hand contact intervals)')
     ap.add_argument('--seed', type=int, default=None,
@@ -939,7 +944,7 @@ def main(argv=None):
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base)
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from)
     trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad

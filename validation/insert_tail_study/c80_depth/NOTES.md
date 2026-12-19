@@ -29,3 +29,45 @@ Not partner failures: z +/-3, x +3, y -3, roll -1, yaw -1, pitch +1 (all placed,
 **Drag physics (corrected).** The 455 mm case (hold 2, b2, -ey/-yaw) trace starts at release. At release the part is already at x -2.66 m, z 0.097 m, with no hand-part contact interval. So the part left the hand BEFORE release (during the insert/align stages, which the trace does not cover), and the release did not move it. The earlier preliminary attribution ('the open moves the part 80 to 258 mm') is therefore not supported for this case. A trace from the squeeze stage is needed to find the drop tick. Not done.
 
 **Seed 14 (near miss, no action).** Partner 29.15 mm, failed on partner_side_clear, the closest of the n=15 picks.
+
+## Follow-up 20261220: drop before release, depth, Monte Carlo (DEVELOPMENT; not a pass claim)
+
+Data: `followup2_20261220.json` in this directory. Normal check (no override) for depth, perturbation and Monte Carlo runs.
+
+**Item 3, drop before release (hold 2, executed base -0.03 m / -3 deg; trace from squeeze, new option `--trace-from`).**
+- Reproduced: planner-given-b2 run 454.92 mm (same as before); planner nominal (blind) 473.05 mm.
+- Control: nominal hold 2 (normal check) places, partner 35.57 mm; the part moves smoothly along +x at z about 1120 mm during the insert.
+- Offset case, timeline (10 ms truth samples, planned stage names):
+  - 0 to 2.9 s (squeeze, raise, align): part in hand (hand-part contact flag 1 throughout).
+  - 3.3 to 4.5 s (insert): x stalls near -225 mm and z rises 1121 to 1152 mm; the planned insert is horizontal.
+  - 4.9 to 5.3 s: z climbs to about 1312 mm while x runs from -292 to -785 mm. The part is still in contact.
+  - 5.2 to 5.7 s: part moves in -x (outward) at about 3 m/s, still in contact, two hand bodies (0 and 1) at 7 to 13 N. Contact breaks at 5.76 s (x -2297 mm, z 416 mm). The part then falls to the floor (z 37 to 65 mm) and reaches x -2.66 m by 5.9 s.
+  - The release stage (opening) starts at 5.95 s, after the part was already off the rack.
+- Reading: the part is lifted at the slot mouth during the insert (z +190 mm) and then ejected outward by the hand while still gripped. This is the drop path, and it is the insert stage, not the open. The rise of the part with contact still on is consistent with the part meeting the rack mouth (lip) under the offset, but there is no part-rack contact log in the trace, so that is NOT confirmed. The hand pose was not logged, so whether the hand itself swings -x is not shown directly.
+
+**Item 1, insertion depth (trailing-end target, true hold, nominal base, normal check).** Partner (mm), nominal depth 0 from the finger-open runs:
+
+| hold | depth 0 | +10 mm | +16 mm |
+|---|---|---|---|
+| 0 | 39.61 | 30.61 (placed) | 35.73 |
+| 1 | 34.99 | 35.28 | 35.24 |
+| 2 | 35.57 | 36.62 | 35.41 |
+| 3 | 36.56 | 37.02 | 37.92 |
+| 4 | 37.93 | 37.83 | 35.96 |
+
+All ten depth runs placed. Mean partner: 36.93 (0), 35.47 (+10), 36.05 (+16). Deeper insertion does not buy margin on average, and +10 mm lowers hold 0. Candidate at +16 mm: highest minimum (35.24).
+
+**Item 1, perturbations at depth (normal check, partner in mm):**
+- x -3 mm: depth 0 placed on 0 of 5 (29.81, 28.71, 27.66, 29.09, 28.42). Depth +16 mm: 1 of 5 placed (hold 0, 30.10), others 29.03, 27.81, 28.35, 28.01. Gain -0.7 to +0.3 mm; not a margin lever.
+- pitch -1 deg: depth 0 placed on 1 of 5 (hold 4, 34.68; holds 0 to 3 at 28.01 to 29.39 mm). Depth +16 mm: holds 0 to 4 at 29.48, 29.12, 28.22, 28.29, 35.62. Gain +0.1 to +0.3 mm on holds 0 to 2; not a margin lever.
+- Conclusion: insertion depth is not the lever for the failing axes in this configuration. It is not made the candidate target. The default is unchanged.
+
+**Item 2, Monte Carlo (20 empirical in-hand error samples, holds 0 and 2, normal check).**
+- Source: `validation/december/4k_axes_dev_20261215.json`, field `Q2_issued_error_part_frame.main_issued`, n = 608 issued frames from 9 DEVELOPMENT runs (stick solver, dev seeds; no heldout seeds). Per-axis p5, p50, p95 used; axes sampled independently by inverse CDF with tails clamped at p5 and p95. The joint dependence is not in the committed summary. Part-frame residuals are applied as world-frame estimate perturbations (approximation).
+- Typical size of the sampled errors: median |t| about 0.6 mm and |r| about 0.3 deg, well inside the 3 mm / 1 deg corners.
+- Depth 0: placed 38/40 (95.0%, Wilson 95% CI 83.5 to 98.6%); planner rejections 0; hold 0 20/20, hold 2 18/20.
+- Depth +16 mm: placed 37/40 (92.5%, Wilson 95% CI 80.1 to 97.4%); planner rejections 0; hold 0 20/20, hold 2 17/20.
+- Partner minimum across the 40 runs: 28.59 mm at depth 0; 28.64 mm at depth +16 mm.
+- Depth is not an improvement under realistic error.
+
+**Item 4, shoulder pitch at its limit (seeds 19 and 21).** Noted as a reach-margin issue. The hold posture sits at the clamped upper limit of right shoulder pitch. Stand-off distance at docking may matter. No action now.
