@@ -121,6 +121,7 @@ class Bench:
         self.warn0 = 0
         self.ref = None
         self.hp_flag = []           # per tick: 1 when a part-hand contact exists (trace only)
+        self.hp_force = None        # per tick: [body, Fx, Fy, Fz] of hand-on-part force (N), trace only; None = off
 
     def reset(self):
         d, m = self.d, self.m
@@ -137,6 +138,27 @@ class Bench:
         d.qpos[a + 3:a + 7] = _quat_wxyz(T[:3, :3])
         mj.mj_forward(m, d)
         self.warn0 = int(sum(d.warning[i].number for i in range(len(d.warning))))
+
+    def hand_part_force(self):
+        """Hand-on-part contact force (N, world frame, acting on the part), summed per hand body.
+        MuJoCo: the contact normal points geom1 -> geom2 and the contact-frame force acts on geom2. Evaluation only."""
+        d, m = self.d, self.m
+        out = {}
+        f6 = np.zeros(6)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(m, c.geom1), classify(m, c.geom2)
+            if {k1, k2} != {'part', 'hand'}:
+                continue
+            mj.mj_contactForce(m, d, i, f6)
+            fw = np.asarray(c.frame, float).reshape(3, 3).T @ f6[:3]
+            pf = fw if k2 == 'part' else -fw
+            hg = c.geom2 if k2 == 'hand' else c.geom1
+            body = m.body(m.geom_bodyid[hg]).name
+            out[body] = out.get(body, np.zeros(3)) + pf
+        return [[b] + np.round(v, 4).tolist() for b, v in out.items()]
 
     def grip_effort(self, target):
         sensed = self.d.qpos[7:50][self.order]
@@ -332,6 +354,8 @@ class Bench:
             times.append(float(self.d.time))
             poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
             self.hp_flag.append(int(c['part_hand'] > 0))
+            if self.hp_force is not None:
+                self.hp_force.append(self.hand_part_force())
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
                 rec.setdefault('push_trace_evaluator_only', []).append(self.push_state(round(t, 3)))
             rel = self.in_hand()
@@ -379,9 +403,33 @@ def part_trace(bench, times, poses, rel_start):
             if st <= i:
                 name = nm
         return name
+    forces = bench.hp_force or []
     samples = []
     for i in range(rel_start or 0, n, 10):
-        samples.append([round(float(times[i]), 4), stage_at(i), np.round(poses[i], 6).tolist(), bench.hp_flag[i]])
+        samples.append([round(float(times[i]), 4), stage_at(i), np.round(poses[i], 6).tolist(), bench.hp_flag[i],
+                        forces[i] if i < len(forces) else None])
+    # per-stage displacement and force over the open, nudge and retract (release start to the walk posture)
+    stage_rows = []
+    names = ['release', 'nudge', 'retract']
+    for nm in names:
+        starts = [st for k, st in marks if k == nm]
+        if not starts or starts[0] >= n:
+            continue
+        st0 = starts[0]
+        nxt = [st for k, st in marks if st > st0]
+        en = min((nxt[0] if nxt else n) - 1, n - 1)
+        pa, pb = np.asarray(poses[st0][:3], float), np.asarray(poses[en][:3], float)
+        fl = [sum(np.asarray(v[1:], float) for v in forces[i]) if i < len(forces) and forces[i] else np.zeros(3)
+              for i in range(st0, min(en + 1, len(forces)))]
+        fmag = [float(np.linalg.norm(f)) for f in fl] or [0.]
+        ipk = int(np.argmax(fmag))
+        fx_out = [float(-f[0]) for f in fl] or [0.]
+        stage_rows.append(dict(stage=nm, t0_s=round(float(times[st0]), 4), t1_s=round(float(times[en]), 4),
+                               disp_mm=round(1e3 * float(np.linalg.norm(pb - pa)), 3),
+                               disp_xyz_mm=np.round(1e3 * (pb - pa), 3).tolist(),
+                               peak_force_N=round(fmag[ipk], 3),
+                               peak_force_vec_N=np.round(fl[ipk], 3).tolist() if fl else None,
+                               peak_outward_pull_N=round(max(fx_out), 3)))
     intervals, start = [], None
     for i in range(rel_start or 0, n):
         if bench.hp_flag[i] and start is None:
@@ -406,8 +454,9 @@ def part_trace(bench, times, poses, rel_start):
                     disp_release_to_retract_end_mm=round(1e3 * float(np.linalg.norm(p(end) - p(rel_start))), 3),
                     disp_retract_end_to_final_mm=round(1e3 * float(np.linalg.norm(p(n - 1) - p(end))), 3))
     return dict(sample_dt_s=0.01, stages=[[nm, round(float(times[st]), 4)] for nm, st in marks if st < n],
-                contact_intervals_s=intervals, samples=samples, summary=summ, ticks=n,
-                flag_aligned=len(bench.hp_flag) == len(poses))
+                contact_intervals_s=intervals, samples=samples, summary=summ, stage_rows=stage_rows, ticks=n,
+                force_convention='hand-on-part force, N, world frame; outward = -x (slot axis is +x, deeper)',
+                flag_aligned=len(bench.hp_flag) == len(poses) and (bench.hp_force is None or len(bench.hp_force) == len(poses)))
 
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
@@ -421,6 +470,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth)
     bench.stage_marks = []
+    bench.hp_force = [] if trace_part else None
     bench.corr_on = bool(corr)
     bench.limp = bool(limp)
     bench.reset()

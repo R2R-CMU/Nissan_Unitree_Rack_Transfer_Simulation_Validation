@@ -1,0 +1,391 @@
+{
+ "scope": "c80 force diagnostic; release +6.0 mm; squeeze 0.3 slerp; open 0.5; reversed retract; +z 1 mm nudge. Seed 0 at the committed 0.5 mm check; holds 1-4 with the hand-part plan check DISABLED through the logged override 1000 mm. development DIAGNOSTIC; not a pass.",
+ "runs": [
+  {
+   "run": "s0",
+   "hold": "seed 0 (recorded), check 0.5 mm",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 42.28,
+    "mouth_setback_mm": 10.1,
+    "orientation_error_deg": 8.65,
+    "failed": []
+   },
+   "planned_overlap_mm": [
+    [
+     "nudge",
+     -0.21
+    ],
+    [
+     "retract",
+     -0.21
+    ]
+   ],
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 8.138,
+     "disp_xyz_mm": [
+      -0.913,
+      -5.732,
+      -5.704
+     ],
+     "peak_force_N": 1.954,
+     "peak_force_vec_N": [
+      0.084,
+      -0.45,
+      1.899
+     ],
+     "peak_outward_pull_N": 0.761
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.584,
+     "disp_xyz_mm": [
+      0.58,
+      -0.064,
+      0.015
+     ],
+     "peak_force_N": 1.066,
+     "peak_force_vec_N": [
+      0.803,
+      -0.059,
+      0.699
+     ],
+     "peak_outward_pull_N": -0.073
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 1.221,
+     "disp_xyz_mm": [
+      -1.108,
+      -0.158,
+      -0.488
+     ],
+     "peak_force_N": 8.442,
+     "peak_force_vec_N": [
+      -6.488,
+      -1.919,
+      -5.048
+     ],
+     "peak_outward_pull_N": 6.635
+    }
+   ],
+   "largest_single_finger_force_N": 10.23,
+   "largest_single_finger_body": "right_hand_thumb_2_link"
+  },
+  {
+   "run": "s1",
+   "hold": "hold 1, check disabled",
+   "place_eval": {
+    "placed": true,
+    "inside": true,
+    "no_overhang": true,
+    "stable": true,
+    "partner_free_width_mm": 42.93,
+    "mouth_setback_mm": 4.54,
+    "orientation_error_deg": 8.25,
+    "failed": []
+   },
+   "planned_overlap_mm": [
+    [
+     "nudge",
+     -0.79
+    ],
+    [
+     "retract",
+     -1.12
+    ]
+   ],
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 5.01,
+     "disp_xyz_mm": [
+      -0.91,
+      -3.643,
+      -3.316
+     ],
+     "peak_force_N": 1.46,
+     "peak_force_vec_N": [
+      0.402,
+      -0.23,
+      1.384
+     ],
+     "peak_outward_pull_N": 0.806
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.349,
+     "disp_xyz_mm": [
+      0.3,
+      0.077,
+      0.162
+     ],
+     "peak_force_N": 1.084,
+     "peak_force_vec_N": [
+      -0.097,
+      -0.148,
+      1.07
+     ],
+     "peak_outward_pull_N": 0.227
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 6.989,
+     "disp_xyz_mm": [
+      -6.49,
+      -1.101,
+      -2.349
+     ],
+     "peak_force_N": 11.303,
+     "peak_force_vec_N": [
+      -8.958,
+      -2.148,
+      -6.55
+     ],
+     "peak_outward_pull_N": 8.958
+    }
+   ],
+   "largest_single_finger_force_N": 12.632,
+   "largest_single_finger_body": "right_hand_thumb_2_link"
+  },
+  {
+   "run": "s2",
+   "hold": "hold 2, check disabled",
+   "place_eval": {
+    "placed": false,
+    "inside": false,
+    "no_overhang": false,
+    "stable": true,
+    "partner_free_width_mm": 40.58,
+    "mouth_setback_mm": -2.19,
+    "orientation_error_deg": 9.81,
+    "failed": [
+     "inside"
+    ]
+   },
+   "planned_overlap_mm": [
+    [
+     "nudge",
+     -1.95
+    ],
+    [
+     "retract",
+     -1.55
+    ]
+   ],
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 2.59,
+     "disp_xyz_mm": [
+      -0.391,
+      -1.256,
+      -2.231
+     ],
+     "peak_force_N": 1.418,
+     "peak_force_vec_N": [
+      1.334,
+      0.237,
+      0.418
+     ],
+     "peak_outward_pull_N": 1.037
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.688,
+     "disp_xyz_mm": [
+      0.601,
+      0.331,
+      -0.049
+     ],
+     "peak_force_N": 1.072,
+     "peak_force_vec_N": [
+      0.975,
+      0.18,
+      0.409
+     ],
+     "peak_outward_pull_N": -0.239
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 13.926,
+     "disp_xyz_mm": [
+      -13.101,
+      -2.735,
+      -3.85
+     ],
+     "peak_force_N": 11.804,
+     "peak_force_vec_N": [
+      -9.231,
+      -2.449,
+      -6.936
+     ],
+     "peak_outward_pull_N": 9.732
+    }
+   ],
+   "largest_single_finger_force_N": 15.355,
+   "largest_single_finger_body": "right_hand_thumb_2_link"
+  },
+  {
+   "run": "s3",
+   "hold": "hold 3, check disabled",
+   "place_eval": {
+    "placed": false,
+    "inside": false,
+    "no_overhang": false,
+    "stable": true,
+    "partner_free_width_mm": 43.2,
+    "mouth_setback_mm": -3.27,
+    "orientation_error_deg": 8.13,
+    "failed": [
+     "inside"
+    ]
+   },
+   "planned_overlap_mm": [
+    [
+     "nudge",
+     -1.96
+    ],
+    [
+     "retract",
+     -1.63
+    ]
+   ],
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 2.66,
+     "disp_xyz_mm": [
+      -0.311,
+      -1.579,
+      -2.118
+     ],
+     "peak_force_N": 1.406,
+     "peak_force_vec_N": [
+      1.314,
+      0.198,
+      0.458
+     ],
+     "peak_outward_pull_N": 1.024
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.733,
+     "disp_xyz_mm": [
+      0.568,
+      0.436,
+      -0.156
+     ],
+     "peak_force_N": 0.935,
+     "peak_force_vec_N": [
+      0.857,
+      0.112,
+      0.357
+     ],
+     "peak_outward_pull_N": 0.278
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 14.707,
+     "disp_xyz_mm": [
+      -14.201,
+      -1.524,
+      -3.51
+     ],
+     "peak_force_N": 12.498,
+     "peak_force_vec_N": [
+      -9.652,
+      -2.622,
+      -7.495
+     ],
+     "peak_outward_pull_N": 9.652
+    }
+   ],
+   "largest_single_finger_force_N": 15.246,
+   "largest_single_finger_body": "right_hand_index_1_link"
+  },
+  {
+   "run": "s4",
+   "hold": "hold 4, check disabled",
+   "place_eval": {
+    "placed": false,
+    "inside": false,
+    "no_overhang": false,
+    "stable": true,
+    "partner_free_width_mm": 44.11,
+    "mouth_setback_mm": -3.66,
+    "orientation_error_deg": 7.46,
+    "failed": [
+     "inside"
+    ]
+   },
+   "planned_overlap_mm": [
+    [
+     "nudge",
+     -2.07
+    ],
+    [
+     "retract",
+     -1.71
+    ]
+   ],
+   "stage_rows": [
+    {
+     "stage": "release",
+     "disp_mm": 2.617,
+     "disp_xyz_mm": [
+      -0.367,
+      -1.682,
+      -1.971
+     ],
+     "peak_force_N": 1.446,
+     "peak_force_vec_N": [
+      1.369,
+      0.247,
+      0.394
+     ],
+     "peak_outward_pull_N": 1.022
+    },
+    {
+     "stage": "nudge",
+     "disp_mm": 0.801,
+     "disp_xyz_mm": [
+      0.573,
+      0.52,
+      -0.206
+     ],
+     "peak_force_N": 0.962,
+     "peak_force_vec_N": [
+      0.884,
+      0.095,
+      0.367
+     ],
+     "peak_outward_pull_N": -0.171
+    },
+    {
+     "stage": "retract",
+     "disp_mm": 15.011,
+     "disp_xyz_mm": [
+      -14.576,
+      -0.942,
+      -3.462
+     ],
+     "peak_force_N": 11.782,
+     "peak_force_vec_N": [
+      -9.822,
+      -2.068,
+      -6.168
+     ],
+     "peak_outward_pull_N": 9.822
+    }
+   ],
+   "largest_single_finger_force_N": 15.334,
+   "largest_single_finger_body": "right_hand_index_1_link"
+  }
+ ]
+}
