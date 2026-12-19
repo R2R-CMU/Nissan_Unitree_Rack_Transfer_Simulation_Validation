@@ -2568,3 +2568,13 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Insert design direction: measure part (4l) and slot (rack fit) in the same head-camera frame at dock, so base and hand-eye errors cancel.
 - **s9205 part loss, mechanism (dev/carry d356f167 carry trace, evaluation only).** Seed 9205 was re-run three ways: flags off, GRAV10 only, 3.0 s ramp only. In all three, the index and middle contacts release during the carry posture ramp and the part rotates and falls within about 0.3 s. No left-arm or rack contact preceded the loss, so neither knob causes it.
 - **Candidate root cause (hypothesis, under test).** The posture ramp includes the right-hand joints. Finger targets are interpolated from the pick closure toward the IK goal's hand values: middle-finger command 0.46 → about 0 N·m and index 0.17 → about 0 N·m. If the relaxed closure persists through the walk, it may also explain the transit creep plateau. A default-off knob that keeps the pick closure through the carry is being tested on s9205, stand and transfer.
+
+### 19 Dec, 15:00 EST: development update (gates pending)
+
+- **Correction to the 14:35 hypothesis: refuted.** The right-hand finger targets are not part of the posture ramp. The target difference between walk and hold is 0.000 rad on all seven joints (dev/carry 43b93bba, evaluation hand trace). A "hold hand" guard knob is therefore a no-op, and its runs were identical to baseline: seed 9205 still loses the part; stand 9206–9208 creeps at 0.9–1.1 mm/s; transfer 9200–9202 matches the r3 runs.
+- **Actual grip mechanism.** The hold relies on position-target overdrive. At the hold, middle0 is blocked by the part at 0.237 rad against a 0.283 target, a 0.046 rad overdrive giving 0.47 N·m.
+  - As the part shifts during the posture ramp, each finger advances to its fixed target, and the closure effort falls to about 0 N·m on all seven joints for the whole walk.
+  - The earlier fixed-target squeeze knobs saturate the same way.
+  - Next: a default-off effort-maintaining closure, with target = sensed + τ_hold/kp per joint, proprioception only.
+- **Rack yaw at dock.** The rack-front fit's heading is structurally about 0 (−0.005 to +0.004°), while truth yaw is −4.6 to +2.4°. So no yaw estimate exists yet, and yaw is the limiting term for the same-camera part-to-slot insert.
+  - An offline study of a yaw source from the rack geometry (face-plane normal, vertical edges) is next.
