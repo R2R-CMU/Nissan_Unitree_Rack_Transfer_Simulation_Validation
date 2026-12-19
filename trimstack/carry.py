@@ -19,6 +19,7 @@ import numpy as np
 
 from .motion import observe_qpos
 from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI
+from . import locomotion
 from .locomotion import VIS_LEAD
 from .unloaded import sonic
 
@@ -198,6 +199,7 @@ class TransferMission(NavMission):
         self.dest.brake_hold = os.environ.get('TRIM_DEST_BRAKE_HOLD', '1') == '1'
         self.dest.LAT_GAIN = float(os.environ.get('TRIM_DEST_LAT_GAIN', '1.35'))
         self.dest.LAT_CLIP = float(os.environ.get('TRIM_DEST_LAT_CLIP', '0.135'))
+        self.dest.LAT_MIN = float(os.environ.get('TRIM_DEST_LAT_MIN', '0'))
         self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
         return ev
@@ -223,6 +225,12 @@ POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carr
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
+# In-hand drift experiments (default off, unchanged when unset). TRIM_CARRY_SQUEEZE=s overdrives the finger targets
+# past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
+# posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
+SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
+if os.environ.get('TRIM_CARRY_TURN_WMAX'):
+    locomotion.TURN_WMAX = float(os.environ['TRIM_CARRY_TURN_WMAX'])
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
@@ -264,6 +272,7 @@ class Carry:
         self.ff = np.array(pick.ff, float)
         self.phase = 'posture'
         self.t_posture = None
+        self.t_imu = float(t_hold)     # carry owns the ticks now: integrate the IMU attitude here
         self.t_seed = None
         self.ticks = 0
         self.done = False
@@ -405,6 +414,18 @@ class Carry:
         cmd = ff + a.kp*(tgt - sensed) - a.kd*qd
         return np.clip(cmd, -a.limit, a.limit), tgt, ff
 
+    def _squeeze(self, tgt):
+        """Overdrive the finger targets past the closed hold by SQUEEZE times the open-to-closed span (experiment)."""
+        if SQUEEZE == 0.0:
+            return tgt
+        a = self.pick.arm
+        cand = self.pick.candidate
+        span = a.fingers_q(cand['close']) - a.fingers_q(cand['open'])
+        out = np.array(tgt, float)
+        out[-7:] = out[-7:] + SQUEEZE * span
+        self.squeeze_log = dict(fraction=SQUEEZE, span_rad=[round(float(v), 4) for v in span])
+        return out
+
     def _walk_start(self, obs):
         base = observe_qpos(self.root, self.slot)
         rng = -float(base[0])
@@ -413,6 +434,9 @@ class Carry:
 
     def tick(self, obs):
         self.ticks += 1
+        if obs.t > self.t_imu:
+            mj.mju_quatIntegrate(self.imu, np.asarray(obs.gyro, float), float(obs.t) - self.t_imu)
+        self.t_imu = max(self.t_imu, float(obs.t))
         if self.t_posture is None:
             self.t_posture = float(obs.t)
             self.events.append([round(obs.t - self.t_hold, 3), 'carry posture start'])
@@ -428,7 +452,7 @@ class Carry:
                 u = obs.t - self.t_posture
                 cmd, tgt, ff = self._posture_law(obs.joints, obs.rates, u)
                 if u >= POSTURE_S:
-                    self.target, self.ff = tgt, ff
+                    self.target, self.ff = self._squeeze(tgt), ff
                     self.phase = 'walk'
                     self._walk_start(obs)
                     self.events.append([round(obs.t - self.t_hold, 3), 'carry walk start'])

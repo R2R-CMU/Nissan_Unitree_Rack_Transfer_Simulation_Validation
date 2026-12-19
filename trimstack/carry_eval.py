@@ -42,6 +42,11 @@ class CarryEval:
         self.hand_body = np.array([n.startswith(HAND_BODY_PREFIX) or n in HAND_BODY_EXTRA for n in names])
         self.dest_slot = dest_slot
         self.goal = observe_qpos(ROOT, dest_slot)
+        if dest_slot == 'D01':
+            # Transfer dock is the insertion base (carry.INSERT_X/Y, yaw 0), not the unloaded D01 pose.
+            from .carry import INSERT_X, INSERT_Y
+            self.goal[0], self.goal[1] = INSERT_X, INSERT_Y
+            self.goal[3:7] = [1., 0., 0., 0.]
         self.started = False
         self.ticks = 0
         self.ref = None
@@ -109,7 +114,7 @@ class CarryEval:
         docked = reason == 'docked with part'
         corridor = bool(docked and abs(dx) <= DOCK_XY_M and abs(dy) <= DOCK_XY_M and abs(dyaw) <= DOCK_YAW_DEG)
         faults = dict(self.counts)
-        clean = (all(v == 0 for v in faults.values()) and not self.fall and not self.lost)
+        clean = (self.ticks > 0 and all(v == 0 for v in faults.values()) and not self.fall and not self.lost)
         drift_ok = bool(self.end is not None and self.max_drift_mm <= DRIFT_MM and self.max_angle_deg <= DRIFT_DEG)
         return dict(
             scope='Engine truth, carry window only (first carry tick to stop). Never sent to the policy.',

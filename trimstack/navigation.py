@@ -274,6 +274,7 @@ class DestApproach(Approach):
     brake_hold = False          # NAV3 brake hold during the settle (transfer only)
     LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
     LAT_CLIP = .135
+    LAT_MIN = 0.0               # retry-only lateral speed floor (m/s); 0 = off (experiment)
     window = None               # (lateral_m, yaw_rad) gate before the corridor check, or None (navigation default)
     MAX_RETRIES = 0
     RETRY_TIMEOUT_S = 4.0
@@ -294,6 +295,8 @@ class DestApproach(Approach):
         ey = float(self.goal[1] - self.y)
         vx = float(np.clip(.6 * ex, 0., .15)) if ex > .03 else 0.
         vy = float(np.clip(self.LAT_GAIN * ey, -self.LAT_CLIP, self.LAT_CLIP))
+        if self.LAT_MIN and abs(ey) > (self.window[0] if self.window else 0.) and abs(vy) < self.LAT_MIN:
+            vy = float(np.sign(ey) * self.LAT_MIN)     # experiment (TRIM_DEST_LAT_MIN, default 0): floor the retry lateral speed
         wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > .04 else 0.
         done = (ex <= .03 and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
@@ -304,7 +307,10 @@ class DestApproach(Approach):
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
         twist = np.zeros(3)
         if self.retry_stage:
-            twist, done = self._retry_twist(yaw)
+            if self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
+                twist, done = np.zeros(3), False
+            else:
+                twist, done = self._retry_twist(yaw)
             self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
                                        retry=self.retries, done=bool(done)))

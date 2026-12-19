@@ -184,7 +184,8 @@ class SonicTracker:
         # Per-group override: TRIM_SONIC_ALPHA_ARMS (both arms), _LEFT, _RIGHT, _WAIST; each falls back to TRIM_SONIC_ALPHA.
         base = float(os.environ.get("TRIM_SONIC_ALPHA", "1.0"))
         left, right = list(range(15, 22)), list(range(22, 29))
-        per = np.full(29, base)
+        per = np.ones(29)
+        per[12:] = base                                # waist and arms; legs stay at 1 (reviewer MEDIUM)
         arms = float(os.environ.get("TRIM_SONIC_ALPHA_ARMS", base))
         per[left + right] = arms
         per[left] = float(os.environ.get("TRIM_SONIC_ALPHA_LEFT", arms))
