@@ -283,3 +283,18 @@ Code: `--insert-yaw-offset-deg` (default 0) applies the offset through the plann
 Reading: no monotone trend. L1 peaks at +0.2 and returns to the baseline count at +0.4. L2 improves by two placements at both +0.2 and +0.4 and does not improve further, so the L2 gain is flat above +0.2. Every interval overlaps the baseline interval, so no offset is distinguishable from 0 at these n. Diminishing returns: no further yaw values are run. The yaw offset default stays 0.
 
 Lateral test at yaw +0.2: see the next section.
+
+## Follow-up 20261219i: commanded lateral insert offset at yaw +0.2 (DEVELOPMENT; gate pending)
+
+Code: `--insert-lateral-offset-mm` (default 0, world y of the estimate, through the planner only; not with --replan). Dev planner-base draws (L1 and L2, 20 each), hold 0, yaw +0.2 deg in all rows. Reference row is lateral 0 at yaw +0.2 (the yaw sweep). Data: `lateral_bias_20261219i.json` (summary only).
+
+| level | lateral offset (mm) | placed / n | Wilson 95% | missed | fell | plan failed | peak part-rack force (N, max) | max leg error (rad) |
+|---|---|---|---|---|---|---|---|---|
+| L1 | 0 | 20/20 | 83.9 to 100.0 | 0 | 0 | 0 | 15.2 | 0.0046 |
+| L1 | -0.5 | 17/20 | 64.0 to 94.8 | 3 | 0 | 0 | 13.1 | 0.0051 |
+| L1 | -1.0 | 17/20 | 64.0 to 94.8 | 3 | 0 | 0 | 13.9 | 0.0057 |
+| L2 | 0 | 16/20 | 58.4 to 91.9 | 3 | 1 | 1 | 45.2 | 0.0732 |
+| L2 | -0.5 | 16/20 | 58.4 to 91.9 | 3 | 1 | 1 | 44.6 | 0.0737 |
+| L2 | -1.0 | 17/20 | 64.0 to 94.8 | 2 | 0 | 1 | 44.2 | 0.0472 |
+
+Reading: a negative lateral offset costs placements on L1 (20/20 to 17/20 at both values). On L2 the -1.0 mm offset removes the one fall and adds one placement, which is one run and inside the noise. No offset is chosen from these dev draws; the default stays 0. This is not evidence for a lateral bias in either direction. The L2 +y lip finding in 20261219h is not resolved by a -y command at these values.
