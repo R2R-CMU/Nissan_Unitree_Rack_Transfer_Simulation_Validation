@@ -639,3 +639,26 @@ Clearance gate on the fixed pivot path (tail_slide_path.py --clearance-mm; plann
 - Largest feasible uniform margin for this fixed 81-step path: 0 mm (the final rest contact). Largest margin reached at step 70: about 1 mm. A path that gains clearance would need the z and pose choice to use the clearance gate; that has not been built.
 - The formulation intends one support: D_shelf1 (lip shelf, target_row1_shelf). The 0 mm end contact with the divider is the placed rest, not a path contact to avoid.
 - Conclusion: the 4 mm requirement fails on the fixed pivot path (stops at step 0). Per the round rule, no clearance-margin run.
+
+## Tapered clearance re-solve, 0-807-1 (19 Dec; development; cause not isolated)
+
+Solver: tail_slide_path.py --pivot --resolve-clearance 3. Free variables per step: y offset dy and trailing-end offset dxt (grid 1.5 mm, range +-6 mm, first feasible by L1 deviation from nominal). The origin z stays at the lowest shelf contact (target_row1_shelf is the only allowed contact). Requirement on every other rack geom (planner distance): tapers from the step-0 rest clearance (2.40 mm, target_cheek0_1) to 3 mm at t=0.15, holds 3 mm to t=0.85, and tapers to 0 at t=1.
+- Result: feasible. 81 of 81 steps pass, no infeasible steps. Interior (57 steps, t 0.15 to 0.85) minimum clearance 3.08 mm at t=0.64 to target_divider_D01. 29 steps (t from about 0.64 to 1) use offsets (dy up to +3 mm). The path is unchanged up to step 51.
+- Output: /home/r2r/nissan-dev-IJSMMgIh/pivot_resolve_20261219/pivot_resolve3.json (not committed; scratch).
+
+Run (opp_first, open-extra 0.5, seed none, logging on): fails at step 51, origin error 21.0 mm, same as the nominal path. The re-solve does not change steps 0 to 51, so the clearance change does not touch the failure. The failure is the part-tracking error already decomposed (hinge and other rotation), not the clearance. place_eval not scored.
+
+## Candidate-screen proposal: moment capacity about all three axes (no runs)
+
+Problem: the screened thumb-and-middle pinch (opp_first, 19 N per digit) passes the force gate, but the trial shows the part rotates about the pinch line. The screen needs a moment test about all three axes, not a force test.
+
+Proposed criterion (planning-side, from the candidate's contacts):
+1. Contacts at the close pose: for each loaded digit, the pad contact point r_i (part frame, relative to the part centre of mass), the inward normal n_i, and the friction coefficient mu (0.65 in the probe template). The screen record has digits, pad_surface_mm, closures and quality; the contact points and normals are not in the record, so compute them from the bench at the close pose (pad geoms via the Bench and mj contacts, as close_study does) and store them per candidate.
+2. Grasp matrix G maps contact forces to the wrench on the part: w = sum_i [f_i ; r_i x f_i]. Each contact force f_i lies in a linearised friction cone (4 facets) with 0 <= f_i <= F_max (F_max = the digit force limit used in the study, about 20 N).
+3. Moment capacity about axis a in {x, y, z}: the largest s such that a zero-force wrench with moment s*a is achievable: maximise s subject to G f = (0, s*a), f_i in the cones, 0 <= f_i <= F_max. This is a small linear program per axis and per candidate.
+4. Screen gate: the candidate passes only if the minimum over the three axes of the moment capacity is at least the moment that the path's worst external wrench needs. The external wrench is gravity at the part centre of mass plus the rack reaction at the lip (from the solved path). Use the largest over the path.
+5. Options to test with the same criterion: (a) a third loaded digit (index), which adds a contact that can resist the rotation about the pinch axis; (b) wider contact spread perpendicular to each axis, which raises the lever arm. A pinch with two digits on one line has near-zero capacity about the line through the two contacts; the LP reports that directly, so no hand test is needed to decide it.
+6. Cross-check: the thumb-middle pinch studied here should show a near-zero capacity about the pinch axis (the measured hinge). If the LP shows capacity there, the contact model or friction is wrong and needs fixing before the screen is trusted.
+- Continuity (checked): the largest offset change between consecutive steps is 1.5 mm (one grid step) in y, 0 in trailing-end offset.
+- End pose: the final step needs dy = +1.5 mm off the -20 rest in y to keep 1.5 mm clearance (the nominal end touches the divider at 0 mm). So the re-solved path ends 1.5 mm off the rest. This is a deviation from the release-map rest, not hidden.
+- Reviewer notes applied: --resolve-clearance requires --pivot; grid must be positive; resolve settings recorded in the output. Not changed: the default output now has no new keys unless the flag is set (the resolve key is only added with the flag).

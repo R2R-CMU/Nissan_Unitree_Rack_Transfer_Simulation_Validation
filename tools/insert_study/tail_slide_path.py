@@ -55,11 +55,21 @@ def main():
     ap.add_argument('--clearance-mm', type=float, default=None,
                     help='with --pivot: require the part to stay at least this far (mm, planner distance) from every rack geom '
                          'except the support geom (D_shelf1, the lip shelf), at every step; default off')
+    ap.add_argument('--resolve-clearance', type=float, default=None,
+                    help='with --pivot: re-solve the free variables (y offset, trailing-end offset per step) so that every rack geom '
+                         'except the support shelf stays at least this far (mm) from the part; the requirement tapers linearly from '
+                         'the step-0 rest clearance to this value at 15%% of the path and back to 0 at the end')
+    ap.add_argument('--resolve-grid-mm', type=float, default=1.5, help='with --resolve-clearance: grid step of the offsets')
+    ap.add_argument('--resolve-range-mm', type=float, default=6.0, help='with --resolve-clearance: offset range (+-)')
     ap.add_argument('--roll-ramp-t', type=float, default=1.0,
                     help='with --hover-mm: fraction of the slide over which the commanded roll reaches --roll-end-deg, then holds')
     a = ap.parse_args()
     if a.clearance_mm is not None and not a.pivot:
         ap.error('--clearance-mm needs --pivot')
+    if a.resolve_clearance is not None and not a.pivot:
+        ap.error('--resolve-clearance needs --pivot')
+    if a.resolve_grid_mm <= 0:
+        ap.error('--resolve-grid-mm must be positive')
     if a.hover_mm is None:
         assert a.roll_end_deg is None and a.roll_ramp_t == 1.0, '--roll-end-deg and --roll-ramp-t need --hover-mm'
     if a.out.exists():
@@ -97,7 +107,7 @@ def main():
         rpy0 = Rot.from_matrix(R0).as_euler('XYZ', degrees=True)
         rpy_end = Rot.from_matrix(R_end).as_euler('XYZ', degrees=True)
 
-    def pose_at(t):
+    def pose_at(t, dy=0.0, dxt=0.0):
         if not a.pivot:
             return p0 + np.array([t * dx, 0.0, 0.0]), R0, None
         hover = 0.0
@@ -109,9 +119,9 @@ def main():
             hover = a.hover_mm * 1e-3
         else:
             R = slerp(float(t)).as_matrix()
-        x_target = X0 * 1e-3 + t * dx          # trailing end (min x) prescribed
+        x_target = X0 * 1e-3 + t * dx + dxt    # trailing end (min x) prescribed (plus the re-solve offset)
         x_o = x_target - float((verts @ R.T)[:, 0].min())
-        y_o = (1 - t) * p0[1] + t * p_end[1]
+        y_o = (1 - t) * p0[1] + t * p_end[1] + dy
         pc = lambda z: part_rack_mm(P, np.array([x_o, y_o, z]), R)
         # support z: start from the interpolated rest height (in contact at both ends), move up if that is not clear,
         # then descend in 1 mm steps until the part first penetrates (part-rack < tolerance) and bisect. The part rests
@@ -134,6 +144,40 @@ def main():
                 z_bad = mid
         return np.array([x_o, y_o, z_ok + hover]), R, z_ok
 
+    def other_clear(p_, R_):
+        others = [g for g in P.rack_geoms if g != SUPPORT_GEOM]
+        dd, _, _, gg = P._pieces_dist(P.arm.d, others, PUSH_QUERY_M, (p_, R_))
+        name = (P.m.geom(gg).name or P.m.body(P.m.geom_bodyid[gg]).name) if gg >= 0 else None
+        return 1e3 * float(dd), name
+
+    def req_mm(t, r0):
+        M, TP_ = a.resolve_clearance, 0.15
+        if t < TP_:
+            return r0 + (M - r0) * t / TP_
+        if t > 1 - TP_:
+            return M * (1 - t) / TP_
+        return M
+
+    def resolve_pose(t, r0):
+        """Free-variable search at step t: first offset (nearest to nominal) whose non-support clearance meets the taper.
+        Returns (p, R, info); info['feasible'] False means no candidate met it (best achievable reported)."""
+        req = req_mm(t, r0)
+        g = a.resolve_grid_mm * 1e-3
+        n = int(round(a.resolve_range_mm / a.resolve_grid_mm))
+        vals = [i * g for i in range(-n, n + 1)]
+        cands = sorted([(abs(u) + abs(v), u, v) for u in vals for v in vals])
+        best = None
+        for _, dy, dxt in cands:
+            p_, R_, _ = pose_at(t, dy, dxt)
+            c, name = other_clear(p_, R_)
+            if best is None or c > best['clear_mm']:
+                best = dict(clear_mm=round(c, 2), body=name, dy_mm=round(1e3 * dy, 2), dxt_mm=round(1e3 * dxt, 2), p=p_, R=R_)
+            if c >= req:
+                return p_, R_, dict(feasible=True, req_mm=round(req, 2), clear_mm=round(c, 2), body=name,
+                                    dy_mm=round(1e3 * dy, 2), dxt_mm=round(1e3 * dxt, 2))
+        return best['p'], best['R'], dict(feasible=False, req_mm=round(req, 2), clear_mm=best['clear_mm'], body=best['body'],
+                                          dy_mm=best['dy_mm'], dxt_mm=best['dxt_mm'])
+
     out = []
     for row in rows:
         P.set_in_hand(np.asarray(row['T_wrist_part'], float))
@@ -143,7 +187,12 @@ def main():
         rec = dict(id=row['id'], steps=[], stopped_at=None)
         for k, t in enumerate(np.linspace(0.0, 1.0, a.steps)):
             # smallest lift with part-rack >= tolerance (the rest contact at t = 0 needs none)
-            if a.pivot:
+            if a.pivot and a.resolve_clearance is not None:
+                if k == 0:
+                    r0_mm = other_clear(*pose_at(0.0)[:2])[0]
+                p, Rk, rinfo = resolve_pose(float(t), r0_mm)
+                lift = float(p[2] - p0[2])
+            elif a.pivot:
                 p, Rk, _ = pose_at(t)
                 lift = float(p[2] - p0[2])
             else:
@@ -154,7 +203,8 @@ def main():
                         break
                 p = p0 + np.array([t * dx, 0.0, lift])
                 Rk = R0
-            step = dict(t=round(float(t), 3), trailing_end_mm=round(1e3 * float((verts @ Rk.T + p)[:, 0].min()), 2),
+            step = dict(resolve=(rinfo if a.pivot and a.resolve_clearance is not None else None))
+            step.update(t=round(float(t), 3), trailing_end_mm=round(1e3 * float((verts @ Rk.T + p)[:, 0].min()), 2),
                         lift_mm=round(1e3 * lift, 2), origin_mm=[round(1e3 * float(c), 2) for c in p])
             if abs(lift) > LIFT_MAX_M:
                 why = 'no lift up to %.0f mm' % (1e3 * LIFT_MAX_M) if lift > 0 else 'no support within %.0f mm below' % (1e3 * LIFT_MAX_M)
@@ -187,6 +237,8 @@ def main():
                 fails.append('joint jump')
             if part < PART_TOL_MM:
                 fails.append('part-rack: penetration %.2f mm' % part)
+            if a.pivot and a.resolve_clearance is not None and not rinfo['feasible']:
+                fails.append('resolve: best non-support clearance %.2f mm to %s, need %.2f' % (rinfo['clear_mm'], rinfo['body'], rinfo['req_mm']))
             if a.clearance_mm is not None:
                 # clearance from every rack geom except the support shelf (sim D_shelf1; planner target_row1_shelf)
                 others = [g for g in P.rack_geoms if g != SUPPORT_GEOM]
@@ -233,7 +285,8 @@ def main():
     doc = dict(pivot_validation=val, scope='tail slide path, part1 at D01, ' + mode + '; kinematic, sampled, planner IK and clearance, no physics',
                gates=dict(part_rack_mm_min=PART_TOL_MM, hand_rack_mm_min=HAND_MIN_MM, joint_jump_rad_max=JUMP_MAX,
                           samples=a.steps, lift_max_mm=LIFT_MAX_M * 1e3,
-                          clearance_mm_min=a.clearance_mm, clearance_excluded_geom='target_row1_shelf' if a.clearance_mm is not None else None),
+                          clearance_mm_min=a.clearance_mm, clearance_excluded_geom='target_row1_shelf' if a.clearance_mm is not None else None,
+                          resolve_clearance_mm=a.resolve_clearance, resolve_grid_mm=a.resolve_grid_mm, resolve_range_mm=a.resolve_range_mm),
                trailing_end_rest_mm=round(X0, 2), trailing_end_target_mm=X_END_MM, candidates=out,
                hover_mm=a.hover_mm, roll_end_deg=a.roll_end_deg, roll_ramp_t=a.roll_ramp_t)
     a.out.parent.mkdir(parents=True, exist_ok=True)
