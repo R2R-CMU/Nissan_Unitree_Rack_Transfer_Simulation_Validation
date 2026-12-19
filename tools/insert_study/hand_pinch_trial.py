@@ -122,6 +122,8 @@ hist_t, hist_q = [], []
 t_clock = 0.0
 def fixture(p, q):
     global t_clock
+    if not (np.all(np.isfinite(p)) and np.all(np.isfinite(q))):
+        raise RuntimeError('non-finite wrist or finger command (wrist %s, fingers %s); run aborted, not clamped' % (np.isfinite(p).tolist(), np.isfinite(q).tolist()))
     b.step(p, q)
     t_clock += DT
     if not hist_t or t_clock - hist_t[-1] >= 0.01 - 1e-9:

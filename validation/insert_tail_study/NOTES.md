@@ -749,3 +749,36 @@ Track A, lag feedforward: the table validation/insert_tail_study/lag_ff_seed_non
 Track B, top-drag tip-up (seed none, raised release): the index pad target from the nominal top face near the -Y wall was (141.2, -53.0, 38.2) mm bench, 319 top vertices. Descent in 0.5 mm steps (6 mm total) gave no index contact of 2 N or more, so no press or drag ran. The release then gave inside true, stable, setback 43.9 mm, orientation 17.4 deg, partner 0.37 mm. Not diagnosed further (the lean may move the top face; no approach contact log in top mode).
 
 Code: --lag-ff-json, --tipup-mode {side,top}, --tipup-press-cap-N. Defaults unchanged.
+
+## Validity, lean localisation, free settle, release-map perturbation (development; cause not isolated)
+
+Labels: the plan shift (+2.93, +1.76, +2.39 mm and +1.39 mm variants) and the lag-feedforward table (lag_ff_seed_none_20261219.json) are constants calibrated from truth on one seed; they support no claim. The lag feedforward test was not valid (sign unchecked, calibration seed not run), and is not repaired here. The top-drag run was a targeting miss, not a result. The c80 depth sweep is dropped from this round.
+
+0a. NaN warning, invalid run. MUJOCO_LOG.TXT line 2560 (03:19:07, time 14.6 s) is the first tip-up attempt (tipup25_raised, written 03:19:08). Its tip-up target was NaN, because the upper-edge selection was empty (target [nan, -81.0, nan]). The NaN reached the wrist command. In the bench model actuators 7 to 12 are the unnamed wrist axes (actuators 0 to 6 are the finger joints in the bench order), so actuator 7 is a wrist command. That run is INVALID and is not used anywhere. Fix: fixture() now raises on any non-finite wrist or finger command (aborts, does not clamp). MUJOCO_LOG.TXT is not committed.
+
+0b. Seed none, raised release, 29.7 / 19.1 / 0.61 vs 43.9 / 17.4 / 0.37. The plain release was rerun with the current code (determinism_20261219/plain_repeat): it reproduces 29.71 / 19.12 / 0.61 exactly, so the release is deterministic. The difference is the top-drag approach, which moved the part 13.8 mm in x (origin 256.1 to 269.8 mm bench) and changed roll before the place_eval window. Single-run comparisons across tip-up modes are not evidence about the release.
+
+1. Lean localisation (logged phases, bench frame). The release_no_push logs contain only path_end (last path step, before opening) and final (after settle). The after-open and after-retract phases are not logged; they were not added this round.
+- seed none: path_end roll 5.3, pitch 4.0, yaw -1.5, origin (190.3, -12.3, -62.7) mm, angle to planned rest 6.7 deg. final roll 2.7, origin (256.1, -12.6, -60.0), setback 29.7, place_eval orientation 19.1 deg.
+- seed 3: path_end roll 5.8, origin (191.0, -11.8, -62.5), angle to planned rest 7.2 deg. final roll 6.8, origin (302.9, -12.9, -61.8), setback 75.9, orientation 22.6.
+- seed 4: path_end roll 3.1, origin (209.5, -14.6, -59.2), angle to planned rest 5.2 deg. final roll -2.8, origin (227.2, -13.1, -57.9), setback 2.2, orientation 15.0.
+- KEY: place_eval orientation is measured against the absolute roll-90 NOMINAL_QUAT. The planned -20 rest itself is 15.6 deg from NOMINAL_QUAT (the release-map quaternion is (0.6047, 0.7964, 0.0061, -0.0059)). The path-end poses are 19–22 deg from NOMINAL and 5–7 deg from the planned rest. So most of the 15–23 deg place_eval error is inherited from the planned rest orientation, with about 6 deg of tilt added in the sim. The lean is not created at release.
+
+2. Free settle (hand removed; freesettle_20261219/preopen_run). Pre-open poses from the three raised runs, dropped and settled for 3 s with hand contacts off:
+- seed none: inside false, setback -36.8, orientation 21.5, partner 1.36 mm, stable. Settles leaning.
+- seed 3: setback -36.2, orientation 22.0, partner 0.33 mm, stable. Settles leaning.
+- seed 4: setback -17.5, orientation 19.5, partner 6.28 mm, stable. Settles leaning.
+- So the pre-open pose is outside the both-pads basin: the lean is set before the opening step, not by the opening or the retract. The tilt built up along the path (about +5 deg roll) is the cause to check.
+
+3. Release-map perturbation map (freesettle_20261219/map_run), dropped from the planned -20 rest pose (hand removed; world quat and bench origin from release_map_rest_poses.json):
+- base (planned rest): setback -19.3 (outside by design: the -20 rest; the finish push moves it in), orientation 15.7, partner 30.65 (passes).
+- roll (deg): -8: partner 37.9, orient 11.3; -4: 35.6, 13.1; -2: 33.2, 14.4; -1: 31.9, 15.0; +1: 29.8 (fails), 16.1; +2: 28.8, 16.6; +4: 27.0, 17.8; +8: 2.2, 40.5.
+- y (mm): -4: 34.1; -2: 32.4; -1: 31.5; +1: 29.8 (fails); +2: 28.9; +4: 27.2.
+- depth (mm, x): setback moves 1:1 (-23.3 to -15.3), partner and orientation unchanged.
+- Tolerance region with partner >= 29.9 mm at the planned depth: roll from about -8 deg to +0.9 deg, y from -4 mm to +0.9 mm. Depth does not change partner clearance.
+- Pre-open roll of about +5 deg is outside this region, consistent with the free-settle leaning.
+- Orientation and partner pull in opposite directions in roll: the roll that makes partner clear (negative) moves orientation toward NOMINAL, while the planned rest keeps orientation about 15.7 deg.
+
+Correction to item 3 above (the tolerance statement is withdrawn). The perturbed drop starts overlapped the rack (start_min_part_rack_dist_mm from -0.9 to -7.7 mm for roll +1..+8 and y -1..-4 mm). The first map therefore mixed overlap artifacts into its results. free_settle.py now lifts any overlapping or touching start in z by the overlap plus 0.6 mm and records start_lift_mm. The lift did not clear all overlaps: after lifting, roll +1..+8 and y -1..-4 mm still read negative distances (map_run3). Only these cases have clean starts (no contact, or touching at 0): base, roll -8, -4, -2, -1 (clean after lift), depth variants (base), y +1, +2, +4 (clean after lift). On those clean starts: partner stays at or above 29.9 mm for the base and roll -1 to -8 (30.7 to 37.4 mm), and falls below for y +1 (29.8), +2 (28.9) and +4 (27.2). Depth changes setback only. The roll and negative-y cases with overlap remain unresolved and are not used for a tolerance claim. Map run: freesettle_20261219/map_run3.
+
+Map run 4 (freesettle_20261219/map_run4, supersedes map_run3). free_settle.py sets a local 1 mm contact margin (gap 0) on the part and rack geoms so the start gap is measured; this slightly changes the settle (base partner 30.42 vs 30.73 mm in map_run3). Starts still overlapping after the z lift (roll +1..+8, y -1..-4 mm; start_min_part_rack_dist_mm negative) are NOT usable for tolerance claims: a z lift does not clear side-wall overlaps. Clean starts only (start gap >= 0 after lift): base 30.42 mm partner, roll -8 37.8, -4 34.1, -2 32.9, -1 31.7 (all pass); y +1 29.5 (fails), +2 28.7, +4 26.9 (fail). Depth changes setback only. On clean starts the both-pads partner (>= 29.9 mm) holds at the planned pose and for negative roll; it fails at y >= +1 mm. Positive roll and negative y cannot be read from this map.
