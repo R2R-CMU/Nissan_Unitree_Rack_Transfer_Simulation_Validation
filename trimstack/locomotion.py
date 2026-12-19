@@ -197,7 +197,7 @@ class LocoSkill:
             p['I'] = float(np.clip(p['I'] + err * DT, -.5, .5))
             w = float(np.clip(TURN_KP * err + TURN_KI * p['I'], -TURN_WMAX, TURN_WMAX))
             if os.environ.get('NAV3_TURN_FIX') == '1' and 0. < abs(w) < TURN_MIN_W:
-                w = float(np.sign(w) * TURN_MIN_W)
+                w = float(np.sign(err) * TURN_MIN_W)
             return np.array([0., 0., w])
         if p['kind'] == 'walk_to':
             delta = p['goal'] - self.p
@@ -220,7 +220,9 @@ class LocoSkill:
             p['ref_yaw'], p['ref_t'] = float(self.yaw_u), float(self.t)
             return False
         err = p['target'] - self.yaw_u
-        return abs(err) < TURN_STALL_RAD and abs(err) >= YAW_TOL and self.t - p['ref_t'] >= TURN_STALL_S
+        # the stall clock also needs 1 s since the turn began, so a turn that is slow to start is not accepted unmoved
+        return (abs(err) < TURN_STALL_RAD and abs(err) >= YAW_TOL and self.t - p['ref_t'] >= TURN_STALL_S
+                and self.t - p['t0'] >= 1.0)
 
     def _timeout(self):
         """Watchdog scaled to the request: 2 s plus time at the characterized speed."""
