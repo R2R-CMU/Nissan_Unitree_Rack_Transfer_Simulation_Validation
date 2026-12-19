@@ -51,3 +51,9 @@ dialog .bar{position:sticky;top:-23px;padding:8px 0;background:white;z-index:2}
 @media(max-width:800px),(max-height:530px){body{height:auto;min-height:100dvh}main{display:flex;flex-direction:column}aside{min-height:540px}.stage{aspect-ratio:16/9}.mark{font-size:15px;gap:6px}nav{gap:5px;font-size:13px}.right{display:none}footer{flex-wrap:wrap}footer b{text-align:left}.bar button{padding:8px}.strip{gap:4px}.strip b{font-size:12px}.strip small{font-size:9px}}
 
 #approach{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}#approach input{accent-color:#006651;width:17px;height:17px;margin:0}
+.banner{display:grid;gap:4px;border-radius:10px;background:#fff5de;padding:10px 12px;font-size:13px;line-height:1.35;margin-top:10px}.banner small{color:#825009}
+.store{margin:0;font-size:13px;color:#825009;background:#fff5de;border-radius:8px;padding:8px 10px}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.phases li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr);gap:2px 12px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.phases li b{font-weight:600}.phases li .note{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.phases li.not b,.phases li.not span:nth-of-type(1){color:var(--muted)}

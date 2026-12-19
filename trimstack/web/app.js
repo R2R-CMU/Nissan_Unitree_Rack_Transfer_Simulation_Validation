@@ -14,18 +14,27 @@ function tab(){
  if(cat)select(slot)
 }
 window.addEventListener('hashchange',tab);tab()
+const transferSlots=()=>cat?.transfer?.slots||[]
 function select(id){
+ const transfer=kindChoice()==='transfer'
+ if(transfer&&!transferSlots().includes(id))id=transferSlots()[0]||id
  slot=id;$('source').value=id
  const order=cat.orders.find(o=>o.source===slot)
  put('family',labels[order.part]);put('route',slot+' → '+order.destination+' planned')
- for(const b of $('rack').children){b.classList.toggle('on',b.textContent===id);b.setAttribute('aria-pressed',b.textContent===id)}
- $('approach').hidden=id!=='S13'
- if(id!=='S13')$('walk').checked=false
- put('start',kindChoice().startsWith('unloaded')?'Start unloaded loop':$('walk').checked?'Walk to S13 and pick':'Test pickup from '+id)
+ for(const b of $('rack').children){b.classList.toggle('on',b.textContent===id);b.setAttribute('aria-pressed',b.textContent===id);b.disabled=transfer&&!transferSlots().includes(b.textContent)}
+ $('approach').hidden=id!=='S13'||transfer
+ if(id!=='S13'||transfer)$('walk').checked=false
+ put('start',transfer?'Start loaded transfer (development)':kindChoice().startsWith('unloaded')?'Start unloaded loop':$('walk').checked?'Walk to S13 and pick':'Test pickup from '+id)
 }
 function makeCatalog(){
  $('archive').href=cat.archive;$('review').href=cat.review
  put('revision','Unitree G1 / Right Dex3-1     •     '+cat.revision)
+ const tr=cat.transfer
+ if(tr){
+  put('transfertext',tr.banner+' '+tr.summary_text+(tr.available?'':' Not available on this station: '+tr.message+'.'))
+  const radio=document.querySelector('input[name=kind][value=transfer]');radio.disabled=!tr.available
+  if(!tr.available)radio.closest('label').title=tr.message
+ }
  for(const o of cat.orders){
   const b=el('button',o.source,{part1:'short',part2:'long',part3:'pillar'}[o.part])
   b.onclick=()=>select(o.source);$('rack').append(b);$('source').add(new Option(o.source,o.source))
@@ -53,7 +62,7 @@ function controls(){
  $('start').hidden=busy;$('start').disabled=pending||!connected
  $('pause').hidden=$('stop').hidden=!busy||trial?.cfg?.mode==='unloaded'
  $('stop').disabled=$('pause').disabled=pending||!connected||chosen!==active
- $('approach').hidden=busy||slot!=='S13'||kindChoice().startsWith('unloaded')
+ $('approach').hidden=busy||slot!=='S13'||kindChoice().startsWith('unloaded')||kindChoice()==='transfer'
  $('pause').textContent=trial?.trial?.state==='paused'?'Resume':'Pause'
 }
 async function command(action){
@@ -62,16 +71,16 @@ async function command(action){
  pending=true;controls()
  try{
  const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify(Object.assign({action,id:active,slot,camera:cam,walk:$('walk').checked,backend:dev?$('backend').value:'native',seed:dev?Number($('seed').value):0},kindChoice()==='unloaded'?{mode:'unloaded',loop_profile:'standard'}:kindChoice()==='unloaded_v2'?{mode:'unloaded',loop_profile:'tagboard_v2'}:{}))})
+  body:JSON.stringify(Object.assign({action,id:active,slot,camera:cam,walk:kindChoice()==='pickup'&&$('walk').checked,backend:dev&&kindChoice()!=='transfer'?$('backend').value:'native',seed:dev?Number($('seed').value):0},kindChoice()==='unloaded'?{mode:'unloaded',loop_profile:'standard'}:kindChoice()==='unloaded_v2'?{mode:'unloaded',loop_profile:'tagboard_v2'}:kindChoice()==='transfer'?{mode:'transfer'}:{}))})
  const data=await response.json()
  if(!response.ok)throw Error(data.error||'Command rejected')
  active=data.active
- if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);if(kindChoice().startsWith('unloaded'))notice('Simulation','Starting unloaded loop','Physical simulation only. No part is handled.',true);else notice('Simulation','Loading the full rack',$('walk').checked?'SONIC will approach the rack.':'The robot starts at the selected slot.',true)}
+ if(action==='start'){chosen=active;trial=null;clearMedia('Preparing simulation');put('title','Starting '+slot);if(kindChoice().startsWith('unloaded'))notice('Simulation','Starting unloaded loop','Physical simulation only. No part is handled.',true);else if(kindChoice()==='transfer')notice('Simulation','Starting loaded transfer to D01',cat.transfer.banner,true);else notice('Simulation','Loading the full rack',$('walk').checked?'SONIC will approach the rack.':'The robot starts at the selected slot.',true)}
  }catch(e){modal('Command rejected');$('details').append(el('p',e.message))}
  finally{pending=false;controls()}
 }
 $('walk').onchange=()=>select(slot)
-document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=()=>{const loop=kindChoice().startsWith('unloaded');$('loopnote').hidden=kindChoice()!=='unloaded';$('loopnote2').hidden=kindChoice()!=='unloaded_v2';$('source').disabled=loop;select(slot)})
+document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=()=>{const loop=kindChoice().startsWith('unloaded');$('loopnote').hidden=kindChoice()!=='unloaded';$('loopnote2').hidden=kindChoice()!=='unloaded_v2';$('transferbanner').hidden=kindChoice()!=='transfer';$('source').disabled=loop;select(slot)})
 $('start').onclick=()=>command('start')
 $('pause').onclick=()=>command(trial?.trial?.state==='paused'?'run':'pause')
 $('stop').onclick=()=>command('stop')
@@ -120,6 +129,7 @@ function updateLoop(s,cfg){
 function update(){
  const s=trial.trial, a=s.audit||{}, order=s.order||{}, cfg=trial.cfg
  if(cfg.mode==='unloaded')return updateLoop(s,cfg)
+ if(cfg.mode==='transfer'||cfg.transfer==='D01')return updateTransfer(trial)
  const running=['starting','running','paused'].includes(s.state)
  put('title',[order.source,labels[order.part],stamp(s.start)].filter(Boolean).join(' / ')||chosen)
  put('mode',(running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial')+'   /   '+(cfg.stock?'Full rack':'Isolated part'))
@@ -144,6 +154,31 @@ function update(){
  else notice('Pickup incomplete',nice(s.reason||'Review this pickup'),'Inspect the recording. The robot did not start carrying the part.')
  controls();showMedia()
 }
+function renderPhases(tf){
+ // Controller claims and engine truth are separate rows or lines. Phases not reached say so.
+ const list=$('phases');list.replaceChildren();list.hidden=!(tf.phases||[]).length
+ for(const p of tf.phases||[]){
+  const item=el('li','',p.status==='reached'?'reached':'not');item.append(el('b',p.label),el('span',p.status),el('span',p.detail||'','note'))
+  if(p.evaluation)item.append(el('span','Engine truth (evaluation, not a controller claim): '+p.evaluation,'note'))
+  list.append(item)
+ }
+}
+function updateTransfer(data){
+ const s=data.trial, a=s.audit||{}, order=s.order||{}, tf=data.transfer||{}, running=['starting','running','paused'].includes(s.state)
+ put('title',['Loaded transfer to D01',order.source,stamp(s.start)].filter(Boolean).join(' / '))
+ put('mode',(running?'Simulation in progress':'Ended')+'   /   development; gates pending')
+ put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
+ const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
+ put('pull',mm(a.withdraw_mm??a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
+ put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
+ $('storenote').hidden=data.store!=='development'
+ put('storenote','Development store, read only. Still frames only: this run has no recording.')
+ renderPhases(tf)
+ if(running)notice('Simulation','Loaded transfer running',cat.transfer.banner,true)
+ else if(tf.state==='error')notice('Run error',s.reason||'Unknown error','Not a transfer outcome. Development; gates pending.')
+ else notice(nice(tf.kind||'run ended'),s.reason||tf.reason||'No reason logged',tf.last_reached?'Last reached phase: '+tf.last_reached+'. Development; gates pending.':'No phase was reached. Development; gates pending.')
+ controls();showMedia()
+}
 function modal(title){put('popup',title);$('details').replaceChildren();panel.showModal()}
 $('close').onclick=()=>panel.close()
 $('history').onclick=async()=>{
@@ -156,7 +191,7 @@ $('history').onclick=async()=>{
   const name=x.slot+' / '+stamp(x.start)
   if(![name,x.id,x.reason,x.backend].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
   const row=el('button','','row');row.title=x.reason||x.status
-  row.append(el('b',name),el('span',x.id),el('span',(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':nice(x.status)))
+  row.append(el('b',name),el('span',x.id),el('span',(x.store==='development'?'Development store / ':'')+(x.mode==='transfer'?'Loaded transfer / ':'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
   row.onclick=()=>{chosen=x.id;clearMedia('Loading trial');trial=null;panel.close();refresh()}
   area.append(row)
  }
@@ -173,7 +208,7 @@ $('more').onclick=()=>{
 }
 $('kpi').onclick=async()=>{
  modal('Nissan KPI v2')
- $('details').append(el('p','No reviewed transfer attempts. These engineering runs end at the source rack.'),
+ $('details').append(el('p','No reviewed transfer attempts. Pickup tests end at the source rack. Loaded transfer runs are development runs and are not scored.'),
  stat('Lost parts','At most 5 per 100 attempts'),stat('Misplaced parts','At most 5 per 100 attempts'),
  stat('Median successful cycle, including return','At most 171.4 s'),
  stat('Extra demonstrations at 90% success','At most 20% of the VLA count'),
@@ -197,7 +232,7 @@ async function refresh(){
   if(!cat){
    const query=new URLSearchParams(location.search)
    cat=await get('/catalog');if(Object.hasOwn(cat.cameras,query.get('view')))cam=query.get('view');makeCatalog()
-   chosen=cat.active||cat.runs.find(r=>r.id===query.get('run'))?.id||cat.runs.find(r=>r.videos)?.id||cat.runs[0]?.id||''
+   chosen=cat.active||cat.runs.find(r=>r.id===query.get('run'))?.id||cat.runs.find(r=>r.store!=='development'&&r.videos)?.id||cat.runs.find(r=>r.store!=='development')?.id||''
   }
   const id=chosen
   const data=await get('/state?id='+encodeURIComponent(id))

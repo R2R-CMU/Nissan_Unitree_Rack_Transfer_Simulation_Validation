@@ -4,8 +4,10 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 from datetime import datetime,timezone
-from .job import ROOT,STORE,read,save,utc,Inventory,verify,revision
+from .job import ROOT,STORE,read,save,utc,Inventory,verify,revision,sha
 from .replay import CAMERAS
+from .inhand_calibration import check_calibration
+from . import transfer_view as tv
 
 WEB=Path(__file__).with_name('web')
 LOCK=threading.Lock()
@@ -13,36 +15,77 @@ ACTIVE=None
 CATALOG=[]
 ORDER=Inventory()
 VALIDATED_SLOTS={'S%d'%i for i in range(13,25)}  # gate-1 confirmatory slots (S13-S24)
+TRANSFER_SLOTS=tv.transfer_slots(ORDER)  # part1 sources that resolve to D01 (derived from the Inventory)
+TRANSFER_DIR=Path(__file__).resolve().parents[1]  # working directory of the transfer child (contains the trimstack package)
+# Read-only run stores (development). Colon-separated directories; never written by the station.
+EXTRA=[Path(p).resolve() for p in os.environ.get('TRIM_EXTRA_RUNS','').split(os.pathsep) if p.strip()]
+DEV_LIMIT=40                                  # newest development transfer runs listed in history
+DEV_CACHE={'t':-1e9,'items':[]}
+SUMMARY_CACHE={'t':-1e9,'value':None}
 REV=revision()[:8]
 ID=re.compile('[a-zA-Z0-9_-]{1,65}')
 def valid(name):
     if not isinstance(name,str) or not ID.fullmatch(name):raise ValueError('Invalid run ID')
     return STORE/name
 
+def locate(name):
+    """Run folder and its store. The primary store wins; development stores are read only."""
+    if not isinstance(name,str) or not ID.fullmatch(name):raise ValueError('Invalid run ID')
+    if (STORE/name/'state.json').is_file():return STORE/name,'station'
+    for root in EXTRA:
+        if (root/name/'state.json').is_file():return root/name,'development'
+    return None,None
+
 def optional(path):
     return read(path) if path.is_file() else {}
+
+def row(f,store):
+    s=read(f/'state.json');cfg=optional(f/'config.json')
+    return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
+        status=s['state'],backend=cfg.get('backend','native'),videos=(f/'movies.json').exists(),
+        stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
+        store=store,mode='transfer' if tv.is_transfer(cfg) else cfg.get('mode','pickup'))
+
+def development_runs():
+    """Newest loaded transfer runs in the development stores, cached for 30 s. Unreadable folders are skipped."""
+    if EXTRA and time.monotonic()-DEV_CACHE['t']>30:
+        items=[]
+        for root in EXTRA:
+            for p in root.glob('*/config.json'):
+                try:
+                    if not tv.is_transfer(read(p)) or not ID.fullmatch(p.parent.name) or not (p.parent/'state.json').is_file():continue
+                    items.append(row(p.parent,'development'))
+                except (OSError,ValueError,KeyError,TypeError):continue
+        DEV_CACHE.update(t=time.monotonic(),items=sorted(items,key=lambda r:r['start'],reverse=True)[:DEV_LIMIT])
+    return DEV_CACHE['items']
+
+def development_summary():
+    if SUMMARY_CACHE['value'] is None or time.monotonic()-SUMMARY_CACHE['t']>60:
+        folders=[p.parent for root in EXTRA for p in root.glob('*/config.json')]
+        SUMMARY_CACHE.update(t=time.monotonic(),value=tv.summary(folders))
+    return SUMMARY_CACHE['value']
 
 def index():
     global CATALOG
     items=[]
     for p in STORE.glob('*/state.json'):
         if not ID.fullmatch(p.parent.name):continue
-        s=read(p);cfg=optional(p.parent/'config.json')
-        items.append(dict(id=p.parent.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
-            status=s['state'],backend=cfg.get('backend','native'),videos=(p.parent/'movies.json').exists(),
-            stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0)))
-    CATALOG=sorted(items,key=lambda row:row['start'],reverse=True)
+        try:items.append(row(p.parent,'station'))
+        except (OSError,ValueError,KeyError,TypeError):continue
+    listed={r['id'] for r in items}
+    # Primary runs first so the landing run is always a station run; development runs follow, tagged.
+    CATALOG=sorted(items,key=lambda r:r['start'],reverse=True)+[r for r in development_runs() if r['id'] not in listed]
 
 def write_control(f,value,filename='command'):
     temp=f/(filename+'.new')
     temp.write_text(value)
     temp.replace(f/filename)
 
-def worker(f,args):
+def worker(f,args,env=None,cwd=None):
     global ACTIVE
     try:
         with (f/'station.log').open('ab') as log:
-            rc=subprocess.call([sys.executable,'-B','-m','trimstack.runner',f.name],stdout=log,stderr=log)
+            rc=subprocess.call([sys.executable,'-B','-m','trimstack.runner',f.name],stdout=log,stderr=log,env=env,cwd=cwd)
         if rc:raise RuntimeError('Simulation stopped unexpectedly. See station log.')
     except Exception as exc:
         s=optional(f/'state.json')
@@ -108,12 +151,58 @@ def start_unloaded(data):
     index()
     return {'active':ACTIVE}
 
+def transfer_calibration():
+    """Stable copy of the per-shift calibration, named by env (never in the repo). Refused unless it passes its QA."""
+    p=os.environ.get('TRIM_TRANSFER_CALIBRATION','')
+    if not p:raise ValueError('Loaded transfer is not configured on this station')
+    path=Path(p)
+    if not path.is_file():raise ValueError('Transfer calibration file is missing')
+    return check_calibration(read(path)),sha(path)
+
+def transfer_info():
+    try:
+        transfer_calibration();ok,message=True,'Ready'
+    except (ValueError,OSError) as exc:ok,message=False,str(exc)
+    summary=development_summary()
+    return dict(label=tv.LABEL,available=ok,message=message,banner=tv.BANNER,slots=TRANSFER_SLOTS,
+        summary=summary,summary_text=tv.summary_text(summary))
+
+def start_transfer(data):
+    global ACTIVE
+    if ACTIVE:raise ValueError('Another trial is running')
+    if shutil.disk_usage(STORE).free<10*1024**3:raise ValueError('Free disk space is low. Archive completed runs first.')
+    slot=data.get('slot','')
+    if slot not in TRANSFER_SLOTS:raise ValueError('Loaded transfer is available on '+', '.join(TRANSFER_SLOTS)+' only')
+    if data.get('backend','native')!='native':raise ValueError('Loaded transfer runs on MuJoCo CPU only')
+    if data.get('walk') is True:raise ValueError('Loaded transfer has no walking approach')
+    seed=int(data.get('seed',0))
+    if not 0<=seed<10000000:raise ValueError('Choose a seed from 0 to 9999999')
+    camera=data.get('camera','overview')
+    if camera not in CAMERAS:raise ValueError('Unknown camera')
+    calibration,cal_sha=transfer_calibration()
+    order=ORDER.next(slot)
+    if order['destination']!=tv.DEST:raise ValueError('Loaded transfer needs destination '+tv.DEST)
+    name=datetime.now(timezone.utc).strftime('cell-%Y%m%dT%H%M%S-')+uuid.uuid4().hex[:6]
+    f=valid(name);f.mkdir()
+    save(f/'state.json',dict(id=name,state='starting',start=utc(),order=order,phase='Loading workcell',seconds=0.,backend='native'))
+    save(f/'inhand_calibration.json',calibration)
+    args=dict(tv.transfer_config(slot,seed),port=PORT,mode='transfer',label=tv.LABEL,calibration_sha=cal_sha,knobs=dict(tv.KNOBS))
+    save(f/'config.json',args)
+    write_control(f,camera,'camera')
+    ACTIVE=name
+    env=tv.transfer_env(os.environ,f/'dest_log.json')
+    threading.Thread(target=worker,args=(f,args,env,str(TRANSFER_DIR)),daemon=True).start()
+    index()
+    return {'active':ACTIVE}
+
 def action(data):
     global ACTIVE
     with LOCK:
         act=data['action']
         if act=='start' and data.get('mode')=='unloaded':
             return start_unloaded(data)
+        if act=='start' and data.get('mode')=='transfer':
+            return start_transfer(data)
         if act=='start':
             if ACTIVE:raise ValueError('Another trial is running')
             if shutil.disk_usage(STORE).free<10*1024**3:raise ValueError('Free disk space is low. Archive completed runs first.')
@@ -231,19 +320,24 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/catalog':
             index()
             return self.json(dict(runs=CATALOG,active=ACTIVE,cameras=CAMERAS,revision=REV,
-                orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive='/whole-body-old',review=self.server.review))
+                orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive='/whole-body-old',review=self.server.review,
+                transfer=transfer_info()))
         if path in ('/state','/api/whole-body'):
             name=parse_qs(url.query).get('id',[None])[0] or ACTIVE or (CATALOG[0]['id'] if CATALOG else '')
             if not name:return self.json({'active':ACTIVE})
             if not ID.fullmatch(name):return self.send_error(404)
-            f=valid(name)
-            if not (f/'state.json').is_file():return self.send_error(404)
-            return self.json(dict(active=ACTIVE,trial=read(f/'state.json'),cfg=optional(f/'config.json'),
-                        movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists()))
+            f,store=locate(name)
+            if f is None:return self.send_error(404)
+            cfg=optional(f/'config.json')
+            payload=dict(active=ACTIVE,trial=read(f/'state.json'),cfg=cfg,store=store,
+                        movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists())
+            if tv.is_transfer(cfg):payload['transfer']=tv.phases(f)
+            return self.json(payload)
         m=re.fullmatch(r'/media/([a-zA-Z0-9_-]{1,65})/([a-z_0-9]+)\.(mp4|jpg|png)',path)
         if m:
             key,cam,ext=m.groups()
-            folder=valid(key)
+            folder,_=locate(key)
+            if folder is None:return self.send_error(404)
             if ext=='png' and cam=='blender':return self.file(folder/'blender.png')
             if cam not in CAMERAS:return self.send_error(404)
             if ext=='mp4':return self.file(folder/'movies'/(cam+'.mp4'))
