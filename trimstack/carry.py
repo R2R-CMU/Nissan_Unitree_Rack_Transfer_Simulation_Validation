@@ -12,6 +12,7 @@ Inputs: joint encoders, joint rates, pelvis gyro and accelerometer, head depth (
 navigation resolution), and the design data. Never simulator truth.
 """
 import json
+import math
 import os
 
 import mujoco as mj
@@ -223,7 +224,18 @@ class TransferMission(NavMission):
         self.dest.PULSE_MAX = int(os.environ.get('TRIM_DEST_PULSE_MAX', '10')) if self.dest.PULSE else 10
         self.dest.LAT_MIN = min(float(os.environ.get('TRIM_DEST_LAT_MIN', '0')), self.dest.LAT_CLIP)   # floor never above the clip
         self.dest.window = (float(os.environ.get('TRIM_DEST_WINDOW_Y', '0.03')), float(os.environ.get('TRIM_DEST_WINDOW_YAW', '0.0524')))
+        if DOCK_ACCEPT_TIGHT:
+            # Tight policy acceptance (experiment, default off): lateral 2 cm, yaw 1.5 deg, range 2 cm (same bounds as the placement gate).
+            self.dest.window = (TIGHT_LAT_M, math.radians(TIGHT_YAW_DEG))
+            self.dest.range_tol = TIGHT_RANGE_M
+            self.dest.retry_ex_m, self.dest.retry_yaw_rad = 0.015, 0.02   # retry servo follows the tight window
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
+        if DOCK_REAPPROACH:
+            # Lateral re-approach (TRIM_DOCK_REAPPROACH, experiment, default off): the measured miss is lateral walk drift that
+            # the close-range servo does not realise (NOTES, dock error source). Use the turn-walk-turn lateral correction on
+            # the retry path, at most 2 attempts. Trigger is the lateral error above TWF_MIN_M (3 cm), from policy estimates only.
+            self.dest.TWF = True
+            self.dest.MAX_RETRIES = 2
         return ev
 
     def _dest_done(self, joints):
@@ -253,6 +265,11 @@ if DOCK_SELECTION not in (None, '4l'):
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
+# Tight dock acceptance (TRIM_DOCK_ACCEPT_TIGHT=1, experiment, default off): the navigation window and the placement gate
+# both use lateral 2 cm, yaw 1.5 deg, range error 2 cm (rack-front fit, policy estimates only).
+DOCK_ACCEPT_TIGHT = os.environ.get('TRIM_DOCK_ACCEPT_TIGHT', '0') == '1'
+TIGHT_LAT_M, TIGHT_YAW_DEG, TIGHT_RANGE_M = 0.02, 1.5, 0.02
+DOCK_REAPPROACH = os.environ.get('TRIM_DOCK_REAPPROACH', '0') == '1'   # lateral re-approach on the dock retry path (default off)
 # In-hand drift experiments (default off, unchanged when unset). TRIM_CARRY_SQUEEZE=s overdrives the finger targets
 # past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
@@ -636,6 +653,16 @@ class Carry:
         order_dest = self.order.get('destination')
         if order_dest is not None and order_dest != getattr(self.nav, 'dest_slot', None):
             return reject('destination mismatch: order %s, navigation %s' % (order_dest, getattr(self.nav, 'dest_slot', None)))
+        if DOCK_ACCEPT_TIGHT:
+            # Explicit tight acceptance (TRIM_DOCK_ACCEPT_TIGHT): the rack-front fit at the dock, not the navigation window.
+            lat_err = abs(float(dest.goal[1]) - float(dest.y))
+            rng_err = abs(float(dest.range) + float(dest.goal[0]))
+            # Same yaw the window gate used (gyro-integrated dest quaternion + bias); missing fails closed.
+            gy = getattr(dest, 'gate_yaw', None)
+            yaw_err = math.degrees(abs(float(gy))) if gy is not None else float('inf')
+            if lat_err > TIGHT_LAT_M or rng_err > TIGHT_RANGE_M or yaw_err > TIGHT_YAW_DEG:
+                return reject('dock acceptance tight: lateral %.1f mm (limit %.0f), range %.1f mm (limit %.0f), yaw %.2f deg (limit %.1f)'
+                              % (lat_err * 1e3, TIGHT_LAT_M * 1e3, rng_err * 1e3, TIGHT_RANGE_M * 1e3, yaw_err, TIGHT_YAW_DEG))
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
             self.place_wait += 1
@@ -777,7 +804,9 @@ class Carry:
                                   round(float(dest.y), 4), bool(dest.acquired), round(float(self.nav.skill.p[0]), 4),
                                   round(float(self.nav.skill.p[1]), 4), dest.info.get('dest_fit'),
                                   getattr(dest, 'reason', None), round(float(getattr(self.nav.skill, 'yaw_u', 0.)), 4),
-                                  round(float(dest.bias), 5)])   # 11th field: rack-front fit heading (evaluation log; the accepted fit's bias)
+                                  round(float(dest.bias), 5),   # 11th field: rack-front fit heading (evaluation log; the accepted fit's bias)
+                                  None if getattr(dest, 'gate_yaw', None) is None else round(float(dest.gate_yaw), 5),   # 12th: window-gate yaw (None before the first walk tick)
+                                  round(float(getattr(self.nav.skill, 'heading', 0.)), 5)])  # 13th: skill heading (frozen at approach start if not updated)
             if int(round(obs.t * 1000)) % 5000 == 0 and os.environ.get('TRIM_DEST_LOG'):
                 # Periodic flush (logging only, TRIM_DEST_LOG set): a run cut by the trial clock still leaves its approach log.
                 with open(os.environ['TRIM_DEST_LOG'], 'w') as f:

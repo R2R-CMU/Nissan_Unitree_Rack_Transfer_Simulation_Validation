@@ -336,6 +336,9 @@ class DestApproach(Approach):
     twf = None
     twf_retry = None
     window = None               # (lateral_m, yaw_rad) gate before the corridor check, or None (navigation default)
+    range_tol = 0.05            # range bound of the window gate (m); TRIM_DOCK_ACCEPT_TIGHT sets 0.02
+    retry_ex_m = .03            # retry servo: forward and done bound on the range error (m); tight acceptance sets 0.015
+    retry_yaw_rad = .04         # retry servo: yaw correction threshold (rad); tight acceptance sets 0.02
     MAX_RETRIES = 0
     RETRY_TIMEOUT_S = 4.0
     retry_stage = False
@@ -347,20 +350,20 @@ class DestApproach(Approach):
         lat, yaw_tol = self.window
         fresh = self.t - self.last_seen <= .3
         ex = float(self.range + self.goal[0])
-        return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and abs(ex) <= 0.05
+        return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and abs(ex) <= self.range_tol
 
     def _retry_twist(self, yaw):
         """Corrective micro-approach: forward if the visual range is too long, lateral servo on the visual y."""
         ex = float(self.range + self.goal[0])
         ey = float(self.goal[1] - self.y)
-        vx = float(np.clip(.6 * ex, 0., .15)) if ex > .03 else 0.
-        if self.FWD_MIN > 0 and ex > .03:
+        vx = float(np.clip(.6 * ex, 0., .15)) if ex > self.retry_ex_m else 0.
+        if self.FWD_MIN > 0 and ex > self.retry_ex_m:
             vx = max(vx, min(self.FWD_MIN, .15))     # test knob (capped at the servo's own 0.15 m/s) (TRIM_DEST_FWD_MIN, default 0): SONIC does not realize forward commands below about 0.15
         vy = float(np.clip(self.LAT_GAIN * ey, -self.LAT_CLIP, self.LAT_CLIP))
         if self.LAT_MIN and abs(ey) > (self.window[0] if self.window else 0.) and abs(vy) < self.LAT_MIN:
             vy = float(np.sign(ey) * self.LAT_MIN)     # experiment (TRIM_DEST_LAT_MIN, default 0): floor the retry lateral speed
-        wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > .04 else 0.
-        done = (ex <= .03 and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
+        wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > self.retry_yaw_rad else 0.
+        done = (ex <= self.retry_ex_m and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
 
     def _can_retry(self):
@@ -376,7 +379,7 @@ class DestApproach(Approach):
         if self.window is None:
             return np.zeros(3), True
         wy, wyaw = self.window
-        if ex <= .03 and abs(ey) <= wy and abs(yaw) <= wyaw:
+        if ex <= self.retry_ex_m and abs(ey) <= wy and abs(yaw) <= wyaw:
             self.pulse = None
             return np.zeros(3), True
         if self.t - self.retry_t0 > self.PULSE_TIMEOUT_S:
@@ -392,7 +395,7 @@ class DestApproach(Approach):
         if abs(yaw) > wyaw:
             dur = max(abs(yaw) / self.PULSE_YREAL - self.PULSE_LEAD_S, .05)
             twist = np.array([0., 0., -float(np.sign(yaw)) * self.PULSE_YAW])
-        elif ex > .03:
+        elif ex > self.retry_ex_m:
             dur = max(ex / self.PULSE_VREAL - self.PULSE_LEAD_S, .05)
             twist = np.array([self.PULSE_V * np.cos(yaw), -self.PULSE_V * np.sin(yaw), 0.])
         else:
@@ -409,7 +412,7 @@ class DestApproach(Approach):
         if self.window is None:
             return np.zeros(3), True
         wy, wyaw = self.window
-        if ex <= .03 and abs(ey) <= wy and abs(yaw) <= wyaw:
+        if ex <= self.retry_ex_m and abs(ey) <= wy and abs(yaw) <= wyaw:
             self.pp = None
             return np.zeros(3), True
         if self.t - self.retry_t0 > self.PULSE_TIMEOUT_S:
@@ -530,6 +533,7 @@ class DestApproach(Approach):
         d, job = self.d, self.job
         R = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(R[1, 0], R[0, 0]) + self.bias
+        self.gate_yaw = float(yaw)   # logging only: the yaw the window gate and the settle use this tick (dest log field 12)
         twist = np.zeros(3)
         clock_out = self.PULSE and self.retry_stage and self.t - self.retry_t0 > self.PULSE_TIMEOUT_S
         if self.retry_stage and not clock_out and self._twf_active(yaw):
