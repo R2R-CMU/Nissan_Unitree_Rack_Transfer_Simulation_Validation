@@ -64,9 +64,12 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
-BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .20     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
-BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .04, .08
-BRAKE_HOLD_T0_S, BRAKE_HOLD_T1_S = .5, 2.0       # hold only after the coast (about 0.5 s) and before the 2.5 s settle limit
+BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .075, .20    # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m, = corridor xy tol) and hold speed (m/s, the gait stalls below ~0.15)
+BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .075, .16   # deadbands = corridor tolerances (xy .075, yaw .16): a passing robot is not moved
+BRAKE_HOLD_T0_S, BRAKE_HOLD_T1_S = .5, 1.4       # hold only after the coast (about 0.5 s) and before the 1.45 s settle check
+# Visual age gate: depth frames arrive every 0.1 s (trace last_seen steps 0.10 s) and --sensor-latency adds one frame,
+# so a fresh frame can be up to 0.2 s old.
+BRAKE_HOLD_STALE_S = .2
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
@@ -212,7 +215,7 @@ def _brake_hold_twist(app, yaw):
     check uses (visual range, lateral y, yaw). Zero inside a deadband, so a settled robot is not disturbed."""
     if os.environ.get('NAV3_BRAKE_HOLD') != '1' or app.nom is not None or app.stage != 'SONIC brake and settle':
         return np.zeros(3)
-    if app.t - app.last_seen > .1:               # stale visual estimate: do not act on it
+    if app.t - app.last_seen > BRAKE_HOLD_STALE_S:   # stale visual estimate: do not act on it
         return np.zeros(3)
     if not (BRAKE_HOLD_T0_S <= app.t - app.halt <= BRAKE_HOLD_T1_S):   # after the coast, before the settle window ends
         return np.zeros(3)
@@ -1168,6 +1171,7 @@ class Mission:
             status['event'] = self._event('failed start check (limit)')
             return
         self.plan = []
+        turned_back = False
         self.check_corrections += 1
         if abs(dx) > .075 or abs(dy) > .075:
             c, sn = np.cos(-(psi + bias)), np.sin(-(psi + bias))   # rack-frame offset -> body frame
@@ -1181,18 +1185,22 @@ class Mission:
                 vx, vy = (c * dx - sn * dy), (sn * dx + c * dy)     # body-frame offset to the start pose
                 n = float(np.hypot(vx, vy))
                 if vx < -.02:
-                    self.plan.append(('step_back_odo', float(min(START_CORR_STEP_M, -vx))))
+                    # a back step below ~0.05 m stops almost at once (walk stop lead), so request at least 0.05 m
+                    self.plan.append(('step_back_odo', float(min(START_CORR_STEP_M, max(-vx, .05)))))
                 elif n > .02:
                     heading = float(psi + np.arctan2(vy, vx))         # odometry-frame heading of the step
                     self.plan.append(('turn_fix_abs', heading))        # skipped inside .02 rad
                     self.plan.append(('walk_hold', float(min(START_CORR_STEP_M, n)), heading, START_CORR_SPEED))
+                    # always turn back to the rack yaw after the lateral step (review bug 1), not only when yaw is over CHECK_YAW_M
+                    self.plan.append(('turn_fix_abs', yaw_at_check - (psi + bias)))
+                    turned_back = True
                 self.act = None
             else:
                 self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
                 self.act = ('walk_to',)
         else:
             self.act = None
-        if abs(yaw_abs) > CHECK_YAW_M:
+        if abs(yaw_abs) > CHECK_YAW_M and not (os.environ.get('NAV3_START_CORR') == '1' and turned_back):
             self.plan.append(('turn_fix_abs', yaw_at_check - (psi + bias)))
         self.plan.append(('check', ))               # visual re-check after the correction (closed loop, max 2 corrections)
         self.results.append(dict(kind='start_check', ok=True, reason='visual', x_est=x_est, y_est=y_est,
