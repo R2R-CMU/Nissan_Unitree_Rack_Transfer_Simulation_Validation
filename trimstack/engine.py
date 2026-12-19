@@ -168,9 +168,13 @@ def simulate(folder,config,live=False):
     selection=config.get('inhand_select')
     if selection not in (None,'4l'):raise ValueError('Unknown in-hand selection')
     if selection and not wrist:raise ValueError('inhand_select needs inhand_wrist')
-    vroot=build_wrist_root(folder/'wrist_root') if wrist else ROOT
+    # Dock wrist estimate (flag inhand_dock, opt-in, transfer only): one wrist-camera frame after the dock state,
+    # with the same run-local wrist root and calibration check as the wrist path. Head depth and the carry are unchanged.
+    dock_wrist=bool(config.get('inhand_dock',False))
+    check_dock_flag(config,transfer,wrist)
+    vroot=build_wrist_root(folder/'wrist_root') if (wrist or dock_wrist) else ROOT
     calibration=None
-    if wrist:
+    if wrist or dock_wrist:
         cal=load_calibration(folder/'inhand_calibration.json')
         if cal['record']['wrist_approach_sha']!=sha(vroot/'approach.xml'):raise ValueError('Calibration is for another wrist model')
         calibration=dict(X=cal['X'],cov=cal['cov'])  # the policy receives the estimator inputs only
@@ -240,7 +244,7 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(vroot,design.name,all_racks=bool(transfer))
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection,transfer))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if wrist else None,wrist,selection,transfer,dict(calibration=calibration) if dock_wrist else None))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -254,6 +258,7 @@ def simulate(folder,config,live=False):
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
     hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
+    dock_rng=np.random.default_rng(90011+seed);dock_wrist_pending=False;dock_pending=None;dock_record=None
     if in_hand_hold and not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
@@ -334,8 +339,17 @@ def simulate(folder,config,live=False):
                 if frame_s is not None:
                     ticks.append(k);captured.append(frame_s)
                 tactile,tact_bias=tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)
+                wrist_kw={}
+                if dock_wrist and dock_wrist_pending:
+                    # One wrist frame, one tick after 'Destination dock ready'. Evaluator truth is read at this instant.
+                    wd,wfs=capture_depth(renderer,d,'wrist_cam')
+                    wd=hold_noise(wd,dock_rng)
+                    w=d.xmat[hand].reshape(3,3)
+                    dock_pending=dict(k=k,truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
+                    np.savez(folder/'dock_wrist.npz',depth=wd,frame_s=wfs)   # evaluator record of the frame the policy saw
+                    wrist_kw=dict(wrist_depth=wd,wrist_frame_s=wfs);dock_wrist_pending=False
                 sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile)
+                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile,**wrist_kw)
                 validate(sample)
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
@@ -346,6 +360,12 @@ def simulate(folder,config,live=False):
                 if packet is not None and packet.get('recapture_request') and recapture_at is None:
                     recapture_at=k+1
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,'recapture_request']),file=log)
+                if dock_wrist and packet is not None and isinstance(packet.get('carry'),dict) and packet['carry'].get('event')=='Destination dock ready':
+                    dock_wrist_pending=True
+                if dock_wrist and packet is not None and 'dock_in_hand' in packet and dock_pending is not None:
+                    # Evaluator-only: the policy's dock estimate against the truth captured at the same frame.
+                    est=packet['dock_in_hand'];dock_record=dict(k=dock_pending['k'],t=dock_pending['t'],in_hand=est,err=hold_error(est,dock_pending))
+                    save(folder/'inhand_dock.json',dock_record);dock_pending=None
                 if packet is not None and 'dock' in packet:
                     s.update(packet)
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
@@ -520,6 +540,12 @@ def simulate(folder,config,live=False):
     save(folder/'state.json',s)
     print(folder.name,json.dumps(outcome),flush=True)
 
+def check_dock_flag(config,transfer,wrist):
+    """inhand_dock (opt-in) is allowed only on a transfer run with full stock and depth, and no hold-frame or wrist option."""
+    if not config.get('inhand_dock',False):return
+    if not transfer or wrist or 'in_hand_cam' in config or config.get('inhand_wrist') or not config.get('stock') or not config.get('depth'):
+        raise ValueError('inhand_dock needs transfer with full stock and depth, and no in-hand hold or wrist option')
+
 def run(folder,config,live=False):
     check_forced_candidate(config,live,STORE)
     folder.mkdir(parents=True,exist_ok=True)
@@ -554,6 +580,7 @@ if __name__=='__main__':
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--transfer',choices=['D01'],default=None,help='after a verified hold, carry the part to this destination dock (development, off by default)')
+    p.add_argument('--inhand-dock',action='store_true',help='transfer only: one dock wrist-camera in-hand estimate (opt-in, needs --transfer and --inhand-calibration)')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
@@ -564,9 +591,10 @@ if __name__=='__main__':
     folder=STORE/a.id
     check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
-    if a.inhand_wrist:
+    if a.inhand_dock and (a.transfer is None or a.inhand_calibration is None or a.inhand_wrist):p.error('--inhand-dock needs --transfer and --inhand-calibration, and not --inhand-wrist')
+    if a.inhand_wrist or a.inhand_dock:
         # The per-shift calibration is copied into the run folder before the run, so replay reads the same input.
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
-        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
+        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),**({'inhand_dock':True} if a.inhand_dock else {}),
         **({'transfer':a.transfer} if a.transfer else {}),**({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)

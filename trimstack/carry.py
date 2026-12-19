@@ -248,6 +248,11 @@ def _smooth(u):
     return (3. - 2.*u)*u*u
 
 
+def dock_wrist_allowed(stage, has_depth):
+    """Gate for the dock wrist frame: only after the dock state, and only the one frame the engine sends then."""
+    return bool(has_depth and stage == 'docked')
+
+
 class Carry:
     """Owns the post-hold ticks. The Pick object is finished and supplies its final targets, gains and arm model.
 
@@ -256,8 +261,11 @@ class Carry:
     the held joints keep the final carry posture on the Pick law).
     """
 
-    def __init__(self, nav, pick, imu, root, slot, t_hold):
+    def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None):
         self.nav = nav
+        self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
+        self.dock_pending = None            # one estimate record, read and cleared by the policy
+        self.dock_done = False
         if TURN_WMAX_CARRY is not None:
             nav.skill.turn_wmax = TURN_WMAX_CARRY      # this run's locomotion only
         self.pick = pick
@@ -415,6 +423,19 @@ class Carry:
         cmd = ff + a.kp*(tgt - sensed) - a.kd*qd
         return np.clip(cmd, -a.limit, a.limit), tgt, ff
 
+    def _dock_in_hand(self, obs):
+        """One in-hand estimate from the dock wrist frame (sensor-only: wrist depth, joints, library prior, calibration)."""
+        from .inhand import estimate_in_hand
+        from .policy import cad_path
+        self.dock_done = True
+        prior = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float))
+        res = estimate_in_hand(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
+                               float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'])
+        T = res.get('T_wrist_part')
+        est = dict(ok=bool(res.get('ok')), T_wrist_part=None if T is None else np.asarray(T, float).tolist(), reason=res.get('reason'))
+        self.dock_pending = est
+        self.events.append([round(obs.t - self.t_hold, 3), 'dock in-hand estimate ' + json.dumps(dict(ok=est['ok'], reason=est['reason']))])
+
     def _squeeze(self, tgt):
         """Overdrive the finger targets past the closed hold by SQUEEZE times the open-to-closed span (experiment)."""
         if SQUEEZE == 0.0:
@@ -441,6 +462,8 @@ class Carry:
 
     def tick(self, obs):
         self.ticks += 1
+        if self.dock_inhand is not None and not self.dock_done and dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None):
+            self._dock_in_hand(obs)
         if obs.t > self.t_imu:
             mj.mju_quatIntegrate(self.imu, np.asarray(obs.gyro, float), float(obs.t) - self.t_imu)
         self.t_imu = max(self.t_imu, float(obs.t))
@@ -490,7 +513,8 @@ class Carry:
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])
             packet = {'carry': dict(t=round(obs.t, 4), event=status['event'])}
         reason = ''
-        if self.nav.stage == 'docked':
+        if self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done):
+            # With the dock wrist estimate on, the stop waits one tick for the frame and the estimate (dock_done).
             reason = 'docked with part'
         elif status.get('fail'):
             reason = 'carry failed: ' + str(status.get('reason', ''))

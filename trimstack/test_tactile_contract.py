@@ -13,7 +13,8 @@ def base(**kw):
 class TactileContract(unittest.TestCase):
     def test_sample_fields_are_exact(self):
         names = [f.name for f in dataclasses.fields(Sample)]
-        self.assertEqual(names, ['t','joints','rates','gyro','accel','rgb','depth','frame_s','tactile'])
+        # wrist_depth and wrist_frame_s are the opt-in dock wrist channel (inhand_dock), None on every other run.
+        self.assertEqual(names, ['t','joints','rates','gyro','accel','rgb','depth','frame_s','tactile','wrist_depth','wrist_frame_s'])
 
     def test_accepts_two_scalars(self):
         validate(base(tactile=np.array([0.3, 0.0])))

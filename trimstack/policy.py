@@ -77,6 +77,9 @@ class Sample:
     frame_s: float|None=None
     # Two scalars: normal force on the right index and thumb distal pads (N). Docked grasp runs only.
     tactile: np.ndarray|None=None
+    # Dock wrist depth (flag inhand_dock, opt-in): one frame after 'Destination dock ready'. Never sent otherwise.
+    wrist_depth: np.ndarray|None=None
+    wrist_frame_s: float|None=None
 
 class Controller:
     def __init__(self,root,order,lib,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
@@ -239,8 +242,9 @@ class Controller:
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,transfer=None):
+    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,transfer=None,dock_inhand=None):
         self.last_tick=self.last_image=None
+        self.dock_inhand=dock_inhand   # opt-in: dict(calibration=...) for the dock wrist estimate; None otherwise
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         self.approach=None
         # Transfer (opt-in, trimstack.carry): after the hold, the navigation skill carries the part to the destination.
@@ -254,6 +258,13 @@ class Mission:
         elif weights:
             from .approach_align import AlignedApproach as Approach
             self.approach=Approach(root,order['source'],Path(weights))
+    def _carry_out(self,out):
+        """Attach the one-shot dock wrist estimate (if any) to the packet the engine reads."""
+        pend=self.carry.dock_pending
+        if pend is None:return out
+        self.carry.dock_pending=None
+        cmd,phase,effort,reason,packet=out
+        return cmd,phase,effort,reason,dict(packet or {},dock_in_hand=pend)
     def tick(self,obs):
         validate(obs,self.last_tick)
         if obs.frame_s is not None:
@@ -262,14 +273,14 @@ class Mission:
             self.last_image=obs.frame_s
         self.last_tick=obs.t
         if self.carry is not None:
-            return self.carry.tick(obs)
+            return self._carry_out(self.carry.tick(obs))
         if self.transfer:
             cmd,phase,effort,reason,data=self.pick.tick(obs)
             p=self.pick.pick
             if p is not None and p.done and reason==HOLD_REASON_TRANSFER:
                 from .carry import Carry
-                self.carry=Carry(self.nav,p,self.pick.imu,self.pick.root,self.source,obs.t)
-                return self.carry.tick(obs)
+                self.carry=Carry(self.nav,p,self.pick.imu,self.pick.root,self.source,obs.t,dock_inhand=self.dock_inhand)
+                return self._carry_out(self.carry.tick(obs))
             return cmd,phase,effort,reason,data
         if self.approach:
             dock=self.approach
@@ -284,9 +295,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,transfer=None):
+def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,transfer=None,dock_inhand=None):
     try:
-        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection,transfer=transfer)
+        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection,transfer=transfer,dock_inhand=dock_inhand)
         pipe.send('ready')
         while True:
             data=pipe.recv()
