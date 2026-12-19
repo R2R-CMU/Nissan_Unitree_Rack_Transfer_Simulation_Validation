@@ -2288,3 +2288,21 @@ Single-seed results with flags on: the closed-loop start correction completes 70
 - **Placement, part1/D01 (dev/insert-plan).** The thumb–middle opposed pinch (0-807-1) holds about 15–20 N per digit, but it behaves as a hinge: the digits unload after about 4–10° of hand rotation, and the hand tracks its command. The roll-authority gate was dropped as inappropriate for this grip.
   - The solved pivot path is feasible for 0-807-1. Its hand trial with the opposed close is pending.
   - insert_bench needs `--mode insert`. Push mode fails in planning at every tested commit; this is not a regression. No limitation claimed.
+
+### 19 Dec, 04:50 EST: development update (gates pending)
+
+- **Placement, part1/D01, Bench real hand (dev/insert-plan, 911bf209 → 2fd4d2a8).**
+  - With the opposed tail pinch 0-807-1 on the re-solved pivot path, the part is released inside the slot, with no overhang and stable, on 3/3 development seeds. Setback 2.2–75.9 mm. Partner free width 0.14–4.83 mm against the required 29.9 mm: **FAIL**.
+  - The orientation error to the roll-90 pose is report-only in place_eval. The planned rest is itself 15.6° from it.
+  - Release is deterministic: seed none reproduces exactly.
+  - Free-settle with the hand removed at the pre-open pose still leans, so the partner loss is set before opening.
+  - Release map: the planned rest gives partner 30.4 mm (0.5 mm margin), and +1 mm in y fails. A target 6° negative roll gives 33.9–36.6 mm for y from −1 to +2 mm.
+  - The pinch is a hinge: grip-capacity LP (with link contacts, validated on carry grasp c80) gives 0.007 N·m pure-couple. The commanded end roll does not change the reached roll (about +5°). That is a limitation of this grip only; no part1/D01 limitation is claimed.
+  - A three-pad (thumb vs index+middle) generator is added. The first search gave 0 IK-reachable of 128; a wider search is pending.
+  - Plan shift and lag table are truth-calibrated constants on one seed and support no claim. One run with a NaN wrist command is marked invalid; there is now a finite-command guard.
+- **Carry docking (dev/carry, 91d91397 → 9e7bb2b5).**
+  - Correction: earlier "S13 s7/s8 docked with pulse servo" were default-path docks with 0 retry events.
+  - Retry-phase approaches (pulse servo, slower back-turn, pure pursuit) have docked 0 of the runs that exercised retry (S13 s9, S15 s7, S15 s9).
+  - Loaded in-place turns translate the robot (truth): back-turn −0.15 m forward, −0.25 m lateral (sd 0.04, n=13). Turn-compensation feedforward is in progress.
+  - The default plain pick remains bit-identical to main.
+- **Navigation (dev/nav3).** NAV3_APPROACH_VCAP (speed cap 0.20 m/s near goal plus a speed-scaled brake lead), BRAKE_TIGHT and VISBACK_HOLD are implemented and reviewed. They are untested: the development runs await owner approval after a permission denial.
