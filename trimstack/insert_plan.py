@@ -267,7 +267,8 @@ class InsertPlanner:
         return float(min(vals))
 
     # ---- planning -----------------------------------------------------------------------
-    def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False):
+    def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
+             hold_fingers=None):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -288,6 +289,8 @@ class InsertPlanner:
         q0 = np.asarray(q_hold, float).copy()
         q0[:7] = self.base
         q0[-7:] = shut
+        if hold_fingers is not None:     # replanning from a measured posture: keep its finger closure
+            q0[-7:] = np.asarray(hold_fingers, float)
         torso0 = q0[19:22].copy()
         self.report = dict(slot=self.slot, candidate=candidate.get('id'), failure=None)
 
@@ -529,7 +532,7 @@ class InsertPlanner:
         return out
 
     def plan_push_search(self, q_hold, T_wrist_part, candidate, *, frac=PUSH_FRAC, dys=(-.02, -.01, 0., .01, .02),
-                         dzs=(-.02, 0., .02), squeeze=0., raise_order='pitch'):
+                         dzs=(-.02, 0., .02), squeeze=0., raise_order='pitch', hold_fingers=None):
         """Push-variant plan with the wrist push offset (dy, dz) chosen by grid search.
 
         The offset that keeps the largest hand-to-rack clearance over the stop, release, retract and push
@@ -539,7 +542,7 @@ class InsertPlanner:
             for dz in dzs:
                 try:
                     segs = self.plan(q_hold, T_wrist_part, candidate, push=dict(frac=frac, dy=dy, dz=dz),
-                                     squeeze=squeeze, raise_order=raise_order)
+                                     squeeze=squeeze, raise_order=raise_order, hold_fingers=hold_fingers)
                 except Unreachable as exc:
                     grid.append(dict(dy=dy, dz=dz, failure=str(exc)))
                     continue
