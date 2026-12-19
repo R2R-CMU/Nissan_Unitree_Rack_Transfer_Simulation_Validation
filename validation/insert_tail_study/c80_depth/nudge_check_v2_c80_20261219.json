@@ -1,0 +1,81 @@
+{
+ "scope": "c80 post-release hand nudge + reversed retract (kinematic, recorded hold, roll 0)",
+ "rows": [
+  {
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "setback_mm": 6.0,
+   "open_frac": 0.5,
+   "nudge_m": 0.0,
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -0.43 mm",
+   "nudge_dir": null
+  },
+  {
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "setback_mm": 6.0,
+   "open_frac": 0.5,
+   "nudge_m": 0.003,
+   "plan_ok": false,
+   "failure": "nudge: hand-part penetration -0.78 mm",
+   "nudge_dir": [
+    -0.7272,
+    -0.5013,
+    0.4689
+   ]
+  },
+  {
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "setback_mm": 6.0,
+   "open_frac": 0.5,
+   "nudge_m": 0.005,
+   "plan_ok": false,
+   "failure": "nudge: hand-part penetration -2.43 mm",
+   "nudge_dir": [
+    -0.7272,
+    -0.5013,
+    0.4689
+   ]
+  },
+  {
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "setback_mm": -35.9,
+   "open_frac": 0.5,
+   "nudge_m": 0.0,
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -0.38 mm",
+   "nudge_dir": null
+  },
+  {
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "setback_mm": -35.9,
+   "open_frac": 0.5,
+   "nudge_m": 0.003,
+   "plan_ok": false,
+   "failure": "nudge: hand-part penetration -0.73 mm",
+   "nudge_dir": [
+    -0.7272,
+    -0.5013,
+    0.4689
+   ]
+  },
+  {
+   "squeeze": 0.3,
+   "raise_order": "slerp",
+   "setback_mm": -35.9,
+   "open_frac": 0.5,
+   "nudge_m": 0.005,
+   "plan_ok": false,
+   "failure": "nudge: hand-part penetration -2.37 mm",
+   "nudge_dir": [
+    -0.7272,
+    -0.5013,
+    0.4689
+   ]
+  }
+ ]
+}

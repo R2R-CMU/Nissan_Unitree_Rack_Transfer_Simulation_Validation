@@ -471,7 +471,7 @@ class InsertPlanner:
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
-             retract_reverse=False):
+             retract_reverse=False, retract_nudge_m=0.0):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -485,6 +485,8 @@ class InsertPlanner:
         part_roll_deg: roll of the part about the slot (x) axis applied to ROT_X_90 (0 = planned orientation).
         walk_back_m: after the release retract, back the hand out this far along -x (m) before the walk drop (None = off).
         retract_reverse: the release retract retraces the insert track (fingers at the release posture) instead of a straight -x line.
+        retract_nudge_m: with retract_reverse, first move the hand this far (m) away from the released part along the plan's
+        hand-part closest pair (0 = no move; the reversed track is then not IK-solved).
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
@@ -682,16 +684,47 @@ class InsertPlanner:
         torso_r = [ts + (t_end - ts) * u for u in np.linspace(0., 1., N_MOVE)]
         if retract_reverse and place:
             raise ValueError('retract_reverse is not defined with place (the track starts before the lowering)')
+        if retract_nudge_m and float(retract_nudge_m) < 0:
+            raise ValueError('retract_nudge_m must be >= 0 (the direction is taken from the plan, not reversed)')
+        nudge_n = 0
         if retract_reverse and push is None and not limp:
             # reverse the insert track: the same postures back to the align pose, with the release finger posture held
             # (the retract then retraces the path the hand inserted along, instead of a straight -x line)
             fing_rel = np.asarray(rel[-1][-7:], float).copy()
-            qr = []
-            for q in reversed(qi):
-                q2 = np.asarray(q, float).copy()
-                q2[-7:] = fing_rel
-                qr.append(q2)
-            stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
+            if not retract_nudge_m:
+                qr = []
+                for q in reversed(qi):
+                    q2 = np.asarray(q, float).copy()
+                    q2[-7:] = fing_rel
+                    qr.append(q2)
+                stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
+            else:
+                # small hand move away from the released part (direction from the plan's own hand-part closest pair at
+                # the release posture, not from sim truth), then the reversed track solved by IK from the moved posture
+                q_rel = np.asarray(base_q, float).copy()
+                q_rel[-7:] = fing_rel
+                p0, R0 = self._fk(q_rel)     # the hand must be at the release posture before the distance query
+                dist_hp, pt_part, pt_hand, _g = self._pieces_dist(self.arm.d, self.hand_geoms, PART_QUERY_M, (o_stop, R_ins))
+                # MuJoCo returns the closest-pair points with the normal pointing from the part piece to the hand when
+                # the pair is apart, and the opposite way when they overlap; dividing by the signed distance fixes both
+                if abs(dist_hp) < 1e-9:
+                    raise ValueError('nudge: no hand-part closest pair within the query cap; nothing to move away from')
+                v = (np.asarray(pt_hand, float) - np.asarray(pt_part, float)) / dist_hp * float(retract_nudge_m)
+                qn = run('nudge', lambda: self._ik_track(q_rel, [(p0 + v * u, R0) for u in np.linspace(0., 1., N_MOVE)]))
+                for q in qn:
+                    q[-7:] = fing_rel
+                self.report['nudge_dir'] = np.round(v / np.linalg.norm(v), 4).tolist()
+                self.report['nudge_mm'] = round(1e3 * float(np.linalg.norm(v)), 2)
+                stages.append(('nudge', RETRACT_S * .5, qn, 'free'))
+                nudge_n = len(qn)
+                rev = list(reversed(qi))
+                # the whole reversed track is offset by the nudge, so the first retract step does not undo it
+                poses_r = [(pr + v, Rr) for pr, Rr in (self._fk(q) for q in rev)]
+                torso_rv = [np.asarray(q[19:22], float) for q in rev]
+                qr = run('retract', lambda: self._ik_track(qn[-1], poses_r, torso_rv))
+                for q in qr:
+                    q[-7:] = fing_rel
+                stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
         else:
             qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
             for q in qr:
@@ -701,6 +734,8 @@ class InsertPlanner:
         # part origin per posture, for stages after release. Limp: the fingers stay on the part by design, so the
         # released-part check is not applied to the withdraw (the rack and hand-rack checks still are)
         pose_of = {} if limp else {'retract': [o_stop] * len(qr)}
+        if not limp and retract_reverse and retract_nudge_m and push is None:
+            pose_of['nudge'] = [o_stop] * nudge_n
         if place:
             pose_of['settle'] = [o_stop] * N_HOLD
         last = qr
