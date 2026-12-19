@@ -542,3 +542,19 @@ Bench, released Dex3, rack D01 scene, part1 at the -90 rest. Four rack-screened 
 - Slope of achieved over commanded roll: 0.47 (none), 0.51 (seed 3), 0.51 (seed 4). Threshold 0.8: fails. Achieved roll reaches 3.9 / 3.8 / 4.1 deg at +10 commanded and -6.0 / -6.2 / -6.1 deg at -10.
 - Drift: part displacement from rest rises to 14.5 to 15.9 mm on the -10 leg and ends at 13.2 / 14.5 / 12.5 mm. Both digits stay loaded to the +10 end (18 to 20 N each), then lose load on the return (thumb 0 N by the -2.5 end on seed 3).
 - Path not run: the slope and drift gates fail.
+
+## Roll slope diagnostics, 0-807-1 (development; cause not isolated; close_study/roll_diag_0807_20261219.json)
+
+- Hand roll follows the command: hand roll relative to start tracks the commanded roll to within 0.01 deg (no-lift run). The part roll does not: achieved part roll is +3.9 deg at +10 and -6.0 deg at -10 (slope 0.47).
+- Fixture limit: torque demand never exceeds 3.67 N m (clip at 5 N m) in any step. Not binding. Translational force demand briefly exceeds 90 N once per roll step (peak 105 N), at the step transitions only.
+- Rack contact: about 1.0 to 1.5 N throughout, on the -y side, centroid near x 133 to 140 mm, z -140 mm (floor level), y -1 to -23 mm. The rack contact is the -y floor side, not a wall. It shifts to the -y side during the -10 leg (centroid up to x 225 mm).
+- Lift discriminator: a 20 mm lift gives slope 0.88; a 40 mm lift gives slope 0.81. Rack contact stays about 1 N at lift (centroid moves to the leading end, x 226 mm, z -125 mm, at 40 mm). So the lift did not clear the rack, and it also changed the pad geometry (thumb to middle angle to the roll axis 10 deg rest, 34 deg at 20 mm lift). The discriminator is confounded; no clean answer.
+- Roll axis: the commanded roll is about world x. The lip pivot axis from the release-map rests (-90 to -20) is (-0.737, 0.673, 0.058): 42.5 deg away from world x. So the sweep does not roll about the lip axis.
+- Thumb to middle: the pad contacts are 4.5 mm apart at nearly the same y and z; the line lies 10 deg from the roll axis and 49 deg from the lip axis. The index never carries load (0 N in all runs).
+- Not isolated: whether the rack or the grip geometry causes the low slope. Step 4 reconciliation is in the next section.
+
+## Step 4 reconciliation (insert mode, out44 reference config; read only)
+
+- Frame: place_eval mouth_setback_mm is the minimum x of the part vertices in the slot frame (mouth at x 0, positive inward): -105.9 mm means the trailing end sits 105.9 mm outside the mouth. The release-map -90 pose is the same quantity at the initial release (trailing end at -90 mm). The run label "release at -90" names the release map convention; the settled trailing end is -105.9 mm, 15.9 mm further out than the -90 start.
+- "stable True" vs pre-push "stable False": place_eval stability is the motion over the last half second (0.006 mm, 0.008 deg) of the part inside the slot bounds. The pre-push gate uses lowest_over_floor (-0.01 mm, on the floor) and whole_part_lowest (-21.7 mm, including the trailing part outside the mouth, which has no floor under it: below_floor points x -92 to -56 mm, y -264 to -215 mm world). The two checks cover different volumes.
+- Depth sweep (-90 to -25 mm): not run. The insert CLI has no target-depth argument; the insert stage stops at its planned end. Naming the first colliding link needs a planner change, which was not made.

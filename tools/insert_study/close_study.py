@@ -35,10 +35,14 @@ ap.add_argument('--roll-sweep', action='store_true')
 ap.add_argument('--roll-step-deg', type=float, default=2.5)
 ap.add_argument('--roll-amp-deg', type=float, default=10.0)
 ap.add_argument('--roll-hold-s', type=float, default=0.5)
+ap.add_argument('--diagnose', action='store_true', help='per-step fixture torque/force saturation, hand roll, rack and pad contacts (evaluation only)')
+ap.add_argument('--lift-mm', type=float, default=0.0, help='after the close, lift the grasp this far (fixture motion), hold, then sweep: the discriminator')
 ap.add_argument('--seed', type=int, default=None, help='perturb the part rest: +-1 mm in x and y, +-1 deg roll')
 ap.add_argument('--standoff', type=float, default=0.12, help='approach start: wrist this far back along -x (m)')
 ap.add_argument('--open-extra', type=float, default=0.0, help='open the digits this fraction of the close-open travel beyond the candidate open pose (joint limits respected)')
 a = ap.parse_args()
+if a.lift_mm and not a.roll_sweep:
+    ap.error('--lift-mm needs --roll-sweep')
 if a.out.exists():
     sys.exit('choose a new output directory')
 sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
@@ -134,8 +138,60 @@ def part_roll_deg():
     return float(Rot.from_quat(np.r_[qp[4:7], qp[3]]).as_euler('XYZ', degrees=True)[0])
 
 
+rack_g = set(np.where(b.groups == 0)[0].tolist())
+pad_geom_name = {int(g): NAMES_PAD[i] for i, g in enumerate(b.curr)}
+_hand0 = {}
+
+
+def fixture_demand(p):
+    """Fixture demand before the step: force and torque commands (N, N m) and whether the clip is active."""
+    dv = np.empty(3)
+    mj.mju_subQuat(dv, p[3:], d.qpos[3:7])
+    tq = 75 * dv - 0.4 * d.qvel[3:6]
+    fo = 18000 * (p[:3] - d.qpos[:3]) - 105 * d.qvel[:3] + np.array([0, 0, 9.81 * b.mass])
+    return dict(torque_demand_Nm=[round(float(v), 3) for v in tq], torque_sat=bool(np.any(np.abs(tq) > 5)),
+                force_demand_N=[round(float(v), 2) for v in fo], force_sat=bool(np.any(np.abs(fo) > 90)))
+
+
+def contact_diag():
+    """Rack-part normal force and centroid; pad-part centroids by digit (sim frame = bench frame)."""
+    f6 = np.zeros(6)
+    rack_F, rack_c = 0.0, np.zeros(3)
+    pad_F, pad_c = {k: 0.0 for k in NAMES_PAD}, {k: np.zeros(3) for k in NAMES_PAD}
+    for i in range(d.ncon):
+        c = d.contact[i]
+        for g_h, g_o in ((c.geom1, c.geom2), (c.geom2, c.geom1)):
+            if g_o not in part_g:
+                continue
+            if g_h in rack_g:
+                mj.mj_contactForce(m, d, i, f6)
+                rack_F += abs(float(f6[0])); rack_c += abs(float(f6[0])) * c.pos
+            if g_h in pad_geom_name:
+                mj.mj_contactForce(m, d, i, f6)
+                pad_F[pad_geom_name[g_h]] += abs(float(f6[0])); pad_c[pad_geom_name[g_h]] += abs(float(f6[0])) * c.pos
+    pc = part_now_pos = d.qpos[-7:-4]
+    out = dict(rack_N=round(rack_F, 3),
+               rack_centroid_mm=(1e3 * rack_c / rack_F).round(2).tolist() if rack_F > 1e-9 else None,
+               rack_side_y=(None if rack_F < 1e-9 else ('+y' if rack_c[1] / rack_F > pc[1] else '-y')))
+    for k in NAMES_PAD:
+        out['pad_%s_centroid_mm' % k] = (1e3 * pad_c[k] / pad_F[k]).round(2).tolist() if pad_F[k] > 1e-9 else None
+    return out
+
+
+def hand_roll_deg(qw):
+    return float(Rot.from_quat(np.r_[qw[1:4], qw[0]]).as_euler('XYZ', degrees=True)[0])
+
+
+_sat = dict(t=False, f=False, tmax=0.0, fmax=0.0)
+
+
 def fixture(p, q, phase, extra=None):
     global t_clock
+    pre = fixture_demand(p) if a.diagnose else None
+    if pre is not None:       # per-step clip bookkeeping (every step, not only logged rows)
+        _sat['t'] |= pre['torque_sat']; _sat['f'] |= pre['force_sat']
+        _sat['tmax'] = max(_sat['tmax'], max(abs(v) for v in pre['torque_demand_Nm']))
+        _sat['fmax'] = max(_sat['fmax'], max(abs(v) for v in pre['force_demand_N']))
     b.step(p, q)
     t_clock += DT
     if not hist or t_clock - hist[-1]['t'] >= 0.01 - 1e-9:
@@ -144,6 +200,16 @@ def fixture(p, q, phase, extra=None):
         row = dict(t=round(t_clock, 3), phase=phase, normal_N=pad_N, link_N=link_N,
                    disp_mm=round(1e3 * float(np.linalg.norm(qp[:3] - part_rest[:3])), 3),
                    roll_deg=round(part_roll_deg(), 3))
+        if a.diagnose:
+            row.update(pre)
+            row.update(dict(steps_since_row_torque_sat=_sat['t'], steps_since_row_force_sat=_sat['f'],
+                            steps_since_row_max_torque_demand_Nm=round(_sat['tmax'], 3),
+                            steps_since_row_max_force_demand_N=round(_sat['fmax'], 2)))
+            _sat.update(t=False, f=False, tmax=0.0, fmax=0.0)
+            row.update(contact_diag())
+            row['hand_roll_deg'] = round(hand_roll_deg(d.qpos[3:7]), 3)
+            row['cmd_hand_roll_deg'] = round(hand_roll_deg(p[3:7]), 3)
+            row['hand_pos_mm'] = (1e3 * d.qpos[:3]).round(2).tolist()
         if extra:
             row.update(extra)
         hist.append(row)
@@ -182,6 +248,17 @@ def close_q(f):
     return q
 
 
+def lerp(a0, a1):
+    """Wrist pose interpolation: linear position, sign-aligned and renormalised quaternion (wxyz)."""
+    if np.dot(a0[3:], a1[3:]) < 0:
+        a1 = a1.copy(); a1[3:] *= -1.0
+    def f_(f):
+        v_ = a0 + (a1 - a0) * f
+        v_[3:] /= np.linalg.norm(v_[3:])
+        return v_
+    return f_
+
+
 # ---- approach (fingers open), 1.0 s
 drive(1.0, lambda f: h_pre + (h_grasp - h_pre) * f, lambda f: op, 'approach')
 if a.variant == 'small_gap':
@@ -206,7 +283,7 @@ opp_name = [k for k in digits if k != 'thumb'][0]
 gate = dict(thumb_N=last['normal_N']['thumb'], opp_N=last['normal_N'][opp_name], opp_digit=opp_name,
             part_disp_mm=last['disp_mm'], pass_gate=bool(last['normal_N']['thumb'] >= 3.0 and last['normal_N'][opp_name] >= 3.0
                                                        and last['disp_mm'] < 3.0))
-result = dict(label=a.label, candidate=a.candidate, variant=a.variant, digits=digits, gap_frac=a.gap_frac, seed=a.seed,
+result = dict(label=a.label, candidate=a.candidate, variant=a.variant, digits=digits, gap_frac=a.gap_frac, seed=a.seed, lift_mm=a.lift_mm, diagnose=a.diagnose,
               standoff_m=a.standoff, open_extra=a.open_extra, open_used_rad=[round(float(v), 4) for v in op],
               first_touch_s=first_touch, first_touch_link_s=first_touch_link, gate=gate)
 
@@ -219,14 +296,24 @@ if a.roll_sweep:
     n_st = int(round(a.roll_amp_deg / a.roll_step_deg))
     seq = list(np.linspace(0, a.roll_amp_deg, n_st + 1)) + list(np.linspace(a.roll_amp_deg, -a.roll_amp_deg, 2 * n_st + 1))[1:] \
         + list(np.linspace(-a.roll_amp_deg, 0, n_st + 1))[1:]
+    if a.lift_mm:
+        h_lift = wrist_for(part_rest[:3] + np.array([0.0, 0.0, a.lift_mm * 1e-3]), Rot_rest)
+        drive(1.0, lerp(h_grasp, h_lift), lambda f: cl, 'lift')
+        drive(1.0, lambda f: h_lift, lambda f: cl, 'lift_hold')
+    base_pos = part_rest[:3] + np.array([0.0, 0.0, a.lift_mm * 1e-3])
     roll_start = part_roll_deg()
+    h_start_q = d.qpos[3:7].copy()
+    pos_start = d.qpos[-7:-4].copy()
+    result['lift_check'] = dict(lift_mm=a.lift_mm, **contact_diag())
     for dr in seq:
         R = rpy_cmd(float(dr))
-        h_cmd = wrist_for(part_rest[:3], R)
+        h_cmd = wrist_for(base_pos, R)
         drive(a.roll_hold_s, lambda f, hc=h_cmd: hc, lambda f: cl, 'roll')
         sweep.append(dict(cmd_roll_deg=round(float(dr), 3), achieved_roll_deg=round(part_roll_deg() - roll_start, 3),
                           disp_mm=round(1e3 * float(np.linalg.norm(d.qpos[-7:-4] - part_rest[:3])), 3),
-                          normal_N=contacts_by_digit()[0]))
+                          drift_from_sweep_start_mm=round(1e3 * float(np.linalg.norm(d.qpos[-7:-4] - pos_start)), 3),
+                          normal_N=contacts_by_digit()[0], hand_roll_rel_deg=round(hand_roll_deg(d.qpos[3:7]) - hand_roll_deg(h_start_q), 3),
+                          rack_diag=contact_diag()))
     cmd = np.array([s['cmd_roll_deg'] for s in sweep]); ach = np.array([s['achieved_roll_deg'] for s in sweep])
     slope = float(np.polyfit(cmd, ach, 1)[0]) if np.ptp(cmd) > 0 else None
     result['roll_sweep'] = dict(steps=sweep, slope_achieved_per_commanded=round(slope, 4) if slope is not None else None,
