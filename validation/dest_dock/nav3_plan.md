@@ -93,3 +93,21 @@ yaw has not moved by 0.01 rad for 0.5 s, and at least 1 s has passed since the t
   exceeds 0.75 and falls and rack contacts are zero. Otherwise the flags stay off and the result is reported as measured.
 - Execution: two lanes if free RAM is at least 14 GB at start, else one lane. Outputs under
   /home/r2r/nissan-dev-2rsm0cZs/panel40 (one directory per seed; no run dir is overwritten).
+
+### Panel result (40 seeds 7200-7239, flags on, code 7dadcdf4)
+Full loop (mission done, no fall, no rack contact): 33/40 = 82.5%, Wilson 95% [68.0%, 91.3%]. Median full-loop time
+76.7 s, p95 82.2 s. Falls 0. Rack contact in 1 run (7222: 39 ms of target_cart contact in the destination leg; counted as a
+failure under the pre-registered definition, and the mission reported done).
+Failures (7 runs):
+- 7200 S13 approach: stopped outside the approach corridor
+- 7205 S13 approach: stopped outside the approach corridor
+- 7204 Destination approach: stopped outside the approach corridor
+- 7206 Destination approach: stopped outside the approach corridor
+- 7226 Destination approach: stopped outside the approach corridor
+- 7210 vis_back: move timeout
+- 7222 rack contact (target_cart, destination leg, 39 ms)
+Adoption rule: Wilson lower bound 68.0% does not exceed 75%, so the flags stay off by default. The comparison with the
+15/20 baseline is unpaired (different seeds, and the baseline is historical). The tabulator was changed once during the
+panel, before the last seed finished, to count a run with rack contact as a failure; this matches the definition
+pre-registered above, and no run was re-scored.
+Outputs: /home/r2r/nissan-dev-2rsm0cZs/panel40 (per-seed dirs and lane manifests); tabulation /home/r2r/nav3-tools/panel40_tab.txt.
