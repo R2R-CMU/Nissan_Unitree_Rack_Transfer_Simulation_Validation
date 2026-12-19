@@ -102,9 +102,34 @@ def _cad_triangles(root, part_id):
 _PIECES = {}
 
 
-def _part_pieces(root):
-    """The bench part's convex collision pieces (body frame, same origin as the CAD), read from the bench model
-    (the same 146 collision meshes the bench collides through). Cached per root."""
+def _collision_pieces(root, part_id):
+    """Convex collision pieces of any scene part (body frame, same origin as its CAD): the manifest collision files
+    compiled as convex meshes, read back the same way as the part1 bench pieces (mesh vertices in the mesh frame,
+    mapped by the geom pose). Used for part2 and part3; part1 keeps the bench-model route."""
+    scene = json.loads((Path(root) / 'scene.json').read_text())
+    part = [p for p in scene['parts'] if p['id'] == part_id][0]
+    spec = mj.MjSpec()
+    body = spec.worldbody.add_body(name='collision_' + part_id)
+    for i, f in enumerate(part['collision']):
+        spec.add_mesh(name='h%d' % i, file=str((Path(root) / f).resolve()))
+        body.add_geom(name='h%d' % i, type=mj.mjtGeom.mjGEOM_MESH, meshname='h%d' % i, contype=0, conaffinity=0)
+    ms = spec.compile()
+    out = []
+    for g in range(ms.ngeom):
+        mid = ms.geom_dataid[g]
+        adr, n = ms.mesh_vertadr[mid], ms.mesh_vertnum[mid]
+        out.append(ms.mesh_vert[adr:adr + n].astype(float) @ mj_quat_to_mat(ms.geom_quat[g]).T + ms.geom_pos[g])
+    return out
+
+
+def _part_pieces(root, part_id='part1'):
+    """The part's convex collision pieces (body frame, same origin as the CAD). part1: read from the bench model
+    (the same 146 collision meshes the bench collides through). Other parts: _collision_pieces. Cached per (root, part)."""
+    if part_id != 'part1':
+        key = (str(root), part_id)
+        if key not in _PIECES:
+            _PIECES[key] = _collision_pieces(root, part_id)
+        return _PIECES[key]
     key = str(root)
     if key not in _PIECES:
         from .engine import scene_for, model       # local: the bench model is compiled once per process
@@ -120,7 +145,7 @@ def _part_pieces(root):
     return _PIECES[key]
 
 
-def _insert_model(root, part_id):
+def _insert_model(root, part_id='part1'):
     """approach.xml plus one massless part body welded to the right wrist, made of the bench's convex collision
     pieces (the same set the bench collides through, not one hull: a hull fills the concave interior).
 
@@ -129,7 +154,13 @@ def _insert_model(root, part_id):
     spec = mj.MjSpec.from_file(str(Path(root) / 'approach.xml'))
     hull, lo, hi, part = _cad(root, part_id)
     body = spec.body(WRIST_PARENT).add_body(name=PART_BODY, pos=[0., 0., 0.], quat=[1., 0., 0., 0.])
-    for i, V in enumerate(_part_pieces(root)):
+    if part_id != 'part1':
+        # Massless in the planner (no dynamics here). The derived inertia of the thin part3 piece set is numerically
+        # degenerate, so the body inertia is set explicitly; the part1 model keeps its derived inertia unchanged.
+        body.explicitinertial = True
+        body.mass = 1e-6
+        body.fullinertia = [1e-9, 1e-9, 1e-9, 0., 0., 0.]
+    for i, V in enumerate(_part_pieces(root, part_id)):
         spec.add_mesh(name='%s_%d_mesh' % (PART_GEOM, i), uservert=V.flatten().tolist())
         body.add_geom(name='%s_%d' % (PART_GEOM, i), type=mj.mjtGeom.mjGEOM_MESH, meshname='%s_%d_mesh' % (PART_GEOM, i),
                       density=1e-9, contype=0, conaffinity=0)
@@ -242,8 +273,9 @@ class InsertPlanner:
         self.root = Path(root)
         _, slots, _ = _layout(self.root)
         op = slots[dest_slot]
-        if not op['mode'].startswith('insert') or 'part1' not in op.get('compatible', []):
-            raise ValueError('slot %s is not a part1 insertion opening' % dest_slot)
+        if not op['mode'].startswith('insert') or part_id not in op.get('compatible', []):
+            raise ValueError('slot %s is not an insertion opening for %s' % (dest_slot, part_id))
+        self.part_id = part_id
         self.slot = dest_slot
         self.floor_z = float(op['floor_m'])
         # pos[0] is the mouth plane (the floor runs from it to pos0 + size0), pos[1] the centre
@@ -264,7 +296,7 @@ class InsertPlanner:
         self.mass = float(self.part['mass_kg'])
         self.com = np.asarray(self.part['com_m'], float)
         self.part_body = self.m.body(PART_BODY).id
-        self.piece_geoms = np.array([self.m.geom('%s_%d' % (PART_GEOM, i)).id for i in range(len(_part_pieces(self.root)))], dtype=int)
+        self.piece_geoms = np.array([self.m.geom('%s_%d' % (PART_GEOM, i)).id for i in range(len(_part_pieces(self.root, part_id)))], dtype=int)
         self.piece_set = set(int(g) for g in self.piece_geoms)
         self.piece_R = np.array([mj_quat_to_mat(self.m.geom_quat[g]) for g in self.piece_geoms])
         self.arm = self._bind_arm()

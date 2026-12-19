@@ -166,5 +166,38 @@ class Guards(unittest.TestCase):
             InsertPlanner(ROOT, 'S13', [-0.5, 0.07, 0.784, 1, 0, 0, 0])
 
 
+PART1_PIECES_SHA256 = 'e2767c3d71c6f807c065a39ab89cee47870c2d0735dfbb9cb71da4b84df7f18b'
+
+
+@unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
+class PartFamilies(unittest.TestCase):
+    """Part family is an argument; part1 output is unchanged (hash of its 146 bench pieces recorded before the
+    generalisation); compatibility follows the slot table."""
+
+    def test_part1_pieces_unchanged(self):
+        import hashlib
+        from trimstack.insert_plan import _part_pieces
+        h = hashlib.sha256()
+        for V in _part_pieces(ROOT):
+            h.update(np.ascontiguousarray(V, dtype=np.float64).tobytes())
+        self.assertEqual(h.hexdigest(), PART1_PIECES_SHA256)
+
+    def test_compatibility_table(self):
+        from trimstack.insert_bench import DOCK_BASE
+        InsertPlanner(ROOT, 'D13', DOCK_BASE, z_c=0.693, part_id='part3')
+        InsertPlanner(ROOT, 'D01', DOCK_BASE, z_c=1.17, part_id='part2')
+        with self.assertRaises(ValueError):
+            InsertPlanner(ROOT, 'D13', DOCK_BASE, z_c=0.693)              # part1 not listed at D13
+        with self.assertRaises(ValueError):
+            InsertPlanner(ROOT, 'D01', DOCK_BASE, z_c=1.17, part_id='part3')
+
+    def test_piece_extents_match_cad(self):
+        from trimstack.insert_plan import _part_pieces
+        for pid, size in (('part2', (0.807, 0.098, 0.075)), ('part3', (0.494, 0.244, 0.071))):
+            V = np.concatenate(_part_pieces(ROOT, pid))
+            ext = V.max(0) - V.min(0)
+            np.testing.assert_allclose(np.sort(ext), np.sort(size), atol=0.003)
+
+
 if __name__ == '__main__':
     unittest.main()
