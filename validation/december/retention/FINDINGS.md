@@ -2543,3 +2543,16 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - A 3.0 s ramp lowers it to 7.4 mm mean (6.5–8.1). 4.5 s gives the same; rotation is unchanged.
   - One 4.5 s run (s9201) docked with the part.
 - **Next.** Combined configuration end to end (GRAV10 + 3.0 s ramp + 4l dock check) on seeds 9203–9208, including whether the transfer path proceeds into insert and place.
+
+### 19 Dec, 14:05 EST: development update (gates pending)
+
+- **Combined carry config, end to end (GRAV10 hold + 3.0 s posture ramp + 4l dock check; seeds 9203–9208): 0 of 6 docked.**
+  - Navigation failures: turn move timeout (1), "Rack lost" (2), "Lost rack while settling" (1), approach timeout (1), "Dock window not reached after retries" (1).
+  - **Lost part in s9205.** The part was held at 18.1 s and lost by 21.1 s, during the carry posture ramp. Truth shows the in-hand pose 580 mm / 96° off at navigation start. The cause is not attributed; per-arm reruns on this seed are pending.
+  - Creep in the 5 held runs: 5.8–5.9 mm / 1.5–1.7° at navigation start, down from 9–11 mm, then a walk plateau of 21.9–27.4 mm and 7.8–8.8°.
+- **Correction to the 13:25 entry.** The GRAV10 transit benefit (plateau 22–23 mm / 6.5–7.3°, "25–30% lower") did not replicate: the combined runs plateau at 26–27 mm / 8.5°, close to the baseline. It is withdrawn as a finding. The posture study is closed: no posture tested controls walk creep. The combined config is not adopted.
+- **Loaded destination dock tally: 2 of 24 transfer runs today docked with the part, both on seed 9201.** All other failures are in the destination approach (navigation), apart from one turn timeout and one step-back timeout.
+- **Pipeline status.** The transfer path stops at "docked with part" and does not start insert or place; dock_est is handed only to the evaluator.
+  - Wiring dock → insert waits on measuring the dock base-estimate error (dock_est against truth).
+  - The placement tolerance is a few mm and about 0.25° in yaw.
+- **Evaluation coverage gap.** evaluation.npz stops at carry start, so in-carry part loss (s9202, s9205) cannot be explained. Evaluation-only carry logging is being added before further loaded batches are used for claims.
