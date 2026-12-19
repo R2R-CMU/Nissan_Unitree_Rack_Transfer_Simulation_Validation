@@ -153,9 +153,11 @@ class TransferViewTest(unittest.TestCase):
         self.assertEqual((s['dock_claim'], s['dock_truth']), (1, 1))
         self.assertEqual(s['slots'], {'S13': 1, 'S15': 2})
         text = tv.summary_text(s)
-        self.assertIn('3 transfer runs', text)
-        self.assertIn('dock on 1', text)
-        self.assertIn('truth had the base within 2 cm and 2 deg of the dock on 1', text)
+        self.assertIn('3 runs (2 ended', text)
+        self.assertIn('All D01 dev transfer runs, mixed code/configs', text)
+        self.assertIn("reported 'docked with part' on 1 runs", text)
+        self.assertIn('audit.carry.corridor_dev_ok (base within 2 cm and 2 deg of the dock) holds on 1 runs', text)
+        self.assertIn('Subset matching the station mode', text)
 
     def test_banner_states_gate_status(self):
         self.assertIn('development; gates pending', tv.BANNER.lower())

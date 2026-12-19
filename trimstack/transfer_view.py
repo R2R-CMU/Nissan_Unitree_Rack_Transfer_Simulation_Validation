@@ -123,7 +123,7 @@ def phases(folder):
     dock_eval = None
     if 'corridor_dev_ok' in carry:
         b = carry.get('base_error') or {}
-        dock_eval = ('engine truth: base within 2 cm and 2 deg of the dock: ' + ('yes' if carry.get('corridor_dev_ok') else 'no') +
+        dock_eval = ('audit.carry.corridor_dev_ok (engine truth): base within 2 cm and 2 deg of the dock: ' + ('yes' if carry.get('corridor_dev_ok') else 'no') +
                      ' (x %s m, y %s m, yaw %s deg)' % (b.get('x_m'), b.get('y_m'), b.get('yaw_deg')))
     rows.append(dict(key='dock', label='Dock (controller claim)', status='reached' if claim else 'not reached',
                      detail=dock_detail, evaluation=dock_eval))
@@ -188,7 +188,10 @@ def summary_text(s):
         return 'No loaded transfer runs in the development store.'
     slots = ', '.join('%s (%d runs)' % (k, v) for k, v in sorted(s['slots'].items(), key=lambda kv: int(kv[0][1:])))
     unreadable = (' %d run folders could not be read.' % s['unreadable']) if s.get('unreadable') else ''
-    return ('Development store, read only: %d transfer runs (%d ended with a result, %d with no final result, %d run errors).%s '
-            'The controller reported a dock on %d; engine truth had the base within 2 cm and 2 deg of the dock on %d. '
-            'Placement record on %d; release on %d. Slots: %s.') % (
+    return ('All D01 dev transfer runs, mixed code/configs (development store, read only): %d runs (%d ended with a result, '
+            '%d with no final result, %d run errors).%s '
+            "The controller reported 'docked with part' on %d runs. That claim is not confirmed by evaluation truth: "
+            'audit.carry.corridor_dev_ok (base within 2 cm and 2 deg of the dock) holds on %d runs. '
+            'Placement record on %d runs; release on %d. Slots: %s. '
+            'Subset matching the station mode (dock_lane env flags): not available, because run configs do not record env.') % (
         s['runs'], s['ended'], s['no_result'], s['run_error'], unreadable, s['dock_claim'], s['dock_truth'], s['placed'], s['released'], slots)
