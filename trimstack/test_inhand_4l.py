@@ -93,6 +93,114 @@ class TestSavedFrame(unittest.TestCase):
         self.assertTrue(finite)
         self.assertAlmostEqual(r['selected_dense_residual_mm'], min(finite), places=3)
 
+class TestDockConsistency(unittest.TestCase):
+    """Amendment 13: policy-side dock consistency check. Synthetic poses only; no truth is used by the check."""
+
+    @staticmethod
+    def _pose(dt_mm=(0, 0, 0), rot_deg=0.0):
+        from scipy.spatial.transform import Rotation
+        T = np.eye(4)
+        T[:3, :3] = Rotation.from_rotvec(np.radians(rot_deg) * np.array([0, 0, 1.])).as_matrix()
+        T[:3, 3] = np.asarray(dt_mm, float) / 1000.
+        return T
+
+    def test_rejects_single_outlier(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        res = consistent_pose([self._pose((0, 0, 0)), self._pose((14.6, 0, 0))], nominal)
+        self.assertFalse(res['ok'])
+        self.assertEqual(res['reason'], 'no consistent registration')
+
+    def test_accepts_agreeing_pair_inside_envelope(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        res = consistent_pose([self._pose((10, 0, 0)), self._pose((11, 0, 0)), self._pose((200, 0, 0))], nominal)
+        self.assertTrue(res['ok'])
+        self.assertAlmostEqual(res['T_wrist_part'][0][3] * 1000, 10.5, places=3)
+        self.assertEqual(res['cluster'], 2)
+
+    def test_rejects_agreeing_pair_outside_envelope(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        res = consistent_pose([self._pose((80, 0, 0)), self._pose((80, 0, 0))], nominal)
+        self.assertFalse(res['ok'])
+        self.assertEqual(res['reason'], 'outside creep envelope')
+
+    def test_rotation_agreement_threshold(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        ok = consistent_pose([self._pose(rot_deg=0.0), self._pose(rot_deg=1.0)], nominal)
+        bad = consistent_pose([self._pose(rot_deg=0.0), self._pose(rot_deg=3.0)], nominal)
+        self.assertTrue(ok['ok'])
+        self.assertFalse(bad['ok'])
+
+    def test_seed_set_is_deterministic_and_nominal_first(self):
+        from trimstack.inhand import dock_seed_priors
+        a = dock_seed_priors(self._pose())
+        b = dock_seed_priors(self._pose())
+        self.assertTrue(all(np.allclose(x, y) for x, y in zip(a, b)))
+        self.assertTrue(np.allclose(a[0], self._pose()))
+
+    def test_star_cluster_keeps_only_pairwise_members(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        # -2.9 and +2.9 mm each agree with 0 mm but are 5.8 mm apart from each other.
+        res = consistent_pose([self._pose((-2.9, 0, 0)), self._pose((0, 0, 0)), self._pose((2.9, 0, 0))], nominal)
+        self.assertTrue(res['ok'])
+        self.assertEqual(res['cluster'], 2)
+
+    def test_two_disjoint_clusters_are_ambiguous(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        res = consistent_pose([self._pose((10, 0, 0)), self._pose((11, 0, 0)), self._pose((40, 0, 0)), self._pose((41, 0, 0))], nominal)
+        self.assertFalse(res['ok'])
+        self.assertEqual(res['reason'], 'ambiguous consistent clusters')
+
+    def test_hidden_disjoint_pair_is_ambiguous_in_both_orders(self):
+        from trimstack.inhand import consistent_pose
+        nominal = self._pose()
+        pts = [(0, 0), (2, 0), (-0.5, 2.5), (2.5, 2.5)]
+        for order in (pts, list(reversed(pts))):
+            res = consistent_pose([self._pose((x, y, 0)) for x, y in order], nominal)
+            self.assertFalse(res['ok'])
+            self.assertEqual(res['reason'], 'ambiguous consistent clusters')
+
+    def test_seed_offsets_avoid_grid_step(self):
+        from trimstack.inhand import DOCK_SEED_OFFSETS
+        grid = set(round(v, 4) for v in np.linspace(-.075, .075, 7))
+        for dt in DOCK_SEED_OFFSETS[1:]:  # the first entry is the nominal prior
+            for v in dt:
+                if v != 0:
+                    self.assertNotIn(round(float(v), 4), grid)
+
+    def test_consistent_estimate_wiring(self):
+        from trimstack import inhand
+        calls = []
+        real = inhand.estimate_in_hand
+        def fake(root, cam, depth, joints, prior, path, age_s, extrinsic_error=None, calibration=None, selection=None, fast=False):
+            calls.append(dict(prior_t=np.asarray(prior)[:3, 3].copy(), selection=selection, fast=fast, extrinsic_error=extrinsic_error))
+            return dict(ok=True, T_wrist_part=self._pose((5, 0, 0)).tolist(), reason='registered')
+        inhand.estimate_in_hand = fake
+        try:
+            nominal = self._pose()
+            res = inhand.consistent_estimate('r', 'wrist_cam', None, None, nominal, 'p', 0.0, calibration={}, selection='4l')
+        finally:
+            inhand.estimate_in_hand = real
+        self.assertEqual(len(calls), len(inhand.DOCK_SEED_OFFSETS))
+        self.assertTrue(all(c['selection'] == '4l' and c['fast'] and c['extrinsic_error'] is None for c in calls))
+        # Seeds are offsets around the nominal, not the nominal alone.
+        self.assertGreater(len({tuple(np.round(c['prior_t'], 6)) for c in calls}), 1)
+        self.assertTrue(res['ok'])
+
+    def test_check_source_uses_no_truth(self):
+        import inspect
+        from trimstack import inhand
+        for fn in (inhand.consistent_pose, inhand.consistent_estimate, inhand.dock_seed_priors):
+            src = inspect.getsource(fn).lower()
+            self.assertNotIn('truth', src, fn.__name__)
+            self.assertNotIn('extrinsic_error', src, fn.__name__)
+
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -239,7 +239,13 @@ def held_indices(m):
     return np.array(out, int)
 
 
-POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carry posture
+POSTURE_S = float(os.environ.get('TRIM_CARRY_POSTURE_S') or '1.5')   # s, smooth ramp of the right arm and waist to the carry posture (experiment knob; unset = 1.5)
+if not (np.isfinite(POSTURE_S) and POSTURE_S > 0):
+    raise ValueError('TRIM_CARRY_POSTURE_S must be a finite positive number of seconds')
+# Amendment 13 (experiment, default off): dock in-hand selection. Unset = the current dock estimate (unchanged).
+DOCK_SELECTION = os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None
+if DOCK_SELECTION not in (None, '4l'):
+    raise ValueError("TRIM_INHAND_DOCK_SELECTION must be unset or '4l'")
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
@@ -488,10 +494,20 @@ class Carry:
         from .policy import cad_path
         self.dock_done = True
         prior = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float))
-        res = estimate_in_hand(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
-                               float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'])
+        if DOCK_SELECTION is None:
+            res = estimate_in_hand(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
+                                   float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'])
+        else:
+            # Amendment 13 (experiment, default off): selection 4l over the fixed seed set, accepted only by the consistency check.
+            from .inhand import consistent_estimate
+            res = consistent_estimate(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
+                                      float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'],
+                                      selection=DOCK_SELECTION)
         T = res.get('T_wrist_part')
         est = dict(ok=bool(res.get('ok')), T_wrist_part=None if T is None else np.asarray(T, float).tolist(), reason=res.get('reason'))
+        if DOCK_SELECTION is not None:
+            # Diagnostics for the experiment: cluster size, registrations and envelope offsets (no truth).
+            est.update({k: res[k] for k in ('n_registered', 'cluster', 'envelope_off_mm', 'envelope_rot_deg', 'second_cluster') if k in res})
         self.dock_pending = est
         self.events.append([round(obs.t - self.t_hold, 3), 'dock in-hand estimate ' + json.dumps(dict(ok=est['ok'], reason=est['reason']))])
 

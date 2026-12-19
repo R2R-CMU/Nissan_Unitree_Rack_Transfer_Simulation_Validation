@@ -484,3 +484,87 @@ def estimate_in_hand(root, cam, depth, joints, prior, path, age_s, extrinsic_err
         return dict(base, reason='weak covariance', T_candidate=(_pose(R, t)).tolist())
     return dict(base, ok=True, T_wrist_part=T.tolist(), reason='registered',
                 prior_offset_mm=round(off_mm, 3), prior_offset_deg=round(rot_deg, 3))
+
+
+# Amendment 13 (development, default off; TRIM_INHAND_DOCK_SELECTION=4l). Dock-only consistency check.
+# Policy-side: uses the nominal library prior and fixed seed offsets only, never truth. Accepts a pose only if at
+# least min_agree registered fits agree pairwise within agree_mm / agree_deg, and the cluster mean lies inside the
+# design creep envelope around the nominal prior (envelope_mm / envelope_deg). GATE values are unchanged.
+DOCK_CHECK = dict(agree_mm=3., agree_deg=1.5, min_agree=2, envelope_mm=60., envelope_deg=20.)
+# Fixed deterministic seed offsets around the nominal prior, translations in metres: nominal, then +-12.5 mm per wrist axis.
+# Not multiples of the 25 mm multi-start grid step inside estimate_in_hand, so the seeds do not share grid planes.
+DOCK_SEED_OFFSETS = ((0., 0., 0.), (.0125, 0., 0.), (-.0125, 0., 0.), (0., .0125, 0.), (0., -.0125, 0.), (0., 0., .0125), (0., 0., -.0125))
+
+
+def dock_seed_priors(prior, offsets=DOCK_SEED_OFFSETS):
+    """Nominal prior plus the fixed translation offsets (deterministic)."""
+    prior = np.asarray(prior, float)
+    out = []
+    for dt in offsets:
+        P = prior.copy()
+        P[:3, 3] = P[:3, 3] + np.asarray(dt, float)
+        out.append(P)
+    return out
+
+
+def _pose_close(A, B, check):
+    return (np.linalg.norm(A[:3, 3] - B[:3, 3]) * 1000. <= check['agree_mm'] and
+            _rot_angle(A[:3, :3].T @ B[:3, :3]) <= check['agree_deg'])
+
+
+def consistent_pose(regs, nominal, check=DOCK_CHECK):
+    """Accept a clique of registered poses (4x4 wrist-to-part) that agree pairwise within agree_mm / agree_deg,
+    with at least min_agree members, and whose mean lies inside the creep envelope around the nominal prior.
+    Two disjoint agreeing cliques are ambiguous and are not accepted. Otherwise not ok."""
+    regs = [np.asarray(T, float) for T in regs]
+    nominal = np.asarray(nominal, float)
+    n = len(regs)
+    close = [[_pose_close(regs[i], regs[j], check) for j in range(n)] for i in range(n)]
+    # Greedy clique per anchor: a member joins only if it agrees with every member already in the cluster.
+    cliques = []
+    for i in range(n):
+        members = [i]
+        for j in range(n):
+            if j != i and all(close[j][m] for m in members):
+                members.append(j)
+        cliques.append(members)
+    cliques.sort(key=len, reverse=True)
+    best = cliques[0] if cliques else []
+    diag = dict(n_registered=n, cluster=len(best))
+    if len(best) < check['min_agree']:
+        return dict(ok=False, reason='no consistent registration', **diag)
+    # Any agreeing clique of at least min_agree members outside the best one is a competing solution: ambiguous.
+    # The remainder is searched with the same greedy rule, so the result does not depend on list order.
+    rest = [i for i in range(n) if i not in best]
+    rest_best = 0
+    for i in rest:
+        members = [i]
+        for j in rest:
+            if j != i and all(close[j][m] for m in members):
+                members.append(j)
+        rest_best = max(rest_best, len(members))
+    if rest_best >= check['min_agree']:
+        return dict(ok=False, reason='ambiguous consistent clusters', second_cluster=rest_best, **diag)
+    t = np.mean([regs[j][:3, 3] for j in best], axis=0)
+    R = Rotation.from_matrix([regs[j][:3, :3] for j in best]).mean().as_matrix()
+    T = np.eye(4); T[:3, :3] = R; T[:3, 3] = t
+    off_mm = float(np.linalg.norm(t - nominal[:3, 3]) * 1000.)
+    rot_deg = _rot_angle(nominal[:3, :3].T @ R)
+    diag.update(envelope_off_mm=round(off_mm, 2), envelope_rot_deg=round(rot_deg, 2))
+    if off_mm > check['envelope_mm'] or rot_deg > check['envelope_deg']:
+        return dict(ok=False, reason='outside creep envelope', **diag)
+    return dict(ok=True, T_wrist_part=T.tolist(), reason='consistent', **diag)
+
+
+def consistent_estimate(root, cam, depth, joints, prior, path, age_s, calibration=None, selection='4l', seeds=None,
+                        check=DOCK_CHECK):
+    """Dock in-hand estimate with the consistency check: one registration per seed (selection as given, GATE unchanged),
+    then consistent_pose. seeds defaults to the fixed offsets around the nominal prior."""
+    prior = np.asarray(prior, float)
+    seeds = dock_seed_priors(prior) if seeds is None else seeds
+    regs = []
+    for P in seeds:
+        r = estimate_in_hand(root, cam, depth, joints, P, path, age_s, calibration=calibration, selection=selection, fast=True)
+        if r.get('ok') and r.get('T_wrist_part') is not None:
+            regs.append(r['T_wrist_part'])
+    return consistent_pose(regs, prior, check)
