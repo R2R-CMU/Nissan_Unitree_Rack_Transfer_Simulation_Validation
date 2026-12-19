@@ -179,6 +179,10 @@ class SonicTracker:
             for k in groups.get(name, ()):
                 raw[k] = True
         self.blind = raw[TO_CODE]
+        # Observation shaping (experiment, default 1.0 = off): arm/waist position, velocity and last
+        # action are scaled by alpha in the proprioceptive history, i.e. observed = HOME + alpha*(actual-HOME).
+        self.alpha = float(os.environ.get("TRIM_SONIC_ALPHA", "1.0"))
+        self.alpha_mask = np.isin(np.arange(29), list(groups["arms"]) + list(groups["waist"]))[TO_CODE]
 
     def update(self, data, reference_joints, reference_vel, reference_quats):
         """Expect ten future frames, 0.1 s apart, joints in named G1 hardware order."""
@@ -196,6 +200,9 @@ class SonicTracker:
         pos = (data.qpos[self.qadr] - HOME)[TO_CODE]
         vel = data.qvel[self.vadr][TO_CODE]
         act = self.action.copy()
+        if self.alpha != 1.0:
+            scale = np.where(self.alpha_mask, self.alpha, 1.0)
+            pos, vel, act = pos * scale, vel * scale, act * scale
         if self.blind.any():
             pos = np.where(self.blind, 0.0, pos)
             vel = np.where(self.blind, 0.0, vel)

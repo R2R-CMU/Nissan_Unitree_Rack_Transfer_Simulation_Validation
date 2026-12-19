@@ -98,6 +98,7 @@ POSTURE_S = 1.5          # s, smooth ramp of the right arm and waist to the carr
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
+CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
 LEFT_FRAC = float(os.environ.get('TRIM_LEFT_FRAC', '0.5'))     # fraction of the left arm's hold angle removed (zero = full HOME)
 WAIST_TO_ZERO = False   # the waist ramps to zero with the arm (set False to keep the hold waist)
 POSTURE_DROP_M = .15    # the carry posture lowers the hand this far (world z), keeping its orientation
@@ -125,6 +126,7 @@ class Carry:
         self.t_hold = float(t_hold)
         self.m = pick.arm.m
         self.idx = held_indices(self.m)                   # right arm, hand and waist
+        self._ref_ids = set(int(self.m.actuator(n).id) for n in sonic.NAMES[12:] if int(self.m.actuator(n).id) in set(self.idx.tolist()))
         self.arm_idx = np.array([i for i in self.idx if '_hand_' not in self.m.joint(self.m.actuator_trnid[i, 0]).name])
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -257,6 +259,12 @@ class Carry:
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
         frame = None if depth is None else obs.frame_s
+        if CARRY_REF == 'hold':
+            # SONIC's reference for arm/waist slots comes from job.targetq (navigation sets HOME).
+            # Point it at the actual carry hold target so the tracker's reference matches the held arm.
+            for j, jid in enumerate(self.pick.arm.order):
+                if jid in self._ref_ids:
+                    self.nav.skill.job.targetq[jid] = self.target[j]
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
         tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
