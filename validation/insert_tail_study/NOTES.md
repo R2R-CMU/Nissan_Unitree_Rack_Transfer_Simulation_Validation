@@ -919,3 +919,19 @@ Real-hand bench (c80, insert mode, no place unless stated; data under validation
 - Base-offset tolerance sweep: not run in this round.
 
 Development result; cause not isolated. No limitation claim.
+
+## Measured holds from the engine pick (development; cause not isolated)
+
+Method: engine pick with the candidate forced (dev_diagnostic amendment-3, slot S15, seed 0, stock), in a scratch run store (TRIM_RUNS), not the archive. The forced path was checked on c80 first: the c80 control reaches a hold (final touch, clear and held) and its T_wrist_part equals the recorded hold (identical drift: 16.5 deg, 50.7 mm from the library nominal, outside the 3 deg / 5 mm window). Measurement: tools/insert_study/measure_hold.py. Data: validation/insert_tail_study/c80_depth/measured_hold_c80_*_20261219.json.
+
+Other grasps, forced pick (one attempt each, same seed):
+- part1-123-100632-c42: stops at early contact during approach (no hold).
+- part1-37-8290-c120: stops at opposed finger load lost (no hold).
+- part1-83-28098-c80 and part1-123-137929-c42: stop at no feasible grasp at this dock (no hold).
+So no measured hold exists for any clear grasp except c80. Steps 2 to 4 for these grasps could not start from a measured hold.
+
+Consequence for c80: the release analysis already used the recorded hold (release collides from -45.9 mm inward), so the measured c80 hold gives the same result. The insert_bench real-hand run at full depth is not yet valid (see the earlier section).
+
+Open issues (not fixed): the default-raise part loss (trailing end -714 mm in the bench insert mode; cause not isolated). --replan (make_rest) does not forward roll, back-out, stop, depth or open-fraction options (fix not made; it touches the closed-loop path and was not tested).
+
+Development result; cause not isolated. No limitation claim.
