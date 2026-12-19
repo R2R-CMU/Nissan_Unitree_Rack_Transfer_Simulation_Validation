@@ -194,3 +194,53 @@ JSON: trials/release_map_m103_5s_seeds01.json
 - seed 1: pad -88.77, elev 17.77, lowest -139.82, stable F, inside F, partner 8.75 mm
 - Versus the 2.5 s run (pad -88.7 to -89.3, elev 17.8 to 18.3): no change; the part does not reach the -90-type tail-down rest
   (elev 16.5, stable) in 5 s from -103.
+
+## Regression check: R06_5s and R10_5s_baseline (19 Dec; numbers only)
+
+- Not a code regression. The grip drop in 'raise trim' (grip_min 0.0, part z 0.063 m) comes from the bench arguments.
+- R10 used the bench defaults: --squeeze 0 (no preload), no --place, --zc 1.1232, raise pitch. The same arguments at
+  f426d133 (worktree nissan-dec-wt-insert-bisect, detached) give the identical JSON numbers (raise grip_min 0.0, part z
+  0.0628, mouth setback -713.73, part-robot ticks 1358). The squeeze-0 insert runs back to out4 (18 Dec 18:45) show the
+  same drop.
+- Squeeze 0 gives no finger preload in the raise (grip_effort = 0), so the part leaves the hand. Squeeze 0.3 holds it.
+- Reference configuration that reaches the insertion stop (out9 to out30): --squeeze 0.3, --zc 1.17, place on (--dy 0 or
+  --push replan), raise slerp or pitch. Controls at HEAD (19 Dec, out44_head_place_zc117_sq03/H_place_zc117_sq03_slerp.json):
+  raise grip_min 0.44, insert reached (grip 0.49, part z 1.151), mouth setback -105.9 mm, then lower and release run.
+- Squeeze 0.3 with place off and zc 1.1232 (R10 arguments otherwise) holds through the raise and then fails in insert
+  (setback -3039 mm, 601 part-rack ticks): identical at f426d133 and HEAD (out43_head_sq03_5s; bisect folder).
+- The bench rejects --place without --dy or --push replan (argument check on a.dy with push 'old'). Use --dy 0 for insert.
+- Action: none in code. Future insertion-stop runs must pass --squeeze 0.3 --zc 1.17 --place (the default --squeeze 0 is
+  not a working preload).
+
+## Tail pinch (19 Dec, kinematic only; tail_pinch_check.py, tail_slide_path.py, grasp_pinch.tail_*)
+
+Search: bench with no fixture geoms (spec no_rack), part at the -90 mm physics rest (world pose, release_map_rest_poses.json),
+bench frame = world minus the D01 slot centre. Sections from the CAD tail band (x <= -211 mm, body frame): the lateral and
+span tests (world-x and CAD-x patch extents <= 4.2 mm) pass at CAD x -211, -213 and -219 only (6 section sides). Approach:
+any of +z, +-y, +-x with the open hand backed off 30 to 120 mm (first clear direction recorded; all accepted candidates
+used the -x side, i.e. outside the mouth).
+- 8 seeds x 6 sections, 827,820 evaluations: 10 candidates, 82 blocked-approach and 4 open-contact rejects.
+- Pad-to-surface at each digit's contact closure: -2.98 to +1.88 mm, except one middle pad at +7.25 mm (tail-4-357-1).
+- Planner IK at the rest (seeded from the insertion-end posture): 6 of 10 solve. The 4 failing (wrist IK): tail-1-*, tail-3-82-1.
+- For the 6 solved: part-rack -0.01 mm (the rest contact); hand-rack >= 50 mm open and closed (the planner query cap).
+  Output: validation/insert_tail_study/tail_pinch/pinch_m90_candidates.json.
+
+Slide path (kinematic, fixed rest orientation, 81 samples of trailing end -106.4 to -20 mm, origin lifted only where
+part-rack < -0.05 mm). Sampled only: clearance is checked at the samples, not between them.
+- tail-4-357-1: complete at all 81 samples. min part-rack -0.04 mm, min hand-rack closed 13.25 mm, open 5.99 mm. Lift needed
+  up to 132.5 mm, so the end pose is 132.5 mm above the -20 rest; it is not a rest and the lowering path is not checked.
+- tail-2-44-0: stopped at t = 0.463 (joint jump 3.93 rad). tail-2-82-0: stopped at t = 0.588 (open hand-rack 3.49 mm,
+  middle_1 link vs row1_shelf). tail-3-783-0: stopped at t = 0.85 (open hand-rack 4.76 mm, index_0 vs cheek0_1).
+- tail-4-44-0: stopped at t = 0.988 (open hand-rack 4.11 mm, thumb_2 vs cheek0_1). tail-5-44-1: stopped at t = 0.988
+  (closed and open hand-rack 4.07 mm, index_0 vs post1_0).
+  Output: validation/insert_tail_study/tail_pinch/slide_path_81_samples.json.
+  (An earlier 21-sample run gave the same tail-4-357-1 pass with a different lift profile; superseded.)
+
+Lip-corner pivot (not a valid model, not committed): the nearest body vertex to the lip corner (x 0, floor) is 29 mm from it at
+the -90 rest, so the rest is not a two-point lip contact. Pivoting about that vertex (slerp orientation) keeps the trailing
+end at -85 to -113 mm and does not reach -20 mm (at the -20 orientation: trailing -112.7 mm, origin 115 mm off in z from the
+sim -20 rest). The -90 rest in world: trailing end -106.4 mm, tail 130 mm below the floor plane outside the mouth; the -20
+rest: trailing end -19.2 mm, lowest point on the floor at x 0 to 40 mm.
+
+Not run: task 4 (physics trial). The insert bench has no re-grasp, slide or finish-push stages, and task 3 has no
+pivot path (the slide path needs a 132.5 mm lift).

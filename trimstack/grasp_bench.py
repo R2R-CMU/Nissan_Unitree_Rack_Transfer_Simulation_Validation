@@ -127,7 +127,8 @@ class Bench:
         world.append(xml.find("option"))
         assets = ET.SubElement(world, "asset")
         w = ET.SubElement(world, "worldbody")
-        for g in rack["geoms"]:
+        # spec no_rack: no fixture geoms (the caller checks the rack in another model, e.g. the insert planner)
+        for g in ([] if spec.get("no_rack") else rack["geoms"]):
             if not g.get("contact", True):
                 continue
             p = np.asarray(g["pos"]) - C

@@ -10,6 +10,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import mujoco as mj
 import numpy as np
 from scipy.optimize import differential_evolution
 
@@ -46,7 +47,179 @@ def wall_targets(b):
             yield target
 
 
-def _inverse(b, target, seed):
+TAIL_CAD_MAX_MM = -211.0   # CAD x of the trailing tail band (the trailing ~15 mm; body frame, origin at bbox centre)
+
+
+def tail_sections(b, tail_max_mm=TAIL_CAD_MAX_MM, step_mm=2.0, z_offsets_mm=(0.0, 3.0, -4.0)):
+    """Two-pad section pairs on the CAD tail band (x <= tail_max_mm, down to the extreme trailing end).
+
+    Unlike wall_targets (bench-frame x near the part's minimum x), the section x is taken in the CAD body frame
+    and the patch is selected in CAD x, world z and world y. Tests per section: at least 8 vertices, lateral
+    span 5 < hi-lo < 4 rf (both pads opposed across the section), and a flat section (the x and CAD x extents
+    of the patch each <= 4.2 mm). Pads: thumb at x-2, finger at x-6 mm, offset in y by the pad radius + 3 mm
+    (as wall_targets). Returns [(target, meta)] with target in bench metres, meta in mm."""
+    cad = 1000 * b.verts[:, 0]
+    v = 1000 * (b.verts @ b.T[:3, :3].T + b.T[:3, 3])
+    rt, rf = 1000 * b.m.geom_size[b.curr[:2], 0]
+    band = cad <= tail_max_mm + 1e-6
+    if not band.any():
+        raise ValueError('no CAD vertices in the tail band')
+    xmin = cad.min()
+    xs = np.unique(np.r_[np.arange(tail_max_mm, xmin, -step_mm), xmin + 0.5])[::-1]
+    z_med = float(np.median(v[band, 2]))
+    y_mid = float(np.median(v[band, 1]))
+    out = []
+    for x_c in xs:
+        for dz in z_offsets_mm:
+            z0 = 2 * np.round((z_med + dz) / 2)
+            mask = band & (abs(cad - x_c) <= 2.1) & (abs(v[:, 2] - z0) <= 2.1) & (abs(v[:, 1] - y_mid) < 3.5 * rf)
+            patch = v[mask]
+            if len(patch) < 8:
+                continue
+            lo, hi = patch[:, 1].min(), patch[:, 1].max()
+            span_x = float(np.ptp(patch[:, 0]))
+            span_cad = float(np.ptp(cad[mask]))
+            if not 5 < hi - lo < 4 * rf or span_x > 4.2 or span_cad > 4.2:
+                continue
+            x = 2 * np.round(float(np.median(patch[:, 0])) / 2)
+            for sign, high, low in ((1, hi, lo), (-1, lo, hi)):
+                yt = 2 * np.round((high + sign * (rt + 3)) / 2)
+                yf = 2 * np.round((low - sign * (rf + 3)) / 2)
+                target = 0.001 * np.array([[x - 2, yt, z0], [x - 6, yf, z0 + 1]])
+                meta = dict(x_cad_mm=float(x_c), z_world_mm=float(z0), y_span_mm=round(float(hi - lo), 2),
+                            x_world_span_mm=round(span_x, 2), sign=sign, n_vertices=int(len(patch)))
+                out.append((target, meta))
+    return out
+
+
+def tail_limits(target):
+    """13 search limits centred on a tail target (bench frame): wrist x from 16 cm behind to 6 cm ahead of the
+    thumb pad, y and z +-12 cm, euler and finger ranges as DEFAULT_LIMITS."""
+    xt = float(target[0][0])
+    yc = float(target[:, 1].mean())
+    zt = float(target[0][2])
+    lim = list(DEFAULT_LIMITS)
+    lim[0] = (xt - 0.16, xt + 0.06)
+    lim[1] = (yc - 0.12, yc + 0.12)
+    lim[2] = (zt - 0.12, zt + 0.12)
+    return lim
+
+
+def tail_bench(root, pid, rest_world, frame_world, spec=None):
+    """Bench with no fixture geoms, the part at a given world pose (wxyz). frame_world: the origin of the bench frame
+    (bench = world - frame_world). Returns the Bench (its trim body set to the pose and forward-computed)."""
+    spec = dict(spec or {})
+    spec.setdefault('source_slot', 'S15')
+    spec['no_rack'] = True
+    b = Bench(root, pid, spec=spec)
+    rest = np.asarray(rest_world, float).copy()
+    rest[:3] = rest[:3] - np.asarray(frame_world, float)
+    b.d.qpos[-7:] = rest
+    b.d.qvel[:] = 0.0
+    mj.mj_forward(b.m, b.d)
+    b.T = Tq(b.d.qpos[-7:])
+    return b
+
+
+TAIL_APPROACHES = ((0.0, 0.0, -1.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (1.0, 0.0, 0.0), (-1.0, 0.0, 0.0))
+
+
+def tail_bank(b, seeds=SEEDS, max_sections=2, sections=None, approaches=TAIL_APPROACHES,
+              offsets=(0.03, 0.06, 0.09, 0.12)):
+    """Pinch search at the given tail sections. A candidate is kept when the open hand can back off along one of
+    `approaches` (wrist sampled at `offsets` behind the grasp pose; the first clear direction is recorded). Returns
+    (bank, rejects, evals)."""
+    if sections is None:
+        sections = tail_sections(b)
+    sections = sections[:max_sections]
+    targets = [t for t, _ in sections]
+    meta_by_target = {i: m for i, (_, m) in enumerate(sections)}
+    bank, rejects, evals = [], Counter(), 0
+    inv = np.linalg.inv(b.T)
+    for j, target in enumerate(targets):
+        for seed in seeds:
+            h, q, n = _inverse(b, target, seed, limits=tail_limits(target), z_pocket=False)
+            evals += n
+            for digit in (0, 1):
+                shut = q.copy()
+                shut[1:3] -= 0.22
+                shut[3 + 2 * digit : 5 + 2 * digit] += 0.25
+                shut = np.clip(shut, b.limits[:, 0], b.limits[:, 1])
+                # accept the first approach direction (in the given order) whose open-hand path is clear
+                checked, used = "no approach", None
+                for u in approaches:
+                    checked = _screen(b, h, q, shut, approach=u, offsets=offsets)
+                    if not isinstance(checked, str):
+                        used = list(u)
+                        break
+                if isinstance(checked, str):
+                    rejects[checked] += 1
+                    continue
+                grade, hits = checked
+                contacts = [
+                    {
+                        "digit": ["thumb", "index", "middle"][i - 2],
+                        "closure_fraction": a,
+                        "point_part_m": (inv[:3, :3] @ pt + inv[:3, 3]).tolist(),
+                        "normal_part": (inv[:3, :3] @ d_).tolist(),
+                    }
+                    for i, (a, pt, d_) in hits.items()
+                ]
+                bank.append(
+                    {
+                        "id": f"{b.pid}-tail-{j}-{seed}-{digit}",
+                        "section": meta_by_target[j],
+                        "approach_clear": used,
+                        "h_bench": h.tolist(),
+                        "T_wrist_part": (np.linalg.inv(Tq(h)) @ b.T).tolist(),
+                        "open": dict(zip(NAMES, q.tolist(), strict=True)),
+                        "close": dict(zip(NAMES, shut.tolist(), strict=True)),
+                        "quality": float(grade),
+                        "approach_m": 0.08,
+                        "contacts": contacts,
+                        "validated": False,
+                    }
+                )
+    return bank, rejects, evals
+
+
+def pad_surface_mm(b, cand, cap_m=0.02):
+    """Distance (mm) from each pad to the part at the contact closure of that digit (the closure fraction where the
+    digit first touched). Pads: thumb, index, middle. None when the digit has no contact record."""
+    h = np.asarray(cand['h_bench'], float)
+    op = np.array([cand['open'][k] for k in NAMES])
+    cl = np.array([cand['close'][k] for k in NAMES])
+    trim = [g for g in range(b.m.ngeom) if b.groups[g] == 5]
+    out = {}
+    fromto = np.zeros(6)
+    for c in cand['contacts']:
+        t = c['closure_fraction']
+        b.update(h, op + t * (cl - op))
+        g = int(b.curr[['thumb', 'index', 'middle'].index(c['digit'])])
+        out[c['digit']] = round(1e3 * min(mj.mj_geomDistance(b.m, b.d, g, k, cap_m, fromto) for k in trim), 2)
+    return out
+
+
+DEFAULT_LIMITS = [
+    (-0.18, -0.055),
+    (-0.165, 0.165),
+    (-0.085, 0.085),
+    (-3.15, 3.15),
+    (-0.92, 0.92),
+    (-1.32, 0.4),
+    (-1, 1),
+    (-1.045, 0.3),
+    (-1.72, -0.1),
+    (0, 1.55),
+    (0, 1.67),
+    (0, 1.55),
+    (0, 1.67),
+]
+
+
+def _inverse(b, target, seed, limits=None, z_pocket=True):
+    """limits: 13 (lo, hi) pairs (default DEFAULT_LIMITS, the source-slot search box). z_pocket: keep the
+    digit pocket penalty in z (off for a search whose pads sit outside the source slot's z half-height)."""
     first, other = target
     zmax = np.round(b.half[2] - 0.014, 4)
     ymax = np.floor((b.half[1] - 0.016) * 1000) / 1000
@@ -65,37 +238,28 @@ def _inverse(b, target, seed):
         )
         for p in pads:
             # Prevent the unused digit from borrowing space in a neighboring pocket.
-            val += max(0, min(p[0] + 0.015, abs(p[2]) - zmax)) ** 2 * 20
+            if z_pocket:
+                val += max(0, min(p[0] + 0.015, abs(p[2]) - zmax)) ** 2 * 20
             val += max(0, min(p[0] + 0.015, abs(p[1]) - ymax)) ** 2 * 20
         a, z = b.hits()
         hit = b.d.contact.dist[(a != 0) | (z != 5)]
         val += max(0, 0.001 - hit.min()) ** 2 * 14 if len(hit) else 0.0
         return val * 1e6
 
-    limits = [
-        (-0.18, -0.055),
-        (-0.165, 0.165),
-        (-0.085, 0.085),
-        (-3.15, 3.15),
-        (-0.92, 0.92),
-        (-1.32, 0.4),
-        (-1, 1),
-        (-1.045, 0.3),
-        (-1.72, -0.1),
-        (0, 1.55),
-        (0, 1.67),
-        (0, 1.55),
-        (0, 1.67),
-    ]
     result = differential_evolution(
-        cost, limits, maxiter=175, popsize=7, seed=seed, polish=True
+        cost, DEFAULT_LIMITS if limits is None else limits, maxiter=175, popsize=7, seed=seed, polish=True
     )
     h, q = gen(result.x)
     return h, q, result.nfev
 
 
-def search(b, seeds=SEEDS, max_sections=2):
-    targets = list(wall_targets(b))[:max_sections]
+def search(b, seeds=SEEDS, max_sections=2, targets=None, limits_for=None, z_pocket=True):
+    """Default: wall_targets (unchanged). targets: explicit pad-pair list (e.g. tail_targets); limits_for(target)
+    gives the 13 search limits for that target (None: the default box)."""
+    if targets is None:
+        targets = list(wall_targets(b))[:max_sections]
+    else:
+        targets = list(targets)[:max_sections]
     if not targets:
         raise ValueError("No paired near-mouth section in this orientation")
     bank = []
@@ -104,7 +268,11 @@ def search(b, seeds=SEEDS, max_sections=2):
     inv = np.linalg.inv(b.T)
     for j, target in enumerate(targets):
         for seed in seeds:
-            h, q, n = _inverse(b, target, seed)
+            h, q, n = _inverse(
+                b, target, seed,
+                limits=None if limits_for is None else limits_for(target),
+                z_pocket=z_pocket,
+            )
             evals += n
             for digit in (0, 1):
                 shut = q.copy()
