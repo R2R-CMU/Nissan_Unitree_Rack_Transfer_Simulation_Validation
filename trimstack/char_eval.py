@@ -82,6 +82,8 @@ class CharEval:
         self.pre = []
         self.series = []
         self.creep = []
+        self.hand_act = [i for i in range(m.nu) if 'right_hand_' in m.joint(m.actuator_trnid[i, 0]).name]
+        self.hand_rows = []
         self.contacts = []
         self.static = None
         self.drop_phase = None
@@ -203,6 +205,9 @@ class CharEval:
         self.creep.append(dict(t=round(float(d.time), 3), dp_hand_mm=[round(float(v), 3) for v in dp_h],
                                dp_world_mm=[round(float(v), 3) for v in dp_w], g_hand=[round(float(v), 4) for v in g_h]))
         self._contact_log(d)
+        self.hand_rows.append(dict(t=round(float(d.time), 3), f=[round(float(d.actuator_force[i]), 4) for i in self.hand_act],
+                                   c=[round(float(d.ctrl[i]), 4) for i in self.hand_act],
+                                   q=[round(float(d.qpos[self.m.jnt_qposadr[self.m.actuator_trnid[i, 0]]]), 4) for i in self.hand_act]))
 
     def _contact_log(self, d):
         """Evaluation only: normal and tangential force, friction ratio and slip for each part-to-right-hand contact."""
@@ -227,6 +232,27 @@ class CharEval:
                                       mu=round(mu, 3), ratio=round(ft / (mu * fn), 4) if fn > 1e-9 else None,
                                       slip_mm_s=round(slip, 4), solref=[round(float(x), 5) for x in c.solref],
                                       solimp=[round(float(x), 4) for x in c.solimp]))
+
+    def _hand_summary(self):
+        """Evaluation only: per right-hand joint, actuator force against the joint actuator force range (jnt_actfrcrange),
+        command against the control range where it is limited, and the joint against both joint limits."""
+        m = self.m; rows = self.hand_rows
+        res = []
+        for n, i in enumerate(self.hand_act):
+            jid = int(m.actuator_trnid[i, 0])
+            lim = float(np.max(np.abs(m.jnt_actfrcrange[jid]))) if m.jnt_actfrcrange[jid][1] > 0 else None
+            lo, hi = [float(v) for v in m.jnt_range[jid]]
+            f = np.array([r['f'][n] for r in rows]) if rows else np.zeros(1)
+            c = np.array([r['c'][n] for r in rows]) if rows else np.zeros(1)
+            q = np.array([r['q'][n] for r in rows]) if rows else np.zeros(1)
+            res.append(dict(name=m.joint(jid).name, force_limit=None if lim is None else round(lim, 3),
+                            force_absmax=round(float(np.abs(f).max()), 3),
+                            sat_frac_98pct=None if lim is None else round(float(np.mean(np.abs(f) >= 0.98 * lim)), 3),
+                            ctrl_min=round(float(c.min()), 4), ctrl_max=round(float(c.max()), 4),
+                            joint_range=[round(lo, 3), round(hi, 3)],
+                            q_at_upper_frac=round(float(np.mean(np.abs(q - hi) < 2e-3)), 3),
+                            q_at_lower_frac=round(float(np.mean(np.abs(q - lo) < 2e-3)), 3)))
+        return res
 
     def report(self, reason):
         rows = np.asarray(self.rows, float) if self.rows else np.zeros((0, 8))
@@ -295,6 +321,8 @@ class CharEval:
         out['visual_series'] = self.visual
         import os
         out['creep'] = self.creep
+        out['hand_actuators'] = self._hand_summary()
+        out['hand_series'] = self.hand_rows
         out['contacts'] = self.contacts
         out['static_hand_mm'] = self.static
         gp = [int(g) for g in range(self.m.ngeom) if int(self.m.geom_bodyid[g]) == self.part]

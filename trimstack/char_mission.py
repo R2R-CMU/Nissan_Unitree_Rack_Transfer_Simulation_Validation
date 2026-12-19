@@ -37,8 +37,15 @@ class CharMission(TransferMission):
         return self._event('Carry leg 2 start')
 
     def _start_dest(self):
-        """Plan exhausted: begin the visual back-out (the transfer's destination approach is not used here)."""
+        """Plan exhausted: begin the visual back-out (the transfer's destination approach is not used here).
+        TRIM_CHAR_STAND=1 (development, approved): no back-out; stand at the dock, then the scripted hold."""
+        import os
         sk = self.skill
+        if os.environ.get('TRIM_CHAR_STAND', '0') == '1':
+            self.cs = dict(t0=self.ms * .001, settle_t=self.ms * .001, seg_t=None, target=None, ok_t=None, hold_t=None)
+            self.stage = 'char_settle'
+            self._emit_bo = True            # queued in _char_step (its pending reset would drop it here)
+            return self._event('Char back-out start')
         sk._begin('vis_back', distance=99., r0=None, r=None, last_hit=None, travel=0.)
         sk.prim['yaw_hold'] = float(sk.yaw_u)
         self.cs = dict(t0=self.ms * .001, settle_t=None, seg_t=None, target=None, ok_t=None, hold_t=None)
@@ -62,6 +69,9 @@ class CharMission(TransferMission):
         sk = self.skill
         status = dict(stage=self.stage, event=None, fail=False, done=False, reason='')
         self.pending = []
+        if getattr(self, '_emit_bo', False):
+            self.pending.append('Char back-out complete')
+            self._emit_bo = False
         if depth is not None and self.stage in ('char_seg', 'char_hold'):
             self._char_fit(joints, depth)
         fallen = False

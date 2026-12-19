@@ -247,6 +247,7 @@ LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').spl
 # past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
 SQUEEZE = float(os.environ.get('TRIM_CARRY_SQUEEZE', '0'))
+INDEX_SQUEEZE = float(os.environ.get('TRIM_CARRY_INDEX_SQUEEZE', '0'))   # experiment (default off): extra overdrive on the index finger joints only
 NO_RAMP_ARM = os.environ.get('TRIM_CARRY_NO_RAMP', '0') == '1'   # experiment (default off): right shoulder, elbow, wrist and waist stay on the pick hold target
 WRIST_AXIS = os.environ.get('TRIM_CARRY_WRIST_AXIS', '')
 assert WRIST_AXIS in ('', 'x', 'y', 'z'), 'TRIM_CARRY_WRIST_AXIS must be x, y or z'          # experiment (default off): wrist-frame axis x|y|z for the carry IK orientation
@@ -469,20 +470,21 @@ class Carry:
 
     def _squeeze(self, tgt):
         """Overdrive the finger targets past the closed hold by SQUEEZE times the open-to-closed span (experiment)."""
-        if SQUEEZE == 0.0:
+        if SQUEEZE == 0.0 and INDEX_SQUEEZE == 0.0:
             return tgt
         a = self.pick.arm
         m = self.m
         cand = self.pick.candidate
         span_joint = a.fingers_q(cand['close']) - a.fingers_q(cand['open'])     # joint order (a.fingers)
         out = np.array(tgt, float)
-        span = np.zeros(7); lo = np.zeros(7); hi = np.zeros(7)
+        span = np.zeros(7); lo = np.zeros(7); hi = np.zeros(7); frac = np.zeros(7)
         for k in range(7):                                                      # actuator order (the Pick target's order)
             jid = int(a.motor[-7 + k])                                          # a.motor holds joint ids, actuator order
             j = a.fingers.index(m.joint(jid).name)
             span[k] = span_joint[j]; lo[k], hi[k] = m.jnt_range[jid]
-        out[-7:] = np.clip(out[-7:] + SQUEEZE * span, lo, hi)                  # overdrive, within the finger joint range
-        self.squeeze_log = dict(fraction=SQUEEZE, span_rad=[round(float(v), 4) for v in span])
+            frac[k] = SQUEEZE + (INDEX_SQUEEZE if 'index' in m.joint(jid).name else 0.)
+        out[-7:] = np.clip(out[-7:] + frac * span, lo, hi)                  # overdrive, within the finger joint range
+        self.squeeze_log = dict(fraction=SQUEEZE, index_fraction=INDEX_SQUEEZE, span_rad=[round(float(v), 4) for v in span])
         return out
 
     def _walk_start(self, obs):
@@ -524,7 +526,7 @@ class Carry:
                     self.phase = 'walk'
                     self._walk_start(obs)
                     self.events.append([round(obs.t - self.t_hold, 3), 'carry walk start'])
-                    if SQUEEZE != 0.0:
+                    if SQUEEZE != 0.0 or INDEX_SQUEEZE != 0.0:
                         self.events.append([round(obs.t - self.t_hold, 3), 'finger squeeze ' + json.dumps(self.squeeze_log)])
                 return cmd, 'Carry posture', 0., '', None
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
