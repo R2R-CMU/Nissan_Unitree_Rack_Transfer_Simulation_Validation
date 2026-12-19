@@ -1,0 +1,465 @@
+{
+ "label": "B3_high_v10_s0",
+ "contact": "high",
+ "speed_mm_s": 10.0,
+ "offset_mm": 3.0,
+ "seed": 0,
+ "pose_input": "simulator state + constant bias 0 (STAND-IN for the wrist-camera estimate)",
+ "release_x_mm": -90.0,
+ "trace": [
+  {
+   "t": 1.0,
+   "stage": "settled",
+   "tail_x_mm": -105.9,
+   "pad_x_mm": -78.77,
+   "lowest_mm": -131.79,
+   "elev_deg": 16.5,
+   "probe_contacts": 0,
+   "probe_mm": [
+    -600.0,
+    -248.4,
+    1117.2
+   ]
+  },
+  {
+   "t": 6.14,
+   "stage": "push1",
+   "tail_x_mm": -106.24,
+   "pad_x_mm": -79.08,
+   "lowest_mm": -132.27,
+   "elev_deg": 16.58,
+   "probe_contacts": 0,
+   "probe_mm": [
+    -121.7,
+    -210.1,
+    937.9
+   ]
+  },
+  {
+   "t": 6.64,
+   "stage": "push1",
+   "tail_x_mm": -105.38,
+   "pad_x_mm": -78.28,
+   "lowest_mm": -132.63,
+   "elev_deg": 16.68,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -117.1,
+    -209.8,
+    936.2
+   ]
+  },
+  {
+   "t": 7.14,
+   "stage": "push1",
+   "tail_x_mm": -101.04,
+   "pad_x_mm": -74.1,
+   "lowest_mm": -135.0,
+   "elev_deg": 17.29,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -112.6,
+    -209.2,
+    934.0
+   ]
+  },
+  {
+   "t": 7.64,
+   "stage": "push1",
+   "tail_x_mm": -96.84,
+   "pad_x_mm": -69.93,
+   "lowest_mm": -136.14,
+   "elev_deg": 18.98,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -108.4,
+    -208.5,
+    931.4
+   ]
+  },
+  {
+   "t": 8.14,
+   "stage": "push1",
+   "tail_x_mm": -93.29,
+   "pad_x_mm": -65.1,
+   "lowest_mm": -137.11,
+   "elev_deg": 20.78,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -104.1,
+    -208.4,
+    928.9
+   ]
+  },
+  {
+   "t": 8.66,
+   "stage": "push1",
+   "tail_x_mm": -90.4,
+   "pad_x_mm": -59.48,
+   "lowest_mm": -137.9,
+   "elev_deg": 22.65,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -99.5,
+    -208.6,
+    926.4
+   ]
+  },
+  {
+   "t": 9.18,
+   "stage": "push1",
+   "tail_x_mm": -87.52,
+   "pad_x_mm": -54.2,
+   "lowest_mm": -138.5,
+   "elev_deg": 24.6,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -94.9,
+    -209.0,
+    924.1
+   ]
+  },
+  {
+   "t": 9.7,
+   "stage": "push1",
+   "tail_x_mm": -84.62,
+   "pad_x_mm": -48.75,
+   "lowest_mm": -138.91,
+   "elev_deg": 26.57,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -90.2,
+    -209.5,
+    921.9
+   ]
+  },
+  {
+   "t": 10.22,
+   "stage": "push1",
+   "tail_x_mm": -81.66,
+   "pad_x_mm": -44.92,
+   "lowest_mm": -139.13,
+   "elev_deg": 28.56,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -85.4,
+    -210.1,
+    919.8
+   ]
+  },
+  {
+   "t": 10.74,
+   "stage": "push1",
+   "tail_x_mm": -78.67,
+   "pad_x_mm": -39.77,
+   "lowest_mm": -139.24,
+   "elev_deg": 30.57,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -80.6,
+    -210.6,
+    917.9
+   ]
+  },
+  {
+   "t": 11.26,
+   "stage": "push1",
+   "tail_x_mm": -75.63,
+   "pad_x_mm": -34.56,
+   "lowest_mm": -139.29,
+   "elev_deg": 32.59,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -75.8,
+    -211.3,
+    916.2
+   ]
+  },
+  {
+   "t": 11.78,
+   "stage": "push1",
+   "tail_x_mm": -72.55,
+   "pad_x_mm": -29.53,
+   "lowest_mm": -139.14,
+   "elev_deg": 34.65,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -70.9,
+    -211.9,
+    914.6
+   ]
+  },
+  {
+   "t": 12.3,
+   "stage": "push1",
+   "tail_x_mm": -71.04,
+   "pad_x_mm": -23.8,
+   "lowest_mm": -138.75,
+   "elev_deg": 36.72,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -65.9,
+    -212.5,
+    913.2
+   ]
+  },
+  {
+   "t": 12.82,
+   "stage": "push1",
+   "tail_x_mm": -69.55,
+   "pad_x_mm": -18.38,
+   "lowest_mm": -138.18,
+   "elev_deg": 38.81,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -60.9,
+    -213.1,
+    912.0
+   ]
+  },
+  {
+   "t": 13.34,
+   "stage": "push1",
+   "tail_x_mm": -68.04,
+   "pad_x_mm": -12.97,
+   "lowest_mm": -137.36,
+   "elev_deg": 40.93,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -55.8,
+    -213.7,
+    911.0
+   ]
+  },
+  {
+   "t": 13.86,
+   "stage": "push1",
+   "tail_x_mm": -66.54,
+   "pad_x_mm": -7.28,
+   "lowest_mm": -136.31,
+   "elev_deg": 43.06,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -50.7,
+    -214.3,
+    910.2
+   ]
+  },
+  {
+   "t": 14.38,
+   "stage": "push1",
+   "tail_x_mm": -65.03,
+   "pad_x_mm": -1.63,
+   "lowest_mm": -134.99,
+   "elev_deg": 45.21,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -45.6,
+    -214.9,
+    909.6
+   ]
+  },
+  {
+   "t": 14.9,
+   "stage": "push1",
+   "tail_x_mm": -63.53,
+   "pad_x_mm": 4.0,
+   "lowest_mm": -133.45,
+   "elev_deg": 47.38,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -40.4,
+    -215.5,
+    909.2
+   ]
+  },
+  {
+   "t": 15.42,
+   "stage": "push1",
+   "tail_x_mm": -62.03,
+   "pad_x_mm": 9.57,
+   "lowest_mm": -131.65,
+   "elev_deg": 49.57,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -35.3,
+    -216.1,
+    909.0
+   ]
+  },
+  {
+   "t": 15.94,
+   "stage": "push1",
+   "tail_x_mm": -60.53,
+   "pad_x_mm": 14.58,
+   "lowest_mm": -129.61,
+   "elev_deg": 51.78,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -30.1,
+    -216.7,
+    909.0
+   ]
+  },
+  {
+   "t": 16.44,
+   "stage": "push1",
+   "tail_x_mm": -59.13,
+   "pad_x_mm": 19.88,
+   "lowest_mm": -127.57,
+   "elev_deg": 54.02,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -25.1,
+    -217.2,
+    909.2
+   ]
+  },
+  {
+   "t": 16.94,
+   "stage": "push1",
+   "tail_x_mm": -58.02,
+   "pad_x_mm": 25.25,
+   "lowest_mm": -126.29,
+   "elev_deg": 56.71,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -20.1,
+    -217.5,
+    909.0
+   ]
+  },
+  {
+   "t": 17.44,
+   "stage": "push1",
+   "tail_x_mm": -57.09,
+   "pad_x_mm": 29.11,
+   "lowest_mm": -125.27,
+   "elev_deg": 58.52,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -15.2,
+    -217.5,
+    908.6
+   ]
+  },
+  {
+   "t": 17.94,
+   "stage": "push1",
+   "tail_x_mm": -56.91,
+   "pad_x_mm": 29.33,
+   "lowest_mm": -125.24,
+   "elev_deg": 58.54,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -10.7,
+    -217.5,
+    908.3
+   ]
+  },
+  {
+   "t": 18.28,
+   "stage": "push1_end",
+   "tail_x_mm": -56.91,
+   "pad_x_mm": 29.34,
+   "lowest_mm": -125.25,
+   "elev_deg": 58.54,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -10.7,
+    -217.5,
+    908.2
+   ]
+  },
+  {
+   "t": 18.3,
+   "stage": "finish",
+   "tail_x_mm": -56.91,
+   "pad_x_mm": 29.34,
+   "lowest_mm": -125.25,
+   "elev_deg": 58.54,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -10.7,
+    -217.5,
+    908.2
+   ]
+  },
+  {
+   "t": 18.8,
+   "stage": "finish",
+   "tail_x_mm": -56.91,
+   "pad_x_mm": 29.33,
+   "lowest_mm": -125.26,
+   "elev_deg": 58.54,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -10.7,
+    -217.5,
+    908.2
+   ]
+  },
+  {
+   "t": 19.28,
+   "stage": "finish_end",
+   "tail_x_mm": -56.93,
+   "pad_x_mm": 29.31,
+   "lowest_mm": -125.26,
+   "elev_deg": 58.53,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -10.7,
+    -217.5,
+    908.2
+   ]
+  },
+  {
+   "t": 20.78,
+   "stage": "hold_end",
+   "tail_x_mm": -56.95,
+   "pad_x_mm": 29.29,
+   "lowest_mm": -125.25,
+   "elev_deg": 58.53,
+   "probe_contacts": 1,
+   "probe_mm": [
+    -10.7,
+    -217.5,
+    908.2
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "name": "push1",
+   "target_mm": -20.0,
+   "reached": false,
+   "stalled": true,
+   "t_end_s": 18.28,
+   "tail_x_end_mm": -56.91
+  },
+  {
+   "name": "finish",
+   "target_mm": 6.0,
+   "reached": false,
+   "stalled": true,
+   "t_end_s": 19.28,
+   "tail_x_end_mm": -56.93
+  }
+ ],
+ "place_eval": {
+  "tail_x_mm": -56.95,
+  "pad_x_mm": 29.29,
+  "both_pads_over_floor": true,
+  "lowest_mm": -125.25,
+  "elev_deg": 58.53,
+  "span_mm_last_1p5s": 0.014,
+  "angle_deg_last_1p5s": 0.004,
+  "stable": true,
+  "inside": false,
+  "lean_side": "right (-Y)",
+  "partner_free_width_mm": 12.92,
+  "partner_half_clear": false,
+  "finish_to_plus6": false,
+  "warnings": 0
+ }
+}

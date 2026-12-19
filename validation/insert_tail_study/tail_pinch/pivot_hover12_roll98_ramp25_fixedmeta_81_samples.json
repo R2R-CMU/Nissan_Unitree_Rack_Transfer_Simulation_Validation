@@ -1,0 +1,1410 @@
+{
+ "pivot_validation": null,
+ "scope": "tail slide path, part1 at D01, hover pivot (roll lerp to 98.0 deg reached at fraction 0.25, pitch/yaw lerp to the -20 rest, origin 12.0 mm above the lip-support height); kinematic, sampled, planner IK and clearance, no physics",
+ "gates": {
+  "part_rack_mm_min": -0.05,
+  "hand_rack_mm_min": 5.0,
+  "joint_jump_rad_max": 0.28,
+  "samples": 81,
+  "lift_max_mm": 150.0
+ },
+ "trailing_end_rest_mm": -106.44,
+ "trailing_end_target_mm": -20.0,
+ "candidates": [
+  {
+   "id": "part1-tail-5-44-1",
+   "steps": [
+    {
+     "t": 0.0,
+     "trailing_end_mm": -106.44,
+     "lift_mm": 11.96,
+     "origin_mm": [
+      97.75,
+      -244.97,
+      1042.12
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 2.4,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.838,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.013,
+     "trailing_end_mm": -105.36,
+     "lift_mm": 13.72,
+     "origin_mm": [
+      99.23,
+      -245.28,
+      1043.88
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 2.16,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.025,
+     "trailing_end_mm": -104.28,
+     "lift_mm": 15.49,
+     "origin_mm": [
+      100.71,
+      -245.6,
+      1045.66
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 1.99,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.038,
+     "trailing_end_mm": -103.2,
+     "lift_mm": 17.28,
+     "origin_mm": [
+      102.19,
+      -245.91,
+      1047.45
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 1.89,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.05,
+     "trailing_end_mm": -102.12,
+     "lift_mm": 19.08,
+     "origin_mm": [
+      103.66,
+      -246.23,
+      1049.25
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 1.86,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.062,
+     "trailing_end_mm": -101.04,
+     "lift_mm": 20.88,
+     "origin_mm": [
+      105.13,
+      -246.54,
+      1051.05
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 1.9,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.075,
+     "trailing_end_mm": -99.96,
+     "lift_mm": 22.68,
+     "origin_mm": [
+      106.6,
+      -246.86,
+      1052.85
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 2.01,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.088,
+     "trailing_end_mm": -98.88,
+     "lift_mm": 24.48,
+     "origin_mm": [
+      108.06,
+      -247.17,
+      1054.65
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 2.19,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.1,
+     "trailing_end_mm": -97.8,
+     "lift_mm": 26.27,
+     "origin_mm": [
+      109.53,
+      -247.49,
+      1056.44
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 2.45,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.113,
+     "trailing_end_mm": -96.72,
+     "lift_mm": 28.05,
+     "origin_mm": [
+      110.99,
+      -247.8,
+      1058.22
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 2.77,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.125,
+     "trailing_end_mm": -95.64,
+     "lift_mm": 29.83,
+     "origin_mm": [
+      112.44,
+      -248.12,
+      1060.0
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 3.17,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.138,
+     "trailing_end_mm": -94.56,
+     "lift_mm": 31.6,
+     "origin_mm": [
+      113.9,
+      -248.43,
+      1061.77
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 3.64,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.15,
+     "trailing_end_mm": -93.48,
+     "lift_mm": 33.36,
+     "origin_mm": [
+      115.35,
+      -248.75,
+      1063.53
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 4.18,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 50.0,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.163,
+     "trailing_end_mm": -92.4,
+     "lift_mm": 35.11,
+     "origin_mm": [
+      116.8,
+      -249.06,
+      1065.28
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 4.79,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 49.13,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.175,
+     "trailing_end_mm": -91.32,
+     "lift_mm": 36.85,
+     "origin_mm": [
+      118.24,
+      -249.38,
+      1067.02
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 5.47,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 48.3,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.188,
+     "trailing_end_mm": -90.24,
+     "lift_mm": 38.58,
+     "origin_mm": [
+      119.68,
+      -249.69,
+      1068.75
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 6.22,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 47.57,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.2,
+     "trailing_end_mm": -89.16,
+     "lift_mm": 40.29,
+     "origin_mm": [
+      121.12,
+      -250.01,
+      1070.46
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 7.04,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 46.94,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.213,
+     "trailing_end_mm": -88.07,
+     "lift_mm": 41.97,
+     "origin_mm": [
+      122.55,
+      -250.32,
+      1072.14
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 7.92,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 46.41,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.225,
+     "trailing_end_mm": -86.99,
+     "lift_mm": 43.64,
+     "origin_mm": [
+      123.99,
+      -250.64,
+      1073.81
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 8.87,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 46.0,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.238,
+     "trailing_end_mm": -85.91,
+     "lift_mm": 45.28,
+     "origin_mm": [
+      125.41,
+      -250.95,
+      1075.45
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 9.89,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 45.7,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.25,
+     "trailing_end_mm": -84.83,
+     "lift_mm": 46.96,
+     "origin_mm": [
+      126.84,
+      -251.27,
+      1077.13
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 10.97,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 45.55,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.263,
+     "trailing_end_mm": -83.75,
+     "lift_mm": 47.8,
+     "origin_mm": [
+      128.26,
+      -251.58,
+      1077.97
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 11.46,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 45.19,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.275,
+     "trailing_end_mm": -82.67,
+     "lift_mm": 48.65,
+     "origin_mm": [
+      129.68,
+      -251.9,
+      1078.81
+     ],
+     "part_rack_geom": "target_cheek0_1",
+     "part_rack_mm": 11.94,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 44.93,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.288,
+     "trailing_end_mm": -81.59,
+     "lift_mm": 49.49,
+     "origin_mm": [
+      131.09,
+      -252.21,
+      1079.66
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 11.95,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 44.75,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.3,
+     "trailing_end_mm": -80.51,
+     "lift_mm": 50.33,
+     "origin_mm": [
+      132.51,
+      -252.52,
+      1080.5
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 11.95,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 44.66,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.312,
+     "trailing_end_mm": -79.43,
+     "lift_mm": 51.17,
+     "origin_mm": [
+      133.92,
+      -252.84,
+      1081.34
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 11.95,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 44.66,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.325,
+     "trailing_end_mm": -78.35,
+     "lift_mm": 52.01,
+     "origin_mm": [
+      135.33,
+      -253.15,
+      1082.18
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 11.43,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 44.74,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.338,
+     "trailing_end_mm": -77.27,
+     "lift_mm": 52.84,
+     "origin_mm": [
+      136.73,
+      -253.47,
+      1083.01
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 10.73,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 44.91,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.35,
+     "trailing_end_mm": -76.19,
+     "lift_mm": 53.68,
+     "origin_mm": [
+      138.14,
+      -253.78,
+      1083.85
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.9,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 45.17,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.363,
+     "trailing_end_mm": -75.11,
+     "lift_mm": 54.52,
+     "origin_mm": [
+      139.54,
+      -254.1,
+      1084.69
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.09,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 45.51,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.375,
+     "trailing_end_mm": -74.03,
+     "lift_mm": 55.36,
+     "origin_mm": [
+      140.93,
+      -254.41,
+      1085.52
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 8.3,
+     "hand_rack_closed_mm": 50.0,
+     "hand_rack_open_mm": 45.93,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.388,
+     "trailing_end_mm": -72.95,
+     "lift_mm": 56.19,
+     "origin_mm": [
+      142.33,
+      -254.73,
+      1086.36
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 7.51,
+     "hand_rack_closed_mm": 49.92,
+     "hand_rack_open_mm": 46.44,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.4,
+     "trailing_end_mm": -71.87,
+     "lift_mm": 57.03,
+     "origin_mm": [
+      143.71,
+      -255.04,
+      1087.2
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 6.74,
+     "hand_rack_closed_mm": 49.71,
+     "hand_rack_open_mm": 47.02,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.413,
+     "trailing_end_mm": -70.79,
+     "lift_mm": 57.88,
+     "origin_mm": [
+      145.1,
+      -255.36,
+      1088.05
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 5.98,
+     "hand_rack_closed_mm": 49.59,
+     "hand_rack_open_mm": 47.69,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.425,
+     "trailing_end_mm": -69.71,
+     "lift_mm": 58.73,
+     "origin_mm": [
+      146.48,
+      -255.67,
+      1088.9
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 5.24,
+     "hand_rack_closed_mm": 49.5,
+     "hand_rack_open_mm": 48.44,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.438,
+     "trailing_end_mm": -68.62,
+     "lift_mm": 59.58,
+     "origin_mm": [
+      147.86,
+      -255.99,
+      1089.75
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 4.51,
+     "hand_rack_closed_mm": 48.43,
+     "hand_rack_open_mm": 48.43,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.45,
+     "trailing_end_mm": -67.54,
+     "lift_mm": 60.43,
+     "origin_mm": [
+      149.24,
+      -256.3,
+      1090.6
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.79,
+     "hand_rack_closed_mm": 47.38,
+     "hand_rack_open_mm": 47.38,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.463,
+     "trailing_end_mm": -66.46,
+     "lift_mm": 62.14,
+     "origin_mm": [
+      150.61,
+      -256.62,
+      1092.31
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.33,
+     "hand_rack_closed_mm": 46.41,
+     "hand_rack_open_mm": 46.41,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.475,
+     "trailing_end_mm": -65.38,
+     "lift_mm": 65.55,
+     "origin_mm": [
+      151.98,
+      -256.93,
+      1095.72
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.37,
+     "hand_rack_closed_mm": 45.61,
+     "hand_rack_open_mm": 45.61,
+     "jump_rad": 0.023,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.488,
+     "trailing_end_mm": -64.3,
+     "lift_mm": 68.85,
+     "origin_mm": [
+      153.35,
+      -257.25,
+      1099.02
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.62,
+     "hand_rack_closed_mm": 44.82,
+     "hand_rack_open_mm": 44.82,
+     "jump_rad": 0.023,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.5,
+     "trailing_end_mm": -63.22,
+     "lift_mm": 72.05,
+     "origin_mm": [
+      154.71,
+      -257.56,
+      1102.22
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 4.5,
+     "hand_rack_closed_mm": 44.05,
+     "hand_rack_open_mm": 44.05,
+     "jump_rad": 0.023,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.513,
+     "trailing_end_mm": -62.14,
+     "lift_mm": 75.15,
+     "origin_mm": [
+      156.07,
+      -257.88,
+      1105.32
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 5.42,
+     "hand_rack_closed_mm": 43.54,
+     "hand_rack_open_mm": 43.54,
+     "jump_rad": 0.023,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.525,
+     "trailing_end_mm": -61.06,
+     "lift_mm": 77.55,
+     "origin_mm": [
+      157.43,
+      -258.19,
+      1107.72
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 6.02,
+     "hand_rack_closed_mm": 42.7,
+     "hand_rack_open_mm": 43.2,
+     "jump_rad": 0.02,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.537,
+     "trailing_end_mm": -59.98,
+     "lift_mm": 78.88,
+     "origin_mm": [
+      158.78,
+      -258.51,
+      1109.05
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 5.29,
+     "hand_rack_closed_mm": 41.76,
+     "hand_rack_open_mm": 42.21,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.55,
+     "trailing_end_mm": -58.9,
+     "lift_mm": 80.11,
+     "origin_mm": [
+      160.13,
+      -258.82,
+      1110.28
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 4.57,
+     "hand_rack_closed_mm": 40.84,
+     "hand_rack_open_mm": 41.0,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.562,
+     "trailing_end_mm": -57.82,
+     "lift_mm": 81.29,
+     "origin_mm": [
+      161.47,
+      -259.14,
+      1111.46
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.85,
+     "hand_rack_closed_mm": 39.95,
+     "hand_rack_open_mm": 39.81,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.575,
+     "trailing_end_mm": -56.74,
+     "lift_mm": 82.43,
+     "origin_mm": [
+      162.82,
+      -259.45,
+      1112.6
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.13,
+     "hand_rack_closed_mm": 39.09,
+     "hand_rack_open_mm": 38.65,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.588,
+     "trailing_end_mm": -55.66,
+     "lift_mm": 83.54,
+     "origin_mm": [
+      164.16,
+      -259.77,
+      1113.7
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 2.48,
+     "hand_rack_closed_mm": 38.27,
+     "hand_rack_open_mm": 37.5,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.6,
+     "trailing_end_mm": -54.58,
+     "lift_mm": 86.87,
+     "origin_mm": [
+      165.49,
+      -260.08,
+      1117.04
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 2.33,
+     "hand_rack_closed_mm": 37.45,
+     "hand_rack_open_mm": 36.35,
+     "jump_rad": 0.024,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.613,
+     "trailing_end_mm": -53.5,
+     "lift_mm": 91.82,
+     "origin_mm": [
+      166.82,
+      -260.39,
+      1121.99
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 2.57,
+     "hand_rack_closed_mm": 36.66,
+     "hand_rack_open_mm": 35.21,
+     "jump_rad": 0.032,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.625,
+     "trailing_end_mm": -52.42,
+     "lift_mm": 95.76,
+     "origin_mm": [
+      168.15,
+      -260.71,
+      1125.93
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 3.72,
+     "hand_rack_closed_mm": 35.98,
+     "hand_rack_open_mm": 34.14,
+     "jump_rad": 0.029,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.638,
+     "trailing_end_mm": -51.34,
+     "lift_mm": 99.44,
+     "origin_mm": [
+      169.48,
+      -261.02,
+      1129.61
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 5.57,
+     "hand_rack_closed_mm": 35.33,
+     "hand_rack_open_mm": 33.09,
+     "jump_rad": 0.028,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.65,
+     "trailing_end_mm": -50.26,
+     "lift_mm": 102.65,
+     "origin_mm": [
+      170.8,
+      -261.34,
+      1132.82
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 7.91,
+     "hand_rack_closed_mm": 34.73,
+     "hand_rack_open_mm": 32.07,
+     "jump_rad": 0.026,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.663,
+     "trailing_end_mm": -49.17,
+     "lift_mm": 103.38,
+     "origin_mm": [
+      172.12,
+      -261.65,
+      1133.55
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 8.61,
+     "hand_rack_closed_mm": 34.22,
+     "hand_rack_open_mm": 31.11,
+     "jump_rad": 0.015,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.675,
+     "trailing_end_mm": -48.09,
+     "lift_mm": 103.98,
+     "origin_mm": [
+      173.43,
+      -261.97,
+      1134.15
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.22,
+     "hand_rack_closed_mm": 33.72,
+     "hand_rack_open_mm": 30.17,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.688,
+     "trailing_end_mm": -47.01,
+     "lift_mm": 104.57,
+     "origin_mm": [
+      174.75,
+      -262.28,
+      1134.74
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.18,
+     "hand_rack_closed_mm": 33.26,
+     "hand_rack_open_mm": 29.27,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.7,
+     "trailing_end_mm": -45.93,
+     "lift_mm": 104.97,
+     "origin_mm": [
+      176.05,
+      -262.6,
+      1135.14
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.14,
+     "hand_rack_closed_mm": 32.81,
+     "hand_rack_open_mm": 28.42,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.713,
+     "trailing_end_mm": -44.85,
+     "lift_mm": 104.85,
+     "origin_mm": [
+      177.36,
+      -262.91,
+      1135.02
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 8.89,
+     "hand_rack_closed_mm": 32.37,
+     "hand_rack_open_mm": 27.63,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.725,
+     "trailing_end_mm": -43.77,
+     "lift_mm": 104.72,
+     "origin_mm": [
+      178.66,
+      -263.23,
+      1134.89
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 8.77,
+     "hand_rack_closed_mm": 31.97,
+     "hand_rack_open_mm": 26.9,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.738,
+     "trailing_end_mm": -42.69,
+     "lift_mm": 104.58,
+     "origin_mm": [
+      179.96,
+      -263.54,
+      1134.75
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 8.77,
+     "hand_rack_closed_mm": 31.64,
+     "hand_rack_open_mm": 26.22,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.75,
+     "trailing_end_mm": -41.61,
+     "lift_mm": 104.42,
+     "origin_mm": [
+      181.26,
+      -263.86,
+      1134.59
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 8.85,
+     "hand_rack_closed_mm": 31.36,
+     "hand_rack_open_mm": 25.62,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.763,
+     "trailing_end_mm": -40.53,
+     "lift_mm": 104.26,
+     "origin_mm": [
+      182.55,
+      -264.17,
+      1134.43
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.02,
+     "hand_rack_closed_mm": 31.15,
+     "hand_rack_open_mm": 25.08,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.775,
+     "trailing_end_mm": -39.45,
+     "lift_mm": 104.08,
+     "origin_mm": [
+      183.84,
+      -264.49,
+      1134.25
+     ],
+     "part_rack_geom": "target_row1_shelf",
+     "part_rack_mm": 9.3,
+     "hand_rack_closed_mm": 31.01,
+     "hand_rack_open_mm": 24.63,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.788,
+     "trailing_end_mm": -38.37,
+     "lift_mm": 105.17,
+     "origin_mm": [
+      185.13,
+      -264.8,
+      1135.33
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 10.92,
+     "hand_rack_closed_mm": 30.91,
+     "hand_rack_open_mm": 24.23,
+     "jump_rad": 0.018,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.8,
+     "trailing_end_mm": -37.29,
+     "lift_mm": 105.45,
+     "origin_mm": [
+      186.41,
+      -265.12,
+      1135.62
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 10.45,
+     "hand_rack_closed_mm": 30.91,
+     "hand_rack_open_mm": 23.95,
+     "jump_rad": 0.016,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.812,
+     "trailing_end_mm": -36.21,
+     "lift_mm": 104.78,
+     "origin_mm": [
+      187.69,
+      -265.43,
+      1134.95
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 9.98,
+     "hand_rack_closed_mm": 30.98,
+     "hand_rack_open_mm": 23.76,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.825,
+     "trailing_end_mm": -35.13,
+     "lift_mm": 104.06,
+     "origin_mm": [
+      188.97,
+      -265.75,
+      1134.22
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 9.51,
+     "hand_rack_closed_mm": 31.11,
+     "hand_rack_open_mm": 23.59,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.838,
+     "trailing_end_mm": -34.05,
+     "lift_mm": 103.33,
+     "origin_mm": [
+      190.24,
+      -266.06,
+      1133.5
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 9.04,
+     "hand_rack_closed_mm": 31.26,
+     "hand_rack_open_mm": 23.42,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.85,
+     "trailing_end_mm": -32.97,
+     "lift_mm": 102.61,
+     "origin_mm": [
+      191.51,
+      -266.38,
+      1132.78
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 8.56,
+     "hand_rack_closed_mm": 31.42,
+     "hand_rack_open_mm": 23.31,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.863,
+     "trailing_end_mm": -31.89,
+     "lift_mm": 101.88,
+     "origin_mm": [
+      192.78,
+      -266.69,
+      1132.05
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 8.09,
+     "hand_rack_closed_mm": 31.57,
+     "hand_rack_open_mm": 23.29,
+     "jump_rad": 0.012,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.875,
+     "trailing_end_mm": -30.81,
+     "lift_mm": 101.16,
+     "origin_mm": [
+      194.04,
+      -267.01,
+      1131.32
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 7.62,
+     "hand_rack_closed_mm": 31.73,
+     "hand_rack_open_mm": 23.36,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.888,
+     "trailing_end_mm": -29.72,
+     "lift_mm": 100.43,
+     "origin_mm": [
+      195.3,
+      -267.32,
+      1130.6
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 7.15,
+     "hand_rack_closed_mm": 31.88,
+     "hand_rack_open_mm": 23.5,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.9,
+     "trailing_end_mm": -28.64,
+     "lift_mm": 99.7,
+     "origin_mm": [
+      196.55,
+      -267.63,
+      1129.87
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 6.68,
+     "hand_rack_closed_mm": 32.04,
+     "hand_rack_open_mm": 23.07,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.913,
+     "trailing_end_mm": -27.56,
+     "lift_mm": 98.97,
+     "origin_mm": [
+      197.8,
+      -267.95,
+      1129.13
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 6.21,
+     "hand_rack_closed_mm": 31.89,
+     "hand_rack_open_mm": 22.4,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.925,
+     "trailing_end_mm": -26.48,
+     "lift_mm": 98.23,
+     "origin_mm": [
+      199.05,
+      -268.26,
+      1128.4
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 5.73,
+     "hand_rack_closed_mm": 31.19,
+     "hand_rack_open_mm": 21.75,
+     "jump_rad": 0.013,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.938,
+     "trailing_end_mm": -25.4,
+     "lift_mm": 97.5,
+     "origin_mm": [
+      200.29,
+      -268.58,
+      1127.67
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 5.26,
+     "hand_rack_closed_mm": 30.49,
+     "hand_rack_open_mm": 21.13,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.95,
+     "trailing_end_mm": -24.32,
+     "lift_mm": 96.76,
+     "origin_mm": [
+      201.54,
+      -268.89,
+      1126.93
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 4.79,
+     "hand_rack_closed_mm": 29.78,
+     "hand_rack_open_mm": 20.53,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.963,
+     "trailing_end_mm": -23.24,
+     "lift_mm": 96.03,
+     "origin_mm": [
+      202.77,
+      -269.21,
+      1126.2
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 4.32,
+     "hand_rack_closed_mm": 29.06,
+     "hand_rack_open_mm": 19.95,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.975,
+     "trailing_end_mm": -22.16,
+     "lift_mm": 95.29,
+     "origin_mm": [
+      204.01,
+      -269.52,
+      1125.46
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 3.84,
+     "hand_rack_closed_mm": 28.34,
+     "hand_rack_open_mm": 19.4,
+     "jump_rad": 0.014,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 0.988,
+     "trailing_end_mm": -21.08,
+     "lift_mm": 96.1,
+     "origin_mm": [
+      205.24,
+      -269.84,
+      1126.27
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 3.37,
+     "hand_rack_closed_mm": 27.61,
+     "hand_rack_open_mm": 18.9,
+     "jump_rad": 0.022,
+     "ok": true,
+     "fails": []
+    },
+    {
+     "t": 1.0,
+     "trailing_end_mm": -20.0,
+     "lift_mm": 96.9,
+     "origin_mm": [
+      206.46,
+      -270.15,
+      1127.07
+     ],
+     "part_rack_geom": "target_divider_D01",
+     "part_rack_mm": 2.9,
+     "hand_rack_closed_mm": 26.89,
+     "hand_rack_open_mm": 18.41,
+     "jump_rad": 0.023,
+     "ok": true,
+     "fails": []
+    }
+   ],
+   "stopped_at": null,
+   "path_complete": true,
+   "min_part_rack_mm": 1.86,
+   "min_hand_rack_closed_mm": 26.89,
+   "min_hand_rack_open_mm": 18.41,
+   "lift_mm_passing_min_max": [
+    11.96,
+    105.45
+   ],
+   "reached_trailing_end_mm": -20.0
+  }
+ ],
+ "hover_mm": 12.0,
+ "roll_end_deg": 98.0,
+ "roll_ramp_t": 0.25
+}

@@ -1,0 +1,269 @@
+{
+ "scope": "approach fix and opposed-grip gate on the Bench (rack D01, part1 at -90 rest). Approach: standoff and open-extra (digits opened beyond the candidate open pose, joint limits respected). Gate B: part under 1 mm at close start. Gate C (coordinator): thumb and opposing digit >= 3 N and part under 3 mm total from rest.",
+ "approach_sweep": [
+  {
+   "label": "0-1205-0_so0.03_ox0.0",
+   "standoff_m": 0.03,
+   "open_extra": 0.0,
+   "disp_at_close_start_mm": 14.643,
+   "approach_link_contact": [
+    "thumb"
+   ],
+   "end_pad_N": {
+    "thumb": 0.0,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-1205-0_so0.03_ox0.5",
+   "standoff_m": 0.03,
+   "open_extra": 0.5,
+   "disp_at_close_start_mm": 0.025,
+   "approach_link_contact": [],
+   "end_pad_N": {
+    "thumb": 16.12,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-1205-0_so0.06_ox0.0",
+   "standoff_m": 0.06,
+   "open_extra": 0.0,
+   "disp_at_close_start_mm": 9.457,
+   "approach_link_contact": [
+    "thumb"
+   ],
+   "end_pad_N": {
+    "thumb": 11.981,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-1205-0_so0.06_ox0.5",
+   "standoff_m": 0.06,
+   "open_extra": 0.5,
+   "disp_at_close_start_mm": 0.025,
+   "approach_link_contact": [],
+   "end_pad_N": {
+    "thumb": 16.108,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-1205-0_so0.12_ox0.0",
+   "standoff_m": 0.12,
+   "open_extra": 0.0,
+   "disp_at_close_start_mm": 9.558,
+   "approach_link_contact": [
+    "thumb"
+   ],
+   "end_pad_N": {
+    "thumb": 12.507,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-1205-0_so0.12_ox0.5",
+   "standoff_m": 0.12,
+   "open_extra": 0.5,
+   "disp_at_close_start_mm": 0.025,
+   "approach_link_contact": [],
+   "end_pad_N": {
+    "thumb": 16.107,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-807-1_so0.03_ox0.0",
+   "standoff_m": 0.03,
+   "open_extra": 0.0,
+   "disp_at_close_start_mm": 17.962,
+   "approach_link_contact": [
+    "thumb"
+   ],
+   "end_pad_N": {
+    "thumb": 0.342,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-807-1_so0.03_ox0.5",
+   "standoff_m": 0.03,
+   "open_extra": 0.5,
+   "disp_at_close_start_mm": 0.025,
+   "approach_link_contact": [],
+   "end_pad_N": {
+    "thumb": 21.643,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-807-1_so0.06_ox0.0",
+   "standoff_m": 0.06,
+   "open_extra": 0.0,
+   "disp_at_close_start_mm": 11.356,
+   "approach_link_contact": [
+    "thumb"
+   ],
+   "end_pad_N": {
+    "thumb": 23.194,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-807-1_so0.06_ox0.5",
+   "standoff_m": 0.06,
+   "open_extra": 0.5,
+   "disp_at_close_start_mm": 0.025,
+   "approach_link_contact": [],
+   "end_pad_N": {
+    "thumb": 21.645,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-807-1_so0.12_ox0.0",
+   "standoff_m": 0.12,
+   "open_extra": 0.0,
+   "disp_at_close_start_mm": 8.131,
+   "approach_link_contact": [
+    "thumb"
+   ],
+   "end_pad_N": {
+    "thumb": 22.314,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  },
+  {
+   "label": "0-807-1_so0.12_ox0.5",
+   "standoff_m": 0.12,
+   "open_extra": 0.5,
+   "disp_at_close_start_mm": 0.025,
+   "approach_link_contact": [],
+   "end_pad_N": {
+    "thumb": 21.647,
+    "index": 0.0,
+    "middle": 0.0
+   }
+  }
+ ],
+ "optimal_opp_first": [
+  {
+   "label": "0-1205-0_optimal_s3",
+   "seed": 3,
+   "disp_at_close_start_mm": 0.279,
+   "disp_end_from_rest_mm": 10.244,
+   "close_phase_change_mm": 9.96,
+   "end_pad_N": {
+    "thumb": 18.477,
+    "index": 0.0,
+    "middle": 0.0
+   },
+   "first_pad_s": {
+    "thumb": 1.761
+   },
+   "gate_rest_pass": false,
+   "roll_end_deg": 121.83
+  },
+  {
+   "label": "0-1205-0_optimal_s4",
+   "seed": 4,
+   "disp_at_close_start_mm": 0.407,
+   "disp_end_from_rest_mm": 11.6,
+   "close_phase_change_mm": 11.19,
+   "end_pad_N": {
+    "thumb": 16.059,
+    "index": 0.0,
+    "middle": 0.0
+   },
+   "first_pad_s": {
+    "thumb": 1.661
+   },
+   "gate_rest_pass": false,
+   "roll_end_deg": 121.87
+  },
+  {
+   "label": "0-1205-0_optimal_snone",
+   "seed": null,
+   "disp_at_close_start_mm": 0.025,
+   "disp_end_from_rest_mm": 10.064,
+   "close_phase_change_mm": 10.04,
+   "end_pad_N": {
+    "thumb": 18.49,
+    "index": 0.0,
+    "middle": 0.0
+   },
+   "first_pad_s": {
+    "thumb": 1.761
+   },
+   "gate_rest_pass": false,
+   "roll_end_deg": 121.319
+  },
+  {
+   "label": "0-807-1_optimal_s3",
+   "seed": 3,
+   "disp_at_close_start_mm": 0.279,
+   "disp_end_from_rest_mm": 3.226,
+   "close_phase_change_mm": 2.95,
+   "end_pad_N": {
+    "thumb": 19.518,
+    "index": 0.0,
+    "middle": 19.758
+   },
+   "first_pad_s": {
+    "thumb": 1.781,
+    "middle": 1.811
+   },
+   "gate_rest_pass": false,
+   "roll_end_deg": 121.458
+  },
+  {
+   "label": "0-807-1_optimal_s4",
+   "seed": 4,
+   "disp_at_close_start_mm": 0.407,
+   "disp_end_from_rest_mm": 4.49,
+   "close_phase_change_mm": 4.08,
+   "end_pad_N": {
+    "thumb": 19.401,
+    "index": 0.0,
+    "middle": 14.628
+   },
+   "first_pad_s": {
+    "thumb": 1.731,
+    "middle": 2.211
+   },
+   "gate_rest_pass": false,
+   "roll_end_deg": 123.932
+  },
+  {
+   "label": "0-807-1_optimal_snone",
+   "seed": null,
+   "disp_at_close_start_mm": 0.025,
+   "disp_end_from_rest_mm": 3.694,
+   "close_phase_change_mm": 3.67,
+   "end_pad_N": {
+    "thumb": 19.573,
+    "index": 0.0,
+    "middle": 17.199
+   },
+   "first_pad_s": {
+    "thumb": 1.751,
+    "middle": 1.821
+   },
+   "gate_rest_pass": false,
+   "roll_end_deg": 122.178
+  }
+ ],
+ "bisect_note": "insert_bench planning fails (rack or self collision target_cheek0_1 / right_hand_middle_0_link) at every tested commit from a966f262 to bf9a9826 and HEAD 387167b5 with the documented arguments; see NOTES"
+}

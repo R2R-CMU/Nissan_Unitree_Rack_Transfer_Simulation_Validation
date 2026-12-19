@@ -87,7 +87,7 @@ def _synergies(rng, n, mode):
     return opened, closed, pitch, yaw
 
 
-def _screen(b, pose0, openq, closeq, details=False):
+def _screen(b, pose0, openq, closeq, details=False, approach=(1.0, 0.0, 0.0), offsets=(0.022, 0.044, 0.068)):
     d = b.d
 
     def query(p, q):
@@ -100,8 +100,10 @@ def _screen(b, pose0, openq, closeq, details=False):
     if (a > 0).any():
         return "open-contact"
     p = pose0.copy()
-    for offset in (0.022, 0.044, 0.068):
-        p[0] = pose0[0] - offset
+    # approach: the wrist starts `offset` behind pose0 along -approach (default +x: the hand comes from -x)
+    u = np.asarray(approach, float)
+    for offset in offsets:
+        p[:3] = pose0[:3] - offset * u
         a, z = query(p, openq)
         if ((a != 0) | (z != 5)).any():
             return "blocked-approach"

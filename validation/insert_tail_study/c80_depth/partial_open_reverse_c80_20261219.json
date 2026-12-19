@@ -1,0 +1,110 @@
+{
+ "scope": "c80 partial open + reversed retract (kinematic, measured/recorded hold, roll 0)",
+ "rows": [
+  {
+   "setback_mm": -35.9,
+   "open_frac": 0.25,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -1.44 mm"
+  },
+  {
+   "setback_mm": -35.9,
+   "open_frac": 0.5,
+   "retract": "reverse",
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "setback_mm": -35.9,
+   "open_frac": 1.0,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "setback_mm": -25.9,
+   "open_frac": 0.25,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -1.38 mm"
+  },
+  {
+   "setback_mm": -25.9,
+   "open_frac": 0.5,
+   "retract": "reverse",
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "setback_mm": -25.9,
+   "open_frac": 1.0,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "setback_mm": -15.9,
+   "open_frac": 0.25,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -1.43 mm"
+  },
+  {
+   "setback_mm": -15.9,
+   "open_frac": 0.5,
+   "retract": "reverse",
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "setback_mm": -15.9,
+   "open_frac": 1.0,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "setback_mm": -5.9,
+   "open_frac": 0.25,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -1.46 mm"
+  },
+  {
+   "setback_mm": -5.9,
+   "open_frac": 0.5,
+   "retract": "reverse",
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "setback_mm": -5.9,
+   "open_frac": 1.0,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "setback_mm": 6.0,
+   "open_frac": 0.25,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "retract: hand-part penetration -1.47 mm"
+  },
+  {
+   "setback_mm": 6.0,
+   "open_frac": 0.5,
+   "retract": "reverse",
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "setback_mm": 6.0,
+   "open_frac": 1.0,
+   "retract": "reverse",
+   "plan_ok": false,
+   "failure": "release: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "label": "c4_f080",
+ "candidate": "part1-tail-4-357-1",
+ "frac": 0.8,
+ "bound": {
+  "thumb": {
+   "closure": 0.15,
+   "joints": [
+    {
+     "joint": "right_hand_thumb_0_joint",
+     "moment_arm_mm": 30.52,
+     "limit_Nm": 2.45,
+     "fmax_N": 80.27
+    },
+    {
+     "joint": "right_hand_thumb_1_joint",
+     "moment_arm_mm": 58.58,
+     "limit_Nm": 1.4,
+     "fmax_N": 23.9
+    },
+    {
+     "joint": "right_hand_thumb_2_joint",
+     "moment_arm_mm": 28.88,
+     "limit_Nm": 1.4,
+     "fmax_N": 48.47
+    }
+   ],
+   "fmax_N": 23.9
+  },
+  "middle": {
+   "closure": 0.15,
+   "joints": [
+    {
+     "joint": "right_hand_middle_0_joint",
+     "moment_arm_mm": 22.56,
+     "limit_Nm": 1.4,
+     "fmax_N": 62.05
+    },
+    {
+     "joint": "right_hand_middle_1_joint",
+     "moment_arm_mm": 16.84,
+     "limit_Nm": 1.4,
+     "fmax_N": 83.12
+    }
+   ],
+   "fmax_N": 62.05
+  }
+ },
+ "pad_friction": [
+  1.7,
+  0.015,
+  0.001
+ ],
+ "pad_radius_mm": {
+  "thumb": 13.0,
+  "middle": 12.0
+ },
+ "pad_force_cmd_N": {
+  "thumb": 19.12,
+  "middle": 49.64
+ },
+ "steps": [
+  {
+   "k": 0,
+   "t": 0.0,
+   "origin_err_mm": 23.68,
+   "act_tail_x_mm": -89.09,
+   "normal_N": {
+    "thumb": 1.256,
+    "middle": 0.457
+   },
+   "pad_slip_mm": {
+    "thumb": 0.05,
+    "middle": 0.05
+   },
+   "slide_mm": {
+    "thumb": -17.96,
+    "middle": 34.186
+   }
+  }
+ ],
+ "after_squeeze": {
+  "normal_N": {
+   "thumb": 1.395,
+   "middle": 0.186
+  },
+  "slide_mm": {
+   "thumb": -17.97,
+   "middle": 34.102
+  },
+  "tail_x_mm": -89.09,
+  "origin_drift_mm": 23.66
+ },
+ "path_failure": {
+  "step": 0,
+  "reason": "part did not follow the pads, origin error 23.7 mm"
+ },
+ "max_origin_err_mm": 23.68,
+ "max_pad_slip_mm": {
+  "thumb": 0.05,
+  "middle": 0.05
+ },
+ "final_tail_x_mm": -89.09,
+ "robot_touching_final": true,
+ "place_eval": "not scored: path failed",
+ "warnings": 0
+}

@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, _quat_wxyz,
-                                   _undo_turn, _rot_y_world, mj_quat_to_mat)
+from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, PUSH_STANDOFF_M, _quat_wxyz,
+                                   _undo_turn, _rot_y_world, mj_quat_to_mat, end_face, end_patch, pre_contact_target)
 
 ROOT = os.environ.get('TRIM_ROOT')
 
@@ -82,6 +82,76 @@ class TargetGeometry(unittest.TestCase):
         self.assertAlmostEqual(o_final[0], s13['pos'][0], delta=2e-4)
 
 
+class PushGeometry(unittest.TestCase):
+    """Post-release push geometry from a synthetic box and pose (no model compile, no simulation)."""
+
+    def setUp(self):
+        lo, hi = np.array([-0.2258, -0.0852, -0.0406]), np.array([0.2258, 0.0852, 0.0406])
+        self.verts = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        self.lo = lo
+
+    def test_end_cap_centre_and_normal_under_roll_and_yaw(self):
+        # a leaning part: roll about the long axis (x), then a small yaw about z; the cap stays on the -x end
+        R = Rotation.from_euler('xyz', [0.26, 0., 0.05]).as_matrix()
+        p = np.array([0.11, -0.2475, 1.03])
+        face = end_face(self.verts, p, R)
+        self.assertTrue(np.allclose(face['centre'], p + R @ np.array([self.lo[0], 0., 0.]), atol=1e-9))
+        self.assertTrue(np.allclose(face['normal'], -R @ np.array([1., 0., 0.]), atol=1e-6))
+        self.assertAlmostEqual(face['x_min'], float((self.verts @ R.T + p)[:, 0].min()), delta=1e-12)
+        self.assertEqual(face['n_vertices'], 4)
+
+    def test_push_patch_is_the_broad_minus_x_surface_at_com_height(self):
+        # two -x facing squares (at com height and far below it) and one +x facing square: only the first is chosen
+        def sq(x, y, z, s, normal_x):
+            a, b, c, d = [x, y - s, z - s], [x, y + s, z - s], [x, y + s, z + s], [x, y - s, z + s]
+            return [[a, c, b], [a, d, c]] if normal_x < 0 else [[a, b, c], [a, c, d]]
+        tris = np.array(sq(-0.2, 0.0, 0.0, 0.01, -1.) + sq(-0.2, -0.07, 0.0, 0.01, -1.)
+                        + sq(-0.19, 0.0, 0.0, 0.01, +1.) + sq(-0.1, 0.0, 0.0, 0.01, -1.))
+        centre, area = end_patch(tris, com_y=0.0, depth=0.02, band=0.015)
+        self.assertAlmostEqual(centre[0], -0.2, places=9)   # the +x face and the far one are excluded
+        self.assertAlmostEqual(centre[1], 0.0, places=9)
+        self.assertAlmostEqual(area, 0.02 * 0.02, places=12)   # only the square at COM height is in the band
+        self.assertIsNone(end_patch(tris, com_y=0.5, depth=0.02, band=0.015))
+
+    def test_pre_contact_target_is_standoff_behind_the_centre(self):
+        face_c = np.array([0.1, -0.2475, 1.12])
+        t = pre_contact_target(face_c)
+        self.assertAlmostEqual(t[0], face_c[0] - PUSH_STANDOFF_M, places=12)
+        self.assertEqual(t[1:].tolist(), face_c[1:].tolist())
+
+
+class PieceGeometry(unittest.TestCase):
+    """Sanity only: the planning copy holds the bench's convex pieces (146, same frame), and the piece query returns
+    finite distances. It does NOT yet compare against the hull distance at the out27 measured pose (not stored), so the
+    false hull overlap (-83.8 mm) is not verified as removed by a test."""
+
+    @unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
+    def test_piece_query_matches_brute_force_minimum(self):
+        """The bounding-box prefilter must not change the answer: _pieces_dist equals the brute-force minimum of
+        mj_geomDistance over every piece x rack geom pair, at poses with and without penetration. The piece union
+        also spans the CAD box (the hull is the same frame)."""
+        import mujoco as mj
+        from trimstack.insert_bench import DOCK_BASE
+        from trimstack.insert_plan import _part_pieces
+        P = InsertPlanner(ROOT, 'D01', DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17)
+        self.assertEqual(len(P.piece_geoms), len(_part_pieces(ROOT)))
+        V = np.asarray(P.hull_V)
+        self.assertAlmostEqual(float(np.abs(V).max(axis=0)[0]), 0.2258, places=3)
+        q = np.zeros(50)
+        q[:7] = DOCK_BASE
+        d = P.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(P.m, d)
+        z = np.zeros(6)
+        for pose in [(np.array([0.12, P.y_c, 1.17]), ROT_X_90), (np.array([0.05, P.y_c, 1.10]), ROT_X_90)]:
+            got = P._pieces_dist(d, P.rack_geoms, 0.05, pose)[0]
+            P._place_pieces(d, pose)
+            brute = min(mj.mj_geomDistance(P.m, d, g, r, 0.05, z)
+                        for g in P.piece_geoms for r in P.rack_geoms)
+            self.assertAlmostEqual(got, min(brute, 0.05), places=6)
+
+
 class Guards(unittest.TestCase):
     def test_plus_x_grip_is_refused_before_any_model_work(self):
         P = InsertPlanner.__new__(InsertPlanner)
@@ -96,5 +166,64 @@ class Guards(unittest.TestCase):
             InsertPlanner(ROOT, 'S13', [-0.5, 0.07, 0.784, 1, 0, 0, 0])
 
 
+PART1_PIECES_SHA256 = 'e2767c3d71c6f807c065a39ab89cee47870c2d0735dfbb9cb71da4b84df7f18b'
+
+
+@unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
+class PartFamilies(unittest.TestCase):
+    """Part family is an argument; part1 output is unchanged (hash of its 146 bench pieces recorded before the
+    generalisation); compatibility follows the slot table."""
+
+    def test_part1_pieces_unchanged(self):
+        import hashlib
+        from trimstack.insert_plan import _part_pieces
+        h = hashlib.sha256()
+        for V in _part_pieces(ROOT):
+            h.update(np.ascontiguousarray(V, dtype=np.float64).tobytes())
+        self.assertEqual(h.hexdigest(), PART1_PIECES_SHA256)
+
+    def test_compatibility_table(self):
+        from trimstack.insert_bench import DOCK_BASE
+        InsertPlanner(ROOT, 'D13', DOCK_BASE, z_c=0.693, part_id='part3')
+        InsertPlanner(ROOT, 'D01', DOCK_BASE, z_c=1.17, part_id='part2')
+        with self.assertRaises(ValueError):
+            InsertPlanner(ROOT, 'D13', DOCK_BASE, z_c=0.693)              # part1 not listed at D13
+        with self.assertRaises(ValueError):
+            InsertPlanner(ROOT, 'D01', DOCK_BASE, z_c=1.17, part_id='part3')
+
+    def test_piece_extents_match_cad(self):
+        from trimstack.insert_plan import _part_pieces
+        for pid, size in (('part2', (0.807, 0.098, 0.075)), ('part3', (0.494, 0.244, 0.071))):
+            V = np.concatenate(_part_pieces(ROOT, pid))
+            ext = V.max(0) - V.min(0)
+            np.testing.assert_allclose(np.sort(ext), np.sort(size), atol=0.003)
+
+
 if __name__ == '__main__':
     unittest.main()
+
+
+class SimRestPartRack(unittest.TestCase):
+    """The planner's part-rack distance at the physics rest poses (world frame, release_map_rest_poses.json) is contact
+    (within a few tenths of a mm), not a gap or a penetration. Regression for a planner/sim mismatch that was really a
+    z-search bug in the tail slide tool (the planner rack agrees with the sim rests)."""
+
+    @unittest.skipUnless(ROOT, 'needs TRIM_ROOT')
+    def test_part_rack_is_contact_at_rest_poses(self):
+        import mujoco as mj
+        from trimstack.insert_bench import DOCK_BASE
+        from trimstack.insert_plan import PART_QUERY_M
+        rest_json = Path(__file__).resolve().parents[1] / 'validation' / 'insert_tail_study' / 'release_map_rest_poses.json'
+        rm = json.loads(rest_json.read_text())
+        P = InsertPlanner(ROOT, 'D01', DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17)
+        mj.mj_kinematics(P.m, P.arm.d)
+        for case in rm['cases']:
+            run = next(r for r in case['runs'] if r.get('seed') is None)
+            pose = np.asarray(run['final_pose_m_wxyz'], float)
+            R = np.empty(9)
+            mj.mju_quat2Mat(R, pose[3:7])
+            dist = P._pieces_dist(P.arm.d, P.rack_geoms, PART_QUERY_M, (pose[:3], R.reshape(3, 3)))[0]
+            # signed distance (negative = penetration): a rest in contact is about 0 (within the 0.05 mm contact tolerance)
+            self.assertLess(dist * 1e3, 0.5, 'trailing %s mm: part not in contact with the rack' % case['trailing_end_x_mm'])
+            self.assertGreater(dist * 1e3, -0.5, 'trailing %s mm: part penetrates the rack' % case['trailing_end_x_mm'])

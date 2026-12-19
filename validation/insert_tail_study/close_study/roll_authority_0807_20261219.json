@@ -1,0 +1,539 @@
+{
+ "scope": "roll authority on part1-tail-0-807-1, opp_first, open-extra 0.5, Bench; commanded wrist roll +-10 deg in 2.5 deg steps and return; achieved roll relative to the sweep start; drift = part displacement from rest",
+ "sweeps": [
+  {
+   "seed": null,
+   "slope": 0.4709,
+   "max_achieved_deg": 3.872,
+   "min_achieved_deg": -5.976,
+   "steps": [
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -0.139,
+     "disp_mm": 3.565,
+     "normal_N": {
+      "thumb": 19.829,
+      "index": 0.0,
+      "middle": 18.541
+     }
+    },
+    {
+     "cmd_roll_deg": 2.5,
+     "achieved_roll_deg": 0.73,
+     "disp_mm": 4.062,
+     "normal_N": {
+      "thumb": 19.847,
+      "index": 0.0,
+      "middle": 20.377
+     }
+    },
+    {
+     "cmd_roll_deg": 5.0,
+     "achieved_roll_deg": 1.676,
+     "disp_mm": 4.556,
+     "normal_N": {
+      "thumb": 19.866,
+      "index": 0.0,
+      "middle": 20.771
+     }
+    },
+    {
+     "cmd_roll_deg": 7.5,
+     "achieved_roll_deg": 2.709,
+     "disp_mm": 4.583,
+     "normal_N": {
+      "thumb": 19.886,
+      "index": 0.0,
+      "middle": 20.549
+     }
+    },
+    {
+     "cmd_roll_deg": 10.0,
+     "achieved_roll_deg": 3.872,
+     "disp_mm": 4.302,
+     "normal_N": {
+      "thumb": 19.551,
+      "index": 0.0,
+      "middle": 20.37
+     }
+    },
+    {
+     "cmd_roll_deg": 7.5,
+     "achieved_roll_deg": 2.594,
+     "disp_mm": 6.091,
+     "normal_N": {
+      "thumb": 18.974,
+      "index": 0.0,
+      "middle": 19.78
+     }
+    },
+    {
+     "cmd_roll_deg": 5.0,
+     "achieved_roll_deg": 1.487,
+     "disp_mm": 7.547,
+     "normal_N": {
+      "thumb": 18.509,
+      "index": 0.0,
+      "middle": 19.133
+     }
+    },
+    {
+     "cmd_roll_deg": 2.5,
+     "achieved_roll_deg": 0.58,
+     "disp_mm": 9.664,
+     "normal_N": {
+      "thumb": 17.965,
+      "index": 0.0,
+      "middle": 18.467
+     }
+    },
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -0.236,
+     "disp_mm": 11.649,
+     "normal_N": {
+      "thumb": 16.959,
+      "index": 0.0,
+      "middle": 17.425
+     }
+    },
+    {
+     "cmd_roll_deg": -2.5,
+     "achieved_roll_deg": -1.189,
+     "disp_mm": 13.37,
+     "normal_N": {
+      "thumb": 15.866,
+      "index": 0.0,
+      "middle": 16.038
+     }
+    },
+    {
+     "cmd_roll_deg": -5.0,
+     "achieved_roll_deg": -2.572,
+     "disp_mm": 14.181,
+     "normal_N": {
+      "thumb": 14.77,
+      "index": 0.0,
+      "middle": 14.675
+     }
+    },
+    {
+     "cmd_roll_deg": -7.5,
+     "achieved_roll_deg": -4.201,
+     "disp_mm": 14.997,
+     "normal_N": {
+      "thumb": 13.7,
+      "index": 0.0,
+      "middle": 13.139
+     }
+    },
+    {
+     "cmd_roll_deg": -10.0,
+     "achieved_roll_deg": -5.976,
+     "disp_mm": 15.85,
+     "normal_N": {
+      "thumb": 12.119,
+      "index": 0.0,
+      "middle": 11.415
+     }
+    },
+    {
+     "cmd_roll_deg": -7.5,
+     "achieved_roll_deg": -4.509,
+     "disp_mm": 15.03,
+     "normal_N": {
+      "thumb": 10.382,
+      "index": 0.0,
+      "middle": 9.378
+     }
+    },
+    {
+     "cmd_roll_deg": -5.0,
+     "achieved_roll_deg": -3.052,
+     "disp_mm": 14.233,
+     "normal_N": {
+      "thumb": 8.536,
+      "index": 0.0,
+      "middle": 7.069
+     }
+    },
+    {
+     "cmd_roll_deg": -2.5,
+     "achieved_roll_deg": -2.093,
+     "disp_mm": 13.788,
+     "normal_N": {
+      "thumb": 4.82,
+      "index": 0.0,
+      "middle": 2.526
+     }
+    },
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -1.392,
+     "disp_mm": 13.216,
+     "normal_N": {
+      "thumb": 0.55,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "seed": 3,
+   "slope": 0.5107,
+   "max_achieved_deg": 3.768,
+   "min_achieved_deg": -6.24,
+   "steps": [
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -0.175,
+     "disp_mm": 3.085,
+     "normal_N": {
+      "thumb": 19.369,
+      "index": 0.0,
+      "middle": 20.127
+     }
+    },
+    {
+     "cmd_roll_deg": 2.5,
+     "achieved_roll_deg": 0.713,
+     "disp_mm": 3.557,
+     "normal_N": {
+      "thumb": 19.249,
+      "index": 0.0,
+      "middle": 20.07
+     }
+    },
+    {
+     "cmd_roll_deg": 5.0,
+     "achieved_roll_deg": 1.642,
+     "disp_mm": 3.652,
+     "normal_N": {
+      "thumb": 19.146,
+      "index": 0.0,
+      "middle": 19.93
+     }
+    },
+    {
+     "cmd_roll_deg": 7.5,
+     "achieved_roll_deg": 2.659,
+     "disp_mm": 3.812,
+     "normal_N": {
+      "thumb": 18.918,
+      "index": 0.0,
+      "middle": 19.654
+     }
+    },
+    {
+     "cmd_roll_deg": 10.0,
+     "achieved_roll_deg": 3.768,
+     "disp_mm": 3.338,
+     "normal_N": {
+      "thumb": 18.513,
+      "index": 0.0,
+      "middle": 19.247
+     }
+    },
+    {
+     "cmd_roll_deg": 7.5,
+     "achieved_roll_deg": 2.508,
+     "disp_mm": 5.316,
+     "normal_N": {
+      "thumb": 17.938,
+      "index": 0.0,
+      "middle": 18.586
+     }
+    },
+    {
+     "cmd_roll_deg": 5.0,
+     "achieved_roll_deg": 1.364,
+     "disp_mm": 7.04,
+     "normal_N": {
+      "thumb": 17.263,
+      "index": 0.0,
+      "middle": 17.772
+     }
+    },
+    {
+     "cmd_roll_deg": 2.5,
+     "achieved_roll_deg": 0.293,
+     "disp_mm": 8.915,
+     "normal_N": {
+      "thumb": 16.597,
+      "index": 0.0,
+      "middle": 16.87
+     }
+    },
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -0.673,
+     "disp_mm": 10.943,
+     "normal_N": {
+      "thumb": 15.897,
+      "index": 0.0,
+      "middle": 15.851
+     }
+    },
+    {
+     "cmd_roll_deg": -2.5,
+     "achieved_roll_deg": -1.587,
+     "disp_mm": 13.058,
+     "normal_N": {
+      "thumb": 14.725,
+      "index": 0.0,
+      "middle": 14.348
+     }
+    },
+    {
+     "cmd_roll_deg": -5.0,
+     "achieved_roll_deg": -2.865,
+     "disp_mm": 14.381,
+     "normal_N": {
+      "thumb": 13.306,
+      "index": 0.0,
+      "middle": 12.635
+     }
+    },
+    {
+     "cmd_roll_deg": -7.5,
+     "achieved_roll_deg": -4.343,
+     "disp_mm": 15.135,
+     "normal_N": {
+      "thumb": 11.738,
+      "index": 0.0,
+      "middle": 10.223
+     }
+    },
+    {
+     "cmd_roll_deg": -10.0,
+     "achieved_roll_deg": -6.24,
+     "disp_mm": 15.94,
+     "normal_N": {
+      "thumb": 9.656,
+      "index": 0.0,
+      "middle": 7.422
+     }
+    },
+    {
+     "cmd_roll_deg": -7.5,
+     "achieved_roll_deg": -5.141,
+     "disp_mm": 15.249,
+     "normal_N": {
+      "thumb": 6.449,
+      "index": 0.0,
+      "middle": 3.306
+     }
+    },
+    {
+     "cmd_roll_deg": -5.0,
+     "achieved_roll_deg": -4.778,
+     "disp_mm": 14.723,
+     "normal_N": {
+      "thumb": 0.563,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    },
+    {
+     "cmd_roll_deg": -2.5,
+     "achieved_roll_deg": -4.48,
+     "disp_mm": 14.565,
+     "normal_N": {
+      "thumb": 0.0,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    },
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -4.431,
+     "disp_mm": 14.542,
+     "normal_N": {
+      "thumb": 0.0,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "seed": 4,
+   "slope": 0.5054,
+   "max_achieved_deg": 4.107,
+   "min_achieved_deg": -6.075,
+   "steps": [
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -0.128,
+     "disp_mm": 4.495,
+     "normal_N": {
+      "thumb": 19.727,
+      "index": 0.0,
+      "middle": 17.318
+     }
+    },
+    {
+     "cmd_roll_deg": 2.5,
+     "achieved_roll_deg": 0.776,
+     "disp_mm": 4.96,
+     "normal_N": {
+      "thumb": 19.96,
+      "index": 0.0,
+      "middle": 19.87
+     }
+    },
+    {
+     "cmd_roll_deg": 5.0,
+     "achieved_roll_deg": 1.897,
+     "disp_mm": 5.699,
+     "normal_N": {
+      "thumb": 19.81,
+      "index": 0.0,
+      "middle": 21.277
+     }
+    },
+    {
+     "cmd_roll_deg": 7.5,
+     "achieved_roll_deg": 3.061,
+     "disp_mm": 5.998,
+     "normal_N": {
+      "thumb": 19.727,
+      "index": 0.0,
+      "middle": 21.218
+     }
+    },
+    {
+     "cmd_roll_deg": 10.0,
+     "achieved_roll_deg": 4.107,
+     "disp_mm": 4.665,
+     "normal_N": {
+      "thumb": 19.588,
+      "index": 0.0,
+      "middle": 20.858
+     }
+    },
+    {
+     "cmd_roll_deg": 7.5,
+     "achieved_roll_deg": 2.84,
+     "disp_mm": 5.896,
+     "normal_N": {
+      "thumb": 18.803,
+      "index": 0.0,
+      "middle": 19.905
+     }
+    },
+    {
+     "cmd_roll_deg": 5.0,
+     "achieved_roll_deg": 1.694,
+     "disp_mm": 7.498,
+     "normal_N": {
+      "thumb": 17.689,
+      "index": 0.0,
+      "middle": 18.616
+     }
+    },
+    {
+     "cmd_roll_deg": 2.5,
+     "achieved_roll_deg": 0.678,
+     "disp_mm": 9.331,
+     "normal_N": {
+      "thumb": 16.303,
+      "index": 0.0,
+      "middle": 17.218
+     }
+    },
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -0.095,
+     "disp_mm": 11.367,
+     "normal_N": {
+      "thumb": 14.888,
+      "index": 0.0,
+      "middle": 15.332
+     }
+    },
+    {
+     "cmd_roll_deg": -2.5,
+     "achieved_roll_deg": -1.237,
+     "disp_mm": 12.288,
+     "normal_N": {
+      "thumb": 13.215,
+      "index": 0.0,
+      "middle": 13.308
+     }
+    },
+    {
+     "cmd_roll_deg": -5.0,
+     "achieved_roll_deg": -2.531,
+     "disp_mm": 12.893,
+     "normal_N": {
+      "thumb": 11.426,
+      "index": 0.0,
+      "middle": 11.091
+     }
+    },
+    {
+     "cmd_roll_deg": -7.5,
+     "achieved_roll_deg": -4.267,
+     "disp_mm": 13.721,
+     "normal_N": {
+      "thumb": 9.425,
+      "index": 0.0,
+      "middle": 8.778
+     }
+    },
+    {
+     "cmd_roll_deg": -10.0,
+     "achieved_roll_deg": -6.075,
+     "disp_mm": 14.619,
+     "normal_N": {
+      "thumb": 7.075,
+      "index": 0.0,
+      "middle": 6.204
+     }
+    },
+    {
+     "cmd_roll_deg": -7.5,
+     "achieved_roll_deg": -4.581,
+     "disp_mm": 13.477,
+     "normal_N": {
+      "thumb": 3.429,
+      "index": 0.0,
+      "middle": 2.03
+     }
+    },
+    {
+     "cmd_roll_deg": -5.0,
+     "achieved_roll_deg": -3.872,
+     "disp_mm": 12.694,
+     "normal_N": {
+      "thumb": 1.13,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    },
+    {
+     "cmd_roll_deg": -2.5,
+     "achieved_roll_deg": -3.538,
+     "disp_mm": 12.465,
+     "normal_N": {
+      "thumb": 0.0,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    },
+    {
+     "cmd_roll_deg": 0.0,
+     "achieved_roll_deg": -3.522,
+     "disp_mm": 12.456,
+     "normal_N": {
+      "thumb": 0.0,
+      "index": 0.0,
+      "middle": 0.0
+     }
+    }
+   ]
+  }
+ ]
+}

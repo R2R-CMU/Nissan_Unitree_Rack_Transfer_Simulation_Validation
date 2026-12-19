@@ -43,6 +43,10 @@ PUSH_CLEAR_MIN_MM = 5.      # push variant: an offset is accepted only if the ha
 PUSH_FRAC = .5             # push variant: finger closure during the push (0 open, 1 closed)
 N_PUSH = 60
 PUSH_MAX_M = .40                 # palm push: search range for the contact origin
+LIMP_RAMP_S = .3                 # limp release: finger gains ramp to zero over this
+LIMP_HOLD_S = .3                 # limp release: wrist still before the withdraw
+LIMP_BACK_M = .06                # limp release: withdraw distance (60 mm)
+LIMP_SPEED_M_S = .02             # limp release: withdraw speed (<= 20 mm/s)
 PUSH_REACH_TOL_M = .003          # the palm must reach the setback to within this
 LOWER_S = .8                     # place: lower-to-contact segment (hover -> floor backstop)
 N_LOWER = 24
@@ -52,6 +56,27 @@ SETTLE_S = .5                   # place: settle after release, before any push
 PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >= 29.9 mm)
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
+X_AXIS = np.array([1., 0., 0.])
+# post-release push replan (plan_push_from): all distances in metres, speeds in m/s
+PUSH_STANDOFF_M = .030          # the leading hand point stands this far behind the trailing end-face centre (-x)
+PUSH_CLEAR_MM = 10.             # hand-to-rack and hand-to-part clearance on the approach and the retract
+PUSH_SETBACK_M = SETBACK_M      # the trailing end finishes this far inside the mouth ...
+PUSH_OVERTRAVEL_M = .002        # ... and is driven this much further (overtravel)
+PUSH_SPEED_M_S = .020           # peak wrist speed on the push, approach and retract (smoothstep peak = 1.5 x mean)
+PUSH_DS_M = .002                # push waypoint spacing
+APPROACH_DS_M = .003            # approach waypoint spacing
+PUSH_PITCHES_DEG = tuple(float(p) for p in range(-60, 61, 15))   # palm: wrist pitch about world y, searched
+PUSH_EXT_M = (0., .01, .02, .03, .04, .05, .06)   # approach: extra back-off (-x) before the lateral move
+PUSH_AWAY_M = .05               # retract after the push: 50 mm in -x
+PUSH_AWAY_MAX_M = .10           # the retract is lengthened in 10 mm steps up to this while the hand is too close
+PUSH_FACE_TOL_M = .0015         # end-face vertices: within this of the minimum body-x (the -x cap)
+PUSH_QUERY_M = .2               # closest-point query range for the hand-to-part geometry
+PUSH_LEAD_M = .005
+PUSH_PATCH_DEPTH_M = .060       # push patch: CAD surface within this of the trailing end
+PUSH_PATCH_BAND_M = .015       # push patch: within this of the COM height (CAD y)
+PUSH_REST_M = .003             # whole-part gate: no vertex below the floor top by more than this
+SEPARATE_LIFT_M = .020         # release: the hand lifts this far along the clearance gradient (+z fallback), fingers open, before any -x motion
+PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
 
 
 def _cad(root, part_id):
@@ -65,17 +90,80 @@ def _cad(root, part_id):
     return V[hull.vertices], V.min(0), V.max(0), part
 
 
-def _insert_model(root, part_id):
-    """approach.xml plus one massless convex part body welded to the right wrist.
+def _cad_triangles(root, part_id):
+    """CAD visual triangles (N, 3, 3) in the part body frame (same origin as the hull)."""
+    scene = json.loads((Path(root) / 'scene.json').read_text())
+    part = [p for p in scene['parts'] if p['id'] == part_id][0]
+    raw = np.fromfile(Path(root) / part['visual'], offset=84,
+                      dtype=[('normal', '<f4', (3,)), ('xyz', '<f4', (3, 3)), ('tag', '<u2')])
+    return raw['xyz'].astype(float)
 
-    The part geom has no contacts (contype = conaffinity = 0). Clearance to racks and robot is
-    measured with explicit distance queries, so the hand grip never needs a contact mask."""
+
+_PIECES = {}
+
+
+def _collision_pieces(root, part_id):
+    """Convex collision pieces of any scene part (body frame, same origin as its CAD): the manifest collision files
+    compiled as convex meshes, read back the same way as the part1 bench pieces (mesh vertices in the mesh frame,
+    mapped by the geom pose). Used for part2 and part3; part1 keeps the bench-model route."""
+    scene = json.loads((Path(root) / 'scene.json').read_text())
+    part = [p for p in scene['parts'] if p['id'] == part_id][0]
+    spec = mj.MjSpec()
+    body = spec.worldbody.add_body(name='collision_' + part_id)
+    for i, f in enumerate(part['collision']):
+        spec.add_mesh(name='h%d' % i, file=str((Path(root) / f).resolve()))
+        body.add_geom(name='h%d' % i, type=mj.mjtGeom.mjGEOM_MESH, meshname='h%d' % i, contype=0, conaffinity=0)
+    ms = spec.compile()
+    out = []
+    for g in range(ms.ngeom):
+        mid = ms.geom_dataid[g]
+        adr, n = ms.mesh_vertadr[mid], ms.mesh_vertnum[mid]
+        out.append(ms.mesh_vert[adr:adr + n].astype(float) @ mj_quat_to_mat(ms.geom_quat[g]).T + ms.geom_pos[g])
+    return out
+
+
+def _part_pieces(root, part_id='part1'):
+    """The part's convex collision pieces (body frame, same origin as the CAD). part1: read from the bench model
+    (the same 146 collision meshes the bench collides through). Other parts: _collision_pieces. Cached per (root, part)."""
+    if part_id != 'part1':
+        key = (str(root), part_id)
+        if key not in _PIECES:
+            _PIECES[key] = _collision_pieces(root, part_id)
+        return _PIECES[key]
+    key = str(root)
+    if key not in _PIECES:
+        from .engine import scene_for, model       # local: the bench model is compiled once per process
+        ms = model(scene_for('S15', 'standard', True, root))
+        out = []
+        for g in range(ms.ngeom):
+            name = ms.geom(g).name or ''
+            if ms.body(ms.geom_bodyid[g]).name == 'part_S15' and name.startswith('part_S15_h'):
+                mid = ms.geom_dataid[g]
+                adr, n = ms.mesh_vertadr[mid], ms.mesh_vertnum[mid]
+                out.append(ms.mesh_vert[adr:adr + n].astype(float) @ mj_quat_to_mat(ms.geom_quat[g]).T + ms.geom_pos[g])
+        _PIECES[key] = out
+    return _PIECES[key]
+
+
+def _insert_model(root, part_id='part1'):
+    """approach.xml plus one massless part body welded to the right wrist, made of the bench's convex collision
+    pieces (the same set the bench collides through, not one hull: a hull fills the concave interior).
+
+    The part geoms have no contacts (contype = conaffinity = 0). Clearance to racks and robot is measured with
+    explicit distance queries (_pieces_dist), so the hand grip never needs a contact mask."""
     spec = mj.MjSpec.from_file(str(Path(root) / 'approach.xml'))
     hull, lo, hi, part = _cad(root, part_id)
-    spec.add_mesh(name=PART_GEOM + '_mesh', uservert=hull.flatten().tolist())
     body = spec.body(WRIST_PARENT).add_body(name=PART_BODY, pos=[0., 0., 0.], quat=[1., 0., 0., 0.])
-    body.add_geom(name=PART_GEOM, type=mj.mjtGeom.mjGEOM_MESH, meshname=PART_GEOM + '_mesh',
-                  density=1e-9, contype=0, conaffinity=0)
+    if part_id != 'part1':
+        # Massless in the planner (no dynamics here). The derived inertia of the thin part3 piece set is numerically
+        # degenerate, so the body inertia is set explicitly; the part1 model keeps its derived inertia unchanged.
+        body.explicitinertial = True
+        body.mass = 1e-6
+        body.fullinertia = [1e-9, 1e-9, 1e-9, 0., 0., 0.]
+    for i, V in enumerate(_part_pieces(root, part_id)):
+        spec.add_mesh(name='%s_%d_mesh' % (PART_GEOM, i), uservert=V.flatten().tolist())
+        body.add_geom(name='%s_%d' % (PART_GEOM, i), type=mj.mjtGeom.mjGEOM_MESH, meshname='%s_%d_mesh' % (PART_GEOM, i),
+                      density=1e-9, contype=0, conaffinity=0)
     return spec.compile(), lo, hi, part
 
 
@@ -110,6 +198,73 @@ def _quat_wxyz(R):
     return np.array([w, x, y, z])
 
 
+def end_patch(tris, com_y, depth=PUSH_PATCH_DEPTH_M, band=PUSH_PATCH_BAND_M):
+    """Push patch from the CAD: the -x facing triangles within `depth` of the trailing end and within `band` of the
+    COM height (CAD y, which maps to world z). tris: (N, 3, 3) body-frame triangles. Returns (centroid, area_m2) with
+    the centroid area-weighted, or None if no such surface exists."""
+    T = np.asarray(tris, float)
+    c = T.mean(axis=1)
+    cr = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    A = 0.5 * np.linalg.norm(cr, axis=1)
+    nu = cr / np.maximum(np.linalg.norm(cr, axis=1), 1e-15)[:, None]
+    m = (c[:, 0] <= T[:, :, 0].min() + depth) & (nu[:, 0] < -0.5) & (np.abs(c[:, 1] - com_y) <= band)
+    if not m.any():
+        return None
+    # average only the rearmost 5 mm of the selection: a centroid over the full depth can sit in air
+    rear = c[m][:, 0].min() + 5e-3
+    sel = np.where(m)[0][c[m][:, 0] <= rear]
+    return np.average(c[sel], axis=0, weights=A[sel]), float(A[sel].sum())
+
+
+def end_face(verts, p, R, patch=None):
+    """Trailing (-x) end cap of a part at world pose (p, R).
+
+    verts: (N, 3) part vertices in the part body frame (CAD frame; the long axis is body x). The cap is the set of
+    vertices within PUSH_FACE_TOL_M of the minimum body x, so it is found in the part frame and stays correct under
+    the roll and yaw of a leaning part. Returns the cap centre (world), its outward normal (world, toward -x), and
+    x_min: the minimum world x over all vertices (the trailing end that place_eval scores as the setback)."""
+    V = np.asarray(verts, float)
+    p, R = np.asarray(p, float), np.asarray(R, float)
+    cap = V[V[:, 0] <= V[:, 0].min() + PUSH_FACE_TOL_M]
+    c_body = cap.mean(axis=0)
+    if len(cap) >= 3:
+        n_body = np.linalg.svd(cap - c_body)[2][-1]        # least-variance direction of the cap footprint
+    else:
+        n_body = np.array([-1., 0., 0.])
+    n_w = R @ n_body
+    n_w = n_w / np.linalg.norm(n_w)
+    if n_w[0] > 0:
+        n_w = -n_w
+    W = V @ R.T + p
+    centre_body, src = c_body, 'cap'
+    if patch is not None:           # push patch (broad -x facing CAD surface at COM height) replaces the tab centre
+        centre_body, src = np.asarray(patch[0], float), 'patch'
+    return dict(centre=R @ centre_body + p, normal=n_w, x_min=float(W[:, 0].min()), n_vertices=int(len(cap)),
+                source=src, patch_area_mm2=None if patch is None else round(1e6 * float(patch[1]), 1))
+
+
+def pre_contact_target(face_centre, standoff=PUSH_STANDOFF_M):
+    """Point the leading hand point must reach: `standoff` behind (-x) the end-face centre, at its y and z."""
+    return np.asarray(face_centre, float) - np.array([standoff, 0., 0.])
+
+
+def _steps(length):
+    """Number of approach waypoints for a leg of this length (m), at APPROACH_DS_M spacing, at least the two ends."""
+    return max(2, int(np.ceil(float(length) / APPROACH_DS_M)) + 1)
+
+
+def _lerp_poses(p_a, R_a, p_b, R_b, n):
+    """n wrist poses from (p_a, R_a) to (p_b, R_b): linear position, slerp rotation."""
+    sl = Slerp([0., 1.], Rotation.from_matrix([R_a, R_b]))
+    return [((1. - u) * np.asarray(p_a, float) + u * np.asarray(p_b, float), sl(u).as_matrix())
+            for u in np.linspace(0., 1., n)]
+
+
+def limp_mode_requested(release_mode):
+    """True when the release is the limp release (no open stage)."""
+    return release_mode == 'limp'
+
+
 class InsertPlanner:
     """Plan one insertion from an estimated dock base and an estimated in-hand transform.
 
@@ -123,8 +278,9 @@ class InsertPlanner:
         self.root = Path(root)
         _, slots, _ = _layout(self.root)
         op = slots[dest_slot]
-        if not op['mode'].startswith('insert') or 'part1' not in op.get('compatible', []):
-            raise ValueError('slot %s is not a part1 insertion opening' % dest_slot)
+        if not op['mode'].startswith('insert') or part_id not in op.get('compatible', []):
+            raise ValueError('slot %s is not an insertion opening for %s' % (dest_slot, part_id))
+        self.part_id = part_id
         self.slot = dest_slot
         self.floor_z = float(op['floor_m'])
         # pos[0] is the mouth plane (the floor runs from it to pos0 + size0), pos[1] the centre
@@ -137,18 +293,23 @@ class InsertPlanner:
         self.torso_align = None if torso_align is None else np.asarray(torso_align, float)
         self.torso_end = None if torso_end is None else np.asarray(torso_end, float)
         self.m, self.lo, self.hi, self.part = _insert_model(self.root, part_id)
+        self.hull_V = _cad(self.root, part_id)[0]     # CAD hull vertices in the part body frame (the mesh in the model)
+        self.tris = _cad_triangles(self.root, part_id)
+        self.patch = end_patch(self.tris, float(self.part['com_m'][1]))   # push patch at the COM height (CAD y)
         if np.abs(self.lo + self.hi).max() > 1e-3:
             raise ValueError('CAD origin is not at the bounding-box centre')
         self.mass = float(self.part['mass_kg'])
         self.com = np.asarray(self.part['com_m'], float)
         self.part_body = self.m.body(PART_BODY).id
-        self.part_geom = self.m.geom(PART_GEOM).id
+        self.piece_geoms = np.array([self.m.geom('%s_%d' % (PART_GEOM, i)).id for i in range(len(_part_pieces(self.root, part_id)))], dtype=int)
+        self.piece_set = set(int(g) for g in self.piece_geoms)
+        self.piece_R = np.array([mj_quat_to_mat(self.m.geom_quat[g]) for g in self.piece_geoms])
         self.arm = self._bind_arm()
         self.rack_geoms, self.robot_geoms, self.hand_geoms = [], [], []
         self.palm_geoms = []
         for g in range(self.m.ngeom):
             name = self.m.body(self.m.geom_bodyid[g]).name
-            if g in (self.part_geom, self.arm.floor) or name == 'world':
+            if g in self.piece_set or g == self.arm.floor or name == 'world':
                 continue
             if name in RACK_BODIES:
                 self.rack_geoms.append(g)
@@ -161,6 +322,7 @@ class InsertPlanner:
             elif not name.startswith(HAND_PREFIX) and name != WRIST_PARENT:
                 self.robot_geoms.append(g)
         self.report = {}
+        self.in_hand_pose_clear = False   # True: in-hand stages check the part at its in-hand pose (see _clearance_in_hand)
         self._seeds = np.random.default_rng(20261218).uniform(.03, .97, size=(40, 7))
 
     def _bind_arm(self):
@@ -245,28 +407,61 @@ class InsertPlanner:
             raise Unreachable('discontinuous insert track')
         return out
 
+    def _place_pieces(self, d, pose):
+        """Place every part piece at world pose (p, R): body origin p, body rotation R (the model's piece offsets kept)."""
+        p, Rb = pose
+        g = self.piece_geoms
+        d.geom_xpos[g] = p + (Rb @ self.m.geom_pos[g].T).T
+        d.geom_xmat[g] = np.einsum('ij,njk->nik', Rb, self.piece_R).reshape(-1, 9)
+
+    def _aabb(self, d, geoms):
+        """World axis-aligned bounding boxes (centre, half-size) of geoms at their current pose."""
+        c = d.geom_xpos[geoms]
+        R = d.geom_xmat[geoms].reshape(-1, 3, 3)
+        loc = self.m.geom_aabb[geoms]
+        return c + np.einsum('nij,nj->ni', R, loc[:, :3]), np.einsum('nij,nj->ni', np.abs(R), loc[:, 3:])
+
+    def _pieces_dist(self, d, others, distmax, pose=None):
+        """Minimum distance (m) between the part pieces and the geoms `others`, capped at distmax. With pose the pieces
+        are placed there first; otherwise their current kinematic pose is used. Pairs whose bounding boxes are further
+        apart than distmax are skipped (the boxes enclose the geoms, so no pair is missed).
+        Returns (distance, point on the piece, point on the other geom, other geom id)."""
+        if pose is not None:
+            self._place_pieces(d, pose)
+        g, o = self.piece_geoms, np.asarray(others, dtype=int)
+        cp, hp = self._aabb(d, g)
+        co, ho = self._aabb(d, o)
+        gap = np.abs(cp[:, None, :] - co[None, :, :]) - (hp[:, None, :] + ho[None, :, :])
+        best = (float(distmax), np.zeros(3), np.zeros(3), -1)
+        for i, j in np.argwhere(np.all(gap <= distmax, axis=2)):
+            ft = np.zeros(6)
+            dist = mj.mj_geomDistance(self.m, d, int(g[i]), int(o[j]), distmax, ft)
+            if dist < best[0]:
+                best = (float(dist), ft[:3].copy(), ft[3:].copy(), int(o[j]))
+        return best
+
+    def _clearance_in_hand(self, q):
+        """(part-to-rack, part-to-robot) at posture q with the part in the hand at its pose there (FK x T_wp)."""
+        d = self.arm.d
+        pose = self._part_pose(q)
+        pz = (pose[:3, 3], pose[:3, :3])
+        dr = self._pieces_dist(d, self.rack_geoms, PART_QUERY_M, pz)[0]
+        dl = self._pieces_dist(d, self.robot_geoms, PART_QUERY_M, pz)[0]
+        return float(dr), float(dl)
+
     def _clearance(self, q, released=None):
         """(part-to-rack, part-to-robot) minimum distance at posture q, metres (hand excluded).
 
         released: (p, R) world pose of the part once it has left the hand. The part then stays in
-        the opening, so its geom is placed there and the robot distance is not defined (None)."""
+        the opening, so its pieces are placed there and the robot distance is not defined (None)."""
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        if released is not None:
-            # MuJoCo centres mesh geoms on their centroid: the geom frame is the body frame composed
-            # with the stored geom offset. Place the body at the released pose, then compose.
-            Rb = released[1]
-            Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-            d.geom_xpos[self.part_geom] = released[0] + Rb @ self.m.geom_pos[self.part_geom]
-            d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
-        z = np.zeros(6)
-        dr = min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.rack_geoms)
+        dr = self._pieces_dist(d, self.rack_geoms, PART_QUERY_M, released)[0]
         if released is not None:
             return float(dr), None
-        dl = min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.robot_geoms)
+        dl = self._pieces_dist(d, self.robot_geoms, PART_QUERY_M)[0]
         return float(dr), float(dl)
-
     def _margin(self, q):
         r = self.arm.ranges
         vals = [np.min(np.minimum(q[36:43] - r[0], r[1] - q[36:43]))]
@@ -279,7 +474,10 @@ class InsertPlanner:
 
     # ---- planning -----------------------------------------------------------------------
     def plan(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
-             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False):
+             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
+             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
+             retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
+             finger_open=None, release_order=None):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -288,12 +486,31 @@ class InsertPlanner:
         push: None for the direct insert (to the 6 mm setback), or dict(frac, dy, dz) for the push variant:
         insert to the stop, release, retract, push posture, push to the setback with the wrist offset
         (dy, dz) in the world frame, retract, walk.
+        insert_depth_m: offset of the trailing-end target from the planned end (m, +x deeper; 0 = planned end).
+        stop_m: hand-to-rack clearance (m) at which the insert stops (default PUSH_STOP_M; -1 disables the stop).
+        part_roll_deg: roll of the part about the slot (x) axis applied to ROT_X_90 (0 = planned orientation).
+        walk_back_m: after the release retract, back the hand out this far along -x (m) before the walk drop (None = off).
+        retract_reverse: the release retract retraces the insert track (fingers at the release posture) instead of a straight -x line.
+        retract_nudge_m: with retract_reverse, first move the hand this far (m) away from the released part along the plan's
+        hand-part closest pair (0 = no move; the reversed track is then not IK-solved).
+        retract_nudge_dir: optional world-frame 3-vector; with it the nudge goes along this direction instead of the
+        closest pair (development sweep; normalised).
+        finger_open: optional (thumb, middle, index) open fractions at the release (non-place release only; each is the
+        fraction of the grip-to-open travel, like open_frac). None = open_frac for all fingers (default).
+        release_order: None (all fingers together, default) or 'thumb_first' (thumb over the first half of the release,
+        the other fingers over the second half; non-place release only).
+        hand_part_override_mm: development only. A release-stage hand-part penetration no deeper than this (mm) is
+        logged in report['overrides'] and not raised. 0 = the gate as it is.
         squeeze: extra closure before the raise, as a fraction of (close - open), ramped over SQUEEZE_S.
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
         """
         if float(candidate['T_part_hand'][0][3]) > 0:
             raise ValueError('gripped end is the +x end; this planner grips the -x end only')
+        if release_order not in (None, 'thumb_first'):
+            raise ValueError("release_order must be None or 'thumb_first'")
+        if (finger_open is not None or release_order is not None) and (place or limp_mode_requested(release_mode)):
+            raise ValueError('finger_open and release_order are defined for the non-place open release only')
         # place-then-release: insert to the stop, lower to the floor, slow open, settle, then any push
         stop_insert = bool(stop_insert or place)
         self.set_in_hand(T_wrist_part)
@@ -315,6 +532,9 @@ class InsertPlanner:
             # lean (-y) wall side; the rule needs >= 29.9 mm
             y_lean = self.slot_xy[1][1] - float(self.hi[2]) - PARTNER_TARGET_MM * 1e-3
         o_align, o_final = self.targets(centre_com=bool(place) and not lean_wall, y_override=y_lean)
+        if insert_depth_m:
+            o_final = o_final + np.array([float(insert_depth_m), 0., 0.])
+        R_ins = ROT_X_90 if not part_roll_deg else Rotation.from_rotvec([np.radians(part_roll_deg), 0., 0.]).as_matrix() @ ROT_X_90
         hold = self._part_pose(q0)
         self.report.update(hold_origin=hold[:3, 3].round(4).tolist(), align_origin=o_align.round(4).tolist(),
                            final_origin=o_final.round(4).tolist(),
@@ -345,7 +565,7 @@ class InsertPlanner:
         # about the wrist (the turn pivot, which keeps the part centre under the pinch). Phase B moves the
         # wrist to the align pose while rolling to ROT_X_90. A joint-space move between the postures
         # rotates the part out of the grasp (measured on the bench).
-        pw_al, Rw_al = self._wrist_for_part(ROT_X_90, o_align)
+        pw_al, Rw_al = self._wrist_for_part(R_ins, o_align)
         t_al = torso0 if self.torso_align is None else self.torso_align
         Pw0, Rw0 = self._fk(q0)
         seed = sq[-1]
@@ -384,7 +604,7 @@ class InsertPlanner:
             poses = []
             for u in np.linspace(0., 1., N_INSERT):
                 p = (1 - u) * o_align + u * o_final
-                poses.append(self._wrist_for_part(ROT_X_90, p))
+                poses.append(self._wrist_for_part(R_ins, p))
             return poses
         t_end = t_al if self.torso_end is None else self.torso_end
         sched = [t_al + (t_end - t_al) * (k / (N_INSERT - 1)) for k in range(N_INSERT)]
@@ -399,7 +619,7 @@ class InsertPlanner:
                 qo = q.copy()
                 qo[-7:] = opened
                 hc.append(self._hand_rack(qo))
-            k = next((i for i, h in enumerate(hc) if h < PUSH_STOP_M), len(hc))
+            k = next((i for i, h in enumerate(hc) if h < stop_m), len(hc))
             if k == 0:
                 raise Unreachable('hand within stop clearance at the align posture')
             qi = qi_full[:k]
@@ -416,7 +636,7 @@ class InsertPlanner:
             z_floor_c = self.floor_z + float(self.hi[1])
             lp = []
             for z in np.linspace(o_stop[2], z_floor_c, N_LOWER):
-                lp.append(self._wrist_for_part(ROT_X_90, np.array([o_stop[0], o_stop[1], z])))
+                lp.append(self._wrist_for_part(R_ins, np.array([o_stop[0], o_stop[1], z])))
             qlow = run('lower', lambda: self._ik_track(qi[-1], lp))
             stages.append(('lower', LOWER_S, qlow, 'full'))
             base_q = qlow[-1]
@@ -427,45 +647,154 @@ class InsertPlanner:
         # 4 release: fingers open at the stop posture; the arm is still.
         rel = []
         fing_now = base_q[-7:].copy()     # release opens from the posture actually held (squeezed)
-        if place:
+        limp = bool(place and release_mode == 'limp')
+        if limp:
+            # limp release: fingers keep their posture (the bench ramps their gains to zero: passive), the wrist
+            # is still for LIMP_HOLD_S, then the hand withdraws at LIMP_SPEED_M_S over LIMP_BACK_M
+            if release_mode not in ('open', 'limp'):
+                raise ValueError('release_mode must be open or limp')
+            lq = []
+            for u in np.linspace(0., 1., N_HOLD):
+                q = base_q.copy()
+                q[-7:] = fing_now
+                lq.append(q)
+            stages.append(('limp', LIMP_RAMP_S, lq, 'release'))
+            stages.append(('hold', LIMP_HOLD_S, [base_q.copy() for _ in range(N_HOLD)], 'release'))
+            rel = [base_q.copy()]
+        elif place:
+            # open_frac < 1: the release opens only this fraction of the way from the grip to the open posture
+            rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
             # slow open over RELEASE_OPEN_S: index and middle first (u .0-.6), thumb last (u .5-1)
             # open_order 'simultaneous' opens all fingers together over the same span (comparison variant)
-            if open_order not in ('thumb_last', 'simultaneous'):
-                raise ValueError('open_order must be thumb_last or simultaneous')
+            if open_order not in ('thumb_last', 'simultaneous', 'index_last'):
+                raise ValueError('open_order must be thumb_last, simultaneous or index_last')
             for u in np.linspace(0., 1., N_RELEASE):
                 if open_order == 'thumb_last':
                     uf = np.array([min(1., max(0., (u - .5) / .5))] * 3 + [min(1., u / .6)] * 4)
+                elif open_order == 'index_last':   # thumb first (u 0-.5), middle (.2-.6), index last (.5-1)
+                    thumb = min(1., u / .5)
+                    middle = min(1., max(0., (u - .2) / .4))
+                    index = min(1., max(0., (u - .5) / .5))
+                    uf = np.array([thumb] * 3 + [middle] * 2 + [index] * 2)
                 else:
                     uf = np.full(7, u)
                 q = base_q.copy()
-                q[-7:] = fing_now + (opened - fing_now) * uf
+                q[-7:] = fing_now + (rel_open - fing_now) * uf
                 rel.append(q)
             stages.append(('release', RELEASE_OPEN_S, rel, 'release'))
             stages.append(('settle', SETTLE_S, [rel[-1]] * N_HOLD, 'free'))
-        else:
-            for u in np.linspace(0., 1., N_HOLD):
-                q = base_q.copy()
-                q[-7:] = fing_now + (opened - fing_now) * u
-                rel.append(q)
+        elif not limp:
+            if finger_open is None and release_order is None:
+                rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
+                for u in np.linspace(0., 1., N_HOLD):
+                    q = base_q.copy()
+                    q[-7:] = fing_now + (rel_open - fing_now) * u
+                    rel.append(q)
+            else:
+                # joint order: thumb (0-2), middle (3-4), index (5-6), as InsertPlanner.arm.fingers
+                if release_order not in (None, 'thumb_first'):
+                    raise ValueError("release_order must be None or 'thumb_first'")
+                fo = np.full(7, float(open_frac))
+                if finger_open is not None:
+                    th, mi, ix = [float(v) for v in finger_open]
+                    if not all(0. <= v <= 1. for v in (th, mi, ix)):
+                        raise ValueError('finger_open fractions must be in [0, 1]')
+                    fo[0:3], fo[3:5], fo[5:7] = th, mi, ix
+                rel_open = fing_now + (opened - fing_now) * fo
+                for u in np.linspace(0., 1., N_HOLD):
+                    q = base_q.copy()
+                    if release_order == 'thumb_first':
+                        uf = np.array([min(1., u / .5)] * 3 + [min(1., max(0., (u - .5) / .5))] * 4)
+                    else:
+                        uf = np.full(7, u)
+                    q[-7:] = fing_now + (rel_open - fing_now) * uf
+                    rel.append(q)
             stages.append(('release', RELEASE_S, rel, 'release'))
 
         # 5 retract: hand back -x, fingers open, no part load.
-        p_end, R_end = self._wrist_for_part(ROT_X_90, o_stop)
+        p_end, R_end = self._wrist_for_part(R_ins, o_stop)
         # a stopped insert leaves the hand near the mouth: back off the short distance (reach)
-        back = PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M
+        back = LIMP_BACK_M if limp else (PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M)
         def retract():
             return [(p_end + np.array([-back * u, 0., 0.]), R_end) for u in np.linspace(0., 1., N_MOVE)]
         # the torso completes its sweep to the end posture during the retract (the stop may be earlier)
         ts = base_q[19:22].copy()
         torso_r = [ts + (t_end - ts) * u for u in np.linspace(0., 1., N_MOVE)]
-        qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
-        for q in qr:
-            q[-7:] = opened
-        stages.append(('retract', RETRACT_S if push is None else RETRACT_S * .5, qr, 'free'))
-        pose_of = {'retract': [o_stop] * len(qr)}   # part origin per posture, for stages after release
+        if retract_reverse and place:
+            raise ValueError('retract_reverse is not defined with place (the track starts before the lowering)')
+        if retract_nudge_m and float(retract_nudge_m) < 0:
+            raise ValueError('retract_nudge_m must be >= 0 (the direction is taken from the plan, not reversed)')
+        nudge_n = 0
+        if retract_reverse and push is None and not limp:
+            # reverse the insert track: the same postures back to the align pose, with the release finger posture held
+            # (the retract then retraces the path the hand inserted along, instead of a straight -x line)
+            fing_rel = np.asarray(rel[-1][-7:], float).copy()
+            if not retract_nudge_m:
+                qr = []
+                for q in reversed(qi):
+                    q2 = np.asarray(q, float).copy()
+                    q2[-7:] = fing_rel
+                    qr.append(q2)
+                stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
+            else:
+                # small hand move away from the released part (direction from the plan's own hand-part closest pair at
+                # the release posture, not from sim truth), then the reversed track solved by IK from the moved posture
+                q_rel = np.asarray(base_q, float).copy()
+                q_rel[-7:] = fing_rel
+                p0, R0 = self._fk(q_rel)     # the hand must be at the release posture before the distance query
+                dist_hp, pt_part, pt_hand, _g = self._pieces_dist(self.arm.d, self.hand_geoms, PART_QUERY_M, (o_stop, R_ins))
+                # MuJoCo returns the closest-pair points with the normal pointing from the part piece to the hand when
+                # the pair is apart, and the opposite way when they overlap; dividing by the signed distance fixes both
+                if retract_nudge_dir is not None:
+                    dv = np.asarray(retract_nudge_dir, float)
+                    if dv.shape != (3,) or not np.all(np.isfinite(dv)) or np.linalg.norm(dv) < 1e-9:
+                        raise ValueError('retract_nudge_dir must be a finite non-zero 3-vector, got %r' % (retract_nudge_dir,))
+                    v = dv / np.linalg.norm(dv) * float(retract_nudge_m)
+                else:
+                    # _pieces_dist returns the query cap (PART_QUERY_M) with zero points when no pair is in range
+                    if abs(dist_hp) < 1e-9 or dist_hp >= PART_QUERY_M - 1e-12:
+                        raise ValueError('nudge: no hand-part closest pair in range; give retract_nudge_dir')
+                    v = (np.asarray(pt_hand, float) - np.asarray(pt_part, float)) / dist_hp * float(retract_nudge_m)
+                qn = run('nudge', lambda: self._ik_track(q_rel, [(p0 + v * u, R0) for u in np.linspace(0., 1., N_MOVE)]))
+                for q in qn:
+                    q[-7:] = fing_rel
+                self.report['nudge_dir'] = np.round(v / np.linalg.norm(v), 4).tolist()
+                self.report['nudge_mm'] = round(1e3 * float(np.linalg.norm(v)), 2)
+                stages.append(('nudge', RETRACT_S * .5, qn, 'free'))
+                nudge_n = len(qn)
+                rev = list(reversed(qi))
+                # the whole reversed track is offset by the nudge, so the first retract step does not undo it
+                poses_r = [(pr + v, Rr) for pr, Rr in (self._fk(q) for q in rev)]
+                torso_rv = [np.asarray(q[19:22], float) for q in rev]
+                qr = run('retract', lambda: self._ik_track(qn[-1], poses_r, torso_rv))
+                for q in qr:
+                    q[-7:] = fing_rel
+                stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
+        else:
+            qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
+            for q in qr:
+                q[-7:] = fing_now if limp else opened     # limp: the fingers stay passive, they are not opened
+            stages.append(('retract', LIMP_BACK_M / LIMP_SPEED_M_S if limp else (RETRACT_S if push is None else RETRACT_S * .5),
+                           qr, 'free'))
+        # part origin per posture, for stages after release. Limp: the fingers stay on the part by design, so the
+        # released-part check is not applied to the withdraw (the rack and hand-rack checks still are)
+        pose_of = {} if limp else {'retract': [o_stop] * len(qr)}
+        if not limp and retract_reverse and retract_nudge_m and push is None:
+            pose_of['nudge'] = [o_stop] * nudge_n
         if place:
             pose_of['settle'] = [o_stop] * N_HOLD
         last = qr
+
+        if walk_back_m is not None and float(walk_back_m) < 0:
+            raise ValueError('walk_back_m must be >= 0')
+        if walk_back_m and push is None and not limp:
+            # back out along the slot axis (fingers open) until the hand clears the rack front, then the walk drops
+            p0, R0 = self._fk(qr[-1])
+            qb = run('clear rack', lambda: self._ik_track(qr[-1], [(p0 + np.array([-float(walk_back_m) * u, 0., 0.]), R0)
+                                                                 for u in np.linspace(0., 1., N_MOVE)]))
+            stages.append(('clear rack', RETRACT_S, qb, 'free'))
+            pose_of['clear rack'] = [o_stop] * len(qb)
+            last = qb
 
         if push is not None:
             frac, dy, dz = float(push['frac']), float(push['dy']), float(push['dz'])
@@ -486,7 +815,7 @@ class InsertPlanner:
             def push_track():
                 poses = []
                 for o in o_path:
-                    w, R = self._wrist_for_part(ROT_X_90, o)
+                    w, R = self._wrist_for_part(R_ins, o)
                     poses.append((w + np.array([0., dy, dz]), R))
                 return poses
             qp = run('push', lambda: self._ik_track(pp[-1], push_track()))
@@ -561,11 +890,15 @@ class InsertPlanner:
             out.append((name, seconds, angles, ff))
             origins = pose_of.get(name)
             rows.append(self._stage_row(name, qs, ff, profile,
-                                        released=None if origins is None else [(o, ROT_X_90) for o in origins]))
+                                        released=None if origins is None else [(o, R_ins) for o in origins]))
             if rows[-1].get('hand_part_min_mm') is not None and rows[-1]['hand_part_min_mm'] < 0 \
                     and name != 'push':
-                self.report['failure'] = '%s: hand-part penetration %.2f mm' % (name, rows[-1]['hand_part_min_mm'])
-                raise Unreachable('%s: hand penetrates the released part by %.2f mm' % (name, -rows[-1]['hand_part_min_mm']))
+                if hand_part_override_mm and rows[-1]['hand_part_min_mm'] >= -float(hand_part_override_mm):
+                    self.report.setdefault('overrides', []).append(dict(stage=name, hand_part_min_mm=rows[-1]['hand_part_min_mm'],
+                                                                        override_mm=float(hand_part_override_mm)))
+                else:
+                    self.report['failure'] = '%s: hand-part penetration %.2f mm' % (name, rows[-1]['hand_part_min_mm'])
+                    raise Unreachable('%s: hand penetrates the released part by %.2f mm' % (name, -rows[-1]['hand_part_min_mm']))
         self.report['stages'] = rows
         if min(r['clear_rack_min_mm'] for r in rows) < 0:
             self.report['failure'] = 'part-rack penetration'
@@ -636,6 +969,369 @@ class InsertPlanner:
         self.report = best[2]
         return best[1], best[2], grid
 
+    # ---- post-release push replan (plan_push_from / plan_after_push) ------------------------
+
+    def _hand_closest(self, q, pose):
+        """Closest hand geom to the part at world pose: (distance m, hand point, part point), world frame."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        dist, pt, h, _ = self._pieces_dist(d, self.hand_geoms, PUSH_QUERY_M, pose)
+        return dist, h, pt
+    def _hand_points(self, q):
+        """World points of the hand collision geoms at posture q: mesh vertices, or a bounding cube for primitives."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        out = []
+        for g in self.hand_geoms:
+            R, p = d.geom_xmat[g].reshape(3, 3), d.geom_xpos[g]
+            if self.m.geom_type[g] == mj.mjtGeom.mjGEOM_MESH:
+                mid = self.m.geom_dataid[g]
+                adr, n = self.m.mesh_vertadr[mid], self.m.mesh_vertnum[mid]
+                V = self.m.mesh_vert[adr:adr + n].astype(float)
+            else:
+                s = float(np.max(self.m.geom_size[g]))
+                V = np.array([[sx, sy, sz] for sx in (-s, s) for sy in (-s, s) for sz in (-s, s)])
+            out.append(V @ R.T + p)
+        return np.vstack(out)
+
+    def _leading_flatness(self, q):
+        """Flatness of the hand's leading surface, from the hand geometry (not the part): the hand points within
+        PUSH_LEAD_MM of the frontmost x are spread over a plane x = const; the spread of their y-z footprint (mm,
+        sqrt of the determinant of the covariance) is large for a broad flat face and small for a fist's knuckles.
+        Returns (flatness mm, number of leading points)."""
+        P = self._hand_points(q)
+        S = P[P[:, 0] >= P[:, 0].max() - PUSH_LEAD_M]
+        if len(S) < 3:
+            return 0., int(len(S))
+        cov = np.cov((S[:, 1:] * 1e3).T)
+        return float(np.sqrt(max(float(np.linalg.det(cov)), 0.))), int(len(S))
+
+    def part_rack_detail(self, q, pose):
+        """Planning-copy diagnostic: the nearest rack geom to the part at pose (name, distance in mm)."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        dist, _, _, g = self._pieces_dist(d, self.rack_geoms, PUSH_QUERY_M, pose)
+        if g < 0:                                    # no rack geom within PUSH_QUERY_M
+            return dict(geom=None, dist_mm=round(1e3 * dist, 2))
+        return dict(geom=self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name, dist_mm=round(1e3 * dist, 2))
+    def _push_shift(self, q, pose, dx_prev):
+        """Part shift along +x: the smallest dx >= dx_prev at which no hand geom penetrates the part (the leading hand
+        geom pushes it). The part never moves backward."""
+        p0, R0 = pose
+
+        def clear(dx):
+            return self._part_dist(q, (p0 + np.array([dx, 0., 0.]), R0), self.hand_geoms) >= 0.
+        if clear(dx_prev):
+            return dx_prev
+        lo, hi = dx_prev, dx_prev + PUSH_MAX_M
+        if not clear(hi):
+            raise Unreachable('push: hand cannot clear the part within %.2f m' % PUSH_MAX_M)
+        for _ in range(30):
+            mid = .5 * (lo + hi)
+            if clear(mid):
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    def _hand_clearance(self, qs, pose):
+        """Minimum hand-to-rack and hand-to-part clearance (mm) over a posture path, part at pose (p, R)."""
+        rack = min(1e3 * self._hand_rack(q) for q in qs)
+        part = min(1e3 * self._hand_part(q, pose) for q in qs)
+        return rack, part
+
+    def _pre_contact(self, q0, fingers, pitch_deg, R_w0, p_w0, pose, target, face):
+        """Pre-contact wrist pose for one hand shape (fingers, wrist pitch about world y). The shape's closest hand point
+        to the part is driven to `target` (PUSH_STANDOFF_M behind the trailing end-face centre); the surface normal from
+        the hand to the part is scored against +x (1.0 = a flat face presented squarely to the part)."""
+        R_w = _rot_y_world(np.radians(pitch_deg)) @ R_w0
+        q = q0.copy()
+        q[-7:] = fingers
+        p_w = np.asarray(p_w0, float).copy()
+        for _ in range(8):
+            q = self._solve_near(q, p_w, R_w)
+            _, h, _ = self._hand_closest(q, pose)
+            p_w = p_w + (target - h)
+        q = self._solve_near(q, p_w, R_w)
+        dist, h, pt = self._hand_closest(q, pose)
+        miss = float(np.linalg.norm(target - h))
+        if miss > PUSH_LOCK_TOL_M:
+            raise Unreachable('pre-contact point misses its target by %.1f mm' % (1e3 * miss))
+        if abs(dist - PUSH_STANDOFF_M) > 3e-3:
+            raise Unreachable('pre-contact clearance %.1f mm, not %.0f mm' % (1e3 * dist, 1e3 * PUSH_STANDOFF_M))
+        if pt[0] > face['centre'][0] + 5e-3:
+            raise Unreachable('nearest part point is not on the trailing end')
+        u = (pt - h) / max(dist, 1e-9)
+        flat, n_lead = self._leading_flatness(q)
+        return dict(score=round(flat, 3), q=q, p_w=p_w, R_w=R_w, fingers=np.asarray(fingers, float),
+                    dist_mm=round(1e3 * dist, 2), lead_points=n_lead, normal_hand_to_part=np.round(u, 3).tolist())
+
+    def _approach(self, q0, opt, pose):
+        """Approach to the pre-contact pose from the measured posture: back off in -x by ext (the smallest that clears),
+        move laterally at that x to the pre-contact y and z (the shape reorients on this leg), then straight +x. Every
+        waypoint keeps PUSH_CLEAR_MM to the rack and to the part. Raises Unreachable."""
+        p_w0, R_w0 = self._fk(q0)
+        p_B, R_B = opt['p_w'], opt['R_w']
+        qf = np.asarray(q0, float).copy()
+        qf[-7:] = opt['fingers']
+        last = 'no back-off reaches the pre-contact pose'
+        for ext in PUSH_EXT_M:
+            p_A = p_w0 - ext * X_AXIS
+            if p_A[0] > p_B[0] - .01:
+                continue
+            p_A1 = np.array([p_A[0], p_B[1], p_B[2]])
+            legs = []
+            if ext > 0:
+                legs.append(_lerp_poses(p_w0, R_w0, p_A, R_w0, _steps(ext)))
+            legs.append(_lerp_poses(p_A, R_w0, p_A1, R_B, _steps(np.linalg.norm(p_A1 - p_A))))
+            legs.append(_lerp_poses(p_A1, R_B, p_B, R_B, _steps(np.linalg.norm(p_B - p_A1))))
+            poses = [pz for leg in legs for pz in leg]
+            length = float(sum(np.linalg.norm(b[0] - a[0]) for a, b in zip(poses[:-1], poses[1:])))
+            try:
+                qs = self._ik_track(qf, poses)
+            except Unreachable as exc:
+                last = str(exc)
+                continue
+            rack, part = self._hand_clearance(qs, pose)
+            if rack < PUSH_CLEAR_MM or part < PUSH_CLEAR_MM:
+                last = 'ext %.0f mm: clearance rack %.1f mm, part %.1f mm' % (1e3 * ext, rack, part)
+                continue
+            return dict(qs=qs, ext_mm=round(1e3 * ext, 1), rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
+                        length_m=round(length, 4))
+        raise Unreachable('approach: ' + last)
+
+    def _push(self, opt, pose, face):
+        """Contact-driven push: the wrist moves +x from the pre-contact pose. The part shifts by the smallest amount no
+        hand geom penetrates, never backward, until its trailing end reaches setback + overtravel (measured on the
+        part's own end, as place_eval scores it). Raises Unreachable if the wrist runs out of travel first."""
+        target_end = self.mouth_x + PUSH_SETBACK_M + PUSH_OVERTRAVEL_M
+        s_max = PUSH_STANDOFF_M + (target_end - face['x_min']) + .03
+        q, dx, s = np.asarray(opt['q'], float).copy(), 0., 0.
+        qs, dxs = [q.copy()], [0.]
+        while True:
+            s += PUSH_DS_M
+            if s > s_max:
+                raise Unreachable('push: trailing end stops at %.1f mm, target %.1f mm'
+                                  % (1e3 * (face['x_min'] + dx), 1e3 * target_end))
+            q_new = self._solve_near(q, opt['p_w'] + s * X_AXIS, opt['R_w'])
+            if np.abs(q_new[36:43] - q[36:43]).max() > .28:
+                raise Unreachable('push: discontinuous posture at wrist travel %.3f m' % s)
+            q = q_new
+            dx = self._push_shift(q, pose, dx)
+            qs.append(q.copy())
+            dxs.append(dx)
+            if face['x_min'] + dx >= target_end:
+                break
+        return dict(qs=qs, dxs=dxs, travel_m=round(s, 4), end_mm=round(1e3 * (face['x_min'] + dx), 2))
+
+    def _walk(self, last_q, fingers):
+        """Walk posture from the last posture: the largest WALK_DROPS_M drop the arm reaches (orientation kept)."""
+        p_now, R_now = self._fk(last_q)
+        for drop in WALK_DROPS_M:
+            goal = p_now + np.array([0., 0., -drop])
+            try:
+                qw = self._ik_track(last_q, [(p_now + (goal - p_now) * u, R_now) for u in np.linspace(0., 1., N_MOVE)])
+            except Unreachable:
+                continue
+            for q in qw:
+                q[-7:] = fingers
+            return qw, drop
+        raise Unreachable('walk posture: no reachable drop')
+
+    def _bank_rows(self, stages):
+        """Arm feedforward and clearance rows for [(name, seconds, qs, released)]. The part lies on the floor in these
+        stages (no part weight in the arm); released is a list of (p, R) part poses, one per posture."""
+        out, rows = [], []
+        for name, seconds, qs, released in stages:
+            angles, ff = self.arm.bank(np.asarray(qs), [0.] * len(qs), [None] * len(qs))
+            out.append((name, seconds, angles, ff))
+            rows.append(self._stage_row(name, qs, ff, 'free', released=released))
+        return out, rows
+
+    def plan_push_from(self, q_now, T_part, candidate):
+        """Post-release push replan from a measured part pose (T_part: 4x4 world pose of the part origin and rotation).
+
+        Segments (name, seconds, angles, ff): push posture (fingers to the chosen shape), push approach (back off, lateral,
+        then +x to the pre-contact pose), push (contact-driven, peak PUSH_SPEED_M_S). The retract and the walk come from
+        plan_after_push, planned from the measured posture after this push ends, early or not.
+
+        Hand shape, chosen in the planning copy: the fist (library close posture, wrist as is) against the palm (fingers
+        open, wrist pitch searched). Each is scored by the flatness of the hand's own leading surface (_leading_flatness,
+        from the hand geometry); the flattest is tried first, and the approach must clear the rack and the part.
+        The trailing end is the -x end cap of the CAD (a small tab; the cap centre is off the part's mid-height).
+        Raises Unreachable. T_part is the caller's estimate: no truth here."""
+        T = np.asarray(T_part, float)
+        pose = (T[:3, 3].copy(), T[:3, :3].copy())
+        face = end_face(self.hull_V, *pose, patch=self.patch)
+        opened = self.arm.fingers_q(candidate['open'])
+        shut = self.closed_posture(candidate)
+        q0 = np.asarray(q_now, float).copy()
+        q0[:7] = self.base
+        q0[-7:] = opened
+        if self.patch is None:
+            raise Unreachable('no broad -x CAD patch at COM height: refusing the tab fallback')
+        p_w0, R_w0 = self._fk(q0)
+        # whole-part gate first: a hanging part is the informative refusal
+        zlow = float((self.hull_V @ pose[1].T + pose[0])[:, 2].min() - self.floor_z)
+        if zlow < -PUSH_REST_M:
+            raise Unreachable('part hangs %.1f mm below the floor top (whole part, measured)' % (-1e3 * zlow))
+        near = self.part_rack_detail(q0, pose)
+        if near['dist_mm'] < 0:
+            # fail closed: the planning copy already overlaps the rack at the measured pose, so no push is planned
+            raise Unreachable('measured part pose overlaps the rack (%s, %.1f mm, planning copy)'
+                              % (near['geom'], near['dist_mm']))
+        target = pre_contact_target(face['centre'])
+        table, opts = [], []
+        for shape, fingers, pitches in (('fist', shut, (0.,)), ('palm', opened, PUSH_PITCHES_DEG)):
+            for pitch in pitches:
+                try:
+                    o = self._pre_contact(q0, fingers, pitch, R_w0, p_w0, pose, target, face)
+                except Unreachable as exc:
+                    table.append(dict(shape=shape, pitch_deg=pitch, failure=str(exc)))
+                    continue
+                o.update(shape=shape, pitch_deg=pitch)
+                opts.append(o)
+                table.append(dict(shape=shape, pitch_deg=pitch, flatness_mm=o['score'], lead_points=o['lead_points'],
+                                  dist_mm=o['dist_mm'], normal_hand_to_part=o['normal_hand_to_part']))
+        chosen, approach_fail = None, []
+        for o in sorted(opts, key=lambda o: -o['score']):     # flattest first
+            try:
+                ap = self._approach(q0, o, pose)
+            except Unreachable as exc:
+                approach_fail.append(dict(shape=o['shape'], pitch_deg=o['pitch_deg'], failure=str(exc)))
+                continue
+            chosen = (o, ap)
+            break
+        if chosen is None:
+            raise Unreachable('no hand shape reaches the pre-contact pose clear of the rack and part')
+        o, ap = chosen
+        pu = self._push(o, pose, face)
+        fing = o['fingers']
+        pp = []
+        for u in np.linspace(0., 1., N_HOLD):
+            q = q0.copy()
+            q[-7:] = opened + (fing - opened) * u
+            pp.append(q)
+        qa = [q.copy() for q in ap['qs']]
+        for q in qa:
+            q[-7:] = fing
+        qp = [q.copy() for q in pu['qs']]
+        for q in qp:
+            q[-7:] = fing
+        stages = [
+            ('push posture', RELEASE_S, pp, [pose] * len(pp)),
+            ('push approach', max(RELEASE_S, 1.5 * ap['length_m'] / PUSH_SPEED_M_S), qa, [pose] * len(qa)),
+            ('push', 1.5 * pu['travel_m'] / PUSH_SPEED_M_S, qp,
+             [(pose[0] + dx * X_AXIS, pose[1]) for dx in pu['dxs']]),
+        ]
+        out, rows = self._bank_rows(stages)
+        by = {r['stage']: r for r in rows}
+        gate = dict(approach_ok=min(by['push posture']['hand_part_min_mm'], by['push approach']['hand_part_min_mm']) >= PUSH_CLEAR_MM
+                    and min(by['push posture']['hand_rack_min_mm'], by['push approach']['hand_rack_min_mm']) >= PUSH_CLEAR_MM,
+                    push_no_penetration=by['push']['hand_part_min_mm'] >= -.5 and by['push']['hand_rack_min_mm'] >= 0.,
+                    part_rack_ok=min(r['clear_rack_min_mm'] for r in rows) >= 0.)
+        failed = [k for k, v in gate.items() if not v]
+        if failed:      # enforced: a plan that fails its own gates is not commanded
+            raise Unreachable('push plan fails its gates: %s' % ', '.join(failed))
+        rep = dict(push_mode='replan', slot=self.slot, face_centre=np.round(face['centre'], 4).tolist(),
+                   face_normal=np.round(face['normal'], 3).tolist(), part_x_min_mm=round(1e3 * face['x_min'], 2),
+                   face_vertices=face['n_vertices'], shape=o['shape'], pitch_deg=o['pitch_deg'], score=o['score'],
+                   rack_nearest=near,
+                   shape_table=table, approach_fail=approach_fail, approach_ext_mm=ap['ext_mm'],
+                   approach_length_m=ap['length_m'], push_travel_m=pu['travel_m'], push_end_mm=pu['end_mm'],
+                   setback_target_mm=round(1e3 * PUSH_SETBACK_M, 2), overtravel_mm=round(1e3 * PUSH_OVERTRAVEL_M, 2),
+                   fingers=np.round(fing, 4).tolist(), gate=gate, stages=[{k: v for k, v in r.items()} for r in rows])
+        self.report = rep
+        return out, rep
+
+    def plan_separate(self, q_now, T_part, candidate, lift_m=SEPARATE_LIFT_M):
+        """Release separation: after the fingers open, the wrist lifts lift_m along the direction of increasing
+        hand-to-part clearance (central-difference gradient; world +z when there is no gradient or it fails), with the
+        fingers open and the part held where it was released. Clears the pads that stay on the part before any -x motion. Returns
+        (segments, report). Raises Unreachable."""
+        T = np.asarray(T_part, float)
+        pose = (T[:3, 3].copy(), T[:3, :3].copy())
+        opened = self.arm.fingers_q(candidate['open'])
+        q = np.asarray(q_now, float).copy()
+        q[:7] = self.base
+        q[-7:] = opened
+        p0, R0 = self._fk(q)
+        # direction of increasing hand-to-part clearance: central differences of the closest hand-part distance over
+        # the wrist position (each sample re-solved by IK). Falls back to +z when there is no gradient (no contact).
+        def clearance_at(p):
+            return self._hand_part(self._solve_near(q, p, R0), pose)
+        delta = 2e-3
+        grad = np.array([(clearance_at(p0 + delta * e) - clearance_at(p0 - delta * e)) / (2 * delta) for e in np.eye(3)])
+        g_norm = float(np.linalg.norm(grad))
+        start_part = 1e3 * float(self._hand_part(q, pose))
+        # try the gradient direction first, then straight up (+z); the gradient may be sideways or down when the
+        # pads are pinched on opposite faces of a rib, so the +z fallback is always tried before failing.
+        dirs = ([grad / g_norm] if g_norm > 1e-6 else []) + [np.array([0., 0., 1.])]
+        if g_norm > 1e-6 and dirs[0][2] < 0.:
+            dirs = dirs[::-1]                        # never a downward lift first
+        fails = []
+        for n_dir in dirs:
+            poses = [(p0 + lift_m * u * n_dir, R0) for u in np.linspace(0., 1., N_MOVE)]
+            qs = self._ik_track(q, poses)
+            for qq in qs:
+                qq[-7:] = opened
+            rack, part = self._hand_clearance(qs, pose)
+            # fail closed: the lift must clear the rack, and must not press the part deeper than at the start
+            # (the pads may already touch the part when the fingers open; the end must not be inside it)
+            end_part = 1e3 * float(self._hand_part(qs[-1], pose))
+            if rack >= PUSH_CLEAR_MM and part >= min(0., start_part) and end_part >= 0.:
+                break
+            fails.append('dir %s: rack %.1f mm, part %.1f mm, end part %.1f mm' % (np.round(n_dir, 3).tolist(), rack, part, end_part))
+        else:
+            raise Unreachable('separation lift refused: ' + '; '.join(fails))
+        out, rows = self._bank_rows([('separate', max(RELEASE_S, 1.5 * lift_m / PUSH_SPEED_M_S), qs, [pose] * len(qs))])
+        return out, dict(lift_mm=round(1e3 * lift_m, 1), direction=np.round(n_dir, 3).tolist(),
+                         gradient_norm_mm_per_m=round(1e3 * g_norm, 3),
+                         clearance_gradient_mm_per_m=np.round(grad, 3).tolist(),
+                         rack_min_mm=round(rack, 2), part_min_mm=round(part, 2),
+                         stages=[{k: v for k, v in r.items()} for r in rows])
+
+    def plan_after_push(self, q_now, T_part, candidate, fingers):
+        """Retract 50 mm in -x (fingers opened from the push shape, lengthened in 10 mm steps while the hand is too close
+        to the rack), then the walk posture. Planned from the measured posture and the measured part pose after the
+        push. Returns (segments, report). Raises Unreachable."""
+        T = np.asarray(T_part, float)
+        pose = (T[:3, 3].copy(), T[:3, :3].copy())
+        opened = self.arm.fingers_q(candidate['open'])
+        fing = np.asarray(fingers, float)
+        q = np.asarray(q_now, float).copy()
+        q[:7] = self.base
+        p0, R0 = self._fk(q)
+        back, last_rack, last_part = PUSH_AWAY_M, None, None
+        start_part = 1e3 * self._hand_part(q, pose)     # the hand may start in contact with the part (push end)
+        start_rack = 1e3 * self._hand_rack(q)           # and may start close to the rack: no retract may close it
+        while True:
+            qf = q.copy()
+            qf[-7:] = fing
+            qr = self._ik_track(qf, [(p0 - back * u * X_AXIS, R0) for u in np.linspace(0., 1., N_MOVE)])
+            for i, qq in enumerate(qr):
+                v = min(1., i / max(1, N_HOLD - 1))
+                qq[-7:] = fing + (opened - fing) * v
+            last_rack, last_part = self._hand_clearance(qr, pose)
+            # the retract must not press deeper into the part than it starts; rack clearance is required throughout
+            if last_rack >= min(PUSH_CLEAR_MM, start_rack) and last_part >= min(-.5, start_part):
+                break
+            back += .01
+            if back > PUSH_AWAY_MAX_M + 1e-9:
+                raise Unreachable('retract after push: hand clearance %.1f mm (rack), %.1f mm (part)'
+                                  % (last_rack, last_part))
+        qw, drop = self._walk(qr[-1], opened)
+        stages = [('retract after push', max(RETRACT_S, 1.5 * back / PUSH_SPEED_M_S), qr, [pose] * len(qr)),
+                  ('walk posture', WALK_S, qw, [pose] * len(qw))]
+        out, rows = self._bank_rows(stages)
+        rep = dict(back_mm=round(1e3 * back, 1), retract_rack_min_mm=round(last_rack, 2),
+                   retract_part_min_mm=round(last_part, 2), walk_drop_m=drop,
+                   stages=[{k: v for k, v in r.items()} for r in rows])
+        return out, rep
+
     def closed_posture(self, candidate):
         """Finger posture commanded while holding: the library close posture (the Pick command)."""
         return self.arm.fingers_q(candidate['close'])
@@ -661,17 +1357,11 @@ class InsertPlanner:
                    for g in self.hand_geoms for r in self.rack_geoms)
 
     def _part_dist(self, q, pose, geoms):
-        """Minimum distance (m) from the part geom (at world pose (p, R)) to geoms at posture q."""
+        """Minimum distance (m) from the part pieces (at world pose (p, R)) to geoms at posture q."""
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        p, Rb = pose[0], pose[1]
-        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-        d.geom_xpos[self.part_geom] = p + Rb @ self.m.geom_pos[self.part_geom]
-        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
-        z = np.zeros(6)
-        return min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in geoms)
-
+        return self._pieces_dist(d, geoms, PART_QUERY_M, pose)[0]
     def _palm_origin(self, q, o_stop):
         """Part origin during the push at posture q: o_stop until the leading hand geom (palm or finger)
         touches the part, then the smallest x that no hand geom penetrates (bisection)."""
@@ -695,19 +1385,16 @@ class InsertPlanner:
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.m, d)
-        Rb = released[1]
-        Rg = mj_quat_to_mat(self.m.geom_quat[self.part_geom])
-        d.geom_xpos[self.part_geom] = released[0] + Rb @ self.m.geom_pos[self.part_geom]
-        d.geom_xmat[self.part_geom] = (Rb @ Rg).reshape(9)
-        z = np.zeros(6)
-        return min(mj.mj_geomDistance(self.m, d, self.part_geom, g, PART_QUERY_M, z) for g in self.hand_geoms)
-
+        return self._pieces_dist(d, self.hand_geoms, PART_QUERY_M, released)[0]
     def _stage_row(self, name, qs, ff, profile, released=None):
         """released: None while the part is in the hand, else a list of (p, R) part poses, one per posture."""
         cr, cl, ch, hp = [], [], [], []
         for i, q in enumerate(qs):
             rel = None if released is None else released[i]
-            dr, dl = self._clearance(q, rel)
+            if rel is None and self.in_hand_pose_clear:
+                dr, dl = self._clearance_in_hand(q)
+            else:
+                dr, dl = self._clearance(q, rel)
             cr.append(dr)
             if dl is not None:
                 cl.append(dl)

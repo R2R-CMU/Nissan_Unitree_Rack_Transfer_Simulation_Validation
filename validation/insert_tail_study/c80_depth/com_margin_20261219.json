@@ -1,0 +1,107 @@
+{
+ "label": "DEVELOPMENT; gate pending; static CoM-to-support-edge margin along planned insert (robot model, planned joints, part mass at in-hand pose; floor contacts = support polygon). Summaries only.",
+ "base": "physical base of the recorded hold (feet flat, 8 floor contacts)",
+ "cases": {
+  "hold0_nominal": {
+   "n_waypoints": 382,
+   "min_margin_any_stage": {
+    "margin_mm": 38.51,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -454.5,
+     980.5
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "insert_end": {
+    "margin_mm": 38.51,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -454.5,
+     980.5
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "robot_mass_kg": 34.39,
+   "part_mass_kg": 0.135
+  },
+  "hold0_planner_fall_+3mm_+0p5deg": {
+   "n_waypoints": 382,
+   "min_margin_any_stage": {
+    "margin_mm": 38.61,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -454.6,
+     980.0
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "insert_end": {
+    "margin_mm": 38.61,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -454.6,
+     980.0
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "robot_mass_kg": 34.39,
+   "part_mass_kg": 0.135
+  },
+  "hold2_nominal": {
+   "n_waypoints": 382,
+   "min_margin_any_stage": {
+    "margin_mm": 38.25,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -455.7,
+     979.3
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "insert_end": {
+    "margin_mm": 38.25,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -455.7,
+     979.3
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "robot_mass_kg": 34.39,
+   "part_mass_kg": 0.135
+  },
+  "hold2_planner_fall_+3mm_+0p5deg": {
+   "n_waypoints": 382,
+   "min_margin_any_stage": {
+    "margin_mm": 38.33,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -455.7,
+     978.8
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "insert_end": {
+    "margin_mm": 38.33,
+    "stage": "insert",
+    "k": 119,
+    "com_xy_mm": [
+     -455.7,
+     978.8
+    ],
+    "n_floor_foot_contacts": 8
+   },
+   "robot_mass_kg": 34.39,
+   "part_mass_kg": 0.135
+  }
+ },
+ "direction_note": "Feet span x about -586 to -416 mm; insert-end CoM x about -454 mm: toe-side margin about 38 mm, heel-side about 130 mm (from contact points). Observed pelvis drop was toward -x (heel side)."
+}

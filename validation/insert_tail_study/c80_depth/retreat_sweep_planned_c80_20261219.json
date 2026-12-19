@@ -1,0 +1,328 @@
+{
+ "scope": "c80 retreat-direction sweep (kinematic; squeeze 0.3 slerp; open 0.5; +6.0 mm; reversed retract)",
+ "pose": "planned",
+ "settled_source": null,
+ "rows": [
+  {
+   "direction": "none",
+   "nudge_mm": 0.0,
+   "plan": "ok",
+   "min_hand_part_mm": -0.43,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+z",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.21,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+z",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -0.88,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+z",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -1.71,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+z",
+   "nudge_mm": 5,
+   "plan": "ok",
+   "min_hand_part_mm": -3.34,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+y",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.77,
+   "min_hand_rack_mm": 2.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+y",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -1.52,
+   "min_hand_rack_mm": 1.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+y",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -2.09,
+   "min_hand_rack_mm": 0.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "+y",
+   "nudge_mm": 5,
+   "plan": "fail: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "direction": "-y",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -1.4,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-y",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -2.38,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-y",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -3.36,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-y",
+   "nudge_mm": 5,
+   "plan": "ok",
+   "min_hand_part_mm": -5.3,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.4,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -0.31,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -0.33,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x",
+   "nudge_mm": 5,
+   "plan": "ok",
+   "min_hand_part_mm": -0.38,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z+y",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.36,
+   "min_hand_rack_mm": 2.39,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z+y",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -0.55,
+   "min_hand_rack_mm": 1.68,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z+y",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -0.75,
+   "min_hand_rack_mm": 0.98,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z+y",
+   "nudge_mm": 5,
+   "plan": "fail: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "direction": "z-y",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.96,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-y",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -1.48,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-y",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -2.12,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-y",
+   "nudge_mm": 5,
+   "plan": "ok",
+   "min_hand_part_mm": -4.05,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-x",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.27,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-x",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -0.39,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-x",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -0.91,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "z-x",
+   "nudge_mm": 5,
+   "plan": "ok",
+   "min_hand_part_mm": -2.12,
+   "min_hand_rack_mm": 3.1,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x+y",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -0.21,
+   "min_hand_rack_mm": 2.39,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x+y",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -0.22,
+   "min_hand_rack_mm": 1.68,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x+y",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -0.24,
+   "min_hand_rack_mm": 0.98,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x+y",
+   "nudge_mm": 5,
+   "plan": "fail: rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+  },
+  {
+   "direction": "-x-y",
+   "nudge_mm": 1,
+   "plan": "ok",
+   "min_hand_part_mm": -1.11,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x-y",
+   "nudge_mm": 2,
+   "plan": "ok",
+   "min_hand_part_mm": -1.75,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x-y",
+   "nudge_mm": 3,
+   "plan": "ok",
+   "min_hand_part_mm": -2.38,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  },
+  {
+   "direction": "-x-y",
+   "nudge_mm": 5,
+   "plan": "ok",
+   "min_hand_part_mm": -3.82,
+   "min_hand_rack_mm": 3.23,
+   "min_clear_rack_mm": 8.01,
+   "clears_0p5": false
+  }
+ ]
+}

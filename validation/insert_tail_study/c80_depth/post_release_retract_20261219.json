@@ -1,0 +1,653 @@
+{
+ "scope": "post-release retract (kinematic only): release, back out along the slot axis by walk_back_m, then the walk posture",
+ "rows": [
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_0_link"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-28098-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_0_link"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-137929-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_0_link"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-137929-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_0_link"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-28098-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "raise trim: wrist IK"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_1_link"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_1_link"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c80",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_1_link"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_1_link"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_0_link"
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-123-100632-c42",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "insert: rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_1_link"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "walk posture: rack or self collision: target_row1_shelf, right_hand_index_1_link"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-37-8290-c120",
+   "convention": "nominal",
+   "setback_mm": 6.0,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": false,
+   "failure": "part-rack penetration"
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": null,
+   "roll_deg": 0.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": null,
+   "roll_deg": -6.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": 0.1,
+   "roll_deg": 0.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": 0.1,
+   "roll_deg": -6.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": 0.15,
+   "roll_deg": 0.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": 0.15,
+   "roll_deg": -6.0,
+   "plan_ok": true,
+   "failure": null
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": 0.2,
+   "roll_deg": 0.0,
+   "plan_ok": false,
+   "failure": "clear rack: wrist IK"
+  },
+  {
+   "grasp": "part1-83-66784-c80",
+   "convention": "truth",
+   "setback_mm": -55.9,
+   "walk_back_m": 0.2,
+   "roll_deg": -6.0,
+   "plan_ok": true,
+   "failure": null
+  }
+ ]
+}

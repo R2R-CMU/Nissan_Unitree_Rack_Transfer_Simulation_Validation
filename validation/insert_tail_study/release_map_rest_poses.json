@@ -1,0 +1,287 @@
+{
+ "slot": "D01",
+ "profile": "stick",
+ "scope": "physics, free part1 only, no hand; settle-study harness",
+ "cases": [
+  {
+   "tilt": "roll90",
+   "trailing_end_x_mm": -90.0,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.097753,
+      -0.24497,
+      1.030169,
+      0.452652,
+      0.879158,
+      -0.098482,
+      0.111751
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": -79.27,
+     "lowest_over_floor_mm": -132.38,
+     "long_axis_elev_deg": 16.6,
+     "rotation_from_release_deg": 39.31,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.092,
+     "angle_deg": 0.384,
+     "lean_side": "left (+Y)",
+     "partner_free_width_mm": 11.052,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.097981,
+      -0.2461,
+      1.030232,
+      0.452669,
+      0.879166,
+      -0.09861,
+      0.111505
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": -79.07,
+     "lowest_over_floor_mm": -132.26,
+     "long_axis_elev_deg": 16.58,
+     "rotation_from_release_deg": 39.32,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.069,
+     "angle_deg": 0.267,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 9.923,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.098754,
+      -0.244189,
+      1.030427,
+      0.452804,
+      0.879117,
+      -0.099673,
+      0.110396
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": -78.37,
+     "lowest_over_floor_mm": -131.89,
+     "long_axis_elev_deg": 16.52,
+     "rotation_from_release_deg": 39.29,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.068,
+     "angle_deg": 0.168,
+     "lean_side": "left (+Y)",
+     "partner_free_width_mm": 11.851,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.097247,
+      -0.245785,
+      1.030059,
+      0.452472,
+      0.879275,
+      -0.097075,
+      0.112791
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": -79.77,
+     "lowest_over_floor_mm": -132.59,
+     "long_axis_elev_deg": 16.63,
+     "rotation_from_release_deg": 39.32,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.11,
+     "angle_deg": 0.287,
+     "lean_side": "none (free of both walls within 1 mm)",
+     "partner_free_width_mm": 10.157,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": false
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": false
+  },
+  {
+   "tilt": "roll90",
+   "trailing_end_x_mm": -20.0,
+   "runs": [
+    {
+     "seed": null,
+     "final_pose_m_wxyz": [
+      0.207216,
+      -0.270153,
+      1.111113,
+      0.604693,
+      0.796413,
+      0.006099,
+      -0.005859
+     ],
+     "jitter": null,
+     "trailing_pad_x_mm": 11.39,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.96,
+     "rotation_from_release_deg": 15.61,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.001,
+     "angle_deg": 0.001,
+     "lean_side": "right (-Y)",
+     "partner_free_width_mm": 30.724,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_divider_D01",
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 0,
+     "final_pose_m_wxyz": [
+      0.207565,
+      -0.270556,
+      1.111299,
+      0.607902,
+      0.793967,
+      0.003006,
+      -0.007928
+     ],
+     "jitter": {
+      "dx_mm": 0.548,
+      "dy_mm": -0.921,
+      "dyaw_deg": -0.459
+     },
+     "trailing_pad_x_mm": 11.8,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.93,
+     "rotation_from_release_deg": 15.15,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.0,
+     "angle_deg": 0.001,
+     "lean_side": "right (-Y)",
+     "partner_free_width_mm": 33.001,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_divider_D01",
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 1,
+     "final_pose_m_wxyz": [
+      0.207181,
+      -0.269576,
+      1.110787,
+      0.599168,
+      0.800574,
+      0.003827,
+      -0.008066
+     ],
+     "jitter": {
+      "dx_mm": 0.047,
+      "dy_mm": 1.802,
+      "dyaw_deg": -0.356
+     },
+     "trailing_pad_x_mm": 11.32,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -1.0,
+     "rotation_from_release_deg": 16.4,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.001,
+     "angle_deg": 0.001,
+     "lean_side": "right (-Y)",
+     "partner_free_width_mm": 30.432,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_divider_D01",
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": true
+    },
+    {
+     "seed": 2,
+     "final_pose_m_wxyz": [
+      0.206352,
+      -0.270385,
+      1.11127,
+      0.60744,
+      0.794313,
+      0.008131,
+      -0.004052
+     ],
+     "jitter": {
+      "dx_mm": -0.954,
+      "dy_mm": -0.806,
+      "dyaw_deg": 0.314
+     },
+     "trailing_pad_x_mm": 10.56,
+     "lowest_over_floor_mm": -0.01,
+     "long_axis_elev_deg": -0.93,
+     "rotation_from_release_deg": 15.22,
+     "stable": true,
+     "inside": false,
+     "span_mm": 0.002,
+     "angle_deg": 0.001,
+     "lean_side": "right (-Y)",
+     "partner_free_width_mm": 30.4,
+     "partner_half_clear": false,
+     "warnings": 0,
+     "contacts": [
+      "target_divider_D01",
+      "target_row1_shelf"
+     ],
+     "both_pads_over_floor": true
+    }
+   ],
+   "n_runs": 4,
+   "n_distinct_final": 1,
+   "all_stable": true,
+   "pad_over_floor_all": true
+  }
+ ]
+}

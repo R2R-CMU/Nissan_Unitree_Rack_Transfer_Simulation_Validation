@@ -1,0 +1,190 @@
+{
+ "label": "c80_open05_reverse",
+ "hand_removed": true,
+ "settle_s": 3.0,
+ "cases": [
+  {
+   "name": "part1-83-66784-c80_s-35.9_roll+0",
+   "start_pos_bench_m": [
+    0.189823,
+    0.000113,
+    -0.046802
+   ],
+   "start_resolve_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_resolve_iters": 0,
+   "start_resolve_norm_mm": 0.0,
+   "start_min_part_rack_dist_mm": null,
+   "final_world_quat": [
+    0.61009,
+    0.79229,
+    0.00524,
+    -0.00543
+   ],
+   "final_bench_mm": [
+    190.28,
+    -21.39,
+    -56.78
+   ],
+   "place_eval": {
+    "inside": false,
+    "stable": true,
+    "mouth_setback_mm": -36.11,
+    "orientation_error_deg": 14.83,
+    "partner_free_width_mm": 30.48,
+    "failed": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "name": "part1-83-66784-c80_s-25.9_roll+0",
+   "start_pos_bench_m": [
+    0.199814,
+    0.000128,
+    -0.0468
+   ],
+   "start_resolve_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_resolve_iters": 0,
+   "start_resolve_norm_mm": 0.0,
+   "start_min_part_rack_dist_mm": null,
+   "final_world_quat": [
+    0.61085,
+    0.79171,
+    0.00586,
+    -0.00547
+   ],
+   "final_bench_mm": [
+    201.2,
+    -21.47,
+    -56.54
+   ],
+   "place_eval": {
+    "inside": false,
+    "stable": true,
+    "mouth_setback_mm": -25.23,
+    "orientation_error_deg": 14.72,
+    "partner_free_width_mm": 30.51,
+    "failed": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "name": "part1-83-66784-c80_s-15.9_roll+0",
+   "start_pos_bench_m": [
+    0.209802,
+    0.000148,
+    -0.046797
+   ],
+   "start_resolve_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_resolve_iters": 0,
+   "start_resolve_norm_mm": 0.0,
+   "start_min_part_rack_dist_mm": null,
+   "final_world_quat": [
+    0.61079,
+    0.79175,
+    0.00587,
+    -0.00547
+   ],
+   "final_bench_mm": [
+    211.19,
+    -21.46,
+    -56.54
+   ],
+   "place_eval": {
+    "inside": false,
+    "stable": true,
+    "mouth_setback_mm": -15.24,
+    "orientation_error_deg": 14.73,
+    "partner_free_width_mm": 30.49,
+    "failed": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "name": "part1-83-66784-c80_s-5.9_roll+0",
+   "start_pos_bench_m": [
+    0.219886,
+    4e-06,
+    -0.0468
+   ],
+   "start_resolve_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_resolve_iters": 0,
+   "start_resolve_norm_mm": 0.0,
+   "start_min_part_rack_dist_mm": null,
+   "final_world_quat": [
+    0.6113,
+    0.79136,
+    0.00577,
+    -0.0055
+   ],
+   "final_bench_mm": [
+    221.23,
+    -21.54,
+    -56.51
+   ],
+   "place_eval": {
+    "inside": false,
+    "stable": true,
+    "mouth_setback_mm": -5.19,
+    "orientation_error_deg": 14.66,
+    "partner_free_width_mm": 30.68,
+    "failed": [
+     "inside"
+    ]
+   }
+  },
+  {
+   "name": "part1-83-66784-c80_s+6.0_roll+0",
+   "start_pos_bench_m": [
+    0.231784,
+    7e-06,
+    -0.0468
+   ],
+   "start_resolve_mm": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_resolve_iters": 0,
+   "start_resolve_norm_mm": 0.0,
+   "start_min_part_rack_dist_mm": null,
+   "final_world_quat": [
+    0.6113,
+    0.79136,
+    0.00577,
+    -0.0055
+   ],
+   "final_bench_mm": [
+    233.13,
+    -21.54,
+    -56.51
+   ],
+   "place_eval": {
+    "inside": true,
+    "stable": true,
+    "mouth_setback_mm": 6.7,
+    "orientation_error_deg": 14.66,
+    "partner_free_width_mm": 30.68,
+    "failed": []
+   }
+  }
+ ]
+}

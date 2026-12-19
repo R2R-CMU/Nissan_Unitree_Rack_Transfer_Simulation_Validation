@@ -1,0 +1,261 @@
+{
+ "label": "DEVELOPMENT DIAGNOSTIC; evaluation-only logs; stall detector default off; not a pass claim",
+ "mouth_event_hold2_blind_minus0p03m_minus3deg": {
+  "contacts": {
+   "first_contact": {
+    "t": 3.846,
+    "stage": "insert",
+    "hand_pos_mm": [
+     -557.2,
+     -262.98,
+     1156.81
+    ],
+    "part_pos_mm": [
+     -224.73,
+     -306.91,
+     1123.23
+    ],
+    "pairs": [
+     {
+      "geoms": [
+       "target_divider_D01",
+       "part_S15_h119"
+      ],
+      "body_part_side": "part_S15",
+      "pos_mm": [
+       0.01,
+       -319.24,
+       1081.54
+      ],
+      "pos_part_frame_mm": [
+       225.23,
+       -39.14,
+       -11.78
+      ],
+      "dist_mm": -0.012,
+      "normal_force_N": 69.293
+     }
+    ]
+   },
+   "peak_normal_force": {
+    "N": 69.293,
+    "t": 3.846,
+    "geoms": [
+     "target_divider_D01",
+     "part_S15_h119"
+    ],
+    "pos_world_mm": [
+     0.01,
+     -319.24,
+     1081.54
+    ],
+    "pos_part_frame_mm": [
+     225.23,
+     -39.14,
+     -11.78
+    ]
+   },
+   "ticks_with_part_rack_contact": 650
+  },
+  "timeline_summary": {
+   "sample_period_s": 0.1,
+   "t_first_s": 3.7,
+   "t_last_s": 6.0,
+   "n_samples": 24,
+   "pelvis_z_first_mm": 783.6,
+   "pelvis_z_min_mm": 81.2,
+   "t_pelvis_z_min_s": 5.8,
+   "pelvis_drop_gt50mm_first_t_s": 5.3,
+   "err_legs_max_rad": 0.0668,
+   "err_torso_max_rad": 0.22911,
+   "err_arm_max_rad": 0.1375,
+   "arm_force_max_N": 25.0,
+   "torso_qpos_max_rad": 0.8633
+  }
+ },
+ "nominal_hold2_control": {
+  "contacts": {
+   "first_contact": {
+    "t": 3.871,
+    "stage": "insert",
+    "hand_pos_mm": [
+     -536.66,
+     -235.07,
+     1156.85
+    ],
+    "part_pos_mm": [
+     -202.31,
+     -261.65,
+     1123.25
+    ],
+    "pairs": [
+     {
+      "geoms": [
+       "target_divider_D01",
+       "part_S15_h124"
+      ],
+      "body_part_side": "part_S15",
+      "pos_mm": [
+       9.92,
+       -315.01,
+       1119.45
+      ],
+      "pos_part_frame_mm": [
+       215.09,
+       0.13,
+       40.52
+      ],
+      "dist_mm": -0.011,
+      "normal_force_N": 0.0
+     },
+     {
+      "geoms": [
+       "target_divider_D01",
+       "part_S15_h124"
+      ],
+      "body_part_side": "part_S15",
+      "pos_mm": [
+       9.63,
+       -315.0,
+       1120.17
+      ],
+      "pos_part_frame_mm": [
+       214.78,
+       0.84,
+       40.51
+      ],
+      "dist_mm": -0.009,
+      "normal_force_N": 0.0
+     },
+     {
+      "geoms": [
+       "target_divider_D01",
+       "part_S15_h141"
+      ],
+      "body_part_side": "part_S15",
+      "pos_mm": [
+       9.92,
+       -315.01,
+       1119.45
+      ],
+      "pos_part_frame_mm": [
+       215.09,
+       0.13,
+       40.52
+      ],
+      "dist_mm": -0.011,
+      "normal_force_N": 2.148
+     },
+     {
+      "geoms": [
+       "target_divider_D01",
+       "part_S15_h141"
+      ],
+      "body_part_side": "part_S15",
+      "pos_mm": [
+       9.63,
+       -315.0,
+       1120.17
+      ],
+      "pos_part_frame_mm": [
+       214.78,
+       0.84,
+       40.51
+      ],
+      "dist_mm": -0.009,
+      "normal_force_N": 2.149
+     }
+    ]
+   },
+   "peak_normal_force": {
+    "N": 7.192,
+    "t": 4.949,
+    "geoms": [
+     "target_divider_D01",
+     "part_S15_h141"
+    ],
+    "pos_world_mm": [
+     282.79,
+     -315.0,
+     1113.16
+    ],
+    "pos_part_frame_mm": [
+     214.71,
+     0.77,
+     40.55
+    ]
+   },
+   "ticks_with_part_rack_contact": 6749
+  },
+  "timeline_summary": {
+   "sample_period_s": 0.1,
+   "t_first_s": 3.7,
+   "t_last_s": 6.0,
+   "n_samples": 24,
+   "pelvis_z_first_mm": 783.6,
+   "pelvis_z_min_mm": 783.6,
+   "t_pelvis_z_min_s": 3.7,
+   "pelvis_drop_gt50mm_first_t_s": null,
+   "err_legs_max_rad": 0.00279,
+   "err_torso_max_rad": 0.02462,
+   "err_arm_max_rad": 0.04385,
+   "arm_force_max_N": 5.803,
+   "torso_qpos_max_rad": 0.8502
+  }
+ },
+ "stall_detector_tuning": {
+  "tune_nominal_h0": {
+   "placed": true,
+   "partner_mm": 39.61,
+   "insert_leg_err_max_rad": 0.00291,
+   "trip": null
+  },
+  "tune_nominal_h1": {
+   "placed": true,
+   "partner_mm": 34.99,
+   "insert_leg_err_max_rad": 0.003,
+   "trip": null
+  },
+  "tune_nominal_h2": {
+   "placed": true,
+   "partner_mm": 35.57,
+   "insert_leg_err_max_rad": 0.00281,
+   "trip": null
+  },
+  "tune_nominal_h3": {
+   "placed": true,
+   "partner_mm": 36.56,
+   "insert_leg_err_max_rad": 0.0028,
+   "trip": null
+  },
+  "tune_nominal_h4": {
+   "placed": true,
+   "partner_mm": 37.93,
+   "insert_leg_err_max_rad": 0.00283,
+   "trip": null
+  },
+  "tune_b2_h2": {
+   "placed": false,
+   "partner_mm": 50.47,
+   "insert_leg_err_max_rad": 0.00985,
+   "trip": {
+    "t": 3.887,
+    "u": 0.2363,
+    "leg_err_rad": 0.00996,
+    "part_z_mm": 1123.42
+   }
+  },
+  "stall2_blind_h2": {
+   "placed": false,
+   "partner_mm": 79.66,
+   "insert_leg_err_max_rad": 0.0098,
+   "trip": {
+    "t": 3.971,
+    "u": 0.2674,
+    "leg_err_rad": 0.00991,
+    "part_z_mm": 1124.93
+   }
+  }
+ },
+ "note": "Per-tick and 100 ms timeline arrays removed per the raw-logs rule; summaries only. Summary values were computed from the 100 ms samples before removal (coarse)."
+}

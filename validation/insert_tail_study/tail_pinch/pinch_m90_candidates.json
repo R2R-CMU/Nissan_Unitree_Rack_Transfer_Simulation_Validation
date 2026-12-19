@@ -1,0 +1,829 @@
+{
+ "scope": "tail pinch search at the -90 mm physics rest pose (part1, D01, roll 90, nominal seed); kinematic, bench (no fixture) search, planner IK and clearance",
+ "rest_world_m_wxyz": [
+  0.097753,
+  -0.24497,
+  1.030169,
+  0.452652,
+  0.879158,
+  -0.098482,
+  0.111751
+ ],
+ "slot_centre_m": [
+  0.0,
+  -0.2475,
+  1.17
+ ],
+ "rest_lowest_world_m": 0.89762,
+ "tail_sections_found": 6,
+ "section_x_cad_mm": [
+  -211.0,
+  -213.0,
+  -219.0
+ ],
+ "seeds": [
+  113,
+  783,
+  1205,
+  44,
+  807,
+  82,
+  357,
+  7762
+ ],
+ "sections_searched": 6,
+ "evals": 827820,
+ "rejects": {
+  "blocked-approach": 82,
+  "open-contact": 4
+ },
+ "bank_size": 10,
+ "candidates": [
+  {
+   "id": "part1-tail-1-1205-1",
+   "section": {
+    "x_cad_mm": -211.0,
+    "z_world_mm": -240.0,
+    "y_span_mm": 5.56,
+    "x_world_span_mm": 2.11,
+    "sign": -1,
+    "n_vertices": 14
+   },
+   "quality": 1.341,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.9672042213394216,
+     -0.24800653007356646,
+     -0.054852121782772024,
+     0.32731321289662757
+    ],
+    [
+     0.22244241822569039,
+     0.9313011881552239,
+     -0.2884397120969563,
+     0.15178574567470962
+    ],
+    [
+     0.12261877832171528,
+     0.26677866852793375,
+     0.9559256128074781,
+     0.01574816210507555
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": -0.14793444254940746,
+    "right_hand_thumb_1_joint": -0.7641769759700494,
+    "right_hand_thumb_2_joint": -0.19433286898064783,
+    "right_hand_index_0_joint": 1.1097777851722161,
+    "right_hand_index_1_joint": 1.4023140384640276,
+    "right_hand_middle_0_joint": 0.9098971037052666,
+    "right_hand_middle_1_joint": 1.2043515698520897
+   },
+   "close": {
+    "right_hand_thumb_0_joint": -0.14793444254940746,
+    "right_hand_thumb_1_joint": -0.9841769759700494,
+    "right_hand_thumb_2_joint": -0.4143328689806478,
+    "right_hand_index_0_joint": 1.1097777851722161,
+    "right_hand_index_1_joint": 1.4023140384640276,
+    "right_hand_middle_0_joint": 1.1598971037052666,
+    "right_hand_middle_1_joint": 1.4543515698520897
+   },
+   "contacts_cad_x_mm": [
+    -203.8,
+    -223.1
+   ],
+   "contact_digits": [
+    "thumb",
+    "middle"
+   ],
+   "pad_surface_mm": {
+    "thumb": -1.61,
+    "middle": -0.79
+   },
+   "ik_ok": false,
+   "why": "wrist IK"
+  },
+  {
+   "id": "part1-tail-1-44-1",
+   "section": {
+    "x_cad_mm": -211.0,
+    "z_world_mm": -240.0,
+    "y_span_mm": 5.56,
+    "x_world_span_mm": 2.11,
+    "sign": -1,
+    "n_vertices": 14
+   },
+   "quality": 1.533,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.6723712608708289,
+     -0.6045301556699084,
+     0.4271535771133001,
+     0.229031730657562
+    ],
+    [
+     0.7208576156168981,
+     0.6658683679587174,
+     -0.1923112439747469,
+     0.25764211489116795
+    ],
+    [
+     -0.16817010900303375,
+     0.4372214626910604,
+     0.8834909207231262,
+     -0.03946185517859372
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": -0.2220966252724239,
+    "right_hand_thumb_1_joint": -0.5977824310884012,
+    "right_hand_thumb_2_joint": -0.26958793479390264,
+    "right_hand_index_0_joint": 0.15489989866091436,
+    "right_hand_index_1_joint": 1.3786334519764596,
+    "right_hand_middle_0_joint": 1.3916492016706252,
+    "right_hand_middle_1_joint": 0.6876164687762472
+   },
+   "close": {
+    "right_hand_thumb_0_joint": -0.2220966252724239,
+    "right_hand_thumb_1_joint": -0.8177824310884012,
+    "right_hand_thumb_2_joint": -0.4895879347939026,
+    "right_hand_index_0_joint": 0.15489989866091436,
+    "right_hand_index_1_joint": 1.3786334519764596,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 0.9376164687762472
+   },
+   "contacts_cad_x_mm": [
+    -199.6,
+    -223.7
+   ],
+   "contact_digits": [
+    "thumb",
+    "middle"
+   ],
+   "pad_surface_mm": {
+    "thumb": 0.74,
+    "middle": -0.28
+   },
+   "ik_ok": false,
+   "why": "wrist IK"
+  },
+  {
+   "id": "part1-tail-1-807-1",
+   "section": {
+    "x_cad_mm": -211.0,
+    "z_world_mm": -240.0,
+    "y_span_mm": 5.56,
+    "x_world_span_mm": 2.11,
+    "sign": -1,
+    "n_vertices": 14
+   },
+   "quality": 1.593,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.9235376709000429,
+     -0.3834992838858927,
+     -0.0025435580455679587,
+     0.3194064612456608
+    ],
+    [
+     0.3697626836586666,
+     0.8921779236047399,
+     -0.2594110838146189,
+     0.17772721892737964
+    ],
+    [
+     0.10175327121063264,
+     0.23863539530283828,
+     0.9657636459851827,
+     0.008416064384158442
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": -0.09060314672290759,
+    "right_hand_thumb_1_joint": -0.8638513627256107,
+    "right_hand_thumb_2_joint": -0.2274584073924375,
+    "right_hand_index_0_joint": 0.9118877632249967,
+    "right_hand_index_1_joint": 0.7278459091977533,
+    "right_hand_middle_0_joint": 0.7586785536694078,
+    "right_hand_middle_1_joint": 1.2378694367651741
+   },
+   "close": {
+    "right_hand_thumb_0_joint": -0.09060314672290759,
+    "right_hand_thumb_1_joint": -1.0472,
+    "right_hand_thumb_2_joint": -0.4474584073924375,
+    "right_hand_index_0_joint": 0.9118877632249967,
+    "right_hand_index_1_joint": 0.7278459091977533,
+    "right_hand_middle_0_joint": 1.0086785536694078,
+    "right_hand_middle_1_joint": 1.4878694367651741
+   },
+   "contacts_cad_x_mm": [
+    -202.9,
+    -223.2
+   ],
+   "contact_digits": [
+    "thumb",
+    "middle"
+   ],
+   "pad_surface_mm": {
+    "thumb": -0.75,
+    "middle": -1.92
+   },
+   "ik_ok": false,
+   "why": "wrist IK"
+  },
+  {
+   "id": "part1-tail-2-44-0",
+   "section": {
+    "x_cad_mm": -213.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.49,
+    "x_world_span_mm": 4.09,
+    "sign": 1,
+    "n_vertices": 22
+   },
+   "quality": 2.073,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.0806758418712259,
+     -0.32083332752120647,
+     0.9436934801565804,
+     0.12818064686942288
+    ],
+    [
+     0.9362547294160235,
+     0.3491866369581887,
+     0.038675240347771485,
+     0.2807603587382911
+    ],
+    [
+     -0.3419334587087035,
+     0.8804173263410366,
+     0.3285526461527936,
+     -0.032292198057787824
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": 0.06220647384174827,
+    "right_hand_thumb_1_joint": -0.4755769487795851,
+    "right_hand_thumb_2_joint": -0.9362620058231763,
+    "right_hand_index_0_joint": 1.1815613160440486,
+    "right_hand_index_1_joint": 0.20709519361534678,
+    "right_hand_middle_0_joint": 1.3941323294918888,
+    "right_hand_middle_1_joint": 1.120046222986132
+   },
+   "close": {
+    "right_hand_thumb_0_joint": 0.06220647384174827,
+    "right_hand_thumb_1_joint": -0.6955769487795851,
+    "right_hand_thumb_2_joint": -1.1562620058231763,
+    "right_hand_index_0_joint": 1.4315613160440486,
+    "right_hand_index_1_joint": 0.4570951936153468,
+    "right_hand_middle_0_joint": 1.3941323294918888,
+    "right_hand_middle_1_joint": 1.120046222986132
+   },
+   "contacts_cad_x_mm": [
+    -222.9,
+    -200.7
+   ],
+   "contact_digits": [
+    "thumb",
+    "index"
+   ],
+   "pad_surface_mm": {
+    "thumb": -0.37,
+    "index": -0.36
+   },
+   "ik_ok": true,
+   "hand_rack_open_mm": 50.0,
+   "hand_rack_closed_mm": 50.0,
+   "part_rack_open_mm": -0.01,
+   "part_rack_closed_mm": -0.01,
+   "binding_open": null,
+   "binding_closed": null,
+   "clears_5mm": true
+  },
+  {
+   "id": "part1-tail-2-82-0",
+   "section": {
+    "x_cad_mm": -213.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.49,
+    "x_world_span_mm": 4.09,
+    "sign": 1,
+    "n_vertices": 22
+   },
+   "quality": 2.046,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.6076797835592606,
+     0.5083701094439845,
+     0.6101517126725786,
+     0.26257006522939075
+    ],
+    [
+     0.25465156249935106,
+     0.6029838917746012,
+     -0.7560178622076298,
+     0.16019355416654457
+    ],
+    [
+     -0.7522485376323501,
+     0.6147928578669948,
+     0.23696387814543346,
+     -0.12525189089158617
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": -0.170522227325817,
+    "right_hand_thumb_1_joint": -0.1929806162213466,
+    "right_hand_thumb_2_joint": -0.8302185242643972,
+    "right_hand_index_0_joint": 1.279085671477064,
+    "right_hand_index_1_joint": 0.26170946281114726,
+    "right_hand_middle_0_joint": 0.6595012583896397,
+    "right_hand_middle_1_joint": 0.1929990838385256
+   },
+   "close": {
+    "right_hand_thumb_0_joint": -0.170522227325817,
+    "right_hand_thumb_1_joint": -0.41298061622134663,
+    "right_hand_thumb_2_joint": -1.0502185242643973,
+    "right_hand_index_0_joint": 1.529085671477064,
+    "right_hand_index_1_joint": 0.5117094628111473,
+    "right_hand_middle_0_joint": 0.6595012583896397,
+    "right_hand_middle_1_joint": 0.1929990838385256
+   },
+   "contacts_cad_x_mm": [
+    -221.2,
+    -207.8
+   ],
+   "contact_digits": [
+    "thumb",
+    "index"
+   ],
+   "pad_surface_mm": {
+    "thumb": -2.29,
+    "index": 1.87
+   },
+   "ik_ok": true,
+   "hand_rack_open_mm": 50.0,
+   "hand_rack_closed_mm": 50.0,
+   "part_rack_open_mm": -0.01,
+   "part_rack_closed_mm": -0.01,
+   "binding_open": null,
+   "binding_closed": null,
+   "clears_5mm": true
+  },
+  {
+   "id": "part1-tail-3-783-0",
+   "section": {
+    "x_cad_mm": -213.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.49,
+    "x_world_span_mm": 4.09,
+    "sign": -1,
+    "n_vertices": 22
+   },
+   "quality": 1.582,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.9374045261946392,
+     0.17097054053969385,
+     -0.30338396222834335,
+     0.33540470772810266
+    ],
+    [
+     0.3234426850428581,
+     -0.7503228625674815,
+     0.5765417863440658,
+     0.08706297954375926
+    ],
+    [
+     -0.12906426214126968,
+     -0.6385802034013464,
+     -0.758655218173463,
+     -0.034466883756671826
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": 0.2065145021254422,
+    "right_hand_thumb_1_joint": -0.5231983283394745,
+    "right_hand_thumb_2_joint": -1.1922811692339839,
+    "right_hand_index_0_joint": 0.8338601972706221,
+    "right_hand_index_1_joint": 1.64414071621071,
+    "right_hand_middle_0_joint": 1.4451769810554513,
+    "right_hand_middle_1_joint": 1.1544829689192873
+   },
+   "close": {
+    "right_hand_thumb_0_joint": 0.2065145021254422,
+    "right_hand_thumb_1_joint": -0.7431983283394745,
+    "right_hand_thumb_2_joint": -1.4122811692339838,
+    "right_hand_index_0_joint": 1.083860197270622,
+    "right_hand_index_1_joint": 1.74533,
+    "right_hand_middle_0_joint": 1.4451769810554513,
+    "right_hand_middle_1_joint": 1.1544829689192873
+   },
+   "contacts_cad_x_mm": [
+    -224.3,
+    -201.4
+   ],
+   "contact_digits": [
+    "index",
+    "thumb"
+   ],
+   "pad_surface_mm": {
+    "index": -0.95,
+    "thumb": 1.84
+   },
+   "ik_ok": true,
+   "hand_rack_open_mm": 50.0,
+   "hand_rack_closed_mm": 50.0,
+   "part_rack_open_mm": -0.01,
+   "part_rack_closed_mm": -0.01,
+   "binding_open": null,
+   "binding_closed": null,
+   "clears_5mm": true
+  },
+  {
+   "id": "part1-tail-3-82-1",
+   "section": {
+    "x_cad_mm": -213.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.49,
+    "x_world_span_mm": 4.09,
+    "sign": -1,
+    "n_vertices": 22
+   },
+   "quality": 1.346,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.739193890820172,
+     -0.6675618823080561,
+     0.08918253788416726,
+     0.23596762796616674
+    ],
+    [
+     0.6724257517835468,
+     0.7389744260181139,
+     -0.041957192822339666,
+     0.2454322672293124
+    ],
+    [
+     -0.03789459212694812,
+     0.09098313569296321,
+     0.9951311817579671,
+     -0.02526721517555125
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": -0.25529942398437067,
+    "right_hand_thumb_1_joint": -0.06212769103501131,
+    "right_hand_thumb_2_joint": -0.9557168329493526,
+    "right_hand_index_0_joint": 1.1842327279090703,
+    "right_hand_index_1_joint": 1.2820962302470962,
+    "right_hand_middle_0_joint": 1.4020240962454746,
+    "right_hand_middle_1_joint": 0.8948323030944902
+   },
+   "close": {
+    "right_hand_thumb_0_joint": -0.25529942398437067,
+    "right_hand_thumb_1_joint": -0.28212769103501134,
+    "right_hand_thumb_2_joint": -1.1757168329493526,
+    "right_hand_index_0_joint": 1.1842327279090703,
+    "right_hand_index_1_joint": 1.2820962302470962,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.1448323030944902
+   },
+   "contacts_cad_x_mm": [
+    -199.4,
+    -222.1
+   ],
+   "contact_digits": [
+    "thumb",
+    "middle"
+   ],
+   "pad_surface_mm": {
+    "thumb": -0.02,
+    "middle": -0.14
+   },
+   "ik_ok": false,
+   "why": "wrist IK"
+  },
+  {
+   "id": "part1-tail-4-44-0",
+   "section": {
+    "x_cad_mm": -219.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.1,
+    "x_world_span_mm": 4.0,
+    "sign": 1,
+    "n_vertices": 22
+   },
+   "quality": 2.015,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.3178044684491445,
+     0.36731915125796516,
+     0.8741149586598348,
+     0.18699523116402833
+    ],
+    [
+     0.7925431497751437,
+     0.4031381793160739,
+     -0.45755323638044,
+     0.2711595903447385
+    ],
+    [
+     -0.5204571793896694,
+     0.8381862856769065,
+     -0.16299716232161934,
+     -0.06216607668059247
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": -0.4371759430657285,
+    "right_hand_thumb_1_joint": -0.02256362413767221,
+    "right_hand_thumb_2_joint": -0.9841484964752749,
+    "right_hand_index_0_joint": 1.4726269671329617,
+    "right_hand_index_1_joint": 0.14369710234523025,
+    "right_hand_middle_0_joint": 0.14579114333961052,
+    "right_hand_middle_1_joint": 1.0194011176901112
+   },
+   "close": {
+    "right_hand_thumb_0_joint": -0.4371759430657285,
+    "right_hand_thumb_1_joint": -0.2425636241376722,
+    "right_hand_thumb_2_joint": -1.2041484964752749,
+    "right_hand_index_0_joint": 1.5708,
+    "right_hand_index_1_joint": 0.39369710234523025,
+    "right_hand_middle_0_joint": 0.14579114333961052,
+    "right_hand_middle_1_joint": 1.0194011176901112
+   },
+   "contacts_cad_x_mm": [
+    -224.6,
+    -208.3
+   ],
+   "contact_digits": [
+    "thumb",
+    "index"
+   ],
+   "pad_surface_mm": {
+    "thumb": -2.98,
+    "index": 1.88
+   },
+   "ik_ok": true,
+   "hand_rack_open_mm": 50.0,
+   "hand_rack_closed_mm": 50.0,
+   "part_rack_open_mm": -0.01,
+   "part_rack_closed_mm": -0.01,
+   "binding_open": null,
+   "binding_closed": null,
+   "clears_5mm": true
+  },
+  {
+   "id": "part1-tail-4-357-1",
+   "section": {
+    "x_cad_mm": -219.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.1,
+    "x_world_span_mm": 4.0,
+    "sign": 1,
+    "n_vertices": 22
+   },
+   "quality": 1.9,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.5253957060996224,
+     0.6942416196116242,
+     0.491922682553984,
+     0.25615786418423364
+    ],
+    [
+     0.7057142711185205,
+     -0.03258598566685993,
+     -0.7077467916407495,
+     0.22383162134138074
+    ],
+    [
+     -0.47531749342069723,
+     0.719003982699086,
+     -0.5070567555127505,
+     -0.10859182067565624
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": 0.8119305466200544,
+    "right_hand_thumb_1_joint": -0.45705195536054016,
+    "right_hand_thumb_2_joint": -0.5772757637850294,
+    "right_hand_index_0_joint": 1.0751712533172653,
+    "right_hand_index_1_joint": 1.0274292403206793,
+    "right_hand_middle_0_joint": 0.7319531695332606,
+    "right_hand_middle_1_joint": 1.6107767533971358
+   },
+   "close": {
+    "right_hand_thumb_0_joint": 0.8119305466200544,
+    "right_hand_thumb_1_joint": -0.6770519553605402,
+    "right_hand_thumb_2_joint": -0.7972757637850294,
+    "right_hand_index_0_joint": 1.0751712533172653,
+    "right_hand_index_1_joint": 1.0274292403206793,
+    "right_hand_middle_0_joint": 0.9819531695332606,
+    "right_hand_middle_1_joint": 1.74533
+   },
+   "contacts_cad_x_mm": [
+    -224.2,
+    -220.9
+   ],
+   "contact_digits": [
+    "thumb",
+    "middle"
+   ],
+   "pad_surface_mm": {
+    "thumb": -0.78,
+    "middle": 7.25
+   },
+   "ik_ok": true,
+   "hand_rack_open_mm": 50.0,
+   "hand_rack_closed_mm": 50.0,
+   "part_rack_open_mm": -0.01,
+   "part_rack_closed_mm": -0.01,
+   "binding_open": null,
+   "binding_closed": null,
+   "clears_5mm": true
+  },
+  {
+   "id": "part1-tail-5-44-1",
+   "section": {
+    "x_cad_mm": -219.0,
+    "z_world_mm": -236.0,
+    "y_span_mm": 5.1,
+    "x_world_span_mm": 4.0,
+    "sign": -1,
+    "n_vertices": 22
+   },
+   "quality": 1.575,
+   "approach_clear": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "T_wrist_part": [
+    [
+     0.8896472737429053,
+     0.11259123634481091,
+     -0.4425504963506005,
+     0.30828568344656165
+    ],
+    [
+     0.42948659818948376,
+     -0.5355559301539292,
+     0.7271321115537289,
+     0.14133919907913506
+    ],
+    [
+     -0.1551418392872817,
+     -0.8369606078993842,
+     -0.5248123002819698,
+     -0.051784657655227606
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": 0.15655295858585516,
+    "right_hand_thumb_1_joint": -0.027807401890815597,
+    "right_hand_thumb_2_joint": -1.11533111878212,
+    "right_hand_index_0_joint": 1.3598792836117282,
+    "right_hand_index_1_joint": 0.9695135826438697,
+    "right_hand_middle_0_joint": 0.0722549251040937,
+    "right_hand_middle_1_joint": 1.463581899957685
+   },
+   "close": {
+    "right_hand_thumb_0_joint": 0.15655295858585516,
+    "right_hand_thumb_1_joint": -0.2478074018908156,
+    "right_hand_thumb_2_joint": -1.33533111878212,
+    "right_hand_index_0_joint": 1.3598792836117282,
+    "right_hand_index_1_joint": 0.9695135826438697,
+    "right_hand_middle_0_joint": 0.3222549251040937,
+    "right_hand_middle_1_joint": 1.713581899957685
+   },
+   "contacts_cad_x_mm": [
+    -207.2,
+    -193.6
+   ],
+   "contact_digits": [
+    "thumb",
+    "middle"
+   ],
+   "pad_surface_mm": {
+    "thumb": 0.01,
+    "middle": -0.45
+   },
+   "ik_ok": true,
+   "hand_rack_open_mm": 50.0,
+   "hand_rack_closed_mm": 50.0,
+   "part_rack_open_mm": -0.01,
+   "part_rack_closed_mm": -0.01,
+   "binding_open": null,
+   "binding_closed": null,
+   "clears_5mm": true
+  }
+ ]
+}

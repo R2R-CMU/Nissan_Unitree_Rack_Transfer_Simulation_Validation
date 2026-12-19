@@ -1,0 +1,1029 @@
+# Insertion tail study: part1 / 66784 / D01 (numbers only)
+
+Units: mm and deg. Slot frame: floor z = 0, mouth x = 0, trailing end = min x of the part (CAD x -226 end).
+Tools: tools/insert_study/ (see each file docstring). Data: this folder (JSON/JSONL, copied from scratch runs).
+
+## A. Release reachability (kinematic, planner geometry; partial opening)
+- tools/insert_study/partial_open.py, wrist along +x from the planner stop (trailing end -113), fingers interpolated from
+  closed (alpha 0) to the candidate open posture (alpha 1):
+  - depth 0 (-113): alpha 1.0 clears 15.3 mm
+  - depth 10 (-103): alpha 1.0 clears 5.5 mm (largest alpha with >= 5 mm: 1.0)
+  - depth 23 (-90): largest alpha with >= 5 mm = 0.6 (clearance 6.1 at 0.6, 4.2 at 0.7, -1.7 at 1.0)
+  - depth 33 (-80): largest alpha = 0.5 (5.1 at 0.5, 3.3 at 0.6, -3.8 at 1.0)
+- So a partial opening (<= 60 % of the open posture) reaches -90 with 5 mm clearance; the full opening does not.
+
+## A. Physics, robot-free release (settle-study harness, roll 90, nominal seed)
+- Trailing end -103 (4 runs, 2.5 s settle): not stable in all runs (pad -88.7 to -89.3, elevation 17.8 to 18.3 deg, span over the last
+  0.5 s exceeds the stable threshold). Does not converge to the -90 rest within the window.
+- Trailing end -90 (4 runs): stable, pad -78.4 to -79.8, lowest -132, elevation 16.5 to 16.6 deg. One pose across 4 runs.
+- The -90 rest's measured trailing end after settle is -102.5 to -104.5 (min x of the part); the "pad" (bottom-face
+  point) is 22-26 mm inward of the trailing end. The release-map "X" is the release pose, not the settled tail end.
+- Full map: release_map_full.json (roll 90 and roll 90 + 4 deg pitch, all X); rest poses (nominal seed, -90 and -20 and
+  others): release_map_rest_poses.json.
+
+## B. End-face probe trial (physics, robot-free, one run)
+- tools/insert_study/probe_push_physics.py (probe r 12 mm, mocap body, commanded positions along the measured inclined axis,
+  2 mm behind the trailing-end face nearest the COM height; 15 mm/s; travel 88.8 mm along the axis to reach -20).
+- Result (probe_trial_B2.json): probe contacts from t ≈ 1.2 s; tail climbs from -104.5 to -84.0 (pad -76 to -53) by t ≈ 4.7 s
+  with 2 to 3 contacts; then the contacts drop to 0 and the part falls back: final tail -92.3, pad -67.2, lowest -123.7,
+  elevation 15.2 deg, stable, not inside (lean left +Y, partner clearance 7.4 mm, below the 83.2 mm need).
+- Trailing pad not over the floor edge (pad -67 vs needed +5). The probe lost the face at about t = 4.7 s.
+- Not run: the earlier first attempt (B1) had the probe axis from the flat release pose, so it never touched; superseded.
+
+## F1 tail re-grasp (kinematic)
+- Grasp family: library ids part1-37-8290-c42, -c80, -c120 (3 ids in the library file, validated False). The generator
+  grasps.generate(root, 'part1', seed=37, count=12000, validate=False) returns 4 candidates: the same family plus the bare
+  part1-37-8290 id, which is not in the library file. Contacts: thumb -202.8 and index -176.2 mm CAD.
+- Wrist-part transform inferred with H from 66784 (not validated for these grasps).
+- Part path: linear interpolation between the two physics rest poses (-90 tail-down rest, -20 rest), nominal seed.
+- Results (all three ids, the same pattern): tail-down IK ok, hand-rack 29-31 mm.
+  Along the path the PART penetrates target_row1_shelf (part-rack -0.01 at t 0, -2.6 at t 0.5, -7.4 at t 0.6, -14.3 at t 0.8,
+  -0.01 at t 1.0). The interpolated path is therefore not a valid part path. The hand (index_1 link vs target_row1_shelf) binds
+  at t 0.6 to 0.9 (min -18.0 mm), -1.0 mm at t 1.0.
+- Interpretation: the linear path is invalid, so the hand numbers along it are not evidence for or against a re-grasp.
+  A valid path needs a pivot about the floor lip; not computed here.
+
+## F2 source exposure (geometry)
+- tools/insert_study/source_tail_exposure.py, S15 and S13 (roll 90 from scene.json). Tail tab points: 240 (within 15 mm of
+  the trailing end, CAD x <= -211 mm). First-hit distance from the tab, min over tab points (axis rays; robot and hand geoms
+  not included in the rays): -x none; +z 112.4 mm; -y 31.9 mm; +y 63.4 mm; -z 33.6 mm; +x 803.1 mm.
+- The tab is exposed to axis rays from -x and +z. IK for a hand in that region at the source is unchecked.
+
+## F2 rule (insertion-aware carry grasp; approximate, about 15 mm)
+- Open fingers must stay at x < 0 (rack cheeks and the shelf start at x = 0). Contact CAD x s must satisfy s <= -231 - t,
+  t = trailing end at release. -20 mm: s <= -211. -90 mm: s <= -141.
+- Library 66784 family: most leading contact -143 mm. Library 35696: -131.3. 28098: -148.7. 137929: -145.8. 37-8290: -176.2.
+- Planner open-limit pairs (66784, D01): open 5 mm limit at trailing end -103 (middle_1 link vs target_cheek0_1); closed at -73.
+
+## F3 palm under the tail (kinematic, physics rest pose at -90, nominal seed)
+- tools/insert_study/palm_under_tail.py (grid; palm_grid_rest_m90.jsonl has the rows). IK ok 205 of 315 targets.
+- Targets with wrist touching the tail (0 to 5 mm), hand-rack >= 3 mm, part-rack >= -0.5 mm: 2, both at wrist x -140 mm
+  (pitch 45 deg at z floor -100 mm: hand-rack 19.8 mm; pitch 60 deg at z floor -80 mm: hand-rack 50 mm). No feasible
+  target at x -120 to -20 mm in this grid.
+- Push study at the -20 rest (--push), palm at floor -50 mm, pitch 45 deg, wrist x stepped 10 mm:
+  wrist x -120 to -30 mm: IK ok; hand-rack 12.8 mm (x -120), 0.7 (-100), -1.4 (-90), -3.7 (-30) (below 5 mm from x -100;
+  negative from x -90); part-rack -0.01 mm (part touching); hand-part 42-50 mm (palm 42-50 mm below the tail, no contact).
+  Wrist x -20 mm: IK fails. The first failure is at x -20 only; the rack-clearance failure starts earlier, at x -90.
+
+## Open
+- A: a physics run of a partial-opening release (fingers 60 %) at -90 has not been done (kinematic only).
+- B: one probe trial only; the probe contact was lost at about 4.7 s; a second run with the probe kept in contact (no
+  commanded stop) is not done.
+- C: a purpose-built tail pinch is not designed; no grasp is generated for it.
+- D: the joint or reach limit at wrist x -20 (the only IK failure in the push study) is not identified; the palm is 42-50 mm
+  below the tail in that study, so the palm-under contact is not made.
+- E: other part families and slots are not run.
+- Per-slot torso/base requirement (D02-D06, the shifted stop fails IK at its first step): unchanged.
+
+## B3 closed-loop end-face push (robot-free, stand-in pose input)
+
+Probe commands only (mocap position); pose input = sim state + bias 0 (stand-in). Stages: push1 to -20 mm, finish to +6 mm. Stall = 1 s without tail progress.
+
+| variant | stall tail (mm) | final tail | pad x | elev deg | lowest mm | stable | pads over floor | partner mm |
+|---|---|---|---|---|---|---|---|---|
+| com_v20 | -74.7 | -74.2 | -24.4 | 38.4 | -143.5 | F | F | 17.3 |
+| com_v10 | -74.4 | -73.7 | -24.5 | 38.0 | -142.3 | F | F | - |
+| low_v20 | -66.1 | -67.4 | -10.5 | 43.3 | -67.3 | F | F | 1.0 |
+| low_v10 | -63.1/-65.7 | -67.1 | -11.3 | 42.5 | -69.1 | F | F | - |
+| high_v20 | -57.0 | -57.0 | +29.3 | 58.5 | -125.1 | T | T | 11.6 |
+| high_v10 | -56.9 | -56.9 | +29.4 | 58.6 | -125.2 | T | T | - |
+
+Best variant (high contact, 10 mm/s), 3 seeds (closed_loop/B3_high_v10_s0/s1/s2.json; s2 also in out37):
+- s0: stall -56.91 / final tail -56.95, pad +29.29, elev 58.53, lowest -125.25, stable T, pads T, partner 12.92
+- s1: final tail -56.96, pad +29.37, elev 58.53, lowest -124.88, stable T, pads T, partner 10.40
+- s2: final tail -56.88, pad +29.41, elev 58.58, lowest -125.52, stable T, pads T, partner 13.76
+- push1 (-20) not reached in any seed; the 6 mm finish push does not complete (stall at -56.9 in all three).
+- Elev 58.5 deg is a tipped, non-rest state; the pads-over-floor and stable flags are true for this tipped state only.
+
+Reading: pushing along the inclined tail axis (which carries a +z component) lifts and tips the part; the stall
+occurs at -57 to -75 mm in every variant. No variant reaches -20 mm.
+
+Not done: fingertip (non-sphere) IK check along the B3 path with rack clearance >=5 mm.
+
+## Other families: free release map (robot-free, physics, stick profile, 4 runs per case)
+
+Tool: tools/insert_study/release_map.py --part (part2/part3 selectable; the harness hardcodes part1). Part2 at D01 and
+part3 at D13 (part3 is compatible only with D13-D18; part2 and part1 are compatible with D01-D12).
+Part1 reference: out36 release map (D01, roll90). Values below are restated from the committed JSON.
+
+Part2 (807 mm long, 98 x 75 mm section), D01, roll 90. Trailing-end X (mm) -> trailing pad x range (mm), elev (deg),
+lowest over floor (mm), partner clearance range (mm), distinct finals:
+- -113: pad -111.0..-112.2, elev 0.33, lowest -5.9, inside F (4/4), partner 29.96..32.65, distinct 1
+- -90: pad -88.1..-89.1, elev 0.13, lowest -3.2, inside F (4/4), partner 30.71..32.97
+- -50: pad -48.1..-49.3, lowest -1.8
+- -20: pad -18.1..-19.8, lowest -0.7
+- -10: pad -8.0..-9.8, lowest -0.3
+- 0: pad +0.15..+1.85, elev -0.11, lowest -0.01, inside T in 3 of 4 runs, partner 29.15..29.75, distinct 1
+- +6: pad +6.15..+7.85, elev -0.11, lowest -0.01, inside T (4/4), partner 29.7, distinct 1
+- Stable in all runs. Pad >= +5 mm (PAD_OVER_MM) is first reached between X = 0 and +6 mm (roll 90).
+
+Part2, roll 90 + 4 deg pitch, D01 (JSON: release_map_part2_D01_pitch4.json):
+- -20: pad -24.05..-26.4; -10: -14.0..-16.4; 0: -4.0..-6.4
+- +4: pad -2.31..+0.06
+- +6: pad -0.22..+2.06; inside T in 3 of 4 runs (seed with pad -0.22 is F)
+- +10: pad +3.78..+6.06; 2 of 4 runs reach +5 (5.02, 6.06); 4.96 and 3.78 do not; pad_over_floor_all False
+- Partner clearance 13.7..18.8 mm across cases. Pad >= +5 mm is not reliably reached at +10 mm; the pitch variant is marginal.
+
+Part3 (494 mm long, 244 x 71 mm section), D13, flat (roll 0), trailing-end X -> reported pad (mm):
+- -113: +40.97..+41.61; -50: +103.97..+104.61; -10: +143.97..+144.61; 0: +153.97..+154.61; +6: +159.97..+160.61
+- elev -0.74, lowest -0.01, stable 4/4 each case, distinct 1, partner 76 mm, inside F at X < 0.
+- Measurement caveat (reviewer check): trailing_pad_x takes the minimum x of the vertices within 2 mm of the lowest point.
+  For a flat-lying part3 those vertices are not near the trailing end. At release, before any physics, the same function
+  already gives X + 238 mm; the settle moves it to X + 154 mm. The pad value is therefore not a valid trailing-end
+  measurement for part3 flat, and the "pad over floor" margin (+36 mm at X = -113) must not be used as evidence.
+  Only the rest pose (elev, lowest, stable, distinct) is usable for part3 flat from this run.
+- Roll 90 is not a valid orientation for part3 (244 mm width in z exceeds the 90 mm D13 opening); flat is the only orientation tested.
+
+Scope note: the first commit of these JSONs labelled the scope "free part1 only"; the scope now reads the part (fixed in the
+committed copies, which are otherwise unchanged).
+
+Not computed: hand depth limit (open and closed) for part2 and part3 (the insert planner, grasp library and hull are part1-only in this tree); wrist IK per slot for part1 beyond D01 (earlier notes: D02-D06 fail at the current docking at the first step; D07-D12 not tested).
+Part1 hand depth (from earlier tail study): full open clears 5 mm to X = -103 and fails at -90; at -90 the max opening with 5 mm clearance is 0.6; at -80, 0.5.
+
+## Reach study, corrected sweep (part2 at D01, roll 90, bottom-rest z)
+
+Tool fixes (407095ff, follow-up commit): sweep seeded from the final pose, outward; joint-jump guard 0.28 rad on arm joints;
+part-rack >= 0 required; origin z = bottom-rest (2 mm above the floor) by default; torso argument removed.
+JSON: reach/reach4_part2_D01_bottom_z_fixed_sweep.json.
+- final IK solves for all 14 candidates at some base in the grid (x -0.347, -0.3; z 0.62, 0.70, 0.784). Per base: part2-123-37306
+  solves at 1 of 6 bases; 76005 and 82102 at 4 of 6.
+- hand-rack at X = +6 mm over the outward sweep: -17.3 to +4.5 mm. part2-123-48126-c80 reaches +4.5 mm, just under 5 mm.
+- outward jumps begin at X = 0 mm in some candidates and range 0.29 to 4.9 rad; many first failures are "wrist IK", not jumps.
+- binding pairs include target_row1_shelf and target_divider_D01.
+- No candidate reaches X = +6 mm with hand-rack >= 5 mm and part-rack >= 0.
+- The earlier "13/14 pass" (slot-centre z, dock-seeded sweep, no jump guard) is superseded and not valid.
+
+## Part2 at D01: hand-rack at the physics rest pose (one-off, kinematic, open hand)
+
+Pose: release_map_part2_D01_roll90.json, X = +6 mm, no jitter (world origin 0.40994, -0.268764, 1.043464 m; quat wxyz
+0.411036, 0.911618, 0.000812, -0.000671; lowest over floor -0.01 mm). Wrist from the planner convention (inv T_part_hand).
+The base is set before the IK solve (a base set after the solve moved the wrist and gave invalid numbers; that version is retracted).
+The hand world pose is fixed by the part pose, so hand-rack does not depend on the base z; only the IK solvability does.
+- base z 0.784 (x -0.347): hand-rack -4.0 to -15.9 mm for 5 IK-solved candidates; part2-123-37306 IK fails.
+- base z 0.62 (x -0.347): hand-rack -4.1 to -17.8 mm for 13 candidates; part2-123-37306 +0.7 mm (the only positive).
+- part-rack -0.7 to +0.1 mm (the part sits on the floor at this pose).
+Conclusion: at the physics rest pose the open hand penetrates the rack for all candidates but one (+0.7 mm), at either dock.
+So the rest pose is not reachable with the hand in this grasp; the insertion stop must be shallower than the rest pose.
+
+## B4: horizontal end-face push (robot-free, 19 Dec 2026; development, gates pending)
+Same harness as B3 (`probe_closed_loop.py`, new `--direction horizontal`: world +x, no vertical component), release at −90 mm,
+10 mm/s, seed 0, pose input = simulator state (stand-in for the wrist-camera estimate). 2 runs.
+
+| contact | stall tail x (mm) | final pad x (mm) | elev (deg) | lowest (mm) | stable | both pads over floor |
+|---|---|---|---|---|---|---|
+| low  | −65.6 | −23.2 | 33.4 | −122.0 | no | no |
+| COM  | −76.4 | −20.3 | 42.3 | −149.2 | no | no |
+
+Result: a horizontal push also rotates the part about the floor lip (elevation rises from 16.6° to 33–42°, tail goes lower)
+and stalls 65–76 mm short. With B2/B3 (8 runs, along-axis), no unsupported end-face push from the tail-down rest
+reached −20 mm. Remaining route for part1/D01 with the current carry grasps: lift/support the tail while sliding (C).
+
+## Part1 insertion trial with 66784, D01 (insert bench, real pick hold), 5 s free settle
+
+- R06_5s (release opening 0.6 of the grip-to-open travel): placed F; failed correct_opening, inside. The grip drops to 0.0
+  during 'raise trim' (part_z_end 0.063 m); the part is on the floor before align. The release never acts on the part.
+- R10_5s_baseline (full open, same settings): identical failure in the same stage (grip 0.0 at raise trim; part on the floor).
+  The raise-stage drop is therefore not caused by the 0.6 setting; it is pre-existing in this bench configuration.
+- Not answered by these trials: whether the part leaves the hand on release, and where it settles (the raise stage fails first).
+
+## Release map at -103 mm, 5 s free settle (2 seeds + nominal), roll 90, D01
+
+JSON: trials/release_map_m103_5s_seeds01.json
+- nominal: trailing pad -88.98 mm, elev 17.78 deg, lowest -139.89 mm, stable F, inside F, partner 7.75 mm
+- seed 0: pad -89.69, elev 17.79, lowest -139.96, stable F, inside F, partner 9.47 mm
+- seed 1: pad -88.77, elev 17.77, lowest -139.82, stable F, inside F, partner 8.75 mm
+- Versus the 2.5 s run (pad -88.7 to -89.3, elev 17.8 to 18.3): no change; the part does not reach the -90-type tail-down rest
+  (elev 16.5, stable) in 5 s from -103.
+
+## Regression check: R06_5s and R10_5s_baseline (19 Dec; numbers only)
+
+- Not a code regression. The grip drop in 'raise trim' (grip_min 0.0, part z 0.063 m) comes from the bench arguments.
+- R10 used the bench defaults: --squeeze 0 (no preload), no --place, --zc 1.1232, raise pitch. The same arguments at
+  f426d133 (worktree nissan-dec-wt-insert-bisect, detached) give the identical JSON numbers (raise grip_min 0.0, part z
+  0.0628, mouth setback -713.73, part-robot ticks 1358). The squeeze-0 insert runs back to out4 (18 Dec 18:45) show the
+  same drop.
+- Squeeze 0 gives no finger preload in the raise (grip_effort = 0), so the part leaves the hand. Squeeze 0.3 holds it.
+- Reference configuration that reaches the insertion stop (out9 to out30): --squeeze 0.3, --zc 1.17, place on (--dy 0 or
+  --push replan), raise slerp or pitch. Controls at HEAD (19 Dec, out44_head_place_zc117_sq03/H_place_zc117_sq03_slerp.json):
+  raise grip_min 0.44, insert reached (grip 0.49, part z 1.151), mouth setback -105.9 mm, then lower and release run.
+- Squeeze 0.3 with place off and zc 1.1232 (R10 arguments otherwise) holds through the raise and then fails in insert
+  (setback -3039 mm, 601 part-rack ticks): identical at f426d133 and HEAD (out43_head_sq03_5s; bisect folder).
+- The bench rejects --place without --dy or --push replan (argument check on a.dy with push 'old'). Use --dy 0 for insert.
+- Action: none in code. Future insertion-stop runs must pass --squeeze 0.3 --zc 1.17 --place (the default --squeeze 0 is
+  not a working preload).
+
+## Tail pinch (19 Dec, kinematic only; tail_pinch_check.py, tail_slide_path.py, grasp_pinch.tail_*)
+
+Search: bench with no fixture geoms (spec no_rack), part at the -90 mm physics rest (world pose, release_map_rest_poses.json),
+bench frame = world minus the D01 slot centre. Sections from the CAD tail band (x <= -211 mm, body frame): the lateral and
+span tests (world-x and CAD-x patch extents <= 4.2 mm) pass at CAD x -211, -213 and -219 only (6 section sides). Approach:
+any of +z, +-y, +-x with the open hand backed off 30 to 120 mm (first clear direction recorded; all accepted candidates
+used the -x side, i.e. outside the mouth).
+- 8 seeds x 6 sections, 827,820 evaluations: 10 candidates, 82 blocked-approach and 4 open-contact rejects.
+- Pad-to-surface at each digit's contact closure: -2.98 to +1.88 mm, except one middle pad at +7.25 mm (tail-4-357-1).
+- Planner IK at the rest (seeded from the insertion-end posture): 6 of 10 solve. The 4 failing (wrist IK): tail-1-*, tail-3-82-1.
+- For the 6 solved: part-rack -0.01 mm (the rest contact); hand-rack >= 50 mm open and closed (the planner query cap).
+  Output: validation/insert_tail_study/tail_pinch/pinch_m90_candidates.json.
+
+Slide path (kinematic, fixed rest orientation, 81 samples of trailing end -106.4 to -20 mm, origin lifted only where
+part-rack < -0.05 mm). Sampled only: clearance is checked at the samples, not between them.
+- tail-4-357-1: complete at all 81 samples. min part-rack -0.04 mm, min hand-rack closed 13.25 mm, open 5.99 mm. Lift needed
+  up to 132.5 mm, so the end pose is 132.5 mm above the -20 rest; it is not a rest and the lowering path is not checked.
+- tail-2-44-0: stopped at t = 0.463 (joint jump 3.93 rad). tail-2-82-0: stopped at t = 0.588 (open hand-rack 3.49 mm,
+  middle_1 link vs row1_shelf). tail-3-783-0: stopped at t = 0.85 (open hand-rack 4.76 mm, index_0 vs cheek0_1).
+- tail-4-44-0: stopped at t = 0.988 (open hand-rack 4.11 mm, thumb_2 vs cheek0_1). tail-5-44-1: stopped at t = 0.988
+  (closed and open hand-rack 4.07 mm, index_0 vs post1_0).
+  Output: validation/insert_tail_study/tail_pinch/slide_path_81_samples.json.
+  (An earlier 21-sample run gave the same tail-4-357-1 pass with a different lift profile; superseded.)
+
+Lip-corner pivot (not a valid model, not committed): the nearest body vertex to the lip corner (x 0, floor) is 29 mm from it at
+the -90 rest, so the rest is not a two-point lip contact. Pivoting about that vertex (slerp orientation) keeps the trailing
+end at -85 to -113 mm and does not reach -20 mm (at the -20 orientation: trailing -112.7 mm, origin 115 mm off in z from the
+sim -20 rest). The -90 rest in world: trailing end -106.4 mm, tail 130 mm below the floor plane outside the mouth; the -20
+rest: trailing end -19.2 mm, lowest point on the floor at x 0 to 40 mm.
+
+Not run: task 4 (physics trial). The insert bench has no re-grasp, slide or finish-push stages, and task 3 has no
+pivot path (the slide path needs a 132.5 mm lift).
+
+Pivot mode (--pivot, 19 Dec): orientation slerped and y lerped from the -90 rest to the -20 rest, trailing end prescribed
+per step, origin z the lowest value with part-rack >= -0.05 mm (part held on the lip). Output:
+validation/insert_tail_study/tail_pinch/pivot_81_samples.json (copied from the run).
+- Validation at t = 1: solved origin (206.5, -270.2, 1230.2) mm vs the sim -20 rest origin (207.2, -270.2, 1111.1) mm:
+  x and y match within 0.8 mm, z is 119 mm too high. The planner part-rack model therefore does not reproduce the simulator
+  -20 rest (the -20 rest is infeasible under the planner rack geometry, or the rack differs). The pivot numbers are not
+  trustworthy at the mm level, and this is recorded as a failed validation.
+- All 6 candidates stop: tail-2-44-0 at t 0.288 (joint jump); tail-2-82-0 at t 0.55 (hand-rack 2.78 mm, middle_1 vs
+  row1_shelf); tail-3-783-0 at t 0.925 (hand-rack 4.81 mm, middle_0 vs divider_D01); tail-4-44-0 at t 0.788 (hand-rack
+  4.49 mm, middle_1 vs row1_shelf); tail-4-357-1 and tail-5-44-1 at t 0.938 (no lift up to 150 mm gives part-rack >= -0.05).
+- Fingertip check (tail-4-357-1): at the closure contact, the thumb pad touches (thumb_2 link, -0.78 mm). The middle digit
+  touches with right_hand_middle_1_link (-0.59 mm), not with pad_middle. So the middle contact is a link, not a fingertip,
+  and the candidate is not a clean fingertip pinch. Its 7.25 mm pad distance is the pad, not the contact.
+
+## Correction (20 Dec): planner rack model agrees with sim rest; the 119 mm mismatch was a solver bug
+
+Supersedes the pivot-validation and "pivot is not a valid model" statements above. Earlier text is kept as written.
+
+- Planner part-rack at the sim rest poses (InsertPlanner D01, mj_kinematics before the query): -90 rest
+  -0.006 mm (contact, target_row1_shelf at (0, -284.8, 1030) mm); -20 rest -0.009 mm (contact at (15.3, -258.6, 1030) mm).
+  Test: trimstack/test_insert_plan.py SimRestPartRack (passes; skipped without TRIM_ROOT).
+- The 119 mm z mismatch came from tail_slide_path.py's pivot z-search, not from the planner. The scan-from-above solver
+  stopped on the upper shelf (z 1.230 at the -20 pose); the scan-from-below solver took far-below points where the distance
+  query caps at 50 mm. Fixed by a descend-from-rest-height solver. Validation at the -20 rest: solved origin
+  (206.46, -270.15, 1111.07) mm vs sim (207.22, -270.15, 1111.11) mm (dz -0.04 mm).
+- Affected earlier numbers:
+  - "Lip-corner pivot (not a valid model...)" paragraph: superseded. The model is valid at the rest poses.
+  - Pivot-validation failure at z +119 mm (tail pinch section and pivot-mode paragraph): superseded by the corrected run.
+    The committed tail_pinch/pivot_81_samples.json (8eb89f92) is the pre-fix run; the corrected run is
+    tail_pinch/pivot_fixed_81_samples.json.
+  - Fixed-orientation slide path numbers (tail_pinch/slide_path_81_samples.json): not affected. They use the planner
+    part-rack directly, and the planner now checks out against the sim rests.
+  - Fingertip paragraph, tail-4-357-1 "middle contact is a link, not a pad": incorrect. The check matched body names only.
+    tail-5-44-1 with geom names shows pad_middle contact (-0.45 mm at closure 0.78) and thumb_2 / pad_thumb contact
+    (-0.98 mm at closure 0.15, -1.78 mm at 0.78). tail-4-357-1 is unverified at geom level.
+- Corrected lip-supported pivot (81 samples, tail_pinch/pivot_fixed_81_samples.json), 6 IK-ok candidates:
+  - part1-tail-2-44-0: stopped at t 0.288 (joint jump; hand-rack 50 mm cap).
+  - part1-tail-2-82-0: stopped at t 0.55 (hand-rack 2.78 mm; right_hand_middle_1_link vs target_row1_shelf).
+  - part1-tail-3-783-0: stopped at t 0.925 (hand-rack 4.81 mm; middle_0 vs target_divider_D01).
+  - part1-tail-4-44-0: stopped at t 0.788 (hand-rack 4.49 mm; middle_1 vs row1_shelf).
+  - part1-tail-4-357-1: complete. Part-rack min -0.05 mm (at the -0.05 gate, i.e. touching, not clear); hand-rack closed
+    min 10.37 mm, open 12.9 mm; lift range -0.04 to 91.94 mm.
+  - part1-tail-5-44-1: complete. Part-rack min -0.05 mm; hand-rack closed 25.81 mm, open 21.66 mm; lift -0.04 to 91.94 mm.
+
+Robot-free two-pad pinch physics (tools/insert_study/pinch_physics_trial.py, candidate part1-tail-5-44-1; thumb and
+middle pads as kinematic mocap spheres at the screened contacts; pads follow the corrected pivot path's commanded
+poses; part free; friction .65 as the probe template; no weld, no friction change):
+
+- Press 1.5 mm: normal force thumb 1.64 N, middle 1.73 N after the 0.5 s squeeze. Part drifted 4.5 mm from rest and
+  lifted, then slipped out of the pads: path failed at step 16 (origin error 20.5 mm). Pivot steps after failure not run;
+  release, finish push and place_eval not run.
+- Press 3.0 mm: thumb 1.71 N, middle 1.80 N. Drift 11.3 mm; path failed at step 12 (origin error 20.4 mm).
+- The normal force barely changes with penetration (1.5 mm and 3 mm both about 1.7 N), so the pad contact stiffness
+  does not set the grip here; treat these as a solver-limited result, not a grip-capacity result.
+- Result: the pinch does not hold the part through the pivot path. Task 4 (full robot bench) not run.
+- Dex3 1.4 N m limit: the trial reports pad normal forces only. Joint torque is not computed (no lever arms), so the
+  force-to-torque bound is not verified.
+- Open (LOW, not fixed, pivot results not rerun): tail_slide_path.py does not add the part-rack gate to the step failure
+  list. A penetrating pose is rejected only indirectly through the lift limit. The 6 pivot results above should be read
+  with that caveat. The -0.05 mm minimum on the two complete candidates is at the gate, not clear of contact.
+- Trial edits after the reviewer pass (test penetration bound; probe retracted before the final settle; place_eval only
+  when the path completes; truth-pose use labelled as an estimate stand-in) do not change the two results above, because
+  neither run got past the path.
+
+## Force-limited pinch trial (20 Dec): supersedes the penetration-driven numbers above
+
+The penetration-driven trial (pinch_physics_trial.py, 1.5 and 3 mm press, normal force about 1.7 N) did not measure grip
+capacity. Those numbers stand as written but are superseded by the runs below.
+
+Joint-limited squeeze bound (pinch_force_trial.py, hand model at the screened pinch posture, normal force on the contact):
+F_max per digit = min over the digit's joints of tau_j / |a_j . ((c - p_j) x n)|, tau_j = jnt_actfrcrange (1.4 N m for
+thumb_1, thumb_2, middle_0, middle_1; 2.45 N m for thumb_0). Friction read from the hand fingertip geom: [1.7, 0.015, 0.001].
+- part1-tail-5-44-1: thumb (closure 0.15) F_max 40.4 N (limit thumb_1: 34.7 mm arm); middle (closure 0.78) 39.4 N
+  (middle_0: 35.6 mm arm). Pinch normals nearly antiparallel: cos(n_t, n_m) = -0.977.
+- part1-tail-4-357-1: thumb (closure 0.15) 23.9 N (thumb_1: 58.6 mm arm); middle 62.1 N, but at closure 0.15 and on a
+  link contact (right_hand_middle_1_link), not a pad: not a pad bound. cos(n_t, n_m) = -0.915.
+
+Force-only pads (motor, gear 1, pad on slide joint under mocap carrier that follows the pivot path; cmd = frac x F_max):
+| candidate | frac | normal N (thumb / middle) after squeeze | part origin drift | path result |
+|---|---|---|---|---|
+| tail-5-44-1 | 0.5 | 6.3 / 18.6 | 47.6 mm | failed at step 0 (origin error 47.7 mm) |
+| tail-5-44-1 | 0.8 | 14.2 / 34.8 | 51.6 mm | failed at step 0 (51.6 mm) |
+| tail-4-357-1 | 0.5 | 0.0 / 0.8 | 25.7 mm | failed at step 0 (25.7 mm) |
+| tail-4-357-1 | 0.8 | 1.4 / 0.2 | 23.7 mm | failed at step 0 (23.7 mm) |
+
+- The table is from the final script (pads gravity-compensated, so the weight no longer adds to the squeeze).
+- None of the four runs held the part through the squeeze. The part moved during the 0.5 s squeeze, before the pivot path.
+- Diagnosis: force-only pads have no position stiffness. With cos(n_t, n_m) = -0.977 the net grip force at 0.5 F_max is
+  about 4 N for tail-5-44-1 and about 21 N for tail-4-357-1. Nothing holds the part position, so it drifts until the
+  rack stops it. The Dex3 joints are position servos, so this model is missing the robot's stiffness.
+- Pad slide travel reached 27 to 34 mm against a 20 mm joint limit: the joint range is soft in this model. Not fixed.
+- Not run: finish push, release scoring and place_eval (path never completed). Full robot bench trial not run (gate 3 fails).
+- Next (not done): a position servo for each pad (PD, kp from the hand model actuator gains), saturated at the same
+  F_max, so the grip has stiffness while the force bound still holds. Reported as a proposal; not run.
+
+Pivot results after the part-rack gate fix (tail_slide_path.py now adds `part-rack: penetration` to the step failures):
+unchanged. The stopped steps and the two complete candidates are the same as in the correction above.
+
+
+## Real-hand pinch trial on the Bench (20 Dec): the released hand, not a proxy
+
+Scene: destination rack D01 (all contact geoms; Bench spec rack_index 1, rack_full), part1 free at the -90 tail-down rest,
+Bench hand with its real finger actuators and fingertip friction, Bench six-axis fixture (90 N / 5 N m). Script:
+tools/insert_study/hand_pinch_trial.py. Phases: approach (fingers open), close to the candidate targets, follow the pivot
+path (fixture wrist = commanded part pose composed with T_wrist_part), open, retract 0.12 m, re-approach and re-grasp at the
+measured part pose (PERCEPTION STAND-IN), push to +6 mm, open, retract 0.12 m (-x), score. place_eval is evaluator truth.
+The push is a grasp push (fingers closed on the tab), not an open-finger fingertip push. Results from the final script
+(tools/insert_study/hand_pinch_trial.py at the commit that adds this section; JSON in tail_pinch/hand_*.json; orientation
+error 26.3 deg is the value in that JSON, to 0.1 deg).
+
+- part1-tail-5-44-1, seed 0: after close, normal force thumb 0.0 N, index 8.3 N, middle 2.6 N (the thumb does not touch in
+  this scene); part lifted z +15 mm during close. Path complete (81 steps), max origin error 15.1 mm (gate 20 mm). Finish
+  push travel 22.2 mm. place_eval: released, stable, inside; NOT placed (partner_side_clear fails: free width 0.19 mm, need
+  29.9 mm); lean right (-Y); orientation error 26.3 deg. Hand clear of the part at scoring.
+- part1-tail-5-44-1, seed 1 (approach jitter up to 1 mm / 1 deg, stand-in): path complete, max origin error 19.6 mm, push
+  travel 23.1 mm; NOT placed (partner free width 0.02 mm); orientation error 26.6 deg.
+- part1-tail-5-44-1, seed 2: path complete, max origin error 14.6 mm, push travel 21.7 mm; NOT placed (partner free width
+  0.88 mm); orientation error 25.9 deg.
+- part1-tail-4-357-1, seed 0: after close only the thumb touches (29.7 N); the path FAILS at step 42 (origin error 20.1 mm).
+  Not pushed or scored.
+
+Corrections to the earlier draft of this section (uncommitted, replaced): the first runs scored place_eval with the fingers
+still closed (robot_touching hard-coded False), and the final retraction went into the rack (+x). Both are fixed. The
+released/stable result above is from the fixed script. Also fixed: the fixture quaternion targets were not sign-aligned,
+which changed the tail-4-357-1 path (step 52 to step 42); tail-5-44-1 numbers did not change.
+
+Reading: in the rack-inclusive scene the grasp does not reproduce the screened pinch. The screen ran with no rack geoms
+(no_rack); with the rack present, the thumb (screened as contact at closure 0.15) does not touch for tail-5-44-1, so the
+grasp is index plus middle. The candidate posture does not transfer to the rack-inclusive bench; the pinch search needs a
+rack-inclusive screen before any of these runs is called a pinch. None of the three tail-5-44-1 runs placed the part: the
+partner side is blocked and the part leans 26 deg.
+
+Bench defaults: unchanged (regression check against HEAD grasp_bench.py matched geom count, body count, rest state, tail
+transform and geom positions for default, no_rack and source-slot specs). New optional spec keys: rack_index (default 0),
+quat_wxyz without a scene placement (identity fallback), rack_full (skip the 8 cm rack filter).
+
+## Correction and follow-up (20 Dec): partner clearance, the 26 deg, variants, rack-inclusive screen
+
+- Numbers in this section are from the corrected script after review: the orientation decomposition uses intrinsic XYZ
+  (earlier lowercase xyz was extrinsic), the fingertip push includes the 1.5 mm pad gap, and pad positions are read from a
+  scratch copy of the state (no live teleport). Result JSONs: tail_pinch/hand_c5_*.json.
+
+- Correction: the partner-side need in place_eval is 29.9 mm (PARTNER_NEED_MM, Amendment 10 revision A). The "83 mm" in
+  the section above came from the settle study's PARTNER_NEED_MM (81.2 + 2.0 mm, a second 81.15 mm section) and was wrong for
+  place_eval. The corrected text is 29.9 mm.
+- Orientation reference: place_eval measures the orientation error against NOMINAL_QUAT (roll 90, yaw 0). The release-map
+  -20 rest is itself 15.6 deg from nominal (roll 15.6 deg, pitch 0.15, yaw -0.96). So of the ~26 deg place_eval error,
+  about 15.6 deg is the -20 rest's own lean and about 10 deg is introduced by the grasp (see below).
+- Decomposition vs the -20 rest (roll/pitch/yaw in deg, xyz intrinsic; angle = total), tail-5-44-1, grasp_push variant:
+
+  | point | seed 0 (roll, pitch, yaw; angle) | seed 3 angle | seed 4 angle |
+  |---|---|---|---|
+  | path end (fingers closed, -20 commanded) | 9.94, 2.79, -0.38; 10.32 | 10.28 | 10.34 |
+  | after grasp push (+6 mm) | 11.38, 2.71, 0.69; 11.73 | 11.64 | 11.84 |
+  | after release and settle | 10.54, 1.84, -1.75; 10.81 | 10.64 | 11.08 |
+
+  Stage that introduces the error: the grasp under the pivot path. At the path end the part is already 10.3 deg off the
+  -20 rest and off from the commanded -20 origin by about +12 mm in y, +8 to +10 mm in z and +2 mm in x (seeds 0, 3, 4) (origin error 15 to 16 mm at the worst step).
+  The push adds about 1.3 deg and moves the part 1 to 5 mm in z (seed dependent); the release settle removes about 1 deg and lowers it about 12 mm in z. The lateral
+  offset (about +12 mm in y relative to the -20 rest) is also introduced at the path end.
+- Variants on tail-5-44-1 (one run each, no seed jitter, place_eval):
+  - (a) release_no_push: released, stable, NOT inside (tail -17 mm, outside the mouth: expected without a push), partner
+    0.01 mm (needs 29.9), orientation error 25.3 deg. The -20 rest does not reproduce here: the part settles 10 deg from it
+    and 12 mm off in y.
+  - (b) release_fingertip_push (open middle fingertip, placed 94 mm away at the start and moved in): released, stable,
+    inside (tail +5.8 mm after a 24.7 mm travel that includes the 1.5 mm pad gap; within 0.3 mm of the +6 mm target);
+    middle contact 0.6 N; partner -0.0 mm; orientation 25.7 deg.
+  - (c) hold_rest_release (fixture held at the -20 rest wrist 2.0 s, fingers closed, then released): released, stable, NOT
+    inside (tail -17 mm); partner 0.05 mm; orientation 25.3 deg. Holding at the rest pose does not bring the part back to
+    the rest orientation: after the hold the angle is still 10.4 deg from rest. The commanded path end equals the rest
+    orientation by construction, so (c) changes no commanded pose; the grasp is what holds the 10 deg.
+  - Best variant: grasp_push (grasp push to +6, release, settle). Seed 0 (rerun on the final script, matches the committed
+    run: partner 0.19 mm, orientation 26.29 deg); seed 3: released, stable, inside, partner 1.05 mm, orientation 26.13 deg;
+    seed 4: released, stable, inside, partner 0.10 mm, orientation 26.58 deg. All three fail only partner_side_clear.
+- Partner clearance vs the release-map -20 rest (30 to 33 mm): our final parts are 0 to 1.3 mm. The gap comes from the
+  12 mm lateral offset and the 10 deg rotation introduced by the grasp, not from the push.
+- Rack-inclusive pinch screen (tail_bench now honours a caller's no_rack; default unchanged; pinch_rack_screen.py;
+  JSON validation/insert_tail_study/tail_pinch/pinch_rack_screen.json): 6 sections, 8 seeds, 831,180 evaluations, 41 rack
+  geoms, rejects blocked-approach 88, bank 8 candidates. Candidates (digits, closure, quality, pad surface mm):
+  - part1-tail-0-1205-0: thumb, index (0.15, 0.15), q 1.95, surface thumb -1.92, index 6.01
+  - part1-tail-0-807-1: thumb, middle (0.15, 0.30), q 2.00, surface thumb -1.04, middle 7.62
+  - part1-tail-1-113-1: thumb, middle (0.30, 0.30), q 1.49, surface thumb -0.52, middle -0.04
+  - part1-tail-1-1205-0: index, thumb (0.15, 0.60), q 1.21, surface index -0.41, thumb 0.45
+  - part1-tail-1-82-1: thumb, middle (0.15, 0.15), q 1.53, surface thumb -0.33, middle 0.08
+  - part1-tail-3-807-0: thumb, index (0.15, 0.15), q 1.29, surface thumb 1.57, index -1.32
+  - part1-tail-3-82-1: thumb, middle (0.15, 0.15), q 1.44, surface thumb -0.49, middle 0.40
+  - part1-tail-4-1205-0: thumb, index (0.15, 0.15), q 1.84, surface thumb -0.96, index 6.38
+  Not run through the path or the hand. Tail-5-44-1 is not in the rack-inclusive bank. Thumb contacts are now present in
+  the screen, but the surface values are within about 2 mm of the pads, and this has not been checked on the hand.
+
+## Rack-inclusive candidates on the real hand, closed-loop, nudge (20 Dec)
+
+Inputs: tail_pinch/rack_candidates.json (the rack-inclusive screen, ik_ok set True: the pivot tool runs its own IK per
+step), tail_pinch/rack_pivot_81_samples.json (kinematic pivot, 81 samples). Hand: hand_pinch_trial.py, grasp-push variant,
+no seed, following the pivot path up to its kinematic stop (--allow-partial). place_eval is scored only when the pivot path
+reaches -20 and the hand path completes.
+
+Per candidate, quality order (JSON: tail_pinch/rack_hand_<id>.json):
+- 0-807-1 (quality 2.00): thumb 22.3 N after close, index 0, middle 0 (thumb-only grasp). Pivot path complete (kinematic). Hand
+  path FAILS at step 52 (origin error 20.4 mm; tail -54 mm). Not scored.
+- 0-1205-0 (1.95): thumb 12.6 N only. Pivot stops at step 9 (hand-rack 50 mm cap). Not scored.
+- 4-1205-0 (1.84): thumb 20.0 N only. Pivot stops at step 79. Hand path FAILS at step 42 (origin error 21.3 mm). Not scored.
+- 1-82-1 (1.53): no digit touches (0 N). Pivot stops at step 0. Not scored.
+- 1-113-1 (1.49): no digit touches. Pivot stops at step 0. Not scored.
+- 3-82-1 (1.44): no digit touches. Pivot stops at step 0. Not scored.
+- 3-807-0 (1.29): no digit touches. Pivot stops at step 73. Not scored (the hand never closed on the part).
+- 1-1205-0 (1.21): no digit touches. Pivot stops at step 70. Not scored.
+- Reading: of the 8 screened candidates, 3 have a real thumb contact after close and none has index or middle contact. Only 0-807-1 completes the kinematic
+  path, and its hand grasp is thumb-only and loses the part by step 52. No rack-inclusive candidate reaches -20 on the hand.
+
+Closed-loop path-end correction (labelled pose stand-in; the measured sim pose plays the camera estimate; corrections capped at
+10 mm and 5 deg per iteration; 2 iterations; before the push). Applied to tail-5-44-1 because no rack-inclusive candidate
+reaches -20 on the hand (0-807-1 fails at step 52, before the correction point):
+- seed None: path-end error 17.6 mm and 10.4 deg; iteration 1 gives 15.8 mm and 9.0 deg; iteration 2 holds the error near
+  8.6 deg; final angle 9.6 deg. Final origin y stays at about -10.5 mm (the -20 rest is -22.7 mm). place_eval: released,
+  stable, inside, NOT placed; partner -0.0 mm; orientation 25.0 deg.
+- seed 3: path-end error 15.7 mm and 10.3 deg; iterations to 14.1 mm and 8.9 deg; final angle 9.7 deg; partner 0.24 mm; 25.1 deg.
+- seed 4: path-end error 15.4 mm and 10.3 deg; iterations to 14.0 mm and 9.0 deg; final angle 9.6 deg; partner -0.0 mm; 25.0 deg.
+- Result: the closed loop reduces the orientation error by about 1 deg but does not move the part laterally, so partner
+  clearance stays at 0 to 0.24 mm, far from 29.9 mm. The correction is not enough at the path end.
+
+Lateral nudge toward -Y after release (hand_cl2_nudge_c5.json): NOT VALID as run. The open pad nearest the +Y side was
+commanded to 1.5 mm outside the +Y face at the mean x of that face (x about 414 mm, the far end of the part), and the approach
+crossed the part: the part was disturbed (final orientation 36.8 deg, release not stable, place_eval not released). An earlier
+nudge run (no face placement) gave zero pad force only because the pad never reached the part; that result is void. A valid nudge
+needs a +Y-side pad location at the grasp x. The rack-inclusive slot leaves about 1.3 mm between the part's +Y face and the wall
+at the final state, which makes a 24 mm pad clearance impossible there; this is a geometric argument, not a tested result.
+Not pursued further.
+
+Field names: the closed-loop records in the JSON files named measured_err_t_mm/_rot_deg in the first run. Those fields are the
+correction size (P_new minus P_cmd), capped at 10 mm and 5 deg. The measured error at the path end is the ori.path_end entry
+(about 10.4 deg, origin y about -10.2 mm). The files hand_cl2_*.json are from the final script (fields renamed to
+correction_t_mm and correction_rot_deg).
+
+Partner clearance needed: 29.9 mm (place_eval). Reached in none of the runs above (best 0.24 mm).
+
+## Release-map initial pose as closed-loop target (tail-5-44-1, 2026-12-19)
+
+No-sim check (release_map.py construction, settle_study compile_slot/body_cloud/placed):
+- Release-map initial pose, trailing x -20: world pos (0.20579, -0.2475, 1.117192), quat wxyz (0.707107, 0.707107, 0, 0), rpy (90, 0, 0). Projected y extent 81.2 mm, centred on the slot.
+- Its settled rest (validation/insert_tail_study/release_map_rest_poses.json, -20 case): rpy (105.6, -0.1, -1.0), y extent 104.3 mm, lean right (-Y), partner 30.72 mm.
+- Our path-end / final state (hand_cl2_c5, roll from measured XYZ-intrinsic orientation): rpy (114.8, 2.2, -2.8), projected y extent 135.0 mm, partner 0.0 mm.
+- Roll sign: 90 (nominal) -> 105.6 (rest) -> 114.8 (ours). Same sign as the rest's lean, about 9 deg further. Not the opposite lean. The part spans the slot because it is rolled further in the same direction as the rest, not because it leans the other way.
+
+Closed loop toward the initial pose (hand_pinch_trial.py --cl-target init; same 10 mm / 5 deg caps per iteration; labelled pose stand-in):
+- 2 iterations, release_no_push (hand_clinit_nopush_*): correction stays ~25 deg (capped at 5 deg per step). Not inside: mouth setback -18.5 to -18.8 mm; partner 0.0 mm; orientation error 27.3 to 27.5 deg.
+- 2 iterations, release_fingertip_push (hand_clinit_fingertip_*): inside (setback +5.6 mm), partner 0.0 mm, not placed; orientation error 27.7 to 28.0 deg.
+- 6 iterations, release_no_push (hand_cl6init_nopush_*): the held part moves to about 3 deg from the -20 rest (origin y about +3 mm, roll about -2 deg relative to the rest), but the remaining correction is still about 17 deg and falls by only about 2 to 5 deg per step. After release the part springs back to roll +10.6 relative to the rest (final origin y -10.9 mm, bench). Not inside (setback -18.9 mm), partner 3.2 to 3.3 mm, orientation error 26.3 to 26.6 deg.
+
+Binding constraint: the fixture cannot rotate the held part to the upright nominal. The 5 deg per-iteration cap and the grip together limit progress to about 10 to 15 deg of the 25 deg gap; the part then rolls back to the leaning rest on release. The release-map nominal start is not reachable by this closed loop, so the nominal-start rest is not reproduced by this route.
+
+## Hover path: roll cap 98 and 12 mm above lip contact (tail-5-44-1, 2026-12-19)
+
+Log check (no sim): the 2-iteration closed-loop run (hand_cl2_c5) ends with the part's lowest vertex at 8.2 mm above the floor at the path end and on the floor at release. Both walls are touched (y gaps 0.0 mm each side) and the projected y extent is 135 mm. The release-map rest sits on the floor at 105.6 deg with one wall touched and 30.7 mm free. The logs do not record per-step part-rack contacts beyond the pivot gate; the pivot path shows part-rack held at -0.05 mm (lip contact) throughout the baseline.
+
+Path variant (tail_slide_path.py --pivot --hover-mm H --roll-end-deg R [--roll-ramp-t F]): commanded roll lerps from the -90 rest (124.6 deg) to R, reaching R at fraction F of the slide and holding; pitch/yaw lerp to the -20 rest; origin height = the same lip-support solver for that orientation plus H.
+- A floor-referenced height (lowest vertex at floor + H) was rejected: the part is lip-supported at the -90 rest, so the origin came out 144 mm high (step 0 failed in the hand trial, origin error 60.8 mm).
+- pivot_hover12_roll98_lip_81_samples.json (linear roll, R 98): complete; part-rack min 2.4 mm; hand-rack closed min 26.9 mm. Roll is above 98 for most of the slide (linear).
+- pivot_hover12_roll98_ramp25_81_samples.json (roll reaches 98 at 25 percent of the slide): complete; part-rack min 1.9 mm; hand-rack closed min 26.9 mm. Both kinematic gates pass.
+
+Hand trial, release without push (hand_ramp25_nopush_s*): path completes for seeds none/3/4; part origin lags the fixture 7 to 17 mm along the path (17 mm at step 0, where the part does not lift off the lip with the 12 mm hand lift). At path end the measured roll is 9.8 to 9.9 deg relative to the -20 rest, i.e. about 115.5 deg absolute, against a commanded 98 deg. The part then drops to the floor (origin z about -64 mm bench) at the same roll (116.6 deg absolute). Not inside (setback -19.7 to -20.5 mm), partner 0.05 to 0.12 mm, orientation error 26.5 to 26.7 deg. The roll was not held at 98 even outside the mouth. The step log does not record per-step roll, so the commanded-vs-achieved curve along the path is only known at the end points.
+
+Binding constraint: grip compliance. The fixture commands about 17 deg less roll than the part ends at, and the part does not drop back to the release-map rest on release.
+- Metadata note: pivot_hover12_roll98_lip_81_samples.json and pivot_hover12_roll98_ramp25_81_samples.json were written before the reviewer fixes. Their mode label and pivot_validation (which compares the hovered pose with the rest) are wrong for hover runs; use pivot_hover12_roll98_ramp25_fixedmeta_81_samples.json, whose steps are identical. Lift values in hover files include the 12 mm hover.
+- Floor-referenced hover attempt (pivot_hover12_roll98_81_samples.json, hand_hover12_nopush_s*): rejected (origin 144 mm too high; step 0 failed in the hand trial). Left on disk, not committed.
+
+## Opposed-grip close study (tools/insert_study/close_study.py, 19 Dec; numbers in close_study/close_study_summary_20261219.json)
+
+Bench, released Dex3, rack D01 scene, part1 at the -90 rest. Four rack-screened candidates, four closing variants (sim, opp_first, thumb_first, small_gap). Per-step pad and link normals, first-touch times, part displacement.
+- No candidate passes the coordinator's gate (thumb and an opposing digit each >= 3 N, part moved < 3 mm) with the displacement measured from rest.
+- 0-807-1 opp_first is the only run with both digits loaded (thumb 14.1 N, middle 15.5 N). Its close-phase change is +2.3 mm (part at 8.1 mm from rest at the start of the close), so it passes if the 3 mm is counted over the close only, and fails (10.4 mm) if counted from rest. Single deterministic run, not repeated over seeds.
+- The approach displaces the part before any closing: the open thumb touches the part in 0-807-1, 0-1205-0 (8 to 9.5 mm by close start) and the open middle in 1-82-1 (9 mm, then no grip). Not a closing-sequence effect; the sequencing variants cannot remove it.
+- 4-1205-0 has a clean approach (0.02 mm). Its index link touches the part at 1.01 s but its index pad never does, so the opposing finger never carries load.
+- Hypothesis check: the first digit does displace the part (thumb-first and sim variants push it 2 to 4 mm during the close). It is the approach contact that is largest.
+- Roll sweep on 0-807-1 opp_first (step 2): achieved roll 2.5 deg at +10 commanded, -8.0 deg at -10 commanded, slope 0.53 (grip contact lost on the return leg, part drifts 8 to 17 mm). Roll authority fails, so step 3 (path) was not run.
+- Robot insert_bench (step 4): the documented arguments (--squeeze 0.3 --zc 1.17 --place --dy 0 --raise-order slerp, with or without --open-frac 0.6) fail in planning at the default candidate part1-83-66784-c80 with Unreachable 'rack or self collision: target_cheek0_1, right_hand_middle_0_link' (trimstack/motion.py ff). No sim ran, so the -90 release result is not known. The NOTES reference runs (out44 at HEAD, 19 Dec) predate the current HEAD; a regression since then is unbisected.
+
+## Approach fix and opposed-grip gate (19 Dec; numbers in close_study/approach_and_gate_20261219.json)
+
+- Approach contact: the open thumb (or middle) sweeps the part during the approach and displaces it 8 to 9.5 mm before any closing. Opening the digits beyond the candidate open pose (--open-extra 0.5, joint limits respected) removes the contact at standoffs 0.03, 0.06 and 0.12 m: part 0.025 mm at close start, for 0-807-1 and 0-1205-0.
+- 0-807-1, opp_first, open-extra 0.5, three seeds (none/3/4): thumb 19.6/19.5/19.4 N, middle 17.2/19.8/14.6 N; rest-referenced total displacement 3.7/3.2/4.5 mm. Forces pass; the total displacement gate (under 3 mm) fails on all three seeds. Close-phase change 3.7/2.9/4.1 mm.
+- 0-1205-0, opp_first, same approach: the index never loads (0 N, pad or link), part 10.1 to 11.6 mm from rest. Fails.
+- insert_bench planner: the documented arguments fail in planning with the rack collision at every commit tested (a966f262, 6fb04edb, bf9a9826, 94b1791c, f426d133 and HEAD 387167b5), so no commit in that range separates pass from fail. The 18 Dec 23:48 reference (out44) was made at 94b1791c, which fails now with identical arguments, so the cause is not a commit change. It is a non-commit difference (environment or inputs); not isolated.
+
+## Planner failure: the input difference is --mode insert (19 Dec; correction to the bisect section above)
+
+- The earlier bisect used the documented arguments without --mode insert, so the planner ran push mode (plan with a push stage). In push mode the planner hits the rack collision (target_cheek0_1 / right_hand_middle_0_link) at every commit tested. Those bisect results are valid for push mode only. The "no commit cause" conclusion was for the wrong configuration.
+- The reference run (out44 H2, 18 Dec 23:48) has stages settle, squeeze, raise trim, align, insert, lower, release, settle, free settle, with no push stage: insert mode.
+- Run now at HEAD with --mode insert --dy 0 --squeeze 0.3 --zc 1.17 --place --raise-order slerp reproduces the reference JSON exactly: mouth setback -105.93 mm, partner 23.15 mm (place_eval 23.26), part_rack_ticks 2702, part_robot_ticks 8543, grip_before 0.2197. JSON: validation/insert_tail_study/insert_bench/insert_mode_dy0_D01_c80_20261219.json.
+- Inputs checked: the planner opens only the hold trajectory, the repo code, the candidate library copy, g1_free.xml, parts/part1/visual.stl, reach.json and scene.json in the workcell. It does not open validation/insert_tail_study/reach/reach_part1_D*.json. Fresh bytecode cache gives the same planner failure in push mode.
+- Step 4 (insert mode, the release): the part leaves the hand. Grip falls to 0.0033 N at release, 0.0001 N after the settle and 0 at free settle. The part does not reach the slot: setback -105.9 mm, not inside. Rests at part origin z 1.0956 m, lowest vertex -0.01 mm over the floor, stable by place_eval, with partner clearance 23.3 mm on the -Y lean side. Orientation error 25.1 deg, roll about 25 deg from upright (lean_roll_deg 24.96). Pre-push stability gate fails (whole-part lowest -21.7 mm).
+
+## Roll authority, 0-807-1 (opp_first, open-extra 0.5; numbers in close_study/roll_authority_0807_20261219.json)
+
+- Slope of achieved over commanded roll: 0.47 (none), 0.51 (seed 3), 0.51 (seed 4). Threshold 0.8: fails. Achieved roll reaches 3.9 / 3.8 / 4.1 deg at +10 commanded and -6.0 / -6.2 / -6.1 deg at -10.
+- Drift: part displacement from rest rises to 14.5 to 15.9 mm on the -10 leg and ends at 13.2 / 14.5 / 12.5 mm. Both digits stay loaded to the +10 end (18 to 20 N each), then lose load on the return (thumb 0 N by the -2.5 end on seed 3).
+- Path not run: the slope and drift gates fail.
+
+## Roll slope diagnostics, 0-807-1 (development; cause not isolated; close_study/roll_diag_0807_20261219.json)
+
+- Hand roll follows the command: hand roll relative to start tracks the commanded roll to within 0.01 deg (no-lift run). The part roll does not: achieved part roll is +3.9 deg at +10 and -6.0 deg at -10 (slope 0.47).
+- Fixture limit: torque demand never exceeds 3.67 N m (clip at 5 N m) in any step. Not binding. Translational force demand briefly exceeds 90 N once per roll step (peak 105 N), at the step transitions only.
+- Rack contact: about 1.0 to 1.5 N throughout, on the -y side, centroid near x 133 to 140 mm, z -140 mm (floor level), y -1 to -23 mm. The rack contact is the -y floor side, not a wall. It shifts to the -y side during the -10 leg (centroid up to x 225 mm).
+- Lift discriminator: a 20 mm lift gives slope 0.88; a 40 mm lift gives slope 0.81. Rack contact stays about 1 N at lift (centroid moves to the leading end, x 226 mm, z -125 mm, at 40 mm). So the lift did not clear the rack, and it also changed the pad geometry (thumb to middle angle to the roll axis 10 deg rest, 34 deg at 20 mm lift). The discriminator is confounded; no clean answer.
+- Roll axis: the commanded roll is about world x. The lip pivot axis from the release-map rests (-90 to -20) is (-0.737, 0.673, 0.058): 42.5 deg away from world x. So the sweep does not roll about the lip axis.
+- Thumb to middle: the pad contacts are 4.5 mm apart at nearly the same y and z; the line lies 10 deg from the roll axis and 49 deg from the lip axis. The index never carries load (0 N in all runs).
+- Not isolated: whether the rack or the grip geometry causes the low slope. Step 4 reconciliation is in the next section.
+
+## Step 4 reconciliation (insert mode, out44 reference config; read only)
+
+- Frame: place_eval mouth_setback_mm is the minimum x of the part vertices in the slot frame (mouth at x 0, positive inward): -105.9 mm means the trailing end sits 105.9 mm outside the mouth. The release-map -90 pose is the same quantity at the initial release (trailing end at -90 mm). The run label "release at -90" names the release map convention; the settled trailing end is -105.9 mm, 15.9 mm further out than the -90 start.
+- "stable True" vs pre-push "stable False": place_eval stability is the motion over the last half second (0.006 mm, 0.008 deg) of the part inside the slot bounds. The pre-push gate uses lowest_over_floor (-0.01 mm, on the floor) and whole_part_lowest (-21.7 mm, including the trailing part outside the mouth, which has no floor under it: below_floor points x -92 to -56 mm, y -264 to -215 mm world). The two checks cover different volumes.
+- Depth sweep (-90 to -25 mm): not run. The insert CLI has no target-depth argument; the insert stage stops at its planned end. Naming the first colliding link needs a planner change, which was not made.
+
+## Lip-axis roll sweep, 0-807-1 (development; cause not isolated)
+
+Axis (-0.737, 0.673, 0.058) through the rack contact centroid at rest, opp_first, open-extra 0.5, standoff 0.12, seed none, 0 to -20 deg in 2.5 deg steps and back, 1 s ramp per step, roll_hold 0.5 s.
+- lift 0 mm: slope -0.12, max drift 12.1 mm, max tracking error 14.6 mm. Thumb and middle fall to 0 N by about -12.5 deg; part angle stays within about -3 to +3 deg while the hand goes to -20 deg. Gate part_disp 3.69 mm (fails).
+- lift 20 mm: slope -0.03, max drift 7.3 mm, max tracking error 7.3 mm. Thumb and middle release by about -10 deg; part angle stays about 0 to 5 deg.
+- Result: both variants fail the 0.8 slope gate. Per the round rule, stopped; no new grips tried.
+- Hand-follows-command holds (0 deg step is a hold after the rigid-rotation fix).
+- Earlier lip draft (roll_lip_0807_20261219.json, superseded) had a 0 deg command offset from the close/lift slip and a drift metric that counted the commanded arc; its numbers are not valid evidence.
+- Caveats: the pivot is a force-weighted centroid of all rack contacts at rest and may not sit on the lip edge; with lift the pivot is still the pre-lift point.
+- Summary: close_study/roll_lip_0807_b_20261219.json. Full sample files stay in scratch: /home/r2r/nissan-dev-IJSMMgIh/lip_axis_20261219b/.
+
+## Round after lip sweep (19 Dec): classification and pivot solve for 0-807-1 (development; cause not isolated)
+
+Classification of roll_lip_0807_b_20261219 (from the samples on disk, no new runs):
+- Hand tracks command within 0.6 deg (both lift 0 and lift 20). Tracking error is therefore the part's, not the hand's.
+- Rack force stays 1 to 6 N (95th percentile 5.5 N at lift 0, 4.4 N at lift 20). Rack centroid wanders over the floor and -Y wall. No fixture clip (0 rows torque_sat, 0 rows force_sat; max force demand 9 N, max torque demand 0.7 N m).
+- Thumb and middle unload (under 0.5 N) at about 4 to 5 deg hand roll, which is about -10 deg on the lip angle. The part roll changes by about 13 deg in total and does not follow.
+- Verdict: the fingers rotated off the hinge (digits unload first; rack does not block the commanded motion). Hand-rack contact is not logged in these samples, so this is not fully excluded.
+
+Pivot solver (tail_slide_path.py --pivot) for part1-tail-0-807-1 (rack_candidates.json): complete, 81 steps, all ok. Part-rack min -0.05 mm (touching gate), hand-rack 7.7 to 12.3 mm, lift 80.9 mm at the end, origin at (206.46, -270.15, 1111.07) mm vs sim rest (207.22, -270.15, 1111.11) mm.
+
+Trial (hand_pinch_trial.py, release_no_push, 0-807-1, new path): path failed at step 52 (origin error 20.4 mm). After close only the thumb loads (22.3 N); index and middle are 0 N. This is NOT the opposed grip (close_study opp_first with open-extra 0.5 loaded thumb 19.6 N and middle 17.2 N). The trial script has no opp_first or open-extra option, so this run does not test the opposed pinch. place_eval not scored.
+- Next (proposal, not run): add the opp_first close and open-extra 0.5 approach to hand_pinch_trial, or screen candidates for a loaded opposed pair before the path run. Do not read the trial as a grip-capacity result.
+
+## Opposed grip ported to the hand trial, 0-807-1 pivot path (19 Dec; development; cause not isolated)
+
+Code: tools/insert_study/grip_schedule.py (shared open_pose / close_pose / grip_passed) is used by close_study.py (identical outputs: reproduced close_study_C 0-807-1 optimal_snone exactly, gate 19.573 / 17.199 / 3.694 mm and all 300 samples) and by hand_pinch_trial.py.
+hand_pinch_trial.py new flags: --close-order {sim,opp_first} (default sim), --open-extra (default 0), --grip-min-N (default 3). Defaults reproduce the earlier release_no_push run on pivot_0807 exactly (same failure at step 52, same per-step digit forces and origin errors, same place_eval). Only new output keys: grip_check, close_order, open_extra, open_used_rad.
+Grip assertion (enforced with opp_first only): thumb and opposing digit each >= 3 N after the close, before any path motion; abort logs the failure and skips the path.
+
+Run: opp_first, open-extra 0.5, seed none, pivot_0807.json (81 steps). Grip check passed: thumb 19.56 N, middle 17.20 N, part-rack 1.04 N, hand-rack 0 N.
+- Path failed at step 51 (of 81): origin error 21.0 mm. Step 0 already 3.65 mm, 9.6 mm at step 8, 17.1 mm at step 48.
+- No digit unloaded: at step 51 thumb 21.6 N, middle 23.3 N. Part-rack force spikes to 14 N at step 48. Hand-rack contacts 0 throughout.
+- So the failure is origin tracking (the part does not follow the planned origin), not a digit unloading. Seeds 3 and 4 not run (not promising).
+- place_eval not scored (path failed). Lift/roll/orientation not evaluated.
+
+## Path error decomposition, 0-807-1 opp_first run (19 Dec; no new runs; development; cause not isolated)
+
+Not decomposable from the logged data. The run logs origin error, tail position, digit normal forces, and part/hand-rack force only. Part orientation, hand pose, pad positions and rack contact points are not logged per step, so rotation about the pinch axis cannot be separated from translation. The hinge-dominance question is open.
+
+What the logged data does show:
+- Step 0 (t 0): the origin error 3.65 mm equals the grasp-time displacement from rest (after_close part_origin_mm (-2.93, -1.76, -1.39) mm, |.| = 3.65 mm). The initial offset is set at the close, before any path motion.
+- Tail position vs plan (sim min-x minus plan trailing_end_mm): at most -3.6 mm (k42 to k48). Origin error reaches 21 mm at k51. Most of the origin error is therefore not along the trailing end.
+- Part-rack force: 11 N at k36, 16.8 N at k42, 14.1 N at k48. The contact location is not logged, so the hinge angle and contact point at step 48 are unknown.
+
+Next (proposal, not run): log per step the part quaternion, hand wrist pose, the three pad centroids, and the rack contact points with normal forces. Then rerun the opp_first path once and decompose.
+
+## Per-step pose logging and error decomposition, 0-807-1 opp_first, seed none (19 Dec; development; cause not isolated)
+
+Logging (hand_pinch_trial.py pose_log, read-only): per step, part and hand poses, planned pose, pad centroids, rack and hand-rack contact points with normal forces. Default run reproduces the earlier release_no_push trial on every shared field. Run: /home/r2r/nissan-dev-IJSMMgIh/pose_log_20261219/opp_first_s_none/. Same failure as before: step 51, 21.0 mm. Grip check passed (19.6 / 17.2 N).
+
+Decomposition (part pose relative to hand, against planned Twp; pinch axis from the pad line at close; pinch point as rotation centre):
+- The planned lever (pinch point to part origin) is 230 mm, so rotation pieces are large (20 to 30 mm each) but cancel in the origin error. Signed projection shares are unstable (-1.7 to +0.02), so they are not reported as a share.
+- Hinge (rotation about the pinch axis): 2.9 deg at step 0, 6.0 deg at step 42, 8.6 deg at step 48, 8.2 deg at step 51.
+- Other rotation: 1.3 deg at step 0, 6.2 deg at step 42, 9.1 deg at step 48, 10.4 deg at step 51.
+- Translation relative to the rotation centre: about 7 mm along and 7 to 8 mm across the axis from step 0 onwards.
+- Hand tracking term: 2.6 to 9 mm, largest at step 42 to 45.
+- Conclusion: hinge rotation does not dominate. Other rotation is comparable, and translation is not negligible. Per step 4, stopped; no quasi-static hinge check and no hinge-aware path run.
+
+Rack-force spike (contact location and hinge angle):
+- Step 42 (16.8 N part-rack): contacts at x 0 mm, y +5.8 and +13.0 mm, z -140 mm (slot floor, mouth edge), 8.4 and 7.3 N. Hinge 6.0 deg.
+- Step 48 (14.1 N): contacts at x 0 mm, y +13.4 mm, z -140 mm, 5.5 N; one more at x 377 mm (1.4 N, not the mouth). Hinge 8.6 deg.
+- So the spike is at the mouth edge of the floor, not the lip edge used by the lip sweep. Hand-rack contacts: 0 throughout.
+
+Limits: contacts lag the pose by one physics step (1 ms, under 0.1 mm at these speeds). Quaternion signs are not aligned in the log; the decomposition uses rotations, so this does not affect it.
+
+## Hand tracking, clearance re-solve, 0-807-1 (19 Dec; development; cause not isolated)
+
+Hand tracking (from the logged poses, no run). Correction to the earlier decomposition: the wrist position error is at most 1.3 mm (k36 to k51: 0.6 to 1.3 mm). The 2.6 to 9 mm "hand" term in the decomposition was mostly the wrist-orientation error (0.6 to 1.5 deg) multiplied by the 230 mm lever from the pinch point to the part origin. Fixture clip (estimated from logged poses, not logged by the trial): position demand about 18000 N/m times error peaks at about 23 N (clip 90 N); torque demand 75 times rotation error peaks at about 2.0 N m (clip 5 N m). No clip at steps 36 to 51 by this estimate. The trial logs no clip flags, so this is an estimate, not a measured clip count.
+
+Support and contacts. The planner's nearest rack geom along the whole solved path is target_row1_shelf (sim D_shelf1), at -0.05 mm: the intended lip support. The sim edge contacts at x=0 were D_shelf1 (support) and D_cheek0_1 (side wall at the mouth). The mouth-edge reading is therefore the intended support, plus a wall contact that appears only with the sim part deviation.
+
+Clearance gate on the fixed pivot path (tail_slide_path.py --clearance-mm; planner distance to all rack geoms except the support shelf; the z solve is unchanged, so this is a gate, not a re-solve of the path):
+- Margin 4 mm: infeasible. Stops at step 0 (rest pose): 2.40 mm to target_cheek0_1, the rest geometry itself.
+- Margin 2 mm: stops at step 61 (1.92 mm to the cheek region).
+- Margin 1 mm: stops at step 70 (0.96 mm).
+- Margin 0 (clearance profile of the whole path): clearance to target_cheek0_1 2.4 mm at step 0, 3.95 mm at step 8, 5.8 mm at step 16; then target_divider_D01 is the closest from step 24: 6.9 mm at step 24, 4.5 mm at step 40, 2.5 mm at step 56, 1.6 mm at step 64, 0.76 mm at step 72, 0 mm at step 80 (the final rest pose touches the divider, as the placed -20 rest does by construction).
+- Largest feasible uniform margin for this fixed 81-step path: 0 mm (the final rest contact). Largest margin reached at step 70: about 1 mm. A path that gains clearance would need the z and pose choice to use the clearance gate; that has not been built.
+- The formulation intends one support: D_shelf1 (lip shelf, target_row1_shelf). The 0 mm end contact with the divider is the placed rest, not a path contact to avoid.
+- Conclusion: the 4 mm requirement fails on the fixed pivot path (stops at step 0). Per the round rule, no clearance-margin run.
+
+## Tapered clearance re-solve, 0-807-1 (19 Dec; development; cause not isolated)
+
+Solver: tail_slide_path.py --pivot --resolve-clearance 3. Free variables per step: y offset dy and trailing-end offset dxt (grid 1.5 mm, range +-6 mm, first feasible by L1 deviation from nominal). The origin z stays at the lowest shelf contact (target_row1_shelf is the only allowed contact). Requirement on every other rack geom (planner distance): tapers from the step-0 rest clearance (2.40 mm, target_cheek0_1) to 3 mm at t=0.15, holds 3 mm to t=0.85, and tapers to 0 at t=1.
+- Result: feasible. 81 of 81 steps pass, no infeasible steps. Interior (57 steps, t 0.15 to 0.85) minimum clearance 3.08 mm at t=0.64 to target_divider_D01. 29 steps (t from about 0.64 to 1) use offsets (dy up to +3 mm). The path is unchanged up to step 51.
+- Output: /home/r2r/nissan-dev-IJSMMgIh/pivot_resolve_20261219/pivot_resolve3.json (not committed; scratch).
+
+Run (opp_first, open-extra 0.5, seed none, logging on): fails at step 51, origin error 21.0 mm, same as the nominal path. The re-solved path is identical to the nominal one up to step 51, so the clearance change was not tested at the failure point ("not tested at the failure point"). The rack contacts at steps 42 to 48 were with the shelf front edge (sim D_shelf1, the allowed support). The part-tracking error already decomposed (hinge and other rotation) is the working explanation; it is not isolated. place_eval not scored.
+
+## Candidate-screen proposal: moment capacity about all three axes (no runs)
+
+Problem: the screened thumb-and-middle pinch (opp_first, 19 N per digit) passes the force gate, but the trial shows the part rotates about the pinch line. The screen needs a moment test about all three axes, not a force test.
+
+Proposed criterion (planning-side, from the candidate's contacts):
+1. Contacts at the close pose: for each loaded digit, the pad contact point r_i (part frame, relative to the part centre of mass), the inward normal n_i, and the friction coefficient mu (0.65 in the probe template). The screen record has digits, pad_surface_mm, closures and quality; the contact points and normals are not in the record, so compute them from the bench at the close pose (pad geoms via the Bench and mj contacts, as close_study does) and store them per candidate.
+2. Grasp matrix G maps contact forces to the wrench on the part: w = sum_i [f_i ; r_i x f_i]. Each contact force f_i lies in a linearised friction cone (4 facets) with 0 <= f_i <= F_max (F_max = the digit force limit used in the study, about 20 N).
+3. Moment capacity about axis a in {x, y, z}: the largest s such that a zero-force wrench with moment s*a is achievable: maximise s subject to G f = (0, s*a), f_i in the cones, 0 <= f_i <= F_max. This is a small linear program per axis and per candidate.
+4. Screen gate: the candidate passes only if the minimum over the three axes of the moment capacity is at least the moment that the path's worst external wrench needs. The external wrench is gravity at the part centre of mass plus the rack reaction at the lip (from the solved path). Use the largest over the path.
+5. Options to test with the same criterion: (a) a third loaded digit (index), which adds a contact that can resist the rotation about the pinch axis; (b) wider contact spread perpendicular to each axis, which raises the lever arm. A pinch with two digits on one line has near-zero capacity about the line through the two contacts; the LP reports that directly, so no hand test is needed to decide it.
+6. Cross-check: the thumb-middle pinch studied here should show a near-zero capacity about the pinch axis (the measured hinge). If the LP shows capacity there, the contact model or friction is wrong and needs fixing before the screen is trusted.
+- Continuity (checked): the largest offset change between consecutive steps is 1.5 mm (one grid step) in y, 0 in trailing-end offset.
+- End pose: the final step needs dy = +1.5 mm off the -20 rest in y to keep 1.5 mm clearance (the nominal end touches the divider at 0 mm). So the re-solved path ends 1.5 mm off the rest. This is a deviation from the release-map rest, not hidden.
+- Reviewer notes applied: --resolve-clearance requires --pivot; grid must be positive; resolve settings recorded in the output. Not changed: the default output now has no new keys unless the flag is set (the resolve key is only added with the flag).
+
+## Moment-capacity screen, rack-feasible candidates (19 Dec; development; cause not isolated)
+
+Tool: tools/insert_study/grip_capacity.py. Per candidate: close the Bench hand (opp_first, open-extra 0.5, seed none, close and hold only), read hand-part contacts, then a linear program per axis (8-facet inner friction cones, per-contact force bound from the Dex3 1.4 N m joint limit through the moment arm, moment s about the axis with the finger net force free; the rack balances it). Capacity = min(max s, -min s). Pure-couple variant (finger net force zero) is reported as a secondary column. Grip check: pad contacts only, per digit >= 3 N (link contacts reported separately, as in the earlier gate).
+Required moment: 17 N (rack force, this run's k42 spike) times the lever from the contact (0, 5.8, -140 mm) to the pinch point (about 66.5 mm) = 1.13 N m.
+
+Results (file: validation/insert_tail_study/close_study/grip_capacity_rack_20261219.json):
+- part1-tail-0-1205-0 (opp index): capacity min(x,y,z) 0.24 N m; grip FAILS (index pad 0 N; index loads through its link, 24.2 N on right_hand_index_1_link).
+- part1-tail-0-807-1 (opp middle): capacity 0.19 N m (x 0.19, y 0.80, z 13.4); grip PASSES (thumb pad 19.6 N, middle pad 17.2 N). Pinch line: 0.24 N m (free net force); pure couple about the pinch line 0.003 N m (the cross-check: near zero only for the pure-couple variant).
+- 1-113-1, 1-1205-0, 1-82-1, 3-82-1: no hand-part contact at the close; capacity 0; grip FAILS.
+- 3-807-0, 4-1205-0: 0.12 N and 0.03 N link or pad forces only; capacity 0; grip FAILS.
+- Ranking by min axis capacity: 0-1205-0 (0.24), 0-807-1 (0.19), then zeros.
+- Pass criteria (capacity >= 1.13 N m AND the 3 N per-digit pad grip): no candidate passes. Per the round rule, no pivot path run with a screened candidate.
+
+Interpretation: the screened pinches carry about 0.2 N m about the part axes, five times below the 1.13 N m the k42 spike needs. The LP is a planning-side bound (per-contact joint-limit force bound, 8 facets). Development label: the capacity numbers depend on the 1.4 N m limit (from NOTES) and the friction model; not isolated.
+
+### Moment-capacity screen, v2 (supersedes the v1 numbers above; development; cause not isolated)
+
+v1 errors found in review: (a) the force bound was per contact, so contacts sharing a finger joint were each credited the full joint torque; (b) the 1.4 N m limit was assumed, but the model's finger actuator ranges exist (Bench.fmax: thumb_0 2.45 N m, the other six 1.4 N m, from trial.xml), so v1 was not the model's limit; (c) the ranking used the net-force-free variant, which can use the rack reaction for free.
+v2 (tools/insert_study/grip_capacity.py): per finger joint torque rows |sum_i J_ij . F_i| <= fmax_j; 8-facet cones; the pure-couple variant (finger net force zero) ranks; the net-force-free variant is an upper bound; grip check on pad contacts (>= 3 N per digit).
+Required moment: 1.13 N m (17 N x 66.5 mm, this run's k42 lever).
+
+Results (validation/insert_tail_study/close_study/grip_capacity_rack_v2_20261219.json):
+- part1-tail-0-807-1 (opp middle): grip PASSES (thumb pad 19.6 N, middle pad 17.2 N). Pure-couple min(x,y,z) 0.007 N m (x 0.007, y 0.007, z 0.022); net-force-free min 0.058 N m (z 12.4, y 0.24). Pinch line: pure couple 0.005 N m (near zero, the cross-check holds for the pure-couple variant); net-force-free 0.073 N m.
+- part1-tail-0-1205-0 (opp index): grip FAILS (index pad 0 N; the index loads through its link). Pure couple 0; net-force-free min 0.20 N m.
+- part1-tail-1-113-1, 1-1205-0, 1-82-1, 3-82-1, 3-807-0, 4-1205-0: no pad grip (0 to 0.03 N on the pads); capacity 0.
+- Ranking (grip first, then pure-couple min): 0-807-1, then the rest. No candidate passes both checks at 1.13 N m (best pure-couple 0.007, best net-force-free 0.20). Per the round rule, no pivot path run with a screened candidate.
+
+Interpretation: the rack-feasible candidates in this list cannot resist the 1.13 N m moment that the k42 spike implies, even with the model's joint limits. The screen is a planning-side static bound; development label, not isolated.
+Note: the earlier file validation/insert_tail_study/close_study/grip_capacity_rack_20261219.json (v1) is not committed; v2 supersedes it.
+- v3 (final, after the second review): the pass flag uses the pure-couple value (passes_moment_pure_couple); the net-force-free value is only an upper bound. The LP records cap-limited or failed solves (lp_flags); none occurred in the v3 run. Ranking unchanged: 0-807-1 first (grip passes), no candidate passes 1.13 N m. Final file: validation/insert_tail_study/close_study/grip_capacity_rack_v3_20261219.json. The v2 file is superseded.
+- Known limits (stated, not isolated): joint-limit reactions, damping, and torsional friction are not in the LP (they can only understate capacity); the net-force-free variant is not a pure grasp bound.
+
+## Grip-capacity screen validation: positive control and quasi-static requirement (development label; cause not isolated)
+
+Scratch inputs and outputs are in /home/r2r/nissan-dev-IJSMMgIh/grip_control_20261219/ (control) and pose_log_20261219/ (plan). No claims about limits are made here.
+
+Positive control, library hold part1-83-66784-c80 at its close pose (T_wrist_part = inv(T_part_hand)):
+- All contacts (links counted): grip passes (pads plus links; pad-only fails: index and middle pads 0 N, thumb pad 14.5 N, index link 7.5 N, middle link 6.9 N). Pure-couple min over x,y,z 0.089 N·m; net-force-free min 0.886 N·m.
+- Excluding link contacts (--no-links): no contacts remain, grip fails, capacity 0.
+- Reading: the zero result from the rack screen is caused by excluding link contacts, not by a conservative model. The library hold depends on link contacts on index and middle. c80 scores non-zero once links count, so it is the design reference (not near zero).
+- c80 library max_payload_moment_Nm = 0.440 N·m, which lies between the pure-couple (0.089) and net-force-free (0.886) values. The earlier 1.13 N·m requirement (off-plan run) exceeds the c80 library payload, so it is likely too high for the plan and should not be used as the target without the quasi-static check below.
+- Rack screen with links counted (screen_v4_links.json): 0-807-1 grip passes (pad and links), pure min 0.007, free min 0.058; 0-1205-0 grip passes with links (index link 24.2 N), free min 0.204, pure 0.
+
+Quasi-static grip moment from pivot_resolve3 (plan, no sim; part mass 0.135 kg, weight 1.324 N; pinch point to part CoM lever ~238 mm; CoM and pinch in the part frame from library and the 0-807-1 pad centroid):
+- Worst case (all weight carried by the grip, shelf share 0): max |moment| about part x,y,z = 0.034, 0.170, 0.296 N·m over the plan steps (norm 0.343 N·m).
+- Shelf share 1 (shelf carries the weight): max moments 0.003, 0.002, 0.005 N·m.
+- The 3.65 mm post-close offset (1.39 mm downward) on a plan that rides the shelf at -0.05 mm means the 17 N shelf force may be the hand pressing the part into the shelf rather than the grip load. This quasi-static figure excludes that push.
+- Requirement is the worst case over steps for each axis; compare axis-wise against the screen's per-axis capacities (pure-couple or free as chosen), not against the norm.
+
+## Opposed grip to release on pivot_resolve3, with plan shift (development; cause not isolated)
+
+Runs (0-807-1, --close-order opp_first, --open-extra 0.5, --variant release_no_push, --abort-mm 60, pivot_resolve3). Outputs in /home/r2r/nissan-dev-IJSMMgIh/release_shift_20261219/.
+- shift_rel (plan shift +2.93, +1.76, +1.39 mm = negative of measured post-close part offset): grip passes (thumb 19.6 N, middle 17.2 N); path completes (81 steps) and reaches release; place_eval: settled D01, inside false, no_overhang false, stable true, partner_free_width 0.88 mm (need 29.9, fails), orientation 15.5 deg, mouth_setback -16.5 mm. Shelf D_shelf1 force is under 1 N to step 26, then 5 N or more from step 27 (t 0.35), peaking 55 N near release. Cheek D_cheek0_1 and divider D_divider_D01 loads appear late (steps 48 to 80).
+- shift_up1 (plus 1 mm z more: +2.93, +1.76, +2.39 mm): same grip and path; shelf above 5 N still from step 27, peak 52 N. place_eval: inside true, no_overhang true, stable true, setback 29.7 mm, orientation 19.1 deg, partner_free_width 0.61 mm (fails).
+- Part-to-original-plan error (part minus the unshifted plan): about 4 mm at step 0 and 8 to 24 mm mid-path (shift_rel); about 3 mm at step 0 and 7 to 22 mm mid-path (shift_up1). The shift did not bring the part onto the designed trajectory.
+- Abort: the origin-error abort (20 mm, err against the commanded pose) was widened to 60 mm here. It was not reached in either run (max 26 mm against the shifted commanded pose).
+- Sign note: the first step error against the shifted commanded pose was 6.9 mm, above the unshifted 3.65 mm, because the part does not follow the hand shift while on the shelf. This suggests the post-close offset is not a rigid part-in-hand offset that a plan shift can cancel.
+- Code: hand_pinch_trial gained --plan-shift-mm, --abort-mm (default 20, unchanged), part_rack_by_geom (additive keys). The shift is stored in `path`.
+
+## Repeatability, shelf-load diagnosis, and tip-up primitive (development; cause not isolated)
+
+Repeat of the raised plan (shift +2.93, +1.76, +2.39 mm; release_no_push; opp_first; open-extra 0.5), outputs in /home/r2r/nissan-dev-IJSMMgIh/repeat_raised_20261219/:
+- seed none (earlier run): inside true, no overhang true, stable true, setback 29.7 mm, orientation 19.1 deg, partner width 0.61 mm (needs 29.9); D_shelf1 above 5 N from step 27, peak 55 N.
+- seed 3: inside true, no overhang true, stable true, setback 75.9 mm, orientation 22.6 deg, partner width 4.83 mm; D_shelf1 above 5 N from step 28, peak 55 N.
+- seed 4: inside true, no overhang true, stable true, setback 2.2 mm, orientation 15.0 deg, partner width 0.14 mm; D_shelf1 above 5 N from step 29, peak 25 N.
+- All three fail partner clearance; setback and orientation spread widely across seeds.
+
+Shelf-load diagnosis (from the logs, no run): the part rotation relative to the plan grows from 1.3 deg at step 28 to 17.5 deg at step 52 (mostly about the part x axis: -16.8 deg at step 52), then unwinds to 6.7 deg at the end. D_shelf1 load rises from 9 N (step 28) to 55 N as the rotation lag increases. This matches the hypothesis that the commanded hand motion pushes the part through the shelf contact where the grip cannot give the part rotation. Hinge torque is not logged, so this is a rotation-lag reading, not a torque measurement.
+
+Tip-up primitive (development), on the raised release:
+- The index-pad target is planned from the nominal upright release-map pose and mesh only: the upper quarter (in z) of the -Y face (2115 vertices), target y = ymin - pad radius - 1.5 mm = -81.0 mm bench.
+- The slot's -Y bound is -67.5 mm (rack cheek). The target is outside the cheek wall, so the approach drives the hand into the rack (hand-rack force 119 N, 3 contacts). The part sits about 0.4-0.6 mm from its partner on that side, leaving no room for a fingertip. No index pad was ever in contact (index 0 N at every step). The planned tip-up therefore cannot be carried out from the -Y side as specified; it needs a different approach direction (for example from above through the mouth) or a different side. Not run.
+- Code: --tipup-mm (0 = off, default), --tipup-step-mm (2), --tipup-cap-N (10). Approach diagnostics are logged under tipup.approach.
+
+## Lag feedforward and top-drag tip-up (development; cause not isolated)
+
+Track A, lag feedforward: the table validation/insert_tail_study/lag_ff_seed_none_20261219.json holds the per-step part-vs-plan rotation from the seed-none raised run (peak 17.5 deg). The commanded orientation was R_plan * Exp(-rel_k). Outputs in /home/r2r/nissan-dev-IJSMMgIh/lagff_20261219/. Baseline (no feedforward) on the same plan, from repeat_raised_20261219:
+- seed 3, baseline: inside true, setback 75.9 mm, orientation 22.6 deg, partner 4.83 mm, peak shelf 55.4 N.
+- seed 3, feedforward: inside false, setback -19.0 mm, orientation 16.7 deg, partner 0.11 mm, peak shelf 62.7 N.
+- seed 4, baseline: inside true, setback 2.2 mm, orientation 15.0 deg, partner 0.14 mm, peak shelf 25.0 N.
+- seed 4, feedforward: inside true, setback 90.5 mm, orientation 23.4 deg, partner 6.5 mm, peak shelf 51.2 N.
+- Seed none (calibration) was not re-run with the feedforward. The feedforward as implemented does not reduce the shelf peak on seeds 3 and 4. Its sign was not checked.
+
+Track B, top-drag tip-up (seed none, raised release): the index pad target from the nominal top face near the -Y wall was (141.2, -53.0, 38.2) mm bench, 319 top vertices. Descent in 0.5 mm steps (6 mm total) gave no index contact of 2 N or more, so no press or drag ran. The release then gave inside true, stable, setback 43.9 mm, orientation 17.4 deg, partner 0.37 mm. Not diagnosed further (the lean may move the top face; no approach contact log in top mode).
+
+Code: --lag-ff-json, --tipup-mode {side,top}, --tipup-press-cap-N. Defaults unchanged.
+
+## Validity, lean localisation, free settle, release-map perturbation (development; cause not isolated)
+
+Labels: the plan shift (+2.93, +1.76, +2.39 mm and +1.39 mm variants) and the lag-feedforward table (lag_ff_seed_none_20261219.json) are constants calibrated from truth on one seed; they support no claim. The lag feedforward test was not valid (sign unchecked, calibration seed not run), and is not repaired here. The top-drag run was a targeting miss, not a result. The c80 depth sweep is dropped from this round.
+
+0a. NaN warning, invalid run. MUJOCO_LOG.TXT line 2560 (03:19:07, time 14.6 s) is the first tip-up attempt (tipup25_raised, written 03:19:08). Its tip-up target was NaN, because the upper-edge selection was empty (target [nan, -81.0, nan]). The NaN reached the wrist command. In the bench model actuators 7 to 12 are the unnamed wrist axes (actuators 0 to 6 are the finger joints in the bench order), so actuator 7 is a wrist command. That run is INVALID and is not used anywhere. Fix: fixture() now raises on any non-finite wrist or finger command (aborts, does not clamp). MUJOCO_LOG.TXT is not committed.
+
+0b. Seed none, raised release, 29.7 / 19.1 / 0.61 vs 43.9 / 17.4 / 0.37. The plain release was rerun with the current code (determinism_20261219/plain_repeat): it reproduces 29.71 / 19.12 / 0.61 exactly, so the release is deterministic. The difference is the top-drag approach, which moved the part 13.8 mm in x (origin 256.1 to 269.8 mm bench) and changed roll before the place_eval window. Single-run comparisons across tip-up modes are not evidence about the release.
+
+1. Lean localisation (logged phases, bench frame). The release_no_push logs contain only path_end (last path step, before opening) and final (after settle). The after-open and after-retract phases are not logged; they were not added this round.
+- seed none: path_end roll 5.3, pitch 4.0, yaw -1.5, origin (190.3, -12.3, -62.7) mm, angle to planned rest 6.7 deg. final roll 2.7, origin (256.1, -12.6, -60.0), setback 29.7, place_eval orientation 19.1 deg.
+- seed 3: path_end roll 5.8, origin (191.0, -11.8, -62.5), angle to planned rest 7.2 deg. final roll 6.8, origin (302.9, -12.9, -61.8), setback 75.9, orientation 22.6.
+- seed 4: path_end roll 3.1, origin (209.5, -14.6, -59.2), angle to planned rest 5.2 deg. final roll -2.8, origin (227.2, -13.1, -57.9), setback 2.2, orientation 15.0.
+- KEY: place_eval orientation is measured against the absolute roll-90 NOMINAL_QUAT. The planned -20 rest itself is 15.6 deg from NOMINAL_QUAT (the release-map quaternion is (0.6047, 0.7964, 0.0061, -0.0059)). The path-end poses are 19–22 deg from NOMINAL and 5–7 deg from the planned rest. So most of the 15–23 deg place_eval error is inherited from the planned rest orientation, with about 6 deg of tilt added in the sim. The lean is not created at release.
+
+2. Free settle (hand removed; freesettle_20261219/preopen_run). Pre-open poses from the three raised runs, dropped and settled for 3 s with hand contacts off:
+- seed none: inside false, setback -36.8, orientation 21.5, partner 1.36 mm, stable. Settles leaning.
+- seed 3: setback -36.2, orientation 22.0, partner 0.33 mm, stable. Settles leaning.
+- seed 4: setback -17.5, orientation 19.5, partner 6.28 mm, stable. Settles leaning.
+- So the pre-open pose is outside the both-pads basin: the lean is set before the opening step, not by the opening or the retract. The tilt built up along the path (about +5 deg roll) is the cause to check.
+
+3. Release-map perturbation map (freesettle_20261219/map_run), dropped from the planned -20 rest pose (hand removed; world quat and bench origin from release_map_rest_poses.json):
+- base (planned rest): setback -19.3 (outside by design: the -20 rest; the finish push moves it in), orientation 15.7, partner 30.65 (passes).
+- roll (deg): -8: partner 37.9, orient 11.3; -4: 35.6, 13.1; -2: 33.2, 14.4; -1: 31.9, 15.0; +1: 29.8 (fails), 16.1; +2: 28.8, 16.6; +4: 27.0, 17.8; +8: 2.2, 40.5.
+- y (mm): -4: 34.1; -2: 32.4; -1: 31.5; +1: 29.8 (fails); +2: 28.9; +4: 27.2.
+- depth (mm, x): setback moves 1:1 (-23.3 to -15.3), partner and orientation unchanged.
+- Tolerance region with partner >= 29.9 mm at the planned depth: roll from about -8 deg to +0.9 deg, y from -4 mm to +0.9 mm. Depth does not change partner clearance.
+- Pre-open roll of about +5 deg is outside this region, consistent with the free-settle leaning.
+- Orientation and partner pull in opposite directions in roll: the roll that makes partner clear (negative) moves orientation toward NOMINAL, while the planned rest keeps orientation about 15.7 deg.
+
+Correction to item 3 above (the tolerance statement is withdrawn). The perturbed drop starts overlapped the rack (start_min_part_rack_dist_mm from -0.9 to -7.7 mm for roll +1..+8 and y -1..-4 mm). The first map therefore mixed overlap artifacts into its results. free_settle.py now lifts any overlapping or touching start in z by the overlap plus 0.6 mm and records start_lift_mm. The lift did not clear all overlaps: after lifting, roll +1..+8 and y -1..-4 mm still read negative distances (map_run3). Only these cases have clean starts (no contact, or touching at 0): base, roll -8, -4, -2, -1 (clean after lift), depth variants (base), y +1, +2, +4 (clean after lift). On those clean starts: partner stays at or above 29.9 mm for the base and roll -1 to -8 (30.7 to 37.4 mm), and falls below for y +1 (29.8), +2 (28.9) and +4 (27.2). Depth changes setback only. The roll and negative-y cases with overlap remain unresolved and are not used for a tolerance claim. Map run: freesettle_20261219/map_run3.
+
+Map run 4 (freesettle_20261219/map_run4, supersedes map_run3). free_settle.py sets a local 1 mm contact margin (gap 0) on the part and rack geoms so the start gap is measured; this slightly changes the settle (base partner 30.42 vs 30.73 mm in map_run3). Starts still overlapping after the z lift (roll +1..+8, y -1..-4 mm; start_min_part_rack_dist_mm negative) are NOT usable for tolerance claims: a z lift does not clear side-wall overlaps. Clean starts only (start gap >= 0 after lift): base 30.42 mm partner, roll -8 37.8, -4 34.1, -2 32.9, -1 31.7 (all pass); y +1 29.5 (fails), +2 28.7, +4 26.9 (fail). Depth changes setback only. On clean starts the both-pads partner (>= 29.9 mm) holds at the planned pose and for negative roll; it fails at y >= +1 mm. Positive roll and negative y cannot be read from this map.
+
+## Negative-roll target map, phase logging (design from the release map; development seeds; cause not isolated)
+
+Orientation error is report-only (right_orientation is a human-review item). The binding criteria are partner_free_width >= 29.9 mm, plus inside, no overhang and stable. The 15-23 deg orientation figures above are information only.
+
+Phase logging (permanent, read-only): release_open now logs ori 'after_open' and 'after_retract'. Plain seed-none release (phaselog_20261219/plain_phase) reproduces 29.71 / 19.12 / 0.61. Roll and origin: path_end 5.26 deg, (190.3, -12.3, -62.7) mm; after_open 5.34 deg, (191.3, -12.1, -62.0) mm (the part does not move at opening); after_retract 2.68 deg, (256.1, -12.6, -59.98) mm (the retract carries the part 65 mm in x and drops roll 2.6 deg); final 2.70 deg.
+
+Target map (freesettle_20261219/target_map5, hand removed, 3 s settle, every start resolved by the contact-normal resolver, which moved each start 2.5 to 3.5 mm in z to a 0.2 mm gap; logged per case):
+- roll -4: y -2: 28.0 (fail); y -1: 31.2; y 0: 34.2; y +1: 34.5; y +2: 33.7.
+- roll -6: y -2: 31.3; y -1: 36.6; y 0: 35.7; y +1: 35.3; y +2: 34.0.
+- Depth -5, 0, +5 mm changes setback only (-24.4 to -14.4 mm) and does not change partner width.
+- Partner >= 29.9 mm: roll -4 at y -1 to +2; roll -6 at y -2 to +2.
+- Partner >= 31.9 mm (2 mm margin): roll -6 at y -1 to +2; roll -4 at y 0 to +2. Roll -6 is the wider target (partner 33.9 to 36.6 mm at y -1 to +2).
+- Orientation (info only): roll -4 gives 12.5 to 13.3 deg; roll -6 gives 10.9 to 12.5 deg.
+- All cases stable, setback negative (outside the mouth by design of the -20 rest; the finish push moves it in).
+
+Not done this round: 2b (re-solve the pivot path to end at a negative-roll target; tail_slide_path's --roll-end-deg applies only to the hover path, so a pivot end-orientation parameter is needed); 2c (path end roll is +5.3 deg at path end in seed none, +5.8 seed 3, +3.1 seed 4, relative to the planned rest; an end aimed at -10 deg needs 2b); 2d (seeds none, 3, 4 with the new target need 2b).
+
+## Retract diagnosis: the part slides when released, not during the retract (development; cause not isolated)
+
+Flags added (default off): --clean-retract (back the hand off along the mean pad direction from the planned path-end centre by --retreat-mm 18, then withdraw; logs retract_disp_mm), --open-hold-s (probe: hold the open hand still and log the part origin).
+
+- Clean retract, seed none (cleanretract_20261219/clean_seed_none): path_end roll 5.26 deg, (190.3, -12.3, -62.7) mm; after_open roll 5.34, (191.3, -12.1, -62.0); after_retract roll 3.74, (284.6, -12.6, -60.4); final roll 3.76, (284.6, -12.5, -60.4). place_eval: inside true, stable true, setback 58.0 mm, orientation 20.0 (info), partner 1.17 mm. The withdraw itself moved the part 0.01 mm; the part moved +93 mm in x during the backoff.
+- Open-hold probe, hand held still and open for 2 s (cleanretract_20261219/hold_probe): origin shift from after_open is 0.2 mm at 0.25 s, 107.3 mm at 0.75 s, then constant to 1.75 s (y and z move under 1 mm). The part slides +107 mm in x within about 0.5 s of opening, with no hand motion.
+- Conclusion: the +x displacement occurs at release (slide after the grip opens), not in the retract. The retract premise was not supported. The clean backoff does not prevent the slide. The setback is set by the slide at release, so the release sequence (grip opening and where the part comes to rest) is the place to look.
+- Not done: the pivot end-orientation parameter (tail_slide_path --pivot-roll-end-deg), the aimed re-solves at -6 and -10 deg, and seeds 3 and 4 with the best aim.
+
+## Slide question and pivot end-roll aim (development; cause not isolated)
+
+Model answer (from the model, no run): the destination shelves are flat boxes (target_row1_shelf and the other target rows, destination.xml line 35 onward, quat 1 0 0 0). There is no slope, so the post-release slide is not a slope-driven flow. The part is not at equilibrium while gripped and comes to rest after release (about +100 mm in x within about 0.5 s of opening, with roll and y nearly unchanged over the slide: the open-hold probe shows y +0.8 mm and z -0.9 mm). Roll change during the slide is not separately logged in that probe.
+
+Flag: tail_slide_path.py --pivot-roll-end-deg (default 0). With the default, the output of the seed-none candidate path matches pivot_resolve3.json (candidate trajectories identical; only the gates record differs, because the resolve settings were added after pivot_resolve3 was made).
+
+Re-solves (--pivot --resolve-clearance 3, rollend_20261219/):
+- aim -6 deg (aim_m6.json): stopped at step 80 of 81 (path_complete false); min hand-rack closed 4.55 mm, below the 5 mm gate; trailing end reached -20.0 mm; solved origin z is +3.2 mm from the sim rest.
+- aim -10 deg (aim_m10.json): stopped at step 78 (path_complete false); trailing end reached -22.2 mm; z +4.9 mm from the sim rest.
+- The aimed end orientation is not reached by the path before the kinematic stop, so a complete aimed path does not exist under the current gates.
+
+Partial releases on seed none (--allow-partial; not scored, because place_eval is not computed for an incomplete path): aim -6 path_end roll 5.13 deg, y -12.18 mm, final roll 6.78, y -11.58; aim -10 path_end roll 5.46, y -11.74, final roll 2.04, y -13.68. Baseline (pivot_resolve3) path_end roll 5.26, y -12.29. The aim barely changes the roll at the last executed step.
+
+Not done: place_eval for the aims, seeds 3 and 4. A complete aimed path needs a solver change (the hand gate and the final steps), not a flag change.
+
+## 0-807-1 path work stopped (development: specific to this grip; not a limitation of part1/D01)
+
+0-807-1 hinge grip cannot set part roll: development, specific to this grip; not a limitation of part1/D01. The aimed end (-6 and -10 deg roll offsets through tail_slide_path --pivot-roll-end-deg) barely changes the roll reached (about +5 deg whatever is commanded; path-end roll 5.1 to 5.5 deg). The shelf and lip contacts, not the hinge grip, set the part roll. The map needs about -6 deg (y -1 to +2) for margin, so this grip delivers a 9 to 13 deg gap that no path tweak closes. Path work on 0-807-1 is stopped.
+
+Three-pad family (thumb opposing both index and middle): not implemented in this round. The existing generator trimstack/grasp_pinch.py (tail_bank, _inverse, search) closes one opposing digit (digit in (0, 1)). A three-pad family needs a new inverse solve with all three pads loaded, a kinematic screen, grip_capacity with link contacts, and the lip-axis roll check, none of which exist yet.
+
+## Three-pad tail family (thumb opposing index and middle): generator and kinematic screen (development; cause not isolated)
+
+Code (commit 2fd4d2a8): trimstack/grasp_pinch.py gained three_pad_targets, three_pad_cost, solve_three_pad (generic least-squares inverse over box limits), _inverse3 (bench wrapper) and tail3_bank (three-pad bank, ids '<pid>-tail3-...'). The existing tail_bank, _inverse and search are unchanged (diff: no existing line removed). Unit tests trimstack/test_grasp_pinch_tri.py (4 tests: targets, cost and assignment, recovery of reachable synthetic targets within 1 mm, residual reported for unreachable targets): all pass. tools/insert_study/tail_pinch_check.py --family tri (default pair family unchanged; the family key is recorded only for tri).
+
+Counts (part1 tail, D01, -90 rest, kinematic only):
+- Run 1 (--seeds 8 --sections 2, spreads 6 and 10 mm): 32 inverse solves -> 3 candidates past the open-hand approach screen (13 open-contact and 16 blocked-approach rejects) -> 0 past the planner wrist IK.
+- Run 2 (--seeds 8 --sections 6, spreads 6 and 10 mm): 96 inverse solves -> 4 candidates past the approach screen (25 open-contact and 67 blocked-approach rejects) -> 0 past the planner wrist IK.
+- Target of 30 to 60 candidates not met: the approach screen passes about 4% of solves. The limiting stage is the approach (blocked), then the planner wrist IK (none reachable).
+- Not done: the rack clearance along pivot_resolve3 (no candidate reached it), the grip capacity and the roll check.
+
+Notes from review (not yet acted on): the index is fixed at +x and the middle at -x (either assignment could be tried); the middle target can fall past the tail end at deeper sections; the solver residual is not recorded per candidate.
+
+## Three-pad tail family, widened search (development; cause not isolated)
+
+Byte-for-byte check: the pair-family bank re-run (3 seeds x 2 sections) from commit 10e6a9a9 and the current code gives identical output files (bank 1 each, 102592 evals each). PASS (small bank).
+
+Widened search, corrected run (tri_wide_screen_v3: 288 inverse solves = 6 sections x 8 seeds x 3 spreads 6/10/14 mm x 2 digit assignments; 15 hand-motion directions: -z (from above through the mouth) and +/-y (from the open sides), each rotated about the tail axis by 0, +-10, +-20 deg; convention as grasps._screen):
+- Approach screen: 1 candidate in the bank; rejects 287 (open-contact 77, blocked-approach 168, one-sided 42).
+- Planner wrist IK at the -90 rest: 0 IK-ok. The one bank candidate (part1-tail3-0-10-index_plus_x-357) fails the IK: pos error 63.6 mm, rot error 27.7 deg, joints 0, 3, 4 and 5 pinned at their bounds.
+- Rack clearance and grip capacity: no survivors, so not run.
+- Result: 0 survivors.
+
+Superseded first run (wrong top-approach sign, found in review and corrected above): 288 solves -> 11 bank (open-contact 77, blocked 158, one-sided 42) -> 6 IK-ok -> 5 IK rejects (joint limit, joints 0 and 4 pinned, 43-45 mm). The six IK-ok candidates were from the upward (wrong-sign) approach, so they are not evidence for the three-pad family. Their grip capacity (pure couple 0 N m for all six) is recorded only as superseded.
+
+Not done: the blocked-approach breakdown by rack body and depth (the screen returns reason strings only); the reach-versus-collision split of the IK rejects (only the joint-limit classification exists).
+
+Three-pad tail regrasp at the -90 rest: kinematically unreachable in the searched space (development).
+
+Code notes: ik_diag rotation error is now taken at the final q. clip_tail_targets does not clip to the true tail extent at the current spreads (accepted limitation).
+
+## c80 direct insert: depth sweep, release at depth, free-settle (development; cause not isolated)
+
+Code: InsertPlanner.plan gained insert_depth_m (trailing-end target offset from the planned end, +x deeper), stop_m (insert stop clearance; -1 disables) and part_roll_deg (roll about the slot x axis applied to ROT_X_90). Defaults reproduce the planned c80 insert exactly (plan segment hash identical to 4bf1a308 on the default call). insert_bench: --insert-depth-mm (default 0). Reviewer pass: no blocking findings. Known, not changed: _support (COM and bottom gap) and _palm_origin still use ROT_X_90, so their report values ignore roll (affects push-variant diagnostics only).
+
+Kinematic sweep (tools/insert_study/c80_depth_sweep.py, no simulation; setback = trailing-end x in mm, planned end +6.0, observed stop -105.9; grid -105.9 + 10k up to +6.0; data validation/insert_tail_study/c80_depth/sweep_kin_c80_20261219.json):
+- Insert path IK: reached at every depth (120 insert postures) for roll 0 and roll -6.
+- Hand-to-rack minimum (binding: right_hand_middle_0/1_link vs rack body target_cart; wrist link at the planned end): 25.8 mm at -105.9; 10.6 mm at -65.9; 6.3 mm at -55.9; 5.6 mm at -45.9; about 4.1 mm at -35.9 to -5.9; 3.7 mm at +6.0 (roll 0). Roll -6: 26.3, 10.6, 6.2, 5.3, 4.3 ... 2.8 mm at +6.0.
+- Part-to-rack minimum: about 8 mm at every depth (rack body target_cart) for both rolls.
+- Robot-link to rack: nothing within 50 mm at any depth.
+- Release (fingers open) at the posture: fails at setback -45.9 and deeper (rack or self collision: target_cheek0_1 vs right_hand_middle_0_link), both rolls. The only planned-release stop so far was -105.9.
+- Deepest depth with a feasible release: -55.9 mm (roll 0 and -6).
+
+Free-settle from the release pose at -55.9 mm (hand removed, settle 3 s, planner part pose at the last insert posture; data free_settle_c80_m55_20261219.json):
+- roll 0: part settles at trailing-end x -86.9 mm, not inside, partner free width 2.0 mm, orientation error 43.4 deg.
+- roll -6: settles at -93.8 mm, not inside, partner free width 5.6 mm, orientation error 38.8 deg.
+- Predicted partner is far below the 31.9 mm gate, so no release run was made at any depth (step 4 not triggered).
+
+Development result; cause not isolated. No limitation claim. The c80 release at the planned end is blocked by the rack cheek vs the middle finger; whether a different release (opening order, lift) clears it is not tested here.
+
+## Insertion-feasibility filter over the part1 library (development; cause not isolated)
+
+Tool: tools/insert_study/insert_feasibility_filter.py (kinematic only). Each library grasp at the planned end (+6.0 mm) and -25.9 mm, roll 0 and -6, in-hand = inv(T_part_hand) (the library convention; checked: translation matches the measured c80 hold, rotation differs by 16 deg and 45 mm in y, so the nominal in-hand is approximate). Arm seed: the recorded c80 source-pick posture for all grasps. Data: validation/insert_tail_study/c80_depth/feasibility_filter_library_20261219.json. Columns per grasp: tools/insert_study/grasp_table_columns.py (trailing distance, holding moment, library max payload moment).
+
+Result (13 grasps):
+- 8 grasps reach the release stage clear at +6.0 mm and at -25.9 mm, both rolls: part1-83-28098-c80, part1-123-137929-c80, part1-123-137929-c42, part1-83-28098-c42, part1-37-8290-c80, part1-37-8290-c42, part1-123-100632-c42, part1-37-8290-c120. All 8 then fail after the release (walk posture: target_row1_shelf), which is not part of the release check.
+- 5 grasps fail in the insert stage at both depths (hand penetrates the cheek or the wrist link): part1-83-66784-c42, part1-83-66784-c80, part1-83-35696-c120, part1-83-35696-c80, part1-83-35696-c42. The truth-hold c80 run (65876aaa) does not show this, so this result depends on the in-hand convention.
+- Per-grasp columns: trailing distance 36 to 71 mm; holding moment 0.21 to 0.26 N m (weight x horizontal lever); library max payload moment 0.43 to 0.49 N m. grip_capacity not run for these 8.
+
+Free-settle from the 8 release poses (hand removed; data free_settle_clear8_20261219.json):
+- +6.0 mm, roll 0: inside, stable, partner 30.5 to 30.7 mm, orientation error about 14.7 deg.
+- +6.0 mm, roll -6: inside, stable, partner 30.5 to 31.1 mm, orientation error about 12 deg.
+- -25.9 mm: not inside (settles at -25.2 to -26.4 mm), partner 30.6 to 31.7 mm.
+- No prediction reaches the 31.9 mm gate with inside. No insert_bench release run was made.
+
+Partial-open release (c80, truth-hold convention; data partial_open_c80_*_20261219.json):
+- At -55.9 mm the release clears at open fractions 1.0 to 0.25. The free-settle prediction is unchanged, since the hand is removed in the settle and the part tips out (2.0 and 5.6 mm).
+- At -45.9 and -35.9 mm the release clears at open fraction 0.5 and below, but the retract along the slot axis collides (middle finger vs target_cheek0_1), even at open fraction 0.
+
+Not done: the right-hand fingertip push from the release pose to +6.0 mm. The planner's push variant ties the push target to the insert depth, so it cannot yet push to +6 from -55.9 mm; this needs a planner change, not made in this round.
+
+Development result; cause not isolated. No limitation claim.
+
+## Post-release retract, convention check, and real-hand bench (development; cause not isolated)
+
+Convention (step 1): the library frame is documented as the wrist (right_wrist_yaw_link) with T_world_hand = T_world_part @ T_part_hand (trimstack/grasps.py:691), and grasp_bench uses the same relation. So T_wrist_part = inv(T_part_hand) is the documented convention. The 16 deg / 45 mm gap to the recorded c80 hold is therefore a physical difference between the library nominal and the recorded hold, not a convention error. No change to the feasibility table.
+
+Post-release retract (tools/insert_study/post_release_retract.py; planner option walk_back_m adds a 'clear rack' stage: back out along -x with fingers open, then the walk drop):
+- The 8 release-clear grasps at +6.0 mm: walk_back 0.10 to 0.20 m does not clear the walk posture for most. The retract then fails on part-rack penetration of the in-hand part (raise stage, source-cart side, pre-existing global check) or on wrist IK. Exception: part1-123-100632-c42 at roll 0 passes at 0.10, 0.15 and 0.20 m.
+- c80 with the recorded hold at -55.9 mm (roll -6 and 0): passes at 0.10 and 0.15 m; 0.20 m fails the clear-rack wrist IK at roll 0.
+- Planner option in_hand_pose_clear (default False): checks the in-hand part at its in-hand pose instead of the stale part pieces. Off by default; the stale check was the path to the raise-stage penetration report (-8.5 mm). Not changed by default.
+
+Real-hand bench (c80, insert mode, no place unless stated; data under validation not committed):
+- Default insert (squeeze 0, pitch raise): the part leaves the mouth, final trailing end -714 mm (no placement).
+- --place --dy 0 --squeeze 0.3 --raise-order slerp (the settings of the earlier -105.9 mm run): reproduces the stop at -107.8 mm (the stop is the hand-to-rack clearance stop, PUSH_STOP_M).
+- Full depth needs the stop disabled. With squeeze 0.3 and slerp the planner fails kinematically at -61.9 mm (wrist IK or discontinuous insert track), with or without roll -6 and walk back. With the default settings the full-depth plan is reachable but the sim run loses the part (-714 mm).
+- So a full-depth real-hand release is not yet reachable with a plan that is both kinematically valid and the one the sim has run. No seed run was made (insert_bench has no seed option).
+- Base-offset tolerance sweep: not run in this round.
+
+Development result; cause not isolated. No limitation claim.
+
+## Measured holds from the engine pick (development; cause not isolated)
+
+Method: engine pick with the candidate forced (dev_diagnostic amendment-3, slot S15, seed 0, stock), in a scratch run store (TRIM_RUNS), not the archive. The forced path was checked on c80 first: the c80 control reaches a hold (final touch, clear and held) and its T_wrist_part equals the recorded hold (identical drift: 16.5 deg, 50.7 mm from the library nominal, outside the 3 deg / 5 mm window). Measurement: tools/insert_study/measure_hold.py. Data: validation/insert_tail_study/c80_depth/measured_hold_c80_*_20261219.json.
+
+Other grasps, forced pick (one attempt each, same seed):
+- part1-123-100632-c42: stops at early contact during approach (no hold).
+- part1-37-8290-c120: stops at opposed finger load lost (no hold).
+- part1-83-28098-c80 and part1-123-137929-c42: stop at no feasible grasp at this dock (no hold).
+So no measured hold exists for any clear grasp except c80. Steps 2 to 4 for these grasps could not start from a measured hold.
+
+Consequence for c80: the release analysis already used the recorded hold (release collides from -45.9 mm inward), so the measured c80 hold gives the same result. The insert_bench real-hand run at full depth is not yet valid (see the earlier section).
+
+Open issues (not fixed): the default-raise part loss (trailing end -714 mm in the bench insert mode; cause not isolated). --replan (make_rest) does not forward roll, back-out, stop, depth or open-fraction options (fix not made; it touches the closed-loop path and was not tested).
+
+Development result; cause not isolated. No limitation claim.
+
+## c80 settings, clearance audit, partial open with reversed retract, base offset (development; cause not isolated)
+
+Correction: the earlier "squeeze 0.3 with slerp fails at -61.9 mm" was a unit error in a quick check (insert_depth_m is in metres; -61.9 was passed as metres). With the right units (setting_grid.json, validation c80_depth/setting_grid_c80_20261219.json), squeeze 0.3 with slerp plans the -55.9 mm release with stop disabled, as do squeeze 0 with slerp and squeeze 0.3 with pitch. The kinematic depth sweep used squeeze 0, pitch raise, stop disabled, insert without place: that is why its insert IK reached every depth.
+
+Bench cells (insert mode, no place, stop disabled, full depth -55.9 mm, roll 0; bench_setting_cells_c80_20261219.json):
+- squeeze 0.3, pitch: part lost (trailing end -2731 mm).
+- squeeze 0, slerp: part lost (-694 mm).
+- squeeze 0, pitch (default): part lost (-714 mm).
+- squeeze 0.3, slerp: part kept, trailing end -59.9 mm, not inside (partner 19 mm).
+So the default-raise loss is not only the raise order; the squeeze matters. Cause not isolated.
+
+Clearance audit (clearance_audit.json): the insert check includes the cheek bodies. The rack geoms are all geoms of RACK_BODIES (target_cart, source_cart), and the cheek target_cheek0_1 is in target_cart. The closed-finger insert minimum is right_hand_middle_0_link vs target_cheek0_1 at 4 to 6 mm (sweep's "target_cart"). With fingers open, the same posture penetrates target_cheek0_1 by 0.1 to 0.8 mm: that is the release collision. The planner's retract is a straight line along -x with the fingers opened (not the insert track reversed); its minima are right_hand_middle_1_link vs target_row1_shelf.
+
+Option added: retract_reverse (planner and insert_bench --retract-reverse): the release retract retraces the insert track with the fingers held at the release posture. It is not defined with place (raises ValueError). Default plan unchanged (plan hash identical).
+
+Partial open with the reversed retract (c80, recorded hold, roll 0; partial_open_reverse_c80_20261219.json): open fraction 0.5 plans at -35.9, -25.9, -15.9, -5.9 and +6.0 mm; 0.25 fails (hand-part penetration -1.4 mm in the retract); 1.0 fails at the release (cheek). The plan check does not include a retract IK check for the reversed track (it reuses the insert postures).
+
+Free-settle from the 0.5 release poses (free_settle_c80_open05_reverse_20261219.json): inside and stable only at +6.0 mm (trailing end 6.7 mm, partner 30.7 mm, orientation error 14.7 deg). At -35.9 to -5.9 mm the part settles outside the mouth (-36.1 to -5.2 mm) with partner 30.5 mm but not inside.
+
+Bench check of the planned end with open 0.5 and the reversed retract: squeeze 0 pitch: part lost (-714 mm, before the release). squeeze 0.3 slerp: planner rejects (hand penetrates the released part by 0.43 mm in the retract). So no real-hand release at the planned end is run yet.
+
+Base-offset sweep (kinematic, measured/recorded hold, default settings, stop disabled, base_offset_c80_measured_*_20261219.json): ey window for insert IK with min hand-rack (including cheeks) 2.7 to 6.4 mm:
+- +6.0 mm: ey -0.05 to +0.05 m (roll 0 and -6, yaws -5, 0, +5; roll -6 at yaw +5 spans -0.05 to +0.025).
+- -55.9 mm: ey -0.025 to +0.075 m (roll 0 and -6; yaw +5 at roll -6 spans -0.05 to +0.05).
+The |ey| <= 0.03 m docking aim is inside the window at both depths. The first-approach median ey -0.12 m is outside at all yaws tested, so the arm does not absorb it with these settings. Yaw -5, 0, +5 changes the window by under 0.025 m.
+
+Development result; cause not isolated. No limitation claim.
+
+Post-release hand nudge (retract_nudge_m, option; c80 recorded hold, roll 0, stop disabled; nudge_check_c80_20261219.json): the nudge moves the hand along a direction taken from the planner's own hand-part closest pair at the release posture, then the reversed track is solved by IK. At squeeze 0.3 slerp, open 0.5, +6.0 mm the 0 mm retract fails (hand-part penetration -0.43 mm) and nudges of 3, 4 and 5 mm fail in the nudge stage (-0.84, -1.63, -2.60 mm). Reversing the nudge sign (-3, -5 mm) also fails (-3.05 mm; collision at -5 mm). The 3 to 5 mm nudge along the plan's closest-pair direction does not clear the released-part penetration in either sign. Squeeze 0 pitch at +6.0 mm with a 3 mm nudge plans, but that cell loses the part in the sim (-714 mm), so it is not the hold cell. Development result; the direction rule needs rework before step 3. No limitation claim.
+
+Insert-only sim (coordinator step 1): the planner has no insert-only mode without a release; the planned end at +6.0 mm with open 0.5 does not plan (above), so an insert-only run at +6.0 mm cannot be produced with the present planner. Not run.
+
+Nudge v2 (after review: sign normalised by the signed distance, hand moved to the release posture before the query, reversed track offset by the nudge, nudge must be >= 0; nudge_check_v2_c80_20261219.json): still fails. +6.0 mm: 0 mm retract -0.43 mm; 3 mm nudge -0.78 mm; 5 mm nudge -2.43 mm. -35.9 mm: 0 mm -0.38 mm; 3 mm -0.73 mm; 5 mm -2.37 mm. The nearest-pair direction does not open the hand from the part, so step 2 is not closed. Default plan hash identical. Development result; no limitation claim.
+
+Retreat-direction sweep (kinematic, c80 recorded hold, squeeze 0.3 slerp, open 0.5, +6.0 mm, reversed retract; retreat_sweep_planned_c80_20261219.json). Hand move 1, 2, 3, 5 mm, then the reversed retract. Minimum over the whole retract (nudge and retract stages), raw:
+- none: hand-part -0.43 mm, hand-rack 3.1 mm.
+- Best hand-part: +z 1 mm (-0.21 mm, rack 3.1); -x+y 1 mm (-0.21, rack 2.4); -x 2 mm (-0.31, rack 3.1). All negative.
+- Every direction stays negative on hand-part at every distance (worst -5.3 mm at -y 5 mm); hand-rack falls to 0.1 mm for +y 3 mm and 1.0 mm for z+y 3 mm.
+- 5 mm in +y, z+y, -x+y fails in the release (cheek).
+No direction clears both hand-part and hand-rack at >= 0.5 mm, so the max-clearance rule has no winner.
+
+Settled-pose check (free-settle predicted settled pose for the +6.0 mm case, bench to world by slot_centre_m; retreat_sweep_settled_c80_20261219.json): the settled part overlaps the open hand by 12.3 mm (hand-part -12.31 mm), and 1 to 5 mm of any direction changes it by under 0.4 mm. Part-rack minimum 2.0 mm. The settled pose does not clear under any retreat tested. Recorded as a finding; the default gate is unchanged. (An earlier settled sweep used bench coordinates without the slot-centre offset and read 50 mm, which was a frame error; superseded.)
+
+Development run (not a pass claim): insert_bench --mode insert, squeeze 0.3, slerp, open 0.5, stop disabled, reversed retract, +z 1 mm retreat, plan-check override hand_part_override_mm 0.5 (logged: nudge -0.21 mm, retract -0.21 mm), seed 0 (recorded hold). Label "development; plan-check override 0.5 mm". place_eval: inside true, no_overhang true, stable true, partner_free_width 42.28 mm (gate >= 29.9), mouth setback 10.1 mm, orientation error 8.65 deg, settled in D01, placed true. The JSON carries no separate part-displacement-at-retract value (not measured in this run); part_rack_ticks 6827 and part_robot_ticks 7423 are contact-tick counts over the run. run_plancheck_override05_c80_20261219.json. This measures whether the 0.2 mm graze matters in the sim; it is a development result, not a pass claim.
+
+Seeds: insert_bench now takes --seed N, which must equal the config seed of --hold-run (checked; default is the seed-0 recorded hold). The engine seed selects the pick, so a seed other than 0 needs a forced engine pick with that seed first (measured-hold runs did this for seed 0 only). The bench itself has no other randomness.
+
+Part trace after the open (c80, seed 0 recorded hold, development; part_trace_repA_c80_20261219.json, part_trace_and_holds_c80_20261219.json). Setting as the 02118a4f development run: squeeze 0.3 slerp, open 0.5, +6.0 mm, reversed retract with +z 1 mm nudge, plan-check override 0.5 mm (logged -0.21 mm on nudge and retract).
+- Determinism: a second identical run (seed 0) matches the first on every place_eval field (placed, inside, no_overhang, stable, partner 42.28 mm, mouth setback 10.1 mm, orientation 8.65 deg), the tick counts and the override log.
+- Motion of the truth part pose (10 ms samples): the release stage (open command, 5.95 to 6.55 s) moves the part about 8.1 mm (z drop about 5.7 mm and -y about 5.7 mm) with part-hand contact in 98% of ticks; the nudge (6.55 to 7.30 s) moves it 0.6 mm (contact 100%); the retract (7.30 to 10.00 s) moves it 1.2 mm (contact 6%); the walk and settle after that move it 0.06 mm. Total displacement from release to retract end is 8.7 mm.
+- Interpretation: the part reaches its final pose during the open, while the fingers are still on it. It is not pushed out by the retract (1.2 mm). Whether the open itself drops and slides it or the fingers drag it cannot be separated from this trace alone; the contact normals were not logged. Development observation, not a mechanism claim.
+- Part-hand contact intervals: 5.95 to 6.39 s, then 6.45 to 7.40 s (through the nudge into the retract start), then short contacts to 7.69 s.
+
+Same configuration with the four other holds (forced engine picks, seeds 1 to 4; all reach the same grip-and-clearance stop as the seed-0 control; holds in holds_c80_20261219/hold_c80_s*). Bench release, same settings and override: all four are REJECTED by the plan check (the override is not raised):
+- seed 1: nudge stage hand-part -0.79 mm
+- seed 2: nudge stage hand-part -1.95 mm
+- seed 3: nudge stage hand-part -1.96 mm
+- seed 4: nudge stage hand-part -2.07 mm
+These are the first failing stage's values; the retract may be lower. No place_eval exists for these, since the plan is not run. So the seed-0 pass is hold-specific in this replication; n=1 for the placement claim.
+
+Proposed criterion for post-release hand-part contact (not adopted; for owner decision). Motivation: the planner gate compares the hand with the part at the planned release pose, but the part moves 8 mm during the open, so the static check at the planned pose is not the physical state. Options, with physical justification:
+(a) Evaluate the retract against the predicted settled pose from the free-settle model (state from the planned release pose, never truth), not the planned pose.
+(b) Replace the fixed 0.5 mm with a soft-contact tolerance: MuJoCo contacts allow a small penetration proportional to the contact force (solref); accept a hand-part penetration only within the depth the contact reaches at the finger force the plan commands, which needs the contact force logged first (not measured here).
+(c) Require the kinematic part displacement during the retract, from the predicted pose, to stay under about 1 mm (the seed-0 retract moved the part 1.2 mm with 6% contact).
+Evidence against a fixed 0.5 mm alone: the four other holds overlap 0.8 to 2.1 mm at the nudge, so a 0.5 mm limit rejects them; a grazing-only story does not hold across holds. Status: proposal only; the force data for (b) must be collected before any of this is adopted. No limitation claim.
+
+Part-trace note (after review): the committed trace was regenerated with the corrected helper (free-settle stage label; retract end is the tick before the walk posture, so 10.000 s). place_eval unchanged on the third seed-0 run. The limp release mode has no release stage and is not labelled by this helper; the retract summary is empty in separate-push mode. Both are diagnostic limits, not results.
+
+Force diagnostic (c80, development DIAGNOSTIC; not a pass; force_diag_c80_20261219.json). Hand-on-part contact force per hand body from MuJoCo contact forces (10 ms samples; peak on the total over all hand bodies, and largest single-body force from the samples). Outward = -x (slot axis +x, deeper). Holds 1-4 ran with the hand-part plan check disabled through the logged override 1000 mm; the planned overlap (nudge and retract stages) is kept in the result.
+- Seed 0 (committed check 0.5 mm): retract moves the part 1.2 mm (-1.1 mm x); peak total force 8.4 N, outward pull 6.6 N; largest single finger force 10.2 N (thumb 2). place_eval as committed.
+- Hold 1: planned overlap -0.79 (nudge), -1.12 (retract); retract moves 7.0 mm (-6.5 x); outward pull 9.0 N; largest finger 12.6 N (thumb 2). place_eval: placed, inside, no_overhang, stable all true, partner 42.93 mm, setback 4.54 mm. Passes the gates with the check disabled; development DIAGNOSTIC only.
+- Hold 2: planned overlap -1.95 / -1.55; retract 13.9 mm (-13.1 x); outward 9.7 N; largest finger 15.4 N. place_eval: inside false (setback -2.19 mm), partner 40.58 mm, orientation 9.8 deg.
+- Hold 3: planned overlap -1.96 / -1.63; retract 14.7 mm (-14.2 x); outward 9.7 N; largest finger 15.2 N (index 1). inside false (setback -3.27 mm), partner 43.20 mm.
+- Hold 4: planned overlap -2.07 / -1.71; retract 15.0 mm (-14.6 x); outward 9.8 N; largest finger 15.3 N (index 1). inside false (setback -3.66 mm), partner 44.11 mm.
+Read-out against the criterion proposal (n=5, one planner setting; not adopted): the planned retract overlap ranks the retract displacement exactly (-0.21 to 1.2 mm; -1.12 to 7.0; -1.55 to 13.9; -1.63 to 14.7; -1.71 to 15.0). The peak outward force does not track the displacement: it rises from 6.6 to about 9.7 N and then stays flat while the drag keeps growing to 15 mm, so force magnitude alone does not separate holds 2-4 from hold 1. A contact-force threshold would need the per-finger force history, not its peak. A 1 mm retract-displacement limit (criterion c) would reject holds 1-4 and keep seed 0; the 0.5 mm overlap rule does the same. Both rules rest on this n=5 sample and do not establish a physical threshold. Development result; no limitation claim.
+
+Per-finger open at release (c80, development; finger_open_search_c80_20261219.json, finger_open_runs_c80_20261219.json). New planner options (default off; default plan hash identical): finger_open (thumb, middle, index open fractions) and release_order 'thumb_first', both in the non-place release. Joint order thumb 0-2, middle 3-4, index 5-6.
+- Search (kinematic; holds 0-4; thumb and index in {0.25, 0.5, 0.75, 1.0}, middle 0.5; both orders; overlap = raw minimum over nudge and retract; feasible = hand-rack at least 0.5 mm). The overlap is negative with thumb or index at 0.25 or 0.5, and turns positive only when thumb and index are both at 0.75 or 1.0. Best on all five holds: thumb 1.0, index 1.0, middle 0.5, planned overlap +3.47 (hold 0), +3.67 (hold 1), +2.79 (hold 2), +2.83 (hold 3), +2.78 (hold 4) mm; hand-rack 2.6 to 3.1 mm. Release order does not change the planned overlap: the retract check depends only on the final release posture.
+- Runs (normal check, no override, same release settings, thumb 1.0, middle 0.5, index 1.0, simultaneous): all five placed (inside, no_overhang, stable all true). Partner free width: hold 0 39.61, hold 1 34.99, hold 2 35.57, hold 3 36.56, hold 4 37.93 mm (gate at least 29.9). Setbacks 9.4 to 10.7 mm; orientation error 10.4 to 14.0 deg.
+- Retract displacement dropped from 7.0 to 15.0 mm (previous run, middle and thumb-index at 0.5) to 0.006 to 0.016 mm; retract peak contact force 1.1 to 1.2 N (previously 9.0 to 12.5 N); the open still moves the part 8.4 to 10.3 mm, as before.
+- Overtravel (secondary; kinematic plan feasibility with the per-finger release, normal check): trailing end at +10 mm (planner depth +4 mm) plans; +16 mm (planner depth +10 mm) plans; both with hand-rack 3.1 mm (planner check only). The slot back wall is at 0.827 m (inner face about 0.821 m) from the rack origin, nominal floor 0.824 m; the part is about 452 mm long, so the nominal slot has about 340 mm of room beyond the planned end. Overtravel is not limited by the slot geometry in the nominal design.
+- Not run: thumb-first release in the sim (kinematic planned overlap identical). No limitation claim.
+Limits of the per-finger option (reviewer): the option is defined for the non-place open release only (place, limp, --replan, --push replan are rejected). With the default reversed retract the release posture is kept; without --retract-reverse the default retract opens all fingers again, so a partial finger opening is not held through a straight-line retract (pre-existing for open_frac). thumb_first gives about 50 ms of overlap between the thumb and the others at N_HOLD=12; the thumb_first variant was not run in the sim.
+
+Sensitivity to the in-hand estimate and to the base (c80, development DIAGNOSTIC; planner override 1000 mm logged, so planned overlap is recorded and placement is measured even when the plan would be rejected; sensitivity_c80_v2_20261219.json). Setting: per-finger release (thumb 1.0, middle 0.5, index 1.0), reversed retract, +z 1 mm nudge. The estimate perturbation is applied to the planner's estimate only (world frame: rotation about the part origin, then translation); execution stays on the recorded truth. The base offset is executed only; the planner keeps the nominal dock.
+- Estimate perturbations, holds 0-4, 13 each (x, y, z +-3 mm; roll, pitch, yaw +-1 deg; combined 4.5 mm and 1.2 deg): 65 runs. Planner rejected 8 (roll +1 deg: walk posture (hold 0-1) or cheek collision (holds 2-4); y -3 mm: cheek collision in holds 1-2; yaw -1 deg in hold 1: walk posture). Simulated 57: placed 40, not placed 17 (16 of them fail the partner gate, partner below 29.9 mm; one with an inside failure). Planned overlap negative for the combined case in holds 2, 3, 4 (-0.70 to -0.80 mm) and in simulation the drag is small (no realised retract drag above 2.8 mm; median 0.01 mm). So the failures are not a drag failure; the partner gate is the binding gate under perturbation.
+- Base offset (executed; holds 0 and 2; ey +-0.03 m, yaw +-3 deg): 8 runs, all not placed. Setbacks -76 to -2838 mm; the part is pulled out of the mouth. This does not match the kinematic base-offset window (ey -0.05 to +0.05 m at +6.0 mm) recorded earlier: the kinematic check of the insert track is not the same as the released-part outcome. The docking requirement is therefore stricter than the kinematic window; this is a finding, not a fix.
+- Orientation error for the placements in this matrix is 10 to 14 deg (report-only; not a gate).
+- Earlier runs in sens_20261219 (h*, base_*) are INVALID: the estimate perturbation was not forwarded to the planner, and the rotations pivoted about the hold world origin. They are superseded by sens_v2_20261219 and are kept only as scratch with an INVALID note.
+- Scope: all of this is the bench (recorded hold and nominal docked base for the execution), not the integrated pipeline; the pipeline's in-hand estimate error (held-out worst 4.43 mm / 1.15 deg) and base error (window +-0.05 m) are not applied to the same runs except as the offsets above.
+- Larger n (n15_c80_per_finger_20261219.json): seeds 10-24 forced picks, per-finger release, normal check. Pick reached the hold in 14 of 15; placed 11 of 15 (Wilson 95% CI 0.48 to 0.89). Failures: seed 14 placed false (partner 29.15 mm, partner_side_clear); seed 19 and 21 hold reached, plan failed (discontinuous insert track); seed 20 pick stop "opposed finger load lost" and plan rejected (rack collision). Development result, not a pass claim.
