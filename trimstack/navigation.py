@@ -55,8 +55,7 @@ GAP_LO, GAP_HI = -.80, .30                  # pelvis lateral window (same bounds
 AISLE_HI = 0.                               # round 11: upper lateral bound for aisle fits (source rack on the right)
 CHECK_YAW_M = .10                           # round 11: start-check yaw correction threshold. A turn stops inside YAW_TOL (.05),
                                             # residuals of .05-.07 were measured (round 11k/l), so .05 looped; final tolerance is .16
-START_CORR_STEP_M, START_CORR_SPEED, START_CORR_MAX = .05, .20, 4   # dev/nav3 NAV3_START_CORR closed-loop: step cap (m), speed, max corrections
-START_CORR_MIN_M = .10                      # dev/nav3 NAV3_START_CORR: minimum requested correction walk (m)
+START_CORR_STEP_M, START_CORR_SPEED, START_CORR_MAX = .05, .28, 4   # dev/nav3 NAV3_START_CORR closed-loop: step cap (m), speed, max corrections
 CORRECT_GAIN = .6                           # round 11: start correction walk commands 60 percent of the visual error (odometry stop overshoot)
 AISLE_MIN_GROUP_M = .03                     # round 11: occupied groups narrower than this are noise at the aisle
 TOL_XY, TOL_YAW = .075, .16                 # leg success tolerances (as approach_test)
@@ -66,7 +65,8 @@ ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for t
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .20     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
-BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
+BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .04, .08
+BRAKE_HOLD_T0_S, BRAKE_HOLD_T1_S = .5, 2.0       # hold only after the coast (about 0.5 s) and before the 2.5 s settle limit
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
@@ -213,6 +213,8 @@ def _brake_hold_twist(app, yaw):
     if os.environ.get('NAV3_BRAKE_HOLD') != '1' or app.nom is not None or app.stage != 'SONIC brake and settle':
         return np.zeros(3)
     if app.t - app.last_seen > .1:               # stale visual estimate: do not act on it
+        return np.zeros(3)
+    if not (BRAKE_HOLD_T0_S <= app.t - app.halt <= BRAKE_HOLD_T1_S):   # after the coast, before the settle window ends
         return np.zeros(3)
     vx = 0.
     ex = float(app.range + app.goal[0])          # > 0: pelvis short of the goal (too far from the rack)
@@ -989,7 +991,7 @@ class Mission:
             skill.turn_in_place(item[1])
             self.act = ('turn', float(item[1]))
         elif kind == 'walk_hold':
-            skill.walk_hold(item[1], item[2])
+            skill.walk_hold(item[1], item[2], speed=item[3] if len(item) > 3 else None)
             self.act = ('walk_hold',)
         elif kind == 'aisle_fit':
             # Round 11: visual re-anchor of odometry y on the source rack front before the back-walk (sensor-only).
@@ -1173,18 +1175,18 @@ class Mission:
             # removed before the held-out test: the extended walk overshot (0.143 m moved for 0.085 m needed) and yawed
             # +0.22 rad. Short walks are not linear in the command (dead band, then overshoot); see FINDINGS.
             if os.environ.get('NAV3_START_CORR') == '1':
-                # dev/nav3 (closed loop): walk_to with a request under 0.07 m does not move the robot and longer
-                # requests overshoot (7016, 3303), so use walk_hold for a capped step toward the rack-estimated start,
-                # then re-check visually (the 'check' plan item) before the next step. Policy inputs only.
+                # dev/nav3 (closed loop): one capped step per visual check. walk_hold only walks forward, so a
+                # backward component is a body step back, and a forward or lateral component is a turn to its heading
+                # followed by a forward walk. Plan items run in order before the next 'check'. Policy inputs only.
                 vx, vy = (c * dx - sn * dy), (sn * dx + c * dy)     # body-frame offset to the start pose
                 n = float(np.hypot(vx, vy))
-                if n > 0.:
-                    step = min(START_CORR_STEP_M, n)
+                if vx < -.02:
+                    self.plan.append(('step_back_odo', float(min(START_CORR_STEP_M, -vx))))
+                elif n > .02:
                     heading = float(psi + np.arctan2(vy, vx))         # odometry-frame heading of the step
-                    self.skill.walk_hold(step, heading, speed=START_CORR_SPEED)
-                    self.act = ('walk_hold',)
-                else:
-                    self.act = None
+                    self.plan.append(('turn_fix_abs', heading))        # skipped inside .02 rad
+                    self.plan.append(('walk_hold', float(min(START_CORR_STEP_M, n)), heading, START_CORR_SPEED))
+                self.act = None
             else:
                 self.skill.walk_to(CORRECT_GAIN * (c * dx - sn * dy), CORRECT_GAIN * (sn * dx + c * dy))
                 self.act = ('walk_to',)
