@@ -664,11 +664,11 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
                  retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None,
-                 finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None):
+                 finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None, plan_base=None):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report).
     est_dt_mm / est_rot_deg: optional world (bench) perturbation of the estimated part pose (translation mm, rotvec deg),
     applied to the estimate only; execution stays on the recorded truth."""
-    planner = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+    planner = InsertPlanner(root, dest, DOCK_BASE if plan_base is None else plan_base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
@@ -772,7 +772,7 @@ def make_push(planner, cand, err_mm):
 
 
 def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, z_c=1.1232, place=False,
-              open_order='thumb_last', lean_wall=False, release_mode='open'):
+              open_order='thumb_last', lean_wall=False, release_mode='open', plan_base=None):
     """Closed-loop replan after the raise: the planner receives the encoders and the in-hand pose measured
     at that moment. The in-hand pose is the bench truth plus err_mm (stand-in for the wrist estimator)."""
     def rest(bench):
@@ -782,7 +782,7 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
         # the finger COMMAND (planned closure), not the encoders: sensed fingers sit on the part and would
         # give zero PD error, so the grip would be released
         fingers = np.asarray(cmd_fingers, float).copy()
-        P2 = InsertPlanner(root, dest, DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+        P2 = InsertPlanner(root, dest, DOCK_BASE if plan_base is None else plan_base, torso_align=np.array([-0.2, 0., 0.]),
                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
         kw = dict(squeeze=0., raise_order=raise_order, hold_fingers=fingers)
         if mode == 'insert':
@@ -843,6 +843,9 @@ def main(argv=None):
     ap.add_argument('--est-rot-deg', nargs=3, type=float, default=None, metavar=('X', 'Y', 'Z'),
                     help='DEVELOPMENT: world rotation perturbation of the planner estimate (rotvec, deg)')
     ap.add_argument('--exec-base-ey', type=float, default=None, help='DEVELOPMENT: executed dock base y offset (m); planner unchanged')
+    ap.add_argument('--plan-base-ey', type=float, default=None,
+                    help='DEVELOPMENT: dock base y the planner is given (m; default nominal). Informed-planner runs.')
+    ap.add_argument('--plan-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: dock base yaw the planner is given (deg)')
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
     ap.add_argument('--trace-part', action='store_true',
                     help='DEVELOPMENT: write <label>_part_trace.json (truth part pose every 10 ms from the release, part-hand contact intervals)')
@@ -894,6 +897,9 @@ def main(argv=None):
     exec_base = None
     if a.exec_base_ey is not None or a.exec_base_yaw_deg is not None:
         exec_base = base_pose_offset(a.exec_base_ey or 0., a.exec_base_yaw_deg or 0.)
+    plan_base = None
+    if a.plan_base_ey is not None or a.plan_base_yaw_deg is not None:
+        plan_base = base_pose_offset(a.plan_base_ey or 0., a.plan_base_yaw_deg or 0.)
     try:
         planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                         a.squeeze, a.raise_order, a.mode, a.zc, a.place,
@@ -908,7 +914,8 @@ def main(argv=None):
                                                                         hold_run=a.hold_run,
                                                                         finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                                                         release_order=a.release_order,
-                                                                    est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg)
+                                                                    est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
+                                                                    plan_base=plan_base)
         planned_stages = [r for r in (rep.get('stages') or []) if r.get('stage') in ('nudge', 'retract')]
         overlap = [r['hand_part_min_mm'] for r in planned_stages if r.get('hand_part_min_mm') is not None]
         racks = [r['hand_rack_min_mm'] for r in (rep.get('stages') or []) if r.get('hand_rack_min_mm') is not None]
@@ -917,7 +924,8 @@ def main(argv=None):
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         rec = dict(label=a.label, plan_failed=str(exc), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
-                   exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm)
+                   exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm,
+                   plan_base_ey=a.plan_base_ey, plan_base_yaw_deg=a.plan_base_yaw_deg)
         (out / (a.label + '.json')).write_text(json.dumps(rec, indent=1, default=float))
         print(json.dumps(rec, default=float))
         return
@@ -925,7 +933,7 @@ def main(argv=None):
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
                                                   a.open_order, a.lean,
-                                                  a.release)
+                                                  a.release, plan_base=plan_base)
             if a.replan else None)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
@@ -947,6 +955,7 @@ def main(argv=None):
     res['est_dt_mm'] = a.est_dt_mm
     res['est_rot_deg'] = a.est_rot_deg
     res['exec_base'] = None if exec_base is None else [float(v) for v in exec_base]
+    res['plan_base'] = None if plan_base is None else [float(v) for v in plan_base]
     res['release_order'] = a.release_order
     res['retract_nudge_mm'] = a.retract_nudge_mm
     res['retract_nudge_dir'] = a.retract_nudge_dir

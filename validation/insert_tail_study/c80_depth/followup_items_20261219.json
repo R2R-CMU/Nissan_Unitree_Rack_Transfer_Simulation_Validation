@@ -1,0 +1,1394 @@
+{
+ "label": "DEVELOPMENT DIAGNOSTIC; hand-part override 1000 mm where stated; not a pass claim",
+ "partner_axis_table": {
+  "combined": [
+   {
+    "hold": 0,
+    "perturbation": "combined",
+    "planned_overlap_mm": 1.01,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 30.36,
+    "partner_delta_vs_nominal_mm": -9.25
+   },
+   {
+    "hold": 1,
+    "perturbation": "combined",
+    "planned_overlap_mm": 0.46,
+    "placed": false,
+    "inside": false,
+    "partner_mm": 527.36,
+    "partner_delta_vs_nominal_mm": 492.37
+   },
+   {
+    "hold": 2,
+    "perturbation": "combined",
+    "planned_overlap_mm": -0.74,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.11,
+    "partner_delta_vs_nominal_mm": -7.46
+   },
+   {
+    "hold": 3,
+    "perturbation": "combined",
+    "planned_overlap_mm": -0.7,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.48,
+    "partner_delta_vs_nominal_mm": -8.08
+   },
+   {
+    "hold": 4,
+    "perturbation": "combined",
+    "planned_overlap_mm": -0.8,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.81,
+    "partner_delta_vs_nominal_mm": -9.12
+   }
+  ],
+  "pitch+1": [
+   {
+    "hold": 0,
+    "perturbation": "pitch+1",
+    "planned_overlap_mm": 3.04,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.48,
+    "partner_delta_vs_nominal_mm": -3.13
+   },
+   {
+    "hold": 1,
+    "perturbation": "pitch+1",
+    "planned_overlap_mm": 3.18,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 42.12,
+    "partner_delta_vs_nominal_mm": 7.13
+   },
+   {
+    "hold": 2,
+    "perturbation": "pitch+1",
+    "planned_overlap_mm": 1.96,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 42.33,
+    "partner_delta_vs_nominal_mm": 6.76
+   },
+   {
+    "hold": 3,
+    "perturbation": "pitch+1",
+    "planned_overlap_mm": 1.97,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 43.26,
+    "partner_delta_vs_nominal_mm": 6.7
+   },
+   {
+    "hold": 4,
+    "perturbation": "pitch+1",
+    "planned_overlap_mm": 1.86,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 41.66,
+    "partner_delta_vs_nominal_mm": 3.73
+   }
+  ],
+  "pitch-1": [
+   {
+    "hold": 0,
+    "perturbation": "pitch-1",
+    "planned_overlap_mm": 4.04,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 29.37,
+    "partner_delta_vs_nominal_mm": -10.24
+   },
+   {
+    "hold": 1,
+    "perturbation": "pitch-1",
+    "planned_overlap_mm": 4.34,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 29.39,
+    "partner_delta_vs_nominal_mm": -5.6
+   },
+   {
+    "hold": 2,
+    "perturbation": "pitch-1",
+    "planned_overlap_mm": 3.42,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.01,
+    "partner_delta_vs_nominal_mm": -7.56
+   },
+   {
+    "hold": 3,
+    "perturbation": "pitch-1",
+    "planned_overlap_mm": 3.52,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.36,
+    "partner_delta_vs_nominal_mm": -8.2
+   },
+   {
+    "hold": 4,
+    "perturbation": "pitch-1",
+    "planned_overlap_mm": 3.46,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 34.68,
+    "partner_delta_vs_nominal_mm": -3.25
+   }
+  ],
+  "roll+1": [
+   {
+    "hold": 0,
+    "perturbation": "roll+1",
+    "planned_overlap_mm": null,
+    "plan_rejected": "walk posture: no reachable drop"
+   },
+   {
+    "hold": 1,
+    "perturbation": "roll+1",
+    "planned_overlap_mm": null,
+    "plan_rejected": "walk posture: no reachable drop"
+   },
+   {
+    "hold": 2,
+    "perturbation": "roll+1",
+    "planned_overlap_mm": null,
+    "plan_rejected": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+   },
+   {
+    "hold": 3,
+    "perturbation": "roll+1",
+    "planned_overlap_mm": null,
+    "plan_rejected": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+   },
+   {
+    "hold": 4,
+    "perturbation": "roll+1",
+    "planned_overlap_mm": null,
+    "plan_rejected": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+   }
+  ],
+  "roll-1": [
+   {
+    "hold": 0,
+    "perturbation": "roll-1",
+    "planned_overlap_mm": 1.25,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 34.65,
+    "partner_delta_vs_nominal_mm": -4.96
+   },
+   {
+    "hold": 1,
+    "perturbation": "roll-1",
+    "planned_overlap_mm": 1.41,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 31.77,
+    "partner_delta_vs_nominal_mm": -3.22
+   },
+   {
+    "hold": 2,
+    "perturbation": "roll-1",
+    "planned_overlap_mm": 0.39,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 30.79,
+    "partner_delta_vs_nominal_mm": -4.78
+   },
+   {
+    "hold": 3,
+    "perturbation": "roll-1",
+    "planned_overlap_mm": 0.46,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.77,
+    "partner_delta_vs_nominal_mm": -0.79
+   },
+   {
+    "hold": 4,
+    "perturbation": "roll-1",
+    "planned_overlap_mm": 0.4,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.57,
+    "partner_delta_vs_nominal_mm": -2.36
+   }
+  ],
+  "x+3": [
+   {
+    "hold": 0,
+    "perturbation": "x+3",
+    "planned_overlap_mm": 2.92,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 42.51,
+    "partner_delta_vs_nominal_mm": 2.9
+   },
+   {
+    "hold": 1,
+    "perturbation": "x+3",
+    "planned_overlap_mm": 3.09,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 42.53,
+    "partner_delta_vs_nominal_mm": 7.54
+   },
+   {
+    "hold": 2,
+    "perturbation": "x+3",
+    "planned_overlap_mm": 2.19,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 40.24,
+    "partner_delta_vs_nominal_mm": 4.67
+   },
+   {
+    "hold": 3,
+    "perturbation": "x+3",
+    "planned_overlap_mm": 2.14,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 41.89,
+    "partner_delta_vs_nominal_mm": 5.33
+   },
+   {
+    "hold": 4,
+    "perturbation": "x+3",
+    "planned_overlap_mm": 2.08,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 43.13,
+    "partner_delta_vs_nominal_mm": 5.2
+   }
+  ],
+  "x-3": [
+   {
+    "hold": 0,
+    "perturbation": "x-3",
+    "planned_overlap_mm": 4.24,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 29.81,
+    "partner_delta_vs_nominal_mm": -9.8
+   },
+   {
+    "hold": 1,
+    "perturbation": "x-3",
+    "planned_overlap_mm": 4.58,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.71,
+    "partner_delta_vs_nominal_mm": -6.28
+   },
+   {
+    "hold": 2,
+    "perturbation": "x-3",
+    "planned_overlap_mm": 3.67,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 27.66,
+    "partner_delta_vs_nominal_mm": -7.91
+   },
+   {
+    "hold": 3,
+    "perturbation": "x-3",
+    "planned_overlap_mm": 3.77,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 29.09,
+    "partner_delta_vs_nominal_mm": -7.47
+   },
+   {
+    "hold": 4,
+    "perturbation": "x-3",
+    "planned_overlap_mm": 3.7,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.42,
+    "partner_delta_vs_nominal_mm": -9.51
+   }
+  ],
+  "y+3": [
+   {
+    "hold": 0,
+    "perturbation": "y+3",
+    "planned_overlap_mm": 0.53,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 32.17,
+    "partner_delta_vs_nominal_mm": -7.44
+   },
+   {
+    "hold": 1,
+    "perturbation": "y+3",
+    "planned_overlap_mm": 0.81,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 29.36,
+    "partner_delta_vs_nominal_mm": -5.63
+   },
+   {
+    "hold": 2,
+    "perturbation": "y+3",
+    "planned_overlap_mm": 0.03,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.17,
+    "partner_delta_vs_nominal_mm": -0.4
+   },
+   {
+    "hold": 3,
+    "perturbation": "y+3",
+    "planned_overlap_mm": 0.08,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.06,
+    "partner_delta_vs_nominal_mm": -0.5
+   },
+   {
+    "hold": 4,
+    "perturbation": "y+3",
+    "planned_overlap_mm": 0.03,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.5,
+    "partner_delta_vs_nominal_mm": -1.43
+   }
+  ],
+  "y-3": [
+   {
+    "hold": 0,
+    "perturbation": "y-3",
+    "planned_overlap_mm": 2.96,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 40.78,
+    "partner_delta_vs_nominal_mm": 1.17
+   },
+   {
+    "hold": 1,
+    "perturbation": "y-3",
+    "planned_overlap_mm": null,
+    "plan_rejected": "rack or self collision: target_cheek0_1, right_hand_middle_0_link"
+   },
+   {
+    "hold": 2,
+    "perturbation": "y-3",
+    "planned_overlap_mm": null,
+    "plan_rejected": "rack or self collision: target_cheek0_1, right_wrist_yaw_link"
+   },
+   {
+    "hold": 3,
+    "perturbation": "y-3",
+    "planned_overlap_mm": 1.58,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.87,
+    "partner_delta_vs_nominal_mm": 0.31
+   },
+   {
+    "hold": 4,
+    "perturbation": "y-3",
+    "planned_overlap_mm": 1.49,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.34,
+    "partner_delta_vs_nominal_mm": -1.59
+   }
+  ],
+  "yaw+1": [
+   {
+    "hold": 0,
+    "perturbation": "yaw+1",
+    "planned_overlap_mm": 3.77,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 30.09,
+    "partner_delta_vs_nominal_mm": -9.52
+   },
+   {
+    "hold": 1,
+    "perturbation": "yaw+1",
+    "planned_overlap_mm": 4.0,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 29.76,
+    "partner_delta_vs_nominal_mm": -5.23
+   },
+   {
+    "hold": 2,
+    "perturbation": "yaw+1",
+    "planned_overlap_mm": 3.16,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.92,
+    "partner_delta_vs_nominal_mm": -6.65
+   },
+   {
+    "hold": 3,
+    "perturbation": "yaw+1",
+    "planned_overlap_mm": 3.15,
+    "placed": false,
+    "inside": true,
+    "partner_mm": 28.99,
+    "partner_delta_vs_nominal_mm": -7.57
+   },
+   {
+    "hold": 4,
+    "perturbation": "yaw+1",
+    "planned_overlap_mm": 3.05,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 34.8,
+    "partner_delta_vs_nominal_mm": -3.13
+   }
+  ],
+  "yaw-1": [
+   {
+    "hold": 0,
+    "perturbation": "yaw-1",
+    "planned_overlap_mm": 3.19,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 41.29,
+    "partner_delta_vs_nominal_mm": 1.68
+   },
+   {
+    "hold": 1,
+    "perturbation": "yaw-1",
+    "planned_overlap_mm": null,
+    "plan_rejected": "walk posture: no reachable drop"
+   },
+   {
+    "hold": 2,
+    "perturbation": "yaw-1",
+    "planned_overlap_mm": 2.42,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 38.06,
+    "partner_delta_vs_nominal_mm": 2.49
+   },
+   {
+    "hold": 3,
+    "perturbation": "yaw-1",
+    "planned_overlap_mm": 2.47,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 37.4,
+    "partner_delta_vs_nominal_mm": 0.84
+   },
+   {
+    "hold": 4,
+    "perturbation": "yaw-1",
+    "planned_overlap_mm": 2.42,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 39.94,
+    "partner_delta_vs_nominal_mm": 2.01
+   }
+  ],
+  "z+3": [
+   {
+    "hold": 0,
+    "perturbation": "z+3",
+    "planned_overlap_mm": 2.32,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 34.99,
+    "partner_delta_vs_nominal_mm": -4.62
+   },
+   {
+    "hold": 1,
+    "perturbation": "z+3",
+    "planned_overlap_mm": 1.74,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.52,
+    "partner_delta_vs_nominal_mm": 0.53
+   },
+   {
+    "hold": 2,
+    "perturbation": "z+3",
+    "planned_overlap_mm": 0.57,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.04,
+    "partner_delta_vs_nominal_mm": 0.47
+   },
+   {
+    "hold": 3,
+    "perturbation": "z+3",
+    "planned_overlap_mm": 0.58,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.33,
+    "partner_delta_vs_nominal_mm": -1.23
+   },
+   {
+    "hold": 4,
+    "perturbation": "z+3",
+    "planned_overlap_mm": 0.49,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 38.07,
+    "partner_delta_vs_nominal_mm": 0.14
+   }
+  ],
+  "z-3": [
+   {
+    "hold": 0,
+    "perturbation": "z-3",
+    "planned_overlap_mm": 3.66,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 36.14,
+    "partner_delta_vs_nominal_mm": -3.47
+   },
+   {
+    "hold": 1,
+    "perturbation": "z-3",
+    "planned_overlap_mm": 3.65,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 34.84,
+    "partner_delta_vs_nominal_mm": -0.15
+   },
+   {
+    "hold": 2,
+    "perturbation": "z-3",
+    "planned_overlap_mm": 2.29,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.51,
+    "partner_delta_vs_nominal_mm": -0.06
+   },
+   {
+    "hold": 3,
+    "perturbation": "z-3",
+    "planned_overlap_mm": 2.36,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 35.17,
+    "partner_delta_vs_nominal_mm": -1.39
+   },
+   {
+    "hold": 4,
+    "perturbation": "z-3",
+    "planned_overlap_mm": 2.28,
+    "placed": true,
+    "inside": true,
+    "partner_mm": 37.43,
+    "partner_delta_vs_nominal_mm": -0.5
+   }
+  ]
+ },
+ "roll_minus6_runs": [
+  {
+   "run": "h0_combined",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h0_control_roll-6",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h0_pitch-1",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h0_x-3",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h0_y+3",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h0_yaw+1",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h1_combined",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h1_control_roll-6",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h1_pitch-1",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h1_x-3",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h1_y+3",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h1_yaw+1",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h2_combined",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h2_control_roll-6",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h2_pitch-1",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h2_x-3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h2_y+3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h2_yaw+1",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h3_combined",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h3_control_roll-6",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h3_pitch-1",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h3_x-3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h3_y+3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h3_yaw+1",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h4_combined",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h4_control_roll-6",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h4_pitch-1",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h4_x-3",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h4_y+3",
+   "plan_rejected": "discontinuous insert track"
+  },
+  {
+   "run": "h4_yaw+1",
+   "plan_rejected": "discontinuous insert track"
+  }
+ ],
+ "plan_only_part_roll_sweep": [
+  {
+   "hold": 0,
+   "roll_deg": -6.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "discontinuous insert track"
+  },
+  {
+   "hold": 0,
+   "roll_deg": -3.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "discontinuous insert track"
+  },
+  {
+   "hold": 0,
+   "roll_deg": -1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.91
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.1
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.25,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.15
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.5,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.2
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.75,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.25
+  },
+  {
+   "hold": 0,
+   "roll_deg": 1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.3
+  },
+  {
+   "hold": 1,
+   "roll_deg": -6.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "discontinuous insert track"
+  },
+  {
+   "hold": 1,
+   "roll_deg": -3.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "discontinuous insert track"
+  },
+  {
+   "hold": 1,
+   "roll_deg": -1.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.56
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.25,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.61
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.5,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.67
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.75,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.73
+  },
+  {
+   "hold": 1,
+   "roll_deg": 1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.78
+  },
+  {
+   "hold": 2,
+   "roll_deg": -6.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "discontinuous insert track"
+  },
+  {
+   "hold": 2,
+   "roll_deg": -3.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 1.99
+  },
+  {
+   "hold": 2,
+   "roll_deg": -1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.46
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.66
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.25,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.71
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.5,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.75
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.75,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.8
+  },
+  {
+   "hold": 2,
+   "roll_deg": 1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.85
+  },
+  {
+   "hold": 3,
+   "roll_deg": -6.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 3,
+   "roll_deg": -3.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.1
+  },
+  {
+   "hold": 3,
+   "roll_deg": -1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.59
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.84
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.25,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.89
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.5,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.93
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.75,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.98
+  },
+  {
+   "hold": 3,
+   "roll_deg": 1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.03
+  },
+  {
+   "hold": 4,
+   "roll_deg": -6.0,
+   "raise_order": "slerp",
+   "planned": false,
+   "reason": "discontinuous insert track"
+  },
+  {
+   "hold": 4,
+   "roll_deg": -3.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.16
+  },
+  {
+   "hold": 4,
+   "roll_deg": -1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.64
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.85
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.25,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.9
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.5,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 2.95
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.75,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.0
+  },
+  {
+   "hold": 4,
+   "roll_deg": 1.0,
+   "raise_order": "slerp",
+   "planned": true,
+   "hand_rack_min_mm": 3.05
+  },
+  {
+   "hold": 0,
+   "roll_deg": -6.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 0,
+   "roll_deg": -3.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 0,
+   "roll_deg": -1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.93
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.11
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.25,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.16
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.5,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.21
+  },
+  {
+   "hold": 0,
+   "roll_deg": 0.75,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.26
+  },
+  {
+   "hold": 0,
+   "roll_deg": 1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.32
+  },
+  {
+   "hold": 1,
+   "roll_deg": -6.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 1,
+   "roll_deg": -3.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 1,
+   "roll_deg": -1.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.58
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.25,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.63
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.5,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.68
+  },
+  {
+   "hold": 1,
+   "roll_deg": 0.75,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.74
+  },
+  {
+   "hold": 1,
+   "roll_deg": 1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.8
+  },
+  {
+   "hold": 2,
+   "roll_deg": -6.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 2,
+   "roll_deg": -3.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 1.98
+  },
+  {
+   "hold": 2,
+   "roll_deg": -1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.46
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.66
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.25,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.71
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.5,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.75
+  },
+  {
+   "hold": 2,
+   "roll_deg": 0.75,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.8
+  },
+  {
+   "hold": 2,
+   "roll_deg": 1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.85
+  },
+  {
+   "hold": 3,
+   "roll_deg": -6.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 3,
+   "roll_deg": -3.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.11
+  },
+  {
+   "hold": 3,
+   "roll_deg": -1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.59
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.84
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.25,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.88
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.5,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.93
+  },
+  {
+   "hold": 3,
+   "roll_deg": 0.75,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.98
+  },
+  {
+   "hold": 3,
+   "roll_deg": 1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.03
+  },
+  {
+   "hold": 4,
+   "roll_deg": -6.0,
+   "raise_order": "pitch",
+   "planned": false,
+   "reason": "walk posture: no reachable drop"
+  },
+  {
+   "hold": 4,
+   "roll_deg": -3.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.16
+  },
+  {
+   "hold": 4,
+   "roll_deg": -1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.65
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.85
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.25,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.9
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.5,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 2.95
+  },
+  {
+   "hold": 4,
+   "roll_deg": 0.75,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.0
+  },
+  {
+   "hold": 4,
+   "roll_deg": 1.0,
+   "raise_order": "pitch",
+   "planned": true,
+   "hand_rack_min_mm": 3.05
+  }
+ ],
+ "informed_base_runs": [
+  {
+   "run": "h0_a_ey+0.03_yaw+3",
+   "placed": true,
+   "partner_mm": 35.25
+  },
+  {
+   "run": "h0_a_ey+0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 34.53
+  },
+  {
+   "run": "h0_a_ey-0.03_yaw+3",
+   "plan_rejected": "wrist IK"
+  },
+  {
+   "run": "h0_a_ey-0.03_yaw-3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h0_b1_ey+0.03_yaw+3",
+   "plan_rejected": "wrist IK"
+  },
+  {
+   "run": "h0_b1_ey+0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 30.78
+  },
+  {
+   "run": "h0_b1_ey-0.03_yaw+3",
+   "plan_rejected": "wrist IK"
+  },
+  {
+   "run": "h0_b1_ey-0.03_yaw-3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h0_b2_ey+0.03_yaw+3",
+   "placed": false,
+   "partner_mm": 27.54
+  },
+  {
+   "run": "h0_b2_ey+0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 31.17
+  },
+  {
+   "run": "h0_b2_ey-0.03_yaw+3",
+   "plan_rejected": "wrist IK"
+  },
+  {
+   "run": "h0_b2_ey-0.03_yaw-3",
+   "plan_rejected": "walk posture: no reachable drop"
+  },
+  {
+   "run": "h0_zero_check",
+   "placed": true,
+   "partner_mm": 39.61
+  },
+  {
+   "run": "h2_a_ey+0.03_yaw+3",
+   "plan_rejected": "wrist IK"
+  },
+  {
+   "run": "h2_a_ey+0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 35.51
+  },
+  {
+   "run": "h2_a_ey-0.03_yaw+3",
+   "placed": true,
+   "partner_mm": 35.4
+  },
+  {
+   "run": "h2_a_ey-0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 35.38
+  },
+  {
+   "run": "h2_b1_ey+0.03_yaw+3",
+   "plan_rejected": "wrist IK"
+  },
+  {
+   "run": "h2_b1_ey+0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 34.68
+  },
+  {
+   "run": "h2_b1_ey-0.03_yaw+3",
+   "placed": true,
+   "partner_mm": 36.34
+  },
+  {
+   "run": "h2_b1_ey-0.03_yaw-3",
+   "placed": false,
+   "partner_mm": 26.14
+  },
+  {
+   "run": "h2_b2_ey+0.03_yaw+3",
+   "placed": false,
+   "partner_mm": 20.83
+  },
+  {
+   "run": "h2_b2_ey+0.03_yaw-3",
+   "placed": true,
+   "partner_mm": 35.16
+  },
+  {
+   "run": "h2_b2_ey-0.03_yaw+3",
+   "placed": true,
+   "partner_mm": 34.88
+  },
+  {
+   "run": "h2_b2_ey-0.03_yaw-3",
+   "placed": false,
+   "partner_mm": 454.92
+  }
+ ]
+}
