@@ -2647,3 +2647,23 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - On seed 9201 the integration run did not dock, while dev/carry did. The trajectories differ by 3.8e-12 rad at the posture plan and the dock outcome flips. The loaded dock is therefore chaotic on this seed: the earlier 9201 dock was a marginal success, not a robust one.
   - The placement stage has not yet executed in a full transfer.
   - The loaded dock rate is being measured on dev seeds 9206–9215 with navigation unchanged.
+
+## 2026-12-19 17:00 — CORRECTION: loaded dock counts (development; gates pending)
+
+- **Correction to the earlier entries.** The earlier loaded-dock tallies ("2 of ~30", "seed 9201 docked") counted the controller's own "docked with part" claim, not evaluation truth.
+- A read-only audit of all 414 D01 dev transfer runs (mixed code and flag configurations: S13 53, S15 361) gives:
+
+  | Measure | Runs |
+  |---|---|
+  | Controller claimed "docked with part" | 29/414 (seeds 7, 8, 9201, 9205) |
+  | Evaluation truth corridor passed (`audit.carry.corridor_dev_ok`: base within 2 cm and 2° of the dock) | 5/414 (seed 8 ×4, seed 9205 ×1) |
+  | Seed 9201 | 6 claims, 0 truth passes |
+  | `passed_transfer` | False in all 414 |
+  | Runs with a placement record | 0 |
+
+- **Implications:**
+  - The controller's dock acceptance has false positives, a phase-transition verification gap that must be closed before placement results can be trusted.
+  - The loaded dock success rate is far lower than reported.
+  - Under investigation: whether the dock tolerance or the base-estimate error causes the false accepts, and whether the placement stage would start on a false dock.
+- **Station:** 8770 still serves the 16 Dec build (pick and unloaded loop only). A development build with a loaded-transfer mode and dev-run history is being staged. It shows the controller claim and the truth result separately.
+- **Navigation:** the owner approved the NAV3 development runs (0.20 m/s approach cap, with and without tighter braking, seeds 7000–7019, plus trace checks on 7000 and 7008). They are running.
