@@ -1185,8 +1185,7 @@ class Mission:
                 vx, vy = (c * dx - sn * dy), (sn * dx + c * dy)     # body-frame offset to the start pose
                 n = float(np.hypot(vx, vy))
                 if vx < -.02:
-                    # a back step below ~0.05 m stops almost at once (walk stop lead), so request at least 0.05 m
-                    self.plan.append(('step_back_odo', float(min(START_CORR_STEP_M, max(-vx, .05)))))
+                    self.plan.append(('step_back_odo', float(START_CORR_STEP_M)))   # fixed capped step (the stop lead makes small requests move ~0)
                 elif n > .02:
                     heading = float(psi + np.arctan2(vy, vx))         # odometry-frame heading of the step
                     self.plan.append(('turn_fix_abs', heading))        # skipped inside .02 rad
