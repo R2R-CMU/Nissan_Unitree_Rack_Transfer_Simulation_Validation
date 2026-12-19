@@ -179,3 +179,12 @@ def set_inhand(planner, rel_pos, rel_quat):
 # from the sim at the hold of carry-s15-s7-p11 (t = 17.5 s). Design constant for the planner; it should come from the
 # grasp library, not from sim state at run time.
 NOMINAL_INHAND = ([0.3113, 0.0732, -0.0782], [0.7979, -0.5617, 0.1262, 0.1785])
+
+
+def inhand_from_library(T_part_hand):
+    """Wrist-frame in-hand pose from the grasp library's candidate transform (4x4, part in hand frame), as
+    the in-hand estimator's prior uses it: T_wrist_part = inv(T_part_hand). Design info, no sim state."""
+    T = np.linalg.inv(np.asarray(T_part_hand, float))
+    quat = np.zeros(4)
+    mj.mju_mat2Quat(quat, np.ascontiguousarray(T[:3, :3]).flatten())
+    return T[:3, 3].tolist(), quat.tolist()

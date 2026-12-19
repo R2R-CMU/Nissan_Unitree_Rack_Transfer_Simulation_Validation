@@ -172,7 +172,7 @@ class TransferMission(NavMission):
         # Leg 2 without the S13 arm ramp: the arm and hand are held by the carry controller, not by ('arms',).
         self.plan = [('stand', STAND_S)] + ([('step_back_odo', back)] if back > .05 else []) + \
                     [('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
-                     ('walk_to_y', self.goal_dest[1], -HALF_PI), ('turn', HALF_PI)]
+                     ('walk_to_y', self.goal_dest[1], -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the target y (navigation's default stops EARLY_STOP_M short)
         self.stage = 'leg2_skill'
         return self._event('Carry leg 2 start')
 
@@ -276,17 +276,23 @@ class Carry:
         if CARRY_QPLAN:
             # Collision-aware planner (carry_plan): right arm and waist from the planned posture, with the clearance
             # and path checks it runs at the hold. Experiment knob TRIM_CARRY_QPLAN=1.
-            from .carry_plan import CarryPlanner, NOMINAL_INHAND, set_inhand
+            from .carry_plan import CarryPlanner, inhand_from_library, set_inhand
             qh = q.copy(); qh[7:] = full
             if self.__dict__.get('_planner') is None:
                 self._planner = CarryPlanner(self.root, 'D01', qh)
-                inhand = NOMINAL_INHAND
-                if os.environ.get('TRIM_QPLAN_INHAND'):   # experiment: 'x,y,z,qw,qx,qy,qz' for another slot's grasp
+                # Policy path: the selected grasp library candidate (design info). Experiment only: an override
+                # 'x,y,z,qw,qx,qy,qz' (TRIM_QPLAN_INHAND, e.g. measured values for a cross-check).
+                if os.environ.get('TRIM_QPLAN_INHAND'):
                     v = [float(t) for t in os.environ['TRIM_QPLAN_INHAND'].split(',')]
-                    inhand = (v[:3], v[3:])
+                    inhand, src = (v[:3], v[3:]), 'override'
+                else:
+                    inhand, src = inhand_from_library(self.pick.candidate['T_part_hand']), 'library'
+                self.inhand_source = dict(source=src, pos=[round(float(t), 4) for t in inhand[0]],
+                                          quat=[round(float(t), 4) for t in inhand[1]])
                 set_inhand(self._planner, *inhand)
             res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST)
             self.qplan = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in res.items() if k != 'joints'}
+            self.qplan['inhand'] = self.inhand_source
             if not res['success'] or not res['path_ok']:
                 self.posture = dict(status='failed', stage='qplan', reason=res['message'], path_ok=res['path_ok'])
                 return None
@@ -346,7 +352,7 @@ class Carry:
         self.posture = dict(status='planned', steps=POSTURE_STEPS, drop_m=POSTURE_DROP_M,
                             hand_from=[round(float(v), 3) for v in hand_p],
                             hand_to=[round(float(v), 3) for v in hand_p + np.array([0., 0., -POSTURE_DROP_M])],
-                            goal_arm_rad=[round(float(goal[i]), 3) for i in ramp])
+                            goal_arm_rad=[round(float(goal[i]), 3) for i in ramp], **({'inhand': self.inhand_source} if self.__dict__.get('inhand_source') else {}))
         return dict(t=np.linspace(0., POSTURE_S, POSTURE_STEPS), tgt=np.array(tgts), ff=np.array(ffs), goal=goal)
 
     def _pick_law(self, joints, rates):
