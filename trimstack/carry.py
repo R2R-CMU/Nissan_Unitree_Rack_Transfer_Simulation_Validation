@@ -242,6 +242,7 @@ TURN_WMAX_CARRY = float(os.environ['TRIM_CARRY_TURN_WMAX']) if os.environ.get('T
 CARRY_F = float(os.environ.get('TRIM_CARRY_F', '1.0'))                       # tolerance map: right arm fraction of HOME->hold
 CARRY_F_FULL = [w for w in os.environ.get('TRIM_CARRY_F_FULL', '').split(',') if w]  # joint-name fragments kept at F=1
 CARRY_REF = os.environ.get('TRIM_CARRY_REF', 'home')   # 'home' (default) or 'hold': SONIC arm/waist reference
+QPLAN_GRAV_DEG = float(os.environ['TRIM_QPLAN_GRAV_DEG']) if os.environ.get('TRIM_QPLAN_GRAV_DEG') else None   # gravity-in-hand limit (experiment)
 CARRY_QPLAN = os.environ.get('TRIM_CARRY_QPLAN', '0') == '1'   # collision-aware posture planner (experiment)
 _QW = os.environ.get('TRIM_QPLAN_WAIST', 'fixed')                 # fixed (0), free, or a number
 CARRY_QPLAN_WAIST = None if _QW == 'free' else (0.0 if _QW == 'fixed' else float(_QW))
@@ -345,7 +346,7 @@ class Carry:
                 self.inhand_source = dict(source=src, pos=[round(float(t), 4) for t in inhand[0]],
                                           quat=[round(float(t), 4) for t in inhand[1]])
                 set_inhand(self._planner, *inhand)
-            res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST)
+            res = self._planner.plan(qh, waist_yaw=CARRY_QPLAN_WAIST, gravity_deg=QPLAN_GRAV_DEG)
             self.qplan = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in res.items() if k != 'joints'}
             self.qplan['inhand'] = self.inhand_source
             if not res['success'] or not res['path_ok']:

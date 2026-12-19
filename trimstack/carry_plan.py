@@ -101,11 +101,15 @@ class CarryPlanner:
         dl = min(mj.mj_geomDistance(self.m, self.d, self.ip.part_geom, g, 0.05, z) for g in self.robot_geoms)
         return float(dr), float(dl)
 
-    def plan(self, q_hold, waist_yaw=None):
-        """q_hold: full qpos (nq) of the hold posture. Returns dict with x (8 joint values) and diagnostics."""
+    def plan(self, q_hold, waist_yaw=None, gravity_deg=None):
+        """q_hold: full qpos (nq) of the hold posture. Returns dict with x (8 joint values) and diagnostics.
+        gravity_deg (optional, experiment): keep the gravity direction in the wrist frame within this angle of the hold."""
         qfull = np.asarray(q_hold, float).copy()
         x0 = qfull[self.qadr].copy()
         self._set(qfull, x0)
+        wid = self.m.body('right_wrist_yaw_link').id
+        g_world = np.array([0., 0., -1.])
+        g_ref = self.d.xmat[wid].reshape(3, 3).T @ g_world              # gravity in the wrist frame at the hold
         hand0 = self.d.xpos[self.ip.arm.hand].copy()
         target = hand0 + np.array([0., 0., -DROP_M])
         tau0 = self._grip_torque()
@@ -126,12 +130,18 @@ class CarryPlanner:
             self._set(qfull, x)
             return np.array([tau0 * 1.02 - self._grip_torque()])
 
+        def c_grav(x):
+            self._set(qfull, x)
+            g = self.d.xmat[wid].reshape(3, 3).T @ g_world
+            return np.array([float(g @ g_ref) - np.cos(np.radians(gravity_deg))])
+
         lo, hi = self.lo.copy(), self.hi.copy()
         if waist_yaw is not None:                      # fixed waist (e.g. 0 for the navigation stance)
             lo[-1] = hi[-1] = float(waist_yaw)
             x0[-1] = float(waist_yaw)
         res = minimize(cost, x0, method='SLSQP', bounds=list(zip(lo, hi)),
-                       constraints=[dict(type='ineq', fun=c_clear), dict(type='ineq', fun=c_tau)],
+                       constraints=[dict(type='ineq', fun=c_clear), dict(type='ineq', fun=c_tau)]
+                       + ([dict(type='ineq', fun=c_grav)] if gravity_deg is not None else []),
                        options=dict(maxiter=200, ftol=1e-7))
         x = res.x
         path_ok, worst = True, np.inf
