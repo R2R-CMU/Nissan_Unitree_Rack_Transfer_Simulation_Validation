@@ -614,6 +614,8 @@ class InsertPlanner:
             o_stop = (1 - u_stop) * o_align + u_stop * o_final
             self.report['stop_origin_x'] = round(float(o_stop[0]), 4)
         stages.append(('insert', INSERT_S * len(qi) / N_INSERT, qi, 'full'))
+        # hand travel of the insert segment as sent (after any stop truncation): knots are evenly spaced in u up to o_stop
+        self.report['insert_len_m'] = round(float(np.linalg.norm(o_stop - o_align)), 5)
         self.report['stop_hover'] = self._support(o_stop)
 
         base_q = qi[-1]

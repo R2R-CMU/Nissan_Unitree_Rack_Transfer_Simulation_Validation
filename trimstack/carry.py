@@ -325,8 +325,9 @@ class Carry:
     the held joints keep the final carry posture on the Pick law).
     """
 
-    def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None):
+    def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None):
         self.nav = nav
+        self.order = dict(order or {})      # work order from the engine: part id and destination (placement stage)
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
         self.dock_pending = None            # one estimate record, read and cleared by the policy
         self.inhand_est = None              # the same estimate, kept for the placement stage (policy side)
@@ -621,7 +622,8 @@ class Carry:
         return None if hit is None else float(hit[1])
 
     def _place_begin(self, obs):
-        """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run."""
+        """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run.
+        Returns False while waiting for a head-depth frame (no plan yet), None once planned or rejected."""
         def reject(why):
             self.place_status = dict(status='not placed', reason=why)
             self.events.append([round(obs.t - self.t_hold, 3), 'place not placed: ' + why])
@@ -631,31 +633,39 @@ class Carry:
         dest = getattr(self.nav, 'dest', None)
         if dest is None:
             return reject('no destination fit')
+        order_dest = self.order.get('destination')
+        if order_dest is not None and order_dest != getattr(self.nav, 'dest_slot', None):
+            return reject('destination mismatch: order %s, navigation %s' % (order_dest, getattr(self.nav, 'dest_slot', None)))
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
             self.place_wait += 1
             if self.place_wait > 150:
                 return reject('no head depth at dock (waited 150 ticks)')
             return False
-        heading = self._rack_heading(obs, dest.range)
-        if heading is None:
-            return reject('rack-front fit failed at dock')
-        base = tplace.base_estimate(dest.range, dest.y, heading)
+        part_id = self.order.get('part', 'part1')
+        dest_slot = order_dest or getattr(self.nav, 'dest_slot', 'D01')
         try:
+            heading = self._rack_heading(obs, dest.range)
+            if heading is None:
+                return reject('rack-front fit failed at dock')
+            base = tplace.base_estimate(dest.range, dest.y, heading)
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], np.asarray(obs.joints, float), self.pick.candidate,
-                                           self.pick.arm.order, dest_slot=getattr(self.nav, 'dest_slot', 'D01'))
-        except Exception as exc:                       # planner rejection (Unreachable, hand-part check, ...): hold
-            return reject('planner: %s: %s' % (type(exc).__name__, str(exc)[:200]))
+                                           self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
+        except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold
+            return reject('placement setup: %s: %s' % (type(exc).__name__, str(exc)[:200]))
         a = self.pick.arm
-        self.place = tplace.SegmentTrack(segs, a.kp, a.kd, a.limit)
+        self.place = tplace.SegmentTrack(segs, a.kp, a.kd, a.limit, insert_len_m=rep.get('insert_len_m'))
         # Legs: navigation returns zero torque in its docked stage, so the insert runs under the same SONIC stand that the
         # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
         self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
-        self.nav.plan = [('stand', sum(float(sg[1]) for sg in segs) + 1.0)]
+        # margin: the stand outlasts a stall hold and the backout (at most the insert time again)
+        insert_s = max((float(sg[1]) for sg in segs if sg[0] == 'insert'), default=0.)
+        self.nav.plan = [('stand', sum(float(sg[1]) for sg in segs) + 1.0 + tplace.STALL_HOLD_S + insert_s)]
         self.nav.stage = 'stand_test'
         self.place_report = dict(base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
                                  lateral_m=round(float(dest.y), 4), heading_rad=round(heading, 5),
+                                 part=part_id, dest_slot=dest_slot,
                                  segments=[[n, round(float(s), 3)] for n, s, _, _ in segs],
                                  planner={k: v for k, v in rep.items() if isinstance(v, (int, float, str))})
         self.events.append([round(obs.t - self.t_hold, 3), 'place planned: ' + json.dumps(dict(base=self.place_report['base'], heading_rad=self.place_report['heading_rad']))])

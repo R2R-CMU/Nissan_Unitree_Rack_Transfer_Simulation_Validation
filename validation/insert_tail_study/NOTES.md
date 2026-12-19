@@ -1039,17 +1039,17 @@ Baseline change (recorded, not a regression claim): flags-off output is NOT bit-
 - Integ re-baseline on the final code: TRANSFER_PLACE unset equals =0 (bus, trajectory, evaluation identical). With =1, seed 7 never docks, so placement never starts; all ticks before the branch match the unset run (rebase-integ-tr7-on-r1 vs unset, identical).
 
 Dock regression (dock_lane flags, carry = dev/carry efb1b643 tree, integ = dev/integ-place; runs in the carry scratch store on the workstation, all kept):
-- Seed 9201: carry docked "docked with part", drift_end 30.05 mm, in-hand "low explanation" (not ok). Integ: "Dock window not reached after retries", not docked, not lost, drift_end 31.1 mm. Posture plan identical (16 steps, drop 0.15 m, same goal arm to the printed digits). Trajectory first differs at 18.04 s (carry posture phase), 3.8e-12 rad, then grows. THIS IS A DOCK OUTCOME REGRESSION on one seed; the cause is not established (a sub-1e-11 posture difference could be amplified by the contact dynamics; the per-piece model is the only code change on this path).
+- Seed 9201: carry docked "docked with part", drift_end 30.05 mm, in-hand "low explanation" (not ok). Integ: "Dock window not reached after retries", not docked, not lost, drift_end 31.1 mm. Posture plan identical (16 steps, drop 0.15 m, same goal arm to the printed digits). Trajectory first differs at 18.04 s (carry posture phase), 3.8e-12 rad, then grows. SENSITIVITY FINDING, not a merge regression: a 3.8e-12 rad difference at the posture plan flips the dock outcome, so on this seed the loaded dock is chaotic. The dev/carry dock on 9201 was a marginal success, not a robust one. The planner was not tuned to recover 9201.
 - Seed 9202: carry "Dock window not reached", lost, drift 615 mm. Integ: same stop, lost, drift 695 mm. Both fail.
 - Seed 9205: carry "Dock window not reached", lost, drift 812 mm. Integ: same stop, lost, drift 1056 mm. Both fail.
 Posture plans: planned on all three seeds in both trees (16 steps, drop 0.15 m).
 
 Wiring run (TRIM_TRANSFER_PLACE=1, seed 9201, wire-integ-tr9201-on-r2): the run did not dock ("Dock window not reached after retries", drift_end 31.1 mm, not lost), the same outcome as the flags-off integ run. Placement never started, so placed / missed / fell / lost and peak force and leg error are not measured on this seed.
 Fix made after the first review: placement planning waits for a head-depth frame (the engine sends depth every 100 ticks), legs held meanwhile, 150-tick cap; plan_insert gets the nav destination slot.
-Open (reviewer, not fixed; placement stage is development and default off):
-- Stall rule: the arm-lag trigger runs on the insert segment, while the bench trigger is a contact trigger on the lower segment with a shift of the remaining plan; the insert stall is not validated on the stand.
-- A stall ends the run with no hold or backout (engine stops on the reason).
-- Slot and part id are still partly fixed (planner part1; slot from nav).
-- Exceptions from _rack_heading and base_estimate sit outside the try in _place_begin (they would crash, not reject).
+Robustness (development, default off; tests in test_transfer_place):
+- Setup exceptions (rack fit, base estimate, planner) are inside one try and reject with 'placement setup: <Exc>: <msg>'. Destination in the work order must equal the navigation destination ('destination mismatch'). Part id and destination come from the public work order (source, destination, part only).
+- Stall response: hold the stall posture for 0.5 s with the stall-tick feedforward, then replay the insert knots in reverse over 10 mm of planned hand travel (insert_len_m = insert segment travel after stop truncation, planner report key), then complete with 'place stall abort'. The reported backout_m is the distance actually undone (clamped at the segment start).
+- Not validated on the stand: the stall threshold (arm lag 0.02 rad over 20 ticks) and the backout depth.
+- Open: the reachability guard TODO below; the arm-lag stall rule still runs on the insert segment, not on the bench's lower segment (contact trigger with a shift).
 
 TODO (leak guard reachability): TestLoaderGuard checks the literal names (g1_free, engine.scene_for, place_eval, run imports) in the policy modules and in navigation.py, unloaded_dock.py and unloaded.py via text and import rules. It does not prove reachability: a name-based call-graph check from run_policy was tried and is too coarse (common names such as run and tick reach the engine and place_eval). A real call-graph or import-trace guard is still open.

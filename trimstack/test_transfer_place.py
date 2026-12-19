@@ -142,5 +142,116 @@ class TestLeakGuard(unittest.TestCase):
         self.assertIn("TRANSFER_PLACE = os.environ.get('TRIM_TRANSFER_PLACE', '0') == '1'", src)
 
 
+
+
+class TestStallBackout(unittest.TestCase):
+    N = 50
+
+    def setUp(self):
+        self.kp = np.full(self.N, 10.)
+        self.kd = np.full(self.N, .1)
+        self.limit = np.full(self.N, 5.)
+        self.order = np.arange(self.N)
+
+    def _run(self, insert_len_m, ticks=3000):
+        # 11 knots: the planned arm ramps 0 -> 1 rad over 1 s; the sensed arm stays at 0, so the lag sustains and trips.
+        angles = np.zeros((11, self.N)); angles[:, tp.ARM.start] = np.linspace(0., 1., 11)
+        seg = ('insert', 1.0, angles, np.zeros((11, self.N)))
+        tr = tp.SegmentTrack([seg], self.kp, self.kd, self.limit, stall_thresh=0.02, stall_ticks=20,
+                             insert_len_m=insert_len_m)
+        seen = []
+        for _ in range(ticks):
+            tr.step(np.zeros(self.N), np.zeros(self.N), self.order)
+            seen.append(tr.names[-1] if tr.names else None)
+            if tr.done:
+                break
+        return tr, seen
+
+    def test_backout_undoes_planned_distance_then_completes(self):
+        tr, seen = self._run(insert_len_m=0.1)
+        self.assertTrue(tr.done)
+        self.assertIsNotNone(tr.stall)
+        self.assertIn('stall_hold', tr.names)
+        self.assertIn('backout', tr.names)
+        # the stall here comes within the first BACKOUT_M of the insert, so the backout is clamped at the segment start:
+        # the reported distance must equal the knots actually undone (10 intervals over 0.1 m in this fixture)
+        p0, p1 = tr.stall['backout_knots']
+        self.assertAlmostEqual(tr.stall['backout_m'], round((p0 - p1) / 10 * 0.1, 5), places=5)
+        self.assertLessEqual(tr.stall['backout_m'], tp.BACKOUT_M + 1e-9)
+        # the backout runs back down the ramp: the arm ends below the stall posture
+        self.assertLess(tr.stall['backout_knots'][1], tr.stall['backout_knots'][0])
+
+    def test_stall_hold_keeps_the_stall_tick_feedforward(self):
+        tr = tp.SegmentTrack([('insert', 1.0, np.zeros((11, self.N)), np.zeros((11, self.N)))], self.kp, self.kd,
+                             self.limit, insert_len_m=0.1)
+        tr.stall = dict(segment='insert')
+        ff_now = np.full(self.N, 0.7)
+        tr._backout(3, 0.2, np.zeros(self.N), np.zeros((11, self.N)), np.ones((11, self.N)), 1.0, ff_now)
+        self.assertEqual(tr.segments[0][0], 'stall_hold')
+        self.assertTrue(np.allclose(tr.segments[0][3], 0.7))
+
+    def test_no_backout_without_planned_length_holds_only(self):
+        tr, _ = self._run(insert_len_m=None)
+        self.assertTrue(tr.done)
+        self.assertIsNotNone(tr.stall)
+        self.assertNotIn('backout', tr.names)
+        self.assertEqual(tr.stall['backout_m'], 0.0)
+
+
+class TestPlacementSetupAbort(unittest.TestCase):
+    def test_setup_exception_rejects_with_clean_reason(self):
+        from trimstack import carry as carry_mod
+
+        class Obs:
+            t = 1.0
+            depth = np.zeros((4, 4))
+            joints = np.zeros(50)
+
+        class Nav:
+            dest = type('D', (), dict(range=1.0, y=0.0, imu=None))()
+            dest_slot = 'D01'
+
+        class Arm:
+            order = np.arange(7)
+
+        c = carry_mod.Carry.__new__(carry_mod.Carry)
+        c.inhand_est = dict(ok=True, T_wrist_part=np.eye(4))
+        c.nav = Nav()
+        c.order = dict(destination='D01', part='part1')
+        c.place_wait = 0
+        c.place_status = None
+        c.events = []
+        c.t_hold = 0.0
+        c.root = ''
+        c.pick = type('P', (), dict(candidate={}, arm=Arm()))()
+
+        def boom(obs, dist):
+            raise RuntimeError('synthetic fit failure')
+        c._rack_heading = boom
+        out = c._place_begin(Obs())
+        self.assertIsNone(out)
+        self.assertEqual(c.place_status['status'], 'not placed')
+        self.assertTrue(c.place_status['reason'].startswith('placement setup: RuntimeError'))
+
+    def test_destination_mismatch_rejects(self):
+        from trimstack import carry as carry_mod
+
+        class Obs:
+            t = 1.0
+            depth = np.zeros((4, 4))
+            joints = np.zeros(50)
+
+        c = carry_mod.Carry.__new__(carry_mod.Carry)
+        c.inhand_est = dict(ok=True, T_wrist_part=np.eye(4))
+        c.nav = type('N', (), dict(dest=type('D', (), dict(range=1.0, y=0.0, imu=None))(), dest_slot='D02'))()
+        c.order = dict(destination='D01', part='part1')
+        c.place_wait = 0
+        c.place_status = None
+        c.events = []
+        c.t_hold = 0.0
+        self.assertIsNone(c._place_begin(Obs()))
+        self.assertIn('destination mismatch', c.place_status['reason'])
+
+
 if __name__ == '__main__':
     unittest.main()

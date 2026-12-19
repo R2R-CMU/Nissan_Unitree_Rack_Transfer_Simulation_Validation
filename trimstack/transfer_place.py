@@ -19,6 +19,8 @@ PLACE_SETTINGS = dict(          # c80 settings of the bench (validation/insert_t
     stop_m=-1.0, place=True, stop_insert=True)
 STALL_ARM_RAD = .02            # proprioception only: right-arm lag over its baseline during the insert (bench TRIG_ARM_RAD)
 STALL_TICKS = 20               # sustained for this many 1 ms ticks (bench TRIG_TICKS)
+STALL_HOLD_S = 0.5             # hold the stall posture this long before the backout
+BACKOUT_M = 0.010              # back out this far along the planned insert after a stall, then complete
 ARM = slice(29, 36)            # right arm motors, actuator order (bench ARM)
 BASE_TICKS = 50                # the lag baseline is the mean over the first ticks of the insert
 DT = .001
@@ -43,11 +45,11 @@ def imu_roll_pitch(imu_wxyz):
     return float(roll), float(pitch)
 
 
-def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01'):
+def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1'):
     """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds)."""
     from .insert_plan import InsertPlanner
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
-                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17)
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=1.17, part_id=part_id)
     if not np.array_equal(np.asarray(planner.arm.order), np.asarray(arm_order)):
         raise ValueError('planner actuator order differs from the carry arm')
     q_hold = np.zeros(50)
@@ -64,11 +66,16 @@ def _smooth_index(u, n):
 
 
 class SegmentTrack:
-    """Runs planned segments on the actuator-order PD law. Proprioception only (encoders, rates, the plan)."""
+    """Runs planned segments on the actuator-order PD law. Proprioception only (encoders, rates, the plan).
 
-    def __init__(self, segments, kp, kd, limit, stall_thresh=STALL_ARM_RAD, stall_ticks=STALL_TICKS):
+    On a stall during 'insert' the track holds the stall posture (STALL_HOLD_S), then backs out BACKOUT_M along the
+    planned insert (the insert knots replayed in reverse over the same fraction of the insert time), then completes.
+    insert_len_m is the planned hand travel of the insert; without it the track holds and completes (no backout)."""
+
+    def __init__(self, segments, kp, kd, limit, stall_thresh=STALL_ARM_RAD, stall_ticks=STALL_TICKS, insert_len_m=None):
         self.segments = [(str(n), float(s), np.asarray(a, float), np.asarray(f, float)) for n, s, a, f in segments]
         self.kp, self.kd, self.limit = np.asarray(kp, float), np.asarray(kd, float), np.asarray(limit, float)
+        self.insert_len_m = None if not insert_len_m else float(insert_len_m)
         self.k = 0
         self.t = 0.
         self.stall_thresh, self.stall_ticks = float(stall_thresh), int(stall_ticks)
@@ -96,7 +103,7 @@ class SegmentTrack:
         qd = np.asarray(rates, float)[order]
         cmd = np.clip(f + self.kp*(target - sen) - self.kd*qd, -self.limit, self.limit)
         stalled = False
-        if name == 'insert':
+        if name == 'insert' and self.stall is None:
             # stall detector on the right arm: lag of the sensed arm behind the plan, over its baseline (bench TRIG rule).
             # The legs are not driven by the plan (navigation's stand holds them), so the legs are not used here.
             self.arm_ticks += 1
@@ -107,11 +114,38 @@ class SegmentTrack:
             self.stall_streak = self.stall_streak + 1 if over > self.stall_thresh else 0
             if self.stall_streak >= self.stall_ticks:
                 self.stall = dict(segment=name, u=round(u, 4), arm_lag_rad=round(lag, 5), arm_base_rad=round(self.arm_base or 0., 5))
-                self.done = True
+                self._backout(k, s, target, angles, ff, seconds, f)
                 stalled = True
+                return cmd, stalled
         if not stalled and self.t >= seconds:
             self.k += 1
             self.t = 0.
             if self.k >= len(self.segments):
                 self.done = True
         return cmd, stalled
+
+    def _backout(self, k, s, target, angles, ff, seconds, f_hold):
+        """Stall response: hold the stall posture, then replay the insert knots in reverse over BACKOUT_M of hand travel.
+        The insert is linear in hand space, so BACKOUT_M / insert_len_m is the fraction of the insert knots (and time) to undo.
+        Without insert_len_m only the hold is applied and the track completes."""
+        target = np.asarray(target, float)
+        hold = np.repeat(target[None, :], 2, axis=0)
+        f_hold = np.asarray(f_hold, float)                    # the stall tick's feedforward (gravity and part load)
+        segs = [('stall_hold', STALL_HOLD_S, hold, np.repeat(f_hold[None, :], 2, axis=0))]
+        self.stall['backout_m'] = 0.0
+        A, F = np.asarray(angles, float), np.asarray(ff, float)
+        n = len(A)
+        if self.insert_len_m and n > 1:
+            frac = min(1., BACKOUT_M / self.insert_len_m)
+            pos = k + s                                       # stall position in knot units
+            back = max(0., pos - frac * (n - 1))
+            m = max(2, int(np.ceil(abs(pos - back))) + 1)
+            idx = np.linspace(pos, back, m)
+            grid = np.arange(n)
+            ang = np.array([np.interp(idx, grid, A[:, j]) for j in range(A.shape[1])]).T
+            fff = np.array([np.interp(idx, grid, F[:, j]) for j in range(F.shape[1])]).T
+            segs.append(('backout', max(seconds * frac, 0.05), ang, fff))
+            self.stall['backout_m'] = round(float((pos - back) / (n - 1) * self.insert_len_m), 5)
+            self.stall['backout_knots'] = [round(float(pos), 3), round(float(back), 3)]
+        self.segments = segs
+        self.k, self.t = 0, 0.
