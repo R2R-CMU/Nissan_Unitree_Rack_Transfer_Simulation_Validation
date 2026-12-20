@@ -102,3 +102,20 @@ At the S25 and S28 docks, the planner accepts only the first 0.085 m end-grasp s
 - Everything above 0.085 m is labelled conditional on a pull the pipeline cannot yet make.
 
 Smoke runs (seed 0, one candidate per cell) are disclosed and not counted.
+
+## Amendment W1 (registered after generation and selection, before any bench trial on a generated candidate)
+
+**Result already recorded.** The registered selection benched nothing. 0 of 26 generated candidates passed the right-arm IK filter at the S25 dock, all with "wrist IK". That result is reported unchanged.
+
+**Why amend.**
+- The IK filter is evaluated at the dock stance for the seated part.
+- Every pull with candidates (above 0.085 m) already needs a stance change between strokes (NOTES §8), so dock-stance IK cannot decide those cases.
+- "wrist IK" is also non-convergence of a local solver from two seeds. It does not establish unreachability.
+- The coordinator's "reachability inside the slot" is hand-against-rack at the pulled pose, which the generator screen already enforces.
+
+**Change.**
+- Selection is the registered cap (6 per pull and class) and ranking (generator quality, then id), applied to all generated candidates.
+- IK status is carried as a per-candidate label instead of a gate.
+- Everything else is as registered: stages, rules, seeds 405 and 406, both arms, and the part1 control already run (it is not rerun).
+- One seed-0 smoke run (one candidate per pull) is run first, disclosed and not counted.
+- Results are reported as "conditional on a stance change and on reachability that is not established".

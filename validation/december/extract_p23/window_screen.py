@@ -33,6 +33,7 @@ CRADLE_PROGRAM = [(37, 4000, 'cradle')]
 COM_BAND_M, MOUTH_MARGIN_M = 0.08, 0.01
 CAP = 6                                          # per (d1, class), by generator quality, ties by id
 SEEDS = (405, 406)
+NO_IK_GATE = False   # set by --no-ik-gate (Amendment W1)
 CONTROL = ('part1', 'S13')
 WITHDRAW_M, WITHDRAW_STEPS, WITHDRAW_HOLD = 0.30, 3000, 500
 WITHDRAW_MIN_FRACTION = 0.9
@@ -113,12 +114,16 @@ def cmd_select(outdir):
                     reasons[why[:60]] = reasons.get(why[:60], 0) + 1
             ok.sort(key=lambda c: (-c['quality'], c['id']))
             pick = ok[:CAP]
+            if NO_IK_GATE:   # Amendment W1: cap and ranking over all generated candidates; IK status as a label
+                ik_ok = {c['id'] for c in ok}
+                pick = [dict(c, ik_feasible=c['id'] in ik_ok)
+                        for c in sorted(cands, key=lambda c: (-c['quality'], c['id']))[:CAP]]
             stages[f'{d1:.3f}/{cls}'] = dict(generated=len(cands), ik_feasible=len(ok), selected=len(pick),
                                               ik_reasons=reasons, empty_window=bank['region_bench_x'] is None)
             for c in pick:
                 chosen.append(dict(c, d1_m=d1, T_bench_part=bank['T_bench_part']))
             print(d1, cls, stages[f'{d1:.3f}/{cls}'], flush=True)
-    (Path(outdir) / 'selected.json').write_text(json.dumps(dict(stages=stages, candidates=chosen)))
+    (Path(outdir) / ('selected_w1.json' if NO_IK_GATE else 'selected.json')).write_text(json.dumps(dict(stages=stages, candidates=chosen)))
 
 
 def build_pulled(pid, slot, d1, full_rack):
@@ -284,8 +289,8 @@ def trial(b, support, side, down, rest_low, c, idx, arm, seed, stage, control=Fa
                 solver_warnings=warn)
 
 
-def cmd_bench(outdir, out, smoke):
-    sel = json.loads((Path(outdir) / 'selected.json').read_text())['candidates']
+def cmd_bench(outdir, out, smoke, skip_control=False):
+    sel = json.loads((Path(outdir) / ('selected_w1.json' if NO_IK_GATE else 'selected.json')).read_text())['candidates']
     lib1 = json.loads((Path(outdir) / f'{CONTROL[0]}.json').read_text())['candidates']
     seeds = (0,) if smoke else SEEDS
     with open(out, 'a') as fh:
@@ -297,7 +302,7 @@ def cmd_bench(outdir, out, smoke):
                   r['lifted_mm'], r['moved_m'], r['wall_s'], flush=True)
         b, support, side, down, rest_low, st = build_pulled(*CONTROL, 0.0, False)
         print('control settle', st, 'hold-down', down, flush=True)
-        for s in seeds:
+        for s in (() if skip_control else seeds):
             for i, c in enumerate(lib1[:1] if smoke else lib1):
                 t0 = time.time()
                 emit(trial(b, support, side, down, rest_low, c, i, 'L', s, 'hold', control=True), t0)
@@ -315,7 +320,7 @@ def cmd_bench(outdir, out, smoke):
                         for i, c in group:
                             t0 = time.time()
                             r = trial(b, support, side, down, rest_low, c, i, arm, s, stage)
-                            r.update(geo)
+                            r.update(geo, ik_feasible=c.get('ik_feasible'))
                             emit(r, t0)
 
 
@@ -325,13 +330,17 @@ def main():
     ap.add_argument('outdir')
     ap.add_argument('out', nargs='?')
     ap.add_argument('--smoke', action='store_true')
+    ap.add_argument('--no-ik-gate', action='store_true', help='Amendment W1')
+    ap.add_argument('--skip-control', action='store_true', help='control already run (Amendment W1)')
     a = ap.parse_args()
+    global NO_IK_GATE
+    NO_IK_GATE = a.no_ik_gate
     if a.cmd == 'generate':
         cmd_generate(a.outdir)
     elif a.cmd == 'select':
         cmd_select(a.outdir)
     else:
-        cmd_bench(a.outdir, a.out, a.smoke)
+        cmd_bench(a.outdir, a.out, a.smoke, a.skip_control)
 
 
 if __name__ == '__main__':
