@@ -2882,3 +2882,32 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Next: measure sway and drift at wz = 0 (vx 0.20, 0.25 and 0.30; loaded and unloaded; 2 seeds), to tell a consistent payload-induced bias from random drift.
   - If it is a consistent bias: an online gyro bias estimate, a steer cap sized to the measured drift, and abort-and-re-turn beyond about 8°.
   - Then the paired test on seeds 9331–9340 again. No dock result is claimed.
+
+## 2026-12-20 18:40 — Waist search widens insert reach 31→66/325; SONIC yaw: consistent standing drift, unbiased walk drift; part2 S07 multi-stroke reaches 0.52 m, regrasp blocked by shoulder clearance (development; gates pending)
+
+- **Insert reach at D01, part1** (planner only; default-off waist search; dev/insert-reach 4275dad9, merged into dev/integ-place):
+  - Root cause of the narrow reach:
+    - The recorded hold leaves the right arm at its joint limits: shoulder pitch 2.625 vs limit 2.67 rad, wrist roll −1.942 vs −1.972.
+    - 196 of the 294 failures happen while raising the part to the align pose, not during the insert.
+    - A further 95 fail late in the insert, where the arm runs out of reach.
+  - Pitch −1.9°: 31 → 66 of 325 base offsets plannable, with none lost. Lateral reach now goes to +125 mm.
+  - Realised loaded dock ends whose nearest grid point plans: 4 → 14 of 30.
+  - Pitch +3° and +5° (roll 0, grids partial at 155 of 325): 14 → 28 plannable each.
+  - The default path is unchanged; every nominal segment is identical by sha256.
+  - Hard limit: lateral ±150 mm and range −100 mm are unreachable with any waist setting.
+  - Next lever: the hold arm configuration itself.
+- **Placement level gate**: a default-off tilt gate accepts |pitch| ≤ 8° when the waist-search planner returns a plan at the measured IMU tilt. The carry gate is unchanged. A bench with 20 L1 draws, compensation off vs on, is running; no result yet.
+- **SONIC yaw drift** (loco study, 16 runs, 8 s, loaded proxy and unloaded):
+  - At zero command, standing drifts +1.2 to +1.3°/s on both seeds, loaded and unloaded. This is consistent with the bench stand drift and is a real bias in hold and settle phases. Sway is about 1° peak.
+  - Straight walking at vx 0.20, 0.25 and 0.30 drifts −1.1 to +1.8°/s, with the sign varying by seed and speed (mean about 0). This is not a bias, so no integral term was added.
+  - The −28° in 2 s seen in run 9333 (sequenced dock law) is not reproduced on the stand-alone walk. It is being checked in the loaded carry tick logs.
+  - The sequenced law now aborts the walk at 8° heading error and re-turns. A paired batch on 9331–9340 is running.
+- **Part2 S07 multi-stroke extraction** (default-off flag; dev/extract-p23 8d21275f; full sim, dev seed 420, n=1). Truth was used for evaluation only.
+  - Sequence: stroke 1 to 0.208 m, then shelf release (the part stays supported, 2° tilt), then a SONIC step back.
+    - The step back was asked for 0.20 m and realised 0.13 m; leg odometry read 0.10 m.
+    - Across repeats, the realised backward distance for the same request was erratic: 0.13 to 0.33 m.
+  - Pulled-part head RGB-D re-estimate: 2.6 mm and 0.08° error.
+  - Stroke 2 to a 0.519 m total pull, then a second release (6.1° tilt), then re-estimate: 2.4 mm.
+  - The regrasp was refused by the policy. Every planned path brings the right shoulder link within 8.7 mm of the estimated part, against a 10 mm margin. Before that check existed, the shoulder contacted the part and the grasp failed.
+  - Outcome: the part was left on the shelf at a 0.52 m pull. No robot–rack contact, no left-arm contact.
+  - Next: planner sweeps of a body-clearing withdraw (diagonal path or early roll) and of regrasps at smaller pulls or a far-end grasp. S01 (row 1) needs base handling fixed first. Part3 is parked until a crouch/torso posture search is done.
