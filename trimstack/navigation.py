@@ -64,6 +64,14 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
+ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
+ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
+ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
+ABOVE_PULSE_CAP_S, ABOVE_WAIT_S, ABOVE_TIMEOUT_S, ABOVE_MAX_PULSES = 1.0, .6, 20., 3
+ABOVE_LAT_TRIG_M = .035     # lateral error that starts a lateral pulse (the acceptance bound)
+ABOVE_EX_M = (-.060, .030)  # acceptance range error ex = range + goal_x (m); positive = pelvis short of the goal
+ABOVE_YAW_DEG = (-5., 3.)   # acceptance yaw window (deg); the in-place turn aims at ABOVE_YAW_AIM_DEG
+ABOVE_YAW_AIM_DEG = -1.0
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
@@ -260,6 +268,10 @@ class DestApproach(Approach):
         self.debug = None
         # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
         self.reacquire = os.environ.get('NAV3_DEST_REACQUIRE') == '1'
+        if ABOVE_ON:
+            # TRIM_DOCK_ABOVE_THRESHOLD: heading pure pursuit on the approach (STEER), forward floor, pulse retry
+            self.STEER = True
+            self.above, self.above_pulses = None, 0
         self.retry_log = []
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
@@ -353,6 +365,11 @@ class DestApproach(Approach):
         lat, yaw_tol = self.window
         fresh = self.t - self.last_seen <= .3
         ex = float(self.range + self.goal[0])
+        if ABOVE_ON:
+            # TRIM_DOCK_ABOVE_THRESHOLD: conservative subset of the planner reach region (fit-based, no truth)
+            ey = float(self.goal[1] - self.y)
+            return (fresh and abs(ey) <= ABOVE_LAT_TRIG_M and ABOVE_EX_M[0] <= ex <= ABOVE_EX_M[1]
+                    and np.radians(ABOVE_YAW_DEG[0]) <= yaw <= np.radians(ABOVE_YAW_DEG[1]))
         return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and abs(ex) <= self.range_tol
 
     def _retry_twist(self, yaw):
@@ -372,7 +389,52 @@ class DestApproach(Approach):
         done = (ex <= self.retry_ex_m and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
 
+    def _above_twist(self, yaw):
+        """TRIM_DOCK_ABOVE_THRESHOLD retry: distance-limited pulses at or above the SONIC thresholds, then a fresh fix.
+        Order: in-place turn if yaw is outside the window, lateral pulse if |ey| is outside the window, forward pulse if
+        short. No backward command (overshoot fails the attempt). At most ABOVE_MAX_PULSES pulses per attempt."""
+        if self.t - self.last_seen > .3:
+            return np.zeros(3), False
+        if self._window_ok(yaw):
+            self.above = None
+            return np.zeros(3), True
+        if getattr(self, '_above_k', None) != self.retries:       # new attempt: reset the pulse budget
+            self._above_k, self.above, self.above_pulses = self.retries, None, 0
+        if self.t - self.retry_t0 > ABOVE_TIMEOUT_S:
+            return np.zeros(3), True
+        a = self.above
+        if a is not None:
+            if self.t < a['end']:
+                return a['twist'], False
+            if self.t < a['end'] + ABOVE_WAIT_S:
+                return np.zeros(3), False                        # hold for a fresh fix
+            self.above = None
+            self.above_pulses += 1
+        if self.above_pulses >= ABOVE_MAX_PULSES:
+            return np.zeros(3), True
+        ex = float(self.range + self.goal[0])
+        ey = float(self.goal[1] - self.y)
+        yaw_deg = float(np.degrees(yaw))
+        if not (ABOVE_YAW_DEG[0] <= yaw_deg <= ABOVE_YAW_DEG[1]):
+            err = yaw_deg - ABOVE_YAW_AIM_DEG
+            w = -float(np.sign(err)) * ABOVE_WZ
+            dur = min(ABOVE_PULSE_CAP_S, abs(np.radians(err)) / ABOVE_YAW_RATE)
+            twist = np.array([0., 0., w])
+        elif abs(ey) > ABOVE_LAT_TRIG_M:
+            vy = float(np.sign(ey)) * ABOVE_VY
+            dur = min(ABOVE_PULSE_CAP_S, abs(ey) / ABOVE_LAT_RATE)
+            twist = np.array([vy * np.sin(yaw), vy * np.cos(yaw), 0.])
+        elif ex > ABOVE_EX_M[1]:
+            dur = min(ABOVE_PULSE_CAP_S, ex / ABOVE_FWD_RATE)
+            twist = np.array([ABOVE_VX * np.cos(yaw), -ABOVE_VX * np.sin(yaw), 0.])
+        else:
+            return np.zeros(3), True                             # overshoot or out of reach: no backward command
+        self.above = dict(twist=twist, end=float(self.t) + dur)
+        return twist, False
+
     def _can_retry(self):
+        if ABOVE_ON:
+            return self.retries < 1
         if self.PULSE:   # both bounds: a settle retry that spends no pulse still counts as an attempt
             return self.pulses < self.PULSE_MAX and self.retries < self.PULSE_MAX
         return self.retries < self.MAX_RETRIES
@@ -558,7 +620,7 @@ class DestApproach(Approach):
             self.info.update(twist=twist.tolist(), retry=self.retries, twf=self.twf['stage'])
             return
         if self.retry_stage:
-            if self.STATION and self.backout_wanted:
+            if self.STATION and self.backout_wanted and not ABOVE_ON:
                 # Station rule: back straight out to the station as one move; the servo is not consulted (no pulses, no turns).
                 if self._at_station() or self.t - self.backout_t0 > self.BACKOUT_S:
                     self.backout_wanted = False
@@ -567,8 +629,9 @@ class DestApproach(Approach):
             elif self.t - self.last_seen > .16:       # stale rack fit: hold still, never servo on a frozen estimate
                 twist, done = np.zeros(3), False
             else:
-                twist, done = self._pp_twist(yaw) if self.PP else (self._pulse_twist(yaw) if self.PULSE else self._retry_twist(yaw))
-                if self.STATION and not self._at_station() and abs(twist[2]) > 1e-9 and np.hypot(twist[0], twist[1]) < .05:
+                twist, done = (self._above_twist(yaw) if ABOVE_ON else
+                               (self._pp_twist(yaw) if self.PP else (self._pulse_twist(yaw) if self.PULSE else self._retry_twist(yaw))))
+                if self.STATION and not ABOVE_ON and not self._at_station() and abs(twist[2]) > 1e-9 and np.hypot(twist[0], twist[1]) < .05:
                     # Pure in-place yaw away from the station: back out instead, and refund the pulse it used.
                     if self.PULSE:
                         self.pulses = max(0, self.pulses - 1)
@@ -578,7 +641,7 @@ class DestApproach(Approach):
             self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
                                        retry=self.retries, done=bool(done)))
-            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if (self.PULSE or self.STATION) else self.RETRY_TIMEOUT_S):
+            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if (self.PULSE or self.STATION or ABOVE_ON) else self.RETRY_TIMEOUT_S):
                 self.retry_stage = False
                 self.backout_wanted, self.backout_t0 = False, None
                 self.halt = None
@@ -600,6 +663,8 @@ class DestApproach(Approach):
                     vx = self.CREEP_VX
                 else:
                     vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
+                if ABOVE_ON:
+                    vx = max(vx, ABOVE_VX)      # TRIM_DOCK_ABOVE_THRESHOLD: no sub-threshold forward command on the approach
                 vy = np.clip(self.LAT_GAIN * (self.goal[1] - self.y), -self.LAT_CLIP, self.LAT_CLIP)
                 wz = np.clip(-1.2 * yaw, -.32, .32)
                 if self.STEER:
