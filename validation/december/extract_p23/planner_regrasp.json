@@ -1,0 +1,873 @@
+{
+ "label": "development; gate pending; planner-only (no dynamics); stand-in estimate = recorded flag-off head estimate shifted by the commanded pre-pull along -x",
+ "near_com_contact_site_vs_seated_front_face_m": {
+  "pre_pull_0.16": 0.183,
+  "pre_pull_0.36": -0.017,
+  "note": "positive = still inside the rack"
+ },
+ "S01": [
+  {
+   "tag": "end grasp, part pre-pulled 0.16, pull 0.085",
+   "candidate": "part2-83-76005-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.16, pull 0.120",
+   "candidate": "part2-83-76005-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.16, pull 0.160",
+   "candidate": "part2-123-105329-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.20, pull 0.085",
+   "candidate": "part2-83-76005-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.20, pull 0.120",
+   "candidate": "part2-123-105329-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.20, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.24, pull 0.085",
+   "candidate": "part2-123-48126-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.24, pull 0.120",
+   "candidate": "part2-123-48126-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.24, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.28, pull 0.085",
+   "candidate": "part2-123-48126-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.28, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.28, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.32, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.32, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.32, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.32, pull 0.10",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.32, pull 0.20",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.32, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.32, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.32, pull 0.10",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.32, pull 0.20",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.32, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.32, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.32, pull 0.10",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.32, pull 0.20",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.32, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.32, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.32, pull 0.10",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.32, pull 0.20",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.32, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.32, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: pad_index, source_divider_S01"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.40, pull 0.10",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.40, pull 0.20",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.40, pull 0.30",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.40, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.40, pull 0.10",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.40, pull 0.20",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.40, pull 0.30",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.40, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.40, pull 0.10",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.40, pull 0.20",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.40, pull 0.30",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.40, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.40, pull 0.10",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.40, pull 0.20",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.40, pull 0.30",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.40, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.50, pull 0.10",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.50, pull 0.20",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.50, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.50, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.50, pull 0.10",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.50, pull 0.20",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.50, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.50, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.50, pull 0.10",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.50, pull 0.20",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.50, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.50, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.50, pull 0.10",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.50, pull 0.20",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.50, pull 0.30",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.50, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "wrist IK"
+   ]
+  }
+ ],
+ "S07": [
+  {
+   "tag": "end grasp, part pre-pulled 0.16, pull 0.085",
+   "candidate": "part2-83-99741-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.16, pull 0.120",
+   "candidate": "part2-83-99741-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.16, pull 0.160",
+   "candidate": "part2-83-99741-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.28, pull 0.085",
+   "candidate": "part2-83-99741-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.28, pull 0.120",
+   "candidate": "part2-83-99741-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.28, pull 0.160",
+   "candidate": "part2-83-99741-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009-c42",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c42 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009-c80",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c80 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009-c120",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009-c120 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.10",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.20",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.30",
+   "candidate": "part2-123-114009",
+   "rejected": []
+  },
+  {
+   "tag": "near-CoM 114009 at 0.36, pull 0.35",
+   "candidate": null,
+   "rejected": [
+    "insufficient predicted clearance for turning trim"
+   ]
+  }
+ ],
+ "S25": [
+  {
+   "tag": "end grasp, part pre-pulled 0.00, pull 0.085",
+   "candidate": "part3-pinch-0-357-0-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.00, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.00, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.09, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.09, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.09, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.17, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.17, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.17, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.25, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.25, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.25, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.30, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_wrist_roll_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.30, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_wrist_roll_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.30, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_wrist_roll_link",
+    "wrist IK"
+   ]
+  }
+ ],
+ "S28": [
+  {
+   "tag": "end grasp, part pre-pulled 0.00, pull 0.085",
+   "candidate": "part3-pinch-0-357-0-c80",
+   "rejected": [
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.00, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.00, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: torso_link, right_elbow_link",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.09, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_wrist_yaw",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.09, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_wrist_yaw",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.09, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_wrist_yaw",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.17, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_wrist_yaw",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.17, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_wrist_yaw",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.17, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_wrist_yaw",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.25, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_hand_midd",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.25, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_hand_midd",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.25, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_hand_midd",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.30, pull 0.085",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_hand_thum",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.30, pull 0.120",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_hand_thum",
+    "wrist IK"
+   ]
+  },
+  {
+   "tag": "end grasp, part pre-pulled 0.30, pull 0.160",
+   "candidate": null,
+   "rejected": [
+    "rack or self collision: right_hip_roll_link, right_hand_thum",
+    "wrist IK"
+   ]
+  }
+ ]
+}

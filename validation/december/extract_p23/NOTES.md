@@ -109,3 +109,40 @@ Pooled across seeds and arms: part2 0/56 (0–6.4%), part3 0/24 (0–13.8%). The
 - Run 1 is kept as cell summaries in the results file. Its per-trial rows are not committed.
 - Smoke and debug runs, not counted: A1 smoke, two 3-trial sets (seed 0); two debug traces (seed 401, part2 and part1); A2 smoke, 4 trials (seed 0).
 - Contacts are sampled every 5 ms.
+
+## 8. Part2 shelf-supported regrasp: planner-only feasibility (development; gate pending)
+
+Planner only (`motion.Pick`, unedited, dev flag `insert_pull` where named). No dynamics. The part estimate is a stand-in: the policy's recorded head-camera estimate from a flag-off run, shifted along -x by the pre-pull. Per-query results: `planner_regrasp.json`. Not pre-registered; these are probes.
+
+**The brief as worded is not possible.** At a 0.16 m pull, the near-CoM contact site (candidate 114009 and its c42/c80/c120 variants) is still 0.183 m inside the seated front face. It is outside only from about a 0.36 m pull (-0.017 m).
+
+**End-grasp strokes from the S01 dock (part pre-pulled d, then a further pull):**
+
+| pre-pull d (m) | 0.085 | 0.12 | 0.16 |
+|---|---|---|---|
+| 0.16 | accepted | accepted | accepted |
+| 0.20 | accepted | accepted | refused (wrist IK) |
+| 0.24 | accepted | accepted | refused (wrist IK) |
+| 0.28 | accepted | refused (wrist IK) | refused (wrist IK) |
+| 0.32 | refused (wrist IK) | refused | refused |
+
+S07: accepted at pre-pulls 0.16 and 0.28 for all three pull lengths.
+
+One stroke sequence the planner accepts at S01 is 0 → 0.16 → 0.28 → 0.365 m.
+
+**Regrasp to near-CoM 114009 (all four variants behave the same):**
+- At a 0.36 m pre-pull: withdraws of 0.10, 0.20 and 0.30 m are accepted at both S01 and S07. 0.35 m is refused ("insufficient predicted clearance for turning trim").
+- At 0.32 m: refused ("rack or self collision: pad_index, source_divider_S01").
+- The planned total is about 0.36 + 0.30 = 0.66 m of the roughly 0.865 m needed to clear the rack. The rest needs a step back or another stroke. This was not probed.
+
+**Caveats.**
+- The planner's rack check is looser than the dynamic bench: run 4 put the digits 1–2 cm inside the mouth plane, pressing the rack at 93–162 N.
+- Releasing the part onto the shelf between strokes, and re-estimating its pose after release, are untested.
+- The stand-in estimate is the seated pose shifted by the commanded pull. It does not model the slip of the part between strokes.
+
+**Part3 at the same kind of probe (S25, S28).**
+- Only the first 0.085 m end-grasp stroke from the dock is accepted.
+- Any second stroke (pre-pull 0.085–0.30 m, pulls 0.085–0.16 m) is refused:
+  - S25: "rack or self collision: torso_link, right_elbow_link" or "torso_link, right_wrist_roll_link";
+  - S28: "right_hip_roll_link" against the hand/wrist.
+- So at the current docks, the pipeline can pull part3 at most 0.085 m. Any part3 grasp that needs a larger pull also needs a new stance (a step back) between strokes. This is a dock and stance limit of the current planner. It is not a hand or payload limit.
