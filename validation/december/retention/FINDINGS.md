@@ -2868,3 +2868,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Settle wait before planning: yaw rate below 0.5°/s for 1 s, or a 10 s timeout.
   - Synthetic tests pass: a 1.5° yaw ramp is held within 1 mm and 0.2°; a 6° ramp is clipped and the clip is recorded.
   - It has not run in a bench or engine insert. The level gate cannot pass at the extended-arm pitch (+3–5°) until the planner tilt support (waist search) lands. No result is claimed.
+
+## 2026-12-20 18:05 — Sequenced dock law: first version stalls in the initial turn; fix lands; straight loaded walk drifts in yaw (development; gates pending)
+
+- **Sequenced dock law** (default-off flag, dev/integ-place 816dbe36): turn in place to heading, walk straight at 0.25 m/s, re-estimate from rack tags, back off and repeat.
+  - Seeds 9331–9333, paired against the baseline. The sequenced arm was stopped between runs after 3 seeds; no run was interrupted.
+  - Sequenced: 3/3 trial timeouts, 0/3 placements reached, 2/3 parts lost.
+    - 9331 and 9332: the turn never registered as held, so no walk happened.
+    - 9333: the turn held at 1.6 s. During the straight walk, yaw then went from −4° to −28° in about 2 s and on to −76°, ending at −88°.
+  - Baseline: 9331 and 9333 did not reach the dock window. 9332 reached placement, but the in-hand estimate was rejected (no consistent registration) and the part was lost.
+- **Cause of the turn stall:** gait sway kept the gyro-rate gate above its threshold. Reproduced on a synthetic plant with lag and 1° sway at 1.5 Hz. Fixed in 20283316: the hold is now judged on heading averaged over one gait cycle, and the tick log is flushed on every exit path. The 1.5° hold band is still an assumed value.
+- **Open: straight loaded walk yaw drift** (about 12°/s in 9333). The steer cap of 0.05 rad/s cannot correct it.
+  - Next: measure sway and drift at wz = 0 (vx 0.20, 0.25 and 0.30; loaded and unloaded; 2 seeds), to tell a consistent payload-induced bias from random drift.
+  - If it is a consistent bias: an online gyro bias estimate, a steer cap sized to the measured drift, and abort-and-re-turn beyond about 8°.
+  - Then the paired test on seeds 9331–9340 again. No dock result is claimed.
