@@ -77,6 +77,16 @@ PUSH_PATCH_BAND_M = .015       # push patch: within this of the COM height (CAD 
 PUSH_REST_M = .003             # whole-part gate: no vertex below the floor top by more than this
 SEPARATE_LIFT_M = .020         # release: the hand lifts this far along the clearance gradient (+z fallback), fingers open, before any -x motion
 PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
+# waist search (plan_waist_search, development, default off): waist triples (yaw, roll, pitch; qpos 19:22) in radians
+WAIST_MARGIN_RAD = .05          # candidates stay this far inside the model's waist joint limits
+WAIST_ALIGN_OFFSETS = ((0., -.3, .3, -.6, .6), (0., .2, -.2, .4, -.4), (0., .2, .4, -.2))   # about the configured torso_align
+WAIST_END_OFFSETS = ((0., -.3, .3, -.6, .6), (0., .2, -.15, -.3, -.5, -.7), (0., -.2, -.4, .1))  # about the configured torso_end
+WAIST_SCREEN_RAISE_KNOTS = 13   # coarse knots of the slerp raise in the align screen (the plan uses N_RAISE)
+WAIST_SCREEN_STEP_RAD = .6      # largest arm joint step between coarse raise knots in the screen
+WAIST_SCREEN_INSERT_U = (1., .9)   # insert fractions checked (static IK) in the end screen
+WAIST_SCREEN_SEEDS = 8          # fixed planner seeds tried per pose in the end screen, after the align posture
+WAIST_SCREEN_ALIGN_KEEP = 4     # torso_align candidates (nearest the configured one) carried to the end screen
+WAIST_MAX_PLANS = 8             # full plan() calls per search, the configured pair included
 
 
 def _cad(root, part_id):
@@ -960,6 +970,185 @@ class InsertPlanner:
             raise Unreachable('no push offset is feasible')
         self.report = best[2]
         return best[1], best[2], grid
+
+    # ---- waist search (development, default off) ------------------------------------------
+    def _waist_limits(self):
+        """(lo, hi) of the three waist joints (qpos 19:22) from the robot model, shrunk by WAIST_MARGIN_RAD."""
+        lo, hi = np.full(3, np.nan), np.full(3, np.nan)
+        for j in range(self.m.njnt):
+            adr = int(self.m.jnt_qposadr[j])
+            if 19 <= adr <= 21 and self.m.jnt_limited[j]:
+                lo[adr - 19], hi[adr - 19] = self.m.jnt_range[j]
+        lo, hi = lo + WAIST_MARGIN_RAD, hi - WAIST_MARGIN_RAD
+        if not (np.all(np.isfinite(lo)) and np.all(np.isfinite(hi)) and np.all(lo < hi)):
+            raise ValueError('waist joints (qpos 19:22) need finite limits in the robot model')
+        return lo, hi
+
+    def _waist_grid(self, centre, offsets):
+        """Waist triples centre + offset over the per-joint offset tuples (yaw, roll, pitch), clipped to the model's
+        waist limits (with margin), duplicates dropped, in a fixed order (deterministic)."""
+        lo, hi = self._waist_limits()
+        out, seen = [], set()
+        for dy in offsets[0]:
+            for dr in offsets[1]:
+                for dp in offsets[2]:
+                    w = np.clip(np.asarray(centre, float) + np.array([dy, dr, dp]), lo, hi)
+                    key = tuple(np.round(w, 6))
+                    if key not in seen:
+                        seen.add(key)
+                        out.append(w)
+        return out
+
+    def _screen_track(self, q, poses, torso, max_step=None):
+        """Cheap reachability screen: plain IK along the poses from q (no random-seed fallback), waist per pose.
+        Returns the last posture, or None when a pose fails or (with max_step) a joint step exceeds max_step."""
+        q = q.copy()
+        for (p, R), t in zip(poses, torso):
+            q[19:22] = t
+            try:
+                cand = self.arm.solve(q, p, R)
+            except Unreachable:
+                return None
+            if max_step is not None and np.abs(cand[36:43] - q[36:43]).max() > max_step:
+                return None
+            q = cand
+        return q
+
+    def plan_waist_search(self, q_hold, T_wrist_part, candidate, max_plans=WAIST_MAX_PLANS, **plan_kw):
+        """Development, default off. plan() with the torso sweep (torso_align, torso_end) chosen per base estimate.
+
+        Candidate 0 is the configured pair (torso_align, torso_end): when it plans, the result is exactly plan()'s.
+        Otherwise waist triples within the robot model's waist limits (WAIST_MARGIN_RAD inside) are screened:
+        torso_align by plain IK along coarse knots of the raise (the slerp raise path when raise_order is 'slerp', else
+        the align pose only), torso_end by static IK at the insert's late poses (WAIST_SCREEN_INSERT_U). Screened pairs
+        (the WAIST_SCREEN_ALIGN_KEEP torso_align nearest the configured one, times every screened torso_end) are tried in
+        order of their joint-space distance from the configured pair, at most max_plans full plan() calls in all. A pair
+        whose plan fails in the raise drops its torso_align (also a walk failure under retract_reverse, where the walk
+        starts at torso_align; this may also drop a torso_align that would work with another torso_end). The configured
+        torso_align is dropped the same way when the configured plan fails so. A non-Unreachable error of a search pair
+        is recorded as a failed try; of the configured pair it is raised, as plan() raises it. Deterministic (fixed grids and seeds) and bounded. The full plan() is the only acceptance
+        test. Returns the segments; report['waist_search'] records the tries. Raises Unreachable. Gate pending.
+        """
+        t_al0 = None if self.torso_align is None else self.torso_align.copy()
+        t_end0 = None if self.torso_end is None else self.torso_end.copy()
+        tries = []
+
+        def attempt(ta, te, source):
+            self.torso_align, self.torso_end = ta, te
+            try:
+                segs = self.plan(q_hold, T_wrist_part, candidate, **plan_kw)
+            except Exception as exc:
+                if source == 'configured' and not isinstance(exc, Unreachable):
+                    raise                    # the configured pair behaves exactly as plan()
+                tries.append(dict(source=source, torso_align=None if ta is None else np.round(ta, 4).tolist(),
+                                  torso_end=None if te is None else np.round(te, 4).tolist(),
+                                  failure=(self.report.get('failure') if isinstance(exc, Unreachable) else None)
+                                  or '%s: %s' % (type(exc).__name__, exc)))
+                return None
+            tries.append(dict(source=source, torso_align=self.report['torso_align'], torso_end=self.report['torso_end'],
+                              failure=None))
+            return segs
+
+        try:
+            segs = attempt(t_al0, t_end0, 'configured')
+            if segs is not None:
+                self.report['waist_search'] = dict(chosen=0, tries=tries, screened_pairs=0)
+                return segs
+            first_failure = dict(self.report)
+            first_failure['failure'] = first_failure.get('failure') or tries[0]['failure']
+
+            def align_dead(fail):
+                # failures that depend on torso_align only: the raise ends there; with retract_reverse the walk starts there
+                fail = str(fail)
+                return (fail.startswith(('raise trim', 'discontinuous raise', 'hand within stop clearance'))
+                        or (fail.startswith('walk posture') and bool(plan_kw.get('retract_reverse'))))
+            if max_plans <= 1:
+                self.report = first_failure
+                self.report['waist_search'] = dict(chosen=None, tries=tries, screened_pairs=0)
+                raise Unreachable('waist search: max_plans %d; configured: %s' % (max_plans, first_failure['failure']))
+            # screen. The posture and targets are those plan() uses (base, hold joints, in-hand transform, settings).
+            self.set_in_hand(T_wrist_part)
+            q0 = np.asarray(q_hold, float).copy()
+            q0[:7] = self.base
+            q0[-7:] = self.closed_posture(candidate)
+            torso0 = q0[19:22].copy()
+            ta_ref = torso0 if t_al0 is None else t_al0
+            te_ref = ta_ref if t_end0 is None else t_end0
+            place, lean = bool(plan_kw.get('place', False)), bool(plan_kw.get('lean_wall', False))
+            y_lean = self.slot_xy[1][1] - float(self.hi[2]) - PARTNER_TARGET_MM * 1e-3 if (place and lean) else None
+            o_align, o_final = self.targets(centre_com=place and not lean, y_override=y_lean)
+            if plan_kw.get('insert_depth_m'):
+                o_final = o_final + np.array([float(plan_kw['insert_depth_m']), 0., 0.])
+            roll = float(plan_kw.get('part_roll_deg', 0.) or 0.)
+            R_ins = ROT_X_90 if not roll else Rotation.from_rotvec([np.radians(roll), 0., 0.]).as_matrix() @ ROT_X_90
+            pw_al, Rw_al = self._wrist_for_part(R_ins, o_align)
+            Pw0, Rw0 = self._fk(q0)
+            slerp_raise = plan_kw.get('raise_order', 'pitch') == 'slerp'
+            if slerp_raise:
+                sl = Slerp([0., 1.], Rotation.from_matrix([Rw0, Rw_al]))
+            align_ok = []
+            for ta in self._waist_grid(ta_ref, WAIST_ALIGN_OFFSETS):
+                if slerp_raise:
+                    ss = [u * u * (3 - 2 * u) for u in np.linspace(0., 1., WAIST_SCREEN_RAISE_KNOTS)[1:]]
+                    poses = [((1 - s) * Pw0 + s * pw_al, sl(s).as_matrix()) for s in ss]
+                    torso = [(1 - s) * torso0 + s * ta for s in ss]
+                    qa = self._screen_track(q0, poses, torso, max_step=WAIST_SCREEN_STEP_RAD)
+                else:
+                    qa = self._screen_track(q0, [(pw_al, Rw_al)], [ta])
+                if qa is not None:
+                    align_ok.append((float(np.linalg.norm(ta - ta_ref)), ta, qa))
+            align_ok.sort(key=lambda r: r[0])        # stable: grid order breaks ties
+            # end screen: the insert's late poses, static IK per torso_end (seeds: the align posture of the nearest screened
+            # torso_align, then the planner's fixed seeds). Independent of torso_align; the full plan checks the track.
+            lo_a, hi_a = self.arm.ranges
+            ins_poses = [self._wrist_for_part(R_ins, (1 - u) * o_align + u * o_final) for u in WAIST_SCREEN_INSERT_U]
+            q_seed = align_ok[0][2] if align_ok else q0
+            end_ok = []
+            for te in (self._waist_grid(te_ref, WAIST_END_OFFSETS) if align_ok else []):
+                good = True
+                for p, R in ins_poses:
+                    hit = False
+                    for k in range(WAIST_SCREEN_SEEDS + 1):
+                        q = q_seed.copy()
+                        q[19:22] = te
+                        if k:
+                            q[36:43] = lo_a + (hi_a - lo_a) * self._seeds[k - 1]
+                        try:
+                            self.arm.solve(q, p, R)
+                            hit = True
+                            break
+                        except Unreachable:
+                            continue
+                    if not hit:
+                        good = False
+                        break
+                if good:
+                    end_ok.append(te)
+            pairs = [(d_al + float(np.linalg.norm(te - te_ref)), ta, te)
+                     for d_al, ta, _ in align_ok[:WAIST_SCREEN_ALIGN_KEEP] for te in end_ok]
+            pairs.sort(key=lambda r: r[0])
+            dead_align = [ta_ref] if align_dead(tries[0]['failure']) else []
+            for _, ta, te in pairs:
+                if len(tries) >= max_plans:
+                    break
+                if any(np.array_equal(ta, d) for d in dead_align):
+                    continue
+                if np.array_equal(ta, ta_ref) and np.array_equal(te, te_ref):
+                    continue     # the configured pair (as plan() resolves it), already tried
+                segs = attempt(ta, te, 'search')
+                if segs is not None:
+                    self.report['waist_search'] = dict(chosen=len(tries) - 1, tries=tries, screened_pairs=len(pairs),
+                                                       align_screened=len(align_ok), end_screened=len(end_ok))
+                    return segs
+                if align_dead(tries[-1]['failure']):
+                    dead_align.append(ta)
+            self.report = first_failure
+            self.report['waist_search'] = dict(chosen=None, tries=tries, screened_pairs=len(pairs), align_screened=len(align_ok),
+                                               end_screened=len(end_ok))
+            raise Unreachable('waist search: no torso pair plans (%d tried, %d screened); configured: %s'
+                              % (len(tries), len(pairs), first_failure['failure']))
+        finally:
+            self.torso_align, self.torso_end = t_al0, t_end0
 
     # ---- post-release push replan (plan_push_from / plan_after_push) ------------------------
 
