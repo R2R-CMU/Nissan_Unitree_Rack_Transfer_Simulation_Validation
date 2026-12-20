@@ -146,6 +146,7 @@ class Bench:
         self.hp_flag = []           # per tick: 1 when a part-hand contact exists (trace only)
         self.hp_force = None        # per tick: [body, Fx, Fy, Fz] of hand-on-part force (N), trace only; None = off
         self.rack_log = None        # per tick (evaluation only): part-rack contacts, hand pose, arm error; None = off
+        self.stand = None           # DEVELOPMENT (--stand): SONIC leg controller (insert_stand.StandLegs), None = legs on the PD hold
 
     def reset(self):
         d, m = self.d, self.m
@@ -408,6 +409,9 @@ class Bench:
             if trigger and base is not None:
                 rec['arm_err_excess_max'] = round(max(rec.get('arm_err_excess_max', 0.),
                                                       float(e - base)), 4)
+            if self.stand is not None:
+                # Legs from the transfer's own navigation stand (one tick of SONIC, sensor inputs only). Actuators 0..11 = legs.
+                raw[:12] = self.stand.legs(d)
             d.ctrl[:] = np.clip(raw, -self.limit, self.limit)
             # finger PD torque before clipping, against the joint actuator force limit (hardware bound)
             fr = np.abs(raw[-7:])
@@ -539,7 +543,8 @@ def part_trace(bench, times, poses, rel_start, trace_from=None):
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
-                trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS):
+                trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
+                stand_fn=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -563,10 +568,17 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     arm_q[-7:] = planner.closed_posture(candidate)   # commanded closure, as the planner's hold posture
     hold_a, hold_f = planner.arm.bank(np.asarray([arm_q]), [planner.mass], [com_w])
     times, poses = [], []
+    stand_info = None
+    if stand_fn is not None:
+        # DEVELOPMENT (--stand): the SONIC stand (and the level gate) before the settle; returns the stand record.
+        stand_info = stand_fn(bench, hold_a, hold_f, times, poses)
     settle = bench.run('settle', SETTLE_S, np.repeat(hold_a, 2, 0), np.repeat(hold_f, 2, 0), times, poses)
     if settle['grip_min'] is None or settle['grip_min'] < GRIP_MIN_N_M:
         return dict(label=label, placed=False, failed=['grip check before motion'], grip_before=settle['grip_min'],
-                    log=bench.log)
+                    log=bench.log, **({} if stand_info is None else dict(stand=stand_info)))
+    if callable(segments):
+        # plan after the stand (measured base): segments(bench, stand_info) -> segments
+        segments = segments(bench, stand_info)
     pending = list(segments)
     replans = 0
     last_a = last_f = None
@@ -725,6 +737,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
     if log_rack:
         res['rack_log'] = bench.rack_log
+    if stand_info is not None:
+        res['stand'] = stand_info
     if trace_part:
         res['part_trace'] = part_trace(bench, times, poses, rel_start, trace_from=trace_from)
     if getattr(bench, 'push_fail', None) and push_rep['fail'] is None:
@@ -933,6 +947,12 @@ def main(argv=None):
                     help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
     ap.add_argument('--stall-thresh-rad', type=float, default=STALL_LEG_RAD)
     ap.add_argument('--stall-ticks', type=int, default=STALL_TICKS)
+    ap.add_argument('--stand', choices=['none', 'nominal', 'gate'], default='none',
+                    help='DEVELOPMENT: legs on the transfer navigation SONIC stand. nominal: fixed stand, nominal planner base. '
+                         'gate: stand until the level gate is ready, then plan with the measured base (IMU, leg encoders). '
+                         'Development only; stand-ins labelled in insert_stand.py. Gate pending.')
+    ap.add_argument('--stand-pre-s', type=float, default=5.0, help='DEVELOPMENT: fixed stand before the settle (nominal arm)')
+    ap.add_argument('--stand-plan-s', type=float, default=90.0, help='DEVELOPMENT: stand length (must outlast the run)')
     ap.add_argument('--log-rack', action='store_true',
                     help='DEVELOPMENT evaluation-only: per-tick part-rack contacts, hand pose, arm error and force')
     ap.add_argument('--trace-from', default=None,
@@ -964,6 +984,8 @@ def main(argv=None):
         ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
+    if a.stand != 'none' and (a.mode != 'insert' or a.push == 'replan' or a.stall_detector or a.replan or a.correct or a.release == 'limp'):
+        ap.error('--stand needs --mode insert and none of --push replan, --stall-detector, --replan, --correct, limp release')
     if a.push == 'replan':
         if not a.place:
             ap.error('--push replan needs --place (release and settle come first)')
@@ -1023,16 +1045,56 @@ def main(argv=None):
         return
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
+    stand_fn, segs_arg = None, segs
+    if a.stand != 'none':
+        import os
+        from .insert_stand import make_stand_fn
+        base_draw = DOCK_BASE if plan_base is None else plan_base
+        stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s)
+
+        def plan_with(base):
+            return plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
+                                a.open_order, a.lean, a.release, open_frac=a.open_frac,
+                                insert_depth_m=a.insert_depth_mm * 1e-3, part_roll_deg=a.part_roll_deg, walk_back_m=a.walk_back_m,
+                                stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse,
+                                retract_nudge_m=a.retract_nudge_mm * 1e-3, retract_nudge_dir=a.retract_nudge_dir,
+                                hand_part_override_mm=a.hand_part_override_mm, hold_run=a.hold_run,
+                                finger_open=None if a.finger_open is None else tuple(a.finger_open),
+                                release_order=a.release_order, est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
+                                plan_base=base)[1]
+
+        def segs_for(bench, info):
+            info['t_insert_start'] = float(bench.d.time)
+            if a.stand == 'gate':
+                if info.get('measured_base') is None:
+                    return []                       # level gate timed out: no insert (recorded in info['failed'])
+                try:
+                    # planned after the gate's measured base and the settle (same skill, no restart)
+                    return plan_with(np.asarray(info['measured_base'], float))
+                except Unreachable as exc:
+                    info['failed'] = 'gate plan: ' + str(exc)[:200]
+                    return []
+            return segs
+        segs_arg = segs_for
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
                                                   a.open_order, a.lean,
                                                   a.release, plan_base=plan_base)
             if a.replan else None)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
-    res = run_variant(planner, segs, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
+    res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
-                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks)
+                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn)
+    if isinstance(res.get('stand'), dict):
+        from .insert_stand import summarise
+        res['stand_arm'] = a.stand
+        res['stand'] = summarise(res['stand'], res['stand'].get('t_insert_start'))
+        for key in ('failed', 'stand_fail'):
+            if res['stand'].get(key):
+                reason = res['stand'][key] if key == 'failed' else 'stand: %s' % (res['stand'][key],)
+                res['failed'] = list(res.get('failed') or []) + [str(reason)[:200]]
+                res['placed'] = False
     trace = res.pop('part_trace', None)
     res['push'] = a.push
     res['push_cap_rad'] = a.push_cap_rad

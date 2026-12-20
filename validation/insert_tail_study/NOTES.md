@@ -1220,3 +1220,28 @@ Level gate (TRIM_PLACE_LEVEL_GATE, default off, with the measured base): waits, 
 Bench at the settled offset (planner base pitch -1.9, roll +1.1, dz 0; L1 hold 0, same 20 draws, z_c 1.1232; data in base_settled_20261220s): 0/20 placed (Wilson 0.0 to 16.1). All 20 plan and then fail correct_opening and inside, with the part 0.5 to 0.9 m from its opening. Nominal reference on the same draws: 18/20 (69.9 to 97.2). Caveat: the bench executes a level pelvis, so a planned insert with the tilted base is executed on the wrong posture. This arm does not test the physical settled stand; it shows that the tilted plan does not transfer to a level execution.
 
 Next decision: a test with a tilt-capable execution (the transfer stand itself, with the truth pelvis logged over the insert window) is needed before the level gate can be judged.
+
+## Stand arm on the insert bench (DEVELOPMENT; stage harness, not a transfer; gate pending)
+
+Legs run the transfer's navigation SONIC stand (carry.TransferMission, stage 'stand_test', zero command) on sensor inputs
+only (joints, rates, pelvis IMU gyro and accelerometer). Arms and hand stay on the planner PD law. Truth pelvis is logged
+for evaluation only. Stand-ins (labelled in insert_stand.py): navigation seed range, lateral and yaw from the draw's planner
+base (no head fit in the bench); IMU and navigation seed attitude = the draw's planner base attitude (nominal dock).
+The smoke runs used the earlier seed (executed dock quaternion = identity; the difference from the draw attitude is 0.02 deg yaw). Flag-off regression: h0_s0 (L1 draw 0, no stand)
+reproduces placed True, partner 41.37 mm, part_rack_ticks 6852.
+
+Smoke runs, hold 0, L1 draw 0 (planner base ey -0.001133 m, yaw -0.0189 deg, est dt 2.2762 mm; z_c 1.1232):
+- Nominal arm (fixed 5 s stand, nominal base): stand not stable from the cold dock start. Truth pelvis pitch rises from
+  +0.3 to about +3.3 deg within 1 s and holds near +3.3 deg; yaw drifts to +3.8 deg by 5 s; x moves -19 mm and y -36 mm
+  during the stand. Inside the insert window pitch -7.9 to +5.9 deg, roll -5.4 to +1.4 deg, drift x 251 mm, y 209 mm,
+  yaw 16.2 deg. Result: not placed (correct_opening, inside), partner 157.8 mm.
+- Gate arm (stand until level gate ready or 10 s timeout): not ready. Gate timed out at 10.1 s with pitch 5.1 deg
+  (band -3..+1 deg); pitch had wandered 3.4 to 6.1 deg and yaw 1.9 to 15.4 deg. Pelvis fell at 10.8 s (sensor tilt;
+  truth z 89 mm min). Result: not placed (correct_opening, inside, stable, released, level gate timeout). No measured base
+  was planned.
+- IMU attitude estimate vs truth: max 0.05 deg (nominal) and 0.37 deg (gate). The IMU is not the problem; the stand is.
+
+Drift confound: the stand moves yaw and position by more than the L1 scale (about 0.1 deg and 1 mm) before any insert, so
+the two arms would miss for reasons unrelated to tilt. No 2x20 batch was run. The cold navigation stand does not reproduce
+the settled carry stand recorded earlier (pitch -1.6 to -2.3 deg, roll about 1 deg, z 784 mm, after the carry walk).
+The difference is likely the cold start from the dock posture (no walk lead-in). Needs a decision before the batch.
