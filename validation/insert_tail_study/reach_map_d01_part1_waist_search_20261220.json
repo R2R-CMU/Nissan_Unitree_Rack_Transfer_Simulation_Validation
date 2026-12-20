@@ -1415,22 +1415,23 @@
    ]
   },
   "pitch_+3_roll_0": {
-   "n": 155,
-   "plannable_off": 14,
-   "plannable_on": 28,
+   "n": 325,
+   "plannable_off": 20,
+   "plannable_on": 42,
    "lost_with_option": [],
    "failures_off": {
-    "raise trim: wrist IK": 43,
-    "raise trim: discontinuous": 17,
+    "raise trim: wrist IK": 154,
+    "raise trim: discontinuous": 68,
     "insert: discontinuous": 5,
-    "insert: wrist IK": 71,
-    "walk posture": 5
+    "insert: wrist IK": 72,
+    "walk posture": 6
    },
    "failures_on": {
-    "last search try: insert: discontinuous": 43,
-    "last search try: walk posture": 13,
-    "last search try: raise trim: rack or self collision": 16,
-    "last search try: none (no screened pair)": 55
+    "last search try: insert: discontinuous": 78,
+    "last search try: walk posture": 16,
+    "last search try: raise trim: rack or self collision": 64,
+    "last search try: none (no screened pair)": 122,
+    "last search try: raise trim: discontinuous": 3
    },
    "lateral_mm_plannable_off_on": {
     "-150": [
@@ -1458,24 +1459,24 @@
      5
     ],
     "0": [
-     3,
-     5
+     5,
+     7
     ],
     "25": [
-     1,
-     5
+     3,
+     8
     ],
     "50": [
-     0,
-     0
+     2,
+     3
     ],
     "75": [
      0,
-     0
+     3
     ],
     "100": [
      0,
-     0
+     3
     ],
     "125": [
      0,
@@ -1488,14 +1489,18 @@
    },
    "realised_ends_nearest_grid_plannable_off_on": [
     0,
-    3,
+    8,
     30
    ],
-   "time_s_mean": 13.8,
+   "time_s_mean": 12.4,
    "time_s_max": 37.3,
    "chosen_pairs_new": [
     [
      "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.4]]",
+     5
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.4]]",
      4
     ],
     [
@@ -1503,11 +1508,11 @@
      3
     ],
     [
-     "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.4]]",
-     3
+     "[[-0.2, 0.0, 0.0], [0.85, 0.3, 0.2]]",
+     2
     ],
     [
-     "[[-0.2, 0.0, 0.0], [0.85, 0.3, 0.2]]",
+     "[[-0.2, 0.2, 0.0], [0.85, 0.47, 0.2]]",
      2
     ],
     [
@@ -1516,6 +1521,10 @@
     ],
     [
      "[[-0.2, 0.2, 0.0], [0.85, 0.15, 0.4]]",
+     1
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.47, 0.4]]",
      1
     ]
    ],
@@ -1535,9 +1544,9 @@
      "+8": ".....+++....."
     },
     "0": {
-     "-8": "....+........",
-     "-4": ".............",
-     "+0": ".............",
+     "-8": "....+.###++..",
+     "-4": "......###++..",
+     "+0": ".......++++..",
      "+4": ".............",
      "+8": "............."
     },
@@ -2088,27 +2097,294 @@
      "clear_rack_min_mm": 7.97,
      "hand_rack_min_mm": 3.19,
      "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.1,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.1,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.55,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.55,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.06,
+     "margin_min_rad": 0.012
     }
    ]
   },
   "pitch_+5_roll_0": {
-   "n": 155,
-   "plannable_off": 14,
-   "plannable_on": 28,
+   "n": 325,
+   "plannable_off": 15,
+   "plannable_on": 40,
    "lost_with_option": [],
    "failures_off": {
-    "raise trim: wrist IK": 50,
-    "raise trim: discontinuous": 17,
+    "raise trim: wrist IK": 170,
+    "raise trim: discontinuous": 66,
     "insert: wrist IK": 69,
     "insert: discontinuous": 2,
     "walk posture": 3
    },
    "failures_on": {
-    "last search try: insert: discontinuous": 44,
-    "last search try: walk posture": 8,
-    "last search try: raise trim: rack or self collision": 19,
-    "last search try: none (no screened pair)": 55,
-    "last search try: raise trim: discontinuous": 1
+    "last search try: insert: discontinuous": 75,
+    "last search try: walk posture": 10,
+    "last search try: raise trim: rack or self collision": 61,
+    "last search try: none (no screened pair)": 133,
+    "last search try: raise trim: discontinuous": 5,
+    "last search try: insert: wrist IK": 1
    },
    "lateral_mm_plannable_off_on": {
     "-150": [
@@ -2133,27 +2409,27 @@
     ],
     "-25": [
      1,
-     5
+     6
     ],
     "0": [
      3,
-     5
+     6
     ],
     "25": [
-     1,
-     5
+     2,
+     7
     ],
     "50": [
      0,
-     2
+     4
     ],
     "75": [
      0,
-     0
+     3
     ],
     "100": [
      0,
-     0
+     3
     ],
     "125": [
      0,
@@ -2166,15 +2442,15 @@
    },
    "realised_ends_nearest_grid_plannable_off_on": [
     0,
-    4,
+    7,
     30
    ],
-   "time_s_mean": 13.8,
+   "time_s_mean": 12.2,
    "time_s_max": 37.4,
    "chosen_pairs_new": [
     [
      "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.4]]",
-     4
+     9
     ],
     [
      "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.4]]",
@@ -2189,7 +2465,19 @@
      3
     ],
     [
+     "[[-0.2, 0.4, 0.0], [0.55, 0.47, 0.4]]",
+     2
+    ],
+    [
      "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.0]]",
+     1
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.47, 0.4]]",
+     1
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.2]]",
      1
     ]
    ],
@@ -2209,9 +2497,9 @@
      "+8": ".....++++...."
     },
     "0": {
-     "-8": ".............",
-     "-4": ".............",
-     "+0": ".............",
+     "-8": ".....++#+++..",
+     "-4": ".......++++..",
+     "+0": ".........++..",
      "+4": ".............",
      "+8": "............."
     },
@@ -2762,13 +3050,267 @@
      "clear_rack_min_mm": 7.94,
      "hand_rack_min_mm": 3.07,
      "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -25,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.1,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.08,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.55,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.55,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.02,
+     "margin_min_rad": 0.012
     }
    ]
   }
  },
  "caveats": [
-  "Pitch +3 and +5 grids are PARTIAL (n per grid given): ranges -100 and -50 complete, range 0 partial, ranges +50 and +100 not yet run at report time.",
+  "All three grids complete (325 points each). Pitch +3/+5 off: raise trim dominates (222 and 236 of the failures) -- pelvis pitch forward worsens the hold-configuration limit.",
   "The -1.9 grid uses roll +1.0 (as the reference map); the +3 and +5 grids use roll 0 (bench evidence).",
   "Perfect in-hand estimate; ok/fail plus plan-time clearances only, no placement score."
- ]
+ ],
+ "summary": {
+  "pitch_-1.9_roll_+1.0": {
+   "off": 31,
+   "on": 66,
+   "realised_ends_off_on": [
+    4,
+    14
+   ]
+  },
+  "pitch_+3_roll_0": {
+   "off": 20,
+   "on": 42,
+   "realised_ends_off_on": [
+    0,
+    8
+   ]
+  },
+  "pitch_+5_roll_0": {
+   "off": 15,
+   "on": 40,
+   "realised_ends_off_on": [
+    0,
+    7
+   ]
+  }
+ }
 }
