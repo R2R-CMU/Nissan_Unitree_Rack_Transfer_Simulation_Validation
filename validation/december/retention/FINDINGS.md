@@ -2848,3 +2848,23 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - S07: stroke 0 → 0.20, step back 0.20 m, stroke to 0.50, near-CoM regrasp, withdraw 0.365 m: fully out. S01 has an equivalent sequence.
   - Not yet checked: robot–part collision, fore–aft balance, the release itself, re-estimation after release, and the move itself. A dynamic implementation is next.
 - **Part3:** strokes reach 0.35 m while still shelf-supported. The last about 0.20 m needs an off-shelf grasp; no generated candidate is reachable at the current crouch, and a crouch/torso posture search is needed. Not claimed as a physical limit.
+
+## 2026-12-20 17:35 — Above-threshold dock law fails (0/10 placements reached); yaw-rate curve; base-motion compensation implemented, untested in the loop (development; gates pending)
+
+- **Yaw-rate step curve** (loco study, loaded proxy and unloaded, truth yaw rate over a 3 s command):
+  - Commanded 0.1, 0.2 and 0.3 rad/s give 0.065, 0.12 and 0.16 rad/s realised, about 54–64%.
+  - Commanded 0.4 rad/s gives 0.31 rad/s, but the yaw change over 8 s jumps to 0.8–1.0 rad, so behaviour changes above 0.3.
+  - There is no deadband in 0.1–0.4 rad/s, so turning in place is not limited the way slow walking is.
+- **Above-threshold dock law** (default-off flag, dev/integ-place 9e908b40), paired against the baseline on seeds 9321–9330, wire recipe:
+  - Transfers passed 0/10 in each arm (Wilson 95% [0.00, 0.28]).
+  - Dock end inside the acceptance subset (truth): 0/10 in each arm. Placement reached: 0/10 in each arm.
+  - Part lost: 3/10 with the new law, 2/10 baseline.
+  - Stops, new law: approach timeout 8/10, with yaw −5 to −19° and lateral 0.06–0.31 m; dock window not reached 2/10.
+  - Stops, baseline: dock window not reached 8/10; approach timeout 2/10.
+  - Reading: the continuous heading steer during the 0.20 m/s approach does not hold yaw; the commanded turn rate oscillates about ±0.1 rad/s. The retry and acceptance stages were therefore rarely exercised. The steer law is the failing piece.
+  - Next: a sequenced law. Turn in place to heading, walk straight at 0.25 m/s (above the forward deadband) without steering, re-estimate from rack tags, and back off and repeat at most 3 times. Lateral offsets are corrected by turn, then walk, then turn back. Paired test on fresh seeds 9331–9340.
+- **Base-motion compensation during insert, lower and release** (default-off flag, 98573182):
+  - Holds the plan-time hand pose against measured base motion using only the pelvis IMU and the change in leg odometry, bounded at 15 mm and 2°.
+  - Settle wait before planning: yaw rate below 0.5°/s for 1 s, or a 10 s timeout.
+  - Synthetic tests pass: a 1.5° yaw ramp is held within 1 mm and 0.2°; a 6° ramp is clipped and the clip is recorded.
+  - It has not run in a bench or engine insert. The level gate cannot pass at the extended-arm pitch (+3–5°) until the planner tilt support (waist search) lands. No result is claimed.
