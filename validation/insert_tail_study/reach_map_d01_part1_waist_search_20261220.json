@@ -1,0 +1,2774 @@
+{
+ "label": "development; gate pending",
+ "note": "Planner-only reach map at D01, part1, bench hold (S15), candidate part1-83-66784-c80, z_c 1.1232, perfect in-hand estimate. Same grid as reach_map_d01_part1_20261220.json (lateral -150..150 step 25, range -100..100 step 50, yaw -8..8 step 4; 325 points; range sign as there: pelvis x = -0.51 m + range). Off = plan() with the configured torso pair (-0.2,0,0) -> (0.85,0.30,0.40), which is the first try of the search (identical by construction); on = InsertPlanner.plan_waist_search (WAIST_MAX_PLANS 8). Not a run; no dynamics, no lanes. Region rows: one character per lateral step from -150 to +150 mm; # plans with the option off, + plans only with the option on, . does not plan.",
+ "baseline_check": "Option off at pitch -1.9 / roll +1.0 reproduces the committed reach map exactly: 31/325, same feasible set, same 207/84/3 failure split.",
+ "root_cause": "196 of the 294 baseline failures are in the raise trim (hold -> align), not the insert. The hold posture leaves the right arm at its joint limits (shoulder pitch 2.625 of 2.67 rad upper, wrist roll -1.942 of -1.972 lower); with the wrist pose fully constrained (6-D IK; the part orientation must be ROT_X_90 for the slot) the raise pins shoulder pitch (upper) and wrist roll (lower), and the seed fallback then jumps branch (about 4 rad on shoulder pitch: discontinuous) or fails (wrist IK). The other 95 fail late in the insert (knots 95-112 of 120) with no arm joint near a limit: the arm runs out of reach at full insertion. The waist is not optimised: torso_align/torso_end are hard-coded in transfer_place.plan_insert and swept linearly. Static IK over 350 waist triples within the model limits: the final insert pose is unreachable at lateral +150 and at range -100 (lat 0, yaw 0) for any waist; at lateral +100 only with waist roll at its limit.",
+ "grids": {
+  "pitch_-1.9_roll_+1.0": {
+   "n": 325,
+   "plannable_off": 31,
+   "plannable_on": 66,
+   "lost_with_option": [],
+   "failures_off": {
+    "raise trim: discontinuous": 75,
+    "raise trim: wrist IK": 121,
+    "insert: discontinuous": 9,
+    "insert: wrist IK": 86,
+    "walk posture": 3
+   },
+   "failures_on": {
+    "last search try: insert: discontinuous": 73,
+    "last search try: raise trim: discontinuous": 6,
+    "last search try: raise trim: rack or self collision": 60,
+    "last search try: none (no screened pair)": 104,
+    "last search try: walk posture": 12,
+    "last search try: insert: wrist IK": 3,
+    "last search try: retract: discontinuous insert track": 1
+   },
+   "lateral_mm_plannable_off_on": {
+    "-150": [
+     0,
+     0
+    ],
+    "-125": [
+     0,
+     0
+    ],
+    "-100": [
+     1,
+     1
+    ],
+    "-75": [
+     4,
+     5
+    ],
+    "-50": [
+     6,
+     11
+    ],
+    "-25": [
+     7,
+     9
+    ],
+    "0": [
+     7,
+     11
+    ],
+    "25": [
+     4,
+     11
+    ],
+    "50": [
+     2,
+     7
+    ],
+    "75": [
+     0,
+     6
+    ],
+    "100": [
+     0,
+     4
+    ],
+    "125": [
+     0,
+     1
+    ],
+    "150": [
+     0,
+     0
+    ]
+   },
+   "realised_ends_nearest_grid_plannable_off_on": [
+    4,
+    14,
+    30
+   ],
+   "time_s_mean": 13.1,
+   "time_s_max": 46.4,
+   "chosen_pairs_new": [
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.4]]",
+     8
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.2]]",
+     6
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.4]]",
+     5
+    ],
+    [
+     "[[-0.2, 0.4, 0.0], [0.85, 0.3, 0.4]]",
+     4
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.3, 0.2]]",
+     2
+    ],
+    [
+     "[[-0.2, 0.0, 0.2], [0.85, 0.47, 0.4]]",
+     1
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.15, 0.4]]",
+     1
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.47, 0.4]]",
+     1
+    ]
+   ],
+   "region_rows_lateral_m150_to_p150": {
+    "-100": {
+     "-8": ".............",
+     "-4": "....+........",
+     "+0": "...#+........",
+     "+4": "..##+........",
+     "+8": "...++........"
+    },
+    "-50": {
+     "-8": "...####+.....",
+     "-4": "...####+.....",
+     "+0": "....###+.....",
+     "+4": "....##++.....",
+     "+8": ".....#++....."
+    },
+    "0": {
+     "-8": "....#####+...",
+     "-4": "....#####++..",
+     "+0": "....++##+++..",
+     "+4": ".....+##+++..",
+     "+8": "......+++...."
+    },
+    "50": {
+     "-8": "......++++++.",
+     "-4": "........++...",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    },
+    "100": {
+     "-8": ".............",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    }
+   },
+   "feasible_on": [
+    {
+     "range_mm": -100,
+     "lateral_mm": -100,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.21,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.2
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -75,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 8.0,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -75,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 8.0,
+     "hand_rack_min_mm": 3.22,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.21,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.22,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.0284
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.0225
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.0272
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.0253
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.04,
+     "margin_min_rad": 0.0221
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.0169
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.0217
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.0176
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.21,
+     "margin_min_rad": 0.0125
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.15,
+      0.4
+     ],
+     "clear_rack_min_mm": 8.0,
+     "hand_rack_min_mm": 3.08,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -25,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -25,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.09,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 0,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.14,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.1,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 25,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 50,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.14,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 75,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.55,
+      0.47,
+      0.47
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.01,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.55,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.01,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": 100,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.0
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.03,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 50,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 50,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 75,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 75,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 100,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 50,
+     "lateral_mm": 125,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.4,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    }
+   ]
+  },
+  "pitch_+3_roll_0": {
+   "n": 155,
+   "plannable_off": 14,
+   "plannable_on": 28,
+   "lost_with_option": [],
+   "failures_off": {
+    "raise trim: wrist IK": 43,
+    "raise trim: discontinuous": 17,
+    "insert: discontinuous": 5,
+    "insert: wrist IK": 71,
+    "walk posture": 5
+   },
+   "failures_on": {
+    "last search try: insert: discontinuous": 43,
+    "last search try: walk posture": 13,
+    "last search try: raise trim: rack or self collision": 16,
+    "last search try: none (no screened pair)": 55
+   },
+   "lateral_mm_plannable_off_on": {
+    "-150": [
+     0,
+     0
+    ],
+    "-125": [
+     0,
+     0
+    ],
+    "-100": [
+     0,
+     0
+    ],
+    "-75": [
+     3,
+     3
+    ],
+    "-50": [
+     5,
+     10
+    ],
+    "-25": [
+     2,
+     5
+    ],
+    "0": [
+     3,
+     5
+    ],
+    "25": [
+     1,
+     5
+    ],
+    "50": [
+     0,
+     0
+    ],
+    "75": [
+     0,
+     0
+    ],
+    "100": [
+     0,
+     0
+    ],
+    "125": [
+     0,
+     0
+    ],
+    "150": [
+     0,
+     0
+    ]
+   },
+   "realised_ends_nearest_grid_plannable_off_on": [
+    0,
+    3,
+    30
+   ],
+   "time_s_mean": 13.8,
+   "time_s_max": 37.3,
+   "chosen_pairs_new": [
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.4]]",
+     4
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.2]]",
+     3
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.4]]",
+     3
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.3, 0.2]]",
+     2
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.3, 0.47]]",
+     1
+    ],
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.15, 0.4]]",
+     1
+    ]
+   ],
+   "region_rows_lateral_m150_to_p150": {
+    "-100": {
+     "-8": "....+........",
+     "-4": "...##........",
+     "+0": "...#+........",
+     "+4": "...#+........",
+     "+8": "....+........"
+    },
+    "-50": {
+     "-8": "....####.....",
+     "-4": "....###+.....",
+     "+0": "....#+#+.....",
+     "+4": "....#+++.....",
+     "+8": ".....+++....."
+    },
+    "0": {
+     "-8": "....+........",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    },
+    "50": {
+     "-8": ".............",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    },
+    "100": {
+     "-8": ".............",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    }
+   },
+   "feasible_on": [
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 8.0,
+     "hand_rack_min_mm": 3.22,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.21,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.47
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.22,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.0251
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.14,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": 4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.0182
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.0121
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.95,
+     "hand_rack_min_mm": 3.09,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": 0,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.15,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    }
+   ]
+  },
+  "pitch_+5_roll_0": {
+   "n": 155,
+   "plannable_off": 14,
+   "plannable_on": 28,
+   "lost_with_option": [],
+   "failures_off": {
+    "raise trim: wrist IK": 50,
+    "raise trim: discontinuous": 17,
+    "insert: wrist IK": 69,
+    "insert: discontinuous": 2,
+    "walk posture": 3
+   },
+   "failures_on": {
+    "last search try: insert: discontinuous": 44,
+    "last search try: walk posture": 8,
+    "last search try: raise trim: rack or self collision": 19,
+    "last search try: none (no screened pair)": 55,
+    "last search try: raise trim: discontinuous": 1
+   },
+   "lateral_mm_plannable_off_on": {
+    "-150": [
+     0,
+     0
+    ],
+    "-125": [
+     0,
+     0
+    ],
+    "-100": [
+     0,
+     0
+    ],
+    "-75": [
+     3,
+     3
+    ],
+    "-50": [
+     6,
+     8
+    ],
+    "-25": [
+     1,
+     5
+    ],
+    "0": [
+     3,
+     5
+    ],
+    "25": [
+     1,
+     5
+    ],
+    "50": [
+     0,
+     2
+    ],
+    "75": [
+     0,
+     0
+    ],
+    "100": [
+     0,
+     0
+    ],
+    "125": [
+     0,
+     0
+    ],
+    "150": [
+     0,
+     0
+    ]
+   },
+   "realised_ends_nearest_grid_plannable_off_on": [
+    0,
+    4,
+    30
+   ],
+   "time_s_mean": 13.8,
+   "time_s_max": 37.4,
+   "chosen_pairs_new": [
+    [
+     "[[-0.2, 0.2, 0.0], [0.85, 0.3, 0.4]]",
+     4
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.4]]",
+     3
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.3, 0.2]]",
+     3
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.2]]",
+     3
+    ],
+    [
+     "[[-0.2, 0.0, 0.0], [0.85, 0.47, 0.0]]",
+     1
+    ]
+   ],
+   "region_rows_lateral_m150_to_p150": {
+    "-100": {
+     "-8": "...##........",
+     "-4": "...##........",
+     "+0": "...##........",
+     "+4": "....+........",
+     "+8": "....+........"
+    },
+    "-50": {
+     "-8": "....####.....",
+     "-4": "....#+#++....",
+     "+0": "....#+#+.....",
+     "+4": ".....+++.....",
+     "+8": ".....++++...."
+    },
+    "0": {
+     "-8": ".............",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    },
+    "50": {
+     "-8": ".............",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    },
+    "100": {
+     "-8": ".............",
+     "-4": ".............",
+     "+0": ".............",
+     "+4": ".............",
+     "+8": "............."
+    }
+   },
+   "feasible_on": [
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.23,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 8.0,
+     "hand_rack_min_mm": 3.23,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -75,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.22,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.21,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.11,
+     "margin_min_rad": 0.0299
+    },
+    {
+     "range_mm": -100,
+     "lateral_mm": -50,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -50,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.12,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.14,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.2,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": -25,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.2,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.16,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": -4,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 0,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.15,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 0,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.99,
+     "hand_rack_min_mm": 3.18,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": -8,
+     "configured": true,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.4
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 0,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.3,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.96,
+     "hand_rack_min_mm": 3.13,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.98,
+     "hand_rack_min_mm": 3.19,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 25,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.97,
+     "hand_rack_min_mm": 3.17,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 50,
+     "yaw_deg": -4,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.2
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.06,
+     "margin_min_rad": 0.012
+    },
+    {
+     "range_mm": -50,
+     "lateral_mm": 50,
+     "yaw_deg": 8,
+     "configured": false,
+     "torso_align": [
+      -0.2,
+      0.0,
+      0.0
+     ],
+     "torso_end": [
+      0.85,
+      0.47,
+      0.0
+     ],
+     "clear_rack_min_mm": 7.94,
+     "hand_rack_min_mm": 3.07,
+     "margin_min_rad": 0.012
+    }
+   ]
+  }
+ },
+ "caveats": [
+  "Pitch +3 and +5 grids are PARTIAL (n per grid given): ranges -100 and -50 complete, range 0 partial, ranges +50 and +100 not yet run at report time.",
+  "The -1.9 grid uses roll +1.0 (as the reference map); the +3 and +5 grids use roll 0 (bench evidence).",
+  "Perfect in-hand estimate; ok/fail plus plan-time clearances only, no placement score."
+ ]
+}

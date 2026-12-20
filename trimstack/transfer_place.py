@@ -142,8 +142,16 @@ def imu_roll_pitch(imu_wxyz):
     return float(roll), float(pitch)
 
 
-def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1'):
-    """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds)."""
+# DEVELOPMENT, default off (TRIM_PLACE_WAIST_SEARCH=1, or plan_insert(waist_search=True)). The torso sweep
+# (torso_align, torso_end) is chosen per base estimate by InsertPlanner.plan_waist_search; the configured pair below is
+# tried first, so a base that plans today keeps its plan. Planner-only reach study: development; gate pending.
+WAIST_SEARCH = _os.environ.get('TRIM_PLACE_WAIST_SEARCH', '0') == '1'
+
+
+def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1',
+                waist_search=None):
+    """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds).
+    waist_search: None = WAIST_SEARCH (environment, default off); True plans through InsertPlanner.plan_waist_search."""
     from .insert_plan import InsertPlanner
     # The measured height applies to part1 at D01 only; other destinations and parts keep the previous planner value.
     zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
@@ -153,7 +161,9 @@ def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_s
         raise ValueError('planner actuator order differs from the carry arm')
     q_hold = np.zeros(50)
     q_hold[7:50] = np.asarray(q_joints, float)                       # joint order, as the planner reads it
-    segments = planner.plan(q_hold, np.asarray(T_wrist_part, float), candidate, **PLACE_SETTINGS)
+    search = WAIST_SEARCH if waist_search is None else bool(waist_search)
+    plan = planner.plan_waist_search if search else planner.plan
+    segments = plan(q_hold, np.asarray(T_wrist_part, float), candidate, **PLACE_SETTINGS)
     return segments, dict(planner.report)
 
 
