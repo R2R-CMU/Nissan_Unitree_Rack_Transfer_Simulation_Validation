@@ -76,5 +76,44 @@ def _wxyz(roll_deg, pitch_deg):
     return [q[3], q[0], q[1], q[2]]
 
 
+
+def _imu(pitch_deg, roll_deg):
+    return _wxyz(roll_deg, pitch_deg)
+
+
+class LevelGateTest(unittest.TestCase):
+    def _run(self, fn, dt=0.02, t_end=12.0):
+        g = tp.LevelGate(0.0)
+        t = 0.0
+        out = ('wait', None)
+        while t <= t_end:
+            out = g.update(t, _imu(*fn(t)))
+            if out[0] != 'wait':
+                return t, out
+            t += dt
+        return t, out
+
+    def test_settled_in_band_is_ready(self):
+        t, (st, _) = self._run(lambda t: (-1.9, 1.1))
+        self.assertEqual(st, 'ready')
+        self.assertLess(t, 2.5)
+
+    def test_out_of_band_times_out_with_reason(self):
+        t, (st, why) = self._run(lambda t: (3.0, 1.0))
+        self.assertEqual(st, 'timeout')
+        self.assertIn('not settled', why)
+
+    def test_oscillating_never_ready(self):
+        t, (st, why) = self._run(lambda t: (-1.5 + 1.2 * np.sin(4 * t), 0.5))
+        self.assertEqual(st, 'timeout')
+
+    def test_settles_late_is_ready_after_settling(self):
+        def fn(t):
+            return (-1.5 + (1.5 * np.sin(4 * t) if t < 3.0 else 0.0), 1.0)
+        t, (st, _) = self._run(fn)
+        self.assertEqual(st, 'ready')
+        self.assertGreater(t, 3.0)
+
+
 if __name__ == '__main__':
     unittest.main()

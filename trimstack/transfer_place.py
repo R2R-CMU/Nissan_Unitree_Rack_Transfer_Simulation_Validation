@@ -90,6 +90,45 @@ def measured_base_estimate(root, imu_wxyz, joints, b, lateral_y, heading_rad):
     return np.array([-float(b), float(lateral_y), z, q[3], q[0], q[1], q[2]], float)
 
 
+# DEVELOPMENT, default off (TRIM_PLACE_LEVEL_GATE=1, with TRIM_PLACE_MEASURED_BASE=1). Before planning the insert, wait
+# until the IMU pitch and roll are inside the planner's tested band and stable, then take the measured base. Band from
+# the planner-only sweep on the recorded part1 hold: pitch -3 to +1 deg planned (fails at +1.5), roll -2.5 and +1.1 planned.
+LEVEL_GATE = _os.environ.get('TRIM_PLACE_LEVEL_GATE', '0') == '1'
+LEVEL_PITCH_DEG = (-3.0, 1.0)
+LEVEL_ROLL_ABS_DEG = 2.0
+LEVEL_STABLE_DEG = 0.5          # pitch and roll range over the stability window
+LEVEL_WINDOW_S = 1.0
+LEVEL_TIMEOUT_S = 10.0
+
+
+class LevelGate:
+    """Waits for a settled, in-band pelvis attitude (IMU only). update() returns ('ready', None), ('wait', None) or
+    ('timeout', reason). Timeout is a recorded failure, not a silent plan."""
+
+    def __init__(self, t0):
+        self.t0 = float(t0)
+        self.hist = []                       # (t, pitch_deg, roll_deg)
+        self.last = None
+
+    def update(self, t, imu_wxyz):
+        roll, pitch = imu_roll_pitch(imu_wxyz)
+        pd, rd = np.degrees(pitch), np.degrees(roll)
+        self.last = (pd, rd)
+        self.hist.append((float(t), pd, rd))
+        self.hist = [h for h in self.hist if h[0] >= float(t) - LEVEL_WINDOW_S]
+        if float(t) - self.t0 >= LEVEL_TIMEOUT_S:
+            return 'timeout', 'not settled within %.0f s (pitch %.2f, roll %.2f deg)' % (LEVEL_TIMEOUT_S, pd, rd)
+        if not (LEVEL_PITCH_DEG[0] <= pd <= LEVEL_PITCH_DEG[1] and abs(rd) <= LEVEL_ROLL_ABS_DEG):
+            return 'wait', None
+        if len(self.hist) < 2 or float(t) - self.hist[0][0] < LEVEL_WINDOW_S * 0.9:
+            return 'wait', None
+        pitches = [h[1] for h in self.hist]
+        rolls = [h[2] for h in self.hist]
+        if max(pitches) - min(pitches) > LEVEL_STABLE_DEG or max(rolls) - min(rolls) > LEVEL_STABLE_DEG:
+            return 'wait', None
+        return 'ready', None
+
+
 def level_quat(roll, pitch):
     """Attitude with yaw zero and the given roll and pitch (wxyz), for the yaw-free rack fit."""
     q = Rotation.from_euler('ZYX', [0., float(pitch), float(roll)]).as_quat()

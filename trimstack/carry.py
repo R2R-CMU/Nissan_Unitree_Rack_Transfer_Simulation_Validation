@@ -668,6 +668,14 @@ class Carry:
             if lat_err > TIGHT_LAT_M or rng_err > TIGHT_RANGE_M or yaw_err > TIGHT_YAW_DEG:
                 return reject('dock acceptance tight: lateral %.1f mm (limit %.0f), range %.1f mm (limit %.0f), yaw %.2f deg (limit %.1f)'
                               % (lat_err * 1e3, TIGHT_LAT_M * 1e3, rng_err * 1e3, TIGHT_RANGE_M * 1e3, yaw_err, TIGHT_YAW_DEG))
+        if tplace.MEASURED_BASE and tplace.LEVEL_GATE:       # DEVELOPMENT, default off: wait for a settled in-band pelvis (every tick, before the depth wait)
+            if getattr(self, 'level_gate', None) is None:
+                self.level_gate = tplace.LevelGate(obs.t)
+            status, why = self.level_gate.update(obs.t, self.imu)
+            if status == 'timeout':
+                return reject('level gate: ' + why)
+            if status == 'wait':
+                return False
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
             self.place_wait += 1
