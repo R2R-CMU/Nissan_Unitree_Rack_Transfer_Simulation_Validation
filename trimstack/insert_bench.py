@@ -591,6 +591,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     if stand_fn is not None:
         # DEVELOPMENT (--stand): the SONIC stand (and the level gate) before the settle; returns the stand record.
         stand_info = stand_fn(bench, hold_a, hold_f, times, poses)
+        if isinstance(stand_info, dict) and stand_info.get('hold') is not None:
+            # the stand may own its posture hold (sonic_only carry arm): the settle must hold the same posture
+            hold_a, hold_f = stand_info.pop('hold')
     settle = bench.run('settle', SETTLE_S, np.repeat(hold_a, 2, 0), np.repeat(hold_f, 2, 0), times, poses)
     if settle['grip_min'] is None or settle['grip_min'] < GRIP_MIN_N_M:
         return dict(label=label, placed=False, failed=['grip check before motion'], grip_before=settle['grip_min'],
@@ -737,6 +740,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # pose. The second re-measure matters: the in-hand pose moves (slips ~8 mm) during the replanned raise.
             pending = rest_fn(bench)
             replans += 1
+    if last_a is None:
+        # no segment was planned (e.g. the level gate timed out, or a sonic_only stand): hold the settle posture and
+        # feedforward (the stand's own hold when it has one). Without this the free settle target is None -> NaN ctrl
+        # on actuators 12..42 (found 2026-12-21).
+        last_a, last_f = np.asarray(hold_a, float)[-1].copy(), np.asarray(hold_f, float)[-1].copy()
     bench.stage_marks.append(('free settle', len(poses)))
     bench.run('free settle', FREE_SETTLE_S, np.repeat([last_a], 2, 0), np.repeat([last_f], 2, 0), times, poses)
     T, P = np.asarray(times), np.asarray(poses)
@@ -966,7 +974,7 @@ def main(argv=None):
                     help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
     ap.add_argument('--stall-thresh-rad', type=float, default=STALL_LEG_RAD)
     ap.add_argument('--stall-ticks', type=int, default=STALL_TICKS)
-    ap.add_argument('--stand', choices=['none', 'nominal', 'gate', 'hold'], default='none',
+    ap.add_argument('--stand', choices=['none', 'nominal', 'gate', 'hold', 'sonic_only'], default='none',
                     help='DEVELOPMENT: legs on the transfer navigation SONIC stand. nominal: fixed cold stand, nominal base. '
                          'gate: SONIC stand, level gate, measured base. hold: gate, then a static joint PD hold of the measured '
                          'posture for the insert. Warm start by default (--warm-json). Development only; gate pending.')
@@ -976,6 +984,11 @@ def main(argv=None):
     ap.add_argument('--stand-lead-s', type=float, default=1.5, help='DEVELOPMENT: SONIC lead-in before the gate (warm start)')
     ap.add_argument('--stand-pre-s', type=float, default=5.0, help='DEVELOPMENT: fixed stand before the settle (nominal arm)')
     ap.add_argument('--stand-plan-s', type=float, default=90.0, help='DEVELOPMENT: stand length (must outlast the run)')
+    ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
+    ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
+                    help='DEVELOPMENT sonic_only: insert = bench insert hold posture; carry = recorded carry state (--state-record)')
+    ap.add_argument('--state-record', default=None, help='DEVELOPMENT: loaded record folder for --arm carry (trajectory.npz)')
+    ap.add_argument('--state-t', type=float, default=19.52, help='DEVELOPMENT: record time of the carry state (s)')
     ap.add_argument('--log-rack', action='store_true',
                     help='DEVELOPMENT evaluation-only: per-tick part-rack contacts, hand pose, arm error and force')
     ap.add_argument('--trace-from', default=None,
@@ -1073,13 +1086,21 @@ def main(argv=None):
         import os
         from .insert_stand import make_stand_fn
         base_draw = DOCK_BASE if plan_base is None else plan_base
-        if not a.stand_cold and a.stand != 'nominal':
+        if not a.stand_cold and a.stand != 'nominal' and not (a.stand == 'sonic_only' and a.arm == 'carry'):
             if a.warm_json is None:
                 ap.error('warm start needs --warm-json (or --stand-cold)')
             from .insert_stand import load_warm
             warm = load_warm(a.warm_json)
-        stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s,
-                                 warm=warm, lead_s=a.stand_lead_s, hold_at=a.hold_at)
+        if a.stand == 'sonic_only':
+            from .insert_stand import make_sonic_only_fn, load_record_state
+            if a.arm == 'carry' and a.state_record is None:
+                ap.error('--arm carry needs --state-record')
+            state = load_record_state(a.state_record, a.state_t) if a.arm == 'carry' else None
+            stand_fn = make_sonic_only_fn(root, os.environ['TRIM_MODELS'], base_draw, a.only_s, arm=a.arm, state=state,
+                                          warm=warm if a.arm == 'insert' else None)
+        else:
+            stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s,
+                                     warm=warm, lead_s=a.stand_lead_s, hold_at=a.hold_at)
 
         def plan_with(base):
             return plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
@@ -1094,6 +1115,8 @@ def main(argv=None):
 
         def segs_for(bench, info):
             info['t_insert_start'] = float(bench.d.time)
+            if a.stand == 'sonic_only':
+                return []                           # stand test only: no insert, no free settle motion
             if a.stand in ('gate', 'hold'):
                 if info.get('measured_base') is None:
                     return []                       # level gate timed out: no insert (recorded in info['failed'])

@@ -112,8 +112,20 @@ class StandLegs:
             self.trace.append([round(t, 4), round(float(d.qpos[2]), 5), round(float(np.degrees(pitch)), 3),
                                round(float(np.degrees(roll)), 3), round(float(d.qpos[0]), 5), round(float(d.qpos[1]), 5),
                                round(float(np.degrees(yaw)), 3), round(float(np.degrees(ipitch)), 3),
-                               round(float(np.degrees(iroll)), 3), 'hold' if self.hold_tq is not None else 'sonic'])
+                               round(float(np.degrees(iroll)), 3), 'hold' if self.hold_tq is not None else 'sonic',
+                               *self._policy_row(q)])
         return tau[self.ids]
+
+    def _policy_row(self, q_truth):
+        """Evaluation-side columns (never fed back): the policy's gyro-integrated yaw and the leg odometry position and
+        unwrapped heading, to compare with the truth yaw and base x, y in the trace (development drift study)."""
+        ysen = Rotation.from_quat([self.imu[1], self.imu[2], self.imu[3], self.imu[0]]).as_euler('ZYX')[0]
+        sk = self.nav.skill
+        p = getattr(sk, 'p', None)
+        ox, oy = (float(p[0]), float(p[1])) if p is not None else (float('nan'), float('nan'))
+        oyaw = getattr(sk, 'yaw_u', None)
+        return [round(float(np.degrees(ysen)), 3), round(ox, 5), round(oy, 5),
+                round(float(np.degrees(oyaw)), 3) if oyaw is not None else float('nan')]
 
 
 def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate'):
@@ -232,3 +244,54 @@ def summarise(info, t_insert):
         out['imu_minus_truth_deg_max'] = round(float(np.abs(tr[:, 7] - tr[:, 2]).max()), 3)
         out['trace_every_10ms'] = legs.trace
     return out
+
+
+def load_record_state(record_dir, t_s):
+    """Full simulator state (260 qpos) of a loaded development record at t_s (trajectory.npz, nearest sample).
+    DEVELOPMENT: used to start the bench from the recorded carry posture with the part in hand."""
+    traj = np.load(str(record_dir) + '/trajectory.npz')
+    i = int(np.argmin(np.abs(traj['time'] - float(t_s))))
+    return dict(qpos=np.asarray(traj['qpos'][i], float), t_s=float(traj['time'][i]), phase=str(traj['phase'][i]))
+
+
+def make_sonic_only_fn(root, weights, draw_base, only_s, arm='insert', state=None, warm=None):
+    """stand_fn for the gate-off stand test: SONIC legs for only_s seconds, no gate, no insert.
+    arm 'carry': the bench starts from the recorded full state (state['qpos']) with the arm and waist PD targets at that
+    posture (feedforward from inverse dynamics at the state). arm 'insert': the bench's insert hold posture (hold_a) and the
+    warm legs from the caller's warm start. The IMU seed is the state's pelvis attitude for 'carry' (a stand-in), else the
+    warm / draw seed as in make_stand_fn."""
+    import mujoco as _mj
+    draw_base = np.asarray(draw_base, float)
+    rng = -float(draw_base[0])                                   # STAND-IN: range from the draw's planner base
+    lat = float(draw_base[1])
+
+    def stand(bench, hold_a, hold_f, times, poses):
+        d = bench.d
+        t0 = float(d.time)
+        if arm == 'carry':
+            d.qpos[:] = state['qpos']
+            d.qvel[:] = 0.
+            _mj.mj_forward(bench.m, d)
+            seed = np.asarray(state['qpos'][3:7], float)         # STAND-IN: pelvis attitude at the recorded state
+            qact = np.asarray(state['qpos'][7:50], float)[bench.order]
+            dd = _mj.MjData(bench.m)
+            dd.qpos[:] = state['qpos']
+            dd.qvel[:] = 0.
+            dd.qacc[:] = 0.
+            _mj.mj_inverse(bench.m, dd)
+            ff = np.array([dd.qfrc_inverse[bench.m.jnt_dofadr[bench.m.actuator_trnid[i, 0]]] for i in range(bench.m.nu)], float)
+            hold_a, hold_f = qact[None], ff[None]
+        else:
+            seed = tilt_base(draw_base, 0., warm['pitch_deg'], warm['roll_deg'])[3:7] if warm is not None else draw_base[3:7]
+        legs = StandLegs(root, weights, seed, rng, lat, d.qpos[7:50].copy(), only_s + 2., bench.m, bench.order, t0, ref='hold')
+        bench.stand = legs
+        bench.run('stand', only_s, np.repeat(hold_a, 2, 0), np.repeat(hold_f, 2, 0), times, poses)
+        info = dict(mode='sonic_only', arm=arm, only_s=only_s, warm=warm is not None, pre_s=0., lead_s=0.,
+                    plan_s=only_s + 2., sonic_ref=STAND_REF, draw_base=[round(float(v), 5) for v in draw_base],
+                    stand_in=dict(range_m=round(rng, 5), lateral_m=round(lat, 5), imu_seed='record pelvis attitude' if arm == 'carry'
+                                  else ('warm' if warm is not None else 'draw')),
+                    legs=legs, gate=dict(status='skipped (gate off, fixed stand)', reason=None, wait_s=None),
+                    measured_base=None, failed=None, wait_s=round(float(d.time) - t0, 3),
+                    hold=(np.asarray(hold_a, float).copy(), np.asarray(hold_f, float).copy()))
+        return info
+    return stand

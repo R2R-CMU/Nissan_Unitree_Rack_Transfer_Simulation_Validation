@@ -1236,7 +1236,7 @@ Smoke runs, hold 0, L1 draw 0 (planner base ey -0.001133 m, yaw -0.0189 deg, est
   during the stand. Inside the insert window pitch -7.9 to +5.9 deg, roll -5.4 to +1.4 deg, drift x 251 mm, y 209 mm,
   yaw 16.2 deg. Result: not placed (correct_opening, inside), partner 157.8 mm.
 - Gate arm (stand until level gate ready or 10 s timeout): not ready. Gate timed out at 10.1 s with pitch 5.1 deg
-  (band -3..+1 deg); pitch had wandered 3.4 to 6.1 deg and yaw 1.9 to 15.4 deg. Pelvis fell at 10.8 s (sensor tilt;
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction]   (band -3..+1 deg); pitch had wandered 3.4 to 6.1 deg and yaw 1.9 to 15.4 deg. Pelvis fell at 10.8 s (sensor tilt;
   truth z 89 mm min). Result: not placed (correct_opening, inside, stable, released, level gate timeout). No measured base
   was planned.
 - IMU attitude estimate vs truth: max 0.05 deg (nominal) and 0.37 deg (gate). The IMU is not the problem; the stand is.
@@ -1260,10 +1260,10 @@ Smoke runs, hold 0, L1 draw 0 (planner base ey -0.001133 m, yaw -0.0189 deg, est
   0.002), so the insert was not run. Not placed.
 - Static hold at the measured posture (diagnostic: hold from the lead-in end, gate not used): at plan time IMU and truth
   agree (pitch 3.10 vs 3.10 deg, roll -0.14 vs -0.14 deg). The legs' PD hold does not balance. Pitch goes to +23 deg and
-  roll to -90 deg within about 2.3 s, the pelvis falls to z 124 mm, and yaw swings 180 deg. Insert-window drift
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction]   roll to -90 deg within about 2.3 s, the pelvis falls to z 124 mm, and yaw swings 180 deg. Insert-window drift
   (250 mm / 870 mm / 182 deg) is therefore a fall, not an insert effect. Not placed.
 - Conclusion: neither arm is sane. The SONIC stand from the recorded settled stance does not hold pitch, yaw or station
-  with the arm on the hold, and a static joint hold of the measured posture falls. No 2x20 batch was run.
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction]   with the arm on the hold, and a static joint hold of the measured posture falls. No 2x20 batch was run.
 
 ## Correction to the f61 stall reading (9d016b83)
 
@@ -1308,14 +1308,14 @@ Corrections and v4 smoke (after reviewer): the earlier hold smoke planned from t
 use the measured-base branch (fixed). The warm start now keeps the executed base and changes only the recorded tilt, height and
 12 leg joints; the seed attitude is the recorded tilt on the draw's yaw. The lead-in diagnostic's gate record now reads
 'skipped (diagnostic lead_end)'. Re-run, same draw, v4 (artefacts in the scratch store):
-- Warm SONIC gate arm: gate timed out at 10.1 s (pitch 5.8 deg); the pelvis fell at 12.4 s. Not placed.
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction] - Warm SONIC gate arm: gate timed out at 10.1 s (pitch 5.8 deg); the pelvis fell at 12.4 s. Not placed.
 - Warm hold arm (gate-based switch): identical to the gate arm, because the gate never became ready, so the hold was never
   entered. Not placed.
 - Warm hold diagnostic (hold from the lead-in end, measured base): planner rejected the measured-base plan (discontinuous
-  insert track), and the pelvis fell within about 2.2 s of the hold (pitch above 70 deg). Not placed.
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction]   insert track), and the pelvis fell within about 2.2 s of the hold (pitch above 70 deg). Not placed.
 Result: no arm is sane. The SONIC stand from the recorded settled stance does not hold pitch or station (pitch +2 to +6 deg,
 yaw wander, x and y drift of 40 to 120 mm in about 10 s), and a joint hold at the measured posture does not balance. The
-insert-window drift in these runs is dominated by falls, so it is not a measure of the insert. No 2x20 batch was run.
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction] insert-window drift in these runs is dominated by falls, so it is not a measure of the insert. No 2x20 batch was run.
 
 ## Bench SONIC replay check and the free-base check (DEVELOPMENT; no physics; gate pending)
 
@@ -1334,7 +1334,7 @@ Replay of a recorded loaded stand (stand-test record, walk start 19.512 s per it
   or a carry-side reference). It needs a per-tick log of the navigation inputs in a fresh engine run. Not done here.
 - The bench pelvis is a free joint (floating_base_joint, FREE, 260 qpos, no equality constraints in the S15 model), so the
   default bench base is not constrained. Every bench placement number is therefore free-base.
-- Why the default PD hold balances and the warm static hold fell: the default hold uses the dock hold posture with the pelvis
+[CONFOUNDED by the NaN bug, see 2026-12-21 correction] - Why the default PD hold balances and the warm static hold fell: the default hold uses the dock hold posture with the pelvis
   level and the legs at the dock stance. The warm hold froze the legs at the encoder posture of a SONIC stand that was
   already pitched about +3 deg, so the frozen stance was not balanced for the pelvis. This is a stance mismatch, not a fault
   of the free base.
@@ -1347,3 +1347,62 @@ The loaded dev records (the t18/char series) were launched with TRIM_CARRY_REF=h
 - The divergence that remains at 20.54 s is the start of the dock approach (vis_back, which waits on a head-depth fit). The stand bench runs only the stand plan, so it does not reach this step.
 - A fresh engine run with the same env and calibration (new id) reproduces the record's events and vision results but its sensors and ctrl diverge from the record at 18.03 s, before the walk starts. The env is therefore incomplete (possibly TRIM_INHAND_DOCK_SELECTION=4l or TRIM_TRUTH_PHASES=1, which the coordinator listed as optional). Not resolved; the replay above uses only the record.
 - Bench: StandLegs now takes ref='hold' (default, STAND_REF in insert_stand.py), which sets the arm and waist SONIC references to the stand-start posture. Warm SONIC gate re-smoke with this reference: gate not settled within 10 s (pitch 4.48 deg), fell at 12.3 s (sensor tilt). The reference alone does not make the bench stand hold.
+
+## Actuator-12 NaN: bench bug in the no-insert path (development; gate pending)
+
+First NaN tick: t = 12.100 s in the warm gate smoke (gate timed out at 10.1 s, so no insert was planned). The bench's free settle
+target was None, giving NaN ctrl on actuators 12..42 (waist and right arm, the PD terms). The SONIC legs (actuators 0..11) were
+finite. The pelvis roll then drifted from 12.10 s and fell at 12.3 s, so the fall came from the arm and waist torque loss, not
+from the balance itself. Fix: when no segment was planned, the free settle holds the measured posture (zero feedforward). With the
+fix the same warm gate smoke has no MuJoCo warning and no fall through 13.1 s (pitch 4.3 deg, roll -0.4 deg, drift in 1 s after
+the timeout under 7 mm).
+
+Consequence: earlier "SONIC falls" and "static hold falls" bench results taken on the no-insert path may carry this bug. They
+need re-smoking with the fix before any stability claim.
+
+## Gate-off 15 s SONIC stands: carry posture vs insert hold posture (development; gate pending)
+
+Both are SONIC legs with the hold reference (waist and arms PD at the stated posture), part in hand, gate off, 15 s, no insert.
+(a) carry: the record's full state at t = 19.52 s (the walk start of the stand-test record), arm and waist at the recorded carry
+posture. (b) insert: warm legs from the settled stand, arm and waist at the bench insert hold posture.
+
+- (a) carry: no fall in 15 s. z 783.9 to 784.9 mm. pitch -1.4 to -2.6 deg (1 to 15 s), roll within about +/-0.9 deg, drift
+  x 60 mm, y 34 mm, yaw 15.4 deg over 15 s (stand summary after the settle-hold fix; the carry settle now holds the carry posture, part kept, grip 0.19 N m).
+- (b) insert: no fall in 15 s. z 783 to 785.5 mm. pitch +3.2 to +5.2 deg (1 to 9 s), easing to +3.1 deg at 15 s, roll within
+  +/-0.4 deg, drift x 41 mm, y 69 mm, yaw 13.1 deg over 15 s.
+
+So SONIC balances the extended insert arm on the bench under these conditions. The grip check after the stand failed in both runs
+(the carry run has no finger force feedforward), so no placement result is implied. Yaw drift of 13 to 18 deg in 15 s is still
+unexplained and is the open stability item.
+
+## Correction 2026-12-21: stand-arm fall results are confounded by the NaN bug
+
+The bench's no-insert path (gate timeout, so no insert planned) passed NaN ctrl to actuators 12..42 at the start of the free settle
+(first NaN tick 12.100 s in the warm gate smoke). The arm and waist torques were lost and the pelvis fell 0.2 s later. Every stand-arm
+result that reports a fall on that path is confounded: the cold gate smoke (pelvis fell at 10.8 s), the warm gate smoke (fell at 12.4 s,
+and the 12.3 s fall in the later hold-ref run), the warm hold smoke (fell about 2.2 s after the hold), and the static-hold fall
+claims (marked above). The stand-only checks in the section "Gate-off 15 s SONIC stands" were run after the fix. With the fix, the
+warm gate smoke holds to 13.1 s. These results should not be used as balance evidence until re-smoked.
+
+## Stand drift, gate off, 15 s (development; gate pending; truth for evaluation only)
+
+Two runs (carry arm, insert arm), SONIC legs with the hold reference, no gate, no insert. Rates from the 10 ms truth trace. The
+policy-side columns are the gyro-integrated yaw and the leg odometry (nav skill p and yaw_u), logged for comparison only.
+
+- Carry arm: yaw 1.9 deg/s over 0.5 to 5.5 s, 0.26 deg/s over 5.5 to 10.5 s, 0.20 deg/s over 10.5 to 14.9 s. Base x, y rates
+  3.7, 5.0 mm/s, then 1.5, -1.1 mm/s, then about 0. Yaw 15.1 deg at 15 s, almost all of it in the first 10 s (transient).
+- Insert arm: yaw 1.1 deg/s (0.5 to 5.5 s), 1.4 deg/s (5.5 to 10.5 s), 0.32 deg/s (10.5 to 14.9 s). Base x, y rates -4.0, -4.2
+  mm/s, then -2.5, -1.5 mm/s, then 0.1, -0.9 mm/s. Yaw 12.9 deg at 15 s. The last 5 s is still creeping; no plateau yet.
+- Pitch: carry -1.2 to -2.4 deg; insert +3.1 to +5.4 deg (the planner band is -3..+1 deg, see the tilt-support note).
+- Sensors: gyro-integrated yaw matches truth yaw within 0.1 deg at 15 s in both runs (12.86 vs 12.90 deg insert; 14.30 vs 14.30
+  at 10 s carry). Leg odometry yaw is within 0.3 deg. Leg odometry x, y track truth within about 2 to 8 mm (insert y -45.1 vs -53.2 mm
+  at 15 s, the largest gap).
+- Typical insert timing (from recorded bench runs): align 0.6 s, insert 2.05 to 2.07 s, lower 0.8 s, release 1.0 s; the whole
+  segment list from settle to free settle is about 10.8 s. Over the 2.07 s insert in the last-5 s regime: insert arm yaw about
+  0.7 deg, x 0.2 mm, y -1.9 mm; carry arm about 0.4 deg. Over the 10.8 s bench sequence in that regime: insert arm yaw about 3.5 deg.
+  If the sequence starts in the first 10 s of a stand, the early rates apply instead: about 2.3 to 2.9 deg yaw and 5 to 8 mm of x
+  and y per 2 s.
+- Conclusion for the question on correction: the drift is mostly a start transient (yaw and x, y) that settles to a slow yaw
+  creep (about 0.2 to 0.3 deg/s) in the insert arm. The gyro-integrated yaw and the leg odometry both see it. A replan or correction
+  from sensors is feasible in principle; the odometry x, y error of a few mm over 15 s is the limit on that, not a yaw error.
+- Still open: the yaw creep does not settle within 15 s in the insert arm, and the cause is not diagnosed. No fix made.
