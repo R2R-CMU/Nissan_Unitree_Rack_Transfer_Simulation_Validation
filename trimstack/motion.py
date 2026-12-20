@@ -118,6 +118,9 @@ class Unreachable(ValueError):
 # With m > 0 the guarded approach must keep every index surface point at least m metres from the CAD
 # surface placed at the ESTIMATED part pose. Otherwise the hand is offset in the plane normal to the
 # approach by the smallest grid shift that achieves it and keeps thumb and middle closure distances.
+# Dev flag insert_pull bounds (metres). The upper bound keeps the short, planted-feet withdraw path.
+INSERT_PULL_MIN_M = .05
+INSERT_PULL_MAX_M = .30
 INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
 CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
@@ -202,6 +205,7 @@ class _Arm:
         self.stance = None
         self.turn = None  # set by Pick; _tail -> turn_trim reads it (None = baseline turn)
         self.strict_turn = False
+        self.fine_pull = False  # dev flag insert_pull: finer, speed-capped short withdraw (insert slots only)
         self.turn_record = None
         self.turn_realized = {}
         self.hand = m.body('right_wrist_yaw_link').id
@@ -526,6 +530,10 @@ class _Arm:
         long_pull = pull_m > .30
         duration = 2.70 if long_pull else .95
         span = np.linspace(0.,1.,75 if long_pull else 12)
+        if self.fine_pull and not long_pull:
+            # Dev flag insert_pull only: at most 10 mm between IK waypoints and at most 0.09 m/s.
+            duration = max(duration, pull_m/.09)
+            span = np.linspace(0.,1.,max(12, int(np.ceil(pull_m/.01))+1))
         delta = [[-pull_m*u, self.dy*min(1.,u*(4. if long_pull else 1.)), lift_m] for u in span]
         for name, seconds, relative in [
                 ('lift', .6, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
@@ -661,7 +669,8 @@ class _Arm:
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
+                 insert_pull_m=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -698,9 +707,14 @@ class Pick:
         full = arm.sling and self.initial_qpos[0] < -.42
         crouched = dock_qpos(root,slot)[21] > .04
         arm.exit_torso = np.array([.20,-.25,-.16] if crouched else [-.20,0.,0.])
+        if insert_pull_m is not None and not INSERT_PULL_MIN_M <= float(insert_pull_m) <= INSERT_PULL_MAX_M:
+            raise ValueError('insert_pull outside the development range')
+        # Dev flag insert_pull (default off): a longer shelf-supported pull on insert-mode slots only.
+        arm.fine_pull = insert_pull_m is not None and not arm.sling
         if pull_m is None:
             # The aperture must clear the complete trim plus an external margin.
-            pull_m = (part['size_m'][0] + .0585 if full else .115) if arm.sling else .085
+            pull_m = (part['size_m'][0] + .0585 if full else .115) if arm.sling else (
+                float(insert_pull_m) if arm.fine_pull else .085)
         if not (.0 < pull_m <= .54 and .0 < lift <= .055):
             raise ValueError('Unreachable pull or lift request')
         if T_world_part is not None:

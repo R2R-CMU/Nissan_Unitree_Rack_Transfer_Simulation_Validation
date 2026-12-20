@@ -26,7 +26,10 @@ def settings_for(config):
     relook=bool(config.get('relook',RELOOK))
     relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0
     if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
-    return dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+    out=dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+    # Dev flag insert_pull (metres, default off): recorded only when set, so flag-off configs are unchanged.
+    if config.get('insert_pull') is not None:out['insert_pull']=float(config['insert_pull'])
+    return out
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2
 RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
@@ -82,6 +85,7 @@ class Controller:
         self.root=Path(root)
         settings=settings or settings_for({})
         self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
+        self.insert_pull=settings.get('insert_pull')
         # Amendment 4l selection ('4l' or None). None is the default estimator; the policy never reads truth.
         self.selection=selection
         self.cam=cam  # in-hand camera (Amendment 4); the head is the default
@@ -159,7 +163,7 @@ class Controller:
                                  else 'No collision-free grasp in this library')
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile)
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull)
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
         if self.index_clear>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
