@@ -1,0 +1,196 @@
+{
+ "batch": "f61 (61ddb948 frozen copy, TRIM_TICK_LOG=1, STEER/REAPPROACH/TIGHT off)",
+ "seeds": "9301-9310",
+ "n": 10,
+ "pick_ok": {
+  "k": 10,
+  "wilson95": [
+   0.722,
+   1.0
+  ]
+ },
+ "retained_through_carry": {
+  "k": 9,
+  "wilson95": [
+   0.596,
+   0.982
+  ]
+ },
+ "passed_transfer": {
+  "k": 0,
+  "wilson95": [
+   0,
+   0.278
+  ]
+ },
+ "dock_claim": {
+  "k": 0,
+  "wilson95": [
+   0,
+   0.278
+  ]
+ },
+ "runs": [
+  {
+   "seed": 9301,
+   "run": "f61-s9301-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.11,
+   "base_yaw_deg": -1.8,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.161,
+   "real_mean": 0.062,
+   "ratio": 0.39
+  },
+  {
+   "seed": 9302,
+   "run": "f61-s9302-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.093,
+   "base_yaw_deg": -2.9,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.149,
+   "real_mean": 0.057,
+   "ratio": 0.38
+  },
+  {
+   "seed": 9303,
+   "run": "f61-s9303-r2",
+   "status": "completed_rerun_after_operator_pause",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.104,
+   "base_yaw_deg": -1.8,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.156,
+   "real_mean": 0.076,
+   "ratio": 0.49
+  },
+  {
+   "seed": 9304,
+   "run": "f61-s9304-r2",
+   "status": "completed_rerun_after_operator_pause",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Approach timeout",
+   "base_y_m": 0.015,
+   "base_yaw_deg": -0.8,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.143,
+   "real_mean": 0.102,
+   "ratio": 0.71
+  },
+  {
+   "seed": 9305,
+   "run": "f61-s9305-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Lost rack while settling",
+   "base_y_m": 0.201,
+   "base_yaw_deg": 3.5,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.237,
+   "real_mean": 0.307,
+   "ratio": 1.3
+  },
+  {
+   "seed": 9306,
+   "run": "f61-s9306-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": false,
+   "stop": "Dock window not reached after retries (part lost at carry start)",
+   "base_y_m": 0.066,
+   "base_yaw_deg": 0.6,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.136,
+   "real_mean": 0.062,
+   "ratio": 0.45
+  },
+  {
+   "seed": 9307,
+   "run": "f61-s9307-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.112,
+   "base_yaw_deg": -3.6,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.154,
+   "real_mean": 0.073,
+   "ratio": 0.47
+  },
+  {
+   "seed": 9308,
+   "run": "f61-s9308-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.038,
+   "base_yaw_deg": 1.9,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.099,
+   "real_mean": 0.064,
+   "ratio": 0.65
+  },
+  {
+   "seed": 9309,
+   "run": "f61-s9309-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.053,
+   "base_yaw_deg": 3.8,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.121,
+   "real_mean": 0.077,
+   "ratio": 0.63
+  },
+  {
+   "seed": 9310,
+   "run": "f61-s9310-r1",
+   "status": "completed",
+   "pick_ok": true,
+   "retained": true,
+   "stop": "Dock window not reached after retries",
+   "base_y_m": 0.051,
+   "base_yaw_deg": 4.1,
+   "dock_claim": false,
+   "corridor_ok": false,
+   "placement": "not reached",
+   "cmd_mean": 0.097,
+   "real_mean": 0.075,
+   "ratio": 0.77
+  }
+ ],
+ "notes": "Interrupted runs 9303-r1 and 9304-r1 are operator-pause kills (not failures); dirs kept. Reruns are -r2."
+}

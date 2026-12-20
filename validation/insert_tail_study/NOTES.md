@@ -1172,3 +1172,21 @@ Verdict (corrected 19 Dec): TRIM_DOCK_STEER, as built, produced no corridor pass
 - Creep-zone realised speed in the approach (0.20 commanded) averaged about 0.02-0.14 m/s across runs, against 0.16 for unloaded; the loaded walk is slower than the step table, but the mixing of stall, coast and motion in these windows is not separated, so the ratio is not established.
 
 Corrections to the earlier notes: STEER and REAPPROACH were UNTESTED under a walking approach (they ran in the stall and overshoot regime). The 'unrealised sidestep from a payload offset' is a hypothesis, not established. The new finding (overshoot past the goal line) is a candidate cause that was not in the earlier sections.
+
+## Loaded transfer batch f61, seeds 9301-9310 (61ddb948 frozen copy)
+
+Setup: frozen copy of 61ddb948 (git archive), stock S15, D01, in-hand dock 4l, TRIM_TRANSFER_PLACE=1, TRIM_TICK_LOG=1. STEER, REAPPROACH and TIGHT off. Run ids f61-s<seed>-r1; 9303 and 9304 were interrupted by an operator pause (kept, not failures) and rerun as -r2.
+
+Results (n=10, Wilson 95%):
+- Pick OK: 10/10 [0.722, 1.000].
+- Part retained through carry: 9/10 [0.596, 0.982]. Lost in 9306 (fingers relaxed, see below).
+- Passed transfer: 0/10 [0.000, 0.278]. No run reached placement, so no plan or placement score exists.
+- Controller dock claim: 0/10. Truth base corridor (xy 0.075, yaw 0.16 rad) not met in any run.
+
+Stop reasons: dock window not reached after retries 8 (9301, 9302, 9303-r2, 9306, 9307, 9308, 9309, 9310); approach timeout 1 (9304-r2); lost rack while settling 1 (9305).
+
+Stall location (from the per-tick log, dest approach ticks): the commanded navigation speed reaches the locomotion request unchanged (req equals cmd), so the planner is not limiting it. In the retry-servo and brake-settle phases the commanded speed is 0.12 to 0.135 m/s and the realised base speed is 0.01 to 0.03 m/s. The stall is in locomotion tracking or policy output at low speed, not in the command. Mean realised/commanded ratio over approach ticks: 0.38 to 0.77 (9305 overshoot 1.30). Base y error at the end: 0.04 to 0.20 m, against the 0.075 m corridor.
+
+Retention (9306): part lost at carry start (part-hand distance 0.35 m at 18.1 s, part on floor by 19.0 s; part_floor counter 424,268). Right-hand finger command RMS sagged from 0.40 (6 to 9 s) to 0.15 (12 to 18 s) and fell to 0.01 at 18.0 to 18.5 s. Retained seeds hold near 0.46. So the grip command relaxed during the pick and posture stage rather than the part slipping under a steady command. Why the command sagged is not yet isolated.
+
+Hypothesis, not established: the approach stall at low speed, not the placement lean, is the blocker for this batch. Placement stays untested until a dock succeeds.
