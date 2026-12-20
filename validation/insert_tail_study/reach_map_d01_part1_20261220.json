@@ -1,0 +1,366 @@
+{
+ "note": "Planner-only reach map at D01, part1, bench hold, z_c 1.1232, settled-stand tilt (pitch -1.9 deg, roll +1.0 deg). Base offset from the nominal dock; torso sweep as in plan_insert. Perfect in-hand estimate (truth wrist-part transform). Planner from HEAD c39e7935 with the compatible-field guard applied to a scratch copy only (the placement agent fix in the working tree is equivalent). Not a run; no lanes.",
+ "grid": {
+  "lateral_mm": "-150..150 step 25 (13)",
+  "range_mm": "-100,-50,0,50,100 (5; step 50, not 25 as requested, for runtime)",
+  "yaw_deg": "-8,-4,0,4,8 (5; step 4 deg, not 2 deg, for runtime)",
+  "points": 325
+ },
+ "plannable": 31,
+ "failure_messages": {
+  "Unreachable: wrist IK": 207,
+  "Unreachable: discontinuous insert track": 84,
+  "Unreachable: walk posture": 3
+ },
+ "feasible_points": [
+  {
+   "range_mm": -100,
+   "lateral_mm": -100,
+   "yaw_deg": 4
+  },
+  {
+   "range_mm": -100,
+   "lateral_mm": -75,
+   "yaw_deg": 0
+  },
+  {
+   "range_mm": -100,
+   "lateral_mm": -75,
+   "yaw_deg": 4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -75,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -75,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -50,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -50,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -50,
+   "yaw_deg": 0
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -50,
+   "yaw_deg": 4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -25,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -25,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -25,
+   "yaw_deg": 0
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -25,
+   "yaw_deg": 4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": -25,
+   "yaw_deg": 8
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": 0,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": 0,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": -50,
+   "lateral_mm": 0,
+   "yaw_deg": 0
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": -50,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": -50,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": -25,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": -25,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 0,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 0,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 0,
+   "yaw_deg": 0
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 0,
+   "yaw_deg": 4
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 25,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 25,
+   "yaw_deg": -4
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 25,
+   "yaw_deg": 0
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 25,
+   "yaw_deg": 4
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 50,
+   "yaw_deg": -8
+  },
+  {
+   "range_mm": 0,
+   "lateral_mm": 50,
+   "yaw_deg": -4
+  }
+ ],
+ "realised_dock_ends": [
+  {
+   "run": "f61-s9301-r1",
+   "range_mm": -26.8,
+   "lateral_mm": 109.6,
+   "yaw_deg": -1.815
+  },
+  {
+   "run": "f61-s9302-r1",
+   "range_mm": -0.2,
+   "lateral_mm": 92.9,
+   "yaw_deg": -2.889
+  },
+  {
+   "run": "f61-s9303-r2",
+   "range_mm": 103.3,
+   "lateral_mm": 103.7,
+   "yaw_deg": -1.774
+  },
+  {
+   "run": "f61-s9304-r2",
+   "range_mm": -70.5,
+   "lateral_mm": 15.1,
+   "yaw_deg": -0.849
+  },
+  {
+   "run": "f61-s9305-r1",
+   "range_mm": 289.0,
+   "lateral_mm": 201.4,
+   "yaw_deg": 3.493
+  },
+  {
+   "run": "f61-s9306-r1",
+   "range_mm": -23.9,
+   "lateral_mm": 66.3,
+   "yaw_deg": 0.571
+  },
+  {
+   "run": "f61-s9307-r1",
+   "range_mm": 13.4,
+   "lateral_mm": 111.9,
+   "yaw_deg": -3.646
+  },
+  {
+   "run": "f61-s9308-r1",
+   "range_mm": 20.4,
+   "lateral_mm": 37.6,
+   "yaw_deg": 1.936
+  },
+  {
+   "run": "f61-s9309-r1",
+   "range_mm": 20.5,
+   "lateral_mm": 52.7,
+   "yaw_deg": 3.764
+  },
+  {
+   "run": "f61-s9310-r1",
+   "range_mm": 36.2,
+   "lateral_mm": 50.7,
+   "yaw_deg": 4.061
+  },
+  {
+   "run": "fix-s9311-r1",
+   "range_mm": 8.4,
+   "lateral_mm": 4.4,
+   "yaw_deg": 2.241
+  },
+  {
+   "run": "fix-s9312-r1",
+   "range_mm": 27.9,
+   "lateral_mm": 23.5,
+   "yaw_deg": 2.876
+  },
+  {
+   "run": "fix-s9313-r1",
+   "range_mm": -46.8,
+   "lateral_mm": -9.8,
+   "yaw_deg": 4.773
+  },
+  {
+   "run": "fix-s9314-r1",
+   "range_mm": -3.6,
+   "lateral_mm": 9.9,
+   "yaw_deg": 1.495
+  },
+  {
+   "run": "fix-s9315-r1",
+   "range_mm": -51.3,
+   "lateral_mm": 26.7,
+   "yaw_deg": 0.192
+  },
+  {
+   "run": "fix-s9316-r1",
+   "range_mm": -13.2,
+   "lateral_mm": 51.6,
+   "yaw_deg": -0.423
+  },
+  {
+   "run": "fix-s9317-r1",
+   "range_mm": -99.3,
+   "lateral_mm": -20.1,
+   "yaw_deg": 0.948
+  },
+  {
+   "run": "fix-s9318-r1",
+   "range_mm": 79.3,
+   "lateral_mm": 40.4,
+   "yaw_deg": 0.744
+  },
+  {
+   "run": "fix-s9319-r1",
+   "range_mm": -53.0,
+   "lateral_mm": 96.8,
+   "yaw_deg": 2.103
+  },
+  {
+   "run": "fix-s9320-r1",
+   "range_mm": 123.2,
+   "lateral_mm": 34.4,
+   "yaw_deg": -0.874
+  },
+  {
+   "run": "base-s9311-r1",
+   "range_mm": 8.4,
+   "lateral_mm": 4.4,
+   "yaw_deg": 2.241
+  },
+  {
+   "run": "base-s9312-r1",
+   "range_mm": 27.9,
+   "lateral_mm": 23.5,
+   "yaw_deg": 2.876
+  },
+  {
+   "run": "base-s9313-r1",
+   "range_mm": -45.7,
+   "lateral_mm": 50.9,
+   "yaw_deg": -3.163
+  },
+  {
+   "run": "base-s9314-r1",
+   "range_mm": -3.6,
+   "lateral_mm": 9.9,
+   "yaw_deg": 1.495
+  },
+  {
+   "run": "base-s9315-r1",
+   "range_mm": -52.3,
+   "lateral_mm": 132.4,
+   "yaw_deg": 0.906
+  },
+  {
+   "run": "base-s9316-r1",
+   "range_mm": -5.3,
+   "lateral_mm": 38.3,
+   "yaw_deg": 2.606
+  },
+  {
+   "run": "base-s9317-r1",
+   "range_mm": -99.3,
+   "lateral_mm": -20.1,
+   "yaw_deg": 0.948
+  },
+  {
+   "run": "base-s9318-r1",
+   "range_mm": 63.5,
+   "lateral_mm": 85.6,
+   "yaw_deg": -1.159
+  },
+  {
+   "run": "base-s9319-r1",
+   "range_mm": -34.4,
+   "lateral_mm": 147.5,
+   "yaw_deg": -0.083
+  },
+  {
+   "run": "base-s9320-r1",
+   "range_mm": 90.4,
+   "lateral_mm": 62.1,
+   "yaw_deg": 1.998
+  }
+ ],
+ "realised_inside_nearest_grid": {
+  "all": 4,
+  "of": 30,
+  "lateral_15_200_mm": 0,
+  "of_subset": 24,
+  "method": "nearest grid point to each realised end is plannable; coarse, optimistic at the grid boundary"
+ },
+ "caveats": [
+  "The grid is coarser than requested; the feasible region edges are not resolved below 25 mm lateral, 50 mm range or 4 deg yaw.",
+  "Perfect in-hand estimate: the real placement would be stricter.",
+  "Insert ok/fail only; no clearance or placement score."
+ ]
+}
