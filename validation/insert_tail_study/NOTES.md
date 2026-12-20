@@ -1316,3 +1316,25 @@ use the measured-base branch (fixed). The warm start now keeps the executed base
 Result: no arm is sane. The SONIC stand from the recorded settled stance does not hold pitch or station (pitch +2 to +6 deg,
 yaw wander, x and y drift of 40 to 120 mm in about 10 s), and a joint hold at the measured posture does not balance. The
 insert-window drift in these runs is dominated by falls, so it is not a measure of the insert. No 2x20 batch was run.
+
+## Bench SONIC replay check and the free-base check (DEVELOPMENT; no physics; gate pending)
+
+Replay of a recorded loaded stand (stand-test record, walk start 19.512 s per its event log) through the navigation stand
+(TransferMission, stage leg2_skill, recorded 1 kHz sensor stream, no new physics). Findings:
+- The recorded stream layout is confirmed: sensors[0:43] joints, [43:86] rates, [86:89] pelvis gyro, [89:92] accel; row k is t = k ms;
+  joints match the trajectory exactly.
+- Replay matches the recorded legs to 1e-3 N m for the seven ticks after the walk start, then diverges at the first SONIC
+  block (19.520 s): the recorded command jumps to joint 1 = +4.96, the replay gives +5.09; differences of 0.1 to 0.3 N m
+  grow to median 0.8 and max 3.6 N m over 1.5 s.
+- Not the explanation (each tested): the IMU seed (identity or the recorded truth quaternion); the walk-start row (plus or
+  minus a few ms); the recorded code revision for navigation, locomotion, policy, engine and insert_bench (their hashes match
+  d356f167; carry.py does not match the recorded hash and was not replayed); the SONIC arm and waist reference set to the
+  held posture (worse, median 1.3).
+- Open: the difference enters at the first SONIC block, so an input to the first block differs (block history, depth flag,
+  or a carry-side reference). It needs a per-tick log of the navigation inputs in a fresh engine run. Not done here.
+- The bench pelvis is a free joint (floating_base_joint, FREE, 260 qpos, no equality constraints in the S15 model), so the
+  default bench base is not constrained. Every bench placement number is therefore free-base.
+- Why the default PD hold balances and the warm static hold fell: the default hold uses the dock hold posture with the pelvis
+  level and the legs at the dock stance. The warm hold froze the legs at the encoder posture of a SONIC stand that was
+  already pitched about +3 deg, so the frozen stance was not balanced for the pelvis. This is a stance mismatch, not a fault
+  of the free base.
