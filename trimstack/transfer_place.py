@@ -13,13 +13,20 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 PLACE_BASE_Z = 0.78420218      # nominal pelvis height in the dock (planner convention)
-# Empirical per-destination insert height for part1/D01: the planner's z_c. The measured window is about 1.120-1.128 m
-# (insert study NOTES, z_c side-by-side 20261219j); 1.17 placed 0/20 at L1, 1.1232 placed 18/20. No design derivation found.
+# Empirical per-destination insert height for part1/D01: the planner's z_c. The measured window is about 1.118-1.127 m
+# (insert study NOTES, z_c sensitivity 20261219p); 1.17 placed 0/20 at L1 under the bench release. No design derivation found.
 PLACE_ZC_PART1_D01 = 1.1232
-PLACE_SETTINGS = dict(          # c80 settings of the bench (validation/insert_tail_study/NOTES.md, per-finger release)
-    squeeze=0.3, raise_order='slerp', open_order='thumb_last', release_mode='open', open_frac=0.5,
-    finger_open=(1.0, 0.5, 1.0), retract_reverse=True, retract_nudge_m=0.001, retract_nudge_dir=(0., 0., 1.),
-    stop_m=-1.0, place=True, stop_insert=True)
+# DEVELOPMENT. The bench-validated release for part1 at D01: the non-place (place=False) per-finger release at
+# z_c 1.1232. Exact planner.plan keyword arguments of the bench run that placed 18/20 at L1, hold 0 (insert_bench
+# plan_variant, insert branch with push=None; the CLI flags --squeeze 0.3 --raise-order slerp --insert-stop-m -1
+# --open-frac 0.5 --insert-depth-mm 0 --retract-reverse --retract-nudge-mm 1 --retract-nudge-dir 0 0 1
+# --finger-open 1.0 0.5 1.0; defaults otherwise). place=True is not usable: finger_open is rejected with place, and
+# the place release collides (rack or self collision at every z_c tested). Gate pending.
+PLACE_SETTINGS = dict(
+    push=None, squeeze=0.3, raise_order='slerp', stop_insert=True, place=False, open_order='thumb_last',
+    lean_wall=False, release_mode='open', open_frac=0.5, insert_depth_m=0.0, part_roll_deg=0.0, walk_back_m=None,
+    stop_m=-1.0, retract_reverse=True, retract_nudge_m=0.001, retract_nudge_dir=(0., 0., 1.),
+    hand_part_override_mm=0.0, finger_open=(1.0, 0.5, 1.0), release_order=None)
 STALL_ARM_RAD = .02            # proprioception only: right-arm lag over its baseline during the insert (bench TRIG_ARM_RAD)
 STALL_TICKS = 20               # sustained for this many 1 ms ticks (bench TRIG_TICKS)
 STALL_HOLD_S = 0.5             # hold the stall posture this long before the backout
