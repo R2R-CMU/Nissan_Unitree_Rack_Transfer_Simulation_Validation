@@ -2833,3 +2833,18 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The near-CoM regrasp site only clears the mouth at about a 0.36 m pull, not 0.16.
   - Strokes 0 → 0.16 → 0.28 → 0.365 m are accepted at S01. From 0.36 m, a withdraw up to 0.30 m is accepted at S01/S07, so about 0.66 of 0.865 m. The rest needs a step back.
   - Part3 second strokes are refused for self-collision at S25/S28, so a stance change between strokes is needed. A stance search is running.
+
+## 2026-12-20 17:14 — Bench stand falls were a bench bug; extended loaded arm stands at +3–5° pitch with drift; part2 planner path out of the rack (development; gates pending)
+
+- **CORRECTION, bench stand arms:** the earlier "SONIC stand falls" and "static hold falls" results are confounded. After a level-gate timeout, the bench left the waist and arm free-settle target as None, producing NaN controls on actuators 12–42, and the robot fell from that torque loss. This is fixed (the measured posture is held when no segment is planned), and the bench now also supplies the carry SONIC reference used in the dev runs (TRIM_CARRY_REF=hold). With that reference, a recorded loaded stand replays through the bench with leg torques identical to the record, up to the approach step.
+- **15 s gate-off stands, part in hand** (bench, n=1 each, repeatable):
+  - Carry posture: no fall; pitch −1.2 to −2.6°; yaw 15° in 15 s, mostly in the first 10 s.
+  - Extended insert posture: no fall; pitch +3.1 to +5.4°, outside the current insert planner band (−3..+1°); yaw 12.9° in 15 s, still creeping at 0.32°/s in the last 5 s; x/y drift 40–70 mm.
+  - The policy's own sensors see the drift: gyro yaw within 0.1° of truth; leg odometry x/y within 2–8 mm.
+  - Over a 2 s insert, the late drift is about 0.7° and a few mm, comparable to the bench error step that cost 18/20 → 14/20.
+  - Next: tilt support in the planner (waist search, being mapped at +3 and +5° pitch), plus flag-gated base-motion compensation during the insert and a settle wait.
+- **Part2 extraction path** (planner only, 90 stances per slot, settled part poses):
+  - The part stays shelf-supported up to a 0.565 m pull, so it can be released between strokes.
+  - S07: stroke 0 → 0.20, step back 0.20 m, stroke to 0.50, near-CoM regrasp, withdraw 0.365 m: fully out. S01 has an equivalent sequence.
+  - Not yet checked: robot–part collision, fore–aft balance, the release itself, re-estimation after release, and the move itself. A dynamic implementation is next.
+- **Part3:** strokes reach 0.35 m while still shelf-supported. The last about 0.20 m needs an off-shelf grasp; no generated candidate is reachable at the current crouch, and a crouch/torso posture search is needed. Not claimed as a physical limit.
