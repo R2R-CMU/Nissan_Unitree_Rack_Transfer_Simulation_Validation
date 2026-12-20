@@ -1,0 +1,543 @@
+{
+ "label": "development; gate pending; protocol WINDOW_PRE_REGISTRATION.md; all pulls above 0.085 m conditional on a pull the pipeline cannot yet make from the dock",
+ "generation": {
+  "0.085": {
+   "window_bench_x": null,
+   "settle_speed_creepmm_dropmm": [
+    0.0,
+    0.0002,
+    4.4146
+   ],
+   "pinch": 0,
+   "cradle": 0,
+   "reasons": {
+    "empty-window": 1
+   },
+   "candidates": []
+  },
+  "0.210": {
+   "window_bench_x": [
+    -0.0484,
+    -0.01,
+    0.0316
+   ],
+   "settle_speed_creepmm_dropmm": [
+    0.0,
+    0.0003,
+    5.0614
+   ],
+   "pinch": 0,
+   "cradle": 6,
+   "reasons": {
+    "front:fixture": 2521,
+    "front:open-contact": 478,
+    "front:blocked-approach": 1,
+    "top:fixture": 2313,
+    "top:open-contact": 687,
+    "bottom:fixture": 2300,
+    "bottom:open-contact": 700,
+    "cradle:fixture": 3273,
+    "cradle:not-exterior": 288,
+    "cradle:open-contact": 420,
+    "cradle:closing-on-rack": 9,
+    "cradle:no-digit-against-palm": 2,
+    "cradle:blocked-approach": 2
+   },
+   "candidates": [
+    {
+     "id": "part3-wc37-1666",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.09,
+     "site_com_dx_m": 0.087,
+     "digits": [
+      "thumb",
+      "middle",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-2005",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.081,
+     "site_com_dx_m": 0.085,
+     "digits": [
+      "thumb",
+      "middle",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-3616",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.634,
+     "site_com_dx_m": 0.06,
+     "digits": [
+      "index",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-3642",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.902,
+     "site_com_dx_m": 0.086,
+     "digits": [
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-3843",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.614,
+     "site_com_dx_m": 0.125,
+     "digits": [
+      "middle",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-3903",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.201,
+     "site_com_dx_m": 0.079,
+     "digits": [
+      "thumb",
+      "index",
+      "middle"
+     ]
+    }
+   ]
+  },
+  "0.250": {
+   "window_bench_x": [
+    -0.0904,
+    -0.01,
+    -0.0104
+   ],
+   "settle_speed_creepmm_dropmm": [
+    0.0,
+    0.0001,
+    8.8097
+   ],
+   "pinch": 0,
+   "cradle": 4,
+   "reasons": {
+    "front:open-contact": 988,
+    "front:fixture": 2012,
+    "top:open-contact": 1767,
+    "top:fixture": 1233,
+    "bottom:fixture": 1275,
+    "bottom:open-contact": 1723,
+    "bottom:blocked-approach": 2,
+    "cradle:open-contact": 1038,
+    "cradle:fixture": 2633,
+    "cradle:not-exterior": 319,
+    "cradle:no-digit-against-palm": 2,
+    "cradle:closing-on-rack": 2,
+    "cradle:blocked-approach": 2
+   },
+   "candidates": [
+    {
+     "id": "part3-wc37-705",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.157,
+     "site_com_dx_m": 0.062,
+     "digits": [
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-2256",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.88,
+     "site_com_dx_m": 0.109,
+     "digits": [
+      "middle",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-2415",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.468,
+     "site_com_dx_m": 0.069,
+     "digits": [
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-3129",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.977,
+     "site_com_dx_m": 0.099,
+     "digits": [
+      "thumb",
+      "middle"
+     ]
+    }
+   ]
+  },
+  "0.300": {
+   "window_bench_x": [
+    -0.14,
+    -0.01,
+    -0.06
+   ],
+   "settle_speed_creepmm_dropmm": [
+    0.0,
+    0.001,
+    14.2123
+   ],
+   "pinch": 1,
+   "cradle": 7,
+   "reasons": {
+    "front:open-contact": 1697,
+    "front:fixture": 1303,
+    "top:open-contact": 2380,
+    "top:fixture": 620,
+    "bottom:open-contact": 2381,
+    "bottom:fixture": 613,
+    "bottom:blocked-approach": 5,
+    "cradle:fixture": 2202,
+    "cradle:open-contact": 1478,
+    "cradle:not-exterior": 305,
+    "cradle:no-digit-against-palm": 5,
+    "cradle:blocked-approach": 2,
+    "cradle:closing-on-rack": 1
+   },
+   "candidates": [
+    {
+     "id": "part3-wb37-837",
+     "cls": "pinch",
+     "approach": "bottom",
+     "quality": 1.478,
+     "site_com_dx_m": 0.046,
+     "digits": [
+      "thumb",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-463",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.465,
+     "site_com_dx_m": 0.072,
+     "digits": [
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-964",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.919,
+     "site_com_dx_m": 0.099,
+     "digits": [
+      "middle",
+      "index",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-1462",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.347,
+     "site_com_dx_m": 0.094,
+     "digits": [
+      "thumb",
+      "middle",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-1511",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.887,
+     "site_com_dx_m": 0.047,
+     "digits": [
+      "thumb",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-1778",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.79,
+     "site_com_dx_m": 0.007,
+     "digits": [
+      "thumb",
+      "middle"
+     ]
+    },
+    {
+     "id": "part3-wc37-1946",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.967,
+     "site_com_dx_m": 0.064,
+     "digits": [
+      "middle",
+      "thumb",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-2277",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.022,
+     "site_com_dx_m": 0.12,
+     "digits": [
+      "index",
+      "thumb"
+     ]
+    }
+   ]
+  },
+  "0.350": {
+   "window_bench_x": [
+    -0.1919,
+    -0.0319,
+    -0.1119
+   ],
+   "settle_speed_creepmm_dropmm": [
+    0.0,
+    0.002,
+    25.4792
+   ],
+   "pinch": 2,
+   "cradle": 6,
+   "reasons": {
+    "front:open-contact": 2241,
+    "front:fixture": 758,
+    "front:blocked-approach": 1,
+    "top:open-contact": 2700,
+    "top:fixture": 300,
+    "bottom:open-contact": 2671,
+    "bottom:fixture": 314,
+    "bottom:blocked-approach": 11,
+    "bottom:one-sided": 2,
+    "cradle:fixture": 1338,
+    "cradle:open-contact": 2337,
+    "cradle:not-exterior": 313,
+    "cradle:no-digit-against-palm": 4,
+    "cradle:closing-on-rack": 1,
+    "cradle:blocked-approach": 1
+   },
+   "candidates": [
+    {
+     "id": "part3-wb37-837",
+     "cls": "pinch",
+     "approach": "bottom",
+     "quality": 1.474,
+     "site_com_dx_m": 0.079,
+     "digits": [
+      "thumb",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wb83-1016",
+     "cls": "pinch",
+     "approach": "bottom",
+     "quality": 1.528,
+     "site_com_dx_m": 0.035,
+     "digits": [
+      "thumb",
+      "middle"
+     ]
+    },
+    {
+     "id": "part3-wc37-895",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.725,
+     "site_com_dx_m": 0.104,
+     "digits": [
+      "middle",
+      "index",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-1252",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.852,
+     "site_com_dx_m": 0.022,
+     "digits": [
+      "thumb",
+      "index"
+     ]
+    },
+    {
+     "id": "part3-wc37-1872",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.124,
+     "site_com_dx_m": 0.007,
+     "digits": [
+      "index",
+      "middle",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-2472",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.746,
+     "site_com_dx_m": 0.023,
+     "digits": [
+      "index",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-2595",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 1.59,
+     "site_com_dx_m": 0.081,
+     "digits": [
+      "index",
+      "middle",
+      "thumb"
+     ]
+    },
+    {
+     "id": "part3-wc37-3041",
+     "cls": "cradle",
+     "approach": "cradle",
+     "quality": 0.982,
+     "site_com_dx_m": 0.107,
+     "digits": [
+      "index",
+      "middle",
+      "thumb"
+     ]
+    }
+   ]
+  }
+ },
+ "selection": {
+  "0.085/pinch": {
+   "generated": 0,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {},
+   "empty_window": true
+  },
+  "0.085/cradle": {
+   "generated": 0,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {},
+   "empty_window": true
+  },
+  "0.210/pinch": {
+   "generated": 0,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {},
+   "empty_window": false
+  },
+  "0.210/cradle": {
+   "generated": 6,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {
+    "wrist IK": 6
+   },
+   "empty_window": false
+  },
+  "0.250/pinch": {
+   "generated": 0,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {},
+   "empty_window": false
+  },
+  "0.250/cradle": {
+   "generated": 4,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {
+    "wrist IK": 4
+   },
+   "empty_window": false
+  },
+  "0.300/pinch": {
+   "generated": 1,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {
+    "wrist IK": 1
+   },
+   "empty_window": false
+  },
+  "0.300/cradle": {
+   "generated": 7,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {
+    "wrist IK": 7
+   },
+   "empty_window": false
+  },
+  "0.350/pinch": {
+   "generated": 2,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {
+    "wrist IK": 2
+   },
+   "empty_window": false
+  },
+  "0.350/cradle": {
+   "generated": 6,
+   "ik_feasible": 0,
+   "selected": 0,
+   "ik_reasons": {
+    "wrist IK": 6
+   },
+   "empty_window": false
+  }
+ },
+ "control_part1": {
+  "passed": 10,
+  "n": 26,
+  "wilson95": [
+   0.224,
+   0.575
+  ],
+  "run2_reference": "10/26",
+  "failing_rules": {
+   "pass": 10,
+   "P2_no_loss+P3_off_support": 7,
+   "P2_no_loss+P3_off_support+P5_opposition": 2,
+   "P2_no_loss+P3_off_support+P4_hold_screen": 1,
+   "P2_no_loss+P3_off_support+P6_clean": 3,
+   "P3_off_support": 1,
+   "P1_formed+P2_no_loss+P3_off_support+P5_opposition": 2
+  }
+ },
+ "part3_bench": {
+  "n": 0,
+  "reason": "no candidate survived the registered right-arm IK filter (26/26 wrist IK)"
+ }
+}

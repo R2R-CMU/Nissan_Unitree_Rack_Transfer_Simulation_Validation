@@ -146,3 +146,38 @@ One stroke sequence the planner accepts at S01 is 0 → 0.16 → 0.28 → 0.365 
   - S25: "rack or self collision: torso_link, right_elbow_link" or "torso_link, right_wrist_roll_link";
   - S28: "right_hip_roll_link" against the hand/wrist.
 - So at the current docks, the pipeline can pull part3 at most 0.085 m. Any part3 grasp that needs a larger pull also needs a new stance (a step back) between strokes. This is a dock and stance limit of the current planner. It is not a hand or payload limit.
+
+## 9. Part3 generated near-CoM and palm-support grasps (registered: WINDOW_PRE_REGISTRATION.md; development; gate pending)
+
+Generator: `trimstack/grasp_window.py`. Inputs are the CAD mesh, `com_m`, the rack layout and the hand MJCF, with no part-specific constants. Screen script: `window_screen.py`. Results: `window_results.json`. Each pull drew 13 000 samples: 9 000 pinch across the front, top and bottom approaches, and 4 000 cradle.
+
+**Counts at each filter stage (part3, S25, part settled at each pull):**
+
+| pull d1 (m) | window | pinch generated | cradle generated | IK-feasible | benched |
+|---|---|---|---|---|---|
+| 0.085 (what the planner delivers) | empty | 0 | 0 | 0 | 0 |
+| 0.21 | 38 mm | 0 | 6 | 0 | 0 |
+| 0.25 | 80 mm | 0 | 4 | 0 | 0 |
+| 0.30 | 130 mm | 1 | 7 | 0 | 0 |
+| 0.35 | 80 mm | 2 | 6 | 0 | 0 |
+
+**Why the generated candidates failed:**
+- **Pull 0.085 m:** no part surface within 0.08 m of the CoM lies outside the mouth.
+- **Generation (above 0.085 m):** rejection is dominated by `fixture` (the open hand intersects the shelves or slings around the mouth) and `open-contact` (the open hand intersects the thin-walled cover). For cradles, a further 288–319 per pull hit inner surfaces (`not-exterior`).
+- **Reachability:** all 26 generated candidates failed right-arm IK at the S25 dock ("wrist IK"), using both planner seeds.
+  - The cradles need the palm facing up beneath a shelf at about 0.55–0.6 m, and the bottom pinches need the fingers pointing up from below the slot.
+  - The same check accepts the 3 library part3 grasps that the planner itself accepts (pinch-0-357-0 c42, c80 and c120) and rejects the other 3. So the filter agrees with the planner on known cases.
+- **Bench:** part3 n = 0, so no pass rate exists. The registered rule benches only IK-feasible candidates.
+
+**Part1 control** (A2 rules, same script, seeds 405 and 406): 10/26 passed (Wilson 95% 22–57%), the same as run 2's 10/26. The bench is unchanged.
+
+**Settled pulled pose.** With the hand parked away, part3 rests tipped and wedged between the shelf lip (S_shelf5) and the shelf above (S_shelf4): it drops 5 mm at 0.21 and 25 mm at 0.35. Creep is ≤ 0.002 mm per second.
+
+**Reading.**
+- With this hand and the current dock stance, no near-CoM or cradle grasp is both collision-free at the slot and reachable by the right arm.
+- At the pull the pipeline can deliver (0.085 m), there is no near-CoM surface outside the mouth at all.
+- Every pull above 0.085 m also needs a stance change between strokes (§8).
+- This is a reach and stance limit at the current dock, with the evidence above (IK refusal of every candidate, and the planner refusing a second stroke). It is not shown to be a limit of the hand or the payload. A different stance was not explored.
+- Possible next steps: a step-back stance between strokes, then regenerate and re-filter with that stance; or let the planner approach along a candidate's own direction.
+
+**Disclosed and not counted:** the prior looks listed in the pre-registration; two code-review build checks; and an IK sanity check on the library grasps.
