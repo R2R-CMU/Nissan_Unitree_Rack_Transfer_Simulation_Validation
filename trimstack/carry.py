@@ -673,7 +673,8 @@ class Carry:
             if self.level_gate is None:
                 self.level_gate = tplace.LevelGate(obs.t)
                 # The gate waits on the SONIC stand it measures (same skill as the insert stand), not on frozen walk legs.
-                self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0)
+                # Seeded from the current integrated IMU, not the dock-time fit attitude.
+                self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0, self.imu)
             status, why = self.level_gate.update(obs.t, self.imu)
             if status == 'timeout':
                 return reject('level gate: ' + why)
@@ -704,7 +705,12 @@ class Carry:
         # Legs: navigation returns zero torque in its docked stage, so the insert runs under the same SONIC stand that the
         # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
-        self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
+        if self.level_gate is None:
+            self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
+        elif self.nav.act is not None and self.nav.act[0] == 'stand':
+            # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
+            # item so the insert's stand item starts on the next block.
+            self.nav.act = None
         # margin: the stand outlasts a stall hold and the backout (at most the insert time again)
         insert_s = max((float(sg[1]) for sg in segs if sg[0] == 'insert'), default=0.)
         self.nav.plan = [('stand', sum(float(sg[1]) for sg in segs) + 1.0 + tplace.STALL_HOLD_S + insert_s)]
@@ -716,9 +722,17 @@ class Carry:
                                  planner={k: v for k, v in rep.items() if isinstance(v, (int, float, str))})
         self.events.append([round(obs.t - self.t_hold, 3), 'place planned: ' + json.dumps(dict(base=self.place_report['base'], heading_rad=self.place_report['heading_rad']))])
 
-    def _start_stand(self, dest, joints, seconds):
-        """Fresh SONIC stand for `seconds` at the dock (navigation's stand_test stage, the insert's own stand construction)."""
-        self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., joints)
+    def _place_active(self):
+        """True while the placement stage owns the stop decision (insert, gate wait, or the dock wait for the insert)."""
+        if not TRANSFER_PLACE:
+            return False
+        if self.place is not None or self.place_status is not None or self.level_gate is not None:
+            return True
+        return self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50)
+
+    def _start_stand(self, dest, joints, seconds, quat):
+        """Fresh SONIC stand for `seconds` at the dock (navigation's stand_test stage), seeded from `quat`."""
+        self.nav._new_skill(quat, -float(dest.range), float(dest.y), float(dest.range), 0., joints)
         self.nav.plan = [('stand', float(seconds))]
         self.nav.stage = 'stand_test'
 
@@ -872,7 +886,7 @@ class Carry:
         reason = ''
         if STAND_TEST_S > 0 and self.nav.stage == 'done':
             reason = 'stand test complete'
-        if TRANSFER_PLACE and (self.place is not None or self.place_status is not None or self.level_gate is not None or (self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50))):
+        if self._place_active():
             reason = self._place_reason(obs, status)      # '' while the insert runs
         elif self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
             # With the dock wrist estimate on, the stop waits one tick for the frame and the estimate (dock_done).

@@ -144,6 +144,9 @@ class StandGateTest(unittest.TestCase):
         c.t_hold = 0.0
         c.place_wait = 0
         c.root = None
+        c.dock_inhand = None
+        c.dock_done = False
+        c.dock_wait = 0
         return c, cy
 
     def _obs(self):
@@ -177,6 +180,148 @@ class StandGateTest(unittest.TestCase):
             self.assertEqual(c.place_wait, 0)                      # gate blocks before the depth wait
         finally:
             tp.MEASURED_BASE, tp.LEVEL_GATE = saved
+
+
+    def _with_flags(self, on):
+        self._saved = (tp.MEASURED_BASE, tp.LEVEL_GATE)
+        tp.MEASURED_BASE = tp.LEVEL_GATE = bool(on)
+
+    def _restore(self):
+        tp.MEASURED_BASE, tp.LEVEL_GATE = self._saved
+
+    def test_new_skill_args(self):
+        self._with_flags(True)
+        try:
+            c, _ = self._carry()
+            c._place_begin(self._obs())
+            self.assertEqual(len(c.calls), 1)
+            quat, x, y, rng, bias, joints = c.calls[0]
+            np.testing.assert_allclose(quat, c.imu)                 # current integrated IMU, not dest.imu
+            self.assertAlmostEqual(x, -0.35)
+            self.assertAlmostEqual(y, 0.0)
+            self.assertAlmostEqual(rng, 0.35)
+            self.assertAlmostEqual(bias, 0.0)
+            self.assertEqual(len(joints), 43)
+        finally:
+            self._restore()
+
+    def test_second_gate_tick_does_not_restart(self):
+        self._with_flags(True)
+        try:
+            c, _ = self._carry()
+            c._place_begin(self._obs())
+            o = self._obs()
+            o.t = 0.5
+            self.assertIs(c._place_begin(o), False)
+            self.assertEqual(len(c.calls), 1)
+        finally:
+            self._restore()
+
+    def test_gate_timeout_rejects(self):
+        self._with_flags(True)
+        try:
+            c, _ = self._carry()
+            c._place_begin(self._obs())
+            o = self._obs()
+            o.t = 10.5
+            self.assertIsNone(c._place_begin(o))
+            self.assertIsNotNone(c.place_status)
+            self.assertTrue(c.place_status['reason'].startswith('level gate'))
+            self.assertIsNone(c.place)
+        finally:
+            self._restore()
+
+    def test_gate_ready_then_depth_wait(self):
+        self._with_flags(True)
+        try:
+            c, _ = self._carry()
+            out = None
+            for t in (0.0, 0.5, 1.5):
+                o = self._obs()
+                o.t = t
+                out = c._place_begin(o)
+            self.assertIs(out, False)                 # ready, then waiting for the head depth frame
+            self.assertEqual(c.place_wait, 1)
+            self.assertIsNone(c.place_status)
+            self.assertEqual(len(c.calls), 1)
+        finally:
+            self._restore()
+
+    def test_placement_routing(self):
+        from trimstack import carry as cy
+        saved = cy.TRANSFER_PLACE
+        try:
+            cy.TRANSFER_PLACE = False
+            c, _ = self._carry()
+            c.nav.stage = 'docked'
+            self.assertFalse(c._place_active())       # flag off: never a placement stop
+            cy.TRANSFER_PLACE = True
+            c.nav.stage = 'stand_test'
+            self.assertFalse(c._place_active())       # gate not started, stand_test: not a placement stop
+            c.level_gate = tp.LevelGate(0.0)
+            self.assertTrue(c._place_active())        # gate waiting: placement owns the stop
+            c.level_gate = None
+            c.nav.stage = 'docked'
+            c.dock_inhand, c.dock_done, c.dock_wait = object(), False, 0
+            self.assertFalse(c._place_active())       # dock in-hand estimate pending: not yet
+            c.dock_wait = 51
+            self.assertTrue(c._place_active())        # dock wait capped: placement owns the stop
+        finally:
+            cy.TRANSFER_PLACE = saved
+
+    def test_measured_base_without_gate_keeps_dest_imu(self):
+        from types import SimpleNamespace
+        self._with_flags(False)
+        tp.MEASURED_BASE = True
+        saved_fns = (tp.plan_insert, tp.measured_base_estimate, tp.SegmentTrack)
+        try:
+            c, _ = self._carry()
+            c.pick = SimpleNamespace(candidate={}, arm=SimpleNamespace(kp=0, kd=0, limit=0, order=[]))
+            c._rack_heading = lambda o, b: 0.0
+            tp.measured_base_estimate = lambda *a, **k: np.zeros(7)
+            tp.plan_insert = lambda *a, **k: ([('insert', 2.0, 0, 0)], {'insert_len_m': 0.1})
+            tp.SegmentTrack = lambda *a, **k: SimpleNamespace(names=['insert'], done=False, stall=None)
+            o = self._obs()
+            o.depth = np.zeros((4, 4))
+            c._place_begin(o)
+            self.assertEqual(len(c.calls), 1)
+            np.testing.assert_allclose(c.calls[0][0], c.nav.dest.imu)   # gate off: unchanged seed
+            self.assertIsNone(c.level_gate)
+        finally:
+            self._restore()
+            tp.plan_insert, tp.measured_base_estimate, tp.SegmentTrack = saved_fns
+
+
+    def test_insert_continues_gate_stand(self):
+        from types import SimpleNamespace
+        self._with_flags(True)
+        saved_fns = (tp.plan_insert, tp.measured_base_estimate, tp.SegmentTrack)
+        try:
+            c, _ = self._carry()
+            c.pick = SimpleNamespace(candidate={}, arm=SimpleNamespace(kp=0, kd=0, limit=0, order=[]))
+            c._rack_heading = lambda o, b: 0.0
+            tp.measured_base_estimate = lambda *a, **k: np.zeros(7)
+            tp.plan_insert = lambda *a, **k: ([('insert', 2.0, 0, 0)], {'insert_len_m': 0.1})
+            tp.SegmentTrack = lambda *a, **k: SimpleNamespace(names=['insert'], done=False, stall=None)
+            for t in np.arange(0.0, 2.05, 0.1):       # gate ready after a settled 1 s window
+                o = self._obs()
+                o.t = float(t)
+                c._place_begin(o)
+            self.assertEqual(c.level_gate.update(2.0, c.imu)[0], 'ready')
+            c.nav.act = ('stand', 0.0, 11.0)          # the gate's stand item is still running
+            o = self._obs()
+            o.t = 2.1
+            o.depth = np.zeros((4, 4))
+            self.assertIsNone(c._place_begin(o))      # planned
+            self.assertEqual(len(c.calls), 1)         # same skill: no second MissionSkill
+            self.assertIsNone(c.nav.act)              # insert stand starts now
+            self.assertEqual(c.nav.stage, 'stand_test')
+            self.assertEqual(c.nav.plan[0][0], 'stand')
+            self.assertAlmostEqual(c.nav.plan[0][1], 2.0 + 1.0 + tp.STALL_HOLD_S + 2.0)   # replaced, not the gate's 11 s
+            self.assertIsNotNone(c.place)
+        finally:
+            self._restore()
+            tp.plan_insert, tp.measured_base_estimate, tp.SegmentTrack = saved_fns
 
 
 if __name__ == '__main__':
