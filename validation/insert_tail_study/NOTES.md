@@ -1190,3 +1190,19 @@ Stall location (from the per-tick log, dest approach ticks): the commanded navig
 Retention (9306): part lost at carry start (part-hand distance 0.35 m at 18.1 s, part on floor by 19.0 s; part_floor counter 424,268). Right-hand finger command RMS sagged from 0.40 (6 to 9 s) to 0.15 (12 to 18 s) and fell to 0.01 at 18.0 to 18.5 s. Retained seeds hold near 0.46. So the grip command relaxed during the pick and posture stage rather than the part slipping under a steady command. Why the command sagged is not yet isolated.
 
 Hypothesis, not established: the approach stall at low speed, not the placement lean, is the blocker for this batch. Placement stays untested until a dock succeeds.
+
+## Measured placement base: pelvis tilt and height (DEVELOPMENT; gate pending)
+
+A. Base during the bench insert. Bench nominal runs (L1 and L2 draws, hold 0) keep the pelvis level during the insert: logged pelvis tilt from the accelerometer is at most 0.7 deg in every insert stage of the successful runs. The fall run (L2 h0_s5) tips to about 150 deg in the insert and release stages. The transfer stand is NOT measured during its insert: the 30 dock-ready truth readings (pitch +3 to +7.5, roll -2 to -3, z 6.5 mm below PLACE_BASE_Z) are the only transfer data, and the bench cannot reproduce a tilted pelvis, since its legs stay at the hold posture and the pelvis settles level.
+
+B. Measured base (flag TRIM_PLACE_MEASURED_BASE, default off; commit 1d5a4a58). Roll and pitch come from the integrated IMU; height from the leg encoders with both feet flat (forward kinematics on approach.xml, feet bounding boxes, calibrated once to the nominal dock posture); yaw from the destination fit. Leak test: only IMU, encoders, destination fit and design data (test_measured_base.py). Sensitivity: 5 deg pitch raises the measured height by about 7 mm; 5 deg pitch with -2.5 deg roll by about 13 mm. The feet-flat height disagrees with the dock truth reading (-6.5 mm at the measured tilt, against +13 mm predicted), so the height estimate is not validated against the dock data.
+
+C. Planner tilt sensitivity (planner only, recorded hold, part1 c80, z_c 1.1232). The insert track plans from about -3 to +1 deg pitch and fails at +1.5 deg and +2 deg. Roll -2.5 deg alone plans. Height -6.5 mm alone plans. Tilt, not height, makes the plan infeasible.
+
+D. Bench arm at the measured dock offset (planner base dz -6.5 mm, pitch +5 deg, roll -2.5 deg; 20 L1 draws, hold 0, z_c 1.1232; per-run records kept in the scratch store):
+- flag off (planner base nominal, executed level): plan failed 20/20 ("discontinuous insert track"); placed 0/20 (Wilson 95%: 0.0 to 16.1).
+- flag on (planner base = measured, perfect measurement, same base): identical plan failure, 0/20. Measured-base planning does not recover placements here, because the planner cannot plan an insert on that tilt at all.
+- reference (no planner error, L1 hold 0, same draws): 18/20 (69.9 to 97.2).
+Caveat: the bench executes level and cannot reproduce a tilted physical pelvis. The arms therefore measure planner-side feasibility under the measured offset, not execution under tilt.
+
+Implication: the transfer cannot plan an insert at the measured dock pitch (+3 to +7.5 deg) with the current planner. A measured base is necessary but not sufficient; the planner must accept a tilted pelvis (for example by planning a stance correction before the insert), or the dock must reach a level pelvis.
