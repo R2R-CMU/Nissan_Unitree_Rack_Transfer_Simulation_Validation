@@ -5,7 +5,7 @@ sensor inputs only, built the way engine.py builds them: joints qpos[7:50], join
 accelerometer sensors. The arms and hand stay on the planner's PD law. Truth pelvis pose is logged for evaluation only.
 
 Warm start (default for the stand arms; --stand-cold reproduces the cold start): the pelvis tilt, height and the
-legs+waist joints are set from a recorded settled loaded stand (validation/insert_tail_study/warm_start_settled_stand.json,
+12 leg joints are set from a recorded settled loaded stand (validation/insert_tail_study/warm_start_settled_stand.json,
 a development stand-test record, pitch -1.89 deg, roll 1.10 deg, z 783.9 mm). The stand lead-in (lead_s) runs before the gate.
 
 Arms:

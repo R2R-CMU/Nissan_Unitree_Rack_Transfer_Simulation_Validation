@@ -1246,9 +1246,9 @@ the two arms would miss for reasons unrelated to tilt. No 2x20 batch was run. Th
 the settled carry stand recorded earlier (pitch -1.6 to -2.3 deg, roll about 1 deg, z 784 mm, after the carry walk).
 The difference is likely the cold start from the dock posture (no walk lead-in). Needs a decision before the batch.
 
-## Warm start and static-hold arm on the insert bench (DEVELOPMENT; stage harness, not a transfer; gate pending)
+## Warm start and static-hold arm on the insert bench (see the corrections paragraph at the end of this section) (DEVELOPMENT; stage harness, not a transfer; gate pending)
 
-Warm start: pelvis tilt (pitch -1.89 deg, roll 1.10 deg, z 783.9 mm), dock x, y and yaw, and the 12 leg joints from a recorded
+Warm start (superseded by the corrections at the end of this section; the smoke numbers below are from the buggy version): pelvis tilt (pitch -1.89 deg, roll 1.10 deg, z 783.9 mm) on the executed dock base, and the 12 leg joints from a recorded
 settled loaded stand (validation/insert_tail_study/warm_start_settled_stand.json). Waist and arms stay on the hold posture
 (a first attempt that also set the waist moved the held part to the floor, so it is excluded). IMU and navigation seed:
 the warm settled attitude. Stand-in labels in insert_stand.py.
