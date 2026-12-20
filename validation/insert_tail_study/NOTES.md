@@ -1338,3 +1338,12 @@ Replay of a recorded loaded stand (stand-test record, walk start 19.512 s per it
   level and the legs at the dock stance. The warm hold froze the legs at the encoder posture of a SONIC stand that was
   already pitched about +3 deg, so the frozen stance was not balanced for the pelvis. This is a stance mismatch, not a fault
   of the free base.
+
+## SONIC reference check: carry hold reference (development; gate pending)
+
+The loaded dev records (the t18/char series) were launched with TRIM_CARRY_REF=hold and TRIM_LEFT_HOME=0 (and TRIM_CARRY_QPLAN=1, TRIM_CARRY_LOG=1). Under this reference, each walk tick the carry sets job.targetq[jid] to its held target for the SONIC arm and waist actuators held by the Pick law, using the same literal loop as carry.py (index j of arm.order, which is not the identity, so the target index is taken as written). The held-joint command implies a constant target (zero spread over the walk window), so the target can be recovered from the record: ctrl = ff + kp (target - q) - kd qd, with ff from inverse dynamics at the walk-start stance.
+
+- Replay of the stand-test record with this reference: the 12 leg torques match the recorded ctrl exactly (median error 0.0 N m) from the walk start (19.512 s) to the first vis_back primitive at 20.52 s, about 1.0 s of standing. The earlier divergence at 19.520 s was the missing reference, not the bench integration.
+- The divergence that remains at 20.54 s is the start of the dock approach (vis_back, which waits on a head-depth fit). The stand bench runs only the stand plan, so it does not reach this step.
+- A fresh engine run with the same env and calibration (new id) reproduces the record's events and vision results but its sensors and ctrl diverge from the record at 18.03 s, before the walk starts. The env is therefore incomplete (possibly TRIM_INHAND_DOCK_SELECTION=4l or TRIM_TRUTH_PHASES=1, which the coordinator listed as optional). Not resolved; the replay above uses only the record.
+- Bench: StandLegs now takes ref='hold' (default, STAND_REF in insert_stand.py), which sets the arm and waist SONIC references to the stand-start posture. Warm SONIC gate re-smoke with this reference: gate not settled within 10 s (pitch 4.48 deg), fell at 12.3 s (sensor tilt). The reference alone does not make the bench stand hold.

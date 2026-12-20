@@ -32,6 +32,8 @@ from . import transfer_place as tplace
 from .insert_bench import DT, DOCK_BASE, tilt_base
 from .unloaded import sonic
 
+STAND_REF = 'hold'   # SONIC arm/waist reference for the bench stand; see StandLegs
+
 CHUNK_S = 0.1          # gate sampling: one IMU sample per chunk of the bench run (10 Hz; the gate window is 1 s)
 
 
@@ -48,14 +50,24 @@ def load_warm(path):
 class StandLegs:
     """Leg torques for one bench run. Called once per 1 kHz bench tick (insert_bench.Bench.run)."""
 
-    def __init__(self, root, weights, seed_quat, rng, lat, joints, plan_s, m, order, t0):
-        from .carry import TransferMission
+    def __init__(self, root, weights, seed_quat, rng, lat, joints, plan_s, m, order, t0, ref='hold'):
+        from .carry import TransferMission, held_indices
         self.nav = TransferMission(root, weights, dest_slot='D01')
         self.nav._new_skill(np.asarray(seed_quat, float), -float(rng), float(lat), float(rng), 0., joints)
         self.nav.plan = [('stand', float(plan_s))]
         self.nav.stage = 'stand_test'
         self.m = m
         self.order = np.asarray(order, int)                  # actuator -> joint index
+        # SONIC arm/waist reference. 'hold' (the engine's TRIM_CARRY_REF=hold, used by the loaded dev records): before each
+        # tick the carry sets job.targetq[jid] = target[j] for jid in arm.order that are SONIC arm/waist refs, with the
+        # held posture as the target. Navigation's _new_skill already holds the arms at encoder values, so in practice the
+        # change moves the waist reference (12-14) from HOME to the stand-start waist angles. 'home' skips the loop.
+        if ref not in ('hold', 'home'):
+            raise ValueError('ref must be hold or home')
+        self.ref = ref
+        held = set(int(i) for i in held_indices(m).tolist())
+        self.ref_ids = set(int(m.actuator(n).id) for n in sonic.NAMES[12:] if int(m.actuator(n).id) in held)
+        self.ref_tq = np.asarray(joints, float)[self.order] if ref == 'hold' else None   # actuator order
         self.ids = np.array([int(m.actuator(n).id) for n in sonic.NAMES[:12]])
         self.imu = np.asarray(seed_quat, float).copy()      # policy-side IMU attitude (integrated from the gyro sensor)
         self.t0 = float(t0)
@@ -78,6 +90,11 @@ class StandLegs:
         accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
         mj.mju_quatIntegrate(self.imu, gyro, DT)
         if self.hold_tq is None:
+            if self.ref_tq is not None:
+                tq = self.nav.skill.job.targetq
+                for j, jid in enumerate(self.order):
+                    if int(jid) in self.ref_ids:
+                        tq[int(jid)] = self.ref_tq[j]
             tau, status = self.nav.step(t, joints, rates, gyro, accel, None, None)
             if self.fail is None and (self.nav.stage != 'stand_test' or status.get('fail')):
                 self.fail = dict(t=round(t, 3), stage=self.nav.stage, reason=str(status.get('reason', '')))
@@ -112,10 +129,10 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
         d = bench.d
         t0 = float(d.time)
         seed = tilt_base(draw_base, 0., warm['pitch_deg'], warm['roll_deg'])[3:7] if warm is not None else draw_base[3:7]   # STAND-IN 2
-        legs = StandLegs(root, weights, seed, rng, lat, d.qpos[7:50].copy(), plan_s, bench.m, bench.order, t0)
+        legs = StandLegs(root, weights, seed, rng, lat, d.qpos[7:50].copy(), plan_s, bench.m, bench.order, t0, ref=STAND_REF)
         bench.stand = legs
         info = dict(mode=mode, warm=warm is not None, pre_s=pre_s, lead_s=lead_s if warm is not None else 0.,
-                    plan_s=plan_s, draw_base=[round(float(v), 5) for v in draw_base],
+                    plan_s=plan_s, sonic_ref=STAND_REF, draw_base=[round(float(v), 5) for v in draw_base],
                     stand_in=dict(range_m=round(rng, 5), lateral_m=round(lat, 5), yaw_deg=round(float(np.degrees(heading)), 4),
                                   imu_seed='warm settled stand attitude' if warm is not None else 'draw planner base attitude',
                                   fit='draw planner base (no head fit in the bench)',
