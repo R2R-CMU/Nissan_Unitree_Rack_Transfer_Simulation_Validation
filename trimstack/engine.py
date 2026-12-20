@@ -261,6 +261,8 @@ def simulate(folder,config,live=False):
     proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if wrist else None,wrist,selection,transfer,dict(calibration=calibration) if dock_wrist else None))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
+    # Evaluation only (TRIM_TICK_LOG=1, default off): base pose and velocity at 50 Hz (every 20 ticks), for the per-tick command study.
+    tick_truth_on=os.environ.get('TRIM_TICK_LOG','0')=='1';tick_truth=[]
     stage='';effort=0;reason='';start=time.monotonic()
     s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
@@ -317,6 +319,8 @@ def simulate(folder,config,live=False):
                     if status=='stop':reason='Operator stopped simulation';break
                 if k%40==0:
                     frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
+                if tick_truth_on and k%20==0:
+                    tick_truth.append([d.time,d.qpos[0],d.qpos[1],d.qpos[2],d.qvel[0],d.qvel[1],d.qvel[2]])
                 rgb=depth=frame_s=None
                 if walking and k%100==0:
                     mj.mj_forward(m,d)
@@ -524,6 +528,7 @@ def simulate(folder,config,live=False):
         if frames:
             np.savez(folder/'frames.npz',ticks=np.asarray(ticks,dtype=np.int64),frame_s=np.asarray(captured,dtype=float))
             np.savez_compressed(folder/'trajectory.npz',qpos=frames,time=times,phase=phases,fps=25,final_qpos=d.qpos)
+            if tick_truth_on:np.savez(folder/'tick_truth.npz',rows=np.asarray(tick_truth,dtype=float))
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
             if contact_log:save(folder/'contacts.json',contact_rows)
             np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history,wrist=np.asarray(wrist_xyz,dtype=float).reshape(-1,3),part=np.asarray(part_xyz,dtype=float).reshape(-1,3),stage=np.asarray(stages,dtype=str))

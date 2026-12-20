@@ -273,6 +273,7 @@ DOCK_ACCEPT_TIGHT = os.environ.get('TRIM_DOCK_ACCEPT_TIGHT', '0') == '1'
 TIGHT_LAT_M, TIGHT_YAW_DEG, TIGHT_RANGE_M = 0.02, 1.5, 0.02
 DOCK_REAPPROACH = os.environ.get('TRIM_DOCK_REAPPROACH', '0') == '1'   # lateral re-approach on the dock retry path (default off)
 DOCK_STEER = os.environ.get('TRIM_DOCK_STEER', '0') == '1'   # heading pure pursuit on the approach walk (experiment, default off)
+TICK_LOG = os.environ.get('TRIM_TICK_LOG', '0') == '1'   # per-tick command log, 50 Hz, logging only (default off)
 # In-hand drift experiments (default off, unchanged when unset). TRIM_CARRY_SQUEEZE=s overdrives the finger targets
 # past the closed hold by s times the open-to-closed span, applied at the start of the walk (the re-squeeze after the
 # posture ramp). TRIM_CARRY_TURN_WMAX caps the turn yaw rate in the transfer (locomotion.TURN_WMAX).
@@ -380,6 +381,7 @@ class Carry:
         self.reason = ''
         self.events = []
         self.dest_log = []
+        self.tick_log = []                  # TRIM_TICK_LOG: per-tick command record (logging only)
         self.posture = dict(status=None)
         self.dock_est = None
         self.ramp_idx = np.array([], int)
@@ -801,6 +803,14 @@ class Carry:
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
         dest = getattr(self.nav, 'dest', None)
+        if dest is not None and TICK_LOG and int(round(obs.t * 1000)) % 20 == 0:
+            # Per-tick command study (TRIM_TICK_LOG, logging only, default off, 50 Hz): navigation's output twist, the request
+            # locomotion received (sim_kitting SonicRackLocomotion.last_request), and the approach state.
+            tw = getattr(dest, 'last_twist', None)
+            self.tick_log.append([round(float(obs.t), 4), self.nav.stage, getattr(dest, 'stage', None),
+                                  bool(getattr(dest, 'retry_stage', False)), getattr(dest, 'halt', None),
+                                  None if tw is None else [round(float(x), 5) for x in np.asarray(tw, float)],
+                                  getattr(dest.network, 'last_request', None)])
         if dest is not None and os.environ.get('TRIM_DEST_LOG') and int(round(obs.t * 1000)) % 100 == 0:
             # Per-100-ms record of the destination approach's visual state (experiment log, default off).
             self.dest_log.append([round(float(obs.t), 3), self.nav.stage, round(float(dest.range), 4),
@@ -857,6 +867,10 @@ class Carry:
             if os.environ.get('TRIM_DEST_LOG'):
                 with open(os.environ['TRIM_DEST_LOG'], 'w') as f:
                     json.dump(dict(rows=self.dest_log, reason=reason), f, default=str)
+            if TICK_LOG and os.environ.get('TRIM_DEST_LOG'):
+                # Beside the dest log (same run folder): one record per 20 ticks.
+                with open(os.path.join(os.path.dirname(os.environ['TRIM_DEST_LOG']), 'tick_log.json'), 'w') as f:
+                    json.dump(dict(rows=self.tick_log, reason=reason), f, default=str)
             if PI_ON and os.environ.get('TRIM_PI_LOG'):
                 with open(os.environ['TRIM_PI_LOG'], 'w') as f:
                     pi = self.nav.skill.__dict__.get('_pi', {})
