@@ -265,7 +265,10 @@ class InsertPlanner:
         self.root = Path(root)
         _, slots, _ = _layout(self.root)
         op = slots[dest_slot]
-        if not op['mode'].startswith('insert') or part_id not in op.get('compatible', []):
+        # The policy's design tree (sensor_contract.design_tree) does not export 'compatible'; there the work order,
+        # which job.py only issues for a compatible destination, decides. The full tree still checks the field.
+        compatible = op.get('compatible')
+        if not op['mode'].startswith('insert') or (compatible is not None and part_id not in compatible):
             raise ValueError('slot %s is not an insertion opening for %s' % (dest_slot, part_id))
         self.part_id = part_id
         self.slot = dest_slot

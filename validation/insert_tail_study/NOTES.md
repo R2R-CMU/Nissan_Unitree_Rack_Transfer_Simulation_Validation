@@ -1246,6 +1246,25 @@ the two arms would miss for reasons unrelated to tilt. No 2x20 batch was run. Th
 the settled carry stand recorded earlier (pitch -1.6 to -2.3 deg, roll about 1 deg, z 784 mm, after the carry walk).
 The difference is likely the cold start from the dock posture (no walk lead-in). Needs a decision before the batch.
 
+## Warm start and static-hold arm on the insert bench (DEVELOPMENT; stage harness, not a transfer; gate pending)
+
+Warm start: pelvis tilt (pitch -1.89 deg, roll 1.10 deg, z 783.9 mm), dock x, y and yaw, and the 12 leg joints from a recorded
+settled loaded stand (validation/insert_tail_study/warm_start_settled_stand.json). Waist and arms stay on the hold posture
+(a first attempt that also set the waist moved the held part to the floor, so it is excluded). IMU and navigation seed:
+the warm settled attitude. Stand-in labels in insert_stand.py.
+
+Smoke runs, hold 0, L1 draw 0 (planner base ey -0.001133 m, yaw -0.0189 deg, est dt 2.2762 mm; z_c 1.1232):
+- Warm SONIC stand with level gate, 1.5 s lead-in: the pelvis pitch starts near +2 deg and runs +2 to +6 deg (not the
+  -1.9 deg of the record), roll -0.5 to -1.2 deg, yaw wanders +10 deg in 11 s, base x -40 mm and y +40 mm. The gate timed
+  out at 10.1 s (pitch 3.7 deg, outside the -3..+1 band). The part was lost from the grip during the lead-in (grip min
+  0.002), so the insert was not run. Not placed.
+- Static hold at the measured posture (diagnostic: hold from the lead-in end, gate not used): at plan time IMU and truth
+  agree (pitch 3.10 vs 3.10 deg, roll -0.14 vs -0.14 deg). The legs' PD hold does not balance. Pitch goes to +23 deg and
+  roll to -90 deg within about 2.3 s, the pelvis falls to z 124 mm, and yaw swings 180 deg. Insert-window drift
+  (250 mm / 870 mm / 182 deg) is therefore a fall, not an insert effect. Not placed.
+- Conclusion: neither arm is sane. The SONIC stand from the recorded settled stance does not hold pitch, yaw or station
+  with the arm on the hold, and a static joint hold of the measured posture falls. No 2x20 batch was run.
+
 ## Correction to the f61 stall reading (9d016b83)
 
 The 0.12-0.135 m/s command in brake, settle and retry was mostly lateral, not forward. Split by stage over the 10 f61 runs: vy about 0.10 m/s, dominant in 89-96% of brake and retry ticks; vx about 0.01 m/s. The earlier "forward stall" wording is wrong. The realised 0.01-0.03 m/s is the lateral response.
@@ -1284,3 +1303,16 @@ The right-hand finger torques are motor torques (ctrl is torque). The middle fin
 - Across earlier runs, the turn fallback was used in 4 runs: 9231, 9233, 9240 and 9306. Part loss followed in 3 of 4 (9231, 9233, 9306). Non-fallback loss was 5 of 16 (9229, 9230, 9232, 9238, 9245). Most losses in the earlier set show normal finger torque (0.44-0.48 Nm), so the sag is not the common mechanism.
 - Code path: Pick.step (motion.py) returns ff + kp*(target - sensed) - kd*rates from scripted segments. grip_effort takes the max over the non-thumb fingers, so a single middle-finger unload is not detected by that check.
 - No fix made. The fallback turn choice is the candidate to review, not a relaxation bug.
+
+Corrections and v4 smoke (after reviewer): the earlier hold smoke planned from the nominal base because the hold arm did not
+use the measured-base branch (fixed). The warm start now keeps the executed base and changes only the recorded tilt, height and
+12 leg joints; the seed attitude is the recorded tilt on the draw's yaw. The lead-in diagnostic's gate record now reads
+'skipped (diagnostic lead_end)'. Re-run, same draw, v4 (artefacts in the scratch store):
+- Warm SONIC gate arm: gate timed out at 10.1 s (pitch 5.8 deg); the pelvis fell at 12.4 s. Not placed.
+- Warm hold arm (gate-based switch): identical to the gate arm, because the gate never became ready, so the hold was never
+  entered. Not placed.
+- Warm hold diagnostic (hold from the lead-in end, measured base): planner rejected the measured-base plan (discontinuous
+  insert track), and the pelvis fell within about 2.2 s of the hold (pitch above 70 deg). Not placed.
+Result: no arm is sane. The SONIC stand from the recorded settled stance does not hold pitch or station (pitch +2 to +6 deg,
+yaw wander, x and y drift of 40 to 120 mm in about 10 s), and a joint hold at the measured posture does not balance. The
+insert-window drift in these runs is dominated by falls, so it is not a measure of the insert. No 2x20 batch was run.

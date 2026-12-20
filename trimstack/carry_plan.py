@@ -42,8 +42,8 @@ def _weight(name):
 
 
 def _planning_copy(root):
-    """insert_plan's planning copy (approach.xml + part1 welded to the wrist) and its geom sets, without the
-    insertion-slot check: the policy's design tree strips the 'compatible' field the check reads."""
+    """insert_plan's planning copy (approach.xml + part1 welded to the wrist) and its geom sets, built without
+    InsertPlanner.__init__ (no slot, opening or CAD patch setup; part1 only)."""
     obj = InsertPlanner.__new__(InsertPlanner)
     obj.root = Path(root)
     obj.m, obj.lo, obj.hi, obj.part = _insert_model(obj.root, 'part1')

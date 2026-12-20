@@ -1,43 +1,74 @@
-"""DEVELOPMENT stand arm for the insert bench (insert_bench --stand nominal|gate). Development only; gate pending.
+"""DEVELOPMENT stand arms for the insert bench (insert_bench --stand gate|hold|nominal). Development only; gate pending.
 
-The legs run the transfer's own navigation stand (carry.TransferMission, stage 'stand_test', one fresh skill, zero
-velocity command) on sensor inputs only, built the way engine.py builds them: joints qpos[7:50], joint rates qvel[6:49],
-pelvis IMU gyro and accelerometer sensors. The arms and hand stay on the planner's PD law. Truth pelvis pose is logged
-for evaluation only and never enters the policy-side estimates.
+The legs run the transfer's own navigation stand (carry.TransferMission, stage 'stand_test', zero velocity command) on
+sensor inputs only, built the way engine.py builds them: joints qpos[7:50], joint rates qvel[6:49], pelvis IMU gyro and
+accelerometer sensors. The arms and hand stay on the planner's PD law. Truth pelvis pose is logged for evaluation only.
 
-Stand-ins (labelled; identical in both arms, so only z, roll and pitch of the planner base differ):
-  STAND-IN 1: the navigation seed range, lateral and yaw are the draw's planner base x, y and yaw (the nominal dock
-              fit), not the head-depth fit. The bench has no head camera.
-  STAND-IN 2: the integrated IMU and navigation seed attitude is the draw's planner base attitude (nominal dock, with the
-              draw yaw), not a measured start. It never reads the executed (truth) base.
+Warm start (default for the stand arms; --stand-cold reproduces the cold start): the pelvis tilt, height and the
+legs+waist joints are set from a recorded settled loaded stand (validation/insert_tail_study/warm_start_settled_stand.json,
+a development stand-test record, pitch -1.89 deg, roll 1.10 deg, z 783.9 mm). The stand lead-in (lead_s) runs before the gate.
+
+Arms:
+  gate:    SONIC stand throughout; the level gate waits on the stand; insert planned from the measured base.
+  hold:    as gate, but after the gate the legs switch to a joint PD hold at the measured encoder posture for the rest of
+           the run (static stance hold, no SONIC). Balance is checked by the truth record, not assumed.
+  nominal: fixed SONIC stand (cold), nominal planner base (superseded; kept for the record).
+
+Stand-ins (labelled; identical in both arms):
+  STAND-IN 1: the navigation seed range, lateral and yaw are the draw's planner base x, y and yaw (nominal dock fit), not the
+              head-depth fit. The bench has no head camera.
+  STAND-IN 2: the integrated IMU and navigation seed attitude is the warm-start settled attitude (warm) or the draw's
+              planner base attitude (cold). It never reads the executed (truth) base.
+  STAND-IN 3: the warm-start joints and pelvis tilt are a recorded settled stand, not a live measured state.
+The warm start keeps the executed base (docking error) and changes only the recorded tilt, height and 12 leg joints.
+The waist and the arms stay on the hold posture.
 """
+import json
 import numpy as np
 import mujoco as mj
 from scipy.spatial.transform import Rotation
 
 from . import transfer_place as tplace
-from .insert_bench import DT
+from .insert_bench import DT, DOCK_BASE, tilt_base
 from .unloaded import sonic
 
 CHUNK_S = 0.1          # gate sampling: one IMU sample per chunk of the bench run (10 Hz; the gate window is 1 s)
 
 
-class StandLegs:
-    """Leg torques from the transfer's navigation stand. Called once per 1 kHz bench tick (insert_bench.Bench.run)."""
+def load_warm(path):
+    """Settled stance for the warm start: the recorded pitch, roll and height change (relative to the dock height), and the
+    43 recorded joints. Applied onto the executed base by insert_bench.Bench.reset (docking error kept)."""
+    w = json.loads(open(path).read())
+    dz_m = float(w['pelvis_z_m']) - float(DOCK_BASE[2])
+    return dict(dz_m=dz_m, joint_qpos=np.asarray(w['joint_qpos_43'], float),
+                pitch_deg=float(w['pelvis_pitch_deg']), roll_deg=float(w['pelvis_roll_deg']), z_m=float(w['pelvis_z_m']),
+                source_time_s=float(w['source_time_s']))
 
-    def __init__(self, root, weights, seed_quat, rng, lat, joints, plan_s, m, t0):
+
+class StandLegs:
+    """Leg torques for one bench run. Called once per 1 kHz bench tick (insert_bench.Bench.run)."""
+
+    def __init__(self, root, weights, seed_quat, rng, lat, joints, plan_s, m, order, t0):
         from .carry import TransferMission
         self.nav = TransferMission(root, weights, dest_slot='D01')
         self.nav._new_skill(np.asarray(seed_quat, float), -float(rng), float(lat), float(rng), 0., joints)
         self.nav.plan = [('stand', float(plan_s))]
         self.nav.stage = 'stand_test'
         self.m = m
+        self.order = np.asarray(order, int)                  # actuator -> joint index
         self.ids = np.array([int(m.actuator(n).id) for n in sonic.NAMES[:12]])
         self.imu = np.asarray(seed_quat, float).copy()      # policy-side IMU attitude (integrated from the gyro sensor)
         self.t0 = float(t0)
-        self.trace = []                                      # [t, z, pitch, roll, x, y, yaw, imu_pitch, imu_roll] (truth; evaluation only)
+        self.hold_tq = None                                  # actuator-order joint targets once the static hold starts
+        self.hold_t = None
+        self.trace = []                                      # [t, z, pitch, roll, x, y, yaw, imu_pitch, imu_roll, mode] (truth)
         self.fail = None
         self.k = 0
+
+    def switch_to_hold(self, d):
+        """Static stance hold: the legs' PD targets are the measured encoder posture (actuator order) at this tick."""
+        self.hold_tq = np.asarray(d.qpos[7:50], float)[self.order]
+        self.hold_t = float(d.time)
 
     def legs(self, d):
         t = float(d.time)
@@ -46,9 +77,15 @@ class StandLegs:
         gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
         accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
         mj.mju_quatIntegrate(self.imu, gyro, DT)
-        tau, status = self.nav.step(t, joints, rates, gyro, accel, None, None)
-        if self.fail is None and (self.nav.stage != 'stand_test' or status.get('fail')):
-            self.fail = dict(t=round(t, 3), stage=self.nav.stage, reason=str(status.get('reason', '')))
+        if self.hold_tq is None:
+            tau, status = self.nav.step(t, joints, rates, gyro, accel, None, None)
+            if self.fail is None and (self.nav.stage != 'stand_test' or status.get('fail')):
+                self.fail = dict(t=round(t, 3), stage=self.nav.stage, reason=str(status.get('reason', '')))
+            tau = np.asarray(tau, float)
+        else:
+            full = np.zeros(43)
+            full[self.ids] = self.hold_tq[self.ids]
+            tau = np.asarray(self.nav._torque(full, joints, rates), float)     # navigation's joint PD law, leg gains
         self.k += 1
         if self.k % 10 == 0:
             q = d.qpos[3:7].copy()                           # pelvis truth (wxyz)
@@ -58,13 +95,14 @@ class StandLegs:
             self.trace.append([round(t, 4), round(float(d.qpos[2]), 5), round(float(np.degrees(pitch)), 3),
                                round(float(np.degrees(roll)), 3), round(float(d.qpos[0]), 5), round(float(d.qpos[1]), 5),
                                round(float(np.degrees(yaw)), 3), round(float(np.degrees(ipitch)), 3),
-                               round(float(np.degrees(iroll)), 3)])
-        return np.asarray(tau, float)[self.ids]
+                               round(float(np.degrees(iroll)), 3), 'hold' if self.hold_tq is not None else 'sonic'])
+        return tau[self.ids]
 
 
-def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s):
-    """stand_fn(bench, hold_a, hold_f, times, poses) for insert_bench.run_variant. mode: 'nominal' (fixed stand of pre_s,
-    nominal planner base) or 'gate' (stand until the level gate is ready or times out, then the measured base)."""
+def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate'):
+    """stand_fn(bench, hold_a, hold_f, times, poses) for insert_bench.run_variant.
+    mode 'gate' (SONIC throughout) or 'hold' (SONIC until the gate, then the static hold), warm (load_warm dict) or None
+    for the cold start; 'nominal' is a fixed cold stand of pre_s."""
     draw_base = np.asarray(draw_base, float)
     rng = -float(draw_base[0])                                   # STAND-IN 1: range from the draw's planner base
     lat = float(draw_base[1])
@@ -73,36 +111,59 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s):
     def stand(bench, hold_a, hold_f, times, poses):
         d = bench.d
         t0 = float(d.time)
-        legs = StandLegs(root, weights, draw_base[3:7], rng, lat, d.qpos[7:50].copy(), plan_s, bench.m, t0)
+        seed = tilt_base(draw_base, 0., warm['pitch_deg'], warm['roll_deg'])[3:7] if warm is not None else draw_base[3:7]   # STAND-IN 2
+        legs = StandLegs(root, weights, seed, rng, lat, d.qpos[7:50].copy(), plan_s, bench.m, bench.order, t0)
         bench.stand = legs
-        info = dict(mode=mode, pre_s=pre_s, plan_s=plan_s, draw_base=[round(float(v), 5) for v in draw_base],
+        info = dict(mode=mode, warm=warm is not None, pre_s=pre_s, lead_s=lead_s if warm is not None else 0.,
+                    plan_s=plan_s, draw_base=[round(float(v), 5) for v in draw_base],
                     stand_in=dict(range_m=round(rng, 5), lateral_m=round(lat, 5), yaw_deg=round(float(np.degrees(heading)), 4),
-                                  imu_seed='draw planner base attitude (nominal dock)', fit='draw planner base (no head fit in the bench)'),
+                                  imu_seed='warm settled stand attitude' if warm is not None else 'draw planner base attitude',
+                                  fit='draw planner base (no head fit in the bench)',
+                                  warm_source=None if warm is None else dict(time_s=warm['source_time_s'], pitch_deg=warm['pitch_deg'],
+                                                                             roll_deg=warm['roll_deg'], z_m=warm['z_m'])),
                     legs=legs, measured_base=None, failed=None)
         hold = (np.repeat(hold_a, 2, 0), np.repeat(hold_f, 2, 0))
         if mode == 'nominal':
             bench.run('stand', pre_s, hold[0], hold[1], times, poses)
             info.update(gate=None, wait_s=round(float(d.time) - t0, 3))
             return info
-        gate = tplace.LevelGate(t0)
-        status, why = 'wait', None
-        while True:
-            bench.run('stand', CHUNK_S, hold[0], hold[1], times, poses)
-            status, why = gate.update(float(d.time), legs.imu)
-            if status != 'wait':
-                break
-        info['gate'] = dict(status=status, reason=why, wait_s=round(float(d.time) - t0, 3))
-        info['wait_s'] = info['gate']['wait_s']
+        if warm is not None and lead_s > 0:
+            bench.run('stand', lead_s, hold[0], hold[1], times, poses)          # SONIC lead-in from the settled stance
+        if mode == 'hold' and hold_at == 'lead_end':
+            # DIAGNOSTIC (not the gate arm): static hold from the end of the lead-in, measured posture at that tick.
+            legs.switch_to_hold(d)
+            info['hold_start_t'] = round(float(d.time), 4)
+            info['hold_at'] = 'lead_end (diagnostic, gate not used)'
+        t_gate = float(d.time)
+        skip_gate = mode == 'hold' and hold_at == 'lead_end'     # diagnostic: no gate, the measured base at the lead-in end
+        status, why = 'ready', None      # local: whether to take the measured base (the gate record below says what ran)
+        if not skip_gate:
+            gate = tplace.LevelGate(t_gate)
+            status, why = 'wait', None
+            while True:
+                bench.run('stand', CHUNK_S, hold[0], hold[1], times, poses)
+                status, why = gate.update(float(d.time), legs.imu)
+                if status != 'wait':
+                    break
+        if skip_gate:
+            info['gate'] = dict(status='skipped (diagnostic lead_end)', reason='gate not used', wait_s=None)
+        else:
+            info['gate'] = dict(status=status, reason=why, wait_s=round(float(d.time) - t_gate, 3))
+        info['wait_s'] = round(float(d.time) - t0, 3)
         if status == 'ready':
             q = d.qpos[7:50].copy()
             base = tplace.measured_base_estimate(root, legs.imu, q, rng, lat, heading)
             info['measured_base'] = [float(v) for v in base]
             iroll, ipitch = tplace.imu_roll_pitch(legs.imu)
             info['at_plan'] = dict(z_est_mm=round(1e3 * float(base[2]), 2), z_truth_mm=round(1e3 * float(d.qpos[2]), 2),
-                                   roll_est_deg=round(float(np.degrees(iroll)), 3), roll_truth_deg=round(float(np.degrees(
-                                       tplace.imu_roll_pitch(d.qpos[3:7])[0])), 3),
-                                   pitch_est_deg=round(float(np.degrees(ipitch)), 3), pitch_truth_deg=round(float(np.degrees(
-                                       tplace.imu_roll_pitch(d.qpos[3:7])[1])), 3))
+                                   roll_est_deg=round(float(np.degrees(iroll)), 3),
+                                   roll_truth_deg=round(float(np.degrees(tplace.imu_roll_pitch(d.qpos[3:7])[0])), 3),
+                                   pitch_est_deg=round(float(np.degrees(ipitch)), 3),
+                                   pitch_truth_deg=round(float(np.degrees(tplace.imu_roll_pitch(d.qpos[3:7])[1])), 3))
+            if mode == 'hold' and hold_at == 'gate':
+                legs.switch_to_hold(d)
+                info['hold_start_t'] = round(float(d.time), 4)
+                info['hold_at'] = 'gate ready'
         else:
             info['failed'] = 'level gate: ' + str(why)
         return info
@@ -110,27 +171,47 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s):
     return stand
 
 
+def _wrap(deg):
+    """Angle difference in degrees wrapped to [-180, 180)."""
+    return (np.asarray(deg, float) + 180.) % 360. - 180.
+
+
+FALL_PITCH_DEG = 20.
+FALL_ROLL_DEG = 20.
+FALL_Z_M = 0.6
+
+
 def summarise(info, t_insert):
     """JSON-able stand record. Truth summaries are evaluation only; the policy side used the IMU and encoders."""
     legs = info.pop('legs')
-    tr = np.asarray(legs.trace, float) if legs.trace else np.zeros((0, 9))
+    tr = np.array([r[:9] for r in legs.trace], float) if legs.trace else np.zeros((0, 9))   # numeric columns only
     out = {k: v for k, v in info.items()}
     out['stand_fail'] = legs.fail
     out['t_insert_start'] = None if t_insert is None else round(float(t_insert), 4)
     if len(tr):
-        x0, y0, yaw0 = tr[0, 4], tr[0, 5], tr[0, 6]
-        seg = tr[tr[:, 0] >= (t_insert if t_insert is not None else 0.)]
+        fell = (np.abs(tr[:, 2]) > FALL_PITCH_DEG) | (np.abs(tr[:, 3]) > FALL_ROLL_DEG) | (tr[:, 1] < FALL_Z_M)
+        out['fall_t'] = None if not fell.any() else round(float(tr[np.argmax(fell), 0]), 3)
         out['truth_pelvis_all'] = dict(z_mm=[round(1e3 * tr[:, 1].min(), 2), round(1e3 * tr[:, 1].max(), 2)],
                                        pitch_deg=[round(tr[:, 2].min(), 3), round(tr[:, 2].max(), 3)],
                                        roll_deg=[round(tr[:, 3].min(), 3), round(tr[:, 3].max(), 3)])
+        seg = tr[tr[:, 0] >= (t_insert if t_insert is not None else np.inf)]
         if len(seg):
-            out['truth_pelvis_insert'] = dict(
+            s0 = seg[0]
+            out['insert_window'] = dict(
+                t_range_s=[round(float(seg[0, 0]), 3), round(float(seg[-1, 0]), 3)],
                 z_mm=[round(1e3 * seg[:, 1].min(), 2), round(1e3 * seg[:, 1].max(), 2)],
                 pitch_deg=[round(seg[:, 2].min(), 3), round(seg[:, 2].max(), 3), round(float(seg[:, 2].mean()), 3)],
                 roll_deg=[round(seg[:, 3].min(), 3), round(seg[:, 3].max(), 3), round(float(seg[:, 3].mean()), 3)],
-                drift_xy_yaw_max=dict(x_mm=round(1e3 * float(np.abs(seg[:, 4] - x0).max()), 2),
-                                      y_mm=round(1e3 * float(np.abs(seg[:, 5] - y0).max()), 2),
-                                      yaw_deg=round(float(np.abs(seg[:, 6] - yaw0).max()), 3)))
+                base_drift_from_insert_start=dict(   # the insert's own drift (base pose relative to the insert start)
+                    x_mm_max=round(1e3 * float(np.abs(seg[:, 4] - s0[4]).max()), 2),
+                    y_mm_max=round(1e3 * float(np.abs(seg[:, 5] - s0[5]).max()), 2),
+                    yaw_deg_max=round(float(np.abs(_wrap(seg[:, 6] - s0[6])).max()), 3)),
+                fall_in_window=bool(fell[tr[:, 0] >= s0[0]].any()))
+        pre = tr[tr[:, 0] < (t_insert if t_insert is not None else np.inf)]
+        if len(pre):
+            out['stand_drift_from_start'] = dict(x_mm=round(1e3 * float(np.abs(pre[:, 4] - pre[0, 4]).max()), 2),
+                                                 y_mm=round(1e3 * float(np.abs(pre[:, 5] - pre[0, 5]).max()), 2),
+                                                 yaw_deg=round(float(np.abs(_wrap(pre[:, 6] - pre[0, 6])).max()), 3))
         out['imu_minus_truth_deg_max'] = round(float(np.abs(tr[:, 7] - tr[:, 2]).max()), 3)
         out['trace_every_10ms'] = legs.trace
     return out

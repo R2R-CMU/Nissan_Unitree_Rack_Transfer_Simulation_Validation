@@ -83,6 +83,15 @@ def hold_truth(m, run=None):
     return q, T
 
 
+def tilt_base(base, dz_m, pitch_deg, roll_deg):
+    """Base 7-vector with a height change and a world-frame tilt (ZYX, zero yaw) composed onto its attitude."""
+    b = np.array(base, float)
+    rot = Rotation.from_euler('ZYX', [0., float(pitch_deg), float(roll_deg)], degrees=True) \
+        * Rotation.from_quat([b[4], b[5], b[6], b[3]])
+    x, y, z, w = rot.as_quat()
+    return np.array([b[0], b[1], b[2] + float(dz_m), w, x, y, z])
+
+
 def base_pose_offset(ey, yaw_deg, dz_mm=0., pitch_deg=0., roll_deg=0.):
     """Executed dock base with a docking error: ey (m, along bench y) and yaw (deg about z) from DOCK_BASE.
     dz_mm (height), pitch_deg and roll_deg (world-frame tilt, gravity-referenced): DEVELOPMENT planner-base tilt and height
@@ -147,12 +156,21 @@ class Bench:
         self.hp_force = None        # per tick: [body, Fx, Fy, Fz] of hand-on-part force (N), trace only; None = off
         self.rack_log = None        # per tick (evaluation only): part-rack contacts, hand pose, arm error; None = off
         self.stand = None           # DEVELOPMENT (--stand): SONIC leg controller (insert_stand.StandLegs), None = legs on the PD hold
+        self.warm = None            # DEVELOPMENT (--stand, warm start): dict(base=7-vector, joint_qpos=43) settled loaded stance
 
     def reset(self):
         d, m = self.d, self.m
         mj.mj_resetData(m, d)
         d.qpos[:7] = self.base
         d.qpos[7:50] = self.q_hold[7:50]
+        if self.warm is not None:
+            # Warm start: the executed base (docking error kept) tilted to the recorded settled pitch and roll, the recorded
+            # height change, and the 12 leg joints from a settled loaded stand. The waist and arms stay on the hold posture
+            # (the part is held through the waist, so a waist change would move the part).
+            d.qpos[:7] = tilt_base(self.base, self.warm['dz_m'], self.warm['pitch_deg'], self.warm['roll_deg'])
+            for a in range(12):
+                j = int(self.order[a])
+                d.qpos[7 + j] = self.warm['joint_qpos'][j]
         mj.mj_kinematics(m, d)
         wrist = np.eye(4)
         wrist[:3, :3] = d.xmat[m.body('right_wrist_yaw_link').id].reshape(3, 3)
@@ -544,7 +562,7 @@ def part_trace(bench, times, poses, rel_start, trace_from=None):
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                stand_fn=None):
+                stand_fn=None, warm=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -552,6 +570,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth, base=exec_base)
+    bench.warm = warm
     bench.stage_marks = []
     bench.hp_force = [] if trace_part else None
     bench.rack_log = [] if log_rack else None
@@ -947,10 +966,14 @@ def main(argv=None):
                     help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
     ap.add_argument('--stall-thresh-rad', type=float, default=STALL_LEG_RAD)
     ap.add_argument('--stall-ticks', type=int, default=STALL_TICKS)
-    ap.add_argument('--stand', choices=['none', 'nominal', 'gate'], default='none',
-                    help='DEVELOPMENT: legs on the transfer navigation SONIC stand. nominal: fixed stand, nominal planner base. '
-                         'gate: stand until the level gate is ready, then plan with the measured base (IMU, leg encoders). '
-                         'Development only; stand-ins labelled in insert_stand.py. Gate pending.')
+    ap.add_argument('--stand', choices=['none', 'nominal', 'gate', 'hold'], default='none',
+                    help='DEVELOPMENT: legs on the transfer navigation SONIC stand. nominal: fixed cold stand, nominal base. '
+                         'gate: SONIC stand, level gate, measured base. hold: gate, then a static joint PD hold of the measured '
+                         'posture for the insert. Warm start by default (--warm-json). Development only; gate pending.')
+    ap.add_argument('--warm-json', default=None, help='DEVELOPMENT: settled stand for the warm start (insert_stand.load_warm)')
+    ap.add_argument('--stand-cold', action='store_true', help='DEVELOPMENT: cold start from the dock hold posture (reference)')
+    ap.add_argument('--hold-at', choices=['gate', 'lead_end'], default='gate', help='DEVELOPMENT: hold arm switch point (lead_end = diagnostic, no gate)')
+    ap.add_argument('--stand-lead-s', type=float, default=1.5, help='DEVELOPMENT: SONIC lead-in before the gate (warm start)')
     ap.add_argument('--stand-pre-s', type=float, default=5.0, help='DEVELOPMENT: fixed stand before the settle (nominal arm)')
     ap.add_argument('--stand-plan-s', type=float, default=90.0, help='DEVELOPMENT: stand length (must outlast the run)')
     ap.add_argument('--log-rack', action='store_true',
@@ -1045,12 +1068,18 @@ def main(argv=None):
         return
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
-    stand_fn, segs_arg = None, segs
+    stand_fn, segs_arg, warm = None, segs, None
     if a.stand != 'none':
         import os
         from .insert_stand import make_stand_fn
         base_draw = DOCK_BASE if plan_base is None else plan_base
-        stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s)
+        if not a.stand_cold and a.stand != 'nominal':
+            if a.warm_json is None:
+                ap.error('warm start needs --warm-json (or --stand-cold)')
+            from .insert_stand import load_warm
+            warm = load_warm(a.warm_json)
+        stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s,
+                                 warm=warm, lead_s=a.stand_lead_s, hold_at=a.hold_at)
 
         def plan_with(base):
             return plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
@@ -1065,7 +1094,7 @@ def main(argv=None):
 
         def segs_for(bench, info):
             info['t_insert_start'] = float(bench.d.time)
-            if a.stand == 'gate':
+            if a.stand in ('gate', 'hold'):
                 if info.get('measured_base') is None:
                     return []                       # level gate timed out: no insert (recorded in info['failed'])
                 try:
@@ -1085,10 +1114,10 @@ def main(argv=None):
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
-                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn)
+                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm)
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
-        res['stand_arm'] = a.stand
+        res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'
         res['stand'] = summarise(res['stand'], res['stand'].get('t_insert_start'))
         for key in ('failed', 'stand_fail'):
             if res['stand'].get(key):

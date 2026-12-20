@@ -90,6 +90,33 @@ class PlannerCall(unittest.TestCase):
                                    dest_slot='D01', part_id='part1')
         self.assertIsInstance(segs, list)
         self.assertGreater(len(segs), 0)
+        # The policy plans from the exported design tree, not TRIM_ROOT; that tree has no slot 'compatible'
+        # field, which made every placement setup raise in the engine (loaded run fix-s9312).
+        import tempfile
+        from trimstack.sensor_contract import design_tree
+        with tempfile.TemporaryDirectory() as tmp:
+            design = design_tree(self.root, pathlib.Path(tmp) / 'design', all_racks=True)
+            segs2, _ = tp.plan_insert(design, base, T_wrist_part, qf[7:50], cand, arm_order,
+                                      dest_slot='D01', part_id='part1')
+        self.assertGreater(len(segs2), 0)
+
+
+@unittest.skipUnless(os.environ.get('TRIM_ROOT'), 'needs TRIM_ROOT')
+class PolicyDesignTree(unittest.TestCase):
+    def test_insert_planner_accepts_policy_design_tree(self):
+        import tempfile
+        from trimstack.insert_plan import InsertPlanner
+        from trimstack.sensor_contract import design_tree
+        base = tp.base_estimate(0.51, 0.0725, 0.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            design = design_tree(os.environ['TRIM_ROOT'], pathlib.Path(tmp) / 'design', all_racks=True)
+            InsertPlanner(design, 'D01', base, z_c=tp.PLACE_ZC_PART1_D01, part_id='part1')
+
+    def test_full_tree_still_checks_compatibility(self):
+        from trimstack.insert_plan import InsertPlanner
+        base = tp.base_estimate(0.51, 0.0725, 0.0)
+        with self.assertRaisesRegex(ValueError, 'not an insertion opening'):
+            InsertPlanner(os.environ['TRIM_ROOT'], 'D01', base, part_id='part3')
 
 
 if __name__ == '__main__':
