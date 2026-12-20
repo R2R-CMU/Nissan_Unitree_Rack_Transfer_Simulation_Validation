@@ -220,3 +220,57 @@ Per-cell results with the failing rules are in `window_results.json`.
 **The pinch generator has no positive control.** On part2 at S01 (d1 0.36), 9 000 samples gave 0 candidates. The earlier near-CoM part2 candidate came from a 140 000-sample program. The low pinch yield on part3 is therefore uninformative about whether near-CoM pinches exist.
 
 **Disclosed and not counted:** the seed-0 smoke run (16 trials, one candidate per pull), the IK restart probe and the part2 generator check.
+
+## 11. Stance search between strokes, planner only (development; gate pending)
+
+Script: `stance_probe.py`. The planner (`motion.Pick`) is unedited. The robot base is moved from the nominal dock by:
+- dx: step back 0 to 0.45 m, in 0.05 m steps;
+- dy: lateral -0.15, 0 or +0.15 m;
+- yaw: -15°, 0 or +15°.
+
+The feet move with the base. The part estimate at each pull is the pose the bench settles to, not a level part. Per-stance results: `stance_results.json`.
+
+**Settled pulls.** These decide where the part can be released between strokes.
+- part3: on the shelf up to 0.35 m (tilt 9.8°, drop 25 mm). It falls at 0.40 m.
+- part2: on the shelf up to 0.565 m (tilt 7.7°, drop 28 mm).
+
+**Part3 (S25, S28).** End-grasp strokes are possible from 38/90 stances at S25 and 35/90 at S28. Every stance at lateral -0.15 m has no stroke (0/30). Lateral 0 and +0.15 m are similar (S25 19 and 19, S28 18 and 17 of 30). The extra strokes come from stepping back.
+- Nominal dock with no base move: only 0 → 0.085 m.
+- With one move of x -0.10 m and lateral +0.15 m: 0.085 → 0.385 m. A bench settle at 0.385 m stays on the shelf, but with a 45.6 mm drop, close to falling. 0.35 m is stable (25.5 mm) and 0.40 m falls.
+- Re-docked at (-0.05, +0.15, +15°): 0 → 0.085 → 0.35 m with no move between strokes, landing re-checked at 0.35 m. One stroke 0 → 0.265 m is also accepted (exact check, stored with the re-checks).
+- **The last ~0.20 m to 0.553 m is blocked.**
+  - It needs a grasp that holds the part off the shelf, and the end grasps pivot off-support (§7).
+  - None of the 25 generated near-CoM or cradle candidates is solved from any stance in the grid at the dock torso posture: own-approach IK from two seeds 0, planner (frontal approach) 0, all "wrist IK".
+  - The cradle wrist sits about 0.60 m high under the pulled part, below what the S25 crouch posture reaches. In a non-counted probe at the same point, random orientations were solved only 0.10 m higher.
+  - Non-counted probe with the deeper S28 crouch posture: 1 candidate (wc37-705, which failed the hold stage) at 1 of 36 stances.
+  - So part3 also needs a deeper crouch or a posture search. A base-position search alone does not get it out.
+
+**Part2 (S01, S07).** Strokes are possible from 81/90 stances at S01 and 86/90 at S07. Near-CoM 114009 is accepted as a regrasp at pulls of 0.36–0.565 m. Some regrasp withdrawal is accepted at 9 stances at S01 and 11 at S07. A withdrawal that reaches 0.865 m (out) is accepted at 6 stances at S01 and 5 at S07.
+
+Sequences that get the part out with only large base moves (≥ 0.20 m step back), part released on the shelf during each move:
+
+| slot | sequence |
+|---|---|
+| S07 | stroke 0 → 0.20 at the dock · step back 0.20 m · stroke 0.20 → 0.50 · regrasp 114009-c80 at 0.50 · withdraw 0.365 → out |
+| S01 | stroke 0 → 0.16 · step back 0.20 m · stroke 0.16 → 0.46 · stroke 0.46 → 0.565 (exact landing re-checked) · regrasp 114009-c80 at 0.565 · withdraw 0.30 → out |
+
+Shorter options:
+- S01 in 3 strokes needs a 0.10 m step back, which SONIC does not realise reliably.
+- S07 re-docked at (-0.10, 0, -15°) needs no move between strokes: 0 → 0.16 → 0.41, then regrasp at 0.40 and withdraw 0.465. The 0.41 landing is snapped to the 0.40 grid point and was not re-checked.
+
+**Caveats.**
+- Planner only, with no dynamics.
+- The planner's rack check is looser than the dynamic bench.
+- The regrasp at pulls above 0.36 m reuses the 114009 grasp in the part frame. It was bench-validated only at 0.36 m.
+- Releasing the part onto the shelf and re-estimating its pose after release are untested.
+- The final regrasp withdrawals pass an explicit `pull_m`, a planner configuration the insert-slot policy cannot command today (it passes `insert_pull_m`, capped at 0.30).
+  - At 0.30 the coarse 12-waypoint path is used, with static torque checked at 45% of the part mass, even though the part ends fully out.
+  - Above 0.30 the long-pull branch (torso sweep, then turn) is used.
+- Robot–part collision is not checked anywhere: the planner model has no part body and index clearance is off. This matters most for the frontal regrasp at 0.40–0.565 m after a step back, with a long tipped part toward the robot.
+- The planner's balance check models support only along world y, with no fore–aft check against the feet and none across the feet when yawed. Step-back stances lean on exactly the unchecked axis.
+- The policy starts from `observe_qpos`, and the probe from `dock_qpos`. The grasp plan is the same, but the torso-orient segment is not checked.
+- The part estimate is the settled true pose, with no perception error.
+- Grid sequences snap landings to grid points within 0.02 m. Only the sequences marked re-checked were verified at exact landings.
+- The probes did not try the moves themselves: only the stances before and after each move.
+
+**Disclosed and not counted:** two workspace probes (random orientations at 2415's position; the S28 crouch posture), and the exact-landing checks stored in `stance_results.json` under `exact_checks` (part2 S01 0.46 → 0.565; part3 0 → 0.265 and 0.085 → 0.35). In the stroke lists, some pre-pulls (0.36 m at part2) appear in both the main and the far-pull run, which were merged.
