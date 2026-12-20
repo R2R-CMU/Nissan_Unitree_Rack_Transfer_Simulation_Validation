@@ -37,6 +37,8 @@ ARM = slice(29, 36)     # right arm motors in actuator (motor) order
 REF_ROT = np.array([[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]])   # ROT_X_90 (insertion orientation)
 STOP_REPLAN = True       # re-measure at the stop and shift the lower/release reference onto the slot line
 REPLAN_MAX = 2          # re-measure after each raise (the replanned raise slips the part too)
+BASE_COMP_STAGES = ('insert', 'lower', 'release')     # base-motion compensation applies here (TRIM_PLACE_BASE_COMP)
+BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over this time at the start of each segment
 CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract', 'push posture', 'push approach',
                  'push', 'retract after push', 'walk posture')   # closed-loop wrist correction (encoders + FK only)
 PUSH_TRACE_TICKS = 100   # evaluator-only trace of the part during the push, every 100 ms
@@ -139,6 +141,9 @@ class Bench:
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
+        self.base_comp = None      # DEVELOPMENT (--base-comp): base_comp.BaseComp; needs the stand's sensors (see run)
+        self.comp_applied = 0.     # the offset actually added to the targets this tick (ramped), for the shift record
+        self.comp_on, self.comp_t0, self.comp_off_t = False, None, None
         self.limp = False
         self.limp_seen = False
         self.shift = None           # stop replan: (dy, dyaw, pivot) applied to the wrist reference after the insert
@@ -393,6 +398,23 @@ class Bench:
                 rec['drift'][-1]['slip_mm'] = round(float(self.in_hand_slip()), 2)
                 rec['drift'][-1]['origin_y'] = round(float(self.d.qpos[self.part_adr + 1]), 4)   # evaluator only
                 rec['drift'][-1]['yaw_deg'] = round(float(np.degrees(np.arctan2(self.d.qpos[self.part_adr + 4] * self.d.qpos[self.part_adr + 3] * 2, 1 - 2 * self.d.qpos[self.part_adr + 4] ** 2))), 2)
+            self.comp_applied = 0.
+            if self.base_comp is not None and self.stand is not None and (name in BASE_COMP_STAGES or self.comp_on):
+                # sensor-only base compensation: the hand keeps its plan-time world pose (base_comp.py). One continuous
+                # ramp across insert, lower and release (no reset per segment); after release it ramps out over the same time.
+                if name in BASE_COMP_STAGES:
+                    if not self.comp_on:
+                        self.comp_on, self.comp_t0 = True, float(d.time)
+                    self.comp_off_t = None
+                    full = self.base_comp.delta(float(d.time), i_tick, self.stand.imu, _odo_xy(self.stand), planned, self.order)
+                    factor = min(1., (float(d.time) - self.comp_t0) / BASE_COMP_RAMP_S)
+                else:
+                    if self.comp_off_t is None:
+                        self.comp_off_t = float(d.time)
+                    full = self.base_comp.delta_now
+                    factor = max(0., 1. - (float(d.time) - self.comp_off_t) / BASE_COMP_RAMP_S)
+                self.comp_applied = factor * full
+                planned = planned + self.comp_applied
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             raw = f + self.kp * (target_cmd - sensed) - self.kd * d.qvel[6:49][self.order]
             if self.limp:      # limp release: finger PD gains ramp to zero over the limp stage, then stay passive
@@ -420,7 +442,10 @@ class Bench:
                         rec['trigger_tick'] = i_tick
                         rec['trigger_u'] = round(u, 4)
                         rec['trigger_part_z'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
-                        rec['delta_arm'] = (sensed - angles[-1])[ARM].tolist()   # measured minus the planned end of this segment
+                        # measured minus the target this segment aimed at (planned end plus any base-comp offset), so the
+                        # compensation is not shifted into the rest of the plan a second time
+                        comp_now = self.comp_applied if self.base_comp is not None else 0.
+                        rec['delta_arm'] = (sensed - (angles[-1] + comp_now))[ARM].tolist()
                         break
                 else:
                     streak = 0
@@ -559,10 +584,15 @@ def part_trace(bench, times, poses, rel_start, trace_from=None):
                 flag_aligned=len(bench.hp_flag) == len(poses) and (bench.hp_force is None or len(bench.hp_force) == len(poses)))
 
 
+def _odo_xy(legs):
+    """Leg odometry position (policy-side estimate, the stand's navigation skill) as a 2-vector."""
+    return np.asarray(legs.nav.skill.p, float)[:2].copy()
+
+
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                stand_fn=None, warm=None):
+                stand_fn=None, warm=None, base_comp=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -570,6 +600,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth, base=exec_base)
+    if base_comp:
+        from .base_comp import BaseComp
+        bench.base_comp = BaseComp(bench.m)     # DEVELOPMENT: needs a stand (sensor base); see run()
     bench.warm = warm
     bench.stage_marks = []
     bench.hp_force = [] if trace_part else None
@@ -601,6 +634,13 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     if callable(segments):
         # plan after the stand (measured base): segments(bench, stand_info) -> segments
         segments = segments(bench, stand_info)
+    if bench.base_comp is not None and bench.stand is not None:
+        # plan time: the sensor base the path was planned against (snapshot taken with the measured base, else now)
+        snap = (stand_info or {}).get('base_snapshot') if isinstance(stand_info, dict) else None
+        if snap is not None:
+            bench.base_comp.capture(snap['t'], snap['quat'], snap['odo'])
+        else:
+            bench.base_comp.capture(float(bench.d.time), bench.stand.imu.copy(), _odo_xy(bench.stand))
     pending = list(segments)
     replans = 0
     last_a = last_f = None
@@ -777,6 +817,10 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                                   after=getattr(bench, 'push_after', None))
         if push_rep['fail'] is None and not (res['push_replan']['plan'] or {}).get('gate', {}).get('approach_ok', True):
             res['push_replan']['fail'] = 'approach clearance gate'
+    if bench.base_comp is not None:
+        # the clipped corrections (bounded log) and the plan time, for the record
+        res['base_comp'] = dict(log=bench.base_comp.log,
+                                plan_t_s=None if bench.base_comp.plan is None else round(bench.base_comp.plan['t'], 4))
     return res
 
 
@@ -984,6 +1028,8 @@ def main(argv=None):
     ap.add_argument('--stand-lead-s', type=float, default=1.5, help='DEVELOPMENT: SONIC lead-in before the gate (warm start)')
     ap.add_argument('--stand-pre-s', type=float, default=5.0, help='DEVELOPMENT: fixed stand before the settle (nominal arm)')
     ap.add_argument('--stand-plan-s', type=float, default=90.0, help='DEVELOPMENT: stand length (must outlast the run)')
+    ap.add_argument('--settle-wait', action='store_true', help='DEVELOPMENT: plan after the gyro yaw rate settles (<0.5 deg/s over 1 s) or 10 s')
+    ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
     ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
                     help='DEVELOPMENT sonic_only: insert = bench insert hold posture; carry = recorded carry state (--state-record)')
@@ -1020,6 +1066,10 @@ def main(argv=None):
         ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
+    from .base_comp import ENABLED as _BC_ENV
+    a.base_comp = bool(a.base_comp or _BC_ENV)     # TRIM_PLACE_BASE_COMP=1 turns it on too (default off)
+    if a.base_comp and a.stand == 'none':
+        ap.error('--base-comp needs a stand (the base comes from the stand sensors)')
     if a.stand != 'none' and (a.mode != 'insert' or a.push == 'replan' or a.stall_detector or a.replan or a.correct or a.release == 'limp'):
         ap.error('--stand needs --mode insert and none of --push replan, --stall-detector, --replan, --correct, limp release')
     if a.push == 'replan':
@@ -1100,7 +1150,8 @@ def main(argv=None):
                                           warm=warm if a.arm == 'insert' else None)
         else:
             stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s,
-                                     warm=warm, lead_s=a.stand_lead_s, hold_at=a.hold_at)
+                                     warm=warm, lead_s=a.stand_lead_s, hold_at=a.hold_at,
+                                     settle_wait=True if a.settle_wait else None)
 
         def plan_with(base):
             return plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
@@ -1134,7 +1185,7 @@ def main(argv=None):
             if a.replan else None)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
-    res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest,
+    res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, base_comp=a.base_comp,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm)

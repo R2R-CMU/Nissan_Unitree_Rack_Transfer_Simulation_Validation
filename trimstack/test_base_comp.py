@@ -1,0 +1,148 @@
+"""Unit tests for base-motion compensation (base_comp.py) and the settle wait (insert_stand.SettleWait).
+
+Model checks need TRIM_ROOT (the design root with approach.xml); they skip with the reason otherwise. The settle-wait and
+base-estimate checks need no model.
+"""
+import os
+import pathlib
+import unittest
+
+import mujoco as mj
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from trimstack import base_comp as bc
+from trimstack.insert_stand import SettleWait
+
+
+def _quat_z(deg):
+    x = Rotation.from_euler('z', deg, degrees=True).as_quat()        # xyzw
+    return np.array([x[3], x[0], x[1], x[2]])                          # wxyz
+
+
+class BaseEstimateTest(unittest.TestCase):
+    def test_base_pose_is_relative_to_plan(self):
+        p = bc.base_pose(odo_now=[1.2, -0.4], odo_plan=[1.0, -0.1], quat_now=[1, 0, 0, 0])
+        np.testing.assert_allclose(p[:3], [0.2, -0.3, 0.0], atol=1e-12)
+        np.testing.assert_allclose(p[3:], [1, 0, 0, 0])
+
+    def test_settle_wait_settles_on_flat_yaw(self):
+        sw = SettleWait(thr_deg_s=0.5, window_s=1.0, timeout_s=10.0)
+        status = 'wait'
+        for k in range(0, 300):
+            t = 0.1 * k
+            status = sw.update(t, np.radians(3.0))            # constant yaw: rate 0
+            if status != 'wait':
+                break
+        self.assertEqual(status, 'settled')
+        self.assertLess(t, 1.5)                                # a flat yaw settles after one window
+
+    def test_settle_wait_times_out_on_yaw_ramp(self):
+        sw = SettleWait(thr_deg_s=0.5, window_s=1.0, timeout_s=10.0)
+        status = 'wait'
+        for k in range(0, 300):
+            t = 0.1 * k
+            status = sw.update(t, np.radians(2.0 * t))        # 2 deg/s, never below 0.5
+            if status != 'wait':
+                break
+        self.assertEqual(status, 'timeout')
+        self.assertGreaterEqual(t, 10.0 - 1e-9)
+
+
+class BaseCompModelTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        root = os.environ.get('TRIM_ROOT')
+        if not root or not (pathlib.Path(root) / 'approach.xml').exists():
+            raise unittest.SkipTest('needs TRIM_ROOT with approach.xml (design root)')
+        cls.m = mj.MjModel.from_xml_path(str(pathlib.Path(root) / 'approach.xml'))
+        cls.order = np.array([cls.m.jnt_qposadr[cls.m.actuator_trnid[a, 0]] - 7 for a in range(cls.m.nu)], int)
+
+    def _posture(self):
+        # a mid-range arm posture on the correction joints (the joint ranges keep it inside the limits)
+        q = np.zeros(43)
+        for a in bc.correction_joints(self.m):
+            lo, hi = self.m.jnt_range[self.m.actuator_trnid[a, 0]]
+            q[self.order[a]] = 0.5 * (lo + hi) if np.isfinite(lo) and hi > lo else 0.
+        return q
+
+    def _apply(self, comp, q_plan_joint, delta_act):
+        q = q_plan_joint.copy()
+        for k, a in enumerate(comp.acts):
+            q[comp.qidx[k]] += delta_act[a]
+        return q
+
+    def _hand(self, base7, q43, body):
+        d = mj.MjData(self.m)
+        d.qpos[:7] = base7
+        d.qpos[7:] = q43
+        mj.mj_kinematics(self.m, d)
+        return d.xpos[body].copy(), d.xmat[body].reshape(3, 3).copy()
+
+    def test_yaw_ramp_keeps_hand_fixed_in_world(self):
+        comp = bc.BaseComp(self.m)
+        q_plan = self._posture()
+        quat0 = np.array([1., 0, 0, 0])
+        comp.capture(0.0, quat0, [0.0, 0.0])
+        base_plan = bc.base_pose([0.0, 0.0], [0.0, 0.0], quat0)
+        p_ref, R_ref = self._hand(base_plan, q_plan, comp.body)
+        worst_pos = worst_rot = 0.0
+        uncompensated = 0.0
+        for k in range(1, 51):
+            yaw = 1.5 * k / 50.0                                     # ramp to 1.5 deg, bound is 15 mm / 2 deg
+            quat = _quat_z(yaw)
+            delta = comp.delta(0.02 * k, 20 * k, quat, [0.0, 0.0], q_plan[self.order], self.order)
+            q_c = self._apply(comp, q_plan, delta)
+            base_now = bc.base_pose([0.0, 0.0], [0.0, 0.0], quat)
+            p_c, R_c = self._hand(base_now, q_c, comp.body)
+            p_u, _ = self._hand(base_now, q_plan, comp.body)
+            worst_pos = max(worst_pos, float(np.linalg.norm(p_c - p_ref)))
+            worst_rot = max(worst_rot, float(np.degrees(np.linalg.norm(Rotation.from_matrix(R_ref @ R_c.T).as_rotvec()))))
+            uncompensated = max(uncompensated, float(np.linalg.norm(p_u - p_ref)))
+        self.assertGreater(uncompensated, 0.005, 'the ramp must move the hand without compensation')
+        self.assertLess(worst_pos, 0.001, 'compensated hand must stay within 1 mm of its plan-time world pose')
+        self.assertLess(worst_rot, 0.2, 'compensated hand must keep its orientation within 0.2 deg')
+        self.assertEqual([r for r in comp.log if r[3]], [], 'a 1.5 deg ramp is inside the bound: no clipping recorded')
+
+    def test_large_ramp_is_clipped_and_recorded(self):
+        comp = bc.BaseComp(self.m)
+        q_plan = self._posture()
+        quat0 = np.array([1., 0, 0, 0])
+        comp.capture(0.0, quat0, [0.0, 0.0])
+        delta = comp.delta(0.0, 0, _quat_z(6.0), [0.0, 0.0], q_plan[self.order], self.order)
+        self.assertTrue(comp.log, 'a 6 deg base yaw exceeds the bound and must be recorded')
+        self.assertTrue(comp.log[-1][3])
+        self.assertIn('bound', comp.log[-1][4])
+        self.assertTrue(np.all(np.isfinite(delta)))
+
+    def test_no_truth_input(self):
+        """Weak check: the compensation depends on the sensor inputs (IMU quaternion, leg odometry) and the joint targets.
+        A separate MjData with a moved truth base is not read by delta(); the plumbing from Bench.run is not exercised here."""
+        comp = bc.BaseComp(self.m)
+        q_plan = self._posture()
+        quat0 = np.array([1., 0, 0, 0])
+        comp.capture(0.0, quat0, [0.0, 0.0])
+        truth = mj.MjData(self.m)
+        out = []
+        for shift in (0.0, 0.3):
+            truth.qpos[:7] = [shift, -shift, 0.78, 1, 0, 0, 0]           # the truth base the bench would hold
+            comp.every = 1
+            out.append(comp.delta(0.0, 0, _quat_z(1.0), [0.01, -0.02], q_plan[self.order], self.order).copy())
+        np.testing.assert_array_equal(out[0], out[1])
+
+    def test_clip_log_is_throttled(self):
+        comp = bc.BaseComp(self.m)
+        q_plan = self._posture()
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        for k in range(0, 100):                                   # 2 s of recomputes at 50 Hz with the bound exceeded
+            comp.delta(0.02 * k, 20 * k, _quat_z(6.0), [0.0, 0.0], q_plan[self.order], self.order)
+        self.assertLessEqual(len(comp.log), 3, 'one clipped row per second, not per recompute')
+
+    def test_delta_is_zero_before_capture(self):
+        comp = bc.BaseComp(self.m)
+        delta = comp.delta(0.0, 0, _quat_z(2.0), [0.0, 0.0], self._posture()[self.order], self.order)
+        self.assertFalse(np.any(delta))
+
+
+if __name__ == '__main__':
+    unittest.main()

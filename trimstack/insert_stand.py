@@ -24,6 +24,8 @@ The warm start keeps the executed base (docking error) and changes only the reco
 The waist and the arms stay on the hold posture.
 """
 import json
+import os
+
 import numpy as np
 import mujoco as mj
 from scipy.spatial.transform import Rotation
@@ -128,7 +130,59 @@ class StandLegs:
                 round(float(np.degrees(oyaw)), 3) if oyaw is not None else float('nan')]
 
 
-def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate'):
+SETTLE_WAIT = os.environ.get('TRIM_PLACE_SETTLE_WAIT', '0') == '1'   # DEVELOPMENT, default off: plan after a yaw settle
+
+
+class SettleWait:
+    """Settle wait before planning: done when the gyro-integrated yaw rate, over the last `window_s`, is below
+    `thr_deg_s`, or at `timeout_s`. Sensor-only: the input is the pelvis IMU yaw."""
+
+    def __init__(self, thr_deg_s=0.5, window_s=1.0, timeout_s=10.0):
+        self.thr = float(thr_deg_s)
+        self.window = float(window_s)
+        self.timeout = float(timeout_s)
+        self.t0 = None
+        self.hist = []          # [t, yaw_rad (unwrapped)]
+        self.rate = None
+        self.status = 'wait'
+
+    def update(self, t, yaw_rad):
+        if self.t0 is None:
+            self.t0 = float(t)
+        self.hist.append([float(t), float(yaw_rad)])
+        t_old = float(t) - self.window
+        past = [h for h in self.hist if h[0] <= t_old]
+        if past:
+            t1, y1 = past[-1]
+            self.rate = abs(np.degrees(float(yaw_rad) - y1)) / max(float(t) - t1, 1e-9)
+            if self.rate < self.thr:
+                self.status = 'settled'
+        if self.status == 'wait' and float(t) - self.t0 >= self.timeout:
+            self.status = 'timeout'
+        return self.status
+
+
+def _unwrapped_yaw(legs):
+    """Gyro-integrated yaw of the stand, unwrapped over the stand (kept on the legs object)."""
+    y = _imu_yaw(legs.imu)
+    last = getattr(legs, '_yaw_last', None)
+    off = getattr(legs, '_yaw_off', 0.)
+    if last is not None:
+        dy = y - last
+        if dy > np.pi:
+            off -= 2 * np.pi
+        elif dy < -np.pi:
+            off += 2 * np.pi
+    legs._yaw_last, legs._yaw_off = y, off
+    return y + off
+
+
+def _imu_yaw(q_wxyz):
+    q = np.asarray(q_wxyz, float)
+    return float(Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX')[0])
+
+
+def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate', settle_wait=None):
     """stand_fn(bench, hold_a, hold_f, times, poses) for insert_bench.run_variant.
     mode 'gate' (SONIC throughout) or 'hold' (SONIC until the gate, then the static hold), warm (load_warm dict) or None
     for the cold start; 'nominal' is a fixed cold stand of pre_s."""
@@ -178,11 +232,22 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
             info['gate'] = dict(status='skipped (diagnostic lead_end)', reason='gate not used', wait_s=None)
         else:
             info['gate'] = dict(status=status, reason=why, wait_s=round(float(d.time) - t_gate, 3))
+        if status == 'ready' and (SETTLE_WAIT if settle_wait is None else settle_wait):
+            # settle wait (flag): keep the SONIC stand until the yaw rate is low, then take the measured base
+            sw = SettleWait()
+            t_sw = float(d.time)
+            while sw.update(float(d.time), _unwrapped_yaw(legs)) == 'wait':
+                bench.run('stand', CHUNK_S, hold[0], hold[1], times, poses)
+            info['settle_wait'] = dict(status=sw.status, rate_deg_s=None if sw.rate is None else round(sw.rate, 3),
+                                       wait_s=round(float(d.time) - t_sw, 3))
         info['wait_s'] = round(float(d.time) - t0, 3)
         if status == 'ready':
             q = d.qpos[7:50].copy()
             base = tplace.measured_base_estimate(root, legs.imu, q, rng, lat, heading)
             info['measured_base'] = [float(v) for v in base]
+            # sensor snapshot at the measured base: the base-compensation plan time (same tick as the plan base)
+            info['base_snapshot'] = dict(t=float(d.time), quat=[float(v) for v in legs.imu],
+                                         odo=[float(v) for v in np.asarray(legs.nav.skill.p, float)[:2]])   # plain lists (JSON)
             iroll, ipitch = tplace.imu_roll_pitch(legs.imu)
             info['at_plan'] = dict(z_est_mm=round(1e3 * float(base[2]), 2), z_truth_mm=round(1e3 * float(d.qpos[2]), 2),
                                    roll_est_deg=round(float(np.degrees(iroll)), 3),

@@ -1406,3 +1406,15 @@ policy-side columns are the gyro-integrated yaw and the leg odometry (nav skill 
   creep (about 0.2 to 0.3 deg/s) in the insert arm. The gyro-integrated yaw and the leg odometry both see it. A replan or correction
   from sensors is feasible in principle; the odometry x, y error of a few mm over 15 s is the limit on that, not a yaw error.
 - Still open: the yaw creep does not settle within 15 s in the insert arm, and the cause is not diagnosed. No fix made.
+
+## Base-motion compensation for insert, lower and release (code and unit tests only; development; gate pending)
+
+Flag TRIM_PLACE_BASE_COMP or --base-comp (default off; needs a stand). The hand body keeps its plan-time world pose: a damped
+least-squares correction on the right shoulder, elbow and wrist and the waist, recomputed every 20 ticks, ramped in over 0.15 s
+at each segment start, clipped at 15 mm and 2 deg (recorded, one row per second), and clamped to the joint limits. The base
+estimate is sensor-only: the pelvis IMU quaternion and the leg odometry position change since the plan-time snapshot (taken with
+the measured base). Settle wait (TRIM_PLACE_SETTLE_WAIT or settle_wait, default off): plan after the gyro yaw rate over 1 s is below
+0.5 deg/s, or after 10 s.
+
+Not yet done: the offset ramps out with the segment (a step at the release-to-settle boundary); the bench test waits for the
+planner tilt support. In --stand hold the odometry is frozen after the switch to the static hold, so only attitude is compensated there.
