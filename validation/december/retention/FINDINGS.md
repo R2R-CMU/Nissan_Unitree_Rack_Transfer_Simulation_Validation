@@ -2763,3 +2763,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - If these hold, extraction must go through a shelf-supported regrasp near the centre of mass, and the pull only needs to reach the regrasp distance. The next step is to test these bounds dynamically before extending the pull further.
 - **Station** now serves 5346ed80 (rollback ab1a26f7). It includes the runnable placement settings. The previous served build would have raised at plan time on any dock.
   - Known test failure, present in both builds and not a regression: the part1 collision-piece hash test still has the fingerprint recorded before the planner began reading pieces from the design tree.
+
+## 2026-12-20 15:14 — Loaded batch with the placement fix: 0/10; stall is in low-speed locomotion; placement blocked by pelvis tilt (development; gates pending)
+
+- **Loaded transfer batch** (seeds 9301–9310, new; frozen 61ddb948, wire recipe, placement on, per-tick logging on; STEER/REAPPROACH/TIGHT off; Wilson 95%):
+  - pick 10/10 (72–100%); part retained through carry 9/10 (60–98%);
+  - controller dock claim 0/10; full transfer 0/10 (0–28%). No run reached placement, so the placement fix is still unverified end to end.
+  - Stop reasons: 8 dock window not reached, 1 approach timeout, 1 overshoot that lost the rack. Base lateral at the stop 15–201 mm.
+  - Seeds 9303 and 9304 were interrupted by an operator pause and rerun under new ids. The interrupted runs are kept and not counted.
+- **Where the dock stalls:** the commanded navigation speed reaches the locomotion request unchanged. In the retry and brake phases, 0.12–0.135 m/s commanded gives only 0.01–0.03 m/s realised. The stall is therefore in low-speed locomotion tracking under load, not in the navigation planner or limiter. A loaded vs unloaded low-speed response curve is being measured.
+- **Part loss** (1/10, seed 9306, at carry start): the right finger command fell from about 0.40 to 0.15, then about 0.01, before the drop. Retained seeds hold near 0.46. This looks like a commanded relaxation, not slip; the source is being traced.
+- **Placement inputs**, read-only check on 30 loaded runs that reached the dock (14 distinct dock states; truth for evaluation only):
+  - The runtime pick selected the bench grasp candidate in 407/411 S15 runs, and in all 30 dock runs.
+  - At the dock-ready tick the pelvis is 6.5 ± 0.9 mm below the planner's constant base height, pitched +3 to +7.5°, and rolled −2 to −3°.
+  - Only 1 in-hand estimate at the dock was accepted (z error −0.2 mm); the other 9 were rejected.
+- **Planner tilt limit:** the insert planner produces a track only for pelvis pitch about −3° to +1°. A height offset of −6.5 mm alone plans, and roll −2.5° alone plans.
+  - Bench, 20 draws at L1 with the dock offset (dz −6.5 mm, pitch +5°, roll −2.5°): 0/20 (0–16%) with the nominal base, and 0/20 with a perfectly measured base. Every plan fails. Reference, level: 18/20 (70–97%).
+  - A flag-gated measured base (IMU roll and pitch, leg-encoder height, destination-fit yaw) is in place, with a leak test. Its height estimate disagrees with dock truth (+13 vs −6.5 mm), so it is not validated.
+- **Open question:** the dock-ready tilt was read while still walking, and the insert runs after a fresh stand. The settled loaded stand at the dock is now being measured. If it is within the planner band, a level gate before planning follows. If not, planner tilt support plus a stance correction is the next step.
