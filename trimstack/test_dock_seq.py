@@ -230,5 +230,18 @@ class SwayTests(unittest.TestCase):
         finally:
             ds.GYRO_GATE = old
 
+    def test_walk_aborts_when_heading_runs_away(self):
+        # a heading that has run to -12 deg on the walk stops the walk and goes to settle (the check then decides)
+        seq = ds.DockSequencer()
+        seq._go(0., 'walk', 'test')
+        seq.walk_end = 100.
+        seq.span_ok = True
+        seq.yaw_buf = [(0., 0.)]
+        cmd = seq.step(1., dict(ex=.3, ey=.1, yaw=math.radians(-12.)), 0.)
+        self.assertEqual(cmd, (0., 0., 0.))
+        self.assertEqual(seq.state, 'settle')
+        self.assertIn('yaw abort', seq.events[-1]['reason'])
+
+
 if __name__ == '__main__':
     unittest.main()

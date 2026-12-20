@@ -104,6 +104,8 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
     spec = RAW.get(cond) if cond in RAW else (DBX[cond][0] if cond in DBX else None)
     if cond.startswith('yawrate:'):
         spec = ('const', (0., 0., float(cond.split(':')[1])), YAW_CURVE_S)
+    if cond.startswith('walk:'):        # straight walk at vx for the run, no heading hold (yaw-drift measurement)
+        spec = ('const', (float(cond[5:]), 0., 0.), 10.0, 'free')   # runs cut at DURATION (8 s); the default scene keeps the racks
     if cond.startswith('cmd:'):         # dev/nav3 step table: cmd:vx,vy,wz (body-frame command, 3 s from onset)
         spec = ('const', tuple(float(v) for v in cond[4:].split(',')), CMD_CURVE_S)
     job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
@@ -128,7 +130,7 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
                     if held[0] is None:
                         held[0] = h
                     cmd = np.array(spec[1], float)
-                    if cmd[2] == 0.:
+                    if cmd[2] == 0. and not (len(spec) > 3 and spec[3] == 'free'):
                         cmd[2] = np.clip(-1.2 * _wrap(h - held[0]), -.32, .32)   # translation tests only
                     return cmd
                 out = skill.block(joints, rates, gyro, accel, t_end, override=ov)
@@ -299,6 +301,8 @@ def run(out, cond, seed, load=0., solver='release'):
         window = YAW_CURVE_S
     elif cond.startswith('cmd:'):
         window = CMD_CURVE_S
+    elif cond.startswith('walk:'):
+        window = DURATION
     elif cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':
         window = RAW[cond][2]
     elif cond in DBX:

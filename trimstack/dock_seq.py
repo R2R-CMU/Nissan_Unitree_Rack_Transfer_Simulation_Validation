@@ -17,6 +17,7 @@ TURN_KP = 1.2       # P gain on the yaw error (rad/s per rad), clamped to [WZ_MI
 YAW_TOL = math.radians(1.5)
 GYRO_TOL = .10      # rad/s (matches the settle tolerance of the destination stance check)
 GYRO_GATE = False   # the hold no longer gates on the 3-axis gyro norm: gait sway keeps it above GYRO_TOL (see test_dock_seq)
+ABORT_YAW = math.radians(8.)   # walk abort: filtered heading beyond this stops the walk and re-turns
 GAIT_S = .67        # yaw filter window: one gait cycle at about 1.5 Hz (assumed; to be measured at wz = 0)
 HOLD_S = .5         # heading within tolerance and gyro quiet for this long before a walk
 SETTLE_S = .8       # zero command before each tag check
@@ -128,6 +129,10 @@ class DockSequencer:
             if est['ex'] <= BRAKE_LEAD_M:
                 self._go(t, 'settle', 'brake at ex %.0f mm' % (1e3 * est['ex']))
                 return (0., 0., 0.)
+            if abs(est['yaw']) > ABORT_YAW:
+                # heading has run away on the walk: stop and settle; settle's check decides (a lateral turn still aims at absolute headings)
+                self._go(t, 'settle', 'yaw abort %.1f deg' % math.degrees(est['yaw']))
+                return (0., 0., 0.)
             wz = 0.
             if abs(est['yaw']) > STEER_YAW:
                 wz = max(-STEER_MAX, min(STEER_MAX, -1.2 * est['yaw']))
@@ -150,7 +155,8 @@ class DockSequencer:
                 self.back_dist = min(.25, max(BACK_M, EX_TARGET - est['ex']))   # walk back to the aim point, not a fixed 80 mm
                 self._go(t, 'back', 'overshoot ex %.0f mm: back %.0f mm' % (1e3 * est['ex'], 1e3 * self.back_dist))
                 return (-VX, 0., 0.)
-            if EX_OK[1] < est['ex'] <= BRAKE_LEAD_M + .05 and abs(est['ey']) <= LAT_TRIG_M and self.pulses < PULSE_MAX:
+            if EX_OK[1] < est['ex'] <= BRAKE_LEAD_M + .05 and abs(est['ey']) <= LAT_TRIG_M and self.pulses < PULSE_MAX \
+                    and YAW_OK[0] <= est['yaw'] <= YAW_OK[1]:
                 # short of the band by less than a coast: one timed forward pulse, then settle and check again
                 self.pulses += 1
                 self.pulse_end = t + max(.05, (est['ex'] - EX_TARGET) / VX)
