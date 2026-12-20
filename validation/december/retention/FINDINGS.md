@@ -2781,3 +2781,25 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Bench, 20 draws at L1 with the dock offset (dz −6.5 mm, pitch +5°, roll −2.5°): 0/20 (0–16%) with the nominal base, and 0/20 with a perfectly measured base. Every plan fails. Reference, level: 18/20 (70–97%).
   - A flag-gated measured base (IMU roll and pitch, leg-encoder height, destination-fit yaw) is in place, with a leak test. Its height estimate disagrees with dock truth (+13 vs −6.5 mm), so it is not validated.
 - **Open question:** the dock-ready tilt was read while still walking, and the insert runs after a fresh stand. The settled loaded stand at the dock is now being measured. If it is within the planner band, a level gate before planning follows. If not, planner tilt support plus a stance correction is the next step.
+
+## 2026-12-20 16:04 — Part2/part3 end grasps do not hold off the shelf; settled stand is inside the planner band; SONIC stand drifts under loaded insert (development; gates pending)
+
+- **Off-support hold test, part2/part3 end grasps** (floating-hand bench: released hand model, real part meshes, mass and inertia, stick profile, no friction change; pre-registered, with A2 amended before the counted run; Wilson 95%):
+  - part1 control: 10/26 (22–57%).
+  - part2: 0/56 (0–6%) over 14 candidates. part3: 0/24 (0–14%) over 6 candidates. Trials within a candidate are correlated.
+  - Every failure is the part rotating in the hand about the grip, not sliding out.
+  - A first run was declared invalid: it failed its own positive control because of a wrong support rule and drift measured at the wrong point. It is kept in the record.
+  - **Part3:** at full squeeze, digit force rises from 12.5 to 31 N but rotation does not change (14.7° vs 15.6°). The limit is the pinch's resistance to turning, so this is a grasp-type limit, not a force limit. A grasp near the centre of mass or with palm support is required; generated candidates are being screened.
+  - **Part2:** one end grasp lifts the cantilever fully clear, but fails the 3° in-hand drift rule (3.7–7°) or the no-palm rule. A shelf-supported regrasp near the centre of mass is required.
+  - No payload, reach or aperture limit was found.
+  - Caveat: floating wrist, with no arm or balance dynamics.
+- **Settled loaded stand** (from existing stand-test truth records): pelvis z 784.0 mm, pitch −0.5 to −2.8° (mean about −1.9), roll 0 to 1.2°. That is inside the planner's pitch band (about −3° to +1°). The +3 to +7.5° dock-ready readings were taken mid-gait. The leg-encoder (feet-flat) height estimate is within 0.7 mm of truth on settled frames.
+- **Level gate and measured base** (flag-gated, default off, reviewed): the gate now waits on a SONIC stand that continues into the insert, seeded from the current IMU.
+- **Insert bench with the legs on the transfer's SONIC stand** (stage harness, not a transfer; smoke runs n=1 each; truth for evaluation only):
+  - Cold start from the hold posture: pitch rose 0.3 → 3.3° within 1 s.
+  - During the insert, the base drifted 251 mm in x, 209 mm in y and 16° in yaw, with pitch −7.9 to +5.9°. Not placed.
+  - With the level gate, the robot never settled into the band (pitch 5.1° at the 10 s timeout) and fell at 10.8 s.
+  - The IMU tracked truth within 0.4°, so the stand is the problem, not the sensing.
+  - No batch was run, because the drift confounds any tilt comparison.
+  - Next: a warm start from a recorded settled loaded stand, insert-window drift measured separately, and an arm with a static joint hold of the legs during the insert.
+- If the SONIC stand cannot hold station under loaded arm motion, that also bears on the loaded dock stall: low-speed tracking under load was 0.01–0.03 m/s against 0.12–0.135 commanded.
