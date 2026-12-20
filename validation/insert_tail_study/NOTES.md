@@ -1144,3 +1144,31 @@ Reading the table:
 5. 9236: the failure is in the leg-2 turn ('turn: settle timeout', base yaw -76 deg), before the destination approach, so STEER (which changes only the approach walk) cannot have caused it directly. A flags-off reference of seed 9236 (run bitref-s9236-r1, same code without the STEER flag) fails identically: same stop reason and the same base pose (x -308 mm, y +813 mm, yaw -75.9 deg). The turn failure is baseline for this seed and is not caused by STEER.
 
 Verdict (corrected 19 Dec): TRIM_DOCK_STEER, as built, produced no corridor pass on 9236-9245 and did not hold a stable heading offset, but these runs stalled in the creep zone (0.013-0.044 m/s realised), so STEER was UNTESTED under a walking approach, not shown ineffective. The 'unrealised sidestep from a payload offset' explanation is a hypothesis, not established. Next candidates, decided separately: the stall in the creep zone (cause open: contact, command handling, or state), and only then the budget. The lateral realisation problem is an observation under the stall, not a confirmed root cause.
+
+### Read-only checks on the dock-approach runs (19 Dec; no new sims; development; gate pending)
+
+1. Contact (evaluation truth, carry-window counters from audit.carry.faults, first_fault_tick; stall onset from truth base x speed < 0.03 m/s over 1 s, dest-relative):
+- 12 approach runs have zero carry-window contacts of any kind (9207, 9209, 9211, 9215, 9226, 9227, 9228, 9237, 9239, 9240, 9241, 9242). They stall anyway, at dest +1.6 to +3.2 s. Contact does not cause the stall in these runs.
+- part_rack = 0 in every run: the part never touched the destination rack.
+- 6 runs had the part on the floor (part_floor > 0, lost_part True, drift 650-1165 mm): 9229 (first contact dest +7.9 s, stall +3.1 s), 9230 (+7.5 s, stall +1.6 s), 9231 (-26.6 s, i.e. during the carry walk, before dest start; stall +3.9 s), 9232 (+16.1 s, stall +2.7 s), 9233 (+3.4 s, stall +3.9 s), 9238 (+2.4 s, stall +1.7 s). In each, the part-floor contact starts after the stall or before the approach, so the part dropped out of the hand; it did not pivot on the rack.
+- Robot-rack contacts (left arm and wrist links, with the source_cart body in the logged names; no destination rack body appears): 9229, 9230, 9231, 9234 (first at dest +8.5 s, stall +2.7 s). Not the held part, and after the stall in 9234.
+- So: the 'pivot on contact' hypothesis is not supported. The stall is present without any contact in 12 runs, and where the part was lost it was lost to the floor, not to the rack.
+- Body and geom names are only in the audit lists (left_arm_bodies, robot_part_other_bodies); the per-tick trace (TRIM_CARRY_TRACE) was not enabled in these runs, so per-geom timing is not available.
+
+2. Where the command dies (what is logged, and what is not):
+- Not logged per tick: navigation's output twist, locomotion's received command, the sub-stage of the dest approach. Only the dest rows (100 ms: mission stage, range, y, acquired, fit, yaw) and the retry log exist. The per-tick command is reconstructed from the logged range with the walk law (creep 0.20 m/s inside 0.25 m of the brake point, walk min(0.32, 0.15 + 0.45*(ex - 0.065)) outside it, zero inside the brake lead 0.06 m), so the reconstruction is of navigation output, not of what locomotion received.
+- Reconstructed split of the first 5.6 s of each approach (fraction of 100 ms rows, mean commanded vx, mean realised truth vx in m/s):
+  - 9207: walk 30% (cmd 0.31, real 0.14); creep 55% (0.20, 0.06); brake 14% (0, 0.23).
+  - 9226: walk 29% (0.30, 0.10); creep 21% (0.20, 0.14); brake 50% (0, 0.01).
+  - 9231: walk 52% (0.29, 0.06); creep 7% (0.20, 0.44); brake 41% (0, 0.07).
+  - 9240 (STEER): walk 31% (0.26, 0.03); creep 69% (0.20, 0.00).
+  - Across the 13 approach runs, brake/settle is 0-73% of the window and realised speed there is often still positive (coasting).
+- The range estimate matches truth to about 1 mm in every run. The brake-zone rows are real: the base is already at or past the goal line (truth remaining distance -49 mm in 9207, -93 mm in 9231, -4 mm in 9226, +26 mm in 9242). So the approach overshoots the stop x by 5-9 cm, and the overshoot is not correctable (no backward command in the walk law). This is a second cause of 'window not reached', separate from the stall.
+- Budget split: the commanded-motion share is the walk plus creep fraction (roughly 30-80% of rows); realised motion over those rows is 0.00-0.14 m/s. The budget is spent in creep at near-zero realised speed (9227, 9238, 9240: 73-75% creep, realised 0.00-0.07) and in brake/coast. Exact time 'held or zeroed' by locomotion is not available without the per-tick command log.
+
+3. Loaded transit speed (cross-aisle leg-2 walk, carry-walk start 19.52 s to dest start):
+- Realised truth base displacement 0.85-1.01 m over 23-30 s in every run: mean 0.031-0.039 m/s, peak 1-second speed 0.27-0.33 m/s. The walk moves in bursts (stop-go), not at a steady speed.
+- Commanded speed for leg 2 is not logged, so a commanded-vs-realised ratio cannot be given from these runs. The unloaded step table (0.20 commanded, 0.16 realised, quoted by the coordinator) was not found as a file in this repo, so no like-for-like comparison is made here.
+- Creep-zone realised speed in the approach (0.20 commanded) averaged about 0.02-0.14 m/s across runs, against 0.16 for unloaded; the loaded walk is slower than the step table, but the mixing of stall, coast and motion in these windows is not separated, so the ratio is not established.
+
+Corrections to the earlier notes: STEER and REAPPROACH were UNTESTED under a walking approach (they ran in the stall and overshoot regime). The 'unrealised sidestep from a payload offset' is a hypothesis, not established. The new finding (overshoot past the goal line) is a candidate cause that was not in the earlier sections.
