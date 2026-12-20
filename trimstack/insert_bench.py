@@ -17,6 +17,7 @@ from .job import ROOT
 from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .place_eval import score
+from .transfer_place import imu_roll_pitch
 
 HOLD_RUN = Path('/home/r2r/nissan-dec-runs/holdD-S15-0-native-standard')
 CANDIDATE_LIB = Path('/home/r2r/nissan-dev-MZ5plE5L/libraries/part1.json')
@@ -141,6 +142,7 @@ class Bench:
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
+        self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
         self.base_comp = None      # DEVELOPMENT (--base-comp): base_comp.BaseComp; needs the stand's sensors (see run)
         self.comp_applied = 0.     # the offset actually added to the targets this tick (ramped), for the shift record
         self.comp_on, self.comp_t0, self.comp_off_t = False, None, None
@@ -399,6 +401,13 @@ class Bench:
                 rec['drift'][-1]['origin_y'] = round(float(self.d.qpos[self.part_adr + 1]), 4)   # evaluator only
                 rec['drift'][-1]['yaw_deg'] = round(float(np.degrees(np.arctan2(self.d.qpos[self.part_adr + 4] * self.d.qpos[self.part_adr + 3] * 2, 1 - 2 * self.d.qpos[self.part_adr + 4] ** 2))), 2)
             self.comp_applied = 0.
+            if self.tilt_trace is not None and self.stand is not None and i_tick % 10 == 0:
+                q_imu = np.asarray(self.stand.imu, float)
+                roll_r, pitch_r = imu_roll_pitch(q_imu)
+                yaw_d = float(np.degrees(Rotation.from_quat([q_imu[1], q_imu[2], q_imu[3], q_imu[0]]).as_euler('ZYX')[0]))
+                ox, oy = _odo_xy(self.stand)
+                self.tilt_trace.append([round(float(self.d.time), 3), name, round(float(np.degrees(pitch_r)), 3),
+                                        round(float(np.degrees(roll_r)), 3), round(yaw_d, 3), round(float(ox), 4), round(float(oy), 4)])
             if self.base_comp is not None and self.stand is not None and (name in BASE_COMP_STAGES or self.comp_on):
                 # sensor-only base compensation: the hand keeps its plan-time world pose (base_comp.py). One continuous
                 # ramp across insert, lower and release (no reset per segment); after release it ramps out over the same time.
@@ -592,7 +601,7 @@ def _odo_xy(legs):
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                stand_fn=None, warm=None, base_comp=False):
+                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -601,8 +610,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth, base=exec_base)
     if base_comp:
-        from .base_comp import BaseComp
-        bench.base_comp = BaseComp(bench.m)     # DEVELOPMENT: needs a stand (sensor base); see run()
+        from .base_comp import BaseComp, WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD, POS_BOUND_M, ROT_BOUND_RAD
+        pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
+        bench.base_comp = BaseComp(bench.m, pos_bound=pb, rot_bound=rb)     # DEVELOPMENT: needs a stand (sensor base); see run()
+    if tilt_trace or base_comp:
+        bench.tilt_trace = []      # DEVELOPMENT: sensor-only pelvis attitude and leg odometry, every 0.1 s, all stages
     bench.warm = warm
     bench.stage_marks = []
     bench.hp_force = [] if trace_part else None
@@ -817,6 +829,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                                   after=getattr(bench, 'push_after', None))
         if push_rep['fail'] is None and not (res['push_replan']['plan'] or {}).get('gate', {}).get('approach_ok', True):
             res['push_replan']['fail'] = 'approach clearance gate'
+    if bench.tilt_trace is not None:
+        res['tilt_trace'] = bench.tilt_trace
     if bench.base_comp is not None:
         # the clipped corrections (bounded log) and the plan time, for the record
         res['base_comp'] = dict(log=bench.base_comp.log,
@@ -1034,6 +1048,8 @@ def main(argv=None):
     ap.add_argument('--waist-search', action='store_true', help='DEVELOPMENT: plan through the waist search (reach study)')
     ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
+    ap.add_argument('--base-comp-wide', action='store_true', help='DEVELOPMENT: base comp bounds 30 mm and 6 deg (for the arm-extension tilt)')
+    ap.add_argument('--tilt-trace', action='store_true', help='DEVELOPMENT: log IMU pitch/roll/yaw and odometry every 0.1 s (also on with --base-comp)')
     ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
                     help='DEVELOPMENT sonic_only: insert = bench insert hold posture; carry = recorded carry state (--state-record)')
     ap.add_argument('--state-record', default=None, help='DEVELOPMENT: loaded record folder for --arm carry (trajectory.npz)')
@@ -1202,7 +1218,8 @@ def main(argv=None):
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, base_comp=a.base_comp,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
-                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm)
+                   stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
+                      wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace)
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'

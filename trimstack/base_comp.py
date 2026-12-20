@@ -18,6 +18,9 @@ ENABLED = os.environ.get('TRIM_PLACE_BASE_COMP', '0') == '1'   # default off
 HAND_BODY = 'right_wrist_yaw_link'                              # the wrist frame the planned path is expressed in
 POS_BOUND_M = 0.015                                             # required correction above this is clipped and recorded
 ROT_BOUND_RAD = np.radians(2.0)
+# DEVELOPMENT (bench --base-comp-wide): bounds for the arm-extension tilt (about 5-7 deg of pelvis pitch)
+WIDE_POS_BOUND_M = 0.030
+WIDE_ROT_BOUND_RAD = np.radians(6.0)
 MAX_STEP_RAD = 0.02                                             # per IK iteration, per joint
 MAX_TOTAL_RAD = 0.15                                            # per joint, relative to the planned posture
 ITERS = 30
@@ -50,9 +53,10 @@ class BaseComp:
     """Per-run compensation state. Built once per bench; capture() at plan time; delta() every tick (recomputed every
     `every` ticks and held in between)."""
 
-    def __init__(self, m, every=20):
+    def __init__(self, m, every=20, pos_bound=POS_BOUND_M, rot_bound=ROT_BOUND_RAD):
         self.m = m
         self.every = int(every)
+        self.pos_bound, self.rot_bound = float(pos_bound), float(rot_bound)
         self.acts = correction_joints(m)
         self.qidx = np.array([m.jnt_qposadr[m.actuator_trnid[a, 0]] - 7 for a in self.acts], int)   # index into the 43 joint vector
         self.dadr = np.array([m.jnt_dofadr[m.actuator_trnid[a, 0]] for a in self.acts], int)
@@ -87,11 +91,11 @@ class BaseComp:
         e_pos = p_tgt - p_cur
         e_rot = _rotvec(R_tgt @ R_cur.T)
         req_pos, req_rot = float(np.linalg.norm(e_pos)), float(np.linalg.norm(e_rot))
-        clipped = req_pos > POS_BOUND_M or req_rot > ROT_BOUND_RAD
-        if req_pos > POS_BOUND_M:
-            e_pos = e_pos * (POS_BOUND_M / req_pos)
-        if req_rot > ROT_BOUND_RAD:
-            e_rot = e_rot * (ROT_BOUND_RAD / req_rot)
+        clipped = req_pos > self.pos_bound or req_rot > self.rot_bound
+        if req_pos > self.pos_bound:
+            e_pos = e_pos * (self.pos_bound / req_pos)
+        if req_rot > self.rot_bound:
+            e_rot = e_rot * (self.rot_bound / req_rot)
         # the IK target is the bounded error applied to the current pose
         p_goal = p_cur + e_pos
         R_goal = _rotmat(e_rot) @ R_cur
