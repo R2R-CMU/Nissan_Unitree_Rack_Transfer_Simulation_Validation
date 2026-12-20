@@ -1,0 +1,626 @@
+"""Shelf-supported regrasp sequence for long insert-slot trims (dev flag shelf_regrasp, default off). Simulation only.
+
+The policy-side state machine runs inside the sensor-only policy process:
+  stroke 1   library end grasp, shelf-supported pull STROKES[0] (existing Pick with insert_pull)
+  release    lower by the insert lift, open to the grasp's open posture, retract along -x, stow the arm
+  step back  SONIC stand, arms down, head-depth visual step back STEP_BACK_M (locomotion.LocoSkill)
+  stance     re-enter a static stance: base x from the rack-front range, heading from the gyro and the plane bias,
+             y from leg odometry, torso and arm to the dock observation posture
+  observe    new head RGB-D frame, pulled-part fit (vision_pulled) seeded from the release pose
+  stroke 2   library end grasp, pull STROKES[1]
+  release    as above, then observe again (no base move)
+  regrasp    near-CoM bank (ranked by the planner at the estimate), withdraw FINAL_PULL_M (long-pull branch)
+Inputs are the same as the docked controller (encoders, rates, pelvis IMU, head RGB-D on request) plus the
+public near-CoM candidate bank. No plant pose, contact or evaluator data is read. Truth is evaluator-only.
+"""
+from pathlib import Path
+
+import numpy as np
+import mujoco as mj
+
+from .grasps import rank
+from .motion import Pick, Unreachable, observe_qpos, part_tree, _sample_surface, _sample_box, _sample_sphere
+from .policy import Controller, settings_for, cad_path
+from .vision import make_spec
+from .vision_pulled import estimate_pulled
+
+STROKES = (0.20, 0.30)          # S07 sequence from the planner-only stance search (NOTES §11)
+STEP_BACK_M = 0.20
+FINAL_PULL_M = 0.365
+RETRACT_M = 0.10
+RAISE_M = (0.015, 0.02, 0.025, 0.03, 0.04)   # tried in order
+STAND_S = 1.0
+RANGE_FRAMES = 8      # head depth frames (100 ms apart) for the post-step-back range fit
+RANGE_HITS = 3        # fits needed; the median range and plane heading are used
+RANGE_TOL_M = .03     # stance shortfall accepted without another step back
+MAX_STEPS = 3         # step-back moves in all
+Y_GATE_M = .10       # an edge-based lateral position this far from odometry is not used
+RANGE_GATE_M = .20    # a fit this far from the odometry seed is rejected (leg odometry under-reads backward steps)
+ARM_RAMP_S = 1.0
+STANCE_S = 2.5
+PART_CLEAR_M = .01    # robot (not the right hand) to estimated part surface, along the whole planned path
+PART_TRIES = 6        # planner calls per plan (each drops the candidate that failed the part clearance)
+STANCE_SETTLE_S = 1.0
+STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
+
+
+def stow_qpos(q, left_arm=None):
+    """q (50) with the right arm at the SONIC HOME arm posture (the tracker's own default). The zero arm pose used
+    by the navigation ramp puts the fingertips at the rack front from the 0.35 m dock; HOME keeps them about
+    0.11 m behind it. The left arm goes to left_arm (the dock observation posture, 0.35 m behind the rack front)
+    when given, else keeps its posture: at HOME, or at the pick posture over the SONIC stance, its thumb meets
+    the left hip."""
+    from .unloaded import sonic
+    home = np.asarray(sonic.HOME, float)
+    out = np.asarray(q, float).copy()
+    out[36:43] = home[22:29]
+    if left_arm is not None:
+        out[22:29] = left_arm
+    return out
+
+
+class PartClearance:
+    """Robot surface samples (every collision geom of the robot except the right hand) against the part CAD at the
+    estimated pose. Encoders, the plan and the estimate only; no simulator state."""
+    def __init__(self, arm, visual):
+        m = arm.m
+        self.arm, self.visual = arm, visual
+        hand = {m.body(b).name for b in range(m.nbody) if m.body(b).name.startswith('right_hand')} | {'right_wrist_yaw_link'}
+        self.geoms = []
+        for g in range(m.ngeom):
+            b = m.geom_bodyid[g]
+            if m.body_rootid[b] != arm.pelvis or not (m.geom_contype[g] or m.geom_conaffinity[g]):
+                continue
+            if m.body(b).name in hand:
+                continue
+            kind, size = m.geom_type[g], m.geom_size[g].astype(float)
+            if kind == 7:
+                mid = m.geom_dataid[g]
+                va, vn, fa, fn = m.mesh_vertadr[mid], m.mesh_vertnum[mid], m.mesh_faceadr[mid], m.mesh_facenum[mid]
+                local = _sample_surface(m.mesh_vert[va:va + vn].astype(float), m.mesh_face[fa:fa + fn], 400, g)
+            elif kind == 6:
+                local = _sample_box(size, 400, g)
+            elif kind == 2:
+                local = _sample_sphere(size[0], 200)
+            elif kind in (3, 5):   # capsule or cylinder: lateral surface and the two ends
+                t = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+                z = np.linspace(-size[1], size[1], 12)
+                T_, Z_ = np.meshgrid(t, z)
+                local = np.c_[size[0] * np.cos(T_.ravel()), size[0] * np.sin(T_.ravel()), Z_.ravel()]
+                cap = _sample_sphere(size[0], 100)
+                local = np.vstack([local, cap + [0, 0, size[1]], cap - [0, 0, size[1]]]) if kind == 3 else local
+            else:
+                continue
+            self.geoms.append((g, local))
+        self.names = {g: m.body(m.geom_bodyid[g]).name for g, _ in self.geoms}
+
+    def _points(self, q):
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.arm.m, d)
+        return [(g, d.geom_xpos[g] + local @ d.geom_xmat[g].reshape(3, 3).T) for g, local in self.geoms]
+
+    def check(self, pick, T_world_part):
+        """None when every waypoint keeps PART_CLEAR_M, else the reason. The part is at the estimate up to the
+        grip check and moves with the hand (grasp hypothesis) from the lift on."""
+        arm = pick.arm
+        base = pick.initial_qpos[:7]
+        H_ph = np.linalg.inv(np.asarray(pick.candidate['T_part_hand'], float))
+        fixed = part_tree(T_world_part, self.visual)
+        attached = False
+        for name, _, angles, _ in pick.path:
+            attached = attached or name == 'lift'
+            for a in angles[::2] if len(angles) > 2 else angles:
+                q = np.empty(50)
+                q[:7] = base
+                q[7:][arm.order] = a
+                if attached:
+                    arm.d.qpos[:] = q
+                    mj.mj_kinematics(arm.m, arm.d)
+                    H = np.eye(4)
+                    H[:3, :3] = arm.d.xmat[arm.hand].reshape(3, 3)
+                    H[:3, 3] = arm.d.xpos[arm.hand]
+                    tree = part_tree(H @ H_ph, self.visual)
+                else:
+                    tree = fixed
+                for g, pts in self._points(q):
+                    dist, _ = tree.query(pts)
+                    if dist.min() < PART_CLEAR_M:
+                        return 'part clearance %.1f mm: %s in %s' % (1000 * dist.min(), self.names[g], name)
+        return None
+
+
+class ShelfRegrasp(Controller):
+    def __init__(self, root, order, lib, settings, loco_weights, bank, **kw):
+        settings = dict(settings or settings_for({}), insert_pull=STROKES[0])
+        super().__init__(root, order, lib, settings, **kw)
+        self.weights = Path(loco_weights)
+        if not self.weights.is_dir():
+            raise ValueError('shelf_regrasp needs the SONIC weights directory')
+        for c in bank:
+            if not {'id', 'T_part_hand', 'open', 'close', 'validated'} <= set(c) or not ('quality' in c or 'sort_score' in c):
+                raise ValueError('regrasp bank candidate lacks public grasp keys')
+        self.bank = dict(count=len(bank), part_id=lib['part_id'], candidates=list(bank))
+        self.state = 'stroke 1'
+        self.script = None
+        self.skill = None
+        self.loco_plan = []
+        self.loco_act = None
+        self.gyro_buf, self.accel_buf = [], []
+        self.ms = 0
+        self.prior = None
+        self.want_depth = False
+        self.log = []
+        self.fail = ''
+        self.part_mass = None
+        self.clearance = None
+
+    # ---- helpers ----------------------------------------------------------
+    def _q(self, joints):
+        q = self.nom.copy()
+        q[3:7] = self.imu
+        q[7:] = joints
+        return q
+
+    def _record(self, **kw):
+        self.log.append(dict(t=round(self.t, 3), state=self.state, **kw))
+        self.info['shelf'] = self.log
+
+    def _executor(self, q, segments):
+        ex = Pick(self.root, self.slot, None, [], start=q)
+        ex.path = list(segments)
+        ex.index, ex.t = 0, 0.
+        ex.target, ex.ff = segments[0][2][0], segments[0][3][0]
+        return ex
+
+    def _hand(self, arm, q):
+        arm.d.qpos[:] = q
+        mj.mj_kinematics(arm.m, arm.d)
+        return arm.d.xpos[arm.hand].copy(), arm.d.xmat[arm.hand].reshape(3, 3).copy()
+
+    # ---- release ------------------------------------------------------------
+    def _begin_release(self, joints):
+        pick = self.pick
+        arm = pick.arm
+        c = pick.candidate
+        q = self._q(joints)
+        p, R = self._hand(arm, q)
+        # Prior for the re-estimate: the grasp hypothesis at the wrist pose from encoders, lowered by the lift.
+        lift = float(arm.ctx['lift_m']) if arm.ctx else .004
+        H = np.eye(4)
+        H[:3, :3], H[:3, 3] = R, p
+        self.prior = H @ np.linalg.inv(np.asarray(c['T_part_hand'], float))
+        self.prior[2, 3] -= lift
+        self.part_mass = float(arm.ctx['part']['mass_kg']) if arm.ctx else 0.
+        try:
+            segs = []
+            track = []
+            qq = q.copy()
+            for u in np.linspace(0, 1, 8):
+                qq = arm.solve(qq, p - [0., 0., lift * u], R)
+                track.append(qq.copy())
+            com = (self.prior @ np.r_[np.asarray(arm.ctx['part']['com_m'], float), 1.])[:3] if arm.ctx else p
+            masses = np.linspace(.45 * self.part_mass, 0., len(track))
+            points = [com + [0., 0., lift * (1. - u)] for u in np.linspace(0, 1, len(track))]
+            segs.append(('release lower', .5, *arm.bank(track, masses, points)))
+            opened = arm.fingers_q(c['open'])
+            hands = []
+            for u in np.linspace(0, 1, 10):
+                h = track[-1].copy()
+                h[-7:] = track[-1][-7:] + u * (opened - track[-1][-7:])
+                hands.append(h)
+            segs.append(('release open', .6, *arm.bank(hands)))
+            back, back_m, raise_m = self._retract(arm, hands[-1], p - [0., 0., lift], R)
+            segs.append(('release retract', 1.4, *arm.bank(back)))
+            stow = back[-1].copy()
+            stow[36:43] = stow_qpos(back[-1])[36:43]
+            path = np.linspace(back[-1], stow, 30)
+            segs.append(('stow arm', 1.8, *arm.bank(path)))
+            if self.state == 'release 2':
+                # Back to the observation torso for the regrasp image (the pick ends with the waist upright).
+                look = stow.copy()
+                look[19:22] = self._observe_torso()
+                segs.append(('observe torso', 1.2, *arm.bank(np.linspace(stow, look, 20))))
+            self.script = self._executor(q, segs)
+        except Unreachable as exc:
+            self._stop('release blocked: ' + str(exc))
+            return
+        self._record(event='release start', prior_xyz=self.prior[:3, 3].round(4).tolist(), retract_back_m=back_m, retract_raise_m=raise_m)
+
+    @staticmethod
+    def _retract(arm, q, p0, R):
+        """Open hand away from the part: raise, then back along -x, with the grasp orientation. The first
+        feasible pair in a fixed order is used (the wrist can sit near a stop after a long pull)."""
+        why = 'no retract'
+        for back_m in (RETRACT_M, .06):
+            for raise_m in RAISE_M:
+                offs = [[0., 0., raise_m * u] for u in np.linspace(0, 1, 6)]
+                offs += [[-back_m * u, 0., raise_m] for u in np.linspace(0, 1, 21)[1:]]
+                qq, track = q.copy(), []
+                try:
+                    for o in offs:
+                        qq = arm.solve(qq, p0 + o, R)
+                        track.append(qq.copy())
+                except Unreachable as exc:
+                    why = str(exc)
+                    continue
+                if np.max(np.abs(np.diff(track, axis=0))) > .28:
+                    why = 'discontinuous retract'
+                    continue
+                return track, back_m, raise_m
+        raise Unreachable(why)
+
+    # ---- locomotion -----------------------------------------------------------
+    def _begin_loco(self, joints):
+        from .locomotion import LocoSkill
+        from .unloaded import sonic, _joint_set
+        skill = LocoSkill(self.root, self.weights)
+        skill.quat = self.imu.copy()
+        skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
+        skill.yaw_u = skill.heading
+        skill.p = np.array(self.nom[:2], float)
+        skill.last_range = float(-self.nom[0])
+        skill.last_bias = 0.
+        skill.last_joints = np.asarray(joints, float).copy()
+        self.skill = skill
+        self.qa, self.va, self.limits = _joint_set(skill.m)
+        # Arm actuators in skill.arm_idx order, as indices into the 43 encoder angles, and their stow targets.
+        self.arm_adr = skill.m.jnt_qposadr[skill.m.actuator_trnid[skill.arm_idx, 0]] - 7
+        # Hold the arms where they are (hold_arms() indexes encoder-order angles by actuator id).
+        skill.job.targetq[skill.arm_idx] = np.asarray(joints, float)[self.arm_adr]
+        goal = stow_qpos(self._q(joints), observe_qpos(self.root, self.slot)[22:29])
+        hands = np.array(['right_hand_' in skill.m.actuator(i).name for i in skill.arm_idx])
+        self.arm_goal = np.where(hands, 0., goal[self.arm_adr + 7])
+        self.cd = mj.MjData(skill.m)
+        self.loco_plan = ['stand', 'arms', 'step back', 'range']
+        self.target_range = float(-self.nom[0]) + STEP_BACK_M   # the planner's stance: dock range plus STEP_BACK_M
+        self.step_request, self.steps = STEP_BACK_M, 0
+        self.range_seed = float(skill.last_range)
+        self.range_hits, self.range_frames = [], 0
+        self.loco_act = None
+        self.gyro_buf, self.accel_buf = [], []
+        self.want_depth = True
+        self._record(event='step back start', range_seed_m=skill.last_range)
+
+    def _loco_step(self, obs):
+        skill = self.skill
+        if self.ms % 20 == 0 and self.gyro_buf:
+            depth = obs.depth if obs.rgb is None else None
+            *_, fallen = skill.block(obs.joints, obs.rates, np.asarray(self.gyro_buf), np.asarray(self.accel_buf),
+                                     round(obs.t, 6), depth=depth)
+            if fallen:
+                self._stop('fall (sensor tilt)')
+                return np.zeros(43)
+            if depth is not None and self.loco_act is not None and self.loco_act[0] == 'range':
+                self._range_frame(obs.joints, depth)
+            self._loco_advance(obs)
+        self.cd.qpos[7:] = obs.joints
+        self.cd.qvel[6:] = obs.rates
+        tau = skill.job.kp * (skill.job.targetq - self.cd.qpos[self.qa]) - skill.job.kd * self.cd.qvel[self.va]
+        return np.clip(tau, self.limits[:, 0], self.limits[:, 1])
+
+    def _loco_advance(self, obs):
+        skill = self.skill
+        if self.loco_act is not None:
+            kind, t0, q0 = self.loco_act
+            if kind == 'stand':
+                if self.t - t0 < STAND_S:
+                    return
+            elif kind == 'arms':
+                # Right arm to the stow posture, right hand open to zero, left arm to its observation posture (stow_qpos).
+                frac = float(np.clip((self.t - t0) / ARM_RAMP_S, 0., 1.))
+                skill.job.targetq[skill.arm_idx] = q0 * (1. - frac) + self.arm_goal * frac
+                if frac < 1.:
+                    return
+            elif kind == 'step back':
+                if skill.mode not in ('done', 'failed'):
+                    return
+                res = skill.result
+                self._record(event='step back end', **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in res.items()})
+                if not res['ok'] and res['reason'] != 'settle timeout':
+                    self._stop('step back: ' + res['reason'])
+                    return
+                # A settle timeout after the move is accepted: SONIC keeps creeping while standing in this posture,
+                # and the encoder PD stance that follows plants the feet. The range fit below gives the stance.
+                # Leg odometry seeds the range gate only; x is re-anchored on the rack front below.
+                self.range_seed = float(skill.last_range) + max(0., -float(res['forward_m']))
+            elif kind == 'range':
+                if len(self.range_hits) < RANGE_HITS and self.range_frames < RANGE_FRAMES:
+                    return
+                if len(self.range_hits) < RANGE_HITS:
+                    self._record(event='rack range', ok=False, frames=self.range_frames, hits=len(self.range_hits))
+                    self._stop('rack front not found after the step back')
+                    return
+                hits = np.asarray(self.range_hits[-RANGE_HITS:])
+                r = np.median(hits, axis=0)
+                skill.last_range, skill.last_bias = float(r[0]), float(r[1])
+                self._reanchor(skill, 0, -float(r[0]))
+                # y from the lateral edge of the same fit (the rack's +y end post), when it is that post and agrees
+                # with odometry within Y_GATE_M; otherwise leg odometry.
+                odo_y, post = float(skill.p[1]), self._post_y()
+                y_vis = None if post is None else post - float(r[2])
+                use = (y_vis is not None and abs(y_vis - odo_y) < Y_GATE_M and np.ptp(hits[:, 2]) < .01)
+                if use:
+                    self._reanchor(skill, 1, y_vis)
+                self._record(event='rack range', ok=True, frames=self.range_frames, hits=len(self.range_hits),
+                             range_seed_m=round(self.range_seed, 4), rack_range_m=round(float(r[0]), 4),
+                             plane_bias_rad=round(float(r[1]), 5), odometry_y_m=round(odo_y, 4),
+                             edge_y_m=None if y_vis is None else round(y_vis, 4), y_source='rack edge' if use else 'odometry',
+                             target_range_m=round(self.target_range, 4), steps=self.steps)
+                # The stance is taken after re-centring the pelvis over the feet: compare that range with the target.
+                qm = self._measured_pose(obs.joints, r[0], skill.p[1], r[1])
+                centred = -float(self._feet_mid(qm)[0] + self._dock_offset()[0])
+                self.log[-1]['centred_range_m'] = round(centred, 4)
+                short = self.target_range - centred
+                if short > RANGE_TOL_M and self.steps < MAX_STEPS:
+                    # Closed loop on the measured range: step back again for the shortfall (odometry stop).
+                    self.step_request = short
+                    self.range_hits, self.range_frames = [], 0
+                    self.loco_plan = ['step back', 'range']
+                else:
+                    self.want_depth = False
+                    self._begin_stance(obs.joints)
+                    return
+            self.loco_act = None
+        if not self.loco_plan:
+            return
+        kind = self.loco_plan.pop(0)
+        if kind == 'step back':
+            # Odometry step back at BACK_SPEED (0.20 m/s, the lowest characterised backward command that moves).
+            # The visual step back is not used here: from the 0.35 m dock the SONIC stance sees too little rack front.
+            skill.step_back(self.step_request)
+            self.steps += 1
+        self.loco_act = (kind, self.t, np.asarray(obs.joints, float)[self.arm_adr])
+
+    @staticmethod
+    def _reanchor(skill, axis, value):
+        """Set odometry axis to value. The stance-foot anchor moves with it: LocoSkill recomputes p from the
+        anchor at every block, so writing p alone is undone on the next block."""
+        delta = np.zeros(2)
+        delta[axis] = float(value) - float(skill.p[axis])
+        skill.p = skill.p + delta
+        if skill.anchor is not None:
+            skill.anchor = skill.anchor + delta
+
+    def _range_frame(self, joints, depth):
+        """One head-depth rack-front fit after the step back (same fit and view model as the visual step back)."""
+        from .unloaded_dock import rack_front
+        skill = self.skill
+        self.range_frames += 1
+        skill.vd.qpos[:] = 0.
+        skill.vd.qpos[2] = skill.height
+        skill.vd.qpos[3:7] = skill.quat
+        skill.vd.qpos[7:] = joints
+        hit = rack_front(skill.m, skill.vd, depth, self.range_seed, 0., noise_spec=skill.noise_spec)
+        if hit is not None and abs(hit[0] - self.range_seed) < RANGE_GATE_M:
+            self.range_hits.append((float(hit[0]), float(hit[1]), float(hit[2])))
+
+    def _post_y(self):
+        """Design +y outer face of the source rack front posts (static geometry in the policy's model), or None when
+        the dock is not beyond that end: rack_front's lateral edge is then not this post."""
+        arm = self.hold.arm
+        arm.d.qpos[:] = self.nom
+        mj.mj_kinematics(arm.m, arm.d)
+        faces = [arm.d.geom_xpos[g, 1] + (np.abs(arm.d.geom_xmat[g].reshape(3, 3)) @ arm.m.geom_size[g])[1]
+                 for g in range(arm.m.ngeom) if (arm.m.geom(g).name or '').startswith('source_post')]
+        if not faces or observe_qpos(self.root, self.slot)[1] <= max(faces):
+            return None
+        return float(max(faces))
+
+    def _observe_torso(self):
+        """Waist yaw, roll, pitch for the pulled-part images: the dock observation torso with the lean limited."""
+        w = observe_qpos(self.root, self.slot)[19:22].copy()
+        w[2] = max(w[2], STANCE_WAIST_PITCH)
+        return w
+
+    def _feet_mid(self, q):
+        """Mean ankle xy of q on the policy's kinematic model."""
+        arm = self.hold.arm
+        arm.d.qpos[:] = q
+        mj.mj_kinematics(arm.m, arm.d)
+        return arm.d.xpos[arm.feet, :2].mean(axis=0)
+
+    def _dock_offset(self):
+        """Pelvis xy minus mean ankle xy at the nominal dock observation stance (feet square under the pelvis)."""
+        q = observe_qpos(self.root, self.slot)
+        return q[:2] - self._feet_mid(q)
+
+    def _measured_pose(self, joints, range_m, y, bias):
+        q = self.nom.copy()
+        q[:2] = [-float(range_m), float(y)]
+        dq = np.array([np.cos(bias / 2), 0., 0., np.sin(bias / 2)])
+        quat = np.empty(4)
+        mj.mju_mulQuat(quat, dq, self.imu)
+        q[3:7] = quat / np.linalg.norm(quat)
+        q[7:] = joints
+        arm = self.hold.arm
+        arm.d.qpos[:] = q
+        mj.mj_kinematics(arm.m, arm.d)
+        soles = np.isin(arm.m.geom_bodyid, arm.feet) & (arm.m.geom_type == mj.mjtGeom.mjGEOM_SPHERE)
+        q[2] -= np.min(arm.d.geom_xpos[soles, 2] - arm.m.geom_size[soles, 0])
+        return q
+
+    # ---- stance re-entry ---------------------------------------------------
+    def _begin_stance(self, joints):
+        skill = self.skill
+        arm = self.hold.arm
+        from .approach_align import _plan
+        q = self._measured_pose(joints, skill.last_range, skill.p[1], skill.last_bias)
+        self.imu = q[3:7].copy()
+        # SONIC ends with the feet staggered (up to about 0.1 m) and the pelvis off their centre. Re-centre the
+        # pelvis over the mean ankle position with the dock offset, feet planted (leg IK, as the aligned approach),
+        # then take the observation torso (lean limited, see STANCE_WAIST_PITCH).
+        centre = self._feet_mid(q) + self._dock_offset()
+        why = 'no stance'
+        for fraction in (1., .75, .5):
+            for z in (.779, .772, .764):
+                goal = q.copy()
+                goal[:2] = q[:2] + fraction * (centre - q[:2])
+                goal[2] = min(q[2], z)
+                goal[19:] = observe_qpos(self.root, self.slot)[19:]
+                goal[19:22] = self._observe_torso()
+                goal[-7:] = q[-7:]
+                try:
+                    path = _plan(arm, q, goal)
+                    ramp = arm.bank(path)
+                    self.script = self._executor(q, [('stance transition', STANCE_S, *ramp),
+                                                     ('stance settle', STANCE_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
+                except Unreachable as exc:
+                    why = str(exc)
+                    continue
+                self.nom = path[-1].copy()
+                self.skill = None
+                self.state = 'stance'
+                self._record(event='stance estimate', base_xy=q[:2].round(4).tolist(), base_z=round(float(q[2]), 4),
+                             centred_xy=self.nom[:2].round(4).tolist(), centred_z=round(float(self.nom[2]), 4),
+                             centre_fraction=fraction)
+                return
+        self._stop('stance transition blocked: ' + why)
+
+    # ---- observe and plan ---------------------------------------------------
+    def _observe_pulled(self, obs):
+        q = self._q(obs.joints)
+        spec = make_spec(self.root, self.slot, q, obs.t, obs.frame_s)
+        res = estimate_pulled(obs.rgb, obs.depth, spec, self.prior)
+        rec = {k: res.get(k) for k in ('ok', 'reason', 'points', 'median_mm', 'inlier_fraction', 'prior_shift_mm',
+                                       'prior_rot_deg', 'elapsed_ms')}
+        if not res['ok']:
+            self._record(event='pulled estimate', **rec)
+            self._stop('pulled-part estimate refused: ' + res['reason'])
+            return
+        T = np.linalg.inv(np.asarray(spec['T_camera_rack'])) @ np.asarray(res['T_camera_part'])
+        self._record(event='pulled estimate', T_world_part=T.round(5).tolist(), frame_s=obs.frame_s, **rec)
+        if self.state == 'observe 2':
+            options = rank(self.lib, T, limit=max(8, len(self.lib['candidates'])))
+            kw, nxt = dict(insert_pull_m=STROKES[1]), 'stroke 2'
+        else:
+            options = rank(self.bank, T, limit=max(8, len(self.bank['candidates'])))
+            kw, nxt = dict(pull_m=FINAL_PULL_M), 'regrasp'
+        # The planner's collision model has no part body. Each planned path is also checked against the CAD at the
+        # estimated pose (attached to the hand from the lift on); a candidate that passes the planner but not this
+        # check is dropped and the planner runs again on the remaining ranked options.
+        if self.clearance is None:
+            self.clearance = PartClearance(self.hold.arm, cad_path(self.root, self.slot))
+        rejected = []
+        try:
+            for _ in range(PART_TRIES):
+                self.pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear,
+                                 keep_left_arm=True, **kw)
+                rejected += self.pick.rejected
+                c = self.pick.candidate
+                if c is None:
+                    break
+                why = self.clearance.check(self.pick, T)
+                if why is None:
+                    break
+                rejected.append({'id': c['id'], 'reason': why})
+                # Drop this candidate and every one the planner already refused, so each re-plan is new work.
+                gone = {c['id']} | {r.get('id') for r in self.pick.rejected}
+                options = [o for o in options if o['id'] not in gone]
+                self.pick = None
+                if not options:
+                    break
+        except (Unreachable, ValueError, KeyError) as exc:
+            self.pick = None
+            rejected.append({'id': None, 'reason': 'planning error: ' + str(exc)})
+        self.info['rejected'] = rejected
+        if self.pick is None or self.pick.candidate is None:
+            self._record(event='plan', ok=False, rejected=[(r.get('id'), r['reason'][:70]) for r in rejected][:10])
+            err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
+            self._stop(f'{nxt}: ' + (err or 'no feasible grasp with robot-part clearance'))
+            return
+        self.info['candidate'] = self.pick.candidate['id']
+        self._record(event='plan', ok=True, candidate=self.pick.candidate['id'],
+                     part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
+        self.state = nxt
+
+    def _stop(self, reason):
+        self.fail = reason
+        self.info['reason'] = reason
+        self._record(event='stop', reason=reason)
+        self.state = 'stopped'
+
+    # ---- tick ---------------------------------------------------------------
+    def tick(self, obs):
+        if self.state == 'stroke 1':
+            cmd, phase, effort, reason, packet = super().tick(obs)
+            if self.pick is None or not self.pick.done:
+                return cmd, phase, effort, reason, packet
+            if self.pick.reason != 'visual lift confirmation required':
+                self._stop('stroke 1: ' + self.pick.reason)
+                return cmd, phase, effort, self.fail, self.info
+            self.state = 'release 1'
+            self._record(event='stroke end', candidate=self.pick.candidate['id'])
+            self._begin_release(obs.joints)
+            return cmd, self.state, effort, self.fail, self.info
+        if obs.t < self.t or obs.t - self.t > .01:
+            raise ValueError('Invalid observation or sensor clock')
+        if obs.t > self.t:
+            mj.mju_quatIntegrate(self.imu, obs.gyro, obs.t - self.t)
+        self.t = obs.t
+        self.ms = int(round(obs.t * 1000))
+        self.gyro_buf = (self.gyro_buf + [np.asarray(obs.gyro, float)])[-20:]
+        self.accel_buf = (self.accel_buf + [np.asarray(obs.accel, float)])[-20:]
+        if self.state == 'stopped':
+            # The engine stops at the first non-empty reason; this branch only keeps the hold stable.
+            ex = self.script or self.pick or self.hold
+            return ex.step(obs.joints, obs.rates, self.imu, .001, obs.tactile), 'stopped', 0., self.fail, self.info
+        if self.state.startswith('release'):
+            cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            phase = self.state + ' | ' + self.script.phase
+            if not self.script.done:
+                return cmd, phase, 0., '', None
+            if self.script.index < len(self.script.path):
+                self._stop('release interrupted: ' + self.script.reason)
+                return cmd, phase, 0., self.fail, self.info
+            if self.state == 'release 1':
+                self.state = 'step back'
+                self._begin_loco(obs.joints)
+                return cmd, phase, 0., self.fail, dict(self.info, want_depth=True)
+            self.state = 'observe 3'
+            self._record(event='recapture request')
+            return cmd, phase, 0., '', dict(self.info, recapture_request=True)
+        if self.state == 'step back':
+            cmd = self._loco_step(obs)
+            if self.state == 'step back':
+                return cmd, 'step back | SONIC ' + (self.loco_act[0] if self.loco_act else 'idle'), 0., '', None
+            if self.state == 'stopped':
+                return cmd, 'step back', 0., self.fail, dict(self.info, want_depth=False)
+            return cmd, 'stance transition', 0., '', dict(self.info, want_depth=False)
+        if self.state == 'stance':
+            cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            if not self.script.done:
+                return cmd, 'stance transition', 0., '', None
+            if self.script.index < len(self.script.path):
+                self._stop('stance interrupted: ' + self.script.reason)
+                return cmd, 'stance transition', 0., self.fail, self.info
+            self.state = 'observe 2'
+            self._record(event='recapture request')
+            return cmd, 'stance transition', 0., '', dict(self.info, recapture_request=True)
+        if self.state in ('observe 2', 'observe 3'):
+            cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            if obs.rgb is not None and obs.depth is not None:
+                self._observe_pulled(obs)
+                return cmd, 'register pulled part', 0., self.fail, self.info
+            return cmd, 'wait for head image', 0., '', None
+        if self.state in ('stroke 2', 'regrasp'):
+            if self.state == 'regrasp' and self.pick.done and obs.rgb is not None and obs.depth is not None:
+                # Terminal frame from the engine after the hold: the same bounded exit check as the docked policy.
+                self.verify_exit(obs)
+                return np.zeros(43), 'Check extraction', float(self.pick.grip_effort), self.info['reason'], self.info
+            cmd = self.pick.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            effort = float(self.pick.grip_effort)
+            if not self.pick.done:
+                return cmd, self.pick.phase, effort, '', None
+            if self.state == 'regrasp':
+                self._record(event='regrasp end', reason=self.pick.reason)
+                self.info['reason'] = self.pick.reason
+                return cmd, self.pick.phase, effort, self.pick.reason, self.info
+            if self.pick.reason != 'visual lift confirmation required':
+                self._stop('stroke 2: ' + self.pick.reason)
+                return cmd, self.pick.phase, effort, self.fail, self.info
+            self._record(event='stroke end', candidate=self.pick.candidate['id'])
+            self.state = 'release 2'
+            self._begin_release(obs.joints)
+            return cmd, self.state, effort, self.fail, self.info
+        raise RuntimeError('unknown state ' + self.state)

@@ -1,0 +1,165 @@
+"""Dev flag shelf_regrasp (default off): shelf-supported stroke, release, SONIC step back and regrasp.
+Run: python -m unittest trimstack.test_shelf_regrasp"""
+import inspect
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from . import engine, policy, shelf_regrasp as S
+from .job import ROOT
+from .motion import observe_qpos
+from .unloaded import sonic
+from .vision_pulled import estimate_pulled
+
+
+class TestDefaultOff(unittest.TestCase):
+    def test_run_policy_and_mission_default_none(self):
+        for fn in (policy.run_policy, policy.Mission.__init__):
+            self.assertIsNone(inspect.signature(fn).parameters['shelf'].default)
+
+    def test_mission_without_flag_builds_docked_controller(self):
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        m = policy.Mission(ROOT, order, lib)
+        self.assertIs(type(m.pick), policy.Controller)
+
+    def test_mission_refuses_walk_with_flag(self):
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        with self.assertRaises(ValueError):
+            policy.Mission(ROOT, order, lib, weights='w', shelf=dict(weights='w', bank=[]))
+
+    def test_settings_unchanged(self):
+        self.assertEqual(set(policy.settings_for({})), {'relook', 'relook_max', 'index_clear'})
+        self.assertNotIn('shelf_regrasp', policy.settings_for({'shelf_regrasp': True}))
+
+    def test_driver_refuses_flag(self):
+        src = (Path(__file__).resolve().parents[1] / 'validation/december/heldout611/driver.py').read_text()
+        self.assertIn("need('shelf_regrasp' not in cfg", src)
+
+    def test_engine_tick_budget_and_guard_are_flag_gated(self):
+        src = inspect.getsource(engine.simulate)
+        self.assertIn("70000 if shelf else 22500", src)
+        self.assertIn("shelf=bool(config.get('shelf_regrasp',False))", src)
+        self.assertIn("raise ValueError('shelf_regrasp is docked", src)
+
+
+class TestSequenceConstants(unittest.TestCase):
+    def test_s07_sequence(self):
+        self.assertEqual(S.STROKES, (0.20, 0.30))
+        self.assertAlmostEqual(S.STEP_BACK_M, .20)
+        self.assertAlmostEqual(S.FINAL_PULL_M, .365)
+        # Stroke 2 must stay on the short (no-turn) withdraw; the final pull takes the long-pull branch.
+        self.assertLessEqual(S.STROKES[1], .30)
+        self.assertGreater(S.FINAL_PULL_M, .30)
+
+    def test_stow_is_sonic_home_right_arm_only(self):
+        q = observe_qpos(ROOT, 'S07')
+        out = S.stow_qpos(q)
+        home = np.asarray(sonic.HOME)
+        np.testing.assert_allclose(out[36:43], home[22:29])
+        np.testing.assert_allclose(out[:36], q[:36])     # left arm keeps its posture
+        np.testing.assert_allclose(out[43:], q[43:])
+        left = np.full(7, .1)
+        np.testing.assert_allclose(S.stow_qpos(q, left)[22:29], left)
+
+
+class TestPartClearance(unittest.TestCase):
+    """Robot links (not the right hand) against the estimated CAD along a planned path."""
+
+    @classmethod
+    def setUpClass(cls):
+        from types import SimpleNamespace
+        from .motion import Pick
+        from .policy import cad_path
+        q = observe_qpos(ROOT, 'S07')
+        cls.hold = Pick(ROOT, 'S07', None, [], start=q)
+        cls.pc = S.PartClearance(cls.hold.arm, cad_path(ROOT, 'S07'))
+        cls.q = q
+        cls.fake = SimpleNamespace(arm=cls.hold.arm, initial_qpos=q, candidate={'T_part_hand': np.eye(4).tolist()},
+                                   path=cls.hold.path)
+
+    def test_right_hand_excluded_and_robot_geoms_sampled(self):
+        names = set(self.pc.names.values())
+        self.assertTrue(names)
+        self.assertFalse(any(n.startswith('right_hand') or n == 'right_wrist_yaw_link' for n in names))
+        self.assertIn('torso_link', names)
+
+    def test_far_part_passes_and_part_on_torso_fails(self):
+        arm = self.hold.arm
+        far = np.eye(4)
+        far[:3, 3] = [2., 0., 1.]
+        self.assertIsNone(self.pc.check(self.fake, far))
+        arm.d.qpos[:] = self.q
+        import mujoco as mj
+        mj.mj_kinematics(arm.m, arm.d)
+        on = np.eye(4)
+        on[:3, 3] = arm.d.xpos[arm.m.body('torso_link').id]
+        why = self.pc.check(self.fake, on)
+        self.assertIsNotNone(why)
+        self.assertIn('part clearance', why)
+
+
+class TestReanchor(unittest.TestCase):
+    def test_anchor_moves_with_the_correction(self):
+        from types import SimpleNamespace
+        sk = SimpleNamespace(p=np.array([-.45, 1.20]), anchor=np.array([-.40, 1.10]))
+        S.ShelfRegrasp._reanchor(sk, 0, -.47)
+        S.ShelfRegrasp._reanchor(sk, 1, 1.17)
+        np.testing.assert_allclose(sk.p, [-.47, 1.17])
+        np.testing.assert_allclose(sk.anchor, [-.42, 1.07])   # p = anchor - foot stays consistent
+        sk = SimpleNamespace(p=np.array([0., 0.]), anchor=None)
+        S.ShelfRegrasp._reanchor(sk, 0, .1)
+        np.testing.assert_allclose(sk.p, [.1, 0.])
+
+
+class TestShelfSummary(unittest.TestCase):
+    """Evaluator-only stage table: estimate error is computed against the capture snapshot with the same frame time."""
+
+    def snap(self, k, tag, x, **kw):
+        return dict(k=k, t=k / 1000, tag=tag, base_xyz=[x, 1.18, .78], base_yaw_deg=0., part_xyz=[.2, .95, 1.14],
+                    part_R=np.eye(3).tolist(), part_tilt_deg=2., part_rear_m=.6, part_on_rack=True,
+                    robot_on_part=False, **kw)
+
+    def test_errors_and_step_back(self):
+        T = np.eye(4)
+        T[:3, 3] = [.203, .95, 1.14]
+        truth = [self.snap(100, 'phase', -.35, phase='release 1 | stow arm'),
+                 self.snap(200, 'phase', -.35, phase='release 1 | hold'),
+                 self.snap(300, 'phase', -.35, phase='step back | SONIC idle'),
+                 self.snap(400, 'phase', -.56, phase='stance transition'),
+                 self.snap(500, 'capture', -.56, frame_s=.5)]
+        log = [dict(event='stance estimate', base_xy=[-.55, 1.18], base_z=.78),
+               dict(event='pulled estimate', ok=True, reason='registered', frame_s=.5, T_world_part=T.tolist(),
+                    median_mm=.5, points=900)]
+        with tempfile.TemporaryDirectory() as d:
+            out = engine.shelf_summary(Path(d), truth, dict(shelf=log))
+            saved = json.loads((Path(d) / 'shelf_stages.json').read_text())
+        self.assertEqual(len(saved['truth']), 5)
+        self.assertAlmostEqual(out['estimates'][0]['err_mm'], 3.0, places=2)
+        self.assertAlmostEqual(out['estimates'][0]['err_deg'], 0., places=3)
+        self.assertAlmostEqual(out['step_back']['realised_back_m'], .21, places=4)
+        self.assertAlmostEqual(out['step_back']['base_est_err_x_m'], .01, places=4)
+        self.assertTrue(out['release_1']['on_rack'])
+        self.assertEqual(out['step_back']['moves'], 0)
+        self.assertNotIn('forward_m', out['step_back'])   # policy odometry never overwrites truth keys
+
+
+class TestPulledEstimatorGates(unittest.TestCase):
+    def spec(self, now, frame):
+        return dict(now_s=now, frame_s=frame)
+
+    def test_refuses_stale_frame_and_missing_depth(self):
+        prior = np.eye(4)
+        self.assertEqual(estimate_pulled(None, np.zeros((4, 4)), self.spec(1., .7), prior)['reason'], 'stale frame')
+        r = estimate_pulled(None, None, self.spec(1., .95), prior)
+        self.assertFalse(r['ok'])
+        self.assertEqual(r['reason'], 'depth required')
+        self.assertIsNone(r['T_camera_part'])
+
+
+if __name__ == '__main__':
+    unittest.main()

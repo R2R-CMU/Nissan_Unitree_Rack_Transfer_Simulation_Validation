@@ -242,10 +242,18 @@ class Controller:
 
 class Mission:
     """The estimated pose and the current encoder stance cross the walk-to-pick boundary."""
-    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
+    def __init__(self,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,shelf=None):
         self.last_tick=self.last_image=None
-        self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         self.approach=None
+        if shelf is not None:
+            # Dev flag shelf_regrasp (default off): docked only, SONIC weights for the step back and the public
+            # near-CoM bank. Never combined with the walk approach.
+            if weights:raise ValueError('shelf_regrasp is a docked sequence')
+            from .shelf_regrasp import ShelfRegrasp
+            self.pick=ShelfRegrasp(root,order,lib,settings,Path(shelf['weights']),shelf['bank'],turn=turn,force=force,cam=cam,
+                                   calibration=calibration,issue=issue,selection=selection)
+            return
+        self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         if weights:
             from .approach_align import AlignedApproach as Approach
             self.approach=Approach(root,order['source'],Path(weights))
@@ -269,9 +277,9 @@ class Mission:
             return cmd,phase,effort,reason,({'dock':data} if data else None)
         return self.pick.tick(obs)
 
-def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
+def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None,shelf=None):
     try:
-        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection)
+        worker=Mission(root,order,lib,weights,settings,turn,force,cam,calibration,issue,selection,shelf)
         pipe.send('ready')
         while True:
             data=pipe.recv()

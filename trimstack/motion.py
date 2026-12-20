@@ -678,7 +678,7 @@ class _Arm:
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
-                 insert_pull_m=None):
+                 insert_pull_m=None, keep_left_arm=False):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -746,6 +746,11 @@ class Pick:
                     try:
                         ready = self.initial_qpos.copy()
                         ready[21:24] = dock_qpos(root,slot)[21:24]
+                        if keep_left_arm:
+                            # Dev flag shelf_regrasp only (default False): the left shoulder keeps the start posture.
+                            # After a SONIC step back the stance legs differ from the dock legs and the dock left
+                            # shoulder puts the left thumb on the left hip.
+                            ready[22:24] = self.initial_qpos[22:24]
                         if full:
                             ready[19:22] = [.85,.25,.46] if crouched else [.85,.30,.40]
                         elif arm.sling and ready[21] > .04:

@@ -274,3 +274,72 @@ Shorter options:
 - The probes did not try the moves themselves: only the stances before and after each move.
 
 **Disclosed and not counted:** two workspace probes (random orientations at 2415's position; the S28 crouch posture), and the exact-landing checks stored in `stance_results.json` under `exact_checks` (part2 S01 0.46 → 0.565; part3 0 → 0.265 and 0.085 → 0.35). In the stroke lists, some pre-pulls (0.36 m at part2) appear in both the main and the far-pull run, which were merged.
+
+## 12. Part2 S07 shelf-supported regrasp in the full robot sim (dev flag `shelf_regrasp`; development; gate pending)
+
+Flag `shelf_regrasp` is off by default. With the flag, `engine.py --shelf-regrasp <bank.json>` copies the near-CoM bank into the run folder. The policy process receives the SONIC weights path and the bank, stripped to the public keys. The held-out driver refuses the flag. Code: `trimstack/shelf_regrasp.py` and `trimstack/vision_pulled.py`; tests in `trimstack/test_shelf_regrasp.py`.
+
+**Sequence** (the S07 sequence from §11; every stage uses sensor inputs only):
+1. Stroke 1: library end grasp, shelf-supported pull of 0.20 m (the existing `insert_pull` route).
+2. Release:
+   - lower the hand by the lift and open it to the grasp's open posture;
+   - raise 15–40 mm, then retract 0.10 m (the first feasible pair in a fixed order);
+   - stow the right arm at the SONIC HOME arm posture.
+3. Step back with SONIC, odometry-stopped at 0.20 m/s. The policy then measures the rack front from head depth: range, plane heading, and y from the rack's end-post edge (used only when it agrees with odometry within 0.10 m). It steps again for any shortfall over 0.03 m, at most 3 moves.
+4. Stance:
+   - re-centre the pelvis over the feet with the leg IK of the aligned approach (feet planted);
+   - waist lean limited to −0.20 rad.
+5. Pulled-part estimate: head RGB-D CAD registration seeded from the release pose. Gates: at least 150 points, median ≤ 2.5 mm, inliers ≥ 0.55.
+6. Stroke 2: library end grasp, pull 0.30 m.
+7. Release again, return the torso to the observation pose, and estimate again.
+8. Regrasp: near-CoM bank (ranked, not forced), explicit `pull_m` 0.365 (long-pull branch).
+   - Robot–part clearance is now checked in the policy for stroke 2 and for the regrasp. Every robot collision geometry except the right hand must stay ≥ 10 mm from the estimated CAD along the whole planned path, with the part attached to the hand from the lift on.
+   - A candidate that fails the check is dropped, and the planner runs again on the remaining ranked candidates.
+
+**Smoke, 1 lane, S07, dev seed 420, stick, full stock.** One seed, n = 1.
+
+| stage | result (truth used only to evaluate) |
+|---|---|
+| stroke 1 | 0.208 m |
+| release 1 | part stays on the shelf: tilt 1.99°, no robot–part contact after the stow |
+| step back | 1 move, 0.130 m realised (odometry reported 0.100); 5.9° yaw drift |
+| range and y fit | pelvis x error −1.1 mm; y from the post edge, error 0.3 mm |
+| re-centred stance | estimate error 1.4 mm in x, 1.5 mm in y; truth x −0.524 m, yaw 5.8° |
+| estimate 1 (part at 0.20 m) | 2.6 mm / 0.08° |
+| stroke 2 | rear face 0.606 → 0.296 m; total pull 0.519 m |
+| release 2 | part stays on the shelf: tilt 6.13°, drop 12.4 mm (bench prediction at 0.50 m: 5.82° / 14 mm) |
+| estimate 2 (part at 0.50 m, tipped) | 2.4 mm / 0.03° |
+| regrasp | **refused by the policy**: all 4 variants of 114009 pass the planner but bring the right shoulder-pitch link within 8.7 mm of the part |
+| final withdraw | not run |
+| part out and held | **no** (`clear_and_held` false; part on the shelf at 0.52 m) |
+
+Over the whole run there was no robot–rack contact and no left-arm contact. Neighbour drift was 0.10 mm, with no solver warnings; 37.8 s simulated. The table is the final-code run, after the review fixes. The run just before the fixes (same seed) gave the same outcome and stop: 8.2 mm clearance, estimates 2.5 and 2.6 mm.
+
+**The regrasp is blocked by the robot's own shoulder.** At 0.50 m the free end of the part reaches about 0.65 m in front of the rack, beside the robot's right shoulder. Withdrawing a 0.94 m part straight back with the hand near its CoM sweeps that end along the right shoulder and upper arm.
+- In the same run without the clearance check (420l), the regrasp planned 114009-c42. The right shoulder-pitch and shoulder-roll links then touched the part during the close, and the grasp failed ("no opposed finger load").
+- An offline sweep of stances around the reached one (dx 0 / −0.05 m, dy −0.06 to +0.15 m, yaw ±10°, the recorded estimate) found no stance that keeps 10 mm:
+  - the best paths come within 4–9.6 mm, in withdraw or orient torso;
+  - other stances go into the part (up to −28 mm in withdraw);
+  - from dy +0.10 m the wrist IK fails.
+
+This is a geometric conflict of this withdraw path at this margin, not a physical-limit verdict. Untested alternatives:
+- a withdraw that moves the part's free end away from the body (a diagonal −x/−y path, or an early roll);
+- a regrasp at a smaller pull, so less of the part is beside the robot;
+- a grasp nearer the part's far end.
+
+**What it took to get this far.** These are the dynamic failures found and fixed on seed 420, kept in the dev store:
+1. Retract IK at the wrist stop after the 0.2 m pull. Fixed by raising before backing off.
+2. The stow sent the right hand into the part, and the SONIC zero-arm ramp put the right hand on the row-2 and row-3 shelves, a divider and the S13 sling (offline, the zero left-arm pose also reaches the rack front). Fixed by a HOME stow for the right arm, and by moving the left arm to its observation posture: at HOME the left thumb meets the hip.
+3. The visual step back never moved: from the 0.35 m dock the SONIC stance sees too little rack front, and `rack_front` returns wrong planes there. Replaced by an odometry step back followed by a range fit.
+4. Realised step-back distance is erratic for the same 0.20 m odometry request on the same seed after different upper-body changes: 0.33, 0.19, 0.19 and 0.13 m (pelvis truth). Leg odometry under-reads backward steps. Hence the closed loop on the measured range.
+5. A 3.8 cm y error from odometry made the part fit fail. Fixed by taking y from the rack end post.
+6. The dock left-shoulder posture put the left thumb on the left hip in the stepped-back stance. Fixed by the Pick option `keep_left_arm` (flag path only).
+7. SONIC ends with the feet staggered by about 9 cm and the rear heel raised. Without re-centring, the full −0.46 rad lean made the robot rock back 11 cm during the torso move. With the lean limited to −0.20 rad, it tipped forward 9 cm during the reach instead (pelvis truth). Fixed by re-centring the pelvis over the feet and limiting the lean.
+
+The S01 sequence and the 5-seed S07 run were not started: the brief made them conditional on a complete smoke. S01 also needs more work first. It is a row-1 slot, and there `Pick` resets the base and legs to the dock pose, so a stepped-back plan would be made from the wrong base. The engine therefore refuses the flag on slots that are not insert mode or are in row 1.
+
+Not supported: sensor replay of `shelf_regrasp` runs (step-back depth frames are not saved, and replay refuses the flag). The flag is also refused together with `--turn`, `--force-candidate`, `--insert-pull`, in-hand frames or walking.
+
+## 13. Part3 is parked
+
+Part3 needs a crouch and torso posture search before any further dynamic work. With the S25 crouch, all 25 generated off-support candidates are unreachable (the wrist must be about 0.60 m high). With the deeper S28 crouch, 1 candidate is reachable at 1 of 36 stances (§11).

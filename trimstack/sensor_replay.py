@@ -93,6 +93,7 @@ def replay_design(folder,design):
     from .sensor_contract import public_job
     meta=json.loads((folder/'order.json').read_text())
     config=meta['config']
+    require(not config.get('shelf_regrasp'),'Replay does not support the shelf_regrasp dev flag')
     source=config['source']
     from . import policy as _policy
     # A recorded run without the 'relook' key was made with re-look off, whatever the replayer's env says.

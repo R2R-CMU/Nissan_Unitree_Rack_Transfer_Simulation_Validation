@@ -129,6 +129,54 @@ def wrist_result(folder,hold_records,hold_truth,hold_issued):
                                    gate_mm=5.,gate_deg=3.,summary=summary,frames=rows))
     return summary
 
+def shelf_summary(folder,truth,info):
+    """Evaluator-only stage table for the shelf_regrasp dev flag: truth snapshots at each phase change and image
+    capture, and the policy's pulled-part and base estimates against truth at the same instant."""
+    log=info.get('shelf',[]) if isinstance(info,dict) else []
+    save(folder/'shelf_stages.json',dict(truth=truth,policy=log))
+    caps={round(r['frame_s'],6):r for r in truth if r['tag']=='capture'}
+    first=lambda pred:next((r for r in truth if pred(r)),None)
+    out=dict(events=[e.get('event') for e in log],stop=next((e['reason'] for e in log if e.get('event')=='stop'),None))
+    est=[]
+    for e in log:
+        if e.get('event')!='pulled estimate':continue
+        row=dict(ok=e.get('ok'),reason=e.get('reason'),median_mm=e.get('median_mm'),points=e.get('points'))
+        r=caps.get(round(e.get('frame_s',-1.),6))
+        if e.get('ok') and r is not None:
+            T=np.asarray(e['T_world_part']);R=np.asarray(r['part_R'])
+            row.update(err_mm=round(float(np.linalg.norm(T[:3,3]-np.asarray(r['part_xyz']))*1000),2),
+                       err_deg=round(float(np.degrees(np.linalg.norm(Rotation.from_matrix(T[:3,:3].T@R).as_rotvec()))),3))
+        if r is not None:row.update(truth_tilt_deg=r['part_tilt_deg'],truth_rear_m=r['part_rear_m'],truth_on_rack=r['part_on_rack'])
+        est.append(row)
+    out['estimates']=est
+    # Release: part state when the stow starts (hand open and retracted) and when the arm has stowed.
+    for n in (1,2):
+        a=first(lambda r,n=n:r['tag']=='phase' and r.get('phase')==f'release {n} | stow arm')
+        b=first(lambda r,n=n:r['tag']=='phase' and r.get('phase')!=f'release {n} | stow arm' and a is not None and r['k']>a['k'])
+        if a is not None:
+            out[f'release_{n}']=dict(tilt_deg_at_stow=a['part_tilt_deg'],z_m_at_stow=a['part_xyz'][2],rear_m=a['part_rear_m'],
+                                     on_rack=a['part_on_rack'],robot_on_part=a['robot_on_part'],
+                                     **({} if b is None else dict(tilt_deg_after=b['part_tilt_deg'],z_m_after=b['part_xyz'][2],
+                                                                    on_rack_after=b['part_on_rack'],robot_on_part_after=b['robot_on_part'])))
+    a=first(lambda r:r['tag']=='phase' and str(r.get('phase','')).startswith('step back'))
+    b=first(lambda r:r['tag']=='phase' and r.get('phase')=='stance transition')
+    if a is not None and b is not None:
+        sb=next((e for e in log if e.get('event')=='stance estimate'),None)
+        out['step_back']=dict(realised_back_m=round(a['base_xyz'][0]-b['base_xyz'][0],4),
+                              lateral_m=round(b['base_xyz'][1]-a['base_xyz'][1],4),yaw_change_deg=round(b['base_yaw_deg']-a['base_yaw_deg'],3),
+                              **({} if sb is None else dict(base_est_err_x_m=round(sb['base_xy'][0]-b['base_xyz'][0],4),
+                                                            base_est_err_y_m=round(sb['base_xy'][1]-b['base_xyz'][1],4))))
+        out['step_back']['policy_moves']=[{k:v for k,v in e.items() if k not in ('state','event')}
+                                          for e in log if e.get('event')=='step back end']
+        out['step_back']['moves']=len(out['step_back']['policy_moves'])
+        cap=first(lambda r:r['tag']=='capture' and r['k']>b['k'])
+        if sb is not None and 'centred_xy' in sb and cap is not None:
+            # The policy's stance (pelvis re-centred over the feet) against truth at the first pulled-part image.
+            out['step_back'].update(stance_est_err_x_m=round(sb['centred_xy'][0]-cap['base_xyz'][0],4),
+                                    stance_est_err_y_m=round(sb['centred_xy'][1]-cap['base_xyz'][1],4),
+                                    stance_truth_x_m=cap['base_xyz'][0],stance_truth_yaw_deg=cap['base_yaw_deg'])
+    return out
+
 def check_forced_candidate(config,live,store):
     """Dev-only forcing of one library candidate (Amendment 3). Refused on the live path, the archive store,
     and any config that does not carry the declared diagnostic marker. Default is off."""
@@ -170,6 +218,22 @@ def simulate(folder,config,live=False):
         if cal['record']['wrist_approach_sha']!=sha(vroot/'approach.xml'):raise ValueError('Calibration is for another wrist model')
         calibration=dict(X=cal['X'],cov=cal['cov'])  # the policy receives the estimator inputs only
     weights=os.environ['TRIM_MODELS'] if walk else None
+    # Dev flag shelf_regrasp (default off): docked shelf-supported stroke, release, SONIC step back and regrasp.
+    # The policy receives the SONIC weights path and the public near-CoM bank copied into the run folder.
+    shelf=bool(config.get('shelf_regrasp',False))
+    if shelf and (walk or wrist or in_hand_hold or not config['depth'] or config.get('insert_pull') is not None
+                  or config.get('turn') or config.get('force_candidate')):
+        raise ValueError('shelf_regrasp is docked, depth on, without in-hand frames, insert_pull, turn or forcing')
+    if shelf and (db.slots[slot]['mode']!='insert' or db.slots[slot]['row']<2):
+        # The sequence constants come from the S07 planner search; row-1 picks re-plan from the dock base.
+        raise ValueError('shelf_regrasp needs an insert-mode slot above row 1')
+    shelf_job=None
+    if shelf:
+        bank=read(folder/'regrasp_bank.json')
+        if bank.get('part_id',pid)!=pid:raise ValueError('Regrasp bank is for another part')
+        keys=('id T_part_hand open close approach_m quality validated '
+              'closure_allowance_rad sampled_rack_lower_mm sort_score bench_full cluster').split()
+        shelf_job=dict(weights=os.environ['TRIM_MODELS'],bank=[{k:c[k] for k in keys if k in c} for c in bank['candidates']])
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
@@ -232,7 +296,7 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(vroot,design.name)
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration,wrist,selection,shelf_job))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     stage='';effort=0;reason='';start=time.monotonic()
@@ -249,6 +313,17 @@ def simulate(folder,config,live=False):
     if in_hand_hold and not walk:(folder/'hold').mkdir()
     walking=walk
     observe_at=None if walk else 650
+    shelf_depth=False;shelf_truth=[]  # shelf_regrasp only: head depth every 100 ms on request; evaluator snapshots
+    def shelf_snapshot(k,tag,**kw):
+        # Evaluator only. Never sent to the policy.
+        R=d.xmat[body].reshape(3,3)
+        yaw=float(np.degrees(np.arctan2(2*(d.qpos[3]*d.qpos[6]+d.qpos[4]*d.qpos[5]),1-2*(d.qpos[5]**2+d.qpos[6]**2))))
+        g=d.contact.geom
+        shelf_truth.append(dict(k=k,t=round(float(d.time),4),tag=tag,base_xyz=d.qpos[:3].round(5).tolist(),base_yaw_deg=round(yaw,3),
+            part_xyz=d.xpos[body].round(5).tolist(),part_R=R.round(6).tolist(),part_tilt_deg=round(float(np.degrees(np.arccos(np.clip(R[2,2],-1,1)))),3),
+            part_rear_m=round(float((bounds@R[0]).max()+d.xpos[body,0]),4),
+            part_on_rack=bool((obj[g[:,0]]&fixture[g[:,1]]|obj[g[:,1]]&fixture[g[:,0]]).any()),
+            robot_on_part=bool((obj[g[:,0]]&robot[g[:,1]]|obj[g[:,1]]&robot[g[:,0]]).any()),**kw))
     recapture_at=None
     # Evaluator only: robot-to-fixture contact during the whole walk, before dock-ready too.
     walk_steps=0;walk_names=set();walk_first=None
@@ -273,7 +348,7 @@ def simulate(folder,config,live=False):
         assert reply()=='ready'
         with mj.Renderer(m,height=540,width=960,max_geom=max(5200,m.ngeom+250)) as renderer:
             start=time.monotonic()
-            for k in range(34000 if walk else 22500):
+            for k in range(34000 if walk else 70000 if shelf else 22500):
                 if not k%25:
                     status=(folder/'command').read_text().strip() if (folder/'command').exists() else 'run'
                     if status=='pause':
@@ -285,19 +360,22 @@ def simulate(folder,config,live=False):
                 if k%40==0:
                     frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
                 rgb=depth=frame_s=None
-                if walking and k%100==0:
+                if (walking or shelf_depth) and k%100==0:
                     mj.mj_forward(m,d)
                     rgb,depth,frame_s=capture(renderer,d)
                     if seed:
                         depth+=rng.normal(0,.0006,depth.shape)
                         depth[rng.random(depth.shape)<.05]=0.
-                    np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
+                    if walking:np.savez(folder/'docking'/f'{k:05d}.npz',depth=depth)
                     rgb=None
                 if k==recapture_at:
                     event('Register second head image')
                     rgb,depth,frame_s=capture(renderer,d)
                     if not config['depth']:depth=None
                     np.savez_compressed(folder/f'recapture-{k:05d}.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
+                    if shelf:
+                        shelf_snapshot(k,'capture',frame_s=frame_s)
+                        recapture_at=None
                     if settings['relook']:
                         # Evaluator-only record of the simulator state at the capture tick. Never sent to the policy.
                         np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
@@ -332,6 +410,8 @@ def simulate(folder,config,live=False):
                 if packet is not None and packet.get('recapture_request') and recapture_at is None:
                     recapture_at=k+1
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,'recapture_request']),file=log)
+                if shelf and packet is not None and 'want_depth' in packet:
+                    shelf_depth=bool(packet['want_depth'])
                 if packet is not None and 'dock' in packet:
                     s.update(packet)
                     with (folder/'navigation.jsonl').open('a') as log:print(json.dumps([k,packet]),file=log)
@@ -352,7 +432,9 @@ def simulate(folder,config,live=False):
                 elif packet is not None:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
-                if stage!=phase:event(phase)
+                if stage!=phase:
+                    if shelf:shelf_snapshot(k,'phase',phase=phase)
+                    event(phase)
                 if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output')
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
@@ -495,6 +577,7 @@ def simulate(folder,config,live=False):
             median_accepted_err_deg=float(np.median([h['err_deg'] for h in acc])) if acc else None)
     if info.get('estimated_pose') is not None:
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
+    if shelf:outcome['shelf_regrasp']=shelf_summary(folder,shelf_truth,info)
     save(folder/'audit.json',outcome)
     s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
     save(folder/'state.json',s)
@@ -506,7 +589,8 @@ def run(folder,config,live=False):
     # Always record the effective policy settings, so a replay never depends on the replayer's env.
     config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
     config=dict(config,revision=revision(),**settings_for(config),
-                source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
+                source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')},
+                **({'regrasp_bank_sha':sha(folder/'regrasp_bank.json')} if config.get('shelf_regrasp') else {}))
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:
@@ -534,6 +618,7 @@ if __name__=='__main__':
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
+    p.add_argument('--shelf-regrasp',default=None,help='dev only: shelf-supported stroke, release, step back and regrasp; value is the near-CoM bank json (off by default)')
     p.add_argument('--insert-pull',type=float,default=None,help='dev only: shelf-supported pull (m, 0.05-0.30) on insert-mode slots (off by default)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
@@ -547,7 +632,11 @@ if __name__=='__main__':
     if a.inhand_wrist:
         # The per-shift calibration is copied into the run folder before the run, so replay reads the same input.
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
+    if a.shelf_regrasp:
+        # The bank is copied into the run folder before the run (its hash goes into config.json). Sensor replay
+        # does not support this flag.
+        save(folder/'regrasp_bank.json',read(a.shelf_regrasp))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {})),a.live)

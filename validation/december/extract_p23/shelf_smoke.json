@@ -1,0 +1,293 @@
+{
+ "label": "development; gate pending. Part2 S07 shelf_regrasp smoke (final code, after review fixes), dev seed 420, stick, full stock, n=1. Truth used for evaluation only.",
+ "audit": {
+  "stop": "regrasp: no feasible grasp with robot-part clearance",
+  "fixture_hits": [],
+  "right_only_clean": true,
+  "left_contact_steps": 0,
+  "final_pull_mm": 518.65,
+  "final_rear_mm": 295.56,
+  "clear_and_held": false,
+  "neighbor_drift_mm": 0.1,
+  "supported_by_rack": true,
+  "sim_seconds": 37.793,
+  "solver_warnings": 0,
+  "pose_error_mm": 1.034
+ },
+ "stages": {
+  "stop": "regrasp: no feasible grasp with robot-part clearance",
+  "estimates": [
+   {
+    "ok": true,
+    "reason": "registered",
+    "median_mm": 0.635,
+    "points": 9123,
+    "err_mm": 2.63,
+    "err_deg": 0.084,
+    "truth_tilt_deg": 1.992,
+    "truth_rear_m": 0.6061,
+    "truth_on_rack": true
+   },
+   {
+    "ok": true,
+    "reason": "registered",
+    "median_mm": 0.672,
+    "points": 22515,
+    "err_mm": 2.43,
+    "err_deg": 0.029,
+    "truth_tilt_deg": 6.128,
+    "truth_rear_m": 0.2956,
+    "truth_on_rack": true
+   }
+  ],
+  "release_1": {
+   "tilt_deg_at_stow": 1.992,
+   "z_m_at_stow": 1.13935,
+   "rear_m": 0.6061,
+   "on_rack": true,
+   "robot_on_part": false,
+   "tilt_deg_after": 1.992,
+   "z_m_after": 1.13935,
+   "on_rack_after": true,
+   "robot_on_part_after": false
+  },
+  "release_2": {
+   "tilt_deg_at_stow": 6.127,
+   "z_m_at_stow": 1.12697,
+   "rear_m": 0.2956,
+   "on_rack": true,
+   "robot_on_part": false,
+   "tilt_deg_after": 6.128,
+   "z_m_after": 1.12697,
+   "on_rack_after": true,
+   "robot_on_part_after": false
+  },
+  "step_back": {
+   "realised_back_m": 0.1302,
+   "lateral_m": -0.0146,
+   "yaw_change_deg": 5.869,
+   "base_est_err_x_m": -0.0011,
+   "base_est_err_y_m": 0.0003,
+   "policy_moves": [
+    {
+     "t": 18.96,
+     "kind": "step_back",
+     "ok": true,
+     "reason": "settled",
+     "forward_m": -0.1001,
+     "lateral_m": 0.0353,
+     "yaw_rad": 0.0252,
+     "duration_s": 4.22
+    }
+   ],
+   "moves": 1,
+   "stance_est_err_x_m": 0.0014,
+   "stance_est_err_y_m": 0.0015,
+   "stance_truth_x_m": -0.5239,
+   "stance_truth_yaw_deg": 5.796
+  }
+ },
+ "policy_log": [
+  {
+   "t": 8.434,
+   "state": "release 1",
+   "event": "stroke end",
+   "candidate": "part2-37-4782-c80"
+  },
+  {
+   "t": 8.434,
+   "state": "release 1",
+   "event": "release start",
+   "retract_back_m": 0.1,
+   "retract_raise_m": 0.015
+  },
+  {
+   "t": 12.736,
+   "state": "step back",
+   "event": "step back start",
+   "range_seed_m": 0.347
+  },
+  {
+   "t": 18.96,
+   "state": "step back",
+   "event": "step back end",
+   "kind": "step_back",
+   "ok": true,
+   "reason": "settled",
+   "forward_m": -0.1001,
+   "lateral_m": 0.0353,
+   "yaw_rad": 0.0252,
+   "duration_s": 4.22
+  },
+  {
+   "t": 19.2,
+   "state": "step back",
+   "event": "rack range",
+   "ok": true,
+   "frames": 3,
+   "hits": 3,
+   "range_seed_m": 0.4471,
+   "rack_range_m": 0.4754,
+   "plane_bias_rad": 0.0001,
+   "odometry_y_m": 1.1994,
+   "edge_y_m": 1.1662,
+   "y_source": "rack edge",
+   "target_range_m": 0.547,
+   "steps": 1,
+   "centred_range_m": 0.5225
+  },
+  {
+   "t": 19.2,
+   "state": "stance",
+   "event": "stance estimate",
+   "base_xy": [
+    -0.4754,
+    1.1662
+   ],
+   "base_z": 0.7857,
+   "centred_xy": [
+    -0.5225,
+    1.1679
+   ],
+   "centred_z": 0.779,
+   "centre_fraction": 1.0
+  },
+  {
+   "t": 22.701,
+   "state": "observe 2",
+   "event": "recapture request"
+  },
+  {
+   "t": 22.702,
+   "state": "observe 2",
+   "event": "pulled estimate",
+   "frame_s": 22.702,
+   "ok": true,
+   "reason": "registered",
+   "points": 9123,
+   "median_mm": 0.635,
+   "inlier_fraction": 1.0,
+   "prior_shift_mm": 20.77,
+   "prior_rot_deg": 2.164,
+   "elapsed_ms": 477.272
+  },
+  {
+   "t": 22.702,
+   "state": "observe 2",
+   "event": "plan",
+   "ok": true,
+   "candidate": "part2-83-99741-c80",
+   "part_clearance_rejects": []
+  },
+  {
+   "t": 32.288,
+   "state": "stroke 2",
+   "event": "stroke end",
+   "candidate": "part2-83-99741-c80"
+  },
+  {
+   "t": 32.288,
+   "state": "release 2",
+   "event": "release start",
+   "retract_back_m": 0.1,
+   "retract_raise_m": 0.015
+  },
+  {
+   "t": 37.791,
+   "state": "observe 3",
+   "event": "recapture request"
+  },
+  {
+   "t": 37.792,
+   "state": "observe 3",
+   "event": "pulled estimate",
+   "frame_s": 37.792,
+   "ok": true,
+   "reason": "registered",
+   "points": 22515,
+   "median_mm": 0.672,
+   "inlier_fraction": 1.0,
+   "prior_shift_mm": 22.87,
+   "prior_rot_deg": 5.664,
+   "elapsed_ms": 780.029
+  },
+  {
+   "t": 37.792,
+   "state": "observe 3",
+   "event": "plan",
+   "ok": false,
+   "rejected": [
+    [
+     "part2-123-114009-c42",
+     "part clearance 8.7 mm: right_shoulder_pitch_link in orient torso"
+    ],
+    [
+     "part2-123-114009-c80",
+     "part clearance 8.7 mm: right_shoulder_pitch_link in orient torso"
+    ],
+    [
+     "part2-123-114009-c120",
+     "part clearance 8.7 mm: right_shoulder_pitch_link in orient torso"
+    ],
+    [
+     "part2-123-114009",
+     "part clearance 8.7 mm: right_shoulder_pitch_link in orient torso"
+    ]
+   ]
+  },
+  {
+   "t": 37.792,
+   "state": "observe 3",
+   "event": "stop",
+   "reason": "regrasp: no feasible grasp with robot-part clearance"
+  }
+ ],
+ "offline_regrasp_clearance_sweep": {
+  "note": "Policy-side check on the recorded estimate at the reached stance, offsets applied to the estimated base; margin 10 mm; entries: dx dy yaw (last candidate tried, reason) candidates tried",
+  "rows": [
+   "0.0 -0.06 -10.0 ('4009', 'part clearance 9.3 mm: right_shoulder_pitch_link in align') 4",
+   "0.0 -0.06 0.0 ('4009', 'part clearance 9.0 mm: right_shoulder_pitch_link in orient t') 4",
+   "0.0 -0.06 10.0 ('4009', 'part clearance -7.1 mm: right_shoulder_pitch_link in settle') 4",
+   "0.0 -0.03 -10.0 ('4009', 'part clearance 4.7 mm: right_shoulder_pitch_link in withdraw') 4",
+   "0.0 -0.03 0.0 ('4009', 'part clearance 7.5 mm: right_shoulder_pitch_link in orient t') 4",
+   "0.0 -0.03 10.0 ('4009', 'part clearance -16.0 mm: right_shoulder_pitch_link in orient') 4",
+   "0.0 0.1 -10.0 ('none', ['wrist IK']) 1",
+   "0.0 0.1 0.0 ('none', ['wrist IK']) 1",
+   "0.0 0.1 10.0 ('none', ['wrist IK']) 1",
+   "0.0 0.15 -10.0 ('none', ['wrist IK']) 1",
+   "0.0 0.15 0.0 ('none', ['wrist IK']) 1",
+   "0.0 0.15 10.0 ('none', ['wrist IK']) 1",
+   "-0.05 -0.06 -10.0 ('4009', 'part clearance 4.2 mm: right_shoulder_pitch_link in withdraw') 4",
+   "-0.05 -0.06 0.0 ('4009', 'part clearance 5.8 mm: right_shoulder_pitch_link in withdraw') 4",
+   "-0.05 -0.06 10.0 ('4009', 'part clearance 9.1 mm: right_shoulder_roll_link in guarded a') 4",
+   "-0.05 -0.03 -10.0 ('4009', 'part clearance 9.6 mm: right_shoulder_pitch_link in withdraw') 4",
+   "-0.05 -0.03 0.0 ('4009', 'part clearance 7.9 mm: right_shoulder_pitch_link in withdraw') 4",
+   "-0.05 -0.03 10.0 ('4009', 'part clearance -5.5 mm: right_shoulder_pitch_link in withdra') 4",
+   "-0.05 0.1 -10.0 ('none', ['wrist IK']) 1",
+   "-0.05 0.1 0.0 ('none', ['wrist IK']) 1",
+   "-0.05 0.1 10.0 ('none', ['wrist IK']) 1",
+   "-0.05 0.15 -10.0 ('none', ['wrist IK']) 1",
+   "-0.05 0.15 0.0 ('none', ['wrist IK']) 1",
+   "-0.05 0.15 10.0 ('none', ['wrist IK']) 1"
+  ]
+ },
+ "dev_iterations_seed420": {
+  "note": "Same seed, code iterated; per-run stop reasons in order",
+  "runs": [
+   "release blocked: wrist IK",
+   "step back: move timeout (visual step back never saw the rack front; right hand on rack during zero-arm ramp)",
+   "rack front not found after the step back (range gate vs odometry under-read)",
+   "step back: settle timeout (SONIC creep)",
+   "stance blocked: left thumb vs left hip (HOME left arm)",
+   "stance blocked: left thumb vs left hip (pick left shoulder)",
+   "pulled estimate refused: weak CAD match (3.8 cm odometry y error)",
+   "stroke 2: no feasible grasp (left thumb vs hip in planning)",
+   "stroke 2: no opposed finger load (robot rocked back 11 cm, staggered feet)",
+   "stroke 2: early contact (tipped forward 9 cm during reach)",
+   "observe 3: insufficient visible surface (torso upright after the pick)",
+   "regrasp: no opposed finger load (right shoulder touched the part during close)",
+   "regrasp: no feasible grasp with robot-part clearance (policy check, this table)",
+   "after review fixes: regrasp: no feasible grasp with robot-part clearance (8.7 mm; this table)"
+  ]
+ }
+}

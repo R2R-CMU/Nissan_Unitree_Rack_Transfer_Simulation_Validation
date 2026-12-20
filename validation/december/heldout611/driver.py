@@ -262,6 +262,7 @@ def assert_run(run, cal_json, slot, seed, relook=False, index_clear=0.):
     need(isinstance(cfg.get('index_clear'), (int, float)) and float(cfg['index_clear']) == float(index_clear),
          f'config.index_clear is {cfg.get("index_clear")!r}, plan {float(index_clear)}')
     need('insert_pull' not in cfg, 'config has dev flag insert_pull')
+    need('shelf_regrasp' not in cfg, 'config has dev flag shelf_regrasp')
     oc = json.loads((run / 'order.json').read_text()).get('config', {})
     need(oc.get('relook') == cfg.get('relook') and oc.get('index_clear') == cfg.get('index_clear'),
          'order.json config relook/index_clear differ from config.json')
