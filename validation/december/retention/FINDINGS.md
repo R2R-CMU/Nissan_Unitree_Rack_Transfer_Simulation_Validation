@@ -2711,3 +2711,25 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Root cause: the approach's lateral sidestep command (|vy| 0.04–0.12 m/s) is not realised while carrying. The robot drifts +y at 5–17 mm/s, uncorrelated with the command, consistent with the right-hand payload offset, and heading is held at 0 instead of aimed.
   - Next: a flagged heading pure-pursuit toward the lateral-corrected goal (TRIM_DOCK_STEER).
 - **Evaluator fix pushed:** four insert-study tools passed a hard-coded 0 solver-warning count to the placement scorer. The audit found 1 affected record, which was already marked invalid; no reported placement relied on it.
+
+## 2026-12-19 19:24 — Placement plan-time bug, insert height window, dock root causes, nav speed cap not adopted (development; gates pending)
+
+- **Placement stage would reject on every dock (bug, found by code inspection and confirmed).** The integrated placement step on the transfer path passes `finger_open` together with `place=True`. The insertion planner raises on exactly that combination, so every run that docked would have failed at plan time. No transfer run had reached placement, so this had not been observed. A fix is being prepared with a test that calls the real planner on a recorded hold.
+- **Insert height (part1, bench, hold 0).**
+  - At the design slot height z_c = 1.17 m, results with the previous settings collapse: L1 0/20 (vs 18/20 at 1.1232), L2 1/20 (vs 14/20). L0 fails the partner check (25.28 mm, gate 29.9 mm).
+  - A fine sweep at L0 shows a working window of about 1.118–1.128 m. The planner fails below about 1.12 m, and the partner check fails above about 1.127 m.
+  - No design derivation for 1.1232 was found. The window is an empirical bench result, not yet a validated transfer setting.
+  - The runnable place variant is being re-validated at both heights.
+- **Correction to the 18:05 entry.** "Unrealised sidestep from the payload offset" is a hypothesis, not an established root cause. Two flagged fixes (heading pure pursuit, and turn-walk-turn re-approach) were each 0/10 truth-corridor passes. Both are untested under the dominant failure below.
+- **Loaded dock failure modes**, 20 runs, seeds 9206–9245 (truth for evaluation only):
+  - **Stall:** the loaded walk realises 0.013–0.044 m/s against 0.20–0.32 m/s commanded, and stalls at 0.6–0.7 m range.
+  - **Overshoot:** the base goes 4–93 mm past the goal, and the controller issues no backward command.
+  - **Part loss:** 6/20 runs. In one case (9229) the drop is in the destination approach, with finger control effort falling. Commanded relaxation vs slip is still open.
+  - The part never contacted the destination rack.
+  - Per-tick command logging is built, so the next loaded run can show where commands are lost.
+- **Unloaded navigation speed cap (nav3), seeds 7000–7019, pre-registered:**
+  - Baseline: 15/20 full loops.
+  - Cap 0.20 m/s: 16/20 (Wilson 58–92%), McNemar p = 1.0.
+  - Cap plus tighter braking: 16/20 (58–92%), p = 1.0. It caused 2 forward overshoots with contact.
+  - The cap did not hold the speed at the moment braking started (0.27–0.29 m/s).
+  - Neither meets the pre-registered "clearly helps" rule, so no default changes and no loaded test.
