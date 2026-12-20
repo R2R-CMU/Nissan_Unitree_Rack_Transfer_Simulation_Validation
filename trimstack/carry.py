@@ -862,6 +862,10 @@ class Carry:
                 if getattr(dest, 'retry_log', None) is not None:
                     with open(os.environ['TRIM_DEST_LOG'] + '.retry.json', 'w') as f:
                         json.dump(dict(retry=list(dest.retry_log)), f, default=str)
+                if TICK_LOG:
+                    # Periodic flush of the tick log too: a trial-clock timeout skips the end-of-phase write.
+                    with open(os.path.join(os.path.dirname(os.environ['TRIM_DEST_LOG']), 'tick_log.json'), 'w') as f:
+                        json.dump(dict(rows=self.tick_log, reason='periodic'), f, default=str)
         if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
             # Waiting for the dock frame: keep the last walking leg command, not zero torque. Capped at 0.5 s.
             self.dock_wait += 1

@@ -16,6 +16,8 @@ WZ_MIN, WZ_MAX = .10, .30
 TURN_KP = 1.2       # P gain on the yaw error (rad/s per rad), clamped to [WZ_MIN, WZ_MAX] in magnitude
 YAW_TOL = math.radians(1.5)
 GYRO_TOL = .10      # rad/s (matches the settle tolerance of the destination stance check)
+GYRO_GATE = False   # the hold no longer gates on the 3-axis gyro norm: gait sway keeps it above GYRO_TOL (see test_dock_seq)
+GAIT_S = .67        # yaw filter window: one gait cycle at about 1.5 Hz (assumed; to be measured at wz = 0)
 HOLD_S = .5         # heading within tolerance and gyro quiet for this long before a walk
 SETTLE_S = .8       # zero command before each tag check
 BRAKE_LEAD_M = .05  # brake this far before the goal (measured coast about 0.03-0.05 m at 0.26 m/s)
@@ -62,6 +64,8 @@ class DockSequencer:
         self.pulses = 0
         self.pulse_end = 0.
         self.back_dist = 0.
+        self.yaw_buf = []            # (t, yaw) over the last GAIT_S, for the filtered heading
+        self.span_ok = False
         self.backs = 0              # walk-backs in this attempt (one allowed; a second overshoot starts a new attempt)
         self.walk_end = None         # time cap for walk and lat_walk (distance at entry + WALK_MARGIN_M)
         self.events = []
@@ -88,7 +92,7 @@ class DockSequencer:
 
     def _hold_heading(self, t, err, gyro, target_err_fn=None):
         """True once |err| <= YAW_TOL and gyro quiet for HOLD_S. Keeps the timer across ticks."""
-        if abs(err) <= YAW_TOL and gyro <= GYRO_TOL:
+        if self.span_ok and abs(err) <= YAW_TOL and (not GYRO_GATE or gyro <= GYRO_TOL):
             if self.hold_t is None:
                 self.hold_t = t
             return t - self.hold_t >= HOLD_S
@@ -104,9 +108,14 @@ class DockSequencer:
             self._finish(t, False, 'time limit')
             return (0., 0., 0.)
         if est is None:
+            self.yaw_buf = []
             self.hold_t = None                       # no fresh tag estimate: hold still, and the heading hold restarts
             return (0., 0., 0.)
         s = self.state
+        yaw_raw = est['yaw']
+        self.yaw_buf = [(tt, y) for tt, y in self.yaw_buf if t - tt < GAIT_S] + [(t, yaw_raw)]
+        est = dict(est, yaw=sum(y for _, y in self.yaw_buf) / len(self.yaw_buf))   # one-gait-cycle mean: sway averages out
+        self.span_ok = t - self.yaw_buf[0][0] >= GAIT_S * .9     # a full gait cycle of heading before any hold
 
         if s == 'turn':
             if self._hold_heading(t, est['yaw'], gyro):

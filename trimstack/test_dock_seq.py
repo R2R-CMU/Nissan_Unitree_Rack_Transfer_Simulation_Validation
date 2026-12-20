@@ -184,5 +184,51 @@ class DockSeqTests(unittest.TestCase):
         self.assertGreaterEqual(seq.cycle, 2)
 
 
+class SwayPlant:
+    """Yaw with a first-order lag, a realised gain of 0.6, and gait sway (sinusoidal body yaw). The gyro reports the
+    body rate including the sway rate, so the raw 3-axis norm stays above GYRO_TOL while the body wobbles."""
+
+    def __init__(self, yaw_deg, sway_deg, gain=.6, tau=.4, f=1.5):
+        self.psi, self.gain, self.tau = math.radians(yaw_deg), gain, tau
+        self.A, self.f, self.wz, self.t = math.radians(sway_deg), f, 0., 0.
+
+    def est(self):
+        return dict(ex=-.3, ey=0., yaw=self.psi + self.A * math.sin(2 * math.pi * self.f * self.t))
+
+    def step(self, cmd):
+        self.wz += (self.gain * cmd[2] - self.wz) * DT / self.tau
+        self.psi += self.wz * DT
+        self.t += DT
+        wob = self.A * 2 * math.pi * self.f * math.cos(2 * math.pi * self.f * self.t)
+        return math.sqrt(self.wz ** 2 + wob ** 2)
+
+
+def run_sway(plant, seq, t_max=20.):
+    t, gyro = 0., 0.
+    while t < t_max and seq.done is None and seq.state != 'walk':
+        gyro = plant.step(seq.step(t, plant.est(), gyro))
+        t += DT
+    return t
+
+
+class SwayTests(unittest.TestCase):
+    def test_turn_holds_under_gait_sway_and_lag(self):
+        # with ~1-2 deg sway and yaw lag the turn must hold and the walk start well inside the time budget
+        for sway in (1., 2.):
+            seq = ds.DockSequencer()
+            run_sway(SwayPlant(10., sway), seq)
+            self.assertEqual(seq.state, 'walk', 'sway %.0f deg: %s' % (sway, seq.events[-1:] if seq.events else seq.state))
+
+    def test_gyro_gate_reproduces_stuck_turn(self):
+        # the failure seen on seeds 9331/9332: with the raw gyro-norm gate the sway keeps the hold from ever starting
+        old = ds.GYRO_GATE
+        ds.GYRO_GATE = True
+        try:
+            seq = ds.DockSequencer()
+            run_sway(SwayPlant(10., 1.), seq)
+            self.assertEqual(seq.state, 'turn')
+        finally:
+            ds.GYRO_GATE = old
+
 if __name__ == '__main__':
     unittest.main()
