@@ -83,12 +83,17 @@ def hold_truth(m, run=None):
     return q, T
 
 
-def base_pose_offset(ey, yaw_deg):
-    """Executed dock base with a docking error: ey (m, along bench y) and yaw (deg about z) from DOCK_BASE."""
+def base_pose_offset(ey, yaw_deg, dz_mm=0., pitch_deg=0., roll_deg=0.):
+    """Executed dock base with a docking error: ey (m, along bench y) and yaw (deg about z) from DOCK_BASE.
+    dz_mm (height), pitch_deg and roll_deg (world-frame tilt, gravity-referenced): DEVELOPMENT planner-base tilt and height
+    (zero by default, which reproduces the previous base exactly)."""
     b = np.array(DOCK_BASE, float)
-    p = b[:3] + np.array([0., float(ey), 0.])
+    p = b[:3] + np.array([0., float(ey), float(dz_mm) * 1e-3])
     from scipy.spatial.transform import Rotation as _R
-    x, y, z, w = (_R.from_euler('z', float(yaw_deg), degrees=True) * _R.from_quat([b[4], b[5], b[6], b[3]])).as_quat()
+    # same convention as the measured base (ZYX: yaw, pitch, roll) applied to the dock quaternion
+    rot = _R.from_euler('ZYX', [float(yaw_deg), float(pitch_deg), float(roll_deg)], degrees=True) \
+        * _R.from_quat([b[4], b[5], b[6], b[3]])
+    x, y, z, w = rot.as_quat()
     return np.array([p[0], p[1], p[2], w, x, y, z])
 
 
@@ -920,6 +925,9 @@ def main(argv=None):
     ap.add_argument('--plan-base-ey', type=float, default=None,
                     help='DEVELOPMENT: dock base y the planner is given (m; default nominal). Informed-planner runs.')
     ap.add_argument('--plan-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: dock base yaw the planner is given (deg)')
+    ap.add_argument('--plan-base-dz-mm', type=float, default=0., help='DEVELOPMENT: planner base height offset (mm, default 0)')
+    ap.add_argument('--plan-base-pitch-deg', type=float, default=0., help='DEVELOPMENT: planner base pitch (deg, default 0)')
+    ap.add_argument('--plan-base-roll-deg', type=float, default=0., help='DEVELOPMENT: planner base roll (deg, default 0)')
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
     ap.add_argument('--stall-detector', action='store_true',
                     help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
@@ -980,8 +988,10 @@ def main(argv=None):
     if a.exec_base_ey is not None or a.exec_base_yaw_deg is not None:
         exec_base = base_pose_offset(a.exec_base_ey or 0., a.exec_base_yaw_deg or 0.)
     plan_base = None
-    if a.plan_base_ey is not None or a.plan_base_yaw_deg is not None:
-        plan_base = base_pose_offset(a.plan_base_ey or 0., a.plan_base_yaw_deg or 0.)
+    if (a.plan_base_ey is not None or a.plan_base_yaw_deg is not None or a.plan_base_dz_mm or a.plan_base_pitch_deg
+            or a.plan_base_roll_deg):
+        plan_base = base_pose_offset(a.plan_base_ey or 0., a.plan_base_yaw_deg or 0., a.plan_base_dz_mm or 0.,
+                                     a.plan_base_pitch_deg or 0., a.plan_base_roll_deg or 0.)
     try:
         planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                         a.squeeze, a.raise_order, a.mode, a.zc, a.place,

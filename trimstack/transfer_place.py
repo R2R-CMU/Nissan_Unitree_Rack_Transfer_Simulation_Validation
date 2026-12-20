@@ -42,6 +42,54 @@ def base_estimate(b, lateral_y, heading_rad):
     return np.array([-float(b), float(lateral_y), PLACE_BASE_Z, q[3], q[0], q[1], q[2]], float)
 
 
+# DEVELOPMENT, default off (TRIM_PLACE_MEASURED_BASE=1). The planner base from measured quantities only: pelvis roll and
+# pitch from the integrated IMU attitude, height from the leg encoders with both feet flat on the floor, yaw from the
+# destination fit. The height is a forward-kinematics result on the nominal design model (approach.xml, with feet
+# bounding boxes): z = PLACE_FOOT_CALIB_M - min_foot_z(pelvis tilt, leg encoders). PLACE_FOOT_CALIB_M is set once on the
+# nominal dock posture so that the nominal stand maps to PLACE_BASE_Z (min_foot_z at the nominal posture is -0.8015 m).
+import os as _os
+MEASURED_BASE = _os.environ.get('TRIM_PLACE_MEASURED_BASE', '0') == '1'
+PLACE_FOOT_CALIB_M = PLACE_BASE_Z + (-0.8015)
+
+
+def _min_foot_z(root, roll, pitch, joints):
+    """Lowest foot point (m, pelvis-origin frame of the design model) for a pelvis with the given roll and pitch and the
+    given leg encoders. Feet bounding boxes of the two ankle-roll subtrees. Design model only; no simulator state."""
+    import mujoco as mj
+    from . import vision
+    m = vision._kinematics(str(root))
+    d = mj.MjData(m)
+    d.qpos[:] = 0.
+    d.qpos[3:7] = level_quat(roll, pitch)
+    d.qpos[7:50] = np.asarray(joints, float)[:43]
+    mj.mj_kinematics(m, d)
+    feet = {m.body(k + '_ankle_roll_link').id for k in ('left', 'right')}
+    zs = []
+    for gid in range(m.ngeom):
+        b = int(m.geom_bodyid[gid])
+        sub = b
+        while sub > 0 and sub not in feet:
+            sub = int(m.body_parentid[sub])
+        if sub not in feet:
+            continue
+        c = m.geom_aabb[gid]
+        R = d.geom_xmat[gid].reshape(3, 3)
+        for sx in (-1., 1.):
+            for sy in (-1., 1.):
+                for sz in (-1., 1.):
+                    zs.append((d.geom_xpos[gid] + R @ (c[:3] + c[3:] * np.array([sx, sy, sz])))[2])
+    return float(min(zs))
+
+
+def measured_base_estimate(root, imu_wxyz, joints, b, lateral_y, heading_rad):
+    """Planner base (wxyz) from measured quantities only: IMU roll and pitch, leg encoders (height), the destination fit
+    (x = -b, y = lateral) and the bias-free heading. Inputs: imu_wxyz, joints (43 encoders), b, lateral_y, heading_rad."""
+    roll, pitch = imu_roll_pitch(imu_wxyz)
+    z = PLACE_FOOT_CALIB_M - _min_foot_z(root, roll, pitch, joints)
+    q = Rotation.from_euler('ZYX', [float(heading_rad), pitch, roll]).as_quat()      # x, y, z, w
+    return np.array([-float(b), float(lateral_y), z, q[3], q[0], q[1], q[2]], float)
+
+
 def level_quat(roll, pitch):
     """Attitude with yaw zero and the given roll and pitch (wxyz), for the yaw-free rack fit."""
     q = Rotation.from_euler('ZYX', [0., float(pitch), float(roll)]).as_quat()

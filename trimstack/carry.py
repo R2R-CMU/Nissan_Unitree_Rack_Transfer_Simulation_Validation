@@ -680,7 +680,10 @@ class Carry:
             heading = self._rack_heading(obs, dest.range)
             if heading is None:
                 return reject('rack-front fit failed at dock')
-            base = tplace.base_estimate(dest.range, dest.y, heading)
+            if tplace.MEASURED_BASE:          # DEVELOPMENT, default off: IMU tilt and leg-encoder height (policy sensors only)
+                base = tplace.measured_base_estimate(self.root, self.imu, obs.joints, dest.range, dest.y, heading)
+            else:
+                base = tplace.base_estimate(dest.range, dest.y, heading)
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], np.asarray(obs.joints, float), self.pick.candidate,
                                            self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
         except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold
