@@ -115,5 +115,69 @@ class LevelGateTest(unittest.TestCase):
         self.assertGreater(t, 3.0)
 
 
+class StandGateTest(unittest.TestCase):
+    """Level gate waits on a SONIC stand (flag on), and flag-off placement begin is unchanged (no stand, legs held)."""
+
+    def _carry(self):
+        from types import SimpleNamespace
+        from trimstack import carry as cy
+        c = cy.Carry.__new__(cy.Carry)
+        calls = []
+
+        class Nav:
+            pass
+        nav = Nav()
+        nav.dest = SimpleNamespace(range=0.35, y=0.0, imu=np.array([1., 0., 0., 0.]), goal=np.zeros(3), gate_yaw=0.0)
+        nav.dest_slot = 'D01'
+        nav.stage = 'docked'
+        nav.plan = None
+        nav._new_skill = lambda *a: calls.append(a)
+        c.nav = nav
+        c.calls = calls
+        c.place = None
+        c.place_status = None
+        c.level_gate = None
+        c.inhand_est = dict(ok=True, T_wrist_part=np.eye(4))
+        c.order = dict(part='part1', destination='D01')
+        c.imu = np.array([1., 0., 0., 0.])          # level
+        c.events = []
+        c.t_hold = 0.0
+        c.place_wait = 0
+        c.root = None
+        return c, cy
+
+    def _obs(self):
+        from types import SimpleNamespace
+        return SimpleNamespace(t=0.0, joints=np.zeros(43), depth=None)
+
+    def test_flag_off_no_stand(self):
+        saved = (tp.MEASURED_BASE, tp.LEVEL_GATE)
+        tp.MEASURED_BASE, tp.LEVEL_GATE = False, False
+        try:
+            c, _ = self._carry()
+            self.assertIs(c._place_begin(self._obs()), False)     # no depth frame yet: wait
+            self.assertEqual(c.nav.stage, 'docked')
+            self.assertEqual(c.calls, [])
+            self.assertIsNone(c.level_gate)
+            self.assertEqual(c.place_wait, 1)
+        finally:
+            tp.MEASURED_BASE, tp.LEVEL_GATE = saved
+
+    def test_flag_on_gate_starts_stand(self):
+        saved = (tp.MEASURED_BASE, tp.LEVEL_GATE)
+        tp.MEASURED_BASE, tp.LEVEL_GATE = True, True
+        try:
+            c, _ = self._carry()
+            self.assertIs(c._place_begin(self._obs()), False)     # gate waiting (first in-band sample)
+            self.assertIsNotNone(c.level_gate)
+            self.assertEqual(len(c.calls), 1)
+            self.assertEqual(c.nav.stage, 'stand_test')
+            self.assertEqual(c.nav.plan[0][0], 'stand')
+            self.assertAlmostEqual(c.nav.plan[0][1], tp.LEVEL_TIMEOUT_S + 1.0)
+            self.assertEqual(c.place_wait, 0)                      # gate blocks before the depth wait
+        finally:
+            tp.MEASURED_BASE, tp.LEVEL_GATE = saved
+
+
 if __name__ == '__main__':
     unittest.main()
