@@ -1053,3 +1053,122 @@ Robustness (development, default off; tests in test_transfer_place):
 - Open: the reachability guard TODO below; the arm-lag stall rule still runs on the insert segment, not on the bench's lower segment (contact trigger with a shift).
 
 TODO (leak guard reachability): TestLoaderGuard checks the literal names (g1_free, engine.scene_for, place_eval, run imports) in the policy modules and in navigation.py, unloaded_dock.py and unloaded.py via text and import rules. It does not prove reachability: a name-based call-graph check from run_policy was tried and is too coarse (common names such as run and tick reach the engine and place_eval). A real call-graph or import-trace guard is still open.
+
+## Dock-rate characterisation, integ, TRANSFER_PLACE=1 (development; gate pending)
+
+Seeds 9206-9215, dock_lane flags with the wire recipe (TRIM_TRANSFER_PLACE=1, 4l), run IDs rate-integ-on-s<seed>-r2 (r1 attempts for 9206 and 9207 were stopped by me after about one minute and are kept). Columns: controller stop reason, controller dock claim (stage), truth corridor (audit corridor_dev_ok: base within 2 cm and 2 deg), truth base error x, y, yaw at the stop.
+- 9206: Dock window not reached | corridor False | x -21 mm, y 54 mm, yaw 4.6 deg
+- 9207: Dock window not reached | corridor False | x 143 mm, y 154 mm, yaw -0.6 deg
+- 9208: controller reached the dock; placement stage entered and rejected: in-hand estimate ambiguous | corridor False | x -1.5 mm, y 6 mm, yaw 0.6 deg (truth good; the in-hand estimate, not the base, stopped it)
+- 9209: Dock window not reached | corridor False | x -60 mm, y 154 mm, yaw -4.7 deg
+- 9210: Dock window not reached | corridor False | x -30 mm, y 96 mm, yaw 1.5 deg
+- 9211: Dock window not reached | corridor False | x -55 mm, y 195 mm, yaw -3.4 deg
+- 9212: Approach timeout | corridor False | x -76 mm, y 121 mm, yaw -1.6 deg
+- 9213: Approach timeout | corridor False | x -84 mm, y 18 mm, yaw -1.5 deg
+- 9214: Dock window not reached | corridor False | x -44 mm, y 95 mm, yaw -0.8 deg
+- 9215: Dock window not reached | corridor False | x 119 mm, y 120 mm, yaw -2.8 deg
+Result: 0 of 10 corridor passes. Placement started once (9208) and was rejected at the in-hand estimate. Drift at stop 31-38 mm for every run.
+
+False-dock finding (the coordinator's correction): the carry-tree 9201 run reported "docked with part" with truth base x 43 mm, y -12 mm, yaw 2.4 deg, outside the 2 cm / 2 deg corridor. The controller's acceptance is the navigation visual window (navigation.py _window_ok): lateral within TRIM_DEST_WINDOW_Y 0.03 m, yaw within TRIM_DEST_WINDOW_YAW 0.0524 rad (3 deg), and range error within 0.05 m. Those bounds are looser than the truth corridor (2 cm, 2 deg). The 4.3 cm x error sits inside the 5 cm range bound, so the acceptance is the window tolerance, and the navigation's fit error (odometry plus the visual estimate) is the input. The placement base estimate uses the same navigation range and lateral and the rack-front heading, so its error follows the navigation error; the planner has no corridor gate. Placement therefore can start on a false dock: with the flag on, the only gate before the plan is the in-hand estimate. No run in this set reached that case (the 9201 carry-tree false dock had in-hand 'low explanation', which would have stopped placement). This is a finding about the acceptance tolerance, not a fix.
+
+## Dock-rate error source, integ, seeds 9206-9215 (19 Dec; development; gate pending)
+
+Question: is the lateral miss at the stop actuation (controller sees it, does not correct) or perception (controller does not see it)?
+Method (evaluation only, no policy change): controller estimate from dest_log.json rows (t, stage, range, y, acquired, p, fit, reason, yaw_u, bias). Truth from trajectory.npz (base qpos over time, phase-aligned to the dest_log rows within 0.15 s), goal recovered as final truth minus audit carry base_error (goal = (-0.510, 0.072) m, yaw 0). Truth lateral is the base offset projected on the goal frame. Controller range + goal x equals minus truth x (the goal x is -0.510). Controller y is in the world y frame, so truth lateral = y_est - 0.072.
+
+Stop-time table (m, deg). Truth x is audit base_error x (sign: controller ex = range - 0.510 = -x).
+
+| seed | stop reason | ex est | x truth | lat est (rel) | lat truth | lat err | yaw_u est | yaw truth | yaw err | cause |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9206 | window (dock) | +0.022 | -0.021 | 0.053 | 0.054 | 0 | +4.8 | +4.5 | +0.3 | actuation (lat) |
+| 9207 | window (dock) | -0.143 | +0.143 | 0.154 | 0.154 | 0 | +7.3 | -0.6 | +7.9 | UNVERIFIED (yaw_u frozen) |
+| 9208 | placement rejected (ambiguous) | +0.002 | -0.002 | 0.006 | 0.006 | 0 | +2.7 | +0.6 | +2.1 | in-hand, not base |
+| 9209 | window (dock) | +0.060 | -0.060 | 0.156 | 0.154 | 0 | +7.4 | -4.7 | +12.1 | UNVERIFIED (yaw_u frozen) |
+| 9210 | window (dock) | +0.030 | -0.030 | 0.098 | 0.096 | 0 | +6.3 | +1.8 | +4.5 | UNVERIFIED (yaw_u frozen) |
+| 9211 | window (dock) | +0.055 | -0.055 | 0.195 | 0.195 | 0 | -0.2 | -3.4 | +3.3 | lat actuation; yaw UNVERIFIED |
+| 9212 | approach timeout | +0.076 | -0.076 | 0.121 | 0.121 | 0 | +7.8 | -1.4 | +9.2 | UNVERIFIED (yaw_u frozen) |
+| 9213 | approach timeout | +0.084 | -0.084 | 0.018 | 0.018 | 0 | +5.6 | -1.4 | +7.0 | UNVERIFIED (yaw_u frozen) |
+| 9214 | window (dock) | +0.044 | -0.044 | 0.096 | 0.095 | 0 | +0.1 | -0.6 | +0.7 | actuation (lat) |
+| 9215 | window (dock) | -0.119 | +0.119 | 0.120 | 0.120 | 0 | +9.5 | -2.8 | +12.3 | UNVERIFIED (yaw_u frozen) |
+
+Findings:
+1. Lateral: the controller estimate matches truth to about 1 mm (sd 1.0-1.6 mm over each approach, all 10 runs). The 72 mm gap seen in a first pass was a frame artefact (the estimate is in world y; goal y is 0.072), not a bias. The error is perceived correctly and grows during the approach in 6 of 10 runs (truth lateral rises from 8-123 mm at the first logged row to 120-195 mm at the stop, e.g. 9207 8 to 154, 9215 26 to 120). Lateral is not corrected by the close-range servo. Cause for lateral: ACTUATION (the controller sees the error and its correction does not realise).
+2. Range: the controller ex (range - 0.510) matches minus truth x to about 1 mm at the stop in all 10 runs. Range is not a cause.
+3. Yaw: NOT ESTABLISHED. The yaw_u column in dest_log is the skill heading (skill.yaw_u), and it is FROZEN for the whole dock approach in all 10 runs (identical value over the last 20 logged rows). It is not the window gate yaw, so the stop-time yaw_u values above say nothing about the gate. The gate yaw (sensor quaternion heading plus bias, navigation.py line 532) is not logged in dest_log. The retry-log rows carry it, but their t is on a different clock from the dest rows, so they cannot be aligned to the stop. A first version of this section called the yaw a perception error; that was an artefact of the frozen column and is withdrawn.
+Yaw check still open: log the gate yaw per 100 ms row (one-line logging change) and compare with truth at the stop. Until then, the yaw part of the window failure is unknown.
+4. Consequence for the window: the lateral failure (finding 1) is the one measured cause. The yaw window failure is not measured. Truth yaw at the stop was -4.7 deg (9209), -3.4 (9211), -2.8 (9215), outside the 3 deg window on truth, so the yaw window may fail on truth yaw as well.
+5. Correction to the earlier table: corridor_dev_ok in audit requires reason == 'docked with part', so 9208 reads corridor False even though its base error is within 2 cm / 2 deg at the stop (x -1.5 mm, y 6 mm, yaw 0.6 deg). Corridor pass on the base at the stop is 1 of 10 (9208); corridor_dev_ok as recorded is 0 of 10.
+
+## Dock steering round (19 Dec; development; gate pending)
+
+Gate yaw (dest row field 12, logged): the window-gate yaw matches truth yaw. Gate minus truth, mean and sd (deg): 9207 +0.02 / 0.13; 9209 +0.01 / 0.12; 9211 0.00 / 0.15; 9215 +0.02 / 0.10. The skill heading (field 13, yaw_u) is frozen at the approach start (9207 +7.31 deg at the stop against truth -0.60). There is no yaw perception bias, so TRIM_DOCK_FIT_YAW is not justified.
+
+Approach walk, long range (navigation.py, DestApproach._walk, approach branch): vx forward, vy = clip(1.35*(goal_y - y_est), +-0.135), wz = clip(-1.2*yaw). The lateral term is active at all ranges. Realisation at range > 0.40 m (truth lateral velocity against the command): commanded |vy| 0.04-0.12 m/s, realised lateral velocity +5 to +17 mm/s toward +y in every run, correlation with the command +0.03 to +0.11, slope 0 to +0.3. The sidestep is not realised in these runs; the walk drifts +y and holds heading at 0 rather than aiming at the goal. CAVEAT (added 19 Dec): these realisation numbers come from walks that stalled (realised forward speed 0.013-0.044 m/s against 0.20-0.32 commanded, see the STEER section below), so the sidestep was measured under a stall, not in the regime the term was designed for. Whether an unrealised sidestep is the root cause is not established.
+
+TWF (TRIM_DEST_TWF, the turn-walk-turn lateral correction used as REAPPROACH): signed change of ey = goal_y - est_y per retry. |lateral| fell in 1 of 15 retries (9230 retry 1, 34 to 12 mm); the other retries raised it. CAVEAT (19 Dec): these retries also ran under the stall (realised speed about zero), so REAPPROACH was UNTESTED under a walking approach, not shown ineffective.
+
+Batch TRIM_DOCK_REAPPROACH=1 + TRIM_DOCK_ACCEPT_TIGHT=1 (wire recipe, seeds 9226-9235, run IDs main-tight-rea-s<seed>-r1): corridor_dev_ok 0 of 10 (Wilson 95% 0.00-0.28), 9235 counted as a failure (pick). Among 9 transfer runs, lateral, yaw and range fail in every run; 0 of 9 are in the corridor at the stop. Stop reasons: approach timeout 5, dock window not reached 3, leg motion above settle tolerance 1 (9229, after the second TWF retry).
+
+Approach timeout (checked, read-only). The walk's budget is `elif self.t >= 5.6: Approach timeout` in DestApproach._walk, where t is dest-relative (carry passes t - dest_t0). Two effects:
+1. Stall, not a short budget. In 9227 (no retries) truth base x moved about 0.2 m in the first second, then almost nothing from 2 s to 5 s at range 0.60-0.65 m, inside the creep zone (CREEP_ZONE_M 0.25 m, CREEP_VX 0.20 m/s commanded). The budget expired with range 0.58 m left. The walk was commanded 0.20 m/s and realised about zero for 3 s. Unloaded forward speed was not measured here (no unloaded dest run in this batch).
+2. Retry after the budget. The retry returns to the walk branch with the clock not reset, so once the budget has expired, any retry ends at once with 'Approach timeout' (9226, 9228 and others show retries followed by timeout). A flagged budget change would have to reset or extend the clock at retry; that is a separate decision and is not in the STEER batch.
+
+9235 pick failure. 'opposed finger load lost' at the hold (phase 'hold', t 6.5 s, before opposed_ms). The same stop reason is in the earlier study records (validation/december/STUDY_PLAN.md, S15 seed 615; validation/gate1_stick/results-release.json). It is a known pick failure class (hold incomplete), not specific to seed 9235. It counts against the full transfer.
+
+TRIM_DOCK_STEER (default off, commit 2268967e): in the approach walk, vy is set to 0 and the twist is body frame [vx, 0, wz] (pure pursuit as in the pp law, not rotated from the rack frame; a rack-frame rotation cancels the sideways motion). The target heading is blend * atan2(goal_y - y, PP_LOOK_M), blend = clip((range + goal_x - brake_lead)/0.3, 0, 1), so the target reaches 0 at the brake point. wz = clip(PP_KP*(target - yaw), +-PP_WMAX). The target is logged as dest row field 14 (None outside the STEER walk). Steady-state heading offset (gate yaw minus target) is taken from the log.
+
+### TRIM_DOCK_STEER results, seeds 9236-9245 (19 Dec; development; gate pending)
+
+Runs: STEER alone, steer-t0-s<seed>-r1 (9236-9240); STEER with TRIM_DOCK_ACCEPT_TIGHT, steer-t1-s<seed>-r1 (9241-9245). Wire recipe, REAPPROACH off. Corridor pass = audit corridor_dev_ok (needs reason 'docked with part'). Base in corridor (truth) = |x|, |y| <= 2 cm and |yaw| <= 2 deg at the stop. Window terms are estimate-based at the last dest row (lat = |0.072 - est_y|, yaw = gate yaw, range = |range - 0.510|). Steady-state heading offset = gate yaw minus steering target over the STEER walk rows (range > 0.40 m).
+
+| run | stop | corridor_dev_ok | base x/y (mm), yaw (deg) | base in corridor | failing terms | steer offset (gate - target), mean / sd deg |
+|---|---|---|---|---|---|---|
+| 9236 | turn: settle timeout (before dest approach) | F | -308 / +813, -75.9 | F | no dest approach | n/a |
+| 9237 | Approach timeout | F | -80 / +96, -5.1 | F | lat, yaw, range | +3.0 / 10.0 |
+| 9238 | Approach timeout | F | -144 / +276, -16.8 | F | lat, yaw, range | +1.1 / 6.7 |
+| 9239 | Approach timeout | F | -95 / +114, -3.0 | F | lat, yaw, range | +0.8 / 6.8 |
+| 9240 | Approach timeout | F | -214 / +81, -10.3 | F | lat, yaw, range | -1.7 / 2.4 |
+| 9241 | Dock window not reached | F | +25 / +170, -1.9 | F | lat, yaw, range | +4.2 / 7.9 |
+| 9242 | Dock window not reached | F | -45 / +226, -4.1 | F | lat, yaw, range | +10.9 / 15.4 |
+| 9243 | pick: 'no opposed finger load' (never reached transfer) | F | +1 / +919, +0.1 | F | no dest approach | n/a |
+| 9244 | Dock window not reached | F | +26 / +136, -3.6 | F | lat, yaw, range | +0.2 / 7.0 |
+| 9245 | Dock window not reached | F | +70 / +121, -1.7 | F | lat, yaw, range | +1.8 / 7.6 |
+
+Corridor passes: STEER 0/5 (Wilson 95% 0.00-0.43), STEER+ACCEPT_TIGHT 0/5 (0.00-0.43). Pooled over 10 runs 0/10 (0.00-0.28). Of the 8 runs that reached the approach, lateral, yaw and range fail at the last row in every run; base is in the corridor in 0 of 10.
+
+Reading the table:
+1. STEER did not realise lateral correction. The steering target is aimed at the lateral-corrected goal, but the gate yaw does not track it: the offset sd is 2.4 to 15 deg. The mean offset is near zero, so the heading is not held at a steady offset. The consistent +y drift seen without STEER (5-17 mm/s) is not a steady heading offset that can be fed forward from these data.
+2. The walk is slow under load. Over the STEER approach windows (dest-relative clock, truth base x), realised speed was 0.013 to 0.044 m/s against a commanded 0.20 to 0.32 m/s. The walk stalls in the creep zone (range 0.6-0.7 m, CREEP_VX 0.20). Unloaded speed was not measured in this round.
+3. The approach timeout (the 5.6 s budget) ended 4 STEER runs (9237-9240). The budget is consumed by the stall, not by a sustained walk, so a longer budget alone would not fix the approach. A retry also re-enters the walk after the budget has expired, so a flagged budget change would need its own clock decision.
+4. Pick failures: 9235 'opposed finger load lost' and 9243 'no opposed finger load' (both before transfer). 'Opposed finger load lost' is a known pick failure class (hold incomplete; validation/december/STUDY_PLAN.md, S15 seed 615; validation/gate1_stick/results-release.json). Both are read-only observations; neither was changed.
+5. 9236: the failure is in the leg-2 turn ('turn: settle timeout', base yaw -76 deg), before the destination approach, so STEER (which changes only the approach walk) cannot have caused it directly. A flags-off reference of seed 9236 (run bitref-s9236-r1, same code without the STEER flag) fails identically: same stop reason and the same base pose (x -308 mm, y +813 mm, yaw -75.9 deg). The turn failure is baseline for this seed and is not caused by STEER.
+
+Verdict (corrected 19 Dec): TRIM_DOCK_STEER, as built, produced no corridor pass on 9236-9245 and did not hold a stable heading offset, but these runs stalled in the creep zone (0.013-0.044 m/s realised), so STEER was UNTESTED under a walking approach, not shown ineffective. The 'unrealised sidestep from a payload offset' explanation is a hypothesis, not established. Next candidates, decided separately: the stall in the creep zone (cause open: contact, command handling, or state), and only then the budget. The lateral realisation problem is an observation under the stall, not a confirmed root cause.
+
+### Read-only checks on the dock-approach runs (19 Dec; no new sims; development; gate pending)
+
+1. Contact (evaluation truth, carry-window counters from audit.carry.faults, first_fault_tick; stall onset from truth base x speed < 0.03 m/s over 1 s, dest-relative):
+- 12 approach runs have zero carry-window contacts of any kind (9207, 9209, 9211, 9215, 9226, 9227, 9228, 9237, 9239, 9240, 9241, 9242). They stall anyway, at dest +1.6 to +3.2 s. Contact does not cause the stall in these runs.
+- part_rack = 0 in every run: the part never touched the destination rack.
+- 6 runs had the part on the floor (part_floor > 0, lost_part True, drift 650-1165 mm): 9229 (first contact dest +7.9 s, stall +3.1 s), 9230 (+7.5 s, stall +1.6 s), 9231 (-26.6 s, i.e. during the carry walk, before dest start; stall +3.9 s), 9232 (+16.1 s, stall +2.7 s), 9233 (+3.4 s, stall +3.9 s), 9238 (+2.4 s, stall +1.7 s). In each, the part-floor contact starts after the stall or before the approach, so the part dropped out of the hand; it did not pivot on the rack.
+- Robot-rack contacts (left arm and wrist links, with the source_cart body in the logged names; no destination rack body appears): 9229, 9230, 9231, 9234 (first at dest +8.5 s, stall +2.7 s). Not the held part, and after the stall in 9234.
+- So: the 'pivot on contact' hypothesis is not supported. The stall is present without any contact in 12 runs, and where the part was lost it was lost to the floor, not to the rack.
+- Body and geom names are only in the audit lists (left_arm_bodies, robot_part_other_bodies); the per-tick trace (TRIM_CARRY_TRACE) was not enabled in these runs, so per-geom timing is not available.
+
+2. Where the command dies (what is logged, and what is not):
+- Not logged per tick: navigation's output twist, locomotion's received command, the sub-stage of the dest approach. Only the dest rows (100 ms: mission stage, range, y, acquired, fit, yaw) and the retry log exist. The per-tick command is reconstructed from the logged range with the walk law (creep 0.20 m/s inside 0.25 m of the brake point, walk min(0.32, 0.15 + 0.45*(ex - 0.065)) outside it, zero inside the brake lead 0.06 m), so the reconstruction is of navigation output, not of what locomotion received.
+- Reconstructed split of the first 5.6 s of each approach (fraction of 100 ms rows, mean commanded vx, mean realised truth vx in m/s):
+  - 9207: walk 30% (cmd 0.31, real 0.14); creep 55% (0.20, 0.06); brake 14% (0, 0.23).
+  - 9226: walk 29% (0.30, 0.10); creep 21% (0.20, 0.14); brake 50% (0, 0.01).
+  - 9231: walk 52% (0.29, 0.06); creep 7% (0.20, 0.44); brake 41% (0, 0.07).
+  - 9240 (STEER): walk 31% (0.26, 0.03); creep 69% (0.20, 0.00).
+  - Across the 13 approach runs, brake/settle is 0-73% of the window and realised speed there is often still positive (coasting).
+- The range estimate matches truth to about 1 mm in every run. The brake-zone rows are real: the base is already at or past the goal line (truth remaining distance -49 mm in 9207, -93 mm in 9231, -4 mm in 9226, +26 mm in 9242). So the approach overshoots the stop x by 5-9 cm, and the overshoot is not correctable (no backward command in the walk law). This is a second cause of 'window not reached', separate from the stall.
+- Budget split: the commanded-motion share is the walk plus creep fraction (roughly 30-80% of rows); realised motion over those rows is 0.00-0.14 m/s. The budget is spent in creep at near-zero realised speed (9227, 9238, 9240: 73-75% creep, realised 0.00-0.07) and in brake/coast. Exact time 'held or zeroed' by locomotion is not available without the per-tick command log.
+
+3. Loaded transit speed (cross-aisle leg-2 walk, carry-walk start 19.52 s to dest start):
+- Realised truth base displacement 0.85-1.01 m over 23-30 s in every run: mean 0.031-0.039 m/s, peak 1-second speed 0.27-0.33 m/s. The walk moves in bursts (stop-go), not at a steady speed.
+- Commanded speed for leg 2 is not logged, so a commanded-vs-realised ratio cannot be given from these runs. The unloaded step table (0.20 commanded, 0.16 realised, quoted by the coordinator) was not found as a file in this repo, so no like-for-like comparison is made here.
+- Creep-zone realised speed in the approach (0.20 commanded) averaged about 0.02-0.14 m/s across runs, against 0.16 for unloaded; the loaded walk is slower than the step table, but the mixing of stall, coast and motion in these windows is not separated, so the ratio is not established.
+
+Corrections to the earlier notes: STEER and REAPPROACH were UNTESTED under a walking approach (they ran in the stall and overshoot regime). The 'unrealised sidestep from a payload offset' is a hypothesis, not established. The new finding (overshoot past the goal line) is a candidate cause that was not in the earlier sections.

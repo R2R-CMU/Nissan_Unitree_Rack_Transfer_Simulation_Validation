@@ -56,7 +56,11 @@ class SonicRackLocomotion:
         attitude = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(attitude[1, 0], attitude[0, 0])
         mode, requested_speed, face = self.motion_request(twist, speed, yaw)
-        if self.reference is None or self.age >= 0.46 or mode != self.mode:
+        replanned = self.reference is None or self.age >= 0.46 or mode != self.mode
+        # Logging only: what locomotion received this tick (the request it acts on until the next replan, 0.46 s).
+        self.last_request = dict(twist=[float(x) for x in twist], speed=float(speed), mode=int(mode),
+                                 requested=float(requested_speed), facing=float(face), replanned=bool(replanned))
+        if replanned:
             previous = self.reference
             if previous is None:
                 context = np.tile(
