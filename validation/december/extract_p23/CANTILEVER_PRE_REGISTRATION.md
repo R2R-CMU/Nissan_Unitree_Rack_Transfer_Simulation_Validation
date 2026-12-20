@@ -74,3 +74,18 @@ Changes:
 - P3 now requires no part–support contact during the hold and the part's lowest point at least 50 mm above its settled rest height at the end of the hold.
 
 Everything else is unchanged: candidates, seeds, arms, n, P1, P2, P4–P6 and the decision rule. The smoke and debug trials are not counted.
+
+## Run 1 outcome and Amendment A2 (written after run 1, before run 2)
+**Run 1** (seeds 401–402, script sha256 f9dd9eb3…, all 106 trials) is **invalid under the rule above**. The positive control scored 0/26, for two reasons:
+- **A1 support rule.** It counted the vertical divider that a hung part1 leans on as "support". Part1 candidates 0, 1, 2 and 4 lifted 88–99 mm and passed every other item on both seeds, and failed only P3.
+- **Lever arm.** P2 and P4 measured translation at the part origin, 0.2–0.4 m from the grip. Pure in-hand rotation of 3–5° then already exceeds 20 mm.
+
+Run 1 is reported in full but not used for the B2/B3 verdict.
+
+**Amendment A2** (run 2):
+1. **Support.** Rack geoms touching the part after the first settle stay active. Only those with a weight-bearing contact (|normal z| > 0.7) count as support for P3. Side geoms, such as the part1 divider, are reported separately as `hold_side_contact_fraction`. The geoms are part1: slings 0 and 1 (support) and the divider (side); part2: shelf 1; part3: shelf 5.
+2. **P2 and P4 translation.** Measured at the grasp point: the digit-contact centroid at closure, fixed in the part frame and expressed in the wrist frame. Rotation thresholds are unchanged. Part-origin values are still reported.
+3. **Arm S.** Run 1 sent the fingers to their joint limits, which re-shaped the grasp before contact (part3 S formed opposition in 3/12). Arm S now closes to the library `close`, then ramps over 0.5 s to `close + sign·fmax/kp` (kp = 10, the Bench finger gain). A digit blocked at its library contact posture is then driven at its actuator force limit. Arm L holds `close` for the same 0.5 s, so both arms share one timeline.
+4. **Seeds** are 403 and 404 (new dev seeds). Candidates, n (106), arms, the other P items and the decision rule are unchanged.
+
+A2 smoke (seed 0, candidate 0: part1 L, part2 L and S, part3 S) is not counted.
