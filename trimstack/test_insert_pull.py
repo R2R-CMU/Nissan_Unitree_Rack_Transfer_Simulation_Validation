@@ -23,10 +23,18 @@ class TestInsertPullSettings(unittest.TestCase):
 
 
 class TestInsertPullPick(unittest.TestCase):
-    def test_out_of_range_refused_on_insert_slot(self):
-        for bad in (INSERT_PULL_MIN_M - .01, INSERT_PULL_MAX_M + .01):
-            with self.assertRaises(ValueError):
-                Pick(ROOT, 'S01', None, [], insert_pull_m=bad)
+    def test_out_of_range_refused_on_every_slot(self):
+        for slot in ('S01', 'S25', 'S13'):
+            for bad in (INSERT_PULL_MIN_M - .01, INSERT_PULL_MAX_M + .01, float('nan')):
+                with self.assertRaises(ValueError):
+                    Pick(ROOT, slot, None, [], insert_pull_m=bad)
+                with self.assertRaises(ValueError):
+                    Pick(ROOT, slot, None, [], pull_m=.1, insert_pull_m=bad)
+
+    def test_explicit_pull_overrides_flag(self):
+        p = Pick(ROOT, 'S01', None, [], pull_m=.1, insert_pull_m=.2)
+        self.assertEqual(p.pull_m, .1)
+        self.assertFalse(p.arm.fine_pull)
 
     def test_pull_distance_insert_slot_only(self):
         for slot in ('S01', 'S25'):                       # part2 and part3, insert mode
@@ -69,6 +77,37 @@ class TestControllerPlumbing(unittest.TestCase):
         self.assertEqual(c.insert_pull, .2)
         # the planning call in Controller.observe forwards the setting
         self.assertIn('insert_pull_m=self.insert_pull', Path(P.__file__).read_text())
+
+
+class TestDriverGuard(unittest.TestCase):
+    def test_gate_driver_rejects_insert_pull(self):
+        # Importing driver.py checks the shas of its frozen draw and registration files (SystemExit on mismatch),
+        # so an edit to those files shows up here as an error, not a failure.
+        import importlib.util, json, sys, tempfile
+        here = Path(__file__).resolve().parents[1] / 'validation' / 'december' / 'heldout611'
+        saved_path = list(sys.path)
+        saved_mods = {k: sys.modules.get(k) for k in ('registration',)}
+        try:
+            spec = importlib.util.spec_from_file_location('heldout611_driver', here / 'driver.py')
+            driver = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(driver)
+        finally:
+            sys.path[:] = saved_path
+            for k, v in saved_mods.items():
+                if v is None:
+                    sys.modules.pop(k, None)
+                else:
+                    sys.modules[k] = v
+        msg = 'config has dev flag insert_pull'
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            base = {'slot': 'S13', 'seed': 1}
+            for cfg, expect in ((base, False), (dict(base, insert_pull=.2), True)):
+                (run / 'config.json').write_text(json.dumps(cfg))
+                (run / 'order.json').write_text(json.dumps({'config': cfg}))
+                (run / 'inhand_calibration.json').write_text('{}')
+                bad, _ = driver.assert_run(run, run / 'inhand_calibration.json', 'S13', 1)
+                self.assertEqual(msg in bad, expect)
 
 
 if __name__ == '__main__':

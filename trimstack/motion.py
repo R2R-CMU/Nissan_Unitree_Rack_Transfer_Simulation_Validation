@@ -716,9 +716,9 @@ class Pick:
         crouched = dock_qpos(root,slot)[21] > .04
         arm.exit_torso = np.array([.20,-.25,-.16] if crouched else [-.20,0.,0.])
         # Dev flag insert_pull (default off): a longer shelf-supported pull on insert-mode slots only.
-        arm.fine_pull = insert_pull_m is not None and not arm.sling and pull_m is None
-        if arm.fine_pull:
+        if insert_pull_m is not None:
             insert_pull_m = check_insert_pull(insert_pull_m)
+        arm.fine_pull = insert_pull_m is not None and not arm.sling and pull_m is None
         if pull_m is None:
             # The aperture must clear the complete trim plus an external margin.
             pull_m = (part['size_m'][0] + .0585 if full else .115) if arm.sling else (
