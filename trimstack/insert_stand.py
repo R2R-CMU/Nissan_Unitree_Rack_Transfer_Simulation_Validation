@@ -221,7 +221,7 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
         skip_gate = mode == 'hold' and hold_at == 'lead_end'     # diagnostic: no gate, the measured base at the lead-in end
         status, why = 'ready', None      # local: whether to take the measured base (the gate record below says what ran)
         if not skip_gate:
-            gate = tplace.LevelGate(t_gate)
+            gate = tplace.LevelGate(t_gate, tilt=tplace.TILT_GATE)
             status, why = 'wait', None
             while True:
                 bench.run('stand', CHUNK_S, hold[0], hold[1], times, poses)
@@ -232,7 +232,7 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
             info['gate'] = dict(status='skipped (diagnostic lead_end)', reason='gate not used', wait_s=None)
         else:
             info['gate'] = dict(status=status, reason=why, wait_s=round(float(d.time) - t_gate, 3),
-                                rule='tilt' if tplace.TILT_GATE else 'band')
+                                rule=gate.rule)
         if status == 'ready' and (SETTLE_WAIT if settle_wait is None else settle_wait):
             # settle wait (flag): keep the SONIC stand until the yaw rate is low, then take the measured base
             sw = SettleWait()

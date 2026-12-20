@@ -267,6 +267,9 @@ if DOCK_SELECTION not in (None, '4l'):
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
+# DEVELOPMENT, default off (TRIM_CARRY_TILT_GATE=1): the carry level gate uses the |pitch| tilt rule instead of the band.
+CARRY_TILT_GATE = os.environ.get('TRIM_CARRY_TILT_GATE', '0') == '1'
+
 # Tight dock acceptance (TRIM_DOCK_ACCEPT_TIGHT=1, experiment, default off): the navigation window and the placement gate
 # both use lateral 2 cm, yaw 1.5 deg, range error 2 cm (rack-front fit, policy estimates only).
 DOCK_ACCEPT_TIGHT = os.environ.get('TRIM_DOCK_ACCEPT_TIGHT', '0') == '1'
@@ -671,7 +674,7 @@ class Carry:
                               % (lat_err * 1e3, TIGHT_LAT_M * 1e3, rng_err * 1e3, TIGHT_RANGE_M * 1e3, yaw_err, TIGHT_YAW_DEG))
         if tplace.MEASURED_BASE and tplace.LEVEL_GATE:       # DEVELOPMENT, default off: wait for a settled in-band pelvis (every tick, before the depth wait)
             if self.level_gate is None:
-                self.level_gate = tplace.LevelGate(obs.t)
+                self.level_gate = tplace.LevelGate(obs.t, tilt=CARRY_TILT_GATE)
                 # The gate waits on the SONIC stand it measures (same skill as the insert stand), not on frozen walk legs.
                 # Seeded from the current integrated IMU, not the dock-time fit attitude.
                 self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0, self.imu)
@@ -717,7 +720,7 @@ class Carry:
         self.nav.stage = 'stand_test'
         self.place_report = dict(base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
                                  lateral_m=round(float(dest.y), 4), heading_rad=round(heading, 5),
-                                 part=part_id, dest_slot=dest_slot,
+                                 part=part_id, dest_slot=dest_slot, level_gate_rule=(self.level_gate.rule if self.level_gate is not None else None),
                                  segments=[[n, round(float(s), 3)] for n, s, _, _ in segs],
                                  planner={k: v for k, v in rep.items() if isinstance(v, (int, float, str))})
         self.events.append([round(obs.t - self.t_hold, 3), 'place planned: ' + json.dumps(dict(base=self.place_report['base'], heading_rad=self.place_report['heading_rad']))])

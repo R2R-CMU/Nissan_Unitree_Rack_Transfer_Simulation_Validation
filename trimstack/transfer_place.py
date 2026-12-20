@@ -101,7 +101,8 @@ LEVEL_WINDOW_S = 1.0
 LEVEL_TIMEOUT_S = 10.0
 # DEVELOPMENT, default off (TRIM_PLACE_TILT_GATE=1): the level gate becomes "settled, and |pitch| within the tilt bound";
 # the insert planner (waist search on) then decides whether the placement can be planned at the measured tilt. The gate
-# records which rule passed (band or tilt). The pitch band above is kept for the default.
+# records which rule passed (band or tilt). The pitch band above is kept for the default. Scoped to the placement gate
+# (insert_stand); the carry gate has its own flag (TRIM_CARRY_TILT_GATE) and stays on the band unless set.
 TILT_GATE = _os.environ.get('TRIM_PLACE_TILT_GATE', '0') == '1'
 TILT_MAX_DEG = 8.0               # hard safety bound on |pitch| for the tilt gate
 
@@ -110,10 +111,12 @@ class LevelGate:
     """Waits for a settled, in-band pelvis attitude (IMU only). update() returns ('ready', None), ('wait', None) or
     ('timeout', reason). Timeout is a recorded failure, not a silent plan."""
 
-    def __init__(self, t0):
+    def __init__(self, t0, tilt=False):
         self.t0 = float(t0)
         self.hist = []                       # (t, pitch_deg, roll_deg)
         self.last = None
+        self.tilt = bool(tilt)               # per-gate rule: False = pitch band (default), True = |pitch| tilt bound
+        self.rule = 'tilt' if self.tilt else 'band'
 
     def update(self, t, imu_wxyz):
         roll, pitch = imu_roll_pitch(imu_wxyz)
@@ -123,7 +126,7 @@ class LevelGate:
         self.hist = [h for h in self.hist if h[0] >= float(t) - LEVEL_WINDOW_S]
         if float(t) - self.t0 >= LEVEL_TIMEOUT_S:
             return 'timeout', 'not settled within %.0f s (pitch %.2f, roll %.2f deg)' % (LEVEL_TIMEOUT_S, pd, rd)
-        if TILT_GATE:
+        if self.tilt:
             if not (abs(pd) <= TILT_MAX_DEG and abs(rd) <= LEVEL_ROLL_ABS_DEG):
                 return 'wait', None
         elif not (LEVEL_PITCH_DEG[0] <= pd <= LEVEL_PITCH_DEG[1] and abs(rd) <= LEVEL_ROLL_ABS_DEG):

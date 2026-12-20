@@ -1177,8 +1177,7 @@ def main(argv=None):
             if a.stand in ('gate', 'hold'):
                 if info.get('measured_base') is None:
                     return []                       # level gate timed out: no insert (recorded in info['failed'])
-                from .transfer_place import TILT_GATE as _tilt_gate
-                rule = 'tilt' if _tilt_gate else 'band'
+                rule = (info.get('gate') or {}).get('rule') or 'band'   # the rule the stand's gate actually used
                 try:
                     # planned after the gate's measured base and the settle (same skill, no restart)
                     segs_ok = plan_with(np.asarray(info['measured_base'], float))

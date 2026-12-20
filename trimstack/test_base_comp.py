@@ -154,18 +154,13 @@ class TiltGateTest(unittest.TestCase):
 
     def _run(self, pitch_deg, tilt):
         from trimstack import transfer_place as tp
-        old = tp.TILT_GATE
-        tp.TILT_GATE = tilt
-        try:
-            g = tp.LevelGate(0.0)
-            status = 'wait'
-            for k in range(0, 40):
-                status, _ = g.update(0.1 * k, self._q(pitch_deg))
-                if status != 'wait':
-                    break
-            return status
-        finally:
-            tp.TILT_GATE = old
+        g = tp.LevelGate(0.0, tilt=tilt)
+        status = 'wait'
+        for k in range(0, 40):
+            status, _ = g.update(0.1 * k, self._q(pitch_deg))
+            if status != 'wait':
+                break
+        return status
 
     def test_band_rule_rejects_extended_tilt(self):
         self.assertEqual(self._run(4.0, tilt=False), 'wait')
