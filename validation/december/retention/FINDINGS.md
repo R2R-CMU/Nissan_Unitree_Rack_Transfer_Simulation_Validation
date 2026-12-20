@@ -2803,3 +2803,33 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - No batch was run, because the drift confounds any tilt comparison.
   - Next: a warm start from a recorded settled loaded stand, insert-window drift measured separately, and an arm with a static joint hold of the legs during the insert.
 - If the SONIC stand cannot hold station under loaded arm motion, that also bears on the loaded dock stall: low-speed tracking under load was 0.01–0.03 m/s against 0.12–0.135 commanded.
+
+## 2026-12-20 16:34 — Second plan-time bug fixed; SONIC low-speed thresholds; insert reach map; part3 generator; part2 regrasp needs 0.36 m (development; gates pending)
+
+- **Second plan-time bug (fixed, dev/integ-place 95bf6c7f):** the policy plans from the exported design tree, which has no slot 'compatible' field. InsertPlanner therefore rejected every engine-side placement with "slot D01 is not an insertion opening for part1". It was first seen in loaded run 9312, the first run to reach placement setup. Tests now plan from an exported design tree and fail without the fix.
+  - Process note: that commit also swept in another agent's staged, unreviewed bench code (warm-start stand). It was reviewed afterwards; pushed history is not rewritten.
+- **SONIC response to scripted step commands** (loaded proxy: 1.32 N horizontal wrist force; payload-mass and carry posture not tested):
+  - Forward: no walking for commands 0.05–0.16 m/s. 0.20 realises 0.17; 0.25 realises 0.26.
+  - Lateral: 0.04 gives nothing; 0.08–0.20 realise 0.013–0.036; 0.25 realises 0.157.
+  - The earlier dock-stall reading was mostly lateral.
+  - The deadband is in the policy output: the navigation command reaches locomotion unchanged.
+- **Lateral speed floor** (TRIM_DEST_LAT_FLOOR=0.25 in the retry servo; 10 new paired seeds 9311–9320):
+  - truth dock within the 7.5 cm / 9° corridor: 6/10 vs 5/10 (not significant);
+  - transfers: 0/10 vs 0/10;
+  - placement reached 3/10 per arm: 2 rejected at the in-hand estimate ("ambiguous"), 1 by the design-tree bug above.
+- **Grip sag in 9306** is the part shifting during the wrist-IK fallback turn, not a commanded relaxation. The fallback appears in 4 runs, 3 of which lost the part.
+- **Insert reach map at D01** (planner only; settled tilt; perfect in-hand estimate): 31/325 base offsets plannable. The region is about |lateral| ≤ 50 mm, range −100..+50 mm, yaw −8..+4°. Failures: wrist IK 207, discontinuous track 84. Only 4/30 realised loaded dock ends fall inside it, so a coarse dock alone is insufficient.
+  - Next, in parallel: an above-threshold dock law, and a waist-configuration search to widen the planner reach.
+- **Bench SONIC stand vs engine:**
+  - Replaying a recorded loaded stand through the bench's stand matches the leg torques for 7 ms, then diverges at the first SONIC block.
+  - Likely cause: the recorded dev runs used TRIM_CARRY_REF=hold and TRIM_LEFT_HOME=0, so carry-supplied SONIC references are active there and not in the bench. This is being checked.
+  - The bench pelvis is confirmed a free joint, so the bench placement numbers are free-base.
+- **Part3 grasp generator** (new; from CAD, mass and hand only; cradle and pinch classes):
+  - At the 0.085 m pull the planner can do, no near-CoM surface is outside the mouth.
+  - 26 candidates at 0.21–0.35 m pulls; 0 reachable by the right arm from the S25 dock.
+  - Bench, with IK as a label (Amendment W1, registered before benching): 1/25 passes hold and withdraw (0.7–19.5%). It is a cradle at 0.25 m: lifted 81–85 mm, drift ≤ 1.1 mm, withdrew 0.297 m. This is conditional on finding a reachable stance.
+  - Part1 control: 10/26.
+- **Part2 regrasp** (planner only):
+  - The near-CoM regrasp site only clears the mouth at about a 0.36 m pull, not 0.16.
+  - Strokes 0 → 0.16 → 0.28 → 0.365 m are accepted at S01. From 0.36 m, a withdraw up to 0.30 m is accepted at S01/S07, so about 0.66 of 0.865 m. The rest needs a step back.
+  - Part3 second strokes are refused for self-collision at S25/S28, so a stance change between strokes is needed. A stance search is running.
