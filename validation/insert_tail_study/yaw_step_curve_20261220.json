@@ -1,0 +1,85 @@
+{
+ "note": "loco_study yawrate:<wz> (3 s command, 8 s run), frozen 61ddb948 harness, seeds 9401-9402. Truth body yaw rate over the window. Proxy load is a horizontal +x wrist force of 1.32 N (not a payload-mass test). No deadband in 0.1-0.4 rad/s; realised 50-65% at 0.1-0.3; 0.4 shows a large yaw change (0.8-1.0 rad in 8 s).",
+ "rows": [
+  {
+   "cmd_wz_rad_s": 0.1,
+   "load": "proxy_1.32N_x",
+   "n": 2,
+   "mean_window_wz": 0.0701,
+   "realised_fraction": 0.701,
+   "mean_yaw_change_8s_rad": 0.266,
+   "mean_disp_8s_m": 0.033,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.1,
+   "load": "unloaded",
+   "n": 2,
+   "mean_window_wz": 0.0637,
+   "realised_fraction": 0.637,
+   "mean_yaw_change_8s_rad": 0.254,
+   "mean_disp_8s_m": 0.0298,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.2,
+   "load": "proxy_1.32N_x",
+   "n": 2,
+   "mean_window_wz": 0.1181,
+   "realised_fraction": 0.59,
+   "mean_yaw_change_8s_rad": 0.286,
+   "mean_disp_8s_m": 0.0334,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.2,
+   "load": "unloaded",
+   "n": 2,
+   "mean_window_wz": 0.1177,
+   "realised_fraction": 0.589,
+   "mean_yaw_change_8s_rad": 0.261,
+   "mean_disp_8s_m": 0.0298,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.3,
+   "load": "proxy_1.32N_x",
+   "n": 2,
+   "mean_window_wz": 0.1624,
+   "realised_fraction": 0.541,
+   "mean_yaw_change_8s_rad": 0.268,
+   "mean_disp_8s_m": 0.0296,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.3,
+   "load": "unloaded",
+   "n": 2,
+   "mean_window_wz": 0.1641,
+   "realised_fraction": 0.547,
+   "mean_yaw_change_8s_rad": 0.286,
+   "mean_disp_8s_m": 0.0279,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.4,
+   "load": "proxy_1.32N_x",
+   "n": 2,
+   "mean_window_wz": 0.3114,
+   "realised_fraction": 0.778,
+   "mean_yaw_change_8s_rad": 0.982,
+   "mean_disp_8s_m": 0.0791,
+   "falls": 0
+  },
+  {
+   "cmd_wz_rad_s": 0.4,
+   "load": "unloaded",
+   "n": 2,
+   "mean_window_wz": 0.3072,
+   "realised_fraction": 0.768,
+   "mean_yaw_change_8s_rad": 0.821,
+   "mean_disp_8s_m": 0.0358,
+   "falls": 0
+  }
+ ]
+}

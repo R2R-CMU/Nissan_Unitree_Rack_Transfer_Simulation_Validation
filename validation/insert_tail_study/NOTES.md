@@ -1418,3 +1418,16 @@ the measured base). Settle wait (TRIM_PLACE_SETTLE_WAIT or settle_wait, default 
 
 Not yet done: the offset ramps out with the segment (a step at the release-to-settle boundary); the bench test waits for the
 planner tilt support. In --stand hold the odometry is frozen after the switch to the static hold, so only attitude is compensated there.
+
+## Yaw-rate step curve and above-threshold dock law (9e908b40, 9321-9330)
+
+Yaw-rate step curve (loco_study yawrate, seeds 9401-9402, loaded proxy and unloaded): realised yaw rate 0.065 at 0.1 rad/s (64%), 0.12 at 0.2 (59%), 0.16 at 0.3 (54%), 0.31 at 0.4 (77%, with a much larger yaw change, 0.8-1.0 rad in 8 s). No deadband in 0.1-0.4 rad/s. JSON: validation/insert_tail_study/yaw_step_curve_20261220.json.
+
+Above-threshold dock law (TRIM_DOCK_ABOVE_THRESHOLD, commit 9e908b40), paired against e86ef0e9 on seeds 9321-9330. JSON: validation/insert_tail_study/above_threshold_pairs_9321_9330.json.
+- Passed transfer 0/10 both arms, Wilson [0.000, 0.278].
+- Inside the acceptance subset at the dock end: 0/10 both arms.
+- Reached placement: 0/10 both arms.
+- Above-threshold arm: approach timeout 8/10, yaw -5 to -19 deg at the end. The heading pure pursuit on the 0.20 m/s approach does not hold yaw. Tick log: wz oscillates by about +/-0.1 rad/s.
+- Baseline: dock window not reached 8/10, approach timeout 2/10.
+- Part lost: abv 3/10, base 2/10.
+- Reading: the first version of (a) is worse than the baseline. The pulse retry (b) and in-place turn (c) were rarely reached, so they are untested in practice. The heading-steer law needs a redesign before pulses are worth testing.

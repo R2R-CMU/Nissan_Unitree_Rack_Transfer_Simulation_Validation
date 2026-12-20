@@ -1,0 +1,20 @@
+{
+  "note": "Paired seeds 9321-9330. abv = commit 9e908b40 with TRIM_DOCK_ABOVE_THRESHOLD=1; base = parent e86ef0e9 with the flag off. Wire recipe, TRIM_TRANSFER_PLACE=1, TRIM_TICK_LOG=1. Truth base error at the dock end is evaluation only. Subset = |lat|<=35 mm, ex -60..+30 mm, yaw -5..+3 deg.",
+  "wilson95": {"in_subset": {"abv": [0, 10, [0.0, 0.278]], "base": [0, 10, [0.0, 0.278]]}, "passed_transfer": {"abv": [0, 10, [0.0, 0.278]], "base": [0, 10, [0.0, 0.278]]}},
+  "approach_timeout": {"abv": 8, "base": 2},
+  "part_lost": {"abv": 3, "base": 2},
+  "reached_placement": {"abv": 0, "base": 0},
+  "runs": [
+    {"seed": 9321, "abv": {"stop": "Approach timeout", "x_mm": -180, "y_mm": 313, "yaw_deg": -18.7}, "base": {"stop": "Dock window not reached after retries", "x_mm": 66, "y_mm": 105, "yaw_deg": -1.9}},
+    {"seed": 9322, "abv": {"stop": "Approach timeout", "x_mm": -135, "y_mm": 156, "yaw_deg": -12.2}, "base": {"stop": "Dock window not reached after retries", "x_mm": 64, "y_mm": 61, "yaw_deg": 2.6}},
+    {"seed": 9323, "abv": {"stop": "Approach timeout", "x_mm": -129, "y_mm": 257, "yaw_deg": -9.0, "part_lost": true}, "base": {"stop": "Dock window not reached after retries", "x_mm": -42, "y_mm": 54, "yaw_deg": 1.9}},
+    {"seed": 9324, "abv": {"stop": "Approach timeout", "x_mm": -117, "y_mm": 89, "yaw_deg": -8.9}, "base": {"stop": "Dock window not reached after retries", "x_mm": 58, "y_mm": 60, "yaw_deg": 3.6}},
+    {"seed": 9325, "abv": {"stop": "Approach timeout", "x_mm": -134, "y_mm": 192, "yaw_deg": -11.2, "part_lost": true}, "base": {"stop": "Dock window not reached after retries", "x_mm": -12, "y_mm": 51, "yaw_deg": 2.5, "part_lost": true}},
+    {"seed": 9326, "abv": {"stop": "Dock window not reached after retries", "x_mm": 50, "y_mm": 163, "yaw_deg": -3.6, "part_lost": true}, "base": {"stop": "Dock window not reached after retries", "x_mm": -16, "y_mm": 106, "yaw_deg": -2.8, "part_lost": true}},
+    {"seed": 9327, "abv": {"stop": "Approach timeout", "x_mm": -168, "y_mm": 60, "yaw_deg": -5.5}, "base": {"stop": "Approach timeout", "x_mm": -132, "y_mm": 25, "yaw_deg": -0.8}},
+    {"seed": 9328, "abv": {"stop": "Approach timeout", "x_mm": -111, "y_mm": 214, "yaw_deg": -7.6}, "base": {"stop": "Approach timeout", "x_mm": -86, "y_mm": 24, "yaw_deg": 5.1}},
+    {"seed": 9329, "abv": {"stop": "Approach timeout", "x_mm": -198, "y_mm": 135, "yaw_deg": -11.5}, "base": {"stop": "Dock window not reached after retries", "x_mm": 62, "y_mm": 135, "yaw_deg": -3.1}},
+    {"seed": 9330, "abv": {"stop": "Dock window not reached after retries", "x_mm": -16, "y_mm": 67, "yaw_deg": -0.6}, "base": {"stop": "Dock window not reached after retries", "x_mm": -22, "y_mm": 50, "yaw_deg": 3.1}}
+  ],
+  "reading": "The heading steer on the 0.20 m/s approach does not hold yaw (tick log: wz oscillates about +/-0.1 rad/s; yaw drifts to -5..-19 deg) and the approach times out at 5.6 s. The retry servo is never reached in most abv runs. First version of (a) fails; the pulse retry (b)-(c) is untested in practice."
+}
