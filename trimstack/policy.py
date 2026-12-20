@@ -5,7 +5,7 @@ import os
 import numpy as np
 import mujoco as mj
 from .job import read,sha
-from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix
+from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix,check_insert_pull
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad,_design
 from .grasps import rank
 from .sensor_contract import validate
@@ -28,7 +28,7 @@ def settings_for(config):
     if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
     out=dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
     # Dev flag insert_pull (metres, default off): recorded only when set, so flag-off configs are unchanged.
-    if config.get('insert_pull') is not None:out['insert_pull']=float(config['insert_pull'])
+    if config.get('insert_pull') is not None:out['insert_pull']=check_insert_pull(config['insert_pull'])
     return out
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2

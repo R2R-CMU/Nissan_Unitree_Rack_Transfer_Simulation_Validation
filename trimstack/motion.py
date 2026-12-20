@@ -121,6 +121,13 @@ class Unreachable(ValueError):
 # Dev flag insert_pull bounds (metres). The upper bound keeps the short, planted-feet withdraw path.
 INSERT_PULL_MIN_M = .05
 INSERT_PULL_MAX_M = .30
+
+
+def check_insert_pull(value):
+    value = float(value)
+    if not INSERT_PULL_MIN_M <= value <= INSERT_PULL_MAX_M:
+        raise ValueError('insert_pull outside the development range')
+    return value
 INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
 CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
@@ -531,7 +538,8 @@ class _Arm:
         duration = 2.70 if long_pull else .95
         span = np.linspace(0.,1.,75 if long_pull else 12)
         if self.fine_pull and not long_pull:
-            # Dev flag insert_pull only: at most 10 mm between IK waypoints and at most 0.09 m/s.
+            # Dev flag insert_pull only: at most 10 mm between IK waypoints and a mean hand speed of at most
+            # 0.09 m/s, as in the baseline 0.085 m / 0.95 s pull (smoothstep timing peaks at about 1.5x the mean).
             duration = max(duration, pull_m/.09)
             span = np.linspace(0.,1.,max(12, int(np.ceil(pull_m/.01))+1))
         delta = [[-pull_m*u, self.dy*min(1.,u*(4. if long_pull else 1.)), lift_m] for u in span]
@@ -707,14 +715,15 @@ class Pick:
         full = arm.sling and self.initial_qpos[0] < -.42
         crouched = dock_qpos(root,slot)[21] > .04
         arm.exit_torso = np.array([.20,-.25,-.16] if crouched else [-.20,0.,0.])
-        if insert_pull_m is not None and not INSERT_PULL_MIN_M <= float(insert_pull_m) <= INSERT_PULL_MAX_M:
-            raise ValueError('insert_pull outside the development range')
         # Dev flag insert_pull (default off): a longer shelf-supported pull on insert-mode slots only.
-        arm.fine_pull = insert_pull_m is not None and not arm.sling
+        arm.fine_pull = insert_pull_m is not None and not arm.sling and pull_m is None
+        if arm.fine_pull:
+            insert_pull_m = check_insert_pull(insert_pull_m)
         if pull_m is None:
             # The aperture must clear the complete trim plus an external margin.
             pull_m = (part['size_m'][0] + .0585 if full else .115) if arm.sling else (
-                float(insert_pull_m) if arm.fine_pull else .085)
+                insert_pull_m if arm.fine_pull else .085)
+        self.pull_m = pull_m
         if not (.0 < pull_m <= .54 and .0 < lift <= .055):
             raise ValueError('Unreachable pull or lift request')
         if T_world_part is not None:

@@ -534,7 +534,7 @@ if __name__=='__main__':
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
-    p.add_argument('--insert-pull',type=float,default=None,help='dev only: shelf-supported pull (m) on insert-mode slots (off by default)')
+    p.add_argument('--insert-pull',type=float,default=None,help='dev only: shelf-supported pull (m, 0.05-0.30) on insert-mode slots (off by default)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
         p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
