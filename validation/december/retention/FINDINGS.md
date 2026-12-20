@@ -2911,3 +2911,14 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The regrasp was refused by the policy. Every planned path brings the right shoulder link within 8.7 mm of the estimated part, against a 10 mm margin. Before that check existed, the shoulder contacted the part and the grasp failed.
   - Outcome: the part was left on the shelf at a 0.52 m pull. No robot–rack contact, no left-arm contact.
   - Next: planner sweeps of a body-clearing withdraw (diagonal path or early roll) and of regrasps at smaller pulls or a far-end grasp. S01 (row 1) needs base handling fixed first. Part3 is parked until a crouch/torso posture search is done.
+
+## 2026-12-20 19:05 — CORRECTION: insert reach maps and placement benches started from the wrong arm posture (development; gates pending)
+
+- **Correction to the 18:40 entry.** The insert planner in the engine plans from the joints measured at dock (carry.py → transfer_place.plan_insert(obs.joints)).
+  - The recorded loaded run that reached placement (seed 9332, baseline dock law) shows the arm at dock-ready in the **carry posture**: right shoulder pitch about 58°, waist about 0. Pelvis pitch was +3.8° and roll −1.9° (truth, evaluation only).
+  - The recorded **hold** posture (shoulder pitch about 148°, waist yaw −11.5°) is left at 18 s, at the start of the carry, and is never re-entered.
+  - The reach maps (31 → 66/325 with the waist search, and the +3°/+5° maps) and the placement benches all started from the hold. The bench start differs from the engine's dock-ready arm by 89–111° on five right-arm joints.
+  - Therefore the "joint-limit" root cause and the reach numbers describe the hold start, not the engine. They are withdrawn as evidence about the transfer.
+  - The waist-search code itself is unaffected; it stays default-off.
+- **Placement bench, base-motion compensation off vs on** (20 L1 draws each, from an extended-arm stand at about +5° pitch): 0/20 and 0/20 placed (Wilson 95% [0.00, 0.16]). Every draw was refused by the planner, so compensation was never exercised. This was a setup error; no conclusion about compensation is drawn.
+- **Next:** a planner-only check at the recorded dock-ready joints and tilt. Then the reach map and the 2 × 20 bench re-run from the carry dock-ready posture, which is the posture the engine actually executes from.
