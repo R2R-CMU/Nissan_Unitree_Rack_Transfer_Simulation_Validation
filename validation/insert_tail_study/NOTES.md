@@ -1088,3 +1088,13 @@ Derivation attempt (read-only, scene.json D01: slot pos z 1.17, floor 1.03, open
 Verifier status (not scored). The placement verifier module is written (trimstack/placement_verifier.py, default off, not wired into any run). The head-camera pose fit is refused on the end-of-run frames of the z_c 1.17 rerun with "slot out of view": the D01 slot centre projects at about y = -325 px in the post-release head camera. The verifier therefore needs an observation posture (torso or head toward the destination) that the bench does not provide. Building that posture is a new control task, not a verifier change. No verifier confusion matrix is reported.
 
 Capture: `--verify-capture DIR` (default off) saves one end-of-run head RGB-D frame and the encoder posture, plus a truth_part_qpos key for scoring only. The z_c 1.17 rerun used it.
+
+## z_c under the transfer's settings, and z sensitivity (DEVELOPMENT; gate pending)
+
+Transfer settings (dev/integ-place, transfer_place.py PLACE_SETTINGS) cannot run as written. The planner rejects three entries: finger_open with place=True (insert_plan.py line ~512), retract_reverse with place=True, and retract_nudge_m, which needs retract_reverse. The bench CLI also rejects the same combinations. No record exists for the transfer's exact settings.
+
+Closest runnable variant (place on, dy 0, no finger_open, no retract reverse or nudge): every z_c from 1.100 to 1.170 fails at the place stage with "rack or self collision: target_cheek0_1, right_hand_middle_0_link" (1.100: discontinuous insert track). No placement window exists under this variant. The release needs finger_open, which the planner forbids with place.
+
+Non-place variant (the earlier bench configuration): the z-only sensitivity at L0, hold 0, n=1 each (`zc_place_and_sensitivity_20261219p.json`): 1.1172 plan failed (walk posture); 1.1192 placed (42.75 mm); 1.1212 placed (40.41); 1.1232 placed (39.61); 1.1252 placed (30.60); 1.1272 not placed (29.57, partner); 1.1292 not placed (29.00, partner). Window about 1.118 to 1.127 m. The vertical sensitivity is about 1 mm of z_c per 2 mm of partner width.
+
+The planner-base draws have no z error term (plan-base x, y, yaw and est-dt x only). The vertical accuracy of the dock and the in-hand estimate was not measured here.
