@@ -828,12 +828,14 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
                  retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None,
-                 finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None, plan_base=None):
+                 finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None, plan_base=None,
+                 waist_search=False):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report).
     est_dt_mm / est_rot_deg: optional world (bench) perturbation of the estimated part pose (translation mm, rotvec deg),
     applied to the estimate only; execution stays on the recorded truth."""
     planner = InsertPlanner(root, dest, DOCK_BASE if plan_base is None else plan_base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+    plan_fn = planner.plan_waist_search if waist_search else planner.plan   # DEVELOPMENT: waist search (reach study)
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
     if cand is None:
@@ -852,7 +854,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         T_est = np.linalg.inv(Tw) @ Pw2
     if dy is None:
         if mode == 'insert':
-            segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
+            segs = plan_fn(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
                                 stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall,
                                 release_mode=release_mode, open_frac=open_frac,
                                 insert_depth_m=insert_depth_m,
@@ -867,7 +869,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                                        raise_order=raise_order)
     else:
         if mode == 'insert':   # no push: insert to the stop, release, retract, walk
-            segs = planner.plan(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
+            segs = plan_fn(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
                                 stop_insert=True, place=place, open_order=open_order, lean_wall=lean_wall,
                                 release_mode=release_mode, open_frac=open_frac,
                                 insert_depth_m=insert_depth_m,
@@ -877,7 +879,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                                 hand_part_override_mm=hand_part_override_mm, finger_open=finger_open,
                                 release_order=release_order)
         else:
-            segs = planner.plan(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
+            segs = plan_fn(q_hold, T_est, cand, push=dict(frac=.5, dy=dy, dz=dz), squeeze=squeeze,
                                 raise_order=raise_order, place=place, open_order=open_order, lean_wall=lean_wall,
                                 release_mode=release_mode)
         rep, grid = dict(planner.report), []
@@ -1029,6 +1031,7 @@ def main(argv=None):
     ap.add_argument('--stand-pre-s', type=float, default=5.0, help='DEVELOPMENT: fixed stand before the settle (nominal arm)')
     ap.add_argument('--stand-plan-s', type=float, default=90.0, help='DEVELOPMENT: stand length (must outlast the run)')
     ap.add_argument('--settle-wait', action='store_true', help='DEVELOPMENT: plan after the gyro yaw rate settles (<0.5 deg/s over 1 s) or 10 s')
+    ap.add_argument('--waist-search', action='store_true', help='DEVELOPMENT: plan through the waist search (reach study)')
     ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
     ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
@@ -1067,6 +1070,8 @@ def main(argv=None):
     if a.dy is None and a.dz:
         ap.error('--dz needs --dy (the grid search chooses dz itself)')
     from .base_comp import ENABLED as _BC_ENV
+    from .transfer_place import WAIST_SEARCH as _WS_ENV
+    a.waist_search = bool(a.waist_search or _WS_ENV)   # TRIM_PLACE_WAIST_SEARCH=1 turns it on too (default off)
     a.base_comp = bool(a.base_comp or _BC_ENV)     # TRIM_PLACE_BASE_COMP=1 turns it on too (default off)
     if a.base_comp and a.stand == 'none':
         ap.error('--base-comp needs a stand (the base comes from the stand sensors)')
@@ -1112,6 +1117,7 @@ def main(argv=None):
                                                                         retract_nudge_dir=a.retract_nudge_dir,
                                                                         hand_part_override_mm=a.hand_part_override_mm,
                                                                         hold_run=a.hold_run,
+                                                                        waist_search=a.waist_search,
                                                                         finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                                                         release_order=a.release_order,
                                                                     est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
@@ -1162,7 +1168,7 @@ def main(argv=None):
                                 hand_part_override_mm=a.hand_part_override_mm, hold_run=a.hold_run,
                                 finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                 release_order=a.release_order, est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
-                                plan_base=base)[1]
+                                plan_base=base, waist_search=a.waist_search)[1]
 
         def segs_for(bench, info):
             info['t_insert_start'] = float(bench.d.time)
@@ -1171,12 +1177,21 @@ def main(argv=None):
             if a.stand in ('gate', 'hold'):
                 if info.get('measured_base') is None:
                     return []                       # level gate timed out: no insert (recorded in info['failed'])
+                from .transfer_place import TILT_GATE as _tilt_gate
+                rule = 'tilt' if _tilt_gate else 'band'
                 try:
                     # planned after the gate's measured base and the settle (same skill, no restart)
-                    return plan_with(np.asarray(info['measured_base'], float))
+                    segs_ok = plan_with(np.asarray(info['measured_base'], float))
                 except Unreachable as exc:
                     info['failed'] = 'gate plan: ' + str(exc)[:200]
+                    if isinstance(info.get('gate'), dict):
+                        info['gate'].update(planned=False, pass_rule=None, plan_reason=str(exc)[:200])
                     return []
+                if isinstance(info.get('gate'), dict):
+                    # which way the gate passed: the settle rule (band or tilt) and a planner plan at the measured tilt
+                    info['gate'].update(planned=True, pass_rule=rule + '+planner' if info['gate'].get('status') == 'ready' else None,
+                                        waist_search_requested=bool(a.waist_search))
+                return segs_ok
             return segs
         segs_arg = segs_for
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,

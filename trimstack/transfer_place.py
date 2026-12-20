@@ -99,6 +99,11 @@ LEVEL_ROLL_ABS_DEG = 2.0
 LEVEL_STABLE_DEG = 0.5          # pitch and roll range over the stability window
 LEVEL_WINDOW_S = 1.0
 LEVEL_TIMEOUT_S = 10.0
+# DEVELOPMENT, default off (TRIM_PLACE_TILT_GATE=1): the level gate becomes "settled, and |pitch| within the tilt bound";
+# the insert planner (waist search on) then decides whether the placement can be planned at the measured tilt. The gate
+# records which rule passed (band or tilt). The pitch band above is kept for the default.
+TILT_GATE = _os.environ.get('TRIM_PLACE_TILT_GATE', '0') == '1'
+TILT_MAX_DEG = 8.0               # hard safety bound on |pitch| for the tilt gate
 
 
 class LevelGate:
@@ -118,7 +123,10 @@ class LevelGate:
         self.hist = [h for h in self.hist if h[0] >= float(t) - LEVEL_WINDOW_S]
         if float(t) - self.t0 >= LEVEL_TIMEOUT_S:
             return 'timeout', 'not settled within %.0f s (pitch %.2f, roll %.2f deg)' % (LEVEL_TIMEOUT_S, pd, rd)
-        if not (LEVEL_PITCH_DEG[0] <= pd <= LEVEL_PITCH_DEG[1] and abs(rd) <= LEVEL_ROLL_ABS_DEG):
+        if TILT_GATE:
+            if not (abs(pd) <= TILT_MAX_DEG and abs(rd) <= LEVEL_ROLL_ABS_DEG):
+                return 'wait', None
+        elif not (LEVEL_PITCH_DEG[0] <= pd <= LEVEL_PITCH_DEG[1] and abs(rd) <= LEVEL_ROLL_ABS_DEG):
             return 'wait', None
         if len(self.hist) < 2 or float(t) - self.hist[0][0] < LEVEL_WINDOW_S * 0.9:
             return 'wait', None

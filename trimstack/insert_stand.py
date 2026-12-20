@@ -231,7 +231,8 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
         if skip_gate:
             info['gate'] = dict(status='skipped (diagnostic lead_end)', reason='gate not used', wait_s=None)
         else:
-            info['gate'] = dict(status=status, reason=why, wait_s=round(float(d.time) - t_gate, 3))
+            info['gate'] = dict(status=status, reason=why, wait_s=round(float(d.time) - t_gate, 3),
+                                rule='tilt' if tplace.TILT_GATE else 'band')
         if status == 'ready' and (SETTLE_WAIT if settle_wait is None else settle_wait):
             # settle wait (flag): keep the SONIC stand until the yaw rate is low, then take the measured base
             sw = SettleWait()

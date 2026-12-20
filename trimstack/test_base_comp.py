@@ -144,5 +144,38 @@ class BaseCompModelTest(unittest.TestCase):
         self.assertFalse(np.any(delta))
 
 
+class TiltGateTest(unittest.TestCase):
+    """The level gate: default band (pitch -3..+1) and the tilt rule (|pitch| <= 8 deg, TRIM_PLACE_TILT_GATE)."""
+
+    @staticmethod
+    def _q(pitch_deg):
+        x = Rotation.from_euler('ZYX', [0., pitch_deg, 0.], degrees=True).as_quat()   # xyzw
+        return np.array([x[3], x[0], x[1], x[2]])
+
+    def _run(self, pitch_deg, tilt):
+        from trimstack import transfer_place as tp
+        old = tp.TILT_GATE
+        tp.TILT_GATE = tilt
+        try:
+            g = tp.LevelGate(0.0)
+            status = 'wait'
+            for k in range(0, 40):
+                status, _ = g.update(0.1 * k, self._q(pitch_deg))
+                if status != 'wait':
+                    break
+            return status
+        finally:
+            tp.TILT_GATE = old
+
+    def test_band_rule_rejects_extended_tilt(self):
+        self.assertEqual(self._run(4.0, tilt=False), 'wait')
+
+    def test_tilt_rule_passes_settled_tilt_within_bound(self):
+        self.assertEqual(self._run(4.0, tilt=True), 'ready')
+
+    def test_tilt_rule_hard_bound(self):
+        self.assertEqual(self._run(9.0, tilt=True), 'wait')
+
+
 if __name__ == '__main__':
     unittest.main()
