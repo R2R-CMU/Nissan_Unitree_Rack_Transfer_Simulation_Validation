@@ -1206,3 +1206,17 @@ D. Bench arm at the measured dock offset (planner base dz -6.5 mm, pitch +5 deg,
 Caveat: the bench executes level and cannot reproduce a tilted physical pelvis. The arms therefore measure planner-side feasibility under the measured offset, not execution under tilt.
 
 Implication: the transfer cannot plan an insert at the measured dock pitch (+3 to +7.5 deg) with the current planner. A measured base is necessary but not sufficient; the planner must accept a tilted pelvis (for example by planning a stance correction before the insert), or the dock must reach a level pelvis.
+
+## Settled SONIC stand and level gate (DEVELOPMENT; gate pending)
+
+Truth stand records (stand-test runs in the scratch store; 30 s and 10 s holds in the carry posture, truth pelvis from trajectory.npz, evaluation only). After the carry walk starts (about 20 s into the record), the pelvis settles to z 784.0 mm (nominal 784.2), pitch oscillating -0.5 to -2.8 deg (mean about -1.9), roll 0 to 1.2 deg. The oscillation is within about 1 deg after roughly 4 to 5 s. The dock-ready readings (+3 to +7.5 deg pitch) were taken during the walk, not the settled stand.
+
+Feet-flat height estimate against truth (IMU tilt proxy from truth, encoders from the record): settled frames agree within 0.7 mm (target 2 mm). Before settling, the estimate is within 1 mm.
+
+Planner feasibility at the settled stand: pitch -1.9 with roll 1.1 plans, and so does pitch -2.5 with roll 1.2. The settled band is inside the planner's tested band.
+
+Level gate (TRIM_PLACE_LEVEL_GATE, default off, with the measured base): waits, every tick and before the depth wait, until IMU pitch is -3 to +1 deg, roll within 2 deg and stable over 1 s; timeout 10 s with a recorded reason. Tests in test_measured_base.py (settled, out of band, oscillating, late settling).
+
+Bench at the settled offset (planner base pitch -1.9, roll +1.1, dz 0; L1 hold 0, same 20 draws, z_c 1.1232; data in base_settled_20261220s): 0/20 placed (Wilson 0.0 to 16.1). All 20 plan and then fail correct_opening and inside, with the part 0.5 to 0.9 m from its opening. Nominal reference on the same draws: 18/20 (69.9 to 97.2). Caveat: the bench executes a level pelvis, so a planned insert with the tilted base is executed on the wrong posture. This arm does not test the physical settled stand; it shows that the tilted plan does not transfer to a level execution.
+
+Next decision: a test with a tilt-capable execution (the transfer stand itself, with the truth pelvis logged over the insert window) is needed before the level gate can be judged.
