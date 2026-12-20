@@ -56,3 +56,43 @@ No physical limit was established here. The part masses (0.23 kg and 0.46 kg) ar
 1. Add a flagged waist sweep to the insert withdraw. Screen part3 to 0.16 m and part2 to 0.30 m dynamically on dev seeds.
 2. Then run a shelf-supported pull–release–regrasp near the CoM. For part2 this is the gate-2 two-stage primitive (114009-c120, 11/20 on a floating hand). Part3 needs new near-CoM or palm-support candidates.
 3. For the last part of the withdraw, use whole-body step-back while the part is still supported.
+
+## 7. Off-support hold test of end grasps (development; gate pending)
+
+Protocol: `CANTILEVER_PRE_REGISTRATION.md`, with Amendments A1 and A2. Data: `cantilever_results.json`. Script: `cantilever_bench.py` (run-2 sha256 8bfbef6f…).
+
+**Why a bench.** The full robot cannot reach the unsupported condition. At the longest working pull (part2, 0.16 m) the centre of mass is still on the shelf, and the slot lift room is 25 mm for part2 and 8.7 mm for part3.
+
+**Bench.**
+- The floating hand from `trimstack.grasp_bench.Bench`, with the released hand MJCF and its actuator limits.
+- The real part meshes, mass and inertia; the engine contact parameters; `stick`.
+- The part rests on its weight-bearing slot support. Walls and ceiling are disabled. The part1 divider stays active as a side contact.
+- Sequence: grasp, then lift 100 mm, then hold 7 s.
+- Drift is measured at the grasp point, in the wrist frame.
+
+**Run 1** (seeds 401–402) is invalid under its own rule. Its positive control failed for a fixture reason (A2), so it is not used for the verdict.
+
+**Run 2** (seeds 403–404, counted):
+
+| Part | Arm | Pass | Wilson 95% | Lifted clear | Lost (>20 mm or >0.2 rad) | Median max rotation from closure | Median digit normal force in hold | Max digit force |
+|---|---|---|---|---|---|---|---|---|
+| part1 (control) | L | 10/26 | 22–57% | 11 | 12 | 11.3° | 15.0 N | 52 N |
+| part2 | L (library closure) | 0/28 | 0–12% | 0 | 12 | 10.6° | 5.6 N | 24 N |
+| part2 | S (squeeze to actuator limit) | 0/28 | 0–12% | 2 | 21 | 22.2° | 28.2 N | 58 N |
+| part3 | L | 0/12 | 0–24% | 0 | 12 | 14.7° | 12.5 N | 30 N |
+| part3 | S | 0/12 | 0–24% | 0 | 12 | 15.6° | 31.3 N | 34 N |
+
+Pooled: part2 0/56 (0–6.4%), part3 0/24 (0–13.8%). Median grasp-point slip from closure was 1.9–7.0 mm. The failure is rotation in the hand about the grip, not translation.
+
+**Verdicts.** The positive control is valid at 10/26. Under the registered rule, both bounds are confirmed: an end grasp from the current library does not hold either part off its support.
+- **Part3:** at the actuator limit the hand delivers at most 34 N of summed digit normal force (median 31 N), and all 12 squeeze trials lose the part by rotation. This is below the optimistic ~78 N estimate and far below the 123–162 N static requirement.
+- **Part2:** one candidate (index 13) under full squeeze lifted the part fully clear on both seeds, 97–100 mm. Grasp-point slip was ≤ 1.8 mm, rotation from closure about 7°, and hold drift ≤ 0.8 mm / 2.6°. It fails only P6, because the palm touches the part during the hold. So a palm-assisted end grasp can carry the part2 cantilever in this model. The bound applies to the library's digit-only pinches. It is not a hand capacity limit. Even the palm-assisted case rotates about 7° from closure, more than the 3° in-hand screen allows.
+
+**Consequence.** Extraction of both parts needs a regrasp near the centre of mass while the part is still on the shelf, or a different grasp type (palm support). End-grasp withdrawal alone will not do.
+
+**Caveats.**
+- Bench only: floating wrist (90 N, 5 N·m), no arm or balance.
+- Disabled walls let the hand pass through them for part2 and part3.
+- The part1 control touches the divider in 99–100% of hold samples. Divider friction may make the control easier to pass.
+- Arm S clips the squeeze target to the joint limits (not in the A2 text). Thumb_1 still reached 0.86–1.0 of its limit on the part2 candidates the clip affects.
+- Contacts are sampled every 5 ms.
