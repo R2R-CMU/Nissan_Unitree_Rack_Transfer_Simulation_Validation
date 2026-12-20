@@ -1098,3 +1098,7 @@ Closest runnable variant (place on, dy 0, no finger_open, no retract reverse or 
 Non-place variant (the earlier bench configuration): the z-only sensitivity at L0, hold 0, n=1 each (`zc_place_and_sensitivity_20261219p.json`): 1.1172 plan failed (walk posture); 1.1192 placed (42.75 mm); 1.1212 placed (40.41); 1.1232 placed (39.61); 1.1252 placed (30.60); 1.1272 not placed (29.57, partner); 1.1292 not placed (29.00, partner). Window about 1.118 to 1.127 m. The vertical sensitivity is about 1 mm of z_c per 2 mm of partner width.
 
 The planner-base draws have no z error term (plan-base x, y, yaw and est-dt x only). The vertical accuracy of the dock and the in-hand estimate was not measured here.
+
+## place=True is unusable as designed (DEVELOPMENT; gate pending; deferred)
+
+The planner forbids finger_open with place=True (insert_plan.py, finger_open and release_order are defined for the non-place open release only), and forbids retract_reverse with place=True. The transfer's earlier PLACE_SETTINGS used both, so it would have been rejected at plan time. Without finger_open the place release collides ("rack or self collision: target_cheek0_1, right_hand_middle_0_link") at every z_c from 1.100 to 1.170 (`zc_place_valid_20261219p`). No place=True window exists. This is a planner and release design issue, deferred. The bench-validated release is the non-place variant at z_c 1.1232 (L1 hold 0, 18/20; see the z_c sections above).
