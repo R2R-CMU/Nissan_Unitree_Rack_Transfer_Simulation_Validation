@@ -159,17 +159,17 @@ Generator: `trimstack/grasp_window.py`. Inputs are the CAD mesh, `com_m`, the ra
 | 0.21 | 38 mm | 0 | 6 | 0 | 0 |
 | 0.25 | 80 mm | 0 | 4 | 0 | 0 |
 | 0.30 | 130 mm | 1 | 7 | 0 | 0 |
-| 0.35 | 80 mm | 2 | 6 | 0 | 0 |
+| 0.35 | 160 mm | 2 | 6 | 0 | 0 |
 
 **Why the generated candidates failed:**
 - **Pull 0.085 m:** no part surface within 0.08 m of the CoM lies outside the mouth.
 - **Generation (above 0.085 m):** rejection is dominated by `fixture` (the open hand intersects the shelves or slings around the mouth) and `open-contact` (the open hand intersects the thin-walled cover). For cradles, a further 288–319 per pull hit inner surfaces (`not-exterior`).
 - **Reachability:** all 26 generated candidates failed right-arm IK at the S25 dock ("wrist IK"), using both planner seeds.
   - The cradles need the palm facing up beneath a shelf at about 0.55–0.6 m, and the bottom pinches need the fingers pointing up from below the slot.
-  - The same check accepts the 3 library part3 grasps that the planner itself accepts (pinch-0-357-0 c42, c80 and c120) and rejects the other 3. So the filter agrees with the planner on known cases.
+  - On the seated library grasps, the same check accepts pinch-0-357-0 c42, c80 and c120 and rejects the three 113-1 variants. The planner chooses 357-0-c80 at this dock. This is the only agreement check, and it covers front approaches near the seed orientation only.
 - **Bench:** part3 n = 0, so no pass rate exists. The registered rule benches only IK-feasible candidates.
 
-**Part1 control** (A2 rules, same script, seeds 405 and 406): 10/26 passed (Wilson 95% 22–57%), the same as run 2's 10/26. The bench is unchanged.
+**Part1 control** (A2 rules, same script, seeds 405 and 406): 10/26 passed (Wilson 95% 22–57%). The count matches run 2's 10/26, but the seeds and the mix of failing rules differ.
 
 **Settled pulled pose.** With the hand parked away, part3 rests tipped and wedged between the shelf lip (S_shelf5) and the shelf above (S_shelf4): it drops 5 mm at 0.21 and 25 mm at 0.35. Creep is ≤ 0.002 mm per second.
 
@@ -177,7 +177,46 @@ Generator: `trimstack/grasp_window.py`. Inputs are the CAD mesh, `com_m`, the ra
 - With this hand and the current dock stance, no near-CoM or cradle grasp is both collision-free at the slot and reachable by the right arm.
 - At the pull the pipeline can deliver (0.085 m), there is no near-CoM surface outside the mouth at all.
 - Every pull above 0.085 m also needs a stance change between strokes (§8).
-- This is a reach and stance limit at the current dock, with the evidence above (IK refusal of every candidate, and the planner refusing a second stroke). It is not shown to be a limit of the hand or the payload. A different stance was not explored.
+- "wrist IK" means the local solver did not converge from the planner's two seeds at the dock torso posture. Reachability is not established either way, and this is not a physical-limit finding. The registered result stands, and Amendment W1 benches the candidates with IK as a label (§10).
 - Possible next steps: a step-back stance between strokes, then regenerate and re-filter with that stance; or let the planner approach along a candidate's own direction.
 
 **Disclosed and not counted:** the prior looks listed in the pre-registration; two code-review build checks; and an IK sanity check on the library grasps.
+
+## 10. Amendment W1: generated candidates benched with IK as a label (development; gate pending; conditional)
+
+Amendment W1 was registered before any generated candidate was benched. It applies the registered cap (6 per pull and class) to all generated candidates: 25 selected, 21 cradle and 4 pinch. That gave 200 trials: 2 stages × 2 arms × seeds 405 and 406 (100 per stage: 88 cradle, 12 pinch). Every result here is **conditional on a stance change** (§8) **and on reachability that is not established**. None of the 25 was solved by right-arm IK at the S25 dock.
+
+**Primary outcome** (both stages, one arm, both seeds): **1/25 candidates (Wilson 95% 0.7–19.5%)**.
+
+The passing candidate is part3-wc37-2415, a cradle at a pull of 0.25 m:
+- **Hold, arm L:** 2/2. Lifted 81–85 mm, hold drift ≤ 1.1 mm and ≤ 1.5°, palm contact throughout.
+- **In-slot withdraw, arm L:** 2/2. The part moved 0.297 m.
+- **Arm S:** 1/2 in each stage.
+- It fails `strict_A2` by design, because it holds the part on the palm.
+
+**Trial totals:**
+
+| class | stage | passed / n | Wilson 95% |
+|---|---|---|---|
+| cradle | hold | 4/88 | 1.8–11.1% |
+| cradle | withdraw | 9/88 | 5.5–18.3% |
+| pinch | hold | 0/12 | 0–24% |
+| pinch | withdraw | 3/12 | 8.9–53% |
+
+Per-cell results with the failing rules are in `window_results.json`.
+
+**Why trials failed:**
+- **Most common:** P1/W1 not formed. The registered cradle definition needs palm–part and digit–part contact at the end of confirm, and the palm sits 2–8 mm under the surface when placed.
+- **Next:** P2/W2 loss (more than 20 mm or 0.2 rad of grasp-point drift).
+- **Pinch hold trials:** all 12 failed P6, because the wrist housing touched the part, together with loss and off-support failures.
+- **Pinch withdraw passes:** all three came from one candidate (wb37-837 at 0.30 m), and it fails the hold stage.
+
+**Reachability probe (not counted).**
+- 60 random arm restarts per candidate, half of them with the planner's exit torso, solved the grasp pose for 0 of 26 candidates.
+- For 2415, its wrist position with the library grasp's orientation is not solved either, nor is any of 7 hand rolls at its pose.
+- So the wrist position near the pulled part's CoM, not only palm-up orientation, is out of reach from the S25 dock stance. This matches the planner refusing a second stroke for self-collision.
+- Reach from another stance was not explored. This is not claimed as a physical limit of the robot.
+
+**The pinch generator has no positive control.** On part2 at S01 (d1 0.36), 9 000 samples gave 0 candidates. The earlier near-CoM part2 candidate came from a 140 000-sample program. The low pinch yield on part3 is therefore uninformative about whether near-CoM pinches exist.
+
+**Disclosed and not counted:** the seed-0 smoke run (16 trials, one candidate per pull), the IK restart probe and the part2 generator check.

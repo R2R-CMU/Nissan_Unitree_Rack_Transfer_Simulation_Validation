@@ -538,6 +538,1076 @@
  },
  "part3_bench": {
   "n": 0,
-  "reason": "no candidate survived the registered right-arm IK filter (26/26 wrist IK)"
+  "reason": "no candidate survived the registered right-arm IK filter (26/26 wrist IK)",
+  "note": "registered selection (IK gate): n=0. Amendment W1 results below."
+ },
+ "amendment_W1": {
+  "label": "conditional on a stance change and on reachability not established; development; gate pending",
+  "selected": 25,
+  "trials": 200,
+  "cells": [
+   {
+    "d1": 0.21,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "L",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P1_formed": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P5_opposition+P6_clean": 1,
+     "P1_formed+P2_no_loss+P4_hold_screen": 1,
+     "P2_no_loss+P4_hold_screen+P5_opposition": 1,
+     "P1_formed+P2_no_loss": 3,
+     "P1_formed+P2_no_loss+P5_opposition": 2,
+     "P1_formed+P5_opposition": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen+P5_opposition+P6_clean": 1,
+     "P1_formed+P2_no_loss+P4_hold_screen+P5_opposition": 1
+    }
+   },
+   {
+    "d1": 0.21,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "S",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P1_formed": 3,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen+P5_opposition+P6_clean": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P5_opposition": 1,
+     "P2_no_loss+P5_opposition": 1,
+     "P1_formed+P2_no_loss": 1,
+     "P1_formed+P4_hold_screen": 2,
+     "P1_formed+P2_no_loss+P6_clean": 1,
+     "P1_formed+P2_no_loss+P4_hold_screen": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen+P5_opposition": 1
+    }
+   },
+   {
+    "d1": 0.21,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "L",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W1_formed": 2,
+     "W1_formed+W2_no_loss+W3_withdrawn": 4,
+     "W2_no_loss+W3_withdrawn": 1,
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 4,
+     "W1_formed+W4_opposition": 1
+    }
+   },
+   {
+    "d1": 0.21,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "S",
+    "passed": 1,
+    "n": 12,
+    "wilson95": [
+     0.015,
+     0.354
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W1_formed": 6,
+     "W1_formed+W5_clean": 2,
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 2,
+     "pass": 1,
+     "W1_formed+W2_no_loss+W3_withdrawn": 1
+    }
+   },
+   {
+    "d1": 0.25,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "L",
+    "passed": 2,
+    "n": 8,
+    "wilson95": [
+     0.071,
+     0.591
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P1_formed+P4_hold_screen": 3,
+     "P1_formed": 2,
+     "pass": 2,
+     "P4_hold_screen": 1
+    }
+   },
+   {
+    "d1": 0.25,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "S",
+    "passed": 1,
+    "n": 8,
+    "wilson95": [
+     0.022,
+     0.471
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P2_no_loss+P4_hold_screen": 1,
+     "P1_formed": 3,
+     "P1_formed+P2_no_loss+P5_opposition": 2,
+     "P1_formed+P2_no_loss": 1,
+     "pass": 1
+    }
+   },
+   {
+    "d1": 0.25,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "L",
+    "passed": 3,
+    "n": 8,
+    "wilson95": [
+     0.137,
+     0.694
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W1_formed": 5,
+     "pass": 3
+    }
+   },
+   {
+    "d1": 0.25,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "S",
+    "passed": 2,
+    "n": 8,
+    "wilson95": [
+     0.071,
+     0.591
+    ],
+    "strict_A2": null,
+    "fails": {
+     "pass": 2,
+     "W1_formed": 4,
+     "W1_formed+W2_no_loss+W3_withdrawn": 1,
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 1
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "L",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P1_formed+P2_no_loss+P4_hold_screen": 2,
+     "P1_formed+P2_no_loss+P4_hold_screen+P5_opposition": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P5_opposition": 1,
+     "P1_formed": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen": 2,
+     "P1_formed+P2_no_loss+P3_off_support": 2,
+     "P1_formed+P2_no_loss+P5_opposition": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen+P5_opposition": 1,
+     "P1_formed+P6_clean": 1
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "S",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P1_formed+P2_no_loss+P4_hold_screen": 3,
+     "P1_formed+P2_no_loss+P4_hold_screen+P5_opposition": 1,
+     "P1_formed+P2_no_loss+P6_clean": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen": 1,
+     "P1_formed+P2_no_loss": 3,
+     "P1_formed+P2_no_loss+P5_opposition": 1,
+     "P1_formed+P4_hold_screen": 1,
+     "P2_no_loss+P3_off_support+P4_hold_screen": 1
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "L",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 5,
+     "W1_formed": 2,
+     "W1_formed+W2_no_loss+W3_withdrawn": 5
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "S",
+    "passed": 1,
+    "n": 12,
+    "wilson95": [
+     0.015,
+     0.354
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W1_formed+W2_no_loss+W3_withdrawn": 6,
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 2,
+     "W1_formed+W5_clean": 1,
+     "W1_formed": 2,
+     "pass": 1
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "pinch",
+    "stage": "hold",
+    "arm": "L",
+    "passed": 0,
+    "n": 2,
+    "wilson95": [
+     0,
+     0.658
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P6_clean": 1,
+     "P2_no_loss+P3_off_support+P4_hold_screen+P6_clean": 1
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "pinch",
+    "stage": "hold",
+    "arm": "S",
+    "passed": 0,
+    "n": 2,
+    "wilson95": [
+     0,
+     0.658
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P2_no_loss+P3_off_support+P6_clean": 2
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "pinch",
+    "stage": "withdraw",
+    "arm": "L",
+    "passed": 2,
+    "n": 2,
+    "wilson95": [
+     0.342,
+     1
+    ],
+    "strict_A2": null,
+    "fails": {
+     "pass": 2
+    }
+   },
+   {
+    "d1": 0.3,
+    "cls": "pinch",
+    "stage": "withdraw",
+    "arm": "S",
+    "passed": 1,
+    "n": 2,
+    "wilson95": [
+     0.095,
+     0.905
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W5_clean": 1,
+     "pass": 1
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "L",
+    "passed": 1,
+    "n": 12,
+    "wilson95": [
+     0.015,
+     0.354
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P1_formed+P2_no_loss+P4_hold_screen": 3,
+     "pass": 1,
+     "P1_formed+P2_no_loss+P3_off_support+P5_opposition": 2,
+     "P1_formed+P2_no_loss": 3,
+     "P1_formed+P2_no_loss+P5_opposition": 1,
+     "P2_no_loss+P4_hold_screen": 1,
+     "P1_formed+P2_no_loss+P4_hold_screen+P5_opposition": 1
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "cradle",
+    "stage": "hold",
+    "arm": "S",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P2_no_loss+P4_hold_screen": 2,
+     "P1_formed+P2_no_loss+P4_hold_screen": 3,
+     "P1_formed+P2_no_loss+P3_off_support+P4_hold_screen+P5_opposition": 2,
+     "P1_formed+P2_no_loss+P5_opposition": 1,
+     "P1_formed+P2_no_loss+P4_hold_screen+P5_opposition": 2,
+     "P1_formed+P2_no_loss": 2
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "L",
+    "passed": 2,
+    "n": 12,
+    "wilson95": [
+     0.047,
+     0.448
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W1_formed": 2,
+     "pass": 2,
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 2,
+     "W1_formed+W2_no_loss+W3_withdrawn": 6
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "cradle",
+    "stage": "withdraw",
+    "arm": "S",
+    "passed": 0,
+    "n": 12,
+    "wilson95": [
+     0,
+     0.243
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W2_no_loss+W3_withdrawn": 2,
+     "W1_formed+W2_no_loss+W3_withdrawn": 7,
+     "W1_formed+W2_no_loss+W3_withdrawn+W4_opposition": 2,
+     "W1_formed": 1
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "pinch",
+    "stage": "hold",
+    "arm": "L",
+    "passed": 0,
+    "n": 4,
+    "wilson95": [
+     0,
+     0.49
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P2_no_loss+P3_off_support+P4_hold_screen+P6_clean": 3,
+     "P2_no_loss+P3_off_support+P6_clean": 1
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "pinch",
+    "stage": "hold",
+    "arm": "S",
+    "passed": 0,
+    "n": 4,
+    "wilson95": [
+     0,
+     0.49
+    ],
+    "strict_A2": 0,
+    "fails": {
+     "P2_no_loss+P3_off_support+P6_clean": 3,
+     "P2_no_loss+P3_off_support+P4_hold_screen+P6_clean": 1
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "pinch",
+    "stage": "withdraw",
+    "arm": "L",
+    "passed": 0,
+    "n": 4,
+    "wilson95": [
+     0,
+     0.49
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W2_no_loss+W3_withdrawn+W5_clean": 1,
+     "W2_no_loss+W3_withdrawn": 3
+    }
+   },
+   {
+    "d1": 0.35,
+    "cls": "pinch",
+    "stage": "withdraw",
+    "arm": "S",
+    "passed": 0,
+    "n": 4,
+    "wilson95": [
+     0,
+     0.49
+    ],
+    "strict_A2": null,
+    "fails": {
+     "W2_no_loss+W3_withdrawn": 4
+    }
+   }
+  ],
+  "per_candidate": {
+   "0.210/part3-wc37-3642": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.210/part3-wc37-3616": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.210/part3-wc37-3843": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.210/part3-wc37-3903": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      true,
+      false
+     ]
+    }
+   },
+   "0.210/part3-wc37-1666": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.210/part3-wc37-2005": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.250/part3-wc37-3129": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      true,
+      false
+     ]
+    }
+   },
+   "0.250/part3-wc37-2256": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.250/part3-wc37-2415": {
+    "primary": true,
+    "hold": {
+     "L": [
+      true,
+      true
+     ],
+     "S": [
+      false,
+      true
+     ]
+    },
+    "withdraw": {
+     "L": [
+      true,
+      true
+     ],
+     "S": [
+      false,
+      true
+     ]
+    }
+   },
+   "0.250/part3-wc37-705": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      true
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.300/part3-wb37-837": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      true,
+      true
+     ],
+     "S": [
+      false,
+      true
+     ]
+    }
+   },
+   "0.300/part3-wc37-1946": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.300/part3-wc37-964": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.300/part3-wc37-1511": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.300/part3-wc37-1778": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.300/part3-wc37-463": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      true
+     ]
+    }
+   },
+   "0.300/part3-wc37-1462": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wb83-1016": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wb37-837": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wc37-1252": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      true
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wc37-2472": {
+    "primary": false,
+    "hold": {
+     "L": [
+      true,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      true,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wc37-895": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wc37-2595": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wc37-1872": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   },
+   "0.350/part3-wc37-3041": {
+    "primary": false,
+    "hold": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    },
+    "withdraw": {
+     "L": [
+      false,
+      false
+     ],
+     "S": [
+      false,
+      false
+     ]
+    }
+   }
+  },
+  "primary": {
+   "passed": 1,
+   "n": 25,
+   "wilson95": [
+    0.007,
+    0.195
+   ]
+  },
+  "passing_candidate_detail": "part3-wc37-2415 (cradle, d1 0.25): hold arm L 2/2 (lift 81-85 mm, hold drift <=1.1 mm / 1.5 deg, palm contact throughout), withdraw arm L 2/2 (moved 0.297 m); arm S 1/2 in each stage"
+ },
+ "ik_random_restart_probe": {
+  "note": "not counted; 60 random arm seeds per candidate, half with exit_torso; grasp pose only",
+  "grasp_solved": 0,
+  "n": 26,
+  "candidate_2415_position_with_library_orientation": "not solved (20 restarts); 7 hand rolls at its pose: not solved"
+ },
+ "pinch_generator_positive_control": {
+  "part": "part2",
+  "slot": "S01",
+  "d1_m": 0.36,
+  "samples": 9000,
+  "generated": 0,
+  "note": "underpowered: the earlier near-CoM part2 candidate came from a 140000-sample tucked program; the pinch-class negative is uninformative"
  }
 }
