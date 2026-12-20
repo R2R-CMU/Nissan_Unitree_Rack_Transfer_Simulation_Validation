@@ -1,0 +1,319 @@
+{
+ "batch": "lat-floor pairs seeds 9311-9320: fix = 61c96975 with TRIM_DEST_LAT_FLOOR=0.25; base = 61ddb948 (flag 0). Same flags otherwise (wire recipe, TRIM_TICK_LOG=1, STEER/REAPPROACH/TIGHT off).",
+ "n": 10,
+ "rates": {
+  "fix": {
+   "passed_transfer": [
+    0,
+    [
+     0,
+     0.278
+    ]
+   ],
+   "in_truth_corridor": [
+    6,
+    [
+     0.313,
+     0.832
+    ]
+   ],
+   "part_lost": [
+    1,
+    [
+     0.018,
+     0.404
+    ]
+   ],
+   "reached_placement": [
+    3,
+    [
+     0.108,
+     0.603
+    ]
+   ]
+  },
+  "base": {
+   "passed_transfer": [
+    0,
+    [
+     0,
+     0.278
+    ]
+   ],
+   "in_truth_corridor": [
+    5,
+    [
+     0.237,
+     0.763
+    ]
+   ],
+   "part_lost": [
+    1,
+    [
+     0.018,
+     0.404
+    ]
+   ],
+   "reached_placement": [
+    3,
+    [
+     0.108,
+     0.603
+    ]
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "seed": 9311,
+   "fix": {
+    "run": "fix-s9311-r1",
+    "stop": "place not placed: in-hand estimate rejected (ambiguous consistent clusters)",
+    "base_x_m": 0.0084,
+    "base_y_m": 0.0044,
+    "base_yaw_deg": 2.241,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": true
+   },
+   "base": {
+    "run": "base-s9311-r1",
+    "stop": "place not placed: in-hand estimate rejected (ambiguous consistent clusters)",
+    "base_x_m": 0.0084,
+    "base_y_m": 0.0044,
+    "base_yaw_deg": 2.241,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": true
+   }
+  },
+  {
+   "seed": 9312,
+   "fix": {
+    "run": "fix-s9312-r1",
+    "stop": "place not placed: placement setup: ValueError: slot D01 is not an insertion opening for part1",
+    "base_x_m": 0.0279,
+    "base_y_m": 0.0235,
+    "base_yaw_deg": 2.876,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": true
+   },
+   "base": {
+    "run": "base-s9312-r1",
+    "stop": "place not placed: placement setup: ValueError: slot D01 is not an insertion opening for part1",
+    "base_x_m": 0.0279,
+    "base_y_m": 0.0235,
+    "base_yaw_deg": 2.876,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": true
+   }
+  },
+  {
+   "seed": 9313,
+   "fix": {
+    "run": "fix-s9313-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.0468,
+    "base_y_m": -0.0098,
+    "base_yaw_deg": 4.773,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9313-r1",
+    "stop": "carry failed: Destination approach: Leg motion still above settle tolerance",
+    "base_x_m": -0.0457,
+    "base_y_m": 0.0509,
+    "base_yaw_deg": -3.163,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  },
+  {
+   "seed": 9314,
+   "fix": {
+    "run": "fix-s9314-r1",
+    "stop": "place not placed: in-hand estimate rejected (ambiguous consistent clusters)",
+    "base_x_m": -0.0036,
+    "base_y_m": 0.0099,
+    "base_yaw_deg": 1.495,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": true
+   },
+   "base": {
+    "run": "base-s9314-r1",
+    "stop": "place not placed: in-hand estimate rejected (ambiguous consistent clusters)",
+    "base_x_m": -0.0036,
+    "base_y_m": 0.0099,
+    "base_yaw_deg": 1.495,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": true
+   }
+  },
+  {
+   "seed": 9315,
+   "fix": {
+    "run": "fix-s9315-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.0513,
+    "base_y_m": 0.0267,
+    "base_yaw_deg": 0.192,
+    "in_truth_corridor": true,
+    "part_lost": true,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9315-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.0523,
+    "base_y_m": 0.1324,
+    "base_yaw_deg": 0.906,
+    "in_truth_corridor": false,
+    "part_lost": true,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  },
+  {
+   "seed": 9316,
+   "fix": {
+    "run": "fix-s9316-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.0132,
+    "base_y_m": 0.0516,
+    "base_yaw_deg": -0.423,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9316-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.0053,
+    "base_y_m": 0.0383,
+    "base_yaw_deg": 2.606,
+    "in_truth_corridor": true,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  },
+  {
+   "seed": 9317,
+   "fix": {
+    "run": "fix-s9317-r1",
+    "stop": "carry failed: Destination approach: Approach timeout",
+    "base_x_m": -0.0993,
+    "base_y_m": -0.0201,
+    "base_yaw_deg": 0.948,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9317-r1",
+    "stop": "carry failed: Destination approach: Approach timeout",
+    "base_x_m": -0.0993,
+    "base_y_m": -0.0201,
+    "base_yaw_deg": 0.948,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  },
+  {
+   "seed": 9318,
+   "fix": {
+    "run": "fix-s9318-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": 0.0793,
+    "base_y_m": 0.0404,
+    "base_yaw_deg": 0.744,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9318-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": 0.0635,
+    "base_y_m": 0.0856,
+    "base_yaw_deg": -1.159,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  },
+  {
+   "seed": 9319,
+   "fix": {
+    "run": "fix-s9319-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.053,
+    "base_y_m": 0.0968,
+    "base_yaw_deg": 2.103,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9319-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": -0.0344,
+    "base_y_m": 0.1475,
+    "base_yaw_deg": -0.083,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  },
+  {
+   "seed": 9320,
+   "fix": {
+    "run": "fix-s9320-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": 0.1232,
+    "base_y_m": 0.0344,
+    "base_yaw_deg": -0.874,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   },
+   "base": {
+    "run": "base-s9320-r1",
+    "stop": "carry failed: Destination approach: Dock window not reached after retries",
+    "base_x_m": 0.0904,
+    "base_y_m": 0.0621,
+    "base_yaw_deg": 1.998,
+    "in_truth_corridor": false,
+    "part_lost": false,
+    "passed_transfer": false,
+    "reached_placement": false
+   }
+  }
+ ],
+ "notes": "Paired by seed. Seeds 9311 and 9312 and 9314 identical across arms because the floor never triggered (docked or placement reached). Placement failures: 9311 and 9314 in-hand ambiguous clusters; 9312 setup error slot D01 not an insertion opening for part1 (both arms)."
+}

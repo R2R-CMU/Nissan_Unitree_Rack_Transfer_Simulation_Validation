@@ -1245,3 +1245,42 @@ Drift confound: the stand moves yaw and position by more than the L1 scale (abou
 the two arms would miss for reasons unrelated to tilt. No 2x20 batch was run. The cold navigation stand does not reproduce
 the settled carry stand recorded earlier (pitch -1.6 to -2.3 deg, roll about 1 deg, z 784 mm, after the carry walk).
 The difference is likely the cold start from the dock posture (no walk lead-in). Needs a decision before the batch.
+
+## Correction to the f61 stall reading (9d016b83)
+
+The 0.12-0.135 m/s command in brake, settle and retry was mostly lateral, not forward. Split by stage over the 10 f61 runs: vy about 0.10 m/s, dominant in 89-96% of brake and retry ticks; vx about 0.01 m/s. The earlier "forward stall" wording is wrong. The realised 0.01-0.03 m/s is the lateral response.
+
+## Locomotion step-command curve (loco_study, frozen 61ddb948, unloaded)
+
+Scripted cmd:vx,vy,wz for 3 s, truth body velocity. Full table: validation/insert_tail_study/loco_step_curve_20261220.json.
+
+- Forward: command 0.05-0.16 gives no walk (window mean vx about 0; 8 s displacement 2 cm). 0.20 realises about 0.17 (85%); 0.25 realises about 0.26.
+- Lateral: 0.04 gives nothing. 0.08 and 0.12 realise about 0.021 (about 20%). 0.16 gives 0.013, 0.20 gives 0.036, 0.25 gives 0.157 (63%).
+- Forward plus lateral (vx 0.20, vy 0.12) gives vx 0.20 and vy 0.057, so lateral realisation improves while walking.
+- Stick solver matches release on the threshold cells. The 1.32 N +x wrist force (horizontal proxy for part weight, not a carry-posture test) changes nothing measurable. Payload dependence is not tested here.
+- Harness check: loco_study calls SonicRackLocomotion.command the same way the engine does.
+- The 8 s endpoint lateral (2-5 mm) is not the lateral response. The base drifts back after the 3 s command. Use the window mean.
+
+Existing knobs cannot reach the dead zone: TRIM_DEST_LAT_MIN is clipped to LAT_CLIP (0.135, realises about 0.02), and TRIM_DEST_FWD_MIN is capped at 0.15, below the 0.20 forward threshold.
+
+## Lateral floor pairs, seeds 9311-9320 (TRIM_DEST_LAT_FLOOR=0.25, commit 61c96975)
+
+Fix arm 61c96975 with the floor; base arm 61ddb948 with the floor off. Same seeds, same flags otherwise. JSON: validation/insert_tail_study/lat_floor_pairs_9311_9320.json.
+
+- Passed transfer: 0/10 both arms, [0.000, 0.278].
+- Dock within truth corridor (xy 0.075 m, yaw 9.2 deg): fix 6/10 [0.313, 0.832], base 5/10 [0.237, 0.763]. Difference is within noise.
+- Lateral error at end of dock: smaller with the floor in 5 pairs (9313, 9315, 9318, 9319, 9320), larger in 1 (9316), identical in 4 (no retry, or docked before the retry).
+- Part lost: 9315 in both arms.
+- Placement reached: 3/10 per arm. 9311 and 9314 were rejected at the in-hand estimate (ambiguous consistent clusters). 9312 failed in both arms at placement setup: "slot D01 is not an insertion opening for part1". This is a configuration issue for the placement agent.
+- Conclusion: the floor moves lateral error the right way in most pairs, but the gain is small and no pass. The floor is applied only in the retry servo. Brake and settle lateral is still clipped at LAT_CLIP and is still in the dead zone, so that is the next place to test.
+
+## Grip sag in 9306 (no code fix made)
+
+The right-hand finger torques are motor torques (ctrl is torque). The middle finger carried the collapse: 0.68 and 0.32 Nm at 6 s to 0.04 and 0.02 Nm by 12 s. The index held. The sag starts at 9.35 s, the start of the 'turn trim downward' segment, and continues into 'hold for visual check'.
+
+- The turn used the wrist-IK fallback (pitch 1.30, end offset 83 mm). The baseline turn in 9301 is pitch 1.45 with end offset 60 mm.
+- Part-to-hand distance rises from 0.338 to 0.346 m during the turn (9301 stays at 0.326-0.328 m). This is the part shifting in the grasp, not a relaxation command.
+- Sensed finger angles match 9301 to 0.01 rad. The torque difference comes from the scripted path's feedforward and target during the turn. The grasp candidate is the same in both runs.
+- Across earlier runs, the turn fallback was used in 4 runs: 9231, 9233, 9240 and 9306. Part loss followed in 3 of 4 (9231, 9233, 9306). Non-fallback loss was 5 of 16 (9229, 9230, 9232, 9238, 9245). Most losses in the earlier set show normal finger torque (0.44-0.48 Nm), so the sag is not the common mechanism.
+- Code path: Pick.step (motion.py) returns ff + kp*(target - sensed) - kd*rates from scripted segments. grip_effort takes the max over the non-thumb fingers, so a single middle-finger unload is not detected by that check.
+- No fix made. The fallback turn choice is the candidate to review, not a relaxation bug.

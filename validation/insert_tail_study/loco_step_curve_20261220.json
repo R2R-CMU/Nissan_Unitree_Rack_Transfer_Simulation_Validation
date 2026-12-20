@@ -1,0 +1,325 @@
+{
+ "note": "Scripted step commands in trimstack.loco_study (cmd:vx,vy,wz for 3 s from onset, 8 s run). Window means are truth body velocities over the 3 s command. Proxy load is a horizontal +x force of 1.32 N (part weight 0.135 kg) at the wrist: not a payload-mass or carry-posture test. Frozen 61ddb948 harness. Seeds 9401-9404.",
+ "rows": [
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0.16_0.12_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": 0.0336,
+   "mean_window_vy": 0.0079,
+   "mean_disp_8s_m": 0.1355
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0.16_0.12_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": 0.0269,
+   "mean_window_vy": 0.0125,
+   "mean_disp_8s_m": 0.122
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0.16_0_0",
+   "load": "unloaded",
+   "solver": "stick",
+   "n": 2,
+   "mean_window_vx": -0.0027,
+   "mean_window_vy": 0.0012,
+   "mean_disp_8s_m": 0.0174
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0.20_0.12_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": 0.2081,
+   "mean_window_vy": 0.0539,
+   "mean_disp_8s_m": 0.6992
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0.20_0.12_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": 0.1989,
+   "mean_window_vy": 0.057,
+   "mean_disp_8s_m": 0.697
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0.20_0_0",
+   "load": "unloaded",
+   "solver": "stick",
+   "n": 2,
+   "mean_window_vx": 0.1681,
+   "mean_window_vy": -0.0068,
+   "mean_disp_8s_m": 0.5242
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.08_0",
+   "load": "unloaded",
+   "solver": "stick",
+   "n": 2,
+   "mean_window_vx": -0.0123,
+   "mean_window_vy": 0.022,
+   "mean_disp_8s_m": 0.0273
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.12_0",
+   "load": "unloaded",
+   "solver": "stick",
+   "n": 2,
+   "mean_window_vx": -0.0113,
+   "mean_window_vy": 0.0208,
+   "mean_disp_8s_m": 0.0196
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.16_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": -0.0072,
+   "mean_window_vy": 0.0129,
+   "mean_disp_8s_m": 0.0236
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.16_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": -0.0127,
+   "mean_window_vy": 0.0143,
+   "mean_disp_8s_m": 0.0145
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.20_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": -0.0286,
+   "mean_window_vy": 0.0354,
+   "mean_disp_8s_m": 0.0986
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.20_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": -0.0308,
+   "mean_window_vy": 0.0358,
+   "mean_disp_8s_m": 0.107
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.25_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": -0.025,
+   "mean_window_vy": 0.1559,
+   "mean_disp_8s_m": 0.5162
+  },
+  {
+   "sweep": "ext",
+   "command_vx_vy_wz": "x0_0.25_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 2,
+   "mean_window_vx": -0.03,
+   "mean_window_vy": 0.1592,
+   "mean_disp_8s_m": 0.5325
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.05_0_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0066,
+   "mean_window_vy": -0.0003,
+   "mean_disp_8s_m": 0.0234
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.05_0_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0075,
+   "mean_window_vy": -0.0002,
+   "mean_disp_8s_m": 0.0242
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.08_0_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0073,
+   "mean_window_vy": 0.0004,
+   "mean_disp_8s_m": 0.0224
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.08_0_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0081,
+   "mean_window_vy": 0.0004,
+   "mean_disp_8s_m": 0.0228
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.12_0_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0059,
+   "mean_window_vy": 0.0007,
+   "mean_disp_8s_m": 0.0218
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.12_0_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.007,
+   "mean_window_vy": 0.0008,
+   "mean_disp_8s_m": 0.0208
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.16_0_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0012,
+   "mean_window_vy": 0.0018,
+   "mean_disp_8s_m": 0.0228
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.16_0_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0026,
+   "mean_window_vy": 0.0018,
+   "mean_disp_8s_m": 0.0201
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.20_0_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": 0.1716,
+   "mean_window_vy": -0.0072,
+   "mean_disp_8s_m": 0.5377
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.20_0_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": 0.1666,
+   "mean_window_vy": -0.008,
+   "mean_disp_8s_m": 0.5204
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.25_0_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": 0.2635,
+   "mean_window_vy": -0.0101,
+   "mean_disp_8s_m": 0.828
+  },
+  {
+   "sweep": "vx",
+   "command_vx_vy_wz": "0.25_0_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": 0.2587,
+   "mean_window_vy": -0.0106,
+   "mean_disp_8s_m": 0.8148
+  },
+  {
+   "sweep": "vy",
+   "command_vx_vy_wz": "0_0.04_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0066,
+   "mean_window_vy": -0.0003,
+   "mean_disp_8s_m": 0.0234
+  },
+  {
+   "sweep": "vy",
+   "command_vx_vy_wz": "0_0.04_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0075,
+   "mean_window_vy": -0.0002,
+   "mean_disp_8s_m": 0.0242
+  },
+  {
+   "sweep": "vy",
+   "command_vx_vy_wz": "0_0.08_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0125,
+   "mean_window_vy": 0.0221,
+   "mean_disp_8s_m": 0.0234
+  },
+  {
+   "sweep": "vy",
+   "command_vx_vy_wz": "0_0.08_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.013,
+   "mean_window_vy": 0.0221,
+   "mean_disp_8s_m": 0.0243
+  },
+  {
+   "sweep": "vy",
+   "command_vx_vy_wz": "0_0.12_0",
+   "load": "proxy_1.32N_x",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0118,
+   "mean_window_vy": 0.0211,
+   "mean_disp_8s_m": 0.0249
+  },
+  {
+   "sweep": "vy",
+   "command_vx_vy_wz": "0_0.12_0",
+   "load": "unloaded",
+   "solver": "release",
+   "n": 4,
+   "mean_window_vx": -0.0123,
+   "mean_window_vy": 0.0213,
+   "mean_disp_8s_m": 0.0229
+  }
+ ]
+}
