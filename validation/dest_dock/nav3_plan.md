@@ -208,3 +208,36 @@ development seeds and not held-out. No result here is a held-out claim. Not used
 - Store: one directory per seed under the development store (outside this repository), with a manifest per arm. Arm
   directories are nav3V19 and nav3VT19. Trace-check directories are nav3trc19a (seed 7000) and nav3trc19b (seed 7008).
   No run directory is overwritten.
+
+### Results: arms V and VT on dev seeds 7000–7019 (19 Dec 2026; development; gate pending)
+
+Tabulated with tab19 (TAB_VCAP=1). The comparison is paired with the flag-off logbase2 baseline on the same seeds (15/20 full loops; failing 7000, 7001, 7008, 7009, 7016). Exact McNemar, two-sided.
+
+| Arm | Full loops | Wilson 95% | Arm only / baseline only | McNemar p | Falls | Runs with contact | Median loop |
+|---|---|---|---|---|---|---|---|
+| V (VCAP 0.20) | 16/20 | 0.584–0.919 | 2 (7008, 7009) / 1 (7010) | 1.00 | 0 | 0 | 78.7 s |
+| VT (VCAP 0.20 + BRAKE_HOLD + BRAKE_TIGHT) | 16/20 | 0.584–0.919 | 3 (7008, 7009, 7016) / 2 (7012, 7019) | 1.00 | 0 | 2 | 79.9 s |
+
+Failures:
+- **V:**
+  - 7000: S13 approach corridor, stop x_err −0.253, the same as baseline.
+  - 7001: destination corridor, −0.082.
+  - 7010: destination corridor, −0.072. The trigger speed was 0.268 m/s, a drift-back after a fast trigger.
+  - 7016: destination corridor, −0.140. Trigger speed 0.293 m/s.
+- **VT:**
+  - 7000: S13, −0.262.
+  - 7001: destination, −0.079.
+  - 7012: observation stance outside the approach, +0.077, with 2 contacts.
+  - 7019: destination, +0.098, with 1 contact. A forward overshoot.
+
+Pre-registered verdict:
+- **V:** NOT "clearly helps". It lost one baseline-passing seed (7010).
+- **VT:** NOT "clearly helps". It lost two baseline-passing seeds (7012, 7019) and added contacts.
+
+Neither arm becomes a default.
+
+Mechanism:
+- The realised trigger speed still reached 0.27–0.29 m/s under VCAP 0.20 (7010, 7016), so the cap does not hold the trigger speed in the 0.20–0.25 band as intended.
+- The tight braking deadbands turned two drift-backs into forward overshoots with contact.
+
+A loaded test of these flags is not proposed on this evidence.
