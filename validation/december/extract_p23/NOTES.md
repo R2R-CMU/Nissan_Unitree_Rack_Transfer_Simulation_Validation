@@ -84,15 +84,28 @@ Protocol: `CANTILEVER_PRE_REGISTRATION.md`, with Amendments A1 and A2. Data: `ca
 
 Pooled: part2 0/56 (0–6.4%), part3 0/24 (0–13.8%). Median grasp-point slip from closure was 1.9–7.0 mm. The failure is rotation in the hand about the grip, not translation.
 
-**Verdicts.** The positive control is valid at 10/26. Under the registered rule, both bounds are confirmed: an end grasp from the current library does not hold either part off its support.
-- **Part3:** at the actuator limit the hand delivers at most 34 N of summed digit normal force (median 31 N), and all 12 squeeze trials lose the part by rotation. This is below the optimistic ~78 N estimate and far below the 123–162 N static requirement.
-- **Part2:** one candidate (index 13) under full squeeze lifted the part fully clear on both seeds, 97–100 mm. Grasp-point slip was ≤ 1.8 mm, rotation from closure about 7°, and hold drift ≤ 0.8 mm / 2.6°. It fails only P6, because the palm touches the part during the hold. So a palm-assisted end grasp can carry the part2 cantilever in this model. The bound applies to the library's digit-only pinches. It is not a hand capacity limit. Even the palm-assisted case rotates about 7° from closure, more than the 3° in-hand screen allows.
+Pooled across seeds and arms: part2 0/56 (0–6.4%), part3 0/24 (0–13.8%). These pool correlated trials. The independent units are 14 part2 and 6 part3 candidates. Median grasp-point slip from closure was 1.9–7.0 mm.
 
-**Consequence.** Extraction of both parts needs a regrasp near the centre of mass while the part is still on the shelf, or a different grasp type (palm support). End-grasp withdrawal alone will not do.
+**Verdicts.** Every part2 and part3 candidate failed the registered screen. The verdict needs a careful reading.
+- **Positive control:** valid at 10/26. Every passing part1 trial touched the active divider for 99–100% of the hold, so the control is not a rack-free hold.
+- **Lost by rotation versus not lifted clear.** For these trials the two are the same event. The wrist stays level. If the far end stays on the shelf, a 100 mm lift forces roughly 7° of in-hand rotation on part2 and 13–15° on part3, which already exceeds the 0.2 rad loss rule for part3.
+- **Part3 (B3):** kept shelf contact for the whole hold in 24/24 trials. It pivoted about the grip and could not be lifted level. Squeezing to the actuator limit (arm S) raised the median digit normal force from 12.5 N to 31 N (max 34 N), yet rotation was unchanged (14.7° vs 15.6°). The limit is moment resistance about the two-digit pinch, not squeeze shortage. The 34 N is the contact force this posture produces, not a measure of hand capacity. The 78 N and 123–162 N static figures were therefore not tested as posed.
+- **Part2 (B2):** 14 of 28 arm-L trials were not lost, and most of the rest pivoted with the far end on the shelf. Candidate 13 carried the cantilever:
+  - arm S, both seeds: fully off support for the whole hold, lifted 97–100 mm, grasp-point slip ≤ 1.8 mm, about 7° rotation from closure. Its only failure was palm–part contact during the hold.
+  - arm L, seed 403, digits only (no palm, no rack contact, no loss, no support contact during the hold): lifted 24 mm against the 50 mm rule, with 3.7° hold drift and 8.8° rotation from closure.
+  - This matches the earlier floating-hand result, where candidate 13 kept opposition through a full pull.
+  - So the end grasp can retain part2 off the shelf. What it cannot do is meet the drift screen (≤ 3° from closure) or the no-palm rule.
+
+**Consequence.**
+- **Part3:** no library end grasp can lift the pillar level, so extraction needs a regrasp near the centre of mass, or a palm-support grasp, while the part is still on the shelf.
+- **Part2:** a regrasp near the centre of mass (or a better end grasp) is needed to meet the drift and no-palm screens, not to keep hold of the part. An end-grasp withdrawal with candidate 13 may retain the part, but with 7–9° of in-hand rotation.
 
 **Caveats.**
 - Bench only: floating wrist (90 N, 5 N·m), no arm or balance.
 - Disabled walls let the hand pass through them for part2 and part3.
 - The part1 control touches the divider in 99–100% of hold samples. Divider friction may make the control easier to pass.
-- Arm S clips the squeeze target to the joint limits (not in the A2 text). Thumb_1 still reached 0.86–1.0 of its limit on the part2 candidates the clip affects.
+- Arm S clips the squeeze target to the joint limits, which the A2 text does not say. Thumb_1 still reached 0.86–1.0 of its limit on the part2 S trials, except candidate 12 seed 403 (0.03).
+- The script's docstring still says all non-support rack geoms are disabled; under A2 the side geoms stay active. The as-run file is kept unedited.
+- Run 1 is kept as cell summaries in the results file. Its per-trial rows are not committed.
+- Smoke and debug runs, not counted: A1 smoke, two 3-trial sets (seed 0); two debug traces (seed 401, part2 and part1); A2 smoke, 4 trials (seed 0).
 - Contacts are sampled every 5 ms.

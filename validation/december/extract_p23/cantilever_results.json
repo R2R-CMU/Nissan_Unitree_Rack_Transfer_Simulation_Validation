@@ -6063,7 +6063,11 @@
     "side_geoms": [],
     "smoke": false
    }
-  ]
+  ],
+  "independent_units": {
+   "part2_candidates": 14,
+   "part3_candidates": 6
+  }
  },
  "run1": {
   "status": "invalid under its own rule (positive control 0/26: divider counted as support; origin-referenced drift); not used for the verdict",
@@ -6198,10 +6202,12 @@
     "median_digit_force_N": 1.48,
     "max_digit_force_peak_N": 51.87
    }
-  ]
+  ],
+  "note": "cell summaries only; per-trial rows kept on the workstation"
  },
  "smoke_not_counted": {
-  "a1": 3,
-  "a2": 4
+  "a1_smoke_trials": 6,
+  "a1_debug_traces_seed401": 2,
+  "a2_smoke_trials": 4
  }
 }
