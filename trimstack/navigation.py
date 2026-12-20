@@ -23,6 +23,7 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
+from . import dock_seq
 from .approach import Approach, start_qpos
 from .locomotion import LocoSkill, nav3_trace, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
 from .motion import observe_qpos
@@ -64,6 +65,7 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
+SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off): sequenced dock law (dock_seq.py)
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
@@ -268,6 +270,10 @@ class DestApproach(Approach):
         self.debug = None
         # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
         self.reacquire = os.environ.get('NAV3_DEST_REACQUIRE') == '1'
+        if ABOVE_ON and SEQ_ON:
+            raise ValueError('TRIM_DOCK_ABOVE_THRESHOLD and TRIM_DOCK_SEQ are exclusive')
+        self.seq = dock_seq.DockSequencer() if SEQ_ON else None
+        self._seq_logged = 0
         if ABOVE_ON:
             # TRIM_DOCK_ABOVE_THRESHOLD: heading pure pursuit on the approach (STEER), forward floor, pulse retry
             self.STEER = True
@@ -411,6 +417,7 @@ class DestApproach(Approach):
             self.above = None
             self.above_pulses += 1
         if self.above_pulses >= ABOVE_MAX_PULSES:
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='pulses exhausted', pulses=self.above_pulses, retry=self.retries))
             return np.zeros(3), True
         ex = float(self.range + self.goal[0])
         ey = float(self.goal[1] - self.y)
@@ -604,6 +611,11 @@ class DestApproach(Approach):
         self.steer_target = None   # logging: set again only on a STEER walk tick
         self.gate_yaw = float(yaw)   # logging only: the yaw the window gate and the settle use this tick (dest log field 12)
         twist = np.zeros(3)
+        if (ABOVE_ON or SEQ_ON) and (self.TWF or self.PULSE or self.PP):
+            raise ValueError('dock law flags (TRIM_DOCK_ABOVE_THRESHOLD, TRIM_DOCK_SEQ) are exclusive with TWF, PULSE and PP')
+        if self.seq is not None and self.seq.done is None and self.nom is None:
+            self._seq_walk(obs, yaw)
+            return
         clock_out = self.PULSE and self.retry_stage and self.t - self.retry_t0 > self.PULSE_TIMEOUT_S
         if self.retry_stage and not clock_out and self._twf_active(yaw):
             twist, tdone = self._twf_twist(yaw)
@@ -722,6 +734,28 @@ class DestApproach(Approach):
                     return
                 self.reason = 'Leg motion still above settle tolerance'
         _trace_corridor(self, 'dest_walk')
+
+    def _seq_walk(self, obs, yaw):
+        """TRIM_DOCK_SEQ: sequenced dock law. Estimates are the rack fit (range, lateral) and the gate yaw; gyro is the
+        IMU rate. No truth. Completion hands over to the transition on success; failure ends the approach."""
+        est = None
+        if self.t - self.last_seen <= .16:
+            est = dict(ex=float(self.range + self.goal[0]), ey=float(self.goal[1] - self.y), yaw=float(yaw))
+        gyro = float(np.linalg.norm(obs.gyro))
+        twist = np.array(self.seq.step(float(self.t), est, gyro), float)
+        self.stage = 'SEQ ' + self.seq.state
+        self.last_twist = twist
+        self.network.command(twist)
+        self.info.update(twist=twist.tolist(), seq=self.seq.state, cycle=self.seq.cycle, heading_rad=float(yaw))
+        if self.seq.done == 'ok':
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='seq ok', cycle=self.seq.cycle))
+            self._begin_transition()
+        elif self.seq.done == 'fail':
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='seq fail', reason=self.seq.reason, cycle=self.seq.cycle))
+            self.reason = 'Dock window not reached after retries: ' + str(self.seq.reason)
+        self.retry_log.extend(dict(t=e['t'], event='seq ' + e['state'], cycle=e['cycle'], reason=e['reason'])
+                              for e in self.seq.events[self._seq_logged:])
+        self._seq_logged = len(self.seq.events)
 
     def _begin_transition(self):
         """Unloaded destination dock: legs-only settle. The arms hold the walking posture.

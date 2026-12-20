@@ -10,7 +10,7 @@ from . import navigation as nav
 
 def _stub(ex, ey, yaw_deg=0., t=10.):
     s = types.SimpleNamespace(t=t, last_seen=t, retry_t0=t - 1., retries=1, range=0.5, goal=np.array([-0.51, 0.]),
-                              y=0., window=(.035, .10), above=None, above_pulses=0)
+                              y=0., window=(.035, .10), above=None, above_pulses=0, retry_log=[])
     s.range = ex - s.goal[0]          # ex = range + goal[0]
     s.y = s.goal[1] - ey              # ey = goal[1] - y
     s._window_ok = lambda yaw: nav.DestApproach._window_ok(s, yaw)
