@@ -2733,3 +2733,33 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Cap plus tighter braking: 16/20 (58–92%), p = 1.0. It caused 2 forward overshoots with contact.
   - The cap did not hold the speed at the moment braking started (0.27–0.29 m/s).
   - Neither meets the pre-registered "clearly helps" rule, so no default changes and no loaded test.
+
+## 2026-12-20 15:00 — CORRECTION on part2/part3 extraction; insert-pull screen; station now runs the placement fix (development; gates pending)
+
+- **CORRECTION.** Earlier entries, including 2026-12-19 18:05, and the insert-study NOTES said part2/part3 extraction runs "end with the part 0.5–1.25 m from the wrist", implying the part was lost. That is wrong.
+  - The figure is wrist to part body origin. Part2 is 0.81 m long and gripped at one end, so the hand is still on the part.
+  - 1.25 m could not be reproduced; the maximum found is 0.965 m.
+  - **No stored full-robot run has ever attempted a part2 or part3 extraction.** The pick controller pulls every insert-mode slot a hard-coded 85 mm and then stops by design. The long pull exists only for part1's hang slots.
+- **Archive classification**, 101 part2/part3 full-robot runs:
+  - 58: programmed short pull completed, hand on the part, part still on the shelf.
+  - 10: the same, with robot–shelf contact (S07 perturbed or pilot runs).
+  - 22: empty part3 grasp library in older runs.
+  - 7: planner refusal at the dock.
+  - 4: excluded (operator stop or interrupt, RGB-only refusal).
+  - Grasp never closing: 0. Slip during withdraw: 0.
+- **Longer-pull screen** (new flag insert_pull, default off; pre-registered; 54 runs; S01/S07 part2, S25/S28 part3; seeds 0/201/202; Wilson 95%). "Reached" means at least 90% of the requested pull, with the part still shelf-supported. **This is not an extraction rate:** a full pull needs about 0.87 m for part2 and 0.553 m for part3.
+
+  | Part | 0.085 m (off) | 0.12 m | 0.16 m | 0.20 m | 0.25 m |
+  |---|---|---|---|---|---|
+  | part2 | 5/6 (44–97%) | 5/6 | 5/6 | 3/6 (19–81%) | 1/6 (3–56%) |
+  | part3 | 6/6 (61–100%) | 0/6 | 0/6 | 0/6 | — |
+
+  - Part2 failures from 0.20 m come from fallback grasps hitting the header or divider.
+  - The part3 refusals are one deterministic planner refusal (wrist IK), repeated.
+  - Planner-only probes with a waist sweep accept part3 to 0.16 m and part2 to 0.36 m. These are post hoc and have no dynamics.
+- **No physical limit established yet.** Two earlier static bounds decide the path and have not been tested dynamically:
+  - part2 end grasps cannot hold the cantilever once off the shelf;
+  - part3 end grasps need 123–162 N of squeeze against about 78 N available.
+  - If these hold, extraction must go through a shelf-supported regrasp near the centre of mass, and the pull only needs to reach the regrasp distance. The next step is to test these bounds dynamically before extending the pull further.
+- **Station** now serves 5346ed80 (rollback ab1a26f7). It includes the runnable placement settings. The previous served build would have raised at plan time on any dock.
+  - Known test failure, present in both builds and not a regression: the part1 collision-piece hash test still has the fingerprint recorded before the planner began reading pieces from the design tree.
