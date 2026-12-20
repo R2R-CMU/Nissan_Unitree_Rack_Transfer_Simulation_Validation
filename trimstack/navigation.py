@@ -64,6 +64,7 @@ POINTS_LAT_MAX = .28                         # _body_points clips pelvis lateral
 ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for the first fit (m)
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
+LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
@@ -364,6 +365,9 @@ class DestApproach(Approach):
         vy = float(np.clip(self.LAT_GAIN * ey, -self.LAT_CLIP, self.LAT_CLIP))
         if self.LAT_MIN and abs(ey) > (self.window[0] if self.window else 0.) and abs(vy) < self.LAT_MIN:
             vy = float(np.sign(ey) * self.LAT_MIN)     # experiment (TRIM_DEST_LAT_MIN, default 0): floor the retry lateral speed
+        if LAT_FLOOR_V > 0. and self.window and abs(ey) > self.window[0] and abs(vy) < LAT_FLOOR_V:
+            # experiment (TRIM_DEST_LAT_FLOOR, default off): lateral command above LAT_CLIP, outside the corridor tolerance
+            vy = float(np.sign(ey) * LAT_FLOOR_V)
         wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > self.retry_yaw_rad else 0.
         done = (ex <= self.retry_ex_m and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
