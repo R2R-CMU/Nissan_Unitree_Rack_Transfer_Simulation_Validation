@@ -2115,3 +2115,18 @@ Run 2026-12-21 15:17 to 17:53 EST, under §48, 48b and 48c. Code **6e6ccde2** (e
 - The next step, which is not run here, is a separate pre-registered fresh-seed evaluation (seeds from 516 on), with the flag on and the 10 mm floor unchanged.
 
 **Interpretation.** On the development seeds, one further capped re-centre to the first move's full goal, taken only after a refused plan, turns the four post-move refusals into clear-and-held runs with the 10 mm floor intact. The change is default-off, and it leaves the 15 clear-and-held runs byte-identical in the event bus.
+
+### 48d. Checks and disclosures after 48a (development; gate pending; not held-out)
+
+Written 2026-12-21 17:58 EST, after the 48a commit (8384956b).
+
+1. **Commit times (`git log`).** 6e6ccde2 (code) 15:16:29 EST. 3fb07fea (48c) 15:16:39 EST. ddfe9546 (48c redaction) 15:16:46 EST. Group C's first launch was at 15:17:36 EST, after all of these. The "Written 15:20 EST" time printed in 48c is wrong: the amendment was committed at 15:16:39 EST, and its text was in place before the first launch. The content and order are unchanged. This note corrects the time only.
+2. **Second redaction (disclosed; deliberate exception to append-only).** The 48c text (commit 3fb07fea) quoted a forbidden path prefix in item 8. Commit ddfe9546 replaces only that wording with "the forbidden path prefixes". The staged-diff check in 3fb07fea printed a count of 1 and the commit went ahead; the check was not a hard gate. From here on, each commit in this study is made only when the count is zero.
+3. **History caveat (for the lead).** Commit eca63ed2 (§48, token in the runs paragraph), redacted by b13cd5cf, and commit 3fb07fea (48c, the item 8 wording), redacted by ddfe9546, still hold the forbidden strings in history. Removing them would need amend or rebase, which was not done.
+4. **Flag and fork checks against the run files (48a re-verified).**
+   - `config.json` has `regrasp_recentre_again` true for all 15 N, all 4 U and all 4 F runs. It is absent in the 4 C runs.
+   - `revision` is 6e6ccde2 in all 27 runs.
+   - The fork variant `default` is recorded in the F and C runs (observation and state files). It is absent in U and N.
+5. **Re-scoring from `audit.json`.** For all 27 runs, `clear_and_held`, `stop` and `left_contact_steps` read from each run's `audit.json` equal the values used in 48a. Zero mismatches.
+6. **Full trimstack suite at HEAD 8384956b.** 151 tests, OK (background run, `unittest discover` over the trimstack directory). The earlier 150-test pass was before two test cases were added, and the test module was then rerun with 70 tests passing.
+7. **Processes.** No driver or engine process of this study is alive. No run was killed. No sensor-timeout kill, no rerun and no infrastructure kill occurred. The driver logged 11 gate waits, all for host load or memory, and no launch was made without the gate.
