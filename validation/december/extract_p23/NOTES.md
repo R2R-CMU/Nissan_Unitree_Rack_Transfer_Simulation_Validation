@@ -1199,3 +1199,63 @@ Owner decision: add a release/retract plan-feasibility check and a grip-load flo
 
 **Diagnostic on recorded poses** (excluded from rates; not used for admission). With `release_plans`, s139-108590-c80 plans both stroke 1 and release 1 at all 20 recorded estimates and all 25 settled truth poses of runs 421-465.
 - *Coverage limit of R.* Yaw is checked at the nominal position only, never combined with a shift. Corners where shift and yaw combine are not covered.
+
+## 33. Admitted set (G + R) in the engine: replays and fresh seeds 466-475, code 91e90269 (development; gate pending)
+
+All runs below used `--stroke1-set stroke1_admitted_gr_s07.json` (prefix `xs2`). The set holds one candidate, s139-108590-c80.
+
+**Diagnostic replays** (439, 440, 441, 449, 451, 455 and 456-465; excluded from rates). Paired with the `xs1` runs of the same seeds, which share the same code and differ only in the set:
+- the estimate is identical bit for bit;
+- the sensor bus is identical up to 2.402 s, the start of the stroke-1 motion;
+- 464 refused at the dock in both, identically.
+
+Results:
+- Stroke 1 completed with 108590 in all 15 that reached it.
+- Release 1 always planned.
+- The losses moved downstream:
+  - release 2 wrist IK: 440, 456, 459;
+  - regrasp turn load lost: 451, 457, 458, 460, 461, 463, 465;
+  - load lost at the regrasp visual-check hold: 439, 441, 455, 462;
+  - held, hold broken: 449.
+
+**Fresh dev seeds 466-475.**
+
+| Seed | Funnel stage | Stop | Stroke 2 | Regrasp |
+|---|---|---|---|---|
+| 466 | regrasp turn | opposed finger load lost | 4782 | 114009-c42 yaw -0.30 |
+| 467 | regrasp hold | opposed finger load lost | 4782 | 114009-c42 default |
+| 468 | release 2 | wrist IK | 4782 | - |
+| 469 | regrasp turn | opposed finger load lost | 4782 | yaw -0.30 |
+| 470 | regrasp turn | opposed finger load lost | 4782 | yaw -0.30 |
+| 471 | regrasp turn | opposed finger load lost | 4782 | yaw -0.30 |
+| 472 | dock | observability: half-surface fits disagree | - | - |
+| 473 | stroke 1 | opposed finger load lost (108590) | - | - |
+| 474 | regrasp turn | opposed finger load lost | 4782 | yaw -0.30 |
+| 475 | release 2 | wrist IK | 4782 | - |
+
+**Rates.**
+
+| | Fresh 466-475 | Comparison |
+|---|---|---|
+| Clear-and-held | 0/10 (0-27.8%) | 436-455: 4/19 excluding the 452 crash (8.5-43.3%) |
+| Stroke-1 and release-1 stops | 1/10 (1.8-40.4%) | 456-465 with the previous set: 8/10; 436-455: 1/20 |
+| Loss after the regrasp started | 6 of 6 regrasps (61.0-100%) | 436-455: 2 of 9 (6.3-54.7%) |
+| Release 2 wrist IK | 2/10 (new) | - |
+
+No fixture contacts and a clean left arm in all 26 runs.
+
+**Why the regrasp losses rose (diagnostic, all S07 runs 421-475 that executed a regrasp).**
+- The pulled-part estimate at observe 3 is indistinguishable from the baseline successes: x -0.098 to -0.113 m, roll -1.1 to -1.2 deg, pitch -6 deg, yaw 0.9 to 2.1 deg.
+- What differs is the stroke-2 candidate and, with it, the regrasp variant:
+  - With the new stroke 1, stroke 2 always executes library 4782.
+  - The regrasp then executes the body-clear yaw -0.30 variant or the default, instead of yaw -0.40.
+- Outcome by variant:
+  - yaw -0.30: 14 of 15 lost load;
+  - default: 5 of 6 lost load;
+  - yaw -0.40: 3 lost load (all with stroke-2 5107, two of them the same seed 448), 2 stopped on pelvis tilt, and the rest held (some with fixture contact).
+- So the regrasp variant choice, and the stroke 2 that leads to it, is now the limit, not stroke 1.
+
+**Assessment.**
+- The change does what it targeted: stroke-1 and release-1 stops fall from 8/10 to 1/10, with no fixture contact.
+- End to end it is still 0/10. The losses moved to the regrasp, whose bank and variant order this change did not touch.
+- The set of one leaves no stroke-1 fallback. The flag stays off by default.
