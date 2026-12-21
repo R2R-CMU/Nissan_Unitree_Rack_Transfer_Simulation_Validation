@@ -3488,3 +3488,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Correction pending:** the part–rack term called "slot calibration" (4.76 mm) is a source-slot part-pose filter error, not the destination slot error. The part–rack requirement (−2.6 mm) is therefore withheld until the place-begin base-estimate error is measured.
 - **Sensing realism note:** the simulated head and wrist depth noise is 0.6 mm sigma with 5% dropout (declared in Amendment 4). That is optimistic against real stereo sensors at 0.5–1 m, so millimetre-level estimate accuracies in this entry are simulator-conditioned; a sensor-realism comparison is open.
 - Placed parts: still 0.
+
+## 2026-12-21 08:46 — Per-grasp dock window aims the base at the arm's reach band; first combined run reaches the destination; set-down plans only at the truth hold and release is still refused (development; gate pending)
+
+- **Per-grasp dock window** (dev/integ-place 2c188f9b, d7b5273c; flag TRIM_DEST_WINDOW_BAND, default off).
+  - The dock range window and aim point now come from each grasp's measured planner reach band (trimstack/window_band.json), instead of one global window. Grasp 83-66784 c80: window ex −0.09..−0.03 m, aim at the centre. Grasp 37-8290 c80: ex −0.07..+0.02 m.
+  - The retry bound is a quarter of the window width. Three Opus reviews found and fixed: the pick binding, the hand-off fields, and band contiguity. The final diff review passed.
+  - Limit: the bands are planner-only (a plan exists) and the 83-66784 band was measured at seed 9312's in-hand pose, so it is not held-out.
+- **Seed 9312 grasp band** (NOTES 39q): 9312 uses 83-66784 c80. At its in-hand pose, insert plans exist for range offsets of about −1..+10 cm at zero lateral offset. At 0 cm offset they exist only for lateral −5..+1 cm; at +5 cm, for all tested lateral offsets. A re-measure at the nominal (policy-side) hold is running.
+- **Place-begin record** (74568bdd): each run now writes the policy's base estimate at place start (policy file) and the true base pose (evaluation-only file, never read by the policy), with a leakage test. This replaces the wrong "slot calibration" term in the part–rack margin. No records yet.
+- **Set-down and release planner** (3dc22680, 2d1b1ae0):
+  - At the nominal hold, the supported set-down is refused at every range offset 0..+9 cm (right wrist-yaw link vs the destination post).
+  - At 9312's true in-hand pose (evaluation-only analysis), the set-down plans but the release is refused: the middle and index fingers need 14.4 and 8.4 mm of clearance to break contact, which the margins do not allow.
+  - A bench set-down-and-hold (no release) with a support detector is next. It will measure the hand stop, the part tilt and drop, the minimum clearances, and the finger opening needed at the measured rest pose.
+- **Part2 S07 re-centre rule** (dev/extract-p23 bf76484d, 4d3d7fbd).
+  - Pre-registered dev check with `--regrasp-recentre refused`: 21/21 bit-identical where the rule is inactive, and 8/21 clear-and-held.
+  - The 'always' variant was 1/5, below threshold, so 'refused' was chosen before any fresh seeds.
+  - Fresh seeds 476–485 are running, to be compared with the 4/19 baseline on 436–455.
+- **First combined pick→carry→dock run on the per-grasp window:** combined-r3-s9312 (frozen tree d7b5273c) has reached the destination approach (dock log, tick log and in-hand calibration present).
+  - Two launch failures are kept: r1 failed because its folder was pre-created, and r2 because a grasp library was missing.
+  - Label: development; gate pending; not held-out.
+- Placed parts: still 0.
