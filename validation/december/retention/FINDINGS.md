@@ -3768,3 +3768,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - First simulation trials of up to three of these stances are pre-registered (8bc41cda) and not yet run.
 - **Part2 re-centre diagnosis paused.** Host load reached about 50 on 32 cores (other users' jobs), and engine runs were killed by sensor timeouts. All launches are now gated on a 1-minute load under 28, at least 20 GB free and at most 3 engine processes. Killed runs are kept and rerun once.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 15:15 — Carry stop explained by carry settings, not a code regression; Part3 planner reproduced on an integrated branch; launch gate revised (development; gates pending)
+
+- **Carry stop before the destination** (dev/dock-ramp 39aq, d91425d6; diagnostic, development, not an evaluation; read from each run's audit file).
+  - Cause in the 14:46 paired runs: the carry posture plan fails at its first step in 38/38 runs that reach the carry ("rack or self collision" between left thumb and left hip roll link during the left-arm-to-home ramp). The robot then walks with no carry posture. The gait does not realise the commanded back-step: in the traced run the rack range fell from 0.484 to 0.437 m against a 0.35 m back request. The move-back step then times out.
+  - Same seeds (9601, 9602) with the four carry settings of the earlier batch (left-arm home off, hold reference, posture planning on, in-hand dock selection "4l"): 2/2 complete the move back and start the destination approach. Both then stop at "Destination approach: Dock window not reached after retries", which is under diagnosis.
+  - Left-arm home off alone (9601): the posture plans, but the move back stops with "rack front lost". So more than one setting is needed. A one-at-a-time ablation is pre-registered (91b4da47).
+  - Code between the earlier batch and now does not touch the move-back step. No regression was found, and the bisect was not needed.
+  - Host load excluded: the move-back timeout runs on simulation time (code read). The only wall-clock wait is the 70 s sensor reply, which raises a visible infrastructure kill. None occurred in these runs or the 40 paired runs.
+  - Whether the thumb–hip collision is physically real is not settled. No default changes.
+  - Implication for 14:46: the paired early-ramp evaluation used settings under which the carry cannot reach the destination. It remains uninformative. A re-run would use the earlier batch's settings as the control, and is not yet registered.
+- **Launch gate revised:** the 1-minute load limit went from 28 to 40, with at least 20 GB free and at most 3 engine processes unchanged, on the evidence above. Any infrastructure kill is kept and rerun once.
+- **Provenance correction to 14:46:** the Part3 approach search code and results are on dev/insert-reach, but the search imported the robot code of dev/p3-stance through an uncommitted runner. The search is now on dev/p3-extract (30706828), built from the Part2 branch.
+  - All 8 planner-feasible rows reproduce exactly (outcomes identical; margins identical at the logged 0.01 mm resolution) with no external runner. 28/28 tests pass.
+  - An opt-in export gives the joint plans of the three registered trial stances. They are solved against the simulated settled part pose, so they are a planned reference, not a runtime command.
+  - Simulation trials need new executor code (stance goal offset, crouch, approach playback) and remain blocked. The Part3 strokes to 0.25 m at S25 are unsolved, so these trials would not be an extraction. Deprioritised behind the carry and placement chain.
+- **Part2 S07:** the post-refusal re-centre retry is pre-registered (§48, §48b) and in progress.
+- Placed parts: still 0. Full transfers: still 0.
