@@ -2618,3 +2618,10 @@ Labels: development, diagnostic, gate pending. Failed runs are kept.
 - Not run in this block: swept release at the 9312 hold (2b); bench insert, set-down and swept release (2c). Planned bench base input (settled estimate or base compensation) is not yet wired.
 
 Labels: development; gate pending; no pass claimed.
+
+## 39ab. Full suite after the 39aa fix; swept release at the 9312 hold; hand-rack number sign (development; gate pending; no pass claimed)
+
+- Full trimstack suite after commit 7f9f0dbf (TRIM_ROOT and TRIM_MODELS set): 421 tests OK, 15 skipped (env-dependent: TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_TEST_LIBRARY, recorded seed 9312 inputs).
+- Planner-only full plan (insert, set-down, swept release; TRIM_RELEASE_SWEPT=1, TRIM_PLACE_SUPPORTED_RELEASE=1) for 83-66784 c80 at the 9312 truth hold, dock aim dx +6 cm: REFUSED at the release opening. "thumb (max part -8.09 mm), middle (-4.24 mm), index (-4.03 mm) cannot break part contact within the per-body margins (joint limits)". The closed commanded grip penetrates the part at this hold. The insert and set-down stages are sign-feasible (39ab control, band_check).
+- Reading of band_check numbers: hand_rack_min_mm (-5.18 mm, right_wrist_yaw_link) is SLACK, not distance: raw minimum hand-rack distance is +1.89 mm (no penetration), margin 7.07 mm, slack = 1.89 - 7.07 = -5.18 mm. part-rack -2.64 mm is also slack.
+- Consequence: the swept release is not sign-feasible at the 9312 hold, so the bench insert, set-down and swept release run (step 2c) was not started; its gate requires all three to be sign-feasible.
