@@ -91,6 +91,10 @@ FORK_CHOICES = ('default', '0.30', '0.40')
 # while END_LOOK is off), the default plan alone from the measured stance; 'refused' re-centres (default-first fractions) when it is refused, before any body-clearing variant;
 # 'always' re-centres even when it passes, keeping the measured-stance plan when no re-centre fraction plans.
 RECENTRE_CHOICES = ('refused', 'always')
+# Dev flag recentre_again (NOTES 48), default off: after a re-centre that executed and a refused regrasp plan, one
+# further re-centre to the first move's full goal (fraction 1.0 of its shift, RECENTRE_AGAIN), once per run. The
+# clearance floor (PART_CLEAR_M) is not changed.
+RECENTRE_AGAIN = 1.
 SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused (any reason, NOTES 26): one capped pelvis re-centre over the
                                    # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
                                    # from the planned re-centred stance passes every check, then a new image (NOTES 22)
@@ -403,7 +407,7 @@ def _fork_key(variant):
 
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
-                 release2_relax=False, regrasp_squeeze=None, **kw):
+                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -456,6 +460,15 @@ class ShelfRegrasp(Controller):
         self.release2_relax = release2_relax
         if release2_relax:
             self.info['release2_relax'] = True
+        if not isinstance(recentre_again, bool):
+            raise ValueError('recentre_again must be a bool')
+        if recentre_again and not regrasp_recentre:
+            raise ValueError('recentre_again needs regrasp_recentre')
+        self.recentre_again = recentre_again
+        self.recentre_base = None          # xy goal of the first executed re-centre (its full shift), set on success only
+        self.recentre_again_used = False   # the further re-centre is tried at most once per run
+        if recentre_again:
+            self.info['regrasp_recentre_again'] = True
         self.state = 'stroke 1'
         self.script = None
         self.skill = None
@@ -950,6 +963,10 @@ class ShelfRegrasp(Controller):
                 self.support_recentred = True
                 if self._support_recentre(joints, T, options, kw):
                     return
+            if nxt == 'regrasp' and getattr(self, 'recentre_again', False) and self._recentre_again_due(rejected):
+                self.recentre_again_used = True
+                if self._support_recentre(joints, T, options, kw, again=True):
+                    return
             err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
             self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
             return
@@ -1093,7 +1110,14 @@ class ShelfRegrasp(Controller):
         return bool(rejected) and not self.support_recentred and self.diag is None and \
             getattr(self, 'steps', 0) < MAX_STEPS
 
-    def _support_recentre(self, joints, T, options, kw, default_first=False):
+    def _recentre_again_due(self, rejected):
+        """Dev flag recentre_again (NOTES 48): a refused regrasp plan after a re-centre that executed, once per run,
+        with no diagnosis set and within MAX_STEPS."""
+        return bool(rejected) and getattr(self, 'recentre_again', False) and \
+            getattr(self, 'recentre_base', None) is not None and not getattr(self, 'recentre_again_used', False) and \
+            self.diag is None and getattr(self, 'steps', 0) < MAX_STEPS
+
+    def _support_recentre(self, joints, T, options, kw, default_first=False, again=False):
         """Regrasp refused from the measured stance (any reason): capped pelvis re-centre over the planted
         feet (leg IK, as the stance transition) by the smallest SUPPORT_RECENTRE fraction whose regrasp plan from the
         planned re-centred stance, at the same estimate, passes every check; then a new image and plan. True when
@@ -1101,14 +1125,28 @@ class ShelfRegrasp(Controller):
         from .approach_align import _plan
         arm = self.hold.arm
         q = self._q(joints)
-        shift = self._recentre(q, force=True)
-        if float(np.linalg.norm(shift)) < .002:
-            self._record(event='support re-centre', fraction=None, tried=[(0., 'pelvis already centred')])
-            return False
+        if again:
+            # dev flag recentre_again (NOTES 48): the remaining move to the first move's full goal, fraction 1.0
+            if getattr(self, 'recentre_base', None) is None:
+                return False
+            shift = self.recentre_base - q[:2]
+            if float(np.linalg.norm(shift)) < .002:
+                self._record(event='support re-centre', again=True, fraction=None, tried=[(0., 'already at the goal')])
+                return False
+            if float(np.linalg.norm(shift)) > RECENTRE_MAX_M:
+                self._record(event='support re-centre', again=True, fraction=None, tried=[(0., 'beyond the re-centre cap')])
+                return False
+            order = [(RECENTRE_AGAIN, True), (RECENTRE_AGAIN, False)]
+        else:
+            shift = self._recentre(q, force=True)
+            if float(np.linalg.norm(shift)) < .002:
+                self._record(event='support re-centre', fraction=None, tried=[(0., 'pelvis already centred')])
+                return False
+            # default_first (dev flag regrasp_recentre): every fraction with the default plan alone, then as before.
+            passes = [(f, True) for f in SUPPORT_RECENTRE] if default_first else []
+            order = passes + [(f, False) for f in SUPPORT_RECENTRE]
         tried = []
-        # default_first (dev flag regrasp_recentre): every fraction with the default plan alone, then as before.
-        passes = [(f, True) for f in SUPPORT_RECENTRE] if default_first else []
-        for fraction, only in passes + [(f, False) for f in SUPPORT_RECENTRE]:
+        for fraction, only in order:
             goal = q.copy()
             goal[:2] = q[:2] + fraction * shift
             try:
@@ -1126,10 +1164,13 @@ class ShelfRegrasp(Controller):
             self.nom = path[-1].copy()
             self.steps = getattr(self, 'steps', 0) + 1     # counted as a move within MAX_STEPS
             self.state = 'recentre'
+            if not again:
+                self.recentre_base = (q[:2] + shift).copy()    # the first move's full (1.0) goal, for recentre_again
             self._record(event='support re-centre', fraction=fraction, shift_xy=(goal[:2] - q[:2]).round(4).tolist(),
-                         predicted_variant=best[1], predicted_clearance_mm=_finite(best[2], 1000., 1), tried=tried)
+                         predicted_variant=best[1], predicted_clearance_mm=_finite(best[2], 1000., 1), tried=tried,
+                         **({'again': True} if again else {}))
             return True
-        self._record(event='support re-centre', fraction=None, tried=tried)
+        self._record(event='support re-centre', fraction=None, tried=tried, **({'again': True} if again else {}))
         return False
 
     def _step_again(self, joints):

@@ -246,6 +246,11 @@ def simulate(folder,config,live=False):
             # Dev flag (default off, NOTES 38): re-centre before the body-clearing regrasp variants.
             if config['regrasp_recentre'] not in ('refused','always'):raise ValueError('unknown regrasp_recentre')
             shelf_job['regrasp_recentre']=config['regrasp_recentre']
+        if config.get('regrasp_recentre_again'):
+            # Dev flag (default off, NOTES 48): one further re-centre to the first move's full goal after a refused plan.
+            if config['regrasp_recentre_again'] is not True:raise ValueError('regrasp_recentre_again must be true')
+            if not config.get('regrasp_recentre'):raise ValueError('regrasp_recentre_again needs regrasp_recentre')
+            shelf_job['regrasp_recentre_again']=True
         if config.get('regrasp_squeeze') is not None:
             # Dev flag (default off, NOTES 42): regrasp finger squeeze (rad) beyond the close target.
             if not 0.<float(config['regrasp_squeeze'])<=.14:raise ValueError('regrasp_squeeze out of range')
@@ -262,6 +267,8 @@ def simulate(folder,config,live=False):
         raise ValueError('regrasp_squeeze needs shelf_regrasp')
     elif config.get('regrasp_recentre'):
         raise ValueError('regrasp_recentre needs shelf_regrasp')
+    elif config.get('regrasp_recentre_again'):
+        raise ValueError('regrasp_recentre_again needs shelf_regrasp')
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
@@ -652,6 +659,7 @@ if __name__=='__main__':
     p.add_argument('--shelf-regrasp',default=None,help='dev only: shelf-supported stroke, release, step back and regrasp; value is the near-CoM bank json (off by default)')
     p.add_argument('--stroke1-set',default=None,help='dev only, with --shelf-regrasp: stroke-1 candidate set json (grasp_slot admit; off by default)')
     p.add_argument('--regrasp-recentre',choices=['refused','always'],default=None,help='dev only, with --shelf-regrasp: re-centre before the body-clearing regrasp variants (NOTES 38; off by default)')
+    p.add_argument('--regrasp-recentre-again',action='store_true',help='dev only, with --shelf-regrasp and --regrasp-recentre: one further re-centre to the first move goal after a refused plan (NOTES 48; off by default)')
     p.add_argument('--release2-relax',action='store_true',help='dev only, with --shelf-regrasp: refusal-based release-2 retract alternatives (NOTES 40; off by default)')
     p.add_argument('--regrasp-squeeze',type=float,default=None,help='dev only, with --shelf-regrasp: regrasp finger squeeze rad (0-0.14; NOTES 42; off by default)')
     p.add_argument('--insert-pull',type=float,default=None,help='dev only: shelf-supported pull (m, 0.05-0.30) on insert-mode slots (off by default)')
@@ -664,6 +672,7 @@ if __name__=='__main__':
     if a.stroke1_set and not a.shelf_regrasp:p.error('--stroke1-set needs --shelf-regrasp')
     if a.regrasp_recentre and not a.shelf_regrasp:p.error('--regrasp-recentre needs --shelf-regrasp')
     if a.release2_relax and not a.shelf_regrasp:p.error('--release2-relax needs --shelf-regrasp')
+    if a.regrasp_recentre_again and (not a.shelf_regrasp or not a.regrasp_recentre):p.error('--regrasp-recentre-again needs --shelf-regrasp and --regrasp-recentre')
     if a.regrasp_squeeze is not None and (not a.shelf_regrasp or not 0.<a.regrasp_squeeze<=.14):p.error('--regrasp-squeeze needs --shelf-regrasp and 0 < rad <= 0.14')
     stroke1=read(Path(a.stroke1_set)) if a.stroke1_set else None
     if stroke1 is not None and (stroke1.get('slot')!=a.slot or not stroke1.get('candidates')):
@@ -683,4 +692,4 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)

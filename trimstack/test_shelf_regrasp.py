@@ -772,6 +772,149 @@ class TestStrokeAndStance(unittest.TestCase):
                 self.assertTrue(np.allclose(shift, want))
 
 
+class TestRecentreAgain(unittest.TestCase):
+    """Dev flag recentre_again (NOTES 48): default off; one further re-centre to the first move's full goal after a
+    refused plan that follows an executed re-centre; the clearance floor is not changed."""
+
+    def test_default_off_and_validation(self):
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        with tempfile.TemporaryDirectory() as w:
+            p = S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='refused')
+            self.assertFalse(p.recentre_again)
+            self.assertIsNone(p.recentre_base)
+            self.assertNotIn('regrasp_recentre_again', p.info)
+            with self.assertRaises(ValueError):
+                S.ShelfRegrasp(ROOT, order, lib, None, w, [], recentre_again=True)
+            with self.assertRaises(ValueError):
+                S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='refused', recentre_again='yes')
+            on = S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='refused', recentre_again=True)
+            self.assertTrue(on.info['regrasp_recentre_again'])
+        self.assertEqual(S.RECENTRE_AGAIN, 1.)
+        self.assertEqual(S.PART_CLEAR_M, .01)
+
+    def test_trigger_needs_an_executed_move_and_a_refusal_once(self):
+        from types import SimpleNamespace
+        due = S.ShelfRegrasp._recentre_again_due
+        base = np.array([0.1, 0.2])
+        fake = SimpleNamespace(recentre_again=True, recentre_base=base, recentre_again_used=False, diag=None, steps=2)
+        self.assertTrue(due(fake, [{'reason': 'part clearance 10.0 mm: x'}]))
+        self.assertFalse(due(fake, []))                                   # no refusal
+        for k, v in (('recentre_base', None), ('recentre_again_used', True), ('diag', 'noexit'),
+                     ('steps', S.MAX_STEPS), ('recentre_again', False)):
+            self.assertFalse(due(SimpleNamespace(**dict(vars(fake), **{k: v})), [{'reason': 'wrist IK'}]))
+
+    def test_plan_next_flow_and_wiring(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        def run(flag, used, base=np.array([0.1, 0.2])):
+            calls = []
+            def recentre_again(joints, T, options, kw, default_first=False, again=False):
+                calls.append(('again', again))
+                return True
+            fake = SimpleNamespace(state='observe 3', bank={'candidates': []}, stroke2_lib={'candidates': []}, diag=None,
+                                   clearance=object(), info={}, regrasp_recentre='refused', support_recentred=True,
+                                   steps=2, recentre_again=flag, recentre_base=base, recentre_again_used=used,
+                                   _plan_variants=lambda T, o, q, kw, nxt, default_only=False: (None, [{'id': 'c', 'reason': 'wrist IK'}]),
+                                   _step_again=lambda j: False, _support_recentre=recentre_again,
+                                   _record=lambda **kw: None, _stop=lambda r: calls.append(('stop', r)),
+                                   _begin_end_look=lambda q, T: False, _recentre_due=lambda rej: False,
+                                   _recentre_again_due=lambda rej: S.ShelfRegrasp._recentre_again_due(
+                                       SimpleNamespace(recentre_again=flag, recentre_base=base, recentre_again_used=used,
+                                                       diag=None, steps=2), rej))
+            with mock.patch.object(S, 'rank', lambda lib, T, limit: []):
+                S.ShelfRegrasp._plan_next(fake, np.eye(4), np.zeros(50), None)
+            return calls, fake
+        self.assertEqual(run(True, False)[0], [('again', True)])          # one further move after the refusal
+        self.assertEqual(run(True, True)[0][0][0], 'stop')                  # already used: no second move
+        self.assertEqual(run(False, False)[0][0][0], 'stop')                # flag off: no move
+        self.assertEqual(run(True, False, base=None)[0][0][0], 'stop')      # no executed first move: no move
+
+    def test_wiring_is_flag_gated(self):
+        eng = str(Path(__file__).with_name('engine.py'))
+        src = Path(eng).read_text(encoding='utf-8')
+        self.assertIn("regrasp_recentre_again needs regrasp_recentre", src)
+        self.assertIn("regrasp_recentre_again needs shelf_regrasp", src)
+        self.assertIn("shelf_job['regrasp_recentre_again']=True", src)
+        self.assertIn("--regrasp-recentre-again", src)
+        pol = Path(__file__).with_name('policy.py').read_text(encoding='utf-8')
+        self.assertIn("{'recentre_again':True} if shelf.get('regrasp_recentre_again') else {}", pol)
+
+    def test_goal_is_the_first_move_full_shift(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        recs = []
+        q_now = np.zeros(50)
+        q_now[:2] = [-0.0285, 0.0039]                  # after 0.75 of a 38 mm shift
+        base = np.array([-0.038, 0.0052])              # the first stance plus the full shift
+        fake = SimpleNamespace(hold=SimpleNamespace(arm=SimpleNamespace(bank=lambda path: ([path], [path]))),
+                               _q=lambda j: q_now.copy(), _record=lambda **k: recs.append(k),
+                               _executor=lambda q0, segs: segs, state='observe 3', nom=q_now.copy(),
+                               steps=2, recentre_base=base, diag=None)
+
+        def variants(T, options, qa, kw, nxt, default_only=False):
+            if np.allclose(qa[:2], base, atol=1e-9):
+                return ('pick', 'default', .011), []
+            return None, [{'reason': 'part clearance 9.0 mm: x'}]
+        fake._plan_variants = variants
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertTrue(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}, again=True))
+        self.assertEqual(fake.state, 'recentre')
+        self.assertTrue(np.allclose(fake.nom[:2], base))
+        self.assertEqual((recs[-1]['fraction'], recs[-1]['again']), (1., True))
+        self.assertTrue(np.allclose(fake.recentre_base, base))            # the stored goal is not overwritten
+        # already at the goal, or less than 2 mm away: no move
+        fake.state = 'observe 3'
+        fake._q = lambda j: np.concatenate([base, np.zeros(48)])
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}, again=True))
+            fake._q = lambda j: np.concatenate([base + [0.0015, 0.], np.zeros(48)])
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}, again=True))
+        self.assertEqual(fake.state, 'observe 3')
+
+    def test_again_cap_and_failure_record(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        recs = []
+        q_now = np.zeros(50)
+        fake = SimpleNamespace(hold=SimpleNamespace(arm=SimpleNamespace(bank=lambda path: ([path], [path]))),
+                               _q=lambda j: q_now.copy(), _record=lambda **k: recs.append(k),
+                               _executor=lambda q0, segs: segs, state='observe 3', nom=q_now.copy(), steps=2,
+                               recentre_base=np.array([0.06, 0.]), diag=None)
+        fake._plan_variants = lambda T, o, qa, kw, nxt, default_only=False: (None, [{'reason': 'wrist IK'}])
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}, again=True))
+        self.assertEqual(recs[-1]['again'], True)                          # beyond the cap: no move, recorded
+        fake.recentre_base = np.array([0.03, 0.])
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}, again=True))
+        self.assertEqual((recs[-1]['fraction'], recs[-1]['again']), (None, True))   # both again plans refused
+
+    def test_base_set_only_on_an_executed_move(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        q = np.zeros(50)
+        shift = np.array([-0.038, 0.0052])
+        recs = []
+        fake = SimpleNamespace(hold=SimpleNamespace(arm=SimpleNamespace(bank=lambda path: ([path], [path]))),
+                               _q=lambda j: q.copy(), _recentre=lambda qq, force=False: shift.copy(),
+                               _record=lambda **k: recs.append(k), _executor=lambda q0, segs: segs,
+                               state='observe 3', nom=q.copy(), steps=1, recentre_base=None, diag=None)
+        fake._plan_variants = lambda T, options, qa, kw, nxt, default_only=False: (None, [{'reason': 'wrist IK'}])
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}))
+        self.assertIsNone(fake.recentre_base)                              # refused everywhere: no base, no trigger
+        def variants(T, options, qa, kw, nxt, default_only=False):
+            if np.allclose(qa[:2], shift, atol=1e-9):                     # the 1.0 fraction passes
+                return ('pick', 'default', .011), []
+            return None, [{'reason': 'wrist IK'}]
+        fake._plan_variants = variants
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertTrue(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}))
+        self.assertTrue(np.allclose(fake.recentre_base, shift))
+        self.assertNotIn('again', recs[-1])
+
+
 class TestRowOneBase(unittest.TestCase):
     """Row-1 slot S01: Pick plans from the dock base unless keep_base (dev flag shelf_regrasp only) is set."""
 
