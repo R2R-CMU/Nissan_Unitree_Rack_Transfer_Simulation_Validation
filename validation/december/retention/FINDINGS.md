@@ -3248,3 +3248,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **9312 placement, flags on** (placed-75cb-r2): ended at the unchanged 70 s sensor guard at 61.3 s sim, at the plan_insert step. Not inserted.
   - Offline timing on the same inputs shows why. With staged search alone, planning succeeds in 26.3 s (8 segments). With IK restart also on, planning is refused at 138.9 s: each failing wrist solve runs 20 restarts, and the budget is checked only between prefixes.
   - **Next:** the engine replay with staged search only (one change from iso-sonic-s9312-r1, which ended "not placed: wrist IK"). After that, restart cost bounded inside the prefix, as a separate change. Placed parts: still 0.
+
+## 2026-12-21 03:15 — First executed insert from the dock: stall from base drift after dock-ready; fix in place (development; gate pending)
+
+- **placed-d347-staged-r1** (S15→D01, seed 9312, staged search on, IK restart off, LEFT_HOLD, SONIC live):
+  - Planned 1.6 s after dock-ready, inside the 70 s guard.
+  - The insert executed, then stalled at u=0.285 with part-rack contact, backed out 10 mm and stopped with "place stall abort".
+  - No fixture hits; left arm clean; part not lost. **FAIL** (not KPI).
+- **Decomposition** (offline; truth used for evaluation only):
+  - **Base drift dominates.** After dock-ready the base moved about −72 mm in x and +5 to 6° in yaw during the 1.5 s left-hold ramp. It kept moving during the insert: x −36 mm, y −69 mm, yaw +8°.
+  - The placement plan used the dock-time base estimate and never refreshed it. The slot error at insert start was therefore about 109 mm, 64 mm and 10°.
+  - In-hand estimate error at the dock was 3.2 mm / 0.9°.
+  - **Cause, most consistent reading:** a balance reaction to the left-arm ramp. Leg commands show corrections, not a periodic gait, and the right arm was nearly static until 65 s. Not proven: the SONIC velocity command is not logged.
+  - **The dock gate** checks lateral, range and visual yaw against the rack face (within 3°), not world heading. The base's heading estimate was 3.9° off in world terms, and the gate cannot see that.
+  - A diagnostic run with LEFT_HOLD off was not informative. Placement was refused at the 55 s planning budget before the drift window, which also shows the staged search can exceed its budget in this configuration.
+- **Fix** (dev/integ-place 06869489, TRIM_PLACE_REESTIMATE, default off). Policy-side, permitted sensors only:
+  - Placement waits until the dock fit (range, heading, lateral) has been steady for 0.5 s within 5 mm / 1° / 5 mm, rejecting after 4 s.
+  - The plan uses the fresh fit.
+  - The insert stops if the live fit leaves the plan's fit by more than 10 mm or 2°. This is stop-only; back-out and replan are not implemented.
+  - The 9312 replay with the flag on is next.
+  - **Root-cause candidate for later:** finish the left-hold ramp during the approach, before dock-ready.
+- Placed parts: still 0.
