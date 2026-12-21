@@ -873,6 +873,27 @@ class InsertPlanner:
         st['_lever_part'] = float(self._lever_part)
         return st
 
+    def bank_stages(self, stages):
+        """Motor-order segments (name, seconds, angles, ff) for raw qpos stages (name, seconds, qs, profile), the same
+        conversion plan() makes. A refusal names the stage in report['failure'] and is raised again."""
+        out = []
+        for name, seconds, qs, profile in stages:
+            if profile == 'free':
+                weights = [0.] * len(qs)
+            elif profile == 'release':
+                weights = list(self.mass * np.linspace(1., 0., len(qs)))
+            else:
+                weights = [self.mass] * len(qs)
+            points = [self._part_pose(q)[:3, 3] + self._part_pose(q)[:3, :3] @ self.com
+                      if w > 0 else None for q, w in zip(qs, weights)]
+            try:
+                angles, ff = self.arm.bank(np.asarray(qs), weights, points)
+            except Unreachable as exc:
+                self.report['failure'] = '%s: %s' % (name, exc)     # name the stage that refused
+                raise
+            out.append((name, seconds, angles, ff))
+        return out
+
     def plan_setdown(self, q_hold, T_wrist_part, candidate, **kw):
         """DEVELOPMENT (bench set-down-only check): the insert prefix up to and including the supported set-down, with no
         release opening. Returns (segments, info); segments are (name, seconds, angles, ff) as plan() makes them.
@@ -887,18 +908,7 @@ class InsertPlanner:
         finally:
             self.stop_after_setdown = False
         self.set_in_hand(T_wrist_part)
-        out = []
-        for name, seconds, qs, profile in info['stages']:
-            if profile == 'free':
-                weights = [0.] * len(qs)
-            elif profile == 'release':
-                weights = list(self.mass * np.linspace(1., 0., len(qs)))
-            else:
-                weights = [self.mass] * len(qs)
-            points = [self._part_pose(q)[:3, 3] + self._part_pose(q)[:3, :3] @ self.com
-                      if w > 0 else None for q, w in zip(qs, weights)]
-            angles, ff = self.arm.bank(np.asarray(qs), weights, points)
-            out.append((name, seconds, angles, ff))
+        out = self.bank_stages(info['stages'])
         info['segments'] = out
         return out, info
 

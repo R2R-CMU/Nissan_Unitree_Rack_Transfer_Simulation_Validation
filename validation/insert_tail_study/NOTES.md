@@ -2311,3 +2311,11 @@ Reading: the commanded lateral speeds (about 0.06-0.08 m/s) are at or below the 
 - Measured rest posture: the release check is refused (thumb 4.85 mm, middle 12.91 mm, joint limits), as in 39s.
 
 **Pre-existing failure (unchanged).** trimstack/test_measured_base.py::test_nominal_posture_maps_to_planner_base_height (0.5 mm tolerance on PLACE_BASE_Z) predates this block; not fixed.
+
+## 39u. Band check with the arm feedforward gate; correction to the insert-only band (development; no pass claimed; gate pending)
+
+**Correction.** The insert-only band points in 39o, 39q and 39s were planned through _plan_prefix only. That skips the arm feedforward conversion (arm.bank, motion.py:467), which refuses "rack or self collision" at insert postures. With the conversion applied (trimstack/band_check.py, used for both set-down settings), 83-66784 c80 at the nominal hold and dock aim (dx +6 cm, dy 0, yaw 0) is REFUSED at stage insert: target_cheek0_1 with right_hand_middle_0_link. The 39s nominal-hold corner table therefore does not hold, and the insert-only window of 39q (measured at the 9312 hold) must be re-measured through the same conversion before it is used. Set-down on at the nominal hold is refused at the same stage; the set-down motion itself is not reached.
+
+**Tool.** trimstack/band_check.py: --candidate, --setdown on|off, --hold nominal|truth, --dx/--dy/--yaw grids. Environment only (no paths in the code). Output per point: feasible, reason, failed_stage (insert or set-down), and insert-stage part-rack and hand-rack slack (set-down motion excluded from the slack). InsertPlanner.bank_stages(stages) is the shared conversion; a refusal names its stage in report['failure'].
+
+**Not yet done.** The release audit (pre-grasp check, margin attribution, planner-free hand-to-rack table for all 13 grasps), the residual-trace verification, and the 37-8290 corner check are not run in this block.
