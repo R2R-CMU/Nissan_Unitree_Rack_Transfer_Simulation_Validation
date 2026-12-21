@@ -94,6 +94,10 @@ WAIST_MAX_PLANS = 8             # full plan() calls per search, the configured p
 # plan_nudge_search: the first is no nudge; the rest are the six world axes at each magnitude (m). Chosen by computed clearance.
 NUDGE_MAGS_M = (.002, .004, .006)
 NUDGE_DIRS = ((1., 0., 0.), (-1., 0., 0.), (0., 1., 0.), (0., -1., 0.), (0., 0., 1.), (0., 0., -1.))
+# DEVELOPMENT, default off (TRIM_PLACE_STAGED_SEARCH=1, or plan_insert(staged_search=True)): engine-mode search over torso
+# pairs and nudge options, with a planning time budget (seconds). It stops at the first strict pass and refuses with an
+# Unreachable 'planning budget exceeded' when the budget is spent. Must stay under the sensor reply guard (70 s).
+ENGINE_PLAN_BUDGET_S = 55.
 
 
 def _cad(root, part_id):
@@ -268,6 +272,15 @@ def limp_mode_requested(release_mode):
     """True when the release is the limp release (no open stage)."""
     return release_mode == 'limp'
 
+
+
+def _copy_plan_state(st):
+    """Fresh copy of a plan prefix state: arrays and containers copied, functions (closures) shared."""
+    import copy
+    out = {}
+    for k, v in st.items():
+        out[k] = v if callable(v) and not isinstance(v, (list, dict, np.ndarray)) else copy.deepcopy(v)
+    return out
 
 class InsertPlanner:
     """Plan one insertion from an estimated dock base and an estimated in-hand transform.
@@ -512,6 +525,14 @@ class InsertPlanner:
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
         """
+        return self._plan_tail(self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, push=push, squeeze=squeeze, raise_order=raise_order, stop_insert=stop_insert, hold_fingers=hold_fingers, place=place, open_order=open_order, lean_wall=lean_wall, release_mode=release_mode, open_frac=open_frac, insert_depth_m=insert_depth_m, stop_m=stop_m, part_roll_deg=part_roll_deg, walk_back_m=walk_back_m, retract_reverse=retract_reverse, retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir, hand_part_override_mm=hand_part_override_mm, finger_open=finger_open, release_order=release_order))
+
+    def _plan_prefix(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
+             hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
+             open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
+             retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
+             finger_open=None, release_order=None):
+        """Nudge-independent prefix of plan(): screen-free stages up to the release (see plan). Returns a state dict for _plan_tail."""
         if float(candidate['T_part_hand'][0][3]) > 0:
             raise ValueError('gripped end is the +x end; this planner grips the -x end only')
         if release_order not in (None, 'thumb_first'):
@@ -720,6 +741,38 @@ class InsertPlanner:
                     rel.append(q)
             stages.append(('release', RELEASE_S, rel, 'release'))
 
+        st = {k: v for k, v in locals().items() if k != 'self'}
+        st['_report'] = dict(self.report)
+        st['_T'] = T_wrist_part
+        return st
+
+    def _plan_tail(self, st):
+        """Retract, nudge and the rest of plan() from a prefix state. Each call works on a fresh copy of the state, so one prefix can serve several nudge options."""
+        st = _copy_plan_state(st)
+        self.report = dict(st['_report'])
+        self.set_in_hand(st['_T'])
+        R_ins = st['R_ins']
+        base_q = st['base_q']
+        fing_now = st['fing_now']
+        hand_part_override_mm = st['hand_part_override_mm']
+        limp = st['limp']
+        o_final = st['o_final']
+        o_stop = st['o_stop']
+        opened = st['opened']
+        place = st['place']
+        push = st['push']
+        retract_nudge_dir = st['retract_nudge_dir']
+        retract_nudge_m = st['retract_nudge_m']
+        retract_reverse = st['retract_reverse']
+        run = st['run']
+        shut = st['shut']
+        stages = st['stages']
+        stop_insert = st['stop_insert']
+        t_al = st['t_al']
+        t_end = st['t_end']
+        walk_back_m = st['walk_back_m']
+        qi = st['qi']
+        rel = st['rel']
         # 5 retract: hand back -x, fingers open, no part load.
         p_end, R_end = self._wrist_for_part(R_ins, o_stop)
         # a stopped insert leaves the hand near the mouth: back off the short distance (reach)
@@ -1053,6 +1106,181 @@ class InsertPlanner:
             q = cand
         return q
 
+    def _waist_pairs(self, q_hold, T_wrist_part, candidate, plan_kw, t_al0, t_end0):
+        """Screen of plan_waist_search: the ordered torso pairs (dist, torso_align, torso_end) and the screen lists.
+        Independent of the retract nudge, so one screen serves every nudge option. Returns (pairs, ta_ref, te_ref,
+        align_ok, end_ok)."""
+        # screen. The posture and targets are those plan() uses (base, hold joints, in-hand transform, settings).
+        self.set_in_hand(T_wrist_part)
+        q0 = np.asarray(q_hold, float).copy()
+        q0[:7] = self.base
+        q0[-7:] = self.closed_posture(candidate)
+        torso0 = q0[19:22].copy()
+        ta_ref = torso0 if t_al0 is None else t_al0
+        te_ref = ta_ref if t_end0 is None else t_end0
+        place, lean = bool(plan_kw.get('place', False)), bool(plan_kw.get('lean_wall', False))
+        y_lean = self.slot_xy[1][1] - float(self.hi[2]) - PARTNER_TARGET_MM * 1e-3 if (place and lean) else None
+        o_align, o_final = self.targets(centre_com=place and not lean, y_override=y_lean)
+        if plan_kw.get('insert_depth_m'):
+            o_final = o_final + np.array([float(plan_kw['insert_depth_m']), 0., 0.])
+        roll = float(plan_kw.get('part_roll_deg', 0.) or 0.)
+        R_ins = ROT_X_90 if not roll else Rotation.from_rotvec([np.radians(roll), 0., 0.]).as_matrix() @ ROT_X_90
+        pw_al, Rw_al = self._wrist_for_part(R_ins, o_align)
+        Pw0, Rw0 = self._fk(q0)
+        slerp_raise = plan_kw.get('raise_order', 'pitch') == 'slerp'
+        if slerp_raise:
+            sl = Slerp([0., 1.], Rotation.from_matrix([Rw0, Rw_al]))
+        align_ok = []
+        for ta in self._waist_grid(ta_ref, WAIST_ALIGN_OFFSETS):
+            if slerp_raise:
+                ss = [u * u * (3 - 2 * u) for u in np.linspace(0., 1., WAIST_SCREEN_RAISE_KNOTS)[1:]]
+                poses = [((1 - s) * Pw0 + s * pw_al, sl(s).as_matrix()) for s in ss]
+                torso = [(1 - s) * torso0 + s * ta for s in ss]
+                qa = self._screen_track(q0, poses, torso, max_step=WAIST_SCREEN_STEP_RAD)
+            else:
+                qa = self._screen_track(q0, [(pw_al, Rw_al)], [ta])
+            if qa is not None:
+                align_ok.append((float(np.linalg.norm(ta - ta_ref)), ta, qa))
+        align_ok.sort(key=lambda r: r[0])        # stable: grid order breaks ties
+        # end screen: the insert's late poses, static IK per torso_end (seeds: the align posture of the nearest screened
+        # torso_align, then the planner's fixed seeds). Independent of torso_align; the full plan checks the track.
+        lo_a, hi_a = self.arm.ranges
+        ins_poses = [self._wrist_for_part(R_ins, (1 - u) * o_align + u * o_final) for u in WAIST_SCREEN_INSERT_U]
+        q_seed = align_ok[0][2] if align_ok else q0
+        end_ok = []
+        for te in (self._waist_grid(te_ref, WAIST_END_OFFSETS) if align_ok else []):
+            good = True
+            for p, R in ins_poses:
+                hit = False
+                for k in range(WAIST_SCREEN_SEEDS + 1):
+                    q = q_seed.copy()
+                    q[19:22] = te
+                    if k:
+                        q[36:43] = lo_a + (hi_a - lo_a) * self._seeds[k - 1]
+                    try:
+                        self.arm.solve(q, p, R)
+                        hit = True
+                        break
+                    except Unreachable:
+                        continue
+                if not hit:
+                    good = False
+                    break
+            if good:
+                end_ok.append(te)
+        pairs = [(d_al + float(np.linalg.norm(te - te_ref)), ta, te)
+                 for d_al, ta, _ in align_ok[:WAIST_SCREEN_ALIGN_KEEP] for te in end_ok]
+        pairs.sort(key=lambda r: r[0])
+        if REACH_PAIR_ORDER:
+            # DEVELOPMENT, default off (TRIM_PLACE_REACH_PAIR_ORDER=1): pairs the carry-start reach map recorded at the
+            # nearest map cell go first; the screen order (stable) is kept within each group. Only the order changes.
+            rec = set(recorded_pairs(self.base))
+            pairs = sorted(pairs, key=lambda r: 0 if (tuple(np.round(r[1], 4)), tuple(np.round(r[2], 4))) in rec else 1)
+        return pairs, ta_ref, te_ref, align_ok, end_ok
+
+    def _nudge_options(self, st):
+        """Retract nudge options for a prefix state, ordered by the separating normal at hand-open: the closest hand-part pair
+        at the release posture (part at its stop pose), as plan() measures it. Best alignment first, then the larger nudge.
+        Falls back to NUDGE_DIRS order when no pair is in range. The configured nudge comes first, the no-nudge option last.
+        Returns (options, normal) with normal the rounded separating normal or None."""
+        opts = [(m, np.asarray(d, float)) for d in NUDGE_DIRS for m in NUDGE_MAGS_M]
+        normal = None
+        rel = st.get('rel') or []
+        if rel:
+            q_rel = np.asarray(st['base_q'], float).copy()
+            q_rel[-7:] = np.asarray(rel[-1][-7:], float)
+            self._fk(q_rel)
+            dist, pt_part, pt_hand, _g = self._pieces_dist(self.arm.d, self.hand_geoms, PART_QUERY_M, (st['o_stop'], st['R_ins']))
+            if abs(dist) > 1e-9 and dist < PART_QUERY_M - 1e-12:
+                normal = (np.asarray(pt_hand, float) - np.asarray(pt_part, float)) / dist
+        if normal is not None:
+            def key(o):
+                m, d = o
+                return (-float(np.dot(d / np.linalg.norm(d), normal)), -m)
+            opts = sorted(opts, key=key)
+        normal_rec = None if normal is None else np.round(normal, 4).tolist()
+        cfg_m = float(st.get('retract_nudge_m') or 0.)
+        head = []
+        if cfg_m > 0 and st.get('retract_nudge_dir') is not None:
+            # the configured nudge (plan()'s own default) is tried first, outside the normal ordering
+            head = [(cfg_m, np.asarray(st['retract_nudge_dir'], float))]
+        return head + opts + [(0., None)], normal_rec
+
+    def plan_staged_search(self, q_hold, T_wrist_part, candidate, budget_s=ENGINE_PLAN_BUDGET_S, **plan_kw):
+        """Development, default off. Engine-mode search: torso pairs in the waist-search order (configured first), one
+        prefix per pair (insert and release), then the retract tail per nudge option in separating-normal order. Stops at
+        the first strict pass. Raises Unreachable when no pair and nudge plans, or when budget_s is spent (the caller holds
+        the part). Each prefix and tail is a full strict check. report['staged_search'] records the timings and tries."""
+        import time
+        t0 = time.time()
+        # the configured retract nudge stays in the prefix state: _nudge_options tries it first
+        t_al0 = None if self.torso_align is None else self.torso_align.copy()
+        t_end0 = None if self.torso_end is None else self.torso_end.copy()
+        tries = []
+        stats = dict(prefixes=0, tails=0, prefix_s=0., tail_s=0., screen_s=0.)
+        def over():
+            return time.time() - t0 > float(budget_s)
+        def refuse(msg):
+            # every budget refusal keeps the diagnostics in the report (the tail's report is replaced by its own run)
+            self.report['staged_search'] = dict(chosen=None, timing=stats, tries=tries)
+            raise Unreachable(msg)
+        try:
+            if over():
+                refuse('planning budget exceeded before the screen (%.1f s)' % (time.time() - t0))
+            ts = time.time()
+            screened, _ta_ref, _te_ref, _al, _en = self._waist_pairs(q_hold, T_wrist_part, candidate, plan_kw, t_al0, t_end0)
+            stats['screen_s'] = round(time.time() - ts, 2)
+            pairs = [(t_al0, t_end0)] + [(ta, te) for _, ta, te in screened
+                                          if not (t_al0 is not None and np.array_equal(ta, t_al0) and np.array_equal(te, t_end0))]
+            for ta, te in pairs:
+                if over():
+                    refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
+                                      % (time.time() - t0, stats['prefixes'], stats['tails']))
+                self.torso_align, self.torso_end = ta, te
+                tp0 = time.time()
+                try:
+                    st = self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, **plan_kw)
+                except Unreachable as exc:
+                    stats['prefixes'] += 1; stats['prefix_s'] += time.time() - tp0
+                    tries.append(dict(torso_align=None if ta is None else np.round(ta, 4).tolist(),
+                                      torso_end=np.round(te, 4).tolist(), stage='prefix', failure=str(exc)[:140]))
+                    continue
+                stats['prefixes'] += 1; stats['prefix_s'] += time.time() - tp0
+                opts, normal_rec = self._nudge_options(st)
+                for m, d in opts:
+                    if over():
+                        refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
+                                          % (time.time() - t0, stats['prefixes'], stats['tails']))
+                    tt0 = time.time()
+                    st2 = dict(st)
+                    st2['retract_nudge_m'], st2['retract_nudge_dir'] = m, d
+                    try:
+                        segs = self._plan_tail(st2)
+                    except Unreachable as exc:
+                        stats['tails'] += 1; stats['tail_s'] += time.time() - tt0
+                        tries.append(dict(torso_align=None if ta is None else np.round(ta, 4).tolist(),
+                                          torso_end=np.round(te, 4).tolist(), nudge_m=m,
+                                          nudge_dir=None if d is None else np.round(d, 4).tolist(), stage='tail',
+                                          failure=str(exc)[:140]))
+                        continue
+                    stats['tails'] += 1; stats['tail_s'] += time.time() - tt0
+                    stats.update(total_s=round(time.time() - t0, 2), prefix_s=round(stats['prefix_s'], 2),
+                                 tail_s=round(stats['tail_s'], 2))
+                    if over():
+                        # the budget is a bound on the whole call: a tail that ends past it is refused, not returned
+                        refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
+                                          % (time.time() - t0, stats['prefixes'], stats['tails']))
+                    self.report['staged_search'] = dict(chosen=dict(torso_align=None if ta is None else np.round(ta, 4).tolist(),
+                                                                    torso_end=np.round(te, 4).tolist(), nudge_m=m,
+                                                                    nudge_dir=None if d is None else np.round(d, 4).tolist()),
+                                                        timing=stats, tries=tries, normal=normal_rec)
+                    return segs
+            stats['total_s'] = round(time.time() - t0, 2)
+            refuse('staged search: no pair and nudge plans (%d prefixes, %d tails, %.1f s)'
+                              % (stats['prefixes'], stats['tails'], time.time() - t0))
+        finally:
+            self.torso_align, self.torso_end = t_al0, t_end0
+
     def plan_waist_search(self, q_hold, T_wrist_part, candidate, max_plans=WAIST_MAX_PLANS, **plan_kw):
         """Development, default off. plan() with the torso sweep (torso_align, torso_end) chosen per base estimate.
 
@@ -1105,72 +1333,7 @@ class InsertPlanner:
                 self.report = first_failure
                 self.report['waist_search'] = dict(chosen=None, tries=tries, screened_pairs=0)
                 raise Unreachable('waist search: max_plans %d; configured: %s' % (max_plans, first_failure['failure']))
-            # screen. The posture and targets are those plan() uses (base, hold joints, in-hand transform, settings).
-            self.set_in_hand(T_wrist_part)
-            q0 = np.asarray(q_hold, float).copy()
-            q0[:7] = self.base
-            q0[-7:] = self.closed_posture(candidate)
-            torso0 = q0[19:22].copy()
-            ta_ref = torso0 if t_al0 is None else t_al0
-            te_ref = ta_ref if t_end0 is None else t_end0
-            place, lean = bool(plan_kw.get('place', False)), bool(plan_kw.get('lean_wall', False))
-            y_lean = self.slot_xy[1][1] - float(self.hi[2]) - PARTNER_TARGET_MM * 1e-3 if (place and lean) else None
-            o_align, o_final = self.targets(centre_com=place and not lean, y_override=y_lean)
-            if plan_kw.get('insert_depth_m'):
-                o_final = o_final + np.array([float(plan_kw['insert_depth_m']), 0., 0.])
-            roll = float(plan_kw.get('part_roll_deg', 0.) or 0.)
-            R_ins = ROT_X_90 if not roll else Rotation.from_rotvec([np.radians(roll), 0., 0.]).as_matrix() @ ROT_X_90
-            pw_al, Rw_al = self._wrist_for_part(R_ins, o_align)
-            Pw0, Rw0 = self._fk(q0)
-            slerp_raise = plan_kw.get('raise_order', 'pitch') == 'slerp'
-            if slerp_raise:
-                sl = Slerp([0., 1.], Rotation.from_matrix([Rw0, Rw_al]))
-            align_ok = []
-            for ta in self._waist_grid(ta_ref, WAIST_ALIGN_OFFSETS):
-                if slerp_raise:
-                    ss = [u * u * (3 - 2 * u) for u in np.linspace(0., 1., WAIST_SCREEN_RAISE_KNOTS)[1:]]
-                    poses = [((1 - s) * Pw0 + s * pw_al, sl(s).as_matrix()) for s in ss]
-                    torso = [(1 - s) * torso0 + s * ta for s in ss]
-                    qa = self._screen_track(q0, poses, torso, max_step=WAIST_SCREEN_STEP_RAD)
-                else:
-                    qa = self._screen_track(q0, [(pw_al, Rw_al)], [ta])
-                if qa is not None:
-                    align_ok.append((float(np.linalg.norm(ta - ta_ref)), ta, qa))
-            align_ok.sort(key=lambda r: r[0])        # stable: grid order breaks ties
-            # end screen: the insert's late poses, static IK per torso_end (seeds: the align posture of the nearest screened
-            # torso_align, then the planner's fixed seeds). Independent of torso_align; the full plan checks the track.
-            lo_a, hi_a = self.arm.ranges
-            ins_poses = [self._wrist_for_part(R_ins, (1 - u) * o_align + u * o_final) for u in WAIST_SCREEN_INSERT_U]
-            q_seed = align_ok[0][2] if align_ok else q0
-            end_ok = []
-            for te in (self._waist_grid(te_ref, WAIST_END_OFFSETS) if align_ok else []):
-                good = True
-                for p, R in ins_poses:
-                    hit = False
-                    for k in range(WAIST_SCREEN_SEEDS + 1):
-                        q = q_seed.copy()
-                        q[19:22] = te
-                        if k:
-                            q[36:43] = lo_a + (hi_a - lo_a) * self._seeds[k - 1]
-                        try:
-                            self.arm.solve(q, p, R)
-                            hit = True
-                            break
-                        except Unreachable:
-                            continue
-                    if not hit:
-                        good = False
-                        break
-                if good:
-                    end_ok.append(te)
-            pairs = [(d_al + float(np.linalg.norm(te - te_ref)), ta, te)
-                     for d_al, ta, _ in align_ok[:WAIST_SCREEN_ALIGN_KEEP] for te in end_ok]
-            pairs.sort(key=lambda r: r[0])
-            if REACH_PAIR_ORDER:
-                # DEVELOPMENT, default off (TRIM_PLACE_REACH_PAIR_ORDER=1): pairs the carry-start reach map recorded at the
-                # nearest map cell go first; the screen order (stable) is kept within each group. Only the order changes.
-                rec = set(recorded_pairs(self.base))
-                pairs = sorted(pairs, key=lambda r: 0 if (tuple(np.round(r[1], 4)), tuple(np.round(r[2], 4))) in rec else 1)
+            pairs, ta_ref, te_ref, align_ok, end_ok = self._waist_pairs(q_hold, T_wrist_part, candidate, plan_kw, t_al0, t_end0)
             dead_align = [ta_ref] if align_dead(tries[0]['failure']) else []
             for _, ta, te in pairs:
                 if len(tries) >= max_plans:
