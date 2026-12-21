@@ -3332,3 +3332,42 @@ Labels: development; gate pending; not held-out; no pass claimed.
 **Next (for the lead to decide; not run).** (a) Test whether the unset carry flags are the cause: rerun the control with TRIM_LEFT_HOME=0 and TRIM_CARRY_REF=hold, TRIM_CARRY_QPLAN=1 and TRIM_INHAND_DOCK_SELECTION=4l, as a development diagnostic on 2 seeds. (b) Or a same-code diagnosis of vis_back on seed 9601 before any further pairs.
 
 Labels: development; diagnostic result; gate pending; not held-out; no pass claimed.
+
+## 39aq. vis_back stop in the 39ap pair: diagnosis and pre-registered flag check (diagnostic; development; not an evaluation; pre-registration written before any run of this section)
+
+**Label.** Diagnostic; development; not an evaluation. No pass, no dock rate, no change of any default is claimed. Not held-out. Seeds 9601 and 9602 were used by the 39ap pair; they are reused here only to diagnose the same stop, not as a new evaluation.
+
+**Written before any run of this section (2026-12-21T19:49Z real clock).**
+
+**Code.** trimstack/ at HEAD e357c770 (no trimstack change since the frozen commit 80cd0ed8; `git diff --stat 80cd0ed8 HEAD -- trimstack` is empty). The batch of record (39ag, revision 72614977) differs by 21 trimstack files; that comparison is not repeated here.
+
+**Evidence already in the 39ap stores (no run; read from the existing records).**
+- All 38 runs that started the carry logged the same carry-posture event at t=0: "posture plan: failed, stage ramp, waypoint 3, rack or self collision: left_hand_thumb_1_link, left_hip_roll_link" (carry.py _plan_posture, default TRIM_CARRY_QPLAN unset). When the posture plan fails the carry starts the walk from the pick hold, with no carry posture (carry.py, the "No feasible posture" branch).
+- The ramp that fails is the LEFT-arm ramp toward zero (TRIM_LEFT_HOME default 1, carry.py LEFT_TO_HOME). With TRIM_LEFT_HOME=0 that ramp is not built.
+- Seed 9601 control: vis_back started right after the 1.0 s stand (carry start 18.02 s, carry failed at 24.54 s, carry-clock "failed vis_back" at 6.52 s), budget 2.0 + 0.35/0.1 = 5.5 s. Truth base x moved from -0.508 to -0.439 m (net +0.07 m) against a 0.35 m back request, so the robot did not walk back. The treatment arm trt-s9601 is tick-identical to the control.
+- locomotion.py and unloaded_dock.py are unchanged since 72614977. The vis_back primitive (locomotion._twist, _visual, _timeout) is therefore not one of the drifted files.
+
+**Arm (a): batch-style carry flags, same seeds, same code.** The 39ap control flag set (the 11 flags of the 39ap pair, TRIM_TRUTH_PHASES=1 and TRIM_TICK_LOG=1 included) plus exactly:
+- TRIM_LEFT_HOME=0
+- TRIM_CARRY_REF=hold (carry.py CARRY_REF: 'home' default; 'hold' is read at carry.py, the walk tick, and sets the SONIC arm and waist reference to the carry hold target; any other value behaves as 'home')
+- TRIM_CARRY_QPLAN=1 (carry.py CARRY_QPLAN: collision-aware posture planner, carry_plan.CarryPlanner; '1' only)
+- TRIM_INHAND_DOCK_SELECTION=4l (carry.py DOCK_SELECTION: unset or '4l'; any other value raises at import)
+Run ids: bq-s9601 and bq-s9602, one run each. Calibration: the 39ao file (sha256 starts 84669ce18fffafc6; checked). Engine command as in the 39ap driver (slot S15, destination D01, stock, solver stick, in-hand dock). Library copied into the fresh store. Sidecar per run as in the 39ap driver.
+
+**Store.** One fresh mktemp -d store under the dev-store naming, created for this section. Its path is given to the lead, not written here. No pre-created run folders.
+
+**What counts as "removes the stop" (per run).**
+- Primary: the vis_back primitive ends ok (no "carry failed: vis_back" stop), and the next carry primitive begins (the turn or the walk-to-y after vis_back). Read from state.json events and audit.json.
+- Secondary, reported separately: the carry reaches the destination approach (carry_start and dest approach events), and the posture plan status. A later stop is a different finding and is not counted as a failure of the primary test.
+- The posture-plan status is recorded for each run. If the posture plan is planned, the posture-failure mechanism in the 39ap stores is the candidate cause; if it is still failed under the flags, the flags are not the cause.
+
+**Decision rule (stated before the runs).**
+- 2/2 remove the vis_back stop: the vis_back stop is explained by the flag set (the carry posture planning and the left-arm ramp), not by a code regression at HEAD. The recommended flag set is the four flags above. The lead decides whether the defaults change. Step (b) is not needed for the stop.
+- 1/2: mixed. Record both runs and the posture status; the seed that still stops gets a same-code trace before any conclusion.
+- 0/2: the four flags are not sufficient. Go to step (b): the 72614977 code with the 39ap default flags on 9601 (run from a git archive extract, not the worktree), then a bisect over the drifted carry.py, navigation.py and engine.py hunks if that run also stops in vis_back. Maximum 4 runs for (b).
+
+**Mechanism run (same code, same flags as 39ap, one run, no effect on control).** ctl-s9601 is rerun with NAV3_TRACE set to a file in the scratch folder, so the vis_back blocks (r0, the fit, the twist and the travel) are recorded. This is a diagnostic rerun of the 39ap control and not a new arm. Its result is the vis_back mechanism with numbers: "no first fit" (r0 None for the whole budget), "fit latch" (r0 set, then the 0.06 m jump check rejects every fit), or "gait stall" (-0.20 m/s commanded and not realised).
+
+**Launch rule.** Two consecutive free -g readings of at least 20 GB, a 1-minute load under 28 (/proc/loadavg), and at most 3 running processes of trimstack.engine, insert_bench, run_pinned or dock_ramp_early (counted from /proc). At most 2 lanes. A "Sensor process timed out" death is an infrastructure kill: keep the folder and rerun as -r1.
+
+**Not claimed.** No pass, no fail for TRIM_DEST_RAMP_EARLY; no dock rate; no change of the default flag set. Labels: diagnostic; development; not an evaluation.
