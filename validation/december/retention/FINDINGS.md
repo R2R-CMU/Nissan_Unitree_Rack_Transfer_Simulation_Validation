@@ -3433,3 +3433,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - Placed parts: still 0.
 
 - Timestamp note: the entry headed "07:05" above was committed at 06:59.
+
+## 2026-12-21 07:20 — Docking lateral pulse law: no effect (negative result); placement error stack grows (development; gate pending)
+
+- **Lateral pulse law** (dev/integ-place 18237f76, TRIM_DEST_LAT_PULSE, default off; reviewed in two rounds; 23 tests pass). Bursts at ±0.30 m/s with durations from a sign-specific measured displacement table, up to 3 per brake hold, with re-measurement after each settle.
+  - **Replay of 20 used seeds** (diagnostic, excluded from rates): docked 0/20 off vs 1/20 on. Exact sign test p = 1.0. One lost part, with the pulse on only (seed 9319, not yet investigated).
+  - **12 pre-chosen pairs:** docked 0/12 off vs 0/12 on; no discordant pairs. Caveat: these seeds had been run before in other recipes.
+  - **Verdict:** no evidence that the pulse law improves docking. It stays off and is excluded from the combined-run flag set. At the stop, the gate terms are still mostly range plus lateral.
+  - **Next on docking:** the arm ramp during the brake hold (TRIM_DEST_RAMP_IN_HOLD), and a log check of seed 9319.
+- **Placement error budget** (739924b5): the destination-slot calibration error (max 4.76 mm over 20 rows, which are 2 slots × 10 draws) was added as a root-sum-square term to each body's margin; it was first mislabelled as the in-hand term and is being renamed.
+  - With it, the c80 release opening fails: the middle and index fingers cannot clear the part within their margins.
+  - **Nominal-grasp insert feasibility** (ccb96639, before this term): 2 of 6 distinct grasps pass.
+  - Both fail under a fixed-plan perturbation of the size of the measured c80 hold gap. That check is being redone with re-planning per hold, plus a separate in-hand estimator term.
+  - If every grasp fails with all measured terms in, the error stack will be itemised (tracking, finger, slot calibration, in-hand estimation) to show whether the fix is control, sensing or a physical limit.
+- Placed parts: still 0.
