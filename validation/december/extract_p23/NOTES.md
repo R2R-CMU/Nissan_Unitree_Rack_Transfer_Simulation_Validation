@@ -565,3 +565,11 @@ No left-arm contact and no solver warnings.
 **Hand–rack check at the close.** The check now also covers close and grip check, as a group with its own floor; lift and withdraw keep a shared floor. No box may come closer than min(5 mm, its distance at the start of the group). A close-phase refusal does not try the smaller lifts. The extra SONIC step requests the shortfall plus SONIC's 0.02 m stopping lead. On the ten recorded stroke-1 estimates, 9 plan; 422 refuses, as before. The guarded approach is still not covered; in 429 the thumb touched the shelf under the part there.
 
 Default plans are bit-identical (4 cases).
+
+## 20. Pulled-part image from a near stance (dev flag `shelf_regrasp`; development; gate pending)
+
+**Seed 431 (7e9e8973).**
+- The stance with no pelvis move held, and stroke 2 planned and ran.
+- The post-stroke-2 image was then refused with 0 points ("insufficient visible surface"). Rebuilding the policy's prior from the encoders and the grasp shows why: its nearest CAD vertex was 0.049 m in front of the head camera. The estimator refused whenever any sampled vertex was closer than 0.05 m. From the nearer measured stance, the part's pulled front end reaches beside the head.
+
+**Fix (`vision_pulled._points`, used only by this flag).** The crop uses the prior vertices at least 0.05 m in front of the camera, and refuses only when fewer than half are. With every vertex in front, the code path is unchanged. On the recorded 431 frame the estimate now registers: 19 956 points, median 0.65 mm, 2.7 mm from truth.

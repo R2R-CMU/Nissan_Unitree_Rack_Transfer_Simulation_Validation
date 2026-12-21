@@ -24,14 +24,20 @@ STARTS_X = (0., -.02, .02)
 STARTS_PITCH_DEG = (0., -4., 4., -8., 8.)
 
 
+MIN_FRONT_FRACTION = .5   # of the prior's CAD samples at least 0.05 m in front of the camera
+
+
 def _points(depth, s, T, K, prior, V):
     """Camera points inside a rack-frame box around the prior part pose (rack frame = world)."""
     h, w = depth.shape
     Vp = V[::40] @ prior[:3, :3].T + prior[:3, 3]
     cam = Vp @ T[:3, :3].T + T[:3, 3]
-    if np.min(cam[:, 2]) < .05:
+    # The pulled part's front end can reach beside the head from a near stance: crop with the prior vertices in
+    # front of the camera, and refuse only when most of the part is not (NOTES 20).
+    front = cam[:, 2] >= .05
+    if front.mean() < MIN_FRONT_FRACTION:
         return np.empty((0, 3))
-    uv = _project(Vp, T, K)
+    uv = _project(Vp[front], T, K)
     x0, y0 = np.maximum(np.floor(uv.min(0)) - 30, 0).astype(int)
     x1, y1 = np.minimum(np.ceil(uv.max(0)) + 30, [w - 1, h - 1]).astype(int)
     if x1 - x0 < 12 or y1 - y0 < 12:

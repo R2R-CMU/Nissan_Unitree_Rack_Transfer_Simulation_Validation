@@ -393,6 +393,20 @@ class TestPulledEstimatorGates(unittest.TestCase):
         self.assertEqual(r['reason'], 'depth required')
         self.assertIsNone(r['T_camera_part'])
 
+    def test_crop_ignores_prior_vertices_beside_the_head(self):
+        from .vision_pulled import _points, MIN_FRONT_FRACTION
+        K = np.array([[500., 0., 50.], [0., 500., 50.], [0., 0., 1.]])
+        T = np.eye(4)                                   # camera frame = world frame (z forward)
+        V = np.c_[np.zeros(400), np.zeros(400), np.linspace(-.1, .9, 400)]   # samples along the view axis
+        s = dict(pos=[0., 0., 0.], size=[1., 10., 10.])
+        depth = np.full((101, 101), .5)
+        # 2 of the 10 sampled vertices are closer than 0.05 m: the crop uses the rest (the old rule returned no points).
+        self.assertGreater((V[::40][:, 2] >= .05).mean(), MIN_FRONT_FRACTION)
+        self.assertGreater(len(_points(depth, s, T, K, np.eye(4), V)), 0)
+        far = V.copy()
+        far[:, 2] -= .6                                  # most of the part beside or behind the camera: refused
+        self.assertEqual(len(_points(depth, s, T, K, np.eye(4), far)), 0)
+
 
 if __name__ == '__main__':
     unittest.main()
