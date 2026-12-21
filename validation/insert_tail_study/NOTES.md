@@ -2680,3 +2680,23 @@ Tests: trimstack.test_insert_plan (SetDownPreload: defaults and tolerance statem
 Labels: development; diagnostic; gate pending; no pass claimed.
 - Caveat (not tested): a 0.3 mm press may sit inside the MuJoCo contact margin, so the simulated shelf may barely load the part. No bench run was made, so no release behaviour is claimed from it.
 - Pre-existing failure, not from this change: test_supported_release.test_tail_refusal_matches_staged_value fails on the HEAD tree (1db00aaf) as well as on the working tree. Not investigated here.
+
+## 39ad amendment 1: release criterion from the measured starting depth (written before any code change; development; gate pending; no pass claimed)
+
+**Why.** At release the fingers start in contact with the part. The measured physical hold shows MuJoCo soft-contact depth at the finger links (thumb_2 -0.52 mm, index_1 -0.08 mm; 39ac item 1). Demanding distance >= 0 at the start of the sweep cannot be met by physics, so the closed-datum rule (39w B, flag TRIM_RELEASE_SWEPT) refuses a real grip. This amendment changes what the sweep may do, not the number of the margins.
+
+**Rule (flag TRIM_RELEASE_START_DEPTH, default off; requires TRIM_RELEASE_SWEPT).**
+1. Start depth s_b, per finger body b: the planner's part distance of body b at the closed posture (the posture the release starts from) at the release pose the check uses. This is the measured contact, not a constant. With the set-down preload on (TRIM_SETDOWN_PRELOAD), the release pose agrees with the hand-derived pose within 0.5 mm (39ad), so the start depth is the measured contact to that accuracy.
+2. Threshold t_b = min(s_b, 0) - 0.1 mm (numerical tolerance). A body that starts in contact may not go deeper than its own starting depth. A body that starts clear must stay at or above -0.1 mm (the closed-to-open transient rule with the numerical tolerance).
+3. Opening walk (per finger group): a grid point f passes only if every body of the group has part distance >= t_b, the rack distance is >= 0 (unchanged), and there is no hand self-collision (unchanged).
+4. Retract sweep (_swept_ok): every sample must satisfy part distance >= t_b per body and rack distance >= 0 (unchanged).
+5. End state: the full per-body margins (part and rack, rule distance plus its RSS terms) are unchanged. Clearance is therefore still required at the end of the sweep.
+6. Release planning uses squeeze 0. Squeeze is a grip-force setting for the hold; release means opening, so the squeeze stage is not part of the release check.
+
+**What is not loosened.** Every margin number is unchanged. The only change is the reference for the transient samples: from zero to the measured starting depth, minus 0.1 mm. A body that starts clear is held to -0.1 mm rather than 0 mm (numerical tolerance, the only relaxation).
+
+**Test before any run.** With the flag on, a release that deepens any body beyond its own starting depth by more than 0.1 mm must be refused. A release that keeps every body at or above its start minus 0.1 mm, and reaches the end margins, must be accepted. Both must hold in unit tests with the planner.
+
+**Reviewer.** Before use: reviewer check of the code and tests (this amendment is the rule the code must implement).
+
+Labels: development; gate pending; no pass claimed.
