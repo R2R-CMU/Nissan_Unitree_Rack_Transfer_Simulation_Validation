@@ -104,6 +104,20 @@ LEVEL_TIMEOUT_S = 10.0
 # records which rule passed (band or tilt). The pitch band above is kept for the default. Scoped to the placement gate
 # (insert_stand); the carry gate has its own flag (TRIM_CARRY_TILT_GATE) and stays on the band unless set.
 TILT_GATE = _os.environ.get('TRIM_PLACE_TILT_GATE', '0') == '1'
+
+
+# DEVELOPMENT, default off (TRIM_PLACE_SONIC_REF=live): during the placement segments SONIC's arm and waist reference
+# follows the posture the segment commands (the engine's reference otherwise stays at the carry target).
+SONIC_REF_LIVE = _os.environ.get('TRIM_PLACE_SONIC_REF', '0') == 'live'
+
+
+def live_ref_update(targetq, order, ref_ids, target):
+    """Write the commanded arm/waist posture (actuator order) into SONIC's reference (targetq, indexed by actuator id).
+    order: actuator index -> joint index map of the arm (the tracker's order); ref_ids: actuator ids of the arm/waist refs."""
+    for j, jid in enumerate(order):
+        if int(jid) in ref_ids:
+            targetq[int(jid)] = float(target[j])
+    return targetq
 TILT_MAX_DEG = 8.0               # hard safety bound on |pitch| for the tilt gate
 
 
@@ -198,6 +212,7 @@ class SegmentTrack:
         self.insert_len_m = None if not insert_len_m else float(insert_len_m)
         self.k = 0
         self.t = 0.
+        self.last_target = None   # the posture the tracker commands this tick (actuator order); TRIM_PLACE_SONIC_REF=live reads it
         self.stall_thresh, self.stall_ticks = float(stall_thresh), int(stall_ticks)
         self.stall_streak = 0
         self.stall = None
@@ -219,6 +234,7 @@ class SegmentTrack:
         k, s = _smooth_index(u, n)
         target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
         f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
+        self.last_target = np.asarray(target, float).copy()
         sen = np.asarray(sensed, float)[order]
         qd = np.asarray(rates, float)[order]
         cmd = np.clip(f + self.kp*(target - sen) - self.kd*qd, -self.limit, self.limit)

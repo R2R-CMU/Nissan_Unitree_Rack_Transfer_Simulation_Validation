@@ -831,7 +831,14 @@ class Carry:
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
         frame = None if depth is None else obs.frame_s
-        if CARRY_REF == 'hold':
+        live_place = tplace.SONIC_REF_LIVE and self.place is not None and not self.place.done
+        if live_place:
+            # DEVELOPMENT (TRIM_PLACE_SONIC_REF=live): SONIC's arm/waist reference follows the placement segment's last
+            # commanded posture. Written before nav.step so SONIC reads it this tick (one-tick lag from the PD law).
+            skill = getattr(self.nav, 'skill', None)
+            if skill is not None and self.place.last_target is not None:
+                tplace.live_ref_update(skill.job.targetq, self.pick.arm.order, self._ref_ids, self.place.last_target)
+        elif CARRY_REF == 'hold':
             # SONIC's reference for arm/waist slots comes from job.targetq (navigation sets HOME).
             # Point it at the actual carry hold target so the tracker's reference matches the held arm.
             for j, jid in enumerate(self.pick.arm.order):
