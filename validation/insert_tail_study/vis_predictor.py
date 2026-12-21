@@ -42,6 +42,8 @@ def feats(run):
     order = jo[1:44]   # the 43 actuated joints, in sensor and control column order
     hand = [i for i, n in enumerate(order) if 'hand' in n]
     assert len(hand) == 14, len(hand)
+    if not os.path.exists(d + '/phase_truth.json'):
+        return rec   # no phase record (run without TRIM_TRUTH_PHASES): finger features are left out
     b = np.load(d + '/bus.npz')
     cs = [p for p in json.load(open(d + '/phase_truth.json')) if p.get('label') == 'carry_start'][0]['k']
     q = b['sensors'][:, :43][:, hand]
@@ -71,9 +73,14 @@ if __name__ == '__main__':
     runs = sys.argv[1:]
     if not ST:
         raise SystemExit('set VIS_RUNS_ROOT to the run store directory')
-    R = [feats(r) for r in runs]
+    R, skipped = [], []
+    for r in runs:
+        try:
+            R.append(feats(r))
+        except (FileNotFoundError, IndexError) as e:   # no carry-start phase: the run never reached the carry
+            skipped.append(r)
     keep = [r for r in R if r.get('ih_ok')]
-    res = dict(n_runs=len(R), n_lost=sum(r['lost'] for r in R), n_with_estimate=len(keep),
+    res = dict(skipped_no_carry=skipped, n_runs=len(R), n_lost=sum(r['lost'] for r in R), n_with_estimate=len(keep),
                lost_with_estimate=sum(r['lost'] for r in keep), runs=R, auc={})
     for k in ('drift_trans_mm', 'drift_rot_deg', 'finger_closure_cs', 'grip_gap_1s', 'effort_ctrl_1s'):
         sub = [r for r in R if k in r]
