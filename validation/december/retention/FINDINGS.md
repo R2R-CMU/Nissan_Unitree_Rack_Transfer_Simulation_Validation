@@ -3470,3 +3470,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - **Rule** (refusal-based, no truth): re-centre before any body-clear variant. Committed as a default-off dev flag. A pre-registered dev check is running, then fresh seeds 476–485.
   - **New bottleneck:** 10 holds that never confirm clear-and-held, with only 5–275 ms rack-free.
 - Placed parts: still 0.
+
+## 2026-12-21 08:15 — Dock overshoot is real base motion with unpredictable stopping travel; arm reach absorbs about 15 cm of range; destination error term being re-measured (development; gate pending)
+
+- **Overshoot attribution** (dev/integ-place 02aa6f57, c18634a7, 9113008c).
+  - On seed 9312 with the ramp off, the window was met at 50.3 s and lost to forward travel during the brake-settle. In the dock-lane family, ex goes below −5 cm during the brake hold in 82 of 202 runs.
+  - **The travel is real motion, not estimation.** Across 203 runs with truth (evaluation only):
+    - the absolute range estimate error is bias ≈ 0, p95 ≤ 1.6 mm;
+    - the anchored change tracks truth with no lag;
+    - only 3.6% of window flips are estimation flicker.
+  - **Stopping travel is mostly unpredictable:** about 5 cm in the first 0.5 s, then about −0.003 m/s drift. Its correlation is 0.29 with true speed at the brake and 0.24 with commanded speed. The policy-legal held-out gain over a constant is about 4%, so a brake-point law is not supported.
+  - **SONIC backward command realisation (unloaded):** −0.05 and −0.10 m/s are not realised; −0.15 is about 33% after about 1 s; −0.30 is about 75%, with a burst table (0.5 s ≈ 6.8 cm).
+  - A flag-gated backward retry burst (TRIM_DEST_RANGE_BACK, 42160ba3) is held as an unrun fallback, because it is coarse and the one lost part (9319) occurred during a −0.30 m/s burst.
+- **Dock heading estimate:** the absolute heading estimate error has an IQR of about 2.7° (p95 about 5°), much larger than range or lateral. Which heading estimate feeds the insert planner (dock fit or IMU-yaw re-fit) is being checked.
+- **Base-offset band** (planner only, grasp 37-8290 c80 nominal): insert plans exist over range offsets of about −7 to +8 cm at zero lateral offset and zero yaw. Refusals are wrist IK, not clearance. The measured stopping spread of about 8 cm sits inside this band, so arm reach can absorb it. This supports widening the internal dock range window from the measured band (it is not a KPI criterion).
+- **Placement holds:** empirical holds re-planned from 117 held-out in-hand truth frames (all of grasp 83-66784 c80): hand–rack pass 0/117 (Wilson 0–3.2%). With a +10° part roll, transferred to grasp 37-8290: hand–rack pass 98/117 (76–89%).
+- **Correction pending:** the part–rack term called "slot calibration" (4.76 mm) is a source-slot part-pose filter error, not the destination slot error. The part–rack requirement (−2.6 mm) is therefore withheld until the place-begin base-estimate error is measured.
+- **Sensing realism note:** the simulated head and wrist depth noise is 0.6 mm sigma with 5% dropout (declared in Amendment 4). That is optimistic against real stereo sensors at 0.5–1 m, so millimetre-level estimate accuracies in this entry are simulator-conditioned; a sensor-realism comparison is open.
+- Placed parts: still 0.
