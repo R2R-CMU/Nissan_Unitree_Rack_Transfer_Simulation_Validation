@@ -2038,3 +2038,34 @@ Pre-registered 2026-12-21 15:06 EST, before any code change and before any run o
 **Labels.** Development. Dev seeds only. Seeds 496–515 were used in §47a and are development seeds here, not fresh. Nothing in this study is a held-out result. A success here would call for a separately pre-registered fresh-seed evaluation (seeds from 516 on), which is not run here. Thresholds are not tuned on these seeds.
 
 **Results go to §48a.**
+
+### 48b. Amendments to §48, before any code change or run of the study (development; gate pending; not held-out)
+
+Written 2026-12-21 15:09 EST, after the §48 commit (eca63ed2) and its redaction (b13cd5cf), and before any code or run.
+
+1. **Redaction (deliberate exception to append-only).** The §48 runs paragraph in eca63ed2 contained a store path token that the committed-strings rule forbids. Commit b13cd5cf replaces only that token with "`mktemp -d` with the dev-store prefix". Nothing else in §48 changed. The original text remains in history at eca63ed2. The lead is told of both hashes.
+
+2. **Diagnosis, checked on the four seeds (replaces the §48 wording where they differ).** Source: the observe-3 events in `shelf_stages.json` of the §47a store, for 503, 504, 513 and 515.
+   - In all four, the first regrasp plan at observe 3 was refused with `measured_default: false`. The first re-centre was **0.75** (fraction 0.5 refused, "no feasible grasp with robot-part clearance"). Predicted clearance at 0.75: 10.3 mm (503, 504, 515) and 10.0 mm (513).
+   - The body-clearing variants were **not** tried before the move. The `refused` path plans the default alone first (§38). Only the default was tried before the move.
+   - **After** the move, the default plans were refused on the 10 mm floor: 10.0 mm (503), 9.9 mm (504 and 515) and 9.7 mm (513), all at `right_shoulder_roll_link in withdraw`. The body-clearing variants (yaw −0.30 and −0.40) were refused on **wrist IK**, not on clearance. The §48 sentence that the body variants failed the 10 mm clearance is wrong and is corrected here.
+   - Steps: the rack-range event shows steps 1 before the move (one step back). After the move the count is 2, below MAX_STEPS = 3, so one further move is allowed.
+   - Cap: the first move's logged `shift_xy` is 0.75 of the full shift. The full shift is about 38 mm (503: 0.0288 / 0.75 = 0.0384 m), inside RECENTRE_MAX_M (50 mm). The 1.0 goal is therefore within the cap. About 9–10 mm of the shift is still outstanding after the first move, above the 2 mm skip rule.
+   - Line numbers: `PART_CLEAR_M = .01` is at `shelf_regrasp.py:50`. The check is at :313 (`dist >= PART_CLEAR_M`). The §48 citation of line 51 is corrected.
+   - Conclusion: the 1.0 goal is a legal, untried move on all four seeds. Whether it clears the floor is what the test measures; the diagnosis does not predict the result.
+
+3. **Fork evaluator versus unforced replay.** The §42 and §46 squeeze study was run **unforced**: a replay of the `refused` configuration with the squeeze flag set, identical to the recorded run up to the regrasp close. `TRIM_FORK_VARIANT=default` was used for the §38 default-fork cells. The task names "TRIM_FORK_VARIANT, as in §42–44"; this is read as the fork evaluator of §36 and §38, with the unforced replay as the secondary check.
+   - **Group F (forced default) stays primary**, as in §48.
+   - Argument that F is conservative: for the again-move, the forced run tries only the default plan at 1.0. The unforced policy takes the default when it passes, exactly as the forced run does. When the default is refused, the unforced policy also tries the body-clearing variants, which the forced run excludes. So any seed that clears in F also takes the same path unforced, and the unforced policy can only add candidates. This is an expectation, not a proof. Group U reports it.
+
+4. **Driver and order of runs.** A new driver, not the earlier 2-lane driver. It runs 1 lane only. Before every launch it takes two consecutive readings of at least 20 GB available (`free -g`), requires the 1-minute load in `/proc/loadavg` below 40, and counts the live processes of `trimstack.engine`, `insert_bench`, `run_pinned` and `dock_ramp_early` with `ps` (not `pgrep -f`), requiring at most 3. Order: group C, then F, then U, then N. On a "Sensor process timed out" death, the folder is kept and the run is relaunched once as `-r1`.
+
+5. **Implementation rules (pre-registered before the code).**
+   - The again-move trigger is keyed on a re-centre that actually executed. The first move's base (q0 xy and its full shift) is stored only in the success branch of `_support_recentre`, after the move is accepted. `support_recentred` is set before that call, even when no fraction plans and no move happens. So the again-move is allowed only when the base exists. A unit test covers the case where the first call returns False with no move.
+   - The skip rule for the again-move is applied to the **remaining** distance (goal minus current xy) below 2 mm. It is not applied to the stored shift.
+   - New attributes are read with `getattr(..., default)`, because the existing tests use `SimpleNamespace` fakes.
+   - Flag off: `config.json`, the shelf-job key and the `info` key are absent. A test checks this.
+
+6. **Attribution rule for an N mismatch.** If an N run differs from its §47a run and the again-move did **not** fire in it, one flag-off replay of that seed is run from the same archive (ID `shelf-s07-xra2n0-<seed>`). That separates a flag effect from replay noise under host load. The replay is reported as a diagnostic and is not counted in the N result. If the again-move did fire in an N run, the attribution step is not needed; the run is reported as a flag effect.
+
+7. **Scope unchanged.** Labels, thresholds, the success rule, the run count (27) and the stop conditions of §48 stand, except as amended here.
