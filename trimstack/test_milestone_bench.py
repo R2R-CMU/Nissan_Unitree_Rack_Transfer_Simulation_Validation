@@ -302,7 +302,126 @@ class HoldContactBins(unittest.TestCase):
         self.assertEqual(out['middle']['N_mean'], 6.0)
         self.assertEqual(out['other']['N_mean'], 1.5)
         self.assertEqual(out['thumb_link']['N_mean'], 0.)
-        self.assertEqual(out['slip_change_mm'], 0.)
+        self.assertEqual(out['slip_run_ref_change_mm'], 0.)
+
+
+class DiagRigidBase(unittest.TestCase):
+    """DEVELOPMENT (NOTES 39ae amendment 6): the diagnostic instrument, not a result, not policy. Refusals, the score guard, the
+    weld's XML, the weld pose convention (toy model under load) and the in-hand displacement fields. No simulation of the bench."""
+
+    def tearDown(self):
+        ib.DIAG_ON, ib.DIAG_LAST = False, None
+
+    def test_guard_withholds_score_and_gate_pass(self):
+        res = dict(label='x', placed=True, failed=['inside'], correct_opening=True, mouth_setback_mm=-3.0,
+                   gate=dict(status='ready', pass_rule='tilt+planner'), part_rack_ticks=5)
+        out = ib.diag_guard(res)
+        self.assertIsNone(out['placed'])
+        self.assertIsNone(out['failed'])
+        self.assertIsNone(out['correct_opening'])
+        self.assertIsNone(out['gate']['pass_rule'])
+        self.assertEqual(out['gate']['status'], 'ready')
+        self.assertFalse(out['scored'])
+        self.assertEqual(out['diag_placement_measures']['placed'], True)
+        self.assertEqual(out['diag_placement_measures']['gate_pass_rule'], 'tilt+planner')
+
+        self.assertEqual(out['mouth_setback_mm'], -3.0)          # a measurement, kept
+        self.assertEqual(out['part_rack_ticks'], 5)
+        self.assertEqual(out['diag_label'], ib.DIAG_LABEL)
+
+    def test_guard_withholds_nested_gate_and_pre_push_fields(self):
+        res = dict(failed=['correct_opening', 'gate plan: refused', 'stand: fall'],
+                   stand=dict(gate=dict(status='ready', pass_rule='tilt+planner')),
+                   pre_push=dict(disp_mm=1.0, stable=True, gate=True, place_eval=dict(placed=True, inside=True)))
+        out = ib.diag_guard(res)
+        self.assertIsNone(out['stand']['gate']['pass_rule'])
+        self.assertEqual(out['stand']['gate']['status'], 'ready')
+        self.assertNotIn('place_eval', out['pre_push'])
+        self.assertNotIn('gate', out['pre_push'])
+        self.assertEqual(out['pre_push']['disp_mm'], 1.0)
+        res2 = dict(failed=['pre-push stability', 'stand: fall'], pre_push=dict(stable=False))
+        self.assertEqual(ib.diag_guard(res2)['failed_reasons'], ['stand: fall'])
+        self.assertEqual(out['failed_reasons'], ['gate plan: refused', 'stand: fall'])
+        self.assertNotIn('stable', out['pre_push'])
+        self.assertTrue(out['diag_placement_measures']['pre_push_stable'])
+        self.assertEqual(out['diag_placement_measures']['pre_push_place_eval'], dict(placed=True, inside=True))
+
+    def test_guard_refuses_a_milestone_pass_record(self):
+        with self.assertRaises(ValueError):
+            ib.diag_guard(dict(milestone_pass=True))
+
+    def test_flag_needs_milestone_and_gate(self):
+        with self.assertRaises(SystemExit):
+            ib.main(['--diag-rigid-base', '--out', 'unused-scratch', '--stand', 'gate'])       # no --milestone
+        with self.assertRaises(SystemExit):
+            ib.main(['--diag-rigid-base', '--out', 'unused-scratch', '--milestone'])           # no --stand gate
+        with self.assertRaises(SystemExit):
+            ib.main(['--diag-rigid-base', '--out', 'unused-scratch', '--milestone', '--stand', 'gate', '--replan'])
+        self.assertFalse(ib.DIAG_ON)                             # refusals leave the instrument off
+
+    def test_weld_xml(self):
+        xml = '<mujoco><worldbody/></mujoco>'
+        out = ib.with_base_weld(xml)
+        self.assertIn('<weld name="diag_base_weld" body1="pelvis" active="false"', out)
+        self.assertEqual(out.count('</mujoco>'), 1)
+        with self.assertRaises(ValueError):
+            ib.with_base_weld('<mujoco><equality/></mujoco>')    # never merged into an existing block
+        with self.assertRaises(ValueError):
+            ib.with_base_weld('<mujoco></mujoco></mujoco>')
+
+    def test_weld_pose_convention_under_load(self):
+        """The bench's own conversion (Bench._diag_set_pose / _diag_pose) on a toy pelvis, arm and tip under a 300 N tip load
+        and a 40 N m arm torque: the pelvis must stay within 0.05 mm and 0.01 deg of the target after the engagement ramp."""
+        import mujoco as mj
+        from types import SimpleNamespace
+        xml = ('<mujoco><option timestep="0.001" gravity="0 0 -9.81" impratio="50"/><worldbody>'
+               '<body name="pelvis" pos="0 0 1"><freejoint/><geom type="box" size="0.1 0.1 0.1" mass="12"/>'
+               '<body name="child" pos="0.3 0 0"><joint name="hinge" type="hinge" axis="0 1 0" damping="1"/>'
+               '<geom type="capsule" fromto="0 0 0 0 0 -0.3" size="0.03" mass="4"/>'
+               '<body name="tip" pos="0 0 -0.3"><geom type="sphere" size="0.05" mass="3"/></body></body></body>'
+               '</worldbody><equality><weld name="diag_base_weld" body1="pelvis" active="false" solref="%s" solimp="%s"/>'
+               '</equality></mujoco>' % (ib.DIAG_SOLREF, ib.DIAG_SOLIMP))
+        m = mj.MjModel.from_xml_string(xml)
+        d = mj.MjData(m)
+        start = np.array([0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0])
+        target = np.array([0.1, -0.05, 1.02, 0.99494, 0.0, 0.1005, 0.0])
+        target[3:] /= np.linalg.norm(target[3:])
+        stub = SimpleNamespace(m=m, d=d, diag=dict(eq=m.eq('diag_base_weld').id, p_start=start, target=target, t0=0.0))
+        d.qpos[:7] = start
+        mj.mj_forward(m, d)
+        ib.Bench._diag_set_pose(stub, ib.Bench._diag_pose(stub, 0.))
+        d.eq_active[stub.diag['eq']] = 1
+        worst_p, worst_a = 0., 0.
+        b, tip = m.body('child').id, m.body('tip').id
+        for i in range(4000):
+            u = min(1., i * 0.001 / ib.DIAG_RAMP_S)
+            ib.Bench._diag_set_pose(stub, ib.Bench._diag_pose(stub, u))
+            d.xfrc_applied[:] = 0
+            d.xfrc_applied[tip, :3] = [300. * np.sin(i * 0.002), 150., -100.]
+            d.xfrc_applied[b, 3:6] = [0., 40. * np.cos(i * 0.003), 0.]
+            mj.mj_step(m, d)
+            if i * 0.001 >= ib.DIAG_RAMP_S + 0.5:
+                worst_p = max(worst_p, 1e3 * float(np.linalg.norm(d.qpos[:3] - target[:3])))
+                worst_a = max(worst_a, ib._quat_angle_deg(d.qpos[3:7], target[3:7]))
+        self.assertLess(worst_p, 0.05)
+        self.assertLess(worst_a, 0.01)
+
+    def test_hold_fields_are_in_hand_displacements(self):
+        """Synthetic in-hand path over a 1.5 s hold: a 0.3 mm transient in the first 0.3 s, then 0.2 mm of creep over the
+        rest of the hold. Expected: whole-hold displacement 0.5 mm; last second (0.5 to 1.5 s) creep 0.5 - 0.333 = 0.167 mm."""
+        seconds = 1.5
+        disp, rows = [], []
+        for k in range(1501):
+            t = round(k * 0.001, 4)
+            x = 0.3e-3 * min(t / 0.3, 1.) + 0.2e-3 * max(0., t - 0.3) / 1.2
+            disp.append((t, np.array([x, 0., 0.])))
+            rows.append((t, [['pad_index', 'hand', 2.0, 0.5, 1.0, [0., 0., 0.], [1., 0., 0.]]]))
+        out = ib.summarise_hold(rows, seconds, 0., 0., disp=disp, p0=np.zeros(3))
+        self.assertNotIn('slip_change_mm', out)
+        self.assertAlmostEqual(out['slip_run_ref_change_mm'], 0.)
+        self.assertAlmostEqual(out['slip_hold_disp_mm'], 0.5, places=3)
+        self.assertAlmostEqual(out['slip_last1s_creep_mm'], 0.167, places=3)
+        self.assertAlmostEqual(out['slip_last1s_max_mm'], 0.167, places=3)
 
 
 if __name__ == '__main__':

@@ -8,7 +8,7 @@ Segments run under the Pick PD law with gravity feedforward from the planner. Co
 are recorded per segment. After the final walk the part free-settles for 1.0 s and is scored with place_eval.score.
 Run:  python -m trimstack.insert_bench --err-mm 0 0 0 --dy -0.02 --dz 0 --out DIR
 """
-import argparse, json
+import argparse, json, sys
 import os as _os_bench
 from pathlib import Path
 import numpy as np, mujoco as mj
@@ -93,7 +93,7 @@ def motor_grip_offset(grip_joint, order):
 def grip_command_weight(name, t_in_stage):
     """Weight (0..1) of the grip-command offset in stage `name`, t_in_stage seconds into it. 1 in the closed stages, linear
     ramp to 0 over GRIP_RELEASE_RAMP_S inside 'release', 0 otherwise (the settle keeps the library closure as its command)."""
-    if name in GRIP_CMD_STAGES or name.startswith('static hold'):
+    if name in GRIP_CMD_STAGES or name.startswith('static hold') or name == 'engage dwell':
         return 1.      # the static holds (NOTES 39ae amendment 4) are closed stages: the same grip command as the raise
     if name == 'release':
         return float(max(0., 1. - float(t_in_stage) / GRIP_RELEASE_RAMP_S))
@@ -108,6 +108,18 @@ STATIC_HOLD_SUMMARY_S = 1.0
 STATIC_HOLD_PLAN = []    # the holds of the last run: stage name, sample index, net and path rotation (deg), written to the run JSON
 RAISE_PATH = {}          # the raise trim's net and path-integrated hand rotation (deg), written to the run JSON (evaluation only)
 PAD_FINGERS = ('thumb', 'index', 'middle')
+# DEVELOPMENT (NOTES 39ae amendment 6, --diag-rigid-base, default off): DIAGNOSTIC INSTRUMENT; NOT A RESULT; NOT POLICY. A stiff
+# weld of the pelvis to the world, engaged after the gate's plan; the target ramps from the pose at engagement to the plan base
+# over DIAG_RAMP_S, then a labelled dwell (arm still) before the first planned segment. The part and the hand are not constrained.
+DIAG_LABEL = 'diagnostic instrument; not a result; not policy'
+DIAG_ON = False                    # set by main from --diag-rigid-base only
+DIAG_RAMP_S = 1.0
+DIAG_ENGAGE_S = 1.5
+DIAG_SOLREF = '0.002 1'
+DIAG_SOLIMP = '0.9999 0.99999 0.0001 0.5 2'
+# placement score and gate pass fields: withheld from the result when the instrument is on (diag_guard)
+DIAG_SCORE_KEYS = ('placed', 'failed', 'correct_opening', 'inside', 'no_overhang', 'stable', 'released',
+                   'right_orientation', 'settled_in', 'partner_side_clear')
 CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract', 'push posture', 'push approach',
                  'push', 'retract after push', 'walk posture')   # closed-loop wrist correction (encoders + FK only)
 PUSH_TRACE_TICKS = 100   # evaluator-only trace of the part during the push, every 100 ms
@@ -331,14 +343,29 @@ def contact_bin(oname, oclass):
     return None
 
 
-def summarise_hold(rows, seconds, slip0, slip1):
+def summarise_hold(rows, seconds, slip0, slip1, disp=None, p0=None):
     """DEVELOPMENT (NOTES 39ae amendment 4, evaluation only): per finger pad over the last STATIC_HOLD_SUMMARY_S of a still hold.
     rows: (t, pad_detail) per tick, pad_detail entries [geom, class, N, T, mu, pos, normal]. Per tick and finger: the total
-    normal force of its pad contacts (N) and the largest T/N over its contacts. Also the in-hand slip change over the hold."""
+    normal force of its pad contacts (N) and the largest T/N over its contacts.
+    Slip (NOTES 39ae amendment 6): slip_run_ref_change_mm is the old difference of two distances from the RUN reference
+    (slip1 - slip0, whole hold; not a displacement). The in-hand displacement fields use disp = [(t, xyz)] of the in-hand
+    translation after each tick and p0 = the translation before the first tick (the hold's own start):
+    slip_hold_disp_mm = |p(end) - p0|; slip_last1s_creep_mm = |p(end) - p(end - 1 s)|; slip_last1s_max_mm = max over the
+    last 1 s of |p(t) - p(end - 1 s)|."""
     win = [(t, pads) for t, pads in rows if t >= float(seconds) - STATIC_HOLD_SUMMARY_S - 1e-9]
-    out = dict(window_s=STATIC_HOLD_SUMMARY_S, ticks=len(win), slip_change_mm=None)
+    out = dict(window_s=STATIC_HOLD_SUMMARY_S, ticks=len(win), slip_run_ref_change_mm=None,
+               slip_hold_disp_mm=None, slip_last1s_creep_mm=None, slip_last1s_max_mm=None)
     if slip0 is not None and slip1 is not None:
-        out['slip_change_mm'] = round(float(slip1 - slip0), 2)
+        out['slip_run_ref_change_mm'] = round(float(slip1 - slip0), 2)
+    if disp and p0 is not None:
+        P = np.asarray([np.asarray(x, float) for _, x in disp], float)
+        T = np.asarray([t for t, _ in disp], float)
+        p_end = P[-1]
+        ok = T >= float(seconds) - STATIC_HOLD_SUMMARY_S - 1e-9
+        i1 = int(np.argmax(ok)) if ok.any() else len(T) - 1
+        out['slip_hold_disp_mm'] = round(1e3 * float(np.linalg.norm(p_end - np.asarray(p0, float))), 3)
+        out['slip_last1s_creep_mm'] = round(1e3 * float(np.linalg.norm(p_end - P[i1])), 3)
+        out['slip_last1s_max_mm'] = round(1e3 * float(np.linalg.norm(P[i1:] - P[i1], axis=1).max()), 3)
     for fg in PAD_FINGERS + ('thumb_link', 'index_link', 'middle_link', 'other'):
         ns, ratios = [], []
         for _, pads in win:
@@ -353,11 +380,31 @@ def summarise_hold(rows, seconds, slip0, slip1):
     return out
 
 
+def with_base_weld(xml):
+    """DEVELOPMENT (NOTES 39ae amendment 6): add the inactive pelvis-to-world weld to a scene XML. Refused if the XML already has
+    an equality block (the weld is then not added rather than merged)."""
+    if '<equality' in xml:
+        raise ValueError('scene already has an equality block; the diagnostic weld is not added')
+    if xml.count('</mujoco>') != 1:
+        raise ValueError('scene XML has no single </mujoco> close; the diagnostic weld is not added')
+    weld = ('<equality><weld name="diag_base_weld" body1="pelvis" active="false" solref="%s" solimp="%s"/></equality>'
+            % (DIAG_SOLREF, DIAG_SOLIMP))
+    return xml.replace('</mujoco>', weld + '</mujoco>')
+
+
+def _quat_angle_deg(qa_wxyz, qb_wxyz):
+    """Rotation magnitude (deg) between two wxyz quaternions."""
+    ra = Rotation.from_quat([qa_wxyz[1], qa_wxyz[2], qa_wxyz[3], qa_wxyz[0]])
+    rb = Rotation.from_quat([qb_wxyz[1], qb_wxyz[2], qb_wxyz[3], qb_wxyz[0]])
+    return float(np.degrees((ra.inv() * rb).magnitude()))
+
+
 class Bench:
     def __init__(self, planner, q_hold, T_truth, base=None):
         self.P = planner
         self.base = np.asarray(DOCK_BASE if base is None else base, float)   # executed dock base (docking error)
-        self.m = model(scene_for('S15', 'standard', True, ROOT))
+        xml = scene_for('S15', 'standard', True, ROOT)
+        self.m = model(with_base_weld(xml) if DIAG_ON else xml)      # the weld exists only with --diag-rigid-base
         self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
@@ -395,6 +442,55 @@ class Bench:
         self.warm = None            # DEVELOPMENT (--stand, warm start): dict(base=7-vector, joint_qpos=43) settled loaded stance
         self.grip_off = None        # DEVELOPMENT (--milestone): 7-vector finger command offset (grip_command_weight), None = off
         self.comp_stages = BASE_COMP_STAGES   # base-comp stages (run_variant widens them for --milestone)
+        self.diag = None            # DEVELOPMENT (39ae amend. 6, --diag-rigid-base): instrument state; None = off
+
+    def diag_engage(self, target7):
+        """DEVELOPMENT (39ae amend. 6): diagnostic instrument, not a result, not policy. Engage the pelvis weld at the current pelvis
+        pose (no snap); the target ramps to target7 ([x, y, z, qw, qx, qy, qz]) over DIAG_RAMP_S. Evaluation only."""
+        eq = self.m.eq('diag_base_weld').id
+        p_now = self.d.qpos[:7].copy()
+        tgt = np.asarray(target7, float)
+        self.diag = dict(eq=eq, p_start=p_now, target=tgt, t0=float(self.d.time), series=[], stage={},
+                         jump_mm=round(1e3 * float(np.linalg.norm(p_now[:3] - tgt[:3])), 3),
+                         jump_deg=round(_quat_angle_deg(p_now[3:7], tgt[3:7]), 3), recapture_t=None, label=DIAG_LABEL)
+        self.d.eq_active[eq] = 1
+        self._diag_set_pose(self._diag_pose(0.))
+        global DIAG_LAST
+        DIAG_LAST = self.diag          # read by main for the result (evaluation only)
+
+    def _diag_pose(self, u):
+        """Pelvis pose u of the way from the engagement pose to the target (position lerp, rotation slerp; wxyz)."""
+        ps, pt = self.diag['p_start'], self.diag['target']
+        R0 = Rotation.from_quat([ps[4], ps[5], ps[6], ps[3]])
+        R1 = Rotation.from_quat([pt[4], pt[5], pt[6], pt[3]])
+        R = R0 * Rotation.from_rotvec(float(u) * (R0.inv() * R1).as_rotvec())
+        qx = R.as_quat()
+        return np.r_[(1 - u) * ps[:3] + u * pt[:3], qx[3], qx[0], qx[1], qx[2]]
+
+    def _diag_set_pose(self, pose7):
+        """Write the weld's relative pose: the world relative to the pelvis (relpos = -R^T p, relquat = conj(q))."""
+        q = np.asarray(pose7[3:7], float)
+        q = q / np.linalg.norm(q)
+        Rm = Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_matrix()
+        eq = self.diag['eq']
+        self.m.eq_data[eq, 3:6] = -Rm.T @ np.asarray(pose7[:3], float)
+        self.m.eq_data[eq, 6:10] = [q[0], -q[1], -q[2], -q[3]]
+
+    def _diag_ramp(self):
+        u = min(1., (float(self.d.time) - self.diag['t0']) / DIAG_RAMP_S)
+        self._diag_set_pose(self._diag_pose(u))
+
+    def _diag_tick(self, name):
+        """Pelvis error against the plan pose after each tick (evaluation only): per-stage maxima and a 10-tick series."""
+        d, tgt = self.d, self.diag['target']
+        e_mm = 1e3 * float(np.linalg.norm(d.qpos[:3] - tgt[:3]))
+        e_deg = _quat_angle_deg(d.qpos[3:7], tgt[3:7])
+        st = self.diag['stage'].setdefault(name, dict(max_pos_mm=0., max_ang_deg=0., ticks=0))
+        st['ticks'] += 1
+        st['max_pos_mm'] = round(max(st['max_pos_mm'], e_mm), 4)
+        st['max_ang_deg'] = round(max(st['max_ang_deg'], e_deg), 4)
+        if st['ticks'] % 10 == 1:
+            self.diag['series'].append([round(float(d.time), 3), name, round(e_mm, 4), round(e_deg, 4)])
 
     def reset(self):
         d, m = self.d, self.m
@@ -757,6 +853,9 @@ class Bench:
         is_hold = name.startswith('static hold')     # DEVELOPMENT (NOTES 39ae amendment 4): still hold, pads summarised
         hold_rows = []
         hold_slip0 = self.in_hand_slip() if is_hold else None
+        hold_p0 = self.in_hand()[:3, 3].copy() if is_hold else None          # DEVELOPMENT (39ae amend. 6): hold's own start
+        stage_p0 = self.in_hand()[:3, 3].copy()                              # DEVELOPMENT (39ae amend. 6): stage displacement
+        hold_disp = []
         steps = int(round(seconds / DT))
         base, streak, i_arm = None, 0, 0
         stall_streak = 0
@@ -779,6 +878,8 @@ class Bench:
             d = self.d
             if self.pin_base:
                 self._pelvis_fixture(d)
+            if self.diag is not None:
+                self._diag_ramp()           # DEVELOPMENT (39ae amend. 6): weld target ramp (diagnostic instrument)
             sensed = d.qpos[7:50][self.order]
             planned = target
             if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0:
@@ -939,12 +1040,18 @@ class Bench:
                 self.pad_log.append(self.pad_detail())
             if is_hold:
                 hold_rows.append((t, self.pad_detail()))
+                hold_disp.append((t, self.in_hand()[:3, 3].copy()))
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
                 rec.setdefault('push_trace_evaluator_only', []).append(self.push_state(round(t, 3)))
             rel = self.in_hand()
             if self.ref is None:
                 self.ref = rel
             dt_mm = 1e3 * np.linalg.norm(rel[:3, 3] - self.ref[:3, 3])
+            disp_mm = 1e3 * float(np.linalg.norm(rel[:3, 3] - stage_p0))          # in-hand displacement within this stage
+            rec['stage_disp_max_mm'] = round(max(rec.get('stage_disp_max_mm', 0.), disp_mm), 3)
+            rec['stage_disp_end_mm'] = round(disp_mm, 3)
+            if self.diag is not None:
+                self._diag_tick(name)           # DEVELOPMENT (39ae amend. 6): pelvis error vs plan pose (evaluation only)
             ang = np.degrees(np.arccos(np.clip((np.trace(self.ref[:3, :3].T @ rel[:3, :3]) - 1) / 2, -1, 1)))
             rec['slip_mm_max'] = max(rec.get('slip_mm_max', 0.), round(float(dt_mm), 2))
             rec['slip_deg_max'] = max(rec.get('slip_deg_max', 0.), round(float(ang), 2))
@@ -952,6 +1059,11 @@ class Bench:
                 rec.setdefault('trace', []).append([round(t, 3), round(float(dt_mm), 2), round(float(ang), 2),
                                                     round(float(min(grips[-1:] or [0.])), 3),
                                                     np.round(sensed[-7:], 3).tolist()])
+        if name == 'engage dwell' and self.diag is not None:
+            # DEVELOPMENT (39ae amend. 6): the pelvis is now at the plan pose; the base-comp reference is taken from the sensors here
+            if self.base_comp is not None and self.stand is not None:
+                self.base_comp.capture(float(self.d.time), self.stand.imu.copy(), _odo_xy(self.stand))
+                self.diag['recapture_t'] = round(float(self.d.time), 3)
         if CONTACT_FORCE and n > 0:
             # DEVELOPMENT (evaluation only): wrist tracking at the stage end. arm = executed minus planned arm joints through the
             # planner FK at the PLAN base (arm tracking only); world = executed wrist at the sensed base minus the planned wrist
@@ -965,7 +1077,8 @@ class Bench:
                                     world_mm=round(1e3 * float(np.linalg.norm(pn - pp)), 2),
                                     arm_rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(Ra.T @ Rp) - 1) / 2, -1, 1)))), 2))
         if is_hold and hold_rows:
-            rec['static_hold'] = summarise_hold(hold_rows, seconds, hold_slip0, self.in_hand_slip())
+            rec['static_hold'] = summarise_hold(hold_rows, seconds, hold_slip0, self.in_hand_slip(),
+                                                disp=hold_disp, p0=hold_p0)
         rec['seconds_run'] = round(float(t), 4)
         if arm_err:
             rec['arm_err_p95'] = round(float(np.percentile(arm_err, 95)), 5)   # measured free-motion arm error (rad)
@@ -1572,6 +1685,55 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
     return rest
 
 
+def diag_guard(res):
+    """DEVELOPMENT (NOTES 39ae amend. 6): with --diag-rigid-base the result carries no placement score or gate pass. Score keys
+    (DIAG_SCORE_KEYS) and gate pass_rule are moved under diag_placement_measures and set to None, at the top level, inside
+    res['stand']['gate'] and inside res['pre_push'] (place_eval, gate). Failure strings that are not score names stay in
+    'failed_reasons'. Measurements that are not pass/fail stay in the result."""
+    if res.get('milestone_pass') not in (None, False):
+        raise ValueError('refused: a milestone pass output is not produced with --diag-rigid-base')
+    out, meas = dict(res), {}
+    failed = out.get('failed')
+    if isinstance(failed, list):
+        out['failed_reasons'] = [f for f in failed if not any(str(f).startswith(k) for k in DIAG_SCORE_KEYS + ('pre-push',))]
+        meas['failed'] = failed
+    for k in DIAG_SCORE_KEYS:
+        if k in out:
+            meas.setdefault(k, out[k])
+            out[k] = None
+    if isinstance(out.get('stand'), dict):
+        out['stand'] = dict(out['stand'])
+    for holder in (out, out.get('stand') if isinstance(out.get('stand'), dict) else None):
+        g = holder.get('gate') if isinstance(holder, dict) else None
+        if isinstance(g, dict) and 'pass_rule' in g:
+            meas.setdefault('gate_pass_rule', g['pass_rule'])
+            holder['gate'] = dict(g, pass_rule=None)
+    pp = out.get('pre_push')
+    if isinstance(pp, dict):
+        pp = dict(pp)
+        if 'place_eval' in pp:
+            meas['pre_push_place_eval'] = pp.pop('place_eval')
+        if 'gate' in pp:
+            meas['pre_push_gate'] = pp.pop('gate')
+        if 'stable' in pp:
+            meas['pre_push_stable'] = pp.pop('stable')
+        out['pre_push'] = pp
+    out['diag_placement_measures'] = meas
+    out['scored'] = False
+    out['diag_label'] = DIAG_LABEL
+    return out
+
+
+def diag_record(rec):
+    """DEVELOPMENT (NOTES 39ae amend. 6): the instrument's own record as plain lists (the pelvis error series and stage maxima)."""
+    if not rec:
+        return dict(label=DIAG_LABEL, engaged=False)
+    return dict(label=DIAG_LABEL, engaged=True, jump_mm=rec['jump_mm'], jump_deg=rec['jump_deg'],
+                engage_t=round(float(rec['t0']), 3), recapture_t=rec['recapture_t'],
+                plan_base=[round(float(v), 6) for v in rec['target']],
+                stage_pelvis_error=rec['stage'], series_every_10_ticks=rec['series'])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='DEVELOPMENT BENCH, not a pipeline trial (simulation only).')
     ap.add_argument('--candidate', default='part1-83-66784-c80')
@@ -1700,6 +1862,9 @@ def main(argv=None):
                     help='insert-mode release: fraction of the grip-to-open travel (1.0 = full open)')
     ap.add_argument('--free-settle-s', type=float, default=None,
                     help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
+    ap.add_argument('--diag-rigid-base', action='store_true',
+                    help='DIAGNOSTIC INSTRUMENT; NOT A RESULT; NOT POLICY (NOTES 39ae amend. 6): pelvis weld to the plan base '
+                         'after the gate; needs --milestone and --stand gate; placement score and gate pass fields are withheld')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.milestone_slow_raise:
@@ -1720,7 +1885,15 @@ def main(argv=None):
         ap.error('--milestone is not defined with --pre-raise-hold (the grip offset is taken from the recorded hold)')
     if a.milestone and a.waist_search:
         ap.error('--milestone plans with the fixed torso (the milestone call ignores --waist-search); drop one')
-    global START_JOINTS, START_HAND, PLAN_HOLD, START_STATE
+    global START_JOINTS, START_HAND, PLAN_HOLD, START_STATE, DIAG_ON, DIAG_LAST
+    DIAG_ON, DIAG_LAST = False, None          # set on only after the refusals below pass
+    if a.diag_rigid_base:
+        if not a.milestone or a.stand != 'gate':
+            ap.error('--diag-rigid-base needs --milestone and --stand gate (the weld target is the gate plan base)')
+        if a.replan or a.pre_only or a.start_state is not None or a.pre_raise_hold is not None:
+            ap.error('--diag-rigid-base is not combined with --replan, --pre-only, --start-state or --pre-raise-hold')
+        DIAG_ON = True
+        print('DIAGNOSTIC INSTRUMENT ON (--diag-rigid-base): ' + DIAG_LABEL, file=sys.stderr)
     RAISE_PATH.clear()          # DEVELOPMENT (39ae amend. 4): no record carries over from an earlier call in this process
     STATIC_HOLD_PLAN.clear()
     START_HAND = a.dock_start_hand
@@ -1886,6 +2059,13 @@ def main(argv=None):
                     raise_path_record(bench, segs_ok)           # DEVELOPMENT (39ae amend. 4): planned net and path rotation, evaluation only
                     if a.static_holds:
                         segs_ok = static_hold_split(bench, segs_ok)   # DEVELOPMENT (39ae amend. 4): still holds along the raise
+                    if DIAG_ON:
+                        # DEVELOPMENT (39ae amend. 6, diagnostic instrument): weld engaged at the pose now, ramped to the plan base;
+                        # a dwell with the arm still at the first planned posture comes before the first planned segment
+                        bench.diag_engage(np.asarray(info['plan_base_used'], float))
+                        a0 = np.asarray(segs_ok[0][2], float)[:1]
+                        f0 = np.asarray(segs_ok[0][3], float)[:1]      # same feed-forward as the first posture (gravity and load)
+                        segs_ok = [('engage dwell', DIAG_ENGAGE_S, np.repeat(a0, 2, axis=0), np.repeat(f0, 2, axis=0))] + list(segs_ok)
                 except (Unreachable, ValueError) as exc:     # ValueError: the static-hold split refused (no crossing)
                     info['failed'] = 'gate plan: ' + str(exc)[:200]
                     if isinstance(info.get('gate'), dict):
@@ -2014,15 +2194,19 @@ def main(argv=None):
                        hand_rack_min_mm=rep.get('hand_rack_min_mm'), clear_rack_min_mm=rep.get('clear_rack_min_mm'),
                        err_mm=a.err_mm, squeeze=a.squeeze, raise_order=a.raise_order, grid=grid,
                        stages=[{k: v for k, v in st.items()} for st in rep.get('stages', [])])
+    if a.diag_rigid_base:
+        res = diag_guard(res)
+        res['diag_rigid_base'] = diag_record(DIAG_LAST)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / (a.label + '.json')).write_text(json.dumps(res, indent=1, default=float))
     if trace is not None:
         (out / (a.label + '_part_trace.json')).write_text(json.dumps(trace, default=float))
-    print(json.dumps({k: res.get(k) for k in ('label', 'placed', 'failed', 'lean_side', 'partner_free_width_mm',
-                                              'mouth_setback_mm', 'final_half_second_span_mm',
-                                              'final_half_second_angle_deg', 'part_rack_ticks', 'hand_rack_ticks',
-                                              'part_robot_ticks', 'grip_before')}, default=float))
+    keys = ('label', 'part_rack_ticks', 'hand_rack_ticks', 'part_robot_ticks', 'grip_before')
+    if not a.diag_rigid_base:
+        keys = keys[:1] + ('placed', 'failed', 'lean_side', 'partner_free_width_mm', 'mouth_setback_mm',
+                           'final_half_second_span_mm', 'final_half_second_angle_deg') + keys[1:]
+    print(json.dumps({k: res.get(k) for k in keys}, default=float))
 
 
 if __name__ == '__main__':
