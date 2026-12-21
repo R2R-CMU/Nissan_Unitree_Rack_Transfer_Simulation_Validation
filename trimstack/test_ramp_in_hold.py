@@ -34,6 +34,8 @@ class _App:
         self.window = (0.03, 0.0524)
         self.range_tol = 0.05
         self.brake_hold = True
+        self.retries = 0
+        self.retry_log = []
         self.ramp_hook = hook
         self.ramp_started = False
         self.ramp_t_end = float('-inf')

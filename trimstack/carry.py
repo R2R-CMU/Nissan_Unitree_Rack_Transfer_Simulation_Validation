@@ -1156,6 +1156,7 @@ class Carry:
             ex_l = float(dest.range + dest.goal[0])
             ey_l = float(dest.goal[1] - dest.y)
             yaw_l = float(getattr(dest, 'gate_yaw', None) or 0.)     # the window gate's yaw (the decision's own term)
+            qr_l, qg_l = _nav.quiet_flags(obs.rates, obs.gyro)     # logging only: the settle gate quiet test, split into rates and gyro (keys quiet_rates, quiet_gyro)
             self.tick_log.append([round(float(obs.t), 4), self.nav.stage, getattr(dest, 'stage', None),
                                   bool(getattr(dest, 'retry_stage', False)), getattr(dest, 'halt', None),
                                   None if tw is None else [round(float(x), 5) for x in np.asarray(tw, float)],
@@ -1163,7 +1164,7 @@ class Carry:
                                   dict(ex=round(ex_l, 4), ey=round(ey_l, 4), yaw=round(yaw_l, 4),
                                        win=None if getattr(dest, 'window', None) is None else bool(dest._window_ok(yaw_l)),
                                        ramp=bool(getattr(dest, 'ramp_started', False)),
-                                       quiet=bool(np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1),   # logging only
+                                       quiet=bool(qr_l and qg_l), quiet_rates=qr_l, quiet_gyro=qg_l,
                                        u=None if self._left is None else round(min(1., max(0., (float(obs.t) - self._left['t0']) / tplace.LEFT_HOLD_S)), 4))])
         if dest is not None and os.environ.get('TRIM_DEST_LOG') and int(round(obs.t * 1000)) % 100 == 0:
             # Per-100-ms record of the destination approach's visual state (experiment log, default off).

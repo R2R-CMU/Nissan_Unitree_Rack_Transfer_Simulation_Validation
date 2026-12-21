@@ -70,10 +70,17 @@ SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off
 # 39q), expressed in the aim coordinate and set on the approach as DestApproach.band. Without a band (unknown grasp) the
 # window is the fixed |ex| <= range_tol, logged. Retry and done bounds (retry_ex_m) and the lateral and yaw bounds are unchanged.
 DEST_WINDOW_BAND = os.environ.get('TRIM_DEST_WINDOW_BAND', '0') == '1'
-# TRIM_DEST_LAT_HOLD_WINDOW (default off, development): inside the window the brake hold commands no lateral (the sub-threshold
-# proportional command does not realise, and in run r3 it moved ey outward), and the left-arm ramp starts only when the window
-# is met at ramp start (otherwise the retry path runs first). Policy inputs only.
+# TRIM_DEST_LAT_HOLD_WINDOW (default off, development): inside the window the brake hold (and the ramp, which runs in the hold)
+# commands no lateral (the sub-threshold proportional command does not realise, and in run r3 it moved ey outward). The window
+# is checked at ramp start and latched: if it is met then, the ramp end accepts dock-ready without a second check. Policy inputs only.
 DEST_LAT_HOLD_WINDOW = os.environ.get('TRIM_DEST_LAT_HOLD_WINDOW', '0') == '1'
+# The quiet test of the settle gate (also logged per tick by carry under TRIM_TICK_LOG): joint rates and gyro norm limits.
+QUIET_RATE_MAX, QUIET_GYRO_MAX = .2, .1
+
+
+def quiet_flags(rates, gyro):
+    """(rates quiet, gyro quiet): max |joint rate| over the first 12 below QUIET_RATE_MAX, and gyro norm below QUIET_GYRO_MAX."""
+    return bool(np.max(np.abs(np.asarray(rates)[:12])) < QUIET_RATE_MAX), bool(np.linalg.norm(gyro) < QUIET_GYRO_MAX)
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
@@ -415,6 +422,14 @@ def _settle_timeout_due(app):
     return app.t - max(app.halt, app.ramp_t_end) > 2.5
 
 
+def _ramp_finished(app, yaw, how):
+    """TRIM_DEST_LAT_HOLD_WINDOW: log the window state once when the ramp ends (logging only; flag off logs nothing new)."""
+    if DEST_LAT_HOLD_WINDOW and not app.ramp_end_logged:
+        app.ramp_end_logged = True
+        win = None if (yaw is None or app.window is None) else bool(app._window_ok(yaw))
+        app.retry_log.append(dict(t=round(float(app.t), 3), event='ramp end', how=how, win=win, latch=bool(app.ramp_window_met)))
+
+
 class DestApproach(Approach):
     """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
 
@@ -453,29 +468,38 @@ class DestApproach(Approach):
     def _settle_twist(self, yaw):
         return _brake_hold_twist(self, yaw)
 
+    def _ramp_latched(self, forced_now=False):
+        """TRIM_DEST_LAT_HOLD_WINDOW: the window was met at ramp start, so the settle decision accepts dock-ready at the ramp end
+        without a second window check. The forced-correction test knob still takes precedence."""
+        return bool(DEST_LAT_HOLD_WINDOW and self.ramp_started and self.ramp_window_met and self.ramp_done_ok and not self.ramp_overrun
+                    and self.retries == self.ramp_latch_retry and not forced_now)
+
     def _ramp_gate(self, joints, yaw=None):
         """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold). True while it must run; False once the
         hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run).
-        TRIM_DEST_LAT_HOLD_WINDOW: the ramp is not started while the window is not met (the retry path runs instead)."""
+        TRIM_DEST_LAT_HOLD_WINDOW: the window is checked at ramp start and latched in ramp_window_met; the settle decision
+        accepts dock-ready at the ramp end when the latch is set (no second window check)."""
         if not (RAMP_IN_HOLD and self.brake_hold and self.ramp_hook is not None):
-            return False
-        if not self.ramp_started and DEST_LAT_HOLD_WINDOW and self.window is not None and yaw is not None \
-                and not self._window_ok(yaw):
-            if not getattr(self, 'ramp_deferred', False):
-                self.ramp_deferred = True
-                self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp deferred: window not met'))
             return False
         if not self.ramp_started:
             self.ramp_hook.start(float(self.t), np.asarray(joints, float))
             self.ramp_started = True
             self.ramp_t_end = float(self.t) + RAMP_DUR_S
-            self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp start'))
+            self.ramp_window_met = bool(DEST_LAT_HOLD_WINDOW and self.window is not None and yaw is not None and self._window_ok(yaw))
+            self.ramp_latch_retry = self.retries      # the latch applies to this attempt only (a retry clears it)
+            ev = dict(t=round(float(self.t), 3), event='ramp start')
+            if DEST_LAT_HOLD_WINDOW:
+                ev['win'] = None if (yaw is None or self.window is None) else bool(self._window_ok(yaw))
+            self.retry_log.append(ev)
         if self.ramp_hook.done(float(self.t)):
+            self.ramp_done_ok = True                  # the latch needs the ramp to have completed (not an overrun)
+            _ramp_finished(self, yaw, 'done')
             return False
         if float(self.t) > self.ramp_t_end + RAMP_TICK_S:
             if not self.ramp_overrun:
                 self.ramp_overrun = True
                 self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp overrun'))
+                _ramp_finished(self, yaw, 'overrun')
             return False
         return True
 
@@ -489,6 +513,10 @@ class DestApproach(Approach):
     ramp_started = False
     ramp_t_end = float('-inf')  # end of the ramp (the settle timeout counts from here, not from the brake)
     ramp_overrun = False
+    ramp_window_met = False     # TRIM_DEST_LAT_HOLD_WINDOW: window met at ramp start (latch: ramp end accepts dock-ready)
+    ramp_latch_retry = -1       # the retry count the latch was set on (a later retry clears the latch)
+    ramp_done_ok = False        # the hook reported done (an overrun does not latch)
+    ramp_end_logged = False
     LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
     LAT_CLIP = .135
     LAT_MIN = 0.0               # retry-only lateral speed floor (m/s); 0 = off (experiment)
@@ -917,12 +945,14 @@ class DestApproach(Approach):
                 self.reason = 'Lost rack while settling'
             elif pend:
                 pass
-            elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
+            elif all(quiet_flags(obs.rates, obs.gyro)):
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
                 ramp_hold = self._ramp_gate(obs.joints, yaw)     # TRIM_DEST_RAMP_IN_HOLD: starts the ramp on the first quiet tick
                 if ramp_hold:
                     pass
+                elif self._ramp_latched(forced_now):
+                    pass        # TRIM_DEST_LAT_HOLD_WINDOW latch: the window was met at ramp start; dock-ready without a second check
                 elif (self.window is not None and not self._window_ok(yaw)) or forced_now:
                     if self._can_retry():
                         self.retries += 1
