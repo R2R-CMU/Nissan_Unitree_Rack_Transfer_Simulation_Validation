@@ -261,3 +261,32 @@ Excluded: the other five rows, all at min 4.86 to 4.92 mm. The spread across the
 **Verdict rule.** No gate. Development trial only. A result here does not change any gate and does not claim extraction. Results go in a new section with the per-run values, read back from each run's own files.
 
 **Status at this entry.** Launch gate read before writing: 1-minute load 31.76 and 33.13 (limit 28). Nothing started.
+
+### Amendment A4 correction and path check (written after A4 at the time stamp above; before any run; development; no run; gate pending)
+
+A4 was written at 14:45 EST (commit 8bc41cda). Its "time stamp above" referred to a date line that is not in the file; this line records the time.
+
+**Further path check (done before any run).**
+- Environment switches for stance, crouch or waist control were searched in the engine, policy, motion, shelf_regrasp and the planner modules of the extract_p23, p3-stance, cradle, pillar, regrasp and reach trees. None sets the stance, crouch or waist of a part3 extraction.
+  - `TRIM_FORK_VARIANT` (engine fork): forces a regrasp variant only.
+  - `TRIM_SHELF_DIAG`: diagnosis switch, regrasp phase only.
+  - `TRIM_CHAR_STAND`: characterisation, stand-still mode, no locomotion.
+  - `TRIM_PLACE_WAIST_SEARCH`, `TRIM_PLACE_MEASURED_BASE`: placement (reach tree).
+  - `TRIM_CARRY_*`: carry.
+- `motion_bench.stance_qpos` takes one of three fixed STANCES on slot S07. Its validation FAILED (extract_p23 §35), so it is not used.
+- `stance_probe.py` (extract_p23 §11) is planner-only.
+- Conclusion unchanged: no existing path imposes a chosen (dx, dy, yaw), crouch z 0.6217 and waist posture on the part3 extraction. Doing so needs engine or policy code changes. That is the blocker. Nothing was built.
+
+**Lift outcome (replaces the "at least 50 mm" threshold in A4).** Lift is reported as a value against the planned lift, with no threshold. The planned lift is at most WITHDRAW_LIFT_M = 10 mm and is capped by the slot's clearance (lift room 8.7 mm for part3; extract_p23 §7). No pass or fail is set on lift.
+
+**Seeds (replaces 516–518 in A4).** 516 and 519 appear as "seed" values in existing store JSON, and 525 does too, so they are not used. Next, the extract_p23 line used seeds through 515 (its NOTES and handover §45). The check for the replacements was a sweep of the stores' JSON files (383,920 files, 2,885 distinct "seed" values) and a grep of the NOTES for these numbers, with no hit for 517, 518 or 520. Assignment in pick order:
+1. (dx 0.05, dy 0.05, yaw 15): seed 517
+2. (0, 0, -30): seed 518
+3. (0, 0, 30): seed 520
+The store-level check is repeated at launch and its output is recorded before the first launch.
+
+**Outcome field logging (not yet verified).** It is not yet verified that the engine's logs carry per-pair contact lists for left-arm bodies or for rack boxes. If they do not, the affected outcome is reported as not scored, not as zero.
+
+**Launch gate readings (this session).** 1-minute load 31.76, 33.13 and 31.39, against the limit under 28. Available memory 35 and 37 GB (`free -g`). The gate fails on load. Nothing was launched.
+
+**Status.** No store created. No run started. No results JSON. Not pushed. Blocked on the path (no stance control for part3 extraction) and, separately, on load.
