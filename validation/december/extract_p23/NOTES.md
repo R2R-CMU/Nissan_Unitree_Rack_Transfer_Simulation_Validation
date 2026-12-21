@@ -1813,3 +1813,38 @@ Code e652c54e; same stroke-1 set as xs2. Launched after the 40a dev check passed
   - it must leave the 'refused' behaviour unchanged where the default was refused.
 - The floor is fixed from dev runs only and written here before any fresh seed.
 - **Caveat:** if the criterion selects the re-centre on every observed run, it is behaviourally the 'always' rule on this slot. It then needs the squeeze result (or another chatter fix) to pass a clear-and-held threshold. This is stated now so the comparison stays honest.
+
+## 45. Handover note, 2026-12-21 (development; gate pending)
+
+**State of the dev flags.** All are default off, with flag-off bit-identity tested.
+- `TRIM_FORK_VARIANT`: engine-fork switch (§36).
+- `--regrasp-recentre refused|always` (§38).
+- `--release2-relax` (§40).
+- `TRIM_ARM_VEL_REF` and `TRIM_PICK_TRACK_LOG` (§41): reviewed, **not yet run**.
+- `--regrasp-squeeze RAD` (§42/42a), with a one-sided finger monitor residual.
+
+**Current best configuration:** `--regrasp-recentre refused --release2-relax` gives fresh 486–495 clear-and-held 5/10 (§43).
+
+**Seeds now used for development:** 421–495. Fresh seeds start at 496. Reserved held-out seeds are untouched.
+
+**Store roles.**
+- The dev run store holds every S07 run, named `shelf-s07-x<tag>-<src>-<seed>`. Tags:
+  - `xs1`/`xs2`: the recorded current-code runs;
+  - `xfk`: forks;
+  - `xrc`: re-centre;
+  - `xr2`/`xr2rc`: release2-relax identity and re-runs;
+  - `xfr`: fresh 486–495;
+  - `xsq04`/`08`/`12`: the squeeze study.
+- Committed sanitized summaries are in `engine_fork/*.json`.
+
+**Queue, in owner order:**
+1. Finish the squeeze study (48 runs, §42 rule), then report and write NOTES.
+2. (a) Dock half-fit seeded from the full fit (§44a):
+   - offline on all 76 recorded dock images;
+   - then a flag-gated code change with review, keeping accepted poses bit-identical.
+3. (b) Plan-comparison re-centre criterion (§44b): offline on fork and dev runs, with the floor pre-registered before any fresh seed.
+4. Velocity-reference measurement replay (§41), then an A/B pre-registered here.
+
+**Method notes.**
+- Run sims from `git archive` copies, at most 2 lanes, after two consecutive readings of at least 20 GB available.
+- A fork or replay of a recorded seed with identical code and inputs is bit-identical; use it as the identity check for every new default-off flag.
