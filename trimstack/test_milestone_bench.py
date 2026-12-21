@@ -439,10 +439,15 @@ class NoTruthPlanLeakage(unittest.TestCase):
         T[:3, 3] = np.array([0.30, 0.09, -0.09]) + np.asarray(shift_mm, float) * 1e-3
         return T
 
-    def _spy_plan(self, T_truth, policy_T, no_truth, err_mm=(0., 0., 0.)):
+    def _spy_plan(self, T_truth, policy_T, no_truth, err_mm=(0., 0., 0.), milestone=False, release_flags=True):
         import types
         from unittest import mock
+        from trimstack import insert_plan as _ip
         calls = []
+        self_kw = []
+        # DEVELOPMENT (NOTES 39ae amend. 11): the milestone branch needs the five release flags (read by plan_variant from
+        # insert_plan). They are set on the module for this spy only; release_flags=False tests the refusal.
+        flag_value = bool(release_flags)
 
         class FakePlanner:
             def __init__(self, *a, **k):
@@ -451,6 +456,7 @@ class NoTruthPlanLeakage(unittest.TestCase):
 
             def plan(self, q, T, cand, **kw):
                 calls.append((np.array(q, float), np.array(T, float)))
+                self_kw.append(dict(kw))
                 raise ib.Unreachable('stub planner: input recorded')
 
             def closed_posture(self, cand):
@@ -470,11 +476,24 @@ class NoTruthPlanLeakage(unittest.TestCase):
                 mock.patch.object(ib, 'PLAN_HOLD', None), \
                 mock.patch.object(ib, 'CLEAR_FINGERS_OVERRIDE', None), \
                 mock.patch.object(ib, 'PLAN_BASE_OVERRIDE', None), \
-                mock.patch.object(ib, 'dest_slots', lambda root: None):
+                mock.patch.object(ib, 'dest_slots', lambda root: None), \
+                mock.patch.object(_ip, 'SUPPORTED_RELEASE', flag_value), \
+                mock.patch.object(_ip, 'RELEASE_SWEPT', flag_value), \
+                mock.patch.object(_ip, 'RELEASE_START_DEPTH', flag_value), \
+                mock.patch.object(_ip, 'SETDOWN_PRELOAD_ON', flag_value), \
+                mock.patch.object(_ip, 'RETRACT_REVERSED', flag_value):
+            if milestone and not release_flags:
+                # the refusal must come from the flag check, before any planner call
+                with self.assertRaisesRegex(ValueError, 'release flags'):
+                    ib.plan_variant(None, 'c1', 'D01', np.asarray(err_mm, float), mode='insert', no_truth=no_truth,
+                                    policy_T=policy_T, milestone=True)
+                self.assertEqual(len(calls), 0)
+                return None
             with self.assertRaises(ib.Unreachable):
                 ib.plan_variant(None, 'c1', 'D01', np.asarray(err_mm, float), mode='insert', no_truth=no_truth,
-                                policy_T=policy_T)
+                                policy_T=policy_T, milestone=milestone)
         self.assertEqual(len(calls), 1)
+        self._last_kw = self_kw[0]
         return calls[0]
 
     def test_planner_input_is_the_policy_estimate_for_any_truth(self):
@@ -508,6 +527,47 @@ class NoTruthPlanLeakage(unittest.TestCase):
             self._spy_plan(truth, None, no_truth=True)
         with self.assertRaises(ValueError):
             self._spy_plan(truth, self._truth((0., 0., 0.), 0.), no_truth=True, err_mm=(1., 0., 0.))
+
+
+class NoTruthMilestoneLeakage(unittest.TestCase):
+    """DEVELOPMENT (NOTES 39ae amend. 11; extends amend. 10's leakage test to the milestone branch of plan_variant, which
+    calls planner.plan(q_hold, T_est, ...) directly). With --milestone and --no-truth-plan, the planner input is the policy
+    estimate for any recorded truth. The stubs and the spy are the parent class's (shared, not subclassed, so the parent's
+    tests are not run twice)."""
+
+    _truth = staticmethod(NoTruthPlanLeakage._truth)
+    _spy_plan = NoTruthPlanLeakage._spy_plan
+
+    def test_milestone_planner_input_is_the_policy_estimate_for_any_truth(self):
+        policy = self._truth((3.0, -1.5, 0.5), 1.0)
+        q_a, T_a = self._spy_plan(self._truth((0., 0., 0.), 0.), policy, no_truth=True, milestone=True)
+        # the call must be the milestone branch's own planner.plan (closed_from_hold and hold_fingers are set only there)
+        self.assertTrue(self._last_kw.get('closed_from_hold') is True)
+        self.assertIn('hold_fingers', self._last_kw)
+        q_b, T_b = self._spy_plan(self._truth((60., 40., -25.), 20.), policy, no_truth=True, milestone=True)
+        np.testing.assert_array_equal(q_a, q_b)
+        np.testing.assert_array_equal(T_a, T_b)
+        np.testing.assert_array_equal(T_a, policy)
+
+    def test_milestone_flag_off_control_follows_the_recorded_truth(self):
+        truth_a = self._truth((0., 0., 0.), 0.)
+        truth_b = self._truth((60., 40., -25.), 20.)
+        _, T_a = self._spy_plan(truth_a, None, no_truth=False, milestone=True)
+        self.assertTrue(self._last_kw.get('closed_from_hold') is True)
+        _, T_b = self._spy_plan(truth_b, None, no_truth=False, milestone=True)
+        np.testing.assert_allclose(T_a, truth_a, atol=1e-12)
+        np.testing.assert_allclose(T_b, truth_b, atol=1e-12)
+
+    def test_milestone_no_truth_refuses_a_missing_estimate_and_added_error(self):
+        truth = self._truth((0., 0., 0.), 0.)
+        with self.assertRaisesRegex(ValueError, 'no_truth'):
+            self._spy_plan(truth, None, no_truth=True, milestone=True)
+        with self.assertRaisesRegex(ValueError, 'no_truth'):
+            self._spy_plan(truth, self._truth((0., 0., 0.), 0.), no_truth=True, milestone=True, err_mm=(1., 0., 0.))
+
+    def test_milestone_refuses_without_the_release_flags(self):
+        policy = self._truth((3.0, -1.5, 0.5), 1.0)
+        self._spy_plan(self._truth((0., 0., 0.), 0.), policy, no_truth=True, milestone=True, release_flags=False)
 
 
 if __name__ == '__main__':
