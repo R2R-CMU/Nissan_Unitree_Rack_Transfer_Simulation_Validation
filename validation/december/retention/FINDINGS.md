@@ -3803,3 +3803,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Next (in progress, pre-registration first):** remove the turn translation at its source (turn-rate/turn-in-place check, or a measured visual lateral correction after the turn at a speed the gait realises), then re-test on the same and fresh dev seeds.
 - **Part2 S07** post-refusal re-centre replays and the placement estimator accuracy study are still running.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 16:44 — Placement: a time-separated 3-frame in-hand estimate meets the budget offline; carry standoff lateral correction under test (development; diagnostic; gates pending)
+
+- **In-hand estimator accuracy study** (dev/integ-place 0da480a3, 21706747, 0294c42c; offline; pre-registered rule: p95 within 3.40 mm and 1.00°). Read back by re-running the analysis from the committed files.
+  - Single frame, primary set (40 poses): p95 4.24 mm / 1.46°. FAILS.
+  - A second pass using the first estimate as the prior: FAILS. The prior is not the limit.
+  - Fusion of frames from one instant, or multi-view from one instant, meets the numbers but cannot be done during a real hold. Not used.
+  - Time-separated fusion over the align hold (0.1 s spacing, scored against truth at the end instant):
+    - K=2: p95 3.40 mm / 1.12°. FAILS on rotation.
+    - K=3: p95 2.85 mm / 0.73° (9 end instants). Meets.
+    - K=4: meets.
+  - Caveat: one hold, one wrist pose, overlapping estimates. This is weak evidence; the bench run is the real test.
+  - Residual and inlier gates do not separate bad frames from good.
+- **Implemented** (8e639d98, reviewed and tested; default-off bench flag): 3-frame fusion at the hold end, with a smoothed transition into the replanned motion (rate reference and duration cap). This addresses the 0.34 rad command step of the 14:46 run. Bench run pending.
+  - The bench raise and align plans still use the truth in-hand pose (disclosed 14:46). Any bench placement remains a truth-seeded diagnostic until that is removed.
+- **Carry docking** (dev/dock-ramp 08697cbb; default-off): a standing lateral correction before the destination approach walk is under test on dev seeds. It uses timed bursts at a speed the gait realises, each followed by a settle and a visual re-measure. Results pending.
+  - The per-run tick-log fix is in (69db8e5d).
+- **Part2 S07** post-refusal re-centre: fork runs in progress.
+- Placed parts: still 0. Full transfers: still 0.
