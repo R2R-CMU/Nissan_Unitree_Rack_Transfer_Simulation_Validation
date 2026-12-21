@@ -779,8 +779,11 @@ class Carry:
         """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run.
         Returns False while waiting for a head-depth frame (no plan yet), None once planned or rejected."""
         if getattr(self, '_ramp_hooked', False) and not getattr(self, '_hook_stand', False) and getattr(self.nav, 'dest', None) is not None and self.level_gate is None:
-            # TRIM_DEST_RAMP_IN_HOLD: the stand starts at dock-ready, before the in-hand and depth waits (the arm is held by SONIC)
+            # TRIM_DEST_RAMP_IN_HOLD: the stand starts on the first placement tick. _place_active() is False while the dock
+            # wrist estimate is pending (dock_wait <= 50 ticks, 1 ms each), so the left arm has no SONIC reference for at most
+            # that gap after dock-ready. Starting earlier would change the stage that the in-hand estimate waits on.
             self._hook_stand = True
+            self.events.append([round(obs.t - self.t_hold, 3), 'hook stand start (dock wait %d ticks)' % self.dock_wait])
             self._start_stand(self.nav.dest, obs.joints, pbg.WAIT_MAX_S + 3.0, self.imu)
         def reject(why):
             self.place_status = dict(status='not placed', reason=why)
@@ -929,7 +932,9 @@ class Carry:
         if self.place is not None or self.place_status is not None or self.level_gate is not None or self._base_gate is not None:
             return True
         if self._left is not None and not self._left_early:
-            return True                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started
+            return True                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started
+        if getattr(self, '_hook_stand', False):
+            return True                                  # TRIM_DEST_RAMP_IN_HOLD: the stand is up (stage 'stand_test'); the placement owns the stop
         return self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50)
 
     def _start_stand(self, dest, joints, seconds, quat):

@@ -92,6 +92,7 @@ LAT_PULSE_VY, LAT_PULSE_N, LAT_PULSE_SETTLE_S, LAT_PULSE_CAP_S, LAT_PULSE_WAIT_S
 # correct the post-ramp offset under their own caps.
 RAMP_IN_HOLD = os.environ.get('TRIM_DEST_RAMP_IN_HOLD', '0') == '1'
 RAMP_DUR_S = 1.5      # the left-arm ramp duration (transfer_place.LEFT_HOLD_S); the settle timeout counts from its end
+RAMP_TICK_S = .002    # overrun margin past ramp_t_end (the done() test is on the global clock; float rounding on the end tick)
 LAT_PULSE_FREE_S = 1.05      # after a burst's settle, the quiet check waits this long before a settle-timeout retry
 LAT_PULSE_START_S = 1.0       # no burst within this time of the brake (the table is measured from standing)
 # Measured displacement along the command (m) after burst end + 1.5 s, by burst length (s); mean of seeds 9301/9319, loads 0/1.32 N.
@@ -419,7 +420,7 @@ class DestApproach(Approach):
             self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp start'))
         if self.ramp_hook.done(float(self.t)):
             return False
-        if float(self.t) >= self.ramp_t_end:
+        if float(self.t) > self.ramp_t_end + RAMP_TICK_S:
             if not self.ramp_overrun:
                 self.ramp_overrun = True
                 self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp overrun'))

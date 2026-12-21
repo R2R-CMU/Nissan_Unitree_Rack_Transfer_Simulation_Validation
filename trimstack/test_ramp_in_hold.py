@@ -160,6 +160,14 @@ class RampInHoldTests(unittest.TestCase):
         finally:
             cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON = saved
 
+    def test_overrun_margin_is_one_tick(self):
+        nav.RAMP_IN_HOLD = True
+        a = _App(_Hook(t_done=None), t=2.0)
+        a._gate(np.zeros(43))
+        a.t = a.ramp_t_end + nav.RAMP_TICK_S / 2
+        self.assertTrue(a._gate(np.zeros(43)))           # within the margin: still a ramp tick, no spurious overrun
+        self.assertNotIn('ramp overrun', [r['event'] for r in a.retry_log])
+
     def test_overrun_falls_through_to_decisions(self):
         nav.RAMP_IN_HOLD = True
         h = _Hook(t_done=None)                          # the hook never reports done
@@ -180,13 +188,79 @@ class RampInHoldTests(unittest.TestCase):
         self.assertFalse(nav._settle_timeout_due(a))     # the brake alone (0.5 + 2.5) would have fired
 
     def test_pulse_wait_counts_from_ramp_end(self):
+        saved_lat = nav.LAT_PULSE_ON
         nav.LAT_PULSE_ON = True
         nav.RAMP_IN_HOLD = True
+        try:
+            self._pulse_base_body()
+        finally:
+            nav.LAT_PULSE_ON = saved_lat
+
+    def _pulse_base_body(self):
         a = _App(_Hook(t_done=3.6), t=2.0, halt=0.5)
         a._gate(np.zeros(43))
         a.lp_n, a.lp_end, a.lp_quiet, a.lp_sign, a.lp_log, a.lp_block, a.lp_free = 0, None, None, 0., [], 0., -np.inf
         self.assertEqual(nav._lat_pulse_base(a), a.ramp_t_end)
-        nav.LAT_PULSE_ON = False
+
+
+class HandOffTests(unittest.TestCase):
+    """N1: once the placement stand is up, the placement stays active while the stage is 'stand_test' and no depth has come."""
+
+    def _carry(self, hook_stand):
+        class _Nav:
+            stage = 'stand_test'
+            dest = None
+        class _C:
+            pass
+        c = _C()
+        c.nav = _Nav()
+        c.place = None
+        c.place_status = None
+        c.level_gate = None
+        c._base_gate = None
+        c._left = np.zeros(7)
+        c._left_early = True
+        c._hook_stand = hook_stand
+        c._ramp_hooked = True
+        return c
+
+    def test_active_stays_true_after_stand_hand_off(self):
+        saved = cy.TRANSFER_PLACE
+        cy.TRANSFER_PLACE = True
+        try:
+            c = self._carry(hook_stand=True)
+            self.assertTrue(cy.Carry._place_active(c))           # stand up, stage 'stand_test', no depth yet
+            c2 = self._carry(hook_stand=False)
+            self.assertFalse(cy.Carry._place_active(c2))        # before the stand: not active (the dock wait owns it)
+        finally:
+            cy.TRANSFER_PLACE = saved
+
+
+class BindingTests(unittest.TestCase):
+    def test_mission_has_carry_slot(self):
+        self.assertIsNone(cy.TransferMission.carry)
+
+    def test_install_hook_binds_dest_and_marks_carry(self):
+        saved = (cy.RAMP_IN_HOLD, cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON)
+        try:
+            cy.RAMP_IN_HOLD, cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON = True, True, True, True, False
+            class _Dest:
+                brake_hold = True
+                ramp_hook = None
+            class _C:
+                pass
+            c = _C()
+            c._ramp_hooked = False
+            c.nav = type('N', (), {'dest_t0': 0.})()
+            d = _Dest()
+            cy.Carry.install_ramp_hook(c, d)
+            self.assertIsInstance(d.ramp_hook, cy._RampHook)
+            self.assertTrue(c._ramp_hooked)
+            d2 = _Dest(); d2.brake_hold = False
+            with self.assertRaises(ValueError):
+                cy.Carry.install_ramp_hook(c, d2)
+        finally:
+            cy.RAMP_IN_HOLD, cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON = saved
 
 
 if __name__ == '__main__':
