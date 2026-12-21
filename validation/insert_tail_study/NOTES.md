@@ -2009,3 +2009,14 @@ Run 9319 (pulse on) part loss, from the run's own logs (truth used for evaluatio
 - Because no grasp passes nominal, the release-height scan (Decision 2) has no passing entry to scan. Not run.
 - Consequence: the 39h nominal passes (37-8290, 83-28098) no longer hold under the measured terms.
 - Raw: validation scratch (not committed), A1 re-run in a new scratch directory.
+
+### Ramp smoke, seed 9312 (development; gate pending; commits 3fcfb5e4 and 962f9b2b; no combined run)
+
+- Flag set: TRANSFER_PLACE, PLACE_STAGED_SEARCH, PLACE_LEFT_HOLD, PLACE_REESTIMATE, STAND_HEADING_HOLD, DEST_LAT_PULSE, DEST_RAMP_IN_HOLD. Engine recipe as the dock lane, slot S15. Two runs: ramp-smoke-s9312 (3fcfb5e4) and ramp-smoke2-s9312 (962f9b2b).
+- Both runs stopped at 'Dock window not reached after retries' (carry failed, approach, t = 58.66 s). Neither reached dock-ready. So no 'place planned', no hook stand, and no insert evidence.
+- Ramp u trace (smoke2, 0 to 1 over 1.5 s): u = 0.000 at 53.10 s, 0.067 at 53.20 s, rising linearly (0.133, 0.200, ...) to 1.000 at 54.60 s. Smooth; the ramp started in 'SONIC brake and settle' (navigation stage dest_approach). The ramp did not start during the walk.
+- Window terms, from the tick log (ex = range + goal x, ey = goal y - y, yaw from the gate): before the ramp, at 52.90 s, ex = -0.056, ey = -0.0005, yaw = 0.080 rad, window failed on ex alone (tolerance 0.05). During the ramp, ex fell to -0.094 at 54.0 s and stayed near -0.09 (base moved about 3.7 cm toward the rack). ey moved from -0.001 to -0.018 to -0.028 by 57 s.
+- After the ramp the retry servo started (retry 1 at 54.7 s). Its forward-only range term (vx = clip(0.6 ex, 0, 0.15) for ex > retry_ex_m) cannot back up, so the range overshoot was not corrected. Retries exhausted and the run stopped at 58.66 s with ex = -0.079, ey = -0.022.
+- Reading: the post-ramp window failure is an overshoot in range, not a lateral offset. The ramp moves the base toward the rack by about 3.7 cm, and the retry servo has no backward command. The window already failed on range before the ramp started (ex = -0.056), so the approach also left the base too close.
+- Hook stand gap and dock-ready time: not reached in either run.
+- Next: a flag-off control on the same seed and recipe (same engine, without DEST_RAMP_IN_HOLD), to separate the ramp effect from the approach; a backward range term in the retry (or a ramp start only inside the window) is a candidate fix, not implemented.
