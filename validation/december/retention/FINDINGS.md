@@ -3593,3 +3593,27 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The audit includes the full suite with scene tests enabled.
   - Next: the existing real hold (seed 9312, grasp 83-66784 c80) as a control through the gated insert, swept release and bench.
 - Placed parts: still 0.
+
+## 2026-12-21 11:35 — Planner geometry verified; release opens from a real hold; loaded docking 0/40 traced to lateral walk drift; no truth leak in the dock path (development; gate pending)
+
+- **Timestamp correction:** the previous entry is headed "11:07" but was written at about 11:02.
+- **Planner geometry audit closed** (dev/integ-place 7f9f0dbf).
+  - The part1 collision pieces used by the planner equal the simulated collision geometry: 146 pieces, Hausdorff 6.6e-9 m against a run's scene.
+  - The failing test was an order-sensitive byte hash and is replaced by order-invariant statistics. The full suite with scene tests enabled is 421 OK.
+  - The earlier planner clearance figures stand.
+- **Placement from a real hold** (seed 9312, grasp 83-66784 c80; 43d5d958, 02e49b08, b90469a7, 64afb030).
+  - Insert and set-down are sign-feasible. Margins remain short (hand–rack slack −5.2 mm at +1.9 mm raw distance; part–rack −2.6 mm).
+  - Release had been refused because the planner used the commanded close (fingers 4–8 mm inside the part). The measured encoder posture of the real hold sits at contact, with simulator soft-contact depth of 0.1–0.7 mm.
+  - The planned set-down drove the hand 2.5 mm past shelf contact. A preload flag now stops it at contact minus 0.3 mm.
+  - A release criterion amendment, written before the code (no finger may go deeper than its own measured starting contact depth; end-state margins unchanged), lets all finger groups open.
+  - The blocker is now the retract: every generic retract direction intersects the rack. Retracting along the reversed placement path, with minimal opening, is specified (NOTES 39ad amendment 2) and being implemented.
+- **Loaded docking 0/40** (dev seeds 9301–9320, lateral window-hold flag off vs on; b64c12bf, 787d0b4e, 3fb15f2d, 3cb56650).
+  - Dock-ready was 0/20 in each arm, with 0 discordant pairs. The window-hold flag deferred the left-arm ramp in 16/20 runs, a regression, so it stays off.
+  - Lateral is the binding component: the first window check has |ey| ≤ 3 cm in 0/16 runs. The base drifts laterally during the approach walk (about 8 cm by truth). Approach and retry lateral commands are capped at 0.135 m/s, below the SONIC realisation threshold. No single realisable burst can trim a 3–5 cm residual.
+  - Two seeds that docked under an earlier recipe failed under this one from identical starts, so a recipe flag group may change the walk. A pre-registered probe that removes flag groups is running, followed by a heading-offset walk probe as a closed-loop lateral correction.
+  - Arm reach at a measured hold spans about 10 cm laterally. Any window change will use policy-estimated holds only; a per-seed window from truth holds was proposed and withdrawn.
+- **Leakage audit of the dock path:** no truth leak. The policy runs in a separate process that receives only encoders, joint rates, gyro, accelerometer and camera frames. Dock yaw is gyro-integrated plus rack-fit corrections.
+  - Finding: the simulated pelvis gyro is ideal (white noise only, no bias or drift) and no gyro model is declared. Heading-dependent results are therefore optimistic. A declared gyro model is drafted for injection, followed by reruns of the dock gates.
+  - The leakage tests do not scan navigation.py or approach.py; a scan with an allowlist is planned.
+- **Part2:** the squeeze study is in progress.
+- Placed parts: still 0.
