@@ -2274,4 +2274,4 @@ dx\dy   -5  -4  -3  -2  -1   0   1   2   3   4   5
 
 **Pre-existing failure (not fixed).** trimstack/test_measured_base.py::test_nominal_posture_maps_to_planner_base_height fails (0.5 mm tolerance on PLACE_BASE_Z). It predates this block; the test imports transfer_place only.
 
-**Code.** trimstack/support_detect.py (detector, numpy only); trimstack/test_support_detect.py (behaviour and leakage scan, 7 tests OK); trimstack/insert_plan.py (SetDownDone, stop_after_setdown hook, plan_setdown; default plan() unchanged); trimstack/insert_bench.py (support hook in Bench.run and run_variant, set-down hold). Scratch: /home/r2r/nissan-dev-PPqdIeGo (setdown_9312_dx6.json and .raw, band83_nominal_corners.json, setdown_scan.log).
+**Code.** trimstack/support_detect.py (detector, numpy only); trimstack/test_support_detect.py (behaviour and leakage scan, 7 tests OK); trimstack/insert_plan.py (SetDownDone, stop_after_setdown hook, plan_setdown; default plan() unchanged); trimstack/insert_bench.py (support hook in Bench.run and run_variant, set-down hold). Scratch: a scratch store (setdown_9312_dx6.json and .raw, band83_nominal_corners.json, setdown_scan.log).
