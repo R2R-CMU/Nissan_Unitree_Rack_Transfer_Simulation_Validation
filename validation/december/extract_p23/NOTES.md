@@ -2069,3 +2069,16 @@ Written 2026-12-21 15:09 EST, after the §48 commit (eca63ed2) and its redaction
 6. **Attribution rule for an N mismatch.** If an N run differs from its §47a run and the again-move did **not** fire in it, one flag-off replay of that seed is run from the same archive (ID `shelf-s07-xra2n0-<seed>`). That separates a flag effect from replay noise under host load. The replay is reported as a diagnostic and is not counted in the N result. If the again-move did fire in an N run, the attribution step is not needed; the run is reported as a flag effect.
 
 7. **Scope unchanged.** Labels, thresholds, the success rule, the run count (27) and the stop conditions of §48 stand, except as amended here.
+
+### 48c. Amendments to §48 and 48b, before any run (development; gate pending; not held-out)
+
+Written 2026-12-21 15:20 EST, after the code commit **6e6ccde2** and before any run of this study.
+
+1. **Frozen code and revision.** The code commit is **6e6ccde2** (`trimstack/shelf_regrasp.py`, `policy.py`, `engine.py`, `test_shelf_regrasp.py`). Every run of this study has `TRIM_REVISION=6e6ccde2`. The §48 stop condition on the revision is therefore read as: the revision must equal 6e6ccde2. The flag-off equivalence with the base 1728e878 is shown by group C (the fidelity check of §48), not by the revision string.
+2. **Tests.** The full trimstack suite (150 tests) passed on the code before the last two test cases were added. After they were added, `trimstack.test_shelf_regrasp` passes (70 tests). The new cases cover: default off; the trigger; the goal and skip rule; the base stored only on an executed move; the cap; the failure record carrying `again: true`; the `_plan_next` flow; and the engine and policy wiring.
+3. **Review.** An Opus reviewer read the diff twice. The first review found a fake-object `AttributeError` in `test_regrasp_squeeze`, which is fixed by a getattr guard before the call. It also found missing tests and an unbounded move, which are fixed by the cap check and the tests. The second review found no blocking issue.
+4. **Comparator validated.** `bus.npz` holds three keys (`ctrl`, `dt`, `sensors`). The comparison is bitwise on each array (shape, dtype and bytes). Checks: a recorded 486 run against the 486 harness run of §47b gives identical. Seed 503 against 504 gives differing (`ctrl` and `sensors`). Seed 503 against itself gives identical.
+5. **Queue split (6).** The queue runs in two parts. Part 1 is group C only (the four fidelity controls). Its results are compared before any F, U or N run is launched. Part 2 is F, then U, then N. The driver's PID is recorded in the run log before the launch.
+6. **Wall-clock check (§36a).** If group C does not match, the first candidate cause is the wall-clock planning budget (CLEAR_WALL_S) under host load. This is reported as such. No rerun is made outside the rules of §48 and 48b.
+7. **Again-move wall check (advisor item 3).** In the first F run, the logged `shift_xy` of the again-move is checked. It should be roughly one quarter of the full first shift (for 503: about [-0.0095, 0.0013] m). If it is not, the study stops.
+8. **Staged-diff check.** Every commit made for this study is checked for `/home/`, `/tmp/` and the dev-store prefix in the staged diff before commit.
