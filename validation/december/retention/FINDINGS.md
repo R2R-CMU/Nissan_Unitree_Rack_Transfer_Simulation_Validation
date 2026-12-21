@@ -3150,3 +3150,35 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Corrections to the 23:55 entry:**
   - The ±4.4 mm long-axis figure was truth-frame error, inherited from the base estimate. Relative to the robot, the current estimator's long-axis error is ≤ 0.2 mm.
   - The waist-yaw front-end look is therefore not the observability fix it was described as. In-run it fired 6/6 with zero correction and cost about 4 s. It is now off by default, with the code kept.
+
+## 2026-12-21 01:15 — S07: stroke-1 ranking confirmed as the 1/10 cause; stage funnel; stroke-1 candidate set is the limit; D01 cell correction (development; gates pending)
+
+- **Paired control** (dev/extract-p23 06805ce1). The same five seeds were rerun on cd8a1c88 with only the board ranking off. These reruns are excluded from every rate.
+  - Each matches its recorded run bit for bit (1 kHz sensors) up to the first stroke-1 command.
+  - Clear and held: ranking on 0/5, ranking off 2/5 (443, 450). The ranking caused the drop.
+  - A look-off arm on 448 has the same outcome as look-on, so the front-end look is not a cause.
+  - Ranking and look are now off by default, with the code kept.
+- **Stage funnel, fresh S07 seeds 421–455** (n = 35, six code versions, so not one rate):
+
+  | Ended at | n |
+  |---|---|
+  | Dock | 7 (observability 4; no stroke-1 grasp 3) |
+  | Stroke 1 | 1 |
+  | Release 1 / step back / stance | 5 |
+  | Stroke 2 | 3 |
+  | Observe-3 / regrasp plan | 5 |
+  | Withdraw / turn | 3 |
+  | Hold | 1 |
+  | Held but with a fixture contact | 4 |
+  | Clear and held | 5 |
+  | Crash | 1 |
+
+- **Stroke-1 candidate set:** across all runs checked, no library candidate clears the boards by the ~7 mm error budget (base ≤ 3 mm plus part ≤ 4 mm).
+  - Best 5.3 mm on the policy estimate (11 runs) and 6.4 mm on truth (13 runs); 3.3 mm for 439, 440, 441, 449 and 455.
+  - The dock refusals 439, 451 and 455 come from the shelf mode's 5 mm stroke-1 hand–rack requirement, which no candidate meets.
+  - So the limit is grasp generation for this slot geometry, not the ordering. Next: a library generator extension (narrower pre-shapes, grasp points along the exposed length, tilted approaches, wrist roll), gated offline and on the bench before any sim.
+- **Part1 D01 correction.** The policy-dock-to-reach-map conversion was recovered from 29 matched runs: cell range = 510.0 − estimate range (sd 1.0 mm); cell lateral = estimate lateral − 72.0 mm (sd 0.9 mm).
+  - 9312 sits at cell (+50, +25), not (−50, +25).
+  - The 22:45 statement that the reach-map vs engine disagreement is "about planner settings, not dock or estimate inputs" was based on the wrong cell and is withdrawn. At the correct cell the map records the configured pair as plannable. Which map assumption (truth in-hand, start posture, base) flips it is being tested.
+  - A default-off reach-map torso-pair order for the waist search is in (dd4483c4, reviewer-passed, bit-identical when off).
+  - The engine placement attempt is pending planner speed-up: one plan() takes about 7 s, and the 8-pair waist search 81 s, against the 70 s sensor guard, which is unchanged.
