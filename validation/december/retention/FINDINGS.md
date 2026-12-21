@@ -3100,3 +3100,32 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Station:** build e6d9b2b0 (dev/station-transfer; reviewer-passed, 32 tests) is now serving on 8770.
   - It lists development runs of every mode (transfer, shelf_regrasp, pickup; the newest 80 per mode), each labelled "development; gate pending", from three development stores.
   - The swap was made while the station was idle. The rollback build 5346ed80 is kept.
+
+## 2026-12-20 23:55 — Part2 S07 2/5 with no tips; carry-loss rate correction; D01 margin survey inconclusive (development; gates pending)
+
+- **Part2 S07** (dev/extract-p23 3e90d156, f79728dd):
+  - **Fresh dev seeds 441–445:** clear and held 2/5 (Wilson 95% [0.12, 0.77]); regrasp tips 0/3.
+    - 441: held, but the middle finger rested on the divider (fixture hit).
+    - 442: dock observability refusal.
+    - 445: regrasp wrist IK on every candidate (a re-centre would have planned offline).
+  - Over 436–445, 3 of the 6 runs that reached the regrasp were clear and held.
+  - **Long-axis estimate:** neither end of the part is visible from the observe-3 view, so the fit is flat along the axis.
+    - Fixes: side crop 6 mm inside the walls, downward starts, and the median of tied fits.
+    - On 31 recorded frames the maximum error falls from 29.5 to 6.1 mm. All three parameters were chosen on these frames, and held run 421 got 0.8 mm worse (to 2.7 mm).
+    - In-run errors on 441–445 are within ±4.4 mm.
+    - A waist-yawed second image that sees the front end is the planned observability fix.
+  - **Gate-off control on 437:** identical up to the regrasp, then refused on clearance (9.3 vs 10 mm). It cannot confirm the tip cause, but it shows the support re-centre is what enabled that regrasp.
+  - Next: stroke-1 plans ranked by computed divider and board clearance, the re-centre on any regrasp refusal, and fresh seeds 446–455.
+- **Carry losses, correction to the 21:05 entry:**
+  - The "19/69" figure pooled the sequencer arms (8/13 lost). The baseline arms lost 7/38.
+  - Fresh seeds 9351–9400 on the baseline recipe: 5/50 lost. That is not significantly different from 7/38 (Fisher one-sided p = 0.16).
+  - Three old lost seeds replayed on the current tree reproduce exactly (same stop and grip drift), so code drift did not change outcomes.
+  - The policy-side predictor is underpowered (5 < 8 losses). A combined batch on seeds 9501–9530 (dock recipe, visual-check log, dock wrist frames) adds losses and gives the held-out set for the pre-registered in-hand merge rule.
+- **Part1 D01 insertion-margin survey: inconclusive.**
+  - 13 library candidates × 13 in-hand perturbations (±3 mm, ±2°), offline from the 9312 dock state.
+  - The best clearance under any perturbation is 2.77 mm, and no candidate keeps 3 mm.
+  - This is **not** evidence of a geometry limit:
+    - the metric (minimum hand–part clearance after release) may largely measure the perturbation itself, since identical values appear across one grasp family;
+    - the waist search used is known to miss the reach map's torso pair, every candidate was fixed to one dock posture, and 9312's own candidate scored 0/13 here although it planned under the strict checks with the map's pair and a 6 mm nudge;
+    - each perturbation was planned in its own believed world, so this is not a robustness test.
+  - Next: a general waist-search fix and a clearance-chosen nudge, both default-off, then the first engine placement attempt (9312 replay), reported whatever the outcome.
