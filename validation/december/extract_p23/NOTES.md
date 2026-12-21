@@ -1578,5 +1578,13 @@ Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the resu
   - The 13 non-CH cells had held free for 1.6–6.3 s (longest_free_hold_ms) before a brief thumb or finger contact drop within the last 5–275 ms.
   - Opposed contact is present for 6906–6992 ms of the 6999 ms hold in every cell, CH or not.
   - In-hand drift does not separate them: grip_drift is 6.1–9.4 mm for non-CH against 6.8–9.3 mm for CH.
-- *Conclusion:* this is not a rack-contact issue (no fixture contact, part far out of the slot) and not a verification-time issue (the full 7 s hold elapses). It is contact chatter of the in-hand grip near the end of the hold, which the final-run definition is sensitive to.
+- *Conclusion, corrected after a timing check (39a):* this is not a rack-contact issue: there is no fixture contact and the part is far out of the slot. The cause is not fully determined.
+  - The final drop falls 5–275 ms before the end of 'hold for visual check'. The recording ends there; the offset is not constant, so there is no fixed scripted instant.
+  - Most non-CH cells also dropped earlier in the hold: longest_free_hold_ms is below the hold.
+  - The modelled pad normal-force readings (second pad channel) at the reset tick are lower in non-CH cells (2.35–3.75, median about 2.75) than in CH cells at their last reset (2.9–4.2, median about 3.95). A weaker grip chatters more, so the final-run definition catches a late drop.
 - *Next steps, for the owner:* the evaluation definition is fixed, so nothing changes now. A grip-side study (squeeze or regrasp pose to reduce drift) would be the physical lever.
+
+*39a. Additions.*
+- **Same-configuration comparator:** xs2 466–475 (same stroke-1 set, no re-centre; different seeds) is 0/10 clear-and-held (Wilson 0–27.8%), against 2/10 here.
+- **Release 2:** the flag acts only at the regrasp plan, so the 4/10 release-2 wrist-IK stops are not caused by it. All four followed stroke-2 37-4782.
+- **Seeds 476–485** are now development seeds. Any further change is evaluated on 486 onward.
