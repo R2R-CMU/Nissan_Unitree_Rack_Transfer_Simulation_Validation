@@ -113,3 +113,17 @@ Joint margins are reported, not gated.
 **Not done.** No bench trial is run on the new approach; a planner-ok stance here is still only planner-feasible. The search code runs on the trimstack of branch dev/p3-stance (the reach branch lacks shelf_regrasp.PartClearance); the runner pins that tree and is not committed.
 
 **Status at 13:14 (development; planner only; gate pending).** The cone family code and its unit tests are in place (11 tests pass against the pinned tree). The reviewer found no correctness bugs; its fixes are in (failure classes keep the body name; the resume key includes the family). A one-stance smoke run (wc37-2415, dx -0.10, dy -0.05, yaw -30) did not finish in more than 8 minutes, so the run was stopped. No results exist for this family. At that rate the 179-stance grid is not feasible on one lane. A cost reduction (for example fewer grasp solutions or variants) needs a pre-registered amendment before any full run.
+
+### Amendment A1 to the approach family (written 13:15 before any run of the family; development; planner only; gate pending)
+
+Supersedes the grid in the pre-registration above where they differ.
+- **Grasp solutions:** SOLS_TOP = 1. Only the best grasp IK solution (widest joint margin) is tried.
+- **Azimuths:** 4 (0, 90, 180, 270 deg). Azimuth 0 is the cone direction closest to world -x.
+- **Variants (11):** straight at L = 0.02, 0.04, 0.06 m along d (3); tilted by 25 deg, one segment, 4 azimuths at L = 0.04 m (4); tilted, two segments, 4 azimuths at L = 0.04 m (4). The tilted variants use one length so that the count is 3 + 4 + 4 = 11, as the amendment specifies. Keeping 3 lengths for the tilted variants would give 27; that is not run.
+- **Segment order (explicit):** outward from the grasp, the two-segment variant goes first L/2 along the candidate axis d, then L/2 along the tilted direction u. The final move into the grasp is therefore along d. (The pre-registration wording "first L/2 along u, then L/2 along d" is superseded.)
+- **Stances:** the 179 stances at z = 0.6217 where the grasp solves and the 8 cm approach was reached. These are all inside the registered dx -0.10..+0.10 grid. The 40 rows at dx -0.15/-0.20 all fail at the grasp stage (none reaches approach), so they are not in the set and no secondary set is run. The "139 inside, 40 outside" split in the brief does not match the rows.
+- **Acceptance:** unchanged from the pre-registration (approach knots, closed hand, withdraw, clearance thresholds).
+- **Timing gate:** one stance is timed first. If it takes more than 3 minutes, the run stops and the per-tail timing breakdown is reported instead of the grid.
+- **Execution:** 2 lanes, each on half the grid by shard, with per-row resume.
+- **Pinned runner:** the search imports the trimstack tree of the dev/p3-stance branch (the reach branch lacks the shelf-regrasp clearance module). A small runner pins that tree before importing this script. The runner lives outside the repository and is not committed.
+- **Tests:** 12 unit tests pass against the pinned tree.

@@ -66,8 +66,9 @@ SEED = 20261221
 # Approach family (--approach-family cone; pre-registered in NOTE.md, section "Approach family for wc37-2415")
 APPROACH_L_M = (0.02, 0.04, 0.06)     # pre-grasp length
 CONE_TILT_DEG = 25.                   # half-angle of the tilt cone about the candidate's own approach axis
-AZIMUTHS_DEG = tuple(range(0, 360, 45))   # 0 = the cone direction closest to world -x
-SOLS_TOP = 3                          # grasp solutions tried per variant, widest joint margin first
+TILT_L_M = 0.04                      # amendment A1: pre-grasp length of the tilted variants
+AZIMUTHS_DEG = (0, 90, 180, 270)          # amendment A1: 4 azimuths; 0 = the cone direction closest to world -x
+SOLS_TOP = 1                          # amendment A1: best grasp solution only (widest joint margin)
 
 
 def _unit(v):
@@ -79,8 +80,9 @@ def family_variants():
     """The 51 approach variants in the fixed order they are tried: straight (3), tilted one segment (24), tilted two
     segments (24). Each is (length L, tilt deg, azimuth deg or None, segments)."""
     out = [dict(L=L, tilt=0., az=None, seg=1) for L in APPROACH_L_M]
-    out += [dict(L=L, tilt=CONE_TILT_DEG, az=az, seg=1) for L in APPROACH_L_M for az in AZIMUTHS_DEG]
-    out += [dict(L=L, tilt=CONE_TILT_DEG, az=az, seg=2) for L in APPROACH_L_M for az in AZIMUTHS_DEG]
+    # amendment A1: tilted variants at one length (TILT_L_M), so the count is 3 + 4 + 4 = 11
+    out += [dict(L=TILT_L_M, tilt=CONE_TILT_DEG, az=az, seg=1) for az in AZIMUTHS_DEG]
+    out += [dict(L=TILT_L_M, tilt=CONE_TILT_DEG, az=az, seg=2) for az in AZIMUTHS_DEG]
     return out
 
 
@@ -107,9 +109,10 @@ def pre_points(H, d, v, n=N_APPROACH):
     u = cone_dir(d, v['az'], v['tilt'])
     if v['seg'] == 1:
         return [H + L * u * s for s in np.linspace(0, 1, n)[1:]]
+    # amendment A1: outward from the grasp, first L/2 along d, then L/2 along u; the final move into the grasp is along d
     m, a = n // 2 + 1, L / 2
-    W1 = H + a * u
-    return [H + a * u * s for s in np.linspace(0, 1, m)[1:]] + [W1 + a * d * s for s in np.linspace(0, 1, m)[1:]]
+    W1 = H + a * d
+    return [H + a * d * s for s in np.linspace(0, 1, m)[1:]] + [W1 + a * u * s for s in np.linspace(0, 1, m)[1:]]
 
 
 def tail_stage(r):

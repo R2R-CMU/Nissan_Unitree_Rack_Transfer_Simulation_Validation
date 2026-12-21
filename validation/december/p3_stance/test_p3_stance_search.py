@@ -117,10 +117,10 @@ class ApproachFamily(unittest.TestCase):
 
     def test_variant_count_and_order(self):
         v = P.family_variants()
-        self.assertEqual(len(v), 51)
+        self.assertEqual(len(v), 11)
         self.assertEqual([x['tilt'] for x in v[:3]], [0., 0., 0.])
-        self.assertTrue(all(x['tilt'] == P.CONE_TILT_DEG and x['seg'] == 1 for x in v[3:27]))
-        self.assertTrue(all(x['tilt'] == P.CONE_TILT_DEG and x['seg'] == 2 for x in v[27:]))
+        self.assertTrue(all(x['tilt'] == P.CONE_TILT_DEG and x['seg'] == 1 and x['L'] == P.TILT_L_M for x in v[3:7]))
+        self.assertTrue(all(x['tilt'] == P.CONE_TILT_DEG and x['seg'] == 2 and x['L'] == P.TILT_L_M for x in v[7:]))
 
     def test_cone_direction_tilt_and_azimuth(self):
         d = np.array([0., 0., -1.])
@@ -143,8 +143,16 @@ class ApproachFamily(unittest.TestCase):
             elif v['seg'] == 1:
                 pre = H + v['L'] * P.cone_dir(d, v['az'], v['tilt'])
             else:
-                pre = H + v['L'] / 2 * P.cone_dir(d, v['az'], v['tilt']) + v['L'] / 2 * d
+                pre = H + v['L'] / 2 * d + v['L'] / 2 * P.cone_dir(d, v['az'], v['tilt'])
             np.testing.assert_allclose(pts[-1], pre, atol=1e-12)
+
+    def test_two_segment_final_move_is_along_d(self):
+        H = np.zeros(3)
+        d = np.array([0., 0., 1.])
+        for az in P.AZIMUTHS_DEG:
+            pts = np.asarray(P.pre_points(H, d, dict(L=.04, tilt=P.CONE_TILT_DEG, az=az, seg=2)))
+            step = pts[0] - H                  # the first step outward from the grasp: the final move inward
+            self.assertAlmostEqual(float(np.linalg.norm(np.cross(step / np.linalg.norm(step), d))), 0., places=9)
 
     def test_straight_variant_is_the_candidate_axis(self):
         H = np.zeros(3)
