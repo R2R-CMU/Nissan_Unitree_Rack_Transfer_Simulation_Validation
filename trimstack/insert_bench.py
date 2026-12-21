@@ -189,6 +189,15 @@ class Bench:
         a = self.part_adr
         d.qpos[a:a + 3] = T[:3, 3]
         d.qpos[a + 3:a + 7] = _quat_wxyz(T[:3, :3])
+        if START_STATE is not None:
+            # DEVELOPMENT (--start-state): the engine state at the start (base, joints and part); it overrides the warm legs
+            d.qpos[:] = START_STATE
+            d.qvel[:] = 0.
+            if self.warm is not None:
+                # the stand legs are the warm settled stand (the engine's walking-phase legs fall at once without a stand)
+                for a_ in range(12):
+                    j_ = int(self.order[a_])
+                    d.qpos[7 + j_] = self.warm['joint_qpos'][j_]
         mj.mj_forward(m, d)
         self.warn0 = int(sum(d.warning[i].number for i in range(len(d.warning))))
 
@@ -885,6 +894,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 
 START_JOINTS = None     # DEVELOPMENT: 43-vector of the dock start (set by --dock-start)
+START_STATE = None   # DEVELOPMENT (--start-state): full engine qpos (260) restored at the start; qvel = 0; a development initial condition
 PLAN_HOLD = None      # DEVELOPMENT (--pre-raise-hold): 50-vector hold posture the planner plans from
 START_HAND = 'dock'     # DEVELOPMENT: --dock-start-hand dock|hold: the right hand closure from the dock state or the hold
 
@@ -904,6 +914,19 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     if PLAN_HOLD is not None:
         q_hold = np.array(PLAN_HOLD, float)      # DEVELOPMENT (--pre-raise-hold): plan from the recorded hold posture
+    if START_STATE is not None:
+        # DEVELOPMENT (--start-state): the hold is the engine state itself; the wrist-to-part transform is its truth
+        _ms = model(scene_for('S15', 'standard', True, ROOT))
+        _ds = mj.MjData(_ms)
+        _ds.qpos[:] = START_STATE
+        mj.mj_kinematics(_ms, _ds)
+        _tw = np.eye(4); _tw[:3, :3] = _ds.xmat[_ms.body('right_wrist_yaw_link').id].reshape(3, 3)
+        _tw[:3, 3] = _ds.xpos[_ms.body('right_wrist_yaw_link').id]
+        _tp = np.eye(4); _tp[:3, :3] = _ds.xmat[_ms.body(BENCH_PART).id].reshape(3, 3)
+        _tp[:3, 3] = _ds.xpos[_ms.body(BENCH_PART).id]
+        q_hold = np.array(START_STATE[:50], float)
+        T_truth = np.linalg.inv(_tw) @ _tp
+        Tw = _tw
     if START_JOINTS is not None and PLAN_HOLD is None:
         # DEVELOPMENT (--dock-start): the bench starts from the engine's dock-ready carry joints (waist, right arm, right hand);
         # the left arm keeps the hold posture (its dock posture collides with the left hip in the planner, see NOTES)
@@ -1118,6 +1141,12 @@ def main(argv=None):
     ap.add_argument('--raise-s', type=float, default=None, help='DEVELOPMENT: raise trim duration (planner RAISE_S, default 1.65 s)')
     ap.add_argument('--pre-raise-hold', default=None, help='DEVELOPMENT: trajectory.npz of the engine placement run; the bench starts at the dock joints, plays the recorded carry-to-hold transition in reverse, then plans from the recorded hold (rows 450..488 of base3-s9332-r1)')
     ap.add_argument('--pre-raise-hold-run', default=None, help='DEVELOPMENT: hold run for the in-hand transform (default: the bench hold run)')
+    ap.add_argument('--pre-raise-direction', choices=['reverse', 'forward'], default='reverse', help='DEVELOPMENT: reverse = carry to hold (dock start); forward = hold to carry (from the bench hold start, no dock overlay)')
+    ap.add_argument('--pre-hand', choices=['closed', 'recorded'], default='closed', help='DEVELOPMENT: finger command in the recorded transition: the library closure or the engine recorded finger angles')
+    ap.add_argument('--start-state', default=None, help='DEVELOPMENT initial condition: trajectory.npz of an engine run; the full qpos at --start-t restores the bench (qvel 0), part included')
+    ap.add_argument('--start-left', choices=['engine', 'hold'], default='hold', help='DEVELOPMENT: the left arm of the restored state: the engine state or the hold (the engine left arm collides with the left hip in the planner)')
+    ap.add_argument('--start-t', type=float, default=None, help='DEVELOPMENT: time (s) of the engine state for --start-state')
+    ap.add_argument('--pre-only', action='store_true', help='DEVELOPMENT: run only the recorded transition (pre-raise), no planned segments')
     ap.add_argument('--pre-raise-s', type=float, default=None, help='DEVELOPMENT: duration of the reversed transition (default: the recorded 1.56 s)')
     ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
                     help='DEVELOPMENT sonic_only: insert = bench insert hold posture; carry = recorded carry state (--state-record)')
@@ -1147,8 +1176,22 @@ def main(argv=None):
                     help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
-    global START_JOINTS, START_HAND, PLAN_HOLD
+    global START_JOINTS, START_HAND, PLAN_HOLD, START_STATE
     START_HAND = a.dock_start_hand
+    if a.start_state is not None:
+        if a.start_t is None:
+            ap.error('--start-state needs --start-t')
+        if a.dock_start is not None or a.pre_raise_hold is not None:
+            ap.error('--start-state replaces the dock and transition starts; do not combine it with --dock-start or --pre-raise-hold')
+        if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':
+            ap.error('--start-state cannot be combined with the forward transition (mixed frames)')
+        _tz = np.load(a.start_state, allow_pickle=True)
+        _i = int(np.argmin(np.abs(_tz['time'] - float(a.start_t))))
+        START_STATE = np.asarray(_tz['qpos'][_i], float)
+        if a.start_left == 'hold':
+            # the engine's left arm at dock collides with the left hip in the planner (see the dock-start notes); use the hold left arm
+            _hq = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), a.hold_run)[0]
+            START_STATE[22:36] = _hq[22:36]          # qpos 22..35 = joints 15..28 (left arm and left hand)
     if a.raise_s is not None:
         from . import insert_plan as _ipl
         _ipl.RAISE_S = float(a.raise_s)
@@ -1292,8 +1335,10 @@ def main(argv=None):
         if a.pre_raise_hold is not None:
             # DEVELOPMENT: reversed recorded transition (carry -> hold) before the planned segments; the bench starts at the dock
             _traj = np.load(a.pre_raise_hold, allow_pickle=True)['qpos']
-            _rows = np.array(_traj[488:449:-1, :50], float)        # carry (19.52 s) back to hold (18.0 s), 0.04 s grid
-            _rows[:, 43:50] = planner.closed_posture(cand)          # the hand keeps its commanded closure, as the planned segments do
+            _rows = np.array(_traj[488:449:-1, :50], float) if a.pre_raise_direction == 'reverse' else np.array(_traj[450:489, :50], float)   # reverse: carry back to hold; forward: hold to carry (0.04 s grid)
+            if a.pre_hand == 'closed':
+                _rows[:, 43:50] = planner.closed_posture(cand)      # the hand keeps its commanded closure, as the planned segments do
+            # 'recorded': the engine's own recorded finger angles (its carry hand command, as sensed)
             _n = len(_rows)
             _sec = float(a.pre_raise_s) if a.pre_raise_s is not None else (_n - 1) * 0.04
             _m = model(scene_for('S15', 'standard', True, ROOT))
@@ -1311,6 +1356,8 @@ def main(argv=None):
             _pre = ('pre-raise to hold', _sec, np.asarray(_ang, float), np.asarray(_ff, float))
             _inner = segs_for
             def segs_arg(bench, info, _inner=_inner, _pre=_pre):
+                if a.pre_only:
+                    return [_pre]                     # diagnostic: the reversed or forward transition alone, no plan
                 inner = list(_inner(bench, info))
                 return [_pre] + inner if inner else inner      # no pre-step when the gate or the plan stopped the insert
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
@@ -1319,9 +1366,12 @@ def main(argv=None):
             if a.replan else None)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
+    if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':
+        # DEVELOPMENT: forward replay starts from the bench hold (hold run), not from the recorded row
+        q_hold = np.array(hold_frames(model(scene_for('S15', 'standard', True, ROOT)), a.hold_run)[0], float)
     if a.pre_raise_hold is not None and a.stand == 'none':
         ap.error('--pre-raise-hold needs a stand (--stand gate)')
-    if a.pre_raise_hold is not None:
+    if a.pre_raise_hold is not None and a.pre_raise_direction == 'reverse':
         # DEVELOPMENT: the bench starts at the dock joints (waist, right arm, right hand; left arm at the hold), the planner
         # planned from the recorded hold (PLAN_HOLD) and the reversed transition joins them
         if START_JOINTS is None:
