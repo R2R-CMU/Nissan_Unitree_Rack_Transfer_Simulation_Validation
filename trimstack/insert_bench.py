@@ -73,7 +73,10 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 # DEVELOPMENT (NOTES 39ae, --milestone only): the closed datum is the MEASURED hold posture, so the finger PD error there is
 # zero and the fingers would carry no grip force. The policy commanded the library closure and stalled on the part; the bench
 # adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
-GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold')
+GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
+                   'reestimate hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold
+from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
+                         error_vs_truth, within_budget)
 GRIP_RELEASE_RAMP_S = 0.3
 # DEVELOPMENT (NOTES 39ae amendment 3, default off, --milestone-slow-raise): the raise trim lasts 3.3 s instead of 1.65 s.
 # The index pad reaches its friction limit later and the in-hand creep is about half at matched hand angles.
@@ -1205,8 +1208,10 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, pad_log=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
                 stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
-                grip_off=None, comp_stages=None):
+                grip_off=None, comp_stages=None, reest_fn=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
+    reest_fn(bench, pending) -> pending: DEVELOPMENT (NOTES 39ae amend. 8, --milestone-reestimate). After the align-at-mouth stage a
+    still hold ('reestimate hold') is queued; when it ends, reest_fn gets the remaining segments and returns the list to run.
     grip_off: DEVELOPMENT (--milestone) finger command offset (7, library closure minus measured hold); comp_stages: base-comp
     stage tuple (default BASE_COMP_STAGES).
 
@@ -1266,6 +1271,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             bench.base_comp.capture(float(bench.d.time), bench.stand.imu.copy(), _odo_xy(bench.stand))
     pending = list(segments)
     replans = 0
+    reest_armed = False      # DEVELOPMENT (NOTES 39ae amend. 8): the re-estimate hold is queued once, after align at mouth
     last_a = last_f = None
     rel_start, pre_push, settle_hand_ticks = None, None, None
     stop_rep = []
@@ -1422,6 +1428,14 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             pending = rest_fn(bench)
             bench.plan_base = None      # DEVELOPMENT (39ae amend. 7): a replanned rest is not made at the gate base; no world_plan_mm after it
             replans += 1
+        if name == 'align at mouth' and reest_fn is not None and not reest_armed:
+            # DEVELOPMENT (NOTES 39ae amend. 8): hold still at the align command, then the re-estimate runs at the hold end
+            reest_armed = True
+            bench.reest_prev_cmd = np.asarray(angles[-1], float)     # the hold command, for the continuity record
+            pending.insert(0, ('reestimate hold', REESTIMATE_HOLD_S, np.repeat(np.asarray([angles[-1]], float), 2, 0),
+                               np.repeat(np.asarray([ff[-1]], float), 2, 0)))
+        if name == 'reestimate hold' and reest_fn is not None:
+            pending = reest_fn(bench, pending)
     if last_a is None:
         # no segment was planned (e.g. the level gate timed out, or a sonic_only stand): hold the settle posture and
         # feedforward (the stand's own hold when it has one). Without this the free settle target is None -> NaN ctrl
@@ -1444,6 +1458,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
+    if reest_fn is not None:
+        res['reestimate'] = getattr(bench, 'reest_record', None)     # DEVELOPMENT (NOTES 39ae amend. 8); None if align never ran
     if log_rack:
         res['rack_log'] = bench.rack_log
     if stand_info is not None:
@@ -1707,6 +1723,79 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
     return rest
 
 
+def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232):
+    """DEVELOPMENT (NOTES 39ae amend. 8, --milestone-reestimate; evaluation fields are labelled). The hook after the
+    'reestimate hold' stage. Policy inputs only: the wrist_cam depth frame at the encoder state, the encoders, the library
+    prior (inverse of the candidate's T_part_hand), the public CAD path (inside estimate_from_sample), the run's calibration,
+    and the gate's plan base (ctx['plan_base_used']). The simulator's part pose is read ONLY into the evaluation record
+    (error_vs_truth) after the estimate is fixed; it never reaches the estimator or the planner.
+    Refusal (estimator or planner): the remaining segments run as planned, and the record says so."""
+    from . import transfer_place as _tplace
+    hold_dir = Path(hold_dir)
+    vroot = hold_dir / 'wrist_root'
+    rng = np.random.default_rng([int(seed), 808])     # sensor noise stream, fixed per seed (not a truth input)
+    # built eagerly so that a missing wrist root, calibration or renderer fails before any simulation
+    sensor = WristSensor(vroot)
+    calibration = calibration_for(vroot, hold_dir / 'inhand_calibration.json')
+
+    def reest(bench, pending):
+        rec = dict(hold_s=REESTIMATE_HOLD_S, t_s=round(float(bench.d.time), 4), truth_evaluation_only=None)
+        bench.reest_record = rec
+        if ctx.get('plan_base_used') is None:
+            rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
+            return pending
+        try:
+            sample, frame_s = sensor.sample(bench.d, rng)
+            prior = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
+            est = estimate_from_sample(sample, vroot, prior, calibration)
+        except Exception as exc:      # a sensor or estimator error is an estimator result, not a crash of the run
+            rec.update(ok=False, reason='sensor/estimator error: ' + str(exc)[:200],
+                       action='refused: remaining segments run as planned')
+            return pending
+        T = est.get('T_wrist_part')
+        rec.update(frame_s=round(float(frame_s), 6), ok=bool(est.get('ok')), reason=est.get('reason'),
+                   inliers=est.get('inliers'), inlier_fraction=est.get('inlier_fraction'), residual_mm=est.get('residual_mm'),
+                   sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), points=est.get('points'))
+        # EVALUATION ONLY: the simulator's wrist-to-part pose at this instant, read after the estimate is fixed
+        if T is not None:
+            err = error_vs_truth(T, bench.in_hand())
+            rec.update(truth_evaluation_only=err, within_budget=within_budget(err),
+                       budget=dict(mm=BUDGET_MM, deg=BUDGET_DEG))
+        if not est.get('ok') or T is None:
+            rec['action'] = 'estimator refused: remaining segments run as planned'
+            return pending
+        z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
+        P2 = InsertPlanner(root, dest, np.asarray(ctx['plan_base_used'], float), torso_align=np.array([-0.2, 0., 0.]),
+                           torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+        P2.arm.ik_restart = _tplace.IK_RESTART
+        # policy-side state only: encoders, and the gate's plan base in place of the simulator's floating-base pose
+        q_now = np.array(bench.d.qpos[:50], float)
+        q_now[:7] = np.asarray(ctx['plan_base_used'], float)
+        try:
+            segs = P2.plan(q_now, np.asarray(T, float), cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
+                           **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
+        except (Unreachable, ValueError) as exc:
+            rec['action'] = 'replan refused: remaining segments run as planned'
+            rec['replan_reason'] = str(exc)[:200]
+            return pending
+        # amendment 8: the planned raise trim is dropped; the new align, insert, set-down, release and retract run
+        segs = [s for s in segs if s[0] != 'raise trim']
+        if not segs or segs[0][0] != 'align at mouth':
+            rec['action'] = 'replan refused: no align stage in the new plan; remaining segments run as planned'
+            return pending
+        prev = np.asarray(getattr(bench, 'reest_prev_cmd'), float)
+        first = np.asarray(segs[0][2], float)[0]
+        arm = slice(29, 36)     # right arm, motor order (Bench.order)
+        measured = np.asarray(bench.d.qpos[7:50][bench.order], float)
+        rec.update(action='replanned from the estimate', stages=[s[0] for s in segs],
+                   continuity=dict(first_cmd_minus_hold_cmd_max_rad=round(float(np.max(np.abs(first - prev))), 5),
+                                   first_cmd_minus_hold_cmd_arm_max_rad=round(float(np.max(np.abs(first[arm] - prev[arm]))), 5),
+                                   hold_end_measured_minus_hold_cmd_arm_max_rad=round(float(np.max(np.abs(measured[arm] - prev[arm]))), 5)))
+        return list(segs)
+
+    return reest
+
+
 def diag_guard(res):
     """DEVELOPMENT (NOTES 39ae amend. 6): with --diag-rigid-base the result carries no placement score or gate pass. Score keys
     (DIAG_SCORE_KEYS) and gate pass_rule are moved under diag_placement_measures and set to None, at the top level, inside
@@ -1887,6 +1976,9 @@ def main(argv=None):
     ap.add_argument('--diag-rigid-base', action='store_true',
                     help='DIAGNOSTIC INSTRUMENT; NOT A RESULT; NOT POLICY (NOTES 39ae amend. 6): pelvis weld to the plan base '
                          'after the gate; needs --milestone and --stand gate; placement score and gate pass fields are withheld')
+    ap.add_argument('--milestone-reestimate', action='store_true',
+                    help='DEVELOPMENT (NOTES 39ae amend. 8): after align at mouth, hold still, take one policy-side wrist_cam estimate '
+                         '(sensor data only) and replan the rest from it; needs --milestone, --mode insert and --stand gate')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.milestone_slow_raise:
@@ -1901,6 +1993,13 @@ def main(argv=None):
         ap.error('--milestone-tilt needs --milestone and --stand gate')
     if a.static_holds and (not a.milestone or a.stand != 'gate'):
         ap.error('--static-holds needs --milestone and --stand gate')
+    if a.milestone_reestimate:
+        if not a.milestone or a.mode != 'insert' or a.stand != 'gate':
+            ap.error('--milestone-reestimate needs --milestone, --mode insert and --stand gate')
+        if (a.replan or a.pre_only or a.start_state is not None or a.pre_raise_hold is not None or a.diag_rigid_base
+                or a.static_holds or a.correct or a.waist_search or a.dock_start is not None):
+            ap.error('--milestone-reestimate is not combined with --replan, --pre-only, --start-state, --pre-raise-hold, '
+                     '--diag-rigid-base, --static-holds, --correct, --waist-search or --dock-start')
     if a.static_holds and a.replan:
         ap.error('--static-holds is not combined with --replan (the replan runs after every raise trim segment)')
     if a.milestone and a.pre_raise_hold is not None:
@@ -2066,6 +2165,7 @@ def main(argv=None):
             exec_plan.update(rep=dict(out[2]), planner=out[0])
             return out[1]
 
+        reest_ctx = {}     # DEVELOPMENT (NOTES 39ae amend. 8): the gate's plan base, read by the re-estimate hook after the plan
         def segs_for(bench, info):
             info['t_insert_start'] = float(bench.d.time)
             if a.stand == 'sonic_only':
@@ -2078,6 +2178,7 @@ def main(argv=None):
                     # planned after the gate's measured base and the settle (same skill, no restart)
                     segs_ok = plan_with(np.asarray(info['measured_base'], float))
                     info['plan_base_used'] = [float(v) for v in info['measured_base']]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
+                    reest_ctx['plan_base_used'] = np.asarray(info['plan_base_used'], float)   # DEVELOPMENT (39ae amend. 8)
                     raise_path_record(bench, segs_ok)           # DEVELOPMENT (39ae amend. 4): planned net and path rotation, evaluation only
                     if a.static_holds:
                         segs_ok = static_hold_split(bench, segs_ok)   # DEVELOPMENT (39ae amend. 4): still holds along the raise
@@ -2133,6 +2234,12 @@ def main(argv=None):
                                                   a.open_order, a.lean,
                                                   a.release, plan_base=plan_base)
             if a.replan else None)
+    reest_fn = None
+    if a.milestone_reestimate:
+        # DEVELOPMENT (NOTES 39ae amend. 8): the hold run's wrist root and calibration are read, never written
+        reest_fn = make_reestimate(root, cand, a.dest, q_hold, Path(a.hold_run) if a.hold_run else HOLD_RUN,
+                                   a.seed if a.seed is not None else hold_seed(Path(a.hold_run) if a.hold_run else HOLD_RUN),
+                                   reest_ctx, zc=a.zc)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':
@@ -2153,7 +2260,7 @@ def main(argv=None):
         q_hold[7:50] = np.where(keep, START_JOINTS, q_hold[7:50])
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
-                      comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None),
+                      comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, pad_log=a.pad_log, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
