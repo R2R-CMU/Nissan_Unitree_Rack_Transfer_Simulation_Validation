@@ -290,3 +290,26 @@ The store-level check is repeated at launch and its output is recorded before th
 **Launch gate readings (this session).** 1-minute load 31.76, 33.13 and 31.39, against the limit under 28. Available memory 35 and 37 GB (`free -g`). The gate fails on load. Nothing was launched.
 
 **Status.** No store created. No run started. No results JSON. Not pushed. Blocked on the path (no stance control for part3 extraction) and, separately, on load.
+
+### Amendment A5: engine path for the A4 trials, build attempt and blocker (written 2026-12-21 14:56 EST; development; no run; no code; gate pending)
+
+**Result.** The path is not built. The blocker is recorded here with the measured gap. Nothing is committed except this note.
+
+**Capability map on dev/insert-reach (HEAD acf15fe7).**
+- Rack frame from tags: `start_tag.py` exists (start-check AprilTag path, opt-in).
+- Step to an offset stance: `navigation.DestApproach` / `Approach` take the goal from `observe_qpos(root, slot)` only. No (dx, dy, yaw) goal input exists. Adding one is a change to the navigation code, not a re-use, and is untested in sim.
+- Crouch: `crouch.crouch_path` exists (dest-dock, opt-in).
+- Arm primitives used by the planner (`M._Arm`, `M.dock_qpos`, `M.Unreachable`): present in `motion.py`.
+- Planner import: `p3_stance_search.py` imports `trimstack.shelf_regrasp` (PartClearance, PART_CLEAR_M, RACK_REST_M, _box_sdf). That module is absent here, so the planner cannot run in this tree.
+- Pulled-part pose estimate: `vision_pulled.py` exists only on dev/p3-stance. It imports only `vision._cad, _inputs, _project, intrinsics`, which exist here. Its prior is the release wrist pose, which A4's skipped strokes never produce.
+- Stroke and regrasp stack (`shelf_regrasp.py`, 1363 lines, and `--shelf-regrasp`): absent here. The only extraction path is on extract-p23 and p3-stance.
+
+**Measured gap.** `git merge-base HEAD dev/p3-stance` = 9dd7ebfa. dev/p3-stance has 47 commits not in HEAD. `git diff --stat HEAD dev/p3-stance -- trimstack` = 50 files, +2104 / -8862.
+
+**Plan file.** The A3 summary holds stances, variants and margins only (no waist, crouch or joint values). An export would need the planner to run, which needs the shelf_regrasp import above. The 3 A4 rows are therefore not exported.
+
+**Launch gate.** Read at 2026-12-21 session: 1-minute load 31.47, 35.20 (limit under 28). Available memory 38 and 34 GB. Zero trimstack.engine, insert_bench, run_pinned or dock_ramp_early processes. The load gate fails. No store was created and no run started.
+
+**Baseline (HEAD, trimstack tests only).** 175 tests, 1 failure (test_insert_plan.PartFamilies.test_part1_pieces_unchanged, a pre-existing SHA mismatch), 8 skipped. The validation/december tests were not run.
+
+**Route to unblock (not done).** Bring in `vision_pulled.py` unmodified from dev/p3-stance, with its source commit recorded. Add a goal offset to the navigation approach and a planner export on the pinned tree. Then the A4 stances can be exported and run under a new amendment.
