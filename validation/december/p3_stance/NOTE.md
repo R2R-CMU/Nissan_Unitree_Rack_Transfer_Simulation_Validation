@@ -213,3 +213,10 @@ Code: p3_stance_search.py (InsideIndex, signed_min_fast; _tail uses signed_min_f
 - **E4 (the 58 completed stances, rerun with the A3 code; candidate wc37-2415 at 0.25 m only, as in the A2 rerun):** 638 of 638 tails identical on (ok, failure string), keyed by stance, candidate, d1, variant and solution. Reference: the A2 rerun output in the store. As noted in A3(b), this set never reaches clearance (447 approach, 191 withdraw), so it does not test the inside test; E1, E2 and E3 do.
 - **Gate:** E1, E2, E3 and E4 all pass. The remaining 121 stances may run under section (e).
 - **Final code (after the re-review):** the review asked for a widened band on v, `e + 8 eps |qv| |d| / |a|`, because the matmul rounding of v grows as 1/|a|. Added; the pairs that now reach the fallback are those with small |a| and v near 0. Re-run on the final code: E1 and E2 (10,000 points): 0 inside disagreements, 0 sign disagreements, 0 magnitude disagreements above 1e-9 m. E3: 11 of 11 tails identical to HEAD. E4: 638 of 638 identical. Unit tests: 22 pass.
+
+### Amendment A3 run: remaining 121 stances (development; planner only; gate pending)
+
+- Run on 2 lanes (shards 0 and 1 of the remaining list), cone family, candidate wc37-2415 at 0.25 m only. Both lanes finished; no stance over the 5-minute stall rule (longest stance 86 s). Sum of stance times 712 s across the two lanes.
+- All 179 stances are now done: 638 tails from the first 58 plus 1,251 from the remaining 121, 1,889 tails in all.
+- Tails by stage: approach 1,541; withdraw 274; clearance 66; ok 8.
+- **Planner-ok rows: 8 of 179** (all with the straight 2 cm variant, first grasp solution). Their stances and margins are in p3_family_2415_a3_summary.json. Every ok row sits at the registered thresholds: part to resting rack -2.98 to -3.00 mm (graze tolerance -3 mm); hand to part at least 4.9 mm; robot to part at least 11 mm. Stances: (0,0,-30), (0,0,0), (0,0,30), (0.05,0,30), (0.05,0.05,15), (0,0,15), (0.05,0,15), (0.05,0.05,30). No bench trial; planner only.
