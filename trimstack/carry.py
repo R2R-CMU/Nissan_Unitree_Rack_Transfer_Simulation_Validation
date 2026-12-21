@@ -277,6 +277,17 @@ class TransferMission(NavMission):
         return self._event('Destination dock ready')
 
 
+def place_begin_window_refusal(dest, heading):
+    """TRIM_DEST_RAMP_EARLY: policy-side window recheck at place-begin. Returns None when placement may proceed, else the refusal
+    text. Inputs are the destination approach's own estimates (range, lateral, gate yaw) and the policy heading: no truth.
+    Flag off, or no window: None (no check)."""
+    if not _nav.RAMP_EARLY or getattr(dest, 'window', None) is None:
+        return None
+    if bool(dest._window_ok(float(heading))):
+        return None
+    return 'window lost before placement (TRIM_DEST_RAMP_EARLY recheck)'
+
+
 def _ramp_flags_check():
     """TRIM_DEST_RAMP_IN_HOLD refuses to start when it cannot act (a silent no-op would hide a failed experiment)."""
     if not (TRANSFER_PLACE and tplace.LEFT_HOLD and pbg.REESTIMATE):
@@ -463,6 +474,8 @@ class Carry:
         self._hook_stand = False            # the placement stand was started at dock-ready by the ramp path
         if RAMP_IN_HOLD:
             _ramp_flags_check()
+        if _nav.RAMP_EARLY and not RAMP_IN_HOLD:
+            raise ValueError('TRIM_DEST_RAMP_EARLY needs TRIM_DEST_RAMP_IN_HOLD=1 (the early ramp is the in-hold ramp moved earlier)')
         _window_band_flags_check()
         self.order = dict(order or {})      # work order from the engine: part id and destination (placement stage)
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
@@ -974,6 +987,16 @@ class Carry:
                                        win_now=bool(dest._window_ok(float(heading))) if getattr(dest, 'window', None) is not None else None), _fh)
                 except OSError:
                     pass          # logging only: a failed write changes no command
+            if _nav.RAMP_EARLY and getattr(dest, 'window', None) is not None:
+                # TRIM_DEST_RAMP_EARLY safety: the window is rechecked at place-begin, logged, and a lost window refuses the
+                # placement (the early ramp runs before the walk, so the brake and window check are the only checks on the pose).
+                _why_pb = place_begin_window_refusal(dest, heading)
+                # The recheck uses the destination's dock-ready estimates (frozen once the approach is ready) and the policy heading;
+                # it is not a fresh re-measurement of the pose.
+                self.events.append([round(obs.t - self.t_hold, 3),
+                                    'place-begin window recheck (dock-ready estimates): ' + ('lost' if _why_pb else 'ok')])
+                if _why_pb is not None:
+                    return reject(_why_pb)
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
                                            self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
         except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold

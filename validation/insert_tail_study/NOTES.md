@@ -2959,3 +2959,51 @@ Labels: development; probes; gate pending; not held-out. No pass claimed.
 - What is NOT established: the plan's executability, the set-down load, the release disturbance, the wrist tracking and the in-slot result. Those measurements are not available from this run.
 - Next (not run): diagnose the gate pitch (the stand's arm-load pitch versus the level band) before any gate change; a settled-base plan needs a base that the gate accepts. Any change to the gate threshold is a gate decision and needs the owner's call.
 - Labels: development; diagnostic; gate pending; bench, not a full mission; no pass claimed.
+
+**39ae amendment 1: the failed gate was the pitch band only; plan from the measured lean (flag --milestone-tilt, default off; written before the rerun).**
+- (a) Reading of the failed run (milestone-9312). The gate has no rate test. Its conditions are the planner's pitch band (-3 to +1 deg), |roll| <= 2 deg, and a 0.5 deg attitude range over 1 s (transfer_place.LevelGate). In the run, pitch sat between -3.2 and -4.2 deg and roll between 0.3 and 0.46 deg from 6 s to 15 s, so the attitude was steady and only the band failed. The base x moved about 1 mm over the last 9 s. The gyro-integrated yaw drifted from about 2 to 3 deg (not a gate input). So: the rates were quiet, and the failure was the pitch band alone.
+- (b) Rule (flag --milestone-tilt, requires --milestone and --stand gate; default off). The stand gate uses the existing tilt rule (transfer_place.TILT_GATE mechanism, set per run): settled attitude (unchanged 0.5 deg over 1 s), |pitch| <= TILT_MAX_DEG = 8 deg, |roll| <= 2 deg. The "settled" requirement is unchanged. No rate test is added; the gate still has no leg or base velocity test (stated gap). The measured base already carries the IMU roll and pitch (measured_base_estimate: ZYX heading, pitch, roll; height from the foot calibration), so the plan is made in the tilted base frame. Inputs are IMU attitude and encoders only; no base truth is read.
+- Planner probe before the rerun (planner-only, no simulation): the milestone plan at the tilted base x -0.470, y 0.082, pitch -3.8, roll 0.4 deg, yaw 0 and the dock height (approximate: the real yaw and height come from the gate) gives 7 segments and no failure. The probe at pitch 0 also gives 7 segments.
+- Tests: test_milestone_bench.TiltGateRule (a static lean of -3.7 deg is ready; the same lean is refused by the band rule; -9 deg, roll 3 deg and an unsettled 2 deg swing are not ready; the measured base carries the pitch).
+- Pre-stated pass conditions for the rerun: none claimed. The run is a diagnostic. The diagnosis, if it fails, names the segment and compares plan with execution from the logs before any change.
+- Fidelity limits as in the 39ae plan, plus: the planner probe used zero yaw and the dock height, not the gate values.
+
+## 39al. TRIM_DEST_RAMP_EARLY: ramp before the dock (flag, tests, pre-registered paired eval on dev seeds 9601-9620) (development; diagnostic; gate pending; not held-out; no pass claimed)
+
+**Change (default off).** TRIM_DEST_RAMP_EARLY=1 (needs TRIM_DEST_RAMP_IN_HOLD=1) runs the left-arm ramp at approach start with the robot standing (zero twist, t >= 0.5 s), before the walk. Only after the ramp reports done does the walk start. Overrun (ramp not done by ramp_t_end + 0.5 s) ends the approach and does not walk on (walking during the ramp lost the rack, NOTES 19). The window check and the brake are unchanged; the in-hold ramp latch (ramp_window_met) stays unset, so the window is checked at settle as before. Place-begin rechecks the window (policy estimates only), logs 'place-begin window recheck: ok|lost' and refuses if lost. Ramp-at-standstill is the fallback named in the task; the walk-while-ramping variant is not used.
+
+**Tests.** trimstack/test_ramp_early.py (6 approach-wait tests, 4 place-begin recheck tests). Run with unittest: 31 tests OK (1 skipped) together with test_ramp_in_hold and test_place_begin_log. Reviewer (Opus) review: see the result line appended under this section.
+
+**Sign test.** Dropped from this plan: the planted dy/ey sign test is run by agent ad81b6c01bbfacbda (coordinator's instruction). Its result is to be cited when it lands; this section does not claim it.
+
+**Pre-registration (written before any run of this flag).**
+- Seeds: 9601-9620 (20 pairs). Not in NOTES before this section; no held-out seeds (no 611, no 641-645).
+- Control arm: the batch-of-record recipe, the TRIM_DEST_LAT_HOLD_WINDOW (lh-on) arm of the 39ag batch: TRIM_TRANSFER_PLACE=1 TRIM_PLACE_LEFT_HOLD=1 TRIM_DEST_RAMP_IN_HOLD=1 TRIM_STAND_HEADING_HOLD=1 TRIM_PLACE_REESTIMATE=1 TRIM_DEST_FIT_IMU_YAW=1 TRIM_ARM_VEL_REF=1 TRIM_PLACE_MEASURED_FINGERS=1 TRIM_TICK_LOG=1 TRIM_DEST_LAT_HOLD_WINDOW=1, TRIM_REVISION=72614977, the engine command as in the batch driver (--slot S15 --stock --solver stick --transfer D01 --inhand-dock, same --inhand-calibration file, same TRIM_CARRY_* and TRIM_TRUTH_PHASES settings).
+- Treatment arm: control plus TRIM_DEST_RAMP_EARLY=1. Nothing else changes.
+- Code: frozen at the commit that carries this section's code change (no edits during the runs).
+- Primary: dock-ready (phase_truth dock_ready label), exact McNemar on discordant pairs, with an exact binomial CI for the discordant split.
+- Secondary: time to dock (first dock-ready tick, from the run's phase truth), truth lateral during the ramp and at brake (evaluation only), count of place-begin records written, count of place-begin window refusals, and the place outcome (report, including refusals by the planner at the nominal hold).
+- Gate: none of this claims a pass. A null result is reported as a null result.
+- Lanes: at most 2, launched after two consecutive free -g readings with >= 20 GB available. Fresh store via mktemp -d /home/r2r/nissan-dev-XXXXXXXX. No pre-created run folders.
+- Calibration provenance caveat: the --inhand-calibration file is the one the batch of record used (under the heldout_v2 calibration store, draw85840). It is reused unchanged so the pairs match the batch; its provenance is to be confirmed by the coordinator before any claim.
+
+**Reviewer (Opus) result.** First pass: no correctness bugs; findings addressed: timeout extension only with a hook; latch forced False under TRIM_DEST_RAMP_EARLY; the early ramp sets ramp_end_logged so no false brake-time ramp end; place-begin recheck event labelled as dock-ready estimates (not a fresh pose re-measurement); hand-off tests added; overrun now ends the approach (was walk-on). Re-review of the fixes: no findings; flag-off logic equals HEAD. Tests: 33 OK, 1 skipped. Pre-existing, not changed: duplicated TRIM_PLACE_BEGIN_LOG block in carry.py (second write overwrites the first; a _ramp_latched exception is not caught there).
+
+## 39al. Planted-offset sign test: approach goal shifted in y, visual and truth lateral at dock (single seed; development; probe; gate pending; not held-out)
+
+Written 2026-12-21 17:xx UTC (real clock). Probe, not an evaluation: one seed (9311, a development seed used in 39ak), one run per arm, no placement flags (the none recipe that docked in 39ak), tick log on. Arms: goal shifted by +0.027 m (run sg-p03-s9311, INSERT_Y 0.0995 via TRIM_INSERT_Y) and by -0.030 m (run sg-m03-s9311, INSERT_Y 0.0425). Reference: the none-recipe runs of 39ak (pc-none-s9311 and pc-none-s9314, INSERT_Y 0.0725).
+
+**Results.**
+- sg-p03-s9311: docked with part, dock-ready at 51.7 s (run clock). Visual y at dock 0.1269; tick-truth y at dock 0.1273 (agreement 0.4 mm). Goal 0.0995, so the robot stopped 2.7 cm above the goal (visual and truth agree).
+- sg-m03-s9311: window not reached after retries (no dock-ready). Visual y at the last row 0.1106, goal 0.0425, so the robot ended 6.8 cm above the goal. The approach failed; this is one run, not a rate.
+- pc-none-s9311 (goal 0.0725): dock-ready at 52.6 s; visual y 0.0764; tick-truth y 0.0769 (agreement 0.5 mm).
+- pc-none-s9314 (goal 0.0725): dock-ready at 52.0 s; visual y 0.0818; tick-truth y 0.0824 (agreement 0.6 mm).
+
+**Reading.**
+1. Sign of the servo: ey = goal - y. Moving the goal up (sg-p03) moves the robot's tick-truth y up, and the default-goal runs sit lower. So the visual lateral and the tick-truth lateral have the same sign and nearly the same value at dock (three of three dock states agree within 0.6 mm). The visual estimate is in the tick-truth frame.
+2. Planner frame not resolved. The phase-truth y recorded at dock-ready (truth_t, rack-body frame, the frame the band_check base offsets are compared against) is 0.0971, 0.0984 and 0.0969 for the three dock states, whatever the visual y was (0.127, 0.076, 0.082). So phase-truth y does not track the approach result, and its offset from tick-truth y changes between runs (+0.030, -0.022, -0.015 m). The planner's base-y frame cannot be tied to the visual ey from these logs. The dy = -ey map is therefore NOT established: the sign holds in the tick-truth frame, and the magnitude relation to the planner frame is open.
+3. Start visual y differs between runs of the same seed (0.199 in sg-p03, -0.010 in pc-none-s9311), so the approach starting lateral is not comparable across goal shifts.
+
+**Consequence.** No window width is set from the planner grid. The sign and frame question must be closed first, with a probe that records the planner base y and the tick-truth y in the same frame at one stop (for example by reading the base estimate the placement planner uses at dock-ready, with the tick truth beside it). The per-seed truth window remains withdrawn (39aj C5).
+
+Labels: development; probe; gate pending; not held-out. No pass claimed.
