@@ -2889,3 +2889,64 @@ Labels: development; gate pending; no pass claimed.
 **Pre-existing test.** test_supported_release.test_tail_refusal_matches_staged_value fails on HEAD and earlier commits (39ad results 2).
 
 Labels: development; diagnostic; gate pending; no pass claimed.
+
+## 39ae. Bench run of the milestone plan from the 9312 hold: insert, set-down, swept release, reversed retract (plan written before the run; development; diagnostic; gate pending; bench, not a full mission)
+
+**Question.** Does the 49f02773 milestone plan (7 segments, planner-only) execute on the bench from the recorded seed 9312 hold, and where does it diverge from the plan? The first bench run of this plan. Earlier bench runs sagged about 30 mm in x and pitched about -2.4 deg under arm load (39ad result 3 and 39w-2), so nothing descended; this run is the first with the base settled and compensated.
+
+**Inputs (planner and policy).** The in-hand transform is the recorded hold truth of the combined-r3-s9312 run (grasp 83-66784 c80), used as the in-hand estimate with zero error. This is the diagnostic already established in 39s and 39ad; it is labelled here as a diagnostic input and is not a policy estimate. The measured finger closure of that hold is the closed datum (closed_from_hold). No other truth reaches the planner.
+
+**Wiring (bench, insert_bench.py; flag --milestone, default off).**
+1. plan_variant(milestone=True) makes the ReversedRetract test call exactly: plan(q_hold, T, cand, hold_fingers = measured hold fingers, closed_from_hold=True, **dict(PLACE_SETTINGS, squeeze=0.0)), with the D01 insert height (PLACE_ZC_PART1_D01) and the IK restart. The five release flags must be in the environment (TRIM_PLACE_SUPPORTED_RELEASE, TRIM_RELEASE_SWEPT, TRIM_RELEASE_START_DEPTH, TRIM_SETDOWN_PRELOAD, TRIM_RETRACT_REVERSED); the bench refuses to plan without them. The milestone test (trimstack/test_milestone_bench.py) reproduces the 7-segment plan through this wiring.
+2. Deviation D-a, finger grip command (bench only; planner geometry unchanged). The planner's closed datum is the measured hold posture. With the finger command equal to the sensed posture, the finger PD law gives zero grip force, so the part would drop in the raise. The policy commanded the library closure and stalled on the part at the measured posture (39ac item 1). The bench therefore adds (library closure minus measured hold) to the finger command in the closed stages (squeeze, raise trim, align at mouth, insert, set-down) and ramps that offset to zero over the release (0.3 s). The settle keeps the library closure as its command, so there is no step at the settle-to-raise boundary. This is a labelled deviation from the milestone's squeeze-0 semantics, which as written gives no grip force on the bench.
+3. Settled base (sensor path). The run uses the stand gate (--stand gate with the settled warm stand; SONIC legs). The plan is made after the gate from the gate's measured base (insert_stand, tplace.measured_base_estimate, built from the pelvis IMU and leg odometry). The gate and its odometry contain STAND-INs (insert_stand.make_stand_fn comments), which are not removed here. If the gate does not pass, no plan is made and the record says so.
+4. Base compensation (--base-comp --base-comp-wide) with the compensated stages widened to set-down and retract for the milestone only. Before this change the correction ramped out at set-down and retract, which is where the press and the reversed retract act against the rack. The default behaviour of --base-comp outside --milestone is unchanged.
+5. Executed base at the start: the aim base (dx +6 cm from the dock, the planner base of the milestone test), set by --offset-range-m -0.06. The base sags from there under arm load; the sag is what the gate measures and the compensation corrects.
+
+**Run.** One run, label milestone-9312. Environment: the five release flags; TRIM_BENCH_CONTACT_FORCE=1 (evaluation logging); TRIM_HOLD_RUN = the combined-r3-s9312 hold; TRIM_CANDIDATE_LIB = the part1 library; TRIM_ROOT = the workcell root; TRIM_MODELS = the SONIC weights. Options: --milestone --mode insert --stand gate --warm-json (the newest settled stand) --base-comp --base-comp-wide --offset-range-m -0.06 --log-rack --trace-part --trace-from "raise trim" --free-settle-s 3. Store: a fresh mktemp store. Two-lane limit; memory gate: two free readings of at least 20 GB available before launch.
+
+**Measurements (truth for evaluation only; none fed back).**
+- Part final pose against the D01 slot target: seated depth, lateral and vertical offset, tilt (the existing placement score fields and part trace).
+- Whether the part stays in the slot after the hand retracts and through the end of the run (part trace from raise trim, free settle 3 s).
+- Hand-rack and part-rack contacts and forces over time (rack_log; hand_rack_force and part_rack_force per tick, new evaluation-only record).
+- Shelf contact force against part weight at the set-down (part_rack_force normal against m g, from the set-down stage).
+- Release disturbance: part motion during the opening and the first retract samples (part trace).
+- Executed versus planned wrist: arm-only error at the plan base and world error including the base sag, at each stage end (wrist_end record, new, evaluation only), and base truth every 0.1 s (base_truth).
+
+**Fidelity limits, stated before the run.** (a) The bench base is a soft fixture: it sags under arm load, and the gate's estimate is built with STAND-INs. (b) The in-hand pose is the recorded hold truth (diagnostic). (c) The finger grip command is deviation D-a, not the policy's own command sequence. (d) One seed, one hold.
+
+**Pass criteria.** None claimed. The run is a diagnostic. If it fails, the diagnosis names the first segment that diverges from the plan (plan-tracking error, grip, contact, base) from the logs before any change is made.
+
+**Labels.** development; diagnostic; gate pending; bench, not a full mission. Sign-feasible margin not met (part-rack -2.6 mm, hand-rack -5.2 mm slack, 39aa): the flag named in 39w C (TRIM_BENCH_SIGN_ONLY) does not exist in the code, so nothing is gated by it; the run is labelled "sign-feasible, margin not met" in its text and makes no claim.
+
+## 39ak. Probe P2 (flag groups removed on seeds 9311 and 9314) and probe P1 (heading-offset walk); correction of 39aj C4 (development; probes; gate pending; not held-out)
+
+**Correction to 39aj C4 (withdrawn).** The lateral-floor base arm and the batch are identical through the walk and the brake: for seed 9311 the visual ey at brake is -0.132 in both, and truth y at brake is 0.205 m in all runs (P2, below). The walk is NOT recipe-dependent. The recipe difference acts after the brake.
+
+**P2 design.** Batch recipe (the 9 flags of the batch driver, plus TRIM_TICK_LOG=1), seeds 9311 and 9314, one group removed per arm: rmARM (TRIM_ARM_VEL_REF), rmLEFT (TRIM_PLACE_LEFT_HOLD and the ramp it requires), rmRAMP (TRIM_DEST_RAMP_IN_HOLD only), rmXFER (TRIM_TRANSFER_PLACE, TRIM_PLACE_REESTIMATE, TRIM_PLACE_MEASURED_FINGERS and the ramp they require), and none (no placement flags). Same calibration file and same engine command as the batch. Run ids pc-<arm>-s<seed> and pd-<arm>-s<seed> (the pc set had to be rerun: the first set failed at the library copy, and the pc rmLEFT and rmXFER arms failed because the ramp requires the left hold; the pd set removes the ramp with its group). Store: a fresh directory; library copied from the batch store. Two lanes at most.
+
+**P2 result (dock-ready = window passed; carry reached dock-ready).**
+- Full batch recipe (lh-off, from the batch of record): 9311 no (ramp, two retries), 9314 no (same). Dock-ready 0 of 2.
+- rmARM: 9311 no, 9314 no (ramp present). So TRIM_ARM_VEL_REF is not the cause.
+- rmRAMP (ramp removed, all other placement flags kept): 9311 yes, 9314 yes. Dock-ready 2 of 2, no retry; placement then rejected (in-hand estimate ambiguous), downstream of docking.
+- rmLEFT (left hold and ramp removed): 9311 yes, 9314 yes; placement rejected downstream.
+- rmXFER (transfer-place group and ramp removed): 9311 docked with part, 9314 docked with part.
+- none (no placement flags): 9311 docked with part, 9314 docked with part.
+Reading: TRIM_DEST_RAMP_IN_HOLD is sufficient to remove the dock failure on both seeds. A ramp-free approach docks 4 of 4 arms-with-no-ramp on these seeds (rmRAMP, rmLEFT, rmXFER, none; n = 2 seeds each, so this is a probe, not a rate).
+
+**Truth mechanism (tick truth, truth for evaluation only; seed 9311, t on the run clock).** Truth y: 0.205 at brake (48.7 s) in all three runs. The brake settle moves the base to about 0.074 by 50.2 s in all three runs (the stop transient moves the base by about -0.13 m, and the visual estimate follows it). Ramp run (lh-off): truth y 0.074, 0.078, 0.084, 0.129 at 50.2, 50.7, 51.2, 52.0 s, so the base drifts about +5 cm after the ramp. No-ramp runs (rmRAMP, none): truth y 0.074 to 0.076 flat through 52 s. The window check runs after the ramp, sees ey -0.056 at 52 s, and fails. Reading: the post-brake left-arm ramp moves the base laterally by about 5 cm (truth), which is the centre-of-mass hypothesis in the coordinator's note D. The ramp's own motion (48.7 to 50.2 s) moves the base little; the drift appears after the ramp ends.
+
+**Consequence for 39ag.** The main cause of the batch's 0 of 40 is the ramp-in-hold sequencing (the window is checked after a ramp that moves the base), not the walk and not the approach geometry. The brake-time ey values used in 39ag are transient samples during the stop (truth y goes from 0.205 to 0.075 during the settle). The window-width and per-seed truth issues stay as in 39aj.
+
+**P1 design and harness.** New condition in trimstack/loco_study.py: hwalk:<theta_deg>:<vx>:<walk_s> (turn to heading offset theta, hold it by a heading servo, walk forward at vx for walk_s). Unloaded, no racks, vx 0.2 m/s, 6 s walk, seeds 9311 and 9314. Path angle is the rack-frame direction of the walk displacement over the walk; lateral per metre is the path's sine component per metre travelled.
+
+**P1 result (not reliable).**
+- Seed 9311: theta 0: path -2.25 deg, lateral -0.039 m/m. theta 5: path -2.5 deg (heading held 6.2 deg), lateral -0.044 m/m. theta 10: path 7.3 deg (heading 10.2), lateral +0.127 m/m.
+- Seed 9314: theta 5: path 1.1 deg (heading 5.9), lateral +0.019 m/m. theta 10: path 1.2 deg (heading 11.0), lateral +0.021 m/m. theta 15: the walk fell or stopped (0.09 m, path -33 deg). theta -10: the heading never reached -10 (range -1.8 to +1.2 deg), so negative offsets did not turn.
+- Reading: the realised path does not follow the held heading reliably. Only one of four positive-offset walks (9311, 10 deg) gave a lateral gain near the expected tan(theta) (0.127 against 0.176). Heading offset is not a realisable closed-loop lateral primitive on these probes. The coordinator's preference for it (decision B) is not supported. The burst (TRIM_DEST_PRE_LAT) stays a fallback, and its sign question is still open.
+
+**Sign map (dy versus visual ey).** Not tested with a planted offset. From logs: band_check applies dy as a base-y offset to DOCK_BASE y = 0.0725 (insert_bench.py line 52), and INSERT_Y = 0.0725. In the batch, visual y and truth y move together (correlation 0.76 over the walk; truth y goes up when the visual ey goes down), so the planner dy = -ey is the consistent map, provided the planner base y is in the truth frame. A planted-offset test is needed before any window is set from the planner grid.
+
+**Pre-registration for the next step (not run).** The next evaluation changes the ramp sequencing only: start the ramp after the window check, or move the check to the ramp end with a second check, and measure truth lateral through the ramp. Seeds 9601-9620 (new, unused), paired with the batch recipe. The no-ramp arms here are probes, not evidence of a dock rate.
+
+Labels: development; probes; gate pending; not held-out. No pass claimed.
