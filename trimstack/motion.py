@@ -206,6 +206,7 @@ class _Arm:
         self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
         self.last_clearance = None
         self.ik_restart = False   # DEVELOPMENT: perturbed restarts on wrist IK failure; set per instance by plan_insert only
+        self.deadline = None      # perf_counter() time after which no further IK restart starts (set by the staged search)
         self.clear_evals = 0
         self.clear_wall = 0.
         self.m = m = _model(root)
@@ -403,6 +404,8 @@ class _Arm:
         rng = np.random.default_rng(IK_RESTART_SEED)
         lo, hi = self.ranges
         for _ in range(IK_RESTARTS):
+            if self.deadline is not None and perf_counter() > self.deadline:
+                raise Unreachable('wrist IK restart budget spent')
             s = np.array(seed, float)
             s[36:43] = np.clip(s[36:43] + rng.normal(0., IK_RESTART_SIGMA, 7), lo + .012, hi - .012)
             q = self._solve_once(s, xyz, R, raise_on_fail=False)

@@ -25,6 +25,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from .motion import Unreachable, _Arm, _layout
 from .reach_pair_order import recorded_pairs
 import os as _os_rpo
+PREFIX_SHARE = .5   # staged search: the waist screen, and each prefix, may spend this fraction of the budget on IK restarts (development)
 REACH_PAIR_ORDER = _os_rpo.environ.get('TRIM_PLACE_REACH_PAIR_ORDER', '0') == '1'   # development, default off
 
 FRONT_OFF_M = .030      # leading end stands this far outside the mouth at align
@@ -1213,6 +1214,9 @@ class InsertPlanner:
         the part). Each prefix and tail is a full strict check. report['staged_search'] records the timings and tries."""
         import time
         t0 = time.time()
+        # the arm's IK restarts stop at the search deadline (and at each prefix's share), so one prefix cannot overrun
+        t0_deadline = time.perf_counter() + float(budget_s)
+        self.arm.deadline = t0_deadline
         # the configured retract nudge stays in the prefix state: _nudge_options tries it first
         t_al0 = None if self.torso_align is None else self.torso_align.copy()
         t_end0 = None if self.torso_end is None else self.torso_end.copy()
@@ -1228,6 +1232,7 @@ class InsertPlanner:
             if over():
                 refuse('planning budget exceeded before the screen (%.1f s)' % (time.time() - t0))
             ts = time.time()
+            self.arm.deadline = min(t0_deadline, time.perf_counter() + float(budget_s) * PREFIX_SHARE)   # the screen's share
             screened, _ta_ref, _te_ref, _al, _en = self._waist_pairs(q_hold, T_wrist_part, candidate, plan_kw, t_al0, t_end0)
             stats['screen_s'] = round(time.time() - ts, 2)
             pairs = [(t_al0, t_end0)] + [(ta, te) for _, ta, te in screened
@@ -1238,14 +1243,20 @@ class InsertPlanner:
                                       % (time.time() - t0, stats['prefixes'], stats['tails']))
                 self.torso_align, self.torso_end = ta, te
                 tp0 = time.time()
+                # each prefix may spend at most its share of the budget on IK restarts; the search deadline still bounds it
+                self.arm.deadline = min(t0_deadline, time.perf_counter() + float(budget_s) * PREFIX_SHARE)
                 try:
                     st = self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, **plan_kw)
                 except Unreachable as exc:
                     stats['prefixes'] += 1; stats['prefix_s'] += time.time() - tp0
                     tries.append(dict(torso_align=None if ta is None else np.round(ta, 4).tolist(),
                                       torso_end=np.round(te, 4).tolist(), stage='prefix', failure=str(exc)[:140]))
+                    if over():   # a restart-budget stop ends the search here, not at the next loop test
+                        refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
+                               % (time.time() - t0, stats['prefixes'], stats['tails']))
                     continue
                 stats['prefixes'] += 1; stats['prefix_s'] += time.time() - tp0
+                self.arm.deadline = t0_deadline
                 opts, normal_rec = self._nudge_options(st)
                 for m, d in opts:
                     if over():
@@ -1262,6 +1273,9 @@ class InsertPlanner:
                                           torso_end=np.round(te, 4).tolist(), nudge_m=m,
                                           nudge_dir=None if d is None else np.round(d, 4).tolist(), stage='tail',
                                           failure=str(exc)[:140]))
+                        if over():
+                            refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
+                                   % (time.time() - t0, stats['prefixes'], stats['tails']))
                         continue
                     stats['tails'] += 1; stats['tail_s'] += time.time() - tt0
                     stats.update(total_s=round(time.time() - t0, 2), prefix_s=round(stats['prefix_s'], 2),
@@ -1280,6 +1294,7 @@ class InsertPlanner:
                               % (stats['prefixes'], stats['tails'], time.time() - t0))
         finally:
             self.torso_align, self.torso_end = t_al0, t_end0
+            self.arm.deadline = None
 
     def plan_waist_search(self, q_hold, T_wrist_part, candidate, max_plans=WAIST_MAX_PLANS, **plan_kw):
         """Development, default off. plan() with the torso sweep (torso_align, torso_end) chosen per base estimate.

@@ -67,5 +67,51 @@ class IkRestartScope(unittest.TestCase):
         self.assertFalse(unset['ok_sha'].startswith('unreachable'), 'probe target should be reachable')
 
 
+@unittest.skipUnless(ROOT, 'needs TRIM_ROOT (model)')
+class RestartBudget(unittest.TestCase):
+    """A restart loop past the arm deadline refuses (Unreachable) at once, well before the 55 s search budget."""
+
+    def _far_arm(self):
+        from pathlib import Path
+        from time import perf_counter
+        import mujoco as mj
+        from trimstack.motion import _Arm
+        arm = _Arm(Path(ROOT))
+        arm.ik_restart = True
+        seed = arm.d.qpos.copy()
+        mj.mj_kinematics(arm.m, arm.d)
+        R0 = arm.d.xmat[arm.hand].reshape(3, 3).copy()
+        return arm, seed, R0, perf_counter
+
+    def test_expired_deadline_refuses_without_restarts(self):
+        from trimstack.motion import Unreachable
+        arm, seed, R0, perf_counter = self._far_arm()
+        arm.deadline = perf_counter() - 1.
+        t0 = perf_counter()
+        with self.assertRaises(Unreachable) as cm:
+            arm.solve(seed, np.array([5., 5., 5.]), R0)
+        self.assertIn('restart budget', str(cm.exception))
+        self.assertLess(perf_counter() - t0, 1.0)
+
+    def test_restart_loop_stops_at_deadline(self):
+        # Each restart solve is stubbed to fail after 0.1 s, so the loop would take 2 s for 20 restarts.
+        # With a 0.5 s deadline it must stop after a few restarts and raise the budget refusal.
+        from time import sleep
+        from unittest import mock
+        from trimstack.motion import Unreachable
+        arm, seed, R0, perf_counter = self._far_arm()
+        calls = []
+        def slow_fail(*a, **k):
+            calls.append(1); sleep(0.1); return None
+        arm.deadline = perf_counter() + 0.5
+        t0 = perf_counter()
+        with mock.patch.object(arm, '_solve_once', side_effect=slow_fail):
+            with self.assertRaises(Unreachable) as cm:
+                arm.solve(seed, np.array([5., 5., 5.]), R0)
+        elapsed = perf_counter() - t0
+        self.assertIn('restart budget', str(cm.exception))
+        self.assertLess(elapsed, 1.5, 'the loop must stop near the deadline, not after all restarts')
+        self.assertLess(len(calls), 20)
+
 if __name__ == '__main__':
     unittest.main()
