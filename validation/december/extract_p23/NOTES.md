@@ -1588,3 +1588,50 @@ Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the resu
 - **Same-configuration comparator:** xs2 466–475 (same stroke-1 set, no re-centre; different seeds) is 0/10 clear-and-held (Wilson 0–27.8%), against 2/10 here.
 - **Release 2:** the flag acts only at the regrasp plan, so the 4/10 release-2 wrist-IK stops are not caused by it. All four followed stroke-2 37-4782.
 - **Seeds 476–485** are now development seeds. Any further change is evaluated on 486 onward.
+
+## 40. Release-2 wrist-IK stops (478–481): diagnosis and proposed fix, written before coding (development; gate pending)
+
+**Method: planner only, offline.**
+- The policy's q at the release-2 start is reconstructed from:
+  - the stance-estimate base;
+  - the pelvis orientation from the recorded frame (the IMU quaternion is not on the bus; this is a diagnostic only);
+  - the encoder joints from the 1 kHz bus at the stroke-2 end.
+- The prior comes from the encoder wrist pose and the stroke-2 candidate (37-4782-c80).
+- The lowering and all 20 retract kinds of `_retract` are then re-run with the same IK, continuity, bank and hand-part floor checks.
+- The reconstruction reproduces the run outcomes:
+  - 478–481 have no feasible retract;
+  - 476, 477, 482 and 485 all take back-first 0.10/0.015 first, as recorded.
+
+**Findings.**
+1. **Lowering:** feasible in all 8 runs.
+2. **Raise-first retracts:** all 10 fail the release-2 hand-part floor in every run, failing runs and successes alike. The open hand sits about 5.8 mm from the part, and raising brings it to between -0.7 and +1.5 mm. So release 2 relies entirely on the back-first retracts (straight back 20 mm, then back and raise).
+3. **Back-first retracts:** in 478–481 all 10 fail IK within the first 2–4 waypoints, 8–16 mm straight back, with **shoulder yaw at its lower limit and wrist pitch at its upper limit**. Moving the hand straight back with the grasp orientation held needs both joints to keep moving toward those limits. At the release start, the four failing runs have shoulder-yaw margin 0.05–0.11 rad and wrist-pitch margin 0.004–0.085 rad.
+4. **It is not the stance:**
+   - stance x is -0.498 to -0.504 in the failing runs and -0.495 to -0.511 in the successes;
+   - hand-to-pelvis x is -0.123 to -0.129 in the failing runs and -0.114 to -0.133 in the successes.
+5. **It is not the part pose in the hand:** the prior xyz agrees within 2.5 mm across all 8 runs.
+6. **It is the release path itself:** the fixed grasp orientation during the back-off, from the arm configuration that stroke 2 ends in. One success (477) starts with shoulder yaw at its limit but 0.26 rad of wrist-pitch margin.
+
+**Offline alternatives** (back-first 0.10/0.015 with the same checks, 4 failing runs):
+
+| Alternative | Result |
+|---|---|
+| wrist re-orientation +0.15 rad about the hand x axis | feasible 4/4 |
+| wrist re-orientation +0.15 rad about the hand y axis | feasible 4/4 |
+| -10 mm lateral (y) | feasible 4/4 |
+| ±20 mm lateral | fails the floor |
+| about the hand z axis or world z | fails |
+| 3–6 mm lower | mixed |
+
+**Proposed fix: refusal-based, default-off dev flag `--release2-relax`.**
+- *Trigger:* all 20 retract kinds are refused at release 2. This is a refusal from encoders and the estimate prior only; no truth is used.
+- *What it tries:* the back-first retracts again, with a fixed ordered list of alternatives, ramped in over the first 20 mm:
+  1. re-orientation of +0.15, then -0.15, rad about the hand y axis;
+  2. the same about the hand x axis;
+  3. a -10 mm lateral offset.
+- *Acceptance:* the first alternative that passes the unchanged IK, continuity, bank and hand-part floor checks is used.
+- With the flag off, plans are unchanged.
+- *Evaluation:*
+  - dev seeds first (478–481 by re-run, plus the 21 dev runs, for identity where release 2 already succeeds);
+  - then fresh seeds from 486 onward with the funnel and Wilson CI.
+- *Physical risk:* the planner cannot judge whether the re-oriented open hand disturbs the part on the rack. The dev re-runs check part tilt and rear after release 2 (release_2 audit block).
