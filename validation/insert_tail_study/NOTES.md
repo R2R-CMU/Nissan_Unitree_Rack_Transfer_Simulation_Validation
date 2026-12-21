@@ -3415,3 +3415,24 @@ Run ids: bq-s9601 and bq-s9602, one run each. Calibration: the 39ao file (sha256
 **Code.** No code change was made or needed in this section: the vis_back path and the carry code are unchanged since 72614977 in the relevant places (39aq results 1 and the diff review). The reviewer step was not triggered because no code was written.
 
 **Not claimed.** No pass for TRIM_DEST_RAMP_EARLY; no dock rate; no default change. Labels: diagnostic; development; not an evaluation.
+
+## 39ar. One-at-a-time ablation of the carry flags on seed 9601, from TRIM_LEFT_HOME=0 (diagnostic; development; not an evaluation; pre-registration written 2026-12-21T20:13Z real clock, before any run)
+
+**Question.** 39aq results 2 showed TRIM_LEFT_HOME=0 alone plans the carry posture but vis_back then stops with "rack front lost". 39aq results 1 showed the four-flag set (TRIM_LEFT_HOME=0, TRIM_CARRY_REF=hold, TRIM_CARRY_QPLAN=1, TRIM_INHAND_DOCK_SELECTION=4l) passes vis_back on 2 of 2 seeds. Which of the other three flags, added to TRIM_LEFT_HOME=0, removes the vis_back stop?
+
+**Arms (seed 9601 only; one run each).** Base for all three: the 39ap control flags plus TRIM_LEFT_HOME=0.
+- aq-s9601: base + TRIM_CARRY_QPLAN=1
+- ar-s9601: base + TRIM_CARRY_REF=hold
+- ad-s9601: base + TRIM_INHAND_DOCK_SELECTION=4l
+
+**Store.** A fresh mktemp -d store (role: 39ar diagnostic store), libraries copied, no pre-created run folders. Calibration file as in 39aq (sha256 prefix 84669ce18fffafc6). Engine command as in the 39ap driver. Sidecar per run. No trace (NAV3_TRACE unset) unless a stop needs it.
+
+**Primary outcome (per run).** The vis_back primitive finishes ok (no "carry failed: vis_back" stop) and the next carry primitive begins. Secondary: posture plan status; the later stop reason, reported as is.
+
+**Decision rule.**
+- Exactly one arm removes the vis_back stop: that flag, added to TRIM_LEFT_HOME=0, is the one needed for vis_back on 9601.
+- Two or three arms remove it: the flags are not separated by this round; report which ones.
+- No arm removes it: the four-flag set needs more than one flag together; report the stop reasons.
+- These are one-seed results. They do not establish a rate and do not change any default.
+
+**Labels.** Diagnostic; development; not an evaluation. No pass claimed.
