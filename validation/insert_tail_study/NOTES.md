@@ -3219,3 +3219,40 @@ Labels: development; probe; gate pending; not held-out. No pass claimed.
 - A third "39al. TRIM_DEST_RAMP_EARLY" heading line appears directly above "39ae amendment 1 result". It is a stray heading carried in from a shared staging area. It has no body; the text under it belongs to 39ae amendment 1.
 - The ramp pre-registration (39al-a) describes code that is not committed. No run of that flag exists.
 - Store-path templates in two earlier lines were redacted to "mktemp -d (fresh store)" for the public repository; no content change.
+
+## 39ae amendment 5: base or contact, or grasp limit at the insert orientation (no new run; pin option inspected and not run; development; diagnostic; gate pending; no pass claimed; bench, not a full mission)
+
+**Written** 2026-12-21T18:26Z (real clock; after the summarise_hold fix commit c3e0bfcd, before any run).
+
+**Question.** Does the milestone-9312 insert slip (64 mm in the baseline store) come from base motion and rack contact, or from the grasp not holding at the insert orientation? Two stores from amendment 4 are read here: the static-hold store (S4-static) and the baseline store (S4-base). No new simulation was run under this amendment.
+
+**Item 1 (in-hand slip during the static holds; read from the existing run JSON; derived).** Derived from the run JSON rack_log (per-tick hand and part poses): the part pose in the wrist frame, p_rel and R_rel. Slip = |p_rel(t) - p_rel(hold start)| in mm; rotation = angle between R_rel(t) and R_rel(hold start). Derivation script: evaluation only, outside the repository. Table (static-hold store, 1.5 s holds):
+
+| Hold (net hand rotation) | Max slip (mm) | End-of-hold slip (mm) | Max rot (deg) | End rot (deg) | Last 1 s: max slip (mm) / max rot (deg) |
+|---|---|---|---|---|---|
+| start (0 deg) | 0.23 | 0.11 | 0.07 | 0.05 | 0.19 / 0.04 |
+| 45 (48.6 deg) | 4.63 | 1.79 | 1.76 | 0.61 | 0.75 / 0.27 |
+| 90 (92.2 deg) | 8.34 | 4.77 | 2.91 | 2.58 | 0.65 / 0.23 |
+| align (165.3 deg) | 3.79 | 3.79 | 1.63 | 1.63 | 2.13 / 0.93 |
+
+Run-referenced headline numbers, read from the static-hold store JSON (segments; the JSON reference is the first in-hand pose of the run, so these are cumulative): slip_change_mm (hold start to end) 0.22, 0.86, 4.37, 3.58; slip_mm_max 1.12, 4.09, 10.42, 20.15; slip_deg_max 0.33, 2.30, 4.57, 8.82 for the start, 45, 90 and align holds in that order.
+
+Reading. At the 92 deg hold the index pad reads 0.0 N in every tick, but in its last second the part is still in the hand (0.65 mm, 0.23 deg). The part moved about 8 mm and 3 deg in the first part of that hold, so the pad unloading comes with a transient, not a clean static hold. At align the part creeps 2.1 mm and 0.9 deg in its last second; base yaw drifts about 9 deg during the 90 hold (amendment 4, item 3), so this creep cannot be separated from base motion here. Most of the cumulative in-hand slip accrues during the raise pieces, not in the holds: run-referenced slip rises from 10.3 mm (end of the 90 hold) to 20.2 mm (align) across the raise piece.
+
+Reading for the discrimination. The pad reading at 92 deg is consistent with contact migration from the index pad to the index link (1.8 to 2.3 N in the last second, amendment 5 item 3), with the middle carrying about 7 N and the thumb about 9.8 N through the hold. It is not, by itself, proof that the grasp is statically sufficient at that orientation: the part moved about 8 mm while the pad unloaded.
+
+Cross-check of the derivation. The baseline store, re-derived from rack_log: raise 17.83 mm (JSON 17.94), align 19.59 mm (JSON 19.59), insert 64.00 mm (JSON 64.00), set-down 69.47 mm (JSON 69.64). The derived raise figure differs by about 0.1 mm, so derived figures here are labelled derived and the JSON values are the headlines. The static-hold store: insert 63.87 mm (JSON 63.87). The insert slip is therefore the same in both stores (about 64 mm) with and without static holds, so the holds do not change the insert result.
+
+**Item 2 (the pin option; inspected; not run).** `bench_pin_base` in the run JSON is the environment flag TRIM_BENCH_PIN_BASE (default 0), read in insert_bench.py. What the code does:
+- _pelvis_fixture is a damped spring-damper wrench on the pelvis body only (xfrc_applied; translational stiffness 2e4 N/m and rotational stiffness 2e3 N m/rad, damping for 0.7 critical). It is not a rigid pin. Its docstring says it holds the reset pose.
+- pin_pose is assigned at reset (insert_bench.py, after the warm-start tilt): it is the warm-tilted reset pose, captured before the stand gate. It is not the pose the gate measured and not the pose the plan was made from.
+- The fixture is applied in the stage loop run(), which includes the stand and gate stages, so the pelvis is pulled toward the reset pose from the first tick.
+- Prior evidence (the lateral-burst section, "Bench base options tried", option (b)): the soft fixture pushed the pelvis pitch and yaw by about 1 deg, drove the arm error to about 0.46 rad, and gave setback -619 mm with no hand-rack ticks. That run was rejected.
+
+Verdict on the rule set for this amendment: the option does not fix the base in place. It is a soft fixture to a reset pose that is not the plan base, and its last test broke arm tracking. A pinned run would therefore not isolate base motion: arm error and base pose would both change. The rule ("if it does [fix the base in place], do one labelled diagnostic run") is not met. No run was made.
+
+Validity conditions and decision thresholds, stated now for any future pinned run (not applied, since no run was made): (V1) pelvis truth drift through raise, align and insert within a few mm and about 1 deg; (V2) err_arm_max_rad and err_legs_max_rad near the baseline store levels; (V3) small hand world error at insert entry. If V1 to V3 fail, the run is non-discriminating and neither branch is chosen. Thresholds: a small slip means insert slip under about 10 mm with the part still at the final stop; about 50 mm or more is the large slip of the baseline store (64 mm). A pinned run with a pose captured after the stand gate would be a code change and needs its own amendment before code.
+
+**Item 3 (summarise_hold, thumb binning; fixed in a separate commit before this section).** The fix (insert_bench.py, contact_bin; summarise_hold; tests in trimstack/test_milestone_bench.py, class HoldContactBins, synthetic rows only): the thumb (body right_hand_thumb_2_link and the pad_thumb geom) goes to "thumb", the proximal thumb links (right_hand_thumb_0/1_link) to "thumb_link"; pad_index and pad_middle stay on 'index' and 'middle'; index and middle link contacts go to 'index_link' and 'middle_link'; other hand contacts go to 'other'. Offline check on the stored static-hold pads, last 1 s of each hold (derived, not a new run): thumb mean 9.86 N (45 hold), 9.84 N (90 hold), 7.37 N (align); index pad 0.0 N in every tick at 90 and align; index link 2.26 N mean at 90 and 1.78 N at align. The whole-hold link means quoted in amendment 4 (2.7 N and 2.5 N) are over the full 1.5 s hold, so they differ from these last-second means. The JSON written by the static-hold store keeps the old binning; it is not rewritten.
+
+**Labels and disclosures.** development; diagnostic; gate pending; bench, not a full mission; no pass claimed. No run was made under this amendment. The discrimination in the question remains open: item 1 says the part is largely still at the 92 deg and align holds, which points toward the insert slip being built during the raise and the base motion rather than a static limit alone, but it is not decided here. The next step needs an owner decision on whether a pinned diagnostic with a post-gate pose is wanted; that run would need its own amendment before code. The grasp-feasibility check is not proposed here because the branch that asks for it has not been reached.
