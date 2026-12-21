@@ -3731,3 +3731,48 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 The other numbers stand as written (dock-ready 0 of 12 in each arm; stop classes; medians and maxima; the S2 vs S median 0.117 against 0.151 and approach timeouts 4 against 7).
 
 **Not claimed.** No pass; no dock rate; no default change; diagnostic; development; not an evaluation.
+
+## 39ay. Feed-forward bias compensation (TRIM_DEST_Y_BIAS): step-1 analysis from existing logs, and a stop before any run (written 2026-12-21T23:28Z real clock; diagnostic; development; not an evaluation; no runs made; no pre-registration; no code; no pass claimed)
+
+**Outcome.** The pre-registered spread gate fails, so no 39ay arms, seeds, rule or flag were written. The lead decides whether to override.
+
+**Truth column check (correction to 39au).** engine.py writes tick_truth.npz as: col 0 time, cols 1:4 base position (x, y, z; col 2 = y, which the 39au lateral numbers use correctly), cols 4:7 velocity, cols 7:11 base quaternion (w, x, y, z), cols 11:14 roll, pitch, yaw in radians. The 39au and 39at yaw columns read cols 4:8 (velocity plus qw), so the 39au truth-yaw column and the 39at yaw-based turn timing are not valid. This section uses col 13 for yaw.
+
+**Stage decomposition (truth y, evaluation only; policy visual values for the walk).** Turn = yaw from the last sample at or below -85 deg before the return to 0 deg, to the first sample at or above -2 deg. Walk = first to last 'SONIC visual approach' tick (tick logs exist for 8 runs). Window ey = 39au last window value (B only; for dl-s9601, b-s9602, b-s9701, b-s9702 it is the last dest-log row, not a window tick).
+
+| run | walk-stage y (turn start) | turn dy (truth) | walk dy (truth) | walk-start ey (visual) | walk-end ey (visual) | window ey (39au B) |
+|---|---|---|---|---|---|---|
+| bn-s9755 | 0.080 | -0.005 | +0.258 | +0.012 | -0.249 | -0.149 |
+| bn-s9756 | 0.044 | +0.040 | +0.023 | +0.007 | +0.009 | -0.027 |
+| bn-s9757 | 0.024 | +0.031 | +0.123 | +0.017 | -0.110 | -0.036 |
+| bn-s9758 | -0.001 | +0.073 | +0.134 | +0.031 | -0.064 | -0.090 |
+| b2-s9751 | 0.117 | +0.059 | +0.006 | -0.099 | -0.117 | -0.102 |
+| b2-s9752 | 0.043 | +0.011 | +0.156 | +0.002 | -0.139 | -0.070 |
+| b2-s9753 | 0.132 | +0.031 | +0.090 | -0.071 | -0.160 | -0.076 |
+| b2-s9754 | 0.068 | +0.028 | -0.004 | -0.036 | -0.033 | -0.090 |
+| dl-s9601 | 0.085 | +0.140 | n/a (no tick log) | n/a | n/a | -0.165 |
+| b-s9602 | 0.083 | +0.021 | n/a | n/a | n/a | -0.079 |
+| b-s9701 | -0.047 | +0.077 | n/a | n/a | n/a | -0.054 |
+| b-s9702 | 0.112 | -0.018 | n/a | n/a | n/a | -0.001 |
+
+**Spreads (sample std, n shown).**
+- Turn dy (truth, n=12): median +0.031, std 0.042, range -0.018 to +0.140. This is a small, positive, seed-dependent term.
+- Walk-stage y at turn start (n=12): median +0.074, std 0.052. walk_to_y ends about on the goal line, with a spread of the same size as the turn term (not in the 39at list).
+- Walk dy (truth, n=8): median +0.106, std 0.089, range -0.004 to +0.258. This is the dominant and most variable term.
+- Walk-start ey (visual, n=8): median +0.004, std 0.047. The turn residual, as the controller sees it, is near zero at the median.
+- Walk-end ey (visual, n=8): median -0.114, std 0.080.
+- Window ey (39au B, n=12): median -0.0775, std 0.047, IQR -0.093 to -0.050. Currently 2 of 12 inside |ey| <= 0.03.
+
+**Where the bias enters.** The approach walk, not the turn, carries the median one-sided error: the median walk dy is about +0.11 m and the median turn dy is about +0.03 m. The turn adds a small positive shift (range -0.02 to +0.14 m). The walk drift is about three times the turn term in the median and has about twice its spread.
+
+**Candidate compensation (not adopted).** Shift the walk target or approach goal y by +0.0775 m (the 12-run median of window ey, negated). Centring check:
+- In-sample on the 12 B runs: 7 of 12 inside |ey| <= 0.03 after the shift (against 2 of 12 now).
+- Leave-one-out (fit the median on 11, test on 1): 7 of 12 inside.
+- Fit on the 8 seeds 9601, 9602, 9701, 9702, 9751 to 9754 (median -0.0775) and tested on the 4 seeds 9755 to 9758 (not in the fit): 1 of 4 inside (only 9758).
+- The shifted residuals have std 0.047 m. The range is about -0.09 to +0.08 m around the new centre.
+
+**Gate (spread under about +/-0.03 m around the new centre): FAILS.** The centred spread is std 0.047 m, above 0.03. The walk drift alone has std 0.089 m and is not constant (it ranges from -0.004 to +0.26 m across runs). A constant offset cannot remove it. Per the task, the analysis stops here and no runs are made. The 7 of 12 figure is an in-sample and leave-one-out upper bound: the held-out split gives 1 of 4, and five of the 12 B runs ended on a stop class (pelvis tilt, approach timeout, corridor, dock window after retries) that a y shift would not address.
+
+**Other notes.** The window values in the table are taken after the walk and any retries, not at walk end, so walk-end and window medians differ (-0.114 against -0.078) and the difference is not decomposed here. Seeds 9755 to 9758 were used only as a held-out check of the fit, not as a pre-registered set, and no fresh seeds were chosen for a run.
+
+**Labels.** Diagnostic; development; not an evaluation; not held-out; no default change; no code change; no runs; no pass claimed.
