@@ -3895,3 +3895,19 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - (1) The 15:56 and 16:44 entries attributed the lateral offset mainly to the post-walk turn. That was from one run (9601). Across runs the approach walk dominates; the turn contributes about 0.03 m.
   - (2) The scratch scorers of 39at/39au read truth yaw from the wrong tick-log columns (velocity and qw instead of the quaternion or roll-pitch-yaw columns). The 39au truth-yaw column, and the yaw-based turn timing behind the 17:14 entry's turn-translation range (−0.02 to +0.14 m), are invalid. Lateral (y) values are unaffected.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 18:55 — Release-robust retract fails; even the truth pose fails the perturbation rule; amendment 12b accepts 1/8; the "single blocker" claim is under audit (development; diagnostic; gates pending)
+
+- **Release-robust retract** (dev/place-tolerance bcc028b7, 39aw/39ax; planner only; option TRIM_RELEASE_ROBUST, default off, not adopted).
+  - E anchor: 0/7 cases planned. All were refused at the release posture before the retreat (penetration 0.00–1.08 mm).
+  - On the amendment-12 case the result is 0/7 with the option on and 0/7 with it off.
+  - Truth control (evaluation only): with the option off the truth pose plans nominally. But perturbations tx+1.5, rx+0.4 and rz+0.4 are refused by 0.18–0.73 mm, so even the truth pose fails the 7-case rule. The offset grid was not run.
+- **Audit of the placement study (in progress).** Almost every study refusal is smaller than the bench's start-depth allowance (limit −1.22 mm), which the study does not apply.
+  - The 18:14 statement ("refused at the exact dock base") and the 18:29 statement (the release/retract construction is "the single planning blocker") may partly be harness artifacts. They stand only until the study is checked against the engine's actual clearance configuration and a positive control (replaying a recorded engine place plan).
+  - Also queued: one labelled oracle diagnostic that replans at hold end from truth. It shows whether transition, insert and release can physically place the part at all. This is not policy.
+- **Amendment 12b** (dev/integ-place 23db2a22; refinement default off): the review fixes are in.
+  - End to end, the re-registration agreement gate (1 mm / 0.5°) accepts 1 of 8 refined frames; the re-registration lands about 8.8 mm away.
+  - Decision: keep the gate and keep the flag off. The dock two-cluster split is recorded as unresolved, and no further rule will be fitted to the same 8 frames.
+  - Under check: whether that re-registration used sparse or dense association. If dense, the 2.15 mm fused bench result may rest on one seed.
+- Station: the amendment-10 no-truth bench store was added to the extra-runs list. Bench milestone files do not appear in the station catalog (engine runs only); recorded as a station gap.
+- Placed parts: still 0. Full transfers: still 0.
