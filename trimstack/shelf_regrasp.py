@@ -361,6 +361,12 @@ class PartSDF:
         return float(d.min())
 
 
+def _finite(x, scale, digits):
+    """Logged distance: None when the part was beyond every robot sample (inf); the run log is strict JSON (452)."""
+    x = float(x)
+    return round(scale * x, digits) if np.isfinite(x) else None
+
+
 def no_grasp_reason(rejected):
     """Stop text naming the clearance checks that refused the planner's candidates."""
     kinds = [k for k, keys in (('robot-part', ('part clearance',)), ('hand-part', ('hand-part', 'pre-grasp hand')),
@@ -839,7 +845,7 @@ class ShelfRegrasp(Controller):
         best, rejected = self._plan_variants(T, options, q, kw, nxt)
         self.pick = best[0] if best else None
         if best:
-            self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], round(float(best[2]), 4)
+            self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], _finite(best[2], 1., 4)
         self.info['rejected'] = rejected
         if self.pick is None or self.pick.candidate is None:
             self._record(event='plan', ok=False,
@@ -857,7 +863,7 @@ class ShelfRegrasp(Controller):
         entry = self.pick.arm.entry_offset
         self._record(event='plan', ok=True, candidate=self.pick.candidate['id'], variant=best[1],
                      entry_offset_m=None if entry is None else np.round(entry, 4).tolist(),
-                     clearance_mm=round(1000 * float(best[2]), 1),
+                     clearance_mm=_finite(best[2], 1000., 1),
                      part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
         if nxt == 'regrasp' and self._begin_end_look(q, T):
             return
@@ -1019,7 +1025,7 @@ class ShelfRegrasp(Controller):
             self.steps = getattr(self, 'steps', 0) + 1     # counted as a move within MAX_STEPS
             self.state = 'recentre'
             self._record(event='support re-centre', fraction=fraction, shift_xy=(goal[:2] - q[:2]).round(4).tolist(),
-                         predicted_variant=best[1], predicted_clearance_mm=round(1000 * float(best[2]), 1), tried=tried)
+                         predicted_variant=best[1], predicted_clearance_mm=_finite(best[2], 1000., 1), tried=tried)
             return True
         self._record(event='support re-centre', fraction=None, tried=tried)
         return False

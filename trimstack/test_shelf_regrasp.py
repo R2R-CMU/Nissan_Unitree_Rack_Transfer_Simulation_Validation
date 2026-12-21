@@ -404,6 +404,11 @@ class TestStrokeAndStance(unittest.TestCase):
         for k, v in (('support_recentred', True), ('diag', 'noexit'), ('steps', S.MAX_STEPS)):
             self.assertFalse(due(SimpleNamespace(**dict(vars(fake), **{k: v})), [{'reason': 'wrist IK'}]))
 
+    def test_logged_clearance_is_json_safe(self):
+        self.assertIsNone(S._finite(np.inf, 1000., 1))
+        self.assertEqual(S._finite(.01234, 1000., 1), 12.3)
+        json.dumps(dict(c=S._finite(np.inf, 1., 4)), allow_nan=False)
+
     def test_no_grasp_reason_names_the_checks(self):
         self.assertEqual(S.no_grasp_reason([]), 'no feasible grasp')
         self.assertEqual(S.no_grasp_reason([{'reason': 'hand-part clearance 3.9 mm: x'}, {'reason': 'wrist IK'}]),

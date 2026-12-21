@@ -1,0 +1,209 @@
+{
+ "label": "development; gate pending",
+ "slot": "S07",
+ "code": "c19c3cca",
+ "seeds": "446-455",
+ "n": 10,
+ "clear_and_held": 1,
+ "wilson95": [
+  0.018,
+  0.404
+ ],
+ "latest5": 0,
+ "runs": [
+  {
+   "seed": 446,
+   "clear_and_held": true,
+   "stop": "Grip and full clearance need independent confirmation",
+   "shelf_stop": null,
+   "fixture_hits": 0,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 6479,
+   "rack_free_hold_ms": 6479,
+   "sim_seconds": 61.563,
+   "board_rank_plans": 2,
+   "board_rank_changed": false,
+   "recentre_fraction": [
+    0.5
+   ],
+   "end_look": [
+    -1.0
+   ],
+   "end_fit": [
+    [
+     true,
+     -0.0
+    ]
+   ],
+   "plan_kept": false
+  },
+  {
+   "seed": 447,
+   "clear_and_held": false,
+   "stop": "Grip and full clearance need independent confirmation",
+   "shelf_stop": null,
+   "fixture_hits": 1,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 6349,
+   "rack_free_hold_ms": 6349,
+   "sim_seconds": 60.83,
+   "board_rank_plans": 2,
+   "board_rank_changed": false,
+   "recentre_fraction": [
+    0.5
+   ],
+   "end_look": [
+    -1.0
+   ],
+   "end_fit": [
+    [
+     true,
+     -0.0
+    ]
+   ],
+   "plan_kept": false
+  },
+  {
+   "seed": 448,
+   "clear_and_held": false,
+   "stop": "stroke 2: no feasible grasp",
+   "shelf_stop": "stroke 2: no feasible grasp",
+   "fixture_hits": 1,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 0,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 33.303,
+   "board_rank_plans": 4,
+   "board_rank_changed": true,
+   "recentre_fraction": [],
+   "end_look": [],
+   "end_fit": [],
+   "plan_kept": false
+  },
+  {
+   "seed": 449,
+   "clear_and_held": false,
+   "stop": "opposed finger load lost",
+   "shelf_stop": null,
+   "fixture_hits": 1,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 1576,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 54.72,
+   "board_rank_plans": 3,
+   "board_rank_changed": true,
+   "recentre_fraction": [
+    0.5
+   ],
+   "end_look": [
+    -1.0
+   ],
+   "end_fit": [
+    [
+     true,
+     -0.0
+    ]
+   ],
+   "plan_kept": false
+  },
+  {
+   "seed": 450,
+   "clear_and_held": false,
+   "stop": "stroke 2: early contact during approach",
+   "shelf_stop": "stroke 2: early contact during approach",
+   "fixture_hits": 0,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 0,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 24.686,
+   "board_rank_plans": 3,
+   "board_rank_changed": true,
+   "recentre_fraction": [],
+   "end_look": [],
+   "end_fit": [],
+   "plan_kept": false
+  },
+  {
+   "seed": 451,
+   "clear_and_held": false,
+   "stop": "no feasible grasp at this dock",
+   "shelf_stop": null,
+   "fixture_hits": 0,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 0,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 0.651,
+   "board_rank_plans": 0,
+   "board_rank_changed": false,
+   "recentre_fraction": [],
+   "end_look": [],
+   "end_fit": [],
+   "plan_kept": false
+  },
+  {
+   "seed": 452,
+   "clear_and_held": false,
+   "stop": "run crashed: non-finite value in the policy log (no audit)"
+  },
+  {
+   "seed": 453,
+   "clear_and_held": false,
+   "stop": "observability refused: half-surface fits disagree",
+   "shelf_stop": null,
+   "fixture_hits": 0,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 0,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 0.651,
+   "board_rank_plans": 0,
+   "board_rank_changed": false,
+   "recentre_fraction": [],
+   "end_look": [],
+   "end_fit": [],
+   "plan_kept": false
+  },
+  {
+   "seed": 454,
+   "clear_and_held": false,
+   "stop": "stance interrupted: pelvis tilt limit",
+   "shelf_stop": "stance interrupted: pelvis tilt limit",
+   "fixture_hits": 2,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 0,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 23.01,
+   "board_rank_plans": 2,
+   "board_rank_changed": true,
+   "recentre_fraction": [],
+   "end_look": [],
+   "end_fit": [],
+   "plan_kept": false
+  },
+  {
+   "seed": 455,
+   "clear_and_held": false,
+   "stop": "no feasible grasp at this dock",
+   "shelf_stop": null,
+   "fixture_hits": 0,
+   "left_contact_steps": 0,
+   "solver_warnings": 0,
+   "longest_free_hold_ms": 0,
+   "rack_free_hold_ms": 0,
+   "sim_seconds": 0.651,
+   "board_rank_plans": 0,
+   "board_rank_changed": false,
+   "recentre_fraction": [],
+   "end_look": [],
+   "end_fit": [],
+   "plan_kept": false
+  }
+ ]
+}

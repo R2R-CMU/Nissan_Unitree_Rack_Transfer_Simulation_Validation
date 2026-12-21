@@ -900,3 +900,53 @@ S07 is at 2/5 on fresh dev seeds, below 3/5, so S01 is not built. Over 436–445
 **3. Support re-centre on any regrasp refusal.**
 - The re-centre now fires on any refusal (reach, clearance or support), still once per run, and only while fewer than 3 moves have been used. It counts as a move.
 - Behaviour change: a refusal after three stroke-2 steps no longer re-centres; the old trigger had no move limit.
+
+## 27. Reruns 445 and 443, and fresh dev seeds 446–455 at S07, code c19c3cca (development; gate pending)
+
+**Reruns on used seeds.** These are labelled reruns and are excluded from every rate.
+- **445 rerun.**
+  - The any-refusal re-centre fired on the wrist-IK refusal at fraction 0.5. The predicted clearance was 12.5 mm against 12.4 mm offline, so the §25 prediction held.
+  - The look ran at −1.0 with δ = 0 and a pelvis turn of 0.03°. The regrasp then planned and held.
+  - It is not clear-and-held because finger opposition dropped for about 38 ms in the 7 s hold. The longest rack-free hold was 3.8 s; the final continuous hold was 51 ms.
+- **443 rerun.**
+  - The board ranking chose 2033-c42 (3.40 mm) over 5107-c80 (3.28 mm). That changed the stroke-2 candidate, and no re-centre was needed.
+  - The look ran (δ = 0, 0.04°). The part was then lost in the turn (opposed finger load lost; it dropped 27 mm in the hand). This is the 436 class.
+
+**Fresh seeds 446–455: 1/10 clear and held (Wilson 95 % 0.02–0.40). Latest 5 (451–455): 0/5.**
+
+| Seed | Where it ended | Class |
+|---|---|---|
+| 446 | **clear and held** (rack-free 6.5 s) | re-centre 0.5, look δ = 0 |
+| 447 | held 6.3 s rack-free, but a robot–`row2_shelf` fixture contact | brief contact, not seen in the 25 fps replay; stage not yet located |
+| 448 | stroke 2: no feasible grasp | wrist IK on every candidate, also after the step again; plus a brief `row2_shelf` contact |
+| 449 | lost in the regrasp | stroke 1 5107-c80 touched the S07 divider at close (planned 3.3 mm) |
+| 450 | stroke 2: early contact during approach | stroke-2 approach |
+| 451 | no feasible grasp at the dock | dock reach (before any shelf code) |
+| 452 | run crashed | `inf` robot–part clearance logged after the observe-2 plan; the log is strict JSON. Fixed after the batch (see below) |
+| 453 | dock observability refused | as 442 |
+| 454 | stance interrupted: pelvis tilt limit | part tipped 80° after release 1; SONIC step back settle timeout; robot touched the S20 divider and `row3_shelf` |
+| 455 | no feasible grasp at the dock | dock reach |
+
+No left-arm contact and no solver warnings in any run.
+
+**Mechanisms.**
+- *Front-end look:* ran in all 4 runs that reached a regrasp plan (446, 447, 449 and both reruns). The fit was accepted every time with δ = 0 mm, and the pelvis turned < 0.05°. It costs about 4 s and changed no estimate. This is consistent with §26: on the current estimator the robot-relative long-axis error is already sub-millimetre.
+- *Re-centre on any refusal:* fired 3/3 on wrist-IK refusals (446, 447, 449), all at fraction 0.5, and every one led to a regrasp plan.
+- *Board ranking:* changed the stroke-1 candidate in 448, 449, 450, 454 and the 443 rerun. It did not prevent divider contact.
+  - 449's 5107-c80 touched the divider at close although it was planned 3.3 mm clear. 441's 5107-c80 (2.28 mm) did the same.
+  - So the planned guarded-approach/close clearance does not predict the executed close contact for this candidate. The ranking has no evidence of benefit and two contacts on the candidate it prefers. **Recommendation: turn it off (`BOARD_RANK = 0`) or score the executed close, pending a decision.**
+
+**New failure classes and their diagnosis status.**
+- *Diagnosed:*
+  - 452: log crash (fixed).
+  - 449: divider contact at close on a ranked candidate.
+  - 443-rerun: turn loss, 436 class.
+  - 445-rerun: opposition flicker in the hold.
+- *Not yet diagnosed:*
+  - 454: release-1 tip followed by a SONIC settle timeout and pelvis tilt.
+  - The brief `row2_shelf` contacts in 447 and 448.
+  - 451, 453 and 455 are dock-level and are unchanged by this cycle's code.
+
+**S01 is not built.** The latest 5 fresh seeds on c19c3cca are 0/5 (< 3/5), and the batch has new failure classes that are not yet diagnosed.
+
+**Fix after the batch.** Logged clearances that are infinite are now written as None (`_finite`, unit-tested). This changes logging only. It is not covered by the batch above.
