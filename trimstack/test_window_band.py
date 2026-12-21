@@ -120,5 +120,47 @@ class FlagRefusalTests(unittest.TestCase):
         carry._window_band_flags_check()
 
 
+class TransferStartDestTests(unittest.TestCase):
+    """Binding test (review M1): drives TransferMission._start_dest with the navigation's _start_dest stubbed."""
+    def setUp(self):
+        self._saved = (nav.DEST_WINDOW_BAND, carry.NavMission._start_dest)
+        nav.DEST_WINDOW_BAND = True
+        carry.NavMission._start_dest = lambda self_: 'ev'
+
+    def tearDown(self):
+        nav.DEST_WINDOW_BAND, carry.NavMission._start_dest = self._saved
+
+    def make(self, grasp):
+        import types
+        m = carry.TransferMission.__new__(carry.TransferMission)
+        m.dest = types.SimpleNamespace(goal=np.array([-0.51, 0.0725]), t=0.0, retry_log=[], retry_ex_m=0.03, band=None)
+        pick = types.SimpleNamespace(candidate=None if grasp is None else {'id': grasp})
+        m.carry = types.SimpleNamespace(pick=pick, install_ramp_hook=lambda d: None)
+        return m
+
+    def test_known_grasp_sets_band_goal_and_retry_bound(self):
+        m = self.make('part1-83-66784-c80')
+        m._start_dest()
+        self.assertAlmostEqual(m.dest.goal[0], -0.51 + 0.06)          # aim at the centre (c = -0.06)
+        self.assertAlmostEqual(m.dest.band[0], -0.03)
+        self.assertAlmostEqual(m.dest.band[1], 0.03)
+        self.assertAlmostEqual(m.dest.retry_ex_m, 0.015)               # quarter of the band width
+        self.assertEqual(m.band_record['status'], 'band')
+
+    def test_unknown_grasp_is_logged_and_keeps_range_tol(self):
+        m = self.make('part1-unknown-c80')
+        m._start_dest()
+        self.assertIsNone(m.dest.band)
+        self.assertAlmostEqual(m.dest.goal[0], -0.51)
+        self.assertTrue(any('no band for grasp' in str(e.get('event', '')) for e in m.dest.retry_log))
+        self.assertEqual(m.band_record['status'], 'fixed range_tol')
+
+    def test_no_carry_is_logged_not_raised(self):
+        m = self.make(None)
+        del m.carry
+        m._start_dest()
+        self.assertEqual(m.band_record['status'], 'fixed range_tol')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -36,6 +36,8 @@ def derive(grasp, grasps=None):
     ok = sorted(set(lat) & yaw_m & yaw_p)
     if not ok:
         return None
+    if ok != list(range(ok[0], ok[-1] + 1)):
+        raise ValueError('window_band: usable dx set for %s is not contiguous: %r' % (grasp, ok))
     lo, hi = ok[0] + MARGIN_CM, ok[-1] - MARGIN_CM
     if lo > hi:
         return None

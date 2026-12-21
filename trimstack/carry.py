@@ -210,18 +210,26 @@ class TransferMission(NavMission):
         self.dest.goal = np.asarray(self.dest.goal, float).copy()
         self.dest.goal[0], self.dest.goal[1] = INSERT_X, INSERT_Y
         if _nav.DEST_WINDOW_BAND:
-            # TRIM_DEST_WINDOW_BAND: aim at the centre of this grasp's reach band; the window is re-expressed in the aim coordinate
-            grasp = (getattr(self.pick, 'candidate', None) or {}).get('id')
+            # TRIM_DEST_WINDOW_BAND: aim at the centre of this grasp's reach band; the window is re-expressed in the aim coordinate.
+            # The grasp is the carry's pick (this mission has no pick attribute; review M1).
+            pick = getattr(getattr(self, 'carry', None), 'pick', None)
+            grasp = (getattr(pick, 'candidate', None) or {}).get('id')
             d = _wb.derive(grasp) if grasp else None
+            t_ev = round(float(self.dest.t), 3)
             if d is None:
-                self.dest.retry_log.append(dict(t=round(float(self.dest.t), 3), event='window band: no band for grasp %s, fixed range_tol' % grasp))
+                self.dest.retry_log.append(dict(t=t_ev, event='window band: no band for grasp %s, fixed range_tol' % grasp))
+                self.band_record = dict(grasp=grasp, status='fixed range_tol', goal0=float(self.dest.goal[0]), band=None)
             else:
                 c = d['centre']
                 self.dest.goal[0] = INSERT_X - c
                 self.dest.band = (d['ex_lo'] - c, d['ex_hi'] - c)
                 if self.dest.band[1] > _nav.BRAKE_HOLD_X_M:
                     raise ValueError('TRIM_DEST_WINDOW_BAND: band upper edge above BRAKE_HOLD_X_M for %s' % grasp)
-                self.dest.retry_log.append(dict(t=round(float(self.dest.t), 3), event='window band', grasp=grasp, aim_offset=round(c, 4), band=[round(v, 4) for v in self.dest.band]))
+                # retry and done bound: a quarter of the band width (review: the done bound at the band edge stalls the retries)
+                self.dest.retry_ex_m = (self.dest.band[1] - self.dest.band[0]) / 4.0
+                self.band_record = dict(grasp=grasp, status='band', goal0=float(self.dest.goal[0]), band=[float(v) for v in self.dest.band],
+                                        retry_ex_m=float(self.dest.retry_ex_m))
+                self.dest.retry_log.append(dict(t=t_ev, event='window band', grasp=grasp, aim_offset=round(c, 4), band=[round(v, 4) for v in self.dest.band], retry_ex_m=round(self.dest.retry_ex_m, 4)))
         # Experiment knobs (default = navigation's values): brake lead and creep speed of the visual approach.
         if os.environ.get('TRIM_DEST_BRAKE_LEAD'):
             self.dest.brake_lead = float(os.environ['TRIM_DEST_BRAKE_LEAD'])
@@ -1233,6 +1241,8 @@ class Carry:
                                  in_hand_prior=self.inhand_source if self.__dict__.get('inhand_source') else None,
                                  carry_posture=self.qplan if self.__dict__.get('qplan') else None,
                                  insert_target=dict(x=INSERT_X, y=INSERT_Y, yaw=0.0),
+                                 window_band=getattr(self.nav, 'band_record', None),   # TRIM_DEST_WINDOW_BAND: grasp, goal[0], band (None when off)
+                                 dest_goal0=float(self.nav.dest.goal[0]) if getattr(self.nav, 'dest', None) is not None else None,
                                  dest_retries=list(getattr(self.nav.dest, 'retry_log', [])) if getattr(self.nav, 'dest', None) is not None else [])
             if self.hand_trace is not None:
                 self.dock_est['hand_trace'] = list(self.hand_trace)   # evaluation record only (TRIM_CARRY_TRACE=1)

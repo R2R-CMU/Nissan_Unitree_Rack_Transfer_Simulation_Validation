@@ -2194,6 +2194,9 @@ Both aim windows are inside BRAKE_HOLD_X_M = 0.05, so the brake-hold forward pus
 
 **Tests.** trimstack/test_window_band.py: both derivations, the unknown-grasp case, both aim windows inside the brake hold, the band gate in aim coordinates, the coupled corner, lateral and yaw unchanged, the range_tol fallback, the flag-off behaviour, and the flag refusals.
 
+**Review of 2c188f9b (fixed in the next commit).** M1: TransferMission read self.pick, which lives on Carry; now the pick is taken from self.carry (test: TransferStartDestTests drives TransferMission._start_dest with the navigation start stubbed, for a known grasp, an unknown grasp and no carry). Should-fix: retry and done bound = a quarter of the band width (0.015 for 83-66784, 0.0225 for 37-8290), also used by the range-back done bound; unknown grasp with the flag on is logged in the dest retry log and in the handoff band record (status 'fixed range_tol'); the handoff record carries window_band (grasp, goal0, band, retry_ex_m) and dest_goal0; derive() asserts the usable dx set is contiguous.
+
+**Limits (review 2 and 3).** (a) The window is sound only to within one grid cell. The corners (dy +-3 at yaw +-3 deg) are unmeasured; at the 83-66784 low edge the effects may add to about dx +3, the window bound. Corner measurement is queued with the placement agent. (b) The 83-66784 grid was computed at seed 9312's own truth hold (hh-r2), so any seed 9312 result with this flag is NOT held-out. Re-measure at the nominal or library hold before any gate use.
 ## 39q. Seed 9312 grasp and its base-offset band at the measured hold (development; no pass claimed; gate pending)
 
 **Grasp.** Seed 9312 takes part1-83-66784-c80. Checked: hold run hh-r2 (config.json seed 9312; state.json candidate part1-83-66784-c80), plan-s9312-left-r1 and plan-s9312-waist-r1 (both seed 9312, same candidate). The 39o band was for part1-37-8290-c80, a different grasp, so it does NOT apply to seed 9312.
