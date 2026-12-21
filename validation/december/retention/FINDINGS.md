@@ -3313,3 +3313,25 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Early left-hold ramp during the approach** (e719a69a, default off): failed the approach ("Lost rack while settling"). Not to be used as is.
 - **Leak note:** origin/dev/integ-place contains hard-coded workstation scratch paths as script defaults in tools/insert_study and two trimstack modules, pushed before the push gate existed. A forward cleanup is queued; history is not rewritten.
 - Placed parts: still 0.
+
+## 2026-12-21 04:35 — Post-ramp base is out of insert reach; lateral fit miss explained; motion bench fails validation (development; gates pending)
+
+- **Placement planner refusal on 9312 (hh-r1/hh-r2), offline 2×2 replay:**
+  - With the refit post-ramp base (within about 1 mm of truth at the gate pass), the staged search refuses. The end screen keeps 0 torso pairs, and the default pair fails wrist IK with residual 59.9 mm / 8.6° (e51e8069).
+  - With the dock-time base (about 44 mm short of truth), it plans, but that plan is not placeable from the true base.
+  - Range and lateral decide the outcome; heading does not.
+  - **Conclusion:** the left-hold ramp moves the base out of insert reach after dock-ready, so the dock must absorb the ramp.
+  - **Next:** TRIM_DEST_RAMP_IN_HOLD (docking agent). The ramp runs during the brake hold, and dock-ready requires ramp complete plus the existing window, with the retry servo and the pulse law correcting.
+- **Lateral dock fit at the placement stand** (74bcb6fb, 1ac6234b). The 37/42 misses came from the placement fit using a yaw-free attitude.
+  - TRIM_DEST_FIT_IMU_YAW (default off) passes the policy's own IMU yaw.
+  - Offline, with a gyro-integrated attitude from the nominal start (no truth seed, within 0.1° of truth), the fit returns on 42/42 and 10/10 frames, within 0.7 mm of truth in range and lateral.
+  - The earlier 30–40 mm range outliers disappear. The heading outlier is not yet measured.
+  - Not engine-run yet.
+- **Housekeeping** (9b0f4452): workstation scratch-path defaults were removed from the insert-study tools and insert_bench. Older references in some tests and validation scripts remain, and are documented.
+- **Part2 S07 motion bench** (dev/extract-p23 7f034647, f6f7b08e). This bench is engine physics plus the engine controller, without perception.
+  - **Pre-registered validation FAILED:** agreement 85.7%, but sensitivity 1 of 3 engine-lost configurations.
+  - It missed regrasp yaw −0.30 (engine lost 14/15).
+  - The default regrasp and stroke-2 4782 plan at no bench state, so the bench's initial states are not the engine's.
+  - The work stopped per the rule. **Next:** an engine-fork evaluator. It restores the recorded engine state at the regrasp start and forces each variant, with a fidelity check first (it must reproduce recorded outcomes). A policy-observable variant rule is written before fresh seeds 476–485.
+  - **Side finding:** earlier offline stroke-1 checks used the wrong start posture. The admission re-run is unchanged; the older gate tables were not re-run (noted).
+- Placed parts: still 0.
