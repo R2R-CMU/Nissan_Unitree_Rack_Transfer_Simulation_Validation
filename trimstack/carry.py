@@ -1163,6 +1163,7 @@ class Carry:
                                   dict(ex=round(ex_l, 4), ey=round(ey_l, 4), yaw=round(yaw_l, 4),
                                        win=None if getattr(dest, 'window', None) is None else bool(dest._window_ok(yaw_l)),
                                        ramp=bool(getattr(dest, 'ramp_started', False)),
+                                       quiet=bool(np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1),   # logging only
                                        u=None if self._left is None else round(min(1., max(0., (float(obs.t) - self._left['t0']) / tplace.LEFT_HOLD_S)), 4))])
         if dest is not None and os.environ.get('TRIM_DEST_LOG') and int(round(obs.t * 1000)) % 100 == 0:
             # Per-100-ms record of the destination approach's visual state (experiment log, default off).

@@ -70,6 +70,10 @@ SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off
 # 39q), expressed in the aim coordinate and set on the approach as DestApproach.band. Without a band (unknown grasp) the
 # window is the fixed |ex| <= range_tol, logged. Retry and done bounds (retry_ex_m) and the lateral and yaw bounds are unchanged.
 DEST_WINDOW_BAND = os.environ.get('TRIM_DEST_WINDOW_BAND', '0') == '1'
+# TRIM_DEST_LAT_HOLD_WINDOW (default off, development): inside the window the brake hold commands no lateral (the sub-threshold
+# proportional command does not realise, and in run r3 it moved ey outward), and the left-arm ramp starts only when the window
+# is met at ramp start (otherwise the retry path runs first). Policy inputs only.
+DEST_LAT_HOLD_WINDOW = os.environ.get('TRIM_DEST_LAT_HOLD_WINDOW', '0') == '1'
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
@@ -266,6 +270,8 @@ def _brake_hold_twist(app, yaw):
     ey = float(app.goal[1] - app.y)
     gain, clip = getattr(app, 'LAT_GAIN', 1.35), getattr(app, 'LAT_CLIP', .135)
     vy = float(np.clip(gain * ey, -clip, clip)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
+    if DEST_LAT_HOLD_WINDOW and getattr(app, 'window', None) is not None and abs(ey) <= app.window[0]:
+        vy = 0.                                  # TRIM_DEST_LAT_HOLD_WINDOW: inside the window, no lateral command
     win_lat = max(app.window[0] if getattr(app, 'window', None) else 0., BRAKE_HOLD_Y_M)   # never inside the deadband
     if BRAKE_LAT_FLOOR > 0. and getattr(app, 'brake_hold', False) and abs(ey) > win_lat and abs(vy) < BRAKE_LAT_FLOOR:
         vy = float(np.sign(ey) * BRAKE_LAT_FLOOR)      # experiment: outside the window only, in the error's direction
@@ -447,10 +453,17 @@ class DestApproach(Approach):
     def _settle_twist(self, yaw):
         return _brake_hold_twist(self, yaw)
 
-    def _ramp_gate(self, joints):
+    def _ramp_gate(self, joints, yaw=None):
         """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold). True while it must run; False once the
-        hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run)."""
+        hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run).
+        TRIM_DEST_LAT_HOLD_WINDOW: the ramp is not started while the window is not met (the retry path runs instead)."""
         if not (RAMP_IN_HOLD and self.brake_hold and self.ramp_hook is not None):
+            return False
+        if not self.ramp_started and DEST_LAT_HOLD_WINDOW and self.window is not None and yaw is not None \
+                and not self._window_ok(yaw):
+            if not getattr(self, 'ramp_deferred', False):
+                self.ramp_deferred = True
+                self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp deferred: window not met'))
             return False
         if not self.ramp_started:
             self.ramp_hook.start(float(self.t), np.asarray(joints, float))
@@ -907,7 +920,7 @@ class DestApproach(Approach):
             elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
-                ramp_hold = self._ramp_gate(obs.joints)     # TRIM_DEST_RAMP_IN_HOLD: starts the ramp on the first quiet tick
+                ramp_hold = self._ramp_gate(obs.joints, yaw)     # TRIM_DEST_RAMP_IN_HOLD: starts the ramp on the first quiet tick
                 if ramp_hold:
                     pass
                 elif (self.window is not None and not self._window_ok(yaw)) or forced_now:
