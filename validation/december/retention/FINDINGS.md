@@ -3335,3 +3335,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The work stopped per the rule. **Next:** an engine-fork evaluator. It restores the recorded engine state at the regrasp start and forces each variant, with a fidelity check first (it must reproduce recorded outcomes). A policy-observable variant rule is written before fresh seeds 476–485.
   - **Side finding:** earlier offline stroke-1 checks used the wrong start posture. The admission re-run is unchanged; the older gate tables were not re-run (noted).
 - Placed parts: still 0.
+
+## 2026-12-21 05:05 — Insert chain on the bench: the arm controller damped toward zero velocity; fixed, and the hand still contacts the rack (development; gate pending)
+
+- **Chain bench driver** (dev/integ-place 62b88981). The carry's staged plan runs through the insert bench (insert, release, settle, retract), with base and in-hand offsets.
+  - **7 pre-chosen cases:** none placed. The planner accepted all 7, but the hand touched the rack during the insert in every case.
+  - **Control** (nominal base, zero error): also not placed. Mouth setback −144 mm, orientation error 35°.
+  - **Bench simplifications:** no SONIC stand or left hold, and no policy verification stage (truth scoring only).
+- **Diagnosis on the control** (32bbe470, 9f1382cb):
+  - The planner predicted 1.9 mm hand–rack clearance, using the same collision geometry as the simulator.
+  - Elbow tracking error grew through the insert to 0.052 rad, and first contact came at u = 0.85.
+  - The torque logs show the D term was −kd·qd (damping toward zero velocity). It cancelled most of the P correction: about 12 of 13 Nm on the elbow.
+  - No joint was near its torque limit, so this is not a physical limit. The payload was already in the feedforward.
+  - The 35° orientation error arises in the release, from part contact with the cheek and the row-1 shelf, not in the insert.
+- **Fix** (9bb8cdd7, TRIM_ARM_VEL_REF, default off): D = kd·(qd_ref − qd), with qd_ref the planned rate. It is shared by the engine's SegmentTrack and the bench.
+  - **Control:** elbow error at u = 0.3/0.5/0.7/0.85 is 0.000/0.001/0.002/0.003 rad, down from 0.002/0.023/0.043/0.052.
+  - **Still not placed** (setback −125 mm). Hand–rack contact persists, so contact geometry is the next item.
+  - The pick law and the waist look still damp toward zero; the possible effect on extraction strokes is queued.
+- **Planner clearance budget** (tracking error mapped through the Jacobian), derived after this fix: queued as a separate change.
+- Placed parts: still 0.
