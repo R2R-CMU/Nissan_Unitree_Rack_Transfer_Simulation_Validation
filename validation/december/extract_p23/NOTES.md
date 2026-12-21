@@ -1762,3 +1762,54 @@ Code e652c54e; same stroke-1 set as xs2. Launched after the 40a dev check passed
 - 7 runs re-centred: 5 clear-and-held, 1 held without clear-and-held, 1 plan refused.
 - 1 planned directly and lost.
 - This matches the fork table.
+
+## 44. Parked issues now leading the funnel: diagnosis and proposals (logs only, offline; development; no code)
+
+### (a) Dock observability refusal, 'half-surface fits disagree'
+
+**Scope.** 8 of the 76 S07 dev seeds with a dock registration were refused: 430, 434, 442, 453, 464, 472, 486, 489, with split 8.4–10.3 mm against the 8 mm threshold. The split distribution across the 76 seeds is p50 3.4 mm, p90 8.0 mm, p95 9.3 mm.
+
+**Method.**
+- The dock head depth image is rendered without noise, so the split is deterministic per seed.
+- The registration split check was re-run on the recorded dock images, with the policy's own spec at the observe tick: the dock nominal posture, the gyro-integrated IMU estimate from the bus, and the encoders.
+- This reproduces the recorded split exactly (486: 8.89; 489: 9.26; 487: 3.20).
+
+**Findings.**
+1. **The disagreement is lateral.** The split vector is (x, y, z) about (-0.3, -7.4 to -10.1, -0.8 to -3.2) mm. In every refused seed the high-y half's fit (the +y half of the visible surface) sits 3.8–8.5 mm further +y than the full fit. The low half stays within 0.3–5.5 mm.
+2. **It is not occlusion or contamination.**
+   - At the full-fit pose, both halves fit the CAD equally well (dense point-to-CAD p50 0.64–0.77 mm, fewer than 3% of points beyond 2 mm), in refused and accepted seeds alike.
+   - The wall band removes almost no points in refused seeds: 486 loses none, 489 loses 42.
+3. **In most cases it is the half fit choosing a worse lateral basin.**
+   - In 3 of 4 refused seeds checked (486, 464, 453), the high-half points fit the CAD *better* at the full-fit pose (p50 0.755, 0.653, 0.657 mm) than at the high half's own fit (0.832, 0.819, 0.868 mm).
+   - So the half fit converges to a worse local minimum laterally. The half surface does not lack the information.
+   - Only 489 looks like a genuine lateral ambiguity of the +y half: 0.847 at the full-fit pose against 0.829 at its own fit.
+4. **Spawn pose barely predicts it:** |r| ≤ 0.24 for part xy, yaw and base pose. The full-fit pose accuracy is normal.
+
+**Proposal (refusal check; this changes a safety gate, so dev flag, review and pre-registration first).**
+- Seed each half fit also from the full-fit pose, and keep the half solution with the lower residual. The split then measures genuine half-surface ambiguity, as in 489, rather than optimizer basins, as in 486, 464 and 453.
+- The 8 mm threshold and all other gates stay unchanged.
+- **Offline evaluation before any engine run.**
+  - Recompute the split on all 76 recorded dock images.
+  - Report how many refusals remain, and that no accepted seed's pose changes, since the full fit is untouched.
+  - Report pose error against truth for any newly accepted seed (evaluation only).
+
+### (b) When to re-centre without a refusal
+
+**Data.**
+- Direct-default regrasps (the measured-stance default plan passes, no re-centre) lose every time: 0/30 hold in the forks, 0/9 in later runs (476, 482 with fallback, 478, 480 re-run, 492, plus the five xs2 'refused' identity runs).
+- Re-centred regrasps hold 23/24 in the forks and 'always' cells, and 16/19 in later dev and fresh runs.
+
+**What the policy can observe.**
+- The planned support offset, i.e. the pelvis shift `_recentre(q, force=True)` from leg kinematics and encoders, is 36–49 mm backward in all 43 S07 stances with an observe-3 plan, direct runs included (35.8–37.8 mm).
+- So a support-offset threshold would select every run, which is the 'always' rule again.
+- 'Always' failed its threshold on clear-and-held (1/5) because of end-of-hold chatter, not on the hold (4/5 against 0/5 direct). The squeeze study (§42) targets that chatter.
+
+**Proposal (plan-comparison criterion, refusal-free, no truth).**
+- At the first regrasp plan, plan the default at the measured stance and at the smallest feasible re-centre fraction, as `_support_recentre` already predicts.
+- Re-centre when the re-centred plan has the larger minimum joint-limit margin of the right arm over its loaded segments (lift, withdraw, turn, hold), or when the measured-stance plan's margin is below a floor.
+- Both quantities come from planned joint paths only.
+- **Offline evaluation first**, from the recorded observe-3 estimates and encoders, on the 21 fork runs and later dev runs:
+  - the criterion must choose the re-centre on the direct-default runs (the fork shows the re-centre holds there);
+  - it must leave the 'refused' behaviour unchanged where the default was refused.
+- The floor is fixed from dev runs only and written here before any fresh seed.
+- **Caveat:** if the criterion selects the re-centre on every observed run, it is behaviourally the 'always' rule on this slot. It then needs the squeeze result (or another chatter fix) to pass a clear-and-held threshold. This is stated now so the comparison stays honest.
