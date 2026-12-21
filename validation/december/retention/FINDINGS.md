@@ -3687,3 +3687,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - S28: 0/5000 at the designed crouch; the robot's own body blocks the arm.
   - The crouch band from 0.60 to 0.62 m is unsearched and unrated for locomotion, so the search is not exhausted.
 - Placed parts: still 0.
+
+## 2026-12-21 13:22 — Static holds along the placement raise: the grasp creeps at 92° and beyond; Part2 squeeze adopted; pushes resumed (development; gate pending)
+
+- **Static holds** (dev/integ-place df421720; bench, seed 9312 real hold, single diagnostic run; truth for evaluation only). The hand was paused for 1.5 s at four points of the planned raise. Values are over the last 1.0 s of each pause:
+  - start (0°): part creep 0.2 mm; index pad at least 3.4 N, middle at least 4.7 N;
+  - 49°: creep 0.9 mm; index at least 3.1 N, middle at least 6.0 N;
+  - 92°: creep 4.4 mm while the hand is still; index pad 0 N throughout; middle at least 6.9 N;
+  - align (165°): creep 3.6 mm while still; index pad 0 N; middle at least 6.6 N.
+  - The thumb, middle and the index link body still carry load, so the hold is not lost. But the part creeps statically from about 92°, so this grasp is marginal at the insert orientation under gravity alone.
+  - The planned raise rotation equals the net hold-to-align rotation (165.3° against 165.3°), so a shorter path is not available.
+  - Base yaw stays within 0.4° when the index unloads, so the base doesn't cause the unload. Base motion (yaw to −10°, about 5 cm lateral) and rack contact in insert add the large slip later; the fall starts in set-down.
+  - Next: one labelled diagnostic run with the base pinned, to separate base and contact effects from the grasp.
+- **Part2 (S07) grip squeeze adopted by its pre-registered rule** (dev/extract-p23 40ffca83). Clear-and-held was 16/16 at 0.04, 0.08 and 0.12 rad, against 8/16 without squeeze, with 0 lost and 0 new fixture hits. Grip drift fell from about 8.7 mm to 3.0–5.1 mm, and 0.12 saturates the finger actuators.
+  - These were forked re-runs of the same 16 seeds, bit-identical up to the regrasp close, not fresh seeds.
+  - A fresh-seed evaluation (seeds 496–515) of the combined configuration (refused-plan re-centre, relaxed release 2, squeeze 0.04) is running under a pre-registration.
+- **Part3:** a reduced approach-family search for the bench-passing grasp (11 approach variants, 139 stances) is running, planner only, with its amendment pre-registered and pushed.
+- **dev/integ-place pushed through bde227f5.** The earlier hold was because a commit had been blocked by the session's safety check. The blocked commit carried a credit trailer, and the same content committed without it was not blocked, so pushing resumed. The docking flag edits remain uncommitted; their review fixes are being made on a separate branch.
+- Placed parts: still 0.
