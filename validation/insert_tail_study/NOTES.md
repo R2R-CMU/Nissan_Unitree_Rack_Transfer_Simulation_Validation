@@ -2188,3 +2188,47 @@ Worst hand-rack slack over feasible yaw-0 points: [-2.28, -2.26, -2.25, -2.24, -
 **Expected effect (not a claim).** 39o says the part-rack term fails at every offset, so the planner's reach band is the set of poses where an insert plan exists; REESTIMATE should plan inside the band. The physics run is what tests the margins.
 
 **Tests.** trimstack/test_window_band.py: the mapping edges, flag off unchanged, brake end at ex -0.06 is ready with no retry, ex -0.08 retries, edges inclusive, lateral and yaw unchanged, stale view not ready.
+
+## 39q. Seed 9312 grasp and its base-offset band at the measured hold (development; no pass claimed; gate pending)
+
+**Grasp.** Seed 9312 takes part1-83-66784-c80. Checked: hold run hh-r2 (config.json seed 9312; state.json candidate part1-83-66784-c80), plan-s9312-left-r1 and plan-s9312-waist-r1 (both seed 9312, same candidate). The 39o band was for part1-37-8290-c80, a different grasp, so it does NOT apply to seed 9312.
+
+**Band for part1-83-66784-c80 at its measured hold** (T_wrist_part truth from the hh-r2 hold run; planner gate = a plan exists; insert from each base; same grid as 39o). Base x offset dx is the pelvis x shift; base_estimate sets pelvis x = -b (range), so a +dx shift moves the base in the +x direction, i.e. it corresponds to a -dx change in the range b. The docking window must map the sign explicitly before use.
+- Yaw 0, grid dx -10..+10 cm, dy -5..+5 cm: 128 of 231 points plan.
+- Plannable dx at dy 0, yaw 0: -1 to +10 cm. The upper end is the grid edge (+10 plans); the band is OPEN at +10 and not measured beyond. On the negative side, dy 0 closes at dx -2 (dx -1 is the lowest plannable at dy 0); dx -5 plans only at dy -5.
+- Narrowing with dy (yaw 0): dx 0 plans at dy -5..+1; dx +5 plans at all dy -5..+5; at dx -4 only dy -5..-3; at dx -5 only dy -5.
+  yaw -5.0 deg, dy 0: plannable dx -2..10 cm (13 of 21 points)
+  yaw -2.5 deg, dy 0: plannable dx -2..10 cm (13 of 21 points)
+  yaw +0.0 deg, dy 0: plannable dx -1..10 cm (12 of 21 points)
+  yaw +2.5 deg, dy 0: plannable dx 0..10 cm (11 of 21 points)
+  yaw +5.0 deg, dy 0: plannable dx 0..10 cm (11 of 21 points)
+- Hand-rack worst over planned points: -5.1 to -5.3 mm (index/middle, all planned points); part-rack -2.6 mm. Neither passes.
+
+Table (F = plans):
+dx (cm, pelvis base x offset) rows, dy (cm) columns -5..+5; F = insert prefix plans, . = refused
+dx\dy   -5  -4  -3  -2  -1   0   1   2   3   4   5
+  -10     .   .   .   .   .   .   .   .   .   .   .
+   -9     .   .   .   .   .   .   .   .   .   .   .
+   -8     .   .   .   .   .   .   .   .   .   .   .
+   -7     .   .   .   .   .   .   .   .   .   .   .
+   -6     .   .   .   .   .   .   .   .   .   .   .
+   -5     F   .   .   .   .   .   .   .   .   .   .
+   -4     F   F   F   .   .   .   .   .   .   .   .
+   -3     F   F   F   F   .   .   .   .   .   .   .
+   -2     F   F   F   F   F   .   .   .   .   .   .
+   -1     F   F   F   F   F   F   .   .   .   .   .
+    0     F   F   F   F   F   F   F   .   .   .   .
+    1     F   F   F   F   F   F   F   F   .   .   .
+    2     F   F   F   F   F   F   F   F   F   .   .
+    3     F   F   F   F   F   F   F   F   F   .   .
+    4     F   F   F   F   F   F   F   F   F   F   .
+    5     F   F   F   F   F   F   F   F   F   F   F
+    6     F   F   F   F   F   F   F   F   F   F   F
+    7     F   F   F   F   F   F   F   F   F   F   F
+    8     F   F   F   F   F   F   F   F   F   F   F
+    9     F   F   F   F   F   F   F   F   F   F   F
+   10     F   F   F   F   F   F   F   F   F   F   F
+
+**Provenance.** The sweep ran with TRIM_CANDIDATE_LIB=.../part1.json, TRIM_HOLD_RUN=.../hh-r2 and candidate part1-83-66784-c80 passed on the command line; these inputs are not written into the sweep output files (recorded here).
+
+**Consequence for the docking window (for the docking agent).** The 39o band (37-8290 c80) is not the band for this seed's grasp. For seed 9312's grasp the plannable base-x band at dy 0 is about -1 to +10 cm (sign per the note above), shifted to the positive side and with a hard negative edge, not symmetric. The mapping ex [-0.07, +0.06] must be re-derived from this table with the sign convention checked. Caveat: the planner gate does not include the part-rack term, which fails at every point; so the band is a reach band only.
