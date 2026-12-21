@@ -3214,3 +3214,26 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - **Offline gate** (11 policy estimates, 15 truth poses): runs with some candidate clearing more than 7 mm went from 0/11 and 0/15 to 11/11 and 15/15.
   - **Bench:** all pass the short draws (4–10 mm slip), none passes the full draw, which is the same as the old set.
   - Paired replays on 439, 440, 441, 449, 451 and 455 are running, then fresh seeds 456–465.
+
+## 2026-12-21 02:25 — Correction: the walk-time placement bug did not affect recorded runs; 9312 stall is a main-loop contact blow-up; S07 stroke-1 set 0/10 (grip limit); part3 stance search interim (development; gates pending)
+
+- **Correction to 02:05.** The audit of e690b561 found no early `_place_begin` in any recorded run: placement events fall at dock_ready + 0.5–1 s. A paired 9340 replay with and without e690b561 is bit-identical. **The 02:05 transfer funnel and stop breakdown stand; their provisional flag is cleared.** The 02:05 statement that the early call "caused every 9312 sensor process timed out at 19.5 s" is **withdrawn**.
+- **9312 stall, re-diagnosed** (instr-s9312-r1, stack dumps every 60 s for about 5 min):
+  - The policy process is idle, waiting for the engine. The main process is busy in the engine's walk contact check (and frame saving), with sim time frozen at 19.529 s.
+  - This occurs only with the staged search or IK-restart flags on. Working hypothesis: the run with those flags diverges physically before 19.5 s, and the robot-fixture contact count explodes.
+  - Not yet established. Under investigation offline: first qpos/ctrl divergence against iso-sonic-s9312-r1, and every read and import-time side effect of the flags.
+- **First dock-to-plan_insert engine run** (iso-sonic-s9312-r1, e690b561, SONIC live, LEFT_HOLD, no staged/IK-restart): reached plan_insert from the docked estimate and ended "not placed: wrist IK" at 61.3 s. Placed parts: still 0.
+- **Part2 S07 generator-admitted stroke-1 set** (dev flag `--stroke1-set`, default off; abe8cb71, f130d8b2):
+  - **Paired replays on 439/440/441/449/451/455** (diagnostic, excluded from rates): identical to recorded up to the stroke-1 choice; executed candidates match the offline gate. Outcomes: load lost ×3, release-1 wrist IK ×1, load lost in the regrasp turn ×1, clear-and-held ×1 (455).
+  - **Fresh 456–465: 0/10 clear-and-held** (Wilson 95% 0–27.8%), against 4/19 on 436–455 (8.5–43.3%; 452 crash excluded).
+    - The set removed fixture contacts: 0 in 16 runs. The left arm was clean in all 16.
+    - But stroke-1 or release-1 stops rose to 8/10 (1/20 before):
+      - 5 "load lost" after a completed 200 mm stroke, all with the top-ranked 47317 cluster (slip 1.2–7.1 mm);
+      - 3 release-1 wrist IK failures, with the 48460 and 152431 clusters.
+  - The bench caveat (no candidate passes the full draw) came true at stroke 1. **Grip quality is now the stroke-1 limit.**
+  - **Next (one change):** add release-plan feasibility and a grip-load floor to admission, with the floor pre-registered from bench data. 456–465 are now development seeds; the evaluation is fresh 466–475.
+- **Part3 stance search** (dev/p3-stance 6fb823c1, planner only; interim, about 3,800 rows remain):
+  - **S25:** 4 candidates have feasible stances (15, 5, 3 and 1 stances). All are boundary postures: waist pitch at limit − 0.05 rad, part grazing the rack at about −3 mm. All 4 fail the W1 bench (0/8, and 705 at 1/8).
+  - The only bench-passing candidate, wc37-2415, has no feasible stance (0/116).
+  - **S28:** 0/5000 at a 0.6217 m crouch.
+  - The 0.60–0.6217 m crouch band is unrated for SONIC and unsearched. **Not a proven limit.**
