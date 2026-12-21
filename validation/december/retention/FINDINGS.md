@@ -3129,3 +3129,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
     - the waist search used is known to miss the reach map's torso pair, every candidate was fixed to one dock posture, and 9312's own candidate scored 0/13 here although it planned under the strict checks with the map's pair and a 6 mm nudge;
     - each perturbation was planned in its own believed world, so this is not a robustness test.
   - Next: a general waist-search fix and a clearance-chosen nudge, both default-off, then the first engine placement attempt (9312 replay), reported whatever the outcome.
+
+## 2026-12-21 00:40 — Part2 S07 fresh seeds 446–455: 1/10; stroke-1 ranking confound; corrections (development; gate 2 pending)
+
+- **Fresh dev seeds 446–455** on dev/extract-p23 c19c3cca: clear and held 1/10 (Wilson 95% [0.02, 0.40]).
+  - 446: clear and held.
+  - 447: held, with a brief robot–shelf contact.
+  - 448: stroke-2 wrist IK on every candidate.
+  - 449: divider contact at the stroke-1 close, then the part was lost in the regrasp.
+  - 450: early contact in the stroke-2 approach.
+  - 451, 455: no feasible stroke-1 grasp at the dock.
+  - 452: run crash from a non-finite clearance in the run log (pre-existing bug, fixed in cd8a1c88). Still counted as a failure.
+  - 453: dock observability refusal.
+  - 454: the part tipped 80° after release 1, followed by a stance tilt stop and contact with the S20 divider.
+- **Confound:** the new stroke-1 board-clearance ranking changed the stroke-1 choice in 448, 449, 450 and 454, and in a 443 rerun. All five failed at or after stroke 1, and 443 had been clear and held on the previous code.
+  - The planned clearances it ranks (2.3–3.3 mm) lie inside the measured error budget (base ≤ 3 mm plus part ≤ 4 mm). 441 and 449 touched the divider although they planned clear.
+  - The ranking is now off by default. A paired rerun of those five seeds with it off is the control.
+- **The batches are not a trend.** 0/5, 1/5, 2/5 and 1/10 are statistically indistinguishable and span code versions, so they are not pooled into one rate. From here, one change at a time is tested by paired deterministic replay, then confirmed on fresh seeds.
+- **Dock-stage ceiling:** 6 of the 25 fresh seeds since 431 ended at the dock before any shelf code ran (no feasible stroke-1 grasp or observability refusal). A stage funnel over 421–455, and a check of whether any stroke-1 candidate clears the boards by more than the error budget, are next.
+- **Corrections to the 23:55 entry:**
+  - The ±4.4 mm long-axis figure was truth-frame error, inherited from the base estimate. Relative to the robot, the current estimator's long-axis error is ≤ 0.2 mm.
+  - The waist-yaw front-end look is therefore not the observability fix it was described as. In-run it fired 6/6 with zero correction and cost about 4 s. It is now off by default, with the code kept.
