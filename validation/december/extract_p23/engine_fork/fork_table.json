@@ -1,0 +1,1737 @@
+{
+ "note": "development; gate pending. Engine-fork table (NOTES 36/38): S07 current-code dev runs forked at the first regrasp plan by deterministic replay with TRIM_FORK_VARIANT.",
+ "revision": "d3f82ea9",
+ "fidelity": [
+  {
+   "run": "shelf-s07-xfk-xs1-451-030",
+   "sensors": "identical n=45935 (fork n=45935)",
+   "ctrl": "identical n=45935 (fork n=45935)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-455-040",
+   "sensors": "identical n=56827 (fork n=56827)",
+   "ctrl": "identical n=56827 (fork n=56827)",
+   "regrasp_end": [
+    "visual lift confirmation required",
+    "visual lift confirmation required"
+   ],
+   "clear_and_held": [
+    true,
+    true
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-463-040",
+   "sensors": "identical n=56756 (fork n=56756)",
+   "ctrl": "identical n=56756 (fork n=56756)",
+   "regrasp_end": [
+    "visual lift confirmation required",
+    "visual lift confirmation required"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-439-default",
+   "sensors": "identical n=47053 (fork n=47053)",
+   "ctrl": "identical n=47053 (fork n=47053)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-441-default",
+   "sensors": "identical n=47079 (fork n=47079)",
+   "ctrl": "identical n=47079 (fork n=47079)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-449-default",
+   "sensors": "identical n=58591 (fork n=58591)",
+   "ctrl": "identical n=58591 (fork n=58591)",
+   "regrasp_end": [
+    "visual lift confirmation required",
+    "visual lift confirmation required"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-455-default",
+   "sensors": "identical n=47020 (fork n=47020)",
+   "ctrl": "identical n=47020 (fork n=47020)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-462-default",
+   "sensors": "identical n=47020 (fork n=47020)",
+   "ctrl": "identical n=47020 (fork n=47020)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-467-default",
+   "sensors": "identical n=47234 (fork n=47234)",
+   "ctrl": "identical n=47234 (fork n=47234)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-451-030",
+   "sensors": "identical n=46517 (fork n=46517)",
+   "ctrl": "identical n=46517 (fork n=46517)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-457-030",
+   "sensors": "identical n=46498 (fork n=46498)",
+   "ctrl": "identical n=46498 (fork n=46498)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-458-030",
+   "sensors": "identical n=46510 (fork n=46510)",
+   "ctrl": "identical n=46510 (fork n=46510)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-460-030",
+   "sensors": "identical n=47039 (fork n=47039)",
+   "ctrl": "identical n=47039 (fork n=47039)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-461-030",
+   "sensors": "identical n=46511 (fork n=46511)",
+   "ctrl": "identical n=46511 (fork n=46511)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-463-030",
+   "sensors": "identical n=46497 (fork n=46497)",
+   "ctrl": "identical n=46497 (fork n=46497)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-465-030",
+   "sensors": "identical n=46402 (fork n=46402)",
+   "ctrl": "identical n=46402 (fork n=46402)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-466-030",
+   "sensors": "identical n=47043 (fork n=47043)",
+   "ctrl": "identical n=47043 (fork n=47043)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-469-030",
+   "sensors": "identical n=46516 (fork n=46516)",
+   "ctrl": "identical n=46516 (fork n=46516)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-470-030",
+   "sensors": "identical n=46493 (fork n=46493)",
+   "ctrl": "identical n=46493 (fork n=46493)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-471-030",
+   "sensors": "identical n=47050 (fork n=47050)",
+   "ctrl": "identical n=47050 (fork n=47050)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-474-030",
+   "sensors": "identical n=46437 (fork n=46437)",
+   "ctrl": "identical n=46437 (fork n=46437)",
+   "regrasp_end": [
+    "opposed finger load lost",
+    "opposed finger load lost"
+   ],
+   "clear_and_held": [
+    false,
+    false
+   ]
+  }
+ ],
+ "forks": [
+  {
+   "run": "shelf-s07-xfk-xs1-451-030",
+   "src": "xs1",
+   "seed": 451,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.027",
+     "clearance_mm": 16.6,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-455-040",
+   "src": "xs1",
+   "seed": 455,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.026",
+     "clearance_mm": 15.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6357
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-463-040",
+   "src": "xs1",
+   "seed": 463,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.023",
+     "clearance_mm": 18.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 61
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-439-default",
+   "src": "xs2",
+   "seed": 439,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 11.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-441-default",
+   "src": "xs2",
+   "seed": 441,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.1,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-449-default",
+   "src": "xs2",
+   "seed": 449,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 11.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 10
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-455-default",
+   "src": "xs2",
+   "seed": 455,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 13.5,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-462-default",
+   "src": "xs2",
+   "seed": 462,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 11.7,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-467-default",
+   "src": "xs2",
+   "seed": 467,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.0,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-451-030",
+   "src": "xs2",
+   "seed": 451,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.027",
+     "clearance_mm": 15.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-457-030",
+   "src": "xs2",
+   "seed": 457,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.026",
+     "clearance_mm": 15.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-458-030",
+   "src": "xs2",
+   "seed": 458,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.028",
+     "clearance_mm": 15.6,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-460-030",
+   "src": "xs2",
+   "seed": 460,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.026",
+     "clearance_mm": 16.2,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-461-030",
+   "src": "xs2",
+   "seed": 461,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.027",
+     "clearance_mm": 16.7,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-463-030",
+   "src": "xs2",
+   "seed": 463,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 16.0,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-465-030",
+   "src": "xs2",
+   "seed": 465,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 16.2,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-466-030",
+   "src": "xs2",
+   "seed": 466,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.026",
+     "clearance_mm": 15.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-469-030",
+   "src": "xs2",
+   "seed": 469,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.026",
+     "clearance_mm": 16.2,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-470-030",
+   "src": "xs2",
+   "seed": 470,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 16.1,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-471-030",
+   "src": "xs2",
+   "seed": 471,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 16.3,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-474-030",
+   "src": "xs2",
+   "seed": 474,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.027",
+     "clearance_mm": 16.7,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-451-default",
+   "src": "xs1",
+   "seed": 451,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 1.0,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 275
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-451-040",
+   "src": "xs1",
+   "seed": 451,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.027",
+     "clearance_mm": 15.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-455-default",
+   "src": "xs1",
+   "seed": 455,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-455-030",
+   "src": "xs1",
+   "seed": 455,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.026",
+     "clearance_mm": 10.7,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6461
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-463-default",
+   "src": "xs1",
+   "seed": 463,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs1-463-030",
+   "src": "xs1",
+   "seed": 463,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.023",
+     "clearance_mm": 14.6,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 195
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-439-030",
+   "src": "xs2",
+   "seed": 439,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.026",
+     "clearance_mm": 17.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-439-040",
+   "src": "xs2",
+   "seed": 439,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-441-030",
+   "src": "xs2",
+   "seed": 441,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 16.5,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-441-040",
+   "src": "xs2",
+   "seed": 441,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-449-030",
+   "src": "xs2",
+   "seed": 449,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 12.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 39
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-449-040",
+   "src": "xs2",
+   "seed": 449,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with support clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-455-030",
+   "src": "xs2",
+   "seed": 455,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 14.5,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-455-040",
+   "src": "xs2",
+   "seed": 455,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-462-030",
+   "src": "xs2",
+   "seed": 462,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.024",
+     "clearance_mm": 17.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-462-040",
+   "src": "xs2",
+   "seed": 462,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-467-030",
+   "src": "xs2",
+   "seed": 467,
+   "forced": "0.30",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.30 lat -0.025",
+     "clearance_mm": 16.2,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-467-040",
+   "src": "xs2",
+   "seed": 467,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-451-default",
+   "src": "xs2",
+   "seed": 451,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.6,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 1.0,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6526
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-451-040",
+   "src": "xs2",
+   "seed": 451,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.027",
+     "clearance_mm": 10.6,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-457-default",
+   "src": "xs2",
+   "seed": 457,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 12.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 20
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-457-040",
+   "src": "xs2",
+   "seed": 457,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-458-default",
+   "src": "xs2",
+   "seed": 458,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 1.0,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6539
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-458-040",
+   "src": "xs2",
+   "seed": 458,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.028",
+     "clearance_mm": 13.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-460-default",
+   "src": "xs2",
+   "seed": 460,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 12.7,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 35
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-460-040",
+   "src": "xs2",
+   "seed": 460,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with support clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-461-default",
+   "src": "xs2",
+   "seed": 461,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.3,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6434
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-461-040",
+   "src": "xs2",
+   "seed": 461,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.027",
+     "clearance_mm": 14.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-463-default",
+   "src": "xs2",
+   "seed": 463,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 12.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 31
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-463-040",
+   "src": "xs2",
+   "seed": 463,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-465-default",
+   "src": "xs2",
+   "seed": 465,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 11.4,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6431
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-465-040",
+   "src": "xs2",
+   "seed": 465,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.025",
+     "clearance_mm": 10.8,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-466-default",
+   "src": "xs2",
+   "seed": 466,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.1,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 891
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-466-040",
+   "src": "xs2",
+   "seed": 466,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with support clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-469-default",
+   "src": "xs2",
+   "seed": 469,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 12.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6435
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-469-040",
+   "src": "xs2",
+   "seed": 469,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-470-default",
+   "src": "xs2",
+   "seed": 470,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 11.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": true,
+   "free_hold_ms": 6429
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-470-040",
+   "src": "xs2",
+   "seed": 470,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.025",
+     "clearance_mm": 10.2,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-471-default",
+   "src": "xs2",
+   "seed": 471,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 11.3,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.5,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 5
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-471-040",
+   "src": "xs2",
+   "seed": 471,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": null,
+   "stop": "regrasp: no feasible grasp with support clearance",
+   "held": false,
+   "free_hold_ms": 0
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-474-default",
+   "src": "xs2",
+   "seed": 474,
+   "forced": "default",
+   "plans": [
+    {
+     "ok": false,
+     "variant": null,
+     "clearance_mm": null,
+     "cand": null,
+     "reason": "None"
+    },
+    {
+     "ok": true,
+     "variant": "default",
+     "clearance_mm": 10.3,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": 0.75,
+   "unavailable": 0,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "held": false,
+   "free_hold_ms": 205
+  },
+  {
+   "run": "shelf-s07-xfk-xs2-474-040",
+   "src": "xs2",
+   "seed": 474,
+   "forced": "0.40",
+   "plans": [
+    {
+     "ok": true,
+     "variant": "body-clear yaw -0.40 lat -0.027",
+     "clearance_mm": 15.9,
+     "cand": "part2-123-114009-c42",
+     "reason": null
+    }
+   ],
+   "recentre": null,
+   "unavailable": 0,
+   "regrasp_end": "opposed finger load lost",
+   "stop": "opposed finger load lost",
+   "held": false,
+   "free_hold_ms": 0
+  }
+ ]
+}

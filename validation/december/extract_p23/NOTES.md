@@ -1440,3 +1440,103 @@ The variant-selection rule is written in NOTES from this table before any fresh 
 **Log differences.** Logged rejections differ from the recorded run, because the other variants are not tried. Fidelity is therefore judged on the bus and the regrasp end reason, not on the logs.
 
 **Wall-clock planning budget (CLEAR_WALL_S).** It is per Pick; any bus mismatch it causes is caught by the bit-identity check.
+
+## 37. Queued, not acted on: arm velocity reference in the pick law (development; gate pending)
+
+**Problem.** The insert-path arm controller damped toward zero velocity (D = -kd·qd) instead of tracking the planned rate. On a moving segment the elbow lag reached 0.05 rad. The placement branch's default-off TRIM_ARM_VEL_REF fixed this on the insert: lag fell to 0.003 rad.
+
+**Same law here.** The pick law used by the S07 strokes (200 mm pulls) and the regrasp turn has the same form. Lag there could shift contact forces and the grip-load monitor's readings.
+
+**Plan, after the fork work:**
+1. Measure arm joint tracking error (planned minus encoder) during stroke 1 and the regrasp turn on recorded dev runs, offline from the bus and trajectory.
+2. If it is above 0.01 rad, propose the same velocity-reference change for the pick law as one default-off change, evaluated by the usual rules: dev seeds, then fresh seeds with funnel and Wilson CI.
+
+*37a. Estimate from the encoder rates, not a measured target-minus-encoder error (offline, recorded current-code runs xs1/xs2 at S07).*
+
+**Method.** The law -kd·qd gives a steady tracking lag of about (kd/kp)·|qd|, with kd/kp = 9/255 s for shoulder and elbow and 2.5/120 s for the wrist. I computed it from the 1 kHz encoder rates of the right arm, per moving phase, taking the 95th percentile of the largest joint. This estimate covers the velocity-lag term only; the feedforward and saturation terms are not included.
+
+| Phase | n | median (rad) | range (rad) | joints |
+|---|---|---|---|---|
+| stroke-1 withdraw | 30 | 0.042 | 0.036–0.095 | shoulder pitch/yaw |
+| stroke-2 withdraw | 26 | 0.054 | 0.043–0.087 | |
+| regrasp withdraw | 21 | 0.034 | 0.027–0.037 | |
+| regrasp turn | 21 | 0.020 | 0.018–0.021 | shoulder roll |
+| lift (all stages) | | ≤ 0.003 | | |
+
+**Proposal.** The lag is above the 0.01 rad threshold and comparable to the insert finding. The proposal is one default-off velocity-reference change to the pick law (D = kd·(qd_ref - qd), with qd_ref the planned rate of the interpolated path), evaluated on dev seeds and then fresh seeds by the usual rules.
+
+Not acted on: it is queued until the fork work and its fresh-seed evaluation are done.
+
+## 38. Fork results, the re-centre rule, and its dev check (development; gate pending)
+
+All numbers are development data; the gate is pending. The table is in `engine_fork/fork_table.json` (revision d3f82ea9).
+
+**Fidelity: PASS.** Each of the 21 runs was forked to the variant it took.
+- 21/21 are bit-identical in sensors and ctrl over the full recorded length (45.9 to 58.6 s).
+- 21/21 have the same regrasp end and the same clear-and-held result.
+
+**Fork table: 21 runs × 3 forced variants = 63 cells.**
+
+| Forced variant | regrasp HOLD | LOST | no plan | clear-and-held |
+|---|---|---|---|---|
+| default | 14 | 5 | 2 | 7/21 |
+| 0.30 | 3 | 18 | 0 | 1/21 |
+| 0.40 | 2 | 7 | 12 | 1/21 |
+
+The re-centre, not the variant, separates the outcomes:
+
+| Cells | HOLD | clear-and-held | LOST |
+|---|---|---|---|
+| with a support re-centre | 19/19 (Wilson 83.2–100%) | 9/19 | 0/19 |
+| planned from the measured stance, no re-centre | 0/30 (Wilson 0–11.4%) | 0/30 | 30/30 |
+
+- **Forced default** removes the body-clearing variants. So a refused default goes to the support re-centre, and that is why the default column holds.
+- **Within a run, from the same engine state:**
+  - xs2-451: default + re-centre held (CH); 0.30 from the measured stance lost.
+  - The same split holds in 13 runs.
+- **Five runs (xs2-439, 441, 455, 462, 467)** planned the default directly from the measured stance and lost under every variant; none of their forks re-centred.
+- **The 10 HOLD cells without clear-and-held** all end 'Grip and full clearance need independent confirmation'. They have no fixture hits, final touch, and a rack-free hold of only 5–275 ms. The grip survived, but the part was not held clear long enough.
+- **The variant ranking adds nothing.** Ranking by fork hold rate gives default first, which is already the runtime order.
+
+**Rule (policy-observable: plan refusals and plans from the estimate only; no truth).**
+- At the first regrasp plan, plan the default alone from the measured stance. (In code: any regrasp plan before a support re-centre; the same thing while END_LOOK is off.)
+- If it is refused, run the support re-centre before any body-clearing variant:
+  - first, every SUPPORT_RECENTRE fraction with the default plan alone;
+  - then the fractions with all variants, as before;
+  - then a new image and plan.
+- If no fraction plans, fall back to the body-clearing variants from the measured stance.
+- This is the dev flag `--regrasp-recentre refused`. It is default off, and with it off the plans are unchanged.
+- A second mode, `--regrasp-recentre always`, re-centres even when the measured-stance default plans, and keeps that plan if no fraction plans. It tests whether the re-centre would also rescue the 5 direct-default runs.
+
+**Dev check, pre-registered before running (dev seeds only; no fresh seed until it is written up).**
+
+1. **'refused' on all 21 runs, as an implementation check.**
+   - Where the measured default plans (5 runs), the bus must be bit-identical to the recorded run.
+   - Where the default fork cell re-centred (14 runs), the bus must be bit-identical to that fork cell.
+   - Where the default was refused at every default-only fraction (xs1-455, xs1-463), the bus must be bit-identical to the recorded run, which re-centred at 0.5 with all variants.
+   - Any mismatch: report and stop.
+2. **'always' on the 5 direct-default runs.**
+   - The other 16 runs follow the same path as 'refused' by construction, so they are not re-run.
+   - The mode for the fresh seeds is chosen on dev clear-and-held:
+     - 'always' if it holds at least 3 of the 5 with clear-and-held at least 2 of the 5;
+     - otherwise 'refused'.
+
+**Fresh evaluation.** Seeds 476–485 with the chosen mode, the funnel, and clear-and-held with Wilson 95% CI, against the 436–455 baseline (4/19). No tuning on those seeds.
+- Prediction from the dev forks: 7 of 21 default cells clear-and-held (33%) for 'refused' at the regrasp stage.
+- Upstream losses (stroke 1, release IK, dock) still apply, so the end-to-end rate will be lower.
+
+**Pipeline component: engine forking.** For a new part:
+1. Record dev runs.
+2. Fork every runtime decision point (stroke candidates, regrasp variants, re-centre or not) by deterministic replay with a forced choice.
+3. Check fidelity on the taken choice: the bus must be bit-identical.
+4. Tabulate engine outcomes on dev seeds and turn them into a rule over policy-observable terms.
+5. Confirm on fresh seeds.
+
+The fork showed the result here: the re-centre, not the variant, decides the regrasp, which the motion bench and the association tables could not separate.
+
+*38a. Reviewer pass applied before any flag run.*
+- The flag is refused together with a forced fork variant 0.30 or 0.40.
+- simulate() rejects an unknown regrasp_recentre value.
+- The re-centre trigger needs a refusal (best None and rejections), as _recentre_due does.
+- Tests cover these cases: already re-centred, no moves left, and stroke 2 all leave the flag inactive.
+- To report in the 'always' check: the variant each run took, and any sensor-process timeout.

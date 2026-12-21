@@ -176,6 +176,106 @@ class TestForkVariant(unittest.TestCase):
         self.assertEqual(events[0]['event'], 'fork variant unavailable')
 
 
+class TestRegraspRecentre(unittest.TestCase):
+    """Dev flag regrasp_recentre (NOTES 38): absent by default; default plan alone first, re-centre before variants."""
+
+    def test_default_off_and_validation(self):
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        with tempfile.TemporaryDirectory() as w:
+            p = S.ShelfRegrasp(ROOT, order, lib, None, w, [])
+            self.assertIsNone(p.regrasp_recentre)
+            self.assertNotIn('regrasp_recentre', p.info)
+            with self.assertRaises(ValueError):
+                S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='yes')
+            self.assertEqual(S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='always').info['regrasp_recentre'],
+                             'always')
+
+    def test_default_only(self):
+        from types import SimpleNamespace
+        seen = []
+        v3 = dict(torso=[-.3, 0., -.2], lat_m=0.)
+        fake = SimpleNamespace(fork_variant=None, _body_clear_variants=lambda T, q: [v3],
+                               _plan_clear=lambda T, o, q, kw: seen.append(kw['body_clear']) or (None, [{'id': 'c', 'reason': 'r'}], None),
+                               _record=lambda **kw: None)
+        S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp', default_only=True)
+        self.assertEqual(seen, [None])
+
+    def _plan_next(self, mode, default_ok, recentre_ok=True, diag=None, recentred=False, steps=1, state='observe 3'):
+        from types import SimpleNamespace
+        from unittest import mock
+        calls, events = [], []
+
+        def plan_variants(T, options, q, kw, nxt, default_only=False):
+            calls.append(('plan', default_only))
+            if default_only:
+                return ((SimpleNamespace(candidate={'id': 'c'}, arm=SimpleNamespace(entry_offset=None)), 'default', .02)
+                        if default_ok else None), ([] if default_ok else [{'id': 'c', 'reason': 'support'}])
+            return (SimpleNamespace(candidate={'id': 'c'}, arm=SimpleNamespace(entry_offset=None)), 'body-clear', .02), []
+
+        def recentre(joints, T, options, kw, default_first=False):
+            calls.append(('recentre', default_first))
+            return recentre_ok
+        fake = SimpleNamespace(state=state, bank={'candidates': []}, stroke2_lib={'candidates': []}, diag=diag,
+                               clearance=object(), info={}, regrasp_recentre=mode, support_recentred=recentred,
+                               steps=steps, _plan_variants=plan_variants, _step_again=lambda j: False,
+                               _support_recentre=recentre, _record=lambda **kw: events.append(kw),
+                               _stop=lambda r: calls.append(('stop', r)), _begin_end_look=lambda q, T: False,
+                               _recentre_due=lambda rej: False)
+        with mock.patch.object(S, 'rank', lambda lib, T, limit: []):
+            S.ShelfRegrasp._plan_next(fake, np.eye(4), np.zeros(50), None)
+        return calls, fake
+
+    def test_plan_next_flow(self):
+        calls, f = self._plan_next(None, False)
+        self.assertEqual(calls, [('plan', False)])                         # flag off: unchanged single call
+        calls, f = self._plan_next('refused', True)
+        self.assertEqual((calls, f.state), ([('plan', True)], 'regrasp'))   # measured default kept, no re-centre
+        calls, f = self._plan_next('refused', False)
+        self.assertEqual(calls, [('plan', True), ('recentre', True)])
+        self.assertTrue(f.support_recentred)
+        calls, f = self._plan_next('always', True)
+        self.assertEqual(calls, [('plan', True), ('recentre', True)])
+        calls, f = self._plan_next('always', True, recentre_ok=False)      # no fraction plans: measured default kept
+        self.assertEqual((calls, f.state, f.info['plan_variant']), ([('plan', True), ('recentre', True)], 'regrasp', 'default'))
+        calls, f = self._plan_next('refused', False, recentre_ok=False)    # then the variants from the measured stance
+        self.assertEqual((calls[-1], f.info['plan_variant']), (('plan', False), 'body-clear'))
+        calls, f = self._plan_next('always', False, diag='slow')           # diagnosis set: flag inactive
+        self.assertEqual(calls, [('plan', False)])
+        for kw in (dict(recentred=True), dict(steps=S.MAX_STEPS), dict(state='observe 2')):
+            calls, f = self._plan_next('always', False, **kw)              # already re-centred / no moves left / stroke 2
+            self.assertEqual(calls, [('plan', False)], kw)
+
+    def test_fork_combination_refused(self):
+        from unittest import mock
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        with tempfile.TemporaryDirectory() as w, mock.patch.dict('os.environ', {'TRIM_FORK_VARIANT': '0.30'}):
+            with self.assertRaises(ValueError):
+                S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='refused')
+        with tempfile.TemporaryDirectory() as w, mock.patch.dict('os.environ', {'TRIM_FORK_VARIANT': 'default'}):
+            S.ShelfRegrasp(ROOT, order, lib, None, w, [], regrasp_recentre='refused')
+
+    def test_support_recentre_default_first_order(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        import trimstack.approach_align as AA
+        seen = []
+
+        def plan_variants(T, options, q, kw, nxt, default_only=False):
+            seen.append(default_only)
+            return None, [{'id': 'c', 'reason': 'support'}]
+        fake = SimpleNamespace(hold=SimpleNamespace(arm=SimpleNamespace(bank=lambda path: ([path[-1]], [np.zeros(43)]))),
+                               _q=lambda j: np.zeros(50), _recentre=lambda q, force: np.array([.02, 0.]),
+                               _plan_variants=plan_variants, _record=lambda **kw: None)
+        with mock.patch.object(AA, '_plan', lambda arm, q, goal: [q, goal]):
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, None, np.eye(4), [], {}, default_first=True))
+            self.assertEqual(seen, [True] * len(S.SUPPORT_RECENTRE) + [False] * len(S.SUPPORT_RECENTRE))
+            seen.clear()
+            S.ShelfRegrasp._support_recentre(fake, None, np.eye(4), [], {})
+            self.assertEqual(seen, [False] * len(S.SUPPORT_RECENTRE))
+
+
 class TestBoardRank(unittest.TestCase):
     """Stroke-1 board ranking (dev flag shelf_regrasp only): absent by default; the scored Pick is executed."""
 

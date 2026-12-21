@@ -83,6 +83,10 @@ DIAG_CHOICES = ('noexit', 'recentre', 'slow')
 # if every recorded regrasp plan call (and re-centre prediction) returned nothing or that variant: check the record.
 # Logged rejections differ (the other variants are not tried). Evaluation tool only, never a policy setting.
 FORK_CHOICES = ('default', '0.30', '0.40')
+# Dev flag regrasp_recentre (NOTES 38), default None: at a regrasp plan before any support re-centre (the first one
+# while END_LOOK is off), the default plan alone from the measured stance; 'refused' re-centres (default-first fractions) when it is refused, before any body-clearing variant;
+# 'always' re-centres even when it passes, keeping the measured-stance plan when no re-centre fraction plans.
+RECENTRE_CHOICES = ('refused', 'always')
 SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused (any reason, NOTES 26): one capped pelvis re-centre over the
                                    # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
                                    # from the planned re-centred stance passes every check, then a new image (NOTES 22)
@@ -387,7 +391,7 @@ def _fork_key(variant):
 
 
 class ShelfRegrasp(Controller):
-    def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, **kw):
+    def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -423,6 +427,13 @@ class ShelfRegrasp(Controller):
             raise ValueError('unknown TRIM_FORK_VARIANT')
         if self.fork_variant:
             self.info['fork_variant'] = self.fork_variant
+        if regrasp_recentre not in (None,) + RECENTRE_CHOICES:
+            raise ValueError('unknown regrasp_recentre')
+        if regrasp_recentre and self.fork_variant not in (None, 'default'):
+            raise ValueError('regrasp_recentre needs TRIM_FORK_VARIANT unset or default')
+        self.regrasp_recentre = regrasp_recentre
+        if regrasp_recentre:
+            self.info['regrasp_recentre'] = regrasp_recentre
         self.state = 'stroke 1'
         self.script = None
         self.skill = None
@@ -868,7 +879,17 @@ class ShelfRegrasp(Controller):
             self.clearance = PartClearance(self.hold.arm, cad_path(self.root, self.slot))
         self.info.pop('plan_variant', None)
         self.info.pop('plan_clearance_m', None)
-        best, rejected = self._plan_variants(T, options, q, kw, nxt)
+        best = None
+        if nxt == 'regrasp' and getattr(self, 'regrasp_recentre', None) and not self.support_recentred and \
+                self.diag is None and getattr(self, 'steps', 0) < MAX_STEPS:
+            best, rejected = self._plan_variants(T, options, q, kw, nxt, default_only=True)
+            if (best is None and rejected) or self.regrasp_recentre == 'always':
+                self.support_recentred = True
+                self._record(event='re-centre first', mode=self.regrasp_recentre, measured_default=best is not None)
+                if self._support_recentre(joints, T, options, kw, default_first=True):
+                    return
+        if best is None:
+            best, rejected = self._plan_variants(T, options, q, kw, nxt)
         self.pick = best[0] if best else None
         if best:
             self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], _finite(best[2], 1., 4)
@@ -987,12 +1008,13 @@ class ShelfRegrasp(Controller):
         self._plan_next(self.endlook['T1'], self._q(obs.joints), obs.joints)
         return False
 
-    def _plan_variants(self, T, options, q, kw, nxt):
+    def _plan_variants(self, T, options, q, kw, nxt, default_only=False):
         """The default plan, then (regrasp, default refused) the body-clearing variants; the variant plan with the
-        largest robot-part clearance. Returns ((pick, label, clearance) or None, rejections)."""
+        largest robot-part clearance. default_only (dev flag regrasp_recentre): the default plan alone. Returns
+        ((pick, label, clearance) or None, rejections)."""
         rejected = []
         try:
-            variants = [None] + (self._body_clear_variants(T, q) if nxt == 'regrasp' else [])
+            variants = [None] + (self._body_clear_variants(T, q) if nxt == 'regrasp' and not default_only else [])
         except (KeyError, ValueError) as exc:
             variants = [None]
             self._record(event='body-clear variants unavailable', reason=str(exc)[:70])
@@ -1024,7 +1046,7 @@ class ShelfRegrasp(Controller):
         return bool(rejected) and not self.support_recentred and self.diag is None and \
             getattr(self, 'steps', 0) < MAX_STEPS
 
-    def _support_recentre(self, joints, T, options, kw):
+    def _support_recentre(self, joints, T, options, kw, default_first=False):
         """Regrasp refused from the measured stance (any reason): capped pelvis re-centre over the planted
         feet (leg IK, as the stance transition) by the smallest SUPPORT_RECENTRE fraction whose regrasp plan from the
         planned re-centred stance, at the same estimate, passes every check; then a new image and plan. True when
@@ -1037,7 +1059,9 @@ class ShelfRegrasp(Controller):
             self._record(event='support re-centre', fraction=None, tried=[(0., 'pelvis already centred')])
             return False
         tried = []
-        for fraction in SUPPORT_RECENTRE:
+        # default_first (dev flag regrasp_recentre): every fraction with the default plan alone, then as before.
+        passes = [(f, True) for f in SUPPORT_RECENTRE] if default_first else []
+        for fraction, only in passes + [(f, False) for f in SUPPORT_RECENTRE]:
             goal = q.copy()
             goal[:2] = q[:2] + fraction * shift
             try:
@@ -1046,7 +1070,7 @@ class ShelfRegrasp(Controller):
             except Unreachable as exc:
                 tried.append((fraction, 'blocked: ' + str(exc)[:50]))
                 continue
-            best, rej = self._plan_variants(T, options, path[-1].copy(), kw, 'regrasp')
+            best, rej = self._plan_variants(T, options, path[-1].copy(), kw, 'regrasp', **({'default_only': True} if only else {}))
             if best is None:
                 tried.append((fraction, no_grasp_reason(rej)))
                 continue
