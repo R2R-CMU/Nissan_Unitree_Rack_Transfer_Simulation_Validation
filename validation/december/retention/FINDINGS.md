@@ -3855,3 +3855,26 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Consequence:** placement is blocked upstream of replanning, because no accepted in-hand estimate exists before the raise (bench) or at the place stage (engine run f2-s9601: two disjoint agreeing estimate clusters). Next, offline and pre-registered: cluster analysis of f2-s9601, which permitted views or postures pass the estimator gate at hold or dock time, and a policy-side disambiguation rule. Reducing the in-hand slip at its source (index pad unloads in the raise) is queued behind that.
 - **Docking:** heading steering during the approach walk is 0/12 dock-ready so far (39au, 28 runs; results pending). A planner-only study of how much base offset the insert plan tolerates is running. No dock-window change is made; whether the window is part of a registered gate is being checked.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 18:14 — Part2 refusal fix works on dev seeds; in-hand refusals traced to sparse association; placement plan refused even at the exact dock base (development; diagnostic; gates pending)
+
+- **Part2 S07 post-refusal re-centre** (dev/extract-p23 §48, 6e6ccde2 code, 8384956b results; reviewed; default-off flag; read from the results file).
+  - On the four refusal seeds (503, 504, 513, 515): 4/4 clear-and-held, both forced-default and unforced forks. Final plan clearances 10.5–10.9 mm (floor 10 mm unchanged). Left-arm steps 0.
+  - Flag off: 4/4 bus-identical to the recorded runs.
+  - On the 15 clear-and-held seeds of §47a: 15/15 bus-identical with the flag on; the extra re-centre never fired.
+  - 27 runs, 0 infrastructure kills.
+  - These seeds chose the flag, so this is development evidence only. A pre-registered fresh-seed evaluation (from seed 521) is starting.
+- **In-hand estimate refusals** (dev/integ-place 6fc81a00, 39ae amendment 11; offline).
+  - "Low explanation" refusals come from the default sparse association (800 CAD samples, fraction 0.12–0.14). Dense association explains 20/21 of the same recorded dock frames.
+  - The f2-s9601 dock ambiguity is two local minima 4.2 mm / 1.16° apart, not a part symmetry. The current minimum-residual choice picks the out-of-band one (3.05 mm / 1.14° vs 1.66 mm / 0.65°).
+  - No disambiguation rule qualified offline (best: 3/8 correct), so none was implemented.
+  - The no-truth leakage tests now cover the bench milestone branch.
+  - Next (in progress): a dense-association flag, per-seed logging, and a pre-registered refinement rule, then one bench run.
+- **Placement base-offset tolerance** (dev/place-tolerance bf92a8d4, 39av; planner only).
+  - At the exact dock base, with an in-hand estimate recorded at a real gate pass, the engine place plan is REFUSED: the hand ends 0.99 mm inside the released part on retract. Estimator-sized perturbations give 0.03–0.94 mm, or a rack collision. With the library nominal grasp every case collides with the rack.
+  - So the offset grid was not run, and no dock-window widening is supported. The window (0.03 m / 3°) stays. It is an internal controller threshold, not a registered gate (checked in KPI.md and the validation README).
+  - Four replays before the pre-registration were disclosed; all were refused.
+- **Release/retract redesign** (39aw, offline; not adopted): opening in place, then a searched retreat (40 directions, up to 250 mm), was refused in 7/7 cases at the dock base. The walk posture is a second binding constraint (index finger vs a rack shelf). Being recorded, and a two-segment back-off-then-lift design is next (pre-registered).
+- **Docking with heading steering** (39au, interim): 0 of 20 completed steering runs reached dock-ready. 10 approach timeouts, 8 window not reached, 2 pelvis tilt. Final analysis follows when the 28 runs finish.
+- **Process:** two agent commands were denied by the auto-mode classifier because they contained rm, which the briefs forbid. Neither was retried another way. One planned mutation test is therefore not run (recorded).
+- Placed parts: still 0. Full transfers: still 0.
