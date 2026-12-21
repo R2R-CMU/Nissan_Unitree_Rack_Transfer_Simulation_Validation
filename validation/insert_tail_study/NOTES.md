@@ -1545,3 +1545,25 @@ Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see
    - Dock batch counts (30 runs, 9501–9530): dock estimate taken in 4 (9503, 9504, 9509, 9512); accepted 0; rejected 4 (low explanation 3, no visible surface 1). Carry losses 4 (9504, 9511, 9521, 9522).
    - Predictor, pooled 80 runs: 9 losses (meets the 8-loss rule). In-hand estimate present in 57 runs, including all 9 losses. Translation drift AUC 0.70 (bootstrap 95% CI 0.48–0.91). Rotation drift AUC 0.13 (CI 0.05–0.25), i.e. lower rotation drift in lost runs, the reverse of the translation direction; not pre-registered. Neither clears the bar (CI lower bound well above 0.5). Finger features have 5 losses in their 50-run subset, below the 8-loss rule, so no AUC is reported for them. The dock-recipe runs have no phase_truth file (TRIM_TRUTH_PHASES is not in dock_lane.sh), so the finger features are omitted for them.
    - Conclusion: no policy-observable carry-start predictor established; the batch remains underpowered for the finger features.
+
+8. Stop-reason breakdown for runs that kept the part but never took a dock estimate (Dec 21, read-only).
+   - Set: 89 runs. 67 from the funnel (38 baseline arms plus 29 vis runs; the funnel's "66" in section 7 double-counted one run that took a dock estimate and then lost the part) and 22 from the dock batch 9502–9530. Per-run rows: stop_breakdown_kept_no_dock_20261221.json.
+   - Walk progress = first acquired visual range minus range at the stop (m, policy estimate). Stop time = last dest-log row (s), or audit sim time for runs without a dest log.
+
+   | cause | runs | median stop time (s) | median walk progress (m) |
+   |---|---|---|---|
+   | dock gate not met (window: lateral 0.03 m, yaw 3 deg, range 0.05 m) | 60 | 62.1 | 0.42 |
+   |   of which lateral out of window | 34 | | |
+   |   of which range and lateral out | 24 | | |
+   |   of which yaw or timing (both terms in) | 2 | | |
+   | approach timeout | 17 | 54.5 | 0.30 |
+   | leg settle refusal | 4 | 58.0 | 0.36 |
+   | turn failure (no dest log) | 3 | 34.9 | n/a |
+   | lost rack while settling | 3 | 49.9 | 0.58 |
+   | fall or tilt stop | 2 | 50.5 | 0.50 |
+
+   - Window terms in the gate rows are approximate: the reference is the visual range 0.527 m and lateral 0.065 m at docking (run dock-chk-on-s9376), and yaw is not logged.
+   - Dock-gate stops sit on one lateral side: at the stop the lateral residual |y - 0.065| has median 0.088 m (IQR 0.059–0.117). The residual is positive in 59 of 60 gate rows. Over the last 5 s the residual is flat (median change -0.0005 m; visual y moves about 11 mm), so the approach has stalled rather than converging.
+   - Mechanism in the tick logs (42 lateral-out runs with tick logs, e.g. base-s9316): the stall is in 'SONIC brake and settle', with a lateral command of about -0.05 m/s. The retry servo (1.35 x error, clip 0.135) is not active at this stage. Earlier realisation work (NOTES section 'approach walk, long range') found the sidestep not realised under stalled walks; that caveat still holds.
+
+   - carry.docked is 0 in every funnel run because carry_eval sets docked only when the run's final reason is exactly 'docked with part' (carry_eval.py:152). Runs with TRIM_TRANSFER_PLACE=1 (the vis and base recipes) continue into placement and end on a placement reason, so the flag can never be true for them. This is not a bug. The dock-only recipe (dock_lane.sh, no TRIM_TRANSFER_PLACE) ends at docking, and its run dock-chk-on-s9376 has stop 'docked with part' and docked True.
