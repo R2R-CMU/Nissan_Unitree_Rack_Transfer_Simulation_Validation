@@ -3417,3 +3417,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   2. Scan release height from +17 mm down to shelf contact, with no overtravel in the checked posture, over the same entries.
   3. Build the proprioceptive support detector and bench the set-down and hold (drifted-base), to see where the hand actually stops.
 - Placed parts: still 0.
+
+## 2026-12-21 07:05 — Error-budget margins show the insert itself is too tight; 06:40 "0 of 13" withdrawn (development; gate pending)
+
+- **Withdrawal:** the 06:40 "0 of 13 entries" result is invalid for 12 entries. Those runs reused one hold's in-hand pose for every candidate. Only part1-83-66784-c80 is a valid per-grasp result.
+- **Reconciled clearance** (dev/integ-place a53e09f7): the release-posture hand–rack clearance is 1.95 mm on the real staged inputs. The binding pair is the right wrist yaw link against target cheek 0_1, so it is set by the insert geometry, not the fingers. The 1.21 and 1.85 mm values came from a stale test fixture and an early probe.
+- **Margins pre-registered before any scan** (a53e09f7, d1108919). Each hand body gets its own rule distance (rack 2 mm, part 3 mm) plus a root-sum-square budget of the measured right-arm tracking (after ARM_VEL_REF) and finger residuals through its Jacobian. Examples (rack): wrist 1.74 mm, thumb_2 6.91 mm. The grip-phase finger term includes contact deflection and is an upper bound for now.
+- **In-hand convention** (43554413): the library's T_part_hand maps to the in-hand pose by its inverse, as in the engine estimator. The measured c80 hold differs from its nominal grasp by 45.6 mm / 15.2°; this was recorded, not fitted away. The engine planner receives the estimated in-hand pose (carry.py), and bench inputs use truth for diagnostics only.
+- **Insert feasibility, seed 9312 c80, under per-body margins: NOT feasible.** The wrist needs 3.74 mm and has 1.90 mm at the last insert knot, 1.84 mm short. Changing insert depth does not help; other bodies have positive slack. This is consistent with the bench, where contact occurs during the insert.
+- **Next:**
+  - per-grasp insert feasibility from nominal in-hand poses, including a robustness column for in-hand error of the measured size;
+  - approach-angle and waypoint freedom for c80;
+  - a free-hand finger tracking check to separate contact deflection from tracking error;
+  - then the release-height scan for feasible entries, and the proprioceptive support detector.
+- Placed parts: still 0.
