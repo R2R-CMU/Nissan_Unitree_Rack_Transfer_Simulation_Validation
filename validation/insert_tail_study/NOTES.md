@@ -2571,3 +2571,16 @@ Trigger: 39z step 1 was refused at the policy's pick planner by "wrist IK" for 1
 3. Only with a real hold: the bench insert, set-down and swept release (truth for evaluation only), as in 39z step 2.
 
 Labels: every result is development, diagnostic, gate pending. Failed runs are kept.
+
+**39z-2 result (planner-only; development; diagnostic; gate pending; no claim).**
+- Harness: motion.Pick at S15 with the candidate, the dock start posture shifted by (dx, dy, yaw) about the current aim, and the part pose taken from the policy's own vision estimate (observation record of the seed-1 pick run). Grid: dx -5..+5 cm (1 cm), dy -3..+3 cm (1 cm), yaw -5..+5 deg (2.5 deg); 385 points per grasp.
+- Earlier attempt with the scene's nominal part placement was discarded: the estimate is about 2 cm off in y and about 17 deg different in the part's x-rotation. The nominal-pose control (83-66784 c80) was refused at the nominal aim, which showed the mismatch. With the estimate, the control passes at the nominal aim (144 of 385 grid points pass).
+- Without IK restarts (current policy):
+  - 123-100632 c42: 126 of 385 points pass. The nominal aim is refused with wrist IK, matching the engine record. The band spans dx -5..+2 cm, dy -3..+3 cm, yaw -5..+5 deg, with a torso/elbow collision and wrist IK at the edges.
+  - 123-137929 c42 and 123-137929 c80: 0 of 385. Refusal at every point is wrist IK (379) or a source-divider collision (6).
+- With the planner's IK restarts (monkeypatched on the arm instance only, no code change; restart is default off):
+  - 123-100632 c42: 293 of 385 pass; the nominal aim passes.
+  - 123-137929 c42 and c80: still 0 of 385.
+- Conclusion for the coordinator's first hold: 123-137929 c80 has no band in this grid, with or without restarts. Its wrist-IK failure is not an aim problem within +/-5 cm, +/-3 cm and +/-5 deg, and needs a wider search or a different cause (not tried).
+- Step 2 (sim pick with a shifted aim) not run for 123-100632 c42. An aim shift in the engine needs a new labelled knob that moves both the simulated start pose and the planner's start. That touches engine code and needs reviewer checking; not done in this block. The restart route (dev flag) is an alternative and also needs a labelled knob.
+- Step 3 (bench insert, set-down and swept release from a real hold) not run.
