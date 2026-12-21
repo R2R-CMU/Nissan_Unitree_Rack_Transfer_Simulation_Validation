@@ -2130,3 +2130,64 @@ Written 2026-12-21 17:58 EST, after the 48a commit (8384956b).
 5. **Re-scoring from `audit.json`.** For all 27 runs, `clear_and_held`, `stop` and `left_contact_steps` read from each run's `audit.json` equal the values used in 48a. Zero mismatches.
 6. **Full trimstack suite at HEAD 8384956b.** 151 tests, OK (background run, `unittest discover` over the trimstack directory). The earlier 150-test pass was before two test cases were added, and the test module was then rerun with 70 tests passing.
 7. **Processes.** No driver or engine process of this study is alive. No run was killed. No sensor-timeout kill, no rerun and no infrastructure kill occurred. The driver logged 11 gate waits, all for host load or memory, and no launch was made without the gate.
+
+## 49. Fresh-seed evaluation of the full config with `--regrasp-recentre-again` (development; fresh dev seeds; not held-out; no gate claim): pre-registration
+
+Pre-registered 2026-12-21 18:28 EST, before any run of this study and before the driver is launched. Frozen code: **6e6ccde2** (`git diff 6e6ccde2 HEAD -- trimstack` is empty). Every run has `TRIM_REVISION=6e6ccde2`.
+
+**Label.** Development. Fresh dev seeds, meaning seeds with no earlier use in the check below. Not held-out. No gate claim. No tuning during the evaluation. A success here would call for a separate held-out evaluation, which is not run here.
+
+**Configuration (fixed).** `--slot S07 --stock --solver stick --shelf-regrasp <dev stance file> --stroke1-set validation/december/extract_p23/stroke1_admitted_gr_s07.json --regrasp-recentre refused --release2-relax --regrasp-squeeze 0.04 --regrasp-recentre-again`. The stance file is the dev stance file used in §43 to §48. The engine re-saves it, so the saved run file has sha256 `5191536e…` (the value in `regrasp_bank_sha`). The content is identical after parsing, which was checked on the §47a run. Environment as in §48: `TRIM_REVISION`, `TRIM_RUNS` (the new store), `TRIM_ROOT`, `TRIM_MODELS`, `MUJOCO_GL=egl`, `OMP_NUM_THREADS=1`. No other `TRIM_` variable is set: the fork variant, the shelf diagnostics and the arm velocity reference are unset. The engine runs from a `git archive` copy of 6e6ccde2.
+
+**Store and sidecars.** A fresh store made with `mktemp -d` using the dev-store prefix (eight random characters), with the three part libraries copied from the dev store's `libraries` folder. No run folder is created in advance. Per-run sidecars are the stdout and stderr files named by run ID (`<run-id>.out`, `<run-id>.err`), kept in the job scratch folder as in §48. The driver log records every gate wait, launch, finish and rerun.
+
+**Seeds (20, in order).** 526, 527, 528, 529, 530, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 556, 557, 558.
+
+**Seed check (run 2026-12-21 18:20 to 18:26 EST).** The check covered:
+- the `"seed"` key of every JSON file under every dev store and every worktree (depth up to 3), and under the job scratch folder (depth up to 4);
+- `--seed` arguments and `seed=N` text in logs and sidecars in the same places;
+- run-folder names ending in `-N` or `-sN`;
+- every `NOTES` and markdown line in every worktree that contains the word seed and a candidate number nearby.
+
+Result for the candidates 521 to 558 (the full output is saved in the job scratch folder):
+- Used, so skipped: 525 and 538 (dev-store configs and the gate-2 pre-registration); 555 (navigation-ablation result files in several stores and scratch copies); 521 to 524 and 531 to 542 (a pillar-drag pilot record of 2026-12-04 in the job scratch folder, which carries `"seed"` values in that range). The pilot records are a simulation record, so they are treated as used. This is the conservative choice.
+- Reserved and skipped: 517, 518 and 520 (the Part3 A4 reservation, which is in another worktree's NOTE), and 521 onward is the start point of this study.
+- Clean: 526 to 530 and 543 to 554, and 556 to 558.
+- False positives: the check's own output files; `547c446c…` (an md5 string); `541 of 13,328 points`; and `1,577 distinct engine seeds`, a count in a planning note.
+
+**Harness check (outside the 20; not counted).** Seed 503 with the full configuration and ID `shelf-s07-xchk-p49-503`. Pass only if: `bus.npz` matches the recorded `shelf-s07-xra2u-503` (§48, code 6e6ccde2) bit for bit for every key (`ctrl`, `dt`, `sensors`; shape, dtype and bytes); and `config.json` has `revision` 6e6ccde2, `regrasp_recentre_again` true, `regrasp_bank_sha` starting `5191536e`, and `stroke1_set_sha` starting `bbeef78f`. On failure, the queue is not started and the result is reported.
+
+**Launch gate (per launch).** All three must hold:
+1. two consecutive `free -g` readings of at least 20 GB available, 5 s apart;
+2. the 1-minute load in `/proc/loadavg` below 40;
+3. the count of sim processes from `ps`, for `trimstack.engine`, `insert_bench`, `run_pinned` and `dock_ramp_early`, is at most 2 before the launch. The total after the launch is then at most 3, across all agents (the count includes other agents' lanes). The count is taken from `ps`, not from `pgrep -f`.
+
+This study runs at most 2 lanes. Gate waits are logged and nothing is launched without a pass.
+
+**Rerun rule (infrastructure kills).** An infrastructure kill is a run whose output contains `Sensor process timed out`, or a run killed by a signal with no `audit.json`. The killed folder is kept and the same seed is rerun once as `<run-id>-r1`. Both attempts appear in the table, and the rerun is the seed's result. A second infrastructure kill for the same seed counts as a failed run (0). Failed runs are not replaced by another seed.
+
+**Scorer.** Each row is read from the run's own `audit.json`, `config.json` and `shelf_stages.json`, not from the stdout line. The scorer was validated before this entry on the §47a store (15/20 clear-and-held with the same per-seed funnel, grip drift, release-2 and end-state values as §47a) and on the §48 unforced runs (4/4 again-moves, the same drift values as §48a).
+
+**Primary outcome.** Clear-and-held (CH) rate, k of 20, with a Wilson 95% CI. A run is CH when the engine's `clear_and_held` is true AND `left_contact_steps` is 0 AND `right_only_clean` is true (§47b item 2). A failed run is not CH and stays in the denominator.
+
+**Decision rules (fixed before the runs).** Wilson 95% intervals for reference: 15/20 gives 53.1 to 88.8%; 17/20 gives 64.0 to 94.8%; 19/20 gives 76.4 to 99.1%. The dev 19/19 interval is 83.2 to 100%.
+1. **Improvement over 15/20 (seeds 496 to 515, without the flag).** Established only if the Wilson 95% lower bound of k/20 exceeds 75.0%. That needs **k ≥ 19** (18/20 gives a lower bound of 69.9%). Otherwise: "improvement not established".
+2. **Consistent with the dev 19/19.** Consistent only if k/20 is at least the lower bound of the dev 19/19 interval, 83.2%. That needs **k ≥ 17** (16/20 = 80.0%).
+   - Disclosure: the dev 19/19 is the 19 dev seeds that reached the regrasp stage in §47a and §48 (15 CH plus the 4 post-move refusals rescued by the flag). Seed 509 fails at stroke 1, before the flag can act, and is outside that set. On all 20 dev seeds (496 to 515), the flagged result is 19/20, with 509 counted as not CH.
+3. **Bands.** k ≥ 19: improvement established and consistent with the dev result. k = 17 or 18: consistent with the dev result, improvement not established. k ≤ 16: not consistent with the dev 19/19 at this n; reported as a failure to replicate, with no claim.
+4. **Comparisons.** The seed sets differ and the configurations differ from the earlier runs, so comparisons are descriptive. No pooling. The one-sided Fisher exact test against 15/20 is reported for information only; it is not a decision rule.
+
+**Secondary outcomes (reported with the 20 runs; not part of the rules).**
+- (a) Failure classes, from the §47 funnel: clear-and-held; held but not CH (including left-arm contact); dock refused; stroke-1 or release failure; regrasp plan refused; regrasp lost; other (stop text verbatim); failed run.
+- (b) `again_fired`: the number of runs with a `support re-centre` record that has `again` true and an executed move (`fraction` not null). Also the number of `again` records of any kind.
+- (c) Mechanism: the number of runs with a post-move refusal (proxy: an `again` record exists, because the trigger fires only after a refused plan that follows a move), and how many of those ended CH.
+- (d) Regrasp refusals: runs whose stop is "no feasible grasp with robot-part clearance".
+- (e) Left-arm steps: total and maximum over the 20 runs. Must be 0 for a run to count as CH.
+- (f) Fixture hits: the number of runs with a non-empty `fixture_hits` list.
+- (g) Grip drift: median and range of `grip_drift_mm` over CH runs, and the number above 5 mm.
+- (h) Lost parts: stop text naming a lost opposed finger load or a regrasp loss, together with the truth end state (on rack, in hand, or dropped or other) from the last tick of the truth record.
+- (i) Release 2: passed, wrist-IK stop, or not reached; and the number of runs with the relaxed retract used.
+
+**Stop conditions (fixed).** Stop the queue and report, with no change to anything, if: the harness check fails; any run's `config.json` has a revision other than 6e6ccde2, `regrasp_recentre_again` other than true, or a sha mismatch; a memory kill that the rerun rule does not cover; or a permission or safety block.
+
+**Results go to §49a.**
