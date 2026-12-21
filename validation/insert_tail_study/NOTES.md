@@ -3632,3 +3632,29 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 
 
 **Erratum to 39at results 2, stop classes (written 2026-12-21T21:48Z real clock; editorial).** The stop counts in the paragraph above are corrected: F: "Dock window not reached after retries" 5 (f2-s9602, f2-s9702, f2-s9751, f2-s9752, f2-s9754), "Lost rack while settling" 2 (f2-s9701, f2-s9753), "place not placed" 1 (f2-s9601). B: "Dock window not reached after retries" 6 (dl-s9601, b-s9602, b2-s9751 to b2-s9754), "Approach timeout" 1 (b-s9701), "excess pelvis tilt" 1 (b-s9702). The conclusion is unchanged: the F arm has "Lost rack while settling" in two seeds where B has none, so the no-new-stop-class test is not met.
+
+## 39at results 2, addendum (written 2026-12-21T21:58Z real clock; corrects and extends results 2; diagnostic; development; not an evaluation; no pass claimed)
+
+**Corrections to results 2.** The timestamps in results 2 and its erratum are not the real clock (the real clock was 21:46Z when they were written). "Corrected in 5 of 8" is wrong: f2-s9602 and f2-s9752 had no burst (the approach started inside the window, done at once); bursts brought |ey| inside the window in 3 runs (f2-s9702, f2-s9754, f2-s9751). The 9601 "F better" reading is not support for the flag (see below). The walk-drift sentence is measured in the numbers below.
+
+**Window numbers (dest log; ey = goal_y - visual y; goal_y 0.0725 in the dest rows; truth not used).**
+- Standoff done ey (F): 9602 -0.010 (no burst); 9702 -0.018; 9752 +0.002 (no burst); 9754 +0.005; 9751 -0.025; 9601 -0.106; 9753 +0.086; 9701 no done event (lost before the done).
+- Approach-start ey (first dest row, F): 9601 -0.123; 9701 +0.072; 9753 -0.080 (9602, 9702, 9751, 9752, 9754 approach-start values are within the standoff done values above, because the standoff ends at the approach start).
+- B approach-start ey (first dest row): 9753 -0.080 (same as F); 9751 and 9752 and 9754 are the same seeds at the same start (the standoff is the only difference, so the B start equals the F start before the first burst).
+- First retry-tick ey (F and B, first retry log row): f2-s9602 -0.054; f2-s9702 -0.089; f2-s9751 -0.085; f2-s9752 -0.071; f2-s9753 -0.190; f2-s9754 -0.126; B b2-s9751 -0.084; b2-s9752 -0.071; b2-s9753 -0.077; b2-s9754 -0.080; b-s9602 -0.054; dl-s9601 -0.143. (The first window check in the dest log is the first retry tick.)
+- Retry-end ey: the retry-end values equal the first retry-tick values in these runs (the retry does not move the base in the logged window); no retry ended in done.
+
+**How the one dock-ready run reached it (f2-s9601).** It was NOT the standoff that met the window. The standoff ended at ey -0.106. The approach walk then moved the base back toward the goal line: y 0.154 (48.7 s) rose to 0.234 (51.7 s) and fell to 0.083 (54.7 s) across the walk and creep; the window was met at 54.7 s with ey -0.011 and the approach ended "docked" at 58.7 s (ey -0.016). No retry and no window-check failure preceded the dock. The ramp started at approach time 10.2 s with the window false, and the stop is a later placement rejection ("in-hand estimate rejected"). This is one seed, and the dock came from walk and creep, so the flag is not shown to cause it.
+
+**Lost-rack runs (the two that failed the rule).**
+- f2-s9701: the standoff sent two bursts; the first brought ey from +0.068 to about +0.012 (y 0.002 to 0.060 in 1 s, the expected direction). Then the walk drifted +y: y 0.060 (51.0 s) to 0.230 (59.4 s), range 0.95 to 0.34 m. At range 0.34 m the fit was lost (n none from 59.5 s) and the approach ended "Lost rack while settling". The loss followed the walk drift, not the burst direction.
+- f2-s9753: the bursts overshot. y went 0.158 (44.7 s) to 0.142 (45.2 s) (correct direction), then back to 0.167 (45.6 s) after the second burst, and the done ey was +0.086. The walk then drifted to y 0.297 at range 0.34 m (fit lost at 61.6 s). So the loss followed the walk drift, and the overshoot came from the second burst.
+- Reading: in both, the lateral residual after the approach-start standoff is small (or wrongly signed) and the walk drift of 0.1 to 0.2 m over 9 s is what removes the rack. The walk drift is measured here (truth-free: the visual y). This is the second source noted in results 1, and it is measured; its cause (heading wander) is not isolated in this sample.
+
+**Turn truth and the F arms (evaluation only; tick_truth.npz per run).** The +90 deg turn change in y: f2-s9601 +0.140, f2-s9602 +0.021, f2-s9701 +0.077, f2-s9702 -0.018, f2-s9751 +0.059 (same as b2-s9751). So the turn residual is the same in F and B for each seed, as the flag acts after the turn.
+
+**Other checks.** All 12 sidecars carry GIT_HEAD 08697cbb5d4ef86f6cd17504b1368d490fd97874. No "Sensor process timed out" death in the 12 F and B runs or the 4 reference runs of 39at (checked by grep of the .out files). Placement: the only run with a placement stop is f2-s9601 ("place not placed: in-hand estimate rejected"); no other run in this set entered placement (no transfer_place event; the strings are in the stop reason only). Tick logs are per run (<id>.tick_log.json in every run folder store; no store-root tick_log.json). The scripts dock_ramp_early_pair_score.py and creep_truth_study.py still read <run>/tick_log.json, so they need the new name before they score a 39at tick log.
+
+**Turn-rate option (a) status.** The W25 diagnostic (commanded 0.25 rad/s) stopped with "turn: move timeout" in both seeds before the turn completed. Option (a) is therefore untested, not refuted: the 0.25 command did not turn the base at all in this gait. A separate test at 0.30 to 0.35 with a timeout extension would be needed.
+
+**Not claimed.** No dock rate; no pass; no default change; diagnostic; development; not an evaluation; not held-out.
