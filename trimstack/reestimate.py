@@ -16,7 +16,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from .engine import scene_for, model, capture_depth, hold_noise
-from .inhand import estimate_in_hand, refused
+from .inhand import estimate_in_hand, finite_or_none, refused
 from .inhand_calibration import load_calibration
 from .policy import Sample, cad_path
 from .sensor_contract import validate
@@ -62,17 +62,20 @@ def registration_record(est, frame_age_s, cluster=None):
     inlier_fraction, residual_mm, sigma_t_mm, sigma_r_deg, the 4x4 wrist-to-part pose (None if not ok), the cluster label
     (None for a single frame) and the frame age in seconds."""
     T = est.get('T_wrist_part') if est.get('ok') else None
-    def fin(x):     # non-finite values (inf residual of a refused frame) are logged as None: the run record is strict JSON
-        if x is None:
-            return None
-        if isinstance(x, (list, tuple)):
-            return [fin(v) for v in x]
-        return float(x) if np.isfinite(x) else None
     return dict(ok=bool(est.get('ok')), reason=est.get('reason'), inliers=est.get('inliers'),
-                inlier_fraction=fin(est.get('inlier_fraction')), residual_mm=fin(est.get('residual_mm')),
-                sigma_t_mm=fin(est.get('sigma_t_mm')), sigma_r_deg=fin(est.get('sigma_r_deg')),
+                inlier_fraction=finite_or_none(est.get('inlier_fraction')), residual_mm=finite_or_none(est.get('residual_mm')),
+                sigma_t_mm=finite_or_none(est.get('sigma_t_mm')), sigma_r_deg=finite_or_none(est.get('sigma_r_deg')),
                 pose=None if T is None else np.round(np.asarray(T, float), 6).tolist(),
                 cluster=cluster, frame_age_s=round(float(frame_age_s), 6))
+
+
+def safe_registration_record(est, frame_age_s, cluster=None):
+    """registration_record inside containment: a logging error is recorded in the record, never raised (the run's
+    decisions never depend on it)."""
+    try:
+        return registration_record(est, frame_age_s, cluster)
+    except Exception as exc:
+        return dict(ok=bool(est.get('ok')) if isinstance(est, dict) else None, logging_error=str(exc)[:200])
 
 
 class WristSensor:

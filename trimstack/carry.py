@@ -358,7 +358,12 @@ DOCK_SELECTION = os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None
 if DOCK_SELECTION not in (None, '4l'):
     raise ValueError("TRIM_INHAND_DOCK_SELECTION must be unset or '4l'")
 # Amendment 12 (development, default off; needs TRIM_INHAND_DOCK_SELECTION=4l): dense local refinement of two-cluster splits.
-DOCK_REFINE = os.environ.get('TRIM_INHAND_DENSE_REFINE') == '1'
+_REFINE_ENV = os.environ.get('TRIM_INHAND_DENSE_REFINE') or None
+if _REFINE_ENV not in (None, '0', '1'):
+    raise ValueError("TRIM_INHAND_DENSE_REFINE must be unset, '0' or '1'")
+DOCK_REFINE = _REFINE_ENV == '1'
+if DOCK_REFINE and DOCK_SELECTION != '4l':
+    raise ValueError("TRIM_INHAND_DENSE_REFINE=1 needs TRIM_INHAND_DOCK_SELECTION=4l")
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
@@ -748,7 +753,7 @@ class Carry:
         if DOCK_SELECTION is not None:
             # Diagnostics for the experiment: cluster size, registrations and envelope offsets (no truth).
             est.update({k: res[k] for k in ('n_registered', 'cluster', 'envelope_off_mm', 'envelope_rot_deg', 'second_cluster',
-                                            'registrations', 'refinement') if k in res})
+                                            'registrations', 'registration_log_error', 'refinement') if k in res})
         self.dock_pending = est
         self.inhand_est = est
         self.events.append([round(obs.t - self.t_hold, 3), 'dock in-hand estimate ' + json.dumps(dict(ok=est['ok'], reason=est['reason']))])

@@ -76,7 +76,8 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
                    'reestimate hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold
 from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
-                         error_vs_truth, within_budget, registration_record)
+                         error_vs_truth, within_budget, registration_record,
+                         safe_registration_record)
 GRIP_RELEASE_RAMP_S = 0.3
 # DEVELOPMENT (NOTES 39ae amendment 3, default off, --milestone-slow-raise): the raise trim lasts 3.3 s instead of 1.65 s.
 # The index pad reaches its friction limit later and the in-hand creep is about half at matched hand angles.
@@ -1779,7 +1780,7 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
                    inliers=est.get('inliers'), inlier_fraction=est.get('inlier_fraction'), residual_mm=est.get('residual_mm'),
                    sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), points=est.get('points'),
                    dense_assoc=bool(dense_assoc),
-                   registrations=[registration_record(est, float(sample.t) - float(frame_s))])
+                   registrations=[safe_registration_record(est, float(sample.t) - float(frame_s))])
         # EVALUATION ONLY: the simulator's wrist-to-part pose at this instant, read after the estimate is fixed
         if T is not None:
             err = error_vs_truth(T, bench.in_hand())
@@ -1882,7 +1883,7 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
         f = dict(t=round(float(bench.d.time), 4), frame_s=round(float(frame_s), 6), ok=bool(est.get('ok')),
                  reason=est.get('reason'), inliers=est.get('inliers'), residual_mm=est.get('residual_mm'),
                  sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), T=None,
-                 registration=registration_record(est, float(sample.t) - float(frame_s)))
+                 registration=safe_registration_record(est, float(sample.t) - float(frame_s)))
         if est.get('ok'):
             f['T'] = np.asarray(est['T_wrist_part'], float)
         # EVALUATION ONLY: the simulator's in-hand pose at this tick, read after the estimate is fixed
@@ -1977,7 +1978,7 @@ def grasp_time_estimate(root, cand, hold_dir, seed, frames=3, dense_assoc=False)
         est = estimate_from_sample(sample, vroot, prior, calibration, dense_assoc=dense_assoc)
         recs.append(dict(i=i, ok=bool(est.get('ok')), reason=est.get('reason'), inliers=est.get('inliers'),
                          residual_mm=est.get('residual_mm'), sigma_t_mm=est.get('sigma_t_mm'),
-                         registration=registration_record(est, float(sample.t) - float(frame_s)), dense_assoc=bool(dense_assoc)))
+                         registration=safe_registration_record(est, float(sample.t) - float(frame_s)), dense_assoc=bool(dense_assoc)))
         if est.get('ok') and est.get('T_wrist_part') is not None:
             got.append(np.asarray(est['T_wrist_part'], float))
     if not got:

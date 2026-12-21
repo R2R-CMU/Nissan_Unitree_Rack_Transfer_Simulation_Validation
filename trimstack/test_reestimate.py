@@ -560,3 +560,25 @@ class DenseAssocAndLogging(unittest.TestCase):
         _json.dumps(rec, allow_nan=False)
         self.assertIsNone(rec['residual_mm'])
 
+
+
+class LoggingContainment(unittest.TestCase):
+    """NOTES 39ae amendment 12b item 5: every always-on registration log call is contained; a logging error is recorded,
+    never raised, and the decision inputs are unchanged."""
+
+    def test_safe_wrapper_contains_a_logging_error(self):
+        from unittest import mock
+        est = dict(ok=True, T_wrist_part=np.eye(4).tolist(), reason='registered')
+        with mock.patch.object(re_, 'registration_record', side_effect=RuntimeError('log broke')):
+            rec = re_.safe_registration_record(est, 0.1)
+        self.assertIn('log broke', rec['logging_error'])
+        self.assertTrue(rec['ok'])
+        self.assertNotIn('logging_error', re_.safe_registration_record(est, 0.1))
+
+    def test_bench_call_sites_use_the_contained_wrapper(self):
+        import ast
+        src = Path(ib.__file__).read_text()
+        direct = [n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Call)
+                  and getattr(n.func, 'id', None) == 'registration_record']
+        self.assertEqual(direct, [])
+        self.assertGreaterEqual(src.count('safe_registration_record('), 3)

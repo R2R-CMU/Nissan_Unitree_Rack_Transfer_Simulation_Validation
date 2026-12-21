@@ -659,12 +659,15 @@ def refine_clusters(V, N, P, c, starts):
     """Amendment 12 Q3 (truth-free). starts: 4x4 cluster means. Each start is refined on the dense set; refined
     candidates within merge_mm and merge_deg are one solution. One solution is accepted ('single'); two or more are
     chosen by tight-band support n1 only if the winner exceeds the runner-up by margin_points ('picked'), otherwise
-    'refused'. Returns dict(status, T (4x4 or None), margin, merged (list of n1), n_starts)."""
+    'refused'. A start that gives no candidate (fewer than 20 correspondences) refuses ('start_failed'): it is never
+    skipped, so a remaining start cannot stand in for it (amendment 12b Q3e). Returns dict(status, T (4x4 or None),
+    margin, merged (list of n1), n_starts)."""
     cands = []
     for M in starts:
         out = refine_dense(V, N, P, c, np.asarray(M, float)[:3, :3], np.asarray(M, float)[:3, 3])
         if out is None:
-            continue
+            return dict(n_starts=len(starts), n_candidates=len(cands), merged_n1=[], status='start_failed', T=None,
+                        margin=None)
         R, t, its = out
         T = np.eye(4)
         T[:3, :3] = R
@@ -687,12 +690,40 @@ def refine_clusters(V, N, P, c, starts):
     return dict(base, status='refused', T=None, margin=margin)
 
 
-def _finite(x):
+def _ambiguity_starts(regs, check=DOCK_CHECK):
+    """Amendment 12b Q3a': the best clique of consistent_pose (the same greedy rule and order, all registrations) and the
+    greedy cliques formed inside the remainder (the rule of consistent_pose's ambiguity search), each with at least
+    min_agree members, duplicates removed. Returns (best, rest_cliques) as sorted index lists. Truth-free."""
+    n = len(regs)
+    close = [[_pose_close(regs[i], regs[j], check) for j in range(n)] for i in range(n)]
+    cliques = []
+    for i in range(n):
+        members = [i]
+        for j in range(n):
+            if j != i and all(close[j][m] for m in members):
+                members.append(j)
+        cliques.append(members)
+    cliques.sort(key=len, reverse=True)
+    best = cliques[0] if cliques else []
+    rest = [i for i in range(n) if i not in best]
+    rest_cliques = []
+    for i in rest:
+        members = [i]
+        for j in rest:
+            if j != i and all(close[j][m] for m in members):
+                members.append(j)
+        s = sorted(members)
+        if len(s) >= check['min_agree'] and s not in rest_cliques:
+            rest_cliques.append(s)
+    return sorted(best), rest_cliques
+
+
+def finite_or_none(x):
     """Non-finite values (inf residual of a refused frame) are logged as None: the dock record is strict JSON."""
     if x is None:
         return None
     if isinstance(x, (list, tuple)):
-        return [_finite(v) for v in x]
+        return [finite_or_none(v) for v in x]
     return float(x) if np.isfinite(x) else None
 
 
@@ -708,16 +739,18 @@ def _registration_log(recs, regs_idx, cl, age_s):
         pos = regs_idx.get(i)
         T = r.get('T_wrist_part') if (r.get('ok') and pos is not None) else None
         out.append(dict(seed=i, ok=bool(r.get('ok')) and T is not None, reason=r.get('reason'), inliers=r.get('inliers'),
-                        inlier_fraction=_finite(r.get('inlier_fraction')), residual_mm=_finite(r.get('residual_mm')),
-                        sigma_t_mm=_finite(r.get('sigma_t_mm')), sigma_r_deg=_finite(r.get('sigma_r_deg')),
+                        inlier_fraction=finite_or_none(r.get('inlier_fraction')), residual_mm=finite_or_none(r.get('residual_mm')),
+                        sigma_t_mm=finite_or_none(r.get('sigma_t_mm')), sigma_r_deg=finite_or_none(r.get('sigma_r_deg')),
                         pose=None if T is None else np.asarray(T, float).round(6).tolist(),
                         cluster=None if pos is None else label.get(pos), frame_age_s=round(float(age_s), 6)))
     return out
 
 
-def _dense_refine_ambiguous(root, cam, depth, joints, prior, path, age_s, calibration, selection, check, regs, cl, res):
-    """Amendment 12 dense refinement of an ambiguous dock result (see consistent_estimate). Returns the updated result."""
-    starts = [_mean_T([regs[j] for j in c]) for c in cl if len(c) >= check['min_agree']]
+def _dense_refine_ambiguous(root, cam, depth, joints, prior, path, age_s, calibration, selection, check, regs, res):
+    """Amendment 12 dense refinement of an ambiguous dock result (see consistent_estimate). The starts are the best
+    clique and the disjoint rest cliques (amendment 12b Q3a'). Returns the updated result."""
+    best, rest_cliques = _ambiguity_starts(regs, check)
+    starts = [_mean_T([regs[j] for j in best])] + [_mean_T([regs[j] for j in c]) for c in rest_cliques]
     V, N, P, c = observed_points(root, cam, depth, joints, prior, path, calibration)
     ref = refine_clusters(V, N, P, c, starts)
     res['refinement'] = {k: v for k, v in ref.items() if k != 'T'}
@@ -740,11 +773,10 @@ def _dense_refine_ambiguous(root, cam, depth, joints, prior, path, age_s, calibr
             else:
                 res.update(ok=True, T_wrist_part=T.tolist(), reason='consistent (dense refinement)')
         else:
-            res['refinement']['registration'] = acc.get('reason') if acc.get('ok') else (
-                acc.get('reason') if not agree else 'registration disagrees with the rule pose')
+            # not ok: the registration's own reason; ok but disagreeing with the rule's pose: a distinct reason
+            res['refinement']['registration'] = (acc.get('reason') if not acc.get('ok')
+                                                 else 'registration disagrees with the rule pose')
     return res
-
-
 
 
 def consistent_estimate(root, cam, depth, joints, prior, path, age_s, calibration=None, selection='4l', seeds=None,
@@ -752,10 +784,11 @@ def consistent_estimate(root, cam, depth, joints, prior, path, age_s, calibratio
     """Dock in-hand estimate with the consistency check: one registration per seed (selection as given, GATE unchanged),
     then consistent_pose. seeds defaults to the fixed offsets around the nominal prior.
 
-    dense_refine (Amendment 12, default off): when the result is 'ambiguous consistent clusters', each cluster of at least
-    min_agree members is refined on the dense set (refine_clusters). A single solution, or a winner by the tight-band
+    dense_refine (Amendment 12, default off): when the result is 'ambiguous consistent clusters', the best clique and the
+    disjoint rest cliques are refined on the dense set (refine_clusters). A single solution, or a winner by the tight-band
     margin, is registered again with estimate_in_hand (all GATE checks) and must pass the creep envelope; otherwise the
-    ambiguous refusal stands. The per-seed registrations are returned under 'registrations' (logging only)."""
+    ambiguous refusal stands. Any error in the refinement refuses. The per-seed registrations are returned under
+    'registrations' (logging only; a logging error is recorded under 'registration_log_error', never raised)."""
     prior = np.asarray(prior, float)
     seeds = dock_seed_priors(prior) if seeds is None else seeds
     recs = []
@@ -767,13 +800,18 @@ def consistent_estimate(root, cam, depth, joints, prior, path, age_s, calibratio
             regs_idx[i] = len(regs)
             regs.append(np.asarray(r['T_wrist_part'], float))
     res = consistent_pose(regs, prior, check)
-    cl = _cliques(regs, check) if regs else []
-    res['registrations'] = _registration_log(recs, regs_idx, cl, age_s)
+    try:
+        cl = _cliques(regs, check) if regs else []
+        res['registrations'] = _registration_log(recs, regs_idx, cl, age_s)
+    except Exception as exc:          # logging only: recorded, never raised
+        res['registrations'] = []
+        res['registration_log_error'] = str(exc)[:200]
     if (dense_refine and not res.get('ok') and res.get('reason') == 'ambiguous consistent clusters'
             and calibration is not None):
         try:
             res = _dense_refine_ambiguous(root, cam, depth, joints, prior, path, age_s, calibration, selection, check,
-                                          regs, cl, res)
+                                          regs, res)
         except Exception as exc:      # a refinement error refuses, it does not crash the dock step
+            res.update(ok=False, reason='ambiguous consistent clusters')
             res['refinement'] = dict(status='error', error=str(exc)[:200])
     return res
