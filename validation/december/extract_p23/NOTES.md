@@ -1020,3 +1020,47 @@ Each run is counted where it ended. Code tags:
 - **Conclusion: the limit is the stroke-1 candidate set for this slot geometry (grasp generation), not the ordering.** Re-ordering cannot buy margin that no candidate has.
 
 **Status.** S01 stays unbuilt. Defaults are now ranking off and look off. The S07 shelf code otherwise equals c19c3cca: the any-refusal re-centre and the `_finite` log fix stay in.
+
+## 29. Stroke-1 candidates for slot geometry: generator extension and offline gate (development; gate pending)
+
+**Step 1: what limits the 14 current candidates.** All approach straight along world +x (the planner's `_reach` ignores `approach_part`). Contacts lie within 70 mm of the part's front end. Wrist roll is mostly -14 to -38 deg. Bench rack clearance (nominal) is 0.78-10.5 mm.
+
+| Binding pair | Candidates |
+|---|---|
+| middle_0 / divider | 4782, 7103, 2033, 82102 |
+| wrist / divider | 99741 |
+| index_0 / upper board (row1_shelf) | 5107, 3252, 36912, 48126 |
+| always refused: upper-board collision | 85546 |
+| always refused: wrist IK | 37306, 36481 |
+| refused: divider / discontinuous withdraw | 105329, 76005 |
+
+**Step 2: generator.** New `trimstack/grasp_slot.py` extends the library sampler without editing `grasps.py`:
+- uniform wrist roll over +-pi (or roll centred normal);
+- narrowed pre-shape (open posture interpolated toward closed, kept fraction sampled);
+- configurable grasp band along the exposed length;
+- a local climb over wrist pose and open/close joints that keeps a step only if the library screen still passes and rack gap rises;
+- admission on robust rack gap (min over approach and closure with the hand shifted +-4 mm per axis) >= 3 mm;
+- then the library's own `_geometry`, `_prioritize`, `_validate` (bench draws) and `_rerank`. No IDs are chosen by hand.
+
+Yield: 2.4M samples gave 44 screened survivors (about 96% rejected as fixture). The climb raised bench rack clearance strongly (e.g. 0.55 -> 7.4 mm). The build admitted 21, giving 28 ranked closures (`stroke1_bank_s07.json`), robust rack gap 3.2-16.9 mm, sort_score 5.0-9.3.
+
+Bench: all 28 pass short draws (slip 4-10 mm); none passes the full draw. The old 14 are the same (full draw about 40 mm slip, short about 10 mm). Robust-rack admission applied to the old 14: only 105329 passes (6.95 mm); the other 13 are -3.2 to +0.6 mm.
+
+**Step 3: offline gate** (same check as section 28; 11 estimates, 15 settled truth poses). Candidates were generated and admitted on the bench only; recorded poses were used only as the test.
+
+| | Old 14 | Merged (old + new) |
+|---|---|---|
+| Runs with some candidate > 7 mm, estimate | 0/11 | 11/11 |
+| Runs with some candidate > 7 mm, truth | 0/15 | 15/15 |
+| Runs with some candidate passing 5 mm, estimate | 8/11 | 11/11 |
+| Runs with some candidate passing 5 mm, truth | 15/15 | 15/15 |
+
+Best new clearance per run: 12.5-20.9 mm.
+
+**Executed choice (Pick in rank order, hrc 5 mm):**
+- Merged: barely changes. Contact seeds 440, 441, 449 still execute old 4782/5107 at 0.65-2.6 mm. Only dock refusals 439, 451, 455 now plan (new candidates, 6.07 / 5.24 / 2.88 mm).
+- Stroke-1 set = new bank only: every run plans. Executed clearance on estimates > 7 mm in 5/11, > 5 mm in 9/11 (min 2.88, 455). On truth > 7 mm in 10/15, > 5 mm in 15/15 (min 5.23).
+
+**Status.** No engine wiring yet and no sims. Merged has no effect on the contact seeds. Replacing the stroke-1 set needs new flag-gated plumbing; owner decision requested. Tilted approaches would also need a planner change, a second change, so they are not used.
+
+**Provenance.** Sample pools: 12 program entries over seeds 37-41, 83-84, 123, 137-140 (aligned/wide/tucked; normal or uniform roll; kept opening 0.3-1.0; band upper edge 63-120 mm), 2.4M samples, 44 screened, no duplicate IDs. `build` ran in two shards (pool[0::2] seed 500, pool[1::2] seed 501), rack_min 3 mm, 1500 climb iterations, 2 restarts; the shards' build records are under `parts` in the bank. Review fixes after the bank was built (no effect on it): each closure variant now has its own robust gap measured and is admitted on it (re-measured for all 28: equal to the inherited values), duplicate-ID and mode checks, the output file is created exclusively before compute, and a `build` CLI subcommand.
