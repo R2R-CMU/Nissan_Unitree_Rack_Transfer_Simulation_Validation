@@ -2561,3 +2561,13 @@ Stop conditions: a failed run is kept (never deleted or overwritten). Nothing to
 - Consequence: no real hold exists for these grasps yet, so the bench stage (insert, set-down, swept release from a measured hold) cannot start. Using the planner's nominal hold instead would repeat the gap that the owner asked to remove.
 - Next step needed: the wrist-IK refusal at the estimated pose (the estimate differs from the nominal by about 3.5 mm pose error in the run record). Options not tried: the policy's IK restarts, or the pick's index-clearance and turn settings. These are policy-side changes and were not made in this block.
 - Run folders are in a development store (not committed). Step 3 (why the fixture bench rejects the wide draws) not addressed.
+
+## 39z-2. Plan: source dock-aim band for the pick of the 123-series grasps, then a labelled aim-shift diagnostic (development; diagnostic; gate pending)
+
+Trigger: 39z step 1 was refused at the policy's pick planner by "wrist IK" for 123-137929 c80 (seeds 1 to 3), 123-137929 c42 and 123-100632 c42, while the control 83-66784 c80 reaches extraction.
+
+1. Planner-only band (no sim). Use motion.Pick with the same candidate dict, slot S15, the same world part pose, and the dock start posture. Sweep the source base offset around the current S15 dock aim: dx in -5..+5 cm (1 cm), dy in -3..+3 cm (1 cm), yaw in -5..+5 deg (2.5 deg). For each grid point, record whether the pick plans and where it fails (the Pick rejection text, and the joint limit or IK residual if the planner records it). Repeat with the IK restart flag set (monkeypatched on the arm instance in the script only, no code change) to test whether restarts alone close the failure at the current aim. No limit or margin is loosened.
+2. Band to sim (only if a band exists). Run the engine source pick for the grasp with the aim shifted into the band through a labelled dev knob, default off. Any new knob is reviewer-checked before use. The base still comes from the policy's own docking; only the aim changes. 1 to 2 seeds, at most 2 lanes, memory gate (two readings of at least 20 GB available), fresh store, unique IDs.
+3. Only with a real hold: the bench insert, set-down and swept release (truth for evaluation only), as in 39z step 2.
+
+Labels: every result is development, diagnostic, gate pending. Failed runs are kept.
