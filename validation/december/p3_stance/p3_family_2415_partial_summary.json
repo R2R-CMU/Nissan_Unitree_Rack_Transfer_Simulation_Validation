@@ -1,0 +1,32 @@
+{
+ "status": "stopped by the 3-minute stance gate; partial; development; planner only; gate pending",
+ "candidate": "part3-wc37-2415 (d1 0.25, S25, z 0.6217)",
+ "stances_planned": 179,
+ "stances_completed": 58,
+ "stances_not_run": 121,
+ "ok_rows": 0,
+ "tails": 638,
+ "tails_by_stage": {
+  "approach": 447,
+  "withdraw": 191
+ },
+ "stance_failure_counts": {
+  "family: no variant passed": 58
+ },
+ "timing_stuck_stance": {
+  "tails_timed": 10,
+  "seconds_per_tail": [
+   47.4,
+   39.8,
+   0.0,
+   45.1,
+   39.2,
+   0.0,
+   17.2,
+   40.9,
+   66.9,
+   0.0
+  ],
+  "note": "tails that reach the clearance check take about 17-67 s each (signed part distance over the approach knots); tails rejected at approach take about 0 s"
+ }
+}

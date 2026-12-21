@@ -1,0 +1,2421 @@
+{
+ "title": "Part3 wc37-2415 at S25: A3 run summary (planner only; development; gate pending)",
+ "candidate": "part3-wc37-2415 at d1 0.25 m",
+ "slot": "S25",
+ "z": 0.6217,
+ "family": "cone (11 variants, 1 grasp solution, 4 azimuths; A1)",
+ "stances_total": 179,
+ "stances_done": 179,
+ "tails_total": 1889,
+ "tails_by_stage": {
+  "approach": 1541,
+  "withdraw": 274,
+  "clearance": 66,
+  "ok": 8
+ },
+ "tails_by_stage_check_total": 1889,
+ "stances_ok": 8,
+ "ok_rows": [
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": -30.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.93,
+    "robot_part_mm": 18.7,
+    "hand_rack_mm": 4.29,
+    "part_rack_resting_mm": -2.99,
+    "part_rack_other_mm": 2.0,
+    "com_foreaft_mm": 99.5,
+    "margin_min_rad": 0.0368
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": 0.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.86,
+    "robot_part_mm": 11.21,
+    "hand_rack_mm": 4.65,
+    "part_rack_resting_mm": -3.0,
+    "part_rack_other_mm": 1.99,
+    "com_foreaft_mm": 33.9,
+    "margin_min_rad": 0.012
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": 30.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.93,
+    "robot_part_mm": 15.83,
+    "hand_rack_mm": 4.57,
+    "part_rack_resting_mm": -3.0,
+    "part_rack_other_mm": 1.99,
+    "com_foreaft_mm": 102.5,
+    "margin_min_rad": 0.012
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": 30.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.92,
+    "robot_part_mm": 14.46,
+    "hand_rack_mm": 4.58,
+    "part_rack_resting_mm": -2.98,
+    "part_rack_other_mm": 2.0,
+    "com_foreaft_mm": 119.9,
+    "margin_min_rad": 0.012
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": 15.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.95,
+    "robot_part_mm": 39.86,
+    "hand_rack_mm": 4.63,
+    "part_rack_resting_mm": -2.98,
+    "part_rack_other_mm": 2.0,
+    "com_foreaft_mm": 75.7,
+    "margin_min_rad": 0.012
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": 15.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.91,
+    "robot_part_mm": 11.94,
+    "hand_rack_mm": 4.63,
+    "part_rack_resting_mm": -3.0,
+    "part_rack_other_mm": 1.99,
+    "com_foreaft_mm": 70.8,
+    "margin_min_rad": 0.012
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": 15.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.92,
+    "robot_part_mm": 14.58,
+    "hand_rack_mm": 1.98,
+    "part_rack_resting_mm": -3.0,
+    "part_rack_other_mm": 2.0,
+    "com_foreaft_mm": 80.9,
+    "margin_min_rad": 0.05
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": 30.0,
+   "candidate": "part3-wc37-2415",
+   "d1": 0.25,
+   "variant": {
+    "L": 0.02,
+    "tilt": 0.0,
+    "az": null,
+    "seg": 1
+   },
+   "sol": 0,
+   "margins": {
+    "hand_part_open_mm": 4.91,
+    "robot_part_mm": 32.03,
+    "hand_rack_mm": 3.91,
+    "part_rack_resting_mm": -2.99,
+    "part_rack_other_mm": 2.0,
+    "com_foreaft_mm": 124.5,
+    "margin_min_rad": 0.05
+   }
+  }
+ ],
+ "equivalence": {
+  "E1_E2_points": 10000,
+  "E1_inside_disagree": 0,
+  "E2_sign_disagree": 0,
+  "E2_magnitude_over_1e9": 0,
+  "E2_max_abs_delta_m": 0.0,
+  "E3_stalled_stance_tails": 11,
+  "E3_tails_identical": 11,
+  "E4_tails": 638,
+  "E4_tails_identical": 638
+ },
+ "timings": {
+  "inside_test_ms_per_point_before": 10.1,
+  "inside_test_ms_per_point_after": 0.46,
+  "stalled_stance_s_before": 392.8,
+  "stalled_stance_s_after": 84.2,
+  "remaining_121_max_stance_s": 86.25,
+  "remaining_121_sum_stance_s_two_lanes": 712
+ },
+ "stance_rows": [
+  {
+   "dx": -0.1,
+   "dy": -0.3,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.3,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.3,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 8,
+    "withdraw / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.3,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.3,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.25,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.25,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.25,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 6,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.25,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.25,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.2,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 6,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.2,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.2,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 6,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 4
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.2,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 8,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.2,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 8,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.15,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.15,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 5,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.15,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 7,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.15,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 7,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.15,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 7,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.1,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 8,
+    "approach / wrist IK (arm, then arm + waist)": 1,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.1,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 8,
+    "approach / wrist IK (arm, then arm + waist)": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.1,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 8,
+    "approach / wrist IK (arm, then arm + waist)": 1,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.1,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 7,
+    "approach / wrist IK (arm, then arm + waist)": 1,
+    "approach / discontinuous": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.1,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 7,
+    "approach / wrist IK (arm, then arm + waist)": 1,
+    "approach / discontinuous": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.05,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.1,
+   "dy": -0.05,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.3,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.3,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.3,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.3,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.3,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.25,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.25,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.25,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.25,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.25,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.2,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.2,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 5,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.2,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 6,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.2,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.2,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 6,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.15,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 8,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.15,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.15,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.15,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 3
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.15,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 8,
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.1,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.1,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.1,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 7,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.1,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 7,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.1,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 8,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 8,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 8,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.05,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 8,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": 0.0,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": 0.0,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": 0.0,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.3,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.3,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.3,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.25,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.25,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.2,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.2,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.2,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.15,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.15,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 5,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 5,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.1,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 5,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.1,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 8,
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.1,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 5,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 6,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.05,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": -30.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": 0.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": 30.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.3,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.3,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 5,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 6
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.3,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.25,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.25,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.2,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 10,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.2,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.2,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 6,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.15,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.15,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.1,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 5,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.1,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 6,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 1,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.1,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_divider_S20, right_shoulder_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.05,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 5,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_knee_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": 30.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_divider_S20, right_elbow_link": 2,
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 5,
+    "approach / wrist IK (arm, then arm + waist)": 4
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": 15.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.3,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_wrist_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.3,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 5,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 6
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.3,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_base, right_hip_yaw_link": 10,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.25,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 2
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.25,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 1,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.2,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_index_1_link": 6,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_index_0_link": 1,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 4
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.2,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 1,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.2,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.15,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.15,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 3,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 8
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.1,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_base, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.1,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.1,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 7,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 4
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.05,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 10,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_index_1_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.0,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.0,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.0,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, right_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.05,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_divider_S20, right_shoulder_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.05,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, right_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": -0.05,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 8,
+    "approach / discontinuous": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": -0.05,
+   "dy": 0.0,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / wrist IK (arm, then arm + waist)": 11
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.3,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.3,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.25,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 6,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 5
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.25,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.25,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.2,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.2,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.15,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.15,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 9,
+    "approach / rack or self collision : source_row4_shelf, right_shoulder_yaw_link": 1,
+    "approach / rack or self collision : source_divider_S20, right_elbow_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.15,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 5,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 3
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.1,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 4,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 5,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.1,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 6,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : pad_middle, right_hip_roll_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": -0.05,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 7,
+    "approach / discontinuous": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.0,
+   "dy": 0.0,
+   "yaw": 15.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.3,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 4,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 7
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.3,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.25,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 3,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 8
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.25,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.25,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 1,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_0_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.2,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 8,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.2,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 2,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 1,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.15,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.15,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 7,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.15,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.1,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 6,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 4,
+    "withdraw / rack or self collision : pelvis, right_hand_middle_1_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.1,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 7,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 4
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 6,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 3,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "withdraw / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 3,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 6,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": -0.05,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, right_knee_link": 11
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "clearance / robot-part": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 1,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.0,
+   "yaw": 15.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, torso_link": 2,
+    "approach / discontinuous": 2,
+    "approach / wrist IK (arm, then arm + waist)": 4,
+    "approach / rack or self collision : source_cheek2_1, torso_link": 3
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_divider_S20, right_elbow_link": 2,
+    "approach / rack or self collision : source_row4_shelf, right_elbow_link": 5,
+    "approach / wrist IK (arm, then arm + waist)": 4
+   }
+  },
+  {
+   "dx": 0.05,
+   "dy": 0.05,
+   "yaw": 30.0,
+   "ok": true,
+   "failure": null,
+   "tails": 1,
+   "tail_counts": {}
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.3,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 10,
+    "approach / rack or self collision : left_hip_roll_link, right_wrist_yaw_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.3,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 9,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 2
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.25,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_0_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.25,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 6,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_index_1_link": 1,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_middle_1_link": 4
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.25,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_base, right_hip_yaw_link": 2,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 9
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.2,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_roll_link": 6,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_index_1_link": 5
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.2,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1,
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 9,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.15,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_base, left_hip_yaw_link": 10,
+    "approach / rack or self collision : left_hip_roll_link, right_hand_index_1_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.15,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.15,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_wrist_yaw_link": 7,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 4
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.1,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.1,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, left_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 10,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_0_link": 1
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": -0.05,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : right_hip_roll_link, right_hand_index_1_link": 6,
+    "approach / rack or self collision : source_post1_0, right_hip_yaw_link": 5
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.0,
+   "yaw": -15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_divider_S13, torso_link": 7,
+    "approach / rack or self collision : right_hip_roll_link, right_hand_middle_1_link": 4
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.0,
+   "yaw": 15.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, right_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.05,
+   "yaw": -30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, torso_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.05,
+   "yaw": 0.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_post1_0, right_hip_yaw_link": 11
+   }
+  },
+  {
+   "dx": 0.1,
+   "dy": 0.05,
+   "yaw": 30.0,
+   "ok": false,
+   "failure": "family: no variant passed",
+   "tails": 11,
+   "tail_counts": {
+    "approach / rack or self collision : source_divider_S20, right_elbow_link": 10,
+    "approach / rack or self collision : source_row5_shelf, right_wrist_pitch_link": 1
+   }
+  }
+ ]
+}
