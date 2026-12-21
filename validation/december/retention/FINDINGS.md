@@ -3673,3 +3673,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 ## 2026-12-21 12:35 — Timestamp correction
 
 - The previous entry is headed "12:47" but was written at 12:35.
+
+## 2026-12-21 13:06 — Bench placement: in-hand slip in the raise is driven by load and orientation; Part3 stance search final (development; gate pending)
+
+- **Bench placement, seed 9312 real hold** (dev/integ-place local commits up to ad9ca69c; not yet pushed; single runs; not placed).
+  - The new evaluation-only pad log (truth) shows the middle pad reaching its friction limit at about 11° of hand rotation in the raise, and the index pad at about 90°. The index normal force reaches zero by about 140° of hand rotation.
+  - A default-off slower raise (2x) halved the raise slip (17.9 to 8.2 mm), but insert slip was still 53.2 mm and set-down slip 56.9 mm. The index still unloads by about 140°, and the robot still falls, about 2 s later. Reading: the slower raise delays the index loss; the end state is unchanged.
+  - The loss looks driven by load and orientation, not by rate. A static-hold check along the raise path, a comparison of path rotation against net rotation, and an analysis of base motion and the fall are in progress. No speed sweep.
+  - Disclosure: the bench runs came from a tree that also held another agent's uncommitted, default-off docking flag edits. insert_stand imports carry.py.
+- **Part3 (pillar cover) stance search, final for this round** (dev/insert-reach f9a19ed8; planner only).
+  - S25: 108 reachable stance–grasp pairs across 10 candidates. None of them holds well on the bench (best: hold 1/4).
+  - The bench-passing grasp (hold 3/4, withdraw 3/4) solves its grasp pose at 191 S25 stances but fails the 8 cm approach in all of them: 57 touch the shelf above, 35 hit the robot's hips, 63 don't converge. A parameterised approach family is being searched (planner only, rule written first).
+  - S28: 0/5000 at the designed crouch; the robot's own body blocks the arm.
+  - The crouch band from 0.60 to 0.62 m is unsearched and unrated for locomotion, so the search is not exhausted.
+- Placed parts: still 0.
