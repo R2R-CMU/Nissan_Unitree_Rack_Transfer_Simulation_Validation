@@ -106,6 +106,30 @@ def _matrix(q):
 # Dev-only: fraction of the open-to-closed travel to pre-flex the index. Must stay below 1 so the
 # pre-flex never passes the closed target. Zero (default) leaves the controller unchanged.
 PRESHAPE_INDEX_FRAC = float(os.environ.get('TRIM_PRESHAPE_DEV', '0') or 0)
+# DEVELOPMENT, default off (TRIM_ARM_VEL_REF=1, the switch of dev/integ-place 9bb8cdd7): the Pick PD law damps toward
+# the planned rate, D = kd*(qd_ref - qd), qd_ref the exact derivative of the smoothstep track, instead of toward zero
+# rate, D = -kd*qd. Same law and helper semantics as transfer_place.planned_rate / pd_damping on that branch, applied
+# to the right arm only (actuators 29:36; the legs, waist, left arm and hands keep D = -kd*qd).
+ARM_VEL_REF = os.environ.get('TRIM_ARM_VEL_REF', '0') == '1'
+VEL_REF_MASK = np.zeros(43)
+VEL_REF_MASK[29:36] = 1.
+# DEVELOPMENT, default off: TRIM_PICK_TRACK_LOG=<path> appends per-phase right-arm tracking error (target - encoder,
+# actuator order 29:36) of each Pick as one JSON line when it finishes. Observation only: commands are unchanged.
+TRACK_LOG = os.environ.get('TRIM_PICK_TRACK_LOG') or None
+if TRACK_LOG and not os.path.isabs(TRACK_LOG):
+    raise ValueError('TRIM_PICK_TRACK_LOG must be an absolute path')
+
+
+def planned_rate(angles, u, seconds):
+    """Planned rate (rad/s, actuator order) of the smoothstep track at fraction u of a segment of `seconds`:
+    (A[k+1]-A[k]) * (n-1) * 6u(1-u) / seconds. Zero for a single posture, zero duration and at u = 0 or 1."""
+    A = np.asarray(angles, float)
+    n = len(A)
+    if n < 2 or seconds <= 0:
+        return np.zeros(A.shape[-1])
+    frac = (3. - 2. * u) * u * u * (n - 1)
+    k = min(int(frac), n - 2)
+    return (A[k + 1] - A[k]) * (n - 1) * 6. * u * (1. - u) / seconds
 # Dev-only tactile stop threshold (N) on the index pad. 0 disables it. Amendment value is set before evaluation.
 PAD_STOP_N = float(os.environ.get('TRIM_PAD_STOP_DEV', '0') or 0)
 # 'retry': stop, request a new head image, re-plan once. 'reanchor': tested negative (unreachable at 36 mm).
@@ -1096,6 +1120,11 @@ class Pick:
         self.phase = 'hold'
         self.done = True
         self.reason = reason
+        if TRACK_LOG:
+            with open(TRACK_LOG, 'a') as f:
+                f.write(json.dumps(dict(pid=os.getpid(), slot=getattr(self, 'slot', None),
+                                        candidate=(self.candidate or {}).get('id'), reason=reason,
+                                        vel_ref=ARM_VEL_REF, phases=getattr(self, 'track', None) or {})) + '\n')
 
     def step(self, q, qd, imu, dt=.001, tactile=None):
         """Input 43 encoder angles and speeds in joint order, pelvis IMU wxyz. Returns 43 torques."""
@@ -1132,6 +1161,15 @@ class Pick:
                 self.target = angles[k] + (frac-k)*(angles[a2]-angles[k])
                 self.ff = ff[k] + (frac-k)*(ff[a2]-ff[k])
                 err = np.abs(sensed-self.target)
+                if TRACK_LOG:
+                    s = getattr(self, 'track', None)
+                    if s is None:
+                        s = self.track = {}
+                    e = err[29:36]
+                    r = s.setdefault(name, dict(n=0, max=[0.] * 7, sum_max=0.))
+                    r['n'] += 1
+                    r['max'] = np.maximum(r['max'], e).round(5).tolist()
+                    r['sum_max'] = round(r['sum_max'] + float(e.max()), 5)
                 # Opposing finger effort estimated solely from encoder tracking residual.
                 effort = np.minimum(err[-7:] * a.kp[-7:], a.limit[-7:])
                 self.grip_effort = float(min(effort[:3].max(),effort[3:].max()))
@@ -1155,5 +1193,9 @@ class Pick:
                         self.index += 1
                         if self.index == len(self.path):
                             self._finish(self.hold_reason or 'visual lift confirmation required')
+        if ARM_VEL_REF and not self.done:
+            # Dev (TRIM_ARM_VEL_REF): damp toward the planned rate of the current segment.
+            qd_ref = VEL_REF_MASK * planned_rate(angles, u, duration)
+            return np.clip(self.ff + a.kp*(self.target-sensed) + a.kd*(qd_ref - rates), -a.limit, a.limit)
         return np.clip(self.ff + a.kp*(self.target-sensed) - a.kd*rates, -a.limit, a.limit)
 

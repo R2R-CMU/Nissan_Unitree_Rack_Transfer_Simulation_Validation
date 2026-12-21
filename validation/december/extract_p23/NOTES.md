@@ -1666,3 +1666,21 @@ Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the resu
 - **Caveat on the evidence:** the 4/4 offline feasibility used the recorded pelvis orientation. The policy uses its IMU estimate, and the wrist-pitch margin is as small as 0.004 rad, so the re-runs of 478–481 are the real test.
 - **Planning time:** the 'release start' wall time of the re-runs is reported (the engine waits at most 70 s for a policy reply).
 - **Floor sampling:** the hand-part floor is sampled every second waypoint, as before. That matters more for a rotating hand, and is one more reason to check part tilt and z after release 2.
+
+## 41. Pick-law velocity reference: code, measurement and plan (development; gate pending; no run yet)
+
+**Code** (default off, `motion.py`).
+- `TRIM_ARM_VEL_REF=1` uses the same switch as the placement branch's 9bb8cdd7. That branch's `transfer_place.py` is not on this branch, so the helper `planned_rate` is reproduced here with the same semantics: the exact derivative of the smoothstep track, zero at the segment ends.
+- With the switch on, the Pick law becomes D = kd·(qd_ref - qd) while the Pick is running. On a merge the two helpers should be unified.
+- `TRIM_PICK_TRACK_LOG=<path>` (default off) logs the per-phase right-arm target-minus-encoder error of each Pick. It only observes; commands are unchanged (tested).
+- With both off the law is the old expression, unchanged.
+
+**Order** (owner decision: after the release-2 work):
+1. Measure the real tracking error by a logging replay of 2 dev seeds (xs2-451, xs2-458). Each must be bit-identical to its recorded run, and gives the measured error per phase, replacing the 37a estimate.
+2. If stroke-1 or regrasp withdraw / turn error is above 0.01 rad, write the A/B design and threshold here before running it.
+
+*41a. Reviewer pass applied.*
+- The velocity reference applies to the right-arm actuators only (29:36). The 9bb8cdd7 law is whole-body; restricting it keeps the A/B about arm tracking, without balance or finger effects.
+- The station refuses to serve with TRIM_ARM_VEL_REF or TRIM_PICK_TRACK_LOG set.
+- A run with the switch on records `arm_vel_ref: true` in its outcome.
+- The tracking log needs an absolute path. It writes a row (pid, slot, candidate, reason) for every Pick that finishes, even with no samples.
