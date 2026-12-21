@@ -3637,3 +3637,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 
 - The 12:09 entry quoted P1 figures (about 1 cm lateral over 1.2 m, odometry error up to 6 cm) from a zero-offset control walk, not the heading-offset walks. Those figures are withdrawn as a description of P1.
 - The P1 result as recorded (NOTES 39ak, unloaded, 0.2 m/s, 6 s walks, seeds 9311 and 9314): only one of four positive-offset walks gave lateral gain near tan(θ) (0.127 m/m against 0.176 at 10°). Others gave −0.044 to +0.021 m/m. A 15° walk fell or stopped, and a −10° offset never turned. The conclusion is unchanged: heading offset is not a reliable lateral correction on these probes.
+
+## 2026-12-21 12:34 — First executed bench placement: the full plan runs, but the grip collapses at the raise; lateral sign check at dock (development; gate pending)
+
+- **Bench placement, seed 9312 real hold, tilt-frame stand gate** (dev/integ-place, local commit 660483dd; not yet pushed; single run; no pass claimed).
+  - The stand gate now plans in the base frame measured by the policy's IMU (pitch −3.4°, settled attitude), behind a default-off flag. The level band is not widened, and the base was confirmed still (about 1 mm over 9 s). Gap: "settled" is attitude-only, with no leg or base velocity test yet.
+  - All seven planned segments executed. Truth, used for evaluation only:
+    - grip force fell to 0.008 N at the start of the raise;
+    - the part slid 18 mm in the raise and 70 mm by set-down;
+    - insert tracking error reached 34 mm;
+    - set-down impact peaked at 4.7 kN, the part fell to the floor and the pelvis fell.
+  - The world wrist error was 119 mm with only 2 mm arm error, so the base used by the plan differed from the executed base.
+  - Not placed. Failure order: grip at raise, part slip, insert tracking, set-down impact and fall. Grip and base-frame diagnosis are in progress.
+- **Planted lateral-offset sign test** (seed 9311, single seed, development probe).
+  - With the approach goal shifted +2.7 cm, the robot docked. Visual lateral and truth lateral agreed in sign and within 0.6 mm at all 3 dock states. With the goal shifted −3.0 cm, the window was not reached (one run).
+  - The planner base frame is not resolved: its offset from truth varies between −2.2 and +3.0 cm. The planner map dy = −ey is therefore not established, and no docking window is set from the planner grid.
+- **Loaded docking fix** (arm ramp before the final approach): implemented, tested and reviewed, but not committed and not run. The reviewer's latest findings (incomplete flag gating, an unreachable branch, test gaps) need fixing first. The paired evaluation on seeds 9601–9620 has not started.
+- **Part2 squeeze study:** levels 0.04 and 0.08 are complete; 0.12 is running.
+- Placed parts: still 0.
