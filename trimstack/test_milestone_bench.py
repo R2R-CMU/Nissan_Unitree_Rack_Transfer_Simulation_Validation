@@ -174,5 +174,21 @@ class CommandedGripEffort(unittest.TestCase):
         self.assertAlmostEqual(ib.Bench.grip_effort(b, hold + offset), min(kp * 0.06, kp * 0.03), places=9)
 
 
+class SlowRaiseFlag(unittest.TestCase):
+    """NOTES 39ae amendment 3: --milestone-slow-raise is default off and sets the raise trim to MILESTONE_SLOW_RAISE_S."""
+
+    def test_constant_is_the_measured_double_duration(self):
+        self.assertEqual(ib.MILESTONE_SLOW_RAISE_S, 3.3)
+
+    def test_flag_needs_milestone_and_excludes_raise_s(self):
+        # the argument checks run before any model or sim is built
+        with self.assertRaises(SystemExit) as c1:
+            ib.main(['--milestone-slow-raise', '--out', '/nonexistent-ae3'])
+        self.assertIn('needs --milestone', str(c1.exception))
+        with self.assertRaises(SystemExit) as c2:
+            ib.main(['--milestone', '--milestone-slow-raise', '--raise-s', '2', '--out', '/nonexistent-ae3'])
+        self.assertIn('not both', str(c2.exception))
+
+
 if __name__ == '__main__':
     unittest.main()

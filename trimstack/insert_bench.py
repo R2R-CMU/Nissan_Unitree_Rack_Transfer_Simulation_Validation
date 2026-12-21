@@ -75,6 +75,9 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 # adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
 GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold')
 GRIP_RELEASE_RAMP_S = 0.3
+# DEVELOPMENT (NOTES 39ae amendment 3, default off, --milestone-slow-raise): the raise trim lasts 3.3 s instead of 1.65 s.
+# The index pad reaches its friction limit later and the in-hand creep is about half at matched hand angles.
+MILESTONE_SLOW_RAISE_S = 3.3
 
 
 def motor_grip_offset(grip_joint, order):
@@ -226,6 +229,7 @@ class Bench:
         self.ref = None
         self.hp_flag = []           # per tick: 1 when a part-hand contact exists (trace only)
         self.hp_force = None        # per tick: [body, Fx, Fy, Fz] of hand-on-part force (N), trace only; None = off
+        self.pad_log = None         # DEVELOPMENT (--pad-log, NOTES 39ae amendment 3): per tick, every contact with the part (evaluation only); None = off
         self.rack_log = None        # per tick (evaluation only): part-rack contacts, hand pose, arm error; None = off
         self.stand = None           # DEVELOPMENT (--stand): SONIC leg controller (insert_stand.StandLegs), None = legs on the PD hold
         self.warm = None            # DEVELOPMENT (--stand, warm start): dict(base=7-vector, joint_qpos=43) settled loaded stance
@@ -286,6 +290,34 @@ class Bench:
             body = m.body(m.geom_bodyid[hg]).name
             out[body] = out.get(body, np.zeros(3)) + pf
         return [[b] + np.round(v, 4).tolist() for b, v in out.items()]
+
+    def pad_detail(self):
+        """DEVELOPMENT (NOTES 39ae amendment 3), evaluation only: every active contact with the part this tick.
+        Per contact: [geom name, class of the other geom, normal force (N, contact frame f6[0]), tangential force (N, hypot of
+        f6[1], f6[2]), contact friction mu (c.friction[0]), contact position in the part frame (m), contact normal (world)].
+        The normal is the contact-frame x axis, flipped so that it points into the part."""
+        d, m = self.d, self.m
+        bid = m.body(BENCH_PART).id
+        xp, xm = d.xpos[bid], d.xmat[bid].reshape(3, 3)
+        out = []
+        f6 = np.zeros(6)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(m, c.geom1), classify(m, c.geom2)
+            if 'part' not in (k1, k2):
+                continue
+            mj.mj_contactForce(m, d, i, f6)
+            other = c.geom2 if k1 == 'part' else c.geom1
+            oname = m.geom(other).name or m.body(m.geom_bodyid[other]).name
+            oclass = classify(m, other)
+            nrm = np.asarray(c.frame, float).reshape(3, 3)[0]
+            nrm = nrm if k2 == 'part' else -nrm      # normal into the part (force direction on it)
+            pos_p = xm.T @ (np.asarray(c.pos, float) - xp)
+            out.append([oname, oclass, round(abs(float(f6[0])), 4), round(float(np.hypot(f6[1], f6[2])), 4),
+                        round(float(c.friction[0]), 4), np.round(pos_p, 5).tolist(), np.round(nrm, 5).tolist()])
+        return out
 
     def grip_effort(self, target):
         sensed = self.d.qpos[7:50][self.order]
@@ -740,6 +772,8 @@ class Bench:
                     arm_ctrl=np.round(np.asarray(d.ctrl[ARM], float), 4).tolist())
             if self.hp_force is not None:
                 self.hp_force.append(self.hand_part_force())
+            if self.pad_log is not None:
+                self.pad_log.append(self.pad_detail())
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
                 rec.setdefault('push_trace_evaluator_only', []).append(self.push_state(round(t, 3)))
             rel = self.in_hand()
@@ -868,7 +902,7 @@ def _odo_xy(legs):
 
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
-                trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
+                trace_part=False, pad_log=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
                 stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
                 grip_off=None, comp_stages=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
@@ -893,6 +927,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     bench.warm = warm
     bench.stage_marks = []
     bench.hp_force = [] if trace_part else None
+    bench.pad_log = [] if (trace_part and pad_log) else None
     bench.rack_log = [] if log_rack else None
     stall_cfg = None
     if stall_detect:
@@ -1113,6 +1148,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         res['stand'] = stand_info
     if trace_part:
         res['part_trace'] = part_trace(bench, times, poses, rel_start, trace_from=trace_from)
+        if bench.pad_log is not None:
+            s0 = next((st for nm, st in bench.stage_marks if nm == trace_from), rel_start or 0) if trace_from is not None else (rel_start or 0)
+            pl = bench.pad_log
+            res['part_trace']['pads_fields'] = ['geom', 'class', 'normal_N', 'tangential_N', 'mu', 'pos_part_m', 'normal_world_into_part']
+            res['part_trace']['pads'] = [[round(float(times[i]), 4), pl[i]] for i in range(s0, min(len(times), len(poses), len(bench.hp_flag)), 10)]
     if getattr(bench, 'push_fail', None) and push_rep['fail'] is None:
         push_rep['fail'] = bench.push_fail
     if sep_fn is not None:
@@ -1451,6 +1491,8 @@ def main(argv=None):
     ap.add_argument('--dock-start', default=None, help='DEVELOPMENT: .npy 43-vector of the engine dock-ready joints; right arm, waist and hand start there, left arm stays at the hold')
     ap.add_argument('--dock-start-hand', choices=['dock', 'hold'], default='dock', help='DEVELOPMENT: right hand closure at the dock start (dock joints or the hold closure)')
     ap.add_argument('--raise-s', type=float, default=None, help='DEVELOPMENT: raise trim duration (planner RAISE_S, default 1.65 s)')
+    ap.add_argument('--milestone-slow-raise', action='store_true',
+                    help='DEVELOPMENT (NOTES 39ae amendment 3, default off): with --milestone, the raise trim lasts MILESTONE_SLOW_RAISE_S (3.3 s) instead of 1.65 s')
     ap.add_argument('--pre-raise-hold', default=None, help='DEVELOPMENT: trajectory.npz of the engine placement run; the bench starts at the dock joints, plays the recorded carry-to-hold transition in reverse, then plans from the recorded hold (rows 450..488 of base3-s9332-r1)')
     ap.add_argument('--pre-raise-hold-run', default=None, help='DEVELOPMENT: hold run for the in-hand transform (default: the bench hold run)')
     ap.add_argument('--pre-raise-direction', choices=['reverse', 'forward'], default='reverse', help='DEVELOPMENT: reverse = carry to hold (dock start); forward = hold to carry (from the bench hold start, no dock overlay)')
@@ -1468,6 +1510,8 @@ def main(argv=None):
                     help='DEVELOPMENT evaluation-only: per-tick part-rack contacts, hand pose, arm error and force')
     ap.add_argument('--trace-from', default=None,
                     help='DEVELOPMENT: first stage name for the part trace samples (default: release)')
+    ap.add_argument('--pad-log', action='store_true',
+                    help='DEVELOPMENT evaluation-only (NOTES 39ae amendment 3): with --trace-part, per-contact normal and tangential force, friction, position and normal of every part contact in the part trace (key pads)')
     ap.add_argument('--trace-part', action='store_true',
                     help='DEVELOPMENT: write <label>_part_trace.json (truth part pose every 10 ms from the release, part-hand contact intervals)')
     ap.add_argument('--seed', type=int, default=None,
@@ -1488,6 +1532,14 @@ def main(argv=None):
                     help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
+    if a.milestone_slow_raise:
+        if not a.milestone:
+            raise SystemExit('--milestone-slow-raise needs --milestone')
+        if a.raise_s is not None:
+            raise SystemExit('give --raise-s or --milestone-slow-raise, not both')
+        a.raise_s = MILESTONE_SLOW_RAISE_S
+    if a.pad_log and not a.trace_part:
+        raise SystemExit('--pad-log needs --trace-part (the pads are written into the part trace)')
     if a.milestone_tilt and (not a.milestone or a.stand != 'gate'):
         ap.error('--milestone-tilt needs --milestone and --stand gate')
     if a.milestone and a.pre_raise_hold is not None:
@@ -1721,7 +1773,7 @@ def main(argv=None):
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None),
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
-                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
+                      push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, pad_log=a.pad_log, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
                       wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace,
                       live_ref=(a.sonic_ref == 'live'))
