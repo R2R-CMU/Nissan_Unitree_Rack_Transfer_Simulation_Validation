@@ -3474,3 +3474,27 @@ Waypoint 3 is u = 3/15 = 0.20 of the ramp. Reading: these are penetrations (nega
 **Not claimed.** No pass for TRIM_DEST_RAMP_EARLY; no dock rate; no default change. The 39ar ablation (one seed) is in 39ar results (TRIM_CARRY_QPLAN=1 is the flag that removes the vis_back stop with TRIM_LEFT_HOME=0). Labels: diagnostic; development; not an evaluation.
 
 **Erratum to 39ar results 2 (written 2026-12-21T20:27Z real clock).** The truth base y for bq-s9602 was sampled every 2 s from 44 to 62 s: 0.104 to 0.205 m (not 0.12 to 0.20 m as written). The 5 to 13 cm offset is unchanged in substance (0.10 to 0.21 m against 0.0725 m: 3 to 13 cm).
+
+## 39as. Lateral residual at the dock: cause, and the retry lateral speed floor (pre-registered; diagnostic; development; not an evaluation; written 2026-12-21T20:31Z real clock before the runs)
+
+**Diagnosis from dl-s9601 (existing records; no new run for this part).**
+- Perception matches truth: the visual lateral estimate and truth y agree to about 1 mm through the approach (44.8 to 61.8 s; e.g. 0.195 vs 0.195 at 44.8 s, 0.232 vs 0.232 at 52.0 s).
+- The approach target is in the same frame as truth: the insert goal y is 0.0725 m, and the docks in 39ak end at truth y about 0.074 m. So the target does not carry the offset.
+- Where the 0.16 m arises: during the carry's post-walk turn. Truth y goes 0.071 m (39.0 s, after walk_to_y) to 0.217 m (44.0 s) while yaw goes -1.55 to -0.11 rad: a lateral translation of +0.146 m in the +90 deg turn. The policy odometry does not see it (odometry y frozen at 0.045 m from the approach start to the end; truth 0.195 to 0.238). So the odometry is about 0.15 m low, and walk_to_y and the turn do not correct it.
+- The retry servo (navigation.py _retry_twist, lateral term clip(1.35 ey, +/-0.135)): commanded vy = -0.135 m/s at every retry tick (404 of 404 tick-log rows, sign correct for ey < 0). Not deadbanded (|ey| is 0.14 to 0.17, outside the 0.03 window), not sign-flipped, not gated off.
+- SONIC realisation: over the retry window (9.6 s) truth vy has mean 0.002 m/s (sd 0.016) and truth y changes by 0.014 m, against 1.3 m commanded. The lateral realisation table in NOTES (about line 1283): 0.12 gives about 0.02; 0.25 gives about 0.16 (63%). So the clipped command at 0.135 is in the dead zone and is not realised.
+
+**Cause (two parts).** (1) The +0.15 m offset is created by the post-walk turn (not by the target or perception). (2) The retry lateral command is clipped inside SONIC's dead zone, so it cannot remove the offset.
+
+**Arms (pre-registered).** Batch flags for every run: TRIM_LEFT_HOME=0 TRIM_CARRY_QPLAN=1 TRIM_CARRY_REF=hold TRIM_INHAND_DOCK_SELECTION=4l, the 39ap control flags, TRIM_TICK_LOG=1 and TRIM_DEST_LOG (logging only).
+- B (base): as above.
+- F (fix candidate, existing default-off knob): B plus TRIM_DEST_LAT_FLOOR=0.25 (navigation.py _retry_twist: the retry lateral command is at least 0.25 m/s in the sign of ey while |ey| exceeds the window; the knob was already written and tested, test_lat_floor.py). Realisation of 0.25 is about 63% (table above).
+- Seeds: 9601 and 9602 (dev; B for 9601 is dl-s9601, same code), and fresh seeds 9701 and 9702 (not in any NOTES, run name, sidecar or committed JSON; checked 39as). Run ids: b-s<seed> and f-s<seed>. Runs: b-s9602, f-s9601, f-s9602, b-s9701, f-s9701, b-s9702, f-s9702 (seven new runs; b-s9601 = dl-s9601).
+- Store: fresh mktemp -d (role: 39as diagnostic store), libraries copied, calibration sha256 prefix 84669ce18fffafc6, engine command as in the 39ap driver.
+
+**Success rule (stated before the runs).**
+- Primary: dock-ready reached (phase_truth label dock_ready) in F, compared with B, paired by seed. Reported as counts; no rate claimed from 4 seeds.
+- Secondary: the first retry-end |ey| and whether the window is met at any retry end; placement begins (a transfer_place event) or not; the stop reason.
+- "The fix removes the lateral residual" needs |ey| to fall below 0.03 m at a retry end in the F run. If F gives the same stop as B, the floor is not sufficient and the next step is the turn offset (source), not a larger floor.
+
+**Not claimed.** No pass for TRIM_DEST_RAMP_EARLY (the early ramp does not act on this lateral residual). No default change; the lead decides defaults. Labels: diagnostic; development; not an evaluation.
