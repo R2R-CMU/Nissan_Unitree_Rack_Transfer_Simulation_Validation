@@ -18,6 +18,8 @@ from .job import ROOT
 from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .support_detect import SupportDetector
+# DEVELOPMENT flag (TRIM_SUPPORT_RESIDUAL=1): the support detector measures torque minus the planned feedforward
+SUPPORT_RESIDUAL = _os_bench.environ.get('TRIM_SUPPORT_RESIDUAL', '0') == '1'
 from .place_eval import score
 from .transfer_place import imu_roll_pitch, planned_rate, pd_damping
 
@@ -606,7 +608,7 @@ class Bench:
                 rec.setdefault('setdown_truth', []).append(dict(t=round(float(d.time), 4), u=round(u, 4),
                                                                  part_xyz=np.round(d.qpos[self.part_adr:self.part_adr + 3], 5).tolist(),
                                                                  part_quat=np.round(d.qpos[self.part_adr + 3:self.part_adr + 7], 5).tolist()))
-                if support.update(float(d.time), d.actuator_force[ARM]):
+                if support.update(float(d.time), d.actuator_force[ARM], f[ARM]):
                     rec['support_trip'] = dict(t=round(float(d.time), 4), u=round(u, 4))
                     # hold command at the trip tick (planned target and feedforward), so the load the detector saw is kept
                     rec['support_trip_cmd'] = np.round(target, 5).tolist()   # target, not planned: planned includes base-comp
@@ -842,7 +844,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             push_rep['x_before_mm'] = round(1e3 * trailing_end_x(bench.verts, poses[-1]), 2)     # evaluator only
         push_trig = name == 'push' and push_fn is not None      # the force cap belongs to the replan only
         appr_log = name == 'push approach' and push_fn is not None   # free motion: arm error logged, never stops
-        sup_det = SupportDetector(support['w']) if (name == 'set-down' and support is not None) else None
+        sup_det = SupportDetector(support['w'], residual=SUPPORT_RESIDUAL) if (name == 'set-down' and support is not None) else None
         rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower' or push_trig or appr_log),
                         trace=(name in ('lower', 'release')),
                         thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)),

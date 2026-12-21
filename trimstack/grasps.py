@@ -17,8 +17,15 @@ def rank(
     validated_only=False,
     clearance_mm=0.0,
     previous_clusters=(),
+    release_status=None,
+    release_required=False,
 ):
-    """T_a_b maps b coordinates into a. Feasible callback is evaluated in the estimated world."""
+    """T_a_b maps b coordinates into a. Feasible callback is evaluated in the estimated world.
+
+    release_required (pre-registered, default off): keep only candidates whose release_status[id] is 'pass'. The status is
+    the set-down and release plan at the nominal hold and dock aim (NOTES 39t); it is passed in, not read from the library,
+    and no grasp is named here. With release_required True and no release_status the call is refused.
+    """
     T = np.asarray(T_world_part, dtype=float)
     if (
         T.shape != (4, 4)
@@ -30,6 +37,8 @@ def rank(
         raise ValueError("Invalid estimated part frame")
     if limit < 1 or clearance_mm < 0:
         raise ValueError("Positive shortlist and nonnegative margin required")
+    if release_required and release_status is None:
+        raise ValueError("release_required needs a release_status map")
     skipped = {tuple(k) for k in previous_clusters}
     result = []
     for c in library["candidates"]:
@@ -38,6 +47,8 @@ def rank(
         if tuple(c.get("cluster", ())) in skipped:
             continue
         if c.get("sampled_rack_lower_mm", 0.0) < clearance_mm:
+            continue
+        if release_required and release_status.get(c["id"]) != "pass":
             continue
         A = T @ np.asarray(c["T_part_hand"])
         if (

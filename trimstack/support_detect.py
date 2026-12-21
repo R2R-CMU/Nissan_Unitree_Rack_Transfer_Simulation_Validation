@@ -12,7 +12,7 @@ SUPPORT_HOLD_S = 0.1       # the drop must persist this long before the descent 
 
 
 class SupportDetector:
-    def __init__(self, w_plan, frac=SUPPORT_DROP_FRAC, hold_s=SUPPORT_HOLD_S):
+    def __init__(self, w_plan, frac=SUPPORT_DROP_FRAC, hold_s=SUPPORT_HOLD_S, residual=False):
         w = np.asarray(w_plan, float).ravel()
         n = float(np.linalg.norm(w))
         if n <= 0.:
@@ -21,14 +21,20 @@ class SupportDetector:
         self.w_norm = n
         self.frac = float(frac)
         self.hold_s = float(hold_s)
+        self.residual = bool(residual)   # DEVELOPMENT flag: measure torque minus the planned feedforward
         self.ref = None          # arm torque at the first tick of the set-down (the part is held in the air)
         self.t0 = None           # start of the current run of drop >= frac
         self.tripped = None      # time of the stop
         self.trace = []          # (t, drop fraction) per tick
 
-    def update(self, t, tau_arm):
-        """Feed one tick (time t in s, arm motor torques). Returns True once the support is detected."""
+    def update(self, t, tau_arm, ff_arm=None):
+        """Feed one tick (time t in s, arm motor torques; planned arm feedforward at this tick when residual).
+        Returns True once the support is detected."""
         tau = np.asarray(tau_arm, float).ravel()
+        if self.residual:
+            if ff_arm is None:
+                raise ValueError('residual support detection needs the planned feedforward at each tick')
+            tau = tau - np.asarray(ff_arm, float).ravel()
         if self.ref is None:
             self.ref = tau.copy()
         drop = float(np.dot(self.ref - tau, self.w_hat)) / self.w_norm

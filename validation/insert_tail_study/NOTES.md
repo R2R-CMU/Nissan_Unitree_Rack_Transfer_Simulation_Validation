@@ -2290,3 +2290,22 @@ Reading: the commanded lateral speeds (about 0.06-0.08 m/s) are at or below the 
 **Planner check (kinematic, no simulation; grasp part1-83-66784-c80; roll 0; dx = base x offset, ey_base = base y offset, both from DOCK_BASE).** Not reproduced. In this environment the planner refuses every point checked: nominal convention and truth convention, dx 0 to +8 cm, ey_base -8 to +4 cm, yaw 0 and the r3 estimate (dx +2.6 cm, ey_base +4.6 cm, yaw -1.4 deg), and the true final base (dx +8.2 cm, ey_base +5.2 cm). The repository's base-offset sweep (nominal, dy only) also refuses ey 0 at every yaw. The 39q table records plans at this point, so the planner state used for 39q is not the state reproduced here. Until the placement agent reproduces the 39q table in this state, no planner-based window can be derived from these runs; the 2D window proposal is therefore NOT written.
 
 **Caveat on the visual range.** At the true final base (world x -0.428), ex = -x - 0.51 gives about -0.082, while the visual ex at that time is about -0.026. The visual range and the truth differ by about 5.6 cm in absolute terms at the end; the relative tracking (39 family truth study) is good, but the absolute offset is not established. This is a second reason the planner check must use both the visual and the truth base.
+
+## 39t. Release feasibility per library grasp, residual support check, grasp-ranking release filter (development; no pass claimed; gate pending)
+
+**Release scan, every library grasp, nominal hold, dock aim (base x = DOCK_BASE x + 0.06 m).** Set-down and insert prefix through plan_setdown; full plan (set-down, opening, release) with the supported-release flag on. Thirteen library candidates; none passes set-down and release together.
+- Three set down but are refused at release by joint limits (per-body margins): 123-137929 c80 (middle 9.13 mm, index 5.92 mm), 123-137929 c42 (middle 9.13 mm, index 5.93 mm), 123-100632 c42 (middle 2.80 mm, index 0.17 mm). Set-down travel 10.5 mm.
+- Ten are refused at set-down or the insert prefix by a rack or self collision: target_cheek0_1 with right_hand_middle_0_link or right_wrist_yaw_link (83-66784 c42, 83-66784 c80, 83-35696 c42, c80, c120); target_row1_shelf with right_hand_index_0_link (83-28098 c42, c80, 37-8290 c42, c80, c120). The message does not separate set-down from prefix, so this is recorded as a set-down-or-prefix refusal.
+- Insert-prefix feasibility of the 83-66784 c80 candidate at the nominal hold is in 39s (part-rack slack -2.6 mm). The other grasps' insert-prefix margins were not tabulated in this scan.
+
+**Grasp-ranking filter (default off, pre-registered).** trimstack/grasps.py rank() takes release_status (a map from candidate id to 'pass' or other) and release_required (default False). With release_required True and no map the call is refused; with it True, candidates without status 'pass' are excluded. No grasp is named in the code; the map is supplied by the caller from this scan. Tests: trimstack/test_grasp_release_filter.py (4 tests, generic ids).
+
+**Residual support check (flag TRIM_SUPPORT_RESIDUAL, default off).** The detector measures arm motor torque minus the planned feedforward at each tick (SupportDetector residual mode), the same 50% of planned part-weight torque for 0.1 s. Tests: trimstack/test_support_detect.py (10 tests; a planned ramp trips the raw signal and not the residual).
+
+**Retest on the same bench case (seed 9312 hold, dock aim, set-down and hold only, no open).**
+- Residual mode: trip at 0.335 s, identical to raw mode. Trace maximum 0.968 raw-equivalent units against the planned weight (raw 0.972).
+- True contact: the part origin never reached the planned contact height (lowest 1.15155 m against planned 1.11521 m, 36 mm above). So there is no contact time to compare the trip against; the trip is not a support detection in either mode.
+- Working hypothesis, not tested: the hand-rack minimum of -0.04 mm during the set-down means the hand touches the rack structure, which can unload the arm and produce the torque drop without the part touching the shelf. A test would need a hand-rack contact record at the trip tick against the same drop.
+- Measured rest posture: the release check is refused (thumb 4.85 mm, middle 12.91 mm, joint limits), as in 39s.
+
+**Pre-existing failure (unchanged).** trimstack/test_measured_base.py::test_nominal_posture_maps_to_planner_base_height (0.5 mm tolerance on PLACE_BASE_Z) predates this block; not fixed.

@@ -69,5 +69,43 @@ class SupportBehaviour(unittest.TestCase):
         np.testing.assert_allclose(det.ref, self.REF)
 
 
+class ResidualMode(unittest.TestCase):
+    """Residual mode: a planned feedforward that changes along the descent must not look like support."""
+
+    W = np.array([0., 2., 0., 0., 0., 0., 0.])
+
+    def test_planned_ramp_trips_raw_but_not_residual(self):
+        dt = 0.001
+        ff = lambda k: np.array([0., -2.0 * k * dt, 0., 0., 0., 0., 0.])   # planned ramp along the weight direction
+        raw = SupportDetector(self.W)
+        res = SupportDetector(self.W, residual=True)
+        tripped_raw = tripped_res = False
+        for k in range(1, 900):
+            tau = ff(k)             # the measured torque follows the plan exactly: no part support at all
+            tripped_raw = tripped_raw or raw.update(k * dt, tau)
+            tripped_res = tripped_res or res.update(k * dt, tau, ff(k))
+        self.assertTrue(tripped_raw, 'the raw signal must trip on this planned ramp (it is the case the residual fixes)')
+        self.assertFalse(tripped_res)
+
+    def test_residual_needs_planned_feedforward(self):
+        det = SupportDetector(self.W, residual=True)
+        with self.assertRaises(ValueError):
+            det.update(0.001, np.zeros(7))
+
+    def test_residual_sustained_drop_trips(self):
+        dt = 0.001
+        ff = np.zeros(7)
+        det = SupportDetector(self.W, residual=True)
+        tripped = None
+        for k in range(1, 600):
+            t = k * dt
+            tau = np.zeros(7) if t < 0.05 else -0.6 * self.W
+            if det.update(t, tau, ff):
+                tripped = t
+                break
+        self.assertIsNotNone(tripped)
+        self.assertAlmostEqual(tripped - 0.05, SUPPORT_HOLD_S, delta=0.003)
+
+
 if __name__ == '__main__':
     unittest.main()
