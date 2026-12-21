@@ -1796,8 +1796,8 @@ Code e652c54e; same stroke-1 set as xs2. Launched after the 40a dev check passed
 ### (b) When to re-centre without a refusal
 
 **Data.**
-- Direct-default regrasps (the measured-stance default plan passes, no re-centre) lose every time: 0/30 hold in the forks, 0/9 in later runs (476, 482 with fallback, 478, 480 re-run, 492, plus the five xs2 'refused' identity runs).
-- Re-centred regrasps hold 23/24 in the forks and 'always' cells, and 16/19 in later dev and fresh runs.
+- Direct-default regrasps (the measured-stance default plan passes, no re-centre) lose every time: 0/30 hold in the forks, and 0/4 in new runs (476, 478 and 480 re-runs, 492). Separately, 482 lost after a failed re-centre via the 0.30 fallback.
+- Re-centred regrasps hold 23/24 in the forks and 'always' cells, and 10/10 executed re-centred regrasps in new runs (477, 479, 481, 485, 487, 490, 491, 493, 494, 495). 488 re-centred but no plan passed.
 
 **What the policy can observe.**
 - The planned support offset, i.e. the pelvis shift `_recentre(q, force=True)` from leg kinematics and encoders, is 36–49 mm backward in all 43 S07 stances with an observe-3 plan, direct runs included (35.8–37.8 mm).
