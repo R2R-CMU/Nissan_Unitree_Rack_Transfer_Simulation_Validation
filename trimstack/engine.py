@@ -161,6 +161,13 @@ def simulate(folder,config,live=False):
     # --inhand-wrist) captures depth-only hold frames. Without it the run is main's gate-1 run, unchanged: no hold
     # frames, no in-hand estimate in the policy process (a head estimate costs about 60 s per frame).
     in_hand_hold='in_hand_cam' in config
+    # Log-only visual-check estimate (TRIM_LOG_VISUAL_INHAND=1 with --inhand-dock): one wrist-camera depth frame at the first
+    # visual-check hold step, estimated by the policy and written to in_hand.json. The estimate never reaches the command.
+    vis_log=bool(config.get('log_visual_inhand',False))
+    if vis_log:
+        if not (config.get('inhand_dock') and config.get('transfer') and config.get('depth') and config.get('stock')) or in_hand_hold or walk:
+            raise ValueError('log_visual_inhand needs inhand_dock with transfer, full stock and depth, and no in-hand hold or walk option')
+        cam='wrist_cam'
     if cam not in CAMERAS:raise ValueError('Unknown in-hand camera')
     if walk and (slot!='S13' or not config['stock'] or not config['depth']):
         raise ValueError('Walk-to-pick requires full stock, depth and S13')
@@ -214,7 +221,7 @@ def simulate(folder,config,live=False):
          scene_sha=sha(folder/'scene.xml'),mujoco=mj.__version__,hardware=False,robot_docked=not walk,network_hashes={p.name:sha(p) for p in Path(weights).glob("*.onnx")} if weights else {},
          control_inputs=['joint positions','joint velocities','pelvis gyroscope','pelvis accelerometer','head RGB']+(['head optical depth'] if config['depth'] else []),
          joint_order=[m.joint(j).name for j in range(m.njnt)],camera_model='G1 nominal head, 42 degrees vertical, 960x540, simulated',
-         in_hand_cam=cam,in_hand_depth_hz=100 if (in_hand_hold and not walk and config['depth']) else None,
+         in_hand_cam=cam,**({'log_visual_inhand':True} if vis_log else {}),in_hand_depth_hz=100 if (in_hand_hold and not walk and config['depth']) else None,
          in_hand_approach_sha=sha(vroot/'approach.xml'),
          control_inputs_hold=['in-hand depth from '+cam+' every 100 ms during the hold (information only)'] if (in_hand_hold and not walk and config['depth']) else [],
          **({'inhand_wrist':dict(calibration_sha=sha(folder/'inhand_calibration.json'),filter='Amendment 4f WindowFilter, unchanged')} if wrist else {})))
@@ -258,7 +265,7 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(vroot,design.name,all_racks=bool(transfer))
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if wrist else None,wrist,selection,transfer,dict(calibration=calibration) if dock_wrist else None))
+    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if (wrist or vis_log) else None,wrist,(os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None) if vis_log else selection,transfer,dict(calibration=calibration) if dock_wrist else None))
     proc.start();b.close()
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     # Evaluation only (TRIM_TICK_LOG=1, default off): base pose and velocity at 50 Hz (every 20 ticks), for the per-tick command study.
@@ -281,7 +288,8 @@ def simulate(folder,config,live=False):
     def truth_snap(label,k):
         w=d.xmat[hand].reshape(3,3)
         return dict(label=label,k=int(k),t=round(float(d.time),4),truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist())
-    if in_hand_hold and not walk:(folder/'hold').mkdir()
+    if (in_hand_hold or vis_log) and not walk:(folder/'hold').mkdir()
+    vis_done=False
     walking=walk
     observe_at=None if walk else 650
     recapture_at=None
@@ -341,13 +349,15 @@ def simulate(folder,config,live=False):
                         recapture_at=None
                 if settings['relook'] and k==observe_at:
                     np.savez(folder/f'evaluator-qpos-{k:05d}.npz',qpos=d.qpos.copy())
-                if in_hand_hold and not walk and config['depth'] and stage=='hold for visual check' and k%100==0 and rgb is None:
+                vis_now=vis_log and not vis_done and not walk and stage=='hold for visual check' and rgb is None
+                if (in_hand_hold and not walk and config['depth'] and stage=='hold for visual check' and k%100==0 and rgb is None) or vis_now:
                     # Evaluator truth is read from the simulator at the capture instant, never sent to the policy.
                     depth,frame_s=capture_depth(renderer,d,cam)
                     depth=hold_noise(depth,hold_rng)
                     np.savez(folder/'hold'/f'{k:05d}.npz',depth=depth)
                     w=d.xmat[hand].reshape(3,3)
                     hold_pending[k]=dict(truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
+                    if vis_now:vis_done=True
                 if k==observe_at:
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
@@ -572,7 +582,7 @@ def simulate(folder,config,live=False):
         acc=[h for h in hold_truth if 'err_mm' in h]
         reasons={}
         for r in hold_records:reasons[r['in_hand']['reason']]=reasons.get(r['in_hand']['reason'],0)+1
-        outcome['in_hand']=dict(camera=cam,gate_mm=5.,gate_deg=3.,frames=len(hold_records),accepted=sum(1 for r in hold_records if r['in_hand']['ok']),
+        outcome['in_hand']=dict(source='log_visual_inhand' if vis_log else 'hold',camera=cam,gate_mm=5.,gate_deg=3.,frames=len(hold_records),accepted=sum(1 for r in hold_records if r['in_hand']['ok']),
             refused_by_reason=reasons,accepted_in_gate=sum(h['in_gate'] for h in acc),accepted_out_gate=sum(not h['in_gate'] for h in acc),
             worst_accepted_err_mm=max((h['err_mm'] for h in acc),default=None),worst_accepted_err_deg=max((h['err_deg'] for h in acc),default=None),
             median_accepted_err_mm=float(np.median([h['err_mm'] for h in acc])) if acc else None,
@@ -647,4 +657,5 @@ if __name__=='__main__':
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),**({'inhand_dock':True} if a.inhand_dock else {}),
+        **({'log_visual_inhand':True} if (a.inhand_dock and os.environ.get('TRIM_LOG_VISUAL_INHAND')=='1') else {}),
         **({'transfer':a.transfer} if a.transfer else {}),**({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)
