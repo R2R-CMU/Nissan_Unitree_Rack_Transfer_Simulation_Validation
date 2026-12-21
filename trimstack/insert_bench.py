@@ -301,8 +301,19 @@ class Bench:
                              pos_part_frame_mm=np.round(1e3 * (Rp.T @ (np.asarray(c.pos, float) - origin)), 2).tolist(),
                              dist_mm=round(1e3 * float(c.dist), 3),
                              normal_force_N=round(float(f6[0]), 3)))
+        # evaluation only: hand-to-rack contacts this tick (body names, distance), for the first-contact analysis
+        hand_cons = []
+        for i in range(d.ncon):
+            c = d.contact[i]
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(m, c.geom1), classify(m, c.geom2)
+            if {k1, k2} == {'hand', 'rack'} or {k1, k2} == {'robot', 'rack'}:
+                hand_cons.append([m.body(m.geom_bodyid[c.geom1]).name, m.body(m.geom_bodyid[c.geom2]).name,
+                                  round(1e3 * float(c.dist), 3)])
         hand = self.P.arm.hand
         return dict(t=round(float(d.time), 4), stage=name, hand_pos_mm=np.round(1e3 * d.xpos[hand], 2).tolist(),
+                    hand_rack_cons=hand_cons, part_quat=np.round(quat, 5).tolist(),
                     hand_quat=np.round(d.xquat[hand], 5).tolist(), part_pos_mm=np.round(1e3 * origin, 2).tolist(),
                     err_arm_max_rad=round(float(err_arm), 5), arm_force_max_N=round(float(effort_arm), 3),
                     err_torso_max_rad=round(float(err_torso), 5), err_legs_max_rad=round(float(err_legs), 5),
