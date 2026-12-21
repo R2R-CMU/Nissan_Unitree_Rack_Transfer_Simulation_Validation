@@ -143,6 +143,7 @@ class Bench:
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
+        self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
         self.base_comp = None      # DEVELOPMENT (--base-comp): base_comp.BaseComp; needs the stand's sensors (see run)
@@ -386,7 +387,25 @@ class Bench:
         if feet:
             f = np.asarray(feet)
             box = [round(float(v), 4) for v in (f[:, 0].min(), f[:, 0].max(), f[:, 1].min(), f[:, 1].max())]
-        return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box]
+        # Evaluator only: planned versus executed. The planned wrist is FK of the commanded posture (planned, actuator order)
+        # at the current base; the planned part is that wrist @ the planner's wrist-to-part transform (truth at hold).
+        wrist_id = m.body('right_wrist_yaw_link').id
+        tw = np.eye(4); tw[:3, :3] = d.xmat[wrist_id].reshape(3, 3); tw[:3, 3] = d.xpos[wrist_id]
+        tp = np.eye(4); tp[:3, :3] = d.xmat[m.body(BENCH_PART).id].reshape(3, 3); tp[:3, 3] = d.xpos[m.body(BENCH_PART).id]
+        scratch = mj.MjData(m)
+        scratch.qpos[:] = d.qpos
+        if self.last_planned is not None:
+            scratch.qpos[7 + np.asarray(self.order, int)] = self.last_planned
+        mj.mj_kinematics(m, scratch)
+        twp = np.eye(4); twp[:3, :3] = scratch.xmat[wrist_id].reshape(3, 3); twp[:3, 3] = scratch.xpos[wrist_id]
+        planned_part = twp @ self.T_truth
+        dw = (tw[:3, 3] - twp[:3, 3]) * 1e3
+        dp = (tp[:3, 3] - planned_part[:3, 3]) * 1e3
+        # part orientation against gravity: tilt of the part's z axis from vertical, planned (commanded posture) and actual
+        tilt_plan = float(np.degrees(np.arccos(np.clip(planned_part[2, 2], -1, 1))))
+        tilt_act = float(np.degrees(np.arccos(np.clip(tp[2, 2], -1, 1))))
+        return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box,
+                [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2)]
 
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
@@ -481,6 +500,7 @@ class Bench:
                 rec['arm_err_excess_max'] = round(max(rec.get('arm_err_excess_max', 0.),
                                                       float(e - base)), 4)
             if self.stand is not None:
+                self.last_planned = np.asarray(planned, float).copy()
                 if self.live_ref:
                     # DEVELOPMENT (--sonic-ref live): SONIC's arm/waist reference follows the commanded posture of the segment
                     self.stand.ref_tq = np.asarray(planned, float).copy()
@@ -865,6 +885,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
 
 
 START_JOINTS = None     # DEVELOPMENT: 43-vector of the dock start (set by --dock-start)
+PLAN_HOLD = None      # DEVELOPMENT (--pre-raise-hold): 50-vector hold posture the planner plans from
+START_HAND = 'dock'     # DEVELOPMENT: --dock-start-hand dock|hold: the right hand closure from the dock state or the hold
 
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
@@ -880,11 +902,15 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
     plan_fn = planner.plan_waist_search if waist_search else planner.plan   # DEVELOPMENT: waist search (reach study)
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
-    if START_JOINTS is not None:
+    if PLAN_HOLD is not None:
+        q_hold = np.array(PLAN_HOLD, float)      # DEVELOPMENT (--pre-raise-hold): plan from the recorded hold posture
+    if START_JOINTS is not None and PLAN_HOLD is None:
         # DEVELOPMENT (--dock-start): the bench starts from the engine's dock-ready carry joints (waist, right arm, right hand);
         # the left arm keeps the hold posture (its dock posture collides with the left hip in the planner, see NOTES)
         keep = np.zeros(43, bool)
-        keep[list(range(12, 15)) + list(range(29, 43))] = True
+        keep[list(range(12, 15)) + list(range(29, 36))] = True
+        if START_HAND == 'dock':
+            keep[36:43] = True          # the hand closure from the dock state (default)
         q_hold = np.array(q_hold, float)
         q_hold[7:50] = np.where(keep, START_JOINTS, q_hold[7:50])
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
@@ -1088,6 +1114,11 @@ def main(argv=None):
     ap.add_argument('--sonic-ref', choices=['stand', 'live'], default='stand', help='DEVELOPMENT: stand = SONIC arm/waist reference fixed at the stand start (engine: carry target); live = follows the commanded posture')
     ap.add_argument('--tilt-trace', action='store_true', help='DEVELOPMENT: log IMU pitch/roll/yaw and odometry every 0.1 s (also on with --base-comp)')
     ap.add_argument('--dock-start', default=None, help='DEVELOPMENT: .npy 43-vector of the engine dock-ready joints; right arm, waist and hand start there, left arm stays at the hold')
+    ap.add_argument('--dock-start-hand', choices=['dock', 'hold'], default='dock', help='DEVELOPMENT: right hand closure at the dock start (dock joints or the hold closure)')
+    ap.add_argument('--raise-s', type=float, default=None, help='DEVELOPMENT: raise trim duration (planner RAISE_S, default 1.65 s)')
+    ap.add_argument('--pre-raise-hold', default=None, help='DEVELOPMENT: trajectory.npz of the engine placement run; the bench starts at the dock joints, plays the recorded carry-to-hold transition in reverse, then plans from the recorded hold (rows 450..488 of base3-s9332-r1)')
+    ap.add_argument('--pre-raise-hold-run', default=None, help='DEVELOPMENT: hold run for the in-hand transform (default: the bench hold run)')
+    ap.add_argument('--pre-raise-s', type=float, default=None, help='DEVELOPMENT: duration of the reversed transition (default: the recorded 1.56 s)')
     ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
                     help='DEVELOPMENT sonic_only: insert = bench insert hold posture; carry = recorded carry state (--state-record)')
     ap.add_argument('--state-record', default=None, help='DEVELOPMENT: loaded record folder for --arm carry (trajectory.npz)')
@@ -1116,7 +1147,14 @@ def main(argv=None):
                     help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
-    global START_JOINTS
+    global START_JOINTS, START_HAND, PLAN_HOLD
+    START_HAND = a.dock_start_hand
+    if a.raise_s is not None:
+        from . import insert_plan as _ipl
+        _ipl.RAISE_S = float(a.raise_s)
+    if a.pre_raise_hold is not None:
+        _traj = np.load(a.pre_raise_hold, allow_pickle=True)['qpos']
+        PLAN_HOLD = np.asarray(_traj[450, :50], float)
     if a.dock_start is not None:
         START_JOINTS = np.load(a.dock_start)
         assert START_JOINTS.shape == (43,), START_JOINTS.shape
@@ -1251,12 +1289,49 @@ def main(argv=None):
                 return segs_ok
             return segs
         segs_arg = segs_for
+        if a.pre_raise_hold is not None:
+            # DEVELOPMENT: reversed recorded transition (carry -> hold) before the planned segments; the bench starts at the dock
+            _traj = np.load(a.pre_raise_hold, allow_pickle=True)['qpos']
+            _rows = np.array(_traj[488:449:-1, :50], float)        # carry (19.52 s) back to hold (18.0 s), 0.04 s grid
+            _rows[:, 43:50] = planner.closed_posture(cand)          # the hand keeps its commanded closure, as the planned segments do
+            _n = len(_rows)
+            _sec = float(a.pre_raise_s) if a.pre_raise_s is not None else (_n - 1) * 0.04
+            _m = model(scene_for('S15', 'standard', True, ROOT))
+            _dk = mj.MjData(_m)
+            _coms = []
+            _T = hold_frames(_m, a.pre_raise_hold_run or a.hold_run)[1]          # truth wrist-to-part transform (hold), as the planner
+            for _q in _rows:
+                _dk.qpos[:50] = _q
+                mj.mj_kinematics(_m, _dk)
+                _tw = np.eye(4); _tw[:3, :3] = _dk.xmat[_m.body('right_wrist_yaw_link').id].reshape(3, 3)
+                _tw[:3, 3] = _dk.xpos[_m.body('right_wrist_yaw_link').id]
+                _tp = _tw @ _T
+                _coms.append(_tp[:3, 3] + _tp[:3, :3] @ planner.com)   # the part's COM point, as run_variant uses
+            _ang, _ff = planner.arm.bank(_rows, [planner.mass] * _n, _coms)
+            _pre = ('pre-raise to hold', _sec, np.asarray(_ang, float), np.asarray(_ff, float))
+            _inner = segs_for
+            def segs_arg(bench, info, _inner=_inner, _pre=_pre):
+                inner = list(_inner(bench, info))
+                return [_pre] + inner if inner else inner      # no pre-step when the gate or the plan stopped the insert
     rest = (make_rest(root, cand, a.dest, a.err_mm, a.mode, a.dy, a.dz, a.raise_order, cmd, a.zc, a.place,
                                                   a.open_order, a.lean,
                                                   a.release, plan_base=plan_base)
             if a.replan else None)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
+    if a.pre_raise_hold is not None and a.stand == 'none':
+        ap.error('--pre-raise-hold needs a stand (--stand gate)')
+    if a.pre_raise_hold is not None:
+        # DEVELOPMENT: the bench starts at the dock joints (waist, right arm, right hand; left arm at the hold), the planner
+        # planned from the recorded hold (PLAN_HOLD) and the reversed transition joins them
+        if START_JOINTS is None:
+            ap.error('--pre-raise-hold needs --dock-start')
+        keep = np.zeros(43, bool)
+        keep[list(range(12, 15)) + list(range(29, 36))] = True
+        if a.dock_start_hand == 'dock':
+            keep[36:43] = True
+        q_hold = np.array(q_hold, float)
+        q_hold[7:50] = np.where(keep, START_JOINTS, q_hold[7:50])
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, base_comp=a.base_comp,
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
