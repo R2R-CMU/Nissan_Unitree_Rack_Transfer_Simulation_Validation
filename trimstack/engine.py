@@ -343,7 +343,7 @@ def simulate(folder,config,live=False):
                 if k%40==0:
                     frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
                 if tick_truth_on and k%20==0:
-                    tick_truth.append([d.time,d.qpos[0],d.qpos[1],d.qpos[2],d.qvel[0],d.qvel[1],d.qvel[2]])
+                    tick_truth.append([d.time,d.qpos[0],d.qpos[1],d.qpos[2],d.qvel[0],d.qvel[1],d.qvel[2],d.qpos[3],d.qpos[4],d.qpos[5],d.qpos[6]])   # cols 7:11 = base quaternion (w,x,y,z), evaluation only
                 rgb=depth=frame_s=None
                 if walking and k%100==0:
                     mj.mj_forward(m,d)
