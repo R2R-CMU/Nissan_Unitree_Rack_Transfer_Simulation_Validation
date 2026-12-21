@@ -2989,6 +2989,8 @@ Labels: development; probes; gate pending; not held-out. No pass claimed.
 
 **Reviewer (Opus) result.** First pass: no correctness bugs; findings addressed: timeout extension only with a hook; latch forced False under TRIM_DEST_RAMP_EARLY; the early ramp sets ramp_end_logged so no false brake-time ramp end; place-begin recheck event labelled as dock-ready estimates (not a fresh pose re-measurement); hand-off tests added; overrun now ends the approach (was walk-on). Re-review of the fixes: no findings; flag-off logic equals HEAD. Tests: 33 OK, 1 skipped. Pre-existing, not changed: duplicated TRIM_PLACE_BEGIN_LOG block in carry.py (second write overwrites the first; a _ramp_latched exception is not caught there).
 
+- Appended 2026-12-21T18:32Z (real clock; no other change to this section). Frozen code: commit 80cd0ed8 on dev/dock-ramp (TRIM_DEST_RAMP_EARLY with the NOTES 39an fixes). Seeds 9601-9620 confirmed still unused at this commit (repo search and dev-store run-folder search; NOTES 39an). No run has been made.
+
 ## 39al. Planted-offset sign test: approach goal shifted in y, visual and truth lateral at dock (single seed; development; probe; gate pending; not held-out)
 
 Written 2026-12-21 17:xx UTC (real clock). Probe, not an evaluation: one seed (9311, a development seed used in 39ak), one run per arm, no placement flags (the none recipe that docked in 39ak), tick log on. Arms: goal shifted by +0.027 m (run sg-p03-s9311, INSERT_Y 0.0995 via TRIM_INSERT_Y) and by -0.030 m (run sg-m03-s9311, INSERT_Y 0.0425). Reference: the none-recipe runs of 39ak (pc-none-s9311 and pc-none-s9314, INSERT_Y 0.0725).
