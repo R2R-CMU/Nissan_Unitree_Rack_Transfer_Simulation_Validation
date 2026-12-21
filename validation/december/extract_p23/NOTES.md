@@ -1357,3 +1357,38 @@ The secondary table is reported, not gated. If the rule fails: report and stop, 
 - **Re-check of criterion R with the corrected start posture** (`grasp_slot.release_plans` now plans from `policy.dock_qpos`). The admission is identical: every candidate's release result is unchanged, and the admitted set is still s139-108590-c80 alone.
 
 **Freeze.** The bench and labelling code are frozen at the commit that adds this line. The validation is computed once from it: `motion_bench run` in 2 shards, then `motion_bench score`.
+
+## 35. Motion bench validation result: FAIL (development; gate pending)
+
+The validation was computed once from the frozen commit 7f034647: `motion_bench run` in 2 shards, then `score`. Results are in `motion_bench/`.
+- **Labels:** 165 labels from 75 runs, 20 configurations.
+- **Excluded (no state plans on the bench):** 6 of 20, within the cap:
+  - regrasp default (engine LOST 5/6);
+  - stroke 1: 7103, 76005, 99741;
+  - stroke 2: 4782 (engine HELD 31/31) and 99741.
+
+**Primary (per configuration, n = 14).**
+- Confusion: 11 HELD/HELD, 1 LOST/LOST, 2 LOST/HELD, 0 HELD/LOST.
+- Agreement 85.7% (Wilson 60.1-96.0); specificity 100%.
+- **Sensitivity 33% (1 of 3), below the pre-registered 50%. The rule fails.**
+
+| Stage | Configurations | Agreement | Result |
+|---|---|---|---|
+| Stroke 1 | 9 | 8/9 | Catches 47317-c42 (LOST at all 5 planned poses); misses 47317-c80 (engine LOST 2/2, bench HELD at 5 poses) |
+| Stroke 2 | 3 | 3/3 | All HELD |
+| Regrasp | 2 | 1/2 | Misses yaw 0.30 (engine LOST 14/15, bench HELD at 4 of 4 planned stances); yaw 0.40 HELD agrees |
+
+**Secondary (per run, n = 119).** Agreement 79.8% (71.7-86.1), sensitivity 20.7%, specificity 98.9%.
+
+**Current-code runs only (xs1/xs2, n = 9 configurations).** Agreement 77.8%, sensitivity 33%; fails.
+
+**Outcome.** The motion bench does not predict the regrasp load loss that now limits S07: yaw 0.30 is the engine's dominant failure and the bench holds it at every stance. Per the pre-registration, I stop here:
+- no bench changes, no admission on it;
+- no fresh seeds 476-485 were run.
+
+**What the bench still lacks** (from the omissions list; not tested):
+- the actual post-stroke-2 state, meaning the part and hand after the real strokes and releases;
+- the SONIC stance;
+- estimate error.
+
+At the regrasp, the bench starts from a constants-built pulled pose and a planned stance, and plans with the true pose. The engine plans from an estimate after two physical strokes.

@@ -1,0 +1,465 @@
+{
+ "primary": {
+  "n": 14,
+  "confusion": {
+   "HELD/HELD": 11,
+   "LOST/HELD": 2,
+   "LOST/LOST": 1
+  },
+  "agreement": 0.8571,
+  "agreement_ci": [
+   60.1,
+   96.0
+  ],
+  "sensitivity": 0.3333,
+  "specificity": 1.0
+ },
+ "secondary": {
+  "n": 119,
+  "confusion": {
+   "HELD/HELD": 89,
+   "HELD/LOST": 1,
+   "LOST/HELD": 23,
+   "LOST/LOST": 6
+  },
+  "agreement": 0.7983,
+  "agreement_ci": [
+   71.7,
+   86.1
+  ],
+  "sensitivity": 0.2069,
+  "specificity": 0.9889
+ },
+ "per_stage": {
+  "stroke 1": {
+   "n": 9,
+   "confusion": {
+    "HELD/HELD": 7,
+    "LOST/HELD": 1,
+    "LOST/LOST": 1
+   },
+   "agreement": 0.8889,
+   "agreement_ci": [
+    56.5,
+    98.0
+   ],
+   "sensitivity": 0.5,
+   "specificity": 1.0
+  },
+  "stroke 2": {
+   "n": 3,
+   "confusion": {
+    "HELD/HELD": 3
+   },
+   "agreement": 1.0,
+   "agreement_ci": [
+    43.8,
+    100.0
+   ],
+   "sensitivity": null,
+   "specificity": 1.0
+  },
+  "regrasp": {
+   "n": 2,
+   "confusion": {
+    "HELD/HELD": 1,
+    "LOST/HELD": 1
+   },
+   "agreement": 0.5,
+   "agreement_ci": [
+    9.5,
+    90.5
+   ],
+   "sensitivity": 0.0,
+   "specificity": 1.0
+  }
+ },
+ "excluded_within_cap": true,
+ "passed": false,
+ "configurations": [
+  {
+   "stage": "regrasp",
+   "configuration": "part2-123-114009-c42 | yaw 0.30",
+   "engine": "LOST",
+   "bench": "HELD",
+   "runs": 15,
+   "lost": 14
+  },
+  {
+   "stage": "regrasp",
+   "configuration": "part2-123-114009-c42 | yaw 0.40",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 18,
+   "lost": 4
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-37-2033-c42",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 2,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-37-4782-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 9,
+   "lost": 2
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-37-5107-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 19,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s137-152431-k-c42",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 1,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s137-152431-k-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 1,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s139-108590-k-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 24,
+   "lost": 1
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s140-48460-k-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 4,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s41-47317-k-c42",
+   "engine": "LOST",
+   "bench": "LOST",
+   "runs": 7,
+   "lost": 6
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s41-47317-k-c80",
+   "engine": "LOST",
+   "bench": "HELD",
+   "runs": 2,
+   "lost": 2
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-37-3252-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 4,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-37-5107-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 7,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-83-76005-c80",
+   "engine": "HELD",
+   "bench": "HELD",
+   "runs": 6,
+   "lost": 0
+  }
+ ],
+ "excluded": [
+  {
+   "stage": "regrasp",
+   "configuration": "part2-123-114009-c42 | default",
+   "engine": "LOST",
+   "bench": null,
+   "runs": 6,
+   "lost": 5
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-83-7103-c80",
+   "engine": "HELD",
+   "bench": null,
+   "runs": 2,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-83-76005-c80",
+   "engine": "HELD",
+   "bench": null,
+   "runs": 1,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-83-99741-c80",
+   "engine": "HELD",
+   "bench": null,
+   "runs": 3,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-37-4782-c80",
+   "engine": "HELD",
+   "bench": null,
+   "runs": 31,
+   "lost": 0
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-83-99741-c80",
+   "engine": "HELD",
+   "bench": null,
+   "runs": 3,
+   "lost": 0
+  }
+ ],
+ "current_code": {
+  "runs": [
+   "shelf-s07-xs1-439",
+   "shelf-s07-xs1-440",
+   "shelf-s07-xs1-441",
+   "shelf-s07-xs1-449",
+   "shelf-s07-xs1-451",
+   "shelf-s07-xs1-455",
+   "shelf-s07-xs1-456",
+   "shelf-s07-xs1-457",
+   "shelf-s07-xs1-458",
+   "shelf-s07-xs1-459",
+   "shelf-s07-xs1-460",
+   "shelf-s07-xs1-461",
+   "shelf-s07-xs1-462",
+   "shelf-s07-xs1-463",
+   "shelf-s07-xs1-464",
+   "shelf-s07-xs1-465",
+   "shelf-s07-xs2-439",
+   "shelf-s07-xs2-440",
+   "shelf-s07-xs2-441",
+   "shelf-s07-xs2-449",
+   "shelf-s07-xs2-451",
+   "shelf-s07-xs2-455",
+   "shelf-s07-xs2-456",
+   "shelf-s07-xs2-457",
+   "shelf-s07-xs2-458",
+   "shelf-s07-xs2-459",
+   "shelf-s07-xs2-460",
+   "shelf-s07-xs2-461",
+   "shelf-s07-xs2-462",
+   "shelf-s07-xs2-463",
+   "shelf-s07-xs2-464",
+   "shelf-s07-xs2-465",
+   "shelf-s07-xs2-466",
+   "shelf-s07-xs2-467",
+   "shelf-s07-xs2-468",
+   "shelf-s07-xs2-469",
+   "shelf-s07-xs2-470",
+   "shelf-s07-xs2-471",
+   "shelf-s07-xs2-472",
+   "shelf-s07-xs2-473",
+   "shelf-s07-xs2-474",
+   "shelf-s07-xs2-475"
+  ],
+  "primary": {
+   "n": 9,
+   "confusion": {
+    "HELD/HELD": 6,
+    "LOST/HELD": 2,
+    "LOST/LOST": 1
+   },
+   "agreement": 0.7778,
+   "agreement_ci": [
+    45.3,
+    93.7
+   ],
+   "sensitivity": 0.3333,
+   "specificity": 1.0
+  },
+  "secondary": {
+   "n": 55,
+   "confusion": {
+    "HELD/HELD": 32,
+    "HELD/LOST": 1,
+    "LOST/HELD": 16,
+    "LOST/LOST": 6
+   },
+   "agreement": 0.6909,
+   "agreement_ci": [
+    56.0,
+    79.7
+   ],
+   "sensitivity": 0.2727,
+   "specificity": 0.9697
+  },
+  "per_stage": {
+   "stroke 1": {
+    "n": 6,
+    "confusion": {
+     "HELD/HELD": 4,
+     "LOST/HELD": 1,
+     "LOST/LOST": 1
+    },
+    "agreement": 0.8333,
+    "agreement_ci": [
+     43.6,
+     97.0
+    ],
+    "sensitivity": 0.5,
+    "specificity": 1.0
+   },
+   "stroke 2": {
+    "n": 1,
+    "confusion": {
+     "HELD/HELD": 1
+    },
+    "agreement": 1.0,
+    "agreement_ci": [
+     20.7,
+     100.0
+    ],
+    "sensitivity": null,
+    "specificity": 1.0
+   },
+   "regrasp": {
+    "n": 2,
+    "confusion": {
+     "HELD/HELD": 1,
+     "LOST/HELD": 1
+    },
+    "agreement": 0.5,
+    "agreement_ci": [
+     9.5,
+     90.5
+    ],
+    "sensitivity": 0.0,
+    "specificity": 1.0
+   }
+  },
+  "passed": false,
+  "configurations": [
+   {
+    "stage": "regrasp",
+    "configuration": "part2-123-114009-c42 | yaw 0.30",
+    "engine": "LOST",
+    "bench": "HELD",
+    "runs": 13,
+    "lost": 13
+   },
+   {
+    "stage": "regrasp",
+    "configuration": "part2-123-114009-c42 | yaw 0.40",
+    "engine": "HELD",
+    "bench": "HELD",
+    "runs": 2,
+    "lost": 0
+   },
+   {
+    "stage": "stroke 1",
+    "configuration": "part2-s137-152431-k-c42",
+    "engine": "HELD",
+    "bench": "HELD",
+    "runs": 1,
+    "lost": 0
+   },
+   {
+    "stage": "stroke 1",
+    "configuration": "part2-s137-152431-k-c80",
+    "engine": "HELD",
+    "bench": "HELD",
+    "runs": 1,
+    "lost": 0
+   },
+   {
+    "stage": "stroke 1",
+    "configuration": "part2-s139-108590-k-c80",
+    "engine": "HELD",
+    "bench": "HELD",
+    "runs": 24,
+    "lost": 1
+   },
+   {
+    "stage": "stroke 1",
+    "configuration": "part2-s140-48460-k-c80",
+    "engine": "HELD",
+    "bench": "HELD",
+    "runs": 4,
+    "lost": 0
+   },
+   {
+    "stage": "stroke 1",
+    "configuration": "part2-s41-47317-k-c42",
+    "engine": "LOST",
+    "bench": "LOST",
+    "runs": 7,
+    "lost": 6
+   },
+   {
+    "stage": "stroke 1",
+    "configuration": "part2-s41-47317-k-c80",
+    "engine": "LOST",
+    "bench": "HELD",
+    "runs": 2,
+    "lost": 2
+   },
+   {
+    "stage": "stroke 2",
+    "configuration": "part2-37-5107-c80",
+    "engine": "HELD",
+    "bench": "HELD",
+    "runs": 1,
+    "lost": 0
+   }
+  ],
+  "excluded": [
+   {
+    "stage": "regrasp",
+    "configuration": "part2-123-114009-c42 | default",
+    "engine": "LOST",
+    "bench": null,
+    "runs": 6,
+    "lost": 5
+   },
+   {
+    "stage": "stroke 2",
+    "configuration": "part2-37-4782-c80",
+    "engine": "HELD",
+    "bench": null,
+    "runs": 24,
+    "lost": 0
+   },
+   {
+    "stage": "stroke 2",
+    "configuration": "part2-83-99741-c80",
+    "engine": "HELD",
+    "bench": null,
+    "runs": 1,
+    "lost": 0
+   }
+  ]
+ }
+}

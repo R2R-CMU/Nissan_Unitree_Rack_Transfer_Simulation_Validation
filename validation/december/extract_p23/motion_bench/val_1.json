@@ -1,0 +1,715 @@
+{
+ "shard": "1/2",
+ "results": [
+  {
+   "stage": "regrasp",
+   "configuration": "part2-123-114009-c42 | yaw 0.30",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "yaw 0.30",
+     "state": [
+      -0.499,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "yaw 0.30",
+     "state": [
+      -0.519,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "part clearance 3.7 mm: right_shoulder_pitch_link in settle",
+     "variant": "yaw 0.30",
+     "state": [
+      -0.445,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "yaw 0.30",
+     "state": [
+      -0.499,
+      1.174,
+      -0.012217304763960306
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "yaw 0.30",
+     "state": [
+      -0.499,
+      1.174,
+      0.11344640137963143
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-37-2033-c42",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      -0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      -0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      -0.01
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.0,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-37-5107-c80",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      -0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      -0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      -0.01
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-83-76005-c80",
+   "prediction": null,
+   "rows": [
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      -0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      -0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.0,
+      -0.01
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.0,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s137-152431-k-c42",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      -0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      -0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.0,
+      -0.01
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s139-108590-k-c80",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      -0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      -0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      -0.01
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "state": [
+      0.0,
+      0.0,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 1",
+   "configuration": "part2-s41-47317-k-c42",
+   "prediction": "LOST",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "LOST",
+     "reason": "opposed finger load lost",
+     "state": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "LOST",
+     "reason": "opposed finger load lost",
+     "state": [
+      -0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "LOST",
+     "reason": "opposed finger load lost",
+     "state": [
+      0.004,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "LOST",
+     "reason": "opposed finger load lost",
+     "state": [
+      0.0,
+      -0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.004,
+      0.0
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "no feasible grasp at this dock",
+     "state": [
+      0.0,
+      0.0,
+      -0.01
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "LOST",
+     "reason": "opposed finger load lost",
+     "state": [
+      0.0,
+      0.0,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-37-3252-c80",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.519,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.445,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      -0.012217304763960306
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      0.11344640137963143
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-37-5107-c80",
+   "prediction": "HELD",
+   "rows": [
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "wrist IK",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "wrist IK",
+     "variant": "stroke 2",
+     "state": [
+      -0.519,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.445,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": true,
+     "outcome": "HELD",
+     "reason": "visual lift confirmation required",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      -0.012217304763960306
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "wrist IK",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      0.11344640137963143
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "stroke 2",
+   "configuration": "part2-83-99741-c80",
+   "prediction": null,
+   "rows": [
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "discontinuous withdraw",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "discontinuous withdraw",
+     "variant": "stroke 2",
+     "state": [
+      -0.519,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "discontinuous withdraw",
+     "variant": "stroke 2",
+     "state": [
+      -0.445,
+      1.174,
+      0.06283185307179587
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "discontinuous withdraw",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      -0.012217304763960306
+     ]
+    },
+    {
+     "planned": false,
+     "outcome": null,
+     "reason": "discontinuous withdraw",
+     "variant": "stroke 2",
+     "state": [
+      -0.499,
+      1.174,
+      0.11344640137963143
+     ]
+    }
+   ]
+  }
+ ]
+}
