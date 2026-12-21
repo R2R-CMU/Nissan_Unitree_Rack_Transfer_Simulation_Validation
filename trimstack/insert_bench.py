@@ -66,7 +66,35 @@ REF_ROT = np.array([[1., 0., 0.], [0., 0., -1.], [0., 1., 0.]])   # ROT_X_90 (in
 STOP_REPLAN = True       # re-measure at the stop and shift the lower/release reference onto the slot line
 REPLAN_MAX = 2          # re-measure after each raise (the replanned raise slips the part too)
 BASE_COMP_STAGES = ('insert', 'lower', 'release')     # base-motion compensation applies here (TRIM_PLACE_BASE_COMP)
+# DEVELOPMENT (NOTES 39ae): the supported set-down press and the reversed retract are arm motion against the rack, so the
+# correction must stay on through them (the default ramps out at any stage not listed; set-down and retract were missing)
+BASE_COMP_STAGES_SUPPORTED = BASE_COMP_STAGES + ('set-down', 'retract')
 BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over this time at the start of each segment
+# DEVELOPMENT (NOTES 39ae, --milestone only): the closed datum is the MEASURED hold posture, so the finger PD error there is
+# zero and the fingers would carry no grip force. The policy commanded the library closure and stalled on the part; the bench
+# adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
+GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold')
+GRIP_RELEASE_RAMP_S = 0.3
+
+
+def motor_grip_offset(grip_joint, order):
+    """Joint-order finger offset (qpos 43..49: thumb 0-2, middle 3-4, index 5-6, the planner's order) to the motor order of
+    the last 7 actuators (Bench.order: motor slot 36+k reads joint order[36+k]-36)."""
+    g = np.asarray(grip_joint, float).ravel()
+    idx = np.asarray(order, int)[-7:] - 36
+    if g.shape != (7,) or np.any(idx < 0) or np.any(idx > 6) or sorted(idx.tolist()) != list(range(7)):
+        raise ValueError('grip offset needs 7 joint values and finger order indices 36..42')
+    return g[idx]
+
+
+def grip_command_weight(name, t_in_stage):
+    """Weight (0..1) of the grip-command offset in stage `name`, t_in_stage seconds into it. 1 in the closed stages, linear
+    ramp to 0 over GRIP_RELEASE_RAMP_S inside 'release', 0 otherwise (the settle keeps the library closure as its command)."""
+    if name in GRIP_CMD_STAGES:
+        return 1.
+    if name == 'release':
+        return float(max(0., 1. - float(t_in_stage) / GRIP_RELEASE_RAMP_S))
+    return 0.
 CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract', 'push posture', 'push approach',
                  'push', 'retract after push', 'walk posture')   # closed-loop wrist correction (encoders + FK only)
 PUSH_TRACE_TICKS = 100   # evaluator-only trace of the part during the push, every 100 ms
@@ -201,6 +229,8 @@ class Bench:
         self.rack_log = None        # per tick (evaluation only): part-rack contacts, hand pose, arm error; None = off
         self.stand = None           # DEVELOPMENT (--stand): SONIC leg controller (insert_stand.StandLegs), None = legs on the PD hold
         self.warm = None            # DEVELOPMENT (--stand, warm start): dict(base=7-vector, joint_qpos=43) settled loaded stance
+        self.grip_off = None        # DEVELOPMENT (--milestone): 7-vector finger command offset (grip_command_weight), None = off
+        self.comp_stages = BASE_COMP_STAGES   # base-comp stages (run_variant widens them for --milestone)
 
     def reset(self):
         d, m = self.d, self.m
@@ -304,6 +334,25 @@ class Bench:
             body = self.m.body(self.m.geom_bodyid[hg]).name
             out[body] = max(out.get(body, 0.), round(abs(float(f6[0])), 3))
         return out
+
+    def part_rack_force(self):
+        """DEVELOPMENT (TRIM_BENCH_CONTACT_FORCE, evaluation only): the total part-on-rack contact force acting on the part
+        (world frame, N, sum over contacts) and its normal-force magnitude. Never read by the policy or the detector."""
+        f6 = np.zeros(6)
+        total = np.zeros(3)
+        normal = 0.
+        for i, c in enumerate(self.d.contact):
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(self.m, c.geom1), classify(self.m, c.geom2)
+            if {k1, k2} != {'part', 'rack'}:
+                continue
+            mj.mj_contactForce(self.m, self.d, i, f6)
+            fw = np.asarray(c.frame, float).reshape(3, 3).T @ f6[:3]
+            pf = fw if k2 == 'part' else -fw
+            total += pf
+            normal += abs(float(f6[0]))
+        return [round(float(v), 3) for v in total] + [round(normal, 3)]
 
     def rack_tick(self, name, err_arm, effort_arm, err_torso=0., err_legs=0.):
         """Evaluation-only record of this tick: part-rack contact pairs (names, world and part-frame position, normal force),
@@ -550,10 +599,10 @@ class Bench:
                 ox, oy = _odo_xy(self.stand)
                 self.tilt_trace.append([round(float(self.d.time), 3), name, round(float(np.degrees(pitch_r)), 3),
                                         round(float(np.degrees(roll_r)), 3), round(yaw_d, 3), round(float(ox), 4), round(float(oy), 4)])
-            if self.base_comp is not None and self.stand is not None and (name in BASE_COMP_STAGES or self.comp_on):
+            if self.base_comp is not None and self.stand is not None and (name in self.comp_stages or self.comp_on):
                 # sensor-only base compensation: the hand keeps its plan-time world pose (base_comp.py). One continuous
                 # ramp across insert, lower and release (no reset per segment); after release it ramps out over the same time.
-                if name in BASE_COMP_STAGES:
+                if name in self.comp_stages:
                     if not self.comp_on:
                         self.comp_on, self.comp_t0 = True, float(d.time)
                     self.comp_off_t = None
@@ -566,6 +615,10 @@ class Bench:
                     factor = max(0., 1. - (float(d.time) - self.comp_off_t) / BASE_COMP_RAMP_S)
                 self.comp_applied = factor * full
                 planned = planned + self.comp_applied
+            if self.grip_off is not None:
+                # DEVELOPMENT (--milestone): library-minus-measured closure added to the finger command in the closed stages
+                planned = np.array(planned, float, copy=True)
+                planned[-7:] += grip_command_weight(name, t) * self.grip_off[-7:]
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             qd = d.qvel[6:49][self.order]
             qd_ref = planned_rate(angles, u, seconds)
@@ -637,6 +690,9 @@ class Bench:
             c = self.contacts()
             if CONTACT_FORCE:
                 rec.setdefault('hand_rack_force', []).append([round(float(self.d.time), 4), self.hand_rack_force()])
+                rec.setdefault('part_rack_force', []).append([round(float(self.d.time), 4)] + self.part_rack_force())
+                if i_tick % 100 == 0:
+                    rec.setdefault('base_truth', []).append([round(float(self.d.time), 3)] + np.round(d.qpos[:7], 5).tolist())
             for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),
                              ('part_robot', 'part_robot_ticks'), ('part_other', 'part_other_ticks'),
                              ('robot_rack', 'robot_rack_ticks')):
@@ -695,6 +751,18 @@ class Bench:
                 rec.setdefault('trace', []).append([round(t, 3), round(float(dt_mm), 2), round(float(ang), 2),
                                                     round(float(min(grips[-1:] or [0.])), 3),
                                                     np.round(sensed[-7:], 3).tolist()])
+        if CONTACT_FORCE and n > 0:
+            # DEVELOPMENT (evaluation only): wrist tracking at the stage end. arm = executed minus planned arm joints through the
+            # planner FK at the PLAN base (arm tracking only); world = executed wrist at the sensed base minus the planned wrist
+            # at the plan base (includes the base sag).
+            qe = self.d.qpos[:50].copy()
+            qp = qe.copy(); qp[:7] = self.P.base
+            qp[7:50][self.order] = np.asarray(angles[-1], float)
+            qa = qp.copy(); qa[7:50][self.order] = self.d.qpos[7:50][self.order]
+            (pp, Rp), (pa, Ra), (pn, _Rn) = self.P._fk(qp), self.P._fk(qa), self.P._fk(qe)
+            rec['wrist_end'] = dict(arm_mm=round(1e3 * float(np.linalg.norm(pa - pp)), 2),
+                                    world_mm=round(1e3 * float(np.linalg.norm(pn - pp)), 2),
+                                    arm_rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(Ra.T @ Rp) - 1) / 2, -1, 1)))), 2))
         rec['seconds_run'] = round(float(t), 4)
         if arm_err:
             rec['arm_err_p95'] = round(float(np.percentile(arm_err, 95)), 5)   # measured free-motion arm error (rad)
@@ -796,14 +864,20 @@ def _odo_xy(legs):
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None):
+                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
+                grip_off=None, comp_stages=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
+    grip_off: DEVELOPMENT (--milestone) finger command offset (7, library closure minus measured hold); comp_stages: base-comp
+    stage tuple (default BASE_COMP_STAGES).
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
     push_fn(bench) -> segments: post-release push replan, called after the separation (or the retract).
     post_fn(bench) -> segments: retract and walk from the measured posture, called when the push ends (early or not).
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth, base=exec_base)
+    bench.grip_off = None if grip_off is None else motor_grip_offset(grip_off, bench.order)
+    if comp_stages is not None:
+        bench.comp_stages = tuple(comp_stages)
     if base_comp:
         from .base_comp import BaseComp, WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD, POS_BOUND_M, ROT_BOUND_RAD
         pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
@@ -1082,11 +1156,14 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
                  retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None,
                  finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None, plan_base=None,
-                 waist_search=False, staged=False, inhand_dt_mm=None, inhand_rot_deg=None):
+                 waist_search=False, staged=False, inhand_dt_mm=None, inhand_rot_deg=None, milestone=False):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report).
+    milestone (DEVELOPMENT, NOTES 39ae): the milestone plan of commit 49f02773 exactly as the ReversedRetract test makes it:
+    measured closure (closed_from_hold, hold_fingers = the measured hold), PLACE_SETTINGS with squeeze 0, the D01 insert height
+    and the IK restart. Needs the release flags in the environment (checked here, not defaulted).
     est_dt_mm / est_rot_deg: optional world (bench) perturbation of the estimated part pose (translation mm, rotvec deg),
     applied to the estimate only; execution stays on the recorded truth."""
-    if staged:
+    if staged or milestone:
         # the carry's placement planner: its insert height for part1 at D01, and the staged search (IK restart default off)
         from . import transfer_place as _tplace
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and candidate.startswith('part1')) else z_c
@@ -1095,7 +1172,7 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         plan_base = np.asarray(PLAN_BASE_OVERRIDE, float)
     planner = InsertPlanner(root, dest, DOCK_BASE if plan_base is None else plan_base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
-    if staged:
+    if staged or milestone:
         planner.arm.ik_restart = _tplace.IK_RESTART
     # DIAGNOSTIC (TRIM_BENCH_CLEAR_FINGERS=7 values, joint order): measured finger posture for the hand-rack check (item 3);
     # taken from an earlier run's encoders at insert start, as the engine takes them at plan time. Not a valid chain by itself.
@@ -1145,6 +1222,22 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         Pw2[:3, :3] = Rd @ Pw[:3, :3]
         Pw2[:3, 3] = Pw[:3, 3] + dt
         T_est = np.linalg.inv(Tw) @ Pw2
+    if milestone:
+        if mode != 'insert':
+            raise ValueError('--milestone needs --mode insert')
+        from . import insert_plan as _ip_ms
+        flags = dict(TRIM_PLACE_SUPPORTED_RELEASE=_ip_ms.SUPPORTED_RELEASE, TRIM_RELEASE_SWEPT=_ip_ms.RELEASE_SWEPT,
+                     TRIM_RELEASE_START_DEPTH=_ip_ms.RELEASE_START_DEPTH, TRIM_SETDOWN_PRELOAD=_ip_ms.SETDOWN_PRELOAD_ON,
+                     TRIM_RETRACT_REVERSED=_ip_ms.RETRACT_REVERSED)
+        missing = sorted(k for k, v in flags.items() if not v)
+        if missing:
+            raise ValueError('--milestone needs these release flags in the environment: ' + ', '.join(missing))
+        segs = planner.plan(q_hold, T_est, cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
+                            **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
+        rep, grid = dict(planner.report), []
+        # the grip offset the bench adds to the finger command (library closure minus the measured hold; insert_bench Bench.run)
+        planner.milestone_grip_off = np.asarray(planner.closed_posture(cand), float) - np.asarray(q_hold[43:50], float)
+        return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
     if staged:
         if mode != 'insert':
             raise ValueError('--staged needs --mode insert')
@@ -1343,6 +1436,7 @@ def main(argv=None):
     ap.add_argument('--stand-plan-s', type=float, default=90.0, help='DEVELOPMENT: stand length (must outlast the run)')
     ap.add_argument('--settle-wait', action='store_true', help='DEVELOPMENT: plan after the gyro yaw rate settles (<0.5 deg/s over 1 s) or 10 s')
     ap.add_argument('--waist-search', action='store_true', help='DEVELOPMENT: plan through the waist search (reach study)')
+    ap.add_argument('--milestone', action='store_true', help='DEVELOPMENT (NOTES 39ae): the commit 49f02773 milestone plan (measured closure, squeeze 0, set-down, swept release, reversed retract); needs the release flags in the environment; base comp stages widened to set-down and retract; finger grip-command offset')
     ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
     ap.add_argument('--base-comp-wide', action='store_true', help='DEVELOPMENT: base comp bounds 30 mm and 6 deg (for the arm-extension tilt)')
@@ -1481,7 +1575,8 @@ def main(argv=None):
                                                                         release_order=a.release_order,
                                                                     est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                                                                     plan_base=plan_base, staged=a.staged,
-                                                                    inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg)
+                                                                    inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg,
+                                                                        milestone=a.milestone)
         planned_stages = [r for r in (rep.get('stages') or []) if r.get('stage') in ('nudge', 'retract')]
         overlap = [r['hand_part_min_mm'] for r in planned_stages if r.get('hand_part_min_mm') is not None]
         racks = [r['hand_rack_min_mm'] for r in (rep.get('stages') or []) if r.get('hand_rack_min_mm') is not None]
@@ -1496,6 +1591,7 @@ def main(argv=None):
         print(json.dumps(rec, default=float))
         return
     cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate)
+    exec_plan = {}      # the report of the plan that runs (--stand gate plans from the settled base)
     cmd = next(s for s in segs if s[0] == 'raise trim')[2][-1][-7:]
     stand_fn, segs_arg, warm = None, segs, None
     if a.stand != 'none':
@@ -1520,7 +1616,7 @@ def main(argv=None):
                                      settle_wait=True if a.settle_wait else None)
 
         def plan_with(base):
-            return plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
+            out = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
                                 a.open_order, a.lean, a.release, open_frac=a.open_frac,
                                 insert_depth_m=a.insert_depth_mm * 1e-3, part_roll_deg=a.part_roll_deg, walk_back_m=a.walk_back_m,
                                 stop_m=a.insert_stop_m, retract_reverse=a.retract_reverse,
@@ -1529,7 +1625,10 @@ def main(argv=None):
                                 finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                 release_order=a.release_order, est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                                 plan_base=base, waist_search=a.waist_search, staged=a.staged,
-                                inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg)[1]
+                                inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg, milestone=a.milestone)
+            # the executed plan's own report (the planned report above is the nominal-base plan, not the one that runs)
+            exec_plan.update(rep=dict(out[2]), planner=out[0])
+            return out[1]
 
         def segs_for(bench, info):
             info['t_insert_start'] = float(bench.d.time)
@@ -1591,6 +1690,8 @@ def main(argv=None):
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':
         # DEVELOPMENT: forward replay starts from the bench hold (hold run), not from the recorded row
         q_hold = np.array(hold_frames(model(scene_for('S15', 'standard', True, ROOT)), a.hold_run)[0], float)
+    if a.milestone and a.pre_raise_hold is not None:
+        ap.error('--milestone is not defined with --pre-raise-hold (the grip offset is taken from the recorded hold)')
     if a.pre_raise_hold is not None and a.stand == 'none':
         ap.error('--pre-raise-hold needs a stand (--stand gate)')
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'reverse':
@@ -1605,6 +1706,8 @@ def main(argv=None):
         q_hold = np.array(q_hold, float)
         q_hold[7:50] = np.where(keep, START_JOINTS, q_hold[7:50])
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, base_comp=a.base_comp,
+                      grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
+                      comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None),
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
@@ -1642,6 +1745,12 @@ def main(argv=None):
     res['seed'] = hold_seed(a.hold_run)
     res['hold_run'] = str(a.hold_run or HOLD_RUN)
     res['bench_pin_base'] = bool(_os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1')
+    res['milestone'] = bool(a.milestone)
+    if a.milestone:
+        _er = exec_plan.get('rep') or rep
+        res['executed_plan'] = dict(stages=[st.get('stage') for st in _er.get('stages', [])], failure=_er.get('failure'),
+                                    retract_reversed=_er.get('retract_reversed'), setdown_margin=_er.get('setdown_margin'),
+                                    grip_off_rad=np.round(np.asarray(planner.milestone_grip_off, float), 4).tolist())
     res['plan_overrides'] = rep.get('overrides', [])
     res['nudge_dir'] = rep.get('nudge_dir')
     res['nudge_mm'] = rep.get('nudge_mm')
