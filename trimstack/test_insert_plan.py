@@ -271,3 +271,86 @@ class SetDownPreload(unittest.TestCase):
             self.assertAlmostEqual(pl.report['set_down_over_mm'], 1e3 * ip.SETDOWN_PRELOAD_M)  # flag branch taken
         finally:
             ip.SUPPORTED_RELEASE, ip.SETDOWN_PRELOAD_ON = prev
+
+
+class ReleaseStartDepth(unittest.TestCase):
+    """NOTES 39ad amendment 1: with TRIM_RELEASE_START_DEPTH the release reference is each body's measured starting depth
+    minus 0.1 mm. Functional checks at the 9312 hold (skipped without the hold run and candidate library)."""
+
+    @unittest.skipUnless(ROOT and os.environ.get('TRIM_HOLD_RUN') and os.environ.get('TRIM_CANDIDATE_LIB'),
+                         'needs TRIM_ROOT, TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB')
+    def test_opening_passes_from_measured_contact_and_thresholds_are_stated(self):
+        from trimstack import insert_bench as ib, transfer_place as tp, band_check as bc
+        cand = bc._library_candidate('part1-83-66784-c80')
+        m = ib.model(ib.scene_for('S15', 'standard', True, ib.ROOT))
+        q_hold, T_truth, _ = ib.hold_frames(m, ib.HOLD_RUN)
+        q_hold = np.asarray(q_hold, float).copy()
+        prev = (ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON)
+        ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON = True, True, True, True
+        try:
+            pl = ip.InsertPlanner(ib.ROOT, 'D01', bc._base(0.06, 0., 0.), torso_align=np.array([-0.2, 0., 0.]),
+                                  torso_end=np.array([0.85, 0.30, 0.40]), z_c=tp.PLACE_ZC_PART1_D01)
+            pl.arm.ik_restart = tp.IK_RESTART
+            settings = dict(tp.PLACE_SETTINGS, squeeze=0.0)
+            try:
+                pl.plan(q_hold, np.asarray(T_truth, float), cand, hold_fingers=q_hold[43:50], closed_from_hold=True, **settings)
+            except (ip.Unreachable, ValueError):
+                pass                                    # the retract may refuse; the opening is what is tested here
+            ro = pl.report.get('release_open', {})
+            self.assertEqual(set(ro), {'thumb', 'middle', 'index'})
+            for g, rec in ro.items():
+                self.assertIsNotNone(rec['f_pass'], g)  # every group opens from its measured contact
+            rep_s = pl.report['release_start_depth_mm']         # start depths in mm, keyed by short body name
+            thr = pl._release_thr                                # thresholds in m, keyed by body name
+            self.assertEqual(len(thr), len(rep_s))
+            for name, v_mm in rep_s.items():
+                key = [b for b in thr if b.replace('right_hand_', '') == name]
+                self.assertEqual(len(key), 1, name)
+                # each threshold is min(start depth, 0) minus the 0.1 mm tolerance
+                self.assertAlmostEqual(thr[key[0]], min(1e-3 * v_mm, 0.) - 1e-4, places=6)
+        finally:
+            ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON = prev
+
+
+class ReleaseStartDepthRefusals(unittest.TestCase):
+    """NOTES 39ad amendment 1: refusals under the start-depth rule (the walk and the retract sweep)."""
+
+    @unittest.skipUnless(ROOT and os.environ.get('TRIM_HOLD_RUN') and os.environ.get('TRIM_CANDIDATE_LIB'),
+                         'needs TRIM_ROOT, TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB')
+    def test_walk_and_retract_refuse_deeper_than_start(self):
+        from trimstack import insert_bench as ib, transfer_place as tp, band_check as bc
+        from trimstack import insert_plan as ipm
+        cand = bc._library_candidate('part1-83-66784-c80')
+        m = ib.model(ib.scene_for('S15', 'standard', True, ib.ROOT))
+        q_hold, T_truth, _ = ib.hold_frames(m, ib.HOLD_RUN)
+        q_hold = np.asarray(q_hold, float).copy()
+        prev = (ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.START_DEPTH_TOL_M)
+        ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON = True, True, True, True
+        try:
+            pl = ip.InsertPlanner(ib.ROOT, 'D01', bc._base(0.06, 0., 0.), torso_align=np.array([-0.2, 0., 0.]),
+                                  torso_end=np.array([0.85, 0.30, 0.40]), z_c=tp.PLACE_ZC_PART1_D01)
+            pl.arm.ik_restart = tp.IK_RESTART
+            # (a) walk: a threshold stricter than the measured contact (min(s,0)+0.5 mm) must refuse at the first grid point
+            ip.START_DEPTH_TOL_M = -5e-4
+            pl._release_thr = None
+            with self.assertRaises(ipm.Unreachable) as cm:
+                st = pl._plan_prefix(q_hold=q_hold, T_wrist_part=np.asarray(T_truth, float), candidate=cand,
+                                     **dict(tp.PLACE_SETTINGS, squeeze=0.0, hold_fingers=q_hold[43:50], closed_from_hold=True))
+            self.assertTrue(str(cm.exception).startswith('release:'), str(cm.exception))
+            ip.START_DEPTH_TOL_M = prev[4]
+            # (b) retract sweep: a sample with one body 0.05 mm below its threshold is refused
+            pl = ip.InsertPlanner(ib.ROOT, 'D01', bc._base(0.06, 0., 0.), torso_align=np.array([-0.2, 0., 0.]),
+                                  torso_end=np.array([0.85, 0.30, 0.40]), z_c=tp.PLACE_ZC_PART1_D01)
+            pl.arm.ik_restart = tp.IK_RESTART
+            pl.set_in_hand(np.asarray(T_truth, float))
+            pl._lever_part = pl._part_lever(q_hold)
+            pose_rel = (np.asarray(pl._part_pose(q_hold)[:3, 3], float), pl._part_pose(q_hold)[:3, :3])
+            d = pl._body_dists(q_hold, 'part', pose=pose_rel)
+            pl._release_thr = {b: v + 5e-5 for b, v in d.items()}     # every body is 0.05 mm below its threshold
+            ok, _info = pl._swept_ok([q_hold, q_hold], pose_rel)
+            self.assertFalse(ok)
+            pl._release_thr = None
+            with self.assertRaises(ValueError):
+                pl._swept_ok([q_hold], pose_rel)
+        finally:
+            ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.START_DEPTH_TOL_M = prev

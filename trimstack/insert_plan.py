@@ -67,6 +67,10 @@ SUPPORTED_RELEASE = _os_ir.environ.get('TRIM_PLACE_SUPPORTED_RELEASE', '0') == '
 # DEVELOPMENT (NOTES 39w, B): swept release. Transient samples (closed-to-open, first retract samples) need no penetration only;
 # the full per-body margins apply at the end of the lift-and-retract sweep. Default off; gate pending.
 RELEASE_SWEPT = _os_ir.environ.get('TRIM_RELEASE_SWEPT', '0') == '1'
+# DEVELOPMENT, default off (TRIM_RELEASE_START_DEPTH=1; requires TRIM_RELEASE_SWEPT; NOTES 39ad amendment 1): the swept
+# release reference is each finger body's measured starting depth (minus 0.1 mm) instead of zero.
+RELEASE_START_DEPTH = _os_ir.environ.get('TRIM_RELEASE_START_DEPTH', '0') == '1' and RELEASE_SWEPT
+START_DEPTH_TOL_M = 1e-4
 # DEVELOPMENT (NOTES 39w, C): set-down end hand-rack margin refused when on. Default off: sign-feasible plans carry the margin slack.
 SETDOWN_MARGIN_GATE = _os_ir.environ.get('TRIM_SETDOWN_MARGIN_GATE', '0') == '1'
 SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
@@ -660,6 +664,7 @@ class InsertPlanner:
         q0[-7:] = shut
         if hold_fingers is not None:     # replanning from a measured posture: keep its finger closure
             q0[-7:] = np.asarray(hold_fingers, float)
+        self._release_thr = None      # reset per plan; set by _release_openings when the start-depth rule is on
         if closed_from_hold:
             # DEVELOPMENT (diagnostic, default off; NOTES 39ac): the closed posture the stages drive to is the measured
             # hold posture (the 7 finger joints as the sim reports them), not the library close command. With squeeze=0
@@ -1053,7 +1058,9 @@ class InsertPlanner:
                 thr = (lambda b: 0.) if RELEASE_SWEPT else (lambda b: self._mg(b, 'rack'))   # swept: transient, no penetration
                 if RELEASE_SWEPT:
                     pd0 = self._body_dists(qh, 'part', pose=pose_rel)
-                    neg = {b: 1e3 * v for b, v in pd0.items() if v < 0.}
+                    # 39ad amendment 1: with the start-depth rule the first sample is held to its body's threshold
+                    neg = {b: 1e3 * v for b, v in pd0.items()
+                           if v < (self._release_thr[b] if RELEASE_START_DEPTH else 0.)}
                     if neg:
                         msg = 'release posture: part penetration %.2f mm at %s (swept release)' % (min(neg.values()), min(neg, key=neg.get))
                         self.report['failure'] = msg
@@ -1112,7 +1119,8 @@ class InsertPlanner:
                             ok = all(bp[b] >= self._mg(b, 'part') and br[b] >= self._mg(b, 'rack') for b in bp)
                             hp = min(bp.values()); hr = min(br.values()) * 1e-3
                         scan.append(dict(dir=np.round(n_dir, 3).tolist(), mm=round(1e3 * float(L), 1),
-                                         min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok), **scan_extra))
+                                         min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok),
+                                         **{k: v for k, v in scan_extra.items() if k not in ('min_part_mm', 'min_rack_mm')}))
                         if ok:
                             qr = ql
                             self.report['shelf_lift'] = dict(mm=round(1e3 * float(L), 1), dir=np.round(n_dir, 3).tolist(),
@@ -1361,6 +1369,14 @@ class InsertPlanner:
         d = self.arm.d
         pose = self._part_pose(q_end) if part_T is None else np.asarray(part_T, float)   # part_T: the part at shelf contact
         R, o = pose[:3, :3], pose[:3, 3]
+        self._release_thr = None
+        if RELEASE_START_DEPTH:
+            # 39ad amendment 1: per-body threshold = min(start depth, 0) - tolerance, from the closed posture at this pose
+            q_s = np.asarray(q_end, float).copy()
+            q_s[-7:] = fing_now
+            s0 = self._body_dists(q_s, 'part', pose=(o, R))
+            self._release_thr = {b: min(v, 0.) - START_DEPTH_TOL_M for b, v in s0.items()}
+            self.report['release_start_depth_mm'] = {b.replace('right_hand_', ''): round(1e3 * v, 3) for b, v in s0.items()}
         b = len(q_end) - 7
         out = np.asarray(fing_now, float).copy()
         groups = {'thumb': (0, 3, 'right_hand_thumb'), 'middle': (3, 5, 'right_hand_middle'), 'index': (5, 7, 'right_hand_index')}
@@ -1383,6 +1399,10 @@ class InsertPlanner:
                 q = np.asarray(q_end, float).copy()
                 q[b + j0:b + j1] = fing_now[j0:j1] + f * step
                 return q
+            def depth_bad(f):
+                # 39ad amendment 1: any group body deeper than its threshold (only with RELEASE_START_DEPTH)
+                dd_ = self._body_dists(posture(f), 'part', geoms=geoms, pose=(o, R))
+                return any(v < self._release_thr[b] for b, v in dd_.items())
             def clear(f):
                 # per body: the worst part and rack distance (mm) of the group's bodies, and whether every body meets its margin
                 q = posture(f)
@@ -1414,7 +1434,8 @@ class InsertPlanner:
                 if RELEASE_SWEPT:
                     # transient: no penetration from closed to f (NOTES 39w B). The walk stops at the first penetrating grid
                     # point; f_pass is the largest opening below it.
-                    if part < 0. or rack < 0. or not self_free(f):
+                    pviol = depth_bad(f) if RELEASE_START_DEPTH else part < 0.
+                    if pviol or rack < 0. or not self_free(f):
                         break
                     f_pass = float(f)
                     continue
@@ -1444,6 +1465,13 @@ class InsertPlanner:
         part_s = np.array([1e3 * float(self._hand_part(q, pose_rel)) for q in ql])
         rack_s = np.array([1e3 * float(self._hand_rack(q)) for q in ql])
         ok = bool(np.all(part_s >= 0.) and np.all(rack_s >= 0.))
+        if RELEASE_START_DEPTH:
+            # 39ad amendment 1: no body deeper than its own starting depth minus tolerance (per sample, per body)
+            thr = getattr(self, '_release_thr', None)
+            if not thr:
+                raise ValueError('TRIM_RELEASE_START_DEPTH: no starting depths (release opening not planned)')
+            viol = any(any(v < thr[b] for b, v in self._body_dists(q, 'part', pose=pose_rel).items()) for q in ql)
+            ok = (not viol) and bool(np.all(rack_s >= 0.))
         pd = {b: 1e3 * v for b, v in self._body_dists(ql[-1], 'part', pose=pose_rel).items()}
         rd = {b: 1e3 * v for b, v in self._body_dists(ql[-1], 'rack').items()}
         end_slack = {b: min(pd[b] - self._mg(b, 'part'), rd[b] - self._mg(b, 'rack')) for b in pd}

@@ -2792,3 +2792,25 @@ Labels: development; gate pending; not held-out. Proposal only; no code, no run.
 4. Parameters are provisional. Replace them with the vendor specification values, or with a measured static record, before any claim. Until then, label every run "class values; not verified".
 
 Labels: development; gate pending; not held-out. Draft only; no code, no run.
+
+## 39ad result 2: start-depth release at the 9312 hold (flag TRIM_RELEASE_START_DEPTH; development; diagnostic; gate pending; no pass claimed)
+
+**Setup.** Measured closure (closed_from_hold), set-down preload on (0.3 mm), squeeze 0, swept release on, start-depth rule on, dx +6 cm, truth in-hand transform, 83-66784 c80 at the 9312 hold.
+
+**Result.**
+- Insert and set-down: sign-feasible.
+- Release opening: all three finger groups open from their measured contact. Thumb reaches its joint limit (f 3.0), middle f 1.19, index f 0.95. Opening clearances at the chosen openings: thumb part 8.8 mm, middle 13.5 mm, index 8.2 mm (rack 24.0, 1.4, 2.1 mm).
+- Start depths recorded in the report (mm): thumb_2 -0.66, middle_1 +0.00, index_1 -0.10; the other links (thumb_0/1, middle_0, index_0, wrist) are clear.
+- Retract sweep: every retract candidate is refused (hand-rack distance -8 to -25 mm at the 10 to 30 mm lifts). The shelf-lift fallback then passes its own check (min hand-rack 1.4 mm), but the walk posture collides with the row-1 shelf at right_hand_middle_1_link.
+- The full plan is therefore NOT sign-feasible. The release opening is no longer the blocker; the retract and walk after release are.
+
+**Reading.** The release criterion now accepts the measured contact. The remaining blocker is the hand's retract from the set-down pose, where the hand is already at the rack.
+
+**Not done.** No bench run (the gate requires all three stages sign-feasible). The shelf-loading check (0.3 mm press versus part weight in sim) is therefore not done; it stays open.
+
+**Pre-existing failure, recorded.** test_supported_release.test_tail_refusal_matches_staged_value fails on the HEAD tree and on the commits a53e09f7 (where it was added), 4f2ff992, d546b8c7, 654480c5, 7f94da27. The refusal text is "retract lift-to-clear: no lift ... keeps the hand off the part and rack" where the test expects "set-down release ... hand-rack 1.95 mm". The test reads TRIM_HOLD_RUN; the hold run configured here is combined-r3-s9312, which may not be the staged run the test was written against. Not resolved; the cause is not established.
+
+**Code fix (pre-existing).** The retract scan appended a dict with duplicate keys min_part_mm and min_rack_mm when the swept path ran; the duplicate keys are now filtered. Earlier swept runs never reached this line.
+
+Labels: development; diagnostic; gate pending; no pass claimed.
+- Review fixes applied: the release-posture pre-check uses the per-body threshold when the start-depth rule is on; _release_thr is reset per plan; refusal tests added (walk refuses a threshold stricter than the measured contact; the retract sweep refuses a sample 0.05 mm below its threshold, and raises when no thresholds exist). Tests: 25 OK.
