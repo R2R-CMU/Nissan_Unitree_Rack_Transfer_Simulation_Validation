@@ -9,6 +9,7 @@ are recorded per segment. After the final walk the part free-settles for 1.0 s a
 Run:  python -m trimstack.insert_bench --err-mm 0 0 0 --dy -0.02 --dz 0 --out DIR
 """
 import argparse, json
+import os as _os_bench
 from pathlib import Path
 import numpy as np, mujoco as mj
 from scipy.spatial.transform import Rotation
@@ -165,6 +166,11 @@ class Bench:
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
+        # DEVELOPMENT, default off (TRIM_BENCH_PIN_BASE=1): labelled bench simplification. The pelvis (free joint) is held at
+        # its reset pose every tick, with zero base velocity. It stands for a perfect stand; the legs still carry the load and
+        # the arm, hand and part are not touched. The real stand's drift is not modelled here.
+        self.pin_base = _os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1'   # '1' = soft pelvis fixture
+        self.pin_pose = None
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
@@ -205,6 +211,7 @@ class Bench:
                 j = int(self.order[a])
                 d.qpos[7 + j] = self.warm['joint_qpos'][j]
         mj.mj_kinematics(m, d)
+        self.pin_pose = d.qpos[:7].copy()
         wrist = np.eye(4)
         wrist[:3, :3] = d.xmat[m.body('right_wrist_yaw_link').id].reshape(3, 3)
         wrist[:3, 3] = d.xpos[m.body('right_wrist_yaw_link').id]
@@ -318,6 +325,7 @@ class Bench:
                     err_arm_max_rad=round(float(err_arm), 5), arm_force_max_N=round(float(effort_arm), 3),
                     err_torso_max_rad=round(float(err_torso), 5), err_legs_max_rad=round(float(err_legs), 5),
                     pelvis_pos_mm=np.round(1e3 * d.xpos[self.m.body('pelvis').id], 2).tolist(),
+                    pelvis_rpy_deg=np.round(Rotation.from_matrix(d.xmat[self.m.body('pelvis').id].reshape(3, 3)).as_euler('xyz', degrees=True), 3).tolist(),
                     pelvis_gyro=np.round(d.sensordata[self.m.sensor('imu-pelvis-angular-velocity').adr[0]:][:3], 4).tolist(),
                     pelvis_acc=np.round(d.sensordata[self.m.sensor('imu-pelvis-linear-acceleration').adr[0]:][:3], 3).tolist(),
                     torso_qpos=np.round(d.qpos[19:22], 4).tolist(),
@@ -355,6 +363,24 @@ class Bench:
 
     def name(self, g):
         return self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name
+
+    def _pelvis_fixture(self, d):
+        """DEVELOPMENT (TRIM_BENCH_PIN_BASE): labelled bench stand stand-in. A spring-damper fixture on the pelvis body only
+        (external wrench via xfrc_applied, no state is written), holding its reset pose. The legs, waist and arm are not
+        touched. (An earlier per-tick teleport of the base, removed, broke the arm tracking by about 1 rad.)"""
+        bid = self.m.body('pelvis').id
+        M = float(self.m.body_subtreemass[bid])
+        I = float(np.mean(self.m.body_inertia[bid]))
+        kp_p, kp_r = 2e4, 2e3
+        kd_p, kd_r = 2 * .7 * np.sqrt(kp_p * M), 2 * .7 * np.sqrt(kp_r * I)
+        R_cur = d.xmat[bid].reshape(3, 3)
+        R_pin = Rotation.from_quat([self.pin_pose[4], self.pin_pose[5], self.pin_pose[6], self.pin_pose[3]]).as_matrix()
+        err_p = self.pin_pose[:3] - d.xpos[bid]
+        vel_p = d.cvel[bid][3:6]                                   # world-aligned linear velocity of the body
+        rv = Rotation.from_matrix(R_pin @ R_cur.T).as_rotvec()     # world-frame rotation error
+        w = R_cur @ d.qvel[3:6]                                    # world angular velocity
+        d.xfrc_applied[bid, :3] = kp_p * err_p - kd_p * vel_p
+        d.xfrc_applied[bid, 3:6] = kp_r * rv - kd_r * w
 
     def _q_motor(self, motor_angles):
         """Full qpos (first 50) with the bench's current base and the given motor-order posture (planner model)."""
@@ -484,6 +510,8 @@ class Bench:
             target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
             f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
             d = self.d
+            if self.pin_base:
+                self._pelvis_fixture(d)
             sensed = d.qpos[7:50][self.order]
             planned = target
             if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0:
@@ -990,6 +1018,10 @@ def perturb_part(Tw, T_part, dt_mm=None, rot_deg=None):
     return np.linalg.inv(Tw) @ Pw2
 
 
+CLEAR_FINGERS_OVERRIDE = (lambda v: None if not v else [float(x) for x in v.split(',')])(_os_bench.environ.get('TRIM_BENCH_CLEAR_FINGERS', ''))
+PLAN_BASE_OVERRIDE = (lambda v: None if not v else [float(x) for x in v.split(',')])(_os_bench.environ.get('TRIM_BENCH_PLAN_BASE', ''))
+
+
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
@@ -1003,10 +1035,18 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         # the carry's placement planner: its insert height for part1 at D01, and the staged search (IK restart default off)
         from . import transfer_place as _tplace
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and candidate.startswith('part1')) else z_c
+    # DIAGNOSTIC (TRIM_BENCH_PLAN_BASE=x,y,z,qw,qx,qy,qz): planner base override, measured from a free-base run (not a valid chain)
+    if PLAN_BASE_OVERRIDE is not None and plan_base is None:
+        plan_base = np.asarray(PLAN_BASE_OVERRIDE, float)
     planner = InsertPlanner(root, dest, DOCK_BASE if plan_base is None else plan_base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
     if staged:
         planner.arm.ik_restart = _tplace.IK_RESTART
+    # DIAGNOSTIC (TRIM_BENCH_CLEAR_FINGERS=7 values, joint order): measured finger posture for the hand-rack check (item 3);
+    # taken from an earlier run's encoders at insert start, as the engine takes them at plan time. Not a valid chain by itself.
+    if CLEAR_FINGERS_OVERRIDE is not None:
+        assert len(CLEAR_FINGERS_OVERRIDE) == 7, 'TRIM_BENCH_CLEAR_FINGERS needs 7 values (joint order)'
+        planner.clear_fingers = np.asarray(CLEAR_FINGERS_OVERRIDE, float)
     plan_fn = planner.plan_waist_search if waist_search else planner.plan   # DEVELOPMENT: waist search (reach study)
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     if PLAN_HOLD is not None:
@@ -1546,6 +1586,7 @@ def main(argv=None):
     res['hand_part_override_mm'] = a.hand_part_override_mm
     res['seed'] = hold_seed(a.hold_run)
     res['hold_run'] = str(a.hold_run or HOLD_RUN)
+    res['bench_pin_base'] = bool(_os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1')
     res['plan_overrides'] = rep.get('overrides', [])
     res['nudge_dir'] = rep.get('nudge_dir')
     res['nudge_mm'] = rep.get('nudge_mm')
