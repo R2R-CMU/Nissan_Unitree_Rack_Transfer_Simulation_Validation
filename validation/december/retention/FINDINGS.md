@@ -3572,3 +3572,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - adoption only if clear-and-held reaches at least 12/16 (baseline 8/16), with at most 1/16 lost and no new fixture hits.
   - A monitor bug that would have masked empty-hand detection was found and fixed in review before any run.
 - Placed parts: still 0.
+
+## 2026-12-21 11:07 — Part2 S07 best development result 5/10; part1 grasps that extract do not insert, and those that insert do not extract or hold; planner geometry under audit (development; gate pending)
+
+- **Part2 S07 fresh seeds 486–495** (dev/extract-p23 47a70a41), with `--regrasp-recentre refused --release2-relax`.
+  - The pre-registered dev check passed before launch: identity 21/21, and release-2 4/4 on 478–481.
+  - Clear-and-held 5/10 (Wilson 23.7–76.3%), against 4/19 and 2/10 earlier. The intervals overlap, so this is not a separated improvement.
+  - There were no release-2 IK stops (previously 4/10). All five clear-and-held runs were re-centred regrasps.
+  - Losses: 2 dock observability refusals, 1 regrasp plan refused, 1 direct-default regrasp lost (direct-default is now 0/34 across forks and runs), and 1 end-of-hold chatter.
+  - Offline diagnoses (NOTES 44):
+    - the observability refusals ("half-surface fits disagree", 8/76 dev seeds) are mostly a lateral optimizer basin, not occlusion. A proposed multi-start fix requires a pre-registered power test showing the gate still refuses wrong poses before any code.
+    - a plan-comparison re-centre criterion is proposed.
+  - A squeeze-level study (48 dev runs) is running.
+- **Part1 placement, grasp conflict** (dev/integ-place dfc79830, 8f8d8eec, d7a978a2, ff9ddd1a).
+  - A generic destination-feasibility library stage was added. Most widely sampled grasps are sign-feasible through the gated D01 set-down, but none passes the source fixture approach (rack contact).
+  - Of the three library grasps that are sign-feasible at D01, two have no pick IK anywhere in a ±5 cm / ±3 cm / ±5° source dock grid. The third (123-100632 c42) picks with IK restarts (a diagnostic flag), but lost the part during the withdraw in 2/2 sim runs.
+  - The earlier "3 survivors" figure (39x) could not be reproduced and is not quoted.
+- **Planner geometry audit:** the part1 collision-piece hash test fails. The pin predates a Dec 19 change of piece source, and the workcell files are unchanged since Dec 18.
+  - Until the planner's pieces are shown to match the simulated collision geometry, the planner clearance figures above (−2.6 mm part–rack slack, 0/117 gated insert, finger–part overlap) are conditional.
+  - The audit includes the full suite with scene tests enabled.
+  - Next: the existing real hold (seed 9312, grasp 83-66784 c80) as a control through the gated insert, swept release and bench.
+- Placed parts: still 0.
