@@ -313,3 +313,24 @@ The store-level check is repeated at launch and its output is recorded before th
 **Baseline (HEAD, trimstack tests only).** 175 tests, 1 failure (test_insert_plan.PartFamilies.test_part1_pieces_unchanged, a pre-existing SHA mismatch), 8 skipped. The validation/december tests were not run.
 
 **Route to unblock (not done).** Bring in `vision_pulled.py` unmodified from dev/p3-stance, with its source commit recorded. Add a goal offset to the navigation approach and a planner export on the pinned tree. Then the A4 stances can be exported and run under a new amendment.
+
+### Amendment A6: reproducibility of the A3 ok rows on the unpinned tree (pre-registration, written 2026-12-21 15:01 EST, before any run on this branch; planner only; development; gate pending)
+
+**Why.** A1-A5 ran through an uncommitted runner that pinned the trimstack tree of dev/p3-stance (c4d253c6 trimstack). This branch (dev/p3-extract, from dev/extract-p23 1728e878) imports `trimstack.shelf_regrasp`, `motion`, `job` and `crouch` from its own tree, and that tree differs from c4d253c6 (trimstack has 12 files changed since c4d253c6, incl. motion.py and shelf_regrasp.py). A6 asks whether the planner outcomes are unchanged on this tree.
+
+**Inputs (identified by SHA-256 prefix, not by path).** Candidates: the window-bank file used by A1-A3, `selected_w1.json` (prefix 40fcce260d7e8b60), with the single candidate part3-wc37-2415 at d1 0.25 m. Settled poses: the S25 settle file used by A1-A3 (prefix 76378f8c18a2bc04), entry `S25/0.250`. Design tree: the default `trimstack.job.ROOT` (scene.json prefix 53c727112e5fa9db). Stance list: the 8 A3 ok rows (prefix 5806b428ecdce6f3 for the list file used to pass them).
+
+**Run.** Planner `p3_stance_search.py`, unpinned (this branch's trimstack), `--slot S25 --z 0.6217 --approach-family cone --only part3-wc37-2415@0.250 --stances <8 stances> --nshards 2`, one shard per process, at most 2 processes. Output JSONL in scratch only (not committed).
+
+**Stances (the 8 A3 ok rows, z 0.6217, straight-2 cm variant as recorded, cone family run as in A3):** (0,0,-30), (0,0,0), (0,0,30), (0.05,0,30), (0.05,0.05,15), (0,0,15), (0.05,0,15), (0.05,0.05,30).
+
+**Reference.** The A3 summary `p3_family_2415_a3_summary.json`: `stance_rows` (ok, failure, tails) and `ok_rows` (variant, sol, margins). The raw A3 JSONL rows for these 8 stances are not in any store this session could find, so the summary is the reference, and the limitation is recorded here before the run.
+
+**Pass rule.** All of the following for each of the 8 stances:
+1. ok = true; failure = null; tails = the A3 value; variant and sol equal to the A3 ok row.
+2. Logged margins equal to the A3 values: hand_part_open_mm, robot_part_mm, hand_rack_mm, part_rack_resting_mm, part_rack_other_mm, com_foreaft_mm, margin_min_rad. Tolerance 1e-6 m (1e-3 mm) on the mm fields. The planner logs the mm fields rounded to 0.01 mm, so the operative test is equality of the logged values; a difference finer than 0.01 mm cannot be seen in the logs and this is stated, not claimed.
+3. The rerun reports no extra ok rows: the 8 stances are the full set of the rerun.
+
+**Outcome of the rule.** Any difference in ok, failure, variant, sol, tails or a logged margin is reported as a difference with the value pair, and it means the unpinned trimstack differs from the pinned tree in a way that affects the planner. No re-pinning and no re-tuning is done to make it pass.
+
+**Status at this entry.** Step 2 unit tests on this branch: 22 tests, all OK (no skips). No A6 run started yet.
