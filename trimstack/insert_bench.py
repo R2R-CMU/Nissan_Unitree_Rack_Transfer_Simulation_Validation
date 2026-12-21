@@ -356,6 +356,12 @@ class Bench:
     def name(self, g):
         return self.m.geom(g).name or self.m.body(self.m.geom_bodyid[g]).name
 
+    def _q_motor(self, motor_angles):
+        """Full qpos (first 50) with the bench's current base and the given motor-order posture (planner model)."""
+        q = self.d.qpos[:50].copy()
+        q[7:50][self.order] = motor_angles
+        return q
+
     def wrist_fk(self, motor_angles):
         """Planner FK of the hand body (same as the planned wrist) for a motor-order arm posture."""
         q = self.d.qpos[:50].copy()
@@ -464,6 +470,11 @@ class Bench:
         if name == 'limp':
             self.limp_seen = True
         arm_err = []
+        # evaluation only: planner-side hand-to-rack clearance of every planned insert waypoint (same model as the plan)
+        if self.rack_log is not None and name == 'insert':
+            self.insert_plan_clear = [dict(u=round(k / max(len(angles) - 1, 1), 4),
+                                           clear_mm=round(1e3 * float(self.P._hand_rack(self._q_motor(angles[k]))), 3))
+                                      for k in range(len(angles))]
         for i_tick in range(steps):
             t += DT
             u = min(1., t / seconds)
@@ -575,7 +586,26 @@ class Bench:
                                                     np.abs(target_cmd[12:15] - sensed[12:15]).max(),
                                                     np.abs(target_cmd[0:12] - sensed[0:12]).max()))
                 # evaluation only: per-joint torque budget of the right arm (command terms and applied actuator force)
+                exec_clear = None
+                geo_split = None
+                if name == 'insert' and i_tick % 10 == 0:
+                    exec_clear = round(1e3 * float(self.P._hand_rack(d.qpos[:50].copy())), 3)
+                    _pa = np.asarray(planned, float)
+                    _sim = d.qpos[:50].copy(); _sim_motor = d.qpos[7:50][self.order].copy()
+                    _q_plan_all = self._q_motor(_pa)                  # planned arm and fingers, sim base
+                    _q_plan_arm_sim_fing = self._q_motor(np.concatenate([_pa[:-7], _sim_motor[-7:]]))
+                    _q_sim_arm_plan_fing = self._q_motor(np.concatenate([_sim_motor[:-7], _pa[-7:]]))
+                    geo_split = dict(plan_all_mm=round(1e3 * float(self.P._hand_rack(_q_plan_all)), 3),
+                                     plan_arm_sim_fing_mm=round(1e3 * float(self.P._hand_rack(_q_plan_arm_sim_fing)), 3),
+                                     sim_arm_plan_fing_mm=round(1e3 * float(self.P._hand_rack(_q_sim_arm_plan_fing)), 3))
+                    _Tp = self.P._part_pose(_q_plan_all)
+                    geo_split['plan_part_mm'] = [round(1e3 * float(v), 2) for v in _Tp[:3, 3]]
                 self.rack_log[-1].update(
+                    fing_q=np.round(np.asarray(sensed[-7:], float), 4).tolist(),
+                    fing_err=np.round(np.asarray(target_cmd[-7:] - sensed[-7:], float), 4).tolist(),
+                    exec_clear_mm=exec_clear,
+                    geo_split=(geo_split if exec_clear is not None else None),
+                    plan_clear_insert=(self.insert_plan_clear if (name == 'insert' and i_tick == 0) else None),
                     arm_ff=np.round(np.asarray(f[ARM], float), 4).tolist(),
                     arm_pd=np.round(np.asarray(self.kp[ARM] * (target_cmd[ARM] - sensed[ARM]), float), 4).tolist(),
                     arm_force=np.round(np.asarray(d.actuator_force[ARM], float), 4).tolist(),
