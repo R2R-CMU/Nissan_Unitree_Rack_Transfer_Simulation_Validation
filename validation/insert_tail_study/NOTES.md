@@ -3594,3 +3594,39 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 
 **Labels.** Diagnostic; development; not an evaluation; not held-out; no default change; the lead decides defaults.
 
+
+## 39at results 2: TRIM_DEST_STANDOFF_LAT paired runs (written 2026-12-21T21:50Z real clock; diagnostic; development; not an evaluation; gate pending; no pass claimed; the pre-registered success rule is NOT met)
+
+**Code.** Commit 08697cbb (trimstack/navigation.py TRIM_DEST_STANDOFF_LAT, default off; trimstack/test_standoff_lat.py, 8 tests; full trimstack suite 494 tests OK, skipped 43). Two reviewer rounds (must-fix items fixed: stale-fit wait before the window check, yaw term in the standoff twist, timeout extended only by the burst time used, log key ey). Tick logs were per run in every run (`<id>.tick_log.json`; no store-root tick_log.json written).
+
+**Runs.** Batch flags on every run. F = B plus TRIM_DEST_STANDOFF_LAT=1. Seeds 9601, 9602, 9701, 9702 (dev) and fresh 9751-9754. Store: one fresh store (role: 39at fix store), sidecars per run; GIT_HEAD 08697cbb. Run ids f2-s<seed>, b2-s<seed>. The B arms for 9601, 9602, 9701 and 9702 are the existing batch runs (dl-s9601, b-s9602, b-s9701, b-s9702); their code differs only in the tick-log path, and their turn truth matches the F arms.
+
+**Dock-ready (primary; the carry's "Destination dock ready" event in audit.json).**
+- F: 1 of 8 (f2-s9601, dock-ready, then "place not placed: in-hand estimate rejected").
+- B: 0 of 8 (dl-s9601, b-s9602, b-s9701 "Approach timeout", b-s9702 "excess pelvis tilt"; b2-s9751, b2-s9752, b2-s9753, b2-s9754 all "Dock window not reached after retries").
+- Paired: F better on 9601; no other seed differs in dock-ready.
+
+**Standoff outcome per F run (the ey at the "standoff done" event; visual, policy input).**
+- f2-s9602: done at once, ey -0.010 (no burst).
+- f2-s9702: one burst (ey -0.037), done at ey -0.018.
+- f2-s9752: done at once, ey +0.002.
+- f2-s9754: one burst (ey -0.036), done at ey +0.005.
+- f2-s9751: two bursts (ey -0.099, -0.048), done at ey -0.025.
+- f2-s9601: two bursts (ey -0.121, -0.084), done at ey -0.106 (the second burst moved the wrong way or did not realise).
+- f2-s9753: two bursts (ey -0.071, -0.066), done at ey +0.086 (overshoot).
+- f2-s9701: two bursts (ey +0.068, +0.043); the approach ended in "Lost rack while settling" before the done event.
+- Count with |ey| <= 0.03 at standoff done: 5 of 8. The pre-registered rule needed 6 of 8.
+
+**Stop classes.** F: "Dock window not reached after retries" 4 (9602, 9702, 9751, 9752, 9754 = 5 counting these), "Lost rack while settling" 2 (9701, 9753), "place not placed" 1 (9601). B: "Dock window" 5 (9602, 9751-9754 and 9601 as dl), "Approach timeout" 1 (9701), "excess pelvis tilt" 1 (9702). The F arm has "Lost rack while settling" in two seeds where B has none of that class (9701's B stop was the approach timeout), so the rule's "no new stop class" test is not met.
+
+**Pre-registered success rule (39at amendment 1), applied as written.**
+- "Removes the turn residual" (|ey| <= 0.03 at done in at least 6 of 8 F runs): NOT MET (5 of 8).
+- "Direction worth continuing" (F dock-ready above B on paired seeds, and no new stop class): NOT MET (one seed more dock-ready; two new "Lost rack while settling" stops).
+- Reading: the standing burst from the table does not realise the commanded displacement reliably at this offset (9601: 0.12 requested, about 0.04 moved in the first burst; 9753 overshoots after two bursts). The approach-walk lateral drift (about +0.10 m in the walk, NOTES 39at results 1) is not touched by this flag and still decides the window at the brake. So the flag is not a fix. No default change.
+
+**Turn residual, stated as truth (evaluation only).** The +90 deg turn change in y (dl-s9601 +0.14, b-s9602 +0.02, b-s9701 +0.08, b-s9702 -0.02 m) is the source the flag targets; with the flag the approach-start ey is corrected in 5 of 8 cases, but the walk's own drift is not.
+
+**Not claimed.** No dock rate (4 + 4 seeds, diagnostic); no pass; no default change; labels diagnostic, development, not an evaluation, not held-out.
+
+**Next (not run).** The residual is set by the approach walk (heading wander with a one-sided lateral drift). A fix has to act during the walk or at a stop-and-measure standoff after the walk, not at the start. The standing burst table also needs a fresh measurement at the offsets used (it was measured at 0.2 to 0.5 m steps from seeds 9301 and 9319).
+
