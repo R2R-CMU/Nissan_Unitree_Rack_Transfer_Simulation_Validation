@@ -3402,3 +3402,18 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The 2 mm and 3 mm clearance rules stay; no relaxation.
   - **Next:** a retract-direction search over the hemisphere away from the shelf. If no direction passes, add a release-feasibility filter to grasp ranking.
 - Placed parts: still 0.
+
+## 2026-12-21 06:40 — Supported release: planner owns the retract; release feasibility under hand-chosen margins (development; gate pending)
+
+- **Timestamp correction:** the entry headed "06:20" was committed at about 06:12; its heading time was wrong.
+- **Code** (dev/integ-place 2d1b1ae0, TRIM_PLACE_SUPPORTED_RELEASE, default off). With the flag on, the planner owns the retract (retract_reverse is overridden and logged), and a unit test confirms the flagged plan contains the set-down and release stages. The retract-direction scan (gradient, +z and 38 sampled directions) and a release-posture clearance check were added; reviewed, 14 tests OK.
+- **Result under hand-chosen margins:** with 3 mm finger–part and 2 mm hand–rack margins, checked at the end of a 2.5 mm overtravel, no library entry produced a release plan (0 of 13 entries; these are 6 distinct grasps at several closure levels, not a diverse library).
+  - Five entries reach the set-down but fail the release-posture rack check.
+  - Eight fail the release opening.
+  - On the seed 9312 grasp no retract direction keeps both margins.
+- **This is not a limit.** The margins were picked by hand and are tighter than the accepted insert plan (1.9 mm) and the flag-off retract (0.03 mm). The release-posture clearance also differs across three measurements (1.21, 1.85 and 1.95 mm), and is being reconciled.
+- **Next:**
+  1. Pre-register margins from a root-sum-square budget of measured tracking and finger residuals, committed before results.
+  2. Scan release height from +17 mm down to shelf contact, with no overtravel in the checked posture, over the same entries.
+  3. Build the proprioceptive support detector and bench the set-down and hold (drifted-base), to see where the hand actually stops.
+- Placed parts: still 0.
