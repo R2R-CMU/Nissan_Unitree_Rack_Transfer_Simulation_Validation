@@ -2089,3 +2089,90 @@ Method: for each run with a brake hold in its tick log and a dest log, the brake
 4. Steady creep and the stand: the zero-command stand re-anchors at each replan (NOTES item 22, code reading), so a stand anchor analogous to TRIM_STAND_HEADING_HOLD is not in place for position. Whether holding the stand anchor fixes the slow drift is not tested here. The drift is small compared with the first-0.5 s transient (about -0.03 m over 12 s versus 0.05 m in 0.5 s).
 
 Reading: the overshoot is a brake transient of roughly 5 cm whose size varies from run to run, with a slow drift on top. The stopping distance does not follow the visual speed estimate. The brake-point law is not supported; a stand-anchor test would address the slow drift only.
+## 39n. Release pose, hold model, part-rack requirement (development; no pass claimed; gate pending)
+
+**Hold model.** Superseded by 39o. The signed truth hold is stored per frame in in_hand_truth.json of each held-out run (heldout611: 58 runs; heldout_v2: 59 runs; all part1-83-66784-c80). The empirical model is used in 39o; the axis worst-case bound (+-45.6 mm / 15.2 deg, both signs, 12 directions) is kept only as a labelled bound.
+
+**Release pose.** The hand-part check at release uses the part where the release happens: o_rest (set-down) when a set-down is made, otherwise o_stop (no set-down). Previously o_stop was used with the set-down flag off, which is not the release posture (39m). Re-run with the supported-release flag on. Grip-stage contact stays exempt (only release and settle stages are checked for hand-part).
+
+**Result: nominal refused for all six grasps on the supported set-down path.** The planner refuses the nominal prefix:
+- 83-66784 c42/c80, 83-35696 c42/c80/c120, 83-28098 c42/c80, 37-8290 c42/c80/c120: rack or self collision of the wrist (or index_0) with target_post1_0 or target_row1_shelf during the set-down.
+- 123-137929 c42/c80, 123-100632 c42: release cannot break part contact within the per-body margins (middle 9.13 mm, index 5.92 mm; 123-100632 middle 2.80 mm, index 0.16 mm).
+So no grasp reaches a release check at nominal; no release-height scan is possible. Perturbed variants: 11 to 13 of 13 refused per grasp. The hand-part numbers from 39m are superseded and are not reported.
+
+**A2 (partial), roll +10 deg, 37-8290 c80.** With the release flag on the nominal variant refuses (shelf/index collision at set-down). The earlier roll sweep (flag off, insert only) gave hand-rack +2.49 mm at nominal, which is not a release pass. Pitch, yaw and lateral offsets have no planner hook and were not run.
+
+**Part-rack requirement (the binding constraint).** Grasp-independent: the planned part pose is the target, so the part-rack clearance is set by the slot geometry.
+- Available clearance at the target, per piece (37-8290 c80, last insert knot; min distance from each part piece to the rack geoms): insert_part_geom_73 8.00 mm; _136 8.44; _3 8.86; _137 8.99; _5 9.00; _76 10.89; _12 13.91. Binding piece: geom 73, 8.00 mm. The lever at this pose is 0.244 m.
+- Part-rack margin: rule 3.00 + RSS(slot cal 4.76, in-hand translation 3.40, in-hand rotation 4.25 [1 deg x 0.244 m], arm tracking 2.24 [0.0092 rad x 0.244 m]) = 3.00 + 7.57 = 10.57 mm. Slack = 8.00 - 10.57 = -2.57 mm.
+- Requirement for slack >= 0 (need RSS <= 5.00 mm):
+  - Slot calibration alone (others fixed): infeasible; the other three terms already give RSS 5.88 mm > 5.00 mm.
+  - In-hand rotation alone (slot cal fixed): infeasible.
+  - Slot calibration and in-hand rotation jointly, with in-hand translation and arm tracking fixed: slot^2 + rot^2 <= 8.42 mm^2. Equal split: slot <= 2.05 mm and rotation <= 2.05 mm (0.48 deg).
+  - Rotation at zero: slot <= 2.90 mm. Slot at zero: rotation <= 2.90 mm (0.68 deg).
+  - Slot and rotation both at zero: in-hand translation and arm tracking RSS 4.07 mm, which is inside the 5.00 mm budget.
+- Reading: the required change is at least two terms (slot cal and in-hand rotation), not one. Grasp choice cannot fix it, since every grasp shares the same target geometry and margin. Candidate sensing requirement to test: destination slot calibration to about 2 mm at the target (close range, e.g. head camera at dock or right-wrist camera), together with an in-hand rotation to about 0.5 deg. This is a requirement estimate, not a limit.
+
+**Caveats (recorded with the numbers).**
+- The slot-cal figure 4.76 mm is the MAXIMUM of 2 slots x 10 draws (4f_slot_cal_eval_20261214.json); it is not a distribution estimate.
+- Compliant contact during insertion (chamfers, lead-in, the part sliding on the rack edge) is NOT modelled. The margin treats every contact as a violation, so this margin is conservative by construction.
+- The in-hand rotation uses the held-out maximum (0.998 deg, 58 runs) and the origin lever; both are conservative for a maximum, not a percentile.
+
+## 39o. Empirical holds, A2 roll +10 under empirical holds, base-offset band (development; no pass claimed; gate pending)
+
+**Correction to 39n (hold model).** 39n said the stored records hold only magnitudes and no signed hold. That was wrong. Every held-out run directory has in_hand_truth.json (trimstack/engine.py), with the signed truth T_wrist_part per frame (truth_t_m, truth_R, 70 frames). heldout611: 58 runs have the file (2 failed runs have none). heldout_v2: 59 runs. All of them use candidate part1-83-66784-c80 (exit.json). The empirical model is therefore available for that family. Use of heldout_v2 here is evaluation only; no parameter was changed.
+
+**Empirical holds, grasp part1-83-66784-c80 (117 holds).** Observed hold = the last frame of in_hand_truth.json per run, used as the planner's in-hand pose (re-planned per hold, insert stages, insert-only margins, flag off). Wilson 95% intervals.
+- Prefix plans: 117 of 117.
+- Hand-rack, all bodies >= 0: 0 of 117 (0 to 3.2%).
+- Part-rack >= 0: 0 of 117 (0 to 3.2%). Part-rack is -2.63 mm at every hold (target-set, as in 39m).
+- Worst hand-rack: -16.9 mm (wrist), range over holds -16.9 to -11.7 mm.
+- Replaces the axis bound as the primary estimate for this family. The axis bound (+-45.6 mm / 15.2 deg along each axis) is kept in the table labelled "axis worst-case bound" (39m, 39n). The observed holds are far inside the bound, so the bound was NOT the binding assumption: even the observed holds fail the wrist margin.
+
+**A2 (partial): roll +10 deg, grasp part1-37-8290-c80, same holds transferred.** Transfer: the observed relative error E = T_obs @ inv(T_nom(83-66784-c80)) is applied to the 37-8290 c80 nominal (T_nom37 @ ...) as E @ T_nom37. Transferred, not an empirical 37-8290 distribution.
+- Prefix plans: 117 of 117.
+- Hand-rack, all bodies >= 0: 98 of 117 (Wilson 76.0% to 89.4%).
+- Worst hand-rack: -6.46 mm (index_0). Wrist range +0.74 to +7.39 mm.
+- Part-rack: -2.58 to -2.57 mm at every hold. Still fails every hold.
+- The roll +10 deg hand-rack result is a real improvement over roll 0 (39m: 37-8290 c80 worst -22.5 mm). But it does not clear part-rack, so it is not a pass.
+
+**Base-offset band (planner only; insert from each base, as REESTIMATE; grasp 37-8290 c80, nominal hold).** Base = DOCK_BASE + (dx, dy) and world yaw. Grid: dx -10..+10 cm (1 cm), dy -5..+5 cm (1 cm), yaw 0; plus yaw -5, -2.5, +2.5, +5 deg at dy 0 with dx 1 cm.
+- Yaw 0: 167 of 231 points plan. Every planned point has worst hand-rack slack about -2.25 mm (index_0), the same as the nominal. So the planned hand-rack geometry does not depend on the base; the band is a REACH limit, not a clearance limit, under the current margins.
+- No point passes the current margins (every feasible point is at about -2.25 mm on hand-rack and at -2.6 mm on part-rack).
+
+dx (cm) rows, dy (cm) columns -5..+5; F = insert prefix plans, . = refused (yaw 0; worst-slack column is the same for all F points, see text)
+dx\dy   -5  -4  -3  -2  -1   0   1   2   3   4   5
+  -10     F   F   F   .   .   .   .   .   .   .   .
+   -9     F   F   F   F   .   .   .   .   .   .   .
+   -8     F   F   F   F   F   .   .   .   .   .   .
+   -7     F   F   F   F   F   F   .   .   .   .   .
+   -6     F   F   F   F   F   F   F   .   .   .   .
+   -5     F   F   F   F   F   F   F   F   .   .   .
+   -4     F   F   F   F   F   F   F   F   .   .   .
+   -3     F   F   F   F   F   F   F   F   F   .   .
+   -2     F   F   F   F   F   F   F   F   F   F   .
+   -1     F   F   F   F   F   F   F   F   F   F   .
+    0     F   F   F   F   F   F   F   F   F   F   F
+    1     F   F   F   F   F   F   F   F   F   F   F
+    2     F   F   F   F   F   F   F   F   F   F   F
+    3     F   F   F   F   F   F   F   F   F   F   F
+    4     F   F   F   F   F   F   F   F   F   F   F
+    5     F   F   F   F   F   F   F   F   F   F   F
+    6     F   F   F   F   F   F   F   F   F   F   F
+    7     F   F   F   F   F   F   F   F   F   F   F
+    8     F   F   F   F   F   F   F   F   F   .   .
+    9     .   .   .   .   .   .   .   .   .   .   .
+   10     .   .   .   .   .   .   .   .   .   .   .
+
+Yaw at dy = 0:
+  yaw -5.0 deg, dy 0: feasible dx -8..9 cm (18 of 21 points)
+  yaw -2.5 deg, dy 0: feasible dx -8..9 cm (18 of 21 points)
+  yaw +0.0 deg, dy 0: feasible dx -7..8 cm (16 of 21 points)
+  yaw +2.5 deg, dy 0: feasible dx -6..8 cm (15 of 21 points)
+  yaw +5.0 deg, dy 0: feasible dx -5..7 cm (13 of 21 points)
+
+Worst hand-rack slack over feasible yaw-0 points: [-2.28, -2.26, -2.25, -2.24, -2.23] mm (constant; the planned hand-rack geometry does not change with the base, so the limit is reach, not clearance).
+
+**Use for the dock window (interpretation, not a KPI).** The insert plans over about -7 to +8 cm in x at zero lateral offset (yaw 0), and about -8 to +9 cm at yaw -2.5/-5 deg. The measured dock spread (about 8 cm in range) is inside the plannable band at zero lateral offset, but the band narrows at larger lateral offset (about +-3 to +-4 cm at dx 0). Reach is the limit, not clearance; the dock window should be set from the reach band, not from clearance. Caveat: the part-rack term fails at every offset, so the band is a reach band only, not a feasibility band for release or insertion clearance.
+
+**Not done in this step.** The release-height scan: nothing passes the part-rack term, so there is no passing grasp to scan. The free-hand replay (b), support detector, bench hold and leakage test: not started (they depend on a passing release path).
