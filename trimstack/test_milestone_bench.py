@@ -88,5 +88,63 @@ class MilestonePlan(unittest.TestCase):
         self.assertEqual(np.shape(q_hold), (50,))
 
 
+def _imu(pitch_deg, roll_deg=0.):
+    """IMU attitude (wxyz) with zero yaw, from roll and pitch (degrees)."""
+    from scipy.spatial.transform import Rotation as R
+    x, y, z, w = R.from_euler('ZYX', [0., pitch_deg, roll_deg], degrees=True).as_quat()
+    return np.array([w, x, y, z])
+
+
+class TiltGateRule(unittest.TestCase):
+    """NOTES 39ae amendment: --milestone-tilt uses the tilt rule (settled attitude, |pitch| <= TILT_MAX_DEG, |roll| <= 2 deg)."""
+
+    def _run(self, gate, pitch_fn, roll_deg=0.4, seconds=3.0, dt=0.02):
+        from trimstack import transfer_place as tp
+        out = ('wait', None)
+        for k in range(int(seconds / dt) + 1):
+            t = k * dt
+            out = gate.update(t, _imu(pitch_fn(t), roll_deg))
+            if out[0] != 'wait':
+                return out, t
+        return out, seconds
+
+    def test_static_lean_inside_bound_is_ready(self):
+        from trimstack import transfer_place as tp
+        g = tp.LevelGate(0.0, tilt=True)
+        (status, _), t = self._run(g, lambda t: -3.7)
+        self.assertEqual(status, 'ready')
+        self.assertGreaterEqual(t, tp.LEVEL_WINDOW_S * 0.9)     # settled over the window first
+
+    def test_pitch_band_rule_refuses_the_same_lean(self):
+        from trimstack import transfer_place as tp
+        g = tp.LevelGate(0.0, tilt=False)
+        (status, _), _ = self._run(g, lambda t: -3.7, seconds=3.0)
+        self.assertEqual(status, 'wait')                          # the planner's band is -3..+1 deg
+
+    def test_lean_beyond_bound_or_roll_is_not_ready(self):
+        from trimstack import transfer_place as tp
+        g = tp.LevelGate(0.0, tilt=True)
+        (status, _), _ = self._run(g, lambda t: -9.0, seconds=3.0)
+        self.assertEqual(status, 'wait')
+        g = tp.LevelGate(0.0, tilt=True)
+        (status, _), _ = self._run(g, lambda t: -3.7, roll_deg=3.0, seconds=3.0)
+        self.assertEqual(status, 'wait')
+
+    def test_unsettled_attitude_is_not_ready(self):
+        from trimstack import transfer_place as tp
+        g = tp.LevelGate(0.0, tilt=True)
+        (status, _), _ = self._run(g, lambda t: -3.7 + 1.0 * np.sin(2 * np.pi * t), seconds=3.0)
+        self.assertEqual(status, 'wait')                          # 2 deg swing > the 0.5 deg stability range
+
+    def test_measured_base_carries_measured_pitch(self):
+        from trimstack import transfer_place as tp
+        from scipy.spatial.transform import Rotation as R
+        base = tp.measured_base_estimate(ib.ROOT, _imu(-3.7, 0.4), np.zeros(43),
+                                         0.45, 0.08, 0.0)
+        q = np.asarray(base[3:7], float)
+        pitch = R.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX', degrees=True)[1]
+        self.assertAlmostEqual(pitch, -3.7, places=2)
+
+
 if __name__ == '__main__':
     unittest.main()

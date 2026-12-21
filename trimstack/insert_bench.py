@@ -1437,6 +1437,7 @@ def main(argv=None):
     ap.add_argument('--settle-wait', action='store_true', help='DEVELOPMENT: plan after the gyro yaw rate settles (<0.5 deg/s over 1 s) or 10 s')
     ap.add_argument('--waist-search', action='store_true', help='DEVELOPMENT: plan through the waist search (reach study)')
     ap.add_argument('--milestone', action='store_true', help='DEVELOPMENT (NOTES 39ae): the commit 49f02773 milestone plan (measured closure, squeeze 0, set-down, swept release, reversed retract); needs the release flags in the environment; base comp stages widened to set-down and retract; finger grip-command offset')
+    ap.add_argument('--milestone-tilt', action='store_true', help='DEVELOPMENT (NOTES 39ae amendment): with --milestone and --stand gate, the stand gate uses the tilt rule (settled attitude, |pitch| <= 8 deg, |roll| <= 2 deg) and the plan uses the measured roll and pitch')
     ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
     ap.add_argument('--base-comp-wide', action='store_true', help='DEVELOPMENT: base comp bounds 30 mm and 6 deg (for the arm-extension tilt)')
@@ -1482,6 +1483,12 @@ def main(argv=None):
                     help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
+    if a.milestone_tilt and (not a.milestone or a.stand != 'gate'):
+        ap.error('--milestone-tilt needs --milestone and --stand gate')
+    if a.milestone and a.pre_raise_hold is not None:
+        ap.error('--milestone is not defined with --pre-raise-hold (the grip offset is taken from the recorded hold)')
+    if a.milestone and a.waist_search:
+        ap.error('--milestone plans with the fixed torso (the milestone call ignores --waist-search); drop one')
     global START_JOINTS, START_HAND, PLAN_HOLD, START_STATE
     START_HAND = a.dock_start_hand
     if a.start_state is not None:
@@ -1613,7 +1620,8 @@ def main(argv=None):
         else:
             stand_fn = make_stand_fn(root, os.environ['TRIM_MODELS'], base_draw, a.stand, a.stand_pre_s, a.stand_plan_s,
                                      warm=warm, lead_s=a.stand_lead_s, hold_at=a.hold_at,
-                                     settle_wait=True if a.settle_wait else None)
+                                     settle_wait=True if a.settle_wait else None,
+                                     tilt_gate=True if a.milestone_tilt else None)
 
         def plan_with(base):
             out = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz, a.squeeze, a.raise_order, a.mode, a.zc, a.place,
@@ -1690,8 +1698,6 @@ def main(argv=None):
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':
         # DEVELOPMENT: forward replay starts from the bench hold (hold run), not from the recorded row
         q_hold = np.array(hold_frames(model(scene_for('S15', 'standard', True, ROOT)), a.hold_run)[0], float)
-    if a.milestone and a.pre_raise_hold is not None:
-        ap.error('--milestone is not defined with --pre-raise-hold (the grip offset is taken from the recorded hold)')
     if a.pre_raise_hold is not None and a.stand == 'none':
         ap.error('--pre-raise-hold needs a stand (--stand gate)')
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'reverse':

@@ -3007,3 +3007,28 @@ Written 2026-12-21 17:xx UTC (real clock). Probe, not an evaluation: one seed (9
 **Consequence.** No window width is set from the planner grid. The sign and frame question must be closed first, with a probe that records the planner base y and the tick-truth y in the same frame at one stop (for example by reading the base estimate the placement planner uses at dock-ready, with the tick truth beside it). The per-seed truth window remains withdrawn (39aj C5).
 
 Labels: development; probe; gate pending; not held-out. No pass claimed.
+
+**39ae amendment 1: the failed gate was the pitch band only; plan from the measured lean (flag --milestone-tilt, default off; written before the rerun).**
+- (a) Reading of the failed run (milestone-9312). The gate has no rate test. Its conditions are the planner's pitch band (-3 to +1 deg), |roll| <= 2 deg, and a 0.5 deg attitude range over 1 s (transfer_place.LevelGate). In the run, pitch sat between -3.2 and -4.2 deg and roll between 0.3 and 0.46 deg from 6 s to 15 s, so the attitude was steady and only the band failed. The base x moved about 1 mm over the last 9 s. The gyro-integrated yaw drifted from about 2 to 3 deg (not a gate input). So: the rates were quiet, and the failure was the pitch band alone.
+- (b) Rule (flag --milestone-tilt, requires --milestone and --stand gate; default off). The stand gate uses the existing tilt rule (transfer_place.TILT_GATE mechanism, set per run): settled attitude (unchanged 0.5 deg over 1 s), |pitch| <= TILT_MAX_DEG = 8 deg, |roll| <= 2 deg. The "settled" requirement is unchanged. No rate test is added; the gate still has no leg or base velocity test (stated gap). The measured base already carries the IMU roll and pitch (measured_base_estimate: ZYX heading, pitch, roll; height from the foot calibration), so the plan is made in the tilted base frame. Inputs are IMU attitude and encoders only; no base truth is read.
+- Planner probe before the rerun (planner-only, no simulation): the milestone plan at the tilted base x -0.470, y 0.082, pitch -3.8, roll 0.4 deg, yaw 0 and the dock height (approximate: the real yaw and height come from the gate) gives 7 segments and no failure. The probe at pitch 0 also gives 7 segments.
+- Tests: test_milestone_bench.TiltGateRule (a static lean of -3.7 deg is ready; the same lean is refused by the band rule; -9 deg, roll 3 deg and an unsettled 2 deg swing are not ready; the measured base carries the pitch).
+- Pre-stated pass conditions for the rerun: none claimed. The run is a diagnostic. The diagnosis, if it fails, names the segment and compares plan with execution from the logs before any change.
+- Fidelity limits as in the 39ae plan, plus: the planner probe used zero yaw and the dock height, not the gate values.
+
+## 39al. TRIM_DEST_RAMP_EARLY: ramp before the dock (flag, tests, pre-registered paired eval on dev seeds 9601-9620) (development; diagnostic; gate pending; not held-out; no pass claimed)
+
+**39ae amendment 1 result: run milestone-tilt-9312 (development; diagnostic; gate pending; no pass claimed; bench, not a full mission).**
+- Gate: passed by the tilt rule at 3.2 s (rule tilt+planner, planned true). Measured base: x -0.45, y 0.0725, z 0.786, pitch about -3.4 deg, roll about 0.15 deg (IMU). The planner accepted the measured-tilt base and the milestone plan ran in full: raise trim, align at mouth, insert, set-down, release, retract (u 0.60, 144 samples), walk posture. Reversed-retract end slack +39.6 mm.
+- Execution, stage by stage (truth for evaluation):
+  - Raise trim: finger grip minimum 0.008 N (maximum 0.19 N); part slip 17.9 mm; wrist arm error 2.2 mm, world error 119 mm.
+  - Align at mouth: grip 0.09 N; slip 19.6 mm.
+  - Insert: part-rack contacts 1265 ticks, part-rack normal force up to 90 N; slip 64 mm; arm error 34 mm and 4.4 deg at the stage end.
+  - Set-down: part-rack normal force up to 4.7 kN with the part falling (part origin z 1.08 m to 0.16 m); slip 70 mm. The planned shelf press was not held.
+  - Release: part origin z to 0.077 m (on the floor); part-rack normal up to 337 N; retract and walk: part at z 0.035 m.
+- Base (truth): the pelvis fell during insert and set-down. Base x moved from -0.50 to -0.84 m, z rose from 0.08 to 0.32 m, the stand logged a sensor-tilt fall at 10.68 s on the stand clock. Insert-window tilt reached 77 deg in the later free settle.
+- Placement: not placed. Part orientation error 89.8 deg, mouth setback -359 mm, partner-side free width -14 mm. The part never sat in the slot.
+- Reading (not a diagnosis yet): (1) the grip collapses at the start of the raise although the finger command includes the library-minus-measured offset (deviation D-a). Either the offset does not produce grip force at the fingers in the sim, or the stall-posture PD differs from the policy's. This is the first failure to resolve. (2) World wrist error of 119 mm at the end of the raise with only 2 mm arm error means the planned base is not the executed base (the tilt and height in the measured base are approximate). (3) The base fall follows the insert and set-down loads, not the planned press.
+- Not measured or not logged in usable form in this run: hand-rack force per tick (the hand-rack record was empty in the extract), the shelf force against part weight in a settled state, and a release disturbance free of the fall.
+- Fidelity: soft bench base (the fall is a bench-fidelity event), STAND-INs in the gate odometry, zero yaw and dock height in the planner probe, recorded hold in-hand truth (diagnostic), grip deviation D-a.
+- Labels: development; diagnostic; gate pending; bench, not a full mission; no pass claimed; the placement failed.

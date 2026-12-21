@@ -182,7 +182,8 @@ def _imu_yaw(q_wxyz):
     return float(Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX')[0])
 
 
-def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate', settle_wait=None):
+def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate', settle_wait=None,
+                  tilt_gate=None):
     """stand_fn(bench, hold_a, hold_f, times, poses) for insert_bench.run_variant.
     mode 'gate' (SONIC throughout) or 'hold' (SONIC until the gate, then the static hold), warm (load_warm dict) or None
     for the cold start; 'nominal' is a fixed cold stand of pre_s."""
@@ -221,7 +222,9 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
         skip_gate = mode == 'hold' and hold_at == 'lead_end'     # diagnostic: no gate, the measured base at the lead-in end
         status, why = 'ready', None      # local: whether to take the measured base (the gate record below says what ran)
         if not skip_gate:
-            gate = tplace.LevelGate(t_gate, tilt=tplace.TILT_GATE)
+            # DEVELOPMENT (--milestone-tilt, NOTES 39ae amendment): the tilt rule (settled attitude, |pitch| <= TILT_MAX_DEG,
+            # |roll| <= LEVEL_ROLL_ABS_DEG) instead of the planner's pitch band; the measured base carries the IMU roll and pitch
+            gate = tplace.LevelGate(t_gate, tilt=tplace.TILT_GATE if tilt_gate is None else bool(tilt_gate))
             status, why = 'wait', None
             while True:
                 bench.run('stand', CHUNK_S, hold[0], hold[1], times, poses)
