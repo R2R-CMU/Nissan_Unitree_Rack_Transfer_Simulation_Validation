@@ -241,6 +241,92 @@ class TestStrokeAndStance(unittest.TestCase):
         still = [('align', .1, p.path[0][2][:1], None), ('lift', .1, np.repeat(p.path[0][2][:1], 3, 0), None)]
         self.assertEqual(hand_rack_margin(p.arm, dock_qpos(ROOT, 'S07'), still, .005), (np.inf, None))
 
+    def test_support_default_off_validation_and_sign(self):
+        from types import SimpleNamespace
+        from .motion import Pick, support_margin
+        self.assertIsNone(inspect.signature(Pick).parameters['support_margin_m'].default)
+        self.assertNotIn('support_margin', policy.settings_for({}))
+        q = observe_qpos(ROOT, 'S07')
+        for bad in (-.001, .09):
+            with self.assertRaises(ValueError):
+                Pick(ROOT, 'S07', None, [], start=q, support_margin_m=bad)
+        hold = Pick(ROOT, 'S07', None, [], start=q)
+        arm = hold.arm
+        stand = [('align', .1, q[7:][arm.order][None], None)]
+        inside, where = support_margin(arm, q, stand, None)
+        self.assertGreater(inside, 0.)
+        self.assertEqual(where, 'align')
+        # A heavy part (CoM 1 m along the hand's +x) pulls the CoM outside the feet in the loaded phases only; a
+        # one-waypoint lift is its start, where the part carries no mass yet.
+        far = np.eye(4)
+        far[:3, 3] = [-1., 0., 0.]
+        ctx = dict(part=dict(mass_kg=200., com_m=[0., 0., 0.]), candidate=dict(T_part_hand=far.tolist()))
+        self.assertEqual(support_margin(arm, q, stand, ctx)[0], inside)
+        self.assertLess(support_margin(arm, q, [('withdraw', .1, q[7:][arm.order][None], None)], ctx)[0], 0.)
+        self.assertEqual(support_margin(arm, q, [('lift', .1, q[7:][arm.order][None], None)], ctx)[0], inside)
+        # Exact value against an independent calculation: rotated grasp, off-origin CAD CoM, light part, and the
+        # middle of a three-waypoint lift (half the mass).
+        import mujoco as mj
+        from scipy.spatial import ConvexHull
+        from scipy.spatial.transform import Rotation
+        Tph = np.eye(4)
+        Tph[:3, :3] = Rotation.from_euler('zyx', [.7, -.4, .2]).as_matrix()
+        Tph[:3, 3] = [.05, -.12, .03]
+        ctx = dict(part=dict(mass_kg=2., com_m=[.10, .02, -.03]), candidate=dict(T_part_hand=Tph.tolist()))
+        a0 = q[7:][arm.order]
+        lift3 = [('lift', .1, np.stack([a0, a0, a0]), None)]
+        got = support_margin(arm, q, lift3, ctx)[0]
+        d = mj.MjData(arm.m)
+        d.qpos[:] = q
+        mj.mj_forward(arm.m, d)
+        H = np.linalg.inv(Tph)
+        pc = d.xpos[arm.hand] + d.xmat[arm.hand].reshape(3, 3) @ (H[:3, :3] @ np.array([.10, .02, -.03]) + H[:3, 3])
+        mr = sum(arm.m.body_mass[b] for b in range(arm.m.nbody) if arm.m.body_rootid[b] == arm.pelvis)
+        rc = sum(arm.m.body_mass[b] * d.xipos[b] for b in range(arm.m.nbody) if arm.m.body_rootid[b] == arm.pelvis) / mr
+        soles = [g for g in range(arm.m.ngeom) if arm.m.geom_bodyid[g] in arm.feet
+                 and arm.m.geom_type[g] == mj.mjtGeom.mjGEOM_SPHERE]
+        hull = ConvexHull(d.geom_xpos[soles, :2])
+        want = []
+        for w in (0., 1., 2.):          # lift waypoints carry 0, half and the full part mass
+            c = (mr * rc + w * pc) / (mr + w)
+            want.append(-np.max(hull.equations[:, :2] @ c[:2] + hull.equations[:, 2]))
+        self.assertAlmostEqual(got, min(want), places=9)
+        self.assertAlmostEqual(support_margin(arm, q, [('withdraw', .1, a0[None], None)], ctx)[0], want[2], places=9)
+        self.assertNotAlmostEqual(want[2], inside, places=4)
+        self.assertNotAlmostEqual(want[1], want[2], places=5)
+        # A two-waypoint lift: the start carries no part mass, the end the full mass.
+        self.assertAlmostEqual(support_margin(arm, q, [('lift', .1, np.stack([a0, a0]), None)], ctx)[0],
+                               min(want[0], want[2]), places=9)
+
+    def test_support_recentre(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        recs = []
+        q = observe_qpos(ROOT, 'S07')
+        plans = {.5: None, .75: ('pick', 'body-clear yaw -0.30 lat -0.025', .0197)}
+        fake = SimpleNamespace(hold=SimpleNamespace(arm=SimpleNamespace(bank=lambda path: ([path], [path]))),
+                               _q=lambda j: q.copy(), _recentre=lambda qq, force=False: np.array([-.05, .006]),
+                               _record=lambda **k: recs.append(k), _executor=lambda q0, segs: segs,
+                               state='observe 3', nom=q.copy())
+
+        def variants(T, options, qa, kw, nxt):
+            frac = round(float((qa[0] - q[0]) / -.05), 2)
+            return plans.get(frac), [{'reason': 'support margin 30.0 mm in lift'}]
+        fake._plan_variants = variants
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertTrue(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}))
+        self.assertEqual(fake.state, 'recentre')
+        self.assertAlmostEqual(fake.nom[0], q[0] - .0375)
+        self.assertEqual(recs[-1]['fraction'], .75)
+        self.assertEqual(len(recs[-1]['tried']), 1)
+        plans.clear()
+        fake.state = 'observe 3'
+        with mock.patch('trimstack.approach_align._plan', lambda arm, a, b: np.stack([a, b])):
+            self.assertFalse(S.ShelfRegrasp._support_recentre(fake, np.zeros(43), np.eye(4), [], {}))
+        self.assertEqual(fake.state, 'observe 3')
+        self.assertIsNone(recs[-1]['fraction'])
+        self.assertEqual(S.SUPPORT_RECENTRE, (.5, .75, 1.))
+
     def test_no_grasp_reason_names_the_checks(self):
         self.assertEqual(S.no_grasp_reason([]), 'no feasible grasp')
         self.assertEqual(S.no_grasp_reason([{'reason': 'hand-part clearance 3.9 mm: x'}, {'reason': 'wrist IK'}]),
@@ -248,6 +334,8 @@ class TestStrokeAndStance(unittest.TestCase):
         self.assertEqual(S.no_grasp_reason([{'reason': 'part clearance 9.9 mm: x'},
                                             {'reason': 'pre-grasp hand 3.0 mm inside the part'}]),
                          'no feasible grasp with robot-part, hand-part clearance')
+        self.assertEqual(S.no_grasp_reason([{'reason': 'support margin 22.5 mm in withdraw'}]),
+                         'no feasible grasp with support clearance')
 
     def test_recentre_off_by_default_and_capped_when_on(self):
         from types import SimpleNamespace

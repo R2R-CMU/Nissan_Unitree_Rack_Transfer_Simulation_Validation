@@ -60,6 +60,8 @@ ENTRY_M = 0.07                  # straight pre-grasp entry length tried when the
 ENTRY_DIRS = tuple((0., np.cos(a), np.sin(a)) for a in np.radians(np.arange(0, 360, 45)))   # world y-z plane
 RACK_CLEAR_M = 0.003            # body-clearing plans: attached part to every rack box not already touched at rest
 RACK_REST_M = 0.003             # boxes this close to the part at the estimate are resting contacts (shelves, wall)
+SUPPORT_MARGIN_M = 0.035        # static CoM inside the planned feet's support polygon (sole sphere centres), strokes 2
+                                # and regrasp: about 10 N of horizontal hand load at 1.13 m over 337 N (NOTES 22)
 HAND_RACK_CLEAR_M = 0.005       # strokes: right hand / wrist to rack boards over lift and withdraw (planner model)
 STANCE_RECENTRE = False         # True: the pelvis is re-centred over the feet before the stance (capped at
                                 # RECENTRE_MAX_M, NOTES 17); False: plan from the measured stance, no pelvis move
@@ -72,6 +74,9 @@ KEEP_STANCE_PITCH = ('stroke 2',)   # plans that keep the stance waist pitch (no
 #   'recentre' capped pelvis re-centre (RECENTRE_MAX_M) after release 2, before the regrasp image
 #   'slow'     regrasp withdraw at half speed
 DIAG_CHOICES = ('noexit', 'recentre', 'slow')
+SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused on the support margin: one capped pelvis re-centre over the
+                                   # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
+                                   # from the planned re-centred stance passes every check, then a new image (NOTES 22)
 RECENTRE_MAX_M = 0.05        # stance re-centring cap (m); 0.048 m passed and 0.064-0.092 m tipped the pelvis (NOTES 16)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
@@ -331,7 +336,8 @@ class PartSDF:
 def no_grasp_reason(rejected):
     """Stop text naming the clearance checks that refused the planner's candidates."""
     kinds = [k for k, keys in (('robot-part', ('part clearance',)), ('hand-part', ('hand-part', 'pre-grasp hand')),
-                               ('part-rack', ('part-rack',)), ('hand-rack', ('hand-rack',)))
+                               ('part-rack', ('part-rack',)), ('hand-rack', ('hand-rack',)),
+                               ('support', ('support margin',)))
              if any(r['reason'].startswith(keys) for r in rejected)]
     return 'no feasible grasp' + (' with ' + ', '.join(kinds) + ' clearance' if kinds else '')
 
@@ -347,6 +353,7 @@ class ShelfRegrasp(Controller):
             if not {'id', 'T_part_hand', 'open', 'close', 'validated'} <= set(c) or not ('quality' in c or 'sort_score' in c):
                 raise ValueError('regrasp bank candidate lacks public grasp keys')
         self.bank = dict(count=len(bank), part_id=lib['part_id'], candidates=list(bank))
+        self.support_recentred = False
         self.diag = os.environ.get('TRIM_SHELF_DIAG') or None
         if self.diag not in (None,) + DIAG_CHOICES:
             raise ValueError('unknown TRIM_SHELF_DIAG')
@@ -745,10 +752,11 @@ class ShelfRegrasp(Controller):
         self._record(event='pulled estimate', T_world_part=T.round(5).tolist(), frame_s=obs.frame_s, **rec)
         if self.state == 'observe 2':
             options = rank(self.lib, T, limit=max(8, len(self.lib['candidates'])))
-            kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M), 'stroke 2'
+            kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M,
+                           support_margin_m=SUPPORT_MARGIN_M), 'stroke 2'
         else:
             options = rank(self.bank, T, limit=max(8, len(self.bank['candidates'])))
-            kw, nxt = dict(pull_m=FINAL_PULL_M, grip_monitor=GRIP_MONITOR), 'regrasp'
+            kw, nxt = dict(pull_m=FINAL_PULL_M, grip_monitor=GRIP_MONITOR, support_margin_m=SUPPORT_MARGIN_M), 'regrasp'
             if self.diag == 'noexit':
                 kw['exit_sweep'] = False
             elif self.diag == 'slow':
@@ -758,9 +766,38 @@ class ShelfRegrasp(Controller):
         # check is dropped and the planner runs again on the remaining ranked options.
         if self.clearance is None:
             self.clearance = PartClearance(self.hold.arm, cad_path(self.root, self.slot))
-        rejected = []
         self.info.pop('plan_variant', None)
         self.info.pop('plan_clearance_m', None)
+        best, rejected = self._plan_variants(T, options, q, kw, nxt)
+        self.pick = best[0] if best else None
+        if best:
+            self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], round(float(best[2]), 4)
+        self.info['rejected'] = rejected
+        if self.pick is None or self.pick.candidate is None:
+            self._record(event='plan', ok=False,
+                         rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
+            if nxt == 'stroke 2' and self._step_again(obs.joints):
+                return
+            if (nxt == 'regrasp' and not self.support_recentred and self.diag is None
+                    and any(r['reason'].startswith('support margin') for r in rejected)):
+                self.support_recentred = True
+                if self._support_recentre(obs.joints, T, options, kw):
+                    return
+            err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
+            self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
+            return
+        self.info['candidate'] = self.pick.candidate['id']
+        entry = self.pick.arm.entry_offset
+        self._record(event='plan', ok=True, candidate=self.pick.candidate['id'], variant=best[1],
+                     entry_offset_m=None if entry is None else np.round(entry, 4).tolist(),
+                     clearance_mm=round(1000 * float(best[2]), 1),
+                     part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
+        self.state = nxt
+
+    def _plan_variants(self, T, options, q, kw, nxt):
+        """The default plan, then (regrasp, default refused) the body-clearing variants; the variant plan with the
+        largest robot-part clearance. Returns ((pick, label, clearance) or None, rejections)."""
+        rejected = []
         try:
             variants = [None] + (self._body_clear_variants(T, q) if nxt == 'regrasp' else [])
         except (KeyError, ValueError) as exc:
@@ -781,25 +818,43 @@ class ShelfRegrasp(Controller):
                 best = (pick, label, dist)
             if variant is None:
                 break      # the default plan keeps the clearance: no body-clearing move
-        self.pick = best[0] if best else None
-        if best:
-            self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], round(float(best[2]), 4)
-        self.info['rejected'] = rejected
-        if self.pick is None or self.pick.candidate is None:
-            self._record(event='plan', ok=False,
-                         rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
-            if nxt == 'stroke 2' and self._step_again(obs.joints):
-                return
-            err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
-            self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
-            return
-        self.info['candidate'] = self.pick.candidate['id']
-        entry = self.pick.arm.entry_offset
-        self._record(event='plan', ok=True, candidate=self.pick.candidate['id'], variant=best[1],
-                     entry_offset_m=None if entry is None else np.round(entry, 4).tolist(),
-                     clearance_mm=round(1000 * float(best[2]), 1),
-                     part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
-        self.state = nxt
+        return best, rejected
+
+    def _support_recentre(self, joints, T, options, kw):
+        """Regrasp refused on the support margin from the measured stance: capped pelvis re-centre over the planted
+        feet (leg IK, as the stance transition) by the smallest SUPPORT_RECENTRE fraction whose regrasp plan from the
+        planned re-centred stance, at the same estimate, passes every check; then a new image and plan. True when
+        started (once per run)."""
+        from .approach_align import _plan
+        arm = self.hold.arm
+        q = self._q(joints)
+        shift = self._recentre(q, force=True)
+        if float(np.linalg.norm(shift)) < .002:
+            self._record(event='support re-centre', fraction=None, tried=[(0., 'pelvis already centred')])
+            return False
+        tried = []
+        for fraction in SUPPORT_RECENTRE:
+            goal = q.copy()
+            goal[:2] = q[:2] + fraction * shift
+            try:
+                path = _plan(arm, q, goal)
+                ramp = arm.bank(path)
+            except Unreachable as exc:
+                tried.append((fraction, 'blocked: ' + str(exc)[:50]))
+                continue
+            best, rej = self._plan_variants(T, options, path[-1].copy(), kw, 'regrasp')
+            if best is None:
+                tried.append((fraction, no_grasp_reason(rej)))
+                continue
+            self.script = self._executor(q, [('regrasp re-centre', STANCE_S, *ramp),
+                                             ('regrasp re-centre settle', STANCE_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
+            self.nom = path[-1].copy()
+            self.state = 'recentre'
+            self._record(event='support re-centre', fraction=fraction, shift_xy=(goal[:2] - q[:2]).round(4).tolist(),
+                         predicted_variant=best[1], predicted_clearance_mm=round(1000 * float(best[2]), 1), tried=tried)
+            return True
+        self._record(event='support re-centre', fraction=None, tried=tried)
+        return False
 
     def _step_again(self, joints):
         """After a refused stroke-2 plan from the measured stance (no re-centring): one more SONIC step back toward

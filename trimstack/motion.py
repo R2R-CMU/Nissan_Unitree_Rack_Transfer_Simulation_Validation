@@ -205,6 +205,46 @@ def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
     return best, where
 
 
+LOADED_PHASES = ('lift', 'withdraw', 'turn trim downward', 'hold for visual check')
+
+
+def support_margin(arm, base_q, segments, ctx):
+    """Smallest signed distance (m, positive inside) of the static centre of mass to the support polygon of the
+    planned feet (convex hull of both soles' contact spheres in world xy), over the waypoints of the given segments
+    (in Pick: the planned path from the ready posture, before the orient-torso and settle segments), and where.
+    Planner model only: base from base_q (the measured stance estimate) and planned joints; the part is added at its
+    CAD centre of mass through the grasp hypothesis from the lift on (full mass, linear over the lift)."""
+    from scipy.spatial import ConvexHull
+    m, d = arm.m, arm.d
+    soles = np.flatnonzero(np.isin(m.geom_bodyid, arm.feet) & (m.geom_type == mj.mjtGeom.mjGEOM_SPHERE))
+    mass = m.body_subtreemass[arm.pelvis]
+    part_m = float(ctx['part']['mass_kg']) if ctx else 0.
+    com_hand = None
+    if ctx:
+        H = np.linalg.inv(np.asarray(ctx['candidate']['T_part_hand'], float))
+        com_hand = H[:3, :3] @ np.asarray(ctx['part']['com_m'], float) + H[:3, 3]
+    best, where = np.inf, None
+    for name, _, angles, _ in segments:
+        n = len(angles)
+        for i, a in enumerate(angles):
+            q = np.asarray(base_q, float).copy()
+            q[7:][arm.order] = a
+            d.qpos[:] = q
+            mj.mj_kinematics(m, d)
+            mj.mj_comPos(m, d)
+            w = 0. if com_hand is None or name not in LOADED_PHASES else (
+                part_m * (i / max(1, n - 1)) if name == 'lift' else part_m)
+            com = d.subtree_com[arm.pelvis].copy()
+            if w:
+                pc = d.xpos[arm.hand] + d.xmat[arm.hand].reshape(3, 3) @ com_hand
+                com = (mass * com + w * pc) / (mass + w)
+            hull = ConvexHull(d.geom_xpos[soles, :2])
+            inside = -float(np.max(hull.equations[:, :2] @ com[:2] + hull.equations[:, 2]))
+            if inside < best:
+                best, where = inside, name
+    return best, where
+
+
 INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
 CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
@@ -796,7 +836,7 @@ class Pick:
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
                  grip_monitor=None, keep_base=False, hand_rack_clear_m=None, keep_torso_pitch=False,
-                 exit_sweep=True, withdraw_scale=1.):
+                 exit_sweep=True, withdraw_scale=1., support_margin_m=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -810,6 +850,8 @@ class Pick:
         if not 1. <= float(withdraw_scale) <= 3.:
             raise ValueError('withdraw_scale out of range')
         arm.exit_sweep, arm.withdraw_scale = bool(exit_sweep), float(withdraw_scale)
+        if support_margin_m is not None and not 0. <= float(support_margin_m) <= .08:
+            raise ValueError('support_margin_m out of range')
         if hand_rack_clear_m is not None and not 0. < float(hand_rack_clear_m) <= .02:
             raise ValueError('hand_rack_clear_m out of range')
         if grip_monitor not in (None, 'thumb_slack'):
@@ -947,6 +989,14 @@ class Pick:
                                             tried += '; %.1f mm at lift %.0f mm' % (1000 * h2, 1000 * low)
                                     if at is not None:
                                         raise Unreachable('hand-rack clearance ' + tried)
+                                if support_margin_m is not None:
+                                    # Dev flag shelf_regrasp only (default None): the static centre of mass (with
+                                    # the part from the lift on) must stay inside the planned feet's support polygon
+                                    # by this margin in both axes; the torque check above only bounds the lateral
+                                    # foot loads.
+                                    sm, sat = support_margin(arm, ready, segments, arm.ctx)
+                                    if sm < support_margin_m:
+                                        raise Unreachable('support margin %.1f mm in %s' % (1000 * sm, sat))
                             except Unreachable as exc:
                                 failure = str(exc)
                             else:
