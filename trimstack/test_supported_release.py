@@ -36,13 +36,15 @@ def _staged_inputs():
 class SupportedReleaseStages(unittest.TestCase):
     """Stage and reconciliation tests run with the 3/2 mm rule (monkeypatched, labelled), so the prefix can reach the tail."""
     def setUp(self):
-        self._saved = (ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM, ip.ESTIMATOR_T_MM)
+        self._saved = (ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM, ip.SLOT_CAL_T_MM,
+                       ip.IN_HAND_T_MM, ip.IN_HAND_R_DEG)
         ip.SUPPORTED_RELEASE = True          # the module reads the env at import; the test forces the flag
         ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM = {}, {}   # the 3/2 mm rule with no budgets (NOTES 39c)
-        ip.ESTIMATOR_T_MM = 0.0              # and no estimator term, so the pre-39i reconciliation regime is reproduced
+        ip.SLOT_CAL_T_MM, ip.IN_HAND_T_MM, ip.IN_HAND_R_DEG = 0.0, 0.0, 0.0   # and no slot-cal or in-hand term (pre-39i/39j regime)
 
     def tearDown(self):
-        ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM, ip.ESTIMATOR_T_MM = self._saved
+        (ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM, ip.SLOT_CAL_T_MM,
+         ip.IN_HAND_T_MM, ip.IN_HAND_R_DEG) = self._saved
 
     def test_flag_on_prefix_has_set_down_and_release_opening(self):
         cand, q, T, pl = _staged_inputs()
@@ -76,12 +78,15 @@ class SupportedReleaseStages(unittest.TestCase):
 
 class PreRegisteredMargins(unittest.TestCase):
     def test_margins_are_per_body_rule_plus_own_budget(self):
-        self.assertEqual(ip.ESTIMATOR_T_MM, 4.76)   # NOTES 39i
-        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 7.068, places=3)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 8.482, places=3)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 8.844, places=3)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_middle_0_link', 'part'), 7.991, places=3)
-        self.assertNotEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), ip._margin_mm('right_hand_thumb_2_link', 'rack'))
+        # NOTES 39i/39j: margin = rule + sqrt(own^2 + slot-cal^2 + in-hand^2); lever 0 isolates the translation terms
+        self.assertEqual(ip.SLOT_CAL_T_MM, 4.76)
+        self.assertEqual(ip.IN_HAND_T_MM, 3.3988)
+        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 8.103, places=2)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 9.321, places=2)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 9.761, places=2)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_middle_0_link', 'part'), 9.039, places=2)
+        self.assertGreater(ip._margin_mm('right_wrist_yaw_link', 'rack', lever_m=0.32476),
+                           ip._margin_mm('right_wrist_yaw_link', 'rack'))   # rotation term grows with lever arm
 
     @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
     def test_release_refuses_by_name_under_the_registered_margins(self):

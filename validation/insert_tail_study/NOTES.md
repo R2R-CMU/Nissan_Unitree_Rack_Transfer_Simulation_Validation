@@ -1981,3 +1981,31 @@ Run 9319 (pulse on) part loss, from the run's own logs (truth used for evaluatio
 - Tests: trimstack/test_ramp_in_hold.py (9 tests; flag off, start once, wait until done, pending, no hook, no lateral burst during the ramp, ramp end equals LEFT_HOLD_S, settle-timeout anchor, hook start and done). Full trimstack suite passes.
 - Review: one reviewer pass. Its two must-fix items (stale skill when REESTIMATE is off; settle timeout firing as the ramp ends) are fixed in d454774f (the hook is gated on REESTIMATE; the timeout counts from the ramp end). Not re-reviewed after the fix.
 - Not run: the combined 9312 run (TRANSFER_PLACE, STAGED, LEFT_HOLD, REESTIMATE, STAND_HEADING_HOLD, LAT_PULSE, RAMP_IN_HOLD) waits for the coordinator's review.
+
+## 39i-correction. Rename: ESTIMATOR_T_MM -> SLOT_CAL_T_MM (development; gate pending)
+
+- The 4f_slot_cal_eval_20261214.json field rows[].slot_cal.worst_err_mm is the DESTINATION SLOT pose calibration error, not the in-hand estimator error. The name ESTIMATOR_T_MM was wrong and is renamed to SLOT_CAL_T_MM = 4.76 mm (value unchanged; caveats in 39i stand: 2 slots x 10 draws, translation only).
+- 39i wording "in-hand estimator term" is superseded by this entry and by 39j.
+
+## 39j. In-hand estimate term (ii), separate RSS term (development; gate pending)
+
+- Source: validation/december/heldout611/heldout611_analysis.json, runs[].raw.issued_err_mm_max and issued_err_deg_max (held-out 611 batch, issued frames, evaluator truth from result.json). 60 runs, 58 OK (2 not OK, excluded). Seeds 611-615 across 12 slots.
+- Values: translation max 3.3988 mm (IN_HAND_T_MM; median per run 1.91, p95 2.73); rotation max 0.9981 deg (IN_HAND_R_DEG). Max is used, not p95, because n = 58 < 60.
+- Rotation to per-body mm: lever = distance from the part origin (estimate pose T_wrist_part) to each hand body's origin at the hold posture (InsertPlanner._hold_levers, set in _plan_prefix, stored in the prefix state for _plan_tail). rot_mm = lever_m x 1e3 x radians(IN_HAND_R_DEG). Wrist lever at the c80 hold: 0.325 m, so rot = 5.66 mm at the wrist.
+- Approximation, not a bound: the lever is to the body origin, not the nearest geometry point (the geometry can be farther out by the link size), and the translation and rotation terms are combined by RSS. The point error is t + (R - I) r, which can reach |t| + r*theta (wrist: 3.40 + 5.66 = 9.06 mm), above the RSS value 6.61 mm. Both are recorded; the margin uses RSS as specified. A linear-sum margin is the conservative alternative and is not yet run.
+- Per-body margin: rule + sqrt(own^2 + SLOT_CAL_T_MM^2 + (IN_HAND_T_MM^2 + rot_mm^2)). Planner margin calls go through self._mg, which uses the per-grasp lever.
+- Caveat: the held-out 611 data is simulation only. The 58-run max is not a gate claim.
+
+## 39h relabel (applies to A1 as written)
+
+- The 39h perturbation column is hold variation (i): each perturbed variant was RE-PLANNED from its perturbed in-hand pose, not a fixed-plan perturbation. Its numbers predate SLOT_CAL_T_MM and the in-hand term (39j). Use the re-run A1 (39k) only.
+
+## 39k. A1 re-run with SLOT_CAL_T_MM and the in-hand term (development; nominal-grasp diagnostic; gate pending)
+
+- Method: each perturbed variant RE-PLANNED from its perturbed in-hand pose (hold variation (i)); margins per body via the planner's per-grasp lever (39j). Perturbation: 45.6 mm / 15.2 deg along each axis, both signs (12 variants) plus nominal. Insert stages only (squeeze, raise trim, align at mouth, insert), wrist rack slack = worst signed distance minus the wrist margin over those stages (negative = violation; signed distance, so negative is penetration).
+- Wrist margin at the hold: 10.3 to 10.8 mm across grasps (rule 2.0 + sqrt(tracking 1.74^2 + slot-cal 4.76^2 + in-hand 3.40^2 + rotation-lever^2), rotation lever 0.32 to 0.36 m times 1 deg = 5.6 to 6.3 mm).
+- Nominal wrist slack (mm): 83-66784 c42/c80 -20.16; 83-35696 c42/c80/c120 -16.62; 123-137929 c42/c80 -9.83; 123-100632 c42 -8.78; 83-28098 c42/c80 -4.91; 37-8290 c42/c80/c120 -2.49. No grasp passes at nominal.
+- Worst perturbed (the wrist-slack minimum over the 13 variants): -2.49 to -43.69 mm (37-8290 worst -17.2 at t-1z; 83-66784 worst -40.79 at r+1z; 123-100632 worst -43.69 at t+1y). No grasp is feasible under the measured error terms.
+- Because no grasp passes nominal, the release-height scan (Decision 2) has no passing entry to scan. Not run.
+- Consequence: the 39h nominal passes (37-8290, 83-28098) no longer hold under the measured terms.
+- Raw: validation scratch (not committed), A1 re-run in a new scratch directory.

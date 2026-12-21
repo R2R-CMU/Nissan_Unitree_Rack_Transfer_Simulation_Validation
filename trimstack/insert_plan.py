@@ -86,19 +86,25 @@ def candidate_in_hand_prior(candidate):
     return np.linalg.inv(np.asarray(candidate['T_part_hand'], float))
 
 
-# in-hand estimator error (NOTES 39i): issued-stream worst translation error per draw, Amendment 4f slot calibrations (simulation,
-# 20 draws): max 4.76 mm, median 3.6 mm. Added as one RSS term to every body's budget. Rotation (3 deg gate) is not in the record.
-ESTIMATOR_T_MM = 4.76
+# Slot-calibration error (NOTES 39i, renamed from ESTIMATOR_T_MM): destination-slot pose calibration, worst translation per row of
+# validation/december/4f_slot_cal_eval_20261214.json (2 slots x 10 draws, simulation): max 4.76 mm. One RSS term per body.
+SLOT_CAL_T_MM = 4.76
+# In-hand estimate error vs truth (NOTES 39j): held-out 611 batch, issued frames, per run max over 58 OK runs (validation/december/
+# heldout611/heldout611_analysis.json, runs[].raw.issued_err_mm_max / issued_err_deg_max). Max used, not p95: n = 58 < 60.
+IN_HAND_T_MM = 3.3988
+IN_HAND_R_DEG = 0.9981
 
 
-def _margin_mm(body, kind):
-    """Clearance a hand body must keep (mm): its rule distance plus its budget, the budget being the RSS of the body's own
-    tracking budget and the in-hand estimator term (NOTES 39i). A body without a budget entry takes the largest budget of
-    its kind (conservative; every hand body of the model has an entry, see NOTES 39e)."""
+def _margin_mm(body, kind, lever_m=0.):
+    """Clearance a hand body must keep (mm): its rule distance plus the RSS of its own tracking budget, the slot-calibration
+    term, and the in-hand term (translation, plus the rotation error at the body's lever arm lever_m from the part origin,
+    NOTES 39j). A body without a budget entry takes the largest budget of its kind (conservative; see NOTES 39e)."""
     table = BODY_BUDGET_RACK_MM if kind == 'rack' else BODY_BUDGET_PART_MM
     rule = RACK_RULE_MM if kind == 'rack' else PART_RULE_MM
     own = table.get(body, max(table.values()) if table else 0.)
-    return rule + float(np.hypot(own, ESTIMATOR_T_MM))
+    rot_mm = 1e3 * float(lever_m) * float(np.radians(IN_HAND_R_DEG))
+    ih = float(np.sqrt(IN_HAND_T_MM ** 2 + rot_mm ** 2))
+    return rule + float(np.sqrt(own ** 2 + SLOT_CAL_T_MM ** 2 + ih ** 2))
 FINGER_LIMIT_MARGIN_RAD = .02             # supported release: margin kept from a finger joint limit (logged)
 FINGER_OPEN_MAX_SCALE = 3.               # supported release: opening may go this far past the planned open posture, within the limits
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
@@ -433,6 +439,20 @@ class InsertPlanner:
         mj.mj_kinematics(self.m, d)
         return d.xpos[self.arm.hand].copy(), d.xmat[self.arm.hand].reshape(3, 3).copy()
 
+    def _hold_levers(self, q):
+        """Per hand body: distance (m) from the part origin to the body at posture q (lever arm for the in-hand rotation term,
+        NOTES 39j). Uses the in-hand pose self.T_wp (estimate)."""
+        p_w, R_w = self._fk(q)
+        p_part = p_w + R_w @ self.T_wp[:3, 3]
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        return {b: float(np.linalg.norm(d.xpos[self.m.body(b).id] - p_part)) for b in self._body_names()}
+
+    def _mg(self, b, kind):
+        """Per-body clearance margin (mm) at the current hold posture (see _margin_mm, _hold_levers)."""
+        return _margin_mm(b, kind, self._lever[b])
+
     def _part_pose(self, q):
         p, R = self._fk(q)
         T = np.eye(4)
@@ -598,6 +618,7 @@ class InsertPlanner:
         # place-then-release: insert to the stop, lower to the floor, slow open, settle, then any push
         stop_insert = bool(stop_insert or place)
         self.set_in_hand(T_wrist_part)
+        self._lever = self._hold_levers(q_hold)
         shut = self.closed_posture(candidate)
         opened = self.arm.fingers_q(candidate['open'])
         q0 = np.asarray(q_hold, float).copy()
@@ -827,6 +848,7 @@ class InsertPlanner:
         st = {k: v for k, v in locals().items() if k != 'self'}
         st['_report'] = dict(self.report)
         st['_T'] = T_wrist_part
+        st['_lever'] = dict(self._lever)
         return st
 
     def _plan_tail(self, st):
@@ -834,6 +856,7 @@ class InsertPlanner:
         st = _copy_plan_state(st)
         self.report = dict(st['_report'])
         self.set_in_hand(st['_T'])
+        self._lever = dict(st['_lever'])     # the levers of this state's prefix (NOTES 39j)
         R_ins = st['R_ins']
         base_q = st['base_q']
         fing_now = st['fing_now']
@@ -933,11 +956,11 @@ class InsertPlanner:
                 # below a body's margin is a set-down failure (no relaxation)
                 p_s, R_s = self._fk(qh)      # the lift starts at the actual release wrist (the set-down end, not o_rest)
                 hb0 = {b: 1e3 * v for b, v in self._body_dists(qh, 'rack').items()}
-                viol = {b: v for b, v in hb0.items() if v < _margin_mm(b, 'rack')}
+                viol = {b: v for b, v in hb0.items() if v < self._mg(b, 'rack')}
                 if viol:
                     b0 = min(viol, key=viol.get)
                     msg = ('set-down release: hand-rack %.2f mm at %s (its margin %.2f mm) at the release posture'
-                           % (hb0[b0], b0, _margin_mm(b0, 'rack')))
+                           % (hb0[b0], b0, self._mg(b0, 'rack')))
                     self.report['failure'] = msg
                     raise Unreachable(msg)
                 def _clr(p):
@@ -969,8 +992,8 @@ class InsertPlanner:
                             q[-7:] = hold_open
                         hp = min(1e3 * float(self._hand_part(q, pose_rel)) for q in ql)
                         hr = min(self._hand_rack(q) for q in ql)
-                        ok = hp >= min(_margin_mm(b, 'part') for b in self._body_names()) and \
-                            hr * 1e3 >= min(_margin_mm(b, 'rack') for b in self._body_names())   # necessary, whole-hand
+                        ok = hp >= min(self._mg(b, 'part') for b in self._body_names()) and \
+                            hr * 1e3 >= min(self._mg(b, 'rack') for b in self._body_names())   # necessary, whole-hand
                         if ok:
                             bp = {}; br = {}
                             for q in ql:
@@ -978,7 +1001,7 @@ class InsertPlanner:
                                     bp[b] = min(bp.get(b, np.inf), 1e3 * v)
                                 for b, v in self._body_dists(q, 'rack').items():
                                     br[b] = min(br.get(b, np.inf), 1e3 * v)
-                            ok = all(bp[b] >= _margin_mm(b, 'part') and br[b] >= _margin_mm(b, 'rack') for b in bp)
+                            ok = all(bp[b] >= self._mg(b, 'part') and br[b] >= self._mg(b, 'rack') for b in bp)
                             hp = min(bp.values()); hr = min(br.values()) * 1e-3
                         scan.append(dict(dir=np.round(n_dir, 3).tolist(), mm=round(1e3 * float(L), 1),
                                          min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok)))
@@ -1254,7 +1277,7 @@ class InsertPlanner:
                 q = posture(f)
                 pd_ = self._body_dists(q, 'part', geoms=geoms, pose=(o, R))
                 rd_ = self._body_dists(q, 'rack', geoms=geoms)
-                ok_b = all(1e3 * pd_[b] >= _margin_mm(b, 'part') and 1e3 * rd_[b] >= _margin_mm(b, 'rack') for b in pd_)  # noqa
+                ok_b = all(1e3 * pd_[b] >= self._mg(b, 'part') and 1e3 * rd_[b] >= self._mg(b, 'rack') for b in pd_)  # noqa
                 return 1e-3 * min(1e3 * v for v in pd_.values()), 1e-3 * min(1e3 * v for v in rd_.values()), ok_b
             def self_free(f):
                 d.qpos[:] = posture(f)
