@@ -17,6 +17,7 @@ from .engine import scene_for, model
 from .job import ROOT
 from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
+from .support_detect import SupportDetector
 from .place_eval import score
 from .transfer_place import imu_roll_pitch, planned_rate, pd_damping
 
@@ -482,7 +483,7 @@ class Bench:
         return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box,
                 [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2)]
 
-    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None):
+    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, support=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
         angles, ff = np.asarray(angles, float), np.asarray(ff, float)
@@ -598,6 +599,19 @@ class Bench:
             rec['finger_tau_peak'] = round(max(rec.get('finger_tau_peak', 0.), float(fr.max())), 4)
             rec['finger_sat_ticks'] = rec.get('finger_sat_ticks', 0) + int(np.any(fr > self.limit[-7:]))
             mj.mj_step(self.m, d)
+            if support is not None and name == 'set-down':
+                # supported release: the stop is decided from arm motor torques only (support_detect); the part record
+                # below is evaluation only and never reaches the detector
+                rec.setdefault('setdown_q', []).append(np.round(d.qpos[:50], 5).tolist())
+                rec.setdefault('setdown_truth', []).append(dict(t=round(float(d.time), 4), u=round(u, 4),
+                                                                 part_xyz=np.round(d.qpos[self.part_adr:self.part_adr + 3], 5).tolist(),
+                                                                 part_quat=np.round(d.qpos[self.part_adr + 3:self.part_adr + 7], 5).tolist()))
+                if support.update(float(d.time), d.actuator_force[ARM]):
+                    rec['support_trip'] = dict(t=round(float(d.time), 4), u=round(u, 4))
+                    # hold command at the trip tick (planned target and feedforward), so the load the detector saw is kept
+                    rec['support_trip_cmd'] = np.round(target, 5).tolist()   # target, not planned: planned includes base-comp
+                    rec['support_trip_ff'] = np.round(f, 5).tolist()
+                    break
             grips.append(self.grip_effort(target))
             c = self.contacts()
             for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),
@@ -759,7 +773,7 @@ def _odo_xy(legs):
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False):
+                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -828,10 +842,12 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             push_rep['x_before_mm'] = round(1e3 * trailing_end_x(bench.verts, poses[-1]), 2)     # evaluator only
         push_trig = name == 'push' and push_fn is not None      # the force cap belongs to the replan only
         appr_log = name == 'push approach' and push_fn is not None   # free motion: arm error logged, never stops
+        sup_det = SupportDetector(support['w']) if (name == 'set-down' and support is not None) else None
         rec = bench.run(name, seconds, angles, ff, times, poses, trigger=(name == 'lower' or push_trig or appr_log),
                         trace=(name in ('lower', 'release')),
                         thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)),
-                        stall=(stall_cfg if (name == 'insert' and stall_cfg is not None) else None))
+                        stall=(stall_cfg if (name == 'insert' and stall_cfg is not None) else None),
+                        support=sup_det)
         if name == 'push approach':
             push_rep['approach_arm_excess_max'] = rec.get('arm_err_excess_max')
         if name == 'push':
@@ -842,6 +858,22 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # truth contact count, report only (the stop/go gate below uses the planner's view of the measured posture)
             settle_hand_ticks = rec['hand_rack_ticks']
         last_a, last_f = angles[-1], ff[-1]
+        if name == 'set-down' and sup_det is not None:
+            # supported release: hold at the posture the arm reached (no release opening). Support detected or not, the
+            # fingers stay closed; a timeout is logged as support_fail and the part is held, never opened.
+            rec['support_fail'] = sup_det.tripped is None
+            rec['support_trace'] = [[round(t_, 4), round(v_, 4)] for t_, v_ in sup_det.trace]
+            rec['support_ref_arm'] = np.round(sup_det.ref, 4).tolist()
+            # hold at the trip tick's planned command and feedforward (the support load is kept); with no trip (timeout) the
+            # planned set-down end is held, the part still carrying its weight. Fingers stay at the set-down closure.
+            if rec.get('support_trip') is not None:
+                hold_cmd = np.asarray(rec['support_trip_cmd'], float)
+                hold_ff = np.asarray(rec['support_trip_ff'], float)
+            else:
+                hold_cmd = np.asarray(angles[-1], float).copy()
+                hold_ff = np.asarray(ff[-1], float).copy()
+            hold_cmd = hold_cmd.copy(); hold_cmd[-7:] = np.asarray(angles[-1], float)[-7:]
+            pending = [('hold', support.get('hold_s', 2.0), np.stack([hold_cmd, hold_cmd]), np.stack([hold_ff, hold_ff]))]
         if rec.get('stall_trip') is not None:
             # ABORT: stop the insert, hold the part at the sensed posture, back out to the insert start posture.
             # The release and retract that followed are dropped (the part is not placed in this run).

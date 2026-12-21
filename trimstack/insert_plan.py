@@ -357,6 +357,13 @@ def _copy_plan_state(st):
         out[k] = v if callable(v) and not isinstance(v, (list, dict, np.ndarray)) else copy.deepcopy(v)
     return out
 
+class SetDownDone(Exception):
+    """DEVELOPMENT: raised by _plan_prefix after the supported set-down when plan_setdown asks for the set-down only."""
+    def __init__(self, info):
+        super().__init__('set-down reached')
+        self.info = info
+
+
 class InsertPlanner:
     """Plan one insertion from an estimated dock base and an estimated in-hand transform.
 
@@ -776,6 +783,9 @@ class InsertPlanner:
             # 3c set-down onto the shelf (policy detects the support before the fingers open)
             qsd = run('set-down', lambda: self._set_down(base_q, R_ins, o_stop))
             stages.append(('set-down', SETDOWN_S, qsd, 'full'))
+            if getattr(self, 'stop_after_setdown', False):
+                raise SetDownDone(dict(stages=list(stages), R_ins=R_ins, o_stop=np.asarray(o_stop, float),
+                                       z_c=float(self._last_z_c), opened=opened, base_q=np.asarray(base_q, float)))
             base_q = qsd[-1]
             o_rest = np.array([o_stop[0], o_stop[1], self._last_z_c], float)   # part origin at shelf contact (not overtravel)
             self.report['tau_w'] = np.round(self._part_weight_torque(base_q)[29:36], 4).tolist()
@@ -862,6 +872,35 @@ class InsertPlanner:
         st['_T'] = T_wrist_part
         st['_lever_part'] = float(self._lever_part)
         return st
+
+    def plan_setdown(self, q_hold, T_wrist_part, candidate, **kw):
+        """DEVELOPMENT (bench set-down-only check): the insert prefix up to and including the supported set-down, with no
+        release opening. Returns (segments, info); segments are (name, seconds, angles, ff) as plan() makes them.
+        Raises Unreachable as the prefix does."""
+        self.stop_after_setdown = True
+        try:
+            self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, **kw)
+        except SetDownDone as exc:
+            info = exc.info
+        else:
+            raise Unreachable('set-down-only plan returned without a set-down stage')
+        finally:
+            self.stop_after_setdown = False
+        self.set_in_hand(T_wrist_part)
+        out = []
+        for name, seconds, qs, profile in info['stages']:
+            if profile == 'free':
+                weights = [0.] * len(qs)
+            elif profile == 'release':
+                weights = list(self.mass * np.linspace(1., 0., len(qs)))
+            else:
+                weights = [self.mass] * len(qs)
+            points = [self._part_pose(q)[:3, 3] + self._part_pose(q)[:3, :3] @ self.com
+                      if w > 0 else None for q, w in zip(qs, weights)]
+            angles, ff = self.arm.bank(np.asarray(qs), weights, points)
+            out.append((name, seconds, angles, ff))
+        info['segments'] = out
+        return out, info
 
     def _plan_tail(self, st):
         """Retract, nudge and the rest of plan() from a prefix state. Each call works on a fresh copy of the state, so one prefix can serve several nudge options."""
