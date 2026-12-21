@@ -67,7 +67,8 @@ def observe_qpos(root, slot):
     return q
 
 
-IK_RESTART = os.environ.get('TRIM_PLACE_IK_RESTART', '0') == '1'   # DEVELOPMENT (default off): perturbed restarts on IK failure
+# Wrist-IK restarts (DEVELOPMENT, default off) are per arm instance (_Arm.ik_restart), set by the placement planner only.
+# No environment read here: carry and pick arms never restart.
 IK_RESTARTS, IK_RESTART_SIGMA, IK_RESTART_SEED = 20, 0.3, 20261221
 IK_LOG = os.environ.get('TRIM_PLACE_IK_LOG', '0') == '1'   # DEVELOPMENT (default off): wrist IK residual in the failure message
 
@@ -204,6 +205,7 @@ class _Arm:
         # Planning-side index clearance (metres). Explicit per trial; the env default is for dev scripts only.
         self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
         self.last_clearance = None
+        self.ik_restart = False   # DEVELOPMENT: perturbed restarts on wrist IK failure; set per instance by plan_insert only
         self.clear_evals = 0
         self.clear_wall = 0.
         self.m = m = _model(root)
@@ -392,11 +394,11 @@ class _Arm:
 
     def solve(self, seed, xyz, R):
         """Constrained damped least squares on the nominal robot and hand model.
-        DEVELOPMENT (TRIM_PLACE_IK_RESTART=1, default off): when the solve from seed fails, retry from fixed, deterministic
+        DEVELOPMENT (ik_restart=True, placement planner only, default off): when the solve from seed fails, retry from fixed, deterministic
         perturbations of the seed's arm posture (IK_RESTARTS of them, sigma IK_RESTART_SIGMA rad). Successful solves are
         unchanged, so the flag can only turn failures into solutions."""
-        q = self._solve_once(seed, xyz, R, raise_on_fail=not IK_RESTART)
-        if q is not None or not IK_RESTART:
+        q = self._solve_once(seed, xyz, R, raise_on_fail=not self.ik_restart)
+        if q is not None or not self.ik_restart:
             return q
         rng = np.random.default_rng(IK_RESTART_SEED)
         lo, hi = self.ranges

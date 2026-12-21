@@ -196,10 +196,13 @@ NUDGE_SEARCH = _os.environ.get('TRIM_PLACE_NUDGE_SEARCH', '0') == '1'
 # DEVELOPMENT, default off (TRIM_PLACE_STAGED_SEARCH=1, or plan_insert(staged_search=True)): engine-mode search with a
 # planning time budget (InsertPlanner.plan_staged_search). Takes precedence over the nudge and waist searches.
 STAGED_SEARCH = _os.environ.get('TRIM_PLACE_STAGED_SEARCH', '0') == '1'
+# DEVELOPMENT, default off (TRIM_PLACE_IK_RESTART=1, or plan_insert(ik_restart=True)): perturbed wrist-IK restarts, used by
+# the placement planner's own arm only (never by carry or pick).
+IK_RESTART = _os.environ.get('TRIM_PLACE_IK_RESTART', '0') == '1'
 
 
 def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1',
-                waist_search=None, nudge_search=None, staged_search=None):
+                waist_search=None, nudge_search=None, staged_search=None, ik_restart=None):
     """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds).
     waist_search: None = WAIST_SEARCH (environment, default off); True plans through InsertPlanner.plan_waist_search."""
     from .insert_plan import InsertPlanner
@@ -207,6 +210,7 @@ def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_s
     zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id)
+    planner.arm.ik_restart = IK_RESTART if ik_restart is None else bool(ik_restart)
     if not np.array_equal(np.asarray(planner.arm.order), np.asarray(arm_order)):
         raise ValueError('planner actuator order differs from the carry arm')
     q_hold = np.zeros(50)
