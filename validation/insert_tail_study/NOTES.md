@@ -2481,3 +2481,28 @@ Written before the new code. Every number below is either unchanged or carried b
 - The earlier 98/117 with +10 deg roll was NOT re-run (no roll arm here); it stays WITHDRAWN (section D of 39w).
 
 **Bench-fidelity limit.** The bench base is a soft fixture that sags about 30 mm in x and pitches about 2.4 deg under the arm load (tick 0 of the set-down). Bench placement results are therefore not comparable to the planner base without this offset.
+
+## 39x. Plan: does any right-hand grasp on part1 permit D01 insertion? (development; plan written before any run; gate pending)
+
+Question (coordinator, after 39w-2): the insert stage, not release, is the first blocker (0/117 held-out holds and 10/13 library grasps refused by hand-rack or self contact with target_cheek0_1 or target_row1_shelf before release). Does ANY part1 grasp permit insertion at D01?
+
+Steps, in order, planner-only (CPU); at most 2 processes; memory gate: two free readings >= 20 GB before each launch.
+
+1. Wide candidate sweep, generic (no grasp IDs in code). Use grasps._sample(bench, seed, count, mode='wide') on part1 to draw a candidate set much larger than the 13 library entries; convert each to the planner's T_part_hand and closed/open postures using the same conventions as the library. For each candidate, with the part seated at D01 (the planner's insert final pose, dock aim) and moved only along the insert direction (the planner's insert stage geometry), compute the minimum hand-body to rack distance with the fingers at the contact-stall posture (the stall rule of 39w-2: each finger group closed from open until first part contact). Output: a map of grasp regions (by part-frame contact point and approach) that stay outside the rack envelope, with the rack margin for each body (insert_plan._mg, unchanged). A candidate passes when the minimum signed distance is >= margin.
+2. Survivors only: run the full gated plan (band_check path: plan_setdown with the arm feedforward conversion, plus gate_table margins). Then check source-side extraction with the existing pick and withdraw planner (the grasp must work at both racks).
+3. If no candidate survives step 1, test whether the planner's insert configuration is the constraint before concluding anything: torso_align and torso_end (PLACE_SETTINGS), approach direction, and the part orientation within the slot tolerance that Amendment 10 (D01 spec) allows. A physical-limit claim needs this evidence; without it the result is reported as a planner-configuration result only.
+4. The -1 mm in-hand residual from 39w-2 is queued after this.
+
+Labels: all results are development, gate pending, and planner-only (no bench run in this step). Recorded holds are evaluation truth only, as in 39o and 39w-2.
+
+**Results of 39x (planner-only; development; gate pending; no claim).**
+- Step 1, sampling: grasps._sample(mode='wide') on part1, seeds 37/41/43/47, 100000 draws each. Valid candidates after the generator's own pick screen: 1 (seed 37, 5000 draws), 20 (seed 41), 11 (seed 43), 13 (seed 47; the 47 run was not path-tested). The screen keeps about 1 in 15000 draws; the pool is small and is not a full region map.
+- Step 1, seated test (planner-free hand-to-rack at the D01 seated pose, stall fingers, wrist by IK seeded from the planner's own set-down posture): 26 of 44 pooled candidates pass at the seat.
+- Step 1, insert-path test: part origins from the reference insert stage (the 9312 dock-aim plan, same slot), wrist by IK per point with the planner's torso ramp (torso_align to torso_end), fingers at stall, hand-to-rack margin per point. Survivors: 3 (seed 41 candidates 1 and 13; seed 43 candidate 5). Their minimum insert-path hand-rack slacks are +1.6, +4.7 and +6.0 mm.
+- CORRECTION, withdrawn: the earlier path runs that held the torso fixed (wide_path_20, cfg_dx03, cfg_ty10) are INVALID. They reported IK failures at path points 97 to 114 for all candidates. The planner's insert stage ramps the torso, so the fixed-torso IK was not the planner's reach test. The seat IK seed in the earlier runs was also wrong (the hold posture); it is replaced by the planner's set-down posture.
+- Step 2, gated plan (plan_setdown from the 9312 hold arm, nominal in-hand prior, dock aim, margin slacks from gate_table): all 3 survivors are SIGN-FEASIBLE through the set-down. Insert-stage part-rack slack is -2.60 to -2.62 mm for all three (the same binding part-rack constraint of 39n; the part-to-rack margin is 2 to 3 mm short). Hand-rack slacks are positive (insert +2.3 to +10.4 mm). So none passes the margin claim; the part-rack insert constraint binds.
+- Source-side extraction (pick and withdraw from the source rack) for the survivors was NOT run in this block.
+- Step 3, configuration: the corrected test (torso ramp) was run only at the default base for the survivors. The base dx and torso variations from the withdrawn runs must be repeated with the torso ramp before any "physical limit" claim. Not done.
+- Conclusion at this point: insertion is geometrically possible for some part1 grasps at sign level (3 of 44 candidates, hand-rack side). It is not possible at margin level for these three because the insert part-rack slack is -2.6 mm. Whether another grasp or configuration closes the 2.6 mm is open.
+- Limits: the insert-path points are the reference part origins (one slot, one insert line); no path points for the candidate's own insertion path; part-rack is not screened along the path in the survivor search (only in the gated plan).
+- The -1 mm in-hand residual from 39w-2 stays queued after this.
