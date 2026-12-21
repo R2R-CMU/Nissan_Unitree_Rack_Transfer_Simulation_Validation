@@ -23,6 +23,9 @@ from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation, Slerp
 
 from .motion import Unreachable, _Arm, _layout
+from .reach_pair_order import recorded_pairs
+import os as _os_rpo
+REACH_PAIR_ORDER = _os_rpo.environ.get('TRIM_PLACE_REACH_PAIR_ORDER', '0') == '1'   # development, default off
 
 FRONT_OFF_M = .030      # leading end stands this far outside the mouth at align
 SETBACK_M = .006        # gripped end finishes this far INSIDE the mouth (source S13 placement: x=+0.006)
@@ -1163,6 +1166,11 @@ class InsertPlanner:
             pairs = [(d_al + float(np.linalg.norm(te - te_ref)), ta, te)
                      for d_al, ta, _ in align_ok[:WAIST_SCREEN_ALIGN_KEEP] for te in end_ok]
             pairs.sort(key=lambda r: r[0])
+            if REACH_PAIR_ORDER:
+                # DEVELOPMENT, default off (TRIM_PLACE_REACH_PAIR_ORDER=1): pairs the carry-start reach map recorded at the
+                # nearest map cell go first; the screen order (stable) is kept within each group. Only the order changes.
+                rec = set(recorded_pairs(self.base))
+                pairs = sorted(pairs, key=lambda r: 0 if (tuple(np.round(r[1], 4)), tuple(np.round(r[2], 4))) in rec else 1)
             dead_align = [ta_ref] if align_dead(tries[0]['failure']) else []
             for _, ta, te in pairs:
                 if len(tries) >= max_plans:
