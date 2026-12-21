@@ -2847,3 +2847,23 @@ Corrections made after the advisor review and the coordinator's decisions. The c
 4. Global window: quantile study of band_check over policy-estimated holds on development seeds, set-down on, before any window value is set.
 
 Labels: development; gate pending; not held-out. No pass claimed. No code written in this pass.
+
+## 39ad amendment 2: supported-release retract = the placement path reversed, at the minimal finger opening (written before any code change; development; gate pending; no pass claimed)
+
+**Why.** At the 9312 hold the release opening now passes (39ad result 2). The retract then fails: every lift-scan candidate leaves the hand-rack distance negative (-8 to -25 mm), and the fallback walk collides with the row-1 shelf. The hand entered the slot along the insert path, so reversing that path is the one retract known to clear the rack, provided the hand's shape at the start of the retract matches its shape at entry. Fully opened fingers spread wider than the entry shape, so the opening used for the retract must be the smallest that clears the part.
+
+**Rule (flag TRIM_RETRACT_REVERSED, default off; requires TRIM_PLACE_SUPPORTED_RELEASE and TRIM_RELEASE_SWEPT; the lift scan is kept when the flag is off).**
+1. Path. From the set-down end, reverse the set-down stage (the hand rises to the insert-end height), then reverse the insert track (the same postures back to the pre-insert pose). Each sample is the reversed posture with the arm's joints unchanged.
+2. Opening. All finger joints at one common fraction u of the release opening: finger = fing_now + u (hold_open - fing_now), u in a grid from 0 to 1 in steps of 0.05, tried in ascending order. The chosen u is the smallest for which every sample passes every check below.
+3. Checks, per sample: (a) part, per body, distance >= min(start depth, 0) - 0.1 mm (the start-depth threshold of amendment 1; the part is on the shelf at o_rest); (b) rack distance >= 0 for every hand body (unchanged); (c) no hand self-collision (unchanged).
+4. End state: the last sample (the pre-insert pose) must meet the full per-body margins for the part and the rack (unchanged).
+5. Failure report. If no u passes, report, for the u that minimises the worst violation: the body, its worst distance against its limit (mm), the u, and the path fraction (0 = set-down end, 1 = pre-insert pose) at which it occurs. That answers whether a release-then-slide-out geometry exists for this grasp at D01.
+6. The walk from the pre-insert pose is planned as before (step 3 of the coordinator's plan); no walk margin is changed.
+
+**What is not loosened.** Margins are unchanged. The only relaxation is the 0.1 mm numerical tolerance on the start-depth threshold (amendment 1). The retract is constrained more tightly than before: the opening must be minimal and the path is fixed.
+
+**Test before any run.** With the flag on, a sample that violates a check at every u must be refused, and the failure must name the body, the u and the fraction. A path that passes at u = 0 and reaches the end margins must be accepted with u = 0. Unit tests with the planner.
+
+**Reviewer.** Code and tests checked by the reviewer before use.
+
+Labels: development; gate pending; no pass claimed.
