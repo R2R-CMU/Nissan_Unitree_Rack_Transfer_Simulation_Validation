@@ -600,3 +600,129 @@ No left-arm contact and no solver warnings.
 - Static check on the regrasp plan (planner model, part at the hand): the CoM stays 47.5 mm behind the front sole edge in 432, against 69 mm in 426 and 91 mm in 420c. The feet are staggered over a span of 0.23 m.
 - The planner's static check tests support sideways only, so it has no fore-aft term.
 - A positive static margin does not explain the tip. The dynamic cause (the torso sweep under load, from a stance with the pelvis ahead of the feet) is not established.
+
+## 22. Forward tip in the regrasp withdraw: replay diagnosis, support gate, support re-centre (dev flag `shelf_regrasp`; development; gate pending)
+
+**Determinism.** Seed 432 rerun flags-off on the same code reproduces the recorded run exactly: 1136 frames, max |Δqpos| = 0. Each variant below therefore differs only by its one change, from the regrasp phase on. The variants come from a dev-only switch (`TRIM_SHELF_DIAG`, default unset). Every variant kept the baseline's regrasp plan: candidate 114009-c42, body-clear yaw −0.40.
+
+**Replay (seeds 432 and 435; evaluation from recorded full-scene qpos).** Margins are the CoM (robot plus part) behind the front edge of the planted soles, along x. The ankle torque is the commanded sum of both ankle pitch joints.
+
+| Run | Outcome | CoM-to-front at withdraw start → +1.0 s | Pelvis x, z at withdraw start → +1.0 s | Robot to the shelf below the slot |
+|---|---|---|---|---|
+| 432 baseline / flags-off | tipped | 41.7 → 29.5 mm | −0.482, 0.778 → −0.456, 0.777 | ≥ 50 mm in every frame |
+| 432 no exit sweep | tipped (45.5 s) | 41.7 → 29.5 mm | same | ≥ 50 mm |
+| 432 half-speed withdraw | tipped (46.2 s) | 41.9 → 24.2 mm | −0.483 → −0.460 | ≥ 50 mm |
+| 435 no exit sweep | tipped (45.3 s) | 40.2 → 17.9 mm | −0.481 → −0.443 | ≥ 50 mm |
+| 435 half-speed withdraw | tipped (46.2 s) | 40.4 → 19.8 mm | −0.481 → −0.455 | ≥ 50 mm |
+| 432 / 435 re-centre before the regrasp | no regrasp | re-centre itself 79 → 118 mm, pelvis −0.493 → −0.545 | | ≥ 50 mm |
+
+In the re-centre variants the pelvis moved 0.05 m back, which is the cap, and nothing tipped. The regrasp from there was then refused on robot–part clearance, 9.0 mm against the 10 mm threshold, so this variant cannot test the tip. In every tipped run the heel unloads about 1.2 s into the withdraw, and the robot then rotates over its toes. The pelvis ends near x −0.23, z 0.74.
+
+**Corrections to §21.**
+- No robot link came within 50 mm of the shelf below the slot before or during the tip. The metric was checked on a stroke-1 close frame, where it reads 0.
+- The `source_row2_shelf` fixture hit comes from the stroke-1 close at 4.4 s. It also appears in the re-centre runs, which never regrasped.
+
+**Cause (from the replay).**
+- *Excluded:* the exit sweep (same plan, same tip) and the withdraw speed. At half speed the margin falls on the same clock (40.5, 38.2, 35.4, 31.2, 24.2 mm against 39.9, 37.7, 35.3, 32.5, 29.5 mm), although the arm has moved about a third as far.
+- *Excluded:* robot–rack contact. Before the fall, the robot's only non-floor contacts are with the part.
+- *Established:* the stance leaves too little fore-aft support.
+  - At withdraw start, the CoM is 15.8 mm (432) and 14.5 mm (435) inside the support polygon of the planted soles (sole-sphere centres). The binding edge is the slanted toe line of the staggered feet (normal [0.98, 0.22]), with the feet at x −0.601 / −0.551 and the pelvis at −0.483. In held seed 426 it is 60.6 mm (feet −0.541 / −0.523, pelvis −0.499).
+  - This explains why the front-edge margin (about 40 mm) looks adequate: it measures to the further-forward foot only.
+  - The ankles already carry 37–41 Nm before the withdraw, against about 21 Nm in 426.
+- *Not separated:* what tips the robot from that margin at withdraw start. Part–rack contact is high in the first 200 ms in tipped and held runs alike (0.99–1.00 against 0.87–0.90). From 200–500 ms it is 0.81–1.00 against 0.31–0.33, but by then the lean has begun. The part weighs 0.23 kg, so friction from its weight alone is about 1.5 N, which is too small. No speed dependence was found.
+
+**Support gate (`motion.support_margin`, Pick `support_margin_m`, default None).**
+- *What it checks:* the static CoM must lie inside the convex hull of both feet's sole-sphere centres (xy, all edges, so fore-aft and lateral together) by the margin, over the planned path. The part is included at its CAD CoM through the grasp hypothesis from the lift on.
+- *Inputs:* planner model only. The base is the stance estimate (rack-front range, odometry/post y, IMU), legs and arm come from encoders or the plan, and the part from the vision estimate. No truth.
+- *Where it applies:* only `shelf_regrasp` passes it, for stroke 2 and the regrasp, at SUPPORT_MARGIN_M = 0.035 m. Stroke 1 is not gated.
+- *Threshold:* a horizontal hand load F at 1.13 m moves the centre of pressure by F·1.13/337 N, which is 33.5 mm for 10 N. 0.035 m is that budget rounded up.
+- *Disclosure:* I had already seen the recorded plan margins below, and 0.035 separates them. 0.02 would have passed both tips.
+- *Default plans are bit-identical* to fafcd97e (4 recorded plans).
+
+| Recorded plan (planner model) | Support margin |
+|---|---|
+| 432 regrasp (yaw −0.30 / −0.40) | 24.8 / 22.5 mm, binding in lift |
+| 435 regrasp (yaw −0.30 / −0.40) | 24.0 / 21.8 mm |
+| 426 regrasp | 58–61 mm |
+| 420c regrasp | 66–68 mm |
+| stroke 1 (recorded) | about 67 mm |
+| stroke 2: 432 / 426 / 420c | 44 / 71 / 66 mm |
+
+The planned margin is about 7–9 mm above the margin realised at withdraw start (22–25 mm against 14.5–15.8 mm).
+
+**Fix: support re-centre before the regrasp (dev flag only).**
+- *Trigger:* the observe-3 regrasp is refused with a support-margin rejection (once per run, diagnosis switch unset).
+- *Move:* the pelvis re-centres over the planted feet (leg IK, as the stance transition). It uses the smallest fraction, from (0.5, 0.75, 1.0) of the 0.05 m-capped shift, whose regrasp plan from the planned re-centred stance passes every check at the same estimate.
+- *Then:* a new image and plan.
+- *Why this fix:* the replay names stance support as the cause, which excludes dropping the exit yaw. Squaring the feet has no SONIC primitive.
+- *Offline check (planner only, recorded observe-3 stance and estimate; 432 and 435 are diagnosis seeds):*
+
+| Run | f = 0 (measured stance) | f = 0.5 | f = 0.75 | f = 1.0 |
+|---|---|---|---|---|
+| 432 | yaw −0.30 13.4 mm / 24.8 mm; yaw −0.40 18.1 / 22.5 | yaw −0.30 19.7 / 40.0; yaw −0.40 15.2 / 37.8 | yaw −0.30 16.7 / 47.9 | refused (robot–part) |
+| 435 | yaw −0.30 15.1 / 24.0; yaw −0.40 19.6 / 21.8 | yaw −0.30 19.5 / 39.3; yaw −0.40 11.1 / 37.0 | yaw −0.30 12.6 / 47.1 | default 10.0 / 62.2 |
+
+(Each cell is robot–part clearance / support margin; the default plan is refused on robot–part clearance wherever no default is listed.)
+
+On the earlier recorded observe-3 stances, which were re-centred by the old stance code, the gate refuses nothing that planned before.
+- 421: yaw −0.30 / −0.40 at 13.3 / 17.4 mm clearance, with 68.4 / 66.2 mm support.
+- 426: 20.2 / 17.9 mm clearance, with 60.6 / 58.3 mm support.
+- 422, 428 and 433 are refused, as before, on robot–part clearance or the turning trim. The re-centre does not change that.
+
+**No tuning on 431–435.** Seeds 431–435 were used only for this replay diagnosis and the offline check above. The fraction list is the stance transition's existing one, and the margin comes from the load budget. Nothing else was chosen on them. The fix is evaluated on fresh dev seeds 436–440.
+
+**Turning-trim refusal (433, 428), no code change.** The check refuses when the predicted box front is past −15 mm (deeper than −0.015 m from the slot front) during the turn.
+
+| Run | Variant | Predicted front, policy estimate | Same plan, truth pose |
+|---|---|---|---|
+| 428 | default (body-clear variants fail wrist IK) | −14.1 mm | −38.7 mm |
+| 433 | default, yaw −0.30, yaw −0.40 | −5.5 mm (all) | −37.0 to −37.3 mm |
+
+The observe-3 estimate is off by [24.1, 7.2, 4.6] mm / 0.36° in 428 and [29.5, 0.6, 3.5] mm / 4.75° in 433. In held runs it is off by [5.8, 1.2, 1.6] mm (426) and [2.4, 2.4, 1.3] mm (421).
+- *Real geometry is not the cause:* with the truth pose, every plan clears by about 22 mm.
+- *Box conservatism is not the cause:* the CAD-versus-box difference is about 5 mm.
+- *What is left:* estimate error along the part's long axis (x, deeper into the rack). This is consistent with the constant-section long-axis degeneracy of the pulled-part registration.
+
+**Low reviewer findings left open.**
+- Lift fallbacks use up the index-clearance budget.
+- The `centred_range` log is optimistic.
+- The stroke-1 stop text is generic.
+- There is no synthetic lift-into-board test.
+- The waist-pitch test asserts only `exit_torso`.
+- The step-again prior could use the first estimate.
+- The vision front fraction is computed on the V[::40] subsample.
+- Diagnosis 'recentre' moves the left shoulder (approach_align keeps path[:, 23] ≥ 0.45), and the support re-centre does too.
+- The re-centre holds the measured upper body.
+- The planning timeout margin.
+- 'noexit' can change plan selection (verified unchanged in 432).
+- The support check does not cover the orient-torso and settle segments or a runtime re-anchor re-plan.
+
+## 23. Fresh dev seeds 436–440 at S07, code ebb0cf78 (development; gate pending)
+
+All five ran on one committed state with the diagnosis switch unset. Each was one lane, launched immediately after two consecutive free-memory readings of at least 20 GB (`seeds_s07_436.json`).
+
+| Measure | Result | Wilson 95% |
+|---|---|---|
+| Clear and held, no fixture hit (truth) | 1/5 | 0.04–0.62 |
+| Forward tip in the regrasp withdraw | 0/3 regrasps executed | 0–0.56 |
+| Support re-centre used | 2/3 regrasps (fraction 0.5 both times) | |
+
+| Seed | Where it ended | Detail |
+|---|---|---|
+| 436 | grip lost in the hold after the turn | The regrasp (yaw −0.30) passed the support gate with no re-centre. The withdraw completed (901 mm pull) and the robot stayed upright. The part was held 5.9 s clear of the rack, then the "opposed finger load lost" stop fired; the part had slipped about 22 mm in the hand. Fixture hit: the stroke-1 close on the shelf below the slot. |
+| 437 | **clear and held** | The regrasp refused on support (32.5 mm, yaw −0.30) and on wrist IK (default). Support re-centre at fraction 0.5 (predicted 15.3 mm clearance), then a new image and a yaw −0.40 plan. Held 13.5 s, no fixture hit. |
+| 438 | held, but fixture hit | Support re-centre at fraction 0.5, then the regrasp withdraw. Robot upright, held 13.6 s. The fixture hit is the part touching the slot's upper board (row-1 shelf, 0.9 mm) during the release-2 retract, before the regrasp. |
+| 439 | refused at the dock | stroke-1 planner: no feasible grasp |
+| 440 | stroke 1: no opposed finger load | In the guarded approach the hand touched the S07 divider and the upper board |
+
+No left-arm contact and no solver warnings.
+
+**What this shows.**
+- No regrasp tipped: 0/3, against 2/2 from the uncentred stance in 431–435.
+- The support re-centre ran twice and the plan after it executed both times.
+- S07 is at 1/5 on fresh dev seeds, below the 3/5 needed before S01, so S01 is not built.
+- The remaining failures come from other stages:
+  - grip retention in the hold after the turn (436);
+  - the release-2 retract lifting the part into the upper board (438);
+  - stroke-1 approach contact (440);
+  - a dock refusal (439).

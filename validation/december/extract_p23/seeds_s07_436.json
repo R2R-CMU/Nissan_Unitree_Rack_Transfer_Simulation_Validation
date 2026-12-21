@@ -1,0 +1,16 @@
+{
+  "label": "development; gate pending",
+  "code": "ebb0cf78",
+  "slot": "S07",
+  "profile": "stick",
+  "lanes": 1,
+  "seeds": {
+    "436": {"end": "opposed finger load lost (hold after turn)", "clear_and_held": false, "regrasp": true, "support_recentre": null, "tip": false, "held_free_ms": 5919, "fixture_hits": ["source_row2_shelf"]},
+    "437": {"end": "clear and held", "clear_and_held": true, "regrasp": true, "support_recentre": 0.5, "tip": false, "held_free_ms": 13517, "fixture_hits": []},
+    "438": {"end": "held, fixture hit in release-2 retract (part on row-1 shelf)", "clear_and_held": false, "regrasp": true, "support_recentre": 0.5, "tip": false, "held_free_ms": 13602, "fixture_hits": ["source_row1_shelf"]},
+    "439": {"end": "no feasible grasp at this dock", "clear_and_held": false, "regrasp": false},
+    "440": {"end": "stroke 1: no opposed finger load (hand touched divider and row-1 shelf)", "clear_and_held": false, "regrasp": false, "fixture_hits": ["source_divider_S07", "source_row1_shelf"]}
+  },
+  "clear_and_held": {"k": 1, "n": 5, "wilson95": [0.036, 0.624]},
+  "tips": {"k": 0, "n": 3, "wilson95": [0.0, 0.562]}
+}
