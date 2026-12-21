@@ -3436,3 +3436,12 @@ Run ids: bq-s9601 and bq-s9602, one run each. Calibration: the 39ao file (sha256
 - These are one-seed results. They do not establish a rate and do not change any default.
 
 **Labels.** Diagnostic; development; not an evaluation. No pass claimed.
+
+## 39ar results (written 2026-12-21T20:20Z real clock; diagnostic; development; not an evaluation; no pass claimed)
+
+**Runs (store: 39ar diagnostic store, role only; libraries copied; sidecars per run).** Base for all three: 39ap control flags plus TRIM_LEFT_HOME=0; seed 9601; one run each.
+- aq-s9601 (+ TRIM_CARRY_QPLAN=1): posture PLANNED; vis_back finished; walk and destination approach started; stop later "Destination approach: Dock window not reached after retries".
+- ar-s9601 (+ TRIM_CARRY_REF=hold): posture PLANNED; stop "carry failed: vis_back: rack front lost".
+- ad-s9601 (+ TRIM_INHAND_DOCK_SELECTION=4l): posture PLANNED; stop "carry failed: vis_back: rack front lost".
+
+**Decision by the 39ar rule.** One arm removes the vis_back stop: TRIM_CARRY_QPLAN=1, added to TRIM_LEFT_HOME=0. On seed 9601 the vis_back stop needs the collision-aware posture planner (TRIM_CARRY_QPLAN=1). TRIM_LEFT_HOME=0 alone (39aq) and with CARRY_REF=hold or DOCK_SELECTION=4l still stop at "rack front lost". One seed; no rate; no default change.
