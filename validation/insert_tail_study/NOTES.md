@@ -3524,3 +3524,30 @@ Waypoint 3 is u = 3/15 = 0.20 of the ramp. Reading: these are penetrations (nega
 **What would be needed (not implemented; no default change).** (a) A closed-loop lateral step that is pulsed at the realisable speed and waits for the settle between pulses (the existing lateral pulse knob was a null result in the brake hold, 39ak and 39ag), or (b) remove the source: the +90 deg turn translates the base by about 0.15 m. Option (b) is the better target: the turn after walk_to_y should be checked for its lateral translation (turn speed knob TRIM_CARRY_TURN_WMAX, existing), or the lateral correction placed before the turn, using the visual fit when the rack is in view. Neither is tested.
 
 **Not claimed.** No fix established; no pass for TRIM_DEST_RAMP_EARLY; no dock rate; no default change. Labels: diagnostic; development; not an evaluation.
+
+## 39at. Turn-translation diagnostic and the choice of the lateral fix (pre-registered; diagnostic; development; not an evaluation; no pass claimed)
+
+**Written before any 39at run (real clock, UTC stamp in the heading of this section).** Commit 69db8e5d (tick-log path per run, `tick_log_path`, test_tick_log_path.py) is the code for every run below. Its only behaviour change is where the tick log is written (logging only).
+
+**Tick-log defect status.** Fixed in 69db8e5d: TRIM_TICK_LOG writes `<id>.tick_log.json` beside `<id>.dest_log.json` (falls back to the old store-root name only when TRIM_DEST_LOG does not carry a run id). The 39as tick logs are not attributable to a run and are not used. The per-run `tick_truth.npz` in each run folder is per run and is used here for the truth read.
+
+**Measurement already in the stores (no run; truth for evaluation only).** Truth base y in the +90 deg turn, from each run's tick_truth.npz (run clock; turn start = first sample with yaw >= -85 deg after the -90 deg hold, turn end = first sample with yaw >= -2 deg after that):
+- dl-s9601 (39ar store, batch flags): y change in the +90 turn about +0.11 m (0.087 to 0.20 at 40.3 to 44.5 s).
+- b-s9602 (39as): about 0.00 m (y 0.09 to 0.09).
+- b-s9702 (39as): about 0.00 to +0.05 m (y 0.08 to 0.13).
+- b-s9701 (39as): the +90 turn starts after y has already dropped to about -0.07 m (the walk-to-y tail); the turn itself changes y by about +0.03 m. Its turn-start y is not comparable and is reported as is.
+Reading: the turn translation is seed-dependent (0 to +0.11 m in these four runs) and is not a fixed compensation.
+- Separately, the approach walk changes y by +0.10 to +0.11 m in the first 1.5 to 2.5 s of the walk in b-s9602 and dl-s9601 (heading wander of about 5 to 7 deg in the same window). This is a second source, and it acts after the turn.
+
+**Arms (diagnostic).** Batch flags on every run: TRIM_LEFT_HOME=0 TRIM_CARRY_QPLAN=1 TRIM_CARRY_REF=hold TRIM_INHAND_DOCK_SELECTION=4l, the 39ap control flags, TRIM_TICK_LOG=1, TRIM_DEST_LOG (per run).
+- W25: batch flags plus TRIM_CARRY_TURN_WMAX=0.25 (the lowest rate the timeout and the settle minimum step allow; locomotion.TURN_WMAX default 0.42). Seeds 9601 and 9602. Run ids w25-s9601, w25-s9602.
+- Reference (no new runs): dl-s9601, b-s9602, b-s9702, b-s9701 at the default rate.
+- Store: one fresh mktemp -d store, libraries copied, sidecar per run.
+
+**Decision rule for the fix option (stated before the runs).** Measure the +90 turn y change (definition above) in W25 and in the reference.
+- (a) turn rate: supported only if W25 lowers the turn y change by at least 0.05 m on 9601 and does not raise it on 9602. Then a turn-rate cap is a candidate for the fix.
+- (b) post-turn correction at the approach start: chosen if (a) is not supported, because the turn change is seed-dependent and the approach-walk change acts after the turn.
+- Either way the fix is tested under a fresh pre-registration (39at amendment, written after this diagnostic is read and before any fix run). One seed each, so the decision is a direction, not a rate.
+
+**Not claimed.** No dock rate; no pass; no default change; labels diagnostic, development, not an evaluation.
+
