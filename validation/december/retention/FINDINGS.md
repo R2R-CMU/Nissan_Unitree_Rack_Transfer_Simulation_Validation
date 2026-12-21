@@ -3354,3 +3354,18 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The pick law and the waist look still damp toward zero; the possible effect on extraction strokes is queued.
 - **Planner clearance budget** (tracking error mapped through the Jacobian), derived after this fix: queued as a separate change.
 - Placed parts: still 0.
+
+## 2026-12-21 05:35 — Insert bench base cannot stand in for the SONIC stand; measured-finger clearance check (development; gate pending)
+
+- **Bench base** (dev/integ-place 347a4770). The insert bench has no SONIC stand. During the squeeze and lift the free pelvis drifts about 31 mm back and pitches −2.56°.
+  - **Rigid pelvis pin:** rejected. Arm error grew to about 1 rad and the part ended 742 mm off.
+  - **Soft spring-damper fixture:** rejected. The waist absorbed the correction, arm error reached 0.46 rad and the part ended 619 mm off.
+  - **Planning from the drifted base:** no plan found.
+  - **Now:** a free base with logged drift. Bench chain numbers are labelled "drifted-base". The 05:05 entry's 1.9 mm clearance mismatch and mouth shortfall are bench drifted-base artefacts, not planner bugs; the branch NOTES 32–35 were corrected forward.
+  - **Consequence:** the full engine run (SONIC stand included) is the only faithful test of the insert chain. Whether the same backward push occurs during real docking and whether SONIC counters it is open.
+- **Measured-finger clearance** (fdebc9ca, TRIM_PLACE_MEASURED_FINGERS, default off). The planner checks clearance with the finger posture measured at insert start; arm and hand commands are unchanged.
+  - Minimum planned clearance stays 1.90 mm, because the tightest point is the final waypoint, where the fingers do not matter. Control outcome unchanged, as expected.
+- **Docking:** paired pulse-law replays (20 used seeds as a diagnostic, then 12 fresh pairs) are still running; no result yet. Next on docking: arm ramp during the brake hold (the post-ramp base shift of about 70 mm took seed 9312 out of insert reach).
+- **Part2 S07:** engine-fork evaluator running 42 counterfactual forks for the fidelity check; no result yet.
+- **Part3:** stance/posture search still running; the 0.60–0.6217 m crouch band is still unsearched, so this is not a proven limit.
+- Placed parts: still 0.
