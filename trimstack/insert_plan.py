@@ -65,6 +65,9 @@ PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >=
 # before the fingers open, so the release is supported, not a free fall (planned; support is detected by the policy).
 SUPPORTED_RELEASE = _os_ir.environ.get('TRIM_PLACE_SUPPORTED_RELEASE', '0') == '1'
 SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
+RELEASE_PART_MM, RELEASE_RACK_MM = 3., 2.   # supported release: finger-part break distance and finger-rack clearance (mm)
+FINGER_LIMIT_MARGIN_RAD = .02             # supported release: margin kept from a finger joint limit (logged)
+FINGER_OPEN_MAX_SCALE = 3.               # supported release: opening may go this far past the planned open posture, within the limits
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
 X_AXIS = np.array([1., 0., 0.])
@@ -86,6 +89,18 @@ PUSH_LEAD_M = .005
 PUSH_PATCH_DEPTH_M = .060       # push patch: CAD surface within this of the trailing end
 PUSH_PATCH_BAND_M = .015       # push patch: within this of the COM height (CAD y)
 PUSH_REST_M = .003             # whole-part gate: no vertex below the floor top by more than this
+SHELF_LIFT_GRID_M = (0.01, 0.02, 0.03, 0.04, 0.06)   # supported release: candidate hand lifts (m) before the -x retract
+SAMPLED_LIFT_GRID_M = (0.03, 0.06)   # supported release: the sampled retract directions, first 30 and 60 mm
+RETRACT_DIRS_N, RETRACT_DIR_MIN_Z = 64, -0.2   # supported release: Fibonacci sample of directions, z >= this (away from the shelf)
+
+
+def _fib_dirs(n):
+    """n unit vectors spread over the sphere (Fibonacci lattice, deterministic, no seed)."""
+    i = np.arange(n) + .5
+    z = 1. - 2. * i / n
+    phi = np.pi * (1. + 5. ** .5) * i
+    r = np.sqrt(1. - z * z)
+    return list(np.stack([r * np.cos(phi), r * np.sin(phi), z], 1))
 SEPARATE_LIFT_M = .020         # release: the hand lifts this far along the clearance gradient (+z fallback), fingers open, before any -x motion
 PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
 # waist search (plan_waist_search, development, default off): waist triples (yaw, roll, pitch; qpos 19:22) in radians
@@ -682,12 +697,26 @@ class InsertPlanner:
             o_final = np.array([o_final[0], o_final[1], z_floor_c])   # the setback is reached on the floor
             self.report['stop_contact'] = self._support(o_stop)
 
+        opened_rel = None      # supported release: per-finger opening that breaks contact and keeps the rack clearance
+        o_rest = None          # supported release: part origin at shelf contact after the set-down (None = no set-down)
+        if SUPPORTED_RELEASE and not place and release_mode == 'open':
+            # the supported release owns the retract (set-down, opening, lift, then retract): retract_reverse is overridden
+            if retract_reverse:
+                self.report['retract_reverse_overridden'] = True
+            retract_reverse = False
+            if push is not None:
+                raise ValueError('TRIM_PLACE_SUPPORTED_RELEASE is defined for the push-free open release only (push=%r)' % (push,))
         if SUPPORTED_RELEASE and not place and release_mode == 'open':
             # 3c set-down onto the shelf (policy detects the support before the fingers open)
             qsd = run('set-down', lambda: self._set_down(base_q, R_ins, o_stop))
             stages.append(('set-down', SETDOWN_S, qsd, 'full'))
             base_q = qsd[-1]
+            o_rest = np.array([o_stop[0], o_stop[1], self._last_z_c], float)   # part origin at shelf contact (not overtravel)
             self.report['tau_w'] = np.round(self._part_weight_torque(base_q)[29:36], 4).tolist()
+            _fing_sd = base_q[-7:].copy()
+            _T_rest = np.eye(4)
+            _T_rest[:3, :3], _T_rest[:3, 3] = R_ins, o_rest
+            opened_rel = run('release opening', lambda: self._release_openings(base_q, _fing_sd, opened, part_T=_T_rest))
 
         # 4 release: fingers open at the stop posture; the arm is still.
         rel = []
@@ -729,7 +758,13 @@ class InsertPlanner:
             stages.append(('release', RELEASE_OPEN_S, rel, 'release'))
             stages.append(('settle', SETTLE_S, [rel[-1]] * N_HOLD, 'free'))
         elif not limp:
-            if finger_open is None and release_order is None:
+            if opened_rel is not None:
+                # supported release: each finger opens to its clearance-limited opening (thumb and middle may reach full)
+                for u in np.linspace(0., 1., N_HOLD):
+                    q = base_q.copy()
+                    q[-7:] = fing_now + (opened_rel - fing_now) * u
+                    rel.append(q)
+            elif finger_open is None and release_order is None:
                 rel_open = opened if float(open_frac) == 1.0 else fing_now + (opened - fing_now) * float(open_frac)
                 for u in np.linspace(0., 1., N_HOLD):
                     q = base_q.copy()
@@ -789,7 +824,9 @@ class InsertPlanner:
         qi = st['qi']
         rel = st['rel']
         # 5 retract: hand back -x, fingers open, no part load.
-        p_end, R_end = self._wrist_for_part(R_ins, o_stop)
+        o_rest = st.get('o_rest')
+        o_rest = o_stop if o_rest is None else o_rest
+        p_end, R_end = self._wrist_for_part(R_ins, o_rest)
         # a stopped insert leaves the hand near the mouth: back off the short distance (reach)
         back = LIMP_BACK_M if limp else (PUSH_BACK_M if (push is not None or stop_insert) else RETRACT_M)
         def retract():
@@ -802,6 +839,7 @@ class InsertPlanner:
         if retract_nudge_m and float(retract_nudge_m) < 0:
             raise ValueError('retract_nudge_m must be >= 0 (the direction is taken from the plan, not reversed)')
         nudge_n = 0
+        n_ret = None
         if retract_reverse and push is None and not limp:
             # reverse the insert track: the same postures back to the align pose, with the release finger posture held
             # (the retract then retraces the path the hand inserted along, instead of a straight -x line)
@@ -848,14 +886,89 @@ class InsertPlanner:
                     q[-7:] = fing_rel
                 stages.append(('retract', INSERT_S * len(qr) / N_INSERT, qr, 'free'))
         else:
-            qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
+            sup = st.get('opened_rel') is not None
+            hold_open = st['opened_rel'] if sup else opened
+            if sup and push is None and not limp:
+                # supported release: the hand first moves along the direction of increasing hand-to-part clearance
+                # (gradient at the held-open posture, else +z), the smallest lift in the grid that keeps the hand off the
+                # released part and the rack, then the -x retract at that height. Logged.
+                qr = None
+                qh = np.asarray(rel[-1], float).copy()
+                qh[-7:] = hold_open
+                pose_rel = (o_rest, R_ins)
+                # rule check at the release posture: the hand must keep RELEASE_RACK_MM from the rack and RELEASE_PART_MM from
+                # the part. A start posture below the rack rule is a set-down failure (no relaxation)
+                p_s, R_s = self._fk(qh)      # the lift starts at the actual release wrist (the set-down end, not o_rest)
+                hr0 = self._hand_rack(qh) * 1e3
+                if hr0 < RELEASE_RACK_MM:
+                    msg = 'set-down release: hand-rack %.2f mm at the release posture < %.1f mm' % (hr0, RELEASE_RACK_MM)
+                    self.report['failure'] = msg
+                    raise Unreachable(msg)
+                def _clr(p):
+                    return self._hand_part(self._solve_near(qh, p, R_s), pose_rel)
+                dlt = 2e-3
+                try:
+                    gq = np.array([(_clr(p_s + dlt * e) - _clr(p_s - dlt * e)) / (2 * dlt) for e in np.eye(3)])
+                except Unreachable:
+                    gq = np.zeros(3)          # no gradient: +z is tried first
+                gn = float(np.linalg.norm(gq))
+                dirs = ([gq / gn] if gn > 1e-6 else []) + [np.array([0., 0., 1.])]
+                if gn > 1e-6 and dirs[0][2] < 0.:
+                    dirs = dirs[::-1]
+                n_fixed = len(dirs)
+                dirs = dirs + [u for u in _fib_dirs(RETRACT_DIRS_N) if u[2] >= RETRACT_DIR_MIN_Z]   # sampled retract directions
+                scan = self.report.setdefault('retract_scan', [])
+                for di, n_dir in enumerate(dirs):
+                    grid = SHELF_LIFT_GRID_M if di < n_fixed else SAMPLED_LIFT_GRID_M
+                    for L in grid:
+                        up = n_dir * float(L)
+                        poses_l = ([(p_s + up * u, R_s) for u in np.linspace(0., 1., N_MOVE)]
+                                   + [(p_s + up - np.array([back * u, 0., 0.]), R_s) for u in np.linspace(0., 1., N_MOVE)])
+                        try:
+                            ql = self._ik_track(rel[-1], poses_l, [ts] * N_MOVE + torso_r)   # torso holds during the lift
+                        except Unreachable:
+                            scan.append(dict(dir=np.round(n_dir, 3).tolist(), mm=round(1e3 * float(L), 1), ik='fail', ok=False))
+                            continue
+                        for q in ql:
+                            q[-7:] = hold_open
+                        hp = min(1e3 * float(self._hand_part(q, pose_rel)) for q in ql)
+                        hr = min(self._hand_rack(q) for q in ql)
+                        ok = hp >= RELEASE_PART_MM and hr * 1e3 >= RELEASE_RACK_MM
+                        scan.append(dict(dir=np.round(n_dir, 3).tolist(), mm=round(1e3 * float(L), 1),
+                                         min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok)))
+                        if ok:
+                            qr = ql
+                            self.report['shelf_lift'] = dict(mm=round(1e3 * float(L), 1), dir=np.round(n_dir, 3).tolist(),
+                                                            min_hand_part_mm=round(hp, 2), min_hand_rack_mm=round(1e3 * hr, 2))
+                            break
+                    if qr is not None:
+                        break
+                if qr is None:
+                    msg = ('retract lift-to-clear: no lift in %s m (fixed) or %s m (sampled) along %d directions keeps the hand off '
+                           'the part and rack' % (SHELF_LIFT_GRID_M, SAMPLED_LIFT_GRID_M, len(dirs)))
+                    self.report['failure'] = msg
+                    raise Unreachable(msg)
+            else:
+                qr = run('retract', lambda: self._ik_track(rel[-1], retract(), torso_r))
             for q in qr:
-                q[-7:] = fing_now if limp else opened     # limp: the fingers stay passive, they are not opened
+                q[-7:] = fing_now if limp else hold_open     # limp: the fingers stay passive, they are not opened
             stages.append(('retract', LIMP_BACK_M / LIMP_SPEED_M_S if limp else (RETRACT_S if push is None else RETRACT_S * .5),
                            qr, 'free'))
+            n_ret = len(qr)
+            if sup and push is None:
+                # supported release: the hand is out of the slot once the retract ends, so the fingers open fully here
+                qo = []
+                for u in np.linspace(0., 1., N_HOLD):
+                    q = qr[-1].copy()
+                    q[-7:] = hold_open + (opened - hold_open) * u
+                    qo.append(q)
+                stages.append(('open out', RELEASE_S, qo, 'free'))
+                qr = np.asarray(qo)
         # part origin per posture, for stages after release. Limp: the fingers stay on the part by design, so the
         # released-part check is not applied to the withdraw (the rack and hand-rack checks still are)
-        pose_of = {} if limp else {'retract': [o_stop] * len(qr)}
+        pose_of = {} if limp else {'retract': [o_rest] * (len(qr) if n_ret is None else n_ret)}
+        if st.get('opened_rel') is not None and push is None and not limp:
+            pose_of['open out'] = [o_rest] * N_HOLD
         if not limp and retract_reverse and retract_nudge_m and push is None:
             pose_of['nudge'] = [o_stop] * nudge_n
         if place:
@@ -870,7 +983,7 @@ class InsertPlanner:
             qb = run('clear rack', lambda: self._ik_track(qr[-1], [(p0 + np.array([-float(walk_back_m) * u, 0., 0.]), R0)
                                                                  for u in np.linspace(0., 1., N_MOVE)]))
             stages.append(('clear rack', RETRACT_S, qb, 'free'))
-            pose_of['clear rack'] = [o_stop] * len(qb)
+            pose_of['clear rack'] = [o_rest] * len(qb)   # o_rest = o_stop unless the supported set-down moved the part
             last = qb
 
         if push is not None:
@@ -1020,6 +1133,7 @@ class InsertPlanner:
             raise Unreachable('set-down: part footprint is not over the row-1 shelf')
         # contact height from the part pieces themselves (the bounding box bottom is not the lowest piece when tilted)
         z_c = self._shelf_contact_z(q, o)
+        self._last_z_c = z_c
         z_t = z_c - SETDOWN_OVER_M
         self.report['set_down_dz_mm'] = round(1e3 * (float(o[2]) - z_t), 2)
         if z_t >= float(o[2]):
@@ -1053,6 +1167,84 @@ class InsertPlanner:
             else:
                 lo_z = mid
         return lo_z
+
+    def _finger_geoms(self, prefix):
+        return [g for g in self.hand_geoms if self.m.body(self.m.geom_bodyid[g]).name.startswith(prefix)]
+
+    def _release_openings(self, q_end, fing_now, opened, part_T=None):
+        """Supported release (planned, from the CAD model and the part pose at the set-down end; no truth). For each finger
+        group the opening is taken along the direction from the closed posture to the planned open posture, and may go past
+        it up to the joint limits minus FINGER_LIMIT_MARGIN_RAD (logged). At each step the group must keep its part distance
+        >= RELEASE_PART_MM, its rack distance >= RELEASE_RACK_MM and no hand self-collision. The chosen opening is the
+        smallest that passes all three. A group with no passing opening fails the plan, logged with its maximum part
+        distance. Other fingers are held closed while a group is tested. Returns the 7-joint opened posture (joint order)."""
+        d = self.arm.d
+        pose = self._part_pose(q_end) if part_T is None else np.asarray(part_T, float)   # part_T: the part at shelf contact
+        R, o = pose[:3, :3], pose[:3, 3]
+        b = len(q_end) - 7
+        out = np.asarray(fing_now, float).copy()
+        groups = {'thumb': (0, 3, 'right_hand_thumb'), 'middle': (3, 5, 'right_hand_middle'), 'index': (5, 7, 'right_hand_index')}
+        lims = np.array([self.m.jnt_range[self.m.joint(n).id] for n in self.arm.fingers])
+        self.report['release_open'] = {}
+        failed = []
+        for name, (j0, j1, prefix) in groups.items():
+            geoms = self._finger_geoms(prefix)
+            # largest scale along the open direction within the joint limits (less the margin)
+            step = np.asarray(opened[j0:j1], float) - np.asarray(fing_now[j0:j1], float)
+            f_max = np.inf
+            for k, j in enumerate(range(j0, j1)):
+                if abs(step[k]) < 1e-9:
+                    continue
+                lo_k, hi_k = lims[j]
+                lim = (hi_k - FINGER_LIMIT_MARGIN_RAD) if step[k] > 0 else (lo_k + FINGER_LIMIT_MARGIN_RAD)
+                f_max = min(f_max, (lim - fing_now[j]) / step[k])
+            f_max = float(max(0., min(f_max, FINGER_OPEN_MAX_SCALE)))
+            def posture(f):
+                q = np.asarray(q_end, float).copy()
+                q[b + j0:b + j1] = fing_now[j0:j1] + f * step
+                return q
+            def clear(f):
+                q = posture(f)
+                d.qpos[:] = q
+                mj.mj_kinematics(self.m, d)
+                part = self._pieces_dist(d, geoms, PART_QUERY_M, (o, R))[0]
+                rack = min(mj.mj_geomDistance(self.m, d, g, r, .2, np.zeros(6)) for g in geoms for r in self.rack_geoms)
+                return float(part), float(rack)
+            def self_free(f):
+                d.qpos[:] = posture(f)
+                mj.mj_forward(self.m, d)
+                for c in d.contact:
+                    if c.dist > 0:
+                        continue
+                    bodies = {self.m.geom_bodyid[c.geom1], self.m.geom_bodyid[c.geom2]}
+                    names = {self.m.body(x).name for x in bodies}
+                    if self.piece_set and (c.geom1 in self.piece_set or c.geom2 in self.piece_set):
+                        continue
+                    if all(n.startswith('right_') or n == 'right_wrist_yaw_link' for n in names) and len(names) > 1:
+                        return False
+                return True
+            grid = np.linspace(0., f_max, int(round(f_max / .01)) + 1) if f_max > 0 else np.array([0.])
+            f_pass, max_part, samples = None, -np.inf, []
+            for f in grid:
+                part, rack = clear(f)
+                max_part = max(max_part, part)
+                ok = part >= RELEASE_PART_MM * 1e-3 and rack >= RELEASE_RACK_MM * 1e-3
+                if ok and self_free(f):
+                    f_pass = float(f)
+                    break
+            rec = dict(f_pass=f_pass, f_max_joint_limit=round(f_max, 4), part_max_mm=round(1e3 * max_part, 3))
+            if f_pass is not None:
+                part, rack = clear(f_pass)
+                rec.update(part_mm=round(1e3 * part, 3), rack_mm=round(1e3 * rack, 3),
+                           joints=np.round(posture(f_pass)[b + j0:b + j1], 4).tolist())
+                out[j0:j1] = fing_now[j0:j1] + f_pass * step
+            self.report['release_open'][name] = rec
+            if f_pass is None:
+                failed.append('%s (max part %.2f mm)' % (name, 1e3 * max_part))
+        if failed:
+            raise Unreachable('release: %s cannot break part contact with %.0f mm rack clearance within the joint limits'
+                              % (', '.join(failed), RELEASE_RACK_MM))
+        return out
 
     def _part_weight_torque(self, q):
         """Arm motor torque of the part's weight at posture q (planned, CAD mass and CoM; no sensor)."""
@@ -1260,6 +1452,8 @@ class InsertPlanner:
         at the release posture (part at its stop pose), as plan() measures it. Best alignment first, then the larger nudge.
         Falls back to NUDGE_DIRS order when no pair is in range. The configured nudge comes first, the no-nudge option last.
         Returns (options, normal) with normal the rounded separating normal or None."""
+        if st.get('opened_rel') is not None:
+            return [(0., None)], None          # supported release: the retract is the lift search, no nudge options
         opts = [(m, np.asarray(d, float)) for d in NUDGE_DIRS for m in NUDGE_MAGS_M]
         normal = None
         rel = st.get('rel') or []
