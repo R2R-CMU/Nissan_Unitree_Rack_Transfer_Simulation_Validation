@@ -106,6 +106,18 @@ def tactile_reading(raw,rng,bias):
     value=np.clip(value,0.,TACTILE_MAX_N)
     return np.round(value/TACTILE_QUANT_N)*TACTILE_QUANT_N, bias
 
+def place_begin_truth(d,m,k,policy_record):
+    """Evaluation only (never sent to the policy): the pelvis pose in the destination rack body frame at the tick of the
+    policy's place-begin record. Returns the policy's record next to the truth, for the comparison."""
+    rack=m.body(m.geom_bodyid[m.geom('target_row1_shelf').id]).id
+    Tr=np.eye(4);Tr[:3,:3]=d.xmat[rack].reshape(3,3);Tr[:3,3]=d.xpos[rack]
+    Tp=np.eye(4);Tp[:3,:3]=Rotation.from_quat([d.qpos[4],d.qpos[5],d.qpos[6],d.qpos[3]]).as_matrix();Tp[:3,3]=d.qpos[0:3]
+    R=np.linalg.inv(Tr)@Tp
+    return dict(k=int(k),t=round(float(d.time),4),policy=policy_record,
+                truth_in_rack=dict(x=round(float(R[0,3]),4),y=round(float(R[1,3]),4),z=round(float(R[2,3]),4),
+                                   yaw_rad=round(float(np.arctan2(R[1,0],R[0,0])),5)),
+                frame='body of geom target_row1_shelf (destination rack)')
+
 def hold_error(est,truth):
     """Evaluator-only comparison of a wrist-to-part estimate with the simulator truth at the same frame."""
     if not est['ok'] or est.get('T_wrist_part') is None:return None
@@ -266,7 +278,8 @@ def simulate(folder,config,live=False):
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(vroot,design.name,all_racks=bool(transfer))
     proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if (wrist or vis_log) else None,wrist,(os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None) if vis_log else selection,transfer,dict(calibration=calibration) if dock_wrist else None))
-    proc.start();b.close()
+    os.environ['TRIM_PLACE_BEGIN_LOG']=str(folder/'place_begin_policy.json')   # policy-side place-begin record (carry.py); default on
+    proc.start();b.close();os.environ.pop('TRIM_PLACE_BEGIN_LOG',None)
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
     # Evaluation only (TRIM_TICK_LOG=1, default off): base pose and velocity at 50 Hz (every 20 ticks), for the per-tick command study.
     tick_truth_on=os.environ.get('TRIM_TICK_LOG','0')=='1';tick_truth=[]
@@ -285,6 +298,8 @@ def simulate(folder,config,live=False):
     # Evaluation only (TRIM_TRUTH_PHASES=1, default off, transfer only): in-hand truth at carry start, navigation start
     # ('Carry walk' first tick), every 2 s of walk, and dock ready.
     truth_phases=os.environ.get('TRIM_TRUTH_PHASES','0')=='1' and bool(transfer);truth_rows=[];truth_seen=set()
+    # Evaluation only, default on (transfer runs): the destination-frame base truth at the policy's place-begin tick.
+    place_begin_on=bool(transfer);place_begin_rows=[]
     def truth_snap(label,k):
         w=d.xmat[hand].reshape(3,3)
         return dict(label=label,k=int(k),t=round(float(d.time),4),truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist())
@@ -388,6 +403,10 @@ def simulate(folder,config,live=False):
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
+                if place_begin_on and place_begin_rows==[] and (folder/'place_begin_policy.json').exists():
+                    # Evaluation only: the truth base pose in the destination rack frame, read on the tick the policy wrote its record.
+                    place_begin_rows.append(place_begin_truth(d,m,k,json.loads((folder/'place_begin_policy.json').read_text())))
+                    save(folder/'place_begin_truth.json',place_begin_rows)
                 if char_eval is not None and packet is not None:char_eval.packet(k,d,packet)
                 carrying=bool(transfer) and phase.startswith('Carry')
                 if truth_phases and phase=='Carry posture' and 'carry_start' not in truth_seen:

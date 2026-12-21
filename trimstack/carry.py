@@ -926,6 +926,20 @@ class Carry:
                                      heading_dock=float(heading), reestimate=bool(pbg.REESTIMATE)), fh)
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
                                            self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
+            _pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG', '')
+            if _pb_log:
+                # Policy-side place-begin record (the planner's inputs as the policy holds them; no evaluator-side values). The engine
+                # reads this file on the same tick (engine.py, the logging side) and never sends it back to the policy.
+                _src = ('reestimate_imu_yaw_fit' if (pbg.REESTIMATE and DEST_FIT_IMU_YAW) else
+                        'reestimate_fit' if pbg.REESTIMATE else 'dock_rack_heading')
+                try:
+                    with open(_pb_log, 'w') as _fh:
+                        json.dump(dict(t=round(float(obs.t), 4), dest_slot=dest_slot, reestimate=bool(pbg.REESTIMATE),
+                                       heading_source=_src, base_xyz=[float(base[0]), float(base[1]), float(base[2])],
+                                       base_wxyz=[float(v) for v in base[3:7]], yaw_rad=float(heading),
+                                       dest_range=float(dest.range), dest_y=float(dest.y)), _fh)
+                except OSError:
+                    pass          # logging only: a failed write changes no command
         except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold
             return reject('placement setup: %s: %s' % (type(exc).__name__, str(exc)[:200]))
         a = self.pick.arm
