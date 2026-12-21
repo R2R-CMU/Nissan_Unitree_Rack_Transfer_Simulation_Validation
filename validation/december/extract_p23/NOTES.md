@@ -1921,3 +1921,18 @@ Pre-registered 2026-12-21 13:15 EST, before any run of this study. Frozen code c
 - The 436–455 baseline (4/19) used the earlier configuration, without the re-centre and release-2 flags.
 
 **Stop conditions.** Stop and report, without changing the configuration, if any run's `config.json` `revision` field is not de6e19bb, a memory kill that is not an outcome, or a permission or safety block. No tuning on these seeds. Results go to §47a.
+
+### 47b. Amendments to §47, before any run of the study (development; gate pending; not held-out)
+
+Written 2026-12-21 13:17 EST, after the §47 commit (6bb5ee83) and before any run of this study. These add reporting and bookkeeping. No threshold, seed, configuration or primary rule changes.
+
+1. **Seed freshness.** Checked on 2026-12-21 13:17 EST: every `config.json` in every dev run store, for seeds 496–515 (regex on the `seed` key). Zero hits. Run-folder names containing those seeds: zero. NOTES: no earlier mention beyond the §45 handover.
+2. **Left-arm contact.** Every run reports `right_only_clean` and `left_contact_steps`. A run with any left-arm contact cannot count as clear-and-held, whatever its engine `clear_and_held` value. This is the task's right-arm-only rule. It is applied as a filter, not as a change to the CH definition, and it is reported as a count.
+3. **Lost parts, end state.** For all 20 runs, the truth end state is recorded as on rack, in hand, or dropped (evaluation only, not used by the policy). The stop-text count in §47 is reported next to it. A silent drop counts as lost.
+4. **Infrastructure rerun.** Allowed only for a kill with no outcome. The rerun uses the same seed with suffix `-r1` in the run ID. The killed folder stays in place. The rerun counts; both appear in the table.
+5. **Release 2.** Each run reports whether release 2 used the relaxed retract (as in §43), and the release-2 outcome from §47.
+6. **Harness check (outside the 20).** Before the 20 seeds, one run of seed 486 in the fresh store, with the same configuration and ID `shelf-s07-xchk-new-486`. It is not counted. It must reproduce the recorded 486 dock refusal (split 8.89), its `config.json` must show `regrasp_recentre refused`, `release2_relax true`, `regrasp_squeeze 0.04` and revision de6e19bb, and `library.json` and `stroke1_set.json` must match the recorded 486 folder byte for byte. It is disclosed in §47a. Any mismatch stops the study and is reported.
+7. **Inputs.** The fresh store gets a copy of the three part libraries (the engine reads them from the store's `libraries` folder, as the dev store does). No run folder is pre-created. `--shelf-regrasp` keeps pointing at the dev run store's stance file, as in 486–495.
+8. **Driver.** A new driver, not the earlier one. It tracks child PIDs in a PID file and checks them with `kill -0`. It allows at most 2 lanes. It takes two consecutive readings of at least 20 GB available before every launch. The environment is the same as §43: `TRIM_ROOT`, `TRIM_MODELS`, `MUJOCO_GL=egl`, `TRIM_REVISION=de6e19bb`, and the three unsets. Stdout and stderr go to a job-scratch folder outside the repo, not into the store.
+9. **Scoring.** Every row is read from the run's own `audit.json`, `config.json` and `shelf_stages.json`, not only from the log line. Every seed gets a row, including dock refusals and any run without an audit.
+10. **Sanitised output.** The results JSON has no paths and no store names. Run IDs appear in it only as seed and index numbers.
