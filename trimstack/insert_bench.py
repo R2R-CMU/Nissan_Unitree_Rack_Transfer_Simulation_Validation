@@ -116,12 +116,14 @@ def tilt_base(base, dz_m, pitch_deg, roll_deg):
     return np.array([b[0], b[1], b[2] + float(dz_m), w, x, y, z])
 
 
-def base_pose_offset(ey, yaw_deg, dz_mm=0., pitch_deg=0., roll_deg=0.):
+def base_pose_offset(ey, yaw_deg, dz_mm=0., pitch_deg=0., roll_deg=0., dr_m=0.):
     """Executed dock base with a docking error: ey (m, along bench y) and yaw (deg about z) from DOCK_BASE.
     dz_mm (height), pitch_deg and roll_deg (world-frame tilt, gravity-referenced): DEVELOPMENT planner-base tilt and height
     (zero by default, which reproduces the previous base exactly)."""
     b = np.array(DOCK_BASE, float)
     p = b[:3] + np.array([0., float(ey), float(dz_mm) * 1e-3])
+    if dr_m:
+        p[0] -= float(dr_m)      # range offset: the pelvis moves back by dr (range = -x of the base)
     from scipy.spatial.transform import Rotation as _R
     # same convention as the measured base (ZYX: yaw, pitch, roll) applied to the dock quaternion
     rot = _R.from_euler('ZYX', [float(yaw_deg), float(pitch_deg), float(roll_deg)], degrees=True) \
@@ -920,17 +922,37 @@ PLAN_HOLD = None      # DEVELOPMENT (--pre-raise-hold): 50-vector hold posture t
 START_HAND = 'dock'     # DEVELOPMENT: --dock-start-hand dock|hold: the right hand closure from the dock state or the hold
 
 
+def perturb_part(Tw, T_part, dt_mm=None, rot_deg=None):
+    """Part pose in the wrist frame after a world perturbation (rotation about the part origin, then translation in
+    the world frame). Used for the actual in-hand pose (DEVELOPMENT, --inhand-mm/--inhand-deg) and the estimate."""
+    if dt_mm is None and rot_deg is None:
+        return T_part
+    Rd = Rotation.from_rotvec(np.radians(np.zeros(3) if rot_deg is None else np.asarray(rot_deg, float))).as_matrix()
+    dt = (np.zeros(3) if dt_mm is None else np.asarray(dt_mm, float)) * 1e-3
+    Pw = Tw @ T_part
+    Pw2 = np.eye(4)
+    Pw2[:3, :3] = Rd @ Pw[:3, :3]
+    Pw2[:3, 3] = Pw[:3, 3] + dt
+    return np.linalg.inv(Tw) @ Pw2
+
+
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
                  z_c=1.1232, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
                  retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None,
                  finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None, plan_base=None,
-                 waist_search=False):
+                 waist_search=False, staged=False, inhand_dt_mm=None, inhand_rot_deg=None):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report).
     est_dt_mm / est_rot_deg: optional world (bench) perturbation of the estimated part pose (translation mm, rotvec deg),
     applied to the estimate only; execution stays on the recorded truth."""
+    if staged:
+        # the carry's placement planner: its insert height for part1 at D01, and the staged search (IK restart default off)
+        from . import transfer_place as _tplace
+        z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and candidate.startswith('part1')) else z_c
     planner = InsertPlanner(root, dest, DOCK_BASE if plan_base is None else plan_base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+    if staged:
+        planner.arm.ik_restart = _tplace.IK_RESTART
     plan_fn = planner.plan_waist_search if waist_search else planner.plan   # DEVELOPMENT: waist search (reach study)
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
     if PLAN_HOLD is not None:
@@ -943,10 +965,10 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         mj.mj_kinematics(_ms, _ds)
         _tw = np.eye(4); _tw[:3, :3] = _ds.xmat[_ms.body('right_wrist_yaw_link').id].reshape(3, 3)
         _tw[:3, 3] = _ds.xpos[_ms.body('right_wrist_yaw_link').id]
-        _tp = np.eye(4); _tp[:3, :3] = _ds.xmat[_ms.body(BENCH_PART).id].reshape(3, 3)
-        _tp[:3, 3] = _ds.xpos[_ms.body(BENCH_PART).id]
+        _tpart = np.eye(4); _tpart[:3, :3] = _ds.xmat[_ms.body(BENCH_PART).id].reshape(3, 3)
+        _tpart[:3, 3] = _ds.xpos[_ms.body(BENCH_PART).id]
         q_hold = np.array(START_STATE[:50], float)
-        T_truth = np.linalg.inv(_tw) @ _tp
+        T_truth = np.linalg.inv(_tw) @ _tpart
         Tw = _tw
     if START_JOINTS is not None and PLAN_HOLD is None:
         # DEVELOPMENT (--dock-start): the bench starts from the engine's dock-ready carry joints (waist, right arm, right hand);
@@ -960,6 +982,8 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
     if cand is None:
         raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
+    # the actual in-hand pose (execution) is perturbed first; the estimate is taken from it, then perturbed separately
+    T_truth = perturb_part(Tw, T_truth, inhand_dt_mm, inhand_rot_deg)
     T_est = T_truth.copy()
     T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
     if est_dt_mm is not None or est_rot_deg is not None:
@@ -972,6 +996,12 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         Pw2[:3, :3] = Rd @ Pw[:3, :3]
         Pw2[:3, 3] = Pw[:3, 3] + dt
         T_est = np.linalg.inv(Tw) @ Pw2
+    if staged:
+        if mode != 'insert':
+            raise ValueError('--staged needs --mode insert')
+        segs = planner.plan_staged_search(q_hold, T_est, cand, **_tplace.PLACE_SETTINGS)
+        rep, grid = dict(planner.report), []
+        return planner, segs, rep, grid, q_hold, T_truth, dest_slots(root)
     if dy is None:
         if mode == 'insert':
             segs = plan_fn(q_hold, T_est, cand, push=None, squeeze=squeeze, raise_order=raise_order,
@@ -1136,6 +1166,18 @@ def main(argv=None):
     ap.add_argument('--plan-base-pitch-deg', type=float, default=0., help='DEVELOPMENT: planner base pitch (deg, default 0)')
     ap.add_argument('--plan-base-roll-deg', type=float, default=0., help='DEVELOPMENT: planner base roll (deg, default 0)')
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
+    ap.add_argument('--staged', action='store_true',
+                    help='DEVELOPMENT: plan with the carry placement planner (staged search, PLACE_SETTINGS); needs --mode insert')
+    ap.add_argument('--offset-range-m', type=float, default=0.,
+                    help='DEVELOPMENT sweep: dock base range offset (m, +back); the plan is made from the offset base')
+    ap.add_argument('--offset-lat-m', type=float, default=0.,
+                    help='DEVELOPMENT sweep: dock base lateral offset (m, bench y); the plan is made from the offset base')
+    ap.add_argument('--offset-yaw-deg', type=float, default=0.,
+                    help='DEVELOPMENT sweep: dock base yaw offset (deg); the plan is made from the offset base')
+    ap.add_argument('--inhand-mm', nargs=3, type=float, default=None, metavar=('X', 'Y', 'Z'),
+                    help='DEVELOPMENT: ACTUAL in-hand pose translation error (mm, world): execution and estimate from it')
+    ap.add_argument('--inhand-deg', nargs=3, type=float, default=None, metavar=('X', 'Y', 'Z'),
+                    help='DEVELOPMENT: ACTUAL in-hand pose rotation error (rotvec, deg, about the part origin)')
     ap.add_argument('--stall-detector', action='store_true',
                     help='DEVELOPMENT, default off: proprioceptive insert stall detector; trip stops the insert and backs out')
     ap.add_argument('--stall-thresh-rad', type=float, default=STALL_LEG_RAD)
@@ -1260,8 +1302,16 @@ def main(argv=None):
     exec_base = None
     if a.exec_base_ey is not None or a.exec_base_yaw_deg is not None:
         exec_base = base_pose_offset(a.exec_base_ey or 0., a.exec_base_yaw_deg or 0.)
+    if a.offset_range_m or a.offset_lat_m or a.offset_yaw_deg:
+        # DEVELOPMENT (sweep): the executed base and the planner base are both the offset base (replan from it)
+        if exec_base is not None or a.exec_base_ey is not None or a.plan_base_ey is not None:
+            raise SystemExit('--offset-* replaces --exec-base-* and --plan-base-*; do not combine them')
+        off = base_pose_offset(a.offset_lat_m, a.offset_yaw_deg, dr_m=a.offset_range_m)
+        exec_base = off
     plan_base = None
-    if (a.plan_base_ey is not None or a.plan_base_yaw_deg is not None or a.plan_base_dz_mm or a.plan_base_pitch_deg
+    if a.offset_range_m or a.offset_lat_m or a.offset_yaw_deg:
+        plan_base = exec_base
+    elif (a.plan_base_ey is not None or a.plan_base_yaw_deg is not None or a.plan_base_dz_mm or a.plan_base_pitch_deg
             or a.plan_base_roll_deg):
         plan_base = base_pose_offset(a.plan_base_ey or 0., a.plan_base_yaw_deg or 0., a.plan_base_dz_mm or 0.,
                                      a.plan_base_pitch_deg or 0., a.plan_base_roll_deg or 0.)
@@ -1281,7 +1331,8 @@ def main(argv=None):
                                                                         finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                                                         release_order=a.release_order,
                                                                     est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
-                                                                    plan_base=plan_base)
+                                                                    plan_base=plan_base, staged=a.staged,
+                                                                    inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg)
         planned_stages = [r for r in (rep.get('stages') or []) if r.get('stage') in ('nudge', 'retract')]
         overlap = [r['hand_part_min_mm'] for r in planned_stages if r.get('hand_part_min_mm') is not None]
         racks = [r['hand_rack_min_mm'] for r in (rep.get('stages') or []) if r.get('hand_rack_min_mm') is not None]
@@ -1328,7 +1379,8 @@ def main(argv=None):
                                 hand_part_override_mm=a.hand_part_override_mm, hold_run=a.hold_run,
                                 finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                 release_order=a.release_order, est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
-                                plan_base=base, waist_search=a.waist_search)[1]
+                                plan_base=base, waist_search=a.waist_search, staged=a.staged,
+                                inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg)[1]
 
         def segs_for(bench, info):
             info['t_insert_start'] = float(bench.d.time)
