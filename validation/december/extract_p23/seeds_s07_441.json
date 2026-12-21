@@ -5,14 +5,65 @@
   "profile": "stick",
   "lanes": 2,
   "seeds": {
-    "441": {"end": "held; stroke-1 middle finger on S07 divider (close to withdraw)", "clear_and_held": false, "regrasp": true, "support_recentre": 0.5, "tip": false, "fixture_hits": ["source_divider_S07"]},
-    "442": {"end": "observability refused at the dock", "clear_and_held": false, "regrasp": false},
-    "443": {"end": "clear and held", "clear_and_held": true, "regrasp": true, "support_recentre": 0.5, "tip": false},
-    "444": {"end": "clear and held", "clear_and_held": true, "regrasp": true, "support_recentre": 0.5, "tip": false},
-    "445": {"end": "regrasp refused: wrist IK on all candidates and variants", "clear_and_held": false, "regrasp": false}
+    "441": {
+      "end": "held; stroke-1 middle finger on S07 divider (close to withdraw)",
+      "clear_and_held": false,
+      "regrasp": true,
+      "support_recentre": 0.5,
+      "tip": false,
+      "fixture_hits": [
+        "source_divider_S07"
+      ],
+      "longest_rack_free_ms": 1642
+    },
+    "442": {
+      "end": "observability refused at the dock",
+      "clear_and_held": false,
+      "regrasp": false
+    },
+    "443": {
+      "end": "clear and held",
+      "clear_and_held": true,
+      "regrasp": true,
+      "support_recentre": 0.5,
+      "tip": false,
+      "longest_rack_free_ms": 3363
+    },
+    "444": {
+      "end": "clear and held",
+      "clear_and_held": true,
+      "regrasp": true,
+      "support_recentre": 0.5,
+      "tip": false,
+      "longest_rack_free_ms": 4706
+    },
+    "445": {
+      "end": "regrasp refused: wrist IK on all candidates and variants",
+      "clear_and_held": false,
+      "regrasp": false,
+      "offline_recentre_0.5": {
+        "variant": "yaw -0.40",
+        "clearance_mm": 12.4,
+        "support_mm": 43.4
+      }
+    }
   },
-  "clear_and_held": {"k": 2, "n": 5, "wilson95": [0.118, 0.769]},
-  "tips": {"k": 0, "n": 3, "wilson95": [0.0, 0.562]},
+  "clear_and_held": {
+    "k": 2,
+    "n": 5,
+    "wilson95": [
+      0.118,
+      0.769
+    ]
+  },
+  "tips": {
+    "k": 0,
+    "n": 3,
+    "wilson95": [
+      0.0,
+      0.562
+    ]
+  },
   "pulled_long_axis_err_mm_abs_max": 4.4,
   "control_437_support_gate_off": "regrasp refused on robot-part clearance at the measured stance (9.3 mm < 10 mm); no tip possible"
 }

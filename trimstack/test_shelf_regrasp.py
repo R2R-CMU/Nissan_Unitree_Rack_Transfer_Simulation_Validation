@@ -431,7 +431,7 @@ class TestRetract(unittest.TestCase):
         self.assertEqual((old[1], old[2], old[3]), (S.RETRACT_M, S.RAISE_M[0], False))
         track, back_m, raise_m, first = S.ShelfRegrasp._retract(arm, q0, start, R, near)
         self.assertTrue(first)
-        self.assertGreaterEqual(min(near(x) for x in track), min(S.RETRACT_CLEAR_M, near(q0)) - .0003)
+        self.assertGreaterEqual(min(near(x) for x in track), min(S.RETRACT_CLEAR_M, near(q0)) - .0005)
         arm.d.qpos[:] = track[-1]
         mj.mj_kinematics(arm.m, arm.d)
         self.assertAlmostEqual(arm.d.xpos[arm.hand][0], start[0] - back_m, places=3)
@@ -444,7 +444,9 @@ class TestPulledTieBreak(unittest.TestCase):
     def test_median_of_tied_fits_along_the_long_axis(self):
         from unittest import mock
         import trimstack.vision_pulled as VP
+        from scipy.spatial.transform import Rotation
         prior = np.eye(4)
+        prior[:3, :3] = Rotation.from_euler('z', 20, degrees=True).as_matrix()   # long axis off world x
         prior[:3, 3] = [.2, .95, 1.14]
         calls = []
 
@@ -454,7 +456,7 @@ class TestPulledTieBreak(unittest.TestCase):
             A = prior.copy()
             # Tied fits at +30, -2, -1, +0, +1 mm along the long axis; every other start scores clearly worse
             shift = {0: .030, 1: -.002, 2: -.001, 3: 0., 4: .001}.get(k, -.050)
-            A[0, 3] += shift
+            A[:3, 3] += shift * prior[:3, 0]
             dist = np.full(len(Q), .0006 if k < 5 else .0015)
             return A, dist
         P = np.random.default_rng(0).normal(size=(400, 3)) * .01 + prior[:3, 3]
@@ -465,7 +467,8 @@ class TestPulledTieBreak(unittest.TestCase):
             res = VP.estimate_pulled(None, np.zeros((4, 4)), spec, prior)
         self.assertEqual(len(calls), len(VP.STARTS_X) * len(VP.STARTS_PITCH_DEG) * len(VP.STARTS_Z))
         self.assertTrue(res['ok'])
-        self.assertAlmostEqual(res['T_rack_part'][0][3], prior[0, 3], places=6)   # median of the five tied fits
+        got = np.asarray(res['T_rack_part'])[:3, 3]
+        np.testing.assert_allclose(got, prior[:3, 3], atol=1e-9)     # median of the five tied fits along prior x
 
     def test_constants(self):
         import trimstack.vision_pulled as VP

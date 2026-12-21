@@ -6,19 +6,20 @@
   "lanes": 1,
   "seeds": {
     "436": {
-      "end": "opposed finger load lost (hold after turn)",
+      "end": "part left the hand in the turn trim downward (45.7 s); thumb-slack stop 46.42 s",
       "clear_and_held": false,
       "regrasp": true,
       "support_recentre": null,
       "tip": false,
-      "held_free_ms": 5919,
       "fixture_hits": [
         "source_row2_shelf"
       ],
       "planned_support_mm": {
         "yaw -0.30": 36.1,
         "yaw -0.40": 33.9
-      }
+      },
+      "held_since_close_ms": 5919,
+      "longest_rack_free_ms": 0
     },
     "437": {
       "end": "clear and held",
@@ -26,12 +27,13 @@
       "regrasp": true,
       "support_recentre": 0.5,
       "tip": false,
-      "held_free_ms": 13517,
       "fixture_hits": [],
       "planned_after_recentre": {
         "clearance_mm": 15.3,
         "support_mm": 45.8
-      }
+      },
+      "held_since_close_ms": 13517,
+      "longest_rack_free_ms": 6357
     },
     "438": {
       "end": "held; part against row-1 shelf from release-2 retract to withdraw start",
@@ -39,14 +41,15 @@
       "regrasp": true,
       "support_recentre": 0.5,
       "tip": false,
-      "held_free_ms": 13602,
       "fixture_hits": [
         "source_row1_shelf"
       ],
       "planned_after_recentre": {
         "clearance_mm": 15.0,
         "support_mm": 48.1
-      }
+      },
+      "held_since_close_ms": 13602,
+      "longest_rack_free_ms": 4733
     },
     "439": {
       "end": "no feasible grasp at this dock",

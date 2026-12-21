@@ -719,9 +719,9 @@ All five ran on one committed state with the diagnosis switch unset. Each was on
 
 | Seed | Where it ended | Detail |
 |---|---|---|
-| 436 | grip lost in the hold after the turn | The regrasp (yaw −0.30) passed the support gate with no re-centre. The withdraw completed (901 mm pull) and the robot stayed upright. The part was held 5.9 s clear of the rack, then the "opposed finger load lost" stop fired; the part had slipped about 22 mm in the hand. Offline at the measured stance, the plan's support margin is 36.1 mm (yaw −0.30), just above the gate; yaw −0.40 has 33.9 mm. The row-2 fixture hit is not visible in the 25 fps replay, so it was probably brief; source not located. |
-| 437 | **clear and held** | The regrasp refused on support (32.5 mm, yaw −0.30) and on wrist IK (default). Support re-centre at fraction 0.5 (predicted 15.3 mm clearance and, offline, 45.8 mm support), then a new image and a yaw −0.40 plan. Held 13.5 s, no fixture hit. |
-| 438 | held, but fixture hit | Support re-centre at fraction 0.5 (offline 15.0 mm clearance, 48.1 mm support), then the regrasp withdraw. Robot upright, held 13.6 s. The fixture hit is the part against the slot's upper board (row-1 shelf, up to 0.9 mm). It starts in the release-2 retract (32.3 s) and lasts through the re-centre, regrasp approach, close and lift, into the start of the withdraw (46.2 s). |
+| 436 | grip lost in the turn (corrected in §24) | The regrasp (yaw −0.30) passed the support gate with no re-centre. The withdraw completed (901 mm pull) and the robot stayed upright. The part left the hand at 45.7 s, during the turn trim downward. It was not lost in the hold (corrected in §24), and the 5.9 s is time since the close, not rack-free time. The "opposed finger load lost" stop then fired. Offline at the measured stance, the plan's support margin is 36.1 mm (yaw −0.30), just above the gate; yaw −0.40 has 33.9 mm. The row-2 fixture hit is not visible in the 25 fps replay, so it was probably brief; source not located. |
+| 437 | **clear and held** | The regrasp refused on support (32.5 mm, yaw −0.30) and on wrist IK (default). Support re-centre at fraction 0.5 (predicted 15.3 mm clearance and, offline, 45.8 mm support), then a new image and a yaw −0.40 plan. Longest rack-free hold 6.4 s, no fixture hit. |
+| 438 | held, but fixture hit | Support re-centre at fraction 0.5 (offline 15.0 mm clearance, 48.1 mm support), then the regrasp withdraw. Robot upright, longest rack-free hold 4.7 s. The fixture hit is the part against the slot's upper board (row-1 shelf, up to 0.9 mm). It starts in the release-2 retract (32.3 s) and lasts through the re-centre, regrasp approach, close and lift, into the start of the withdraw (46.2 s). |
 | 439 | refused at the dock | stroke-1 planner, 14 candidates. 8 collide with the divider or upper board (hand or wrist); 2 fail wrist IK; 2 fail the hand–rack clearance (0.3–0.4 mm at a 4 mm lift); the rest are other reasons. |
 | 440 | stroke 1: no opposed finger load | In the guarded approach the hand touched the S07 divider and the upper board |
 
@@ -767,7 +767,11 @@ No left-arm contact and no solver warnings.
 | new | 6.1 mm | 0 (428 3.1, 433 −2.6, 437 −4.4) |
 
 - *Held runs:* 426, 420c, 420n, 437 and 438 are unchanged or better. 421 observe-3 moves from 1.9 to 2.7 mm, which comes from the wider crop.
-- *Harness mismatch:* 422 observe-2 rebuilds a prior about 49 mm off in both versions. Its logged estimate was 1.0 mm, so this is a mismatch in the offline harness, not the estimator.
+- *Harness mismatches:* the offline rebuild does not reproduce every logged estimate.
+  - 422 observe-2: about 49 mm in both versions, against 1.0 mm logged.
+  - 435 observe-3: −3.2 against +4.7 mm.
+  - 437 observe-3: −9.9 against −7.9 mm, so of the three frames listed above 8 mm, the real run's 437 was 7.9.
+- *In-run check on 441–445 (§25), the stronger evidence:* all 11 estimates are within ±4.4 mm along the long axis.
 - *Cost:* 45 ICP starts instead of 15, about 3× the compute.
 - *The long axis is still not observed (reviewer).* The tie-break picks the position the tied starts agree on. On these frames that lands 8–11 mm behind the prior along the axis (426, 433, 437, 420n), not on the prior itself. A real slide of the part during release would still go undetected unless a lip or end feature breaks the tie.
 - *Active-perception alternative:* a second image with the waist yawed so the front end face is in view.
@@ -777,21 +781,38 @@ No left-arm contact and no solver warnings.
 - *439 is a candidate-set gap.* All 14 library candidates are refused on the truth pose too. 8 collide with the divider or upper board, 2 fail wrist IK, and 3 miss the 5 mm hand–rack clearance (best 3.4 mm at a 1 mm lift). The part sits 3 mm shallower than usual, at yaw +0.43°.
 - *440 is a tight candidate plus estimate error.*
   - On the estimate, 4782-c80 plans with its fingers 1.1 mm from the divider in the guarded approach. On the truth pose every candidate is refused.
-  - A guarded-approach clearance check would not help. Every stroke-1 plan comes within 0.9–2.9 mm of a board in the guarded approach: 13/13 recorded, with the floor shelf always among them. Seeds that worked include 423 at 0.94 mm and 437/438 at 1.3–1.5 mm. Any threshold that refuses 440 refuses those too.
-- *Needed:* candidates with more room from the divider and the upper board, which is a library extension. No code change and no loosening.
+  - **Correction:** an earlier draft said no threshold could separate 440. That was wrong on these numbers.
+    - Every stroke-1 plan comes within 0.9–2.9 mm of a board in the guarded approach (13/13 recorded).
+    - 440 is at 1.12 mm, 437 and 438 at 1.46 and 1.34 mm; only 423 (0.94 mm, which worked) is below it.
+    - A floor on the divider and upper board would have to sit between 1.12 and 1.34 mm. That is too fine to pick from this sample, given 2–3 mm of base and estimate error.
+  - *Each candidate planned alone on the estimate,* measuring guarded-approach and close distance to the divider and upper board only:
+    - 440: 4782-c80 1.12 mm, 2033-c42 1.72 mm, 5107-c80 3.3 mm.
+    - 441: 5107-c80 2.28 mm is the only offline plan. 4782-c80 is refused here (divider collision) although it planned in the run; the cause is not established.
+    - 437: 4782-c80 is the only plan (1.46 mm).
+  - *Two possible rules:*
+    - Ranking the feasible stroke-1 plans by that clearance would have moved 440 and 441 to 5107-c80 and left 437 unchanged.
+    - A 2 mm floor would also refuse 437, which succeeded.
+- **Item 2 is open; no code change.**
+  - Proposed: rank feasible stroke-1 plans by divider and upper-board clearance (geometric, no candidate IDs).
+  - 439 still needs candidates with more room from the divider and upper board, which is a library extension.
+  - No loosening.
 
 **3. Release-2 retract (438).**
 - *Every run leaves the part touching the upper board.* After release 2 the part's centre of mass is outside the lip, so it tips to 6.1° and rests on the upper board: −0.01 mm in 436, 437 and 438 alike.
 - *A part–rack check would refuse every release 2,* so it cannot separate 438.
 - *What is different in 438:* during the raise-first retract the thumb lifted the part 2.5 mm and let it drop, with up to 0.9 mm penetration, which the audit counted.
 - *Offline:* rebuilt from the encoders and the stroke-2 grasp hypothesis, the raise brings the thumb to −0.4 to −0.5 mm from the part (437 and 438) and to 0.5 mm from 5.9 mm (436). Backing 2 cm first keeps it at its open distance.
-- *Change (release 2 only):* a retract on which the open hand comes closer to the part (prior pose) than min(2 mm, its open distance) − 0.5 mm is skipped. The check runs on every second waypoint and stops at the first one below the floor; it adds about 8 s of wall time offline. A retract that fails the rack/self-collision check now falls through to the next one instead of stopping the release. Back-first retracts follow the raise-first ones. On the recorded 421, 426, 432 and 436–438 releases this selects back-first every time, holding the start distance (1.4–5.9 mm).
+- *Change:* for release 2 only, a retract on which the open hand comes closer to the part (prior pose) than min(2 mm, its open distance) − 0.5 mm is skipped. The check runs on every second waypoint back from the last (6–16 mm apart) and stops at the first one below the floor; it adds about 8 s of wall time offline. For both releases, a retract that fails the rack/self-collision check now falls through to the next one instead of stopping the release. Earlier 'release blocked' stops are therefore not comparable. Back-first retracts follow the raise-first ones. On the recorded 421, 426, 432 and 436–438 releases this selects back-first every time, holding the start distance (1.4–5.9 mm).
 
 **4. 436 grip loss (diagnosis only).**
 - *Candidate:* 114009-c42 with the yaw −0.30 variant.
 - *The loss:* during the withdraw the index and middle fingers unload (index proximal torque 0.53 → about 0.02 Nm by 43.3 s), and the thumb carries the part alone. The part slipped about 1.5 mm in the hand at 45.6 s and left the hand at 45.7 s, in the turn trim downward. The thumb-slack monitor then stopped the run at 46.42 s.
 - *437 survived the same pattern* (fingers unloaded in the withdraw, thumb alone, yaw −0.40). In the hold the fingers reloaded to about 0.11 Nm.
 - *Cause:* finger unloading in the withdraw plus the turn's load on a thumb-only grip. No code change.
+- *Correction to §23 and seeds_s07_436.json:*
+  - The part was lost in the turn, not in the hold.
+  - The audit's `held_without_rack_ms` counts from the close (46.42 − 5.92 = 40.50 s, the close start). It is not rack-free time.
+  - Longest rack-free holds: 0 s for 436, 6.4 s for 437, 4.7 s for 438.
 
 ## 25. Fresh dev seeds 441–445 at S07, code 3e90d156 (development; gate pending)
 
@@ -807,13 +828,19 @@ All five ran on one committed state with the diagnosis switch unset. Up to two l
 
 | Seed | Where it ended | Detail |
 |---|---|---|
-| 441 | held, but fixture hit | Regrasp held 13.7 s. The fixture hit is stroke 1 (4782-c80): the middle finger rested on the S07 divider from the close through the withdraw, at about 0 mm. This is the §24 tight-candidate pattern. |
+| 441 | held, but fixture hit | Regrasp held; longest rack-free hold 1.6 s. The fixture hit is stroke 1 (4782-c80): the middle finger rested on the S07 divider from the close through the withdraw, at about 0 mm. This is the §24 tight-candidate pattern. |
 | 442 | refused at the dock | head-image observability (half-surface fits disagree) |
 | 443 | **clear and held** | support re-centre 0.5, yaw −0.40 |
 | 444 | **clear and held** | support re-centre 0.5, yaw −0.40 |
-| 445 | regrasp refused | Every regrasp candidate in the default and both body-clear variants failed wrist IK. No support rejection, so no re-centre. |
+| 445 | regrasp refused | Every regrasp candidate in the default and both body-clear variants failed wrist IK. With no support rejection there was no re-centre. Offline, a 0.5 re-centre would have planned (yaw −0.40, 12.4 mm clearance, 43.4 mm support), so firing only on support refusals is a gap in the trigger. Proposed: trigger on any regrasp refusal. |
 
 No left-arm contact and no solver warnings.
+
+Rack-free holds: 441 1.6 s, 443 3.4 s, 444 4.7 s.
+
+**Gate-off control candidates.** With the gate off, at the measured stance, 441 and 443 have no regrasp plan either (robot–part 6.8 mm and 1.9 mm), and neither did 437 or 438. No seed so far gives a gate-off plan that could tip, so the direct confirmation is still missing.
+
+A follow-up commit after the second review reorders the retract checks: collision first, then hand–part distance, every second waypoint back from the last. The accepted retract is the same; only redundant distance calls are skipped.
 
 S07 is at 2/5 on fresh dev seeds, below 3/5, so S01 is not built. Over 436–445 the regrasp path is clear and held in 3 of the 6 runs that reached it, with no tip. The remaining failures come from:
 - the stroke-1 candidate set: 439, 440 and 441's divider contact;

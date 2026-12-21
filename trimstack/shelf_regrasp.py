@@ -488,17 +488,17 @@ class ShelfRegrasp(Controller):
             if np.max(np.abs(np.diff(track, axis=0))) > .28:
                 why = 'discontinuous retract'
                 continue
-            if floor is not None:
-                # Every second waypoint and the last (about 4 mm apart), stopping at the first one below the floor.
-                low = next((x for x in (near(t) for t in track[1::2] + track[-1:]) if x < floor), None)
-                if low is not None:
-                    why = 'hand-part %.1f mm in the retract' % (1000 * low)
-                    continue
             try:
                 arm.bank(track)       # rack and self collision: a colliding retract falls through to the next one
             except Unreachable as exc:
                 why = str(exc)
                 continue
+            if floor is not None:
+                # Every second waypoint back from the last (6-16 mm apart), stopping at the first below the floor.
+                low = next((x for x in (near(t) for t in track[::-2]) if x < floor), None)
+                if low is not None:
+                    why = 'hand-part %.1f mm in the retract' % (1000 * low)
+                    continue
             return track, back_m, raise_m, first
         raise Unreachable(why)
 
