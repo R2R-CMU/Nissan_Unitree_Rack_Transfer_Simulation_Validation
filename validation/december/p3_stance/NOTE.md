@@ -220,3 +220,4 @@ Code: p3_stance_search.py (InsideIndex, signed_min_fast; _tail uses signed_min_f
 - All 179 stances are now done: 638 tails from the first 58 plus 1,251 from the remaining 121, 1,889 tails in all.
 - Tails by stage: approach 1,541; withdraw 274; clearance 66; ok 8.
 - **Planner-ok rows: 8 of 179** (all with the straight 2 cm variant, first grasp solution). Their stances and margins are in p3_family_2415_a3_summary.json. Every ok row sits at the registered thresholds: part to resting rack -2.98 to -3.00 mm (graze tolerance -3 mm); hand to part at least 4.9 mm; robot to part at least 11 mm. Stances: (0,0,-30), (0,0,0), (0,0,30), (0.05,0,30), (0.05,0.05,15), (0,0,15), (0.05,0,15), (0.05,0.05,30). No bench trial; planner only.
+- Correction to the line above: the smallest hand-to-part value on the ok rows is 4.86 mm (not 4.9 mm). All other figures stand.
