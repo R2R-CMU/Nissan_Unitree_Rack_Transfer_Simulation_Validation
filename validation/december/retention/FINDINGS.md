@@ -3822,3 +3822,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The per-run tick-log fix is in (69db8e5d).
 - **Part2 S07** post-refusal re-centre: fork runs in progress.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 17:14 — First loaded dock-ready (1 of 8 with the standoff correction; placement then refused); fused in-hand estimate within budget on the bench, but the replan was refused (development; diagnostic; gates pending)
+
+- **Carry docking, standing lateral correction** (dev/dock-ramp 39at, 08697cbb; reviewed; default off; seeds 9601, 9602, 9701, 9702, 9751–9754; read from each run's audit file).
+  - Dock-ready: 1/8 with the correction vs 0/8 without.
+  - The one success (9601) met the window during the walk, not at the standoff. It then stopped with "place not placed: in-hand estimate rejected (ambiguous consistent clusters)": two disjoint agreeing groups of in-hand registrations, inhand.py:515–547.
+  - The standoff brought the lateral error inside 0.03 m on 5/8. The pre-registered rule needed 6/8: NOT met.
+  - Two runs with the correction lost the rack after the approach walk drifted 0.1–0.2 m laterally.
+  - The approach-walk drift is now the dominant unaddressed source. The +90° turn translation varied from −0.02 to +0.14 m.
+  - A slower turn (0.25 rad/s) did not complete in the diagnostic, so it was untested, not refuted.
+- **Next for docking (running):** steer the heading during the approach walk, so forward speed produces the lateral correction. The existing steering law has only about 0.03 m of authority over the walk at ideal tracking; a new aim option gives about 0.07 m. 28 runs pre-registered; the first 4 did not dock (2 approach timeouts, 2 window not reached).
+- **Placement bench, fused re-estimate** (dev/integ-place 8e639d98, 86fbfb35; reviewed; seed 9312; read from the run file).
+  - The 3-frame time-separated estimate was accepted on all frames. Fused error 1.49 mm / 0.30°, against the 3.40 mm / 1.00° budget.
+  - The replan from that estimate was REFUSED by the planner ("retract reversed: no common opening keeps the reversed path clear"). The original plan therefore ran, and the part fell (orientation error 137.8°). The smooth transition was not exercised.
+  - On one frame the offline study's view was about 1.4 mm more favourable than the bench, so the offline accuracy numbers are optimistic.
+  - The fused path cannot serve the engine place stage as written, because it has no cluster-agreement check.
+- **Next for placement (in progress, pre-registered first):** diagnose and fix the replan refusal, and remove the truth in-hand pose from the bench raise/align plans behind a flag, with a leakage test. Then one bench run.
+- **Part2 S07:** no-regression fork runs on the successful seeds are in progress.
+- Placed parts: still 0. Full transfers: still 0.
