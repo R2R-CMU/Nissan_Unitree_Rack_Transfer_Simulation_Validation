@@ -461,14 +461,14 @@ S01 row-1 base handling was not started.
 
 | Seed | Where it ended | Cause |
 |---|---|---|
-| 421 | regrasp done, part out (rear −0.380 m, 6.5 s rack-free hold) | in stroke 1, index_0 grazed the shelf below the slot during the withdraw, so it counts as a fixture hit; exit check unconfirmed; closure 5.3° |
-| 422 | regrasp refused | default plan robot–part clearance 9.9 mm (limit 10 mm); both body-clear variants failed wrist IK. In stroke 1 the wrist yaw link touched the shelf below during lift and withdraw. |
-| 423 | stroke 2 refused | the one candidate the planner accepted failed the new hand check: 3.9 mm at the pre-grasp pose itself, 4.8 mm at the start of align. The 8 entry directions do not move either end (best 4.8 mm). Robot clearance was 49 mm, so before 8292af4f this plan would have run. |
-| 424 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.10 m of the 0.20 m step back with 12.8° yaw. Three moves did not close the range. Re-centring then asked for 0.064 m of pelvis shift over planted feet. |
+| 421 | regrasp done, part out (rear −0.380 m, 6.5 s rack-free hold) | in stroke 1, index_0 touched the shelf board above the slot (the slot's ceiling) during the withdraw, so it counts as a fixture hit; exit check unconfirmed; closure 5.3° |
+| 422 | regrasp refused | default plan robot–part clearance 9.9 mm (limit 10 mm); both body-clear variants failed wrist IK. In stroke 1 the wrist yaw link touched the shelf board above the slot during lift and withdraw. |
+| 423 | stroke 2 refused | the one candidate the planner accepted failed the new hand check: 3.9 mm at the pre-grasp pose itself, 4.8 mm at the start of align. With an entry the pre-grasp end is exempt, but the align start (the posture the arm is already in) stays at 4.8 mm, so no candidate or entry from this stance can pass. Robot clearance was 49 mm, so before 8292af4f this plan would have run. |
+| 424 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.10 m of the 0.20 m step back with 12.8° yaw. Three moves did not close the range. Re-centring then asked for 0.064 m of pelvis shift over planted feet. Shifts of about 0.048 m passed in 421–423. This cause is inferred from those numbers, not traced. |
 | 425 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.09 m of the step back with 8.3° yaw (first move timed out settling). Re-centring asked for 0.09 m. |
 
 No run had left-arm contact or solver warnings. Read together:
-- Three separate gaps: stroke-1 shelf contact (421, 422), planner margins (422, 423) and the step back (424, 425).
+- Three separate gaps: stroke-1 hand contact with the slot's ceiling board (421, 422), planner margins (422, 423) and the step back (424, 425).
 - None of them is in the regrasp grip or withdraw. Both runs that reached the withdraw (420c, 421) kept the part.
 - 423 is a cost of the hand check. Its 5 mm limit applies to the pre-grasp pose and the align start, not only to the transit between them. Whether to exempt those two ends (the pre-grasp pose already has its own 2 mm graze check) is open. It was not changed after seeing this seed.
 

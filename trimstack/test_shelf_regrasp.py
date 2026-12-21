@@ -216,8 +216,10 @@ class TestRowOneBase(unittest.TestCase):
         self.assertIsNotNone(on.candidate)
         self.assertTrue(np.allclose(on.arm.ctx['start'][:19], q[:19]))
         off = Pick(ROOT, 'S01', T, opts, start=q, insert_pull_m=.30, keep_left_arm=True)
-        if off.candidate is not None:                 # default: the plan is made from the dock base and legs
-            self.assertTrue(np.allclose(off.arm.ctx['start'][:19], dock_qpos(ROOT, 'S01')[:19]))
+        # Default: the plan is made from the dock base and legs, 0.20 m from the robot; every candidate then fails
+        # the wrist IK for this pull (the symptom keep_base removes).
+        self.assertIsNone(off.candidate)
+        self.assertTrue(off.rejected and all('wrist IK' in r['reason'] for r in off.rejected))
 
     def test_regrasp_planner_calls_keep_base_and_engine_refuses_row_one(self):
         src = inspect.getsource(S.ShelfRegrasp._plan_clear)

@@ -49,7 +49,7 @@
    "fixture_hits": [
     "source_row1_shelf"
    ],
-   "fixture_contact": "stroke 1 withdraw, index_0",
+   "fixture_contact": "stroke 1 withdraw, index_0 on the board above the slot",
    "step_back_realised_m": 0.113,
    "step_back_yaw_deg": 4.8,
    "plan_stroke2": "part2-83-99741-c80 default 36.3 mm",
@@ -65,7 +65,7 @@
    "fixture_hits": [
     "source_row1_shelf"
    ],
-   "fixture_contact": "stroke 1 lift/withdraw, wrist yaw link",
+   "fixture_contact": "stroke 1 lift/withdraw, wrist yaw link on the board above the slot",
    "step_back_realised_m": 0.17,
    "step_back_yaw_deg": 3.0,
    "regrasp_rejects": "default robot-part 9.9 mm (limit 10); body-clear variants wrist IK"
@@ -79,7 +79,7 @@
    "fixture_hits": [],
    "step_back_realised_m": 0.136,
    "step_back_yaw_deg": 7.9,
-   "stroke2_rejects": "10 wrist IK, 3 discontinuous withdraw, 1 hand-part 3.9 mm at pre-grasp (entry best 4.8 mm; robot 49 mm)"
+   "stroke2_rejects": "10 wrist IK, 3 discontinuous withdraw, 1 hand-part 3.9 mm at pre-grasp and 4.8 mm at align start (start posture; entries cannot pass it; robot 49 mm)"
   },
   {
    "seed": 424,
