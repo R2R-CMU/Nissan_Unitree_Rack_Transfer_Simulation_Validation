@@ -13,6 +13,7 @@ The policy-side state machine runs inside the sensor-only policy process:
 Inputs are the same as the docked controller (encoders, rates, pelvis IMU, head RGB-D on request) plus the
 public near-CoM candidate bank. No plant pose, contact or evaluator data is read. Truth is evaluator-only.
 """
+import os
 from pathlib import Path
 
 import numpy as np
@@ -66,6 +67,11 @@ STANCE_RECENTRE = False         # True: the pelvis is re-centred over the feet b
 KEEP_STANCE_PITCH = ('stroke 2',)   # plans that keep the stance waist pitch (no return to the dock pitch); the
                                     # regrasp keeps the dock pitch: the stance pitch lost 2 of 3 regrasp plans offline
                                     # (NOTES 19)
+# Dev-only diagnosis switch (env TRIM_SHELF_DIAG, default unset = off), applied from the regrasp phase only:
+#   'noexit'   no waist sweep during the regrasp withdraw
+#   'recentre' capped pelvis re-centre (RECENTRE_MAX_M) after release 2, before the regrasp image
+#   'slow'     regrasp withdraw at half speed
+DIAG_CHOICES = ('noexit', 'recentre', 'slow')
 RECENTRE_MAX_M = 0.05        # stance re-centring cap (m); 0.048 m passed and 0.064-0.092 m tipped the pelvis (NOTES 16)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
@@ -341,6 +347,11 @@ class ShelfRegrasp(Controller):
             if not {'id', 'T_part_hand', 'open', 'close', 'validated'} <= set(c) or not ('quality' in c or 'sort_score' in c):
                 raise ValueError('regrasp bank candidate lacks public grasp keys')
         self.bank = dict(count=len(bank), part_id=lib['part_id'], candidates=list(bank))
+        self.diag = os.environ.get('TRIM_SHELF_DIAG') or None
+        if self.diag not in (None,) + DIAG_CHOICES:
+            raise ValueError('unknown TRIM_SHELF_DIAG')
+        if self.diag:
+            self.info['diag'] = self.diag
         self.state = 'stroke 1'
         self.script = None
         self.skill = None
@@ -630,10 +641,10 @@ class ShelfRegrasp(Controller):
         q = observe_qpos(self.root, self.slot)
         return q[:2] - self._feet_mid(q)
 
-    def _recentre(self, q):
+    def _recentre(self, q, force=False):
         """Pelvis xy move toward the dock offset over the mean ankle position, capped at RECENTRE_MAX_M (the stance
         is then planned from where the pelvis ends; a larger shift tips the pelvis over planted feet)."""
-        if not STANCE_RECENTRE:
+        if not (STANCE_RECENTRE or force):
             return np.zeros(2)
         shift = self._feet_mid(q) + self._dock_offset() - q[:2]
         n = float(np.linalg.norm(shift))
@@ -653,6 +664,26 @@ class ShelfRegrasp(Controller):
         soles = np.isin(arm.m.geom_bodyid, arm.feet) & (arm.m.geom_type == mj.mjtGeom.mjGEOM_SPHERE)
         q[2] -= np.min(arm.d.geom_xpos[soles, 2] - arm.m.geom_size[soles, 0])
         return q
+
+    def _begin_recentre(self, joints):
+        """Diagnosis 'recentre' only: capped pelvis re-centre over the planted feet from the current estimate, before
+        the regrasp image (same leg planner and timing as the stance transition)."""
+        from .approach_align import _plan
+        arm = self.hold.arm
+        q = self._q(joints)
+        goal = q.copy()
+        goal[:2] = q[:2] + self._recentre(q, force=True)
+        try:
+            path = _plan(arm, q, goal)
+            ramp = arm.bank(path)
+            self.script = self._executor(q, [('regrasp re-centre', STANCE_S, *ramp),
+                                             ('regrasp re-centre settle', STANCE_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
+        except Unreachable as exc:
+            self._stop('regrasp re-centre blocked: ' + str(exc))
+            return
+        self.nom = path[-1].copy()
+        self.state = 'recentre'
+        self._record(event='regrasp re-centre', shift_xy=(goal[:2] - q[:2]).round(4).tolist())
 
     # ---- stance re-entry ---------------------------------------------------
     def _begin_stance(self, joints):
@@ -710,6 +741,10 @@ class ShelfRegrasp(Controller):
         else:
             options = rank(self.bank, T, limit=max(8, len(self.bank['candidates'])))
             kw, nxt = dict(pull_m=FINAL_PULL_M, grip_monitor=GRIP_MONITOR), 'regrasp'
+            if self.diag == 'noexit':
+                kw['exit_sweep'] = False
+            elif self.diag == 'slow':
+                kw['withdraw_scale'] = 2.
         # The planner's collision model has no part body. Each planned path is also checked against the CAD at the
         # estimated pose (attached to the hand from the lift on); a candidate that passes the planner but not this
         # check is dropped and the planner runs again on the remaining ranked options.
@@ -904,9 +939,22 @@ class ShelfRegrasp(Controller):
                 self.state = 'step back'
                 self._begin_loco(obs.joints)
                 return cmd, phase, 0., self.fail, dict(self.info, want_depth=True)
+            if self.diag == 'recentre':
+                self._begin_recentre(obs.joints)
+                return cmd, phase, 0., self.fail, self.info
             self.state = 'observe 3'
             self._record(event='recapture request')
             return cmd, phase, 0., '', dict(self.info, recapture_request=True)
+        if self.state == 'recentre':
+            cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            if not self.script.done:
+                return cmd, 'regrasp re-centre', 0., '', None
+            if self.script.index < len(self.script.path):
+                self._stop('regrasp re-centre interrupted: ' + self.script.reason)
+                return cmd, 'regrasp re-centre', 0., self.fail, self.info
+            self.state = 'observe 3'
+            self._record(event='recapture request')
+            return cmd, 'regrasp re-centre', 0., '', dict(self.info, recapture_request=True)
         if self.state == 'step back':
             cmd = self._loco_step(obs)
             if self.state == 'step back':

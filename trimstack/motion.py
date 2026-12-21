@@ -645,7 +645,7 @@ class _Arm:
         Re-anchor uses the same code with the measured wrist pose after an early tactile stop."""
         path = []
         long_pull = pull_m > .30
-        duration = 2.70 if long_pull else .95
+        duration = (2.70 if long_pull else .95) * getattr(self, 'withdraw_scale', 1.)
         span = np.linspace(0.,1.,75 if long_pull else 12)
         if self.fine_pull and not long_pull:
             # Dev flag insert_pull only: at most 10 mm between IK waypoints and a mean hand speed of at most
@@ -665,7 +665,7 @@ class _Arm:
             track = []
             for ri, dp in enumerate(relative):
                 u = ri/(len(relative)-1)
-                if long_pull and name == 'withdraw':
+                if long_pull and name == 'withdraw' and getattr(self, 'exit_sweep', True):
                     # Sweep the shoulders back without moving the planted feet.
                     q[19:22] = start[19:22]*(1.-u) + u*self.exit_torso
                 pitch = self.pitch*(u if name == 'lift' else 1.)
@@ -795,7 +795,8 @@ class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
-                 grip_monitor=None, keep_base=False, hand_rack_clear_m=None, keep_torso_pitch=False):
+                 grip_monitor=None, keep_base=False, hand_rack_clear_m=None, keep_torso_pitch=False,
+                 exit_sweep=True, withdraw_scale=1.):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -804,6 +805,11 @@ class Pick:
         self.arm = arm = _Arm(root, index_clear)
         arm.body_clear = check_body_clear(body_clear)
         arm.entry_offset = None
+        # Dev flag shelf_regrasp diagnosis only (defaults: sweep on, scale 1): no waist sweep during a long withdraw,
+        # and a longer withdraw time.
+        if not 1. <= float(withdraw_scale) <= 3.:
+            raise ValueError('withdraw_scale out of range')
+        arm.exit_sweep, arm.withdraw_scale = bool(exit_sweep), float(withdraw_scale)
         if hand_rack_clear_m is not None and not 0. < float(hand_rack_clear_m) <= .02:
             raise ValueError('hand_rack_clear_m out of range')
         if grip_monitor not in (None, 'thumb_slack'):
