@@ -3509,3 +3509,23 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Two launch failures are kept: r1 failed because its folder was pre-created, and r2 because a grasp library was missing.
   - Label: development; gate pending; not held-out.
 - Placed parts: still 0.
+
+## 2026-12-21 09:12 — Correction: the per-grasp dock window rested on an ungated planner band; with the arm feedforward gate, the nominal hold is refused at insert; no library grasp yet passes set-down and release (development; gate pending)
+
+- **Correction to the 08:15 and 08:46 entries.** The base-offset bands quoted there (about −7..+8 cm for 37-8290; −1..+10 cm for 83-66784 at 9312's hold) were planned through the insert prefix only. They skipped the arm feedforward conversion, which applies the rack and self collision gate at insert postures. They also excluded the supported set-down that the executed place path includes.
+  - With the gate (new trimstack/band_check.py, dev/integ-place d546b8c7), 83-66784 c80 at the nominal hold and dock aim is refused at the insert stage: destination cheek vs right middle finger.
+  - The per-grasp dock window (window_band.json, 2c188f9b) is therefore invalid until re-measured. Its flag stays off by default, and no combined run will use it until a grasp passes the full gate.
+- **Combined run combined-r3-s9312** (development; not held-out): the carry failed at the destination with "dock window not reached after retries".
+  - The range was inside the band. The lateral offset stayed at about −4.6 cm against a ±3 cm window.
+  - The retry lateral commands (0.06–0.08 m/s) are below the SONIC lateral realisation threshold: the true base moved at most about 1 cm per 4 s retry. The visual estimate tracked truth in size and sign, so the limit is actuation, not estimation.
+  - An apparent 5.6 cm range discrepancy was a logging convention: the logged ex is relative to the band aim (−0.06), so there is no range error. Nothing was placed. The run is listed on the station.
+- **Set-down and release, 13 part1 grasps** (a9f8c4ee, nominal hold, dock aim): none passes both.
+  - Three set down, but the release opening is refused by finger joint limits under per-body margins. The closest miss is 2.80 / 0.17 mm.
+  - Ten are refused by rack collision at set-down or insert.
+  - This scan is being re-run through the gated band check. The release check itself is being audited: it is run against each grasp's pre-grasp opening, with margin attribution, since the margin may carry the known-wrong slot-calibration term. A planner-free hand-to-rack table for each grasp at the seated pose decides whether destination-aware grasp generation is needed.
+- **Support detector:** both the torque-drop and the feedforward-residual modes tripped at 0.335 s with the part 36 mm above its planned contact. This is a false detection, so the detector is not yet a valid support signal; whether the residual path ran is being verified. In the bench run the hand touched the rack (−0.04 mm) with a pinned base.
+- **Part2 S07, fresh seeds 476–485** with the pre-registered re-centre rule (dev/extract-p23 ac713247): clear-and-held 2/10 (Wilson 5.7–51.0%) vs the 4/19 baseline. There is no detectable difference at this n.
+  - The largest loss is the release-2 wrist IK (4/10), now being diagnosed.
+  - In the regrasp stage, 2/2 runs with a re-centre held and 0/2 without.
+  - The unconfirmed ends are grip contact chatter in the last 5–275 ms of a full 7 s hold (no fixture contact). The evaluation definition is unchanged.
+- Placed parts: still 0.
