@@ -50,8 +50,13 @@ def monitored_procs():
     return n
 
 
+def load1():
+    return float(open('/proc/loadavg').read().split()[0])
+
+
 def lane_ok():
-    return free_gb() >= 20 and monitored_procs() <= 3
+    # lead rule (infrastructure): 1-minute load under 28 before each new launch, and memory and process counts as above
+    return free_gb() >= 20 and monitored_procs() <= 3 and load1() < 28
 
 
 def wait_for_lane():
@@ -80,6 +85,8 @@ def main():
     ap.add_argument('--models', required=True)
     ap.add_argument('--lanes', type=int, default=2)
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--ids', nargs='*', help='explicit run ids such as trt-s9620 or ctl-s9610-r1 (rerun after an infrastructure kill); '
+                                             'default: all 40 first-pass runs')
     a = ap.parse_args()
     a.store, a.cal, a.root, a.models = Path(a.store), Path(a.cal), Path(a.root), Path(a.models)
     repo = Path(__file__).resolve().parents[2]
@@ -88,23 +95,30 @@ def main():
     if drift:
         sys.exit('refusing to start: trimstack/ differs from the frozen commit ' + FROZEN + ': ' + drift)
     assert a.lanes <= 2
-    jobs = [(arm, s) for s in SEEDS for arm in ('ctl', 'trt')]
+    if a.ids:
+        jobs = []
+        for rid in a.ids:
+            arm, seed = rid.split('-')[0], int(rid.split('-')[1][1:])
+            assert arm in ARMS and seed in SEEDS, rid
+            jobs.append((arm, seed, rid))
+    else:
+        jobs = [(arm, s, '%s-s%d' % (arm, s)) for s in SEEDS for arm in ('ctl', 'trt')]
     if a.dry_run:
-        for arm, s in jobs[:4]:
-            print(arm, s, json.dumps(env_for(arm, a, head), sort_keys=True)[:200])
+        for arm, s, rid in jobs[:4]:
+            print(rid, json.dumps(env_for(arm, a, head), sort_keys=True)[:120])
         print('jobs', len(jobs), 'head', head)
         return
     queue = list(jobs)
     qlock = threading.Lock()
-    status = {}
+    sf = a.store / 'driver_status.json'
+    status = json.loads(sf.read_text()) if sf.exists() else {}     # merge with earlier driver invocations (reruns)
 
     def lane():
         while True:
             with qlock:
                 if not queue:
                     return
-                arm, seed = queue.pop(0)
-            rid = '%s-s%d' % (arm, seed)
+                arm, seed, rid = queue.pop(0)
             env = env_for(arm, a, head)
             cmd = [sys.executable, '-B', '-m', 'trimstack.engine', '--slot', 'S15', '--seed', str(seed), '--stock',
                    '--solver', 'stick', '--transfer', 'D01', '--inhand-dock', '--inhand-calibration', str(a.cal), '--id', rid]
