@@ -671,15 +671,23 @@ class ShelfRegrasp(Controller):
         from .approach_align import _plan
         arm = self.hold.arm
         q = self._q(joints)
-        goal = q.copy()
-        goal[:2] = q[:2] + self._recentre(q, force=True)
-        try:
-            path = _plan(arm, q, goal)
-            ramp = arm.bank(path)
-            self.script = self._executor(q, [('regrasp re-centre', STANCE_S, *ramp),
-                                             ('regrasp re-centre settle', STANCE_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
-        except Unreachable as exc:
-            self._stop('regrasp re-centre blocked: ' + str(exc))
+        shift = self._recentre(q, force=True)
+        why = 'no plan'
+        for fraction in (1., .75, .5):          # as the stance transition
+            goal = q.copy()
+            goal[:2] = q[:2] + fraction * shift
+            try:
+                path = _plan(arm, q, goal)
+                ramp = arm.bank(path)
+                self.script = self._executor(q, [('regrasp re-centre', STANCE_S, *ramp),
+                                                 ('regrasp re-centre settle', STANCE_SETTLE_S, ramp[0][-1:],
+                                                  ramp[1][-1:])])
+            except Unreachable as exc:
+                why = str(exc)
+                continue
+            break
+        else:
+            self._stop('regrasp re-centre blocked: ' + why)
             return
         self.nom = path[-1].copy()
         self.state = 'recentre'
