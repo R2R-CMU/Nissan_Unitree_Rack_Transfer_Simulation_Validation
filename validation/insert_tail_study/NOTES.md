@@ -2626,6 +2626,20 @@ Labels: development; gate pending; no pass claimed.
 - Reading of band_check numbers: hand_rack_min_mm (-5.18 mm, right_wrist_yaw_link) is SLACK, not distance: raw minimum hand-rack distance is +1.89 mm (no penetration), margin 7.07 mm, slack = 1.89 - 7.07 = -5.18 mm. part-rack -2.64 mm is also slack.
 - Consequence: the swept release is not sign-feasible at the 9312 hold, so the bench insert, set-down and swept release run (step 2c) was not started; its gate requires all three to be sign-feasible.
 
+**Results: TRIM_DEST_LAT_HOLD_WINDOW evaluation, dev seeds 9301-9320 (development; gate pending; not held-out).** Forward correction: the batch is an in-hand transfer under the in-hand recipe, so it is not unloaded (see 4cfc70a0); the "unloaded" wording in 72614977 is withdrawn. Calibration: the file is byte-identical (md5 547c446c...) to the 9312 combined-run calibration.
+
+- Dock-ready (carry reached the destination dock-ready event): off 0 of 20, on 0 of 20. Wilson 95% CI for 0 of 20: 0.0 to 0.161 in each arm. Paired: 0 discordant pairs, so the exact sign test gives p = 1.0.
+- Outcome reasons. Off: dock window not reached after retries (14), lost rack while settling (3), rack lost (1), approach timeout (0). On: dock window not reached after retries (14), leg motion above settle tolerance (1), approach timeout (2), excess pelvis tilt (1), lost rack while settling (0).
+- Bit-identical until activation: the two arms match row for row in the destination log up to a first divergence at 47.2-57.7 s in 18 of 20 seeds; seeds 9305 and 9314 never diverge. The first divergence is the first brake-hold tick where the flag zeroes lateral inside the window.
+- Ramp: the ramp started in 16 off runs and in 1 on run (9312). In the on arm the ramp was deferred in 16 runs (the window was not met at ramp start), so the flag removes the ramp in most runs. This is the main effect, and it is a regression in this batch, not an improvement.
+- Time to dock: not defined (no run docked).
+- Place-begin and truth records at dock-ready: none written, since no run reached dock-ready and the carry failed before placement.
+- Heading error: NOT an independent measurement. The tick-log yaw is the policy yaw, which the reviewer of the lateral-hold change noted is taken from d.qpos plus bias (navigation _walk, pre-existing). Against the truth quaternion (columns 7:11) the difference is p50 0.00-0.01 deg and p95 0.05-0.07 deg, which reflects that bias term only. The independent heading estimate needs the policy yaw from sensors alone; this is open.
+
+Reading: the flag as written does not produce docks in this batch (0 of 20 both arms). Its ramp deferral dominates the on arm. The flag stays default off. Next step, not run: decide whether to start the ramp at window-met (the 2 second trigger the ramp gate already uses) instead of deferring it, and whether the yaw source must be sensor-only before any heading claim.
+
+**Correction to the results above (counts).** Recounted from the run outcomes. Off arm reasons: dock window not reached after retries 16, lost rack while settling 3, rack lost 1. On arm reasons: dock window not reached after retries 15, leg motion above settle tolerance 1, excess pelvis tilt 1, approach timeout 2, lost rack while settling 1. Ramp start: 19 of 20 off runs (not 16; seed 9305 had none); 1 of 20 on runs (seed 9312 only). Ramp deferred in 16 of 20 on runs, as stated.
+
 ## 39ac. Release from the measured hold fingers: per-link overlap at the 9312 truth hold (development; diagnostic; gate pending; no pass claimed)
 
 **Question.** The planner's closed posture is the library close command, which is not physical: in the real run the fingers stalled on the part. Measure the overlap with the run's own measured finger posture at its own truth hold.
