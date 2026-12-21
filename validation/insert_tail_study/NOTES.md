@@ -1516,3 +1516,15 @@ In-hand estimate tie-break, offline (no simulation). inhand_offline.py replays e
 - These tolerances were chosen by looking at the same 18 records, so the zero-wrong result is in-sample. No code has been changed. A held-out set is needed before any merge rule is adopted.
 
 Checkpoint/resume: scoped and dropped in favour of replay (the determinism result above makes replay the cheaper fork). The engine's simulate() runs the policy in a spawned child process (run_policy over a Pipe), so a full checkpoint would need both processes' state, with ONNX sessions and EGL handles rebuilt on resume.
+
+## Pre-registration: dock in-hand merge rule (written 2026-12-21T03:26Z, before any held-out evaluation)
+
+Rule (policy information only): take the registered clique set exactly as consistent_pose does today. If the best clique and the second clique (each of at least min_agree = 2 members) have means that agree within 8 mm and 4 deg, accept the mean of their union (subject to the same creep envelope). Otherwise keep the current outcome (reject as ambiguous, or the current accepted result).
+
+Wrong pick: an accepted pose more than 5 mm or more than 3 deg from the dock_ready truth (evaluation only).
+
+Held-out set: the dock in-hand records of the docking agent's fresh batch, seeds 9371 to 9400, run in the engine store. Read-only. Evaluate them offline with the same replay script (no simulation) once the batch finishes.
+
+Decision rule: a code change (default-off flag) is made only if the held-out set has 0 wrong picks with at least 8 accepted. Otherwise the counts are reported and no code changes.
+
+Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see the tie-break entry above). The held-out set is not used to choose it.
