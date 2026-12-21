@@ -2869,3 +2869,23 @@ Labels: development; gate pending; not held-out. No pass claimed. No code writte
 Labels: development; gate pending; no pass claimed.
 
 **39ad amendment 2, item 7 (clarification, written before the code change).** The whole-plan check "part-rack penetration along the plan" refuses any stage with part-rack clearance below zero. At the set-down and release stages the part rests on the row-1 shelf by design: the planned set-down presses the part onto the shelf (the set-down overtravel, 2.5 mm by default, 0.3 mm with the preload). 39w C already defines that part-shelf contact at the set-down end as INTENDED and excluded from the gate. The check is brought into line with 39w C: for the set-down and release stages only, the part-rack sign check accepts penetration down to the set-down press depth (the overtravel in use, plus 0.1 mm numerical tolerance). Every other stage keeps the zero threshold. Margins are unchanged. Stated before the code.
+
+## 39ad results 3: reversed retract and the set-down press, full plan at the 9312 hold (development; diagnostic; gate pending; no pass claimed)
+
+**Setup.** Measured closure (closed_from_hold, squeeze 0), set-down preload on (0.3 mm), swept release on, start-depth rule on, retract reversed on, dx +6 cm, truth in-hand transform, 83-66784 c80 at the 9312 hold. Planner only; no sim run.
+
+**Retract (amendment 2).** The set-down stage reversed, then the insert track reversed (144 samples). The smallest common finger fraction that passes is u = 0.60 of the release opening (u = 0 was tried first and is allowed by the rule; it fails here). The end pose (pre-insert pose) has full per-body margin slack +39.6 mm. The retract duration is the mirrored duration of the two stages (3.7 s).
+
+**Boundary.** The release stage now ends at the retract opening (rescaled), so there is no step at the release-to-retract boundary. The walk starts from the retract opening, not the full release opening. No 'open out' stage in the reversed case.
+
+**Whole-plan checks.** The set-down press (-0.28 mm part-rack at set-down and release) is accepted under amendment 2 item 7 (committed f1b15d07). Item 7 now applies only with TRIM_RETRACT_REVERSED on and a set-down stage present; flag-off plans are unchanged (review finding). The whole-plan hand-part check skips the reversed retract, because the helper checks the same samples with the same thresholds.
+
+**Result.** plan() returns 7 segments (raise trim, align at mouth, insert, set-down, release, retract, walk posture) with no failure. Stage clearances (mm): set-down part-rack -0.28 (press), release -0.28 (press), retract +0.01, walk posture +8.0; hand-rack minimum 1.4 at release.
+
+**Tests.** ReversedRetract (2 tests, about 50 s; run in the background): acceptance with the minimal opening, the boundary continuity, the constant retract opening, no 'open out'; refusal names the body, distance, limit, u and path fraction. Insert plan and fingers suite: 27 OK. Full trimstack suite with flags off: OK, 20 skipped (environment).
+
+**Open.** The bench run (insert, set-down, swept release from the 9312 hold) is not started. plan_variant still plans with the library closure and the nominal base; wiring to closed_from_hold, the measured closure and the settled base is needed. The 0.3 mm shelf-loading question is open.
+
+**Pre-existing test.** test_supported_release.test_tail_refusal_matches_staged_value fails on HEAD and earlier commits (39ad results 2).
+
+Labels: development; diagnostic; gate pending; no pass claimed.

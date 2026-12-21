@@ -354,3 +354,67 @@ class ReleaseStartDepthRefusals(unittest.TestCase):
                 pl._swept_ok([q_hold], pose_rel)
         finally:
             ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.START_DEPTH_TOL_M = prev
+
+
+class ReversedRetract(unittest.TestCase):
+    """NOTES 39ad amendment 2: supported-release retract as the placement path reversed (TRIM_RETRACT_REVERSED)."""
+
+    def _inputs(self):
+        from trimstack import insert_bench as ib, transfer_place as tp, band_check as bc
+        cand = bc._library_candidate('part1-83-66784-c80')
+        m = ib.model(ib.scene_for('S15', 'standard', True, ib.ROOT))
+        q_hold, T_truth, _ = ib.hold_frames(m, ib.HOLD_RUN)
+        pl = ip.InsertPlanner(ib.ROOT, 'D01', bc._base(0.06, 0., 0.), torso_align=np.array([-0.2, 0., 0.]),
+                              torso_end=np.array([0.85, 0.30, 0.40]), z_c=tp.PLACE_ZC_PART1_D01)
+        pl.arm.ik_restart = tp.IK_RESTART
+        return cand, np.asarray(q_hold, float).copy(), np.asarray(T_truth, float), pl, tp
+
+    @unittest.skipUnless(ROOT and os.environ.get('TRIM_HOLD_RUN') and os.environ.get('TRIM_CANDIDATE_LIB'),
+                         'needs TRIM_ROOT, TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB')
+    def test_full_plan_accepts_with_minimal_opening(self):
+        prev = (ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.RETRACT_REVERSED)
+        ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH = True, True, True
+        ip.SETDOWN_PRELOAD_ON, ip.RETRACT_REVERSED = True, True
+        try:
+            cand, q_hold, T_truth, pl, tp = self._inputs()
+            segs = pl.plan(q_hold, T_truth, cand, hold_fingers=q_hold[43:50], closed_from_hold=True,
+                           **dict(tp.PLACE_SETTINGS, squeeze=0.0))
+            self.assertIsNone(pl.report.get('failure'))
+            names = [s[0] for s in segs]
+            self.assertIn('retract', names)
+            self.assertIn('walk posture', names)
+            self.assertNotIn('open out', names)                       # the reversed retract keeps its own opening
+            by = {nm: qs for nm, _sec, qs, _p in segs}
+            fin_rel_end = np.asarray(by['release'][-1][-7:], float)
+            fin_ret = np.asarray(by['retract'][0][-7:], float)
+            np.testing.assert_allclose(fin_rel_end, fin_ret, atol=1e-9)   # no step at the release-to-retract boundary
+            for q in by['retract']:
+                np.testing.assert_allclose(q[-7:], fin_ret, atol=1e-12)  # constant finger opening through the retract
+            rr = pl.report['retract_reversed']
+            self.assertGreaterEqual(rr['u'], 0.0)
+            self.assertLessEqual(rr['u'], 1.0)
+            self.assertGreaterEqual(rr['end_slack_mm'], 0.0)
+        finally:
+            ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.RETRACT_REVERSED = prev
+
+    @unittest.skipUnless(ROOT and os.environ.get('TRIM_HOLD_RUN') and os.environ.get('TRIM_CANDIDATE_LIB'),
+                         'needs TRIM_ROOT, TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB')
+    def test_refuses_and_names_body_u_and_fraction(self):
+        prev = (ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.RETRACT_REVERSED)
+        ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH = True, True, True
+        ip.SETDOWN_PRELOAD_ON, ip.RETRACT_REVERSED = True, True
+        try:
+            cand, q_hold, T_truth, pl, tp = self._inputs()
+            st = pl._plan_prefix(q_hold=q_hold, T_wrist_part=T_truth, candidate=cand, hold_fingers=q_hold[43:50],
+                                 closed_from_hold=True, **dict(tp.PLACE_SETTINGS, squeeze=0.0))
+            # every body's threshold is 1 m, so every opening fails on the first sample
+            pl._release_thr = {b: 1.0 for b in pl._release_thr}
+            with self.assertRaises(ip.Unreachable) as cm:
+                pl._reversed_retract(st['stages'], st['qi'], st['fing_now'], st['opened_rel'], (st['o_rest'], st['R_ins']))
+            msg = str(cm.exception)
+            self.assertTrue(msg.startswith('retract reversed'), msg)
+            self.assertIn('best u', msg)
+            self.assertIn('path fraction', msg)
+            self.assertIn('right_hand_', msg)
+        finally:
+            ip.SUPPORTED_RELEASE, ip.RELEASE_SWEPT, ip.RELEASE_START_DEPTH, ip.SETDOWN_PRELOAD_ON, ip.RETRACT_REVERSED = prev
