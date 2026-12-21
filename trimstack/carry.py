@@ -277,6 +277,22 @@ class TransferMission(NavMission):
         return self._event('Destination dock ready')
 
 
+def tick_log_path(env=None):
+    """Per-run path of the TRIM_TICK_LOG record (logging only).
+
+    The run's destination log is '<id>.dest_log.json' in the store, so the tick log is '<id>.tick_log.json' next to it,
+    and concurrent runs in one store do not overwrite each other. TRIM_TICK_LOG_PATH sets it explicitly. The old
+    store-root name 'tick_log.json' is used only when no run id can be read from TRIM_DEST_LOG."""
+    env = os.environ if env is None else env
+    if env.get('TRIM_TICK_LOG_PATH'):
+        return env['TRIM_TICK_LOG_PATH']
+    dest = env['TRIM_DEST_LOG']
+    base = os.path.basename(dest)
+    if base.endswith('.dest_log.json') and len(base) > len('.dest_log.json'):
+        return dest[:-len('.dest_log.json')] + '.tick_log.json'
+    return os.path.join(os.path.dirname(dest), 'tick_log.json')
+
+
 def place_begin_window_check(dest, heading):
     """TRIM_DEST_RAMP_EARLY: policy-side window recheck at place-begin. Returns None when the check is not active (flag off, the
     early ramp's hook absent, or no window). Else (event text, refusal): refusal is None when the window holds, and the
@@ -1226,7 +1242,7 @@ class Carry:
                         json.dump(dict(retry=list(dest.retry_log)), f, default=str)
                 if TICK_LOG:
                     # Periodic flush of the tick log too: a trial-clock timeout skips the end-of-phase write.
-                    with open(os.path.join(os.path.dirname(os.environ['TRIM_DEST_LOG']), 'tick_log.json'), 'w') as f:
+                    with open(tick_log_path(), 'w') as f:
                         json.dump(dict(rows=self.tick_log, reason='periodic'), f, default=str)
         if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
             # Waiting for the dock frame: keep the last walking leg command, not zero torque. Capped at 0.5 s.
@@ -1269,7 +1285,7 @@ class Carry:
                     json.dump(dict(rows=self.dest_log, reason=reason, lat_pulse=getattr(getattr(self.nav, 'dest', None), 'lp_log', None)), f, default=str)
             if TICK_LOG and os.environ.get('TRIM_DEST_LOG'):
                 # Beside the dest log (same run folder): one record per 20 ticks.
-                with open(os.path.join(os.path.dirname(os.environ['TRIM_DEST_LOG']), 'tick_log.json'), 'w') as f:
+                with open(tick_log_path(), 'w') as f:
                     json.dump(dict(rows=self.tick_log, reason=reason), f, default=str)
             if PI_ON and os.environ.get('TRIM_PI_LOG'):
                 with open(os.environ['TRIM_PI_LOG'], 'w') as f:
