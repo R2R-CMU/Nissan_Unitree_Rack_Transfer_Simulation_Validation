@@ -135,3 +135,24 @@ Supersedes the grid in the pre-registration above where they differ.
 - Per-tail timing breakdown on the stalled stance (dx -0.05, dy -0.05, yaw 15): tails rejected at approach take about 0 s; tails that reach the clearance check take 17 to 67 s each (signed part distance over the approach knots). A timing run on that stance was stopped at its 300 s timeout after 10 of 11 tails.
 - Partial result: 58 of 179 stances completed; 0 ok rows; 638 tails (approach 447, withdraw 191, clearance 0 in the completed stances). Summary: p3_family_2415_partial_summary.json.
 - The remaining 121 stances are not run. A full run needs a pre-registered cost change for the clearance stage (for example, a cheaper robot-part bound) before it is resumed. This is not done here.
+
+### Amendment A2: exactness-preserving clearance speedup (13:32, before any code change or run; development; planner only; gate pending)
+
+**Why.** Profiling one stalled tail (dx -0.05, dy -0.05, yaw 15; first variant that reaches clearance; 56.8 s) shows where the time goes:
+- the open-hand clearance, `signed_min` with every hand point within the sign range tested by the ray-parity inside test, takes about 54 s (about 5,970 inside calls);
+- the robot-part clearance takes about 1.3 s;
+so the robot-part bound alone would save about 2 percent. The bound below is applied to the open-hand clearance.
+
+**(a) The bound and why it is conservative.** For a hand point p, lb(p) = distance from p to the axis-aligned box of the CAD vertices (the box of the part's vertex samples, without the 5 cm prune pad). The part is a watertight mesh whose vertices lie in that box, so the solid part lies inside the box. Consequences:
+- If lb(p) > 0, p is outside the part, so its signed distance is the positive unsigned distance d(p) (the same value min_signed returns for an outside point). The inside test is skipped for it.
+- If lb(p) = 0 (p inside the box), the inside test runs exactly as before.
+- The skip never changes a returned value, because the original code returns d(p) when the inside test is false, and for an outside point the inside test is false for a watertight mesh. The bound is therefore a lower bound on distance, and the sign decision is taken exactly wherever the box does not decide it.
+This does not change the open-hand threshold (HAND_PART_MIN_M = 0): a value is negative only when a point is inside the part, and that is still decided by the exact test.
+
+**What does not change.** Triangle selection, the parity test, the threshold, the failure strings, the 11 variants (A1), SOLS_TOP = 1, and the acceptance rule. Robot-part, hand-rack, part-rack and COM are computed exactly as before.
+
+**Expected effect and check.** The 58 stances already completed (dx, dy, yaw listed in the family output) are rerun with the gated code. Every tail must give the same (ok, failure) as the earlier run. Required: 638 of 638 identical. If any differs, the run stops and the difference is reported; the speedup is then not used.
+
+**Unit test.** On the CAD: (1) lb(p) never exceeds the distance from p to the nearest vertex sample (random points); (2) for random points outside the box the parity inside test returns False; (3) the gated min_signed equals the ungated one on random hand-like point sets.
+
+**Stall rule.** One stance over 5 minutes: both lanes are stopped by PID and the result is reported. Two lanes; each lane's stances are split by shard; resume by row.
