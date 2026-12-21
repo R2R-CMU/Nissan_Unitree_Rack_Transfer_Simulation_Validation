@@ -3369,3 +3369,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Part2 S07:** engine-fork evaluator running 42 counterfactual forks for the fidelity check; no result yet.
 - **Part3:** stance/posture search still running; the 0.60–0.6217 m crouch band is still unsearched, so this is not a proven limit.
 - Placed parts: still 0.
+
+## 2026-12-21 06:05 — Release: the part tips because the release model lets it fall; supported release in progress (development; gate pending)
+
+- **Release-path check** (offline, planner model). The planned release keeps about 8 mm part–rack clearance, so the 19° rotation is not a planned contact.
+  - In the bench control the part drops about 17 mm when the hand opens, tipping 0.4° → about 10° in 0.36 s, then hits the target cheek and the row-1 shelf. The planner holds the released part at its in-hand pose and does not model the drop.
+- **Clearance budget** (report only, not gating): worst-case Jacobian sums give 3.8–4.8 mm hand deviation from 0.003 rad arm tracking and 7.6 mm from 0.11 rad finger offsets. Planned clearance is 12.3 mm at u 0.84, 6.4 mm at u 0.92 and 1.9 mm at the last knot, so a worst-case budget would refuse current plans from about u 0.84. A root-sum-square budget from measured residuals is the proposed later form.
+- **Supported release** (dev/integ-place 3dc22680, TRIM_PLACE_SUPPORTED_RELEASE, default off, partial). The planner adds a set-down to the CAD row-1 shelf height, from the part's pieces plus 2.5 mm overtravel; no truth is used.
+  - Opening the index fully on the shelf collides with the shelf (−0.3 mm).
+  - **Derived partial opening** (each finger opens until it is 3 mm from the part, keeping 2 mm from the rack):
+    - index: passes at about 61% open;
+    - middle: passes at 55%;
+    - thumb: fails, reaching only 2.5 mm from the part at its planned open pose.
+  - **Next:** extend the thumb search to its joint limits. The 3 mm rule is unchanged.
+- **Not yet built:**
+  - a proprioceptive support detector, which never opens on a timeout;
+  - a leakage test;
+  - 7-case bench validation (drifted-base).
+- Docking pulse-law replays, Part2 engine-fork fidelity and the Part3 stance search are still running.
+- Placed parts: still 0.
