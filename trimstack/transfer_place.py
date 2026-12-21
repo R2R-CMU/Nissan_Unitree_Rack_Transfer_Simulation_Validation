@@ -118,6 +118,25 @@ def live_ref_update(targetq, order, ref_ids, target):
         if int(jid) in ref_ids:
             targetq[int(jid)] = float(target[j])
     return targetq
+# DEVELOPMENT, default off (TRIM_PLACE_LEFT_HOLD=1): before the insert is planned, SONIC's left-arm reference ramps from the
+# dock posture to the hold posture over LEFT_HOLD_S, and the planner takes the hold left arm (the dock left arm collides
+# with the left hip in the planner). The reference then stays at the hold posture for the insert.
+LEFT_HOLD = _os.environ.get('TRIM_PLACE_LEFT_HOLD', '0') == '1'
+LEFT_HOLD_S = 1.5
+
+
+def left_hold_ramp(a0, a1, t, t0, dur=LEFT_HOLD_S):
+    """Smoothstep from a0 (at t0) to a1 (at t0 + dur), clamped at both ends. Returns the left-arm reference values."""
+    a0, a1 = np.asarray(a0, float), np.asarray(a1, float)
+    u = min(1., max(0., (float(t) - float(t0)) / float(dur)))
+    return a0 + (3. - 2.*u)*u*u*(a1 - a0)
+
+
+def left_hold_done(t, t0, dur=LEFT_HOLD_S):
+    """True once the left-arm ramp has reached the hold posture."""
+    return float(t) - float(t0) >= float(dur)
+
+
 TILT_MAX_DEG = 8.0               # hard safety bound on |pitch| for the tilt gate
 
 

@@ -282,7 +282,7 @@ class Mission:
             p=self.pick.pick
             if p is not None and p.done and reason==HOLD_REASON_TRANSFER:
                 from .carry import Carry
-                self.carry=Carry(self.nav,p,self.pick.imu,self.pick.root,self.source,obs.t,dock_inhand=self.dock_inhand,order=self.order_public)
+                self.carry=Carry(self.nav,p,self.pick.imu,self.pick.root,self.source,obs.t,dock_inhand=self.dock_inhand,order=self.order_public,hold_joints=obs.joints)
                 return self._carry_out(self.carry.tick(obs))
             return cmd,phase,effort,reason,data
         if self.approach:

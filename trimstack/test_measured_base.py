@@ -176,7 +176,7 @@ class StandGateTest(unittest.TestCase):
             self.assertEqual(len(c.calls), 1)
             self.assertEqual(c.nav.stage, 'stand_test')
             self.assertEqual(c.nav.plan[0][0], 'stand')
-            self.assertAlmostEqual(c.nav.plan[0][1], tp.LEVEL_TIMEOUT_S + 1.0)
+            self.assertAlmostEqual(c.nav.plan[0][1], tp.LEVEL_TIMEOUT_S + 1.0 + (tp.LEFT_HOLD_S if tp.LEFT_HOLD else 0.))
             self.assertEqual(c.place_wait, 0)                      # gate blocks before the depth wait
         finally:
             tp.MEASURED_BASE, tp.LEVEL_GATE = saved
@@ -292,6 +292,7 @@ class StandGateTest(unittest.TestCase):
             tp.plan_insert, tp.measured_base_estimate, tp.SegmentTrack = saved_fns
 
 
+    @unittest.skipIf(tp.LEFT_HOLD, 'gate-only check: under TRIM_PLACE_LEFT_HOLD the passed gate is sticky and not re-updated')
     def test_insert_continues_gate_stand(self):
         from types import SimpleNamespace
         self._with_flags(True)

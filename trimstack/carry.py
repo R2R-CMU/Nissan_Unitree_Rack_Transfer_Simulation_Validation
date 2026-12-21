@@ -349,7 +349,11 @@ class Carry:
     the held joints keep the final carry posture on the Pick law).
     """
 
-    def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None):
+    _left = None          # class defaults: the left-arm ramp state and hold posture (TRIM_PLACE_LEFT_HOLD); set per run in __init__
+    left_hold = None
+    _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
+
+    def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None, hold_joints=None):
         self.nav = nav
         self.order = dict(order or {})      # work order from the engine: part id and destination (placement stage)
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
@@ -374,6 +378,10 @@ class Carry:
         self.idx = held_indices(self.m)                   # right arm, hand and waist
         self._ref_ids = set(int(self.m.actuator(n).id) for n in sonic.NAMES[12:] if int(self.m.actuator(n).id) in set(self.idx.tolist()))
         self.arm_idx = np.array([i for i in self.idx if '_hand_' not in self.m.joint(self.m.actuator_trnid[i, 0]).name])
+        # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the hold left arm (joints 15..21 of the hold posture) and its SONIC slots.
+        self.left_hold = None if hold_joints is None else np.asarray(hold_joints, float)[15:22].copy()
+        self.left_ids = [int(self.m.actuator(n).id) for n in sonic.NAMES[15:22]]
+        self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
         self.phase = 'posture'
@@ -647,6 +655,15 @@ class Carry:
         hit = _rack_front(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
         return None if hit is None else float(hit[1])
 
+    def _left_ref(self, t):
+        """DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): SONIC's left-arm reference follows the ramp, then holds the hold posture."""
+        skill = getattr(self.nav, 'skill', None)
+        if self._left is None or skill is None:
+            return
+        vals = tplace.left_hold_ramp(self._left['a0'], self._left['a1'], t, self._left['t0'])
+        for aid, v in zip(self.left_ids, vals):
+            skill.job.targetq[aid] = float(v)
+
     def _place_begin(self, obs):
         """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run.
         Returns False while waiting for a head-depth frame (no plan yet), None once planned or rejected."""
@@ -677,11 +694,27 @@ class Carry:
                 self.level_gate = tplace.LevelGate(obs.t, tilt=CARRY_TILT_GATE)
                 # The gate waits on the SONIC stand it measures (same skill as the insert stand), not on frozen walk legs.
                 # Seeded from the current integrated IMU, not the dock-time fit attitude.
-                self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0, self.imu)
-            status, why = self.level_gate.update(obs.t, self.imu)
+                self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0 + (tplace.LEFT_HOLD_S if tplace.LEFT_HOLD else 0.), self.imu)
+            if tplace.LEFT_HOLD and self._gate_ready:
+                status, why = 'ready', None        # TRIM_PLACE_LEFT_HOLD: a gate that has passed stays passed (the ramp moves the pelvis)
+            else:
+                status, why = self.level_gate.update(obs.t, self.imu)
+                if tplace.LEFT_HOLD and status == 'ready':
+                    self._gate_ready = True
             if status == 'timeout':
                 return reject('level gate: ' + why)
             if status == 'wait':
+                return False
+        if tplace.LEFT_HOLD and self.left_hold is not None:
+            # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the left arm moves to the hold posture before the plan (planner input below).
+            if self._left is None:
+                self._left = dict(t0=float(obs.t), a0=np.asarray(obs.joints, float)[15:22].copy(), a1=self.left_hold.copy())
+                self.events.append([round(obs.t - self.t_hold, 3), 'left arm to hold start'])
+                if self.level_gate is None:
+                    # Docked navigation ignores the arm reference (zero output), so SONIC must stand for the ramp to act.
+                    # The stand covers the ramp, the depth wait (cap 150 ticks) and margin; the plan then continues it.
+                    self._start_stand(dest, obs.joints, tplace.LEFT_HOLD_S + 3.0, self.imu)
+            if not tplace.left_hold_done(obs.t, self._left['t0']):
                 return False
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
@@ -699,7 +732,10 @@ class Carry:
                 base = tplace.measured_base_estimate(self.root, self.imu, obs.joints, dest.range, dest.y, heading)
             else:
                 base = tplace.base_estimate(dest.range, dest.y, heading)
-            segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], np.asarray(obs.joints, float), self.pick.candidate,
+            plan_joints = np.asarray(obs.joints, float).copy()
+            if self._left is not None:
+                plan_joints[15:22] = self._left['a1']         # the planner takes the hold left arm (TRIM_PLACE_LEFT_HOLD)
+            segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
                                            self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
         except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold
             return reject('placement setup: %s: %s' % (type(exc).__name__, str(exc)[:200]))
@@ -708,7 +744,7 @@ class Carry:
         # Legs: navigation returns zero torque in its docked stage, so the insert runs under the same SONIC stand that the
         # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
-        if self.level_gate is None:
+        if self.level_gate is None and self._left is None:
             self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
         elif self.nav.act is not None and self.nav.act[0] == 'stand':
             # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
@@ -729,8 +765,8 @@ class Carry:
         """True while the placement stage owns the stop decision (insert, gate wait, or the dock wait for the insert)."""
         if not TRANSFER_PLACE:
             return False
-        if self.place is not None or self.place_status is not None or self.level_gate is not None:
-            return True
+        if self.place is not None or self.place_status is not None or self.level_gate is not None or self._left is not None:
+            return True                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started
         return self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50)
 
     def _start_stand(self, dest, joints, seconds, quat):
@@ -831,6 +867,7 @@ class Carry:
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
         frame = None if depth is None else obs.frame_s
+        self._left_ref(obs.t)                 # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): no-op unless the left-arm ramp has started
         live_place = tplace.SONIC_REF_LIVE and self.place is not None and not self.place.done
         if live_place:
             # DEVELOPMENT (TRIM_PLACE_SONIC_REF=live): SONIC's arm/waist reference follows the placement segment's last
