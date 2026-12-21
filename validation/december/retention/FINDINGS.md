@@ -3705,3 +3705,11 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Part3:** a reduced approach-family search for the bench-passing grasp (11 approach variants, 139 stances) is running, planner only, with its amendment pre-registered and pushed.
 - **dev/integ-place pushed through bde227f5.** The earlier hold was because a commit had been blocked by the session's safety check. The blocked commit carried a credit trailer, and the same content committed without it was not blocked, so pushing resumed. The docking flag edits remain uncommitted; their review fixes are being made on a separate branch.
 - Placed parts: still 0.
+
+## 2026-12-21 13:28 — Correction to the 13:22 entry (static-hold creep)
+
+- **Withdrawn:** "the part creeps statically from about 92°, so this grasp is marginal at the insert orientation". The per-hold figures quoted (4.4 mm at 92°, 3.6 mm at align) are the run JSON's slip change over each 1 s window. An independent derivation from the rack log gives a different last-second creep (0.65 mm at 92°, 2.1 mm at align). The two measures have not been reconciled.
+  - Base yaw also drifted about 9° during the 92° hold, so the creep is confounded with base motion.
+- **What stands:** the index pad carries 0 N at 92° and at align. The thumb (about 7–10 N, previously mis-binned as "other"; fixed in c3e0bfcd), the middle (about 7 N) and the index link (about 2 N) stay loaded. The part moved about 8 mm while the index pad unloaded.
+- **The discrimination between grasp and base/contact as first cause is open.** The bench's existing base pin is a soft spring, not a fixture, and its capture pose is not the plan pose, so no pinned run was made.
+- Placed parts: still 0.
