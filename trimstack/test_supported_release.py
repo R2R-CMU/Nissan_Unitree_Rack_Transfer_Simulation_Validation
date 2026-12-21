@@ -94,6 +94,34 @@ class PreRegisteredMargins(unittest.TestCase):
             ip.SUPPORTED_RELEASE = saved
 
 
+class InHandConvention(unittest.TestCase):
+    def test_prior_is_the_inverse_of_T_part_hand(self):   # a definition check; the convention itself is the data test below
+        H = np.array([[0., -1., 0., 0.3], [1., 0., 0., 0.02], [0., 0., 1., -0.05], [0., 0., 0., 1.]])
+        prior = ip.candidate_in_hand_prior({'T_part_hand': H.tolist()})
+        self.assertTrue(np.allclose(prior @ H, np.eye(4), atol=1e-9))
+
+    @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
+    def test_inverse_is_closer_to_the_hold_than_the_direct_form(self):
+        from . import insert_bench as ib
+        import json
+        from scipy.spatial.transform import Rotation as Rr
+        cand = next((c for c in json.loads(ib.CANDIDATE_LIB.read_text())['candidates'] if c['id'] == CANDIDATE), None)
+        self.assertIsNotNone(cand, 'candidate %s missing from the library' % CANDIDATE)
+        m = ib.model(ib.scene_for('S15', 'standard', True, ib.ROOT))
+        _q, T_truth, _Tw = ib.hold_frames(m, ib.HOLD_RUN)
+        T_truth = np.asarray(T_truth, float)
+        H = np.asarray(cand['T_part_hand'], float)
+        prior = ip.candidate_in_hand_prior(cand)
+        d_inv = np.linalg.norm(prior[:3, 3] - T_truth[:3, 3])
+        d_dir = np.linalg.norm(H[:3, 3] - T_truth[:3, 3])
+        ang = np.degrees(np.linalg.norm(Rr.from_matrix(prior[:3, :3].T @ T_truth[:3, :3]).as_rotvec()))
+        self.assertLess(d_inv, d_dir)
+        # NOTES 39f: 45.6 mm and 15.2 deg for this recorded hold; the bounds are loose and tied to that hold run (a different
+        # TRIM_HOLD_RUN can move them without a regression)
+        self.assertLess(d_inv, 0.06, 'the hold residual is 45.6 mm for hh-r2 (NOTES 39f)')
+        self.assertLess(ang, 20.0, 'the hold residual is 15.2 deg for hh-r2 (NOTES 39f)')
+
+
 class FibonacciDirections(unittest.TestCase):
     def test_unit_vectors_and_hemisphere_filter(self):
         dirs = ip._fib_dirs(64)

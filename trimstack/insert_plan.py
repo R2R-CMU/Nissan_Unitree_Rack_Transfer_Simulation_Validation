@@ -78,6 +78,14 @@ BODY_BUDGET_PART_MM = {'right_wrist_yaw_link': 1.24, 'right_hand_thumb_0_link': 
                        'right_hand_middle_0_link': 1.50, 'right_hand_middle_1_link': 3.50}
 
 
+def candidate_in_hand_prior(candidate):
+    """Part pose in the wrist (hand) frame from a library grasp, the planner's T_wrist_part prior. The library writes T_part_hand
+    as the hand pose in the part frame (grasps.py: T_world_hand = T_world_part @ T_part_hand), so the prior is its inverse. The
+    engine's estimator uses the same prior (policy.py, prior = inv(T_part_hand)). The planner's own sign check reads T_part_hand.
+    NOTES 39f: the c80 hold's in-hand pose is 45.6 mm and 15.2 deg from this prior (the hold is not the nominal grasp)."""
+    return np.linalg.inv(np.asarray(candidate['T_part_hand'], float))
+
+
 def _margin_mm(body, kind):
     """Clearance a hand body must keep (mm): its rule distance plus its own budget. A body without a budget entry takes the
     largest budget of its kind (conservative; every hand body of the model has an entry, see NOTES 39e)."""

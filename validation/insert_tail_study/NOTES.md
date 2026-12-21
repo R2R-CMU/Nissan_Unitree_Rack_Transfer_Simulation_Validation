@@ -1907,3 +1907,26 @@ Code: insert_plan.py BODY_BUDGET_RACK_MM, BODY_BUDGET_PART_MM and _margin_mm(); 
 4. The staged inputs use the in-hand truth pose (hold_frames T_truth); acceptable for bench and planner diagnostics only. The engine path feeds the planner the estimated in-hand pose: trimstack/carry.py, the plan_insert call (about line 837) passes est['T_wrist_part'] (the in-hand estimate) and the base from tplace.base_estimate or measured_base_estimate; the truth is not passed.
 
 Status: no scan run. The T_part_hand convention (39d) is still unresolved.
+
+39f. T_part_hand convention (step 2; planner interpretation; development; gate pending; the library file is not changed).
+- Source: trimstack/grasps.py (the frame note in the library, "T_A_B maps B coordinates into A ... T_world_hand = T_world_part @ T_part_hand", and H = inv @ T(mat, xyz) at the candidate build). So T_part_hand is the hand pose expressed in the part frame, and the planner's part-in-wrist prior is its inverse.
+- Corroboration: the engine estimator uses that inverse as its prior (trimstack/policy.py, prior = inv(T_part_hand); inhand.py documents "inverse of the candidate T_part_hand"). The planner's own use of T_part_hand is only the sign check (insert_plan.py).
+- Numbers against the c80 hold (hold_frames T_truth, the hand body equals the wrist body at the hold, so no fixed wrist-hand offset is needed):
+  - T_part_hand as written vs the hold: 619.7 mm, 151.6 deg (wrong form).
+  - inv(T_part_hand) vs the hold: 45.6 mm, 15.2 deg (the frame note's form, the best match).
+  - T_part_hand vs inv(hold): 40.6 mm, 15.2 deg.
+  - A constant palm-site offset that would reconcile the form (fitted, not measured): about 39 to 46 mm, not a canonical axis.
+- Reading: the convention is inv(T_part_hand). The 45.6 mm / 15.2 deg residual is not a frame error (no frame in the available set matches to a few mm); the hold's in-hand pose is not the nominal grasp (most likely the part sits differently in the hand after the squeeze; not measured). This is a measured property of the hold and is left open, not fitted away. Checked against: the direct form and the inverse, with translation and angle, over the wrist and part frames (the two frames of the same residual); no palm or hand-base offset tested beyond the one fitted case above. The planner prior for any candidate is candidate_in_hand_prior(candidate) = inv(T_part_hand) (insert_plan.py). The test (test_supported_release.InHandConvention) checks the inverse definition, and on the recorded hold that the inverse is closer than the direct form, with translation and angle bounds tied to hh-r2 (45.6 mm, 15.2 deg). Nothing calls candidate_in_hand_prior yet; the library runs still use the c80 truth for every candidate.
+- Consequence for 39b/39d: the library runs used the hold's pose (the c80 truth) for all candidates. Per-candidate runs must use candidate_in_hand_prior as the planner's in-hand estimate; the truth stays the hold's for the seed 9312 case.
+
+39g. Insert feasibility under the per-body rack margins (step 3; planner only; seed 9312 case, part1-83-66784-c80, staged inputs with the hold's truth pose; report only, not a gate; development).
+- Method: the prefix (squeeze, raise trim, align at mouth, insert) was built with the budgets zeroed only so the prefix can reach its stage list (the release opening refuses under the registered margins). The slack of every body was then computed against its registered rack margin (rule 2 mm plus its budget) at every knot of those four stages. Scratch probes, not committed.
+- Result, insert stages only (per body, min over knots: distance, margin, slack):
+  - right_wrist_yaw_link: 1.90 mm, 3.74 mm, slack -1.84 mm, at the last insert knot (119 of 120, the stop). The only violation.
+  - right_hand_middle_0_link: 6.37 mm, 4.15 mm, slack +2.22 mm (at knot 110).
+  - right_hand_index_1_link: 16.77, 6.40, +10.37; right_hand_middle_1_link: 17.62, 4.74, +12.88; right_hand_index_0_link: 22.62, 4.97, +17.65; right_hand_thumb_2_link: 37.89, 8.91, +28.98; right_hand_thumb_0_link: 37.11, 3.72, +33.39; right_hand_thumb_1_link: 37.30, 3.00, +34.30.
+  - Insert feasible under the per-body rack margins: NO, by 1.84 mm on the wrist at the stop.
+- Freedom tested: insert_depth_m (the planner's trailing-end target offset; negative = shallower): 0, -2, -4, -6 mm give the wrist slack -1.84, -1.84, -1.83, -1.83 mm (no help). At -8 mm and deeper the prefix refuses at set-down ("part footprint is not over the row-1 shelf"), so a shallower insert is not a way out.
+- The waist/torso prefix search (38 prefixes, NOTES 39c) gave the same wrist value (1.95 mm at the release posture), so no search freedom found so far moves the wrist off the cheek. Untested: approach angle and waypoint freedom, other grasp postures (the grasp is the same for every prefix here).
+- Consequence: under the rule that any link touching the rack is a collision, the seed 9312 insert with this grasp violates the wrist budget at the stop. Its margin is 3.74 mm and the planned clearance is 1.90 mm. This matches the bench, where the contact happens during the insert.
+- Not built: the planner's insert clearance threshold is still the whole-hand penetration test (>= 0); the per-body threshold is not yet an insert gate. This result is the report.
