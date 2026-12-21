@@ -1848,3 +1848,42 @@ Code e652c54e; same stroke-1 set as xs2. Launched after the 40a dev check passed
 **Method notes.**
 - Run sims from `git archive` copies, at most 2 lanes, after two consecutive readings of at least 20 GB available.
 - A fork or replay of a recorded seed with identical code and inputs is bit-identical; use it as the identity check for every new default-off flag.
+
+## 46. Squeeze study results (development; dev seeds only; gate pending)
+
+Code de6e19bb, configuration `--regrasp-recentre refused --regrasp-squeeze L`, on the 16 pre-registered dev runs. All 48 runs are bit-identical to their 'refused' runs up to the regrasp close.
+
+| Level (rad) | clear-and-held | regrasp lost | new fixture hits | median grip drift | median longest free hold | peak finger command | neighbour drift max |
+|---|---|---|---|---|---|---|---|
+| 0 (baseline) | 8/16 | 0 | 0 | about 8.7 mm | – | – | – |
+| 0.04 | 16/16 (Wilson 80.6–100%) | 0 | 0 | 5.1 mm | 9.27 s | 0.84 Nm | 0.19 mm |
+| 0.08 | 16/16 | 0 | 0 | 4.2 mm | 9.27 s | 1.15 Nm | 0.19 mm |
+| 0.12 | 16/16 | 0 | 0 | 3.0 mm | 9.26 s | 1.40 Nm (at the limit) | 0.19 mm |
+
+**Decision by the pre-registered rule (§42).** The rule asks for the smallest level with clear-and-held ≥ 12/16, lost ≤ 1/16 and no new fixture hits. **0.04 rad is adopted** for the next fresh evaluation.
+- The end-of-hold chatter is gone at every level.
+- No 'regrasp lost' occurred, so the part-pose check of §42a never came into play.
+- 0.12 saturates the finger actuators, which is one more reason for the smallest level.
+
+**Next step (not run; for the next agent):**
+- fresh seeds from 496 with `--regrasp-recentre refused --release2-relax --regrasp-squeeze 0.04`;
+- report the funnel and Wilson CI against 486–495 (5/10) and 436–455 (4/19);
+- no tuning on those seeds.
+- **Caution:** the 16 dev runs are all re-centred regrasps. The squeeze has not been tested on direct-default regrasps (§44b) or on other bank grasps.
+
+Results are in `engine_fork/squeeze_results.json`.
+
+*45a. Handover update (supersedes the §45 queue).*
+1. **Fresh seeds from 496** with the adopted configuration above.
+2. **(a) Dock half-fit seeded from the full fit (§44a): NOT adoptable as proposed until a power test passes.**
+   - Owner correction: seeding the halves from the full fit can make them agree by construction.
+   - Before any code, pre-register and run offline a power test. Feed deliberately wrong full-fit seeds, with perturbations sized like real failures (truth for evaluation only), and show the gate still refuses at least as often as it does now.
+   - Then the offline evaluation on all 76 dock images, then the flag, review, and bit-identical accepted poses.
+3. **(b) Plan-comparison re-centre criterion (§44b):** offline on fork and dev runs; the floor is pre-registered before any fresh seed.
+4. **Velocity-reference replay (§41).**
+
+**Pre-registrations in force:** §42 (applied above). The §44a power test and the §44b floor are still to be written by the next agent.
+
+**Store roles:** see §45. New tags: `xsq04`, `xsq08`, `xsq12` (squeeze study).
+
+This agent stops here; a fresh agent takes items 1–4.

@@ -1,0 +1,1132 @@
+{
+ "note": "development; gate pending. NOTES 42/46 regrasp squeeze study, 16 dev runs x 3 levels (code de6e19bb); baseline = refused runs.",
+ "summary": {
+  "04": {
+   "n": 16,
+   "CH": 16,
+   "lost": 0,
+   "fixture": 0,
+   "identical": 16
+  },
+  "08": {
+   "n": 16,
+   "CH": 16,
+   "lost": 0,
+   "fixture": 0,
+   "identical": 16
+  },
+  "12": {
+   "n": 16,
+   "CH": 16,
+   "lost": 0,
+   "fixture": 0,
+   "identical": 16
+  }
+ },
+ "runs": [
+  {
+   "run": "shelf-s07-xsq04-xs1-451",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9266,
+   "longest_ms": 9266,
+   "drift_mm": 3.907,
+   "angle_deg": 4.983,
+   "pad_at_reset": [
+    1.9000000000000001,
+    10.350000000000001
+   ],
+   "pad_end": [
+    2.9000000000000004,
+    9.200000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.148,
+   "peak_finger_cmd": 0.7608756498364757,
+   "part_z_end": 0.8718422257738254
+  },
+  {
+   "run": "shelf-s07-xsq04-xs1-455",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 7823,
+   "longest_ms": 7823,
+   "drift_mm": 5.367,
+   "angle_deg": 7.776,
+   "pad_at_reset": [
+    2.0,
+    8.8
+   ],
+   "pad_end": [
+    2.6,
+    9.0
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.102,
+   "peak_finger_cmd": 0.8102022549136361,
+   "part_z_end": 0.8770858300030157
+  },
+  {
+   "run": "shelf-s07-xsq04-xs1-463",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 7999,
+   "longest_ms": 7999,
+   "drift_mm": 4.84,
+   "angle_deg": 6.514,
+   "pad_at_reset": [
+    1.55,
+    9.35
+   ],
+   "pad_end": [
+    2.75,
+    9.15
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.086,
+   "peak_finger_cmd": 0.8368269270070108,
+   "part_z_end": 0.8778780510192186
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-449",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9280,
+   "longest_ms": 9280,
+   "drift_mm": 5.691,
+   "angle_deg": 7.994,
+   "pad_at_reset": [
+    2.1,
+    10.4
+   ],
+   "pad_end": [
+    2.95,
+    8.9
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.118,
+   "peak_finger_cmd": 0.7645645293086343,
+   "part_z_end": 0.8746631614883045
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-451",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9258,
+   "longest_ms": 9258,
+   "drift_mm": 4.406,
+   "angle_deg": 5.639,
+   "pad_at_reset": [
+    1.9000000000000001,
+    10.15
+   ],
+   "pad_end": [
+    2.6,
+    8.950000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.194,
+   "peak_finger_cmd": 0.7842394372707125,
+   "part_z_end": 0.8712206658524166
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-457",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9265,
+   "longest_ms": 9265,
+   "drift_mm": 4.998,
+   "angle_deg": 6.959,
+   "pad_at_reset": [
+    2.15,
+    10.55
+   ],
+   "pad_end": [
+    2.95,
+    9.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.135,
+   "peak_finger_cmd": 0.7859559545773331,
+   "part_z_end": 0.8753253523478708
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-458",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9277,
+   "longest_ms": 9277,
+   "drift_mm": 4.353,
+   "angle_deg": 5.608,
+   "pad_at_reset": [
+    1.8,
+    10.200000000000001
+   ],
+   "pad_end": [
+    2.7,
+    9.05
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.088,
+   "peak_finger_cmd": 0.788888540782392,
+   "part_z_end": 0.8708999337881221
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-460",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9265,
+   "longest_ms": 9265,
+   "drift_mm": 5.153,
+   "angle_deg": 6.987,
+   "pad_at_reset": [
+    2.3000000000000003,
+    10.450000000000001
+   ],
+   "pad_end": [
+    2.75,
+    9.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.124,
+   "peak_finger_cmd": 0.7872982990427941,
+   "part_z_end": 0.8741342385596279
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-461",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9280,
+   "longest_ms": 9280,
+   "drift_mm": 5.815,
+   "angle_deg": 8.092,
+   "pad_at_reset": [
+    2.0500000000000003,
+    10.15
+   ],
+   "pad_end": [
+    2.8000000000000003,
+    9.05
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.1,
+   "peak_finger_cmd": 0.7817668232051482,
+   "part_z_end": 0.8737704447782447
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-463",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9279,
+   "longest_ms": 9279,
+   "drift_mm": 5.256,
+   "angle_deg": 7.029,
+   "pad_at_reset": [
+    2.0,
+    10.3
+   ],
+   "pad_end": [
+    2.85,
+    9.05
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.089,
+   "peak_finger_cmd": 0.7808031951121085,
+   "part_z_end": 0.8735137623144006
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-465",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9263,
+   "longest_ms": 9263,
+   "drift_mm": 5.061,
+   "angle_deg": 6.743,
+   "pad_at_reset": [
+    2.15,
+    10.3
+   ],
+   "pad_end": [
+    2.75,
+    9.15
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.118,
+   "peak_finger_cmd": 0.7839922734284399,
+   "part_z_end": 0.8734673231793028
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-466",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9272,
+   "longest_ms": 9272,
+   "drift_mm": 5.094,
+   "angle_deg": 6.935,
+   "pad_at_reset": [
+    2.25,
+    10.4
+   ],
+   "pad_end": [
+    2.75,
+    9.15
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.134,
+   "peak_finger_cmd": 0.8060452522445641,
+   "part_z_end": 0.8737400018354692
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-469",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9266,
+   "longest_ms": 9266,
+   "drift_mm": 4.556,
+   "angle_deg": 6.002,
+   "pad_at_reset": [
+    2.3000000000000003,
+    10.5
+   ],
+   "pad_end": [
+    3.1,
+    9.25
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.087,
+   "peak_finger_cmd": 0.7835532872919245,
+   "part_z_end": 0.872727764551785
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-470",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9274,
+   "longest_ms": 9274,
+   "drift_mm": 5.083,
+   "angle_deg": 6.846,
+   "pad_at_reset": [
+    2.0,
+    10.350000000000001
+   ],
+   "pad_end": [
+    2.8000000000000003,
+    9.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.103,
+   "peak_finger_cmd": 0.7822746640494103,
+   "part_z_end": 0.8738406043156751
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-471",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9277,
+   "longest_ms": 9277,
+   "drift_mm": 5.852,
+   "angle_deg": 8.122,
+   "pad_at_reset": [
+    2.25,
+    10.350000000000001
+   ],
+   "pad_end": [
+    2.85,
+    8.9
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.154,
+   "peak_finger_cmd": 0.7803318991593068,
+   "part_z_end": 0.874980231328595
+  },
+  {
+   "run": "shelf-s07-xsq04-xs2-474",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9271,
+   "longest_ms": 9271,
+   "drift_mm": 4.058,
+   "angle_deg": 5.228,
+   "pad_at_reset": [
+    2.3000000000000003,
+    10.450000000000001
+   ],
+   "pad_end": [
+    3.0,
+    9.25
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.087,
+   "peak_finger_cmd": 0.7815311267752123,
+   "part_z_end": 0.871963350035035
+  },
+  {
+   "run": "shelf-s07-xsq08-xs1-451",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9270,
+   "longest_ms": 9270,
+   "drift_mm": 3.215,
+   "angle_deg": 4.616,
+   "pad_at_reset": [
+    4.0,
+    13.600000000000001
+   ],
+   "pad_end": [
+    4.3,
+    12.9
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.148,
+   "peak_finger_cmd": 1.0573586158497825,
+   "part_z_end": 0.8734032382906305
+  },
+  {
+   "run": "shelf-s07-xsq08-xs1-455",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 7901,
+   "longest_ms": 7901,
+   "drift_mm": 4.316,
+   "angle_deg": 7.058,
+   "pad_at_reset": [
+    3.85,
+    12.5
+   ],
+   "pad_end": [
+    3.95,
+    12.8
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.102,
+   "peak_finger_cmd": 1.143039324617673,
+   "part_z_end": 0.8793745027075597
+  },
+  {
+   "run": "shelf-s07-xsq08-xs1-463",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 7895,
+   "longest_ms": 7895,
+   "drift_mm": 4.644,
+   "angle_deg": 7.722,
+   "pad_at_reset": [
+    3.2,
+    12.25
+   ],
+   "pad_end": [
+    3.95,
+    12.65
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.086,
+   "peak_finger_cmd": 1.1507256899585228,
+   "part_z_end": 0.8802321009631433
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-449",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9273,
+   "longest_ms": 9273,
+   "drift_mm": 4.619,
+   "angle_deg": 6.985,
+   "pad_at_reset": [
+    4.2,
+    13.75
+   ],
+   "pad_end": [
+    4.3,
+    12.450000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.118,
+   "peak_finger_cmd": 1.096450630545742,
+   "part_z_end": 0.8763419369872061
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-451",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9264,
+   "longest_ms": 9264,
+   "drift_mm": 2.997,
+   "angle_deg": 4.235,
+   "pad_at_reset": [
+    3.85,
+    14.0
+   ],
+   "pad_end": [
+    4.1000000000000005,
+    12.75
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.194,
+   "peak_finger_cmd": 1.0540588759105287,
+   "part_z_end": 0.8729231788177072
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-457",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9261,
+   "longest_ms": 9261,
+   "drift_mm": 3.748,
+   "angle_deg": 5.938,
+   "pad_at_reset": [
+    4.5,
+    13.450000000000001
+   ],
+   "pad_end": [
+    4.25,
+    12.950000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.135,
+   "peak_finger_cmd": 1.0842406867105039,
+   "part_z_end": 0.8769635764277804
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-458",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9282,
+   "longest_ms": 9282,
+   "drift_mm": 2.907,
+   "angle_deg": 4.137,
+   "pad_at_reset": [
+    4.05,
+    13.75
+   ],
+   "pad_end": [
+    4.2,
+    12.850000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.088,
+   "peak_finger_cmd": 1.0497700207944942,
+   "part_z_end": 0.8725077000817081
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-460",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9260,
+   "longest_ms": 9260,
+   "drift_mm": 4.68,
+   "angle_deg": 6.981,
+   "pad_at_reset": [
+    4.3500000000000005,
+    13.350000000000001
+   ],
+   "pad_end": [
+    4.05,
+    12.55
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.124,
+   "peak_finger_cmd": 1.089345669276167,
+   "part_z_end": 0.8758156961086521
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-461",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9281,
+   "longest_ms": 9281,
+   "drift_mm": 4.441,
+   "angle_deg": 6.719,
+   "pad_at_reset": [
+    4.15,
+    13.4
+   ],
+   "pad_end": [
+    4.2,
+    12.700000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.1,
+   "peak_finger_cmd": 1.0838693832903814,
+   "part_z_end": 0.8753822346233247
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-463",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9277,
+   "longest_ms": 9277,
+   "drift_mm": 4.066,
+   "angle_deg": 6.021,
+   "pad_at_reset": [
+    4.1000000000000005,
+    13.4
+   ],
+   "pad_end": [
+    4.2,
+    12.700000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.089,
+   "peak_finger_cmd": 1.0962135972742633,
+   "part_z_end": 0.8752260497409496
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-465",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9263,
+   "longest_ms": 9263,
+   "drift_mm": 3.765,
+   "angle_deg": 5.765,
+   "pad_at_reset": [
+    4.15,
+    13.55
+   ],
+   "pad_end": [
+    4.1000000000000005,
+    12.850000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.118,
+   "peak_finger_cmd": 1.088795173110195,
+   "part_z_end": 0.8751410426274704
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-466",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9268,
+   "longest_ms": 9268,
+   "drift_mm": 4.56,
+   "angle_deg": 6.847,
+   "pad_at_reset": [
+    4.2,
+    13.450000000000001
+   ],
+   "pad_end": [
+    4.05,
+    12.600000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.134,
+   "peak_finger_cmd": 1.08971767235373,
+   "part_z_end": 0.8753592757114675
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-469",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9265,
+   "longest_ms": 9265,
+   "drift_mm": 3.662,
+   "angle_deg": 5.495,
+   "pad_at_reset": [
+    4.15,
+    13.55
+   ],
+   "pad_end": [
+    4.55,
+    13.200000000000001
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.087,
+   "peak_finger_cmd": 1.0750793947106154,
+   "part_z_end": 0.8743178209408746
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-470",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9275,
+   "longest_ms": 9275,
+   "drift_mm": 4.559,
+   "angle_deg": 6.81,
+   "pad_at_reset": [
+    4.05,
+    13.450000000000001
+   ],
+   "pad_end": [
+    4.1000000000000005,
+    12.55
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.103,
+   "peak_finger_cmd": 1.0899258130379381,
+   "part_z_end": 0.8754889127124196
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-471",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9272,
+   "longest_ms": 9272,
+   "drift_mm": 4.819,
+   "angle_deg": 7.308,
+   "pad_at_reset": [
+    4.15,
+    13.3
+   ],
+   "pad_end": [
+    4.25,
+    12.5
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.154,
+   "peak_finger_cmd": 1.1012158532345906,
+   "part_z_end": 0.8765003861520665
+  },
+  {
+   "run": "shelf-s07-xsq08-xs2-474",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9275,
+   "longest_ms": 9275,
+   "drift_mm": 3.506,
+   "angle_deg": 5.139,
+   "pad_at_reset": [
+    4.15,
+    13.700000000000001
+   ],
+   "pad_end": [
+    4.4,
+    13.15
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.087,
+   "peak_finger_cmd": 1.0616057693941665,
+   "part_z_end": 0.8736284079665527
+  },
+  {
+   "run": "shelf-s07-xsq12-xs1-451",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9268,
+   "longest_ms": 9268,
+   "drift_mm": 1.955,
+   "angle_deg": 3.401,
+   "pad_at_reset": [
+    5.800000000000001,
+    16.6
+   ],
+   "pad_end": [
+    5.7,
+    16.150000000000002
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.148,
+   "peak_finger_cmd": 1.3951083905421768,
+   "part_z_end": 0.8743895090543655
+  },
+  {
+   "run": "shelf-s07-xsq12-xs1-455",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9280,
+   "longest_ms": 9280,
+   "drift_mm": 3.248,
+   "angle_deg": 6.214,
+   "pad_at_reset": [
+    5.550000000000001,
+    17.75
+   ],
+   "pad_end": [
+    5.3500000000000005,
+    16.25
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.102,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8806299307808442
+  },
+  {
+   "run": "shelf-s07-xsq12-xs1-463",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9275,
+   "longest_ms": 9275,
+   "drift_mm": 2.831,
+   "angle_deg": 4.808,
+   "pad_at_reset": [
+    5.2,
+    17.6
+   ],
+   "pad_end": [
+    5.3500000000000005,
+    16.0
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.086,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8813321907912484
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-449",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9264,
+   "longest_ms": 9264,
+   "drift_mm": 3.123,
+   "angle_deg": 5.406,
+   "pad_at_reset": [
+    6.5,
+    17.2
+   ],
+   "pad_end": [
+    5.75,
+    16.0
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.118,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8771372271479384
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-451",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9259,
+   "longest_ms": 9259,
+   "drift_mm": 1.36,
+   "angle_deg": 2.559,
+   "pad_at_reset": [
+    6.300000000000001,
+    16.95
+   ],
+   "pad_end": [
+    5.550000000000001,
+    16.150000000000002
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.194,
+   "peak_finger_cmd": 1.391668983127787,
+   "part_z_end": 0.8737730396279878
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-457",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9245,
+   "longest_ms": 9245,
+   "drift_mm": 3.122,
+   "angle_deg": 5.428,
+   "pad_at_reset": [
+    6.2,
+    16.7
+   ],
+   "pad_end": [
+    5.65,
+    16.0
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.135,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.877688288858367
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-458",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9277,
+   "longest_ms": 9277,
+   "drift_mm": 1.575,
+   "angle_deg": 2.868,
+   "pad_at_reset": [
+    5.8500000000000005,
+    16.75
+   ],
+   "pad_end": [
+    5.65,
+    16.2
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.088,
+   "peak_finger_cmd": 1.3906765839958923,
+   "part_z_end": 0.8734562999221839
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-460",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9244,
+   "longest_ms": 9244,
+   "drift_mm": 3.295,
+   "angle_deg": 5.549,
+   "pad_at_reset": [
+    6.1000000000000005,
+    16.75
+   ],
+   "pad_end": [
+    5.45,
+    16.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.124,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8765599363085834
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-461",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9263,
+   "longest_ms": 9263,
+   "drift_mm": 3.032,
+   "angle_deg": 5.201,
+   "pad_at_reset": [
+    5.65,
+    17.0
+   ],
+   "pad_end": [
+    5.65,
+    16.2
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.1,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8760959592560391
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-463",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9258,
+   "longest_ms": 9258,
+   "drift_mm": 3.497,
+   "angle_deg": 5.799,
+   "pad_at_reset": [
+    5.95,
+    16.8
+   ],
+   "pad_end": [
+    5.550000000000001,
+    16.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.089,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8759728769286749
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-465",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9244,
+   "longest_ms": 9244,
+   "drift_mm": 3.132,
+   "angle_deg": 5.203,
+   "pad_at_reset": [
+    5.15,
+    16.75
+   ],
+   "pad_end": [
+    5.4,
+    16.150000000000002
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.118,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8759478016961125
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-466",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9254,
+   "longest_ms": 9254,
+   "drift_mm": 2.98,
+   "angle_deg": 5.14,
+   "pad_at_reset": [
+    6.15,
+    17.05
+   ],
+   "pad_end": [
+    5.5,
+    16.2
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.134,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8762066180287089
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-469",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9247,
+   "longest_ms": 9247,
+   "drift_mm": 2.881,
+   "angle_deg": 4.74,
+   "pad_at_reset": [
+    6.0,
+    17.0
+   ],
+   "pad_end": [
+    5.800000000000001,
+    16.2
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.087,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.875145105895629
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-470",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9255,
+   "longest_ms": 9255,
+   "drift_mm": 3.053,
+   "angle_deg": 5.181,
+   "pad_at_reset": [
+    5.5,
+    17.0
+   ],
+   "pad_end": [
+    5.550000000000001,
+    16.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.103,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8764074945628546
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-471",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9258,
+   "longest_ms": 9258,
+   "drift_mm": 3.396,
+   "angle_deg": 5.867,
+   "pad_at_reset": [
+    5.6000000000000005,
+    17.3
+   ],
+   "pad_end": [
+    5.65,
+    16.1
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.154,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8774374791791352
+  },
+  {
+   "run": "shelf-s07-xsq12-xs2-474",
+   "identical_to_close": true,
+   "regrasp_end": "visual lift confirmation required",
+   "stop": "Grip and full clearance need independent confirmation",
+   "CH": true,
+   "free_ms": 9268,
+   "longest_ms": 9268,
+   "drift_mm": 2.088,
+   "angle_deg": 3.619,
+   "pad_at_reset": [
+    6.25,
+    16.95
+   ],
+   "pad_end": [
+    5.8500000000000005,
+    16.25
+   ],
+   "fixture_hits": 0,
+   "neighbor_drift_mm": 0.087,
+   "peak_finger_cmd": 1.4,
+   "part_z_end": 0.8745349915391403
+  }
+ ]
+}
