@@ -1461,3 +1461,22 @@ No sims. Files: part_loss_classes_9301_9340.json, carry_plant_9301_9340.json, do
    - Turn-in-place: CCW (positive wz) 26 blocks, realised median 1.2 deg/s (ratio 0.19, IQR 0.14-0.41), 1 s after the command ends the yaw moves -4.3 deg (IQR -4.9 to -0.6). CW 23 blocks, realised -4.4 deg/s (ratio 0.74). Positive commands are barely realised in the carry context, with a recoil after they stop.
    - 9332 stuck hold (seq2-9332): the robot is upright (pelvis z 0.78 m) and stepping in place (0.4 m path, 2 cm net). Heading oscillates -6.0 to -1.3 deg with the command +0.10 rad/s for 35 s, and the realised yaw rate is -0.16 deg/s. The standing drift (+1.2 deg/s) plus a realised CCW turn would give a rising heading, so a balance of drift against the P law does not explain the flat heading. The CCW turn is not realised on this run, consistent with the asymmetry above. Request mode is 0 on all turn ticks, including seq2-9333, where the CW turn did realise.
 3. Dock ends. 71 truth rows (dock_ends_9301_9340.json: lat = base_error y_m, ex = x_m, yaw_deg). Under the assumed subset convention (|lat| <= 35 mm, ex -60..+30 mm, yaw -5..+3 deg), 10 of 71 are inside, and 2 of those lost the part. The subset came from the withdrawn map, so this count is for re-scoring only.
+
+## Dec 20: fallback ladder, carry turn study, dock-end re-score, reach gate
+
+1. Turn fallback ladder (TRIM_TURN_LADDER, ba46968b), paired on the 7 seeds that hit the wrist-IK fallback (9306, 9311, 9315, 9319, 9332, 9336, 9337; file fallback_ladder_pairs_9306_9337.json).
+   - Ladder on: all 7 took pitch 1.40 rad, no fallback. Lost 5/7 (9306, 9315, 9332, 9336, 9337). Placed 0/7.
+   - Ladder off (fallback to 1.30): lost 5/7, the same five seeds. Placed 2/7 (9311, 9332 reached the place step).
+   - Conclusion: the 1.30 fallback is not what causes the losses on this set. The loss pattern follows the seed (carry posture at carry start), and the ladder does not change it. Not a fix. n = 7.
+   - Proposal only (not implemented): change the carry-start wrist IK so the reference posture is reachable without the fallback, or add a re-grip before the turn. Either needs a paired test on the fallback seeds with fresh replicas.
+2. Carry-context turn study (TRIM_CHAR, base b16e93dd, seeds 9341 and 9342; walk:0:<wz>:4 after back-out; hold:4 control; file carry_turn_study_9341_9342.json).
+   - Standing (hold) drift in carry context is about +1.5 to +1.7 deg/s (+6.2 and +6.9 deg over 4 s).
+   - Drift-corrected ratio (rate minus hold rate, divided by command). CCW 0.10 to 0.30: 0.08, 0.07, 0.62 (9341, the 0.30 case is an outlier at 49 deg); 0.13, 0.12, 0.12 (9342). CW: 0.12, 0.31, 0.27 (9341); 0.09, 0.14, 0.17 (9342).
+   - Result: CCW and CW are symmetric at 0.20 or below after drift removal. The earlier tick-log asymmetry (CCW 0.19 vs CW 0.74) is not reproduced by scripted turns. Recorded as not confirmed, not as a locomotion limitation. Caveat: 2 seeds, back-out precedes each segment, and the standing drift dominates the small turns.
+3. Dock-end re-score against the carry-start reach map (dev/insert-reach fcffe6e1; file reach_rescore_9301_9340.json). Method: nearest grid cell, not a direct planner call (the dock-end state was not stored). Plannable fraction per arm, tilt -1.9 / +3.8:
+   - baseline (f61, base, base2, base3): 20/38 and 22/38 (30/38 inside grid).
+   - seq (seq, seq2): 1/13 and 1/13 (1/13 inside grid).
+   - fix: 8/10 and 6/10 (10/10 inside grid).
+   - abv: 1/10 and 1/10 (2/10 inside grid).
+   - Planner latency on that map: 12.5 s mean per point (max 31.5 s) at tilt -1.9; 13.8 s mean (max 41.5 s) at +3.8. A per-tick planner gate is therefore not viable.
+4. Reach gate (trimstack/dock_reach_gate.py, table trimstack/reach_carry_table.json, flag TRIM_DOCK_REACH_GATE, default off). It is a precomputed lookup and never calls the planner. It reproduces all 142 verdicts of the re-score above. Lookup cost is about 0.03 ms per call. The gate is not wired into navigation: navigation has no IMU tilt input, and the accelerometer sign convention is not verified. Wiring it needs that tilt and a paired test.
