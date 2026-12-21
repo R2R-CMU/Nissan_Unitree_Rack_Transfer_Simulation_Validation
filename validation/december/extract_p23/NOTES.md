@@ -1936,3 +1936,57 @@ Written 2026-12-21 13:17 EST, after the §47 commit (6bb5ee83) and before any ru
 8. **Driver.** A new driver, not the earlier one. It tracks child PIDs in a PID file and checks them with `kill -0`. It allows at most 2 lanes. It takes two consecutive readings of at least 20 GB available before every launch. The environment is the same as §43: `TRIM_ROOT`, `TRIM_MODELS`, `MUJOCO_GL=egl`, `TRIM_REVISION=de6e19bb`, and the three unsets. Stdout and stderr go to a job-scratch folder outside the repo, not into the store.
 9. **Scoring.** Every row is read from the run's own `audit.json`, `config.json` and `shelf_stages.json`, not only from the log line. Every seed gets a row, including dock refusals and any run without an audit.
 10. **Sanitised output.** The results JSON has no paths and no store names. Run IDs appear in it only as seed and index numbers.
+
+
+## 47a. Fresh seeds 496–515 with `--regrasp-recentre refused --release2-relax --regrasp-squeeze 0.04`: results (development; gate pending; not held-out)
+
+Run 2026-12-21 14:11 , under the §47 and §47b pre-registration (commits 6bb5ee83 and 0c08867f, before any run). Code de6e19bb. Fresh store (role: fresh squeeze store), 2 lanes, 20 runs, all completed, all scored from each run's own files. A harness check (seed 486, ID with suffix xchk, not counted) reproduced the recorded dock refusal (split 8.89) with identical libraries and stroke-1 set.
+
+**Primary: clear-and-held 15/20 = 75%, Wilson 95% CI 53.1–88.8%.**
+
+**Decision against the pre-registered thresholds (§47, 47b):**
+- Versus 486–495 (5/10; upper bound 76.3%): **not established**. An established improvement needs k ≥ 19; k = 15.
+- Versus 436–455 (4/19; upper bound 43.3%): the lower bound 53.1% exceeds 43.3%, which meets the k ≥ 14 rule. Descriptively, this is a clear-and-held difference from the earlier configuration on different seeds. It is not a gate pass.
+- Decrease versus 486–495 (k ≤ 1): not met.
+- Information only, not the decision rule: one-sided Fisher exact p = 0.17 for 15/20 versus 5/10.
+- Comparison caveats: 486–495 and 436–455 are different seeds, and the earlier configurations differed. §46's 16/16 was forked re-runs of 16 seeds, not fresh seeds, and is not pooled here.
+
+**Funnel (n = 20):** clear-and-held 15; held but not clear-and-held 0; regrasp plan refused 4 (503, 504, 513, 515, all "no feasible grasp with robot-part clearance", part on rack); regrasp lost 0; stroke-1 or release failure 1 (509, stroke-1 opposed finger load lost, part on rack); dock refused 0.
+
+**Secondary outcomes:**
+- Lost parts: 1 by stop text (509). The truth end state shows the part on the rack in that run, so it is not a silent drop. No regrasp losses. The 15 clear-and-held runs end with the part in hand.
+- Fixture hits: 0 in all 20.
+- Release 2: passed in 19 runs. The relaxed retract was used in 4 runs (496, 505, 506, 512). Release 2 was not reached in 509. There were no release-2 wrist-IK stops.
+- Grip drift, clear-and-held runs (n = 15): median 4.78 mm, range 4.24–5.82 mm. Five runs are above 5 mm.
+- Longest free hold in clear-and-held runs: median 9275 ms.
+- Left-arm contact: zero steps in all 20 runs. Right-only clean in all 20.
+- No run failed to produce a result. No infrastructure reruns were needed.
+
+**Interpretation.** The configuration is positive at this n, and the CI overlaps the 486–495 result. The primary threshold for an established difference against that baseline was not reached. The four plan refusals are a new failure mode for this configuration and were not fixed. This is development evidence only; the next step is a separately pre-registered evaluation, not a claim.
+
+**Per-seed table** (sanitized; run IDs appear as seed numbers only):
+
+| Seed | Result | Stop text (engine) | Release 2 (relaxed retract) | End state (truth) | Grip drift mm | Longest free hold ms | Fixture hits | Left-arm steps |
+|---|---|---|---|---|---|---|---|---|
+| 496 | clear-and-held | Grip and full clearance need independent confirmation | passed (relaxed) | in hand | 5.18 | 9287 | 0 | 0 |
+| 497 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.81 | 8035 | 0 | 0 |
+| 498 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.26 | 9263 | 0 | 0 |
+| 499 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.68 | 9275 | 0 | 0 |
+| 500 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.87 | 9271 | 0 | 0 |
+| 501 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.74 | 9241 | 0 | 0 |
+| 502 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.28 | 9263 | 0 | 0 |
+| 503 | regrasp plan refused | regrasp: no feasible grasp with robot-part clearance | passed | on rack | – | 0 | 0 | 0 |
+| 504 | regrasp plan refused | regrasp: no feasible grasp with robot-part clearance | passed | on rack | – | 0 | 0 | 0 |
+| 505 | clear-and-held | Grip and full clearance need independent confirmation | passed (relaxed) | in hand | 4.24 | 9292 | 0 | 0 |
+| 506 | clear-and-held | Grip and full clearance need independent confirmation | passed (relaxed) | in hand | 5.34 | 9297 | 0 | 0 |
+| 507 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.38 | 9268 | 0 | 0 |
+| 508 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 5.15 | 9286 | 0 | 0 |
+| 509 | stroke-1 or release failure | stroke 1: opposed finger load lost | not reached | on rack | – | 0 | 0 | 0 |
+| 510 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.78 | 9277 | 0 | 0 |
+| 511 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 4.24 | 9280 | 0 | 0 |
+| 512 | clear-and-held | Grip and full clearance need independent confirmation | passed (relaxed) | in hand | 5.19 | 9271 | 0 | 0 |
+| 513 | regrasp plan refused | regrasp: no feasible grasp with robot-part clearance | passed | on rack | – | 0 | 0 | 0 |
+| 514 | clear-and-held | Grip and full clearance need independent confirmation | passed | in hand | 5.82 | 9275 | 0 | 0 |
+| 515 | regrasp plan refused | regrasp: no feasible grasp with robot-part clearance | passed | on rack | – | 0 | 0 | 0 |
+
+Results JSON: `engine_fork/squeeze_fresh_496_515.json`.
