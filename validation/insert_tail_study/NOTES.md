@@ -2700,3 +2700,95 @@ Labels: development; diagnostic; gate pending; no pass claimed.
 **Reviewer.** Before use: reviewer check of the code and tests (this amendment is the rule the code must implement).
 
 Labels: development; gate pending; no pass claimed.
+
+## 39ad. Dock 0/40 diagnosis: TRIM_DEST_LAT_HOLD_WINDOW batch, dev seeds 9301-9320 (logs only, no new sims; development; gate pending; not held-out)
+
+**Batch of record.** The 40-run batch with run ids lh-off-s<seed> and lh-on-s<seed> (seeds 9301-9320). Its driver reached ALLDONE at 11:06, and its runs carry full destination logs (dest log, retry log, tick truth). Two other folders with the same run ids failed: one for a missing library file, one for a folder pre-created by hand. Neither is used. All 40 runs pick part1-83-66784-c80 (state.json). Every number below comes from the dest log, the retry log, and tick truth. Truth is used for evaluation only; no policy path reads it.
+
+**Outcomes (reasons as recorded).** Off: window not reached after retries 16, lost rack while settling 3, rack lost 1. On: window not reached after retries 15, approach timeout 2, lost rack while settling 1, excess pelvis tilt 1, leg motion above settle tolerance 1. Dock-ready 0/20 in both arms. Ramp: the off arm started the ramp in 19 of 20 runs. The on arm deferred it in 16 runs and started it in 2 (9314 at once, 9312 after a deferral). This corrects the earlier "1 of 20" count for the on arm.
+
+**1. Which window component fails.** The window is |ey| <= 0.03, |yaw| <= 0.0524 rad, and |ex| <= 0.05 (range_tol). The retry done bound is ex <= 0.03, one-sided.
+- First window check (retry 1 start), 16 off runs: ey fails in 16/16, yaw in 8/16, ex in 5/16. |ey| <= 0.03 in 0/16 runs, <= 0.05 in 3/16, <= 0.10 in 11/16. Median ey -0.081 m.
+- On arm, 15 runs: ey fails in 14/15, ex in 5, yaw in 5. |ey| <= 0.03 in 1/15, <= 0.05 in 5/15, <= 0.10 in 10/15. Median ey -0.087 m.
+- Retry ends (off, 32 retries): ey fails in 30, yaw in 14, ex in 12; two or three components fail in 19 of 32. Retry ends (on, 30 retries): ey in 26, yaw in 4, ex in 6; two or three fail in 7 of 30.
+- Settle checks (48 off, 45 on, including the check after each retry): ey fails in all but 2 (off) and 3 (on). No settle check passes all three components in either arm.
+- Lateral is the dominant component in both arms. Yaw and range are secondary.
+
+**2. Approach end state before the retries.**
+- Approach start (first destination row): ey median -0.049 m. 1 of 40 runs is within 0.03 m.
+- Brake point (ex < 0.065 m): ey median -0.130 m (IQR -0.161 to -0.066). All 40 brake values are negative. ex at the brake point has median +0.054 m.
+- Across the 40 runs, brake ey = -0.114 + 0.403 x start ey, residual SD 0.059 m. The walk from approach start to brake takes 3.1 s (IQR 2.7 to 3.3). The one-sided offset (about -0.11 m at zero start) is a walk drift toward -y. It is the same one-sided sign recorded in the brake-floor study (realisation paragraph, brake-hold lateral floor).
+- The approach lateral command is clip(1.35 ey, +/-0.135) m/s. Above |ey| 0.10 m it sits at the clip, which is below the SONIC realisation threshold (0.15 to 0.30 m/s). It does not correct the drift.
+
+**3. Retry servo.** Its lateral command has the same clip, so it is also sub-threshold. Over the retries, |ey| moved toward zero in 11 of 30 off retries and 14 of 27 on retries (away in 19 and 13). Median change in ey over a retry is about zero (off -0.003 m, on 0.000 m). The retry servo does not realise a net lateral correction.
+
+**4. Window met, then lost in the settle.** The window was met at a retry end in 6 runs (off 9309 and 9311; on 9309, 9310, 9313, 9316). Example, off 9309: retry end ey -0.029, yaw 0.009, ex -0.004 (done). The next check, after the 1.45 s settle, reads ey -0.064. Example, on 9309: done at ey -0.029, next check -0.052. In the on arm the brake lateral command is zero inside the window, so this 2 to 4 cm drift in about 1.5 s is not a commanded lateral motion. The cause is not isolated. A 0.03 m window has no margin against it.
+
+**5. Is the window reachable with the realisable lateral primitive?** Not in the current design.
+- Sign-specific burst table (vy = +/-0.30 m/s, burst characterisation in this section): signed displacement is 0.002 (1.0 s), 0.005 or 0.023 (1.2 s), 0.004 or 0.095 (1.3 s), and 0.171 or 0.184 (1.5 s) for the + and - signs. A residual of 3 to 5 cm falls in the dead zone, so no single burst trims it. The onset is steep (about 0.45 m/s for the - sign and 0.84 m/s for the + sign over 1.3 to 1.5 s), so +/-3 cm needs a duration precision of about +/-0.04 s.
+- The median first-check residual (0.081 m) is above the dead zone. The spread left after the walk (SD 0.059 m, section 2) means one burst lands 3 to 6 cm off the target, and the retry cannot close that.
+- The lateral pulse law was tested in the brake hold (lateral pulse null result): bursts occurred in 19 of 20 on-runs and docking was 1 of 20. The cause was not isolated.
+
+**6. Arm reach (planner only, trimstack/band_check.py; no sim; batch grasp part1-83-66784-c80; insert stages only, set-down off).**
+- Nominal hold (candidate_in_hand_prior), dx -2 to +8 cm, dy -6 to +6 cm, yaw 0: 0 of 42 feasible. The refusals are 35 "rack or self collision: target_cheek0_1, right_hand_middle_0_link", 5 discontinuous insert track, and 2 wrist IK.
+- Measured hold of seed 9301 (TRIM_HOLD_RUN set to that run's folder; evaluation-only truth): feasible for dy -6 to +4 cm at dx +2 to +6 cm. At dx 0, dy -6 to 0 cm is feasible and +2 to +6 cm is refused. dy +6 is refused at every dx from 0 to +6 cm. dx +8 is feasible across the grid.
+- Reading: at the measured hold the arm reach is about 10 cm wide in dy, wider than the 3 cm window, so reach is not the binding limit here. The nominal-hold check is not the engine's condition (39u). This grid is one seed's hold; each seed must be measured before a window is set.
+- Grasp 37-8290-c80, nominal hold, for reference only (no batch seed uses it): feasible for dy -6 to +4 cm at dx +2 to +6 cm.
+
+**7. Dock-lane family that docked: what NOTES supports.** No family in NOTES docks at a high rate. The best documented results are:
+- Brake-floor pooled pairs (dock-lane recipe, in-hand D01; TRIM_TRANSFER_PLACE unset, per the lateral floor note): docked off 0/20, on 2/20 (9309, 9316). Both seeds are in this batch. 9309 met the window at a retry end in both arms, and 9316 in the on arm only.
+- Lateral floor pairs 9311-9320 (wider truth corridor 0.075 m / 9.2 deg, not dock-ready): fix 6/10, base 5/10.
+- Funnel of 88 base and vis runs: dock window reached 10, accepted 5, passed transfer 0.
+- The dock-lane family is in-hand (inhand_dock True in its config). This batch's off arm (0/20) matches the family's off arm (0/20). The new effects in this batch (the ramp deferral in the on arm, and the flags that come with TRIM_TRANSFER_PLACE) do not explain the 0/40. The same lateral failure at the window governs both.
+
+**Summary.** The 0/40 is a lateral failure. A one-sided walk drift of about -0.11 m leaves a median residual of 0.13 m at brake. The approach and retry servos command at most 0.135 m/s, which is below the realisable threshold. The 3 cm window sits inside the dead zone of the realisable lateral primitive, so no single burst can trim the last 3 to 5 cm, and the retry does not correct. The arm reach at the measured hold is wider than the window, so the window is not the planner's limit. The yaw gate is secondary.
+
+**Policy path check (no leak).** The policy yaw comes from locomotion.py: the gyro sample is integrated into the skill quaternion (mju_quatIntegrate, line 239). navigation.py line 1330 copies that skill quaternion into the destination approach's model copy. The sim pelvis quaternion is not read on this path. This matches the leakage audit.
+
+Labels: development; gate pending; not held-out. No pass claimed.
+
+## 39ae. Proposed fix (for coordinator approval; NO code written; development; gate pending; not held-out)
+
+**Rejected: aim-shift feed-forward.** Shifting the approach's lateral target by +0.11 m would not move the robot. The walk drift is not commanded (section 2), so the physical offset stays at -0.11 m. The window would then compare the visual estimate with the shifted target and pass a base that is physically offset. Placement plans from INSERT_Y, so it would plan on a false dock, the failure seen in the 9201 run. Not proposed.
+
+**Rejected for now.**
+- Lateral alignment bursts during the walk: the walk drift is one-sided and accumulates after each burst, and a burst cannot trim a 3 to 5 cm residual.
+- Re-approach from farther back: brake ey against walk time has correlation -0.34 (n=40). No evidence that a longer walk changes the outcome.
+
+**Proposal (default off, one flag each; measure first).**
+1. Pre-walk lateral pre-compensation, TRIM_DEST_PRE_LAT (new, default 0). At approach start, before the walk, one sideways burst of 0.30 m/s, duration from the sign-specific table, to offset the measured walk drift of about -0.11 m in ey (about 1.35 s for the - sign, from the table). The sign is NOT set by this note: NOTES 39r reports a negative lateral command moving the truth base +y in the sub-threshold regime, and the family note reports realised sideways motion that does not follow the command sign. Step 0 must fix which burst sign raises ey before the direction is set. The walk then runs as now. This is physical compensation, not a target shift. Step 0 is a carry-context measurement: 10 standing and carry-pose bursts of this duration, displacement from truth (evaluation only), before any dock run. The table was measured on the standing robot unloaded and at 1.32 N, not in the carry walk pose, so the carry-pose response is unknown.
+2. Window width, TRIM_DEST_WINDOW_Y = 0.04 (existing env knob, no code). Set per seed from a band_check grid at the measured hold. A seed whose corners fail is reported, not dropped. The grid at seed 9301's hold supports dy -4 to +4 cm at dx +2 to +6 cm.
+3. The lateral pulse law stays as it is (default off). Re-test only if 1 and 2 leave residuals outside the window.
+
+**Model estimate (not a result).** If the pre-compensation removes the -0.11 m median offset and the residual SD stays near 0.06 m, a Gaussian estimate gives P(|e| <= 0.04) of about 0.5 at brake. The burst's own precision is not measured, and the carry-pose response is unknown. So this is a hypothesis to test in step 0, not an expectation.
+
+**Pre-registration (written before any run).**
+- Seeds 9601-9620. These are not in NOTES, and no held-out seeds are used (no 611 batch, no 641-645). Paired on and off, same seeds, base flags as the batch of record (the lh flags without TRIM_DEST_LAT_HOLD_WINDOW). The on arm sets flags 1 and 2.
+- Gate: a per-seed band_check at the measured hold must show the window corners feasible before a run counts.
+- Primary: dock-ready (phase_truth dock_ready label), McNemar exact test on discordant pairs. Secondary: first-check ey, brake ey, residual SD, and the count of met-then-lost settles.
+- A null result is reported as a null result. The step 0 measurement is reported whatever it shows.
+- At most two lanes. Launch only after two consecutive free readings of at least 20 GB available. Freeze the tree at the code commit. Reviewer check before the run.
+
+**Not proposed here:** changes to the approach gain or clip, the retry servo, the yaw gate, or the arm.
+
+Labels: development; gate pending; not held-out. Proposal only; no code, no run.
+
+## 39af. Declared gyro model: draft (NOTES only; development; gate pending; not held-out; class values, not verified against the vendor datasheet)
+
+**Why.** The simulated gyro is ideal: white noise 5e-4 rad/s, no bias, no drift, and no declared model. The policy yaw is the gyro integrated into the skill quaternion, plus the rack-fit bias (39ad, policy path check). Any gyro error goes straight into the yaw gate (+/-3 deg) and the retry yaw servo, so the model must be declared before any dock claim on yaw.
+
+**Model.** Sensor class: a MEMS six-axis IMU in the pelvis, as on the G1. The exact part and its specification sheet must be confirmed before any use.
+- Turn-on bias per run, per axis: N(0, 0.05 deg/s), 1 sigma. A residual after factory calibration, class value. The yaw axis is z.
+- In-run bias instability: 10 deg/h (about 4.8e-5 rad/s), modelled as a first-order Gauss-Markov drift with a 100 s time constant. Its 60 s spread is about 0.17 deg. An unbounded random walk overstates the 30 s drift and is not used.
+- White noise (angle random walk): 0.2 deg/sqrt(h), about 5.8e-5 rad/sqrt(s). The per-sample sigma at 500 Hz is about 1.3e-3 rad/s. The current sim value (5e-4 rad/s) is about 2.6 times lower. The sim step rate must be checked before use.
+- Scale factor: 0.1 percent (class, not used in the first run).
+
+**Why it matters.** A constant bias of 0.05 deg/s gives 1.5 deg of yaw error over a 30 s approach, half the 3 deg gate. The rack-fit bias absorbs a constant only if the fit is reliable. The drift part is not absorbed.
+
+**Plan (not run).**
+1. Add the model to the worker packet: gyro_delivered = gyro_true + b0 + b(t) + n(t). b0 and b(t) come from a seed-specific RNG and are logged in the run folder. The policy receives only the delivered gyro. Flag TRIM_GYRO_MODEL, default 0.
+2. Unit test: with the flag off, the packet is unchanged. With the flag on, it differs by the declared terms, and the policy path does not read the sim truth quaternion (the existing leak test extended to the packet).
+3. Rerun the dock gates on seeds 9601-9620 (the 39ae pre-registration) with the model on and off, paired. Report yaw error at dock-ready against truth (evaluation only).
+4. Parameters are provisional. Replace them with the vendor specification values, or with a measured static record, before any claim. Until then, label every run "class values; not verified".
+
+Labels: development; gate pending; not held-out. Draft only; no code, no run.
