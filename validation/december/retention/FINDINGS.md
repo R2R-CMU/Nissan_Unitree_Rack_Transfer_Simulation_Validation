@@ -3878,3 +3878,20 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Docking with heading steering** (39au, interim): 0 of 20 completed steering runs reached dock-ready. 10 approach timeouts, 8 window not reached, 2 pelvis tilt. Final analysis follows when the 28 runs finish.
 - **Process:** two agent commands were denied by the auto-mode classifier because they contained rm, which the briefs forbid. Neither was retried another way. One planned mutation test is therefore not run (recorded).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 18:29 — Truth-free bench plan from the robot's own grasp-time estimate; the release/retract construction is now the single planning blocker; docking corrections (development; diagnostic; gates pending)
+
+- **Placement bench without truth** (dev/integ-place 5fa6d26f, 39ae amendment 12; default-off dense association; seed 9312; read from the run file).
+  - With --no-truth-plan the bench now plans from the policy's own grasp-time in-hand estimate (dense association; 3/3 frames accepted; error 3.06 mm / 0.43°, evaluation only). That is the first bench plan in this series with no truth in-hand pose.
+  - The fused re-estimate at the align hold was accepted (2.15 mm / 0.43°).
+  - The replan was refused on the retract: index finger start-depth −2.51 mm against its −1.22 mm limit. The remaining flag-off segments ran and the stand fell. Not placed.
+  - Reading: the in-hand estimate is no longer the blocker; the release/retract construction is. A dense local refinement for two-cluster ambiguity (default off) picked the in-band pose on 8/8 offline frames, with one pre-registered expectation deviating (disclosed). Its fixes are under independent re-review; it is not adopted.
+- **Docking: heading steering is ruled out** (dev/dock-ramp 39au, 7899a2d7; 36 runs: 12 per arm, 8 of the B runs reused from earlier tests; read from audit files).
+  - Dock-ready: B 0/12, steer 0/12, steer-rem 0/12. The rule (≥3/12 and ≥2 over B) was not met.
+  - Median last-window lateral error: B 0.077 m, steer 0.151 m, steer-rem 0.117 m. Steering was worse than B on 10 of 12 seeds.
+  - The lateral error is one-sided: negative in every B run.
+- **Docking: bias compensation stopped at its gate** (39ay, dbe9fcd6; logs only). The approach walk is the main lateral source (truth dy median +0.106 m, sd 0.089), not the turn (median +0.031 m, sd 0.042). The window-ey spread (sd 0.047 m) exceeds the ±0.03 m gate, and a held-out split gave 1/4. No runs or code.
+- **Corrections:**
+  - (1) The 15:56 and 16:44 entries attributed the lateral offset mainly to the post-walk turn. That was from one run (9601). Across runs the approach walk dominates; the turn contributes about 0.03 m.
+  - (2) The scratch scorers of 39at/39au read truth yaw from the wrong tick-log columns (velocity and qw instead of the quaternion or roll-pitch-yaw columns). The 39au truth-yaw column, and the yaw-based turn timing behind the 17:14 entry's turn-translation range (−0.02 to +0.14 m), are invalid. Lateral (y) values are unaffected.
+- Placed parts: still 0. Full transfers: still 0.
