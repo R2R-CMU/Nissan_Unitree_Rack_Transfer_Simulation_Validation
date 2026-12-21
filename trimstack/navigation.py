@@ -81,6 +81,19 @@ BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
 # window is raised to this speed (m/s) in its own direction. Evidence: the stalled approaches command 0.04-0.13 m/s
 # lateral with the visual error flat (the gait does not realise commands below about 0.15 m/s).
 BRAKE_LAT_FLOOR = float(os.environ.get('TRIM_DEST_BRAKE_LAT_FLOOR', '0') or 0)
+# TRIM_DEST_LAT_PULSE (default 0 = off): in the transfer brake hold, a lateral residual outside the window gets a timed
+# burst at +-LAT_PULSE_VY, then zero command for LAT_PULSE_SETTLE_S, then a re-measure. Duration: inverse of the measured
+# plant table for that sign (NOTES, burst refit section), capped at LAT_PULSE_CAP_S. At most LAT_PULSE_N bursts per hold.
+LAT_PULSE_ON = os.environ.get('TRIM_DEST_LAT_PULSE', '0') == '1'
+# WAIT: bursts and settles must end inside this many seconds after the brake (1 s start + 3 x (2.5 s burst + 1.5 s settle) = 13 s)
+LAT_PULSE_VY, LAT_PULSE_N, LAT_PULSE_SETTLE_S, LAT_PULSE_CAP_S, LAT_PULSE_WAIT_S = .30, 3, 1.5, 2.5, 13.0
+LAT_PULSE_FREE_S = 1.05      # after a burst's settle, the quiet check waits this long before a settle-timeout retry
+LAT_PULSE_START_S = 1.0       # no burst within this time of the brake (the table is measured from standing)
+# Measured displacement along the command (m) after burst end + 1.5 s, by burst length (s); mean of seeds 9301/9319, loads 0/1.32 N.
+LAT_PULSE_TABLE = {
+    +1: ((0., 1.0, 1.2, 1.5, 2.0, 2.5), (0., .0015, .005, .171, .345, .580)),   # +0.30 at 1.3 s (0.0035) is below the 1.2 s mean; dropped to keep the table monotone
+    -1: ((0., 1.0, 1.2, 1.3, 1.5, 2.0, 2.5), (0., .0015, .023, .095, .184, .350, .529)),
+}
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
@@ -239,8 +252,77 @@ def _brake_hold_twist(app, yaw):
     win_lat = max(app.window[0] if getattr(app, 'window', None) else 0., BRAKE_HOLD_Y_M)   # never inside the deadband
     if BRAKE_LAT_FLOOR > 0. and getattr(app, 'brake_hold', False) and abs(ey) > win_lat and abs(vy) < BRAKE_LAT_FLOOR:
         vy = float(np.sign(ey) * BRAKE_LAT_FLOOR)      # experiment: outside the window only, in the error's direction
+    if LAT_PULSE_ON:
+        lp = _lat_pulse_command(app, ex, ey, yaw)
+        if lp is not None:
+            vx, vy = lp                          # the pulse owns forward and lateral; the yaw term below still runs
     wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
     return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
+
+
+def lat_pulse_duration(e, sign=None):
+    """Burst length (s) that moves the base by |e| (m) along sign(e) (default), from LAT_PULSE_TABLE; capped at LAT_PULSE_CAP_S."""
+    s = (1 if e >= 0 else -1) if sign is None else sign
+    ts, ds = LAT_PULSE_TABLE[s]
+    ds_m = np.maximum.accumulate(np.asarray(ds, float))
+    return float(min(LAT_PULSE_CAP_S, np.interp(abs(e), ds_m, ts)))
+
+
+def _lat_pulse_start_d(app, ex, ey, yaw):
+    """Burst length (s) if a burst may start on this tick, else None. The same gate decides the start and the pending flag."""
+    win = getattr(app, 'window', None)
+    if win is None or app.lp_n >= LAT_PULSE_N or app.halt is None:
+        return None
+    t = float(app.t)
+    if t < app.halt + LAT_PULSE_START_S or t < getattr(app, 'lp_block', 0.):
+        return None
+    if abs(ey) <= max(win[0], BRAKE_HOLD_Y_M) or abs(yaw) > win[1] or abs(ex) > app.range_tol:
+        return None
+    d = lat_pulse_duration(ey)
+    if t + d + LAT_PULSE_SETTLE_S > app.halt + LAT_PULSE_WAIT_S:     # the burst and its settle must end inside the wait
+        return None
+    return d
+
+
+def _lat_pulse_command(app, ex, ey, yaw):
+    """TRIM_DEST_LAT_PULSE: (vx, vy) while a lateral burst or its settle owns the command, else None (the brake hold runs).
+    A running burst is aborted if the range leaves range_tol; the forward servo then takes over and new bursts wait one settle."""
+    if not getattr(app, 'brake_hold', False) or getattr(app, 'lp_log', None) is None:
+        return None
+    t = float(app.t)
+    if app.lp_end is not None:
+        if abs(ex) > app.range_tol:
+            app.lp_end, app.lp_quiet = None, None
+            app.lp_block = t + LAT_PULSE_SETTLE_S
+            app.lp_log.append(dict(t=round(t, 3), event='abort range', ex=round(float(ex), 4)))
+            return None
+        if t < app.lp_end:
+            return 0., float(app.lp_sign * LAT_PULSE_VY)
+        if t < app.lp_quiet:
+            return 0., 0.
+        app.lp_end, app.lp_quiet = None, None    # settled: the caller re-measures the window on this tick
+    d = _lat_pulse_start_d(app, ex, ey, yaw)
+    if d is None:
+        return None
+    app.lp_sign = 1. if ey > 0 else -1.
+    app.lp_n += 1
+    app.lp_end = t + d
+    app.lp_quiet = app.lp_end + LAT_PULSE_SETTLE_S
+    app.lp_free = app.lp_quiet + LAT_PULSE_FREE_S     # no settle-timeout retry before this (the table is displacement, not rates)
+    app.lp_log.append(dict(t=round(t, 3), event='burst', n=app.lp_n, e=round(float(ey), 4), d=round(d, 3), sign=app.lp_sign))
+    return 0., float(app.lp_sign * LAT_PULSE_VY)
+
+
+def _lat_pulse_pending(app, ex, ey, yaw):
+    """True while the pulse law owns the settle: a burst or its settle is running, a block after an abort is running, or
+    a burst can start on this tick. Retry and transition decisions wait. Bounded by LAT_PULSE_WAIT_S after the brake."""
+    if getattr(app, 'lp_log', None) is None or app.halt is None or app.t - app.halt >= LAT_PULSE_WAIT_S:
+        return False
+    if app.lp_end is not None and app.t < app.lp_quiet:
+        return True
+    if app.t < getattr(app, 'lp_block', 0.) or app.t < getattr(app, 'lp_free', -np.inf):
+        return True
+    return _lat_pulse_start_d(app, ex, ey, yaw) is not None
 
 
 class S13Approach(Approach):
@@ -286,6 +368,9 @@ class DestApproach(Approach):
             self.STEER = True
             self.above, self.above_pulses = None, 0
         self.retry_log = []
+        # TRIM_DEST_LAT_PULSE state (per approach): bursts used, burst end, settle end, burst sign, log
+        self.lp_n, self.lp_end, self.lp_quiet, self.lp_sign, self.lp_log = 0, None, None, 0., []
+        self.lp_block, self.lp_free = 0., -np.inf
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
@@ -674,6 +759,7 @@ class DestApproach(Approach):
             elif self.range < -self.goal[0] + self.brake_lead:
                 self.stage = 'SONIC brake and settle'
                 self.halt = self.t
+                self.lp_n, self.lp_end, self.lp_quiet, self.lp_block, self.lp_free = 0, None, None, 0., -np.inf   # TRIM_DEST_LAT_PULSE: budget per brake hold
             elif self.t >= 5.6:
                 self.reason = 'Approach timeout'
             else:
@@ -706,8 +792,13 @@ class DestApproach(Approach):
         self.info.update(twist=twist.tolist(), sonic_calls=self.network.tracker.calls,
                          plans=self.network.plans, heading_rad=float(yaw))
         if self.halt is not None and self.t - self.halt >= 1.45:
+            # TRIM_DEST_LAT_PULSE: while the pulse law owns the settle, no retry or transition decision is taken.
+            pend = LAT_PULSE_ON and self.brake_hold and self.window is not None and _lat_pulse_pending(
+                self, float(self.range + self.goal[0]), float(self.goal[1] - self.y), yaw)
             if self.t - self.last_seen > .16:
                 self.reason = 'Lost rack while settling'
+            elif pend:
+                pass
             elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
