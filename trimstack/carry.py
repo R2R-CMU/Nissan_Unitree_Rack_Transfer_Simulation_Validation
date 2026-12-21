@@ -780,6 +780,10 @@ class Carry:
         if status.get('fail') or self.nav.stage == 'failed':
             return 'carry failed: ' + str(status.get('reason', 'navigation failed'))
         if self.place is None and self.place_status is None:
+            if self.nav.stage != 'docked' and self._left is None and self.level_gate is None:
+                # the plan uses the dock estimates only: no planning while the carry walks. Once _place_begin has started a
+                # stand (level gate or LEFT_HOLD ramp) the stage is 'stand_test', so the guard only holds before that start.
+                return ''
             if self._place_begin(obs) is False and self.place_status is None:
                 return ''                            # no depth frame yet: legs held, try again next tick
         if self.place_status is not None:
