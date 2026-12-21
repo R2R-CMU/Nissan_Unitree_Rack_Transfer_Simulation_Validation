@@ -2078,3 +2078,14 @@ Backward realisation (loco harness, unloaded, nominal standing, seeds 9301 and 9
 Decision: only -0.30 has a table (RANGE_BACK_TABLE). -0.15 is realised only after about 1 s and is not used. The table is measured from standing, not from the brake. The brake-hold context (robot still moving) may differ; this is a caveat.
 
 TRIM_DEST_RANGE_BACK (default off; navigation.py, the retry servo only): when ex < -range_tol, a -0.30 m/s burst of range_back_duration(|ex|) (inverse of the table, capped at 1.0 s), then 1.5 s zero forward. Up to 2 bursts per retry attempt. With the flag on, done needs |ex| <= retry_ex_m and is False while a burst runs; the retry timeout gets +3 s. Tests: trimstack/test_range_back.py (7 tests). Not run on any dock seed yet; it waits for the reviewer pass.
+
+### Brake-settle creep on the dock-lane family (logs only, 203 runs; development; gate pending)
+
+Method: for each run with a brake hold in its tick log and a dest log, the brake tick is t0 (first tick in 'SONIC brake and settle'). ex = range - 0.510 (fixed offset, checked on ramp-smoke2: range 0.4541 gives ex -0.0559). Speed estimate vx_est: slope of range over the 0.6 s before t0 (visual only, no truth). Travel is ex(t0) - ex(t), positive toward the rack.
+
+1. Shape. Median ex at the brake tick +0.049 (IQR +0.041 to +0.055). At 0.5 s: 0.000 (IQR -0.040 to +0.031). At 2 s: +0.003; at 5 s: -0.013; at 12 s: -0.028 (IQR -0.064 to +0.021). So about 0.05 m of travel happens in the first 0.5 s (stopping transient), then a slow drift of about -0.003 m/s with a spread that widens over time. The run-to-run spread is large (IQR about 0.08 m at 0.5 s), so the stop is not a fixed distance.
+2. Correlation: with vx_est, the final travel has r = 0.04 (and the overshoot minimum r = -0.15). With the brake-tick ex, r = 0.23. The visual speed estimate is noisy and does not explain the travel.
+3. Predictor: a linear fit of final travel on (vx_est, ex0), 2/3 train and 1/3 held out, 200 random splits: held-out median absolute error 0.0495 m, against 0.0484 m for a constant median. No gain. So a brake-point law that brakes earlier by a predicted travel is not supported by these logs. Not implemented.
+4. Steady creep and the stand: the zero-command stand re-anchors at each replan (NOTES item 22, code reading), so a stand anchor analogous to TRIM_STAND_HEADING_HOLD is not in place for position. Whether holding the stand anchor fixes the slow drift is not tested here. The drift is small compared with the first-0.5 s transient (about -0.03 m over 12 s versus 0.05 m in 0.5 s).
+
+Reading: the overshoot is a brake transient of roughly 5 cm whose size varies from run to run, with a slow drift on top. The stopping distance does not follow the visual speed estimate. The brake-point law is not supported; a stand-anchor test would address the slow drift only.
