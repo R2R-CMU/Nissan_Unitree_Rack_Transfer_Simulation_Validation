@@ -146,5 +146,33 @@ class TiltGateRule(unittest.TestCase):
         self.assertAlmostEqual(pitch, -3.7, places=2)
 
 
+class CommandedGripEffort(unittest.TestCase):
+    """NOTES 39ae amendment 2: Bench.grip_effort against the un-offset planned posture reads about zero at the measured hold,
+    while the commanded target (planned plus the grip-command offset) reads the finger PD effort (N m). Pure check."""
+
+    class _Stub:
+        pass
+
+    def _bench(self, sensed_motor, kp):
+        b, d = self._Stub(), self._Stub()
+        d.qpos = np.zeros(50)
+        d.qpos[7:50] = sensed_motor          # actuator order; the stub's order is the identity
+        b.d = d
+        b.order = np.arange(43)
+        b.kp = np.full(43, float(kp))
+        b.limit = np.full(43, 1e9)
+        return b
+
+    def test_offset_reference_reads_pd_effort_not_zero(self):
+        kp = 10.
+        hold = np.zeros(43)
+        offset = np.zeros(43)
+        offset[-7:] = [0.02, -0.06, -0.02, 0.03, 0.015, 0.012, 0.006]    # library closure minus measured hold (rad)
+        b = self._bench(hold, kp)                             # fingers rest at the measured hold
+        self.assertLess(ib.Bench.grip_effort(b, hold), 1e-12)                       # old reference: un-offset target
+        # thumb group = first three finger motors (max 0.06 rad), other fingers max 0.03 rad; reading is the smaller group max
+        self.assertAlmostEqual(ib.Bench.grip_effort(b, hold + offset), min(kp * 0.06, kp * 0.03), places=9)
+
+
 if __name__ == '__main__':
     unittest.main()

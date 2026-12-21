@@ -561,6 +561,7 @@ class Bench:
         rec = dict(stage=name, seconds=seconds, part_rack_ticks=0, hand_rack_ticks=0, part_robot_ticks=0,
                    part_other_ticks=0, robot_rack_ticks=0, pairs=set(), grip_min=None, grip_max=None)
         grips = []
+        cmd_grips = []     # DEVELOPMENT (NOTES 39ae amendment 2): effort against the commanded target (offset included), evaluation only
         steps = int(round(seconds / DT))
         base, streak, i_arm = None, 0, 0
         stall_streak = 0
@@ -687,6 +688,7 @@ class Bench:
                     rec['support_trip_ff'] = np.round(f, 5).tolist()
                     break
             grips.append(self.grip_effort(target))
+            cmd_grips.append(self.grip_effort(target_cmd))
             c = self.contacts()
             if CONTACT_FORCE:
                 rec.setdefault('hand_rack_force', []).append([round(float(self.d.time), 4), self.hand_rack_force()])
@@ -769,6 +771,9 @@ class Bench:
             rec['arm_err_max'] = round(float(np.max(arm_err)), 5)
         rec['grip_min'] = round(min(grips), 4) if grips else None
         rec['grip_max'] = round(max(grips), 4) if grips else None
+        # DEVELOPMENT (NOTES 39ae amendment 2): effort in N m (kp times rad) against the commanded target; grip_min/max above are unchanged
+        rec['grip_cmd_min'] = round(min(cmd_grips), 4) if cmd_grips else None
+        rec['grip_cmd_max'] = round(max(cmd_grips), 4) if cmd_grips else None
         rec['part_z_end'] = round(float(self.d.qpos[self.part_adr + 2]), 4)
         rec['pairs'] = sorted('|'.join(p) for p in rec['pairs'])
         self.log.append(rec)
@@ -1649,6 +1654,7 @@ def main(argv=None):
                 try:
                     # planned after the gate's measured base and the settle (same skill, no restart)
                     segs_ok = plan_with(np.asarray(info['measured_base'], float))
+                    info['plan_base_used'] = [float(v) for v in info['measured_base']]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
                 except Unreachable as exc:
                     info['failed'] = 'gate plan: ' + str(exc)[:200]
                     if isinstance(info.get('gate'), dict):
@@ -1744,6 +1750,9 @@ def main(argv=None):
     res['est_rot_deg'] = a.est_rot_deg
     res['exec_base'] = None if exec_base is None else [float(v) for v in exec_base]
     res['plan_base'] = None if plan_base is None else [float(v) for v in plan_base]
+    # DEVELOPMENT (NOTES 39ae amendment 2): the base the gate-planned segments used (the stand's measured base); plan_base above is
+    # the command-line draw base and is not the planning base when --stand gate plans after the gate
+    res['plan_base_used'] = (res.get('stand') or {}).get('plan_base_used') if isinstance(res.get('stand'), dict) else None
     res['release_order'] = a.release_order
     res['retract_nudge_mm'] = a.retract_nudge_mm
     res['retract_nudge_dir'] = a.retract_nudge_dir
