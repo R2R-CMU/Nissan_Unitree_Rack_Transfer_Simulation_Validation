@@ -3049,3 +3049,30 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Next: deterministic replay of 432 and 435 from regrasp start, with exit yaw off, re-centre before the regrasp only, or a half-speed withdraw.
   - Then a fore-aft support refusal gate from encoder and IMU kinematics.
   - The fix is chosen by the replay result and tested on fresh seeds 436–440.
+
+## 2026-12-20 22:45 — Placement: exact replay fork, seed 9312 planner failure isolated, in-hand ambiguity is sub-tolerance; part3 low-slot reach (development; gates pending)
+
+- **Replay fork** (dev/integ-place 39dcc7fc):
+  - The engine is deterministic up to dock-ready across code drift. Seed 9340, replayed flags-off on HEAD d5812d22 against the record at e86ef0e9, has a qpos max difference of 0.0 over 1281 samples (51.2 s).
+  - Placement flags take effect only from placement start, so replays stand in for checkpoints.
+- **Only 1 of 6 dock-with-part records reaches plan_insert.** Five (9311, 9314, 9332, 9339, 9340) stop at "in-hand estimate rejected (ambiguous consistent clusters)".
+- **Seed 9312 plan_insert** (offline reproduction matches the engine):
+  - The left-arm hold move (TRIM_PLACE_LEFT_HOLD) clears the left hip/thumb collision. The failure becomes wrist IK.
+  - The last IK iterate misses by 2.19 mm / 0.12° against a 0.18 mm tolerance (TRIM_PLACE_IK_LOG, 560605b8): close but not converged.
+  - No single input change makes it plannable:
+    - in-hand estimate → truth, or right arm → map start: still wrist IK;
+    - dock pose → cell centre: wrist IK, or a 1.07 mm retract penetration;
+    - in-hand transform → library nominal: hand–part collision.
+  - The reach map's own torso pair for this cell removes the IK failure and leaves a 0.94–1.03 mm retract penetration into the released part. The engine's waist search tried 8 pairs and none planned.
+  - So the reach-map vs engine disagreement is about planner settings, not dock or estimate inputs.
+  - Next, each default-off: IK convergence (tolerance unchanged), aligning the engine waist candidates with the map's, and a retract fix (penetration check unchanged). Then one engine replay.
+- **In-hand ambiguity** (offline, 18 recorded dock wrist frames; the replay reproduces the recorded outcomes):
+  - Truth is among the clusters in every ambiguous record (2–6 mm, 0.2–3.3°). The rivals differ by 1–3°: jitter below tolerance, not symmetry flips.
+  - Merging clusters at 8 mm / 4°: 14 accepted, 0 wrong (wrong = > 5 mm or 3° from truth). Current code: 1 accepted.
+  - These numbers are **in-sample**. The rule and the decision criterion were pre-registered (f61c586b): code changes only if a fresh held-out dock batch (seeds 9501–9530) gives 0 wrong with ≥ 8 accepted.
+- **Part3 off-shelf grasp reach** (dev/insert-reach d1d69f9c; planner only, interim):
+  - S28 at the deepest designed crouch (0.6217 m): 0 of 5000 stances. The wrist is too low for the arm and waist, or the hand hits the robot's own hips.
+  - S25: 9 pairs, all at the grid edge (dx −0.10 m) with joints at their floors, and both of those candidates failed the bench.
+  - The one bench-passing cradle (wc37-2415) is unreachable in every stance searched.
+  - Not yet a proven limit: a wider dx range and other approach directions are still to search. The 0.60–0.62 m crouch range is unrated for SONIC.
+- **Part2 S07:** a fore-aft support refusal gate (35 mm margin) and one re-centre before the regrasp (ebb0cf78). Fresh seeds 436–440 are running.
