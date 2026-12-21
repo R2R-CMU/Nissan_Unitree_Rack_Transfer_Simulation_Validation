@@ -2054,3 +2054,27 @@ Run 9319 (pulse on) part loss, from the run's own logs (truth used for evaluatio
 - Hand-part: NOT reliable. The release-stage check used the part at its insertion-stop pose (o_stop, R_ins). That is not the set-down pose, so the -15 to -31 mm values are not a measurement of finger-part clearance after release. A correct hand-part check needs the planner's release-opening part pose (part_T at rest). Not done. Grip-stage hand-part contact is intended and is not a margin violation.
 - Result: NO grasp passes the hand-rack set over all planned variants. 37-8290 wrist passes nominal, but index_0 and the perturbed bodies fail.
 - Roll sweep (part_roll_deg, 37-8290 c80, nominal only, A2 partial; pitch, yaw and lateral offsets have no planner hook): roll -10 / -5 / 0 / +5 / +10 deg gives hand-rack worst -4.3 / -3.6 / -2.25 / -0.2 / +2.49 (index_0) and wrist +(-0.6 / 0.0 / 1.2 / 2.9 / 4.4). Roll +10 deg clears all hand-rack bodies at nominal. Perturbed variants at roll +10 are NOT run, so no pass is claimed. Hand-part in that sweep is the same unreliable release check and is not reported.
+
+### Range overshoot attribution, backward realisation, and TRIM_DEST_RANGE_BACK (development; gate pending)
+
+Attribution (seed 9312, same flags as the ramp smoke, frozen tree 962f9b2b; run ramp-ctrl-s9312 with the ramp off):
+- The window was met at 50.3 s (ex = -0.014, ey = -0.015, yaw = -0.019 rad; win True) and failed later. At 53.3 s the retry starts with ex = -0.056, ey = -0.001, yaw = 0.081 rad. The overshoot happens in the brake-settle, before any ramp, and the retry cannot back up. The run stops at 64.1 s with 'Dock window not reached after retries'.
+- So the -5 cm range overshoot on 9312 is present with the ramp off. The ramp adds about 3.8 cm more (smoke: -0.056 to -0.094).
+
+Is the overshoot typical? Dock-lane family (tick logs with brake rows, 202 runs; range minus 0.510 = ex):
+- At the first brake tick, ex is short in all runs: median +0.049, range +0.028 to +0.060, none below -0.05.
+- During the brake hold (13 s or less), the minimum ex is below -0.05 in 82 of 202 runs (median minimum -0.036). At the last brake tick, 70 of 202 runs are below -0.05.
+- So a range overshoot during the settle is typical for this family, not specific to 9312.
+
+Backward realisation (loco harness, unloaded, nominal standing, seeds 9301 and 9319; 'xburst' condition added in loco_study.py):
+- Steps, 3 s from onset, mean realised vx: cmd -0.05 gives -0.004 to -0.007 (about 10%); -0.10 gives -0.010 to -0.011 (about 10%); -0.15 gives -0.049 (about 33%); -0.30 gives -0.23 to -0.22 (about 75%).
+- Standing x drift over 8 s with zero command: -0.011 to -0.018 m.
+- Bursts at -0.30 m/s, displacement along x after burst end + 1.5 s (signed, backward is negative; mean of 2 seeds):
+  0.2 s: -0.009; 0.3 s: -0.012; 0.4 s: -0.036; 0.5 s: -0.068; 1.0 s: -0.277; 1.5 s: -0.332; 2.0 s: -0.486.
+- Bursts at -0.15 m/s: 0.5 s -0.007; 1.0 s -0.020; 1.5 s -0.061; 2.0 s -0.064 (threshold-like).
+- Bursts at -0.05 and -0.10 m/s: |dx| at or below 0.016 m at every duration (not realised).
+- Yaw change over the 8 s run: +8 to +11 deg for most backward bursts (standing creep, as for lateral). The -0.30 0.5 s burst gave -0.1 deg.
+
+Decision: only -0.30 has a table (RANGE_BACK_TABLE). -0.15 is realised only after about 1 s and is not used. The table is measured from standing, not from the brake. The brake-hold context (robot still moving) may differ; this is a caveat.
+
+TRIM_DEST_RANGE_BACK (default off; navigation.py, the retry servo only): when ex < -range_tol, a -0.30 m/s burst of range_back_duration(|ex|) (inverse of the table, capped at 1.0 s), then 1.5 s zero forward. Up to 2 bursts per retry attempt. With the flag on, done needs |ex| <= retry_ex_m and is False while a burst runs; the retry timeout gets +3 s. Tests: trimstack/test_range_back.py (7 tests). Not run on any dock seed yet; it waits for the reviewer pass.
