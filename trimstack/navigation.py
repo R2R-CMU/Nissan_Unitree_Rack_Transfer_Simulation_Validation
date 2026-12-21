@@ -281,12 +281,12 @@ def _lat_pulse_start_d(app, ex, ey, yaw):
     t = float(app.t)
     if t < app.halt + LAT_PULSE_START_S or t < getattr(app, 'lp_block', 0.):
         return None
-    if RAMP_IN_HOLD and getattr(app, 'ramp_hook', None) is not None and not (app.ramp_started and app.ramp_hook.done(t)):
+    if _ramp_running(app):
         return None                              # no lateral burst while the left-arm ramp is moving the pelvis
     if abs(ey) <= max(win[0], BRAKE_HOLD_Y_M) or abs(yaw) > win[1] or abs(ex) > app.range_tol:
         return None
     d = lat_pulse_duration(ey)
-    if t + d + LAT_PULSE_SETTLE_S > app.halt + LAT_PULSE_WAIT_S:     # the burst and its settle must end inside the wait
+    if t + d + LAT_PULSE_SETTLE_S > _lat_pulse_base(app) + LAT_PULSE_WAIT_S:     # the burst and its settle must end inside the wait
         return None
     return d
 
@@ -323,7 +323,7 @@ def _lat_pulse_command(app, ex, ey, yaw):
 def _lat_pulse_pending(app, ex, ey, yaw):
     """True while the pulse law owns the settle: a burst or its settle is running, a block after an abort is running, or
     a burst can start on this tick. Retry and transition decisions wait. Bounded by LAT_PULSE_WAIT_S after the brake."""
-    if getattr(app, 'lp_log', None) is None or app.halt is None or app.t - app.halt >= LAT_PULSE_WAIT_S:
+    if getattr(app, 'lp_log', None) is None or app.halt is None or app.t - _lat_pulse_base(app) >= LAT_PULSE_WAIT_S:
         return False
     if app.lp_end is not None and app.t < app.lp_quiet:
         return True
@@ -346,11 +346,27 @@ class S13Approach(Approach):
         return _brake_hold_twist(self, yaw)
 
 
-def _ramp_pending(app):
-    """TRIM_DEST_RAMP_IN_HOLD: True while the ramp has started and is not complete (the decisions wait)."""
+def _lat_pulse_base(app):
+    """Start of the pulse wait: the later of the brake and the end of the left-arm ramp (the budget runs after the ramp)."""
+    return max(float(app.halt), float(getattr(app, 'ramp_t_end', float('-inf'))))
+
+
+def _ramp_running(app):
+    """TRIM_DEST_RAMP_IN_HOLD: the ramp has started, is not complete, and is inside its window (navigation clock).
+    Past ramp_t_end this is False whatever the hook reports, so an overrun falls through to the window and timeout decisions."""
     h = getattr(app, 'ramp_hook', None)
     return bool(RAMP_IN_HOLD and getattr(app, 'brake_hold', False) and h is not None and app.ramp_started
-                and not h.done(float(app.t)))
+                and float(app.t) < app.ramp_t_end and not h.done(float(app.t)))
+
+
+def _ramp_pending(app):
+    """TRIM_DEST_RAMP_IN_HOLD: True while the ramp runs (the settle decisions wait)."""
+    return _ramp_running(app)
+
+
+def _settle_timeout_due(app):
+    """Settle-timeout branch: 2.5 s after the brake, or after the end of the ramp when the ramp ran (its pelvis shift is not a settle)."""
+    return app.t - max(app.halt, app.ramp_t_end) > 2.5
 
 
 class DestApproach(Approach):
@@ -392,7 +408,8 @@ class DestApproach(Approach):
         return _brake_hold_twist(self, yaw)
 
     def _ramp_gate(self, joints):
-        """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold); True while it must run."""
+        """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold). True while it must run; False once the
+        hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run)."""
         if not (RAMP_IN_HOLD and self.brake_hold and self.ramp_hook is not None):
             return False
         if not self.ramp_started:
@@ -400,7 +417,14 @@ class DestApproach(Approach):
             self.ramp_started = True
             self.ramp_t_end = float(self.t) + RAMP_DUR_S
             self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp start'))
-        return not self.ramp_hook.done(float(self.t))
+        if self.ramp_hook.done(float(self.t)):
+            return False
+        if float(self.t) >= self.ramp_t_end:
+            if not self.ramp_overrun:
+                self.ramp_overrun = True
+                self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp overrun'))
+            return False
+        return True
 
     brake_lead = .06     # round 11: was .03. Stops overshot the goal by +0.013..+0.051 m (round 11f, 5 seeds); a
                          # transient +0.07 m put right_hand_index_1_link on target_row3_shelf (5 ms, seed 5).
@@ -411,6 +435,7 @@ class DestApproach(Approach):
     ramp_hook = None            # TRIM_DEST_RAMP_IN_HOLD: carry's left-arm ramp hook (start(t, joints), done(t)), transfer only
     ramp_started = False
     ramp_t_end = float('-inf')  # end of the ramp (the settle timeout counts from here, not from the brake)
+    ramp_overrun = False
     LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
     LAT_CLIP = .135
     LAT_MIN = 0.0               # retry-only lateral speed floor (m/s); 0 = off (experiment)
@@ -850,7 +875,7 @@ class DestApproach(Approach):
                     return
                 if not ramp_hold:
                     self._begin_transition()
-            elif self.t - max(self.halt, self.ramp_t_end) > 2.5:
+            elif _settle_timeout_due(self):
                 # Transfer gate: a settle that never quiets still gets the visual window check and a retry (if any).
                 if self.window is not None and self._can_retry() and not self._window_ok(yaw):
                     self.retries += 1

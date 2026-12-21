@@ -36,6 +36,8 @@ class _App:
         self.brake_hold = True
         self.ramp_hook = hook
         self.ramp_started = False
+        self.ramp_t_end = float('-inf')
+        self.ramp_overrun = False
         self.retry_log = []
 
     def _gate(self, joints):          # same method as DestApproach, bound to the stub
@@ -107,31 +109,84 @@ class RampInHoldTests(unittest.TestCase):
     def test_ramp_duration_matches_transfer_place(self):
         self.assertAlmostEqual(nav.RAMP_DUR_S, tplace.LEFT_HOLD_S)
 
-    def test_ramp_end_moves_settle_timeout(self):
+    def test_ramp_end_recorded(self):
         nav.RAMP_IN_HOLD = True
         a = _App(_Hook(t_done=3.6), t=2.0, halt=0.5)
         a._gate(np.zeros(43))
         self.assertAlmostEqual(a.ramp_t_end, 2.0 + nav.RAMP_DUR_S)
 
-    def test_carry_hook_start_and_done(self):
+    def _carry_stub(self, dest_t0=10.0):
+        class _Nav:
+            pass
         class _C:
             pass
         c = _C()
+        c.nav = _Nav()
+        c.nav.dest_t0 = dest_t0
         c._left = None
+        c._left_early = False
         c.left_hold = np.linspace(0, 1, 7)
         c.t_hold = 0.0
         c.events = []
-        calls = []
-        c._left_ref = lambda t: calls.append(t)
+        c.calls = []
+        c._left_ref = lambda t: c.calls.append(t)
+        return c
+
+    def test_hook_converts_approach_clock_to_global(self):
+        c = self._carry_stub(dest_t0=10.0)
         hook = cy._RampHook(c)
         self.assertFalse(hook.done(1.0))
-        hook.start(2.0, np.zeros(43))
-        self.assertTrue(c._left_early)                  # placement then starts the stand (as TRIM_PLACE_LEFT_EARLY)
-        self.assertAlmostEqual(c._left['t0'], 2.0)
-        self.assertFalse(hook.done(2.0 + tplace.LEFT_HOLD_S - 0.1))
-        self.assertTrue(hook.done(2.0 + tplace.LEFT_HOLD_S + 0.01))
-        hook.start(5.0, np.ones(43))                    # a second start does not restart the ramp
-        self.assertAlmostEqual(c._left['t0'], 2.0)
+        hook.start(1.0, np.zeros(43))                    # approach-local 1.0 s = global 11.0 s
+        self.assertTrue(c._left_early)
+        self.assertAlmostEqual(c._left['t0'], 11.0)
+        self.assertAlmostEqual(c.calls[-1], 11.0)       # the reference is evaluated on the global clock
+        self.assertFalse(hook.done(1.0 + tplace.LEFT_HOLD_S - 0.1))
+        self.assertTrue(hook.done(1.0 + tplace.LEFT_HOLD_S + 0.01))
+        hook.start(4.0, np.ones(43))                    # a second start does not restart the ramp
+        self.assertAlmostEqual(c._left['t0'], 11.0)
+
+    def test_flags_refuse_when_hook_cannot_act(self):
+        saved = (cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON)
+        try:
+            cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON = True, True, True, False
+            cy._ramp_flags_check()                       # all prerequisites: no error
+            cy.pbg.REESTIMATE = False
+            with self.assertRaises(ValueError):
+                cy._ramp_flags_check()
+            cy.pbg.REESTIMATE = True
+            cy._SEQ_ON = True
+            with self.assertRaises(ValueError):
+                cy._ramp_flags_check()
+        finally:
+            cy.TRANSFER_PLACE, cy.tplace.LEFT_HOLD, cy.pbg.REESTIMATE, cy._SEQ_ON = saved
+
+    def test_overrun_falls_through_to_decisions(self):
+        nav.RAMP_IN_HOLD = True
+        h = _Hook(t_done=None)                          # the hook never reports done
+        a = _App(h, t=2.0)
+        self.assertTrue(a._gate(np.zeros(43)))           # running
+        a.t = a.ramp_t_end + .01
+        self.assertFalse(nav._ramp_running(a))           # past the window, whatever the hook says
+        self.assertFalse(a._gate(np.zeros(43)))          # decisions run
+        self.assertEqual(a.retry_log[-1]['event'], 'ramp overrun')
+
+    def test_settle_timeout_counts_from_ramp_end(self):
+        nav.RAMP_IN_HOLD = True
+        a = _App(_Hook(t_done=3.6), t=2.0, halt=0.5)
+        a._gate(np.zeros(43))                            # ramp end at 3.5
+        a.t = 3.5 + 2.5 + 0.01
+        self.assertTrue(nav._settle_timeout_due(a))
+        a.t = 3.5 + 2.4
+        self.assertFalse(nav._settle_timeout_due(a))     # the brake alone (0.5 + 2.5) would have fired
+
+    def test_pulse_wait_counts_from_ramp_end(self):
+        nav.LAT_PULSE_ON = True
+        nav.RAMP_IN_HOLD = True
+        a = _App(_Hook(t_done=3.6), t=2.0, halt=0.5)
+        a._gate(np.zeros(43))
+        a.lp_n, a.lp_end, a.lp_quiet, a.lp_sign, a.lp_log, a.lp_block, a.lp_free = 0, None, None, 0., [], 0., -np.inf
+        self.assertEqual(nav._lat_pulse_base(a), a.ramp_t_end)
+        nav.LAT_PULSE_ON = False
 
 
 if __name__ == '__main__':

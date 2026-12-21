@@ -19,7 +19,7 @@ import mujoco as mj
 import numpy as np
 
 from .motion import observe_qpos
-from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI, rack_front_gap
+from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI, rack_front_gap, SEQ_ON as _SEQ_ON
 from . import locomotion
 from . import grip as grip_law
 from . import transfer_place as tplace
@@ -158,6 +158,8 @@ INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
 class TransferMission(NavMission):
     """Navigation mission that starts at leg 2 from a supplied dock state and stops at the destination dock."""
 
+    carry = None                # set by Carry.__init__ (TRIM_DEST_RAMP_IN_HOLD installs the ramp hook from there)
+
     def __init__(self, root, weights, dest_slot='D01'):
         super().__init__(root, weights, dest_slot=dest_slot)
         self.stage = 'idle'
@@ -213,8 +215,8 @@ class TransferMission(NavMission):
         # Transfer dock gate (opt-in with the transfer): NAV3 brake hold, a stop that waits for the visual window
         # (|y - INSERT_Y| <= 30 mm, |yaw| <= 3 deg), up to DEST_RETRIES corrective micro-approaches before the corridor check.
         self.dest.brake_hold = os.environ.get('TRIM_DEST_BRAKE_HOLD', '1') == '1'
-        if RAMP_IN_HOLD and TRANSFER_PLACE and tplace.LEFT_HOLD and pbg.REESTIMATE and self.left_hold is not None:   # REESTIMATE: the placement stand path (as LEFT_EARLY)
-            self.dest.ramp_hook = _RampHook(self)     # TRIM_DEST_RAMP_IN_HOLD: the left-arm ramp runs in the brake hold
+        if self.carry is not None:
+            self.carry.install_ramp_hook(self.dest)   # TRIM_DEST_RAMP_IN_HOLD (no-op unless the flag is set)
         self.dest.LAT_GAIN = float(os.environ.get('TRIM_DEST_LAT_GAIN', '1.35'))
         self.dest.LAT_CLIP = float(os.environ.get('TRIM_DEST_LAT_CLIP', '0.135'))
         self.dest.TWF = os.environ.get('TRIM_DEST_TWF', '0') == '1'   # turn-walk-turn lateral correction (experiment)
@@ -252,23 +254,38 @@ class TransferMission(NavMission):
         return self._event('Destination dock ready')
 
 
+def _ramp_flags_check():
+    """TRIM_DEST_RAMP_IN_HOLD refuses to start when it cannot act (a silent no-op would hide a failed experiment)."""
+    if not (TRANSFER_PLACE and tplace.LEFT_HOLD and pbg.REESTIMATE):
+        raise ValueError('TRIM_DEST_RAMP_IN_HOLD needs TRIM_TRANSFER_PLACE, TRIM_PLACE_LEFT_HOLD and TRIM_PLACE_REESTIMATE')
+    if os.environ.get('TRIM_DEST_BRAKE_HOLD', '1') != '1':
+        raise ValueError('TRIM_DEST_RAMP_IN_HOLD needs TRIM_DEST_BRAKE_HOLD=1')
+    if _SEQ_ON:
+        raise ValueError('TRIM_DEST_RAMP_IN_HOLD and TRIM_DOCK_SEQ are exclusive (the sequenced law has no brake hold)')
+
+
 class _RampHook:
     """TRIM_DEST_RAMP_IN_HOLD: carry's left-arm ramp (TRIM_PLACE_LEFT_HOLD state, self._left) started from the destination
     brake hold. The navigation calls start() on its first quiet tick and done() before dock-ready."""
     def __init__(self, carry):
         self.c = carry
 
-    def start(self, t, joints):
-        c = self.c
-        if c._left is None:
-            c._left = dict(t0=float(t), a0=np.asarray(joints, float)[15:22].copy(), a1=c.left_hold.copy())
-            c._left_early = True     # as TRIM_PLACE_LEFT_EARLY: the placement starts the stand and the readiness check waits for the dock
-            c.events.append([round(t - c.t_hold, 3), 'left arm to hold start (brake hold)'])
-        c._left_ref(t)
+    def _global(self, t_local):
+        # navigation's dest clock is approach-local (dest.t = t - nav.dest_t0); the carry's ramp state is on the global clock
+        return float(t_local) + float(self.c.nav.dest_t0)
 
-    def done(self, t):
+    def start(self, t_local, joints):
         c = self.c
-        return c._left is not None and tplace.left_hold_done(float(t), c._left['t0'])
+        tg = self._global(t_local)
+        if c._left is None:
+            c._left = dict(t0=tg, a0=np.asarray(joints, float)[15:22].copy(), a1=c.left_hold.copy())
+            c._left_early = True     # as TRIM_PLACE_LEFT_EARLY: the readiness check waits for the dock
+            c.events.append([round(tg - c.t_hold, 3), 'left arm to hold start (brake hold)'])
+        c._left_ref(tg)
+
+    def done(self, t_local):
+        c = self.c
+        return c._left is not None and tplace.left_hold_done(self._global(t_local), c._left['t0'])
 
 
 def dest_fit_attitude(imu, roll, pitch, imu_yaw=False):
@@ -405,6 +422,11 @@ class Carry:
 
     def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None, hold_joints=None):
         self.nav = nav
+        nav.carry = self                    # back-reference for the destination's ramp hook (TRIM_DEST_RAMP_IN_HOLD)
+        self._ramp_hooked = False           # the ramp hook is installed on the destination approach
+        self._hook_stand = False            # the placement stand was started at dock-ready by the ramp path
+        if RAMP_IN_HOLD:
+            _ramp_flags_check()
         self.order = dict(order or {})      # work order from the engine: part id and destination (placement stage)
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
         self.dock_pending = None            # one estimate record, read and cleared by the policy
@@ -743,9 +765,23 @@ class Carry:
         for aid, v in zip(self.left_ids, vals):
             job.targetq[aid] = float(v)
 
+    def install_ramp_hook(self, dest):
+        """TRIM_DEST_RAMP_IN_HOLD: the left-arm ramp runs from the destination brake hold (no-op when the flag is off)."""
+        if not RAMP_IN_HOLD:
+            return
+        _ramp_flags_check()
+        if not getattr(dest, 'brake_hold', False):
+            raise ValueError('TRIM_DEST_RAMP_IN_HOLD needs the brake hold (TRIM_DEST_BRAKE_HOLD=1)')
+        dest.ramp_hook = _RampHook(self)
+        self._ramp_hooked = True
+
     def _place_begin(self, obs):
         """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run.
         Returns False while waiting for a head-depth frame (no plan yet), None once planned or rejected."""
+        if getattr(self, '_ramp_hooked', False) and not getattr(self, '_hook_stand', False) and getattr(self.nav, 'dest', None) is not None and self.level_gate is None:
+            # TRIM_DEST_RAMP_IN_HOLD: the stand starts at dock-ready, before the in-hand and depth waits (the arm is held by SONIC)
+            self._hook_stand = True
+            self._start_stand(self.nav.dest, obs.joints, pbg.WAIT_MAX_S + 3.0, self.imu)
         def reject(why):
             self.place_status = dict(status='not placed', reason=why)
             if pbg.REESTIMATE and self._base_gate is not None:   # DEVELOPMENT: keep the gate diagnostics on a rejection
@@ -812,7 +848,7 @@ class Carry:
                 if self._base_gate is None:
                     self._base_gate = pbg.BaseGate()
                     self._gate_log = []
-                    if self.level_gate is None and (self._left is None or self._left_early):
+                    if self.level_gate is None and (self._left is None or self._left_early) and not getattr(self, '_hook_stand', False):
                         # the legs need a standing controller during the wait; the insert continues this stand
                         self._start_stand(dest, obs.joints, pbg.WAIT_MAX_S + 3.0, self.imu)
                 fit = self._dest_fit(obs, dest.range)
@@ -1070,7 +1106,8 @@ class Carry:
                                   getattr(dest.network, 'last_request', None),
                                   dict(ex=round(ex_l, 4), ey=round(ey_l, 4), yaw=round(yaw_l, 4),
                                        win=None if getattr(dest, 'window', None) is None else bool(dest._window_ok(yaw_l)),
-                                       ramp=bool(getattr(dest, 'ramp_started', False)))])
+                                       ramp=bool(getattr(dest, 'ramp_started', False)),
+                                       u=None if self._left is None else round(min(1., max(0., (float(obs.t) - self._left['t0']) / tplace.LEFT_HOLD_S)), 4))])
         if dest is not None and os.environ.get('TRIM_DEST_LOG') and int(round(obs.t * 1000)) % 100 == 0:
             # Per-100-ms record of the destination approach's visual state (experiment log, default off).
             self.dest_log.append([round(float(obs.t), 3), self.nav.stage, round(float(dest.range), 4),
