@@ -3655,3 +3655,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Loaded docking fix** (arm ramp before the final approach): implemented, tested and reviewed, but not committed and not run. The reviewer's latest findings (incomplete flag gating, an unreachable branch, test gaps) need fixing first. The paired evaluation on seeds 9601–9620 has not started.
 - **Part2 squeeze study:** levels 0.04 and 0.08 are complete; 0.12 is running.
 - Placed parts: still 0.
+
+## 2026-12-21 12:47 — Correction to the 12:34 entry (bench grip figure) and bench rerun
+
+- **Withdrawn:** "grip force fell to 0.008 N at the start of the raise". That value came from a grip-effort metric in N m. It compares the sensed fingers with the planned posture, and the planned posture switches to the measured hold at the raise, so the metric reads about zero whatever the force. It was not a truth force and not a grip collapse.
+- **Corrected** (truth pad forces, evaluation only): in the raise, thumb 8–10 N, middle 5–16 N, index 4–17 N. Commanded effort was 0.26–0.61 N m.
+  - The real event: the index pad drops from 17.2 N to zero between 6.10 and 6.22 s, and the part then slips 17.9 mm and 7.9° by the end of the raise. The mechanism of the index loss is open.
+- **The 119 mm world wrist error** is not a planning-frame bug.
+  - During the raise, under load, the executed base yaws to −10.3° and moves 6 cm laterally, and base compensation is not active in that segment.
+  - Separately, the plan base x and y come from the destination-fit draw, not leg odometry, which leaves about 3 cm error at plan time. Using odometry would need a pre-registered amendment.
+- **A rerun** in a fresh store reproduced the run to the digit: raise slip 17.94 mm, insert slip 64.0 mm, set-down slip 69.6 mm, fall at 10.68 s.
+  - The set-down part–rack peak was 5.51 kN as a vector magnitude; the 4.7 kN in the 12:34 entry was the normal component only.
+  - Not placed: orientation error 89.8°, mouth setback −359 mm.
+- Open, in order: the index-pad loss in the raise, base yaw under the raise load without compensation, and the plan-base xy source.
+- Placed parts: still 0.
