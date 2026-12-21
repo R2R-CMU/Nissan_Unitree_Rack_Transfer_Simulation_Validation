@@ -3498,3 +3498,29 @@ Waypoint 3 is u = 3/15 = 0.20 of the ramp. Reading: these are penetrations (nega
 - "The fix removes the lateral residual" needs |ey| to fall below 0.03 m at a retry end in the F run. If F gives the same stop as B, the floor is not sufficient and the next step is the turn offset (source), not a larger floor.
 
 **Not claimed.** No pass for TRIM_DEST_RAMP_EARLY (the early ramp does not act on this lateral residual). No default change; the lead decides defaults. Labels: diagnostic; development; not an evaluation.
+
+## 39as results (written 2026-12-21T20:55Z real clock; diagnostic; development; not an evaluation; no pass claimed; the pre-registered fix candidate does not work)
+
+**Store (role only): 39as diagnostic store.** Runs: b-s9602, f-s9601, f-s9602, b-s9701, f-s9701, b-s9702, f-s9702 (plus b-s9601 = dl-s9601 from the 39ar store, same code and flags). Batch flags on every run (TRIM_LEFT_HOME=0, TRIM_CARRY_QPLAN=1, TRIM_CARRY_REF=hold, TRIM_INHAND_DOCK_SELECTION=4l) with TRIM_TICK_LOG=1 and TRIM_DEST_LOG per run. F adds TRIM_DEST_LAT_FLOOR=0.25.
+
+**Logging defect found (not fixed here).** TRIM_TICK_LOG writes tick_log.json into the store root (the directory of TRIM_DEST_LOG), so concurrent runs overwrite one another's tick log. The per-run dest_log.json and retry.json are per run and are the valid records for 39as. The tick-log rows of 39as are not attributable to a run. Fix needed before the next tick-log analysis: write the tick log under the run id.
+
+**Outcomes (dock-ready label: 0 of 7 runs; place event: 0 of 7; passed transfer 0 of 7).**
+- b-s9601 (dl-s9601): "Dock window not reached after retries"; retry-end ey -0.15 to -0.16 m.
+- b-s9602: "Dock window not reached after retries"; retry-end ey -0.069 (retry 1), -0.082 (retry 2); ex 0.028 to 0.05 m; yaw -0.03 to -0.08 rad.
+- f-s9601: "Rack lost" (the floor run). Retry-end ey -0.28 (retry 1), -0.27 (retry 2), i.e. WORSE than the base (-0.16). Visual y swings by 0.05 to 0.09 m within 0.5 s during the retries (dest log, 52.5 to 56 s: 0.245, 0.331, 0.277, 0.353): the 0.25 m/s command is bang-bang with lag, so it oscillates and overshoots. The range falls to 0.35 m, then the rack front is lost.
+- f-s9602: "Approach timeout"; retry-end ey -0.065 (retry 1 only).
+- b-s9701, f-s9701: "Approach timeout" (both arms).
+- b-s9702, f-s9702: "Excess pelvis tilt during transition" (both arms).
+
+**Diagnosis of the residual (from dl-s9601 and the 39as runs; truth used for evaluation only).**
+1. Perception is correct: the visual lateral estimate equals truth to about 1 mm (44.8 to 61.8 s). The insert goal y 0.0725 m is in the same frame as truth (the 39ak docks end at truth y 0.074 m). So the target carries no offset.
+2. Where the 0.16 m arises: the carry's post-walk +90 deg turn. Truth y goes 0.071 m (39.0 s, end of walk_to_y) to 0.217 m (44.0 s) while yaw goes -1.55 to -0.11 rad: a +0.146 m lateral translation during the turn. The policy odometry does not record it: odometry y is 0.045 m from the approach start to the end, against truth 0.195 to 0.238 m (odometry frozen during the approach).
+3. The retry lateral command is clipped at LAT_CLIP (vy = -0.135 m/s; 404 of 404 retry ticks at -0.1348 to -0.1349; sign correct for ey < 0; not deadbanded, not gated off). SONIC realises it as nothing: over the 9.6 s retry window truth vy has mean 0.002 m/s (sd 0.016) and truth y moves 0.014 m, against 1.3 m commanded. This matches the realisation table (NOTES, Lateral: 0.12 gives about 0.02; 0.25 gives about 0.16).
+4. The approach walk itself adds a lateral excursion of about +0.1 m at 46 to 48 s (visual y 0.234 to 0.336 in b-s9601; 0.234 to 0.332 in f-s9601), which the walk then partly returns.
+
+**Why the existing floor (TRIM_DEST_LAT_FLOOR=0.25) does not fix it.** At 0.25 SONIC realises about 63 percent, so the servo is bang-bang with a lag of order 0.3 s, and the floor applies whenever |ey| exceeds the window. The result is overshoot and oscillation (f-s9601), not convergence. The floor is therefore not a fix.
+
+**What would be needed (not implemented; no default change).** (a) A closed-loop lateral step that is pulsed at the realisable speed and waits for the settle between pulses (the existing lateral pulse knob was a null result in the brake hold, 39ak and 39ag), or (b) remove the source: the +90 deg turn translates the base by about 0.15 m. Option (b) is the better target: the turn after walk_to_y should be checked for its lateral translation (turn speed knob TRIM_CARRY_TURN_WMAX, existing), or the lateral correction placed before the turn, using the visual fit when the rack is in view. Neither is tested.
+
+**Not claimed.** No fix established; no pass for TRIM_DEST_RAMP_EARLY; no dock rate; no default change. Labels: diagnostic; development; not an evaluation.
