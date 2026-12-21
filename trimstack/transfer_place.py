@@ -211,6 +211,9 @@ def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_s
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id)
     planner.arm.ik_restart = IK_RESTART if ik_restart is None else bool(ik_restart)
+    # DEVELOPMENT, default off (TRIM_PLACE_MEASURED_FINGERS=1): the hand-rack check uses the measured finger encoders
+    # (policy-observable) while the fingers are closed. The commanded closure is unchanged.
+    planner.clear_fingers = np.asarray(q_joints, float)[-7:].copy() if MEASURED_FINGERS else None
     if not np.array_equal(np.asarray(planner.arm.order), np.asarray(arm_order)):
         raise ValueError('planner actuator order differs from the carry arm')
     q_hold = np.zeros(50)
@@ -232,6 +235,7 @@ def _smooth_index(u, n):
 # DEVELOPMENT, default off (TRIM_ARM_VEL_REF=1): the PD law damps toward the planned rate, D = kd*(qd_ref - qd), instead of
 # toward zero rate, D = -kd*qd. Shared by SegmentTrack (engine) and the bench, so both use the same law.
 ARM_VEL_REF = _os.environ.get('TRIM_ARM_VEL_REF', '0') == '1'
+MEASURED_FINGERS = _os.environ.get('TRIM_PLACE_MEASURED_FINGERS', '0') == '1'   # DEVELOPMENT, default off
 
 
 def planned_rate(angles, u, seconds):

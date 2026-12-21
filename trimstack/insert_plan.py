@@ -48,6 +48,8 @@ PUSH_FRAC = .5             # push variant: finger closure during the push (0 ope
 N_PUSH = 60
 PUSH_MAX_M = .40                 # palm push: search range for the contact origin
 LIMP_RAMP_S = .3                 # limp release: finger gains ramp to zero over this
+# stages in which the fingers are closed on the part (the measured-finger hand check applies to these only)
+CLOSED_FINGER_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'insert')
 LIMP_HOLD_S = .3                 # limp release: wrist still before the withdraw
 LIMP_BACK_M = .06                # limp release: withdraw distance (60 mm)
 LIMP_SPEED_M_S = .02             # limp release: withdraw speed (<= 20 mm/s)
@@ -1797,6 +1799,7 @@ class InsertPlanner:
     def _stage_row(self, name, qs, ff, profile, released=None):
         """released: None while the part is in the hand, else a list of (p, R) part poses, one per posture."""
         cr, cl, ch, hp = [], [], [], []
+        cf = getattr(self, 'clear_fingers', None)
         for i, q in enumerate(qs):
             rel = None if released is None else released[i]
             if rel is None and self.in_hand_pose_clear:
@@ -1806,7 +1809,12 @@ class InsertPlanner:
             cr.append(dr)
             if dl is not None:
                 cl.append(dl)
-            ch.append(self._hand_rack(q))
+            # DEVELOPMENT (TRIM_PLACE_MEASURED_FINGERS): the hand-rack check uses the measured finger posture while the
+            # fingers are closed on the part. The commanded closure (the plan's q) is unchanged, so the grip is unchanged.
+            qh = q
+            if cf is not None and name in CLOSED_FINGER_STAGES:
+                qh = np.array(q, float); qh[-7:] = cf
+            ch.append(self._hand_rack(qh))
             if rel is not None:
                 hp.append(self._hand_part(q, rel))
         ratio = float(np.max(np.abs(ff) / self.arm.limit))
