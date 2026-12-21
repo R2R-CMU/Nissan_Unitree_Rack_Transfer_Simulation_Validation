@@ -206,6 +206,7 @@ class _Arm:
         self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
         self.last_clearance = None
         self.ik_restart = False   # DEVELOPMENT: perturbed restarts on wrist IK failure; set per instance by plan_insert only
+        self.last_residual = None  # logging only: last failed wrist solve's residual (pos_mm, rot_deg)
         self.deadline = None      # perf_counter() time after which no further IK restart starts (set by the staged search)
         self.clear_evals = 0
         self.clear_wall = 0.
@@ -398,6 +399,7 @@ class _Arm:
         DEVELOPMENT (ik_restart=True, placement planner only, default off): when the solve from seed fails, retry from fixed, deterministic
         perturbations of the seed's arm posture (IK_RESTARTS of them, sigma IK_RESTART_SIGMA rad). Successful solves are
         unchanged, so the flag can only turn failures into solutions."""
+        self.last_residual = None      # logging only: a restart that succeeds must not leave a stale failure residual
         q = self._solve_once(seed, xyz, R, raise_on_fail=not self.ik_restart)
         if q is not None or not self.ik_restart:
             return q
@@ -439,13 +441,17 @@ class _Arm:
             if np.linalg.norm(dq) < 1e-6:
                 break
             q[:] = np.clip(q + dq * (.18 / max(.18, np.max(abs(dq)))), low, high)
-        if IK_LOG:
+        # Logging only: residual of the last iterate, computed on a scratch MjData so d (and every later solve) is untouched.
+        if getattr(self, '_res_d', None) is None:
+            self._res_d = mj.MjData(m)
+        self._res_d.qpos[:] = d.qpos
+        mj.mj_kinematics(m, self._res_d)
+        self.last_residual = dict(pos_mm=round(1e3 * float(np.linalg.norm(xyz - self._res_d.xpos[self.hand])), 2),
+                                  rot_deg=round(float(np.degrees(np.linalg.norm(
+                                      _rvec(R @ self._res_d.xmat[self.hand].reshape(3, 3).T)))), 2))
+        if IK_LOG and raise_on_fail:
             # DEVELOPMENT, logging only (TRIM_PLACE_IK_LOG=1, default off): residual of the last iterate, in the message
-            mj.mj_kinematics(m, d)
-            res = dict(pos_mm=round(1e3 * float(np.linalg.norm(xyz - d.xpos[self.hand])), 2),
-                       rot_deg=round(float(np.degrees(np.linalg.norm(_rvec(R @ d.xmat[self.hand].reshape(3, 3).T)))), 2))
-            if raise_on_fail:
-                raise Unreachable('wrist IK (last iterate residual %s)' % res)
+            raise Unreachable('wrist IK (last iterate residual %s)' % self.last_residual)
         if raise_on_fail:
             raise Unreachable('wrist IK')
         return None

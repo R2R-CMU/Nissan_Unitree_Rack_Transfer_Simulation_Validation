@@ -1247,12 +1247,14 @@ class InsertPlanner:
                 tp0 = time.time()
                 # each prefix may spend at most its share of the budget on IK restarts; the search deadline still bounds it
                 self.arm.deadline = min(t0_deadline, time.perf_counter() + float(budget_s) * PREFIX_SHARE)
+                self.arm.last_residual = None
                 try:
                     st = self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, **plan_kw)
                 except Unreachable as exc:
                     stats['prefixes'] += 1; stats['prefix_s'] += time.time() - tp0
                     tries.append(dict(torso_align=None if ta is None else np.round(ta, 4).tolist(),
-                                      torso_end=np.round(te, 4).tolist(), stage='prefix', failure=str(exc)[:140]))
+                                      torso_end=np.round(te, 4).tolist(), stage='prefix', failure=str(exc)[:140],
+                                      wrist_residual=self.arm.last_residual))
                     if over():   # a restart-budget stop ends the search here, not at the next loop test
                         refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
                                % (time.time() - t0, stats['prefixes'], stats['tails']))
@@ -1265,6 +1267,7 @@ class InsertPlanner:
                         refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
                                           % (time.time() - t0, stats['prefixes'], stats['tails']))
                     tt0 = time.time()
+                    self.arm.last_residual = None
                     st2 = dict(st)
                     st2['retract_nudge_m'], st2['retract_nudge_dir'] = m, d
                     try:
@@ -1274,7 +1277,7 @@ class InsertPlanner:
                         tries.append(dict(torso_align=None if ta is None else np.round(ta, 4).tolist(),
                                           torso_end=np.round(te, 4).tolist(), nudge_m=m,
                                           nudge_dir=None if d is None else np.round(d, 4).tolist(), stage='tail',
-                                          failure=str(exc)[:140]))
+                                          failure=str(exc)[:140], wrist_residual=self.arm.last_residual))
                         if over():
                             refuse('planning budget exceeded (%.1f s, %d prefixes, %d tails)'
                                    % (time.time() - t0, stats['prefixes'], stats['tails']))
