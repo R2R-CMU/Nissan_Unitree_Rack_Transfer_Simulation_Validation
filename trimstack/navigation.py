@@ -77,6 +77,10 @@ ABOVE_YAW_AIM_DEG = -1.0
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
+# TRIM_DEST_BRAKE_LAT_FLOOR (experiment, default 0 = off): during the brake hold, a lateral command outside the dock
+# window is raised to this speed (m/s) in its own direction. Evidence: the stalled approaches command 0.04-0.13 m/s
+# lateral with the visual error flat (the gait does not realise commands below about 0.15 m/s).
+BRAKE_LAT_FLOOR = float(os.environ.get('TRIM_DEST_BRAKE_LAT_FLOOR', '0') or 0)
 REACQ_LOST_S = .15                           # dev/nav3: no accepted destination fit for this long = lost (re-sweep, opt-in)
 EARLY_STOP_M = .30                           # walk_to_y stops this far short of the odometry target
 TURN_ACCEPT_RAD = .12                        # mission-level: a turn that times out in settle is accepted within this residual
@@ -232,6 +236,9 @@ def _brake_hold_twist(app, yaw):
     ey = float(app.goal[1] - app.y)
     gain, clip = getattr(app, 'LAT_GAIN', 1.35), getattr(app, 'LAT_CLIP', .135)
     vy = float(np.clip(gain * ey, -clip, clip)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
+    win_lat = max(app.window[0] if getattr(app, 'window', None) else 0., BRAKE_HOLD_Y_M)   # never inside the deadband
+    if BRAKE_LAT_FLOOR > 0. and getattr(app, 'brake_hold', False) and abs(ey) > win_lat and abs(vy) < BRAKE_LAT_FLOOR:
+        vy = float(np.sign(ey) * BRAKE_LAT_FLOOR)      # experiment: outside the window only, in the error's direction
     wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
     return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
 
