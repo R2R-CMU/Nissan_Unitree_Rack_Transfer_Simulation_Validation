@@ -1,6 +1,7 @@
 """Brake-settle creep: visual estimate vs truth, and stopping travel vs speed estimators (analysis only, logs only).
 
-Inputs per run folder under VIS_RUNS_ROOT (env): tick_log.json (TRIM_TICK_LOG), dest_log.json (TRIM_DEST_LOG),
+Inputs under VIS_RUNS_ROOT (env): per run '<id>.tick_log.json' (TRIM_TICK_LOG) and '<id>.dest_log.json' (TRIM_DEST_LOG) in the
+store root, and the run folder '<id>/' with
 tick_truth.npz (base pose and velocity every 20 ms, evaluation only), bus.npz (policy sensors, 1 ms; gyro cols 86:89,
 pelvis accelerometer cols 89:92). Truth is used only to compare with the policy-side estimates.
 The brake window is the first contiguous run of 'SONIC brake and settle' tick rows (later retry episodes are excluded).
@@ -9,15 +10,24 @@ Usage: VIS_RUNS_ROOT=<store> python3 creep_truth_study.py > out.json
 import json, os, glob
 import numpy as np
 
-ROOT = os.environ['VIS_RUNS_ROOT']
+ROOT = os.environ.get('VIS_RUNS_ROOT', '')   # read lazily by main(); import alone needs no env
 GOAL_X = -0.510          # ex = range + GOAL_X (checked on a smoke run)
 WIN_EX, WIN_Y, WIN_YAW = 0.05, 0.03, 0.0524
 GOAL_Y = 0.065
 BRAKE = 'SONIC brake and settle'
 
 
+def run_logs(run):
+    """39at layout: the tick and dest logs are per run, beside the run folder: '<id>.tick_log.json', '<id>.dest_log.json'.
+    The truth file stays in the run folder."""
+    run = os.path.normpath(run)
+    store, rid = os.path.dirname(run), os.path.basename(run)
+    return (os.path.join(store, rid + '.tick_log.json'), os.path.join(store, rid + '.dest_log.json'),
+            os.path.join(run, 'tick_truth.npz'))
+
+
 def load(run):
-    tl = os.path.join(run, 'tick_log.json'); dl = os.path.join(run, 'dest_log.json'); tt = os.path.join(run, 'tick_truth.npz')
+    tl, dl, tt = run_logs(run)
     if not (os.path.exists(tl) and os.path.exists(dl) and os.path.exists(tt)):
         return None
     L = json.load(open(tl))['rows']; D = json.load(open(dl))['rows']
@@ -98,6 +108,7 @@ def lag_best(rec):
 
 
 def main():
+    assert ROOT, 'set VIS_RUNS_ROOT to the store'
     recs = [r for r in (run_record(d) for d in sorted(glob.glob(os.path.join(ROOT, '*')))
                         if os.path.isdir(d)) if r is not None]
     out = dict(n_runs=len(recs), truth_runs=len(recs))

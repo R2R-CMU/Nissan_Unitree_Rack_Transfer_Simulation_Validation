@@ -488,6 +488,27 @@ def _standoff_step(app):
     return 0., float(app.so_sign * LAT_PULSE_VY)
 
 
+# TRIM_DOCK_STEER_AIM (DEVELOPMENT, default off; 39au): the heading aim of the STEER walk. Unset (default) keeps the 39at
+# law: target = blend * atan2(ey, PP_LOOK_M) with blend = clip((ex - brake_lead)/0.3, 0, 1). 'rem' aims at the goal line
+# point at the remaining distance to the brake point (look = max(ex - brake_lead, 0.10)), with blend over the last 0.10 m and
+# the target clipped to +-PP_WMAX. The 39at law gives the walk little lateral authority over its 0.3 to 0.4 m (ideal tracking:
+# about 0.03 m of correction for a 0.10 m error); 'rem' gives about 0.07 m (NOTES 39au, the ceiling simulation).
+STEER_AIM_REM = os.environ.get('TRIM_DOCK_STEER_AIM', '') == 'rem'
+
+
+def steer_command(vx, ey, yaw, ex_rem, brake_lead, look_m, pp_kp, pp_wmax, aim_rem=False):
+    """STEER walk command in body frame [vx, 0, wz] and the target heading (rad, logged). Pure function (tests use it)."""
+    if aim_rem:
+        look = max(float(ex_rem - brake_lead), .10)
+        blend = float(np.clip((ex_rem - brake_lead) / .10, 0., 1.))
+        target = float(np.clip(blend * float(np.arctan2(ey, look)), -pp_wmax, pp_wmax))
+    else:
+        blend = float(np.clip((ex_rem - brake_lead) / .3, 0., 1.))
+        target = blend * float(np.arctan2(ey, look_m))
+    wz = float(np.clip(pp_kp * (target - yaw), -pp_wmax, pp_wmax))
+    return np.array([vx, 0., wz]), target
+
+
 class DestApproach(Approach):
     """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
 
@@ -1025,11 +1046,11 @@ class DestApproach(Approach):
                         # blends to 0 over the 0.3 m before the brake point, so the walk arrives square (yaw 0 at the brake).
                         # The command is body frame (forward along the body, yaw steering), as in _pp_twist: a rack-frame
                         # rotation would cancel the sideways motion the heading produces.
+                        # TRIM_DOCK_STEER_AIM=rem (39au, default off) changes only the aim of the target (steer_command).
                         ex_rem = float(self.range + self.goal[0])
-                        blend = float(np.clip((ex_rem - self.brake_lead) / .3, 0., 1.))
-                        self.steer_target = blend * float(np.arctan2(self.goal[1] - self.y, self.PP_LOOK_M))
-                        wz = float(np.clip(self.PP_KP * (self.steer_target - yaw), -self.PP_WMAX, self.PP_WMAX))
-                        twist = np.array([vx, 0., wz])
+                        twist, self.steer_target = steer_command(
+                            vx, float(self.goal[1] - self.y), yaw, ex_rem, self.brake_lead, self.PP_LOOK_M,
+                            self.PP_KP, self.PP_WMAX, aim_rem=STEER_AIM_REM)
                     else:
                         twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
         elif self.halt is not None:

@@ -29,8 +29,11 @@ def score_run(store, rid, need_sidecar=True):
     # no phase file: the run ended before the carry (a pick stop); recorded as not dock-ready, never as missing data
     phases = json.loads((d / 'phase_truth.json').read_text()) if (d / 'phase_truth.json').exists() else []
     dock = [r for r in phases if r['label'] == 'dock_ready']
-    retry = json.loads((d / 'dest_log.json.retry.json').read_text())['retry'] if (d / 'dest_log.json.retry.json').exists() else []
-    tlog = json.loads((d / 'tick_log.json').read_text())['rows'] if (d / 'tick_log.json').exists() else []
+    # 39at layout: the dest, retry and tick logs are per run, beside the run folder ('<id>.<name>' in the store root)
+    rl = Path(store) / (rid + '.dest_log.json.retry.json')
+    tl = Path(store) / (rid + '.tick_log.json')
+    retry = json.loads(rl.read_text())['retry'] if rl.exists() else []
+    tlog = json.loads(tl.read_text())['rows'] if tl.exists() else []
     tt = np.load(d / 'tick_truth.npz')['rows'] if (d / 'tick_truth.npz').exists() else None
     brake = [float(r[0]) for r in tlog if len(r) > 2 and r[2] == 'SONIC brake and settle']
     t_brake = brake[0] if brake else None

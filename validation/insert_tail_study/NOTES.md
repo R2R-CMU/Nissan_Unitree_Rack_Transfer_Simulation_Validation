@@ -3660,3 +3660,43 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 **Not claimed.** No dock rate; no pass; no default change; diagnostic; development; not an evaluation; not held-out.
 
 **Correction to the 39at results 2 addendum (written 2026-12-21T21:52Z real clock; editorial and numbers; diagnostic; development).** The addendum's timestamp 21:58Z is wrong (the real clock was 21:49Z when it was written). Its approach-start list is replaced by the first dest-log row of every run (ey = 0.0725 - visual y, approach start, before any burst): f2-s9601 -0.123 (dl-s9601 -0.123, b-s9601 same seed); f2-s9602 -0.014 (b-s9602 -0.014); f2-s9701 +0.071 (b-s9701 +0.071); f2-s9702 -0.043 (b-s9702 -0.043); f2-s9751 -0.094 (b2-s9751 -0.094); f2-s9752 -0.018 (b2-s9752 -0.018); f2-s9753 -0.086 (b2-s9753 -0.086); f2-s9754 -0.035 (b2-s9754 -0.035). F and B start identically per seed, so the standoff is the only difference before the first burst, as intended. The earlier "9753 -0.080" and the "9751, 9752, 9754 same seeds" sentence are superseded by these values.
+
+## 39au. TRIM_DOCK_STEER on the walking approach, with a remaining-distance aim arm: pre-registration (written 2026-12-21T22:01Z real clock, before any 39au run; diagnostic; development; not an evaluation; gate pending; no pass claimed)
+
+**Code checks before this section (39au step 1).** STEER walk: navigation.py `steer_command` (called from DestApproach._walk, STEER branch only) and the STEER set in carry.py (`TRIM_DOCK_STEER`). Compatible with the batch flags (STEER lives in the walk branch only) and with TRIM_DEST_STANDOFF_LAT (standoff owns the tick until so_done, then the STEER walk runs). Default law is unchanged: test_dock_steer.py checks it against the 39at formula. Sign: ey = goal_y - y, positive ey gives positive heading and +y motion; checked by test.
+- Walk geometry from the 39at B tick logs (4 walks, dest/tick logs as in the store b6R4ZOpQ and HQmN8af3): walk ex0 0.35 to 0.46 m, brake at ex 0.06 m, walk time 1.4 to 4.1 s, realised range speed 0.10 to 0.27 m/s against commanded vx 0.23 to 0.27 m/s. So the walk is short and forward speed is realised in these runs (the 19 Dec stall is not seen in the 39at B walks).
+- **Authority ceiling (ideal heading tracking, realised forward speed = commanded, simulated; scratch script, not committed).** The 39at law blend*atan2(ey, 0.40), blend taper 0.30 m, reduces a lateral error by only about 0.026 m for ey0 = 0.10 and 0.049 m for ey0 = 0.20 over the walk. That is too small against the measured walk drift (+0.10 to +0.19 m of ey change over the walk, see below). The 'rem' aim (look = remaining distance to brake, floor 0.10 m, taper 0.10 m, target clipped to PP_WMAX) gives about 0.073 m for ey0 = 0.10 and 0.083 m for ey0 = 0.20. These are ceilings, not predictions: they assume the gate yaw tracks the target.
+- **Measured walk drift (B, 39at, visual ey = goal_y - y at first and last walk tick):** b2-s9751 -0.099 to -0.117; b2-s9752 +0.002 to -0.139; b2-s9753 -0.071 to -0.160; b2-s9754 -0.036 to -0.033. So the walk moves y by 0.02 to 0.16 m in 1.4 to 4 s.
+- **Yaw realisation (secondary check, not a fix):** the slope of gate-yaw rate against commanded wz in the walk ticks is 0.15 to 1.7 (ideal 1.0), so the heading may not follow the target. This is a measured secondary, not assumed.
+
+**Code change (default off; commit with this section).** TRIM_DOCK_STEER_AIM=rem (navigation.py `STEER_AIM_REM`, `steer_command`). Unset keeps the 39at law exactly (test_dock_steer.py). Tests: trimstack/test_dock_steer.py (7). Scorer updates (step 4): dock_ramp_early_pair_score.py and creep_truth_study.py read the per-run logs in the store root, '<store>/<id>.tick_log.json', '<store>/<id>.dest_log.json', '<store>/<id>.dest_log.json.retry.json'; the run folder keeps tick_truth.npz and phase_truth.json. Tests: trimstack/test_per_run_logs.py (6). Smoke check on the real 39at store b6R4ZOpQ: score_run(f2-s9601) gives brake_t_s 53.0 and dock_ready True; score_run(b2-s9751) gives brake_t_s 47.6 and retries 2. Creep load() on f2-s9601 returns 700 tick rows, 140 dest rows.
+- Reviewer (Opus-class reviewer subagent) on this diff: no must-fix. Applied its minor items: VIS_RUNS_ROOT guard in creep main(), normpath in run_logs().
+- Full trimstack suite (unittest discover, TRIM_ROOT and TRIM_MODELS set, run before the last minor edit): 512 tests OK, skipped 22. Note: the 39at baseline (494 OK, skipped 43) was a different count; this suite count is recorded as measured, not compared to it.
+
+**Arms.** Batch flags on every run: TRIM_LEFT_HOME=0, TRIM_CARRY_QPLAN=1, TRIM_CARRY_REF=hold, TRIM_INHAND_DOCK_SELECTION=4l and the other batch flags of the 39at sidecars (copied from b2-s9751.env, no standoff flag), TRIM_TICK_LOG=1, TRIM_DEST_LOG per run; calibration as in 39at (dev-cal-out-x115).
+- **B** (batch flags). Reused from 39at for seeds 9601, 9602, 9701, 9702, 9751-9754 (dl-s9601, b-s9602, b-s9701, b-s9702, b2-s9751 to b2-s9754). Code check: `git diff --stat 08697cbb..HEAD -- trimstack` is empty, so the walk code of the reused B runs is the same as this commit's default path. dl-s9601 was run from an earlier store (39ar); 39at results 1 states its code differs only in the tick-log path (logging). New B runs for the fresh seeds 9755-9758 (bn-s<seed>).
+- **S** = B + TRIM_DOCK_STEER=1. New runs sd-s<seed> for 9601, 9602, 9701, 9702, 9751-9754, 9755-9758 (12 runs).
+- **S2** = S + TRIM_DOCK_STEER_AIM=rem (the added knob arm; it replaces the optional S+ standoff arm, which 39at results 2 already tested and which was not a fix). New runs sr-s<seed> on the same 12 seeds (12 runs).
+- Seeds: 9601, 9602, 9701, 9702, 9751, 9752, 9753, 9754 (dev, as in 39at, for pairing) and 9755, 9756, 9757, 9758 (fresh dev). Freshness checked: no NOTES mention, no run folder or JSON with these seeds in the nissan-dev stores or the repo validation tree (grep for seed and s-prefix patterns). 
+- Total new runs: 28. Store: one fresh `mktemp -d` store; libraries copied; one sidecar per run; GIT_HEAD = this commit. Launch: scratch driver, two lanes, launch gate per run (two free -g readings >= 20 GB available 5 s apart; loadavg 1-min < 40; running trimstack/insert_bench/run_pinned/dock_ramp_early processes < 3 by ps). A run whose .out contains "Sensor process timed out" is rerun once as -r1.
+
+**Outcome measures (from each run folder and store-root logs; truth used for evaluation only).**
+- **Primary: dock-ready** = audit.json policy_events "Destination dock ready" (as in 39at). Cross-check: phase_truth label dock_ready.
+- **Secondary (dest log, visual; ey = 0.0725 - visual y):**
+  - ey at brake: the dest row nearest the first tick with dest stage "SONIC brake and settle" (tick log).
+  - ey at window: the dest row at the first "retry start" event, or at the dock-ready time when there is no retry.
+  - Walk drift: ey at the first and last 'SONIC visual approach' tick.
+  - Heading tracking (S and S2 only): median |gate yaw - target| over walk rows, gate yaw = dest row field 11, target = dest row field 13 (the STEER target, None outside the walk).
+  - Realised yaw: slope of gate-yaw rate vs commanded wz over walk ticks (B and S).
+  - Walk range speed (m/s) from tick ex over the walk.
+  - Place begun: place_begin_policy.json in the run folder.
+  - Stop reasons (out file and audit.json) and new stop classes relative to B on the same seed.
+
+**Success rule (written before the runs).**
+- **Direction worth continuing for an arm X (S or S2):** X dock-ready on at least 3 of the 12 paired seeds, AND X dock-ready count exceeds B's on the same 12 seeds by at least 2, AND X has at most 1 seed with a stop class that B does not have on that seed (in particular "Rack lost" or "Lost rack while settling", which the steering could cause by losing the fit).
+- **Lateral effect:** the median |ey| at brake and at window is lower for X than for B on the same seeds. Reported with counts of |ey| <= 0.03 at window.
+- **Null:** otherwise. Reported as it is. No pass is claimed for any arm.
+- **Expected limits (stated before):** the ideal ceiling says S gives about 0.03 m of correction for a 0.10 m error, so an S null is expected by this analysis; S2 has the larger ceiling but depends on the yaw realisation (secondary above). A null is an acceptable result and points at yaw realisation or the walk itself, not at the placement workstream.
+- The one dock-ready run in 39at (f2-s9601) stopped at "place not placed: in-hand estimate rejected (ambiguous consistent clusters)". That is recorded; this section does not address it.
+
+**Labels.** Diagnostic; development; not an evaluation; not held-out; no default change; the lead decides defaults. No pass claimed.
