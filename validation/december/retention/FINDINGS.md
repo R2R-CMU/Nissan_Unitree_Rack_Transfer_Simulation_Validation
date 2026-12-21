@@ -3841,3 +3841,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Next for placement (in progress, pre-registered first):** diagnose and fix the replan refusal, and remove the truth in-hand pose from the bench raise/align plans behind a flag, with a leakage test. Then one bench run.
 - **Part2 S07:** no-regression fork runs on the successful seeds are in progress.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 17:39 — Without the truth in-hand pose the placement bench cannot plan; earlier bench placement figures depended on it (development; diagnostic; gates pending)
+
+- **Truth removed from the bench plans** (dev/integ-place 2044c755, 39ae amendment 10; reviewed; default-off flag --no-truth-plan).
+  - The planner input is now the policy's estimate or the nominal grasp. Leakage tests (4) show the planner input is identical under two different truths. Gap: the milestone branch of the bench is not yet covered by the leakage test.
+  - **Result:** with the nominal grasp (seed 9312), the bench fails at planning, before any motion: rack or self collision, wrist yaw link against a rack post. The nominal in-hand pose is 45.5 mm / 15.1° from the hold truth. The policy's own grasp-time estimate was unavailable: all three hold-posture wrist frames were refused as "low explanation".
+  - **Disclosure:** every earlier bench placement and replan figure depended on the recorded truth in-hand pose for its raise/align plans. They are truth-seeded diagnostics, not policy results.
+- **Replan refusal diagnosed** (offline planner runs, same commit).
+  - Replanning from the accurate fused estimate (21.2 mm / 9.1° from the hold pose) is refused because the reversed retract construction keeps the part at the set-down pose while the hand retraces an insert track built for the stop pose. For this shifted grasp the index finger lies 4.8–6.8 mm inside the part at every finger opening. This is a construction limit, not a search-grid limit.
+  - Outcome is knife-edge: estimator-sized perturbations (about 1.5 mm / 0.4°) flip between refusal and acceptance.
+  - Lift-then-retract and release-order variants were tried offline. None was adopted.
+- **Consequence:** placement is blocked upstream of replanning, because no accepted in-hand estimate exists before the raise (bench) or at the place stage (engine run f2-s9601: two disjoint agreeing estimate clusters). Next, offline and pre-registered: cluster analysis of f2-s9601, which permitted views or postures pass the estimator gate at hold or dock time, and a policy-side disambiguation rule. Reducing the in-hand slip at its source (index pad unloads in the raise) is queued behind that.
+- **Docking:** heading steering during the approach walk is 0/12 dock-ready so far (39au, 28 runs; results pending). A planner-only study of how much base offset the insert plan tolerates is running. No dock-window change is made; whether the window is part of a registered gate is being checked.
+- Placed parts: still 0. Full transfers: still 0.
