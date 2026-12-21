@@ -3786,3 +3786,20 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Simulation trials need new executor code (stance goal offset, crouch, approach playback) and remain blocked. The Part3 strokes to 0.25 m at S25 are unsolved, so these trials would not be an extraction. Deprioritised behind the carry and placement chain.
 - **Part2 S07:** the post-refusal re-centre retry is pre-registered (§48, §48b) and in progress.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 15:56 — Loaded carry reaches the destination approach but does not dock: lateral offset from the post-walk turn (diagnostic; development; gates pending)
+
+- **Which carry setting matters** (dev/dock-ramp 39ar; seed 9601; diagnostic): with left-arm home off, posture planning on is the setting that removes the move-back stop. The other two settings each still lose the rack front. One seed; no rate.
+- **Thumb–hip collision** (planner's own check, new default-off contact-depth diagnostic, reviewed): the left-arm home ramp puts the left thumb 6–9 mm into the left hip roll link at the planner's nominal-base pose. Posture planning avoids it. No default change.
+- **Why the robot does not dock** (39as, 2e4d8176; truth used for evaluation only):
+  - The dock window needs |lateral| ≤ 0.03 m. Runs end the approach at about 0.15–0.16 m lateral.
+  - The offset arises in the carry's +90° turn after the walk: the base translates about +0.15 m sideways, and the policy's odometry does not register it. The visual lateral estimate agrees with truth to about 1 mm, and the dock target is correct.
+  - The retry servo commands 0.135 m/s sideways (clipped). That speed is inside the gait's lateral dead zone, so 1.3 m commanded over 9.6 s produced 0.014 m.
+- **Fix attempt failed** (pre-registered; 7 runs on seeds 9601, 9602, 9701, 9702; read from each run's audit file):
+  - The existing retry speed floor of 0.25 m/s gave dock-ready 0/7 and placement begun 0/7.
+  - With the floor, the robot oscillates and loses the rack (9601, lateral error worsens to 0.27–0.28 m).
+  - Other stops, with and without the floor: approach timeout (9602 with floor; 9701 both arms) and excess pelvis tilt during transition (9702 both arms).
+- **Defect found:** the per-tick log was written to the store root, so concurrent runs overwrote it. Those tick logs are unattributable; per-run destination logs are valid. A fix is in progress.
+- **Next (in progress, pre-registration first):** remove the turn translation at its source (turn-rate/turn-in-place check, or a measured visual lateral correction after the turn at a speed the gait realises), then re-test on the same and fresh dev seeds.
+- **Part2 S07** post-refusal re-centre replays and the placement estimator accuracy study are still running.
+- Placed parts: still 0. Full transfers: still 0.
