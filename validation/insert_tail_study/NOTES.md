@@ -2176,3 +2176,15 @@ Worst hand-rack slack over feasible yaw-0 points: [-2.28, -2.26, -2.25, -2.24, -
 **Use for the dock window (interpretation, not a KPI).** At zero lateral offset (yaw 0) the insert plans over -7 to +8 cm in x; at yaw -2.5 and -5 deg, -8 to +9 cm. At dx 0 all lateral offsets -5 to +5 cm plan. The band narrows at negative dx (lateral offsets outside about +-1 to +-4 cm are refused for dx -1 to -10 cm) and at dx +8 (dy +4 and +5 refused). The measured dock spread (about 8 cm in range) is inside the plannable band at zero lateral offset. For hand-rack the limit is reach; the dock window should be set from the reach band, with the part-rack edge effects at dx +7 and +8 noted. Caveat: the part-rack term fails at every offset, so the band is a reach band only, not a feasibility band for release or insertion clearance.
 
 **Not done in this step.** The release-height scan: nothing passes the part-rack term, so there is no passing grasp to scan. The free-hand replay (b), support detector, bench hold and leakage test: not started (they depend on a passing release path).
+
+## 39p. TRIM_DEST_WINDOW_BAND (default off): dock range acceptance from the 39o reach band (code and unit tests only; no run; review pending)
+
+**What changes.** With the flag on, the window gate's range test is WINDOW_BAND_EX = (-0.07, +0.06) m on ex = range + goal[0], instead of |ex| <= range_tol (0.05). Lateral (0.03 m) and yaw (0.0524 rad) bounds are unchanged. The retry and done bounds (retry_ex_m = 0.03) are unchanged, so a pose inside the band is ready at the brake end and does not start a retry; a pose outside it (for example ex -0.08) retries as before. The pulse and range-back gates still use range_tol.
+
+**Mapping (derivation).** The rack front is at x = 0 and DOCK_BASE x = -0.51, so the range is 0.51 - dx and ex = range + goal[0] = -dx. At yaw 0 and dy 0, 39o plans for base dx -7..+8 cm; shrinking by 1 cm on each side gives dx -6..+7, which is ex in [-0.07, +0.06]. The code constant is WINDOW_BAND_EX = (-0.07, +0.06). The band contains the old +-0.05 window.
+
+**Grasp caveat.** The band in 39o was measured for grasp part1-37-8290-c80 (planner only, nominal hold). Run 9312's grasp is not yet confirmed in these notes. If it is not part1-37-8290-c80, the band must be re-measured for that grasp before a combined run (placement agent to confirm). The band is not fitted to any seed.
+
+**Expected effect (not a claim).** 39o says the part-rack term fails at every offset, so the planner's reach band is the set of poses where an insert plan exists; REESTIMATE should plan inside the band. The physics run is what tests the margins.
+
+**Tests.** trimstack/test_window_band.py: the mapping edges, flag off unchanged, brake end at ex -0.06 is ready with no retry, ex -0.08 retries, edges inclusive, lateral and yaw unchanged, stale view not ready.
