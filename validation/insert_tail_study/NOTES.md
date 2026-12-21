@@ -2177,17 +2177,27 @@ Worst hand-rack slack over feasible yaw-0 points: [-2.28, -2.26, -2.25, -2.24, -
 
 **Not done in this step.** The release-height scan: nothing passes the part-rack term, so there is no passing grasp to scan. The free-hand replay (b), support detector, bench hold and leakage test: not started (they depend on a passing release path).
 
-## 39p. TRIM_DEST_WINDOW_BAND (default off): dock range acceptance from the 39o reach band (code and unit tests only; no run; review pending)
+## 39p. TRIM_DEST_WINDOW_BAND (default off): dock range acceptance from the 39o reach band (code and unit tests only; no run; Opus review 4717f26b NOT OK, M1 fixed here, re-review pending)
 
-**What changes.** With the flag on, the window gate's range test is WINDOW_BAND_EX = (-0.07, +0.06) m on ex = range + goal[0], instead of |ex| <= range_tol (0.05). Lateral (0.03 m) and yaw (0.0524 rad) bounds are unchanged. The retry and done bounds (retry_ex_m = 0.03) are unchanged, so a pose inside the band is ready at the brake end and does not start a retry; a pose outside it (for example ex -0.08) retries as before. The pulse and range-back gates still use range_tol.
+**What changes.** With the flag on, the window gate's range test is WINDOW_BAND_EX = (-0.07, +0.05) m on ex = range + goal[0], instead of |ex| <= range_tol (0.05). Lateral (0.03 m) and yaw (0.0524 rad) bounds are unchanged. The retry and done bounds (retry_ex_m = 0.03) are unchanged, so a pose inside the band is ready at the brake end and does not retry; a pose outside it (for example ex -0.08, or ex 0.055) retries as before.
 
-**Mapping (derivation).** The rack front is at x = 0 and DOCK_BASE x = -0.51, so the range is 0.51 - dx and ex = range + goal[0] = -dx. At yaw 0 and dy 0, 39o plans for base dx -7..+8 cm; shrinking by 1 cm on each side gives dx -6..+7, which is ex in [-0.07, +0.06]. The code constant is WINDOW_BAND_EX = (-0.07, +0.06). The band contains the old +-0.05 window.
+**Mapping (derivation).** The rack front is at x = 0 and DOCK_BASE x = -0.51, so the range is 0.51 - dx and ex = range + goal[0] = -dx. At yaw 0 and dy 0, 39o plans for base dx -7..+8 cm; shrinking by 1 cm on each side gives dx -6..+7, which is ex in [-0.07, +0.06]. The upper edge is then cut to +0.05 (dx -5), see the lateral coupling below. The mapping assumes INSERT_X = -0.51 and the D01 slot (CarryPlanner is built with 'D01'); _window_band_flags_check in trimstack/carry.py refuses the flag when INSERT_X differs. The band contains the old +-0.05 window only on the lower side; the upper edge is narrower than the old window by 0 cm, i.e. equal.
 
-**Grasp caveat.** The band in 39o was measured for grasp part1-37-8290-c80 (planner only, nominal hold). Run 9312's grasp is not yet confirmed in these notes. If it is not part1-37-8290-c80, the band must be re-measured for that grasp before a combined run (placement agent to confirm). The band is not fitted to any seed.
+**Why the upper edge is +0.05, not +0.06 (review M1).** 39o is a grid over dx and dy jointly. At the upper edge the planner refuses dx -6 at dy +2 and +3, and dx -5 and -4 at dy +3, while the lateral window still allows |ey| <= 0.03 (dy -3..+3). The brake hold also still commands forward above BRAKE_HOLD_X_M = 0.05. A pose at ex 0.055, ey -0.025 would have been accepted as ready and then refused terminally by the planner. The upper edge at +0.05 keeps the planner-feasible corner. All the gain is on the overshoot side (ex < -0.05), where the brake spread lies.
+
+**Lateral coupling (not enforced).** The band is a range-only cut. The planner's feasible set depends on dy jointly with dx (39o table), and the lateral window stays at |ey| <= 0.03. So a pose inside the range band can still be a planner refusal at the lateral edge; this is accepted as a risk and is the first thing the combined run checks (the planner refusal is terminal at place-begin, not a silent no-op).
+
+**Accepted margins (review 3).** At dx +7 (ex -0.07) 39o gives part-rack -3.15 mm, against about -2.6 mm elsewhere. Recorded as accepted: these are margin estimates, and the planner's acceptance gate is non-penetration (per-body margins are not wired as a gate).
+
+**Lateral pulse (review 4).** The lateral pulse start and abort still use range_tol (0.05), so in ex [-0.07, -0.05) the pulse is less capable: it does not start, and it aborts there. This is coherent with the band (the pulse is a lateral correction, the band is a range change) but is a known limitation.
+
+**Flag refusals.** TRIM_DOCK_ABOVE_THRESHOLD (the band replaces its window, and _above_twist uses _window_ok as its done test) and TRIM_DOCK_ACCEPT_TIGHT (range_tol 0.02 is ignored by the band) are refused at Carry init when the band flag is on.
+
+**Grasp caveat.** The band in 39o was measured for grasp part1-37-8290-c80 (planner only, nominal hold). Run 9312's grasp is not yet confirmed in these notes. If it is not part1-37-8290-c80, the band must be re-measured for that grasp before the combined run (placement agent to confirm). The band is not fitted to any seed.
 
 **Expected effect (not a claim).** 39o says the part-rack term fails at every offset, so the planner's reach band is the set of poses where an insert plan exists; REESTIMATE should plan inside the band. The physics run is what tests the margins.
 
-**Tests.** trimstack/test_window_band.py: the mapping edges, flag off unchanged, brake end at ex -0.06 is ready with no retry, ex -0.08 retries, edges inclusive, lateral and yaw unchanged, stale view not ready.
+**Tests.** trimstack/test_window_band.py: mapping edges, flag off unchanged, ex -0.06 ready with no retry, ex -0.08 retries, the coupled corner (ex 0.055, ey -0.025 not ready), 0.0505 not ready, edges inclusive (just inside), lateral and yaw unchanged, stale view not ready, and the flag refusals (ABOVE, ACCEPT_TIGHT, INSERT_X) with a clean combination accepted.
 
 ## 39q. Seed 9312 grasp and its base-offset band at the measured hold (development; no pass claimed; gate pending)
 

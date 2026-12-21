@@ -21,6 +21,7 @@ import numpy as np
 from .motion import observe_qpos
 from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI, rack_front_gap, SEQ_ON as _SEQ_ON
 from . import locomotion
+from . import navigation as _nav
 from . import grip as grip_law
 from . import transfer_place as tplace
 from .unloaded_dock import rack_front as _rack_front
@@ -264,6 +265,19 @@ def _ramp_flags_check():
         raise ValueError('TRIM_DEST_RAMP_IN_HOLD and TRIM_DOCK_SEQ are exclusive (the sequenced law has no brake hold)')
 
 
+def _window_band_flags_check():
+    """TRIM_DEST_WINDOW_BAND (NOTES 39p) refuses the flag combinations it cannot honour, and the mapping assumptions it uses.
+    No-op when the flag is off."""
+    if not _nav.DEST_WINDOW_BAND:
+        return
+    if _nav.ABOVE_ON:
+        raise ValueError('TRIM_DEST_WINDOW_BAND and TRIM_DOCK_ABOVE_THRESHOLD are exclusive (the band replaces the window test)')
+    if DOCK_ACCEPT_TIGHT:
+        raise ValueError('TRIM_DEST_WINDOW_BAND and TRIM_DOCK_ACCEPT_TIGHT are exclusive (the band ignores the 2 cm range bound)')
+    if INSERT_X != -0.51:
+        raise ValueError('TRIM_DEST_WINDOW_BAND mapping assumes INSERT_X = -0.51 (got %r)' % INSERT_X)
+
+
 class _RampHook:
     """TRIM_DEST_RAMP_IN_HOLD: carry's left-arm ramp (TRIM_PLACE_LEFT_HOLD state, self._left) started from the destination
     brake hold. The navigation calls start() on its first quiet tick and done() before dock-ready."""
@@ -427,6 +441,7 @@ class Carry:
         self._hook_stand = False            # the placement stand was started at dock-ready by the ramp path
         if RAMP_IN_HOLD:
             _ramp_flags_check()
+        _window_band_flags_check()
         self.order = dict(order or {})      # work order from the engine: part id and destination (placement stage)
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
         self.dock_pending = None            # one estimate record, read and cleared by the policy

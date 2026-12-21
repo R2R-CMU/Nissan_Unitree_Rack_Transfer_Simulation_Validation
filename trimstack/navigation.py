@@ -69,10 +69,13 @@ SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off
 # TRIM_DEST_WINDOW_BAND (default off): the dock range acceptance is the planner reach band of NOTES 39o instead of
 # |ex| <= range_tol. Derivation: the rack front is at x = 0 and DOCK_BASE x = -0.51, so the range is 0.51 - dx and
 # ex = range + goal[0] = -dx. The 39o band (base dx -6..+7 cm, the planner plans there at dy 0 and yaw 0) therefore maps to
-# ex in [-0.07, +0.06]; the 1 cm margin on each side is already applied. The band contains the old +-0.05 window.
+# ex in [-0.07, +0.06]. The upper edge is cut to +0.05 (review M1): the band's lateral coupling (39o: dx -6 is refused at
+# dy +2/+3, dx -5/-4 at dy +3) and the brake hold, which still commands forward above BRAKE_HOLD_X_M = 0.05, make +0.06 unsafe.
+# All the gain is on the overshoot side (ex < -0.05), where the brake spread lies. The lower edge keeps the 39o margin (dx +7).
+# Lateral and yaw bounds are unchanged, so the lateral coupling of the band is NOT enforced here (see NOTES 39p).
 # Retry and done bounds (retry_ex_m) are unchanged: a pose inside the band is accepted at the brake end and does not retry.
 DEST_WINDOW_BAND = os.environ.get('TRIM_DEST_WINDOW_BAND', '0') == '1'
-WINDOW_BAND_EX = (-0.07, 0.06)
+WINDOW_BAND_EX = (-0.07, 0.05)
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
