@@ -17,7 +17,7 @@ from .job import ROOT
 from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .place_eval import score
-from .transfer_place import imu_roll_pitch
+from .transfer_place import imu_roll_pitch, planned_rate, pd_damping
 
 class _Unset:
     """Stands in for a workstation path that was not configured. Any use fails with the variable name."""
@@ -506,7 +506,9 @@ class Bench:
                 self.comp_applied = factor * full
                 planned = planned + self.comp_applied
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
-            raw = f + self.kp * (target_cmd - sensed) - self.kd * d.qvel[6:49][self.order]
+            qd = d.qvel[6:49][self.order]
+            qd_ref = planned_rate(angles, u, seconds)
+            raw = f + self.kp * (target_cmd - sensed) + pd_damping(self.kd, qd, qd_ref)
             if self.limp:      # limp release: finger PD gains ramp to zero over the limp stage, then stay passive
                 g = (max(0., 1. - t / LIMP_RAMP_S) if name == 'limp' else 0.) if self.limp_seen else 1.
                 raw[-7:] = f[-7:] + g * (raw[-7:] - f[-7:])
@@ -579,6 +581,8 @@ class Bench:
                     arm_force=np.round(np.asarray(d.actuator_force[ARM], float), 4).tolist(),
                     arm_limit=np.round(np.asarray(self.limit[ARM], float), 4).tolist(),
                     arm_qerr=np.round(np.asarray(target_cmd[ARM] - sensed[ARM], float), 5).tolist(),
+                    arm_qd=np.round(np.asarray(qd[ARM], float), 4).tolist(),
+                    arm_qd_ref=np.round(np.asarray(qd_ref[ARM], float), 4).tolist(),
                     arm_raw=np.round(np.asarray(raw[ARM], float), 4).tolist(),
                     arm_ctrl=np.round(np.asarray(d.ctrl[ARM], float), 4).tolist())
             if self.hp_force is not None:

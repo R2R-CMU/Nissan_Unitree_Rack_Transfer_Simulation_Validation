@@ -229,6 +229,30 @@ def _smooth_index(u, n):
     k = min(int(frac), n - 2) if n > 1 else 0
     return k, frac - k
 
+# DEVELOPMENT, default off (TRIM_ARM_VEL_REF=1): the PD law damps toward the planned rate, D = kd*(qd_ref - qd), instead of
+# toward zero rate, D = -kd*qd. Shared by SegmentTrack (engine) and the bench, so both use the same law.
+ARM_VEL_REF = _os.environ.get('TRIM_ARM_VEL_REF', '0') == '1'
+
+
+def planned_rate(angles, u, seconds):
+    """Planned joint rate (rad/s, actuator order) of the smoothstep track at fraction u of a segment of `seconds`.
+    Exact derivative of the interpolation in _smooth_index: d/dt = (A[k+1]-A[k]) * (n-1) * 6u(1-u) / seconds.
+    Zero for a single posture, zero duration, and at the segment ends (u = 0 or 1)."""
+    A = np.asarray(angles, float)
+    n = len(A)
+    if n < 2 or seconds <= 0:
+        return np.zeros(A.shape[-1])
+    k, _ = _smooth_index(u, n)
+    return (A[k + 1] - A[k]) * (n - 1) * 6. * u * (1. - u) / seconds
+
+
+def pd_damping(kd, qd, qd_ref):
+    """The derivative term of the arm law: -kd*qd (rate to zero), or kd*(qd_ref - qd) when ARM_VEL_REF is on."""
+    kd = np.asarray(kd, float)
+    if ARM_VEL_REF:
+        return kd * (np.asarray(qd_ref, float) - np.asarray(qd, float))
+    return -kd * np.asarray(qd, float)
+
 
 class SegmentTrack:
     """Runs planned segments on the actuator-order PD law. Proprioception only (encoders, rates, the plan).
@@ -268,7 +292,8 @@ class SegmentTrack:
         self.last_target = np.asarray(target, float).copy()
         sen = np.asarray(sensed, float)[order]
         qd = np.asarray(rates, float)[order]
-        cmd = np.clip(f + self.kp*(target - sen) - self.kd*qd, -self.limit, self.limit)
+        qd_ref = planned_rate(angles, u, seconds)
+        cmd = np.clip(f + self.kp*(target - sen) + pd_damping(self.kd, qd, qd_ref), -self.limit, self.limit)
         stalled = False
         if name == 'insert' and self.stall is None:
             # stall detector on the right arm: lag of the sensed arm behind the plan, over its baseline (bench TRIG rule).
