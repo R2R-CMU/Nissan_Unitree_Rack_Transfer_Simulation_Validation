@@ -1930,3 +1930,19 @@ Status: no scan run. The T_part_hand convention (39d) is still unresolved.
 - The waist/torso prefix search (38 prefixes, NOTES 39c) gave the same wrist value (1.95 mm at the release posture), so no search freedom found so far moves the wrist off the cheek. Untested: approach angle and waypoint freedom, other grasp postures (the grasp is the same for every prefix here).
 - Consequence: under the rule that any link touching the rack is a collision, the seed 9312 insert with this grasp violates the wrist budget at the stop. Its margin is 3.74 mm and the planned clearance is 1.90 mm. This matches the bench, where the contact happens during the insert.
 - Not built: the planner's insert clearance threshold is still the whole-hand penetration test (>= 0); the per-body threshold is not yet an insert gate. This result is the report.
+
+
+39h. Nominal-grasp insert feasibility (A1; planner only; part1, D01; development; gate pending; report, not a gate). Per library entry, the insert is planned from the nominal in-hand prior candidate_in_hand_prior(candidate) = inv(T_part_hand) (no truth), flag off (insert stages only). The per-body rack slack is taken over the insert knots (squeeze, raise trim, align at mouth, insert) against each body's registered margin (rule plus its budget, NOTES 39e). Slack = distance minus margin; positive passes.
+- Perturbation (robustness): the same plan repeated with the in-hand transform perturbed by the measured gap, 45.6 mm translation and 15.2 deg rotation, along each of six axis directions and both signs (12 per entry). The perturbation is applied as P @ T_wrist_part, so the translation is along the wrist axes and the rotation is about the wrist origin, not the part origin (the lever arm of the part is not normalised). A perturbed plan that refuses in the prefix contributes no value: 0 to 4 of 12 per entry (83-28098 has 4 of 12; 83-35696 has 0).
+- Closures (c42, c80, c120) are reported separately where they differ. The wrist slack is identical across closures (to 1e-12). The other bodies' slack depends on closure: 37-8290 nominal worst-body slack is +0.30 (c42), +0.39 (c80), +0.49 (c120); 83-28098 is +1.89 (c42, a finger body) and +1.99 (c80, the wrist). The worst-body values in the table are the minimum over the three closures, and the body that sets them is not stored in the run output.
+
+| grasp | nominal wrist slack (mm) | nominal worst body, min over closures (mm) | worst perturbed wrist (mm) | nominal pass |
+|---|---|---|---|---|
+| part1-37-8290 | +4.54 | +0.30 (c42) | -10.12 | yes, nominal only |
+| part1-83-28098 | +1.99 | +1.89 (c42) | -13.33 | yes, nominal only |
+| part1-123-100632 | -2.26 | -2.26 | -37.03 | no |
+| part1-123-137929 | -3.04 | -3.04 | -15.79 | no |
+| part1-83-35696 | -10.03 | -10.03 | -34.16 | no |
+| part1-83-66784 | -13.56 | -13.56 | -34.18 | no |
+
+Reading: with the nominal prior, two of six grasps clear the insert under the per-body margins; neither survives the measured in-hand gap (worst perturbed wrist -10.12 and -13.33 mm). The c80 hold (39g) gave -1.84 mm for the same grasp, but its in-hand pose is the measured hold, not the nominal prior, so the two are not the same test. Release-height scan (step 4) is run only for entries that pass A1 or A2; none passes robustly yet, so the scan is not run.
