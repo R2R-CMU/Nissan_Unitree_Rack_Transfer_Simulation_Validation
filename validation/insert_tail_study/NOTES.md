@@ -1528,3 +1528,11 @@ Held-out set: the dock in-hand records of the docking agent's fresh batch, seeds
 Decision rule: a code change (default-off flag) is made only if the held-out set has 0 wrong picks with at least 8 accepted. Otherwise the counts are reported and no code changes.
 
 Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see the tie-break entry above). The held-out set is not used to choose it.
+
+6. Visual-check in-hand batch and the loss-rate question (Dec 20).
+   - Log option: TRIM_LOG_VISUAL_INHAND=1 with --inhand-dock (commit 7ebbef71). Determinism, seed 9351, option off vs on: trajectory qpos byte-equal, bus ctrl and sensors identical, outcome identical.
+   - Recipe diff against the 9301–9340 runs: the config records the revision, not env. The vislog tree differs from e86ef0e9 in default-off additions only (turn ladder in motion.py, waist search in insert_plan.py, dock and navigation experiment flags, carry tilt gate, logging fields). Source hashes differ, so the recipe is not byte-identical to the old runs.
+   - Replicas on the vislog tree with the option off reproduce the original outcomes exactly: base-s9315 (lost, grip drift 4.489 mm), base2-s9325 (lost, 3.253 mm), base3-s9336 (lost). Stop text and grip drift match.
+   - Loss rate: the 19/69 pool includes the sequencer arms (seq and seq2 lost 8 of 13). Baseline arms alone (base, base2, base3, f61) lost 7/38. The batch 9351–9400 lost 5/50. Fisher exact, one-sided against baseline arms: p = 0.16. Against the all-arm pool 19/71: p = 0.03. The drop is not a baseline-recipe effect.
+   - Predictor, pooled 50 runs: 5 losses (vis-s9370, 9371, 9381, 9385, 9399). Below the 8-loss threshold, so no AUC is reported. The batch is underpowered for the predictor.
+   - Pre-existing bug (not fixed here): observation.json is overwritten by a dock-stage payload ({'dock_in_hand': ...}) in some runs (base-s9312, fix-s9312, vis-s9357), which drops the candidate ID. The predictor reads state.json as a fallback. Fix later.
