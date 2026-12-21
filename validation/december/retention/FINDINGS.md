@@ -3713,3 +3713,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **What stands:** the index pad carries 0 N at 92° and at align. The thumb (about 7–10 N, previously mis-binned as "other"; fixed in c3e0bfcd), the middle (about 7 N) and the index link (about 2 N) stay loaded. The part moved about 8 mm while the index pad unloaded.
 - **The discrimination between grasp and base/contact as first cause is open.** The bench's existing base pin is a soft spring, not a fixture, and its capture pose is not the plan pose, so no pinned run was made.
 - Placed parts: still 0.
+
+## 2026-12-21 13:54 — Docking paired evaluation running; one held-out calibration draw is spent; Part3 approach search 0 of 58; rigid base diagnostic built (development; gate pending)
+
+- **Docking: ramp before the final approach** (dev/dock-ramp 80cd0ed8). All five review findings are fixed, the change was re-reviewed, and the suite gives 476 OK and 43 skipped.
+  - The pre-registered paired evaluation on fresh dev seeds 9601–9620 is running.
+  - Before any run, the control was redefined as the current code with a stated flag set. The earlier 0/40 batch cannot be reproduced: 14 of 114 source files changed since, and four carry settings were not recorded. It is therefore not a same-code baseline.
+  - Every run now writes its full settings and code commit to a sidecar file.
+- **Held-out hygiene:** the calibration file of held-out v2 draw 85840 was used by the dev docking batch on seeds 9501–9530. It was produced by the registered calibration procedure, not fitted on held-out runs. Draw 85840 is no longer clean for any held-out claim.
+  - The paired evaluation uses a new calibration from dev draw 40150, which is on no registered list (QA median 0.48 mm, max 0.82 mm).
+- **Part3 approach search** for the bench-passing grasp (planner only): 58 of 179 stances done, 0 pass, out of 638 approach variants tried (447 fail at approach, 191 at withdraw).
+  - The remaining stances stall in the exact inside-the-part test (about 8 ms per call, about 5,500 calls per variant). A first speedup reproduced all 638 outcomes but gave no gain. An implementation-only speedup with the same equivalence requirement is pre-registered and in progress.
+- **Placement:** a rigid pelvis fixture is implemented as a diagnostic instrument only. It is withheld from scoring, never touches the part and is not policy. One run will separate base motion from grasp limits as the first cause of in-hand slip, with the reading stated before the run.
+- **Part2 fresh-seed evaluation** (seeds 496–515, squeeze 0.04 configuration, decision thresholds pre-registered): 14 of 20 seeds launched.
+- Placed parts: still 0.
