@@ -3,6 +3,7 @@
 The pure checks need no simulation or design data. The plan check needs TRIM_ROOT, TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB and the
 release flags in the environment (TRIM_PLACE_SUPPORTED_RELEASE, TRIM_RELEASE_SWEPT, TRIM_RELEASE_START_DEPTH,
 TRIM_SETDOWN_PRELOAD, TRIM_RETRACT_REVERSED); it is skipped otherwise."""
+import json
 import os
 import unittest
 
@@ -422,6 +423,91 @@ class DiagRigidBase(unittest.TestCase):
         self.assertAlmostEqual(out['slip_hold_disp_mm'], 0.5, places=3)
         self.assertAlmostEqual(out['slip_last1s_creep_mm'], 0.167, places=3)
         self.assertAlmostEqual(out['slip_last1s_max_mm'], 0.167, places=3)
+
+
+
+class NoTruthPlanLeakage(unittest.TestCase):
+    """DEVELOPMENT (NOTES 39ae amend. 10, --no-truth-plan). With no_truth on, the in-hand pose that reaches the planner is the
+    policy's own estimate and nothing derived from the recorded truth. Two different recorded truths must give bit-identical
+    planner inputs. The planner, the scene and the hold are stubbed, so this needs no simulation and no data files."""
+
+    @staticmethod
+    def _truth(shift_mm, rot_deg):
+        from scipy.spatial.transform import Rotation as Rot
+        T = np.eye(4)
+        T[:3, :3] = Rot.from_rotvec(np.radians([0., 0., rot_deg])).as_matrix()
+        T[:3, 3] = np.array([0.30, 0.09, -0.09]) + np.asarray(shift_mm, float) * 1e-3
+        return T
+
+    def _spy_plan(self, T_truth, policy_T, no_truth, err_mm=(0., 0., 0.)):
+        import types
+        from unittest import mock
+        calls = []
+
+        class FakePlanner:
+            def __init__(self, *a, **k):
+                self.arm = types.SimpleNamespace(ik_restart=False)
+                self.report = {}
+
+            def plan(self, q, T, cand, **kw):
+                calls.append((np.array(q, float), np.array(T, float)))
+                raise ib.Unreachable('stub planner: input recorded')
+
+            def closed_posture(self, cand):
+                return np.zeros(7)
+
+        class FakeCandidates:
+            def read_text(self):
+                return json.dumps({'candidates': [{'id': 'c1', 'T_part_hand': np.eye(4).tolist()}]})
+
+        q_hold = np.zeros(50)
+        with mock.patch.object(ib, 'model', lambda *a, **k: None), \
+                mock.patch.object(ib, 'scene_for', lambda *a, **k: None), \
+                mock.patch.object(ib, 'hold_frames', lambda m, run=None: (q_hold.copy(), T_truth.copy(), np.eye(4))), \
+                mock.patch.object(ib, 'InsertPlanner', FakePlanner), \
+                mock.patch.object(ib, 'CANDIDATE_LIB', FakeCandidates()), \
+                mock.patch.object(ib, 'START_STATE', None), \
+                mock.patch.object(ib, 'PLAN_HOLD', None), \
+                mock.patch.object(ib, 'CLEAR_FINGERS_OVERRIDE', None), \
+                mock.patch.object(ib, 'PLAN_BASE_OVERRIDE', None), \
+                mock.patch.object(ib, 'dest_slots', lambda root: None):
+            with self.assertRaises(ib.Unreachable):
+                ib.plan_variant(None, 'c1', 'D01', np.asarray(err_mm, float), mode='insert', no_truth=no_truth,
+                                policy_T=policy_T)
+        self.assertEqual(len(calls), 1)
+        return calls[0]
+
+    def test_planner_input_is_the_policy_estimate_for_any_truth(self):
+        policy = self._truth((3.0, -1.5, 0.5), 1.0)           # the policy's own estimate (a few mm off the truths below)
+        q_a, T_a = self._spy_plan(self._truth((0., 0., 0.), 0.), policy, no_truth=True)
+        q_b, T_b = self._spy_plan(self._truth((60., 40., -25.), 20.), policy, no_truth=True)
+        np.testing.assert_array_equal(q_a, q_b)
+        np.testing.assert_array_equal(T_a, T_b)
+        np.testing.assert_array_equal(T_a, policy)
+
+    def test_planner_input_is_not_any_recorded_truth(self):
+        truth_a = self._truth((0., 0., 0.), 0.)
+        truth_b = self._truth((60., 40., -25.), 20.)
+        policy = self._truth((3.0, -1.5, 0.5), 1.0)
+        _, T = self._spy_plan(truth_a, policy, no_truth=True)
+        for truth in (truth_a, truth_b):
+            self.assertFalse(np.allclose(T, truth, atol=1e-9))
+
+    def test_flag_off_control_follows_the_recorded_truth(self):
+        # control: with the flag off the planner receives the recorded truth (so the spy is not vacuous)
+        truth_a = self._truth((0., 0., 0.), 0.)
+        truth_b = self._truth((60., 40., -25.), 20.)
+        _, T_a = self._spy_plan(truth_a, None, no_truth=False)
+        _, T_b = self._spy_plan(truth_b, None, no_truth=False)
+        np.testing.assert_allclose(T_a, truth_a, atol=1e-12)
+        np.testing.assert_allclose(T_b, truth_b, atol=1e-12)
+
+    def test_no_truth_refuses_missing_estimate_and_added_error(self):
+        truth = self._truth((0., 0., 0.), 0.)
+        with self.assertRaises(ValueError):
+            self._spy_plan(truth, None, no_truth=True)
+        with self.assertRaises(ValueError):
+            self._spy_plan(truth, self._truth((0., 0., 0.), 0.), no_truth=True, err_mm=(1., 0., 0.))
 
 
 if __name__ == '__main__':

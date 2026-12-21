@@ -1527,13 +1527,17 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                  open_frac=1.0, insert_depth_m=0., part_roll_deg=0., walk_back_m=None, stop_m=None,
                  retract_reverse=False, retract_nudge_m=0., retract_nudge_dir=None, hand_part_override_mm=0., hold_run=None,
                  finger_open=None, release_order=None, est_dt_mm=None, est_rot_deg=None, plan_base=None,
-                 waist_search=False, staged=False, inhand_dt_mm=None, inhand_rot_deg=None, milestone=False):
+                 waist_search=False, staged=False, inhand_dt_mm=None, inhand_rot_deg=None, milestone=False,
+                 no_truth=False, policy_T=None):
     """Plan with the in-hand estimate = recorded truth + error (wrist frame). Returns (planner, segments, report).
     milestone (DEVELOPMENT, NOTES 39ae): the milestone plan of commit 49f02773 exactly as the ReversedRetract test makes it:
     measured closure (closed_from_hold, hold_fingers = the measured hold), PLACE_SETTINGS with squeeze 0, the D01 insert height
     and the IK restart. Needs the release flags in the environment (checked here, not defaulted).
     est_dt_mm / est_rot_deg: optional world (bench) perturbation of the estimated part pose (translation mm, rotvec deg),
-    applied to the estimate only; execution stays on the recorded truth."""
+    applied to the estimate only; execution stays on the recorded truth.
+    no_truth (DEVELOPMENT, NOTES 39ae amend. 10, --no-truth-plan): the planner's in-hand pose is policy_T (the policy's
+    own grasp-time estimate, see grasp_time_estimate), not the recorded truth. The recorded truth then initialises the
+    bench only. No error, perturbation or estimate offset may be added in this mode."""
     if staged or milestone:
         # the carry's placement planner: its insert height for part1 at D01, and the staged search (IK restart default off)
         from . import transfer_place as _tplace
@@ -1581,8 +1585,18 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
         raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
     # the actual in-hand pose (execution) is perturbed first; the estimate is taken from it, then perturbed separately
     T_truth = perturb_part(Tw, T_truth, inhand_dt_mm, inhand_rot_deg)
-    T_est = T_truth.copy()
-    T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
+    if no_truth:
+        # DEVELOPMENT (NOTES 39ae amend. 10): the planner receives the policy's own estimate only. The recorded truth
+        # (T_truth) is kept for the bench initialisation and the evaluation record, and is not read here.
+        if policy_T is None:
+            raise ValueError('no_truth needs policy_T (the policy grasp-time estimate)')
+        if np.any(np.asarray(err_mm, float) != 0.) or est_dt_mm is not None or est_rot_deg is not None \
+                or inhand_dt_mm is not None or inhand_rot_deg is not None:
+            raise ValueError('no_truth: no error, perturbation or execution offset may be added to the policy estimate')
+        T_est = np.asarray(policy_T, float).copy()
+    else:
+        T_est = T_truth.copy()
+        T_est[:3, 3] += np.asarray(err_mm, float) * 1e-3
     if est_dt_mm is not None or est_rot_deg is not None:
         # world perturbation of the estimated part pose: rotation about the part's own origin (not the world origin),
         # then translation in the world frame
@@ -1894,6 +1908,7 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
             return pending
         T = _mean_pose([f['T'] for f in acc])
         rec.update(ok=True, accepted=len(acc), reason='fused', action='replanned from the fused estimate')
+        rec['T_wrist_part_policy'] = np.round(np.asarray(T, float), 6).tolist()     # the policy's estimate (not truth)
         rec['truth_evaluation_only'] = error_vs_truth(T, bench.in_hand())
         rec['budget'] = dict(mm=BUDGET_MM, deg=BUDGET_DEG)
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
@@ -1906,7 +1921,8 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
             segs = P2.plan(q_now, np.asarray(T, float), cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
                            **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
         except (Unreachable, ValueError) as exc:
-            rec.update(ok=False, action='replan refused: remaining segments run as planned', replan_reason=str(exc)[:200])
+            rec.update(ok=False, action='replan refused: remaining segments run as planned', replan_reason=str(exc),
+                       replan_failure=P2.report.get('failure'), replan_release_open=P2.report.get('release_open'))
             return pending
         segs = [sg for sg in segs if sg[0] != 'raise trim']
         if not segs or segs[0][0] != 'align at mouth':
@@ -1932,6 +1948,38 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
 
     reest.stages = FUSE_STAGES
     return reest
+
+
+def grasp_time_estimate(root, cand, hold_dir, seed, frames=3):
+    """DEVELOPMENT (NOTES 39ae amend. 10, --no-truth-plan). The policy's own in-hand estimate at the grasp: `frames` wrist_cam
+    depth frames rendered from the hold run's wrist root at the recorded hold posture (independent sensor noise, fixed per
+    seed), each through the policy estimator with the library prior, the public CAD path and the run's calibration. The
+    accepted frames are fused by mean pose. The simulator's part pose enters only the depth render (what the camera sees);
+    the estimator and the planner receive the sensor sample, the prior, the CAD path and the calibration only.
+    Returns (T_wrist_part or None, record with the policy's own fields). The truth error is added by the caller as evaluation."""
+    from .reestimate import mean_pose as _mean_pose
+    hold_dir = Path(hold_dir)
+    vroot = hold_dir / 'wrist_root'
+    sensor = WristSensor(vroot)
+    calibration = calibration_for(vroot, hold_dir / 'inhand_calibration.json')
+    prior = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
+    m = model(scene_for('S15', 'standard', True, ROOT))
+    d = mj.MjData(m)
+    d.qpos[:] = np.asarray(np.load(hold_dir / 'trajectory.npz', allow_pickle=True)['final_qpos'], float)
+    mj.mj_forward(m, d)
+    rng = np.random.default_rng([int(seed), 909])     # sensor noise stream for the grasp-time estimate (not a truth input)
+    recs, got = [], []
+    for i in range(frames):
+        sample, frame_s = sensor.sample(d, rng)
+        est = estimate_from_sample(sample, vroot, prior, calibration)
+        recs.append(dict(i=i, ok=bool(est.get('ok')), reason=est.get('reason'), inliers=est.get('inliers'),
+                         residual_mm=est.get('residual_mm'), sigma_t_mm=est.get('sigma_t_mm')))
+        if est.get('ok') and est.get('T_wrist_part') is not None:
+            got.append(np.asarray(est['T_wrist_part'], float))
+    if not got:
+        return None, dict(ok=False, frames=recs, action='no grasp-time estimate: the run is not planned')
+    T = got[0] if len(got) == 1 else _mean_pose(got)
+    return T, dict(ok=True, accepted=len(got), frames=recs, fusion='mean pose of accepted frames' if len(got) > 1 else 'single')
 
 
 def diag_guard(res):
@@ -2120,6 +2168,14 @@ def main(argv=None):
     ap.add_argument('--milestone-reestimate-fuse', type=int, default=0, choices=(0, 3),
                     help='DEVELOPMENT (NOTES 39ae amend. 9): 3 = fuse the last three frames of the amendment-8 hold (0.1 s apart) '
                          'and add the smooth transition to the replan; needs --milestone-reestimate; 0 = amendment-8 path')
+    ap.add_argument('--no-truth-source', default='estimate', choices=('estimate', 'nominal'),
+                    help='DEVELOPMENT (NOTES 39ae amend. 10, with --no-truth-plan): estimate = the policy grasp-time estimate '
+                         '(wrist_cam frames at the hold; refused by the estimator at the hold posture in the 39ae amend. 10 check); '
+                         'nominal = the library grasp (inverse of the candidate T_part_hand, the estimator prior), no sensing')
+    ap.add_argument('--no-truth-plan', action='store_true',
+                    help='DEVELOPMENT (NOTES 39ae amend. 10): the milestone raise, align and insert are planned from the '
+                         'policy grasp-time estimate (wrist_cam frames at the hold, fused), not the recorded truth; the '
+                         'truth initialises the bench and is evaluation only; needs --milestone, --mode insert, --stand gate')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.milestone_slow_raise:
@@ -2143,6 +2199,16 @@ def main(argv=None):
                      '--diag-rigid-base, --static-holds, --correct, --waist-search or --dock-start')
     if a.milestone_reestimate_fuse and not a.milestone_reestimate:
         ap.error('--milestone-reestimate-fuse needs --milestone-reestimate')
+    if a.no_truth_plan:
+        if not a.milestone or a.mode != 'insert' or a.stand != 'gate':
+            ap.error('--no-truth-plan needs --milestone, --mode insert and --stand gate')
+        if (a.replan or a.pre_only or a.start_state is not None or a.pre_raise_hold is not None or a.diag_rigid_base
+                or a.static_holds or a.correct or a.waist_search or a.dock_start is not None or a.staged or a.push != 'old'
+                or a.est_dt_mm is not None or a.est_rot_deg is not None or a.inhand_mm is not None or a.inhand_deg is not None):
+            ap.error('--no-truth-plan is not combined with --replan, --pre-only, --start-state, --pre-raise-hold, '
+                     '--diag-rigid-base, --static-holds, --correct, --waist-search, --dock-start, --staged or --push')
+        if any(float(v) != 0. for v in a.err_mm):
+            ap.error('--no-truth-plan adds no error to the policy estimate; drop --err-mm')
     if a.static_holds and a.replan:
         ap.error('--static-holds is not combined with --replan (the replan runs after every raise trim segment)')
     if a.milestone and a.pre_raise_hold is not None:
@@ -2235,7 +2301,25 @@ def main(argv=None):
             or a.plan_base_roll_deg):
         plan_base = base_pose_offset(a.plan_base_ey or 0., a.plan_base_yaw_deg or 0., a.plan_base_dz_mm or 0.,
                                      a.plan_base_pitch_deg or 0., a.plan_base_roll_deg or 0.)
+    grasp_rec = None
+    policy_T = None
     try:
+        if a.no_truth_plan:
+            # DEVELOPMENT (NOTES 39ae amend. 10): the policy's own grasp-time estimate; the truth is not read by the planner
+            hold_g = Path(a.hold_run) if a.hold_run else HOLD_RUN
+            seed_g = a.seed if a.seed is not None else hold_seed(hold_g)
+            cand_g = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == a.candidate), None)
+            if cand_g is None:
+                raise ValueError('candidate %s is not in %s' % (a.candidate, CANDIDATE_LIB))
+            if a.no_truth_source == 'nominal':
+                policy_T = np.linalg.inv(np.asarray(cand_g['T_part_hand'], float))
+                grasp_rec = dict(ok=True, source='nominal library grasp (inverse of the candidate T_part_hand, the estimator prior)',
+                                 sensing=False)
+            else:
+                policy_T, grasp_rec = grasp_time_estimate(root, cand_g, hold_g, seed_g)
+                grasp_rec['source'] = 'grasp-time estimate (policy sensors)'
+                if policy_T is None:
+                    raise Unreachable('no grasp-time estimate (policy estimator refused every frame)')
         planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                         a.squeeze, a.raise_order, a.mode, a.zc, a.place,
                                                                         a.open_order, a.lean, a.release,
@@ -2253,7 +2337,11 @@ def main(argv=None):
                                                                     est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                                                                     plan_base=plan_base, staged=a.staged,
                                                                     inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg,
-                                                                        milestone=a.milestone)
+                                                                        milestone=a.milestone,
+                                                                        no_truth=a.no_truth_plan, policy_T=policy_T)
+        if grasp_rec is not None:
+            # EVALUATION ONLY: the recorded hold truth against the policy estimate, read after the plan is made
+            grasp_rec['truth_evaluation_only'] = error_vs_truth(policy_T, T_truth)
         planned_stages = [r for r in (rep.get('stages') or []) if r.get('stage') in ('nudge', 'retract')]
         overlap = [r['hand_part_min_mm'] for r in planned_stages if r.get('hand_part_min_mm') is not None]
         racks = [r['hand_rack_min_mm'] for r in (rep.get('stages') or []) if r.get('hand_rack_min_mm') is not None]
@@ -2303,7 +2391,8 @@ def main(argv=None):
                                 finger_open=None if a.finger_open is None else tuple(a.finger_open),
                                 release_order=a.release_order, est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                                 plan_base=base, waist_search=a.waist_search, staged=a.staged,
-                                inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg, milestone=a.milestone)
+                                inhand_dt_mm=a.inhand_mm, inhand_rot_deg=a.inhand_deg, milestone=a.milestone,
+                                no_truth=a.no_truth_plan, policy_T=policy_T)
             # the executed plan's own report (the planned report above is the nominal-base plan, not the one that runs)
             exec_plan.update(rep=dict(out[2]), planner=out[0])
             return out[1]
@@ -2449,6 +2538,9 @@ def main(argv=None):
     res['hold_run'] = str(a.hold_run or HOLD_RUN)
     res['bench_pin_base'] = bool(_os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1')
     res['milestone'] = bool(a.milestone)
+    res['no_truth_plan'] = bool(a.no_truth_plan)
+    # the planner's in-hand input: the policy grasp-time estimate when --no-truth-plan (evaluation error only in the record)
+    res['grasp_estimate'] = grasp_rec
     # DEVELOPMENT (NOTES 39ae amendment 4, evaluation only): the planned raise's rotation, and the static-hold record if on
     if RAISE_PATH and isinstance(exec_plan.get('rep'), dict):
         RAISE_PATH['pitch_phase_deg'] = exec_plan['rep'].get('raise_pitch_deg')    # the planner's phase-A pitch (insert_plan)
