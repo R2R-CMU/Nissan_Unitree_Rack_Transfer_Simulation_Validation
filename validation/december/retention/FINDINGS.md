@@ -3745,3 +3745,26 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Correction:** the bench's world-wrist error figures used the nominal base instead of the measured base the plan was made from. The 7.5 and 25 mm values in the rigid-base diagnostic were entirely this artifact. About 30 mm of the earlier 119–154 mm world figures is this artifact, and the rest is real base motion. The 12:35 entry's statement that the 119 mm error is "this base motion" is corrected accordingly.
 - **What remains real in placement:** the part shifts about 19 mm and 8° in the hand between the raise and align, and the planner's in-hand estimate doesn't include it. The planned insert therefore drives the part into the rack. Next: re-estimate the in-hand pose with policy sensors before insert, and replan (pre-registered, default-off flag).
 - Placed parts: still 0.
+
+## 2026-12-21 14:46 — Docking pair uninformative (carry stops before the destination); in-hand re-estimate out of budget; Part3 has 8 planner-feasible stances (development; gates pending)
+
+- **Docking paired evaluation** (dev/dock-ramp e357c770; seeds 9601–9620, pre-registered; control = current code with the stated flag set; calibration from dev draw 40150).
+  - Dock-ready: 0/20 in both arms (McNemar exact p = 1.0). The evaluation is uninformative about the early ramp, because neither arm reached the destination approach.
+  - Stops, all 40 runs, read from the sanitized results file:
+    - 36 "carry failed: vis_back: move timeout";
+    - 2 "carry failed: vis_back: rack front lost";
+    - 2 "opposed finger load lost" (pick).
+  - No infrastructure kills. The first 37 launches preceded the host-load launch gate; this is disclosed, and no run died of load.
+  - Reading: the loaded carry at the current code, with this flag set, stops before the destination. The earlier batch with older code and unrecorded carry settings did not stop there. So this is either a carry regression or a dependence on those settings. A pre-registered diagnosis (same-code logs, then the batch-style flags, then a bounded bisect over the changed files) is in progress. Placed parts are unaffected, since none had been placed.
+- **Placement: in-hand re-estimate before insert** (dev/integ-place, pre-registered default-off flag; seed 9312, development).
+  - The wrist-camera depth registration succeeded (698 inliers, residual 0.75 mm). Its error against truth, used for evaluation only, was 4.86 mm / 1.57°. That is outside the pre-registered budget of 3.40 mm / 1.00°.
+  - The run replanned from the estimate. The first replanned command stepped 0.34 rad from the hold command (0.16 rad on the arm). The part was not placed and ended 171° from the slot orientation.
+  - The reviewer found and fixed a truth leak through the planner's initial joint vector before this run.
+  - **Disclosure:** the bench's raise and align plans still use the recorded in-hand pose from truth. Bench placement results are therefore truth-seeded diagnostics, not policy results, and this must be removed before any placement claim. An offline estimator accuracy study (single frame, multi-frame, multi-view; pre-registered target p95 within the budget) is in progress.
+- **Part3 approach search finished** (dev/insert-reach c8d9f91b, 242ee7be; planner only).
+  - All 179 stances, 1,889 approach variants: 1,541 fail at approach, 274 at withdraw, 66 at clearance, 8 pass.
+  - The 8 planner-feasible rows are all the straight 2 cm approach, at 8 distinct stances. Clearances: part–rack about −3.0 mm (the insertion fit), hand–part ≥ 4.86 mm, robot–part ≥ 11.2 mm.
+  - The exact inside test was sped up from 10.1 to 0.46 ms per point. Outcomes are identical on all equivalence checks (10,000 points; 638 + 11 variants).
+  - First simulation trials of up to three of these stances are pre-registered (8bc41cda) and not yet run.
+- **Part2 re-centre diagnosis paused.** Host load reached about 50 on 32 cores (other users' jobs), and engine runs were killed by sensor timeouts. All launches are now gated on a 1-minute load under 28, at least 20 GB free and at most 3 engine processes. Killed runs are kept and rerun once.
+- Placed parts: still 0. Full transfers: still 0.
