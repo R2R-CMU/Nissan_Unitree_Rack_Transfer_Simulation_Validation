@@ -358,6 +358,7 @@ class Carry:
     _base_gate = None      # DEVELOPMENT (TRIM_PLACE_REESTIMATE): policy-side base stability gate (place_base_gate)
     _gate_log = ()         # DEVELOPMENT (TRIM_PLACE_REESTIMATE): per-frame fits while waiting (diagnostics; replaced per instance)
     _place_fit0 = None     # DEVELOPMENT (TRIM_PLACE_REESTIMATE): (range, heading) fit the plan was made from
+    _sonic_fh = None      # DEVELOPMENT (TRIM_SONIC_LOG): the per-tick SONIC request log, opened on first use
     _left_early = False   # DEVELOPMENT (TRIM_PLACE_LEFT_EARLY): the ramp was started during the approach
     _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
 
@@ -917,8 +918,24 @@ class Carry:
         self.nav.start(self.imu.copy(), rng, float(base[1]), rng, obs.joints)
         self.t_seed = float(obs.t)
 
+    def _log_sonic(self, obs):
+        """DEVELOPMENT logging only (TRIM_SONIC_LOG=<file>): one JSON line per control tick with the navigation stage, the
+        active action, and the SONIC request the walking and approach networks last received. Reads state only."""
+        if self._sonic_fh is None:
+            self._sonic_fh = open(os.environ['TRIM_SONIC_LOG'], 'a', buffering=1)
+        rec = dict(t=round(float(obs.t), 4), stage=str(self.nav.stage),
+                   act=None if self.nav.act is None else str(self.nav.act[0]))
+        for name in ('skill', 'dest'):
+            obj = getattr(self.nav, name, None)
+            net = getattr(obj, 'network', None) if obj is not None else None
+            req = getattr(net, 'last_request', None) if net is not None else None
+            rec[name] = None if req is None else dict(req)
+        self._sonic_fh.write(json.dumps(rec, default=float) + '\n')
+
     def tick(self, obs):
         self.ticks += 1
+        if os.environ.get('TRIM_SONIC_LOG'):
+            self._log_sonic(obs)     # logging only: reads the request state, changes no command
         if self.dock_inhand is not None and not self.dock_done and dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None):
             self._dock_in_hand(obs)
         if obs.t > self.t_imu:
