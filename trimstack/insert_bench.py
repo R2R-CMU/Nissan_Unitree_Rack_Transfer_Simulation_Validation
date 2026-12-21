@@ -308,6 +308,29 @@ def pad_finger(oname):
     return None
 
 
+def contact_bin(oname, oclass):
+    """DEVELOPMENT (NOTES 39ae amendment 5): summary bin of a part contact. The thumb has no named pad geom, so its contact
+    arrives under the body name right_hand_thumb_2_link (the pad_thumb geom sits on that body); it goes to 'thumb'. The
+    proximal thumb links (right_hand_thumb_0/1_link) go to 'thumb_link'. Index and middle pads are the named pad geoms
+    (pad_index, pad_middle) and stay in 'index' and 'middle' only; the link contacts of those fingers (right_hand_index_*,
+    right_hand_middle_*) are kept in 'index_link' and 'middle_link' so they cannot inflate the pad reading. Any other hand
+    contact is 'other'. Returns None for a non-hand, non-pad contact."""
+    s = str(oname or '')
+    fg = pad_finger(s)
+    if fg is not None:
+        return fg
+    if s == 'right_hand_thumb_2_link':
+        return 'thumb'
+    if s.startswith('right_hand_thumb_'):
+        return 'thumb_link'
+    for fg in ('index', 'middle'):
+        if s.startswith('right_hand_%s_' % fg):
+            return fg + '_link'
+    if oclass == 'hand':
+        return 'other'
+    return None
+
+
 def summarise_hold(rows, seconds, slip0, slip1):
     """DEVELOPMENT (NOTES 39ae amendment 4, evaluation only): per finger pad over the last STATIC_HOLD_SUMMARY_S of a still hold.
     rows: (t, pad_detail) per tick, pad_detail entries [geom, class, N, T, mu, pos, normal]. Per tick and finger: the total
@@ -316,10 +339,10 @@ def summarise_hold(rows, seconds, slip0, slip1):
     out = dict(window_s=STATIC_HOLD_SUMMARY_S, ticks=len(win), slip_change_mm=None)
     if slip0 is not None and slip1 is not None:
         out['slip_change_mm'] = round(float(slip1 - slip0), 2)
-    for fg in PAD_FINGERS + ('other',):
+    for fg in PAD_FINGERS + ('thumb_link', 'index_link', 'middle_link', 'other'):
         ns, ratios = [], []
         for _, pads in win:
-            sel = [p for p in pads if (pad_finger(p[0]) == fg if fg != 'other' else (pad_finger(p[0]) is None and p[1] == 'hand'))]
+            sel = [p for p in pads if contact_bin(p[0], p[1]) == fg]
             ns.append(sum(float(p[2]) for p in sel))
             ratios.append(max([float(p[3]) / float(p[2]) for p in sel if float(p[2]) > 1e-6] or [0.]))
         if not ns:

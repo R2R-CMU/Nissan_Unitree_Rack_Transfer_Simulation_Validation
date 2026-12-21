@@ -273,5 +273,37 @@ class StaticHolds(unittest.TestCase):
             ib.main(['--out', 'scratch_out', '--static-holds'])
 
 
+class HoldContactBins(unittest.TestCase):
+    """DEVELOPMENT (NOTES 39ae amendment 5): the thumb is binned by body name, index and middle pads stay on their pad geoms,
+    and link contacts are kept out of the pad bins (no simulation; synthetic rows)."""
+    def test_bin_names(self):
+        self.assertEqual(ib.contact_bin('pad_index', 'hand'), 'index')
+        self.assertEqual(ib.contact_bin('pad_middle', 'hand'), 'middle')
+        self.assertEqual(ib.contact_bin('right_hand_thumb_2_link', 'hand'), 'thumb')
+        self.assertEqual(ib.contact_bin('right_hand_index_1_link', 'hand'), 'index_link')
+        self.assertEqual(ib.contact_bin('right_hand_middle_1_link', 'hand'), 'middle_link')
+        self.assertEqual(ib.contact_bin('right_hand_palm_link', 'hand'), 'other')
+        self.assertEqual(ib.contact_bin('right_hand_thumb_0_link', 'hand'), 'thumb_link')
+        self.assertEqual(ib.contact_bin('pad_thumb', 'hand'), 'thumb')
+        self.assertIsNone(ib.contact_bin('table_top', 'rack'))
+
+    def test_summary_keeps_index_pad_separate_from_index_link(self):
+        pads = [['right_hand_thumb_2_link', 'hand', 8.0, 1.0, 1.0, [0., 0., 0.], [1., 0., 0.]],
+                ['right_hand_index_1_link', 'hand', 2.5, 0.5, 1.0, [0., 0., 0.], [1., 0., 0.]],
+                ['pad_middle', 'hand', 6.0, 3.0, 1.0, [0., 0., 0.], [1., 0., 0.]],
+                ['right_hand_palm_link', 'hand', 1.5, 0.0, 1.0, [0., 0., 0.], [1., 0., 0.]]]
+        rows = [(0.5 + 0.1 * k, pads) for k in range(5)]
+        out = ib.summarise_hold(rows, 1.0, 0., 0.)
+        self.assertEqual(out['index']['N_min'], 0.)                 # no index pad contact: the link does not count
+        self.assertEqual(out['index']['frac_ticks_N_below_0p5'], 1.)
+        self.assertEqual(out['index_link']['N_mean'], 2.5)
+        self.assertEqual(out['thumb']['N_mean'], 8.0)
+        self.assertEqual(out['thumb']['TN_max'], 0.125)
+        self.assertEqual(out['middle']['N_mean'], 6.0)
+        self.assertEqual(out['other']['N_mean'], 1.5)
+        self.assertEqual(out['thumb_link']['N_mean'], 0.)
+        self.assertEqual(out['slip_change_mm'], 0.)
+
+
 if __name__ == '__main__':
     unittest.main()
