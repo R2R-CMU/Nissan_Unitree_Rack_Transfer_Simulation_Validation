@@ -156,3 +156,11 @@ This does not change the open-hand threshold (HAND_PART_MIN_M = 0): a value is n
 **Unit tests (CAD).** (1) points outside the triangle box have a False inside test (random points in a 2 cm shell); (2) gated equals ungated on points 0.2 to 1 mm inside real faces, including single points; (3) the gate never changes the sign of a value. Review (reviewer pass) found that the first draft used the vertex-sample box PartSDF.V, which is inside the mesh: the point (-0.241715, -0.121648, -0.001040) read -0.000927 ungated and +0.000927 gated. The gate now uses the triangle box, and that point agrees on both functions.
 
 **Stall rule.** One stance over 5 minutes: both lanes are stopped by PID and the result is reported. Two lanes; each lane's stances are split by shard; resume by row.
+
+### Amendment A2 result (13:46; development; planner only; gate pending)
+
+- **Equivalence (required 638 of 638):** the 58 completed stances were rerun with the triangle-box gate. Every tail gave the same ok and failure string as the earlier run: **638 of 638 identical**, 0 differing. Earlier ok count 0; gated ok count 0.
+- **Speed: no gain.** The inside test count fell from 5,968 to 5,479 for the stalled stance. Nearly every near-surface hand point is inside the triangle box, so the box gate cannot skip it. The 58-stance rerun took 42 s total against 30 s ungated; no speedup. The cost is the ray-parity inside test itself, about 8 ms per call, roughly 5,500 calls per tail. Robot-part is about 2 s of a 59 s tail.
+- **Remaining 121 stances: not completed.** On 2 lanes, the first remaining stance (dx -0.05, dy -0.05, yaw 15) ran over 5 minutes with no row written. Both lanes were stopped by PID at about 5 min 19 s (stall rule). No row was written for the remaining 121 stances.
+- **Final counts:** 58 of 179 stances completed; 0 ok; 638 tails (approach 447, withdraw 191; clearance 0). Unchanged from the partial run. The 121 stances are not run.
+- **What would finish the grid:** the exact inside test must be made cheaper with the same outcomes (for example, a vectorised parity over all near points, checked against the ungated result on the 58 stances). That changes the implementation, not the rule, and needs its own amendment before a run. Not done here.
