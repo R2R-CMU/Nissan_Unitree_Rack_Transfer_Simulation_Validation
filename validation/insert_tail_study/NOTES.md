@@ -2137,8 +2137,8 @@ So no grasp reaches a release check at nominal; no release-height scan is possib
 - The roll +10 deg hand-rack result is a real improvement over roll 0 (39m: 37-8290 c80 worst -22.5 mm). But it does not clear part-rack, so it is not a pass.
 
 **Base-offset band (planner only; insert from each base, as REESTIMATE; grasp 37-8290 c80, nominal hold).** Base = DOCK_BASE + (dx, dy) and world yaw. Grid: dx -10..+10 cm (1 cm), dy -5..+5 cm (1 cm), yaw 0; plus yaw -5, -2.5, +2.5, +5 deg at dy 0 with dx 1 cm.
-- Yaw 0: 167 of 231 points plan. Every planned point has worst hand-rack slack about -2.25 mm (index_0), the same as the nominal. So the planned hand-rack geometry does not depend on the base; the band is a REACH limit, not a clearance limit, under the current margins.
-- No point passes the current margins (every feasible point is at about -2.25 mm on hand-rack and at -2.6 mm on part-rack).
+- Yaw 0: 167 of 231 points plan. Every planned point has worst hand-rack slack about -2.2 to -2.3 mm (index_0), the same as the nominal. So for hand-rack the limit is reach (64 refusals, all 'wrist IK'), not clearance.
+- No point passes the current margins. Part-rack at feasible points: about -2.6 mm over most of the band, -3.15 mm at dx +7 cm (dy 0), and -6.03 mm at dx +8 cm (9 points, dy -5..+3 cm). The part-rack term therefore also depends on the base at the edge of the band.
 
 dx (cm) rows, dy (cm) columns -5..+5; F = insert prefix plans, . = refused (yaw 0; worst-slack column is the same for all F points, see text)
 dx\dy   -5  -4  -3  -2  -1   0   1   2   3   4   5
@@ -2173,6 +2173,6 @@ Yaw at dy = 0:
 
 Worst hand-rack slack over feasible yaw-0 points: [-2.28, -2.26, -2.25, -2.24, -2.23] mm (constant; the planned hand-rack geometry does not change with the base, so the limit is reach, not clearance).
 
-**Use for the dock window (interpretation, not a KPI).** The insert plans over about -7 to +8 cm in x at zero lateral offset (yaw 0), and about -8 to +9 cm at yaw -2.5/-5 deg. The measured dock spread (about 8 cm in range) is inside the plannable band at zero lateral offset, but the band narrows at larger lateral offset (about +-3 to +-4 cm at dx 0). Reach is the limit, not clearance; the dock window should be set from the reach band, not from clearance. Caveat: the part-rack term fails at every offset, so the band is a reach band only, not a feasibility band for release or insertion clearance.
+**Use for the dock window (interpretation, not a KPI).** At zero lateral offset (yaw 0) the insert plans over -7 to +8 cm in x; at yaw -2.5 and -5 deg, -8 to +9 cm. At dx 0 all lateral offsets -5 to +5 cm plan. The band narrows at negative dx (lateral offsets outside about +-1 to +-4 cm are refused for dx -1 to -10 cm) and at dx +8 (dy +4 and +5 refused). The measured dock spread (about 8 cm in range) is inside the plannable band at zero lateral offset. For hand-rack the limit is reach; the dock window should be set from the reach band, with the part-rack edge effects at dx +7 and +8 noted. Caveat: the part-rack term fails at every offset, so the band is a reach band only, not a feasibility band for release or insertion clearance.
 
 **Not done in this step.** The release-height scan: nothing passes the part-rack term, so there is no passing grasp to scan. The free-hand replay (b), support detector, bench hold and leakage test: not started (they depend on a passing release path).
