@@ -2963,3 +2963,20 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Straight loaded walk:** too few blocks for a stable per-metre rate; yaw excursions of 14–28°/m appear in several runs.
 - **Dock ends:** 71 truth rows tabulated. 10/71 fall inside the old acceptance subset, which came from the withdrawn reach map; they are kept for re-scoring against the carry-start map.
 - **Next:** a default-off fix for the fallback turn (in review), paired on the seeds that take the fallback; the carry-context turn study; the carry-start reach map; and the placement bench from the dock-ready posture.
+
+## 2026-12-20 20:05 — Engine bug: the SONIC balance reference is not updated during placement; bench insert no longer falls but misses the opening; part2 regrasp clears the shoulder (development; gates pending)
+
+- **Placement bench from the engine's dock-ready posture** (right arm, waist and hand from run 9332 at dock-ready; left arm from the hold, because the dock left arm puts the left thumb on the left hip in the planner):
+  - The planner plans in all 40 draws (waist search on, tilt gate on).
+  - Compensation off and on: 0/20 placed in each arm (Wilson 95% [0, 0.16]). **All 40 fell during the insert** (10.5–11.3 s). Yaw drifted to −18..−20° and pitch to about −4°, both starting with the raise arm swing.
+- **Root cause, an engine bug:** during placement the engine drives the arm with the segment PD law, but SONIC's arm and waist reference stays at the carry hold. SONIC therefore balances against a carry arm while the real arm swings about 100° with the part. The bench reproduced this exactly.
+  - Bench fix: a live reference (default-off option), where the arm and waist reference follows the commanded posture every tick.
+  - With it, 10 runs (5 draws × compensation off and on) had no falls, and the truth CoM stayed inside the support box through release.
+  - The equivalent engine flag is being added (default off).
+- **New blocker:** placed 0/5 in each arm (Wilson 95% [0, 0.43]). The part ends about 0.2 m short of the mouth with a 124–134° orientation error. That is a gross mismatch between the planned and executed final part pose, almost certainly a frame or input mismatch in the dock start (in-hand pose, base frame, or torso pair). It is being traced before any change.
+- **Engine left arm at plan time:** no engine run has yet reached plan_insert. Every placement attempt so far stopped at the in-hand estimate, the design-tree bug or the dock window. So the left-thumb/left-hip collision is shown only by the offline planner probe at the recorded plan-time left arm. It is not confirmed in an engine plan.
+- **Part2 S07** (dev/extract-p23 c4d253c6):
+  - A body-clearing regrasp (waist yaw −0.4 rad, plus the part moved up to 30 mm away from the body early in the withdraw) clears the shoulder by about 20 mm, against a 10 mm margin.
+  - The earlier clearance numbers for part2 were mis-signed by the nearest-normal distance check on the thin section. A ray-crossing inside test now replaces it, and earlier part2 negatives are suspect.
+  - Smoke, seed 420 (n=1): the regrasp closed and lifted, and the part followed the wrist within 2 mm. The rear moved from 0.300 to 0.209 m before the grip monitor flagged "opposed finger load lost" while the hold was intact (truth, evaluation only). The part was not extracted.
+  - Open: the hand bumps the part before the grasp (up to 33 mm, settling back), and the grip monitor gives a false positive during a lateral withdraw.
