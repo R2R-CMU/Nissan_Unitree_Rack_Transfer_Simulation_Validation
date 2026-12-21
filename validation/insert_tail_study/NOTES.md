@@ -2592,3 +2592,12 @@ Labels: every result is development, diagnostic, gate pending. Failed runs are k
 3. Bench from that hold, if the pick holds: insert, set-down and swept release (sign-gated, margins recorded). Truth is used for evaluation only: seated depth and tilt versus the slot, part still in the slot after the hand retracts, hand-rack contact, disturbance at release. The bench base is soft (39w-2, about 30 mm sag in x, about 2.4 deg pitch); state this as a fidelity limit.
 
 Labels: development, diagnostic, gate pending. Failed runs are kept.
+
+**39z-3 result (development; diagnostic; gate pending; no claim).**
+- Code: dev flag pick_ik_restart (default off; forced-candidate diagnostic only; refused on the live path). Commit d7a978a2. Unit tests: trimstack/test_pick_ik_restart.py, 9 tests, OK. Reviewer (Opus) found no blocking issues; the empty-candidate nit and an arm-flag test were applied before the run.
+- Full unit suite (420 tests): one failure, test_insert_plan.PartFamilies.test_part1_pieces_unchanged (a CAD piece hash read from the workcell root in insert_plan._part_pieces). None of the edited files is on that path; not investigated further.
+- Sim pick, S15, forced 123-100632 c42, pick_ik_restart on, seeds 1 and 2, fresh store, two lanes:
+  - Both seeds: the policy's pick plans (the 39z-2 refusal is cleared by the restart flag), and the run goes through orient, align, guarded approach, close, check grip, lift, withdraw and hold.
+  - Both seeds stop at "opposed finger load lost" during the withdraw (hold ended with the part not held at the end: held without rack contact for 393 ms on seed 1 and 717 ms on seed 2; final_touch false; contacts on right_hand_index_1_link and right_hand_thumb_2_link). Pose error at the observed pose: 3.6 mm and 2.7 mm.
+- Consequence: there is no valid real hold through extraction for this grasp, so the bench stage (insert, set-down, swept release) was not started, per the plan. The restart route clears the pick refusal but not the extraction loss.
+- Next: diagnose the loss during the withdraw (finger load versus the withdraw speed and the turn profile). Not done here.
