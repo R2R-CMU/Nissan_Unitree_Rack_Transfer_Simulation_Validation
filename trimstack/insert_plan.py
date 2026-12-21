@@ -1235,6 +1235,8 @@ class InsertPlanner:
             self.arm.deadline = min(t0_deadline, time.perf_counter() + float(budget_s) * PREFIX_SHARE)   # the screen's share
             screened, _ta_ref, _te_ref, _al, _en = self._waist_pairs(q_hold, T_wrist_part, candidate, plan_kw, t_al0, t_end0)
             stats['screen_s'] = round(time.time() - ts, 2)
+            # DIAGNOSTIC (logging only): how far the screen got (align candidates kept, end candidates kept, screened pairs)
+            stats['screen'] = dict(align_ok=len(_al), end_ok=len(_en), pairs=len(screened))
             pairs = [(t_al0, t_end0)] + [(ta, te) for _, ta, te in screened
                                           if not (t_al0 is not None and np.array_equal(ta, t_al0) and np.array_equal(te, t_end0))]
             for ta, te in pairs:
