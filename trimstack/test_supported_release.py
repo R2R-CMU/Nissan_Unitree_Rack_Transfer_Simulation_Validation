@@ -31,19 +31,17 @@ def _staged_inputs():
     return cand, np.asarray(q_hold, float), np.asarray(T_truth, float), pl
 
 
-OLD_PART_MM, OLD_RACK_MM = 3., 2.     # the rule before the pre-registered RSS budgets (NOTES 39c); used to reproduce the 1.95 mm
-
 
 @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
 class SupportedReleaseStages(unittest.TestCase):
     """Stage and reconciliation tests run with the 3/2 mm rule (monkeypatched, labelled), so the prefix can reach the tail."""
     def setUp(self):
-        self._saved = (ip.SUPPORTED_RELEASE, ip.RELEASE_PART_MM, ip.RELEASE_RACK_MM)
+        self._saved = (ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM)
         ip.SUPPORTED_RELEASE = True          # the module reads the env at import; the test forces the flag
-        ip.RELEASE_PART_MM, ip.RELEASE_RACK_MM = OLD_PART_MM, OLD_RACK_MM
+        ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM = {}, {}   # the 3/2 mm rule with no budgets (NOTES 39c)
 
     def tearDown(self):
-        ip.SUPPORTED_RELEASE, ip.RELEASE_PART_MM, ip.RELEASE_RACK_MM = self._saved
+        ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM = self._saved
 
     def test_flag_on_prefix_has_set_down_and_release_opening(self):
         cand, q, T, pl = _staged_inputs()
@@ -76,9 +74,12 @@ class SupportedReleaseStages(unittest.TestCase):
 
 
 class PreRegisteredMargins(unittest.TestCase):
-    def test_margins_are_rule_plus_budget(self):
-        self.assertAlmostEqual(ip.RELEASE_RACK_MM, 2.0 + ip.RELEASE_RACK_BUDGET_MM)
-        self.assertAlmostEqual(ip.RELEASE_PART_MM, 3.0 + ip.RELEASE_PART_BUDGET_MM)
+    def test_margins_are_per_body_rule_plus_own_budget(self):
+        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 2.0 + 1.74)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 2.0 + 4.40)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 3.0 + 3.39)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_middle_0_link', 'part'), 3.0 + 1.50)
+        self.assertNotEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), ip._margin_mm('right_hand_thumb_2_link', 'rack'))
 
     @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
     def test_release_refuses_by_name_under_the_registered_margins(self):

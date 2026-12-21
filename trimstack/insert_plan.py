@@ -65,10 +65,25 @@ PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >=
 # before the fingers open, so the release is supported, not a free fall (planned; support is detected by the policy).
 SUPPORTED_RELEASE = _os_ir.environ.get('TRIM_PLACE_SUPPORTED_RELEASE', '0') == '1'
 SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
-# supported release margins, pre-registered (NOTES 39c): the rule distance plus the RSS tracking budget, max over all hand bodies
-RELEASE_RACK_BUDGET_MM, RELEASE_PART_BUDGET_MM = 6.78, 8.51   # RSS of arm and finger residuals through the Jacobians (mm)
-RELEASE_PART_MM = 3. + RELEASE_PART_BUDGET_MM    # hand-to-part margin: 3 mm rule plus the budget (11.51 mm)
-RELEASE_RACK_MM = 2. + RELEASE_RACK_BUDGET_MM    # hand-to-rack margin: 2 mm rule plus the budget (8.78 mm)
+# per-body clearance margins (NOTES 39e, a pre-scan design correction): each hand body must keep its own rule distance plus its
+# own RSS tracking budget. Rack budget: arm term plus the grip-phase finger residual (measured, squeeze to insert). Part
+# budget: arm term plus the free-motion finger residual (retract, fingers settled open, contact lost). Both from the bench logs
+# (drifted-base control; NOTES 39c) and the planner Jacobians at the release posture. Rule distances: rack 2 mm, part 3 mm.
+RACK_RULE_MM, PART_RULE_MM = 2., 3.
+BODY_BUDGET_RACK_MM = {'right_wrist_yaw_link': 1.74, 'right_hand_thumb_0_link': 1.72, 'right_hand_thumb_1_link': 1.00,
+                       'right_hand_thumb_2_link': 6.91, 'right_hand_index_0_link': 2.97, 'right_hand_index_1_link': 4.40,
+                       'right_hand_middle_0_link': 2.15, 'right_hand_middle_1_link': 2.74}
+BODY_BUDGET_PART_MM = {'right_wrist_yaw_link': 1.24, 'right_hand_thumb_0_link': 2.18, 'right_hand_thumb_1_link': 2.97,
+                       'right_hand_thumb_2_link': 3.39, 'right_hand_index_0_link': 1.55, 'right_hand_index_1_link': 2.75,
+                       'right_hand_middle_0_link': 1.50, 'right_hand_middle_1_link': 3.50}
+
+
+def _margin_mm(body, kind):
+    """Clearance a hand body must keep (mm): its rule distance plus its own budget. A body without a budget entry takes the
+    largest budget of its kind (conservative; every hand body of the model has an entry, see NOTES 39e)."""
+    table = BODY_BUDGET_RACK_MM if kind == 'rack' else BODY_BUDGET_PART_MM
+    rule = RACK_RULE_MM if kind == 'rack' else PART_RULE_MM
+    return rule + table.get(body, max(table.values()) if table else 0.)
 FINGER_LIMIT_MARGIN_RAD = .02             # supported release: margin kept from a finger joint limit (logged)
 FINGER_OPEN_MAX_SCALE = 3.               # supported release: opening may go this far past the planned open posture, within the limits
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
@@ -899,12 +914,15 @@ class InsertPlanner:
                 qh = np.asarray(rel[-1], float).copy()
                 qh[-7:] = hold_open
                 pose_rel = (o_rest, R_ins)
-                # rule check at the release posture: the hand must keep RELEASE_RACK_MM from the rack and RELEASE_PART_MM from
-                # the part. A start posture below the rack rule is a set-down failure (no relaxation)
+                # rule check at the release posture: every hand body keeps its own rack margin (_margin_mm). A start posture
+                # below a body's margin is a set-down failure (no relaxation)
                 p_s, R_s = self._fk(qh)      # the lift starts at the actual release wrist (the set-down end, not o_rest)
-                hr0 = self._hand_rack(qh) * 1e3
-                if hr0 < RELEASE_RACK_MM:
-                    msg = 'set-down release: hand-rack %.2f mm at the release posture < %.2f mm' % (hr0, RELEASE_RACK_MM)
+                hb0 = {b: 1e3 * v for b, v in self._body_dists(qh, 'rack').items()}
+                viol = {b: v for b, v in hb0.items() if v < _margin_mm(b, 'rack')}
+                if viol:
+                    b0 = min(viol, key=viol.get)
+                    msg = ('set-down release: hand-rack %.2f mm at %s (its margin %.2f mm) at the release posture'
+                           % (hb0[b0], b0, _margin_mm(b0, 'rack')))
                     self.report['failure'] = msg
                     raise Unreachable(msg)
                 def _clr(p):
@@ -936,7 +954,17 @@ class InsertPlanner:
                             q[-7:] = hold_open
                         hp = min(1e3 * float(self._hand_part(q, pose_rel)) for q in ql)
                         hr = min(self._hand_rack(q) for q in ql)
-                        ok = hp >= RELEASE_PART_MM and hr * 1e3 >= RELEASE_RACK_MM
+                        ok = hp >= min(_margin_mm(b, 'part') for b in self._body_names()) and \
+                            hr * 1e3 >= min(_margin_mm(b, 'rack') for b in self._body_names())   # necessary, whole-hand
+                        if ok:
+                            bp = {}; br = {}
+                            for q in ql:
+                                for b, v in self._body_dists(q, 'part', pose=pose_rel).items():
+                                    bp[b] = min(bp.get(b, np.inf), 1e3 * v)
+                                for b, v in self._body_dists(q, 'rack').items():
+                                    br[b] = min(br.get(b, np.inf), 1e3 * v)
+                            ok = all(bp[b] >= _margin_mm(b, 'part') and br[b] >= _margin_mm(b, 'rack') for b in bp)
+                            hp = min(bp.values()); hr = min(br.values()) * 1e-3
                         scan.append(dict(dir=np.round(n_dir, 3).tolist(), mm=round(1e3 * float(L), 1),
                                          min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok)))
                         if ok:
@@ -1177,8 +1205,8 @@ class InsertPlanner:
     def _release_openings(self, q_end, fing_now, opened, part_T=None):
         """Supported release (planned, from the CAD model and the part pose at the set-down end; no truth). For each finger
         group the opening is taken along the direction from the closed posture to the planned open posture, and may go past
-        it up to the joint limits minus FINGER_LIMIT_MARGIN_RAD (logged). At each step the group must keep its part distance
-        >= RELEASE_PART_MM, its rack distance >= RELEASE_RACK_MM and no hand self-collision. The chosen opening is the
+        it up to the joint limits minus FINGER_LIMIT_MARGIN_RAD (logged). At each step every hand body of the group must keep its own
+        part and rack margin (per-body margins, NOTES 39e), and there must be no hand self-collision. The chosen opening is the
         smallest that passes all three. A group with no passing opening fails the plan, logged with its maximum part
         distance. Other fingers are held closed while a group is tested. Returns the 7-joint opened posture (joint order)."""
         d = self.arm.d
@@ -1207,12 +1235,12 @@ class InsertPlanner:
                 q[b + j0:b + j1] = fing_now[j0:j1] + f * step
                 return q
             def clear(f):
+                # per body: the worst part and rack distance (mm) of the group's bodies, and whether every body meets its margin
                 q = posture(f)
-                d.qpos[:] = q
-                mj.mj_kinematics(self.m, d)
-                part = self._pieces_dist(d, geoms, PART_QUERY_M, (o, R))[0]
-                rack = min(mj.mj_geomDistance(self.m, d, g, r, .2, np.zeros(6)) for g in geoms for r in self.rack_geoms)
-                return float(part), float(rack)
+                pd_ = self._body_dists(q, 'part', geoms=geoms, pose=(o, R))
+                rd_ = self._body_dists(q, 'rack', geoms=geoms)
+                ok_b = all(1e3 * pd_[b] >= _margin_mm(b, 'part') and 1e3 * rd_[b] >= _margin_mm(b, 'rack') for b in pd_)  # noqa
+                return 1e-3 * min(1e3 * v for v in pd_.values()), 1e-3 * min(1e3 * v for v in rd_.values()), ok_b
             def self_free(f):
                 d.qpos[:] = posture(f)
                 mj.mj_forward(self.m, d)
@@ -1229,15 +1257,14 @@ class InsertPlanner:
             grid = np.linspace(0., f_max, int(round(f_max / .01)) + 1) if f_max > 0 else np.array([0.])
             f_pass, max_part, samples = None, -np.inf, []
             for f in grid:
-                part, rack = clear(f)
+                part, rack, ok = clear(f)
                 max_part = max(max_part, part)
-                ok = part >= RELEASE_PART_MM * 1e-3 and rack >= RELEASE_RACK_MM * 1e-3
                 if ok and self_free(f):
                     f_pass = float(f)
                     break
             rec = dict(f_pass=f_pass, f_max_joint_limit=round(f_max, 4), part_max_mm=round(1e3 * max_part, 3))
             if f_pass is not None:
-                part, rack = clear(f_pass)
+                part, rack, _ok = clear(f_pass)
                 rec.update(part_mm=round(1e3 * part, 3), rack_mm=round(1e3 * rack, 3),
                            joints=np.round(posture(f_pass)[b + j0:b + j1], 4).tolist())
                 out[j0:j1] = fing_now[j0:j1] + f_pass * step
@@ -1245,8 +1272,8 @@ class InsertPlanner:
             if f_pass is None:
                 failed.append('%s (max part %.2f mm)' % (name, 1e3 * max_part))
         if failed:
-            raise Unreachable('release: %s cannot break part contact with %.2f mm rack clearance within the joint limits'
-                              % (', '.join(failed), RELEASE_RACK_MM))
+            raise Unreachable('release: %s cannot break part contact within the per-body margins (joint limits)'
+                              % (', '.join(failed),))
         return out
 
     def _part_weight_torque(self, q):
@@ -2027,6 +2054,27 @@ class InsertPlanner:
         o_align = np.array([self.mouth_x - FRONT_OFF_M - self.hi[0], y, self.z_c])
         o_final = np.array([self.mouth_x + SETBACK_M - self.lo[0], y, self.z_c])
         return o_align, o_final
+
+    def _body_names(self):
+        return sorted({self.m.body(self.m.geom_bodyid[g]).name for g in self.hand_geoms})
+
+    def _body_dists(self, q, kind, geoms=None, pose=None):
+        """Per hand body: minimum distance (m) to the rack (kind 'rack') or to the part pieces at pose (kind 'part')."""
+        geoms = self.hand_geoms if geoms is None else geoms
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        by = {}
+        for g in geoms:
+            by.setdefault(self.m.body(self.m.geom_bodyid[g]).name, []).append(g)
+        out = {}
+        for name, gs in by.items():
+            if kind == 'rack':
+                out[name] = float(min(mj.mj_geomDistance(self.m, d, g, r, PART_QUERY_M, np.zeros(6))
+                                      for g in gs for r in self.rack_geoms))
+            else:
+                out[name] = float(self._pieces_dist(d, gs, PART_QUERY_M, pose)[0])
+        return out
 
     def _hand_rack(self, q):
         """Minimum distance (m, capped at PART_QUERY_M) from the hand geoms to the rack geoms at posture q."""
