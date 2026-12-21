@@ -36,12 +36,13 @@ def _staged_inputs():
 class SupportedReleaseStages(unittest.TestCase):
     """Stage and reconciliation tests run with the 3/2 mm rule (monkeypatched, labelled), so the prefix can reach the tail."""
     def setUp(self):
-        self._saved = (ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM)
+        self._saved = (ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM, ip.ESTIMATOR_T_MM)
         ip.SUPPORTED_RELEASE = True          # the module reads the env at import; the test forces the flag
         ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM = {}, {}   # the 3/2 mm rule with no budgets (NOTES 39c)
+        ip.ESTIMATOR_T_MM = 0.0              # and no estimator term, so the pre-39i reconciliation regime is reproduced
 
     def tearDown(self):
-        ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM = self._saved
+        ip.SUPPORTED_RELEASE, ip.BODY_BUDGET_RACK_MM, ip.BODY_BUDGET_PART_MM, ip.ESTIMATOR_T_MM = self._saved
 
     def test_flag_on_prefix_has_set_down_and_release_opening(self):
         cand, q, T, pl = _staged_inputs()
@@ -75,10 +76,11 @@ class SupportedReleaseStages(unittest.TestCase):
 
 class PreRegisteredMargins(unittest.TestCase):
     def test_margins_are_per_body_rule_plus_own_budget(self):
-        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 2.0 + 1.74)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 2.0 + 4.40)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 3.0 + 3.39)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_middle_0_link', 'part'), 3.0 + 1.50)
+        self.assertEqual(ip.ESTIMATOR_T_MM, 4.76)   # NOTES 39i
+        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 7.068, places=3)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 8.482, places=3)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 8.844, places=3)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_middle_0_link', 'part'), 7.991, places=3)
         self.assertNotEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), ip._margin_mm('right_hand_thumb_2_link', 'rack'))
 
     @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')

@@ -86,12 +86,19 @@ def candidate_in_hand_prior(candidate):
     return np.linalg.inv(np.asarray(candidate['T_part_hand'], float))
 
 
+# in-hand estimator error (NOTES 39i): issued-stream worst translation error per draw, Amendment 4f slot calibrations (simulation,
+# 20 draws): max 4.76 mm, median 3.6 mm. Added as one RSS term to every body's budget. Rotation (3 deg gate) is not in the record.
+ESTIMATOR_T_MM = 4.76
+
+
 def _margin_mm(body, kind):
-    """Clearance a hand body must keep (mm): its rule distance plus its own budget. A body without a budget entry takes the
-    largest budget of its kind (conservative; every hand body of the model has an entry, see NOTES 39e)."""
+    """Clearance a hand body must keep (mm): its rule distance plus its budget, the budget being the RSS of the body's own
+    tracking budget and the in-hand estimator term (NOTES 39i). A body without a budget entry takes the largest budget of
+    its kind (conservative; every hand body of the model has an entry, see NOTES 39e)."""
     table = BODY_BUDGET_RACK_MM if kind == 'rack' else BODY_BUDGET_PART_MM
     rule = RACK_RULE_MM if kind == 'rack' else PART_RULE_MM
-    return rule + table.get(body, max(table.values()) if table else 0.)
+    own = table.get(body, max(table.values()) if table else 0.)
+    return rule + float(np.hypot(own, ESTIMATOR_T_MM))
 FINGER_LIMIT_MARGIN_RAD = .02             # supported release: margin kept from a finger joint limit (logged)
 FINGER_OPEN_MAX_SCALE = 3.               # supported release: opening may go this far past the planned open posture, within the limits
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported

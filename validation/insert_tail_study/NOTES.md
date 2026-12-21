@@ -1946,3 +1946,12 @@ Status: no scan run. The T_part_hand convention (39d) is still unresolved.
 | part1-83-66784 | -13.56 | -13.56 | -34.18 | no |
 
 Reading: with the nominal prior, two of six grasps clear the insert under the per-body margins; neither survives the measured in-hand gap (worst perturbed wrist -10.12 and -13.33 mm). The c80 hold (39g) gave -1.84 mm for the same grasp, but its in-hand pose is the measured hold, not the nominal prior, so the two are not the same test. Release-height scan (step 4) is run only for entries that pass A1 or A2; none passes robustly yet, so the scan is not run.
+
+## 39i. In-hand estimator term (ii) added to every per-body budget (development; gate pending)
+
+- Source: validation/december/4f_slot_cal_eval_20261214.json, rows[].slot_cal.worst_err_mm (simulation). The 20 rows are 2 slots (S19, S24) x 10 draws (5000-5009), not 20 independent draws. The field is read as worst translation error per draw; the "issued-stream" reading is not verified in the file. The file's own gate is 5 mm; the sample max 4.76 mm is used (below the gate, so this is not the gate value).
+- Values: median 3.60 mm, max 4.76 mm. ESTIMATOR_T_MM = 4.76 (worst draw, conservative). Translation only. The 3 deg rotation gate has no per-draw record, so no rotation term is added; this is a known gap.
+- Use: one RSS term per body, `_margin_mm(body, kind) = rule + hypot(own_budget, ESTIMATOR_T_MM)`. Rule distances unchanged (rack 2 mm, part 3 mm).
+- Effect: every per-body margin grows. Examples: wrist rack 2 + hypot(1.74, 4.76) = 7.07 mm; index_1 rack 2 + hypot(4.40, 4.76) = 8.48 mm; thumb_2 part 3 + hypot(3.39, 4.76) = 8.84 mm; middle_0 part 3 + hypot(1.50, 4.76) = 7.99 mm.
+- Consequence for the supported-release prefix: with the term, the release-opening search for c80 at the staged posture refuses (middle max part 14.36 mm, index max part 8.41 mm cannot break contact within the per-body margins). The reconciliation tests therefore reproduce the 39c regime explicitly (budgets {} and ESTIMATOR_T_MM = 0, labelled), not the new margins.
+- 39h relabel: the A1 perturbation column was not a fixed-plan perturbation. Each perturbed variant was re-planned from its perturbed in-hand pose (hold variation (i)). The estimator term (ii) is now in the margins used by that re-plan, but A1 numbers in 39h predate it and must be re-run before they are used.
