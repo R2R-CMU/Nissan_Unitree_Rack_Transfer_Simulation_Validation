@@ -44,7 +44,8 @@ def monitored_procs():
             argv = (d / 'cmdline').read_bytes().replace(b'\0', b' ').decode(errors='replace')
         except OSError:
             continue
-        if 'python' in argv and any(m in argv for m in MONITOR):
+        exe = argv.split(' ', 1)[0].rsplit('/', 1)[-1]
+        if exe.startswith('python') and any(m in argv for m in MONITOR):   # python processes only, not shell wrappers
             n += 1
     return n
 
