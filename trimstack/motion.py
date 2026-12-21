@@ -91,6 +91,10 @@ PAD_STOP_MODE = os.environ.get('TRIM_PAD_MODE', 'retry')
 
 PINCH_GEOMS = ('pad_thumb', 'pad_index', 'pad_middle')
 # Turn profiles are fixed per run and recorded in config.json. They are never grasp- or part-selected.
+# Experiment (default off): before the fixed 1.30 rad fallback, try intermediate pitches below the profile pitch.
+TURN_LADDER_ON = os.environ.get('TRIM_TURN_LADDER', '0') == '1'
+TURN_LADDER_PITCHES = (1.40, 1.35)
+
 TURN_PROFILES = {
     'baseline': dict(name='baseline', pitch=1.45, seconds=1.65),
     'pitch175': dict(name='pitch175', pitch=1.75, seconds=1.65),
@@ -558,6 +562,7 @@ class _Arm:
         """
         profile = self.turn or TURN_PROFILES['baseline']
         posture = self.stance
+        ladder = None
         try:
             if profile.get('solve'):
                 segment = self.hang(q, part, candidate, seconds=profile['seconds'], solve=True)
@@ -568,10 +573,25 @@ class _Arm:
             if self.strict_turn:
                 raise
             reason = str(exc)
-            segment = self.hang(q, part, candidate, pitch=1.30)
-            fallback = True
+            segment = None
+            if TURN_LADDER_ON and not profile.get('solve'):
+                for pitch_try in TURN_LADDER_PITCHES:
+                    if pitch_try >= profile['pitch']:
+                        continue
+                    try:
+                        segment = self.hang(q, part, candidate, pitch=pitch_try, seconds=profile['seconds'])
+                    except Unreachable:
+                        continue
+                    ladder = pitch_try
+                    break
+            if segment is None:
+                segment = self.hang(q, part, candidate, pitch=1.30)
+                fallback = True
+            else:
+                fallback = False
         self.turn_record = dict(profile=profile['name'], fallback=fallback, posture=posture,
                                 **({'fallback_reason': reason} if fallback else {}),
+                                **({'ladder_pitch': ladder} if (not fallback and ladder is not None) else {}),
                                 **self.turn_realized)
         return segment
 
