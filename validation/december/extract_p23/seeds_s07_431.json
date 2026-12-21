@@ -1,0 +1,87 @@
+{
+ "label": "development; gate pending",
+ "slot": "S07",
+ "solver": "stick",
+ "dev_seeds": [
+  431,
+  432,
+  433,
+  434,
+  435
+ ],
+ "summary": {
+  "clear_and_held": {
+   "k": 0,
+   "n": 5,
+   "wilson95": [
+    0,
+    0.434
+   ]
+  },
+  "stance_tilt_runs": 0,
+  "regrasp_forward_tip_runs": 2,
+  "refusals": 1,
+  "left_contact_runs": 0,
+  "solver_warning_runs": 0
+ },
+ "runs": [
+  {
+   "seed": 431,
+   "code": "7e9e8973",
+   "end": "pulled-part estimate refused: insufficient visible surface",
+   "clear_and_held": false,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.139,
+   "step_back_yaw_deg": 7.7,
+   "cause": "prior vertex 0.049 m from the head camera; fixed in 6c564d6a"
+  },
+  {
+   "seed": 432,
+   "code": "7e9e8973",
+   "end": "pelvis tilt limit (regrasp withdraw)",
+   "clear_and_held": false,
+   "fixture_hits": [
+    "source_row2_shelf"
+   ],
+   "step_back_realised_m": 0.152,
+   "step_back_yaw_deg": 3.1,
+   "regrasp": "part2-123-114009-c42 body-clear yaw -0.40 lat -0.025 entry",
+   "static_fore_aft_margin_mm": 47.5
+  },
+  {
+   "seed": 433,
+   "code": "6c564d6a",
+   "end": "regrasp: no feasible grasp",
+   "clear_and_held": false,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.141,
+   "step_back_yaw_deg": 7.6,
+   "regrasp_rejects": "insufficient predicted clearance for turning trim (all variants)"
+  },
+  {
+   "seed": 434,
+   "code": "6c564d6a",
+   "end": "observability refused: half-surface fits disagree",
+   "clear_and_held": false,
+   "fixture_hits": [],
+   "refusal": true
+  },
+  {
+   "seed": 435,
+   "code": "6c564d6a",
+   "end": "pelvis tilt limit (regrasp withdraw)",
+   "clear_and_held": false,
+   "fixture_hits": [
+    "source_row2_shelf"
+   ],
+   "step_back_realised_m": 0.152,
+   "step_back_yaw_deg": 3.0,
+   "regrasp": "part2-123-114009-c42 body-clear yaw -0.40 lat -0.024 entry"
+  }
+ ],
+ "static_fore_aft_margin_mm": {
+  "s432": 47.5,
+  "s426": 69.2,
+  "s420c": 91.1
+ }
+}

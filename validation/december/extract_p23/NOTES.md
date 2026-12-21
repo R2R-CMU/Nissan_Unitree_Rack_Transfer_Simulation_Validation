@@ -573,3 +573,30 @@ Default plans are bit-identical (4 cases).
 - The post-stroke-2 image was then refused with 0 points ("insufficient visible surface"). Rebuilding the policy's prior from the encoders and the grasp shows why: its nearest CAD vertex was 0.049 m in front of the head camera. The estimator refused whenever any sampled vertex was closer than 0.05 m. From the nearer measured stance, the part's pulled front end reaches beside the head.
 
 **Fix (`vision_pulled._points`, used only by this flag).** The crop uses the prior vertices at least 0.05 m in front of the camera, and refuses only when fewer than half are. With every vertex in front, the code path is unchanged. On the recorded 431 frame the estimate now registers: 19 956 points, median 0.65 mm, 2.7 mm from truth.
+
+## 21. Fresh dev seeds 431–435 at S07 (development; gate pending)
+
+Code: 431–432 on 7e9e8973; 433–435 on 6c564d6a (adds the §20 crop fix). 1 lane, stick, memory rule kept (`seeds_s07_431.json`).
+
+| Measure | Result | Wilson 95% |
+|---|---|---|
+| Clear and held, no fixture hit (truth) | 0/5 | 0–0.43 |
+| Stance transition stopped by pelvis tilt | 0/4 reached | (4/10 in 421–430) |
+| Stroke-1 hand contact with the slot's ceiling board or divider | 0/5 | |
+
+| Seed | Code | Where it ended | Cause |
+|---|---|---|---|
+| 431 | 7e9e8973 | image after stroke 2 refused | prior vertex 0.049 m from the head camera (fixed in §20; the frame registers offline) |
+| 432 | 7e9e8973 | robot tipped forward in the regrasp withdraw | stroke 2 and regrasp (114009-c42, body-clear yaw −0.40, entry) planned and gripped. During the loaded withdraw the pelvis went 0.26 m forward and 37 mm down, the part was pushed 0.08 m back into the slot, and the robot hit the shelf below the slot. |
+| 433 | 6c564d6a | regrasp refused | the image after stroke 2 registered. Every variant failed "insufficient predicted clearance for turning trim". |
+| 434 | 6c564d6a | refused at the dock | head-image observability check (half-surface fits disagree); a correct refusal |
+| 435 | 6c564d6a | robot tipped forward in the regrasp withdraw | the same sequence and plan as 432 |
+
+No left-arm contact and no solver warnings.
+
+**What this shows.**
+- The measured stance with no pelvis move removes the stance tilt: every stance in this batch stood, against 4/10 tipping in 421–430. Stroke 2 planned and ran in all 4 runs that reached it.
+- But both regrasps from that stance tipped forward during the loaded withdraw. The three earlier regrasps from re-centred stances (420c, 421, 426) did not.
+- Static check on the regrasp plan (planner model, part at the hand): the CoM stays 47.5 mm behind the front sole edge in 432, against 69 mm in 426 and 91 mm in 420c. The feet are staggered over a span of 0.23 m.
+- The planner's static check tests support sideways only, so it has no fore-aft term.
+- A positive static margin does not explain the tip. The dynamic cause (the torso sweep under load, from a stance with the pelvis ahead of the feet) is not established.
