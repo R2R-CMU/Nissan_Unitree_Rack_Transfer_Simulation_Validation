@@ -15,6 +15,7 @@ SETBACK_M inside the mouth, so the part is fully inside the opening.
 Segments use the (name, duration, angles, ff) format of motion.Pick (motor order, 43 joints).
 """
 import json
+import os as _os_ir
 from pathlib import Path
 
 import mujoco as mj
@@ -60,6 +61,10 @@ RELEASE_OPEN_S = 1.0            # place: slow open, index/middle first, thumb la
 N_RELEASE = 40
 SETTLE_S = .5                   # place: settle after release, before any push
 PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >= 29.9 mm)
+# DEVELOPMENT, default off (TRIM_PLACE_SUPPORTED_RELEASE=1): after the insert the part is set down onto the CAD row-1 shelf
+# before the fingers open, so the release is supported, not a free fall (planned; support is detected by the policy).
+SUPPORTED_RELEASE = _os_ir.environ.get('TRIM_PLACE_SUPPORTED_RELEASE', '0') == '1'
+SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
 ROT_X_90 = Rotation.from_rotvec([np.pi / 2, 0., 0.]).as_matrix()  # quat wxyz (0.7071, 0.7071, 0, 0)
 X_AXIS = np.array([1., 0., 0.])
@@ -677,6 +682,13 @@ class InsertPlanner:
             o_final = np.array([o_final[0], o_final[1], z_floor_c])   # the setback is reached on the floor
             self.report['stop_contact'] = self._support(o_stop)
 
+        if SUPPORTED_RELEASE and not place and release_mode == 'open':
+            # 3c set-down onto the shelf (policy detects the support before the fingers open)
+            qsd = run('set-down', lambda: self._set_down(base_q, R_ins, o_stop))
+            stages.append(('set-down', SETDOWN_S, qsd, 'full'))
+            base_q = qsd[-1]
+            self.report['tau_w'] = np.round(self._part_weight_torque(base_q)[29:36], 4).tolist()
+
         # 4 release: fingers open at the stop posture; the arm is still.
         rel = []
         fing_now = base_q[-7:].copy()     # release opens from the posture actually held (squeezed)
@@ -985,6 +997,68 @@ class InsertPlanner:
         self.report['push'] = push
         self.report['stop_support'] = dict(hover=self.report.get('stop_hover'), contact=self.report.get('stop_contact'))
         return out
+
+    def _shelf(self, q, name='target_row1_shelf'):
+        """World min and max corners (m) of a rack box geom at posture q (the rack is fixed; no part is used)."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        g = self.m.geom(name).id
+        c, R = d.geom_xpos[g], d.geom_xmat[g].reshape(3, 3)
+        ctr, h = self.m.geom_aabb[g, :3], self.m.geom_aabb[g, 3:]
+        C = np.array([c + R @ (ctr + np.array([sx, sy, sz]) * h)
+                      for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+        return C.min(0), C.max(0)
+
+    def _set_down(self, q, R_ins, o):
+        """Planned set-down: the wrist lowers the part along -z until its bottom meets the row-1 shelf top, then
+        SETDOWN_OVER_M further (overtravel into the shelf). Raises Unreachable if the part footprint is not over the shelf."""
+        lo_w, hi_w = self._shelf(q)
+        fx = (float(o[0] + self.lo[0]), float(o[0] + self.hi[0]))
+        fy = (float(o[1] - self.hi[2]), float(o[1] + self.hi[2]))
+        if not (lo_w[0] <= fx[0] and fx[1] <= hi_w[0] and lo_w[1] <= fy[0] and fy[1] <= hi_w[1]):
+            raise Unreachable('set-down: part footprint is not over the row-1 shelf')
+        # contact height from the part pieces themselves (the bounding box bottom is not the lowest piece when tilted)
+        z_c = self._shelf_contact_z(q, o)
+        z_t = z_c - SETDOWN_OVER_M
+        self.report['set_down_dz_mm'] = round(1e3 * (float(o[2]) - z_t), 2)
+        if z_t >= float(o[2]):
+            return [np.asarray(q, float).copy()]
+        poses = [self._wrist_for_part(R_ins, np.array([o[0], o[1], z])) for z in np.linspace(o[2], z_t, N_SETDOWN)]
+        qs = self._ik_track(q, poses)
+        if np.max(np.abs(np.diff(qs, axis=0))) > .28:
+            raise Unreachable('discontinuous set-down move')
+        return qs
+
+    def _shelf_contact_z(self, q, o):
+        """Part origin height (m) at which the part pieces first touch the row-1 shelf, at the part pose of posture q
+        with the origin lowered from o. Bisection on the piece-to-shelf distance; no IK."""
+        d = self.arm.d
+        d.qpos[:] = q
+        mj.mj_kinematics(self.m, d)
+        pose = self._part_pose(q)
+        R = pose[:3, :3]
+        g = [self.m.geom('target_row1_shelf').id]
+        def dist(z):
+            return self._pieces_dist(d, g, PART_QUERY_M, (np.array([o[0], o[1], z]), R))[0]
+        hi, lo_z = float(o[2]), float(o[2]) - .15
+        if dist(hi) <= 0.:
+            raise Unreachable('set-down: part already touches the shelf')
+        if dist(lo_z) > 0.:
+            raise Unreachable('set-down: no shelf contact within 150 mm below the insert height')
+        for _ in range(40):
+            mid = .5 * (hi + lo_z)
+            if dist(mid) > 0.:
+                hi = mid
+            else:
+                lo_z = mid
+        return lo_z
+
+    def _part_weight_torque(self, q):
+        """Arm motor torque of the part's weight at posture q (planned, CAD mass and CoM; no sensor)."""
+        pose = self._part_pose(q)
+        pt = pose[:3, 3] + pose[:3, :3] @ self.com
+        return self.arm.ff(q, self.mass, pt) - self.arm.ff(q, 0.)
 
     def _support(self, o):
         """Stop report at part origin o: COM past the mouth edge (mm, + inside the mouth), bottom gap to the slot
