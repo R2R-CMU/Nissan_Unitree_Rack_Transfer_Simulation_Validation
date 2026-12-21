@@ -26,7 +26,8 @@ def score_run(store, rid, need_sidecar=True):
     if not d.is_dir():
         return {'run': rid, 'error': 'no run folder'}
     out = load_out(Path(store) / (rid + '.out')) if (Path(store) / (rid + '.out')).exists() else {}
-    phases = json.loads((d / 'phase_truth.json').read_text())
+    # no phase file: the run ended before the carry (a pick stop); recorded as not dock-ready, never as missing data
+    phases = json.loads((d / 'phase_truth.json').read_text()) if (d / 'phase_truth.json').exists() else []
     dock = [r for r in phases if r['label'] == 'dock_ready']
     retry = json.loads((d / 'dest_log.json.retry.json').read_text())['retry'] if (d / 'dest_log.json.retry.json').exists() else []
     tlog = json.loads((d / 'tick_log.json').read_text())['rows'] if (d / 'tick_log.json').exists() else []
@@ -47,6 +48,7 @@ def score_run(store, rid, need_sidecar=True):
     rec = {'run': rid,
            'dock_ready': bool(dock),
            't_dock_s': round(t_dock, 3) if t_dock is not None else None,
+           'carry_reached': (d / 'phase_truth.json').exists(),
            'passed_transfer': bool(out.get('passed_transfer', False)),
            'stop': out.get('stop', ''),
            'retries': sum(1 for e in retry if e.get('event') == 'retry start'),
