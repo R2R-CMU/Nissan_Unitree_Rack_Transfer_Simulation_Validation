@@ -2584,3 +2584,11 @@ Labels: every result is development, diagnostic, gate pending. Failed runs are k
 - Conclusion for the coordinator's first hold: 123-137929 c80 has no band in this grid, with or without restarts. Its wrist-IK failure is not an aim problem within +/-5 cm, +/-3 cm and +/-5 deg, and needs a wider search or a different cause (not tried).
 - Step 2 (sim pick with a shifted aim) not run for 123-100632 c42. An aim shift in the engine needs a new labelled knob that moves both the simulated start pose and the planner's start. That touches engine code and needs reviewer checking; not done in this block. The restart route (dev flag) is an alternative and also needs a labelled knob.
 - Step 3 (bench insert, set-down and swept release from a real hold) not run.
+
+## 39z-3. Plan: restart route for the source pick (labelled dev flag, default off), real hold for 123-100632 c42, bench from that hold (development; diagnostic; gate pending)
+
+1. Code (generic, no grasp id). motion.Pick gains an optional ik_restart argument (default off) that sets the same per-arm flag the insert planner uses (_Arm.ik_restart, tp.IK_RESTART semantics: deterministic restarts, IK_RESTARTS and seed unchanged). settings_for(config) gains pick_ik_restart (default False); policy.Controller passes it to its Pick. engine.check_forced_candidate refuses pick_ik_restart unless the forced-candidate diagnostic marker (amendment-3) is present. The CLI flag --pick-ik-restart is only forwarded with --force-candidate. Unit tests and reviewer check before any run.
+2. Sim pick at S15 with part1-100632-c42 forced and pick_ik_restart on: 1 to 2 seeds, fresh store, at most 2 lanes, memory gate (two readings of at least 20 GB available). The real hold and the extraction outcome are recorded.
+3. Bench from that hold, if the pick holds: insert, set-down and swept release (sign-gated, margins recorded). Truth is used for evaluation only: seated depth and tilt versus the slot, part still in the slot after the hand retracts, hand-rack contact, disturbance at release. The bench base is soft (39w-2, about 30 mm sag in x, about 2.4 deg pitch); state this as a fidelity limit.
+
+Labels: development, diagnostic, gate pending. Failed runs are kept.
