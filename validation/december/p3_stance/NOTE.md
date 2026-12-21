@@ -164,3 +164,32 @@ This does not change the open-hand threshold (HAND_PART_MIN_M = 0): a value is n
 - **Remaining 121 stances: not completed.** On 2 lanes, the first remaining stance (dx -0.05, dy -0.05, yaw 15) ran over 5 minutes with no row written. Both lanes were stopped by PID at about 5 min 19 s (stall rule). No row was written for the remaining 121 stances.
 - **Final counts:** 58 of 179 stances completed; 0 ok; 638 tails (approach 447, withdraw 191; clearance 0). Unchanged from the partial run. The 121 stances are not run.
 - **What would finish the grid:** the exact inside test must be made cheaper with the same outcomes (for example, a vectorised parity over all near points, checked against the ungated result on the 58 stances). That changes the implementation, not the rule, and needs its own amendment before a run. Not done here.
+
+### Amendment A3: exact-outcome speedup of the open-hand inside test (13:50, before any code change or run; development; planner only; gate pending)
+
+**Why.** A2 proved exact but gained nothing: the box gate skips almost no hand point, so the cost is the ray-parity inside test itself. Measured on the same CAD (152,186 triangles): about 10 ms per call, and about 5,500 calls per stalled tail. Each call applies the bounding-box predicate `sel` to all 152,186 triangles for each of the 3 rays, so the cost is mostly that full-length numpy work, not the triangles that survive `sel`. (A profile of one call is the first step of the implementation and is reported with the result.)
+
+**(a) Method (implementation only).** Nothing about the test changes: the same three rays, the same `sel` predicate, the same Moller-Trumbore expressions, the same parity-of-hits vote (2 of 3 rays), the same `t > 1e-9` rule.
+- For each ray axis, a spatial index over the triangles: a KD-tree (scipy `cKDTree`, built once per part) on the triangle centroids projected onto the two off-axis coordinates, queried with the Chebyshev radius `H + tol + 1e-9`, where `H` is the largest per-triangle half-extent on those two axes. Any triangle that `sel` accepts for a point lies inside that radius, so the index returns a superset; `sel` is then applied to the candidates exactly as before, so the set of triangles that reach the Moller test is identical to the original.
+- Per point, the candidates are processed in sorted triangle-id order. If any candidate's barycentric coordinates or `t` lies within 1e-9 of a decision boundary (`u`, `v`, `1-u-v`, `t`, or `|a|` near 1e-12), that point falls back to `PartSDF.inside` unchanged. The fallback is what keeps the result exact where `BLAS` rounding in `qv @ d` could differ from the original.
+- The control flow of `signed_min` is kept: nearest-first order from the same `argsort`, break at `d >= SIGN_M`, the `check` argument, and the `+inf` case. Only the inside callback changes. `signed_min` and `signed_min_gated` (A2) stay in the file as references; the A2 triangle-box gate is applied first, as before.
+- Nothing in `trimstack` changes. The change is in `p3_stance_search.py` only.
+
+**(b) Equivalence protocol (required to pass before any run).** Two comparisons, both with fixed seeds.
+- **E1, inside booleans:** a sample of 10,000 points, seed 20261221, drawn from four strata of the CAD vertex set `PartSDF.V` (the point plus a random unit offset):
+  - S1, 4,000 points, offset 0 to 15 mm (the sign range);
+  - S2, 2,000 points, offset 0 to 0.1 mm (the near-surface stratum);
+  - S3, 2,000 points, offset 15 to 30 mm (outside the sign range);
+  - S4, 2,000 points, uniform in the part box padded by `PRUNE_M`.
+  Required: `inside_fast(p) == part.inside(p)` for all 10,000 points.
+- **E2, signed distance:** for the same 10,000 points, `signed_min(part, [p])` (original) and `signed_min_fast(part, [p])` (new), both with `check=None`. The magnitude comes from the unchanged KD-tree, so the only quantity that can differ is the sign. Required: `|delta| <= 1e-9 m` for every point, and no sign disagreement at any distance. A point that fails either requirement stops the run. (The fallback in (a) makes this exact by construction; the protocol checks it.)
+- **E3, the tail outcomes that exercise the inside test:** the 638 tails of the 58 completed stances never reach the clearance block (447 fail at approach, 191 at withdraw), so their 638/638 identity does not exercise the new code and is not evidence for it. So E3 is: rerun the stalled stance (dx -0.05, dy -0.05, yaw 15) and record, for each hand cloud of each tail that reaches clearance, the original `signed_min_gated` value and the new value. Required: identical `hp` for every tail, and identical per-tail (ok, failure string). That is the first check to pass.
+- **E4, the required 638/638:** rerun the 58 completed stances with the new code, written to a fresh output and family-log path (not the resume file). Compare each tail keyed by (stance dx, dy, yaw, candidate, d1, variant), not by line order. Required: 638 of 638 identical (ok and failure string). Reported with the E3 result, but it is not evidence for the inside test (see above).
+
+**(c) Timing.** The stalled stance is timed alone before any lane starts, with the old and new code, on the same tails. The speedup is reported as measured; there is no target. A speedup that changes any E1-E4 result is not used.
+
+**(d) If the equivalence fails.** The run stops and the difference is reported; the speedup is not used.
+
+**(e) Remaining run (after E1-E4 pass).** The 121 stances in the remaining list (not the 58 already done) on 2 lanes, sharded by row, with the per-row resume file. Stall rule: a stance over 5 minutes, both lanes are stopped by PID, and the result is reported. Launch gate: two consecutive `free -g` readings of at least 20 GB available, and at most 3 running python processes whose command line contains `trimstack.engine`, `insert_bench` or `run_pinned` (counted with ps; not pgrep -f), before the two lanes start. Nothing else is killed.
+
+**Acceptance and candidates.** Unchanged from A1 and A2: the 11 variants, SOLS_TOP = 1, the four azimuths, and the thresholds. No candidate ID is hard-coded in the code.
