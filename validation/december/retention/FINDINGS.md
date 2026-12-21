@@ -3529,3 +3529,27 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - In the regrasp stage, 2/2 runs with a re-centre held and 0/2 without.
   - The unconfirmed ends are grip contact chatter in the last 5–275 ms of a full 7 s hold (no fixture contact). The evaluation definition is unchanged.
 - Placed parts: still 0.
+
+## 2026-12-21 09:36 — Correction: the release refusal was an artifact of the check, not of finger joint limits; Part2 release-2 fallback clears 4/4 dev cases; dock window-hold flag under paired evaluation (development; gate pending)
+
+- **Corrections to the 09:12 entry.**
+  - *"Release refused by finger joint limits":* withdrawn. The in-place release check fails for all 13 part1 grasps even at each grasp's own library open (pre-grasp) posture, by margin only with no penetration, so no grasp could pass it by construction. The finger–part margin applied in-hand translation and rotation-at-lever terms, which do not describe the opening travel measured from closed contact.
+  - *"Three grasps set down":* sign-only. The set-down end was gated on sign, not margin; for example 123-137929 was at +0.67 mm against a 7.22 mm margin. In the bench case the plan was 0.76 mm short of margin, and the executed hand touched the rack.
+  - *"False support detection":* the torque drop is real (raw and feedforward-residual both about 0.97). Its cause is still open. The bench base is a soft fixture: it sagged about 30 mm behind the dock aim, so the part started about 27 mm above the planned set-down, the planned 10.5 mm descent never happened, and the hand rested on the rack from the first tick. Contact-force logging has been added for a rerun.
+  - The 08:15 hold-variation figures (hand–rack pass 0/117; 98/117 with +10° roll) are withdrawn: they went through the ungated prefix.
+- **Release criterion amendment** (dev/integ-place, NOTES 39w; flag default off). Release is evaluated as a swept open-then-retract path. The in-hand terms apply at the end state only, end-state margins are unchanged, and no number was loosened.
+  - With it, still 0/13 grasps get a full plan at the nominal hold. Ten are refused by insert-prefix collision.
+  - For the other three, the closed fingers at the set-down pose are modelled 7–12 mm inside the part. This exposes a finger-posture or in-hand-prior inconsistency, now being checked (commanded vs measured stalled finger posture).
+  - KPI v2 scores lost and misplaced parts, not hand–rack contact. Margins continue to govern claims.
+- **Dock acceptance** (dev/integ-place fb04acbd, f2804c94, 7cc5a134, 3f0ab626).
+  - Combined run r3 met its dock window for one tick before the left-arm ramp. The brake hold's lateral command then moved it out, and sub-threshold lateral retries could not recover. Short lateral bursts (0.15–0.30 m/s, 0.5–1.0 s) moved the base at most 1.1 cm.
+  - A default-off flag now holds lateral motion inside the window and checks and latches the window at ramp start; three reviewer rounds, one must-fix fixed.
+  - Tick truth now carries base orientation for evaluation only (leakage-tested). The place-begin record is now written even when the place is refused.
+  - A pre-registered 20-seed paired on/off batch is running (exact McNemar on discordant pairs).
+  - Dock end-state estimate error over 226 dev runs: range p95 2.6 mm, lateral |p95| 8.9 mm. Heading is still unmeasured, and at 5° it would dominate, at about 21 mm at the part origin.
+- **Part2 S07** (dev/extract-p23 e652c54e, 21062ed1).
+  - Release-2 wrist-IK stops were caused by a fixed-orientation back-off from an arm already near its shoulder-yaw and wrist-pitch limits; stance and in-hand pose were ruled out.
+  - The refusal-triggered `--release2-relax` (fixed ordered alternatives) found a retract in 4/4 dev re-runs (478–481), bit-identical up to release 2, with the part undisturbed. That meets the pre-registered criterion.
+  - Downstream, clear-and-held stayed 0/4 (two direct-default grip losses, two lost to end-of-hold grip chatter).
+  - Next: an identity check on 21 dev runs, then fresh seeds 486–495, then a squeeze-level study on grip chatter.
+- Placed parts: still 0.
