@@ -3371,3 +3371,14 @@ Run ids: bq-s9601 and bq-s9602, one run each. Calibration: the 39ao file (sha256
 **Launch rule.** Two consecutive free -g readings of at least 20 GB, a 1-minute load under 28 (/proc/loadavg), and at most 3 running processes of trimstack.engine, insert_bench, run_pinned or dock_ramp_early (counted from /proc). At most 2 lanes. A "Sensor process timed out" death is an infrastructure kill: keep the folder and rerun as -r1.
 
 **Not claimed.** No pass, no fail for TRIM_DEST_RAMP_EARLY; no dock rate; no change of the default flag set. Labels: diagnostic; development; not an evaluation.
+
+## 39aq addendum 1: launch-gate change (written 2026-12-21T20:00Z real clock, before any 39aq launch; diagnostic; development; not an evaluation)
+
+**Change.** The 1-minute load limit in the launch gate for the 39aq runs is raised from 28 to 40. All other conditions are unchanged: two consecutive readings of at least 20 GB available, at most 3 running engine, insert_bench, run_pinned or dock_ramp_early processes, at most 2 lanes. The driver's wait for a free lane is the same. A "Sensor process timed out" death is still an infrastructure kill, kept, and rerun once as -r1.
+
+**Reason (lead decision).**
+- The vis_back "move timeout" is in simulated time (locomotion.py:266, _timeout at locomotion.py:207, clock self.t set from t_end at locomotion.py:243). Host load cannot change it.
+- The only wall-clock wait in the run path is the 70 s sensor reply (engine.py:331). It surfaces as a visible TimeoutError, never as a vis_back stop.
+- The 39ap pair launched 37 runs at a 1-minute load of 31 to 50 on 32 cores and recorded 0 infrastructure kills. The 28 limit has held the armed driver since about 14:50 EST with no launch, while the load stayed at 31 to 42 from other users' jobs.
+
+**Consequence.** The gate change does not change any run condition, seed, flag, calibration or code. It only changes when a run may start. The arm (a) and mechanism-trace runs are unchanged from 39aq.
