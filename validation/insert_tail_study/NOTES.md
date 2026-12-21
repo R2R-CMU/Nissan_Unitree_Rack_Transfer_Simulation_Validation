@@ -1671,3 +1671,38 @@ Repeat count: N = 3 pulses per brake hold, with a visual-fit settle and re-measu
 Status: no code change and no dock seed run in this section. Tests and the reviewer pass come after the cap decision.
 
 Tool note: during the burst work a driver marker file was removed with rm -f in the store analysis folder. The rule in use forbids rm. The file was probably absent, so probably nothing was removed. This is disclosed here and will not be repeated.
+
+### Burst characterisation, refit with 1.2 s and 1.3 s points, and the final pulse rule (Dec 21; before any pulse dock seed)
+
+Coordinator decisions: cap at 2.5 s (the longest measured point, replacing the 1.0 s cap, which gives no motion). Add 1.2 s and 1.3 s points at the same protocol (seeds 9301 and 9319, loads 0 and 1.32 N, vy = +/-0.30 m/s, then zero for 1.5 s). Refit if the linear model misses by more than 0.02 m. Runs in store nissan-dev-v7z6KHiG, folders burst-s<seed>-<p|m>-d<dur>-l<load>.
+
+Signed displacement along the command after settle (mean of 4 runs, both seeds and both loads; ranges within about 0.01 m):
+
+| burst (s) | vy = +0.30 (m) | vy = -0.30 (m) |
+|---|---|---|
+| 1.0 | 0.002 | 0.002 |
+| 1.2 | 0.005 | 0.023 |
+| 1.3 | 0.004 | 0.095 |
+| 1.5 | 0.171 | 0.184 |
+| 2.0 | 0.345 | 0.350 |
+| 2.5 | 0.580 | 0.529 |
+
+Refit result: the linear model (G = 0.37 m/s, L = 1.03 s, from section above) fails at the new points. It predicts 0.063 m at 1.2 s (observed 0.005 and 0.023) and 0.100 m at 1.3 s (observed 0.004 and 0.095). Both misses exceed 0.02 m, so the linear model is rejected. The response is not linear near onset: onset sits between 1.2 and 1.5 s, and it differs by sign (the -0.30 burst starts moving at about 1.2 to 1.3 s, the +0.30 burst at about 1.3 to 1.5 s). Long-burst displacement is also sign-dependent (2.5 s: +0.58 vs -0.53 m).
+
+Final model: a sign-specific monotone table D_sign(d), piecewise linear through the means above (the +0.30 envelope at 1.3 s is raised to 0.0045 to keep it monotone).
+
+Final duration rule:
+- For a lateral residual e (metres, |e| above the 0.03 m window), vy sign = sign(e), |vy| = 0.30 m/s.
+- Duration d = min(2.5, inverse of D_sign at |e|), by linear interpolation in the table of that sign. For |e| above 0.58 m, d = 2.5 s.
+- Examples: e = 0.088 m gives d = 1.29 s for -0.30 (sign -) and d = 1.40 s for +0.30. The coordinator's estimate (about 1.27 s) is the symmetric value; the sign-specific value is used here.
+- The burst is followed by zero command for 1.5 s (settle), then the visual window is re-measured.
+
+Repeat count: N = 3 pulses per brake hold (unchanged from above; no new evidence against it).
+
+Yaw: burst yaw is +7.8 to +12.0 deg over the 8 s run for all bursts (1.2 and 1.3 s included), common to both signs. This is the standing creep, not burst-caused. The pulse law does not add a yaw term. The existing brake-hold wz term runs during the burst, and a pulse does not start while |yaw| is outside the window yaw. This holds with TRIM_STAND_HEADING_HOLD on or off; the stand-heading flag is not duplicated here.
+
+x drift: bursts up to 1.3 s give x within 0.013 m. The 2.5 s burst gives up to -0.156 m. The pulse law therefore checks |range + goal_x| <= range_tol before starting a pulse, and aborts a running pulse if the range leaves that tolerance. Control then passes to the existing brake-hold forward term and the existing retry servo.
+
+Re-measure and hand-back: after each pulse and 1.5 s settle, the window (range, lateral, yaw) is re-checked on the visual fit. If lateral is still outside the window and pulses remain (below N) and range is in tolerance, another pulse fires. If the range has left tolerance, the pulse law is off and the existing forward servo (brake-hold vx, then the retry servo) handles it. After N pulses, the existing retry logic runs.
+
+Flag: TRIM_DEST_LAT_PULSE (default off). Code and tests follow in the next commit.
