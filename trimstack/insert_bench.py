@@ -20,6 +20,8 @@ from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .support_detect import SupportDetector
 # DEVELOPMENT flag (TRIM_SUPPORT_RESIDUAL=1): the support detector measures torque minus the planned feedforward
 SUPPORT_RESIDUAL = _os_bench.environ.get('TRIM_SUPPORT_RESIDUAL', '0') == '1'
+# DEVELOPMENT (NOTES 39w A): log the normal force of every hand-rack contact at every tick of every stage (evaluation only).
+CONTACT_FORCE = _os_bench.environ.get('TRIM_BENCH_CONTACT_FORCE', '0') == '1'
 from .place_eval import score
 from .transfer_place import imu_roll_pitch, planned_rate, pd_damping
 
@@ -284,6 +286,23 @@ class Bench:
             else:
                 continue
             out['pairs'].add(tuple(sorted([self.name(c.geom1), self.name(c.geom2)])))
+        return out
+
+    def hand_rack_force(self):
+        """DEVELOPMENT (TRIM_BENCH_CONTACT_FORCE, evaluation only; never read by the policy or the detector): largest normal
+        contact force (N) per hand body against the rack at the current tick, from the contacts of the last mj_step."""
+        out = {}
+        f6 = np.zeros(6)
+        for i, c in enumerate(self.d.contact):
+            if c.dist > 0:
+                continue
+            k1, k2 = classify(self.m, c.geom1), classify(self.m, c.geom2)
+            if {k1, k2} != {'hand', 'rack'}:
+                continue
+            mj.mj_contactForce(self.m, self.d, i, f6)
+            hg = c.geom1 if k1 == 'hand' else c.geom2
+            body = self.m.body(self.m.geom_bodyid[hg]).name
+            out[body] = max(out.get(body, 0.), round(abs(float(f6[0])), 3))
         return out
 
     def rack_tick(self, name, err_arm, effort_arm, err_torso=0., err_legs=0.):
@@ -616,6 +635,8 @@ class Bench:
                     break
             grips.append(self.grip_effort(target))
             c = self.contacts()
+            if CONTACT_FORCE:
+                rec.setdefault('hand_rack_force', []).append([round(float(self.d.time), 4), self.hand_rack_force()])
             for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),
                              ('part_robot', 'part_robot_ticks'), ('part_other', 'part_other_ticks'),
                              ('robot_rack', 'robot_rack_ticks')):

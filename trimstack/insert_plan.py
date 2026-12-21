@@ -64,6 +64,11 @@ PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >=
 # DEVELOPMENT, default off (TRIM_PLACE_SUPPORTED_RELEASE=1): after the insert the part is set down onto the CAD row-1 shelf
 # before the fingers open, so the release is supported, not a free fall (planned; support is detected by the policy).
 SUPPORTED_RELEASE = _os_ir.environ.get('TRIM_PLACE_SUPPORTED_RELEASE', '0') == '1'
+# DEVELOPMENT (NOTES 39w, B): swept release. Transient samples (closed-to-open, first retract samples) need no penetration only;
+# the full per-body margins apply at the end of the lift-and-retract sweep. Default off; gate pending.
+RELEASE_SWEPT = _os_ir.environ.get('TRIM_RELEASE_SWEPT', '0') == '1'
+# DEVELOPMENT (NOTES 39w, C): set-down end hand-rack margin refused when on. Default off: sign-feasible plans carry the margin slack.
+SETDOWN_MARGIN_GATE = _os_ir.environ.get('TRIM_SETDOWN_MARGIN_GATE', '0') == '1'
 SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
 # per-body clearance margins (NOTES 39e, a pre-scan design correction): each hand body must keep its own rule distance plus its
 # own RSS tracking budget. Rack budget: arm term plus the grip-phase finger residual (measured, squeeze to insert). Part
@@ -908,6 +913,19 @@ class InsertPlanner:
         finally:
             self.stop_after_setdown = False
         self.set_in_hand(T_wrist_part)
+        # DEVELOPMENT (NOTES 39w C): the set-down end is gated on margin, in the same table as the other stages. The end is
+        # the rest posture (fingers as planned, closed). Sign is already enforced by the stages; the margin slack is recorded,
+        # and refused only when TRIM_SETDOWN_MARGIN_GATE is on (default off: sign-feasible plans carry the slack).
+        rest = np.asarray(info['stages'][-1][2][-1], float)
+        hb = {b: 1e3 * v for b, v in self._body_dists(rest, 'rack').items()}
+        sl = {b: hb[b] - self._mg(b, 'rack') for b in hb}
+        w = min(sl, key=sl.get)
+        info['setdown_margin'] = dict(worst_body=w, slack_mm=round(sl[w], 2), rack_mm={b: round(v, 2) for b, v in hb.items()},
+                                      margin_mm={b: round(self._mg(b, 'rack'), 2) for b in hb})
+        if SETDOWN_MARGIN_GATE and sl[w] < 0.:
+            msg = 'set-down end: hand-rack %.2f mm at %s, %.2f mm short of its margin' % (hb[w], w, -sl[w])
+            self.report['failure'] = msg
+            raise Unreachable(msg)
         out = self.bank_stages(info['stages'])
         info['segments'] = out
         return out, info
@@ -1017,11 +1035,19 @@ class InsertPlanner:
                 # below a body's margin is a set-down failure (no relaxation)
                 p_s, R_s = self._fk(qh)      # the lift starts at the actual release wrist (the set-down end, not o_rest)
                 hb0 = {b: 1e3 * v for b, v in self._body_dists(qh, 'rack').items()}
-                viol = {b: v for b, v in hb0.items() if v < self._mg(b, 'rack')}
+                thr = (lambda b: 0.) if RELEASE_SWEPT else (lambda b: self._mg(b, 'rack'))   # swept: transient, no penetration
+                if RELEASE_SWEPT:
+                    pd0 = self._body_dists(qh, 'part', pose=pose_rel)
+                    neg = {b: 1e3 * v for b, v in pd0.items() if v < 0.}
+                    if neg:
+                        msg = 'release posture: part penetration %.2f mm at %s (swept release)' % (min(neg.values()), min(neg, key=neg.get))
+                        self.report['failure'] = msg
+                        raise Unreachable(msg)
+                viol = {b: v for b, v in hb0.items() if v < thr(b)}
                 if viol:
                     b0 = min(viol, key=viol.get)
                     msg = ('set-down release: hand-rack %.2f mm at %s (its margin %.2f mm) at the release posture'
-                           % (hb0[b0], b0, self._mg(b0, 'rack')))
+                           % (hb0[b0], b0, thr(b0)))
                     self.report['failure'] = msg
                     raise Unreachable(msg)
                 def _clr(p):
@@ -1053,9 +1079,15 @@ class InsertPlanner:
                             q[-7:] = hold_open
                         hp = min(1e3 * float(self._hand_part(q, pose_rel)) for q in ql)
                         hr = min(self._hand_rack(q) for q in ql)
-                        ok = hp >= min(self._mg(b, 'part') for b in self._body_names()) and \
-                            hr * 1e3 >= min(self._mg(b, 'rack') for b in self._body_names())   # necessary, whole-hand
-                        if ok:
+                        if RELEASE_SWEPT:
+                            ok, sw = self._swept_ok(ql, pose_rel)
+                            scan_extra = sw
+                            hp = sw['min_part_mm']; hr = sw['min_rack_mm'] * 1e-3
+                        else:
+                            ok = hp >= min(self._mg(b, 'part') for b in self._body_names()) and \
+                                hr * 1e3 >= min(self._mg(b, 'rack') for b in self._body_names())   # necessary, whole-hand
+                            scan_extra = {}
+                        if ok and not RELEASE_SWEPT:
                             bp = {}; br = {}
                             for q in ql:
                                 for b, v in self._body_dists(q, 'part', pose=pose_rel).items():
@@ -1065,7 +1097,7 @@ class InsertPlanner:
                             ok = all(bp[b] >= self._mg(b, 'part') and br[b] >= self._mg(b, 'rack') for b in bp)
                             hp = min(bp.values()); hr = min(br.values()) * 1e-3
                         scan.append(dict(dir=np.round(n_dir, 3).tolist(), mm=round(1e3 * float(L), 1),
-                                         min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok)))
+                                         min_part_mm=round(hp, 2), min_rack_mm=round(1e3 * hr, 2), ok=bool(ok), **scan_extra))
                         if ok:
                             qr = ql
                             self.report['shelf_lift'] = dict(mm=round(1e3 * float(L), 1), dir=np.round(n_dir, 3).tolist(),
@@ -1090,7 +1122,7 @@ class InsertPlanner:
                 qo = []
                 for u in np.linspace(0., 1., N_HOLD):
                     q = qr[-1].copy()
-                    q[-7:] = hold_open + (opened - hold_open) * u
+                    q[-7:] = hold_open if RELEASE_SWEPT else hold_open + (opened - hold_open) * u   # swept: no re-closing
                     qo.append(q)
                 stages.append(('open out', RELEASE_S, qo, 'free'))
                 qr = np.asarray(qo)
@@ -1184,8 +1216,9 @@ class InsertPlanner:
             self.report['failure'] = 'walk posture: no reachable drop'
             raise Unreachable('walk posture: no reachable drop')
         self.report['walk_drop_m'] = drop_used
+        walk_hand = st['opened_rel'] if (RELEASE_SWEPT and st.get('opened_rel') is not None) else opened   # swept: no jump
         for q in qw:
-            q[-7:] = opened
+            q[-7:] = walk_hand
         stages.append(('walk posture', WALK_S, qw, 'free'))
         # the part's pose at the walk: where the last push left it, else where the release left it (the stop)
         walk_part = pose_of['retract after push'][-1] if push is not None else o_stop
@@ -1354,10 +1387,20 @@ class InsertPlanner:
                         return False
                 return True
             grid = np.linspace(0., f_max, int(round(f_max / .01)) + 1) if f_max > 0 else np.array([0.])
+            if RELEASE_SWEPT:
+                # dense ascending walk from closed (f = 0) to f_max; the largest f below the first penetrating point is taken
+                grid = np.linspace(0., f_max, int(round(f_max / .01)) + 1) if f_max > 0 else np.array([0.])
             f_pass, max_part, samples = None, -np.inf, []
             for f in grid:
                 part, rack, ok = clear(f)
                 max_part = max(max_part, part)
+                if RELEASE_SWEPT:
+                    # transient: no penetration from closed to f (NOTES 39w B). The walk stops at the first penetrating grid
+                    # point; f_pass is the largest opening below it.
+                    if part < 0. or rack < 0. or not self_free(f):
+                        break
+                    f_pass = float(f)
+                    continue
                 if ok and self_free(f):
                     f_pass = float(f)
                     break
@@ -1374,6 +1417,26 @@ class InsertPlanner:
             raise Unreachable('release: %s cannot break part contact within the per-body margins (joint limits)'
                               % (', '.join(failed),))
         return out
+
+    def _swept_ok(self, ql, pose_rel):
+        """DEVELOPMENT (NOTES 39w B, TRIM_RELEASE_SWEPT): acceptance of one lift-and-retract sweep ql (opened hand, released
+        part at pose_rel). Every sample must be penetration-free against the released part and the rack (the closed-to-open
+        and early-retract samples may sit 0.03 to 0.26 mm from the part, so no margin applies to them). The END pose must meet
+        every body's full per-body margin (part and rack; the margins are unchanged). Also returns the largest drop of the
+        sweep's minimum part distance between consecutive samples, logged as a diagnostic (a body closing again)."""
+        part_s = np.array([1e3 * float(self._hand_part(q, pose_rel)) for q in ql])
+        rack_s = np.array([1e3 * float(self._hand_rack(q)) for q in ql])
+        ok = bool(np.all(part_s >= 0.) and np.all(rack_s >= 0.))
+        pd = {b: 1e3 * v for b, v in self._body_dists(ql[-1], 'part', pose=pose_rel).items()}
+        rd = {b: 1e3 * v for b, v in self._body_dists(ql[-1], 'rack').items()}
+        end_slack = {b: min(pd[b] - self._mg(b, 'part'), rd[b] - self._mg(b, 'rack')) for b in pd}
+        worst = min(end_slack, key=end_slack.get) if end_slack else None
+        ok = ok and worst is not None and end_slack[worst] >= 0.
+        drop = float(np.max(-np.diff(part_s))) if len(part_s) > 1 else 0.
+        info = dict(min_part_mm=round(float(part_s.min()), 2), min_rack_mm=round(float(rack_s.min()), 2),
+                    end_slack_mm=round(float(end_slack[worst]), 2) if worst else None, end_worst_body=worst,
+                    max_part_drop_mm=round(max(drop, 0.), 2))
+        return ok, info
 
     def _part_weight_torque(self, q):
         """Arm motor torque of the part's weight at posture q (planned, CAD mass and CoM; no sensor)."""
