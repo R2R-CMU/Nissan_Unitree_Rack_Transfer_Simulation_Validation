@@ -2457,3 +2457,27 @@ Written before the new code. Every number below is either unchanged or carried b
 - Consequence: no seated-part plan exists for any of the 13 grasps under the amendment, so the bench validation of open, retract and disturbance (task 1 step 2) was NOT run. The amendment is not validated.
 - Gate table (trimstack/gate_table.py) was written and reviewed; it was not run on the bench grasps in this block (planner runs not repeated). The set-down margin record (setdown_margin) is written by plan_setdown and is gated only by TRIM_SETDOWN_MARGIN_GATE.
 - Pending, not done in this block: contact-force re-run of the 9312 set-down with TRIM_BENCH_CONTACT_FORCE=1 (the logging is written and reviewed, the run is not); gated re-run of the 117 holds (see D).
+
+## 39w-2. Test run, closed-grip penetration, contact-force rerun, gated 117-hold rerun (development; gate pending; no pass claimed)
+
+**0. Unit tests.** Full trimstack suite, unittest discovery (pytest is not installed in the runtime): 395 tests, OK, 35 skipped (skip reasons not inspected). Run on the working copy with the amendment code (commit 4f2ff992 plus no further code changes).
+
+**1. Closed-grip penetration at the set-down pose.**
+- The planner's closed posture is the library close command (candidate['close'], through arm.fingers_q). The hand-part distances depend only on the wrist-to-part transform and the finger joints, not on the arm posture, so the set-down pose cannot change them.
+- Commanded close vs the 9312 hold's measured (stalled) fingers, 123-137929 c80 at the set-down end: commanded gives thumb_2 -9.56 mm and index_1 -7.63 mm; the 9312 hold fingers give thumb_2 +8.98 mm but index_1 still -8.41 mm. Note the 9312 hold is a different grasp (83-66784 c80), so it is only a probe of finger posture, not a measurement for this grasp.
+- Contact-stall posture: each finger group closed from the library open posture until the first part contact (planner geometry), then used as the commanded close in a full plan (sweep13_stall, flags on). Result: thumb and index penetration drops to -1.0 to -1.3 mm on the three release grasps (from -7 to -12 mm), but still negative. The thumb already touches the part at about 1 percent of the closure, i.e. the library open posture is at contact. The remaining residual is a part-pose or geometry inconsistency of the in-hand prior (the planned release part pose is R_ins and o_rest, not the hand-derived pose), not closed-finger stall alone. Hypothesis partly supported; not resolved.
+- In-hand prior convention: the alternative convention (T_part_hand without the inverse) is refused by wrist IK for all three grasps, so the current inverse convention is the only one that plans. Convention is not the cause.
+- Stall-posture swept scan, 13 grasps: 0 full plans. 10 refused by sign in the insert prefix (rack or self collision); 3 refused at the opening at -1.0 to -1.3 mm (123-137929 c80, c42; 123-100632 c42 at -1.34 mm thumb only). Stall posture is a contributing cause, not the whole cause.
+
+**2. Contact-force rerun, seed 9312 set-down (dx +6, planner base; TRIM_BENCH_CONTACT_FORCE=1; new run label setdown-9312-dx6-cf).**
+- Reproduced the 39s trip (0.335 s) and the 27 mm offset from base sag (the bench base is a soft fixture: about -30 mm in x, -2.4 deg pitch at tick 0; the 39s wording "pinned base" is wrong and is corrected here as a bench-fidelity limit).
+- right_hand_middle_0_link against the rack: first contact at tick 1 (the hand is already on the rack at set-down start), normal force 1.7 to 2.8 N, roughly flat from tick 1 to 333 (max 3.9 N).
+- The torque-drop trace rises from 0.02 (tick 30) to 0.97 (tick 333), while the contact force does not rise. Correlation over ticks 0 to 333: 0.09.
+- Reading: the hand-landing hypothesis is NOT supported. The contact is present from the start of the set-down; the torque drop grows while contact force is flat, so it is not driven by the rack contact force. The detector trip is therefore not a support signal (as 39s concluded). Limit: only the set-down stage record is saved, so insert-stage hand-rack force is not in the output.
+
+**3. Gated 117-hold rerun (planner only; the 117 recorded holds of 83-66784 c80 from the held-out runs, last frame of in_hand_truth.json; dock aim dx +6 cm, dy 0, yaw 0, no roll; plan_setdown with the arm feedforward conversion; margin slacks from trimstack/gate_table.py).**
+- Recorded holds are evaluation truth used as the planner pose, as in 39o. They do not show a policy claim.
+- Result: 0 of 117 sign-feasible through the gated path. 102 refused at target_cheek0_1 with right_wrist_yaw_link, 15 at target_cheek0_1 with right_hand_middle_0_link; all at the insert stage (arm conversion).
+- The earlier 98/117 with +10 deg roll was NOT re-run (no roll arm here); it stays WITHDRAWN (section D of 39w).
+
+**Bench-fidelity limit.** The bench base is a soft fixture that sags about 30 mm in x and pitches about 2.4 deg under the arm load (tick 0 of the set-down). Bench placement results are therefore not comparable to the planner base without this offset.
