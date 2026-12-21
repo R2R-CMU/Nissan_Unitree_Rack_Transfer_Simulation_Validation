@@ -1,28 +1,257 @@
 {
   "label": "development; gate pending",
   "what": "S07 regrasp forward tip: one-change replays of dev seeds 432 and 435 (evaluation from recorded qpos), support margins, turning-trim clearance",
-  "determinism": {"seed": 432, "frames": 1136, "max_abs_dqpos": 0.0},
+  "determinism": {
+    "seed": 432,
+    "frames": 1136,
+    "max_abs_dqpos": 0.0
+  },
   "com_to_front_window": "withdraw start to +1.0 s",
   "replay": [
-    {"run": "432 baseline", "outcome": "tipped", "plan": "114009-c42 yaw -0.40", "com_to_front_mm": [41.7, 29.5], "pelvis_x": [-0.482, -0.456]},
-    {"run": "432 noexit", "outcome": "tipped", "plan": "114009-c42 yaw -0.40", "com_to_front_mm": [41.7, 29.5], "pelvis_x": [-0.482, -0.456]},
-    {"run": "432 slow", "outcome": "tipped", "plan": "114009-c42 yaw -0.40", "com_to_front_mm": [41.9, 24.2], "pelvis_x": [-0.483, -0.460]},
-    {"run": "432 recentre", "outcome": "regrasp refused, robot-part 9.0 mm", "recentre_com_to_front_mm": [79, 118], "pelvis_x": [-0.493, -0.545]},
-    {"run": "435 noexit", "outcome": "tipped", "plan": "114009-c42 yaw -0.40", "com_to_front_mm": [40.2, 17.9], "pelvis_x": [-0.481, -0.443]},
-    {"run": "435 slow", "outcome": "tipped", "plan": "114009-c42 yaw -0.40", "com_to_front_mm": [40.4, 19.8], "pelvis_x": [-0.481, -0.455]},
-    {"run": "435 recentre", "outcome": "regrasp refused, robot-part clearance", "recentre_com_to_front_mm": [79, 118], "pelvis_x": [-0.492, -0.544]}
+    {
+      "run": "432 baseline (= flags-off rerun)",
+      "outcome": "tipped",
+      "plan": "114009-c42 yaw -0.40",
+      "com_to_front_mm": [
+        41.7,
+        28.9
+      ],
+      "pelvis_x": [
+        -0.482,
+        -0.457
+      ]
+    },
+    {
+      "run": "432 noexit",
+      "outcome": "tipped",
+      "plan": "114009-c42 yaw -0.40",
+      "com_to_front_mm": [
+        41.7,
+        29.5
+      ],
+      "pelvis_x": [
+        -0.482,
+        -0.456
+      ]
+    },
+    {
+      "run": "432 slow",
+      "outcome": "tipped",
+      "plan": "114009-c42 yaw -0.40",
+      "com_to_front_mm": [
+        41.9,
+        24.2
+      ],
+      "pelvis_x": [
+        -0.483,
+        -0.46
+      ]
+    },
+    {
+      "run": "432 recentre",
+      "outcome": "regrasp refused, robot-part 9.0 mm",
+      "recentre_com_to_front_mm": [
+        79,
+        118
+      ],
+      "pelvis_x": [
+        -0.493,
+        -0.545
+      ]
+    },
+    {
+      "run": "435 baseline",
+      "outcome": "tipped",
+      "plan": "114009-c42 yaw -0.40",
+      "com_to_front_mm": [
+        40.1,
+        15.9
+      ],
+      "pelvis_x": [
+        -0.481,
+        -0.443
+      ]
+    },
+    {
+      "run": "435 noexit",
+      "outcome": "tipped",
+      "plan": "114009-c42 yaw -0.40",
+      "com_to_front_mm": [
+        40.2,
+        17.9
+      ],
+      "pelvis_x": [
+        -0.481,
+        -0.443
+      ]
+    },
+    {
+      "run": "435 slow",
+      "outcome": "tipped",
+      "plan": "114009-c42 yaw -0.40",
+      "com_to_front_mm": [
+        40.4,
+        19.8
+      ],
+      "pelvis_x": [
+        -0.481,
+        -0.455
+      ]
+    },
+    {
+      "run": "435 recentre",
+      "outcome": "regrasp refused, robot-part clearance",
+      "recentre_com_to_front_mm": [
+        79,
+        118
+      ],
+      "pelvis_x": [
+        -0.492,
+        -0.544
+      ]
+    }
   ],
   "shelf_below_min_mm_before_fall": ">= 50 in all runs",
-  "support_polygon_margin_at_withdraw_start_mm": {"432": 15.8, "435": 14.5, "426_held": 60.6},
-  "ankle_pitch_torque_sum_before_withdraw_nm": {"432": [37, 41], "426_held": 21},
-  "part_rack_contact_fraction": {"first_200ms": {"tipped": [0.99, 1.0], "held": [0.87, 0.90]}, "200_500ms": {"tipped": [0.81, 1.0], "held": [0.31, 0.33]}},
-  "planned_support_margin_mm": {"432_regrasp": [22.5, 24.8], "435_regrasp": [21.8, 24.0], "426_regrasp": [58, 61], "420c_regrasp": [66, 68], "stroke1": 67, "stroke2": {"432": 44, "426": 71, "420c": 66}},
+  "support_polygon_margin_at_withdraw_start_mm": {
+    "432": 15.8,
+    "435": 14.5,
+    "426_held": 60.6
+  },
+  "ankle_pitch_torque_sum_before_withdraw_nm": {
+    "432": [
+      37,
+      41
+    ],
+    "426_held": 21
+  },
+  "part_rack_contact_fraction": {
+    "first_200ms": {
+      "tipped": [
+        0.99,
+        1.0
+      ],
+      "held": [
+        0.87,
+        0.9
+      ]
+    },
+    "200_500ms": {
+      "tipped": [
+        0.81,
+        1.0
+      ],
+      "held": [
+        0.31,
+        0.33
+      ]
+    }
+  },
+  "planned_support_margin_mm": {
+    "432_regrasp": [
+      22.5,
+      24.8
+    ],
+    "435_regrasp": [
+      21.8,
+      24.0
+    ],
+    "426_regrasp": [
+      58,
+      61
+    ],
+    "420c_regrasp": [
+      66,
+      68
+    ],
+    "stroke1": 67,
+    "stroke2": {
+      "432": 44,
+      "426": 71,
+      "420c": 66
+    }
+  },
   "support_margin_threshold_m": 0.035,
   "support_recentre_offline": {
-    "432": {"0.5": [[19.7, 40.0], [15.2, 37.8]], "0.75": [[16.7, 47.9]], "1.0": "refused robot-part"},
-    "435": {"0.5": [[19.5, 39.3], [11.1, 37.0]], "0.75": [[12.6, 47.1]], "1.0": [[10.0, 62.2]]},
+    "432": {
+      "0.5": [
+        [
+          19.7,
+          40.0
+        ],
+        [
+          15.2,
+          37.8
+        ]
+      ],
+      "0.75": [
+        [
+          16.7,
+          47.9
+        ]
+      ],
+      "1.0": "refused robot-part"
+    },
+    "435": {
+      "0.5": [
+        [
+          19.5,
+          39.3
+        ],
+        [
+          11.1,
+          37.0
+        ]
+      ],
+      "0.75": [
+        [
+          12.6,
+          47.1
+        ]
+      ],
+      "1.0": [
+        [
+          10.0,
+          62.2
+        ]
+      ]
+    },
     "cell": "[robot-part clearance mm, support margin mm] per feasible variant"
   },
-  "turning_trim_front_mm": {"limit": -15, "428": {"estimate": -14.1, "truth": -38.7}, "433": {"estimate": -5.5, "truth": [-37.3, -37.0]}},
-  "observe3_estimate_error_mm": {"428": [24.1, 7.2, 4.6], "433": [29.5, 0.6, 3.5], "426": [5.8, 1.2, 1.6], "421": [2.4, 2.4, 1.3]}
+  "turning_trim_front_mm": {
+    "limit": -15,
+    "428": {
+      "estimate": -14.1,
+      "truth": -38.7
+    },
+    "433": {
+      "estimate": -5.5,
+      "truth": [
+        -37.3,
+        -37.0
+      ]
+    }
+  },
+  "observe3_estimate_error_mm": {
+    "428": [
+      24.1,
+      7.2,
+      4.6
+    ],
+    "433": [
+      29.5,
+      0.6,
+      3.5
+    ],
+    "426": [
+      5.8,
+      1.2,
+      1.6
+    ],
+    "421": [
+      2.4,
+      2.4,
+      1.3
+    ]
+  },
+  "cause": "stance fore-aft support, by elimination (exit sweep and speed excluded); no same-seed control"
 }

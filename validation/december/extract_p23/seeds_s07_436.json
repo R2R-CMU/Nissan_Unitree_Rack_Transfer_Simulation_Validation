@@ -5,12 +5,78 @@
   "profile": "stick",
   "lanes": 1,
   "seeds": {
-    "436": {"end": "opposed finger load lost (hold after turn)", "clear_and_held": false, "regrasp": true, "support_recentre": null, "tip": false, "held_free_ms": 5919, "fixture_hits": ["source_row2_shelf"]},
-    "437": {"end": "clear and held", "clear_and_held": true, "regrasp": true, "support_recentre": 0.5, "tip": false, "held_free_ms": 13517, "fixture_hits": []},
-    "438": {"end": "held, fixture hit in release-2 retract (part on row-1 shelf)", "clear_and_held": false, "regrasp": true, "support_recentre": 0.5, "tip": false, "held_free_ms": 13602, "fixture_hits": ["source_row1_shelf"]},
-    "439": {"end": "no feasible grasp at this dock", "clear_and_held": false, "regrasp": false},
-    "440": {"end": "stroke 1: no opposed finger load (hand touched divider and row-1 shelf)", "clear_and_held": false, "regrasp": false, "fixture_hits": ["source_divider_S07", "source_row1_shelf"]}
+    "436": {
+      "end": "opposed finger load lost (hold after turn)",
+      "clear_and_held": false,
+      "regrasp": true,
+      "support_recentre": null,
+      "tip": false,
+      "held_free_ms": 5919,
+      "fixture_hits": [
+        "source_row2_shelf"
+      ],
+      "planned_support_mm": {
+        "yaw -0.30": 36.1,
+        "yaw -0.40": 33.9
+      }
+    },
+    "437": {
+      "end": "clear and held",
+      "clear_and_held": true,
+      "regrasp": true,
+      "support_recentre": 0.5,
+      "tip": false,
+      "held_free_ms": 13517,
+      "fixture_hits": [],
+      "planned_after_recentre": {
+        "clearance_mm": 15.3,
+        "support_mm": 45.8
+      }
+    },
+    "438": {
+      "end": "held; part against row-1 shelf from release-2 retract to withdraw start",
+      "clear_and_held": false,
+      "regrasp": true,
+      "support_recentre": 0.5,
+      "tip": false,
+      "held_free_ms": 13602,
+      "fixture_hits": [
+        "source_row1_shelf"
+      ],
+      "planned_after_recentre": {
+        "clearance_mm": 15.0,
+        "support_mm": 48.1
+      }
+    },
+    "439": {
+      "end": "no feasible grasp at this dock",
+      "clear_and_held": false,
+      "regrasp": false
+    },
+    "440": {
+      "end": "stroke 1: no opposed finger load (hand touched divider and row-1 shelf)",
+      "clear_and_held": false,
+      "regrasp": false,
+      "fixture_hits": [
+        "source_divider_S07",
+        "source_row1_shelf"
+      ]
+    }
   },
-  "clear_and_held": {"k": 1, "n": 5, "wilson95": [0.036, 0.624]},
-  "tips": {"k": 0, "n": 3, "wilson95": [0.0, 0.562]}
+  "clear_and_held": {
+    "k": 1,
+    "n": 5,
+    "wilson95": [
+      0.036,
+      0.624
+    ]
+  },
+  "tips": {
+    "k": 0,
+    "n": 3,
+    "wilson95": [
+      0.0,
+      0.562
+    ]
+  }
 }
