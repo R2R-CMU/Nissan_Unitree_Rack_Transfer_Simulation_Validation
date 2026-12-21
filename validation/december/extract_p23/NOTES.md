@@ -1540,3 +1540,16 @@ The fork showed the result here: the re-centre, not the variant, decides the reg
 - The re-centre trigger needs a refusal (best None and rejections), as _recentre_due does.
 - Tests cover these cases: already re-centred, no moves left, and stroke 2 all leave the flag inactive.
 - To report in the 'always' check: the variant each run took, and any sensor-process timeout.
+
+*38b. Dev check results (development; gate pending), written before any fresh seed.*
+
+1. **Implementation check: 'refused' on 21 runs, PASS.**
+   - All 21 are bit-identical in sensors and ctrl to their pre-registered reference: 7 recorded runs and 14 default fork cells.
+   - Clear-and-held is 8/21 (Wilson 20.8–59.1%).
+   - The dev funnel is unchanged from the forks.
+2. **'always' on the 5 direct-default runs (xs2-439, 441, 455, 462, 467).**
+   - All 5 re-centred at fraction 0.5 and then planned the default; there were no sensor-process timeouts.
+   - Regrasp hold: 4/5. xs2-439 lost, the first re-centred cell to lose; with a re-centre the total is now 23/24.
+   - Clear-and-held: 1/5 (xs2-462). The other three holds end 'Grip and full clearance need independent confirmation' with a rack-free hold of 34–200 ms.
+   - The rule needed hold ≥3/5 and clear-and-held ≥2/5; clear-and-held fails, so the mode for fresh seeds 476–485 is **'refused'**.
+   - The 'always' result also shows that the re-centre rescues the grip (4/5 versus 0/5). Clear-and-held confirmation is now the limiting stage, which is reported separately after the fresh run.
