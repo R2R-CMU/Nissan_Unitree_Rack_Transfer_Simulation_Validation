@@ -1480,3 +1480,12 @@ No sims. Files: part_loss_classes_9301_9340.json, carry_plant_9301_9340.json, do
    - abv: 1/10 and 1/10 (2/10 inside grid).
    - Planner latency on that map: 12.5 s mean per point (max 31.5 s) at tilt -1.9; 13.8 s mean (max 41.5 s) at +3.8. A per-tick planner gate is therefore not viable.
 4. Reach gate (trimstack/dock_reach_gate.py, table trimstack/reach_carry_table.json, flag TRIM_DOCK_REACH_GATE, default off). It is a precomputed lookup and never calls the planner. It reproduces all 142 verdicts of the re-score above. Lookup cost is about 0.03 ms per call. The gate is not wired into navigation: navigation has no IMU tilt input, and the accelerometer sign convention is not verified. Wiring it needs that tilt and a paired test.
+
+5. Carry retention by seed (read-only; carry_start_seed_table_9301_9340.json, 71 runs, 19 lost on 69 with the carry-start fields).
+   - Candidate, source slot and hold duration are the same in every run (part1-83-66784-c80, S15, hold 6999 ms). They cannot predict loss.
+   - Policy-side fields (pick confidence, pick pose error, ranked count) do not separate lost from kept (AUC 0.53 to 0.63).
+   - grip_drift_mm (max part-to-hand drift during the hold for visual check) separates them (AUC 0.93), and grip_angle_deg does too (0.89). These are engine truth, measured from body poses, not sensor inputs, so they are not policy-observable as logged.
+   - carry_drift_mm (AUC 1.0) and peak_lift_mm, rack_free_hold_ms are measured during or after the carry and leak the outcome. They are not usable.
+   - Within a seed the grasp drift is identical across arms (9331: 3.06 mm for base3, seq, seq2), so the loss on mixed seeds (9323, 9331, 9333, 9340) is set by the arm's downstream carry, not by the grasp.
+   - The existing retention_screen (drift <= 5 mm, angle <= 3 deg) flags 12 lost runs as passing and 7 lost as failing. It is not a sufficient predictor.
+   - Conclusion: no policy-observable carry-start predictor is established yet. The strongest one (grip drift) is engine truth. The next step is to log a sensor-side grip proxy (finger contacts and encoder closure during the hold) and test it against grip_drift on the same seeds before proposing any re-grip or re-seat check.
