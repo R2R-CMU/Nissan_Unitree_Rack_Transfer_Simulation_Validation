@@ -3296,3 +3296,39 @@ Labels: development; probe; gate pending; not held-out. No pass claimed.
 **Seeds 9601-9620.** Unused (unchanged from 39al-a; no run has used them).
 
 Labels: development; gate pending; not held-out; no pass claimed.
+
+## 39ap. Paired evaluation of TRIM_DEST_RAMP_EARLY, seeds 9601-9620: result is uninformative (no dock in either arm; pre-registered 39al-a run; development; gate pending; not held-out; no pass claimed)
+
+**Store.** The raw evidence is the pair store (role: durable pair store, mktemp -d under the dev-store naming; the path is given to the lead and is not written here). It holds 40 run folders (ctl-s<seed>, trt-s<seed>), 40 result files (.out), 40 sidecars (.env: every TRIM_* variable, the revision at launch, the command), the library copy and driver_status.json. The pair store was moved there after the runs; the sidecars still record the old location as TRIM_RUNS (a historical record).
+
+**Pre-registration fixed before the runs (39al-a, 39ao, and the control redefinition in 39al-a).**
+- Control: the current code at 80cd0ed8 (code), with NOTES-only commits after it. Not the 39ag batch of record: 14 of its 114 source files differ from this code (policy.py, motion.py, engine.py, navigation.py, insert_plan.py, carry.py, insert_stand.py, loco_study.py, insert_bench.py, and five tests). So the 39ag 0/20 is not a same-code baseline, and these pairs are not pooled with it.
+- Flag set, both arms: TRIM_TRANSFER_PLACE, TRIM_PLACE_LEFT_HOLD, TRIM_DEST_RAMP_IN_HOLD, TRIM_STAND_HEADING_HOLD, TRIM_PLACE_REESTIMATE, TRIM_DEST_FIT_IMU_YAW, TRIM_ARM_VEL_REF, TRIM_PLACE_MEASURED_FINGERS, TRIM_DEST_LAT_HOLD_WINDOW (all =1), plus TRIM_TRUTH_PHASES=1 and TRIM_TICK_LOG=1. TRIM_CARRY_QPLAN, TRIM_CARRY_REF, TRIM_LEFT_HOME and TRIM_INHAND_DOCK_SELECTION are UNSET (code defaults). The batch's values for these are unrecoverable. TRIM_REVISION is not set.
+- Treatment: control plus TRIM_DEST_RAMP_EARLY=1. Nothing else differs.
+- Calibration: draw 40150 (39ao) for both arms.
+- Command: slot S15, destination D01, stock, solver stick, in-hand dock, the calibration above, seeds 9601-9620, paired by seed.
+- Driver: validation/insert_tail_study/dock_ramp_early_pair.py (committed before any launch; 18d3dbc0 adds the load gate). Scorer: validation/insert_tail_study/dock_ramp_early_pair_score.py (1f7836e2 and later).
+
+**Launch and lane record.**
+- Two lanes at most. The lane rule is memory (MemAvailable 20 GB or more on two readings), at most three python engine, insert_bench or run_pinned processes, and 1-minute load under 28.
+- The first 37 launches were made before the load gate existed in the driver (load about 40-46 during those launches; the lead's load rule came in mid-run). The gate was added (18d3dbc0) before the last launches. Honest disclosure: those 37 launches did not pass the load check.
+- The driver was stopped once (before trt-s9620 could launch under the old code); its two in-flight runs completed normally. trt-s9620 was launched by a second invocation with the gate on, after the load dropped below 28.
+- The first driver did not record return codes for trt-s9619 and ctl-s9620 (stopped before they were recorded). Their result files are complete.
+
+**Infrastructure kills: none.** No result file contains "Sensor process timed out" or any TimeoutError (scanned all 40). No rerun was needed (no -r1 ids were launched).
+
+**Result (sanitized numbers; sanitized JSON: validation/insert_tail_study/dock_ramp_early_pair_20261221.json).**
+- Dock-ready (phase_truth label dock_ready): control 0/20, treatment 0/20. Discordant pairs 0 and 0. Exact McNemar two-sided p = 1.0 (not informative). Clopper-Pearson interval for the discordant split: not defined (no discordant pairs).
+- Early ramp: started in 0 of 20 treatment runs. Overrun 0.
+- Retries: 0 in both arms. Place-begin records: 0. Window refusals: 0. Transfers passed: 0 in both arms.
+- Stop reasons (both arms identical in count): "carry failed: vis_back: move timeout" 18 of 20 per arm; "carry failed: vis_back: rack front lost" 1 per arm; "opposed finger load lost" 1 per arm (seed 9609, a pick stop; both arms the same seed).
+- Carry started in 38 of 40 runs (carry_start label present). Every run that started the carry stopped in the carry's vis_back step, before the destination approach. No brake occurred, so the brake-first cases are not applicable (none).
+- The move timeout is counted in simulated time (locomotion, self.t against the primitive timeout), not wall-clock time. So it is not an infrastructure kill, but it is also not explained by this analysis.
+
+**Reading.** The pre-registered comparison cannot be assessed. Neither arm reaches the destination, so the treatment (ramp before the walk) is never exercised, and 0/20 vs 0/20 says nothing about the dock. This is a development failure in the carry's vis_back step, present in both arms of the current code with the flag set above. It is different from the batch of record (lh-on-s9301 reached the destination approach with the batch code, 39ag). The likely causes are the unrecorded batch flags (TRIM_CARRY_QPLAN, TRIM_CARRY_REF, TRIM_LEFT_HOME, TRIM_INHAND_DOCK_SELECTION, which are now at code defaults) and the 14-file code drift. Neither is tested here. These are the next questions, not conclusions.
+
+**Not claimed.** No pass, no fail for TRIM_DEST_RAMP_EARLY, no dock rate. The 39ag 0/20 is not pooled with these runs. Seeds 9601-9620 are now used (not reusable for a clean paired claim; a repeat needs a new pre-registration with new seeds).
+
+**Next (for the lead to decide; not run).** (a) Test whether the unset carry flags are the cause: rerun the control with TRIM_LEFT_HOME=0 and TRIM_CARRY_REF=hold, TRIM_CARRY_QPLAN=1 and TRIM_INHAND_DOCK_SELECTION=4l, as a development diagnostic on 2 seeds. (b) Or a same-code diagnosis of vis_back on seed 9601 before any further pairs.
+
+Labels: development; diagnostic result; gate pending; not held-out; no pass claimed.
