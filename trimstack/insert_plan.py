@@ -89,6 +89,8 @@ def candidate_in_hand_prior(candidate):
 # Slot-calibration error (NOTES 39i, renamed from ESTIMATOR_T_MM): destination-slot pose calibration, worst translation per row of
 # validation/december/4f_slot_cal_eval_20261214.json (2 slots x 10 draws, simulation): max 4.76 mm. One RSS term per body.
 SLOT_CAL_T_MM = 4.76
+# Arm tracking residual, max joint (rad), drifted-base control (NOTES 39: arm qerr, ARM_VEL_REF on); mapped to the part by the lever.
+ARM_QERR_MAX_RAD = 0.0092
 # In-hand estimate error vs truth (NOTES 39j): held-out 611 batch, issued frames, per run max over 58 OK runs (validation/december/
 # heldout611/heldout611_analysis.json, runs[].raw.issued_err_mm_max / issued_err_deg_max). Max used, not p95: n = 58 < 60.
 IN_HAND_T_MM = 3.3988
@@ -96,15 +98,26 @@ IN_HAND_R_DEG = 0.9981
 
 
 def _margin_mm(body, kind, lever_m=0.):
-    """Clearance a hand body must keep (mm): its rule distance plus the RSS of its own tracking budget, the slot-calibration
-    term, and the in-hand term (translation, plus the rotation error at the body's lever arm lever_m from the part origin,
-    NOTES 39j). A body without a budget entry takes the largest budget of its kind (conservative; see NOTES 39e)."""
-    table = BODY_BUDGET_RACK_MM if kind == 'rack' else BODY_BUDGET_PART_MM
-    rule = RACK_RULE_MM if kind == 'rack' else PART_RULE_MM
-    own = table.get(body, max(table.values()) if table else 0.)
+    """Clearance (mm) a pair must keep, by pair kind (NOTES 39l; in-hand terms are NOT in the hand-rack pair).
+    'rack': hand body vs rack. Rule + RSS(own tracking and finger budget, slot calibration of the rack pose). No in-hand term:
+            the hand follows the planned trajectory up to tracking; the in-hand error does not move the hand.
+    'part': hand body vs part pieces. Rule + RSS(own part budget, in-hand translation, in-hand rotation x lever). The in-hand
+            error moves the part relative to the hand. lever_m is the part lever (part origin to farthest part point, NOTES 39l).
+    'partrack': part pieces vs rack or shelf. Rule + RSS(slot calibration, in-hand translation, in-hand rotation x lever,
+            arm tracking x lever). lever_m is the part lever; body is ignored.
+    A body without a budget entry takes the largest budget of its kind (conservative; NOTES 39e)."""
     rot_mm = 1e3 * float(lever_m) * float(np.radians(IN_HAND_R_DEG))
-    ih = float(np.sqrt(IN_HAND_T_MM ** 2 + rot_mm ** 2))
-    return rule + float(np.sqrt(own ** 2 + SLOT_CAL_T_MM ** 2 + ih ** 2))
+    ih2 = IN_HAND_T_MM ** 2 + rot_mm ** 2
+    if kind == 'rack':
+        own = BODY_BUDGET_RACK_MM.get(body, max(BODY_BUDGET_RACK_MM.values()) if BODY_BUDGET_RACK_MM else 0.)
+        return RACK_RULE_MM + float(np.sqrt(own ** 2 + SLOT_CAL_T_MM ** 2))
+    if kind == 'part':
+        own = BODY_BUDGET_PART_MM.get(body, max(BODY_BUDGET_PART_MM.values()) if BODY_BUDGET_PART_MM else 0.)
+        return PART_RULE_MM + float(np.sqrt(own ** 2 + ih2))
+    if kind == 'partrack':
+        arm_mm = 1e3 * float(lever_m) * ARM_QERR_MAX_RAD
+        return PART_RULE_MM + float(np.sqrt(SLOT_CAL_T_MM ** 2 + ih2 + arm_mm ** 2))
+    raise ValueError('unknown pair kind %r' % (kind,))
 FINGER_LIMIT_MARGIN_RAD = .02             # supported release: margin kept from a finger joint limit (logged)
 FINGER_OPEN_MAX_SCALE = 3.               # supported release: opening may go this far past the planned open posture, within the limits
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
@@ -439,19 +452,18 @@ class InsertPlanner:
         mj.mj_kinematics(self.m, d)
         return d.xpos[self.arm.hand].copy(), d.xmat[self.arm.hand].reshape(3, 3).copy()
 
-    def _hold_levers(self, q):
-        """Per hand body: distance (m) from the part origin to the body at posture q (lever arm for the in-hand rotation term,
-        NOTES 39j). Uses the in-hand pose self.T_wp (estimate)."""
-        p_w, R_w = self._fk(q)
-        p_part = p_w + R_w @ self.T_wp[:3, 3]
-        d = self.arm.d
-        d.qpos[:] = q
-        mj.mj_kinematics(self.m, d)
-        return {b: float(np.linalg.norm(d.xpos[self.m.body(b).id] - p_part)) for b in self._body_names()}
+    def _part_lever(self, q):
+        """Part lever (m) at posture q (NOTES 39l). The in-hand error is measured for the part origin (T_wrist_part), so a
+        rotation error acts about the origin: a part point p moves by about |t| + r*|p - origin|. The lever is the largest
+        |p - origin| over the part pieces, bounding-sphere form (centre distance plus half-size): an upper bound."""
+        pose = self._part_pose(q)
+        self._pieces_dist(self.arm.d, self.hand_geoms, PART_QUERY_M, (pose[:3, 3], pose[:3, :3]))   # places the pieces
+        cp, hp = self._aabb(self.arm.d, self.piece_geoms)
+        return float(np.max(np.linalg.norm(cp - pose[:3, 3], axis=1) + np.linalg.norm(hp, axis=1)))
 
     def _mg(self, b, kind):
-        """Per-body clearance margin (mm) at the current hold posture (see _margin_mm, _hold_levers)."""
-        return _margin_mm(b, kind, self._lever[b])
+        """Clearance margin (mm) for pair kind at the current prefix's part lever (see _margin_mm, _part_lever)."""
+        return _margin_mm(b, kind, self._lever_part)
 
     def _part_pose(self, q):
         p, R = self._fk(q)
@@ -618,7 +630,7 @@ class InsertPlanner:
         # place-then-release: insert to the stop, lower to the floor, slow open, settle, then any push
         stop_insert = bool(stop_insert or place)
         self.set_in_hand(T_wrist_part)
-        self._lever = self._hold_levers(q_hold)
+        self._lever_part = self._part_lever(q_hold)
         shut = self.closed_posture(candidate)
         opened = self.arm.fingers_q(candidate['open'])
         q0 = np.asarray(q_hold, float).copy()
@@ -848,7 +860,7 @@ class InsertPlanner:
         st = {k: v for k, v in locals().items() if k != 'self'}
         st['_report'] = dict(self.report)
         st['_T'] = T_wrist_part
-        st['_lever'] = dict(self._lever)
+        st['_lever_part'] = float(self._lever_part)
         return st
 
     def _plan_tail(self, st):
@@ -856,7 +868,7 @@ class InsertPlanner:
         st = _copy_plan_state(st)
         self.report = dict(st['_report'])
         self.set_in_hand(st['_T'])
-        self._lever = dict(st['_lever'])     # the levers of this state's prefix (NOTES 39j)
+        self._lever_part = float(st['_lever_part'])     # the part lever of this state's prefix (NOTES 39l)
         R_ins = st['R_ins']
         base_q = st['base_q']
         fing_now = st['fing_now']

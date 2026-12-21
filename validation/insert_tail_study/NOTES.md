@@ -2020,3 +2020,37 @@ Run 9319 (pulse on) part loss, from the run's own logs (truth used for evaluatio
 - Reading: the post-ramp window failure is an overshoot in range, not a lateral offset. The ramp moves the base toward the rack by about 3.7 cm, and the retry servo has no backward command. The window already failed on range before the ramp started (ex = -0.056), so the approach also left the base too close.
 - Hook stand gap and dock-ready time: not reached in either run.
 - Next: a flag-off control on the same seed and recipe (same engine, without DEST_RAMP_IN_HOLD), to separate the ramp effect from the approach; a backward range term in the retry (or a ramp start only inside the window) is a candidate fix, not implemented.
+
+## 39l. Margin assignment by pair kind (corrects 39i-39k; development; gate pending)
+
+- Error in 39k: the in-hand terms (in-hand translation, in-hand rotation x lever) were added to the HAND-BODY vs RACK margin. That was wrong. The executed hand trajectory is the planned hand trajectory up to tracking error. The in-hand estimation error changes where the PART is relative to the hand, not where the hand or wrist is relative to the rack. So the hand-rack margin must not carry in-hand terms. The 39k wrist margin of 10.3 to 10.8 mm was therefore too large, and the 39k "no grasp passes" result is not valid as written.
+- Also wrong in 39j: the lever was the body origin to the part origin. The in-hand error is referenced to the part origin (T_wrist_part), so the lever for a part point is its distance from the part origin.
+- Correct assignment (code: trimstack/insert_plan.py _margin_mm, kinds 'rack', 'part', 'partrack'):
+  - 'rack' (hand body vs rack): rule 2.0 mm + RSS(own tracking and finger budget, slot calibration of the rack pose). No in-hand term. Wrist: 2 + sqrt(1.74^2 + 4.76^2) = 7.07 mm.
+  - 'part' (hand body vs part pieces): rule 3.0 mm + RSS(own part budget, in-hand translation 3.40 mm, in-hand rotation 1.00 deg x lever). The in-hand error moves the part relative to the hand.
+  - 'partrack' (part pieces vs rack or shelf): rule 3.0 mm + RSS(slot calibration 4.76, in-hand translation 3.40, in-hand rotation x lever, arm tracking 0.0092 rad x lever). Arm tracking is the drifted-base max joint qerr (NOTES 39 table).
+- Part lever (InsertPlanner._part_lever): the lever is measured from the PART ORIGIN (T_wrist_part), not from the grasp point. Reason: the in-hand error (39j) is the estimate-vs-truth error of T_wrist_part, so its rotation acts about the origin, and a point p moves by about |t| + r*|p - origin|. A grasp-point pivot would need a translation error measured at the grasp, which the record does not have. Lever = max over part pieces of (|centre - origin| + half-size), a bounding-sphere form. Upper bound on |p - origin| for any part point, given the measured error reference. Stored per prefix state (_lever_part). Max reported per grasp.
+- Gap: no part-vs-rack or part-vs-shelf clearance gate exists in the planner beyond the set-down touch threshold. partrack is used in the A1 measurement only; it is not yet a planner gate.
+- The slot-calibration term is the rack-pose error relative to the base estimate; the base-estimate error is not separately measured in the record, so it is assumed inside the slot-cal figure (open).
+- Tests: test_supported_release.py PreRegisteredMargins checks the split (rack ignores lever; part and partrack use it). With the TRIM_* environment set: 8 ran, 8 OK. Without it, 5 are skipped (the reviewer's run without the environment ran 3 and skipped 5).
+- The 39j lever (body origin to part origin) is superseded: it was measured from the wrong pair of points. The 39k A1 numbers (which used it, and the mixed in-hand hand-rack margin) are superseded by the 39l re-run.
+
+## 39m. A1 re-run by pair kind, origin lever (development; no pass claimed; gate pending)
+
+- Method: each of 13 variants (nominal plus 45.6 mm / 15.2 deg along each axis, both signs) RE-PLANNED from its perturbed in-hand pose (hold variation (i)). Hand-rack and part-rack over the insert stages (squeeze, raise trim, align at mouth, insert). Slack = signed min distance minus the pair margin (negative = violation).
+- Part lever (origin form, 39l): 0.248 m at the c80/c42 holds, so the rotation term is 4.33 mm at 1 deg and the arm term 2.28 mm.
+- Margins at the measured lever: hand-rack wrist 7.07 mm, thumb_2 10.39, index_0 7.61, index_1 8.48. Part-rack 10.62. Hand-part (not reliable, see below): thumb_2 9.46, index_1 9.15.
+- Refused variants (prefix raised 'wrist IK') are excluded from the worst and counted; they are not passes. Counts: 83-66784 1 (of 13), 83-35696 0, 83-28098 4 (c80 and c42 each), 123-137929 2 (each), 123-100632 2, 37-8290 1 (each).
+- Hand-rack, worst over planned variants (nominal in brackets):
+  - 37-8290 c80: -22.5 (thumb_2, t-1y) [nominal -2.25, index_0]. Wrist alone: nominal +1.21 (as predicted, margin 7.07 mm, minimum wrist distance 8.28 mm), worst -13.4 (t-1z). The wrist flips positive at nominal, but index_0 does not.
+  - 37-8290 c42 / c120: -25.0 / -22.3 (thumb_2 / middle_0); nominal -2.34 / -2.15 (index_0).
+  - 83-28098 c80 / c42: -29.1 / -31.4 (middle_0) [nominal wrist -1.33].
+  - 123-137929 c80 / c42: -27.2 / -28.3 (index_0) [nominal wrist -6.37].
+  - 123-100632 c42: -42.4 (middle_0) [nominal wrist -5.59].
+  - 83-35696 c80 / c42 / c120: -41.1 / -40.8 / -41.1 (middle_0) [nominal wrist -13.36].
+  - 83-66784 c42 / c80: -37.5 (wrist, r+1z) [nominal wrist -16.89].
+- Dominant term at the measured values: hand-rack finger budget for thumb_2 (6.91 mm, above slot calibration 4.76); slot calibration for the wrist, index_0 and index_1 (own budgets 1.74, 2.97, 4.40). Part-rack: slot calibration 4.76, then rotation 4.33, in-hand translation 3.40, arm tracking 2.28.
+- Part-rack slack is -2.6 mm for every grasp and variant: the planned part pose is the target pose, so the part-rack distance is set by the slot geometry, and the uncertainty lives in the margin terms.
+- Hand-part: NOT reliable. The release-stage check used the part at its insertion-stop pose (o_stop, R_ins). That is not the set-down pose, so the -15 to -31 mm values are not a measurement of finger-part clearance after release. A correct hand-part check needs the planner's release-opening part pose (part_T at rest). Not done. Grip-stage hand-part contact is intended and is not a margin violation.
+- Result: NO grasp passes the hand-rack set over all planned variants. 37-8290 wrist passes nominal, but index_0 and the perturbed bodies fail.
+- Roll sweep (part_roll_deg, 37-8290 c80, nominal only, A2 partial; pitch, yaw and lateral offsets have no planner hook): roll -10 / -5 / 0 / +5 / +10 deg gives hand-rack worst -4.3 / -3.6 / -2.25 / -0.2 / +2.49 (index_0) and wrist +(-0.6 / 0.0 / 1.2 / 2.9 / 4.4). Roll +10 deg clears all hand-rack bodies at nominal. Perturbed variants at roll +10 are NOT run, so no pass is claimed. Hand-part in that sweep is the same unreliable release check and is not reported.

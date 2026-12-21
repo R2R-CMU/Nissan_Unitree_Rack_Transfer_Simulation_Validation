@@ -77,16 +77,20 @@ class SupportedReleaseStages(unittest.TestCase):
 
 
 class PreRegisteredMargins(unittest.TestCase):
-    def test_margins_are_per_body_rule_plus_own_budget(self):
-        # NOTES 39i/39j: margin = rule + sqrt(own^2 + slot-cal^2 + in-hand^2); lever 0 isolates the translation terms
+    def test_margins_split_by_pair_kind(self):
+        # NOTES 39l: hand-rack has NO in-hand term; hand-part and part-rack do
         self.assertEqual(ip.SLOT_CAL_T_MM, 4.76)
         self.assertEqual(ip.IN_HAND_T_MM, 3.3988)
-        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 8.103, places=2)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 9.321, places=2)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 9.761, places=2)
-        self.assertAlmostEqual(ip._margin_mm('right_hand_middle_0_link', 'part'), 9.039, places=2)
-        self.assertGreater(ip._margin_mm('right_wrist_yaw_link', 'rack', lever_m=0.32476),
-                           ip._margin_mm('right_wrist_yaw_link', 'rack'))   # rotation term grows with lever arm
+        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack'), 7.068, places=2)
+        self.assertAlmostEqual(ip._margin_mm('right_hand_index_1_link', 'rack'), 8.482, places=2)
+        self.assertAlmostEqual(ip._margin_mm('right_wrist_yaw_link', 'rack', lever_m=0.36),
+                               ip._margin_mm('right_wrist_yaw_link', 'rack'), places=9)   # the lever does not enter hand-rack
+        self.assertAlmostEqual(ip._margin_mm('right_hand_thumb_2_link', 'part'), 7.80, places=2)
+        self.assertGreater(ip._margin_mm('right_hand_thumb_2_link', 'part', lever_m=0.3),
+                           ip._margin_mm('right_hand_thumb_2_link', 'part'))
+        self.assertGreater(ip._margin_mm('x', 'partrack', lever_m=0.6), ip._margin_mm('x', 'partrack', lever_m=0.3))
+        with self.assertRaises(ValueError):
+            ip._margin_mm('x', 'shelf')
 
     @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
     def test_release_refuses_by_name_under_the_registered_margins(self):
