@@ -3398,3 +3398,20 @@ Run ids: bq-s9601 and bq-s9602, one run each. Calibration: the 39ao file (sha256
 **Pre-registered single-flag check (written before its run).** lh-s9601: seed 9601, the 39ap control flags plus TRIM_LEFT_HOME=0 only. Prediction from the kinematic check: the posture plan still fails at waypoint 3 (ramp, the same thumb/hip-roll contact). If it fails, TRIM_LEFT_HOME=0 is not the flag that removes the posture failure, and the removal in arm (a) comes from TRIM_CARRY_QPLAN=1 or TRIM_CARRY_REF=hold (not separated here). If it plans, TRIM_LEFT_HOME=0 is the flag and the kinematic prediction was wrong. One run, no other seed. Gate: load limit 40 (addendum 1).
 
 **Not claimed.** No pass for TRIM_DEST_RAMP_EARLY; no dock rate; no default change; the later "Dock window not reached" stop is not analysed here. Labels: diagnostic; development; not an evaluation.
+
+## 39aq results 2: single-flag check lh-s9601 (written 2026-12-21T20:12Z real clock; diagnostic; development; not an evaluation)
+
+**Run.** lh-s9601: seed 9601, the 39ap control flags plus TRIM_LEFT_HOME=0 only.
+
+**Result.** The posture plan PLANNED (16 steps). The walk started and vis_back then stopped with "carry failed: vis_back: rack front lost" (the head-depth fit was lost, not a move timeout). No destination approach.
+
+**Against the pre-registered prediction.** The kinematic prediction (the posture plan still fails at waypoint 3) was WRONG. The kinematic check in 39aq results 1 is an approximation (right arm not moved; the planner's exact pose and IK differ), and it did not reproduce the dependence on TRIM_LEFT_HOME. That check therefore does not decide whether the thumb/hip-roll contact is real for the planner's exact configuration. What is established: approach.xml has no contact exclude elements, so the pair is not removed by an exclusion; the contact is generated from the model geometry (a model overlap at that pose, not a filter that is out of date). Whether the planner's exact pose overlaps physically is NOT established.
+
+**What this changes.**
+- TRIM_LEFT_HOME=0 alone removes the posture-plan failure (on 9601), but not the vis_back stop: the stop moves to "rack front lost".
+- So the vis_back stop in arm (a) needs at least one of TRIM_CARRY_QPLAN=1, TRIM_CARRY_REF=hold or TRIM_INHAND_DOCK_SELECTION=4l in addition to TRIM_LEFT_HOME=0. Which one is not separated (not run).
+- The recommended flag set stays as in 39aq results 1 (the four flags, 2/2 seeds). The lead decides the defaults. The single-flag run is one seed and is not a rate.
+
+**Code.** No code change was made or needed in this section: the vis_back path and the carry code are unchanged since 72614977 in the relevant places (39aq results 1 and the diff review). The reviewer step was not triggered because no code was written.
+
+**Not claimed.** No pass for TRIM_DEST_RAMP_EARLY; no dock rate; no default change. Labels: diagnostic; development; not an evaluation.
