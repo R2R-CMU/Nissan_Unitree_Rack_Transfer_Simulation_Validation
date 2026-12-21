@@ -169,5 +169,55 @@ class ApproachFamily(unittest.TestCase):
                          'withdraw / wrist IK (arm, then arm + waist)')
 
 
+@unittest.skipUnless(_root(), 'needs the design tree')
+class BoxGate(unittest.TestCase):
+    """Amendment A2: the triangle-box gate in signed_min_gated is exact (no change in the returned value)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from trimstack.shelf_regrasp import PartSDF
+        root = _root()
+        scene = json.loads((Path(root) / 'scene.json').read_text())
+        part = next(p for p in scene['parts'] if p['id'] == 'part3')
+        cls.part = PartSDF(Path(root) / part['visual'])
+        cls.lo, cls.hi = cls.part.tmin.min(0), cls.part.tmax.max(0)
+
+    def _face_points(self, n, inward, rng):
+        """Points on random triangles, moved by `inward` metres toward the part's centroid (near-surface, inside)."""
+        part = self.part
+        k = rng.integers(0, len(part.v0), size=n)
+        u, v = rng.uniform(size=n), rng.uniform(size=n)
+        flip = u + v > 1
+        u[flip], v[flip] = 1 - u[flip], 1 - v[flip]
+        pts = part.v0[k] + u[:, None] * part.e1[k] + v[:, None] * part.e2[k]
+        c = part.V.mean(0)
+        return pts + inward * (c - pts) / np.linalg.norm(c - pts, axis=1)[:, None]
+
+    def test_outside_the_triangle_box_is_outside_the_part(self):
+        rng = np.random.default_rng(2)
+        ext = 0.02                                        # a 2 cm shell around the box
+        pts = rng.uniform(self.lo - ext, self.hi + ext, size=(4000, 3))
+        out = pts[np.any((pts < self.lo) | (pts > self.hi), axis=1)]
+        self.assertGreater(len(out), 1000)
+        self.assertFalse(any(self.part.inside(p) for p in out[:60]))
+
+    def test_near_face_points_gated_equals_ungated(self):
+        rng = np.random.default_rng(3)
+        for inward in (2e-4, 5e-4, 1e-3):                # sub-millimetre to 1 mm inside real faces
+            pts = self._face_points(120, inward, rng)
+            self.assertEqual(P.signed_min_gated(self.part, pts), P.signed_min(self.part, pts))
+            for p in pts[:30]:
+                self.assertEqual(P.signed_min_gated(self.part, p[None]), P.signed_min(self.part, p[None]))
+
+    def test_gate_never_turns_a_penetration_into_a_pass(self):
+        rng = np.random.default_rng(4)
+        pts = self._face_points(200, 3e-4, rng)
+        n_neg = sum(P.signed_min(self.part, p[None]) < 0 for p in pts)
+        self.assertGreater(n_neg, 0)                     # the probe does hit inside points
+        for p in pts:
+            self.assertEqual(P.signed_min_gated(self.part, p[None]) < 0, P.signed_min(self.part, p[None]) < 0)
+
+
 if __name__ == '__main__':
     unittest.main()

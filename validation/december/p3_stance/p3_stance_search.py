@@ -182,6 +182,27 @@ def signed_min(part, pts, check=None):
     return float(d.min())
 
 
+def signed_min_gated(part, pts, check=None):
+    """signed_min with the parity inside test run only for points inside the box of the CAD triangles (amendment A2).
+    The part is a watertight mesh and every triangle lies in that box, so a point outside the box is outside the part:
+    its inside test is false and the returned value is the same unsigned distance signed_min returns. Same arguments
+    and result as signed_min, with fewer inside tests. (The sample set part.V is not the mesh and is not used here.)"""
+    keep = np.all((pts >= part.lo) & (pts <= part.hi), axis=1)
+    if not keep.any():
+        return np.inf
+    near = pts[keep]
+    d, _ = part.tree.query(near)
+    lo_v, hi_v = part.tmin.min(0), part.tmax.max(0)     # the triangle box: every mesh triangle lies in it
+    inbox = np.all((near >= lo_v) & (near <= hi_v), axis=1)
+    order = np.argsort(d)
+    for k in (order if check is None else order[:check]):
+        if d[k] >= part.SIGN_M:
+            break
+        if inbox[k] and part.inside(near[k]):
+            return -float(d[k])
+    return float(d.min())
+
+
 def rvec(R):
     return Rot.from_matrix(R).as_rotvec()
 
@@ -511,7 +532,7 @@ class Checker:
             return r
         # clearances
         Ti = np.linalg.inv(T_part)
-        hp = min(signed_min(self.clear.part, self.arm.finger_world(a, self.hand_bodies) @ Ti[:3, :3].T + Ti[:3, 3])
+        hp = min(signed_min_gated(self.clear.part, self.arm.finger_world(a, self.hand_bodies) @ Ti[:3, :3].T + Ti[:3, 3])
                  for a in appr)
         rp = min([self.robot_part(a, T_part) for a in appr] + [self.robot_part(a, self.fk(a) @ H_ph) for a in wd[1:]])
         hr = min(self.hand_rack(a) for a in appr + wd)

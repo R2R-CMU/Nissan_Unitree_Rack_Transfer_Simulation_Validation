@@ -143,9 +143,9 @@ Supersedes the grid in the pre-registration above where they differ.
 - the robot-part clearance takes about 1.3 s;
 so the robot-part bound alone would save about 2 percent. The bound below is applied to the open-hand clearance.
 
-**(a) The bound and why it is conservative.** For a hand point p, lb(p) = distance from p to the axis-aligned box of the CAD vertices (the box of the part's vertex samples, without the 5 cm prune pad). The part is a watertight mesh whose vertices lie in that box, so the solid part lies inside the box. Consequences:
-- If lb(p) > 0, p is outside the part, so its signed distance is the positive unsigned distance d(p) (the same value min_signed returns for an outside point). The inside test is skipped for it.
-- If lb(p) = 0 (p inside the box), the inside test runs exactly as before.
+**(a) The bound and why it is conservative.** For a hand point p, the box is the axis-aligned box of all CAD triangles (the min and max of every triangle vertex; not the area-sampled set PartSDF.V, which lies strictly inside the mesh and is not used). The part is a watertight mesh and every triangle lies in that box, so the solid part lies inside the box. Gate: the inside test runs only when p is inside that box. Consequences:
+- If p is outside the box, so p is outside the part, so its signed distance is the positive unsigned distance d(p) (the same value min_signed returns for an outside point). The inside test is skipped for it.
+- If p is inside the box, the inside test runs exactly as before.
 - The skip never changes a returned value, because the original code returns d(p) when the inside test is false, and for an outside point the inside test is false for a watertight mesh. The bound is therefore a lower bound on distance, and the sign decision is taken exactly wherever the box does not decide it.
 This does not change the open-hand threshold (HAND_PART_MIN_M = 0): a value is negative only when a point is inside the part, and that is still decided by the exact test.
 
@@ -153,6 +153,6 @@ This does not change the open-hand threshold (HAND_PART_MIN_M = 0): a value is n
 
 **Expected effect and check.** The 58 stances already completed (dx, dy, yaw listed in the family output) are rerun with the gated code. Every tail must give the same (ok, failure) as the earlier run. Required: 638 of 638 identical. If any differs, the run stops and the difference is reported; the speedup is then not used.
 
-**Unit test.** On the CAD: (1) lb(p) never exceeds the distance from p to the nearest vertex sample (random points); (2) for random points outside the box the parity inside test returns False; (3) the gated min_signed equals the ungated one on random hand-like point sets.
+**Unit tests (CAD).** (1) points outside the triangle box have a False inside test (random points in a 2 cm shell); (2) gated equals ungated on points 0.2 to 1 mm inside real faces, including single points; (3) the gate never changes the sign of a value. Review (reviewer pass) found that the first draft used the vertex-sample box PartSDF.V, which is inside the mesh: the point (-0.241715, -0.121648, -0.001040) read -0.000927 ungated and +0.000927 gated. The gate now uses the triangle box, and that point agrees on both functions.
 
 **Stall rule.** One stance over 5 minutes: both lanes are stopped by PID and the result is reported. Two lanes; each lane's stances are split by shard; resume by row.
