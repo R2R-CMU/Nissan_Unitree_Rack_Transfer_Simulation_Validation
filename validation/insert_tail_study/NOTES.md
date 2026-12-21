@@ -3700,3 +3700,27 @@ Labels: development; diagnostic; gate pending; no pass claimed; bench, not a ful
 - Review: a read-only reviewer pass found no blocking issues; its two non-blocking notes were applied (registration_log_error carried into the carry dock record; an empty TRIM_INHAND_DENSE_REFINE is treated as unset).
 
 **Labels.** development; diagnostic; gate pending; no pass claimed.
+
+**39ae amendment 12c: lead decision on 12b, and the association used by the agreement gate (written 2026-12-21T23:59Z real clock; development; diagnostic; gate pending; no pass claimed; offline only, no engine or bench run).**
+
+**Decision (lead, option a).** The re-registration agreement gate (1 mm and 0.5 deg) is kept. TRIM_INHAND_DENSE_REFINE stays off in every run. The two-cluster split is recorded as UNRESOLVED in policy. No new rule variant is fitted: the eight frames have been scored under four variants, so a fifth is not evidence. Fresh ambiguous frames will come from the per-seed registration logging.
+
+**Check: which association the gate's re-registration used.** Dense. inhand.py:761 (`_dense_refine_ambiguous`) calls `estimate_in_hand(..., selection=selection, fast=True)`, and `selection` is the caller's value. carry.py:750 passes `selection=DOCK_SELECTION`, which is '4l' whenever the refinement flag is on (the flag requires it, amendment 12b item 6). The scratch diagnostic called with selection '4l' as well.
+
+**Check: how often the gate's re-registration moves away from the refined in-band pose (the eight truth-scored ambiguous frames; distance from the refined rule pose; angle converted from the scratch output).**
+- S1 pc-none-s9311: 8.80 mm, 2.32 deg (refused by the gate)
+- S2 pc-none-s9314: 3.39 mm, 1.92 deg (refused)
+- S3 pair-9340-new2-r1: 6.49 mm, 1.38 deg (refused)
+- S4 sg-p03-s9311: 2.24 mm, 0.48 deg (refused)
+- S5 f2-s9601: 4.06 mm, 1.34 deg (refused)
+- S7 seq2-s9339-r1: 1.29 mm, 0.65 deg (refused)
+- S8 vis-s9369: 1.39 mm, 0.70 deg (refused)
+- S9 rate-integ-on-s9208-r2: 0.56 mm, 0.17 deg (accepted)
+In every case the re-registration is `ok`. Seven of eight are refused by the gate, and S9 is accepted, matching the 12b end-to-end result. The re-registration is therefore a dense-association fit that converges to another minimum, or a point within the same basin that is off by more than the gate, on 7 of 8 frames. The truth errors of the re-registered poses (evaluation only) are 3.6 to 8.2 mm on the refused frames, so these are not in-band poses.
+
+**Implication (not measured here).**
+- The dense association accepts poses several mm off on these frames, consistent with amendment 11's finding that the minimum-residual choice prefers an out-of-band minimum (a 0.06 mm residual gap). The estimator's acceptance is therefore not a sufficient check of pose accuracy. This is a property of the dense fit, not only of the refinement.
+- The amendment-12 bench result (grasp-time 3.06 mm and 0.43 deg; fused 2.15 mm and 0.43 deg; both in band) used the same dense estimator (`--milestone-dense-assoc`, selection '4l'). Both accepted poses were in band, but this check does not show whether the fused value rests on one seed draw or on several. That needs the per-frame registration records of the run (logged since 5fa6d26f). Until those are read, the fused 2.15 mm is reported as in band and not as a confirmed multi-seed estimate. Not claimed here.
+- Fresh frames from the per-seed registration log should show how often a dense fit and a second in-band fit disagree.
+
+**Labels.** development; diagnostic; gate pending; no pass claimed.
