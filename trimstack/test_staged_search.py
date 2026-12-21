@@ -10,14 +10,17 @@ import numpy as np
 from . import transfer_place as tp
 from .insert_plan import InsertPlanner, Unreachable
 
-REC = Path('/home/r2r/nissan-dev-HdMXRe6Y/plan-s9312-left-r1')
-WRIST = REC / 'wrist_root'
-HAVE_DATA = REC.exists() and WRIST.exists()
+# Recorded seed 9312 plan inputs: set TRIM_TEST_REC to the record folder and TRIM_TEST_LIB to the part1 library JSON.
+# The data tests skip when either is unset or missing.
+REC = Path(os.environ['TRIM_TEST_REC']) if os.environ.get('TRIM_TEST_REC') else None
+LIB = Path(os.environ['TRIM_TEST_LIB']) if os.environ.get('TRIM_TEST_LIB') else None
+WRIST = REC / 'wrist_root' if REC is not None else None
+HAVE_DATA = bool(REC and LIB and REC.exists() and WRIST.exists() and LIB.exists())
 
 
 def _inputs():
     from .job import read
-    lib = read(Path('/home/r2r/nissan-dev-v7z6KHiG/libraries/part1.json'))
+    lib = read(LIB)
     cand = [c for c in lib['candidates'] if c['id'] == 'part1-83-66784-c80'][0]
     tr = np.load(REC / 'trajectory.npz')
     ti = tr['time']
