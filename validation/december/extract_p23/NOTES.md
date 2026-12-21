@@ -343,3 +343,54 @@ Not supported: sensor replay of `shelf_regrasp` runs (step-back depth frames are
 ## 13. Part3 is parked
 
 Part3 needs a crouch and torso posture search before any further dynamic work. With the S25 crouch, all 25 generated off-support candidates are unreachable (the wrist must be about 0.60 m high). With the deeper S28 crouch, 1 candidate is reachable at 1 of 36 stances (§11).
+
+## 14. Clearing the regrasp past the body: planner-only probe and one smoke (dev flag `shelf_regrasp`; development; gate pending)
+
+Script: `regrasp_probe.py` (planner only, no dynamics). Data: `regrasp_probe.json`.
+- **State:** the §12 smoke after stroke 2: the rear is 0.296 m in the slot. The part pose is the policy estimate and the base is the policy stance estimate. The joints are the plant values at that image.
+- **Options 2 and 3:** these use bench-settled part poses (truth) at 0.36–0.50 m.
+
+**Scoring correction first.**
+- `motion.PartNear` signs a distance by the single nearest CAD normal. On this thin-walled part (98 × 75 mm section) that sign flips. It reported −15 to −38 mm on paths where ray parity against the watertight STL gives −1.6 to +21 mm.
+- An earlier version of this probe used it and looked bimodal, flipping from +17 to −33 mm under a 3 mm estimate change. Those results are discarded. The §12 offline-sweep negatives (down to −28 mm) are suspect for the same reason.
+- The probe and the policy check now use the nearest-sample magnitude with a parity sign (`shelf_regrasp.PartSDF`). Below the 10 mm margin the value is unsigned, since it fails either way.
+- With this scoring the §12 default regrasp grazes the shoulder: the minimum is −1.3 mm in the withdraw and 8.7 mm in orient torso, matching the policy's refusal.
+
+**Ranked (robot–part minimum over the whole path, with the 10 mm margin):**
+
+| Rank | Option | Min clearance (nominal / worst of 5 at ±3 mm, ±0.5°) | How far out | Residual |
+|---|---|---|---|---|
+| 1 | 0.50 m, waist yaw −0.4 rad (exit −0.6), part 30 mm −y over the first 15% of the withdraw | 20.9 / 20.3 mm (divider 7.3 mm) | rear −0.069 m (out) | 0 |
+| 2 | same, 20 mm sideways | 16.9 / 15.4 mm (divider 17.3 mm) | −0.069 m | 0 |
+| 3 | yaw −0.3, 30 / 20 mm sideways | 17.1 / 16.3, 13.8 / 13.2 mm | −0.069 m | 0 |
+| 4 | yaw −0.2, 20–30 mm sideways | 12.1–12.4 / 9.7–12.2 mm | −0.069 m | 0 |
+| – | waist yaw only (−0.2 to −0.5), no sideways move | −1.6 to +6.6 mm | −0.069 m | 0 |
+| – | mouth-pivot part yaw 6°, or a hand yaw/roll ramp | 12.6–12.8 mm nominal, but hip contact (−1.2 mm) in the hold; or wrist IK | −0.082 m | 0 |
+| – | 2: smaller pull 0.36 / 0.40 m (near-CoM bank, 4 stances × 2 torso variants) | wrist IK in 52 of 64 plans; the rest only with the turning trim skipped, −0.9 to +4.1 mm | rear −0.02 m | 0 |
+| – | 2: 0.45 m | best 19.8 mm from the dock −0.10 m with the body-clearing torso, but the turning trim was refused (scored with it skipped) and the divider is at −3 mm | −0.02 m | 0 |
+| – | 3: library end grasps (14, all at the front end) at 0.36–0.50 m | wrist IK or discontinuous approach in 448 of 448 plans | – | – |
+
+Notes on the table:
+- **"Out"** is the rear face x at the end of the withdraw.
+- **Waist roll:** ±0.15 to 0.3 rad roll was worse, or failed wrist IK (`option1_broad_grid`).
+- **Resting contacts:** every plan, the default included, shows the part 2.5 mm into the upper shelf during the lift. The part is already 0.4 mm into that shelf at the estimate, before the planner's 4 mm lift. These contacts are excluded from the part–rack ranking.
+- **Hold plausibility (option 3):** `max_payload_moment_Nm` in the library is the predicted moment, not a capability. The end grasps carry 1.15–1.22 Nm, against 0.52 Nm for the near-CoM bank. The §7 bench result applies: part2 end grasps passed 0/56 (Wilson 0–6.4%).
+
+**Implemented (flag path only):**
+- `Pick(body_clear=…)`, default None. The default planner is bit-identical on 3 plans compared against the previous revision.
+- In `ShelfRegrasp`, the default plan is tried first. If it fails the clearance, the variants waist yaw ±0.3 and ±0.4 are tried, turned away from the part. The sideways move is the slot side room from the scene layout at the estimate, less 5 mm, capped at 30 mm. The plan with the largest clearance is used.
+- Body-clearing plans must also keep 3 mm between the attached part and every rack box not touched at rest. A 12 mm larger sideways move is refused at 1.3 mm (divider).
+- Reviewer findings (rack check, side sign, yaw bound, stale info, parity cost) are fixed.
+
+**Smoke, seed 420 (dev, n = 1):**
+- The run was identical to §12 up to the 0.50 m image.
+- The default regrasp was refused (8.7 mm), and the policy chose yaw −0.40 rad with −0.027 m sideways (20.6 mm).
+- The close was opposed. The part came off both shelves and followed the wrist, with the wrist–part offset constant within 2 mm, and moved −22 mm in y as planned.
+- The rear went from 0.300 to 0.209 m in 0.9 s. Then the policy's grip monitor stopped the run with "opposed finger load lost" (encoder-residual effort below 0.045 for 65 ms) while the part was still in the hand.
+- Final rear 0.208 m, so not extracted. No rack or left-arm contact, no solver warnings, neighbour drift 0.11 mm.
+
+Two defects remain:
+1. **During align, the right hand bumps the part.** The hand is excluded from the clearance check. It swept up past the part and moved it by up to 33 mm, after which the part settled back within 1 mm.
+2. **The grip monitor fires during a hold that truth shows was intact.** Lowering the threshold is not proposed without data.
+
+S01 row-1 base handling was not started.

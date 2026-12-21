@@ -30,6 +30,22 @@ def _model(root):
     return mj.MjModel.from_xml_path(str(root / 'approach.xml'))
 
 
+def check_body_clear(spec):
+    """Validate the dev-only body-clearing regrasp settings (None keeps the default planner). lat_m is the signed
+    world-y move of the part (the caller picks the side)."""
+    if spec is None:
+        return None
+    out = dict(torso=np.asarray(spec['torso'], float), exit_torso=np.asarray(spec['exit_torso'], float),
+               lat_m=float(spec['lat_m']), lat_frac=float(spec['lat_frac']))
+    if (out['torso'].shape != (3,) or out['exit_torso'].shape != (3,) or not np.isfinite(out['torso']).all()
+            or not np.isfinite(out['exit_torso']).all() or np.abs(out['torso'][1:]).max() > .52
+            or np.abs(out['exit_torso'][1:]).max() > .52 or abs(out['torso'][0]) > 1.
+            or abs(out['exit_torso'][0]) > 1. or not abs(out['lat_m']) <= .04
+            or not 0. < out['lat_frac'] <= 1.):
+        raise ValueError('body_clear out of range')
+    return out
+
+
 def dock_qpos(root, slot):
     """Nominal commanded stance for an already docked robot, before observation."""
     rec = _layout(Path(root))[0][slot]
@@ -543,6 +559,12 @@ class _Arm:
             duration = max(duration, pull_m/.09)
             span = np.linspace(0.,1.,max(12, int(np.ceil(pull_m/.01))+1))
         delta = [[-pull_m*u, self.dy*min(1.,u*(4. if long_pull else 1.)), lift_m] for u in span]
+        clear = getattr(self, 'body_clear', None)
+        if clear is not None:
+            # Dev flag shelf_regrasp only: move the part sideways (signed world y, away from the body) over the
+            # first lat_frac of the withdraw so its side clears the right shoulder while the rear is in the slot.
+            for row, u in zip(delta, span):
+                row[1] += clear['lat_m'] * min(1., u / clear['lat_frac'])
         for name, seconds, relative in [
                 ('lift', .6, [[0.,0.,dz] for dz in np.linspace(0.,lift_m,9 if long_pull else 8)]),
                 ('withdraw', duration, delta)]:
@@ -678,13 +700,14 @@ class _Arm:
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
-                 insert_pull_m=None, keep_left_arm=False):
+                 insert_pull_m=None, keep_left_arm=False, body_clear=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
         rec = recs[slot]
         self.arm = arm = _Arm(root, index_clear)
+        arm.body_clear = check_body_clear(body_clear)
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''
@@ -715,6 +738,8 @@ class Pick:
         full = arm.sling and self.initial_qpos[0] < -.42
         crouched = dock_qpos(root,slot)[21] > .04
         arm.exit_torso = np.array([.20,-.25,-.16] if crouched else [-.20,0.,0.])
+        if arm.body_clear is not None:
+            arm.exit_torso = np.array(arm.body_clear['exit_torso'], float)
         # Dev flag insert_pull (default off): a longer shelf-supported pull on insert-mode slots only.
         if insert_pull_m is not None:
             insert_pull_m = check_insert_pull(insert_pull_m)
@@ -758,6 +783,8 @@ class Pick:
                             ready[19:21] = [-.25, -.20]
                         if slot_info['row'] == 1:
                             ready[:19] = dock_qpos(root,slot)[:19]
+                        if arm.body_clear is not None:
+                            ready[19:22] = arm.body_clear['torso']
                         # Nearby torso poses absorb small estimated roll changes without
                         # forcing the wrist beyond its stops. Each attempt must pass the
                         # same joint, collision and loaded equilibrium checks.

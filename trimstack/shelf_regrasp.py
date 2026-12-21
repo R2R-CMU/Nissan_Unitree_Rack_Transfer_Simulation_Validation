@@ -19,7 +19,7 @@ import numpy as np
 import mujoco as mj
 
 from .grasps import rank
-from .motion import Pick, Unreachable, observe_qpos, part_tree, _sample_surface, _sample_box, _sample_sphere
+from .motion import Pick, Unreachable, dock_qpos, observe_qpos, _layout, _sample_surface, _sample_box, _sample_sphere
 from .policy import Controller, settings_for, cad_path
 from .vision import make_spec
 from .vision_pulled import estimate_pulled
@@ -41,6 +41,16 @@ STANCE_S = 2.5
 PART_CLEAR_M = .01    # robot (not the right hand) to estimated part surface, along the whole planned path
 PART_TRIES = 6        # planner calls per plan (each drops the candidate that failed the part clearance)
 STANCE_SETTLE_S = 1.0
+# Body-clearing regrasp (planner-only probe, NOTES §14): when the default regrasp plan fails the part clearance,
+# re-plan with the waist turned so the right shoulder moves away from the part and with the part moved sideways in
+# the slot (away from the pelvis) early in the withdraw; the variant with the largest clearance is used.
+BODY_CLEAR_YAW = (0.3, 0.4)     # waist yaw magnitudes (rad) tried
+BODY_CLEAR_EXIT_YAW = 0.2       # further waist yaw during the withdraw (rad)
+BODY_CLEAR_LAT_MAX = 0.03       # sideways move cap (m)
+BODY_CLEAR_LAT_FRAC = 0.15      # completed over this fraction of the withdraw
+SLOT_SIDE_MARGIN_M = 0.005      # kept to the slot's side bound (scene layout) at the estimate
+RACK_CLEAR_M = 0.003            # body-clearing plans: attached part to every rack box not already touched at rest
+RACK_REST_M = 0.003             # boxes this close to the part at the estimate are resting contacts (shelves, wall)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
 
@@ -93,6 +103,7 @@ class PartClearance:
                 continue
             self.geoms.append((g, local))
         self.names = {g: m.body(m.geom_bodyid[g]).name for g, _ in self.geoms}
+        self.part = None
 
     def _points(self, q):
         d = self.arm.d
@@ -100,34 +111,151 @@ class PartClearance:
         mj.mj_kinematics(self.arm.m, d)
         return [(g, d.geom_xpos[g] + local @ d.geom_xmat[g].reshape(3, 3).T) for g, local in self.geoms]
 
-    def check(self, pick, T_world_part):
-        """None when every waypoint keeps PART_CLEAR_M, else the reason. The part is at the estimate up to the
-        grip check and moves with the hand (grasp hypothesis) from the lift on."""
-        arm = pick.arm
+    def margin(self, pick, T_world_part, stop_below=None):
+        """Smallest signed robot-part distance (m) over the planned path and where it occurs. The part is at the
+        estimate up to the grip check and moves with the hand (grasp hypothesis) from the lift on. Robot samples are
+        mapped into the part frame. With stop_below, returns at the first waypoint below that distance."""
+        if self.part is None:
+            self.part = PartSDF(self.visual)
+        arm = self.arm          # _points runs the kinematics on this model; the hand pose is read from it too
+        order = pick.arm.order
         base = pick.initial_qpos[:7]
         H_ph = np.linalg.inv(np.asarray(pick.candidate['T_part_hand'], float))
-        fixed = part_tree(T_world_part, self.visual)
+        T_fixed = np.asarray(T_world_part, float)
         attached = False
+        best, where = np.inf, None
         for name, _, angles, _ in pick.path:
             attached = attached or name == 'lift'
             for a in angles[::2] if len(angles) > 2 else angles:
                 q = np.empty(50)
                 q[:7] = base
-                q[7:][arm.order] = a
+                q[7:][order] = a
+                points = self._points(q)        # also runs the kinematics for the hand pose
                 if attached:
-                    arm.d.qpos[:] = q
-                    mj.mj_kinematics(arm.m, arm.d)
                     H = np.eye(4)
                     H[:3, :3] = arm.d.xmat[arm.hand].reshape(3, 3)
                     H[:3, 3] = arm.d.xpos[arm.hand]
-                    tree = part_tree(H @ H_ph, self.visual)
+                    T = H @ H_ph
                 else:
-                    tree = fixed
-                for g, pts in self._points(q):
-                    dist, _ = tree.query(pts)
-                    if dist.min() < PART_CLEAR_M:
-                        return 'part clearance %.1f mm: %s in %s' % (1000 * dist.min(), self.names[g], name)
-        return None
+                    T = T_fixed
+                Ti = np.linalg.inv(T)
+                for g, pts in points:
+                    dist = self.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3])
+                    if dist < best:
+                        best, where = dist, f'{self.names[g]} in {name}'
+                if stop_below is not None and best < stop_below:
+                    return best, where
+        return best, where
+
+    def rack_margin(self, pick, T_world_part):
+        """Smallest distance (m) from the attached part (lift on) to the source-rack boxes of the planning model that
+        are farther than RACK_REST_M from the part at the estimate, and the box name. Public map geometry only."""
+        if self.part is None:
+            self.part = PartSDF(self.visual)
+        m, d = self.arm.m, self.arm.d
+        S = self.part.V[::max(1, len(self.part.V) // 4000)]
+        T0 = np.asarray(T_world_part, float)
+        boxes = None
+        best, where = np.inf, None
+        order = pick.arm.order
+        H_ph = np.linalg.inv(np.asarray(pick.candidate['T_part_hand'], float))
+        attached = False
+        for name, _, angles, _ in pick.path:
+            attached = attached or name == 'lift'
+            if not attached:
+                continue
+            for a in angles[::2] if len(angles) > 2 else angles:
+                q = np.empty(50)
+                q[:7] = pick.initial_qpos[:7]
+                q[7:][order] = a
+                d.qpos[:] = q
+                mj.mj_kinematics(m, d)
+                if boxes is None:
+                    P0 = S @ T0[:3, :3].T + T0[:3, 3]
+                    boxes = []
+                    for g in range(m.ngeom):
+                        if not (m.geom(g).name or '').startswith('source_') or m.geom_type[g] != 6:
+                            continue
+                        box = (d.geom_xpos[g].copy(), d.geom_xmat[g].reshape(3, 3).copy(), m.geom_size[g].copy(),
+                               m.geom(g).name)
+                        if _box_sdf(P0, *box[:3]).min() > RACK_REST_M:
+                            boxes.append(box)
+                H = np.eye(4)
+                H[:3, :3] = d.xmat[self.arm.hand].reshape(3, 3)
+                H[:3, 3] = d.xpos[self.arm.hand]
+                Tp = H @ H_ph
+                P = S @ Tp[:3, :3].T + Tp[:3, 3]
+                for c, R, h, n in boxes:
+                    v = float(_box_sdf(P, c, R, h).min())
+                    if v < best:
+                        best, where = v, f'{n} in {name}'
+        return best, where
+
+    def check(self, pick, T_world_part):
+        """None when every waypoint keeps PART_CLEAR_M, else the reason."""
+        dist, where = self.margin(pick, T_world_part, stop_below=PART_CLEAR_M)
+        return None if dist >= PART_CLEAR_M else 'part clearance %.1f mm: %s' % (1000 * dist, where)
+
+
+def _box_sdf(P, c, R, h):
+    loc = np.abs((P - c) @ R) - h
+    return np.linalg.norm(np.maximum(loc, 0), axis=1) + np.minimum(loc.max(1), 0)
+
+
+class PartSDF:
+    """Signed distance to the part CAD in the part frame. Magnitude: nearest of the CAD surface samples used by the
+    estimator. Sign: ray parity against the CAD triangles (watertight STL), majority of three skewed rays, tested on
+    the few points nearest the surface. A single nearest-normal sign flips on thin walls and concave corners (a
+    32.6 mm 'penetration' where the parity test gives +1.0 mm outside), so it is not used here.
+    Meant for thin-walled parts: only the 4 nearest points are sign-tested, and only between SIGN_LO_M and SIGN_M,
+    so values under PART_CLEAR_M are unsigned (they fail either way) and deep interiors are not detected."""
+    RAYS = np.array([[1., .013, .007], [.011, 1., .017], [.009, .019, 1.]])
+    PRUNE_M = .05      # points farther than this outside the part box are reported as +inf
+    SIGN_LO_M = PART_CLEAR_M   # below this a point fails either way: reported unsigned (no ray test)
+    SIGN_M = .015      # sign is resolved for distances in [SIGN_LO_M, SIGN_M)
+
+    def __init__(self, visual):
+        from scipy.spatial import cKDTree
+        from .vision import _cad
+        V, _, _ = _cad(str(visual))
+        tri = np.fromfile(str(visual), offset=84, dtype=[('n', '<f4', (3,)), ('v', '<f4', (3, 3)),
+                                                         ('a', '<u2')])['v'].astype(float)
+        self.V = V
+        self.tree = cKDTree(V)
+        self.lo, self.hi = V.min(0) - self.PRUNE_M, V.max(0) + self.PRUNE_M
+        self.v0, self.e1, self.e2 = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
+        self.tmin, self.tmax = tri.min(1), tri.max(1)
+        self.tol = .02 * float(np.max(V.max(0) - V.min(0))) + 1e-4
+
+    def inside(self, pt):
+        votes = 0
+        for axis, d in enumerate(self.RAYS):
+            # Only triangles the ray can reach: it drifts at most 0.02 x span off its axis across the part box.
+            o = [i for i in range(3) if i != axis]
+            sel = np.all((self.tmin[:, o] <= pt[o] + self.tol) & (self.tmax[:, o] >= pt[o] - self.tol), axis=1)
+            e1, e2, v0 = self.e1[sel], self.e2[sel], self.v0[sel]
+            h = np.cross(d, e2)
+            a = np.einsum('ij,ij->i', e1, h)
+            ok = np.abs(a) > 1e-12
+            f = 1. / a[ok]
+            s = pt - v0[ok]
+            u = f * np.einsum('ij,ij->i', s, h[ok])
+            qv = np.cross(s, e1[ok])
+            v = f * (qv @ d)
+            t = f * np.einsum('ij,ij->i', e2[ok], qv)
+            votes += int(((u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-9)).sum() % 2)
+        return votes >= 2
+
+    def min_signed(self, pts, check=4):
+        keep = np.all((pts >= self.lo) & (pts <= self.hi), axis=1)
+        if not keep.any():
+            return np.inf
+        near = pts[keep]
+        d, _ = self.tree.query(near)
+        for k in np.argsort(d)[:check]:
+            if self.SIGN_LO_M <= d[k] < self.SIGN_M and self.inside(near[k]):
+                return -float(d[k])
+        return float(d.min())
 
 
 class ShelfRegrasp(Controller):
@@ -502,37 +630,101 @@ class ShelfRegrasp(Controller):
         if self.clearance is None:
             self.clearance = PartClearance(self.hold.arm, cad_path(self.root, self.slot))
         rejected = []
+        self.info.pop('plan_variant', None)
+        self.info.pop('plan_clearance_m', None)
         try:
-            for _ in range(PART_TRIES):
-                self.pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear,
-                                 keep_left_arm=True, **kw)
-                rejected += self.pick.rejected
-                c = self.pick.candidate
-                if c is None:
-                    break
-                why = self.clearance.check(self.pick, T)
-                if why is None:
-                    break
-                rejected.append({'id': c['id'], 'reason': why})
-                # Drop this candidate and every one the planner already refused, so each re-plan is new work.
-                gone = {c['id']} | {r.get('id') for r in self.pick.rejected}
-                options = [o for o in options if o['id'] not in gone]
-                self.pick = None
-                if not options:
-                    break
-        except (Unreachable, ValueError, KeyError) as exc:
-            self.pick = None
-            rejected.append({'id': None, 'reason': 'planning error: ' + str(exc)})
+            variants = [None] + (self._body_clear_variants(T, q) if nxt == 'regrasp' else [])
+        except (KeyError, ValueError) as exc:
+            variants = [None]
+            self._record(event='body-clear variants unavailable', reason=str(exc)[:70])
+        best = None
+        for variant in variants:
+            label = 'default' if variant is None else 'body-clear yaw %.2f lat %.3f' % (variant['torso'][0],
+                                                                                         variant['lat_m'])
+            try:
+                pick, rej, dist = self._plan_clear(T, list(options), q, dict(kw, body_clear=variant))
+            except (Unreachable, ValueError, KeyError) as exc:
+                pick, rej, dist = None, [{'id': None, 'reason': 'planning error: ' + str(exc)}], None
+            rejected += [dict(r, variant=label) for r in rej]
+            if pick is None:
+                continue
+            if best is None or dist > best[2]:
+                best = (pick, label, dist)
+            if variant is None:
+                break      # the default plan keeps the clearance: no body-clearing move
+        self.pick = best[0] if best else None
+        if best:
+            self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], round(float(best[2]), 4)
         self.info['rejected'] = rejected
         if self.pick is None or self.pick.candidate is None:
-            self._record(event='plan', ok=False, rejected=[(r.get('id'), r['reason'][:70]) for r in rejected][:10])
+            self._record(event='plan', ok=False,
+                         rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
             err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
             self._stop(f'{nxt}: ' + (err or 'no feasible grasp with robot-part clearance'))
             return
         self.info['candidate'] = self.pick.candidate['id']
-        self._record(event='plan', ok=True, candidate=self.pick.candidate['id'],
+        self._record(event='plan', ok=True, candidate=self.pick.candidate['id'], variant=best[1],
+                     clearance_mm=round(1000 * float(best[2]), 1),
                      part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
         self.state = nxt
+
+    def _plan_clear(self, T, options, q, kw):
+        """Planner calls on the ranked options; a candidate that fails the part clearance is dropped and the planner
+        runs again on the rest. Returns (pick or None, rejections, clearance of the returned plan)."""
+        rejected = []
+        for _ in range(PART_TRIES):
+            pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
+                        **kw)
+            rejected += pick.rejected
+            c = pick.candidate
+            if c is None:
+                break
+            dist, where = self.clearance.margin(pick, T, stop_below=PART_CLEAR_M)
+            if dist >= PART_CLEAR_M and kw.get('body_clear') is not None:
+                # The sideways move is new: the attached part must also keep clear of the rack boxes it was not
+                # already touching at the estimate (the planner model has no part body).
+                rack, box = self.clearance.rack_margin(pick, T)
+                if rack < RACK_CLEAR_M:
+                    dist, where = None, None
+                    rejected.append({'id': c['id'], 'reason': 'part-rack clearance %.1f mm: %s' % (1000 * rack, box)})
+            if dist is not None and dist >= PART_CLEAR_M:
+                return pick, rejected, dist
+            if dist is None:
+                gone = {c['id']} | {r.get('id') for r in pick.rejected}
+                options = [o for o in options if o['id'] not in gone]
+                if not options:
+                    break
+                continue
+            rejected.append({'id': c['id'], 'reason': 'part clearance %.1f mm: %s' % (1000 * dist, where)})
+            # Drop this candidate and every one the planner already refused, so each re-plan is new work.
+            gone = {c['id']} | {r.get('id') for r in pick.rejected}
+            options = [o for o in options if o['id'] not in gone]
+            if not options:
+                break
+        return None, rejected, None
+
+    def _body_clear_variants(self, T, q):
+        """Body-clearing regrasp settings from the estimate and the public slot layout (no simulator state)."""
+        if self.clearance.part is None:
+            self.clearance.part = PartSDF(self.clearance.visual)
+        T = np.asarray(T, float)
+        P = self.clearance.part.V @ T[:3, :3].T + T[:3, 3]
+        side = float(np.sign(P[:, 1].mean() - q[1])) or 1.     # part side of the pelvis in world y
+        slot = _layout(Path(self.root))[1][self.slot]
+        inside = P[P[:, 0] > slot['pos'][0]]
+        if not len(inside):
+            return []
+        half = slot['size'][1] / 2.
+        room = (inside[:, 1].min() - (slot['pos'][1] - half) if side < 0
+                else slot['pos'][1] + half - inside[:, 1].max())
+        lat = float(np.clip(room - SLOT_SIDE_MARGIN_M, 0., BODY_CLEAR_LAT_MAX))
+        pitch = float(dock_qpos(self.root, self.slot)[21])   # the planner's regrasp waist pitch (dock)
+        out = []
+        for mag in BODY_CLEAR_YAW:
+            yaw = side * mag
+            out.append(dict(torso=[yaw, 0., pitch], exit_torso=[yaw + side * BODY_CLEAR_EXIT_YAW, 0., pitch],
+                            lat_m=side * lat, lat_frac=BODY_CLEAR_LAT_FRAC))
+        return out
 
     def _stop(self, reason):
         self.fail = reason

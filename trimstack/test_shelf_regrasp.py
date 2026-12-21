@@ -103,6 +103,56 @@ class TestPartClearance(unittest.TestCase):
         self.assertIn('part clearance', why)
 
 
+class TestBodyClear(unittest.TestCase):
+    """Body-clearing regrasp: default-off planner setting, signed part distance, variants from the estimate."""
+
+    def test_planner_default_off_and_validation(self):
+        from .motion import Pick, check_body_clear
+        self.assertIsNone(inspect.signature(Pick).parameters['body_clear'].default)
+        self.assertIsNone(Pick(ROOT, 'S07', None, [], start=observe_qpos(ROOT, 'S07')).arm.body_clear)
+        self.assertIsNone(check_body_clear(None))
+        good = dict(torso=[-.3, 0., 0.], exit_torso=[-.5, 0., 0.], lat_m=.02, lat_frac=.15)
+        self.assertEqual(check_body_clear(good)['lat_m'], .02)
+        self.assertEqual(check_body_clear(dict(good, lat_m=-.02))['lat_m'], -.02)
+        for bad in (dict(good, lat_m=.05), dict(good, lat_m=-.05), dict(good, lat_frac=0.),
+                    dict(good, torso=[0., .6, 0.]), dict(good, exit_torso=[1.2, 0., 0.]),
+                    dict(good, exit_torso=[0., 0.]), dict(good, torso=[np.nan, 0., 0.])):
+            with self.assertRaises(ValueError):
+                check_body_clear(bad)
+
+    def test_part_sdf_sign_by_parity(self):
+        from .policy import cad_path
+        from .vision import _cad
+        sdf = S.PartSDF(cad_path(ROOT, 'S07'))
+        V, N, _ = _cad(cad_path(ROOT, 'S07'))
+        rng = np.random.default_rng(3)
+        for k in rng.choice(len(V), 20, replace=False):
+            self.assertTrue(sdf.inside(V[k] - .001 * N[k]))
+            self.assertFalse(sdf.inside(V[k] + .004 * N[k]))
+            self.assertLess(sdf.min_signed((V[k] - .001 * N[k])[None]), S.PART_CLEAR_M)   # fails unsigned
+            self.assertGreater(sdf.min_signed((V[k] + .012 * N[k])[None]), S.PART_CLEAR_M)
+        self.assertEqual(sdf.min_signed(np.array([[5., 5., 5.]])), np.inf)
+
+    def test_variants_turn_away_and_respect_slot_side(self):
+        from types import SimpleNamespace
+        from .motion import _layout
+        slot = _layout(ROOT)[1]['S07']
+        lo, hi = slot['pos'][1] - slot['size'][1] / 2, slot['pos'][1] + slot['size'][1] / 2
+        g = np.mgrid[.1:.7:5j, 0:1:5j, 1.11:1.18:3j].reshape(3, -1).T
+        box = np.c_[g[:, 0], lo + .035 + g[:, 1] * (hi - .010 - (lo + .035)), g[:, 2]]
+        fake = SimpleNamespace(root=ROOT, slot='S07', clearance=SimpleNamespace(part=SimpleNamespace(V=box)))
+        q = np.zeros(50)
+        q[1] = slot['pos'][1] + .2           # pelvis on +y: move the part to -y, turn the waist negative
+        v = S.ShelfRegrasp._body_clear_variants(fake, np.eye(4), q)
+        self.assertEqual(len(v), len(S.BODY_CLEAR_YAW))
+        self.assertTrue(all(x['torso'][0] < 0 and x['exit_torso'][0] < x['torso'][0] for x in v))
+        self.assertAlmostEqual(v[0]['lat_m'], -S.BODY_CLEAR_LAT_MAX, places=6)   # 35 mm room on -y, capped
+        q[1] = slot['pos'][1] - .2           # pelvis on -y: 10 mm room on +y, 5 mm kept
+        v = S.ShelfRegrasp._body_clear_variants(fake, np.eye(4), q)
+        self.assertTrue(all(x['torso'][0] > 0 for x in v))
+        self.assertAlmostEqual(v[0]['lat_m'], .010 - S.SLOT_SIDE_MARGIN_M, places=6)
+
+
 class TestReanchor(unittest.TestCase):
     def test_anchor_moves_with_the_correction(self):
         from types import SimpleNamespace

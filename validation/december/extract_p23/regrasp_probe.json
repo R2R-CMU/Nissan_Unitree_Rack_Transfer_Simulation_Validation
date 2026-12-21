@@ -1,0 +1,1425 @@
+{
+ "label": "development; gate pending; planner only, no dynamics",
+ "state": "S07 part2 after stroke 2 of the shelf-regrasp smoke (seed 420, dev): rear 0.296 m in the slot; part pose = the policy estimate at that image (2.4 mm / 0.03 deg from truth); base xy/z = the policy stance estimate; joints and attitude = plant values at that image (disclosed)",
+ "scoring": {
+  "robot_part": "every robot collision geom except the right hand vs part CAD; magnitude = nearest of 110k CAD surface samples, sign = ray parity (3 rays, majority) on the CAD triangles; part at the estimate until the grip check, attached to the hand from the lift on",
+  "robustness": "each plan re-run with the estimate shifted +-3 mm in y and +-0.5 deg in yaw; worst of 5 reported",
+  "part_rack": "part CAD samples vs source-rack boxes; upper shelf (-2.5 mm, part already 0.4 mm into it at rest, plus the 4 mm planner lift) and +y cheek (0.4 mm at rest) are resting contacts present in every plan and excluded from part_rack_new_min",
+  "margin_mm": 10
+ },
+ "sign_bug": "motion.PartNear (single nearest normal) reported -15 to -38 mm on paths whose parity-signed minimum is -1.6 to +21 mm; the first sweep (not reported) used it",
+ "option1_withdraw_at_050": [
+  {
+   "torso_rad": "planner default",
+   "lateral_m": 0.0,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": -1.3,
+   "robot_part_worst_of_5_mm": -1.3,
+   "where": "right_shoulder_pitch_link in turn trim downward",
+   "divider_min_mm": null,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0691,
+   "phase_min_mm": {
+    "orient torso": 8.7,
+    "align": 7.5,
+    "guarded approach": 4.9,
+    "close": 6.8,
+    "check grip": 6.8,
+    "lift": 5.7,
+    "withdraw": -1.2,
+    "turn trim downward": -1.3,
+    "hold for visual check": 36.4
+   }
+  },
+  {
+   "torso_rad": [
+    -0.2,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.0,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": -0.8,
+   "robot_part_worst_of_5_mm": -1.6,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "orient torso": 39.8,
+    "align": 35.8,
+    "guarded approach": 20.2,
+    "close": 18.6,
+    "check grip": 18.6,
+    "lift": 18.7,
+    "withdraw": -0.8,
+    "turn trim downward": 4.4
+   }
+  },
+  {
+   "torso_rad": [
+    -0.2,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 12.1,
+   "robot_part_worst_of_5_mm": 9.7,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": 17.3,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "orient torso": 39.8,
+    "align": 35.8,
+    "guarded approach": 20.2,
+    "close": 18.6,
+    "check grip": 18.6,
+    "lift": 18.7,
+    "withdraw": 12.1,
+    "turn trim downward": 21.7
+   }
+  },
+  {
+   "torso_rad": [
+    -0.2,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.03,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 12.4,
+   "robot_part_worst_of_5_mm": 12.2,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": 7.3,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "orient torso": 39.8,
+    "align": 35.8,
+    "guarded approach": 20.2,
+    "close": 18.6,
+    "check grip": 18.6,
+    "lift": 18.7,
+    "withdraw": 12.4
+   }
+  },
+  {
+   "torso_rad": [
+    -0.3,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.0,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 0.3,
+   "robot_part_worst_of_5_mm": -1.3,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 25.8,
+    "close": 23.5,
+    "check grip": 23.5,
+    "lift": 23.5,
+    "withdraw": 0.3,
+    "turn trim downward": 7.4
+   }
+  },
+  {
+   "torso_rad": [
+    -0.3,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 13.8,
+   "robot_part_worst_of_5_mm": 13.2,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": 17.3,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 25.8,
+    "close": 23.5,
+    "check grip": 23.5,
+    "lift": 23.5,
+    "withdraw": 13.8,
+    "turn trim downward": 25.0
+   }
+  },
+  {
+   "torso_rad": [
+    -0.3,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.03,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 17.1,
+   "robot_part_worst_of_5_mm": 16.3,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": 7.3,
+   "part_rack_new_min_mm": 2.3,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 25.8,
+    "close": 23.5,
+    "check grip": 23.5,
+    "lift": 23.5,
+    "withdraw": 17.1
+   }
+  },
+  {
+   "torso_rad": [
+    -0.4,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.0,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 3.1,
+   "robot_part_worst_of_5_mm": -0.7,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "part_rack_new_min_mm": 2.2,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 28.7,
+    "close": 25.0,
+    "check grip": 25.0,
+    "lift": 25.0,
+    "withdraw": 3.1,
+    "turn trim downward": 11.3
+   }
+  },
+  {
+   "torso_rad": [
+    -0.4,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 16.9,
+   "robot_part_worst_of_5_mm": 15.4,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": 17.3,
+   "part_rack_new_min_mm": 2.2,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 28.7,
+    "close": 25.0,
+    "check grip": 25.0,
+    "lift": 25.0,
+    "withdraw": 16.9
+   }
+  },
+  {
+   "torso_rad": [
+    -0.4,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.03,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 20.9,
+   "robot_part_worst_of_5_mm": 20.3,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": 7.3,
+   "part_rack_new_min_mm": 2.2,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 28.7,
+    "close": 25.0,
+    "check grip": 25.0,
+    "lift": 25.0,
+    "withdraw": 20.9
+   }
+  },
+  {
+   "torso_rad": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.0,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 6.6,
+   "robot_part_worst_of_5_mm": 3.4,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "part_rack_new_min_mm": 2.2,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 21.0,
+    "close": 15.0,
+    "check grip": 15.0,
+    "lift": 15.0,
+    "withdraw": 6.6,
+    "turn trim downward": 16.2
+   }
+  },
+  {
+   "torso_rad": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 15.0,
+   "robot_part_worst_of_5_mm": 12.0,
+   "where": "right_shoulder_yaw_link in close",
+   "divider_min_mm": 17.3,
+   "part_rack_new_min_mm": 2.2,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 21.0,
+    "close": 15.0,
+    "check grip": 15.0,
+    "lift": 15.0,
+    "withdraw": 17.7
+   }
+  },
+  {
+   "torso_rad": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.03,
+   "mouth_yaw_deg": 0.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 15.0,
+   "robot_part_worst_of_5_mm": 12.0,
+   "where": "right_shoulder_yaw_link in close",
+   "divider_min_mm": 7.3,
+   "part_rack_new_min_mm": 2.2,
+   "rear_end_after_withdraw_m": -0.0692,
+   "phase_min_mm": {
+    "guarded approach": 21.0,
+    "close": 15.0,
+    "check grip": 15.0,
+    "lift": 15.0,
+    "withdraw": 17.7
+   }
+  },
+  {
+   "torso_rad": [
+    -0.3,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 6.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 12.8,
+   "robot_part_worst_of_5_mm": 9.9,
+   "where": "right_hip_yaw_link in hold for visual check",
+   "divider_min_mm": 17.8,
+   "part_rack_new_min_mm": -1.1,
+   "rear_end_after_withdraw_m": -0.0818,
+   "phase_min_mm": {
+    "guarded approach": 25.8,
+    "close": 23.5,
+    "check grip": 23.5,
+    "lift": 23.5,
+    "withdraw": 14.8,
+    "turn trim downward": 19.9,
+    "hold for visual check": 12.8
+   }
+  },
+  {
+   "torso_rad": [
+    -0.4,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 6.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 12.8,
+   "robot_part_worst_of_5_mm": 10.0,
+   "where": "right_hip_yaw_link in hold for visual check",
+   "divider_min_mm": 17.8,
+   "part_rack_new_min_mm": -1.2,
+   "rear_end_after_withdraw_m": -0.0818,
+   "phase_min_mm": {
+    "guarded approach": 28.7,
+    "close": 25.0,
+    "check grip": 25.0,
+    "lift": 25.0,
+    "withdraw": 19.2,
+    "turn trim downward": 20.0,
+    "hold for visual check": 12.8
+   }
+  },
+  {
+   "torso_rad": [
+    -0.5,
+    0.0,
+    0.0
+   ],
+   "lateral_m": 0.02,
+   "mouth_yaw_deg": 6.0,
+   "planned": true,
+   "candidate": "part2-123-114009-c42",
+   "robot_part_min_mm": 12.6,
+   "robot_part_worst_of_5_mm": 9.7,
+   "where": "right_hip_yaw_link in hold for visual check",
+   "divider_min_mm": 17.8,
+   "part_rack_new_min_mm": -1.2,
+   "rear_end_after_withdraw_m": -0.0818,
+   "phase_min_mm": {
+    "guarded approach": 21.0,
+    "close": 15.0,
+    "check grip": 15.0,
+    "lift": 15.0,
+    "withdraw": 17.7,
+    "turn trim downward": 19.8,
+    "hold for visual check": 12.6
+   }
+  }
+ ],
+ "option1_broad_grid": {
+  "plans": 96,
+  "planned": 55,
+  "refused": {
+   "wrist IK": 38,
+   "left_hip_roll_link, left_hand_thumb_": 3
+  },
+  "best": [
+   {
+    "torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "exit_torso_rad": [
+     -0.6000000000000001,
+     0.0,
+     0.0
+    ],
+    "lateral_m": 0.04,
+    "yaw_deg": 0.0,
+    "pivot": "hand",
+    "robot_part_min_mm": 22.6,
+    "where": "right_shoulder_roll_link in withdraw"
+   },
+   {
+    "torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "exit_torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "lateral_m": 0.04,
+    "yaw_deg": 0.0,
+    "pivot": "hand",
+    "robot_part_min_mm": 22.0,
+    "where": "right_shoulder_roll_link in withdraw"
+   },
+   {
+    "torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "exit_torso_rad": [
+     -0.6000000000000001,
+     0.0,
+     0.0
+    ],
+    "lateral_m": 0.03,
+    "yaw_deg": 6.0,
+    "pivot": "mouth",
+    "robot_part_min_mm": 21.3,
+    "where": "right_shoulder_roll_link in withdraw"
+   },
+   {
+    "torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "exit_torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "lateral_m": 0.03,
+    "yaw_deg": 6.0,
+    "pivot": "mouth",
+    "robot_part_min_mm": 20.6,
+    "where": "right_shoulder_roll_link in withdraw"
+   },
+   {
+    "torso_rad": [
+     -0.4,
+     0.15,
+     0.0
+    ],
+    "exit_torso_rad": [
+     -0.6000000000000001,
+     0.15,
+     0.0
+    ],
+    "lateral_m": 0.04,
+    "yaw_deg": 0.0,
+    "pivot": "hand",
+    "robot_part_min_mm": 14.9,
+    "where": "right_shoulder_pitch_link in withdraw"
+   },
+   {
+    "torso_rad": [
+     -0.2,
+     0.0,
+     0.0
+    ],
+    "exit_torso_rad": [
+     -0.4,
+     0.0,
+     0.0
+    ],
+    "lateral_m": 0.04,
+    "yaw_deg": 0.0,
+    "pivot": "hand",
+    "robot_part_min_mm": 14.3,
+    "where": "right_shoulder_roll_link in withdraw"
+   }
+  ]
+ },
+ "option2_3_feasible_plans": [
+  {
+   "d1_m": 0.36,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.139,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.8,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": 18.4,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.36,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.139,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.8,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": 18.4,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.36,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.139,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.8,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": 18.4,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.36,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.139,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.8,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": 18.4,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.9,
+   "where": "right_wrist_pitch_link in align",
+   "divider_min_mm": 18.5,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.1,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.9,
+   "where": "right_wrist_pitch_link in align",
+   "divider_min_mm": 18.5,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.1,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.9,
+   "where": "right_wrist_pitch_link in align",
+   "divider_min_mm": 18.5,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.1,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.9,
+   "where": "right_wrist_pitch_link in align",
+   "divider_min_mm": 18.5,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.4,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.179,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.1,
+   "where": "right_wrist_pitch_link in orient torso",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 7.5,
+   "where": "right_shoulder_pitch_link in guarded approach",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.8,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.225,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.2,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 7.5,
+   "where": "right_shoulder_pitch_link in guarded approach",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.8,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.225,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.2,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 7.5,
+   "where": "right_shoulder_pitch_link in guarded approach",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.8,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.225,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.2,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 7.5,
+   "where": "right_shoulder_pitch_link in guarded approach",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.225,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.8,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": -3.0,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.45,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.225,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": 4.2,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": 19.2,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.3,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.5,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.7,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.0,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.3,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.5,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.7,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.0,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.3,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.5,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.7,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.0,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.3,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.274,
+   "stance": "dock",
+   "dx_m": -0.1,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": -1.5,
+   "where": "right_shoulder_roll_link in orient torso",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "planner",
+   "turn_skipped": true,
+   "robot_part_min_mm": -0.7,
+   "where": "right_shoulder_pitch_link in withdraw",
+   "divider_min_mm": null,
+   "rear_end_after_withdraw_m": -0.0199
+  },
+  {
+   "d1_m": 0.5,
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "hand_x_m": -0.274,
+   "stance": "reached",
+   "dx_m": 0.0,
+   "variant": "body-clearing",
+   "turn_skipped": true,
+   "robot_part_min_mm": 19.0,
+   "where": "right_shoulder_roll_link in withdraw",
+   "divider_min_mm": -2.9,
+   "rear_end_after_withdraw_m": -0.02
+  }
+ ],
+ "option2_3_plans": {
+  "d1 0.36 near-CoM": 32,
+  "d1 0.36 library": 112,
+  "d1 0.4 near-CoM": 32,
+  "d1 0.4 library": 112,
+  "d1 0.45 near-CoM": 32,
+  "d1 0.45 library": 112,
+  "d1 0.5 near-CoM": 32,
+  "d1 0.5 library": 112
+ },
+ "option2_3_refusals": {
+  "d1 0.36 near-CoM: wrist IK": 28,
+  "d1 0.36 library: wrist IK": 112,
+  "d1 0.4 near-CoM: wrist IK": 24,
+  "d1 0.4 library: wrist IK": 112,
+  "d1 0.45 near-CoM: wrist IK": 20,
+  "d1 0.45 library: wrist IK": 107,
+  "d1 0.45 library: discontinuous approach": 5,
+  "d1 0.5 near-CoM: wrist IK": 16,
+  "d1 0.5 library: wrist IK": 112
+ },
+ "grasp_geometry": [
+  {
+   "source": "library",
+   "grasp": "part2-123-105329-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.482,
+   "lever_from_com_m": 0.535,
+   "predicted_moment_Nm": 1.207
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-105329-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.622,
+   "lever_from_com_m": 0.535,
+   "predicted_moment_Nm": 1.207
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-36481-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.477,
+   "lever_from_com_m": 0.531,
+   "predicted_moment_Nm": 1.197
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-36481-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.619,
+   "lever_from_com_m": 0.531,
+   "predicted_moment_Nm": 1.197
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-37306-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.48,
+   "lever_from_com_m": 0.537,
+   "predicted_moment_Nm": 1.211
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-37306-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.626,
+   "lever_from_com_m": 0.537,
+   "predicted_moment_Nm": 1.211
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-48126-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.487,
+   "lever_from_com_m": 0.541,
+   "predicted_moment_Nm": 1.222
+  },
+  {
+   "source": "library",
+   "grasp": "part2-123-48126-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.63,
+   "lever_from_com_m": 0.541,
+   "predicted_moment_Nm": 1.222
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-2033-c42",
+   "d1_m": 0.36,
+   "hand_x_m": -0.465,
+   "lever_from_com_m": 0.518,
+   "predicted_moment_Nm": 1.168
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-2033-c42",
+   "d1_m": 0.5,
+   "hand_x_m": -0.605,
+   "lever_from_com_m": 0.518,
+   "predicted_moment_Nm": 1.168
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-3252-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.468,
+   "lever_from_com_m": 0.521,
+   "predicted_moment_Nm": 1.176
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-3252-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.607,
+   "lever_from_com_m": 0.521,
+   "predicted_moment_Nm": 1.176
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-4782-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.481,
+   "lever_from_com_m": 0.533,
+   "predicted_moment_Nm": 1.203
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-4782-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.621,
+   "lever_from_com_m": 0.533,
+   "predicted_moment_Nm": 1.203
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-5107-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.481,
+   "lever_from_com_m": 0.534,
+   "predicted_moment_Nm": 1.206
+  },
+  {
+   "source": "library",
+   "grasp": "part2-37-5107-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.622,
+   "lever_from_com_m": 0.534,
+   "predicted_moment_Nm": 1.206
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-36912-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.479,
+   "lever_from_com_m": 0.532,
+   "predicted_moment_Nm": 1.2
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-36912-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.621,
+   "lever_from_com_m": 0.532,
+   "predicted_moment_Nm": 1.2
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-7103-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.469,
+   "lever_from_com_m": 0.522,
+   "predicted_moment_Nm": 1.178
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-7103-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.611,
+   "lever_from_com_m": 0.522,
+   "predicted_moment_Nm": 1.178
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-76005-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.471,
+   "lever_from_com_m": 0.524,
+   "predicted_moment_Nm": 1.182
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-76005-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.613,
+   "lever_from_com_m": 0.524,
+   "predicted_moment_Nm": 1.182
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-82102-c42",
+   "d1_m": 0.36,
+   "hand_x_m": -0.483,
+   "lever_from_com_m": 0.536,
+   "predicted_moment_Nm": 1.21
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-82102-c42",
+   "d1_m": 0.5,
+   "hand_x_m": -0.626,
+   "lever_from_com_m": 0.536,
+   "predicted_moment_Nm": 1.21
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-85546-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.474,
+   "lever_from_com_m": 0.527,
+   "predicted_moment_Nm": 1.188
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-85546-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.616,
+   "lever_from_com_m": 0.527,
+   "predicted_moment_Nm": 1.188
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-99741-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.454,
+   "lever_from_com_m": 0.508,
+   "predicted_moment_Nm": 1.145
+  },
+  {
+   "source": "library",
+   "grasp": "part2-83-99741-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.596,
+   "lever_from_com_m": 0.508,
+   "predicted_moment_Nm": 1.145
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "d1_m": 0.36,
+   "hand_x_m": -0.139,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009",
+   "d1_m": 0.5,
+   "hand_x_m": -0.274,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "d1_m": 0.36,
+   "hand_x_m": -0.139,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c120",
+   "d1_m": 0.5,
+   "hand_x_m": -0.274,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "d1_m": 0.36,
+   "hand_x_m": -0.139,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c42",
+   "d1_m": 0.5,
+   "hand_x_m": -0.274,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "d1_m": 0.36,
+   "hand_x_m": -0.139,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  },
+  {
+   "source": "near-CoM",
+   "grasp": "part2-123-114009-c80",
+   "d1_m": 0.5,
+   "hand_x_m": -0.274,
+   "lever_from_com_m": 0.23,
+   "predicted_moment_Nm": 0.52
+  }
+ ],
+ "note_moment": "library max_payload_moment_Nm is the predicted moment (part weight x CoM-grasp distance), not a capability; capability reference is the off-support bench (NOTES section 7): part2 end grasps 0/56 pass (Wilson 0-6.4%), candidate 13 retains with 7-9 deg rotation",
+ "smoke_seed420_body_clear": {
+  "label": "development; gate pending; n=1 dev seed, not a rate",
+  "stroke_and_release_stages": "identical to the previous smoke up to the 0.50 m image (estimates 2.6 / 2.4 mm)",
+  "plan": {
+   "default": "refused: part clearance 8.7 mm, right shoulder pitch link, orient torso (all 4 near-CoM variants)",
+   "chosen": "body-clear waist yaw -0.40 rad, sideways -0.027 m (slot room 0.032 m less 5 mm), candidate 114009-c42, robot-part clearance 20.6 mm"
+  },
+  "align_hand_contact": "during align the right hand (excluded from the clearance check) swept up past the part and displaced it by up to 33 mm in y and 18 mm in z; it settled back to within 1 mm before the close",
+  "close_and_lift": "opposed closure; part lifted off both shelves (not on the rack from the withdraw on)",
+  "withdraw": "part followed the wrist (wrist-part offset constant within 2 mm) and moved -y 22 mm as planned; rear 0.300 -> 0.209 m in 0.9 s",
+  "stop": "policy grip monitor: opposed finger load lost (encoder-residual effort below 0.045 for 65 ms) at t 44.48 s while the part was still held",
+  "result": {
+   "passed_transfer": false,
+   "final_rear_m": 0.208,
+   "fixture_hits": 0,
+   "left_contact_steps": 0,
+   "right_only_clean": true,
+   "held_without_rack_ms": 3116,
+   "neighbor_drift_mm": 0.109,
+   "solver_warnings": 0,
+   "sim_seconds": 44.48
+  },
+  "aborted_run": "an earlier launch of the same smoke was stopped by me within seconds because free memory was 18 GB (rule: 20 GB); its partial folder is left in the dev store, not counted"
+ }
+}
