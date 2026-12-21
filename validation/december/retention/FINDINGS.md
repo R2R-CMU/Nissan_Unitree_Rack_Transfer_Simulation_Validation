@@ -3388,3 +3388,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - 7-case bench validation (drifted-base).
 - Docking pulse-law replays, Part2 engine-fork fidelity and the Part3 stance search are still running.
 - Placed parts: still 0.
+
+## 2026-12-21 06:20 — Correction to 06:05: the supported-release flag was inert in the real configuration (development; gate pending)
+
+- In the real placement settings retract_reverse is True, and the set-down branch only ran when it was False. With TRIM_PLACE_SUPPORTED_RELEASE=1 the staged plan was unchanged. The 06:05 opening numbers came from a probe that forced retract_reverse=False; they are planner-geometry results, not results of the flagged configuration.
+- **Updated opening search:** thumb passes at 106% of its planned open (3.1 mm from the part, 30 mm from the rack), middle at 54%, index at 57% (2.3 mm from the rack).
+- **Retract after the partial open fails:**
+  - a straight retract penetrates the released part;
+  - no lift of 0–60 mm along +z or the clearance-gradient direction keeps both the part and the rack clear;
+  - the set-down posture is already 1.85 mm from a rack geom, below the 2 mm rule.
+- **Decisions:**
+  - With the flag on, the planner owns the retract, with a unit test that the flagged plan really contains the new stages.
+  - The 2 mm and 3 mm clearance rules stay; no relaxation.
+  - **Next:** a retract-direction search over the hemisphere away from the shelf. If no direction passes, add a release-feasibility filter to grasp ranking.
+- Placed parts: still 0.
