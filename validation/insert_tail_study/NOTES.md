@@ -1452,9 +1452,9 @@ No sims. Files: part_loss_classes_9301_9340.json, carry_plant_9301_9340.json, do
    - straight walk: 2 in 50 s (4.0 per 100 s; small n).
    - lateral: 3 in 358 s (0.8 per 100 s). Lateral+walk: 1 in 130 s.
    - turn-in-place: 3 in 318 s (0.9 per 100 s).
-   - carry walk (before the destination approach, no tick log): 3 losses (base3-9336, base3-9337, f61-9306). All three runs had the fallback turn profile.
+   - carry walk (before the destination approach, no tick log): 5 losses (base3-9336, base3-9337, seq2-9336, seq2-9337 at 19.3 s carry clock, and f61-9306 at 18.6 s). All five runs had the fallback turn profile.
    - Fallback turn profile: 14 runs, 10 losses. Non-fallback: 57 runs, 9 losses.
-   - Losses by phase (19): carry walk 3; approach 15; placement 0 (base3-9332 is counted in the approach: part lost at 54.7 s sim during stand/settle, the stop text says placement).
+   - Losses by phase (19): carry walk 5; approach 14 (12 with a manoeuvre label, 2 seq runs without a tick log); placement 0. base3-9332 is counted in the approach: part lost at 54.7 s sim during stand/settle; the stop text says placement.
    - Not produced: the in-hand displacement history. evaluation.npz has no time index, so it is not aligned to the loss tick here.
 2. Carry-context plant (real loaded tick logs, baseline and seq2).
    - Straight walk: 9 blocks in 8 runs (1.6 m total). Too sparse for a stable drift rate. Indicative only: median -0.8 deg/m, IQR -18 to +4 deg/m; the -18 deg/m block is seq2-9333. Carry-context yaw excursions reach 14-28 deg/m in several runs, far above the loco study's standing and walking figures.
