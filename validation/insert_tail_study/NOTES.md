@@ -1489,3 +1489,30 @@ No sims. Files: part_loss_classes_9301_9340.json, carry_plant_9301_9340.json, do
    - Within a seed the grasp drift is identical across arms (9331: 3.06 mm for base3, seq, seq2), so the loss on mixed seeds (9323, 9331, 9333, 9340) is set by the arm's downstream carry, not by the grasp.
    - The existing retention_screen (drift <= 5 mm, angle <= 3 deg) flags 12 lost runs as passing and 7 lost as failing. It is not a sufficient predictor.
    - Conclusion: no policy-observable carry-start predictor is established yet. The strongest one (grip drift) is engine truth. The next step is to log a sensor-side grip proxy (finger contacts and encoder closure during the hold) and test it against grip_drift on the same seeds before proposing any re-grip or re-seat check.
+
+## Replay, placement entry and in-hand tie-break (development; gate pending)
+
+Frozen code: git archive of dev/integ-place d5812d22 (own repo, commit 506675e), outside the branch. Runs use the dock_lane.sh recipe env (TRIM_CARRY_QPLAN=1, TRIM_LEFT_HOME=0, TRIM_CARRY_REF=hold, TRIM_CARRY_LOG=1, TRIM_TRUTH_PHASES=1, TRIM_INHAND_DOCK_SELECTION=4l) with the draw85840 calibration. Scratch store: /home/r2r/nissan-dev-HdMXRe6Y.
+
+Determinism: seed 9340 replayed flags-off on the frozen HEAD matches the recorded trajectory (base3-s9340-r1, revision e86ef0e9) with max qpos difference 0.0 over all 1281 samples to 51.2 s (dock-ready, part in hand). The flags-on run (TRIM_TRANSFER_PLACE=1, TRIM_PLACE_LEFT_HOLD=1) is identical to flags-off to dock-ready, then stops at the in-hand estimate ("ambiguous consistent clusters"), as in the record.
+
+Exact-recipe control, flags off, 5 fresh seeds (9401, 9403, 9404, 9405, 9406): 0 docked (dock window not reached x2, approach timeout, excess pelvis tilt, observation stance outside tolerance). The left-thumb/hip collision of the earlier control is gone with the exact env.
+
+Placement entry, seed 9312 (the only recorded seed that reached plan_insert with an accepted estimate). Each run is a separate, labelled result.
+- TRIM_PLACE_LEFT_HOLD=1 (plan-s9312-left-r1): placement setup "Unreachable: wrist IK".
+- No left move (plan-s9312-noleft-r1): "Unreachable: rack or self collision: left_hip_roll_link, left_hand_thumb_2_link".
+- Waist search only (plan-s9312-waist-r1): "waist search: no torso pair plans (8 tried, 132 screened); configured: squeeze: rack or self collision: left_hip_roll_link, left_hand_thumb_2_link".
+- LEFT_HOLD plus waist search (plan-s9312-left-waist-r2; r1 ended with "Sensor process timed out" at 19.5 s during memory pressure, kept as a failure): "waist search: no torso pair plans (8 tried, 124 screened); configured: insert: wrist IK".
+- Reach map (dev/insert-reach, reach_map_d01_part1_carry_start_20261221.json, 325-point grid: range -100..100 mm step 50, lateral -150..150 mm step 25, yaw -8..8 deg step 4). The policy dock estimate of 9312 at the plan call (range 0.4813 m, lateral 0.0955 m, gate yaw 2.8 deg, heading 6.6 deg) maps to the cell (-50, +25, +4 or +8). That cell is plannable with waist search on, at both -1.9 and +3.8 pitch. The off-search plannable set is not listed per cell in that file. So the reach map and the engine disagree; the reach map used the perfect in-hand transform and the hold left arm.
+- The waist-search code is in the frozen tree (b8409773, 4275dad9); 8cb9b345 is a data-only commit, so no cherry-pick was needed.
+
+In-hand estimate tie-break, offline (no simulation). inhand_offline.py replays estimate_in_hand over the seven dock seed priors on each record's stored wrist depth frame, joints and calibration, then applies the consistency check. It reproduces the recorded outcome exactly (9340: 7 registered, cluster 3, second 2). Frame age is clamped to 0 (the stored frame stamp is 1 ms after the truth snapshot). Truth is the phase_truth dock_ready wrist-to-part transform (evaluation only). Eighteen records with stored frames were replayed.
+- Every registration in every ambiguous record lies within 2 to 6 mm and 0.2 to 3.3 deg of truth, and seed 1 of seq2-s9339 is 18.8 mm. The truth is among the clusters, and the rivals are not flips: their rotation differs by about 1 to 3 deg. The ambiguity is sub-tolerance jitter between near-truth clusters.
+- Rules (wrong pick = accepted pose more than 5 mm or 3 deg from truth):
+  - Current code (reject if a second clique of 2 or more exists): 1 accepted, 0 wrong, 14 rejected.
+  - Merge (accept the union of the two cliques if their means agree within 3 mm / 1.5 deg): 7 accepted, 0 wrong, 8 rejected.
+  - Merge tolerance 5 mm / 3 deg: 12 accepted, 0 wrong. 8 mm / 4 deg: 14 accepted, 0 wrong. 10 mm / 5 deg: 15 accepted, 1 wrong (base3-s9340, 8.2 mm).
+  - Prior-nearest cluster: 15 accepted, 2 wrong (base3-s9340, vis-s9369).
+- These tolerances were chosen by looking at the same 18 records, so the zero-wrong result is in-sample. No code has been changed. A held-out set is needed before any merge rule is adopted.
+
+Checkpoint/resume: scoped and dropped in favour of replay (the determinism result above makes replay the cheaper fork). The engine's simulate() runs the policy in a spawned child process (run_policy over a Pipe), so a full checkpoint would need both processes' state, with ONNX sessions and EGL handles rebuilt on resume.
