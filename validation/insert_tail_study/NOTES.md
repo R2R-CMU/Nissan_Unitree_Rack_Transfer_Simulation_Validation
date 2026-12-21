@@ -3630,3 +3630,5 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 
 **Next (not run).** The residual is set by the approach walk (heading wander with a one-sided lateral drift). A fix has to act during the walk or at a stop-and-measure standoff after the walk, not at the start. The standing burst table also needs a fresh measurement at the offsets used (it was measured at 0.2 to 0.5 m steps from seeds 9301 and 9319).
 
+
+**Erratum to 39at results 2, stop classes (written 2026-12-21T21:48Z real clock; editorial).** The stop counts in the paragraph above are corrected: F: "Dock window not reached after retries" 5 (f2-s9602, f2-s9702, f2-s9751, f2-s9752, f2-s9754), "Lost rack while settling" 2 (f2-s9701, f2-s9753), "place not placed" 1 (f2-s9601). B: "Dock window not reached after retries" 6 (dl-s9601, b-s9602, b2-s9751 to b2-s9754), "Approach timeout" 1 (b-s9701), "excess pelvis tilt" 1 (b-s9702). The conclusion is unchanged: the F arm has "Lost rack while settling" in two seeds where B has none, so the no-new-stop-class test is not met.
