@@ -2701,7 +2701,7 @@ Labels: development; diagnostic; gate pending; no pass claimed.
 
 Labels: development; gate pending; no pass claimed.
 
-## 39ad. Dock 0/40 diagnosis: TRIM_DEST_LAT_HOLD_WINDOW batch, dev seeds 9301-9320 (logs only, no new sims; development; gate pending; not held-out)
+## 39ag. Dock 0/40 diagnosis: TRIM_DEST_LAT_HOLD_WINDOW batch, dev seeds 9301-9320 (logs only, no new sims; development; gate pending; not held-out)
 
 **Batch of record.** The 40-run batch with run ids lh-off-s<seed> and lh-on-s<seed> (seeds 9301-9320). Its driver reached ALLDONE at 11:06, and its runs carry full destination logs (dest log, retry log, tick truth). Two other folders with the same run ids failed: one for a missing library file, one for a folder pre-created by hand. Neither is used. All 40 runs pick part1-83-66784-c80 (state.json). Every number below comes from the dest log, the retry log, and tick truth. Truth is used for evaluation only; no policy path reads it.
 
@@ -2747,7 +2747,7 @@ Labels: development; gate pending; no pass claimed.
 
 Labels: development; gate pending; not held-out. No pass claimed.
 
-## 39ae. Proposed fix (for coordinator approval; NO code written; development; gate pending; not held-out)
+## 39ah. Proposed fix (for coordinator approval; NO code written; development; gate pending; not held-out)
 
 **Rejected: aim-shift feed-forward.** Shifting the approach's lateral target by +0.11 m would not move the robot. The walk drift is not commanded (section 2), so the physical offset stays at -0.11 m. The window would then compare the visual estimate with the shifted target and pass a base that is physically offset. Placement plans from INSERT_Y, so it would plan on a false dock, the failure seen in the 9201 run. Not proposed.
 
@@ -2773,9 +2773,9 @@ Labels: development; gate pending; not held-out. No pass claimed.
 
 Labels: development; gate pending; not held-out. Proposal only; no code, no run.
 
-## 39af. Declared gyro model: draft (NOTES only; development; gate pending; not held-out; class values, not verified against the vendor datasheet)
+## 39ai. Declared gyro model: draft (NOTES only; development; gate pending; not held-out; class values, not verified against the vendor datasheet)
 
-**Why.** The simulated gyro is ideal: white noise 5e-4 rad/s, no bias, no drift, and no declared model. The policy yaw is the gyro integrated into the skill quaternion, plus the rack-fit bias (39ad, policy path check). Any gyro error goes straight into the yaw gate (+/-3 deg) and the retry yaw servo, so the model must be declared before any dock claim on yaw.
+**Why.** The simulated gyro is ideal: white noise 5e-4 rad/s, no bias, no drift, and no declared model. The policy yaw is the gyro integrated into the skill quaternion, plus the rack-fit bias (39ag, policy path check). Any gyro error goes straight into the yaw gate (+/-3 deg) and the retry yaw servo, so the model must be declared before any dock claim on yaw.
 
 **Model.** Sensor class: a MEMS six-axis IMU in the pelvis, as on the G1. The exact part and its specification sheet must be confirmed before any use.
 - Turn-on bias per run, per axis: N(0, 0.05 deg/s), 1 sigma. A residual after factory calibration, class value. The yaw axis is z.
@@ -2788,7 +2788,7 @@ Labels: development; gate pending; not held-out. Proposal only; no code, no run.
 **Plan (not run).**
 1. Add the model to the worker packet: gyro_delivered = gyro_true + b0 + b(t) + n(t). b0 and b(t) come from a seed-specific RNG and are logged in the run folder. The policy receives only the delivered gyro. Flag TRIM_GYRO_MODEL, default 0.
 2. Unit test: with the flag off, the packet is unchanged. With the flag on, it differs by the declared terms, and the policy path does not read the sim truth quaternion (the existing leak test extended to the packet).
-3. Rerun the dock gates on seeds 9601-9620 (the 39ae pre-registration) with the model on and off, paired. Report yaw error at dock-ready against truth (evaluation only).
+3. Rerun the dock gates on seeds 9601-9620 (the 39ah pre-registration) with the model on and off, paired. Report yaw error at dock-ready against truth (evaluation only).
 4. Parameters are provisional. Replace them with the vendor specification values, or with a measured static record, before any claim. Until then, label every run "class values; not verified".
 
 Labels: development; gate pending; not held-out. Draft only; no code, no run.
