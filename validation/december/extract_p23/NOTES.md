@@ -463,7 +463,7 @@ S01 row-1 base handling was not started.
 |---|---|---|
 | 421 | regrasp done, part out (rear −0.380 m, 6.5 s rack-free hold) | in stroke 1, index_0 touched the shelf board above the slot (the slot's ceiling) during the withdraw, so it counts as a fixture hit; exit check unconfirmed; closure 5.3° |
 | 422 | regrasp refused | default plan robot–part clearance 9.9 mm (limit 10 mm); both body-clear variants failed wrist IK. In stroke 1 the wrist yaw link touched the shelf board above the slot during lift and withdraw. |
-| 423 | stroke 2 refused | the one candidate the planner accepted failed the new hand check: 3.9 mm at the pre-grasp pose itself, 4.8 mm at the start of align. With an entry the pre-grasp end is exempt, but the align start (the posture the arm is already in) stays at 4.8 mm, so no candidate or entry from this stance can pass. Robot clearance was 49 mm, so before 8292af4f this plan would have run. |
+| 423 | stroke 2 refused | the one candidate the planner accepted failed the new hand check: 3.9 mm at the pre-grasp pose itself, 4.8 mm at the start of align. With an entry the pre-grasp end is exempt, but the align start stays at 4.8 mm. Correction (§17): that is the posture after the planned 'orient torso' move, not the current posture. Robot clearance was 49 mm, so before 8292af4f this plan would have run. |
 | 424 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.10 m of the 0.20 m step back with 12.8° yaw. Three moves did not close the range. Re-centring then asked for 0.064 m of pelvis shift over planted feet. Shifts of about 0.048 m passed in 421–423. This cause is inferred from those numbers, not traced. |
 | 425 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.09 m of the step back with 8.3° yaw (first move timed out settling). Re-centring asked for 0.09 m. |
 
@@ -485,3 +485,37 @@ No run had left-arm contact or solver warnings. Read together:
   - The §11 stance probe moved the dock reference itself, so it never hit the reset. Its S01 numbers already assume this behaviour.
 - **Still refused at row 1:** the engine keeps refusing shelf_regrasp on row 1. S01 needs its own sequence: a 0.16 m first stroke, a third stroke with no base move, and a 0.30 m withdraw. The state machine has two strokes and S07's constants.
 - **Unverified without dynamics:** the stance waist pitch, the range-fit gates and the observation torso were all set at S07.
+
+## 17. Stroke-1 ceiling contact, stance re-centring, hand-check logic (dev flag `shelf_regrasp`; development; gate pending)
+
+**Stroke-1 contact with the slot's ceiling board (421, 422): it comes mainly from the planned path.**
+- Method: the stroke-1 plan was re-run offline from each run's recorded estimate (policy input) and compared with an evaluation-only truth replay.
+- Planned clearance from the right hand to the board above the slot over lift and withdraw, against the truth minimum:
+
+| Run | Candidate | Planned (mm) | Truth |
+|---|---|---|---|
+| 421 | 37-5107-c80 | 3.4 | contact (fixture hit) |
+| 422 | 83-76005-c80 | 0.2 | contact (fixture hit) |
+| 424 | 83-99741-c80 | 1.0 | 0.0 mm, not counted |
+| 425 | 83-99741-c80 | 0.5 | 0.0 mm, not counted |
+| 423 | 37-4782-c80 | 4.8 | ≥ 2.2 mm |
+| 420c | 37-4782-c80 | 5.0 | no contact |
+
+- **Cause:** the planner's collision test accepts any non-negative distance. The 4 mm lift raises the hand toward the board, and tracking adds up to about 3.4 mm (421).
+- **Fix (`hand_rack_clear_m`, Pick setting, default None; set only on the shelf_regrasp strokes):**
+  - Over lift and withdraw, no rack box may come closer to the right hand or wrist than min(5 mm, its distance at the start of the lift). The fingers start at the shelf the part rests on and lift away from it.
+  - On failure the same candidate is re-planned with a 2 mm and then a 1 mm lift before it is refused.
+  - Replayed offline on the six recorded stroke-1 estimates: five plan with at least 5.0 mm. 422 has no candidate that passes, so it would refuse at stroke 1 instead of touching the board.
+  - A lower lift leaves the part on the lower shelf for more of the pull. That is the intent of a shelf-supported pull, but it has no part–rack check on the strokes.
+- **Default planner:** unchanged, bit-identical on 4 plans.
+
+**Stance re-centring capped at 0.05 m (`RECENTRE_MAX_M`).**
+- The pelvis moves toward the nominal offset over the feet by at most 0.05 m. Shifts of about 0.048 m passed (421–423); 0.064 and 0.092 m tipped the pelvis (424, 425).
+- The step-back shortfall is now measured at the capped stance. A short stance steps again (closed loop, up to `MAX_STEPS`), and the regrasp is planned from the measured stance.
+- **Known SONIC limitation:** the backward step realised 0.09–0.17 m of the 0.20 m request, with 3–13° yaw.
+
+**Hand check before the grasp.**
+- **Start posture:** waypoints within 1e-3 rad (all joints) of the measured start posture are skipped. This is logic, not tuning: the arm is already there.
+- **Final approach:** the final approach onto the pre-grasp (the last 3 waypoints of align when there is no entry, as for the entry) now has the pre-grasp limit, at most 2 mm inside, instead of the 5 mm limit.
+- **The stop text** now names the checks that refused: robot-part, hand-part, part-rack or hand-rack.
+- **423 is not unblocked.** Its 4.8 mm point is the first align waypoint, after the planned 'orient torso' move. That move takes the waist pitch from the stance −0.20 rad to the dock's 0 and brings the stowed hand toward the pulled part. §16 called this the current posture; that was wrong. It is a real planned motion and stays refused.

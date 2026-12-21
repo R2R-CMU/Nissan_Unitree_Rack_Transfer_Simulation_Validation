@@ -86,6 +86,8 @@ class Controller:
         settings=settings or settings_for({})
         self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
         self.insert_pull=settings.get('insert_pull')
+        # Dev flag shelf_regrasp only (default absent): hand-to-rack clearance over the loaded plan phases.
+        self.hand_rack_clear=settings.get('hand_rack_clear')
         # Amendment 4l selection ('4l' or None). None is the default estimator; the policy never reads truth.
         self.selection=selection
         self.cam=cam  # in-hand camera (Amendment 4); the head is the default
@@ -163,7 +165,8 @@ class Controller:
                                  else 'No collision-free grasp in this library')
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull)
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
+                     **({'hand_rack_clear_m':self.hand_rack_clear} if self.hand_rack_clear is not None else {}))
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
         if self.index_clear>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])

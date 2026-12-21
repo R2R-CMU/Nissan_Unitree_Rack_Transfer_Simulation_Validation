@@ -53,11 +53,14 @@ GRIP_MONITOR = 'thumb_slack'    # regrasp hold monitor (NOTES section 15): finge
 HAND_CLEAR_M = 0.005            # right hand / wrist to the estimated part before the guarded approach
 PRE_GRASP = ('settle', 'orient torso', 'align', 'entry')   # plan phases checked by hand_margin
 PREGRASP_GRAZE_M = 0.002        # the pre-grasp hand (start of the guarded approach) may be at most this far inside
-ENTRY_FINAL = 3                 # last entry waypoints (the final approach onto the pre-grasp) not checked
+START_TOL_RAD = 1e-3            # hand_margin skips waypoints within this of the measured start posture (all joints)
+ENTRY_FINAL = 3                 # last entry (or align, without entry) waypoints: the final approach, not checked
 ENTRY_M = 0.07                  # straight pre-grasp entry length tried when the default transit touches the part
 ENTRY_DIRS = tuple((0., np.cos(a), np.sin(a)) for a in np.radians(np.arange(0, 360, 45)))   # world y-z plane
 RACK_CLEAR_M = 0.003            # body-clearing plans: attached part to every rack box not already touched at rest
 RACK_REST_M = 0.003             # boxes this close to the part at the estimate are resting contacts (shelves, wall)
+HAND_RACK_CLEAR_M = 0.005       # strokes: right hand / wrist to rack boards over lift and withdraw (planner model)
+RECENTRE_MAX_M = 0.05        # stance re-centring cap (m); 0.048 m passed and 0.064-0.092 m tipped the pelvis (NOTES 16)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
 
@@ -125,18 +128,31 @@ class PartClearance:
             self.part = PartSDF(self.visual)
         Ti = np.linalg.inv(np.asarray(T_world_part, float))
         best, where = np.inf, None
+        # Waypoints at the measured start posture are skipped: the arm is already there, so no plan can change them.
+        here = np.asarray(pick.initial_qpos, float)[7:][pick.arm.order]
+        # The final approach onto the pre-grasp (last ENTRY_FINAL waypoints of entry, or of align when there is no
+        # entry) has the pre-grasp limit instead (PREGRASP_GRAZE_M inside at most, as pregrasp_depth): only a
+        # deeper waypoint there is reported.
+        final = 'entry' if any(seg[0] == 'entry' for seg in pick.path) else 'align'
         for name, _, angles, _ in pick.path:
             if name not in PRE_GRASP:
                 continue
-            seq = angles[:-ENTRY_FINAL] if name == 'entry' else (angles[::2] if len(angles) > 2 else angles)
-            for a in seq:
+            body = angles[:-ENTRY_FINAL] if name == final else angles
+            tail = angles[len(body):]
+            if name != 'entry':
+                body = body[::2] if len(body) > 2 else body
+            for a, graze in [(a, False) for a in body] + [(a, True) for a in tail]:
+                if np.max(np.abs(np.asarray(a) - here)) < START_TOL_RAD:
+                    continue
                 q = np.empty(50)
                 q[:7] = pick.initial_qpos[:7]
                 q[7:][pick.arm.order] = a
                 for g, pts in self._points(q, self.hand_geoms):
-                    dist = self.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=HAND_CLEAR_M)
+                    dist = self.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=0. if graze else HAND_CLEAR_M)
+                    if graze and dist >= -PREGRASP_GRAZE_M:
+                        continue
                     if dist < best:
-                        best, where = dist, f'{self.names[g]} in {name}'
+                        best, where = dist, f'{self.names[g]} in {name}' + (' (final approach)' if graze else '')
         return best, where
 
     def pregrasp_depth(self, pick, T_world_part):
@@ -300,9 +316,17 @@ class PartSDF:
         return float(d.min())
 
 
+def no_grasp_reason(rejected):
+    """Stop text naming the clearance checks that refused the planner's candidates."""
+    kinds = [k for k, keys in (('robot-part', ('part clearance',)), ('hand-part', ('hand-part', 'pre-grasp hand')),
+                               ('part-rack', ('part-rack',)), ('hand-rack', ('hand-rack',)))
+             if any(r['reason'].startswith(keys) for r in rejected)]
+    return 'no feasible grasp' + (' with ' + ', '.join(kinds) + ' clearance' if kinds else '')
+
+
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, **kw):
-        settings = dict(settings or settings_for({}), insert_pull=STROKES[0])
+        settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M)
         super().__init__(root, order, lib, settings, **kw)
         self.weights = Path(loco_weights)
         if not self.weights.is_dir():
@@ -517,9 +541,9 @@ class ShelfRegrasp(Controller):
                              plane_bias_rad=round(float(r[1]), 5), odometry_y_m=round(odo_y, 4),
                              edge_y_m=None if y_vis is None else round(y_vis, 4), y_source='rack edge' if use else 'odometry',
                              target_range_m=round(self.target_range, 4), steps=self.steps)
-                # The stance is taken after re-centring the pelvis over the feet: compare that range with the target.
+                # The stance is taken after the capped re-centring (RECENTRE_MAX_M): compare that range with the target.
                 qm = self._measured_pose(obs.joints, r[0], skill.p[1], r[1])
-                centred = -float(self._feet_mid(qm)[0] + self._dock_offset()[0])
+                centred = -float(qm[0] + self._recentre(qm)[0])
                 self.log[-1]['centred_range_m'] = round(centred, 4)
                 short = self.target_range - centred
                 if short > RANGE_TOL_M and self.steps < MAX_STEPS:
@@ -595,6 +619,13 @@ class ShelfRegrasp(Controller):
         q = observe_qpos(self.root, self.slot)
         return q[:2] - self._feet_mid(q)
 
+    def _recentre(self, q):
+        """Pelvis xy move toward the dock offset over the mean ankle position, capped at RECENTRE_MAX_M (the stance
+        is then planned from where the pelvis ends; a larger shift tips the pelvis over planted feet)."""
+        shift = self._feet_mid(q) + self._dock_offset() - q[:2]
+        n = float(np.linalg.norm(shift))
+        return shift * min(1., RECENTRE_MAX_M / n) if n > 0 else shift
+
     def _measured_pose(self, joints, range_m, y, bias):
         q = self.nom.copy()
         q[:2] = [-float(range_m), float(y)]
@@ -620,12 +651,12 @@ class ShelfRegrasp(Controller):
         # SONIC ends with the feet staggered (up to about 0.1 m) and the pelvis off their centre. Re-centre the
         # pelvis over the mean ankle position with the dock offset, feet planted (leg IK, as the aligned approach),
         # then take the observation torso (lean limited, see STANCE_WAIST_PITCH).
-        centre = self._feet_mid(q) + self._dock_offset()
+        shift = self._recentre(q)
         why = 'no stance'
         for fraction in (1., .75, .5):
             for z in (.779, .772, .764):
                 goal = q.copy()
-                goal[:2] = q[:2] + fraction * (centre - q[:2])
+                goal[:2] = q[:2] + fraction * shift
                 goal[2] = min(q[2], z)
                 goal[19:] = observe_qpos(self.root, self.slot)[19:]
                 goal[19:22] = self._observe_torso()
@@ -662,7 +693,7 @@ class ShelfRegrasp(Controller):
         self._record(event='pulled estimate', T_world_part=T.round(5).tolist(), frame_s=obs.frame_s, **rec)
         if self.state == 'observe 2':
             options = rank(self.lib, T, limit=max(8, len(self.lib['candidates'])))
-            kw, nxt = dict(insert_pull_m=STROKES[1]), 'stroke 2'
+            kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M), 'stroke 2'
         else:
             options = rank(self.bank, T, limit=max(8, len(self.bank['candidates'])))
             kw, nxt = dict(pull_m=FINAL_PULL_M, grip_monitor=GRIP_MONITOR), 'regrasp'
@@ -702,7 +733,7 @@ class ShelfRegrasp(Controller):
             self._record(event='plan', ok=False,
                          rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
             err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
-            self._stop(f'{nxt}: ' + (err or 'no feasible grasp with robot-part clearance'))
+            self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
             return
         self.info['candidate'] = self.pick.candidate['id']
         entry = self.pick.arm.entry_offset

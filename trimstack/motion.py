@@ -150,6 +150,57 @@ def check_insert_pull(value):
     if not INSERT_PULL_MIN_M <= value <= INSERT_PULL_MAX_M:
         raise ValueError('insert_pull outside the development range')
     return value
+HAND_RACK_PHASES = ('lift', 'withdraw')   # loaded phases checked by hand_rack_margin (the hand rises with the part)
+HAND_RACK_LIFTS = (.002, .001)   # smaller lifts (m) tried when the planned lift fails hand_rack_margin
+HAND_RACK_NEAR_M = .25
+HAND_RACK_TOL_M = .0003   # above the IK convergence tolerance (0.18 mm): sliding along a board is not an approach    # rack boxes farther than this from the wrist are not tested
+
+
+def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
+    """Right hand and wrist geoms against the source-rack boxes over the planned waypoints of phases (planner model,
+    nominal base from base_q; no plant data). A box may not come closer than min(margin, its distance at the first
+    checked waypoint): the fingers start at the shelf the part rests on and lift away from it, while a board the
+    hand rises toward must keep margin. Returns the worst offending distance (m) and where, or (inf, None)."""
+    m, d = arm.m, arm.d
+    if getattr(arm, '_hand_rack', None) is None:
+        names = [m.body(m.geom_bodyid[g]).name for g in range(m.ngeom)]
+        hand = [g for g in range(m.ngeom) if ('right_hand' in names[g] or 'right_wrist' in names[g])
+                and (m.geom_contype[g] or m.geom_conaffinity[g])]
+        rack = [g for g in range(m.ngeom) if m.geom(g).name.startswith('source_') and m.geom_type[g] == mj.mjtGeom.mjGEOM_BOX
+                and (m.geom_contype[g] or m.geom_conaffinity[g])]
+        arm._hand_rack = (hand, rack)
+    hand, rack = arm._hand_rack
+    ft = np.zeros(6)
+    floor = None
+    best, where = np.inf, None
+    for name, _, angles, _ in segments:
+        if name not in phases:
+            continue
+        for a in angles:
+            q = np.asarray(base_q, float).copy()
+            q[7:][arm.order] = a
+            d.qpos[:] = q
+            mj.mj_kinematics(m, d)
+            w = d.xpos[arm.hand]
+            # Every box gets its floor at the first checked waypoint; later waypoints test the boxes near the wrist.
+            near = rack if floor is None else [
+                b for b in rack if np.all(np.abs(w - d.geom_xpos[b]) <= m.geom_size[b] + HAND_RACK_NEAR_M)]
+            dist = {}
+            for b in near:
+                r, g_min = np.inf, None
+                for g in hand:
+                    x = mj.mj_geomDistance(m, d, g, b, .05, ft)
+                    if x < r:
+                        r, g_min = x, g
+                dist[b] = (r, g_min)
+            if floor is None:
+                floor = {b: min(margin, r) for b, (r, _) in dist.items()}
+            for b, (r, g_min) in dist.items():
+                if r < floor[b] - HAND_RACK_TOL_M and r < best:
+                    best, where = r, f'{m.body(m.geom_bodyid[g_min]).name} / {m.geom(b).name} in {name}'
+    return best, where
+
+
 INDEX_CLEAR_M = float(os.environ.get('TRIM_INDEX_CLEAR_DEV', '0') or 0)
 CLEAR_MIN_STEP_M = .0005
 CLEAR_RADIUS_M = .008
@@ -740,7 +791,7 @@ class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
-                 grip_monitor=None, keep_base=False):
+                 grip_monitor=None, keep_base=False, hand_rack_clear_m=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -749,6 +800,8 @@ class Pick:
         self.arm = arm = _Arm(root, index_clear)
         arm.body_clear = check_body_clear(body_clear)
         arm.entry_offset = None
+        if hand_rack_clear_m is not None and not 0. < float(hand_rack_clear_m) <= .02:
+            raise ValueError('hand_rack_clear_m out of range')
         if grip_monitor not in (None, 'thumb_slack'):
             raise ValueError('unknown grip monitor')
         # Dev flag shelf_regrasp only: 'thumb_slack' also requires the thumb group to be slack before declaring the
@@ -855,6 +908,29 @@ class Pick:
                             try:
                                 arm.stance = [float(x) for x in stance]
                                 segments = arm.plan(ready, rec, part, T, cand, lift, pull_m)
+                                if hand_rack_clear_m is not None:
+                                    # Dev flag shelf_regrasp only (default None): the planner's collision test
+                                    # accepts any non-negative distance; a loaded hand lifting within a few mm of a
+                                    # rack board touched it in dynamics (NOTES 17). Smaller lifts are tried before
+                                    # the candidate is refused.
+                                    hr, at = hand_rack_margin(arm, ready, segments, hand_rack_clear_m)
+                                    tried = '%.1f mm at lift %.0f mm: %s' % (1000 * hr, 1000 * lift, at)
+                                    for low in HAND_RACK_LIFTS:
+                                        if at is None:
+                                            break
+                                        if low >= lift:
+                                            continue
+                                        try:
+                                            alt = arm.plan(ready, rec, part, T, cand, low, pull_m)
+                                        except Unreachable:
+                                            continue
+                                        h2, at2 = hand_rack_margin(arm, ready, alt, hand_rack_clear_m)
+                                        if at2 is None:
+                                            segments, at = alt, None
+                                        else:
+                                            tried += '; %.1f mm at lift %.0f mm' % (1000 * h2, 1000 * low)
+                                    if at is not None:
+                                        raise Unreachable('hand-rack clearance ' + tried)
                             except Unreachable as exc:
                                 failure = str(exc)
                             else:

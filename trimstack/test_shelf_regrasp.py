@@ -184,11 +184,82 @@ class TestHandTransit(unittest.TestCase):
         mj.mj_kinematics(hold.arm.m, hold.arm.d)
         on = np.eye(4)
         on[:3, 3] = hold.arm.d.xpos[hold.arm.hand]
-        angles = hold.path[0][2]
-        pre = SimpleNamespace(arm=hold.arm, initial_qpos=q, path=[('align', .1, angles, None)])
-        post = SimpleNamespace(arm=hold.arm, initial_qpos=q, path=[('guarded approach', .1, angles, None)])
+        angles = np.repeat(hold.path[0][2][:1], S.ENTRY_FINAL + 3, 0)
+        elsewhere = q.copy()
+        elsewhere[7:] += .05                          # a start posture away from the checked waypoints
+        pre = SimpleNamespace(arm=hold.arm, initial_qpos=elsewhere, path=[('align', .1, angles, None)])
+        post = SimpleNamespace(arm=hold.arm, initial_qpos=elsewhere, path=[('guarded approach', .1, angles, None)])
         self.assertLess(pc.hand_margin(pre, on)[0], S.HAND_CLEAR_M)
         self.assertEqual(pc.hand_margin(post, on)[0], np.inf)
+        # Waypoints at the measured start posture are not checked: the arm is already there.
+        here = SimpleNamespace(arm=hold.arm, initial_qpos=q, path=[('align', .1, angles, None)])
+        self.assertEqual(pc.hand_margin(here, on)[0], np.inf)
+        # Without an entry, the last ENTRY_FINAL align waypoints (the final approach onto the pre-grasp) are not checked.
+        last = SimpleNamespace(arm=hold.arm, initial_qpos=elsewhere,
+                               path=[('align', .1, angles[:S.ENTRY_FINAL], None)])
+        # The tail has the pre-grasp limit: it is reported exactly when the pose is deeper than PREGRASP_GRAZE_M.
+        depth = pc.pregrasp_depth(SimpleNamespace(arm=hold.arm, initial_qpos=elsewhere,
+                                                  path=[('guarded approach', .1, angles[:1], None)]), on)
+        tail = pc.hand_margin(last, on)[0]
+        self.assertEqual(tail == np.inf, depth >= -S.PREGRASP_GRAZE_M)
+        more = SimpleNamespace(arm=hold.arm, initial_qpos=elsewhere,
+                               path=[('align', .1, angles[:S.ENTRY_FINAL + 1], None)])
+        self.assertLess(pc.hand_margin(more, on)[0], S.HAND_CLEAR_M)   # the waypoint before the tail is checked
+
+
+class TestStrokeAndStance(unittest.TestCase):
+    """Hand-rack clearance on the strokes, stop text, stance re-centring cap (dev flag shelf_regrasp only)."""
+
+    def test_hand_rack_default_off_and_validation(self):
+        from .motion import Pick
+        self.assertIsNone(inspect.signature(Pick).parameters['hand_rack_clear_m'].default)
+        self.assertNotIn('hand_rack_clear', policy.settings_for({}))
+        q = observe_qpos(ROOT, 'S07')
+        for bad in (0., -.001, .05):
+            with self.assertRaises(ValueError):
+                Pick(ROOT, 'S07', None, [], start=q, hand_rack_clear_m=bad)
+
+    def test_stroke_plan_keeps_hand_rack_clearance(self):
+        from .motion import Pick, dock_qpos, hand_rack_margin
+        from .grasp_bench import Bench
+        from .grasps import rank
+        from .job import STORE
+        lib_path = STORE / 'libraries' / 'part2.json'
+        if not lib_path.is_file():
+            self.skipTest('part2 library not in TRIM_RUNS')
+        lib = json.loads(lib_path.read_text())
+        b = Bench(ROOT, 'part2', spec={'source_slot': 'S07', 'setback_m': .006})
+        T = b.T.copy()
+        T[:3, 3] += np.asarray(b.slot['pos'], float)
+        opts = rank(lib, T, limit=len(lib['candidates']))
+        p = Pick(ROOT, 'S07', T, opts, start=dock_qpos(ROOT, 'S07'), insert_pull_m=.20,
+                 hand_rack_clear_m=S.HAND_RACK_CLEAR_M)
+        if p.candidate is not None:
+            self.assertIsNone(hand_rack_margin(p.arm, p.arm.ctx['start'], p.path, S.HAND_RACK_CLEAR_M)[1])
+        self.assertTrue(p.candidate is not None or any('hand-rack' in r['reason'] for r in p.rejected))
+        # The check ignores phases outside HAND_RACK_PHASES and a box the hand does not approach.
+        still = [('align', .1, p.path[0][2][:1], None), ('lift', .1, np.repeat(p.path[0][2][:1], 3, 0), None)]
+        self.assertEqual(hand_rack_margin(p.arm, dock_qpos(ROOT, 'S07'), still, .005), (np.inf, None))
+
+    def test_no_grasp_reason_names_the_checks(self):
+        self.assertEqual(S.no_grasp_reason([]), 'no feasible grasp')
+        self.assertEqual(S.no_grasp_reason([{'reason': 'hand-part clearance 3.9 mm: x'}, {'reason': 'wrist IK'}]),
+                         'no feasible grasp with hand-part clearance')
+        self.assertEqual(S.no_grasp_reason([{'reason': 'part clearance 9.9 mm: x'},
+                                            {'reason': 'pre-grasp hand 3.0 mm inside the part'}]),
+                         'no feasible grasp with robot-part, hand-part clearance')
+
+    def test_recentre_is_capped(self):
+        from types import SimpleNamespace
+        q = np.zeros(50)
+        for want, cap in (([-.09, .02], True), ([-.03, .01], False)):
+            fake = SimpleNamespace(_feet_mid=lambda q, w=want: np.asarray(w, float), _dock_offset=lambda: np.zeros(2))
+            shift = S.ShelfRegrasp._recentre(fake, q)
+            if cap:
+                self.assertAlmostEqual(float(np.linalg.norm(shift)), S.RECENTRE_MAX_M, places=9)
+                self.assertAlmostEqual(float(shift[1] / shift[0]), want[1] / want[0], places=9)
+            else:
+                self.assertTrue(np.allclose(shift, want))
 
 
 class TestRowOneBase(unittest.TestCase):
