@@ -3617,3 +3617,18 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The leakage tests do not scan navigation.py or approach.py; a scan with an allowlist is planned.
 - **Part2:** the squeeze study is in progress.
 - Placed parts: still 0.
+
+## 2026-12-21 12:09 — Full placement plan feasible from a real hold; bench run stopped at the level gate; loaded docking failure traced to the post-brake arm ramp (development; gate pending)
+
+- **Placement plan from a real hold** (seed 9312, grasp 83-66784 c80; dev/integ-place 49f02773).
+  - The planner now returns all seven segments (approach, insert, set-down, release, retract and the two transfers), sign-feasible, from the measured hold. Retract follows the placement path in reverse at the minimal common opening (TRIM_RETRACT_REVERSED, default off).
+  - Margins are still short of the rule (hand–rack slack −5.2 mm, part–rack −2.6 mm). Sign feasibility is not a margin pass.
+- **First executed bench placement run** (3edcea40, --milestone bench): stopped before planning at the stand level gate. Base pitch was −3.74° under arm load, outside the level band. No plan was executed and no placement measurement exists.
+  - Decision: the band is not widened. "Settled" (base rates quiet) stays a requirement. The level requirement existed only because the planner assumed a level base, so a labelled flag will plan in the IMU-measured tilted base frame instead. Policy inputs only; reviewed before the rerun.
+- **Loaded docking 0/40 root cause** (probe P2, ad90bce8; seeds 9311, 9314; development probe, not held-out).
+  - Removing flag groups one at a time showed that the post-brake left-arm ramp, run while holding position, shifts the base about 5 cm laterally (truth, evaluation only). With the ramp removed, both probe seeds docked.
+  - Fix in progress: run the ramp before the final dock approach, then a pre-registered paired evaluation on fresh dev seeds 9601–9620 against the batch recipe.
+  - A heading-offset walk as a lateral correction (probe P1) was not reliable: lateral displacement at a 0.2 m/s command stayed near 1 cm over 1.2 m forward, and odometry error reached 6 cm.
+  - A planted sign test of the lateral window map (dy = −ey) is running.
+- **Part2 (S07):** the squeeze study (levels 0.04/0.08/0.12, 48 dev runs, adoption needs clear-and-held ≥12/16 and lost ≤1/16) is running; level 0.08 is in progress.
+- Placed parts: still 0.
