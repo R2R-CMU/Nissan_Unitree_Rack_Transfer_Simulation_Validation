@@ -1887,3 +1887,37 @@ Results are in `engine_fork/squeeze_results.json`.
 **Store roles:** see §45. New tags: `xsq04`, `xsq08`, `xsq12` (squeeze study).
 
 This agent stops here; a fresh agent takes items 1–4.
+
+## 47. Fresh seeds 496–515 with the adopted squeeze configuration: pre-registration (development; gate pending; not held-out)
+
+Pre-registered 2026-12-21 13:15 EST, before any run of this study. Frozen code commit: **de6e19bb** (the squeeze commit). No trimstack code has changed since it (HEAD differs only in NOTES and JSON files). No code change is needed: the three flags are already wired together in the engine (shelf job set, validation at lines 249–262 and in argument parsing), so no review or test change is made for this study.
+
+**Configuration (fixed).** `--regrasp-recentre refused --release2-relax --regrasp-squeeze 0.04`, with `--shelf-regrasp` on the dev run store's stance file, `--stroke1-set validation/december/extract_p23/stroke1_admitted_gr_s07.json` (the same set as 486–495), `--slot S07 --stock --solver stick`. Unset: `TRIM_SHELF_DIAG`, `TRIM_FORK_VARIANT`, `TRIM_ARM_VEL_REF`. Run from a `git archive` copy of de6e19bb, with `TRIM_REVISION=de6e19bb`, a fresh store made with `mktemp -d` (role: **fresh squeeze store**), and run IDs `shelf-s07-xfs04-new-<seed>`.
+
+**Seeds.** 496–515, in order (20 runs). Checked before this entry: no run folder, config or NOTES entry in any store or in this file uses seeds 496–515.
+
+**Lanes and gates.** At most 2 lanes. Before the first launch and before each new launch from an idle lane, two consecutive readings of at least 20 GB available. Runs are launched in the background, with PIDs tracked by the driver.
+
+**Outcome definitions.**
+- **Primary: clear-and-held (CH)**, as in §39 and §42/§46. A run is CH when the engine's `clear_and_held` field is true (final continuous run of ticks with all opposed thumb and finger contact on truth, no part-fixture contact, part rear < -10 mm, to 500 ms). Reported as k/20 with a Wilson 95% CI.
+- **Secondary, all reported with the 20 runs:**
+  1. *Lost parts:* a run whose stop text contains "opposed finger load lost" or whose regrasp ends "lost", at any stage. Each such run's sim-truth part pose at the stop is checked (evaluation only, as in §42a). A loss with the part still in hand is reported as a monitor false stop, separately.
+  2. *Fixture hits:* count of runs with a non-empty `fixture_hits` list.
+  3. *Release-2 outcome:* classified from the stop text. "wrist IK stop" if the stop names wrist or IK; "passed" if the run continued past release 2 and reached a regrasp or later stage; "not reached" otherwise. Counts only.
+  4. *Grip drift:* median and range of `grip_drift_mm` in runs that reached the regrasp end held, and the count of runs above 5 mm.
+  5. *Funnel* (the §43 categories, assigned from each run's event log and stop text): dock refused; stroke-1 or release failure before the regrasp; regrasp plan refused; regrasp lost; held but not CH; CH.
+- A run that produces no result is a failed run. It stays in the denominator as 0. Failed runs are not replaced by other seeds.
+- An infrastructure kill with no outcome (for example an out-of-memory kill) is re-launched once with the same seed. The kill and the rerun are both reported. The rerun is counted. No other rerun is allowed.
+
+**Decision rule for the primary outcome (fixed now).** The comparison baselines are 486–495 (5/10; Wilson 23.7–76.3%) and 436–455 (4/19; Wilson 8.5–43.3%). Both are different seeds, and the baseline configurations differ from this one. The comparisons are therefore **descriptive**. For the purpose of this study:
+- A difference is **established as an improvement over 486–495** only if the Wilson 95% lower bound of k/20 exceeds 76.3% (the upper bound of 486–495). This needs **k ≥ 19**.
+- A difference is **established as an improvement over 436–455** only if the lower bound exceeds 43.3% (the upper bound of 436–455). This needs **k ≥ 14**.
+- A difference is **established as a decrease against 486–495** only if the Wilson upper bound is below 23.7% (the lower bound of 486–495). This needs **k ≤ 1**.
+- Anything between these is "no established difference at n = 20". A Fisher exact one-sided p against 5/10 is also reported, for information only. It is not the decision rule.
+- Passing an improvement rule establishes only a clear-and-held difference on fresh seeds in the development set. It does not pass a gate, does not make a held-out claim, and does not confirm the direct-default case (§44b) or other bank grasps, which the squeeze study did not test.
+
+**Comparison notes (fixed in advance).**
+- §46's 16/16 at 0.04 came from forked re-runs of the same 16 seeds, bit-identical to their refused runs up to the regrasp close. It was **not** a fresh-seed result and is not pooled with this study.
+- The 436–455 baseline (4/19) used the earlier configuration, without the re-centre and release-2 flags.
+
+**Stop conditions.** Stop and report, without changing the configuration, if any run's `config.json` `revision` field is not de6e19bb, a memory kill that is not an outcome, or a permission or safety block. No tuning on these seeds. Results go to §47a.
