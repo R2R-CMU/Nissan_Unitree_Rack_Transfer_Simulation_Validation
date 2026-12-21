@@ -3669,3 +3669,7 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Not placed: orientation error 89.8°, mouth setback −359 mm.
 - Open, in order: the index-pad loss in the raise, base yaw under the raise load without compensation, and the plan-base xy source.
 - Placed parts: still 0.
+
+## 2026-12-21 12:35 — Timestamp correction
+
+- The previous entry is headed "12:47" but was written at 12:35.
