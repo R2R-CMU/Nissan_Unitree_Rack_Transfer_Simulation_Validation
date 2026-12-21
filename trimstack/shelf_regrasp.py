@@ -79,8 +79,9 @@ KEEP_STANCE_PITCH = ('stroke 2',)   # plans that keep the stance waist pitch (no
 #   'slow'     regrasp withdraw at half speed
 DIAG_CHOICES = ('noexit', 'recentre', 'slow')
 # Dev engine-fork evaluator (NOTES 36), default off: TRIM_FORK_VARIANT keeps only that regrasp variant in every
-# regrasp plan (re-centre plans included); everything else is unchanged, so a run forced to the variant it took
-# replays it. Evaluation tool only, never a policy setting.
+# regrasp plan (re-centre plans included); everything else is unchanged. A forced run replays the recorded one only
+# if every recorded regrasp plan call (and re-centre prediction) returned nothing or that variant: check the record.
+# Logged rejections differ (the other variants are not tried). Evaluation tool only, never a policy setting.
 FORK_CHOICES = ('default', '0.30', '0.40')
 SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused (any reason, NOTES 26): one capped pelvis re-centre over the
                                    # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
@@ -997,6 +998,9 @@ class ShelfRegrasp(Controller):
             self._record(event='body-clear variants unavailable', reason=str(exc)[:70])
         if nxt == 'regrasp' and getattr(self, 'fork_variant', None):
             variants = [v for v in variants if _fork_key(v) == self.fork_variant]
+            if not variants:
+                self._record(event='fork variant unavailable', variant=self.fork_variant)
+                rejected.append({'id': None, 'reason': 'fork variant unavailable', 'variant': self.fork_variant})
         best = None
         for variant in variants:
             label = 'default' if variant is None else 'body-clear yaw %.2f lat %.3f' % (variant['torso'][0],

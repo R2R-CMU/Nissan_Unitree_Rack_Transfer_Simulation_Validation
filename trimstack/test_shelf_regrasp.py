@@ -142,6 +142,39 @@ class TestForkVariant(unittest.TestCase):
         S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {'insert_pull_m': .3}, 'stroke 2')
         self.assertEqual(seen, [None])        # stroke 2 is never forced
 
+    def test_forced_pick_matches_unforced_best(self):
+        from types import SimpleNamespace
+        v3a = dict(torso=[-.3, 0., -.2], lat_m=-.02)
+        v3b = dict(torso=[.3, 0., -.2], lat_m=.02)
+        v4 = dict(torso=[-.4, 0., -.2], lat_m=0.)
+        dist = {None: None, id(v3a): 10., id(v3b): 12., id(v4): 8.}
+
+        def plan_clear(T, options, q, kw):
+            v = kw['body_clear']
+            return (None, [{'id': 'c', 'reason': 'refused'}], None) if v is None else ('pick%d' % dist[id(v)], [],
+                                                                                        dist[id(v)])
+        out = {}
+        for forced in (None, '0.30', '0.40', 'default'):
+            fake = SimpleNamespace(fork_variant=forced, _body_clear_variants=lambda T, q: [v3a, v3b, v4],
+                                   _plan_clear=plan_clear, _record=lambda **kw: None)
+            out[forced] = S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+        self.assertEqual(out[None][0], out['0.30'][0])          # recorded best is 0.30 (12 mm): forced 0.30 agrees
+        self.assertEqual(out['0.30'][0][1], 'body-clear yaw 0.30 lat 0.020')
+        self.assertEqual(out['0.40'][0][0], 'pick8')
+        self.assertIsNone(out['default'][0])
+        self.assertTrue(out['default'][1])                       # refusal kept, so the re-centre can still trigger
+
+    def test_forced_variant_unavailable(self):
+        from types import SimpleNamespace
+        events = []
+        fake = SimpleNamespace(fork_variant='0.30', _body_clear_variants=lambda T, q: [],
+                               _plan_clear=lambda *a: self.fail('nothing to plan'),
+                               _record=lambda **kw: events.append(kw))
+        best, rej = S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+        self.assertIsNone(best)
+        self.assertEqual(rej[0]['reason'], 'fork variant unavailable')
+        self.assertEqual(events[0]['event'], 'fork variant unavailable')
+
 
 class TestBoardRank(unittest.TestCase):
     """Stroke-1 board ranking (dev flag shelf_regrasp only): absent by default; the scored Pick is executed."""

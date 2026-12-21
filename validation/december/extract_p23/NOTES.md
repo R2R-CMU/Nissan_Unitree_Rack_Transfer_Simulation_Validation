@@ -1426,3 +1426,17 @@ Owner decision: the motion bench stays frozen as a failed tool. Variant choice f
 **Fork table.** Per run and variant: plan found (yes/no), support re-centre used, regrasp end reason. Outcomes are HELD ('visual lift confirmation required'), LOST (load loss), not planned, or other.
 
 The variant-selection rule is written in NOTES from this table before any fresh seed. It uses only policy-observable terms.
+
+*36a. Review amendment, before any fork run.*
+
+**Replay condition (per plan call).**
+- A forced run replays the recorded run only if every recorded regrasp plan call returned either nothing or the forced variant. The same applies to every support re-centre prediction.
+- Checked on the record: all 21 runs meet it.
+  - 18 runs have a single observe-3 plan.
+  - 3 runs (xs1-455, xs1-463, xs2-449) were refused, then re-centred at fraction 0.5 with prediction = the variant then taken.
+
+**Unavailable variant.** If the forced variant does not exist in a call, the switch records 'fork variant unavailable' and adds a refusal, so the support re-centre can still trigger.
+
+**Log differences.** Logged rejections differ from the recorded run, because the other variants are not tried. Fidelity is therefore judged on the bus and the regrasp end reason, not on the logs.
+
+**Wall-clock planning budget (CLEAR_WALL_S).** It is per Pick; any bus mismatch it causes is caught by the bit-identity check.
