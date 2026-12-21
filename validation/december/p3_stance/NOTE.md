@@ -221,3 +221,43 @@ Code: p3_stance_search.py (InsideIndex, signed_min_fast; _tail uses signed_min_f
 - Tails by stage: approach 1,541; withdraw 274; clearance 66; ok 8.
 - **Planner-ok rows: 8 of 179** (all with the straight 2 cm variant, first grasp solution). Their stances and margins are in p3_family_2415_a3_summary.json. Every ok row sits at the registered thresholds: part to resting rack -2.98 to -3.00 mm (graze tolerance -3 mm); hand to part at least 4.9 mm; robot to part at least 11 mm. Stances: (0,0,-30), (0,0,0), (0,0,30), (0.05,0,30), (0.05,0.05,15), (0,0,15), (0.05,0,15), (0.05,0.05,30). No bench trial; planner only.
 - Correction to the line above: the smallest hand-to-part value on the ok rows is 4.86 mm (not 4.9 mm). All other figures stand.
+
+### Amendment A4: simulation trial of the 2415 clearance stances, pre-registration (written at the time stamp above, before any run; development trial, no gate; not an extraction claim)
+
+**Status.** Pre-registration only. No run has been started. Section "Path finding" records why no run was made. Anything below that depends on a path is conditional on that path being found and registered.
+
+**Path finding (code read on the extract_p23 branch and this branch, 21 Dec).**
+- *W1 window bench* (`window_screen.py bench`, extract_p23). Floating hand from `grasp_bench.Bench`. No robot, no waist, no crouch, no stance input, so three stances would give the same run. Its header says truth feeds the observation stand-in. Label: **diagnostic bench, truth-seeded**. Not used for stances.
+- *Engine `--shelf-regrasp`* (dev flag, extract_p23). Full robot, SONIC, sensor-driven. Its stroke constants (STROKES, STEP_BACK_M, FINAL_PULL_M) come from the S07 search. The first stroke delivers 0.085 m at the dock, and the second stroke is refused for self-collision (NOTE §8 of extract_p23). The stance is the policy's own step back. It accepts no (dx, dy, yaw), z, or waist input, and it uses the near-CoM regrasp bank, not the cone approach of this family. Not verified for S25. Closest to the mission among the paths read, but it cannot run a chosen stance or posture.
+- *Engine `--slot`, `--seed`*: no stance input. Engine fork (`TRIM_FORK_VARIANT`): forces regrasp variants only.
+- *Motion bench* (extract_p23 §35): validation FAIL, frozen. Not used.
+- *Insert bench, `--stand` warm start*: a placement harness started from a recorded S15 hold, with the stance taken from a stored json. Not an extraction path.
+- Conclusion: no existing path imposes a chosen stance (dx, dy, yaw), crouch z 0.6217 and waist posture on the right-arm extraction of part3. Imposing one requires editing engine or policy code. That is the blocker reported to the lead; no harness is built here.
+
+**Stances to run (rule, fixed before any run).** The 8 planner-ok rows in the A3 summary. Rank by min(hand_part_open_mm, robot_part_mm), largest first. Tie-break: larger robot_part_mm first. Take the top 3. The result is:
+1. (dx 0.05, dy 0.05, yaw 15): min 4.95 mm
+2. (0, 0, -30): min 4.93 mm, robot 18.7 mm
+3. (0, 0, 30): min 4.93 mm, robot 15.83 mm
+Excluded: the other five rows, all at min 4.86 to 4.92 mm. The spread across the 8 rows is 0.09 mm, so this rule is effectively a tie-break on the planner's own margins. It is registered as written, not as a clearance judgment. The rows are not ranked by any run result.
+
+**Seeds.** One dev seed per stance, assigned in the order above from 516, 517, 518. Before launch, each seed must be checked against (a) every `--seed` in the store run configs and (b) the NOTES of the worktrees. A seed already used is skipped and the next fresh seed (519, 520 ...) is taken. The assignment and the check output are appended to NOTE.md before the first launch. The grep count of "516" across NOTES in this check is not evidence (the number appears as text in many files), so the store-level check is the one that counts.
+
+**Outcomes (registered; the fields each one reads must be logged by the path used).**
+- *grasp closed*: hand closure reached the close target and the closed-hand contact holds the part.
+- *lift*: part centre rises at least 50 mm off the resting pose, on truth.
+- *withdraw distance*: far end of the part, along -x, from its start, on truth. Reported in mm, with the stage at which the withdraw stops.
+- *hold*: part shift (mm) and rotation (deg) from the grasp pose, on truth, over the 7 s hold.
+- *lost part*: part leaves the hand (part to hand distance over 20 mm, or over 0.2 rad, as in extract_p23 §7).
+- *left-arm contact*: must be **0**. Count of contact pairs with any left-arm or left-hand body, over the whole run.
+- *rack collisions*: count of contact pairs between the robot and any rack box, and between the part and any non-resting rack box, over the whole run (contact list from the engine or the bench).
+- *Truth* is used for scoring these outcomes only. The policy receives none of it.
+
+**Labels.** Any run that uses the part pose from the generator or the settled pose (not from perception) is labelled **truth-seeded** in the result. A run on the W1 floating hand is labelled **diagnostic bench, truth-seeded**. Neither is labelled "extraction" unless the path is the full robot with perception.
+
+**Skipped by design (listed before any run).** The dock walk and the stance change to z 0.6217 (the crouch change from 0.6719 while the part rests on the shelf); the strokes that bring the part to d1 0.25 m; the torso move from the dock posture to the searched waist; the closed hand against the part (not checked in the planner); perception error; dynamics beyond the trial itself; SONIC balance at these waist postures.
+
+**Launch gate (unchanged from A3(e)).** Two consecutive `free -g` readings of at least 20 GB available; 1-minute load in /proc/loadavg under 28; at most 3 running processes of trimstack.engine, insert_bench, run_pinned or dock_ramp_early (counted with ps). Fresh store from mktemp with no pre-created run folders, one lane. On "Sensor process timed out", keep the folder and rerun once as -r1.
+
+**Verdict rule.** No gate. Development trial only. A result here does not change any gate and does not claim extraction. Results go in a new section with the per-run values, read back from each run's own files.
+
+**Status at this entry.** Launch gate read before writing: 1-minute load 31.76 and 33.13 (limit 28). Nothing started.
