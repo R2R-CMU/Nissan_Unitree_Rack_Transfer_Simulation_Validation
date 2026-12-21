@@ -1338,7 +1338,7 @@ The secondary table is reported, not gated. If the rule fails: report and stop, 
 
 *Amendment after the code review, before any validation computation.*
 - **Stroke 1 start posture.** Stroke 1 now starts, holds and plans from the engine's start posture, `policy.dock_qpos`, which is `motion.observe_qpos` (waist pitch -0.46). It was wrongly using `motion.dock_qpos`.
-  - The same wrong start was used by criterion R (`grasp_slot.release_plans`) in section 32 and by the offline candidate gates in sections 28-30. Those results are re-checked below.
+  - The same wrong start was used by criterion R (`grasp_slot.release_plans`) in section 32 and by the offline candidate gates in sections 28-30. Only R was re-checked (below). The offline gate tables in sections 28-30 and the section 32 diagnostic on recorded poses were not re-run with the corrected start and stand as computed.
 - **Stance construction.** The stance follows `_begin_stance`: the stance transition is planned with leg IK to base height 0.779, with the observation arms and torso, then:
   - for stroke 2, right hand at zero;
   - for the regrasp, the right arm at stow and the right hand at the open posture of library 37-4782-c80. That is the stroke-2 candidate whose open posture the current-code runs leave the hand in at observe 3 (environment state); second review.
@@ -1392,3 +1392,13 @@ The validation was computed once from the frozen commit 7f034647: `motion_bench 
 - estimate error.
 
 At the regrasp, the bench starts from a constants-built pulled pose and a planned stance, and plans with the true pose. The engine plans from an estimate after two physical strokes.
+
+**Review coverage.** The last changes before the freeze were not reviewed:
+- the 4782 open-hand posture at the regrasp;
+- the stance height fallbacks;
+- the current-code table;
+- the `grasp_slot` start-posture fix.
+
+**Thin predictions.** Stroke-1 4782-c80 and 48460-c80 each rest on 1 planned pose of 7.
+
+**Exclusions as a fidelity signal.** Stroke-2 4782 and the regrasp default plan at no bench stance, so the bench stance is not the state the engine plans from. Counting the excluded default, the bench caught 1 of 4 engine-LOST configurations.
