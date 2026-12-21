@@ -2506,3 +2506,40 @@ Labels: all results are development, gate pending, and planner-only (no bench ru
 - Conclusion at this point: insertion is geometrically possible for some part1 grasps at sign level (3 of 44 candidates, hand-rack side). It is not possible at margin level for these three because the insert part-rack slack is -2.6 mm. Whether another grasp or configuration closes the 2.6 mm is open.
 - Limits: the insert-path points are the reference part origins (one slot, one insert line); no path points for the candidate's own insertion path; part-rack is not screened along the path in the survivor search (only in the gated plan).
 - The -1 mm in-hand residual from 39w-2 stays queued after this.
+
+## 39y. Plan: source check of the 39x survivors, generic destination-feasible library stage, dev bench run, configuration test (development; plan written before any run; gate pending; no pass claimed)
+
+Scope and order (the 39x hand-off, tasks 1 to 4).
+
+1. Source check (planner and bench, no destination code change). The three 39x survivors (seed 41 candidates 1 and 13, seed 43 candidate 5) are regenerated with grasps._sample(mode='wide') at the same seeds and draw count, then passed through grasps._geometry and grasps._validate: the library's own pick and withdraw tests (grasp_bench.run with extract = clear_draw_m, profiles 'parts' and 'fine', nominal then stress, and the short-draw check) and grasps._rerank. Pass criterion = the library's: bench_full and bench_robust as the library defines them. Per-candidate report, no new criterion.
+2. Generic library stage (new module trimstack/insert_library.py). Draws from grasps._sample for any part id and seed list; keeps candidates that pass (a) the pick screen (_screen inside _sample, then _geometry: contact review, self and rack clearance, wrist moment) and (b) the destination test: insert_plan plan_setdown at the nominal in-hand prior and the caller's base, which covers the set-down end (seat) and the insert path (planner torso ramp) at sign level. Margins are recorded per stage with band_check._slacks conventions. Stops at N survivors or a draw budget. No IDs in code; destination slot, hold run, torso settings and z_c are arguments. The old part1 library file is not changed; the new one is written beside it. Unit tests with generic ids. Reviewer (Opus) review, findings fixed before use.
+3. Development bench run, only for a candidate that passes (a) and (b) and step 1: insert, set-down, release, under a labelled dev flag, with the bench soft base stated as a fidelity limit (39w-2). Truth is used for evaluation only (part seated, tilt and offset against the slot, part left in the slot after the hand retracts, hand-rack contacts). Fresh store, unique run IDs.
+4. Configuration test for the survivors: base dx, dy, yaw and torso variation with the planner torso ramp (band_check, setdown on), margins reported per point.
+
+Hard limits in force: at most two sim or planner processes; launch only after two free readings >= 20 GB; no rm; no ground truth in the policy; the station is not touched.
+
+## 39y amendment 1 (written before the step-1 results are read; development; gate pending)
+
+Corrections to the 39y plan after advisor review.
+- Step 1 is now two checks, both with the library's own functions: (a) the arm-level source pick and withdraw, motion.Pick at slot S15 with the transfer's defaults (start = the dock posture, turn = none, index clearance = 0 as the policy reads them; the dock posture has waist yaw -0.347, above the -0.42 full-pull threshold, so the short pull applies by design); (b) the fixture bench chain of grasps (_geometry, _prioritize to 100, _validate, _rerank). The library criterion is bench_short (all 13 library entries are True; _rerank drops the rest). bench_full and bench_robust are reported as diagnostics.
+- Survivor identity is not taken from the 39x wording. Candidate numbers in 39x are not recoverable from the saved text. The 31 valid draws of seeds 41 and 43 (100000 draws each, grasps._sample mode 'wide') are regenerated and tested in full, so the 39x set is inside the tested pool. Ids are draw indices (part1-41-<draw>), not list positions.
+- Destination test: band_check.check_point at the dock aim (base x = DOCK_BASE + 0.06 m, dy 0, yaw 0), plan_setdown with the nominal in-hand prior and the 9312 hold (hh-r2), supported release on, torso ramp torso_align (-0.2, 0, 0) to torso_end (0.85, 0.30, 0.40). The hold is a stage-harness input (the planner's own hold, not a grasp-specific measurement); T_truth is not used.
+- Control: the 13 library grasps through the same test reproduce 39t: 10 refused at set-down or the insert prefix by a rack or self collision, and 3 set down (123-137929 c80, c42; 123-100632 c42 with the planner's torso ramp). The harness is therefore consistent with 39t.
+- Killed run: a first destination run at base x = DOCK_BASE (dx 0) was stopped before its result was read and is not reported. Its log was overwritten by the dx 6 run; the dx 6 output has its own name.
+
+## 39y results: steps 1 and 2 (development; gate pending; no claim; 39x survivors NOT reproduced)
+
+**Source pick (arm level, motion.Pick at the source slot, transfer defaults).** Draws: seeds 41 and 43, 100000 each, grasps._sample mode 'wide' (31 valid draws; ids are draw indices). grasps._geometry gives 109 variants (raw, c42, c80, c120). Pick accepts 72 variants (withdraw present). The start posture is the dock posture (waist yaw -0.347, above the full-pull threshold), so the short pull applies by design.
+
+**Fixture bench chain (library criterion, grasps._prioritize 100, _validate, _rerank).** On the 100 commands from these draws: 0 pass the short draw (all fail at approach, rack contact; wrist moment on some). Control: the 13 library entries through the same chain give 13/13 short and 3 nominal passes, matching the library record, so the harness is valid. The arm-level Pick and the fixture bench disagree on these new draws; not resolved.
+
+**Destination test (band_check.check_point, dock aim dx +6 cm, plan_setdown, torso ramp, nominal prior, hold hh-r2).** Control: the 13 library grasps give 10 refusals at set-down or insert prefix by rack or self collision and 3 sign-feasible (123-137929 c80, c42; 123-100632 c42), reproducing 39t. Of the 72 Pick-passing variants: 69 sign-feasible; partrack_min -2.57 to -3.11 mm for every one (the binding SLOT_CAL-based part-rack term); hand-rack min >= 0 for 52 and negative for 17.
+
+**Discrepancy with 39x.** 39x reported 3 of 44 survivors with hand-rack slack +1.6 to +6.0 mm. The sign-level planner test keeps far more (69 of 72). The 39x insert-path test was stricter than the planner's; its exact script is not in the repo, and its survivors could not be matched by fingerprint (part-rack -2.6 is universal here). The 39x survivor count is therefore not reproduced and should not be quoted as the candidate set.
+
+**Stage (trimstack/insert_library.py, tests trimstack/test_insert_library.py, 12 unit tests OK).** Source pick screen (_geometry + Pick), destination sign test with margins recorded, optional fixture bench gate, optional margin gate. Reviewer findings fixed: survivor candidate dicts stored, geometry refusals counted, --base required (no D01 default), SUPPORTED_RELEASE set and restored in the test, slack computed before feasible, both bench profiles, budget checked before a batch, IK restart matched to band_check, exclusive file create, regex for part/slot literals. Census (seeds 41, 43, budget 200000 draws):
+- sign-level: 69 kept of 109 (no bench gate);
+- with fixture bench gate: 0 kept (69 refused by bench short draw).
+Libraries are in a development store (not committed).
+
+**Not done.** Step 3 (development bench insert, set-down, release run): not run. No candidate passes the library's bench criterion; the sign-level survivors were not run on the bench. Step 4 (configuration test: base dx/dy/yaw, torso variation): not run.
