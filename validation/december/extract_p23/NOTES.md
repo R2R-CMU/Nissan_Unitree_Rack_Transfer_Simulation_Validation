@@ -1553,3 +1553,30 @@ The fork showed the result here: the re-centre, not the variant, decides the reg
    - Clear-and-held: 1/5 (xs2-462). The other three holds end 'Grip and full clearance need independent confirmation' with a rack-free hold of 34–200 ms.
    - The rule needed hold ≥3/5 and clear-and-held ≥2/5; clear-and-held fails, so the mode for fresh seeds 476–485 is **'refused'**.
    - The 'always' result also shows that the re-centre rescues the grip (4/5 versus 0/5). Clear-and-held confirmation is now the limiting stage, which is reported separately after the fresh run.
+
+## 39. Fresh seeds 476–485 with `--regrasp-recentre refused` (development; gate pending)
+
+Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the results.
+
+**Clear-and-held: 2/10, Wilson 5.7–51.0%.** The 436–455 baseline is 4/19 (8.5–43.3%). The intervals overlap, so there is no detectable end-to-end difference at this n.
+
+**Funnel (n=10):**
+- **Stroke 1:** opposed finger load lost, 2 (483, 484).
+- **Release 2:** wrist IK blocked, 4 (478–481). This is now the largest single loss; it was 2/10 in xs2 466–475.
+- **Reached the regrasp:** 4.
+  - 477 and 485: default refused, re-centre (0.75 and 0.5), default → clear-and-held. That is 2/2.
+  - 476: default planned from the measured stance, no re-centre → opposed finger load lost in the hold. This is the direct-default case; 'always' was not chosen (§38b).
+  - 482: default refused, no re-centre fraction planned (robot-part clearance at every fraction), fallback yaw 0.30 from the measured stance → load lost in the turn.
+- **Regrasp stage:** with a re-centre, 2/2 clear-and-held; without, 0/2. This is consistent with the fork table (re-centred 23/24 hold), but n is small.
+
+**Clear-and-held confirmation breakdown (report only, no fix).**
+- *Scope:* the 23 regrasp-held dev cells (forks and 'always' runs) that end 'Grip and full clearance need independent confirmation', the policy's normal honest end.
+- *The engine's definition:* clear-and-held needs the final continuous run of ticks with all of opposed thumb+finger contact (truth), no part-fixture contact, and part rear < -10 mm to reach 500 ms.
+- *Results:*
+  - In all 23, the support and rear terms never fail in the last 2 s: support 0%, rear about -380 to -410 mm.
+  - The run that ended last was reset by the opposed-contact term (by elimination).
+  - The 13 non-CH cells had held free for 1.6–6.3 s (longest_free_hold_ms) before a brief thumb or finger contact drop within the last 5–275 ms.
+  - Opposed contact is present for 6906–6992 ms of the 6999 ms hold in every cell, CH or not.
+  - In-hand drift does not separate them: grip_drift is 6.1–9.4 mm for non-CH against 6.8–9.3 mm for CH.
+- *Conclusion:* this is not a rack-contact issue (no fixture contact, part far out of the slot) and not a verification-time issue (the full 7 s hold elapses). It is contact chatter of the in-hand grip near the end of the hold, which the final-run definition is sensitive to.
+- *Next steps, for the owner:* the evaluation definition is fixed, so nothing changes now. A grip-side study (squeeze or regrasp pose to reduce drift) would be the physical lever.
