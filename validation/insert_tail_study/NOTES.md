@@ -3700,3 +3700,26 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 - The one dock-ready run in 39at (f2-s9601) stopped at "place not placed: in-hand estimate rejected (ambiguous consistent clusters)". That is recorded; this section does not address it.
 
 **Labels.** Diagnostic; development; not an evaluation; not held-out; no default change; the lead decides defaults. No pass claimed.
+
+## 39au results (written 2026-12-21T23:24Z real clock; diagnostic; development; not an evaluation; gate pending; no pass claimed; the pre-registered rule is NOT met)
+
+**Runs.** 28 new runs (all finished, rc 0, no sensor-timeout reruns): S (sd-s<seed>, B + TRIM_DOCK_STEER=1) and S2 (sr-s<seed>, S + TRIM_DOCK_STEER_AIM=rem), seeds 9601, 9602, 9701, 9702, 9751-9758; B on the fresh seeds 9755-9758 (bn-s<seed>). Store: one fresh store (role: 39au store). GIT_HEAD 8114439d. Reused B from 39at for 9601, 9602, 9701, 9702, 9751-9754 (dl-s9601, b-s9602, b-s9701, b-s9702, b2-s9751 to b2-s9754). Reused B have no per-run tick log for dl-s9601, b-s9602, b-s9701, b-s9702 (earlier stores), so their policy values come from the last dest-log row (flagged in the table).
+
+**Primary: dock-ready (audit.json "Destination dock ready").** B 0 of 12; S 0 of 12; S2 0 of 12. Rule: direction worth continuing needs at least 3 of 12 and at least 2 more than B. NOT met for either arm. Null.
+
+**Stop classes.** B: "Dock window not reached after retries" 7, "Excess pelvis tilt during transition" 2, "Approach timeout" 2, "Stopped outside the approach corridor" 1. S: "Approach timeout" 7, "Dock window not reached after retries" 5. S2: "Dock window not reached after retries" 6, "Approach timeout" 4, "Excess pelvis tilt during transition" 2. S has more approach timeouts than B (7 against 2), so the steering law costs time in the walk. No "Rack lost" or "Lost rack while settling" stop in any arm of this set.
+
+**Lateral at the last window check (policy visual, truth evaluation only).** Last window-check tick of each approach (tick log; B reused without tick log: last dest-log row, flagged). ey = 0.0725 - visual y. Truth lateral = 0.0725 - truth base y (39as frame; evaluation only). Yaw: policy = gate yaw; truth = base yaw from tick_truth quaternion. Values are absolute, median (max) over runs with a window tick:
+- B (12): |ex| 0.048 (0.168); |ey| 0.077 (0.165); |yaw| 0.041 (0.077); truth |lat| 0.078 (0.166); truth |yaw| 0.022 (0.630, one earlier-store run, dl-s9702 yaw timing, see table).
+- S (12): |ex| 0.084 (0.207); |ey| 0.151 (0.304); |yaw| 0.100 (0.447); truth |lat| 0.155 (0.307); truth |yaw| 0.020 (0.200).
+- S2 (12): |ex| 0.071 (0.226); |ey| 0.117 (0.250); |yaw| 0.087 (0.366); truth |lat| 0.117 (0.257); truth |yaw| 0.019 (0.367).
+
+**Per-run table** (rows39au.json in the scratch folder; not committed; the numbers are the ones above): arm, run, dock, retries, stop, policy ex, ey, yaw, truth lateral, truth yaw. Summary:
+- S has larger lateral error than B on the same seeds at the last window check in most seeds (e.g. 9601 policy ey -0.304 against B none on that seed; 9752 -0.090 against S2 -0.036). The steering arms do not reduce the lateral residual at the window; they increase it on average.
+- Truth range error is NOT reported: the run files available (tick_truth.npz, phase_truth.json, evaluation.npz) carry no rack pose that would give the range in the rack frame, and I did not invent one. Policy ex (range + goal_x) is reported instead.
+
+**Pre-registered secondaries not computed in this section.** ey at brake, heading tracking (dest field 13 against gate yaw), the realised-yaw slope, and the walk drift (first to last walk tick) were pre-registered (39au) but are NOT reported here; they stay open. The results above come from the last window check only.
+
+**Reading.** Neither steering arm is a fix: no dock-ready, more approach timeouts (S), larger lateral error at the window on average. The 39au pre-registered rule is not met. This is a negative diagnostic on the walk-steering approach, not a claim about the fixed-gain B law. The rem aim did reduce the approach timeouts compared with S (4 against 7) and the median lateral error compared with S (0.117 against 0.151), but both steering arms are still worse than B on lateral error.
+
+**Not claimed.** No dock rate; no pass; no default change; labels diagnostic, development, not an evaluation, not held-out.
