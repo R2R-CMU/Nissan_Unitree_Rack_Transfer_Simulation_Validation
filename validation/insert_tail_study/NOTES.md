@@ -3723,3 +3723,11 @@ Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed 
 **Reading.** Neither steering arm is a fix: no dock-ready, more approach timeouts (S), larger lateral error at the window on average. The 39au pre-registered rule is not met. This is a negative diagnostic on the walk-steering approach, not a claim about the fixed-gain B law. The rem aim did reduce the approach timeouts compared with S (4 against 7) and the median lateral error compared with S (0.117 against 0.151), but both steering arms are still worse than B on lateral error.
 
 **Not claimed.** No dock rate; no pass; no default change; labels diagnostic, development, not an evaluation, not held-out.
+
+**Erratum to 39au results (written 2026-12-21T23:24Z real clock; editorial and numbers; diagnostic; development).** Three statements in the 39au results section are corrected here (the section is not edited).
+1. The seed-paired lateral claim: S has the larger |ey| at the last window check than B on the same seed in 10 of 12 seeds (checked; the 2 exceptions are 9701 and 9758). The earlier wording "in most seeds" is kept only as this count.
+2. The 9601 example was wrong: B on seed 9601 is dl-s9601 (policy ey -0.165), not "none". S on 9601 is -0.304.
+3. The B truth-yaw maximum of 0.630 belongs to b-s9701 (reused B, last dest-log row, approach timeout), not "dl-s9702"; it is a timing difference between the dest-log row and the truth sample, not a window value.
+The other numbers stand as written (dock-ready 0 of 12 in each arm; stop classes; medians and maxima; the S2 vs S median 0.117 against 0.151 and approach timeouts 4 against 7).
+
+**Not claimed.** No pass; no dock rate; no default change; diagnostic; development; not an evaluation.
