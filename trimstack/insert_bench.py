@@ -572,6 +572,15 @@ class Bench:
                                                     np.abs(d.actuator_force[ARM]).max(),
                                                     np.abs(target_cmd[12:15] - sensed[12:15]).max(),
                                                     np.abs(target_cmd[0:12] - sensed[0:12]).max()))
+                # evaluation only: per-joint torque budget of the right arm (command terms and applied actuator force)
+                self.rack_log[-1].update(
+                    arm_ff=np.round(np.asarray(f[ARM], float), 4).tolist(),
+                    arm_pd=np.round(np.asarray(self.kp[ARM] * (target_cmd[ARM] - sensed[ARM]), float), 4).tolist(),
+                    arm_force=np.round(np.asarray(d.actuator_force[ARM], float), 4).tolist(),
+                    arm_limit=np.round(np.asarray(self.limit[ARM], float), 4).tolist(),
+                    arm_qerr=np.round(np.asarray(target_cmd[ARM] - sensed[ARM], float), 5).tolist(),
+                    arm_raw=np.round(np.asarray(raw[ARM], float), 4).tolist(),
+                    arm_ctrl=np.round(np.asarray(d.ctrl[ARM], float), 4).tolist())
             if self.hp_force is not None:
                 self.hp_force.append(self.hand_part_force())
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
