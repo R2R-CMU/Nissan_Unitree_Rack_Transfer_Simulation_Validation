@@ -3493,3 +3493,11 @@ Two pose sets, both rendered offline:
 - Recorded per joint: step_rad, R_j, and the joint that limits D; the amendment-8 stage list and the hold-end measured-minus-command arm value are kept in the fused record.
 - Unchanged: the registered fusion (three frames, 0.1 s apart, ending at the hold end, needs two accepted), the age-zero frames, the truth read after each estimate, and the flag default.
 - Tests to add: a constant align segment (as produced by insert_plan.py:752) gives the raise-based reference and a bounded D; a step too large for the cap refuses; the per-joint record; the flag-off stage list. The FusedTransition class is moved above the __main__ guard.
+
+**39ae amendment 9, step 2 code, review and tests (written 2026-12-21T21:35Z real clock; development; diagnostic; gate pending; no pass claimed; no bench run yet).**
+- Code (uncommitted before this entry): trimstack/insert_bench.py (--milestone-reestimate-fuse 0|3; hold cut into ten 0.1 s stages in fused mode; capture_raise_rate sets the raise-trim rate reference; transition_stage with floor 0.5 rad/s and cap 2.0 s; make_reestimate_fused records frames, fusion, transition per joint and continuity); trimstack/reestimate.py (mean_pose); trimstack/test_reestimate.py (FusedTransition).
+- Review 1 (reviewer): critical, the align-stage rate reference was zero (constant posture), fixed by the design correction above. Also: the test gap that hid it, the per-joint record, the class placement after the main guard, the mean_pose claim. All addressed.
+- Review 2 (reviewer): no blocking finding. Medium: the amendment-8 continuity field was missing from the fused record (added). Medium: the capture location was untested (capture_raise_rate extracted and tested). Low: per-joint record and the strict truth-order pattern asserted in tests. Docs corrected.
+- Tests: trimstack.test_reestimate 29 run, 1 skipped (geometry, env); test_milestone_bench and test_planner_frame; 65 run, 2 skipped, OK.
+- Flag-off identity: argued by both reviews from the code; not run as a simulation.
+- Labels: development; diagnostic; gate pending; no pass claimed.

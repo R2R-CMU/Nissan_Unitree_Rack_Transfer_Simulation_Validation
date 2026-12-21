@@ -92,5 +92,15 @@ def error_vs_truth(T_est, truth_T):
     return dict(err_mm=round(err_mm, 4), err_deg=round(err_deg, 4))
 
 
+def mean_pose(Ts):
+    """Fusion of accepted wrist-to-part estimates (NOTES 39ae amend. 9): mean translation and scipy's rotation mean (the
+    quaternion average). Scipy's Rotation.mean is an L2 mean on SO(3) for close rotations; not separately checked against an SVD projection."""
+    Ts = [np.asarray(T, float) for T in Ts]
+    out = np.eye(4)
+    out[:3, :3] = Rotation.from_matrix(np.stack([T[:3, :3] for T in Ts])).mean().as_matrix()
+    out[:3, 3] = np.mean([T[:3, 3] for T in Ts], axis=0)
+    return out
+
+
 def within_budget(err):
     return bool(err['err_mm'] <= BUDGET_MM and err['err_deg'] <= BUDGET_DEG)

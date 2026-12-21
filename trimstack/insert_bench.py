@@ -73,7 +73,7 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 # DEVELOPMENT (NOTES 39ae, --milestone only): the closed datum is the MEASURED hold posture, so the finger PD error there is
 # zero and the fingers would carry no grip force. The policy commanded the library closure and stalled on the part; the bench
 # adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
-GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
+GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
                    'reestimate hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold
 from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
                          error_vs_truth, within_budget)
@@ -1428,12 +1428,20 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             pending = rest_fn(bench)
             bench.plan_base = None      # DEVELOPMENT (39ae amend. 7): a replanned rest is not made at the gate base; no world_plan_mm after it
             replans += 1
+        capture_raise_rate(bench, name, angles, seconds, reest_fn)
         if name == 'align at mouth' and reest_fn is not None and not reest_armed:
             # DEVELOPMENT (NOTES 39ae amend. 8): hold still at the align command, then the re-estimate runs at the hold end
             reest_armed = True
             bench.reest_prev_cmd = np.asarray(angles[-1], float)     # the hold command, for the continuity record
-            pending.insert(0, ('reestimate hold', REESTIMATE_HOLD_S, np.repeat(np.asarray([angles[-1]], float), 2, 0),
-                               np.repeat(np.asarray([ff[-1]], float), 2, 0)))
+            n_st = int(getattr(reest_fn, 'stages', 1))
+            if n_st > 1:
+                # DEVELOPMENT (NOTES 39ae amend. 9, --milestone-reestimate-fuse): the hold is cut into 0.1 s stages with the
+                # same command, so that frames are captured at their own ticks; the transition needs the hold feedforward
+                # and the align-stage rate reference (the bench's planned rate, not a new constant).
+                bench.reest_prev_ff = np.asarray(ff[-1], float)
+            hold_stages = [('reestimate hold', REESTIMATE_HOLD_S / n_st, np.repeat(np.asarray([angles[-1]], float), 2, 0),
+                            np.repeat(np.asarray([ff[-1]], float), 2, 0)) for _ in range(n_st)]
+            pending[0:0] = hold_stages
         if name == 'reestimate hold' and reest_fn is not None:
             pending = reest_fn(bench, pending)
     if last_a is None:
@@ -1796,6 +1804,136 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232):
     return reest
 
 
+TRANSITION_MIN_S = 0.5     # DEVELOPMENT (NOTES 39ae amend. 9): the transition lasts at least this long
+TRANSITION_MAX_S = 2.0     # and at most this long; a longer transition refuses the replan (flag-off remainder runs)
+TRANSITION_RATE_FLOOR = 0.5  # rad/s, declared: rate reference for joints that do not move in the raise trim
+FUSE_STAGES = 10           # the 1.0 s hold in 0.1 s stages (fused mode only)
+
+
+def capture_raise_rate(bench, name, angles, seconds, reest_fn):
+    """DEVELOPMENT (NOTES 39ae amend. 9 correction): the fused transition's rate reference is the raise trim's peak planned
+    rate. Only the raise trim stage sets it, and only when the hook is the fused one (stages > 1). The align-at-mouth stage
+    holds a constant posture, so its planned rate is zero and it is never used."""
+    if name == 'raise trim' and getattr(reest_fn, 'stages', 1) > 1:
+        bench.reest_raise_rate = align_peak_rate(angles, seconds)
+
+
+def align_peak_rate(angles, seconds):
+    """Peak planned rate per joint (motor order) of a smoothstep segment: the bench's own rate reference."""
+    u = np.linspace(0., 1., 401)
+    return np.max(np.abs(np.stack([planned_rate(angles, x, seconds) for x in u])), axis=0)
+
+
+def transition_stage(prev, first, prev_ff, first_ff, rate):
+    """DEVELOPMENT (NOTES 39ae amend. 9, corrected). Smoothstep from the hold command to the replanned first command, all
+    43 joints and the feedforward. R_j = max(rate_j, TRANSITION_RATE_FLOOR) with rate the raise trim's peak planned rate.
+    D = max(TRANSITION_MIN_S, max_j 1.5 |delta_j| / R_j); the peak planned rate of this two-row smoothstep is 1.5 |delta| / D,
+    so no joint is commanded faster than R_j. D above TRANSITION_MAX_S raises ValueError (the replan is refused).
+    Returns (D, stage, limiting joint in motor order, R, step)."""
+    prev, first = np.asarray(prev, float), np.asarray(first, float)
+    R = np.maximum(np.asarray(rate, float), TRANSITION_RATE_FLOOR)
+    step = np.abs(first - prev)
+    need = 1.5 * step / R
+    j = int(np.argmax(need))
+    D = max(TRANSITION_MIN_S, float(need[j]))
+    if D > TRANSITION_MAX_S:
+        raise ValueError('transition %.2f s exceeds the %.1f s cap (joint %d, step %.4f rad)' % (D, TRANSITION_MAX_S, j, step[j]))
+    stage = ('reestimate transition', D, np.stack([prev, first]),
+             np.stack([np.asarray(prev_ff, float), np.asarray(first_ff, float)]))
+    return D, stage, j, R, step
+
+
+def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3, zc=1.1232):
+    """DEVELOPMENT (NOTES 39ae amend. 9 design; --milestone-reestimate-fuse, default off). The last `fuse` frames of the
+    1.0 s hold, one per 0.1 s stage, each estimated at its own tick (sample built from the bench state at that tick, so the
+    frame age is 0). Fused estimate = mean translation and mean rotation (scipy Rotation.mean) of the accepted frames (needs 2 or more);
+    otherwise the flag-off remainder runs as planned. The truth is read only after each estimate is fixed (evaluation)."""
+    from . import transfer_place as _tplace
+    from .reestimate import mean_pose as _mean_pose
+    if fuse != 3:
+        raise ValueError('the registered fusion is three frames (NOTES 39ae amend. 9)')
+    hold_dir = Path(hold_dir)
+    vroot = hold_dir / 'wrist_root'
+    rng = np.random.default_rng([int(seed), 808])     # sensor noise stream, fixed per seed (not a truth input)
+    sensor = WristSensor(vroot)
+    calibration = calibration_for(vroot, hold_dir / 'inhand_calibration.json')
+    prior = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
+    st = dict(count=0, frames=[])
+
+    def frame(bench):
+        sample, frame_s = sensor.sample(bench.d, rng)
+        est = estimate_from_sample(sample, vroot, prior, calibration)
+        f = dict(t=round(float(bench.d.time), 4), frame_s=round(float(frame_s), 6), ok=bool(est.get('ok')),
+                 reason=est.get('reason'), inliers=est.get('inliers'), residual_mm=est.get('residual_mm'),
+                 sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), T=None)
+        if est.get('ok'):
+            f['T'] = np.asarray(est['T_wrist_part'], float)
+        # EVALUATION ONLY: the simulator's in-hand pose at this tick, read after the estimate is fixed
+        f['truth_evaluation_only'] = error_vs_truth(f['T'], bench.in_hand()) if f['T'] is not None else None
+        return f
+
+    def reest(bench, pending):
+        st['count'] += 1
+        if st['count'] <= FUSE_STAGES - fuse:
+            return pending
+        try:
+            st['frames'].append(frame(bench))
+        except Exception as exc:      # a sensor or estimator error is an estimator result, not a crash of the run
+            st['frames'].append(dict(t=round(float(bench.d.time), 4), ok=False, T=None, reason='sensor/estimator error: ' + str(exc)[:200]))
+        if st['count'] < FUSE_STAGES:
+            return pending
+        rec = dict(mode='fused', fuse=fuse, hold_s=REESTIMATE_HOLD_S, t_end_s=round(float(bench.d.time), 4),
+                   frames=[{k: v for k, v in f.items() if k != 'T'} for f in st['frames']], truth_evaluation_only=None)
+        bench.reest_record = rec
+        acc = [f for f in st['frames'] if f['ok']]
+        if ctx.get('plan_base_used') is None:
+            rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
+            return pending
+        if len(acc) < 2:
+            rec.update(ok=False, reason='fewer than 2 accepted frames', action='refused: remaining segments run as planned')
+            return pending
+        T = _mean_pose([f['T'] for f in acc])
+        rec.update(ok=True, accepted=len(acc), reason='fused', action='replanned from the fused estimate')
+        rec['truth_evaluation_only'] = error_vs_truth(T, bench.in_hand())
+        rec['budget'] = dict(mm=BUDGET_MM, deg=BUDGET_DEG)
+        z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
+        P2 = InsertPlanner(root, dest, np.asarray(ctx['plan_base_used'], float), torso_align=np.array([-0.2, 0., 0.]),
+                           torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+        P2.arm.ik_restart = _tplace.IK_RESTART
+        q_now = np.array(bench.d.qpos[:50], float)
+        q_now[:7] = np.asarray(ctx['plan_base_used'], float)
+        try:
+            segs = P2.plan(q_now, np.asarray(T, float), cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
+                           **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
+        except (Unreachable, ValueError) as exc:
+            rec.update(ok=False, action='replan refused: remaining segments run as planned', replan_reason=str(exc)[:200])
+            return pending
+        segs = [sg for sg in segs if sg[0] != 'raise trim']
+        if not segs or segs[0][0] != 'align at mouth':
+            rec.update(ok=False, action='replan refused: no align stage in the new plan; remaining segments run as planned')
+            return pending
+        prev = np.asarray(bench.reest_prev_cmd, float)
+        first = np.asarray(segs[0][2], float)[0]
+        try:
+            if getattr(bench, 'reest_raise_rate', None) is None:
+                raise ValueError('no raise trim rate reference recorded')
+            D, trans, j, R, step = transition_stage(prev, first, bench.reest_prev_ff, np.asarray(segs[0][3], float)[0],
+                                                    bench.reest_raise_rate)
+        except ValueError as exc:
+            rec.update(ok=False, action='transition refused: remaining segments run as planned', replan_reason=str(exc)[:200])
+            return pending
+        rec['transition'] = dict(seconds=round(D, 4), limiting_joint_motor_index=j,
+                                 step_rad=[round(float(x), 5) for x in step], rate_ref_rad_s=[round(float(x), 4) for x in R],
+                                 step_max_rad=round(float(step.max()), 5), step_arm_max_rad=round(float(step[29:36].max()), 5))
+        rec['stages'] = [s_[0] for s_ in segs]
+        measured = np.asarray(bench.d.qpos[7:50][bench.order], float)
+        rec['continuity'] = dict(hold_end_measured_minus_hold_cmd_arm_max_rad=round(float(np.max(np.abs(measured[29:36] - prev[29:36]))), 5))
+        return [trans] + list(segs)
+
+    reest.stages = FUSE_STAGES
+    return reest
+
+
 def diag_guard(res):
     """DEVELOPMENT (NOTES 39ae amend. 6): with --diag-rigid-base the result carries no placement score or gate pass. Score keys
     (DIAG_SCORE_KEYS) and gate pass_rule are moved under diag_placement_measures and set to None, at the top level, inside
@@ -1979,6 +2117,9 @@ def main(argv=None):
     ap.add_argument('--milestone-reestimate', action='store_true',
                     help='DEVELOPMENT (NOTES 39ae amend. 8): after align at mouth, hold still, take one policy-side wrist_cam estimate '
                          '(sensor data only) and replan the rest from it; needs --milestone, --mode insert and --stand gate')
+    ap.add_argument('--milestone-reestimate-fuse', type=int, default=0, choices=(0, 3),
+                    help='DEVELOPMENT (NOTES 39ae amend. 9): 3 = fuse the last three frames of the amendment-8 hold (0.1 s apart) '
+                         'and add the smooth transition to the replan; needs --milestone-reestimate; 0 = amendment-8 path')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.milestone_slow_raise:
@@ -2000,6 +2141,8 @@ def main(argv=None):
                 or a.static_holds or a.correct or a.waist_search or a.dock_start is not None):
             ap.error('--milestone-reestimate is not combined with --replan, --pre-only, --start-state, --pre-raise-hold, '
                      '--diag-rigid-base, --static-holds, --correct, --waist-search or --dock-start')
+    if a.milestone_reestimate_fuse and not a.milestone_reestimate:
+        ap.error('--milestone-reestimate-fuse needs --milestone-reestimate')
     if a.static_holds and a.replan:
         ap.error('--static-holds is not combined with --replan (the replan runs after every raise trim segment)')
     if a.milestone and a.pre_raise_hold is not None:
@@ -2237,9 +2380,13 @@ def main(argv=None):
     reest_fn = None
     if a.milestone_reestimate:
         # DEVELOPMENT (NOTES 39ae amend. 8): the hold run's wrist root and calibration are read, never written
-        reest_fn = make_reestimate(root, cand, a.dest, q_hold, Path(a.hold_run) if a.hold_run else HOLD_RUN,
-                                   a.seed if a.seed is not None else hold_seed(Path(a.hold_run) if a.hold_run else HOLD_RUN),
-                                   reest_ctx, zc=a.zc)
+        hold_dir_ = Path(a.hold_run) if a.hold_run else HOLD_RUN
+        seed_ = a.seed if a.seed is not None else hold_seed(hold_dir_)
+        if a.milestone_reestimate_fuse:
+            reest_fn = make_reestimate_fused(root, cand, a.dest, q_hold, hold_dir_, seed_, reest_ctx,
+                                             fuse=a.milestone_reestimate_fuse, zc=a.zc)
+        else:
+            reest_fn = make_reestimate(root, cand, a.dest, q_hold, hold_dir_, seed_, reest_ctx, zc=a.zc)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':

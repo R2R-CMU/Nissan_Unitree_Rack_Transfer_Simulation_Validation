@@ -281,5 +281,213 @@ class SensorGeometry(unittest.TestCase):
             sensor.close()
 
 
+class FusedTransition(unittest.TestCase):
+    """NOTES 39ae amendment 9 (step 2): the three-frame fusion at the hold end and the smooth transition.
+    Fake sensor, estimator and planner, as in HookRefusalsAndReplan. Synthetic values only."""
+
+    def setUp(self):
+        self.cand = dict(id='part1-test', T_part_hand=np.eye(4).tolist())
+        self.truth = _pose(0.010, 0.0, 0.0)
+        self._saved = dict(WristSensor=ib.WristSensor, calibration_for=ib.calibration_for,
+                           estimate_from_sample=ib.estimate_from_sample, InsertPlanner=ib.InsertPlanner)
+        ib.WristSensor = lambda vroot: SimpleNamespace(sample=lambda d, rng: (_sample(t=d.time), d.time))
+        ib.calibration_for = lambda vroot, path: dict(X=np.eye(4), cov=np.eye(6))
+
+    def tearDown(self):
+        for k, v in self._saved.items():
+            setattr(ib, k, v)
+
+    def _bench(self, t0=7.45):
+        bench = SimpleNamespace(d=SimpleNamespace(time=t0, qpos=np.zeros(50)), order=np.arange(43),
+                                in_hand=lambda: self.truth, reest_prev_cmd=np.zeros(43), reest_prev_ff=np.zeros(43),
+                                reest_raise_rate=np.full(43, 2.0))
+        return bench
+
+    def _run_stages(self, hook, bench, n=10):
+        pending = [('insert', 0.5, np.zeros((2, 43)), np.zeros((2, 43)))]
+        for _ in range(n):
+            bench.d.time = round(bench.d.time + 0.1, 6)
+            pending = hook(bench, pending)
+        return pending
+
+    def _planner(self):
+        ib.InsertPlanner = lambda *a, **k: SimpleNamespace(
+            arm=SimpleNamespace(ik_restart=False),
+            plan=lambda *x, **y: [('raise trim', 1.65, np.zeros((2, 43)), np.zeros((2, 43))),
+                                  ('align at mouth', 0.6, np.zeros((2, 43)), np.zeros((2, 43))),
+                                  ('insert', 0.5, np.zeros((2, 43)), np.zeros((2, 43)))])
+
+    def _hook(self, ctx=None, fuse=3):
+        return ib.make_reestimate_fused(Path('/unused-root'), self.cand, 'D01', np.zeros(50), Path('/unused-hold'), 9312,
+                                        dict(plan_base_used=np.zeros(7)) if ctx is None else ctx, fuse=fuse)
+
+    def test_registered_fuse_is_three_and_stage_count_is_ten(self):
+        self.assertEqual(self._hook().stages, 10)
+        with self.assertRaises(ValueError):
+            self._hook(fuse=2)
+
+    def test_three_frames_at_their_own_ticks_then_transition_and_replan(self):
+        seen = []
+
+        def est(sample, *a, **k):
+            seen.append(round(sample.t, 6))
+            return dict(ok=True, T_wrist_part=_pose(0.002).tolist(), reason='registered')
+
+        ib.estimate_from_sample = est
+        self._planner()
+        bench = self._bench()
+        out = self._run_stages(self._hook(), bench)
+        np.testing.assert_allclose(seen, [8.25, 8.35, 8.45], atol=1e-6)     # three frames, 0.1 s apart, ending at hold end
+        tr = bench.reest_record['transition']
+        self.assertEqual(len(tr['step_rad']), 43)
+        self.assertEqual(len(tr['rate_ref_rad_s']), 43)
+        self.assertAlmostEqual(tr['seconds'], out[0][1], places=3)
+        self.assertEqual(out[0][0], 'reestimate transition')
+        self.assertEqual([s[0] for s in out[1:]], ['align at mouth', 'insert'])   # raise trim dropped, as in amendment 8
+        self.assertTrue(bench.reest_record['ok'])
+        self.assertEqual(bench.reest_record['accepted'], 3)
+
+    def test_refusal_with_fewer_than_two_accepted_runs_remaining_segments(self):
+        flags = iter([True, False, False])
+
+        def est(sample, *a, **k):
+            ok = next(flags)
+            return dict(ok=ok, T_wrist_part=_pose(0.002).tolist() if ok else None,
+                        reason='registered' if ok else 'low explanation')
+
+        ib.estimate_from_sample = est
+        bench = self._bench()
+        out = self._run_stages(self._hook(), bench)
+        self.assertEqual([s[0] for s in out], ['insert'])                   # the flag-off remainder, unchanged
+        self.assertFalse(bench.reest_record['ok'])
+        self.assertEqual(bench.reest_record['reason'], 'fewer than 2 accepted frames')
+
+    def test_truth_is_read_only_after_each_estimate(self):
+        order = []
+
+        def est(sample, *a, **k):
+            order.append('estimate')
+            return dict(ok=True, T_wrist_part=_pose(0.002).tolist(), reason='registered')
+
+        ib.estimate_from_sample = est
+        self._planner()
+        bench = self._bench()
+        bench.in_hand = lambda: (order.append('truth') or self.truth)
+        self._run_stages(self._hook(), bench)
+        self.assertGreater(order.count('truth'), 0)
+        first_est = order.index('estimate')
+        self.assertFalse('truth' in order[:first_est])                      # no truth read before an estimate exists
+        self.assertEqual(order[:6], ['estimate', 'truth', 'estimate', 'truth', 'estimate', 'truth'])
+
+    def test_transition_endpoints_rate_bound_and_minimum_duration(self):
+        prev = np.zeros(43)
+        first = np.zeros(43)
+        first[5] = 0.341
+        first[30] = -0.165
+        rate = np.full(43, 0.8)
+        D, stage, j, R, step = ib.transition_stage(prev, first, np.zeros(43), np.zeros(43), rate)
+        name, secs, angles, ff = stage
+        self.assertEqual(name, 'reestimate transition')
+        self.assertGreaterEqual(D, ib.TRANSITION_MIN_S)
+        self.assertAlmostEqual(secs, D)
+        np.testing.assert_allclose(angles[0], prev)                         # starts at the hold command
+        np.testing.assert_allclose(angles[-1], first)                       # ends at the replanned first command
+        us = np.linspace(0., 1., 401)
+        peak = np.max(np.abs(np.stack([ib.planned_rate(angles, u, secs) for u in us])), axis=0)
+        self.assertTrue(np.all(peak <= rate + 1e-9))                        # never faster than the reference rate
+        self.assertAlmostEqual(float(peak[5]), 0.8, places=3)               # the limiting joint runs at its reference rate
+        self.assertEqual(j, 5)
+
+    def test_constant_align_posture_does_not_stretch_the_transition(self):
+        # insert_plan.py:752 builds the align stage as a constant posture: its planned rate is zero, so the reference must
+        # come from the raise trim (passed in here) and the floor must bound the duration
+        const = np.tile(np.linspace(0, 0.3, 43), (12, 1))
+        zero_rate = ib.align_peak_rate(const, 0.6)
+        self.assertTrue(np.allclose(zero_rate, 0.))
+        first = np.zeros(43)
+        first[5] = 0.341
+        D, stage, j, R, step = ib.transition_stage(np.zeros(43), first, np.zeros(43), np.zeros(43),
+                                                   np.zeros(43))            # zero raise rate on every joint
+        self.assertTrue(np.allclose(R, ib.TRANSITION_RATE_FLOOR))
+        self.assertAlmostEqual(D, 1.5 * 0.341 / ib.TRANSITION_RATE_FLOOR, places=6)
+        self.assertLessEqual(D, ib.TRANSITION_MAX_S)
+
+    def test_transition_longer_than_the_cap_is_refused(self):
+        first = np.zeros(43)
+        first[5] = 3.0
+        with self.assertRaises(ValueError):
+            ib.transition_stage(np.zeros(43), first, np.zeros(43), np.zeros(43), np.full(43, 0.5))
+
+    def test_transition_is_zero_rate_at_both_ends(self):
+        D, stage, _, _, _ = ib.transition_stage(np.zeros(43), np.full(43, 0.1), np.zeros(43), np.zeros(43), np.full(43, 1.0))
+        _, _, angles, ff = stage
+        self.assertTrue(np.allclose(ib.planned_rate(angles, 0.0, D), 0.0))
+        self.assertTrue(np.allclose(ib.planned_rate(angles, 1.0, D), 0.0))
+
+    def test_hook_refuses_an_overlong_transition_and_runs_the_remainder(self):
+        ib.estimate_from_sample = lambda *a, **k: dict(ok=True, T_wrist_part=_pose(0.002).tolist(), reason='registered')
+        big = np.zeros((2, 43))
+        big[0, 5] = 3.0                                   # the first replanned command is far from the hold command
+        ib.InsertPlanner = lambda *a, **k: SimpleNamespace(arm=SimpleNamespace(ik_restart=False), plan=lambda *x, **y: [
+            ('align at mouth', 0.6, big, np.zeros((2, 43))), ('insert', 0.5, np.zeros((2, 43)), np.zeros((2, 43)))])
+        bench = self._bench()
+        bench.reest_raise_rate = np.full(43, 0.5)
+        pending = [('insert', 0.5, np.zeros((2, 43)), np.zeros((2, 43)))]
+        hook = self._hook()
+        for _ in range(10):
+            bench.d.time = round(bench.d.time + 0.1, 6)
+            pending = hook(bench, pending)
+        self.assertEqual([s_[0] for s_ in pending], ['insert'])
+        self.assertIn('transition refused', bench.reest_record['action'])
+
+    def test_stage_entries_during_the_hold_keep_the_remaining_holds(self):
+        ib.estimate_from_sample = lambda *a, **k: dict(ok=False, T_wrist_part=None, reason='low explanation')
+        bench = self._bench()
+        hook = self._hook()
+        queue = [('reestimate hold', 0.1, np.zeros((2, 43)), np.zeros((2, 43))) for _ in range(10)]
+        sizes = []
+        while queue:
+            queue.pop(0)                                  # the run loop pops the stage, then calls the hook with the rest
+            bench.d.time = round(bench.d.time + 0.1, 6)
+            queue = hook(bench, queue)
+            sizes.append(len(queue))
+        self.assertEqual(sizes[:9], [9 - k for k in range(9)])   # intermediate stage ends keep the remaining holds
+        self.assertEqual(sizes[-1], 0)                          # the refusal at the tenth stage leaves the flag-off remainder
+
+    def test_only_the_raise_trim_sets_the_rate_reference(self):
+        bench = SimpleNamespace()
+        const = np.tile(np.linspace(0, 0.3, 43), (12, 1))
+        fused = SimpleNamespace(stages=10)
+        ib.capture_raise_rate(bench, 'align at mouth', const, 0.6, fused)
+        self.assertFalse(hasattr(bench, 'reest_raise_rate'))              # constant align posture never sets it
+        raise_ = np.zeros((40, 43))
+        raise_[:, 3] = np.linspace(0., 0.6, 40)
+        ib.capture_raise_rate(bench, 'raise trim', raise_, 1.65, fused)
+        np.testing.assert_allclose(bench.reest_raise_rate, ib.align_peak_rate(raise_, 1.65))
+        off = SimpleNamespace()
+        ib.capture_raise_rate(off, 'raise trim', raise_, 1.65, None)
+        ib.capture_raise_rate(off, 'raise trim', raise_, 1.65, SimpleNamespace())   # amendment-8 hook: no stages attribute
+        self.assertFalse(hasattr(off, 'reest_raise_rate'))
+
+    def test_align_peak_rate_of_a_known_smoothstep(self):
+        A = np.zeros((12, 43))
+        A[:, 3] = np.linspace(0., 0.6, 12)
+        r = ib.align_peak_rate(A, 0.6)
+        self.assertAlmostEqual(float(r[3]), 1.5, places=6)               # 0.6/11 per row, 11 rows, 6u(1-u) max 1.5, over 0.6 s
+        self.assertTrue(np.all(r[np.arange(43) != 3] == 0.))
+
+    def test_flag_needs_the_amendment_8_flag(self):
+        with self.assertRaises(SystemExit) as cm:
+            ib.main(['--milestone', '--milestone-reestimate-fuse', '3', '--stand', 'gate', '--mode', 'insert', '--out', 'x'])
+        self.assertEqual(cm.exception.code, 2)
+
+    def test_mean_pose_is_the_mean_of_the_accepted_estimates(self):
+        from trimstack.reestimate import mean_pose
+        a = _pose(0.001, 0., 0.)
+        b = _pose(0.004, 0., 0.)
+        np.testing.assert_allclose(mean_pose([a, b])[:3, 3], [0.0025, 0., 0.], atol=1e-12)
+        np.testing.assert_allclose(mean_pose([a, a])[:3, :3], a[:3, :3], atol=1e-12)
+
+
 if __name__ == '__main__':
     unittest.main()
