@@ -1,0 +1,88 @@
+{
+ "label": "development; gate pending",
+ "code": "64311f75",
+ "slot": "S07",
+ "solver": "stick",
+ "dev_seeds": [
+  426,
+  427,
+  428,
+  429,
+  430
+ ],
+ "summary": {
+  "clear_and_held": {
+   "k": 1,
+   "n": 5,
+   "wilson95": [
+    0.036,
+    0.624
+   ]
+  },
+  "policy_exit_confirmed": {
+   "k": 0,
+   "n": 5,
+   "wilson95": [
+    0,
+    0.434
+   ]
+  },
+  "ceiling_board_contact_runs": 0,
+  "left_contact_runs": 0,
+  "solver_warning_runs": 0
+ },
+ "runs": [
+  {
+   "seed": 426,
+   "end": "regrasp end",
+   "clear_and_held": true,
+   "final_rear_mm": -381.5,
+   "rack_free_hold_ms": 6405,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.1,
+   "step_back_yaw_deg": -1.7,
+   "closure_end_deg": 8.2
+  },
+  {
+   "seed": 427,
+   "end": "stance interrupted: pelvis tilt limit",
+   "clear_and_held": false,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.133,
+   "step_back_yaw_deg": 7.7,
+   "recentre_m": 0.05
+  },
+  {
+   "seed": 428,
+   "end": "regrasp: no feasible grasp",
+   "clear_and_held": false,
+   "fixture_hits": [
+    "source_divider_S07"
+   ],
+   "fixture_contact": "stroke 1 close/check grip, wrist yaw link on the slot divider",
+   "step_back_realised_m": 0.181,
+   "step_back_yaw_deg": 3.8,
+   "regrasp_rejects": "default: insufficient predicted clearance for turning trim; body-clear: wrist IK"
+  },
+  {
+   "seed": 429,
+   "end": "stance interrupted: pelvis tilt limit",
+   "clear_and_held": false,
+   "fixture_hits": [
+    "source_divider_S14",
+    "source_row2_shelf"
+   ],
+   "fixture_contact": "stroke 1 guarded approach, thumb_2 on the shelf under the part; divider_S14 not traced",
+   "step_back_realised_m": 0.12,
+   "step_back_yaw_deg": 6.6,
+   "recentre_m": 0.05
+  },
+  {
+   "seed": 430,
+   "end": "observability refused: half-surface fits disagree",
+   "clear_and_held": false,
+   "fixture_hits": [],
+   "split_mm": 10.3
+  }
+ ]
+}

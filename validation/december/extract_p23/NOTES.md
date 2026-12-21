@@ -519,3 +519,26 @@ No run had left-arm contact or solver warnings. Read together:
 - **Final approach:** the final approach onto the pre-grasp (the last 3 waypoints of align when there is no entry, as for the entry) now has the pre-grasp limit, at most 2 mm inside, instead of the 5 mm limit.
 - **The stop text** now names the checks that refused: robot-part, hand-part, part-rack or hand-rack.
 - **423 is not unblocked.** Its 4.8 mm point is the first align waypoint, after the planned 'orient torso' move. That move takes the waist pitch from the stance −0.20 rad to the dock's 0 and brings the stowed hand toward the pulled part. §16 called this the current posture; that was wrong. It is a real planned motion and stays refused.
+
+## 18. Fresh dev seeds 426–430 at S07, code 64311f75 (development; gate pending)
+
+Settings: 1 lane, stick, memory rule kept. Truth is used for evaluation only (`seeds_s07_426.json`).
+
+| Measure | Result | Wilson 95% |
+|---|---|---|
+| Clear and held, no fixture hit (truth) | 1/5 | 0.04–0.62 |
+| Policy's own exit check confirmed | 0/5 | 0–0.43 |
+| Stroke-1 hand contact with the slot's ceiling board | 0/5 | (2 hits and 2 grazes in 421–425) |
+
+| Seed | Where it ended | Cause |
+|---|---|---|
+| 426 | regrasp done, clear and held (rear −0.382 m, 6.4 s rack-free) | exit check unconfirmed; closure 8.2° |
+| 427 | stance transition stopped (pelvis tilt limit) | step back 0.13 m with 7.7° yaw; capped 0.05 m re-centre still tipped |
+| 428 | regrasp refused | default: "insufficient predicted clearance for turning trim"; both body-clear variants: wrist IK. Stroke 1: the wrist yaw link touched the slot's side divider during close and grip check (a fixture hit outside the checked lift/withdraw phases). |
+| 429 | stance transition stopped (pelvis tilt limit) | step back 0.12 m (2 moves), 6.6° yaw; 0.05 m re-centre. Stroke 1: thumb_2 touched the shelf under the part in the guarded approach. A second hit (another slot's divider) was not traced. |
+| 430 | refused at the dock before any motion | head-image observability check: the half-surface fits disagree (10.3 mm split) |
+
+No left-arm contact and no solver warnings.
+- **The cap does not remove stance tilt.** 427 and 429 tipped at exactly 0.05 m. The earlier passes were all at or below 0.048 m.
+- **Stance across 421–430:** 4/10 stopped in the stance transition.
+- **Not reached:** S07 did not reach the 3/5 needed for the S01 three-stroke work.
