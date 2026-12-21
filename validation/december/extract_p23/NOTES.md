@@ -1990,3 +1990,51 @@ Run 2026-12-21 14:11 , under the §47 and §47b pre-registration (commits 6bb5ee
 | 515 | regrasp plan refused | regrasp: no feasible grasp with robot-part clearance | passed | on rack | – | 0 | 0 | 0 |
 
 Results JSON: `engine_fork/squeeze_fresh_496_515.json`.
+
+## 48. Post-move refusal: one further support re-centre to 1.0 (dev flag `regrasp_recentre_again`, default off): pre-registration (development; dev seeds only; gate pending; not held-out)
+
+Pre-registered 2026-12-21 15:06 EST, before any code change and before any run of this study. Base code: **1728e878** (trimstack identical to de6e19bb; `git diff de6e19bb HEAD -- trimstack` empty).
+
+**Diagnosis (from existing logs only, no run).** In the store of §47a, the four plan refusals (503, 504, 513, 515) follow one path. Seed 503, `shelf_stages.json`, is typical:
+- At observe 3 the default regrasp plan is refused, and so are the body-clearing variants (§26 trigger: `re-centre first`, `measured_default: false`).
+- The support re-centre tries fraction 0.5 (refused: no feasible grasp with robot-part clearance) and then **0.75**, predicted clearance **10.3 mm** (`predicted_variant: default`). The pelvis moves.
+- After the move, the recaptured estimate gives the default and all body-clearing plans a clearance of **10.0 mm** against the PART_CLEAR_M floor of 10 mm (`shelf_regrasp.py:51`, check at :313, strict `>=`). The stop is `regrasp: no feasible grasp with robot-part clearance`.
+- `_recentre_due` (`shelf_regrasp.py`, once per run via `support_recentred`) is already spent, so fraction 1.0 is never tried after a post-move refusal.
+
+**Change (to be written and tested after this entry, default off).**
+- New dev flag `--regrasp-recentre-again` (engine config key `regrasp_recentre_again`; shelf job key; controller argument `recentre_again=False`). It requires `--regrasp-recentre`; otherwise the engine refuses the config. Unset, every code path is unchanged.
+- Trigger: after the first support re-centre has been started, a regrasp plan that is refused (any reason, the same trigger as §26), with no diagnosis set, with `steps < MAX_STEPS`, and once per run. Then **one** further support re-centre, to fraction **1.0** of the shift measured at the first stance. The goal is `q0_xy + shift0`, which is the first move's full dock offset, so it stays inside RECENTRE_MAX_M (50 mm) in total. The ordering is the same as the first move: default plan alone, then the body-clearing variants at that stance.
+- **Floor unchanged:** PART_CLEAR_M stays 10 mm. The flag does not lower it, and no clearance check is changed.
+- Trigger runs only after a refusal. A run with no post-move refusal is therefore the same run as before, and the flag is expected to leave it unchanged.
+- A re-centre that would move less than 2 mm is not made (the existing rule).
+
+**Tests (before the runs).** Unit tests in `trimstack/test_shelf_regrasp.py`, in the style of the §38 and §26 tests, for: flag default off with the info key absent; the trigger (fires once, after a post-move refusal only, respects `steps` and `diag`); the goal (1.0 of the first shift, cap respected); flag-off plan sequence unchanged; config validation (needs `--regrasp-recentre`, `--shelf-regrasp`). The trimstack suite is run in full before the fork runs.
+
+**Runs (one lane only; sequential; 1 lane at a time).** Fresh store made with `mktemp -d /home/r2r/nissan-dev-XXXXXXXX`, with the three part libraries copied in. No run folder is pre-created. Base config as §47a: `--slot S07 --stock --solver stick --shelf-regrasp <dev stance file> --stroke1-set validation/december/extract_p23/stroke1_admitted_gr_s07.json --regrasp-recentre refused --release2-relax --regrasp-squeeze 0.04`. The new flag is added only where stated. Code is run from a `git archive` copy of the commit that contains the change, with `TRIM_REVISION` set to that commit. Run IDs (killed folders are kept; a rerun takes `-r1`):
+
+| Group | Seeds | Flags | Fork | Run ID | Purpose |
+|---|---|---|---|---|---|
+| C (control) | 503, 504, 513, 515 | flag off | `TRIM_FORK_VARIANT=default` | `shelf-s07-xra2c-<seed>` | fork fidelity, §36 |
+| F (test) | 503, 504, 513, 515 | **flag on** | `TRIM_FORK_VARIANT=default` | `shelf-s07-xra2f-<seed>` | pre-registered test |
+| U (unforced) | 503, 504, 513, 515 | **flag on** | none | `shelf-s07-xra2u-<seed>` | real policy, secondary |
+| N (no-regression) | 496, 497, 498, 499, 500, 501, 502, 505, 506, 507, 508, 510, 511, 512, 514 | **flag on** | none | `shelf-s07-xra2n-<seed>` | byte-identity check (the 15 clear-and-held runs of §47a) |
+
+27 runs in all.
+
+**Fidelity rule (group C, before group F is read).** Each C run's `bus.npz` must match the recorded run in the §47a store bit for bit, array by array (shape, dtype and values), over the recorded length, and its stop text must equal the recorded one. If any C run fails, the study stops and is reported. Group F is not interpreted.
+
+**Test rule (group F; the primary result).**
+- Each F run is scored from its own files: `clear_and_held`, the left-arm filter (§47b item 2), the stop text, whether the re-centre to 1.0 fired (the `support re-centre` event with `again: true`), and the final plan's clearance.
+- **Development success:** at least **3 of 4** F runs are clear-and-held. Two of four is reported as partial. Fewer than two is reported as failure.
+- A run where the re-centre fires and the regrasp is then lost counts as not clear-and-held.
+- Any F run that gets a `fixture_hits` entry is reported.
+
+**Secondary, reported, not part of the success rule.** Group U: the same outcomes for the real policy, including whether the body-clearing variants also ran at 1.0.
+
+**No-regression rule (group N).** `bus.npz` of each N run must match the §47a run of the same seed array by array, bit for bit. Pass: all 15 identical. If any N run differs, the difference is reported per seed (the first differing array and step, and whether the again-move fired). The flag is not claimed as no-regression for that seed.
+
+**Stop conditions.** Stop and report, with no change to the thresholds, if: a C run fails fidelity; a run's `config.json` revision is not the base commit; an infrastructure kill occurs twice for one run ID; a memory kill that is not an outcome; or a permission or safety block. A sensor-timeout kill (the 70 s wait) is kept and rerun once as `-r1`, as the task requires.
+
+**Labels.** Development. Dev seeds only. Seeds 496–515 were used in §47a and are development seeds here, not fresh. Nothing in this study is a held-out result. A success here would call for a separately pre-registered fresh-seed evaluation (seeds from 516 on), which is not run here. Thresholds are not tuned on these seeds.
+
+**Results go to §48a.**
