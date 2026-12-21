@@ -1,0 +1,77 @@
+{
+ "description": "Planner reach grids for TRIM_DEST_WINDOW_BAND (NOTES 39o and 39q). Rows are base dx (cm, pelvis x shift) from -10 to +10; each string is dy -5..+5 (cm), F = insert prefix plans, . = refused. Yaw rows are the dy 0 plannable dx ranges at +-2.5 deg (conservative stand-in for the yaw window). The planner gate is non-penetration and excludes part-rack, so these are reach bands only.",
+ "grasps": {
+  "part1-37-8290-c80": {
+   "provenance": "NOTES 39o (A2 base-offset band, yaw 0 grid; yaw rows at dy 0)",
+   "grid": {
+    "-10": "FFF........",
+    "-9": "FFFF.......",
+    "-8": "FFFFF......",
+    "-7": "FFFFFF.....",
+    "-6": "FFFFFFF....",
+    "-5": "FFFFFFFF...",
+    "-4": "FFFFFFFF...",
+    "-3": "FFFFFFFFF..",
+    "-2": "FFFFFFFFFF.",
+    "-1": "FFFFFFFFFF.",
+    "0": "FFFFFFFFFFF",
+    "1": "FFFFFFFFFFF",
+    "2": "FFFFFFFFFFF",
+    "3": "FFFFFFFFFFF",
+    "4": "FFFFFFFFFFF",
+    "5": "FFFFFFFFFFF",
+    "6": "FFFFFFFFFFF",
+    "7": "FFFFFFFFFFF",
+    "8": "FFFFFFFFF..",
+    "9": "...........",
+    "10": "..........."
+   },
+   "yaw25_dy0": {
+    "-2.5": [
+     -8,
+     9
+    ],
+    "+2.5": [
+     -6,
+     8
+    ]
+   }
+  },
+  "part1-83-66784-c80": {
+   "provenance": "NOTES 39q (seed 9312 grasp band, yaw 0 grid; yaw rows at dy 0)",
+   "grid": {
+    "-10": "...........",
+    "-9": "...........",
+    "-8": "...........",
+    "-7": "...........",
+    "-6": "...........",
+    "-5": "F..........",
+    "-4": "FFF........",
+    "-3": "FFFF.......",
+    "-2": "FFFFF......",
+    "-1": "FFFFFF.....",
+    "0": "FFFFFFF....",
+    "1": "FFFFFFFF...",
+    "2": "FFFFFFFFF..",
+    "3": "FFFFFFFFF..",
+    "4": "FFFFFFFFFF.",
+    "5": "FFFFFFFFFFF",
+    "6": "FFFFFFFFFFF",
+    "7": "FFFFFFFFFFF",
+    "8": "FFFFFFFFFFF",
+    "9": "FFFFFFFFFFF",
+    "10": "FFFFFFFFFFF"
+   },
+   "yaw25_dy0": {
+    "-2.5": [
+     -2,
+     10
+    ],
+    "+2.5": [
+     0,
+     10
+    ]
+   }
+  }
+ }
+}

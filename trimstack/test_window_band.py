@@ -1,13 +1,15 @@
-"""TRIM_DEST_WINDOW_BAND (default off): dock range acceptance is the 39o reach band, ex in [-0.07, +0.06]. Stub-based unit tests."""
+"""TRIM_DEST_WINDOW_BAND (NOTES 39p, 39q): per-grasp reach band, aim-coordinate gate, flag refusals. Stub-based unit tests."""
 import unittest
 
 import numpy as np
 
 from . import navigation as nav
+from . import window_band as wb
+from . import carry
 
 
 class _Stub:
-    def __init__(self, ex, ey=0.0, yaw=0.0, t=10.0):
+    def __init__(self, ex, ey=0.0, yaw=0.0, t=10.0, band=None):
         self.goal = np.array([-0.51, 0.065])     # ex = range + goal[0]
         self.range = float(ex - self.goal[0])
         self.y = float(self.goal[1] - ey)        # ey = goal[1] - y
@@ -16,102 +18,106 @@ class _Stub:
         self.window = (0.03, 0.0524)
         self.range_tol = 0.05
         self.retry_ex_m = 0.03
+        self.band = band
 
 
-class WindowBandFlagTests(unittest.TestCase):
-    def setUp(self):
-        from . import carry
-        self.carry = carry
-        self._saved = (nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT, carry.INSERT_X)
+class DeriveTests(unittest.TestCase):
+    def test_grasp_37_8290(self):
+        d = wb.derive('part1-37-8290-c80')          # NOTES 39o: lateral |dy|<=3 and yaw +-2.5 at dy 0 give dx -3..+8
+        self.assertEqual((d['dx_lo'], d['dx_hi']), (-2, 7))
+        self.assertAlmostEqual(d['ex_lo'], -0.07)
+        self.assertAlmostEqual(d['ex_hi'], 0.02)
+        self.assertAlmostEqual(d['centre'], -0.025)
 
-    def tearDown(self):
-        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, self.carry.DOCK_ACCEPT_TIGHT, self.carry.INSERT_X = self._saved
+    def test_grasp_83_66784(self):
+        d = wb.derive('part1-83-66784-c80')         # NOTES 39q: lateral |dy|<=3 gives dx 2..10 (open at 10)
+        self.assertEqual((d['dx_lo'], d['dx_hi']), (3, 9))
+        self.assertAlmostEqual(d['ex_lo'], -0.09)
+        self.assertAlmostEqual(d['ex_hi'], -0.03)
+        self.assertAlmostEqual(d['centre'], -0.06)
 
-    def test_flag_off_is_no_op(self):
-        nav.DEST_WINDOW_BAND = False
-        nav.ABOVE_ON = True
-        self.carry.DOCK_ACCEPT_TIGHT = True
-        self.carry._window_band_flags_check()          # does not raise
+    def test_unknown_grasp_has_no_band(self):
+        self.assertIsNone(wb.derive('part1-unknown-c80'))
+        self.assertIsNone(wb.derive(None))
 
-    def test_refuses_above_threshold(self):
-        nav.DEST_WINDOW_BAND, nav.ABOVE_ON = True, True
-        with self.assertRaises(ValueError):
-            self.carry._window_band_flags_check()
-
-    def test_refuses_accept_tight(self):
-        nav.DEST_WINDOW_BAND, nav.ABOVE_ON = True, False
-        self.carry.DOCK_ACCEPT_TIGHT = True
-        with self.assertRaises(ValueError):
-            self.carry._window_band_flags_check()
-
-    def test_refuses_other_insert_x(self):
-        nav.DEST_WINDOW_BAND, nav.ABOVE_ON = True, False
-        self.carry.DOCK_ACCEPT_TIGHT = False
-        self.carry.INSERT_X = -0.45
-        with self.assertRaises(ValueError):
-            self.carry._window_band_flags_check()
-
-    def test_accepts_clean_combination(self):
-        nav.DEST_WINDOW_BAND, nav.ABOVE_ON = True, False
-        self.carry.DOCK_ACCEPT_TIGHT = False
-        self.carry.INSERT_X = -0.51
-        self.carry._window_band_flags_check()
+    def test_aim_coordinate_bands_inside_brake_hold(self):
+        # both windows, re-expressed about the centre, stay at or below BRAKE_HOLD_X_M (no forward push inside the window)
+        for g in ['part1-37-8290-c80', 'part1-83-66784-c80']:
+            d = wb.derive(g); c = d['centre']
+            self.assertLessEqual(d['ex_hi'] - c, nav.BRAKE_HOLD_X_M, g)
 
 
-class WindowBandTests(unittest.TestCase):
+class WindowGateTests(unittest.TestCase):
     def setUp(self):
         self._saved = nav.DEST_WINDOW_BAND
 
     def tearDown(self):
         nav.DEST_WINDOW_BAND = self._saved
 
-    def ok(self, ex, ey=0.0, yaw=0.0):
-        return nav.DestApproach._window_ok(_Stub(ex, ey, yaw), yaw)
+    def ok(self, ex, ey=0.0, yaw=0.0, band=None):
+        return nav.DestApproach._window_ok(_Stub(ex, ey, yaw, band=band), yaw)
 
-    def test_mapping_edges(self):
-        # ex = -dx: the rack front is at x = 0, DOCK_BASE x = -0.51, range = 0.51 - dx
-        self.assertAlmostEqual(-7 * 0.01, nav.WINDOW_BAND_EX[0])     # dx +7 cm
-        self.assertAlmostEqual(-0.07, nav.WINDOW_BAND_EX[0])        # lower edge: dx +7 cm (39o band dx -7..+8 shrunk 1 cm)
-        self.assertAlmostEqual(0.05, nav.WINDOW_BAND_EX[1])          # upper edge cut to +0.05 (review M1)
-
-    def test_flag_off_keeps_symmetric_tolerance(self):
-        nav.DEST_WINDOW_BAND = False
-        self.assertTrue(self.ok(-0.049))
-        self.assertFalse(self.ok(-0.06))
-        self.assertFalse(self.ok(0.06))
-
-    def test_flag_on_brake_end_inside_band_is_ready_no_retry(self):
+    def test_band_gate_in_aim_coordinate(self):
         nav.DEST_WINDOW_BAND = True
-        self.assertTrue(self.ok(-0.06))          # ready: _window_ok true, so no retry is started
-        self.assertTrue(self.ok(0.045))
+        band = (-0.03, 0.03)                        # 83-66784 in the aim coordinate
+        self.assertTrue(self.ok(0.02, band=band))   # ready at the brake end, no retry
+        self.assertFalse(self.ok(0.04, band=band))  # retries
+        self.assertFalse(self.ok(-0.04, band=band))
 
-    def test_flag_on_brake_end_outside_band_retries(self):
+    def test_coupled_corner_inside_band_not_ready_outside_lateral(self):
         nav.DEST_WINDOW_BAND = True
-        self.assertFalse(self.ok(-0.08))         # retry, as before
-        self.assertFalse(self.ok(0.065))
-
-    def test_flag_on_edges_inclusive(self):
-        nav.DEST_WINDOW_BAND = True
-        # just inside each edge (float rounding in range + goal[0] makes the exact edge unreliable)
-        self.assertTrue(self.ok(-0.0699))
-        self.assertTrue(self.ok(0.0499))
-
-    def test_upper_edge_coupled_corner_not_ready(self):
-        # review M1: ex 0.055 with ey -0.025 is inside the old edge but the planner refuses there; must retry, not go ready
-        nav.DEST_WINDOW_BAND = True
-        self.assertFalse(self.ok(0.055, ey=-0.025))
-        self.assertFalse(self.ok(0.0505))
+        band = (-0.045, 0.045)                      # 37-8290 in the aim coordinate
+        self.assertTrue(self.ok(0.044, ey=-0.025, band=band))
+        self.assertFalse(self.ok(0.044, ey=-0.035, band=band))   # lateral bound unchanged
 
     def test_lateral_and_yaw_unchanged(self):
         nav.DEST_WINDOW_BAND = True
-        self.assertFalse(self.ok(-0.06, ey=0.05))  # lateral bound 0.03 still applies
-        self.assertFalse(self.ok(-0.06, yaw=0.1))  # yaw bound 0.0524 still applies
+        band = (-0.03, 0.03)
+        self.assertFalse(self.ok(0.0, ey=0.05, band=band))
+        self.assertFalse(self.ok(0.0, yaw=0.1, band=band))
 
-    def test_stale_view_not_ready(self):
+    def test_no_band_falls_back_to_range_tol(self):
         nav.DEST_WINDOW_BAND = True
-        s = _Stub(-0.06)
-        s.last_seen = s.t - 1.0
-        self.assertFalse(nav.DestApproach._window_ok(s, 0.0))
+        self.assertTrue(self.ok(-0.049, band=None))
+        self.assertFalse(self.ok(-0.06, band=None))
+
+    def test_flag_off_ignores_band(self):
+        nav.DEST_WINDOW_BAND = False
+        self.assertTrue(self.ok(0.04, band=(-0.03, 0.03)))   # band ignored: fixed range_tol 0.05, so 0.04 is ready
+        self.assertFalse(self.ok(0.06, band=(-0.03, 0.03)))  # and 0.06 is not
+
+
+class FlagRefusalTests(unittest.TestCase):
+    def setUp(self):
+        self._saved = (nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT, carry.INSERT_X)
+
+    def tearDown(self):
+        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT, carry.INSERT_X = self._saved
+
+    def test_flag_off_is_no_op(self):
+        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT = False, True, True
+        carry._window_band_flags_check()
+
+    def test_refuses_above_threshold(self):
+        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT = True, True, False
+        with self.assertRaises(ValueError):
+            carry._window_band_flags_check()
+
+    def test_refuses_accept_tight(self):
+        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT = True, False, True
+        with self.assertRaises(ValueError):
+            carry._window_band_flags_check()
+
+    def test_refuses_other_insert_x(self):
+        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT = True, False, False
+        carry.INSERT_X = -0.45
+        with self.assertRaises(ValueError):
+            carry._window_band_flags_check()
+
+    def test_accepts_clean_combination(self):
+        nav.DEST_WINDOW_BAND, nav.ABOVE_ON, carry.DOCK_ACCEPT_TIGHT = True, False, False
+        carry.INSERT_X = -0.51
+        carry._window_band_flags_check()
 
 
 if __name__ == '__main__':

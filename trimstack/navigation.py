@@ -66,16 +66,10 @@ ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for t
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
 SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off): sequenced dock law (dock_seq.py)
-# TRIM_DEST_WINDOW_BAND (default off): the dock range acceptance is the planner reach band of NOTES 39o instead of
-# |ex| <= range_tol. Derivation: the rack front is at x = 0 and DOCK_BASE x = -0.51, so the range is 0.51 - dx and
-# ex = range + goal[0] = -dx. The 39o band (base dx -6..+7 cm, the planner plans there at dy 0 and yaw 0) therefore maps to
-# ex in [-0.07, +0.06]. The upper edge is cut to +0.05 (review M1): the band's lateral coupling (39o: dx -6 is refused at
-# dy +2/+3, dx -5/-4 at dy +3) and the brake hold, which still commands forward above BRAKE_HOLD_X_M = 0.05, make +0.06 unsafe.
-# All the gain is on the overshoot side (ex < -0.05), where the brake spread lies. The lower edge keeps the 39o margin (dx +7).
-# Lateral and yaw bounds are unchanged, so the lateral coupling of the band is NOT enforced here (see NOTES 39p).
-# Retry and done bounds (retry_ex_m) are unchanged: a pose inside the band is accepted at the brake end and does not retry.
+# TRIM_DEST_WINDOW_BAND (default off): the dock range acceptance is the per-grasp reach band from window_band.py (NOTES 39p,
+# 39q), expressed in the aim coordinate and set on the approach as DestApproach.band. Without a band (unknown grasp) the
+# window is the fixed |ex| <= range_tol, logged. Retry and done bounds (retry_ex_m) and the lateral and yaw bounds are unchanged.
 DEST_WINDOW_BAND = os.environ.get('TRIM_DEST_WINDOW_BAND', '0') == '1'
-WINDOW_BAND_EX = (-0.07, 0.05)
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
@@ -547,6 +541,7 @@ class DestApproach(Approach):
     twf_retry = None
     window = None               # (lateral_m, yaw_rad) gate before the corridor check, or None (navigation default)
     range_tol = 0.05            # range bound of the window gate (m); TRIM_DOCK_ACCEPT_TIGHT sets 0.02
+    band = None                 # TRIM_DEST_WINDOW_BAND: (ex_lo, ex_hi) in the aim coordinate, set by carry; None = fixed range_tol
     retry_ex_m = .03            # retry servo: forward and done bound on the range error (m); tight acceptance sets 0.015
     retry_yaw_rad = .04         # retry servo: yaw correction threshold (rad); tight acceptance sets 0.02
     STEER = False               # TRIM_DOCK_STEER: heading pure pursuit on the approach walk (experiment, default off)
@@ -562,9 +557,10 @@ class DestApproach(Approach):
         lat, yaw_tol = self.window
         fresh = self.t - self.last_seen <= .3
         ex = float(self.range + self.goal[0])
-        if DEST_WINDOW_BAND:
-            # TRIM_DEST_WINDOW_BAND: range acceptance is the planner reach band (see WINDOW_BAND_EX); lateral and yaw unchanged
-            return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and WINDOW_BAND_EX[0] <= ex <= WINDOW_BAND_EX[1]
+        band = getattr(self, 'band', None)
+        if DEST_WINDOW_BAND and band is not None:
+            # TRIM_DEST_WINDOW_BAND: range acceptance is this grasp's reach band (aim coordinate); lateral and yaw unchanged
+            return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and band[0] <= ex <= band[1]
         if ABOVE_ON:
             # TRIM_DOCK_ABOVE_THRESHOLD: conservative subset of the planner reach region (fit-based, no truth)
             ey = float(self.goal[1] - self.y)

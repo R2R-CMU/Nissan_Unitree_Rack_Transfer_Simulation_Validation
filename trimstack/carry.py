@@ -22,6 +22,7 @@ from .motion import observe_qpos
 from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI, rack_front_gap, SEQ_ON as _SEQ_ON
 from . import locomotion
 from . import navigation as _nav
+from . import window_band as _wb
 from . import grip as grip_law
 from . import transfer_place as tplace
 from .unloaded_dock import rack_front as _rack_front
@@ -208,6 +209,19 @@ class TransferMission(NavMission):
         ev = super()._start_dest()
         self.dest.goal = np.asarray(self.dest.goal, float).copy()
         self.dest.goal[0], self.dest.goal[1] = INSERT_X, INSERT_Y
+        if _nav.DEST_WINDOW_BAND:
+            # TRIM_DEST_WINDOW_BAND: aim at the centre of this grasp's reach band; the window is re-expressed in the aim coordinate
+            grasp = (getattr(self.pick, 'candidate', None) or {}).get('id')
+            d = _wb.derive(grasp) if grasp else None
+            if d is None:
+                self.dest.retry_log.append(dict(t=round(float(self.dest.t), 3), event='window band: no band for grasp %s, fixed range_tol' % grasp))
+            else:
+                c = d['centre']
+                self.dest.goal[0] = INSERT_X - c
+                self.dest.band = (d['ex_lo'] - c, d['ex_hi'] - c)
+                if self.dest.band[1] > _nav.BRAKE_HOLD_X_M:
+                    raise ValueError('TRIM_DEST_WINDOW_BAND: band upper edge above BRAKE_HOLD_X_M for %s' % grasp)
+                self.dest.retry_log.append(dict(t=round(float(self.dest.t), 3), event='window band', grasp=grasp, aim_offset=round(c, 4), band=[round(v, 4) for v in self.dest.band]))
         # Experiment knobs (default = navigation's values): brake lead and creep speed of the visual approach.
         if os.environ.get('TRIM_DEST_BRAKE_LEAD'):
             self.dest.brake_lead = float(os.environ['TRIM_DEST_BRAKE_LEAD'])
