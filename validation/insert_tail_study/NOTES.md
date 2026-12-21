@@ -1576,3 +1576,14 @@ Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see
    - Next: a larger paired set (more seeds, both arms) with the tick log on, to confirm the floor fires and to see whether the lateral stall moves.
 
 10. Placement-on versus placement-off comparison (read-only, kept-part runs with a dest log). Placement on: 14 of 101 reached the dock (14%), lateral-stall stops 48 (48%). Placement off: 11 of 39 (28%), lateral-stall stops 22 (56%). Different seed sets and recipes, so the comparison is confounded and is not used for any claim.
+
+11. Placement engine replay, staged search, IK restart off (development; gate pending). Tree d347cad8, TRIM_REVISION=d347cad8, run placed-d347-staged-r1 (S15, seed 9312). Flags: TRANSFER_PLACE=1, STAGED_SEARCH=1, LEFT_HOLD=1, SONIC_REF=live; IK restart unset.
+   - Placement planned at 43.27 s sim (dock ready at 41.67 s; 1.6 s sim between, planning wall time not recorded in the run outputs). The guard did not fire, so the plan returned inside the 70 s reply window.
+   - Insert: stalled in segment 'insert' at u=0.285 (arm lag 0.021 rad) at 47.35 s; backout 10 mm; stop 'place stall abort' (audit carry stop, run end 65.4 s sim, 414 s wall).
+   - Not reached: insert complete, release, settle, verification, retract. Part-to-slot pose error not computed, because the part never released into the slot.
+   - Contacts: part-rack contact in 6385 ticks; no fixture hits; part drift at end 22.6 mm (max 39 mm). Peak lift 22.7 mm. Left arm clean: 0 left-arm contact steps, right_only_clean True.
+   - Result: FAIL at the insert stall. Not a KPI and not a pass or limitation claim.
+
+12. Instrumented run instr-s9312-r1 (flags with IK restart on): its depth frames at 18.1 to 58.9 s (409 common carry frames) are bit-identical to iso-sonic-s9312-r1. So the flag set did not change the physics up to 58.9 s. Its state.json is written at phase changes only, so state.json showed 19.529 s while the run was at 58.9 s. Do not use state.json as evidence of progress; use the carry frame names and their mtimes.
+
+13. Restart-budget bound (development, default off). The staged search gives its waist screen and each prefix a share of the 55 s budget for IK restarts (PREFIX_SHARE 0.5), and the search deadline bounds all of it. The restart loop refuses at its deadline (test_ik_scope). Offline with IK restart on (9312 inputs): refused at 65.8 s with 2 prefixes and 1 tail completed. The overrun is non-restart planning that started before 55 s and runs to completion. Still over budget; the engine does not run this flag set.
