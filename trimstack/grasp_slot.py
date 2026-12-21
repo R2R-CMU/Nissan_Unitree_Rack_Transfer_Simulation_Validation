@@ -277,7 +277,8 @@ def release_plans(root, slot, c, T_world_part):
     configuration (ShelfRegrasp._begin_release: lower, open, every retract variant, stow). Returns None when stroke 1
     does not plan, else (ok, reason)."""
     from types import SimpleNamespace
-    from .motion import Pick, dock_qpos
+    from .motion import Pick
+    from .policy import dock_qpos      # motion.observe_qpos: the posture the engine starts and plans stroke 1 from
     from . import shelf_regrasp as S
     start = dock_qpos(root, slot)
     pk = Pick(root, slot, T_world_part, [c], start=start, index_clear=_index_clear(), turn=None,

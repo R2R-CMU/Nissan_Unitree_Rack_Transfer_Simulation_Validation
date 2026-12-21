@@ -1259,3 +1259,101 @@ No fixture contacts and a clean left arm in all 26 runs.
 - The change does what it targeted: stroke-1 and release-1 stops fall from 8/10 to 1/10, with no fixture contact.
 - End to end it is still 0/10. The losses moved to the regrasp, whose bank and variant order this change did not touch.
 - The set of one leaves no stroke-1 fallback. The flag stays off by default.
+
+## 34. Motion bench: design and pre-registered validation, written before any bench code or computation (development; gate pending)
+
+Owner decision: the short-draw bench did not predict engine load loss, in two rounds. The next change is bench fidelity:
+1. extend the bench offline to the engine's motions;
+2. pre-register a validation on the recorded S07 cases 421-475, and stop if it fails;
+3. only if it passes, admit on it.
+
+**Bench design** (new module `trimstack/motion_bench.py`; `grasps.py`, `grasp_bench.py` and `motion.py` unchanged).
+- *Physics:* the engine's own scene and model (`engine.scene_for(slot, 'standard', stock=True)`, `engine.model`), with impratio 50 (the gate's 'stick' profile). Native CPU `mj_step` at 1 ms. The robot base is free and stands under the controller's leg torques, as in the engine.
+- *Control:* the engine's control law and monitor by construction. Each 1 ms the bench passes exact encoders, rates and the controller-style IMU (integrated pelvis gyro) to the real `Pick.step` and applies its 43 torques, as the engine does. The grip monitors are Pick's own: plain at strokes, `thumb_slack` at the regrasp, set by the planner kwargs exactly as at runtime.
+- *Stroke 1:*
+  - Robot at the nominal dock configuration (`dock_qpos`); the part at its stock placement.
+  - The controller's hold executor for 0.65 s, then stroke 1 planned as at runtime (`Pick` from the nominal dock configuration, insert pull 0.20 m, hand-rack clearance 5 mm, index clearance as configured), with the part's simulated pose as the estimate.
+  - Executed to the end of the visual-check hold (at most 15 s).
+- *Stroke 2 and regrasp*, from a nominal stance built from constants:
+  - Base at the dock configuration moved back by `STEP_BACK_M` along x; waist at `_observe_torso()`; right arm at the stow posture; legs and left arm as at the dock.
+  - The part's stock placement pulled out along -x by `STROKES[0]` = 0.20 m (stroke 2) or `STROKES[0] + STROKES[1]` = 0.50 m (regrasp).
+  - Robot and part settle for 1.5 s under the controller's hold.
+  - Planned with the runtime planner calls on a `ShelfRegrasp` instance (`_plan_clear` with the stroke-2 or regrasp kwargs). Each regrasp variant is forced in turn: default, and `_body_clear_variants` yaw 0.30 and 0.40.
+  - Executed to the end of the hold (at most 25 s).
+- *Poses:* the nominal placement, x and y +-4 mm, and yaw +-0.01 rad, 7 poses in all. z is dropped because the part settles.
+- *Prediction per configuration:*
+  - LOST if Pick stops with 'opposed finger load lost' or 'no opposed finger load' at any of the 7 poses where the plan exists.
+  - HELD if every planned pose reaches the end of the hold ('visual lift confirmation required').
+  - Otherwise no prediction: no pose plans, or a stop for another reason without a load stop.
+
+**What the bench omits:**
+- perception and estimate error (the plan uses the simulated pose);
+- the SONIC step back and the exact runtime stance (the nominal stance comes from constants);
+- the preceding strokes' effect on the part (the pulled poses come from constants);
+- the other stock parts' randomisation;
+- the tactile channel (unused while PAD_STOP_N = 0);
+- planning-time differences.
+
+**Validation rule (pre-registered).** Data: every S07 run with seeds 421-475 in the dev store (all prefixes). Labels come from the logs by a mechanical rule.
+
+*Stroke 1* (configuration = the executed stroke-1 candidate id):
+- LOST if the run stopped in stroke 1 with 'opposed finger load lost' or 'no opposed finger load';
+- HELD if a 'stroke end' was logged for stroke 1;
+- otherwise unlabelled.
+
+*Stroke 2* (configuration = the stroke-2 candidate): the same rule on the stroke-2 stop or the second 'stroke end'.
+
+*Regrasp* (configuration = the regrasp candidate and the variant class: default / yaw 0.30 / yaw 0.40):
+- LOST if the regrasp ended with a load-loss reason;
+- HELD if it ended with 'visual lift confirmation required' (audit 'Grip and full clearance need independent confirmation');
+- otherwise unlabelled (for example pelvis tilt, or a stop before the regrasp executed).
+
+*Counting:*
+- *Primary, per configuration:* the engine label is LOST if at least half of its labelled runs were LOST. One bench prediction per configuration. Configurations without a bench prediction are reported and excluded.
+- *Secondary, per run:* every labelled run counts, replays included (each prefix counts separately), with the configuration's bench prediction.
+
+*Pass:* all of the following, on the primary table:
+- agreement >= 80% (point estimate), with the Wilson 95% interval reported;
+- sensitivity >= 50% (engine-LOST configurations caught);
+- specificity >= 50% (engine-HELD configurations passed).
+The secondary table is reported, not gated. If the rule fails: report and stop, with no bench changes.
+
+**Process:**
+- The reviewer checks the bench code and this pre-registration before the validation is computed.
+- Smoke tests only check that runs complete with finite state, and do not print outcomes.
+- The bench is frozen at a commit before the table is computed once.
+- The validation is in-sample (these runs motivated the change). Fresh seeds 476-485 remain the test.
+
+*Amendment to the stance states, made before any validation computation and before any regrasp or stroke-2 outcome was simulated.*
+- **What the smoke test showed** (planning only): at the constants-only stance (base at dock range + `STEP_BACK_M`, x = -0.547 m), no regrasp variant of any bank candidate plans (part clearance at the shoulder; wrist IK).
+- **Why:** that stance lies at the edge of the stances the engine actually reaches. The 54 dev-run stance estimates (S07 seeds 421-469) give x median -0.499 m (10-90%: -0.519 to -0.445), y median 1.174 m, base yaw median 3.6 deg (10-90%: -0.7 to 6.5 deg). Odometry under-reads the backward step.
+- **Change:** stroke 2 and the regrasp are run from 5 stance states instead of the constants-only stance and the 7 part poses (the pulled part is at its stock placement minus the planned strokes):
+  - the median (x -0.499, y 1.174, yaw 3.6 deg);
+  - x at the 10th and 90th percentiles;
+  - yaw at the 10th and 90th percentiles.
+- These states are environment state taken from the dev runs' stance estimates, not from outcomes. Legs and base height stay at the dock values.
+- The settled pulled part at the median stance sits at x -0.094 m, roll -1.1 deg, pitch -5.7 deg. That matches the engine's observe-3 poses (x -0.10 to -0.11, roll -1.1 to -1.2, pitch -6.0).
+- The prediction rule is unchanged, applied over the 5 states.
+- **Fix:** the hold before a plan now keeps holding after the hold executor's settle path finishes. Before this, the bench stopped driving after 0.35 s.
+
+*Amendment after the code review, before any validation computation.*
+- **Stroke 1 start posture.** Stroke 1 now starts, holds and plans from the engine's start posture, `policy.dock_qpos`, which is `motion.observe_qpos` (waist pitch -0.46). It was wrongly using `motion.dock_qpos`.
+  - The same wrong start was used by criterion R (`grasp_slot.release_plans`) in section 32 and by the offline candidate gates in sections 28-30. Those results are re-checked below.
+- **Stance construction.** The stance follows `_begin_stance`: the stance transition is planned with leg IK to base height 0.779, with the observation arms and torso, then:
+  - for stroke 2, right hand at zero;
+  - for the regrasp, the right arm at stow and the right hand at the open posture of library 37-4782-c80. That is the stroke-2 candidate whose open posture the current-code runs leave the hand in at observe 3 (environment state); second review.
+- **Stance height fallbacks.** The stance transition tries the `_begin_stance` heights 0.779 / 0.772 / 0.764; a state with none excludes only that state.
+- **Settings fixed in code.** Index clearance is fixed at 0.0 (the runs' value), and the bench asserts that PAD_STOP_N = 0.
+- **Labels.**
+  - The seed now comes from `config.json`, so reruns (`c19-r443`, `c19-r445`) count.
+  - Diagnostic and control runs (`dg-`, `ctl-`) are excluded.
+  - All other runs count, whatever code version they used. The current-code-only table is reported as well, not gated: runs whose recorded source hashes of motion.py, shelf_regrasp.py, policy.py and engine.py equal the frozen files (the 42 xs1/xs2 runs).
+- **Glue and results.** The configuration list and the join come from `engine_labels` inside the frozen module. Every labelled configuration is benched. Configurations without a prediction (no state plans, or only non-load stops) are excluded.
+- **Pass also requires:**
+  - at most half of the labelled configurations excluded;
+  - at least one engine-LOST and one engine-HELD configuration (otherwise sensitivity or specificity is undefined and the rule fails).
+- **Reporting.** Per-stage tables are reported, not gated.
+- **Omission added:** the seeded ±3 mm base offset at the dock.
+- **Re-check of criterion R with the corrected start posture** (`grasp_slot.release_plans` now plans from `policy.dock_qpos`). The admission is identical: every candidate's release result is unchanged, and the admitted set is still s139-108590-c80 alone.
+
+**Freeze.** The bench and labelling code are frozen at the commit that adds this line. The validation is computed once from it: `motion_bench run` in 2 shards, then `motion_bench score`.
