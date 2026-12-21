@@ -2082,3 +2082,36 @@ Written 2026-12-21 15:20 EST, after the code commit **6e6ccde2** and before any 
 6. **Wall-clock check (§36a).** If group C does not match, the first candidate cause is the wall-clock planning budget (CLEAR_WALL_S) under host load. This is reported as such. No rerun is made outside the rules of §48 and 48b.
 7. **Again-move wall check (advisor item 3).** In the first F run, the logged `shift_xy` of the again-move is checked. It should be roughly one quarter of the full first shift (for 503: about [-0.0095, 0.0013] m). If it is not, the study stops.
 8. **Staged-diff check.** Every commit made for this study is checked for the forbidden path prefixes and the dev-store prefix in the staged diff before commit.
+
+## 48a. Post-move refusal re-centre to 1.0: results (development; dev seeds only; gate pending; not held-out)
+
+Run 2026-12-21 15:17 to 17:53 EST, under §48, 48b and 48c. Code **6e6ccde2** (every run's revision). One lane, sequential, 27 runs, no failed runs, no sensor-timeout kills, no reruns, no infrastructure kills. Dev stores only; the store and run folders are not named here. Sanitized results: `engine_fork/recentre_again_48.json`.
+
+**Fidelity, group C (flag off, forced default fork; the §48 fidelity rule): PASS.** The bus is bit-identical to the recorded §47a run for 503, 504, 513 and 515, and the stop text is identical ("regrasp: no feasible grasp with robot-part clearance").
+
+**Test, group F (flag on, forced default fork; the pre-registered primary): 4/4 clear-and-held.** Success rule of §48 (at least 3 of 4): **met**.
+
+| Seed | Again-move (fraction 1.0) shift, xy m | Predicted clearance mm | Final plan clearance mm | Final variant | Clear-and-held | Fixture hits | Grip drift mm | Longest free hold ms | Left-arm steps |
+|---|---|---|---|---|---|---|---|---|---|
+| 503 | [-0.0095, 0.0013] | 11.0 | 10.9 | default | yes | 0 | 3.89 | 9277 | 0 |
+| 504 | [-0.0094, 0.0013] | 10.9 | 10.9 | default | yes | 0 | 4.19 | 9279 | 0 |
+| 513 | [-0.0094, 0.0012] | 10.6 | 10.5 | default | yes | 0 | 3.37 | 9267 | 0 |
+| 515 | [-0.0096, 0.0014] | 10.9 | 10.8 | default | yes | 0 | 4.97 | 9280 | 0 |
+
+- The again-move shifts are about one quarter of the first move's full shift, as predicted in 48b item 7. The check passes.
+- Each seed's first move (fraction 0.75) is unchanged. The again-move fires once per run. The final plans clear the 10 mm floor at 10.5 to 10.9 mm. The floor was **not** changed.
+
+**Secondary, group U (flag on, unforced; the real policy): 4/4 clear-and-held,** with the same values as F in every row above. The U runs take the same default plan at 1.0, so the forced-default restriction did not change the outcome on these seeds.
+
+**No-regression, group N (flag on, unforced; the 15 clear-and-held seeds of §47a): 15/15 bus-identical.** Every `bus.npz` array matches the §47a run bit for bit. The again-move did not fire in any N run. No attribution replay (48b item 6) was needed.
+- 15/15 remain clear-and-held, with zero left-arm steps.
+
+**Comparator.** Keys `ctrl`, `dt` and `sensors`, compared bitwise per array. Validated on an identical pair (486) and a differing pair (503 against 504).
+
+**Limits (stated, not hidden).**
+- These are the seeds on which the failure was diagnosed (the four refusals) and the seeds on which the flag was chosen. This is a development result, not a held-out one. The 15 clear-and-held seeds and the four failing seeds were already used in §47a, so no fresh-seed claim is made.
+- The four plan refusals were all default-plan clearance refusals with the body variants failing on wrist IK, so the result says nothing about the wrist-IK refusals.
+- Four seeds is a small set. The pre-registered rule tests only whether the rescue is clear-and-held on these seeds; it does not establish a rate.
+- The next step, which is not run here, is a separate pre-registered fresh-seed evaluation (seeds from 516 on), with the flag on and the 10 mm floor unchanged.
+
+**Interpretation.** On the development seeds, one further capped re-centre to the first move's full goal, taken only after a refused plan, turns the four post-move refusals into clear-and-held runs with the 10 mm floor intact. The change is default-off, and it leaves the 15 clear-and-held runs byte-identical in the event bus.

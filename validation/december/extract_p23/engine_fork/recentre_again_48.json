@@ -1,0 +1,301 @@
+{
+ "note": "development; dev seeds; not held-out. NOTES 48/48b/48c, code 6e6ccde2, flag regrasp_recentre_again. Sanitized: seeds and group only.",
+ "groups": {
+  "C": [
+   {
+    "seed": 503,
+    "clear_and_held": false,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 504,
+    "clear_and_held": false,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 513,
+    "clear_and_held": false,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 515,
+    "clear_and_held": false,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   }
+  ],
+  "N": [
+   {
+    "seed": 496,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 497,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 498,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 499,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 500,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 501,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 502,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 505,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 506,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 507,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 508,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 510,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 511,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 512,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   },
+   {
+    "seed": 514,
+    "clear_and_held": true,
+    "bus_identical_to_recorded": true,
+    "again_fired": false,
+    "left_arm_steps": 0,
+    "revision": "6e6ccde2"
+   }
+  ],
+  "F": [
+   {
+    "seed": 503,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 3.892,
+    "longest_free_hold_ms": 9277,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0095,
+     0.0013
+    ],
+    "again_predicted_clearance_mm": 11.0,
+    "final_plan_clearance_mm": 10.9,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   },
+   {
+    "seed": 504,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 4.187,
+    "longest_free_hold_ms": 9279,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0094,
+     0.0013
+    ],
+    "again_predicted_clearance_mm": 10.9,
+    "final_plan_clearance_mm": 10.9,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   },
+   {
+    "seed": 513,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 3.37,
+    "longest_free_hold_ms": 9267,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0094,
+     0.0012
+    ],
+    "again_predicted_clearance_mm": 10.6,
+    "final_plan_clearance_mm": 10.5,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   },
+   {
+    "seed": 515,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 4.973,
+    "longest_free_hold_ms": 9280,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0096,
+     0.0014
+    ],
+    "again_predicted_clearance_mm": 10.9,
+    "final_plan_clearance_mm": 10.8,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   }
+  ],
+  "U": [
+   {
+    "seed": 503,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 3.892,
+    "longest_free_hold_ms": 9277,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0095,
+     0.0013
+    ],
+    "again_predicted_clearance_mm": 11.0,
+    "final_plan_clearance_mm": 10.9,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   },
+   {
+    "seed": 504,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 4.187,
+    "longest_free_hold_ms": 9279,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0094,
+     0.0013
+    ],
+    "again_predicted_clearance_mm": 10.9,
+    "final_plan_clearance_mm": 10.9,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   },
+   {
+    "seed": 513,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 3.37,
+    "longest_free_hold_ms": 9267,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0094,
+     0.0012
+    ],
+    "again_predicted_clearance_mm": 10.6,
+    "final_plan_clearance_mm": 10.5,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   },
+   {
+    "seed": 515,
+    "clear_and_held": true,
+    "fixture_hits": 0,
+    "grip_drift_mm": 4.973,
+    "longest_free_hold_ms": 9280,
+    "left_arm_steps": 0,
+    "again_shift_xy": [
+     -0.0096,
+     0.0014
+    ],
+    "again_predicted_clearance_mm": 10.9,
+    "final_plan_clearance_mm": 10.8,
+    "final_plan_variant": "default",
+    "stop": "Grip and full clearance need independent confirmation"
+   }
+  ]
+ },
+ "summary": {
+  "F_clear_and_held": "4/4",
+  "U_clear_and_held": "4/4",
+  "N_bus_identical": "15/15",
+  "C_bus_identical": "4/4",
+  "failed_runs": 0,
+  "sensor_timeouts": 0
+ }
+}
