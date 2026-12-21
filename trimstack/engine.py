@@ -155,6 +155,11 @@ def wrist_result(folder,hold_records,hold_truth,hold_issued):
 def check_forced_candidate(config,live,store):
     """Dev-only forcing of one library candidate (Amendment 3). Refused on the live path, the archive store,
     and any config that does not carry the declared diagnostic marker. Default is off."""
+    if config.get('pick_ik_restart'):
+        # DEVELOPMENT dev flag (39z-3): source-pick wrist-IK restarts. Only with a forced candidate and the diagnostic marker.
+        if 'force_candidate' not in config or config.get('dev_diagnostic')!='amendment-3':
+            raise ValueError('pick_ik_restart needs force_candidate and dev_diagnostic=amendment-3')
+        if live:raise ValueError('pick_ik_restart refused on the live station path')
     if 'force_candidate' not in config:return
     if config.get('dev_diagnostic')!='amendment-3':raise ValueError('forced candidate needs dev_diagnostic=amendment-3')
     if live:raise ValueError('forced candidate refused on the live station path')
@@ -657,25 +662,28 @@ if __name__=='__main__':
     p.add_argument('--force-candidate',default=None)
     p.add_argument('--in-hand-cam',choices=sorted(CAMERAS),default=None,help='capture in-hand hold frames with this camera (off by default)')
     p.add_argument('--dev-diagnostic',default=None)
+    p.add_argument('--pick-ik-restart',action='store_true',help='DEVELOPMENT (39z-3): source-pick wrist-IK restarts; needs --force-candidate and --dev-diagnostic amendment-3')
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--transfer',choices=['D01'],default=None,help='after a verified hold, carry the part to this destination dock (development, off by default)')
     p.add_argument('--inhand-dock',action='store_true',help='transfer only: one dock wrist-camera in-hand estimate (opt-in, needs --transfer and --inhand-calibration)')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
+    if a.pick_ik_restart and (not a.force_candidate or a.dev_diagnostic!='amendment-3'):
+        p.error('--pick-ik-restart needs --force-candidate and --dev-diagnostic amendment-3')
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
         p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
     if a.inhand_wrist:a.in_hand_cam='wrist_cam'
     if a.inhand_select and not a.inhand_wrist:p.error('--inhand-select needs --inhand-wrist')
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     folder=STORE/a.id
-    check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
+    check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic,**({'pick_ik_restart':True} if a.pick_ik_restart else {})} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
     if a.inhand_dock and (a.transfer is None or a.inhand_calibration is None or a.inhand_wrist):p.error('--inhand-dock needs --transfer and --inhand-calibration, and not --inhand-wrist')
     if a.inhand_wrist or a.inhand_dock:
         # The per-shift calibration is copied into the run folder before the run, so replay reads the same input.
         save(folder/'inhand_calibration.json',check_calibration(read(a.inhand_calibration)))
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
-        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),**({'inhand_dock':True} if a.inhand_dock else {}),
+        **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic,**({'pick_ik_restart':True} if a.pick_ik_restart else {})} if a.force_candidate else {}),**({'inhand_dock':True} if a.inhand_dock else {}),
         **({'log_visual_inhand':True} if (a.inhand_dock and os.environ.get('TRIM_LOG_VISUAL_INHAND')=='1') else {}),
         **({'transfer':a.transfer} if a.transfer else {}),**({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)

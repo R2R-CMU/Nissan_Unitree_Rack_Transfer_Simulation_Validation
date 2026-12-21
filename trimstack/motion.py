@@ -724,13 +724,16 @@ class _Arm:
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
+                 ik_restart=False):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
         rec = recs[slot]
         self.arm = arm = _Arm(root, index_clear)
+        # DEVELOPMENT (dev flag pick_ik_restart, default off): the same deterministic wrist-IK restarts the insert planner uses.
+        arm.ik_restart = bool(ik_restart)
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''
