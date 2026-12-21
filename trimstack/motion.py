@@ -67,6 +67,8 @@ def observe_qpos(root, slot):
     return q
 
 
+IK_RESTART = os.environ.get('TRIM_PLACE_IK_RESTART', '0') == '1'   # DEVELOPMENT (default off): perturbed restarts on IK failure
+IK_RESTARTS, IK_RESTART_SIGMA, IK_RESTART_SEED = 20, 0.3, 20261221
 IK_LOG = os.environ.get('TRIM_PLACE_IK_LOG', '0') == '1'   # DEVELOPMENT (default off): wrist IK residual in the failure message
 
 
@@ -389,7 +391,25 @@ class _Arm:
         return reach
 
     def solve(self, seed, xyz, R):
-        """Constrained damped least squares on the nominal robot and hand model."""
+        """Constrained damped least squares on the nominal robot and hand model.
+        DEVELOPMENT (TRIM_PLACE_IK_RESTART=1, default off): when the solve from seed fails, retry from fixed, deterministic
+        perturbations of the seed's arm posture (IK_RESTARTS of them, sigma IK_RESTART_SIGMA rad). Successful solves are
+        unchanged, so the flag can only turn failures into solutions."""
+        q = self._solve_once(seed, xyz, R, raise_on_fail=not IK_RESTART)
+        if q is not None or not IK_RESTART:
+            return q
+        rng = np.random.default_rng(IK_RESTART_SEED)
+        lo, hi = self.ranges
+        for _ in range(IK_RESTARTS):
+            s = np.array(seed, float)
+            s[36:43] = np.clip(s[36:43] + rng.normal(0., IK_RESTART_SIGMA, 7), lo + .012, hi - .012)
+            q = self._solve_once(s, xyz, R, raise_on_fail=False)
+            if q is not None:
+                return q
+        raise Unreachable('wrist IK')
+
+    def _solve_once(self, seed, xyz, R, raise_on_fail=True):
+        """One damped least-squares solve; returns the converged qpos, or raises (raise_on_fail) / returns None."""
         d, m = self.d, self.m
         d.qpos[:] = seed
         low, high = self.ranges[0] + .012, self.ranges[1] - .012
@@ -419,8 +439,11 @@ class _Arm:
             mj.mj_kinematics(m, d)
             res = dict(pos_mm=round(1e3 * float(np.linalg.norm(xyz - d.xpos[self.hand])), 2),
                        rot_deg=round(float(np.degrees(np.linalg.norm(_rvec(R @ d.xmat[self.hand].reshape(3, 3).T)))), 2))
-            raise Unreachable('wrist IK (last iterate residual %s)' % res)
-        raise Unreachable('wrist IK')
+            if raise_on_fail:
+                raise Unreachable('wrist IK (last iterate residual %s)' % res)
+        if raise_on_fail:
+            raise Unreachable('wrist IK')
+        return None
 
     def ff(self, pose, weight=0., point=None):
         """Motor torque for a stationary pose with a planned load at its nominal COM."""
