@@ -190,10 +190,13 @@ def imu_roll_pitch(imu_wxyz):
 # (torso_align, torso_end) is chosen per base estimate by InsertPlanner.plan_waist_search; the configured pair below is
 # tried first, so a base that plans today keeps its plan. Planner-only reach study: development; gate pending.
 WAIST_SEARCH = _os.environ.get('TRIM_PLACE_WAIST_SEARCH', '0') == '1'
+# DEVELOPMENT, default off (TRIM_PLACE_NUDGE_SEARCH=1, or plan_insert(nudge_search=True)): the retract nudge is chosen
+# by computed clearance (InsertPlanner.plan_nudge_search, over the waist search).
+NUDGE_SEARCH = _os.environ.get('TRIM_PLACE_NUDGE_SEARCH', '0') == '1'
 
 
 def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1',
-                waist_search=None):
+                waist_search=None, nudge_search=None):
     """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds).
     waist_search: None = WAIST_SEARCH (environment, default off); True plans through InsertPlanner.plan_waist_search."""
     from .insert_plan import InsertPlanner
@@ -206,7 +209,8 @@ def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_s
     q_hold = np.zeros(50)
     q_hold[7:50] = np.asarray(q_joints, float)                       # joint order, as the planner reads it
     search = WAIST_SEARCH if waist_search is None else bool(waist_search)
-    plan = planner.plan_waist_search if search else planner.plan
+    nudge = NUDGE_SEARCH if nudge_search is None else bool(nudge_search)
+    plan = planner.plan_nudge_search if nudge else (planner.plan_waist_search if search else planner.plan)
     segments = plan(q_hold, np.asarray(T_wrist_part, float), candidate, **PLACE_SETTINGS)
     return segments, dict(planner.report)
 

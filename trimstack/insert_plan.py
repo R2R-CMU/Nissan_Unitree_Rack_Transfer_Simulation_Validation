@@ -87,6 +87,10 @@ WAIST_SCREEN_INSERT_U = (1., .9)   # insert fractions checked (static IK) in the
 WAIST_SCREEN_SEEDS = 8          # fixed planner seeds tried per pose in the end screen, after the align posture
 WAIST_SCREEN_ALIGN_KEEP = 4     # torso_align candidates (nearest the configured one) carried to the end screen
 WAIST_MAX_PLANS = 8             # full plan() calls per search, the configured pair included
+# DEVELOPMENT, default off (TRIM_PLACE_NUDGE_SEARCH=1, or plan_insert(nudge_search=True)). Retract nudge options tried by
+# plan_nudge_search: the first is no nudge; the rest are the six world axes at each magnitude (m). Chosen by computed clearance.
+NUDGE_MAGS_M = (.002, .004, .006)
+NUDGE_DIRS = ((1., 0., 0.), (-1., 0., 0.), (0., 1., 0.), (0., -1., 0.), (0., 0., 1.), (0., 0., -1.))
 
 
 def _cad(root, part_id):
@@ -942,6 +946,38 @@ class InsertPlanner:
             out['floor_support_frac'] = 0.
         out['com_short'] = bool(out['com_inside_mm'] < 30.)
         return out
+
+    def plan_nudge_search(self, q_hold, T_wrist_part, candidate, **plan_kw):
+        """Development, default off. plan_waist_search over the retract nudge options (none, then NUDGE_DIRS at NUDGE_MAGS_M).
+        Every option that plans passes the strict hand-part check (plan() raises on any penetration); the plan with the largest
+        minimum hand-part clearance over its stages is kept. Raises Unreachable when no option plans; report['nudge_search']
+        records each option's outcome. Gate pending."""
+        for k in ('retract_nudge_m', 'retract_nudge_dir'):
+            plan_kw.pop(k, None)
+        options = [(0., None)] + [(m, np.asarray(d, float)) for d in NUDGE_DIRS for m in NUDGE_MAGS_M]
+        best, best_clr, best_rep, best_opt = None, None, None, None
+        tried = []
+        first_fail = None
+        for m, d in options:
+            kw = dict(plan_kw, retract_nudge_m=m, retract_nudge_dir=d)
+            try:
+                segs = self.plan_waist_search(q_hold, T_wrist_part, candidate, **kw)
+            except Unreachable as exc:
+                tried.append(dict(nudge_m=m, nudge_dir=None if d is None else d.tolist(), failure=str(exc)[:160]))
+                first_fail = first_fail or str(exc)
+                continue
+            rows = [r.get('hand_part_min_mm') for r in self.report.get('stages') or [] if r.get('hand_part_min_mm') is not None]
+            clr = min(rows) if rows else None
+            tried.append(dict(nudge_m=m, nudge_dir=None if d is None else d.tolist(), clearance_mm=clr))
+            if clr is not None and (best_clr is None or clr > best_clr):
+                best, best_clr, best_rep, best_opt = segs, clr, dict(self.report), (m, d)
+        if best is None:
+            self.report = dict(failure=first_fail, nudge_search=dict(chosen=None, tries=tried))
+            raise Unreachable('nudge search: no nudge option plans (%d tried); first: %s' % (len(tried), first_fail))
+        self.report = best_rep
+        self.report['nudge_search'] = dict(chosen=dict(nudge_m=best_opt[0], nudge_dir=None if best_opt[1] is None else best_opt[1].tolist(),
+                                                       clearance_mm=best_clr), tries=tried)
+        return best
 
     def plan_push_search(self, q_hold, T_wrist_part, candidate, *, frac=PUSH_FRAC, dys=(-.02, -.01, 0., .01, .02),
                          dzs=(-.02, 0., .02), squeeze=0., raise_order='pitch', hold_fingers=None):
