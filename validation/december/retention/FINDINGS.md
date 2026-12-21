@@ -3031,3 +3031,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Causes: hand contact with the slot's ceiling board in stroke 1 (2); SONIC step back realised about half of 0.20 m, then the re-centring tripped the tilt limit (2); a hand-check regression on the current posture (1).
   - A new thumb-slack grip monitor stops the false stops and still fires on the 5 real losses in 591 recorded picks.
   - Row-1 (S01) base handling is fixed behind a flag; the three-stroke S01 sequence is not built.
+
+## 2026-12-20 21:55 — Part2 S07: stance tilt fixed, new forward tip in the regrasp withdraw (development; gate 2 pending)
+
+- **Code** (dev/extract-p23 7e9e8973, 6c564d6a; reviewer-passed, 36 unit tests, default plans bit-identical on 4 cases):
+  - The stance no longer re-centres the pelvis. Stroke 2 is planned from the measured stance, with one further SONIC step if the plan is refused and the range is still short.
+  - The hand–rack check now also covers close and grip check.
+  - Stroke 2 uses the stance waist pitch. The regrasp keeps the dock pitch, because the stance pitch lost the two regrasps that had extracted (replay on recorded estimates).
+  - The pulled-part image crop now uses only the prior vertices in front of the head camera. It had refused whenever any vertex was nearer than 0.05 m. On the recorded frame the estimate registers 2.7 mm from truth.
+- **Fresh dev seeds 431–435:** clear and held 0/5 (Wilson 95% [0, 0.43]). No stance tipped, against 4 of 10 in 421–430.
+  - 431: post-stroke-2 image refused (the crop fault above, now fixed).
+  - 432 and 435: stroke 2 and the regrasp planned and gripped. In the regrasp withdraw the pelvis moved 0.26 m forward and dropped 37 mm, the part was pushed back into the slot, and the robot hit the shelf below.
+  - 433: regrasp refused for insufficient turning clearance (428 was refused the same way).
+  - 434: dock refused (head-image half-surface fits disagree).
+  - No left-arm contact and no solver warnings.
+- **Forward tip, cause not yet established.** The planned static CoM stays 47.5 mm behind the front sole edge (69 and 91 mm in the runs that held). The planner's static support check has no fore-aft term.
+  - Next: deterministic replay of 432 and 435 from regrasp start, with exit yaw off, re-centre before the regrasp only, or a half-speed withdraw.
+  - Then a fore-aft support refusal gate from encoder and IMU kinematics.
+  - The fix is chosen by the replay result and tested on fresh seeds 436–440.
