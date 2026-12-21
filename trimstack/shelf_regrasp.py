@@ -78,6 +78,10 @@ KEEP_STANCE_PITCH = ('stroke 2',)   # plans that keep the stance waist pitch (no
 #   'recentre' capped pelvis re-centre (RECENTRE_MAX_M) after release 2, before the regrasp image
 #   'slow'     regrasp withdraw at half speed
 DIAG_CHOICES = ('noexit', 'recentre', 'slow')
+# Dev engine-fork evaluator (NOTES 36), default off: TRIM_FORK_VARIANT keeps only that regrasp variant in every
+# regrasp plan (re-centre plans included); everything else is unchanged, so a run forced to the variant it took
+# replays it. Evaluation tool only, never a policy setting.
+FORK_CHOICES = ('default', '0.30', '0.40')
 SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused (any reason, NOTES 26): one capped pelvis re-centre over the
                                    # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
                                    # from the planned re-centred stance passes every check, then a new image (NOTES 22)
@@ -376,6 +380,11 @@ def no_grasp_reason(rejected):
     return 'no feasible grasp' + (' with ' + ', '.join(kinds) + ' clearance' if kinds else '')
 
 
+def _fork_key(variant):
+    """'default' or the body-clear waist yaw magnitude as '%.2f' (FORK_CHOICES)."""
+    return 'default' if variant is None else '%.2f' % abs(variant['torso'][0])
+
+
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
@@ -408,6 +417,11 @@ class ShelfRegrasp(Controller):
             raise ValueError('unknown TRIM_SHELF_DIAG')
         if self.diag:
             self.info['diag'] = self.diag
+        self.fork_variant = os.environ.get('TRIM_FORK_VARIANT') or None
+        if self.fork_variant not in (None,) + FORK_CHOICES:
+            raise ValueError('unknown TRIM_FORK_VARIANT')
+        if self.fork_variant:
+            self.info['fork_variant'] = self.fork_variant
         self.state = 'stroke 1'
         self.script = None
         self.skill = None
@@ -981,6 +995,8 @@ class ShelfRegrasp(Controller):
         except (KeyError, ValueError) as exc:
             variants = [None]
             self._record(event='body-clear variants unavailable', reason=str(exc)[:70])
+        if nxt == 'regrasp' and getattr(self, 'fork_variant', None):
+            variants = [v for v in variants if _fork_key(v) == self.fork_variant]
         best = None
         for variant in variants:
             label = 'default' if variant is None else 'body-clear yaw %.2f lat %.3f' % (variant['torso'][0],

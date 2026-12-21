@@ -101,6 +101,48 @@ class TestStroke1Set(unittest.TestCase):
         self.assertNotIn('stroke1_set', policy.settings_for({'stroke1_set': True}))
 
 
+class TestForkVariant(unittest.TestCase):
+    """Dev engine-fork evaluator (NOTES 36): absent by default; keeps only the forced regrasp variant."""
+
+    def test_default_off_and_validation(self):
+        from unittest import mock
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        with tempfile.TemporaryDirectory() as w, mock.patch.dict('os.environ', {}, clear=False):
+            import os
+            os.environ.pop('TRIM_FORK_VARIANT', None)
+            self.assertIsNone(S.ShelfRegrasp(ROOT, order, lib, None, w, []).fork_variant)
+            os.environ['TRIM_FORK_VARIANT'] = 'yaw'
+            with self.assertRaises(ValueError):
+                S.ShelfRegrasp(ROOT, order, lib, None, w, [])
+            os.environ['TRIM_FORK_VARIANT'] = '0.30'
+            p = S.ShelfRegrasp(ROOT, order, lib, None, w, [])
+            self.assertEqual((p.fork_variant, p.info['fork_variant']), ('0.30', '0.30'))
+
+    def test_filter(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        v3 = dict(torso=[-.3, 0., -.2], lat_m=0.)
+        v4 = dict(torso=[-.4, 0., -.2], lat_m=0.)
+        self.assertEqual([S._fork_key(v) for v in (None, v3, v4)], ['default', '0.30', '0.40'])
+        for forced, want in ((None, [None, v3, v4]), ('default', [None]), ('0.40', [v4])):
+            seen = []
+
+            def plan_clear(T, options, q, kw):
+                seen.append(kw['body_clear'])
+                return None, [], None
+            fake = SimpleNamespace(fork_variant=forced, _body_clear_variants=lambda T, q: [v3, v4],
+                                   _plan_clear=plan_clear, _record=lambda **kw: None)
+            S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+            self.assertEqual(seen, want)
+        seen = []
+        fake = SimpleNamespace(fork_variant='0.40', _body_clear_variants=lambda T, q: [v3, v4],
+                               _plan_clear=lambda T, o, q, kw: seen.append(kw['body_clear']) or (None, [], None),
+                               _record=lambda **kw: None)
+        S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {'insert_pull_m': .3}, 'stroke 2')
+        self.assertEqual(seen, [None])        # stroke 2 is never forced
+
+
 class TestBoardRank(unittest.TestCase):
     """Stroke-1 board ranking (dev flag shelf_regrasp only): absent by default; the scored Pick is executed."""
 

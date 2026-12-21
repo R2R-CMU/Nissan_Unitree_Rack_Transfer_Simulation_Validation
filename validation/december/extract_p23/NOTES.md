@@ -1402,3 +1402,27 @@ At the regrasp, the bench starts from a constants-built pulled pose and a planne
 **Thin predictions.** Stroke-1 4782-c80 and 48460-c80 each rest on 1 planned pose of 7.
 
 **Exclusions as a fidelity signal.** Stroke-2 4782 and the regrasp default plan at no bench stance, so the bench stance is not the state the engine plans from. Counting the excluded default, the bench caught 1 of 4 engine-LOST configurations.
+
+## 36. Engine-fork evaluator: design and fidelity rule, written before any fork run (development; gate pending)
+
+Owner decision: the motion bench stays frozen as a failed tool. Variant choice from dev-seed data is normal development, as long as claims rest on fresh seeds. The highest-fidelity source is the engine itself.
+
+**Tool.**
+- *How the state is restored:* the engine is deterministic: replays at the same code give bit-identical 1 kHz buses. So the full engine state at the regrasp start is restored exactly by re-running the dev seed with the same code, configuration and inputs.
+  - A snapshot from the recorded 25 Hz frames would lack velocities, solver warm start and the controller's internal state.
+  - The fork point is the first regrasp plan.
+- *The switch:* the dev switch `TRIM_FORK_VARIANT` (default off; `shelf_regrasp.FORK_CHOICES` = default / 0.30 / 0.40) keeps only that regrasp variant in every regrasp plan, re-centre plans included. Nothing else changes.
+  - Before the first regrasp plan, a forked run is the recorded run.
+  - After it, the run continues with the forced variant under the same engine, controller and monitors.
+  - Truth only sets up the simulation (seed and spawn), as in every engine run; nothing is fed to the policy.
+- *Scope:* the 21 current-code runs (`xs1`, `xs2`; code identical in motion.py, shelf_regrasp.py, policy.py and engine.py apart from the switch) that reached an observe-3 plan.
+  - Each run gets 3 forks, run IDs `shelf-s07-xfk-<prefix>-<seed>-<variant>`.
+  - The xs1 and xs2 runs use their own stroke-1 set files, byte-identical to the recorded ones.
+  - Older-code runs are not forked, because they cannot be replayed bit-identically.
+- *Generalisation, as a pipeline component:* for a new part, record dev runs, then fork each decision point (stroke candidates, regrasp variants) by deterministic replay with a forced choice. Rank the choices by engine outcome on dev seeds, and confirm on fresh seeds.
+
+**Fidelity rule (pre-registered).** First, each of the 21 runs is forked to the variant it took. Its bus (sensors and ctrl) must be bit-identical to the recorded run over the recorded run's length, and its regrasp end reason must be identical. Any mismatch: report and stop. The other forks run only after this passes.
+
+**Fork table.** Per run and variant: plan found (yes/no), support re-centre used, regrasp end reason. Outcomes are HELD ('visual lift confirmation required'), LOST (load loss), not planned, or other.
+
+The variant-selection rule is written in NOTES from this table before any fresh seed. It uses only policy-observable terms.
