@@ -1612,3 +1612,15 @@ Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see
    - The yaw sign in the window 59.6-60.5 (+3.9 deg/s) does not match the stale approach command (-0.059 rad/s). I have not interpreted the sign convention.
 
 18. Lateral dock fit (parked). rack_front_gap (navigation's dock-window estimator) returned no fit on 37 of 42 waited frames in gate-f0af-r1. Range and heading (rack_front) missed none. The lateral values that did return were unstable (0.12, 0.14, 0.26 m). Head depth frames at 61.4, 61.8 and 65.2 s show the shelves and post with no arm in view, so the left-arm occlusion guess is not supported. Cause not established. Parked; no change made.
+
+12. Lateral-command diagnostics (Dec 21, read-only analysis and loco_study runs; no code changed).
+   - Step test (loco_study raw constant command cmd:0,vy,0, 3 s, seeds 9301 and 9319, unloaded and 1.32 N proxy load). Start pose: nominal standing, not the dock-stop pose (the harness does not reproduce that state). Truth base velocity from trace.npz; SONIC mode is 'raw' in every run.
+     | command vy (m/s) | achieved vy mean (m/s) | achieved vx | achieved wz | final yaw (deg) | truth lateral (m) |
+     |---|---|---|---|---|---|
+     | +0.15 | +0.021 | -0.013 | -0.007 | 3.0 | -0.003 |
+     | -0.15 | -0.024 | -0.023 | +0.019 | 13.6 | +0.004 |
+     | +0.30 | +0.239 | -0.028 | +0.025 | 10.4 | +0.645 |
+     | -0.30 | -0.214 | -0.021 | +0.009 | 4.6 | -0.675 |
+   - Loaded and unloaded rows are the same to within 0.01 m/s. Seeds 9301 and 9319 agree.
+   - Reading: the lateral command axis is consumed with the right sign in both directions. +/-0.30 is realised at 71-80 percent. +/-0.15 is not realised (14-16 percent, below the gait threshold), and the -0.15 command turns the robot about 14 deg instead. No frame or brake-mode override appears in this raw harness. Clipping before SONIC is not involved: the command goes straight to the raw twist. The residual creep the placement agent sees (-18 mm/s in y) is in the same sub-threshold range.
+   - Reference check (offline, truth). Carry base error y at stops: stalled lateral-gate stops n=148, median +88 mm, IQR 53-126, positive in 148 of 148. Docked runs n=29, median +19 mm. The one-sided residual is therefore a real truth offset, not a reference artefact. Under the 72 mm visual-to-truth frame offset from the reach-map work, the dock reference 0.065 m maps to about -7 mm truth, within about 2 cm of the docked median. The reference is consistent, but this is a consistency check, not a proof.
