@@ -1567,3 +1567,12 @@ Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see
    - Mechanism in the tick logs (42 lateral-out runs with tick logs, e.g. base-s9316): the stall is in 'SONIC brake and settle', with a lateral command of about -0.05 m/s. The retry servo (1.35 x error, clip 0.135) is not active at this stage. Earlier realisation work (NOTES section 'approach walk, long range') found the sidestep not realised under stalled walks; that caveat still holds.
 
    - carry.docked is 0 in every funnel run because carry_eval sets docked only when the run's final reason is exactly 'docked with part' (carry_eval.py:152). Runs with TRIM_TRANSFER_PLACE=1 (the vis and base recipes) continue into placement and end on a placement reason, so the flag can never be true for them. This is not a bug. The dock-only recipe (dock_lane.sh, no TRIM_TRANSFER_PLACE) ends at docking, and its run dock-chk-on-s9376 has stop 'docked with part' and docked True.
+
+9. Brake-hold lateral floor, paired replay (TRIM_DEST_BRAKE_LAT_FLOOR, default 0; commit d6f005da).
+   - Seeds 9301, 9302, 9307, 9308, 9309, 9310, 9316, 9318 (the first eight lateral-stall seeds in ascending order, not chosen by outcome). Off arm 0.0, on arm 0.15 m/s. Recipe: dock-lane (TRIM_TRANSFER_PLACE unset, so the e690b561 placement path is not exercised). Tree: frozen d6f005da, which predates e690b561; placement is off, so this does not matter.
+   - Run ids: brk-off-s<seed>, brk-on-s<seed>.
+   - Docked: off 0/8, on 2/8 (9309, 9316). Lost part: 0 in both arms. Lateral-stall stops: off 8/8, on 6/8.
+   - Caveat: sign test on discordant pairs gives p = 0.5, so this is not a result. The floor's firing was not verified directly; the dock-lane recipe has no tick log.
+   - Next: a larger paired set (more seeds, both arms) with the tick log on, to confirm the floor fires and to see whether the lateral stall moves.
+
+10. Placement-on versus placement-off comparison (read-only, kept-part runs with a dest log). Placement on: 14 of 101 reached the dock (14%), lateral-stall stops 48 (48%). Placement off: 11 of 39 (28%), lateral-stall stops 22 (56%). Different seed sets and recipes, so the comparison is confounded and is not used for any claim.
