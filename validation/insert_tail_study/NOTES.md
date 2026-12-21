@@ -2991,6 +2991,8 @@ Labels: development; probes; gate pending; not held-out. No pass claimed.
 
 - Appended 2026-12-21T18:32Z (real clock; no other change to this section). Frozen code: commit 80cd0ed8 on dev/dock-ramp (TRIM_DEST_RAMP_EARLY with the NOTES 39an fixes). Seeds 9601-9620 confirmed still unused at this commit (repo search and dev-store run-folder search; NOTES 39an). No run has been made.
 
+- Appended 2026-12-21T18:38Z (real clock), before any run. Calibration change: the --inhand-calibration file of both arms is the dev calibration for draw 40150 (Amendment 9 range; absent from every registered list), not the held-out v2 file for draw 85840. Both arms use it; nothing else in this section changes. Details and the checks are in 39ao.
+
 ## 39al. Planted-offset sign test: approach goal shifted in y, visual and truth lateral at dock (single seed; development; probe; gate pending; not held-out)
 
 Written 2026-12-21 17:xx UTC (real clock). Probe, not an evaluation: one seed (9311, a development seed used in 39ak), one run per arm, no placement flags (the none recipe that docked in 39ak), tick log on. Arms: goal shifted by +0.027 m (run sg-p03-s9311, INSERT_Y 0.0995 via TRIM_INSERT_Y) and by -0.030 m (run sg-m03-s9311, INSERT_Y 0.0425). Reference: the none-recipe runs of 39ak (pc-none-s9311 and pc-none-s9314, INSERT_Y 0.0725).
@@ -3256,3 +3258,33 @@ Labels: development; probe; gate pending; not held-out. No pass claimed.
 **Seeds 9601-9620.** Still unused. Searched: the repo (no match outside NOTES planning text; the JSON numeric matches are values, not seeds) and the run folders of the dev stores by name pattern (no folder named with seeds 9600-9629; depth-limited search, not exhaustive).
 
 **Labels.** development; diagnostic; gate pending; not held-out; no pass claimed. No run was launched.
+
+## 39ao. Calibration change for the 39al-a pair: dev draw 40150 replaces the held-out v2 draw 85840 (written 2026-12-21T18:37Z real clock; before any run; development; gate pending; not held-out)
+
+**Why.** The 39al-a control and treatment used the --inhand-calibration file of held-out v2 draw 85840. That draw is on the held-out v2 list, and the same calibration was already used by the dev dock-recipe batch (seeds 9501-9530). So draw 85840 is no longer clean for any held-out claim (FINDINGS carries this). The pair is moved to a dev calibration.
+
+**Draw selection and check.**
+- Draw 40150 from the Amendment 9 calibration-population range 40000-40299.
+- Checked absent from every registered list: heldout611 (SPENT list, 180 draws), heldout_v2 (180 draws), and the calibration-population draws of earlier amendments (none in the held-out lists). Its derived seeds (draw + 1000 r and +7 for r = 0..2, palm frame seed 3,000,000 + 2 draw and its bootstrap) do not equal any seed derived from a registered draw. Checked over all 300 draws in 40000-40299: all 300 pass; 40150 is one of them.
+- The draw is not used by any held-out engine seed (641-645, 611-615).
+
+**Calibration.** Produced with the registered 4e procedure (trimstack.inhand_calibration, 30 simulated board poses, AX=XB, leave-one-pose-out QA, attempt seed = draw), into a fresh mktemp store (role: dev calibration store; path not recorded here). Simulated board poses only; no engine run data enter it.
+- Attempts used: 1 (attempt 0, seed 40150, ok).
+- QA: median 0.48 mm, max 0.82 mm, rms 0.53 mm, passed.
+- Evaluator-only error (calibration_eval.json): translation 0.93 mm, rotation 0.05 deg; verdict PASS.
+- For comparison, draw 85840 (held-out v2): QA median 0.65 mm, max 2.02 mm; translation error 2.08 mm, rotation 0.16 deg.
+- File sha256 (first 16 hex): 84669ce18fffafc6. The file is kept in the scratch store, not in the repo.
+
+**Consequence for the pair.** Both arms use the 40150 calibration. Nothing else in the pre-registered recipe changes here (see the code and flag findings below, which are not yet resolved).
+
+**Findings found while setting up the pair (not resolved here; lead decision needed before any launch).**
+1. The batch-of-record code is not the current code. The batch run lh-on-s9301 (dev store, run config revision 72614977) records 114 source-file hashes. Compared with the current worktree (HEAD 95a8bad8, 44 commits after 72614977), 14 of the 114 differ, including runtime modules: engine.py, navigation.py, carry.py, policy.py, motion.py, insert_plan.py, insert_stand.py, loco_study.py, insert_bench.py (and 5 tests). So the control arm at the current code is not the batch-of-record code. The pair is still paired (both arms at the same code), but "control = batch of record" in 39al-a is not literally true.
+2. TRIM_REVISION is only a label: job.revision() returns the environment value if set, else git HEAD. Setting TRIM_REVISION=72614977 would mislabel the code. Not done.
+3. The batch flag set is not fully recorded. Run folders hold no environment record. The batch's phase_truth.json shows TRIM_TRUTH_PHASES=1 was set; the carry logs show a carry-log setting. The TRIM_CARRY_QPLAN, TRIM_CARRY_REF, TRIM_LEFT_HOME and TRIM_INHAND_DOCK_SELECTION values of the batch are not recoverable from the records (NOTES 39ak notes the same gap). The 39al-a list gives the 10 flags and the phrase "same TRIM_CARRY_* settings"; those are not reconstructable from the repo.
+4. Housekeeping: while redoing the calibration I used rm -rf on my own scratch store directory from a failed first attempt (the rule is mv into the job tmp folder). The directory held only my failed calibration output; nothing outside this session was touched.
+
+**Runs.** None launched. The 40 paired runs (9601-9620) are on hold until the lead decides items 1 and 3 (for example: rerun the control at a checkout of 72614977 with an archive of the current treatment code, or accept the current code for both arms and record the drift; and confirm the TRIM_CARRY and inhand-selection flags).
+
+**Seeds 9601-9620.** Unused (unchanged from 39al-a; no run has used them).
+
+Labels: development; gate pending; not held-out; no pass claimed.
