@@ -2601,3 +2601,20 @@ Labels: development, diagnostic, gate pending. Failed runs are kept.
   - Both seeds stop at "opposed finger load lost" during the withdraw (hold ended with the part not held at the end: held without rack contact for 393 ms on seed 1 and 717 ms on seed 2; final_touch false; contacts on right_hand_index_1_link and right_hand_thumb_2_link). Pose error at the observed pose: 3.6 mm and 2.7 mm.
 - Consequence: there is no valid real hold through extraction for this grasp, so the bench stage (insert, set-down, swept release) was not started, per the plan. The restart route clears the pick refusal but not the extraction loss.
 - Next: diagnose the loss during the withdraw (finger load versus the withdraw speed and the turn profile). Not done here.
+
+## 39aa. part1 piece hash: geometry check, re-pin to order-invariant statistics; 9312 band check (development; gate pending; no pass claimed)
+
+**Task 1. test_insert_plan.PartFamilies.test_part1_pieces_unchanged.**
+- The pin e2767c3d... was computed from the bench-model route (commit 0e9a82dc). Since d8cf66b0 (Dec 19) the planner reads the design-tree collision manifest (scene.json parts[].collision). The workcell root is unchanged; the old route still reproduces e2767c3d... on this machine.
+- Geometry (146 pieces, 12,171 vertices, both routes): piece order equal; index-aligned Hausdorff distance 6.6e-9 m (max over pieces); each manifest piece is a vertex permutation of the bench piece within 1e-7 m, with about 7 nm float rounding. Manifest pieces versus a run scene's part_S15 collision geoms (cell-20261220T015408-a80ddf, same 146 files): Hausdorff 6.6e-9 m, index-aligned.
+- Verdict: same geometry, different vertex order (and sub-micron rounding). The byte hash was order-sensitive, so the failure is not a geometry change. No planner clearance number depends on a wrong piece set: the -2.6 mm part-rack slack, the 0/117 result and the finger-part overlap were all computed on the manifest route, which is the sim's geometry.
+- Action: the byte pin is replaced by order-invariant statistics (per-piece vertex counts, sum of piece centroids, index-weighted centroid moment, bounding box), following review of the hash approach.
+- Suite (TRIM_ROOT and TRIM_MODELS set, unittest discovery of trimstack): 421 tests, 1 failure before this change (the hash test); 15 skipped with reasons TRIM_HOLD_RUN / TRIM_CANDIDATE_LIB / TRIM_TEST_LIBRARY / recorded seed 9312 inputs absent. The 35-skip count in the earlier note does not apply to this environment. test_design_contract: 9 tests OK, including test_part1_pieces_match_bench_model_within_1_micron.
+- Pre-existing status: the hash failure dates from d8cf66b0 (Dec 19) and is not caused by any uncommitted file here.
+
+**Task 2(a) partial. Band check, 83-66784 c80 at the 9312 truth hold, set-down on, dock aim dx +6 cm.**
+- Result: sign-feasible through the insert prefix with set-down (feasible true, no refusal). Slacks: part-rack -2.64 mm, hand-rack -5.18 mm (right_wrist_yaw_link). Set-down motion is not included in the slack line.
+- Consistent with 39s (9312 plans at every dx). The 39w-2 117-hold script was not recovered from the repo, so the same-method control on the 117 holds is NOT run here; the 0/117 result therefore stays unverified against this path. In-hand pose diff against the 117: not done.
+- Not run in this block: swept release at the 9312 hold (2b); bench insert, set-down and swept release (2c). Planned bench base input (settled estimate or base compensation) is not yet wired.
+
+Labels: development; gate pending; no pass claimed.

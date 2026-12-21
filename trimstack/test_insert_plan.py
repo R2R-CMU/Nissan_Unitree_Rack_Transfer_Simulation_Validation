@@ -166,21 +166,33 @@ class Guards(unittest.TestCase):
             InsertPlanner(ROOT, 'S13', [-0.5, 0.07, 0.784, 1, 0, 0, 0])
 
 
-PART1_PIECES_SHA256 = 'e2767c3d71c6f807c065a39ab89cee47870c2d0735dfbb9cb71da4b84df7f18b'
+# part1 collision pieces (design-tree manifest). Order-invariant and tolerant to float rounding: the bench-model route
+# (commit 0e9a82dc) and the manifest route give the same geometry within 7 nm, with vertices in a different order,
+# so a byte hash is not a geometry check (development; gate pending; NOTES 39aa).
+PART1_PIECE_COUNT = 146
+PART1_VERT_COUNTS_SHA256 = '403e47f7dc570d6e9b3bdf02c11ccfbd839793101325bfe1d4f634427291563d'   # int64 per-piece vertex counts
+PART1_CENTROID_SUM = (10.539308400, -1.388475636, 0.843489931)          # sum of per-piece vertex means (m)
+PART1_CENTROID_MOMENT = (969.197644593, -175.356810093, 52.305514099)   # sum_i i * mean_i (catches piece reordering)
+PART1_BBOX = ((-0.225790352, -0.085191838, -0.040575094), (0.225790352, 0.085191838, 0.040575095))
 
 
 @unittest.skipUnless(ROOT and (Path(ROOT) / 'scene.json').exists(), 'needs TRIM_ROOT')
 class PartFamilies(unittest.TestCase):
-    """Part family is an argument; part1 output is unchanged (hash of its 146 bench pieces recorded before the
-    generalisation); compatibility follows the slot table."""
+    """Part family is an argument; part1 pieces are pinned by order-invariant statistics (NOTES 39aa); compatibility
+    follows the slot table."""
 
     def test_part1_pieces_unchanged(self):
         import hashlib
         from trimstack.insert_plan import _part_pieces
-        h = hashlib.sha256()
-        for V in _part_pieces(ROOT):
-            h.update(np.ascontiguousarray(V, dtype=np.float64).tobytes())
-        self.assertEqual(h.hexdigest(), PART1_PIECES_SHA256)
+        P = _part_pieces(ROOT)
+        self.assertEqual(len(P), PART1_PIECE_COUNT)
+        n = np.array([len(V) for V in P], dtype=np.int64)
+        self.assertEqual(hashlib.sha256(n.tobytes()).hexdigest(), PART1_VERT_COUNTS_SHA256)
+        C = np.array([V.mean(0) for V in P])
+        np.testing.assert_allclose(C.sum(0), PART1_CENTROID_SUM, atol=1e-6)
+        np.testing.assert_allclose((np.arange(len(P))[:, None] * C).sum(0), PART1_CENTROID_MOMENT, atol=1e-4)
+        A = np.concatenate(P)
+        np.testing.assert_allclose([A.min(0), A.max(0)], PART1_BBOX, atol=1e-6)
 
     def test_compatibility_table(self):
         from trimstack.insert_bench import DOCK_BASE

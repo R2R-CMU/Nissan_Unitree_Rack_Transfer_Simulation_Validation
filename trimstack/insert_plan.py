@@ -206,7 +206,7 @@ _PIECES = {}
 def _collision_pieces(root, part_id):
     """Convex collision pieces of any scene part (body frame, same origin as its CAD): the manifest collision files
     compiled as convex meshes, read back the same way as the part1 bench pieces (mesh vertices in the mesh frame,
-    mapped by the geom pose). Used for part2 and part3; part1 reads the design-tree collision manifest (the bench-model route was replaced)."""
+    mapped by the geom pose). Used for every part, part1 included (design-tree collision manifest)."""
     scene = json.loads((Path(root) / 'scene.json').read_text())
     part = [p for p in scene['parts'] if p['id'] == part_id][0]
     spec = mj.MjSpec()
