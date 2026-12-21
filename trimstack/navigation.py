@@ -87,6 +87,11 @@ BRAKE_LAT_FLOOR = float(os.environ.get('TRIM_DEST_BRAKE_LAT_FLOOR', '0') or 0)
 LAT_PULSE_ON = os.environ.get('TRIM_DEST_LAT_PULSE', '0') == '1'
 # WAIT: bursts and settles must end inside this many seconds after the brake (1 s start + 3 x (2.5 s burst + 1.5 s settle) = 13 s)
 LAT_PULSE_VY, LAT_PULSE_N, LAT_PULSE_SETTLE_S, LAT_PULSE_CAP_S, LAT_PULSE_WAIT_S = .30, 3, 1.5, 2.5, 13.0
+# TRIM_DEST_RAMP_IN_HOLD (default off): the left-arm ramp (carry's hook, dest.ramp_hook) starts on the first quiet tick of the
+# transfer brake hold, and dock-ready waits until the ramp is complete and the window holds. Retry and the lateral pulse
+# correct the post-ramp offset under their own caps.
+RAMP_IN_HOLD = os.environ.get('TRIM_DEST_RAMP_IN_HOLD', '0') == '1'
+RAMP_DUR_S = 1.5      # the left-arm ramp duration (transfer_place.LEFT_HOLD_S); the settle timeout counts from its end
 LAT_PULSE_FREE_S = 1.05      # after a burst's settle, the quiet check waits this long before a settle-timeout retry
 LAT_PULSE_START_S = 1.0       # no burst within this time of the brake (the table is measured from standing)
 # Measured displacement along the command (m) after burst end + 1.5 s, by burst length (s); mean of seeds 9301/9319, loads 0/1.32 N.
@@ -276,6 +281,8 @@ def _lat_pulse_start_d(app, ex, ey, yaw):
     t = float(app.t)
     if t < app.halt + LAT_PULSE_START_S or t < getattr(app, 'lp_block', 0.):
         return None
+    if RAMP_IN_HOLD and getattr(app, 'ramp_hook', None) is not None and not (app.ramp_started and app.ramp_hook.done(t)):
+        return None                              # no lateral burst while the left-arm ramp is moving the pelvis
     if abs(ey) <= max(win[0], BRAKE_HOLD_Y_M) or abs(yaw) > win[1] or abs(ex) > app.range_tol:
         return None
     d = lat_pulse_duration(ey)
@@ -339,6 +346,13 @@ class S13Approach(Approach):
         return _brake_hold_twist(self, yaw)
 
 
+def _ramp_pending(app):
+    """TRIM_DEST_RAMP_IN_HOLD: True while the ramp has started and is not complete (the decisions wait)."""
+    h = getattr(app, 'ramp_hook', None)
+    return bool(RAMP_IN_HOLD and getattr(app, 'brake_hold', False) and h is not None and app.ramp_started
+                and not h.done(float(app.t)))
+
+
 class DestApproach(Approach):
     """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
 
@@ -377,12 +391,26 @@ class DestApproach(Approach):
     def _settle_twist(self, yaw):
         return _brake_hold_twist(self, yaw)
 
+    def _ramp_gate(self, joints):
+        """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold); True while it must run."""
+        if not (RAMP_IN_HOLD and self.brake_hold and self.ramp_hook is not None):
+            return False
+        if not self.ramp_started:
+            self.ramp_hook.start(float(self.t), np.asarray(joints, float))
+            self.ramp_started = True
+            self.ramp_t_end = float(self.t) + RAMP_DUR_S
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp start'))
+        return not self.ramp_hook.done(float(self.t))
+
     brake_lead = .06     # round 11: was .03. Stops overshot the goal by +0.013..+0.051 m (round 11f, 5 seeds); a
                          # transient +0.07 m put right_hand_index_1_link on target_row3_shelf (5 ms, seed 5).
     CREEP_ZONE_M = .25
     CREEP_VX = .20
     # Transfer-mode knobs (carry sets these on its instance; the navigation defaults are unchanged).
     brake_hold = False          # NAV3 brake hold during the settle (transfer only)
+    ramp_hook = None            # TRIM_DEST_RAMP_IN_HOLD: carry's left-arm ramp hook (start(t, joints), done(t)), transfer only
+    ramp_started = False
+    ramp_t_end = float('-inf')  # end of the ramp (the settle timeout counts from here, not from the brake)
     LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
     LAT_CLIP = .135
     LAT_MIN = 0.0               # retry-only lateral speed floor (m/s); 0 = off (experiment)
@@ -793,8 +821,8 @@ class DestApproach(Approach):
                          plans=self.network.plans, heading_rad=float(yaw))
         if self.halt is not None and self.t - self.halt >= 1.45:
             # TRIM_DEST_LAT_PULSE: while the pulse law owns the settle, no retry or transition decision is taken.
-            pend = LAT_PULSE_ON and self.brake_hold and self.window is not None and _lat_pulse_pending(
-                self, float(self.range + self.goal[0]), float(self.goal[1] - self.y), yaw)
+            pend = (LAT_PULSE_ON and self.brake_hold and self.window is not None and _lat_pulse_pending(
+                self, float(self.range + self.goal[0]), float(self.goal[1] - self.y), yaw)) or _ramp_pending(self)
             if self.t - self.last_seen > .16:
                 self.reason = 'Lost rack while settling'
             elif pend:
@@ -802,7 +830,10 @@ class DestApproach(Approach):
             elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
-                if (self.window is not None and not self._window_ok(yaw)) or forced_now:
+                ramp_hold = self._ramp_gate(obs.joints)     # TRIM_DEST_RAMP_IN_HOLD: starts the ramp on the first quiet tick
+                if ramp_hold:
+                    pass
+                elif (self.window is not None and not self._window_ok(yaw)) or forced_now:
                     if self._can_retry():
                         self.retries += 1
                         self.retry_t0 = float(self.t)
@@ -817,8 +848,9 @@ class DestApproach(Approach):
                     # Transfer gate: the window is the acceptance, not the navigation corridor (75 mm).
                     self.reason = 'Dock window not reached after retries'
                     return
-                self._begin_transition()
-            elif self.t - self.halt > 2.5:
+                if not ramp_hold:
+                    self._begin_transition()
+            elif self.t - max(self.halt, self.ramp_t_end) > 2.5:
                 # Transfer gate: a settle that never quiets still gets the visual window check and a retry (if any).
                 if self.window is not None and self._can_retry() and not self._window_ok(yaw):
                     self.retries += 1
