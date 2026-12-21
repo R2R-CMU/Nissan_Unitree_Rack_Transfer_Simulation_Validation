@@ -2081,4 +2081,4 @@ Written 2026-12-21 15:20 EST, after the code commit **6e6ccde2** and before any 
 5. **Queue split (6).** The queue runs in two parts. Part 1 is group C only (the four fidelity controls). Its results are compared before any F, U or N run is launched. Part 2 is F, then U, then N. The driver's PID is recorded in the run log before the launch.
 6. **Wall-clock check (§36a).** If group C does not match, the first candidate cause is the wall-clock planning budget (CLEAR_WALL_S) under host load. This is reported as such. No rerun is made outside the rules of §48 and 48b.
 7. **Again-move wall check (advisor item 3).** In the first F run, the logged `shift_xy` of the again-move is checked. It should be roughly one quarter of the full first shift (for 503: about [-0.0095, 0.0013] m). If it is not, the study stops.
-8. **Staged-diff check.** Every commit made for this study is checked for `/home/`, `/tmp/` and the dev-store prefix in the staged diff before commit.
+8. **Staged-diff check.** Every commit made for this study is checked for the forbidden path prefixes and the dev-store prefix in the staged diff before commit.
