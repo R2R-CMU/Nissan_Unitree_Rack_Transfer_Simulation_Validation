@@ -74,7 +74,7 @@ class TestBoardRank(unittest.TestCase):
         c = policy.Controller(ROOT, dict(source='S07', destination='D01', part='part2'),
                               dict(count=0, part_id='part2', candidates=[]))
         self.assertEqual(c.board_rank, 0)
-        self.assertEqual(S.BOARD_RANK, 6)
+        self.assertEqual(S.BOARD_RANK, 0)                 # off (NOTES 28)
 
     def test_constant_score_keeps_the_first_plan(self):
         p, made, info = self._run([.002] * 4)
@@ -713,7 +713,7 @@ class TestFrontEndLook(unittest.TestCase):
             fake = SimpleNamespace(_record=lambda **k: recs.append(k), end_looks=0, diag=None)
             self.assertFalse(S.ShelfRegrasp._begin_end_look(fake, np.zeros(50), np.eye(4)))
         self.assertEqual(recs, [])
-        self.assertTrue(S.END_LOOK)
+        self.assertFalse(S.END_LOOK)                      # off (NOTES 28); code kept
         self.assertEqual(S.END_LOOK_YAWS, (-1.0, -1.3))
 
     def test_return_plans_at_the_corrected_estimate_or_asks_for_an_image(self):

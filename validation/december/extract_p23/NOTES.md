@@ -950,3 +950,73 @@ No left-arm contact and no solver warnings in any run.
 **S01 is not built.** The latest 5 fresh seeds on c19c3cca are 0/5 (< 3/5), and the batch has new failure classes that are not yet diagnosed.
 
 **Fix after the batch.** Logged clearances that are infinite are now written as None (`_finite`, unit-tested). This changes logging only. It is not covered by the batch above.
+
+## 28. Paired control without the board ranking, 452 rerun, S07 funnel 421–455, stroke-1 candidate-set check (development; gate pending)
+
+**Owner decisions (applied here).** `BOARD_RANK = 0` and `END_LOOK = False` by default; the code is kept. From now on one change at a time, tested by paired deterministic replay on used dev seeds and then confirmed on fresh seeds.
+
+**1. Paired control.** The reruns use cd8a1c88 with `BOARD_RANK = 0` and nothing else changed (the look still on). They are labelled reruns and kept out of every rate.
+- *Determinism.* Each control run's 1 kHz sensor bus is bit-identical to its recorded run up to the point where the stroke-1 choice differs (2.402 s, the first stroke-1 command).
+- *443 against 3e90d156.* The control is identical up to 40.07 s, where the look starts.
+
+| Seed | With ranking (c19c3cca) | Ranking off (control) |
+|---|---|---|
+| 443 | 2033-c42 → lost in the turn | 5107-c80 (as 3e90d156) → **clear and held** (4.4 s) |
+| 448 | 5107-c80 → stroke 2 no feasible grasp | 4782-c80 → divider contact in stroke 1, lost in the hold after 1.6 s rack-free |
+| 449 | 5107-c80 → divider contact, lost in the hold | 4782-c80 (planned 0.65 mm) → divider and upper-board contact, stroke 1 no opposed load |
+| 450 | 2033-c42 → stroke 2 early contact | 5107-c80 → **clear and held** (6.5 s) |
+| 454 | 7103-c80 → release-1 tip, stance pelvis tilt | 5107-c80 → held 2.5 s, then the opposition broke for about 40 ms in the hold, plus a brief `row2_shelf` contact |
+
+- With the ranking: 0/5. Without it: 2/5. The ranking made 443 and 450 fail where the default choice succeeds, and its choice in 454 led to the release-1 tip.
+- It is consistent with the error budget. The ranked clearances (2.3–3.3 mm) sit inside the measured base (≤ 3 mm) plus part (≤ 4 mm) error.
+- *Second arm (look off as well) on 448*, which still loses the part. It is identical to the control up to 38.93 s (the look) and has the same outcome: lost in the hold after 1.7 s rack-free. **The look is not the cause.**
+- 443 did not lose the part with the ranking off, and 449 failed in stroke 1, so the conditional look-off arm for 443/449 was not needed.
+
+**2. 452 rerun on cd8a1c88.**
+- Bit-identical to the crashed run up to the crash (22.40 s).
+- The observe-2 plan's robot–part clearance was infinite, now logged as None. This confirms the crash cause.
+- It then stopped at stroke 2: early contact during the approach.
+- The original stays counted as a crash.
+
+**3. Funnel, fresh S07 dev seeds 421–455 (n = 35; read-only).**
+
+Each run is counted where it ended. Code tags:
+
+| Tag | Seeds | Code |
+|---|---|---|
+| 8292 | 421–425 | 8292… |
+| 64311 | 426–430 | 64311… |
+| s19 | 431–435 | s19 |
+| ebb | 436–440 | ebb0cf78 |
+| 3e9 | 441–445 | 3e90d156 |
+| c19 | 446–455 | c19c3cca |
+
+| Where it ended | n | Seeds |
+|---|---|---|
+| dock (no feasible stroke-1 grasp / observability) | 7 | 430 obs, 434 obs, 439, 442 obs, 451, 453 obs, 455 |
+| stroke 1 | 1 | 440 (divider, no opposed load) |
+| release 1 / step back / stance | 5 | 424, 425, 427, 429, 454 (pelvis tilt limit) |
+| stroke 2 (plan or approach) | 3 | 423, 448, 450 |
+| observe 3 / regrasp plan | 5 | 422, 428, 431 (estimate refused), 433, 445 |
+| regrasp execute | 0 | |
+| withdraw / turn | 3 | 432, 435 (pelvis tilt in the withdraw, before the support gate), 436 (turn) |
+| hold | 1 | 449 |
+| held, but a fixture contact | 4 | 421, 438, 441, 447 |
+| clear and held | 5 | 426, 437, 443, 444, 446 |
+| crash | 1 | 452 |
+
+- Stroke-1 fixture contacts (divider or upper board) appear in 440, 441 and 449. With the ranking off, they also appear in 448 and 449.
+- The dock is the largest single loss: 7/35. Since 431 it is 6/25 (434, 439, 442, 451, 453, 455).
+
+**4. Stroke-1 candidate-set check (offline).**
+- *Method.* Every library candidate (14) was planned alone from the nominal dock with the stroke-1 settings. The score is the hand/wrist distance to the rack boxes other than the supporting one, over the guarded approach and close.
+- *Dock refusals 439, 451, 455.* On the logged estimate, the only plans exist without the 5 mm hand–rack clearance that `shelf_regrasp` requires on stroke 1: 3, 2 and 1 plans respectively. No candidate meets that 5 mm requirement. Those plans come at most 3.9, 4.1 and 0.95 mm from a board.
+  - These dock refusals come from the stroke-1 5 mm hand–rack requirement over the loaded phases, not from reach.
+  - The docked controller without the flag has no such requirement.
+- *Margin against the error budget (about 7 mm).*
+  - On the logged estimate, no feasible candidate clears the boards by more than 7 mm in any of the 11 checked runs. The best is 5.3 mm (443).
+  - On the settled truth pose, none of the 13 checked runs has one either. The best is 6.4 mm (443). For 439, 440, 441, 449 and 455 the best is 3.3 mm.
+  - Runs checked: dock 439, 451, 455; observability 430, 434, 442, 453; stroke-1 contacts 440, 441, 449; held 421, 438; successes 437, 443, 446.
+- **Conclusion: the limit is the stroke-1 candidate set for this slot geometry (grasp generation), not the ordering.** Re-ordering cannot buy margin that no candidate has.
+
+**Status.** S01 stays unbuilt. Defaults are now ranking off and look off. The S07 shelf code otherwise equals c19c3cca: the any-refusal re-centre and the `_finite` log fix stay in.

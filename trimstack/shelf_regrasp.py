@@ -81,7 +81,7 @@ DIAG_CHOICES = ('noexit', 'recentre', 'slow')
 SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused (any reason, NOTES 26): one capped pelvis re-centre over the
                                    # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
                                    # from the planned re-centred stance passes every check, then a new image (NOTES 22)
-END_LOOK = True       # front-end look before the regrasp (NOTES 26); False restores the f79728dd sequence
+END_LOOK = False      # front-end look before the regrasp (NOTES 26); off by owner decision (NOTES 28), code kept
 END_LOOK_YAWS = (-1.0, -1.3)   # rad, waist yaw tried in this order (offline: -1.0 sees the end on 31/31 frames, NOTES 26)
 END_LOOK_VIEW = 1000  # camera-facing near-end CAD samples that must project inside the image at the look pose
 END_LOOK_WP = 13      # waypoints of the waist move (each checked)
@@ -89,7 +89,7 @@ END_LOOK_S = 1.5      # s, waist move out and back
 END_LOOK_SETTLE_S = .5
 END_LOOK_BACK_RAD = .02   # max joint error back at the observation posture for keeping the pre-look plan
 END_LOOK_IMU_DEG = .5  # pelvis attitude change over the look above this: a new image instead of the old estimate
-BOARD_RANK = 6        # stroke 1: feasible plans ranked by hand-to-board clearance (policy.Controller; NOTES 26)
+BOARD_RANK = 0        # stroke-1 board-clearance ranking (policy.Controller; NOTES 26); 0 = off, owner decision (NOTES 28)
 RECENTRE_MAX_M = 0.05        # stance re-centring cap (m); 0.048 m passed and 0.064-0.092 m tipped the pelvis (NOTES 16)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
