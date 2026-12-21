@@ -3237,3 +3237,14 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The only bench-passing candidate, wc37-2415, has no feasible stance (0/116).
   - **S28:** 0/5000 at a 0.6217 m crouch.
   - The 0.60–0.6217 m crouch band is unrated for SONIC and unsearched. **Not a proven limit.**
+
+## 2026-12-21 02:40 — Correction to 02:25: the 9312 "stall" was a slow run, not a frozen one; IK-restart flag leak found and scoped; staged search plans the 9312 insert (development; gate pending)
+
+- **Correction.** The 02:25 statements "sim time frozen at 19.529 s" and "the robot-fixture contact count explodes" are **withdrawn**.
+  - instr-s9312-r1's state.json is written only at phase changes, so it was stale. Saved depth frames show the run reached 58.9 s sim at about 2× iso wall time before it was stopped.
+  - All 409 common carry depth frames (18.1–58.9 s, 100 ms) are bit-identical to iso-sonic-s9312-r1, so there was no physical divergence before 58.9 s.
+- **Flag leak found and fixed** (dev/integ-place 75cb0737, reviewer: no blocking findings). TRIM_PLACE_IK_RESTART was read at import in motion.py and applied to every arm solve, including carry and pick. It is now an attribute set only on the placement planner's own arm. Test: the default arm is unaffected, and a reachable solve is bit-identical with the flag set or unset.
+  - The staged-search flag is consumed only inside placement planning. There are no import-time RNG draws.
+- **9312 placement, flags on** (placed-75cb-r2): ended at the unchanged 70 s sensor guard at 61.3 s sim, at the plan_insert step. Not inserted.
+  - Offline timing on the same inputs shows why. With staged search alone, planning succeeds in 26.3 s (8 segments). With IK restart also on, planning is refused at 138.9 s: each failing wrist solve runs 20 restarts, and the budget is checked only between prefixes.
+  - **Next:** the engine replay with staged search only (one change from iso-sonic-s9312-r1, which ended "not placed: wrist IK"). After that, restart cost bounded inside the prefix, as a separate change. Placed parts: still 0.
