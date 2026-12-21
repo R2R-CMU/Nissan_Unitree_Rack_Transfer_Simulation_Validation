@@ -22,6 +22,9 @@ GATE_MEDIAN_MM = 2.5
 GATE_INLIER = .55
 STARTS_X = (0., -.02, .02)
 STARTS_PITCH_DEG = (0., -4., 4., -8., 8.)
+STARTS_Z = (0., -.01, -.02)   # m; a released part can only drop or tip down from the prior, never rise (NOTES 24)
+TIE_SCORE_M = 2e-5   # fits this close to the best score are tied: the visible middle has a near-constant section
+SIDE_CROP_M = .006   # lateral crop inside the opening's side walls (a wall surface 3 mm in pulled 428's fit, NOTES 24)
 
 
 MIN_FRONT_FRACTION = .5   # of the prior's CAD samples at least 0.05 m in front of the camera
@@ -53,7 +56,7 @@ def _points(depth, s, T, K, prior, V):
     floor = zc - height / 2
     lo, hi = Vp.min(0), Vp.max(0)
     keep = (P[:, 0] > lo[0] - .04) & (P[:, 0] < min(hi[0] + .01, .24))
-    keep &= np.abs(P[:, 1] - yc) < wid / 2 - .003
+    keep &= np.abs(P[:, 1] - yc) < wid / 2 - SIDE_CROP_M
     keep &= P[:, 2] < zc + height / 2 - .003
     inside = P[:, 0] > -.005
     # Inside the opening the floor is a known support plane; outside it the part may droop below the floor level.
@@ -106,17 +109,23 @@ def estimate_pulled(rgb, depth_m, spec, T_rack_part_prior):
     if len(P) < MIN_POINTS:
         return done('insufficient visible surface')
     Q = P[np.linspace(0, len(P) - 1, min(len(P), 900)).astype(int)]
-    best = None
+    fits = []
     for dx in STARTS_X:
         for pitch in STARTS_PITCH_DEG:
-            A0 = prior.copy()
-            A0[:3, :3] = Rotation.from_euler('y', pitch, degrees=True).as_matrix() @ prior[:3, :3]
-            A0[0, 3] += dx
-            A, dist = _icp(Q, A0, V, N, tree)
-            score = float(np.mean(np.minimum(dist, .008)))
-            if best is None or score < best[0]:
-                best = (score, A, dist)
-    _, A, dist = best
+            for dz in STARTS_Z:
+                A0 = prior.copy()
+                A0[:3, :3] = Rotation.from_euler('y', pitch, degrees=True).as_matrix() @ prior[:3, :3]
+                A0[0, 3] += dx
+                A0[2, 3] += dz
+                A, dist = _icp(Q, A0, V, N, tree)
+                fits.append((float(np.mean(np.minimum(dist, .008))), A, dist))
+    # The score is flat along the part's long axis over the visible middle (constant section; neither end is in
+    # view from the stance): among the fits tied with the best, take the long-axis position the starts agree on
+    # (the median), not the single lowest score.
+    top = min(f[0] for f in fits)
+    tied = [f for f in fits if f[0] <= top + TIE_SCORE_M]
+    along = np.array([(f[1][:3, 3] - prior[:3, 3]) @ prior[:3, 0] for f in tied])
+    _, A, dist = tied[int(np.argsort(along)[len(along) // 2])]
     med = float(np.median(dist) * 1000)
     inl = float((dist < .003).mean())
     base.update(median_mm=round(med, 3), inlier_fraction=round(inl, 4),

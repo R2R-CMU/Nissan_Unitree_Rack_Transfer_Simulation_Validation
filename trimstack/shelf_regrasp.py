@@ -30,6 +30,9 @@ STEP_BACK_M = 0.20
 FINAL_PULL_M = 0.365
 RETRACT_M = 0.10
 RAISE_M = (0.015, 0.02, 0.025, 0.03, 0.04)   # tried in order
+RETRACT_CLEAR_M = 0.002         # release 2: the open hand may not come closer to the part (prior pose) than min(this,
+                                # its distance when open); else the retract backs off first (NOTES 24)
+RETRACT_FIRST_BACK_M = 0.02     # back-first retract: straight back this far before the raise
 STAND_S = 1.0
 RANGE_FRAMES = 8      # head depth frames (100 ms apart) for the post-step-back range fit
 RANGE_HITS = 3        # fits needed; the median range and plane heading are used
@@ -428,7 +431,15 @@ class ShelfRegrasp(Controller):
                 h[-7:] = track[-1][-7:] + u * (opened - track[-1][-7:])
                 hands.append(h)
             segs.append(('release open', .6, *arm.bank(hands)))
-            back, back_m, raise_m = self._retract(arm, hands[-1], p - [0., 0., lift], R)
+            near = None
+            if self.state == 'release 2':
+                clear = self.clearance or PartClearance(arm, cad_path(self.root, self.slot))
+                if clear.part is None:
+                    clear.part = PartSDF(clear.visual)
+                Ti = np.linalg.inv(self.prior)
+                near = lambda qx: min(clear.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=0.)
+                                      for _, pts in clear._points(qx, clear.hand_geoms))
+            back, back_m, raise_m, first = self._retract(arm, hands[-1], p - [0., 0., lift], R, near)
             segs.append(('release retract', 1.4, *arm.bank(back)))
             stow = back[-1].copy()
             stow[36:43] = stow_qpos(back[-1])[36:43]
@@ -443,29 +454,52 @@ class ShelfRegrasp(Controller):
         except Unreachable as exc:
             self._stop('release blocked: ' + str(exc))
             return
-        self._record(event='release start', prior_xyz=self.prior[:3, 3].round(4).tolist(), retract_back_m=back_m, retract_raise_m=raise_m)
+        self._record(event='release start', prior_xyz=self.prior[:3, 3].round(4).tolist(), retract_back_m=back_m, retract_raise_m=raise_m,
+                     retract_back_first=first)
 
     @staticmethod
-    def _retract(arm, q, p0, R):
+    def _retract(arm, q, p0, R, near=None):
         """Open hand away from the part: raise, then back along -x, with the grasp orientation. The first
-        feasible pair in a fixed order is used (the wrist can sit near a stop after a long pull)."""
+        feasible pair in a fixed order is used (the wrist can sit near a stop after a long pull). With near (hand-part
+        signed distance of a configuration; release 2), a retract on which the hand comes closer to the part than
+        min(RETRACT_CLEAR_M, its distance when open) is skipped, and back-first retracts follow the raise-first
+        ones: a raise from under the part's edge lifts it into the board above (seed 438)."""
         why = 'no retract'
-        for back_m in (RETRACT_M, .06):
-            for raise_m in RAISE_M:
+        floor = None if near is None else min(RETRACT_CLEAR_M, near(q)) - .0005
+        kinds = [(b, r, False) for b in (RETRACT_M, .06) for r in RAISE_M]
+        if near is not None:
+            kinds += [(b, r, True) for b in (RETRACT_M, .06) for r in RAISE_M]
+        for back_m, raise_m, first in kinds:
+            if first:
+                f = RETRACT_FIRST_BACK_M
+                offs = [[-f * u, 0., 0.] for u in np.linspace(0, 1, 6)]
+                offs += [[-f - (back_m - f) * u, 0., raise_m * u] for u in np.linspace(0, 1, 21)[1:]]
+            else:
                 offs = [[0., 0., raise_m * u] for u in np.linspace(0, 1, 6)]
                 offs += [[-back_m * u, 0., raise_m] for u in np.linspace(0, 1, 21)[1:]]
-                qq, track = q.copy(), []
-                try:
-                    for o in offs:
-                        qq = arm.solve(qq, p0 + o, R)
-                        track.append(qq.copy())
-                except Unreachable as exc:
-                    why = str(exc)
+            qq, track = q.copy(), []
+            try:
+                for o in offs:
+                    qq = arm.solve(qq, p0 + o, R)
+                    track.append(qq.copy())
+            except Unreachable as exc:
+                why = str(exc)
+                continue
+            if np.max(np.abs(np.diff(track, axis=0))) > .28:
+                why = 'discontinuous retract'
+                continue
+            if floor is not None:
+                # Every second waypoint and the last (about 4 mm apart), stopping at the first one below the floor.
+                low = next((x for x in (near(t) for t in track[1::2] + track[-1:]) if x < floor), None)
+                if low is not None:
+                    why = 'hand-part %.1f mm in the retract' % (1000 * low)
                     continue
-                if np.max(np.abs(np.diff(track, axis=0))) > .28:
-                    why = 'discontinuous retract'
-                    continue
-                return track, back_m, raise_m
+            try:
+                arm.bank(track)       # rack and self collision: a colliding retract falls through to the next one
+            except Unreachable as exc:
+                why = str(exc)
+                continue
+            return track, back_m, raise_m, first
         raise Unreachable(why)
 
     # ---- locomotion -----------------------------------------------------------

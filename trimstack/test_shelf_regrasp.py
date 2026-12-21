@@ -406,6 +406,75 @@ class TestTorsoPitch(unittest.TestCase):
         self.assertEqual(S.KEEP_STANCE_PITCH, ('stroke 2',))
 
 
+class TestRetract(unittest.TestCase):
+    """Release-2 retract: a raise that brings the open hand toward the part falls back to a back-first retract."""
+
+    def test_back_first_when_the_raise_approaches_the_part(self):
+        import mujoco as mj
+        from .motion import Pick
+        q = observe_qpos(ROOT, 'S07')
+        arm = Pick(ROOT, 'S07', None, [], start=q).arm
+        arm.d.qpos[:] = q
+        mj.mj_kinematics(arm.m, arm.d)
+        p0, R = arm.d.xpos[arm.hand].copy(), arm.d.xmat[arm.hand].reshape(3, 3).copy()
+        q0 = arm.solve(q.copy(), p0 + [.15, 0., .05], R)
+        arm.d.qpos[:] = q0
+        mj.mj_kinematics(arm.m, arm.d)
+        start = arm.d.xpos[arm.hand].copy()
+
+        def near(qx):      # a part edge above the open hand: raising in place closes the gap, backing away opens it
+            arm.d.qpos[:] = qx
+            mj.mj_kinematics(arm.m, arm.d)
+            w = arm.d.xpos[arm.hand]
+            return .003 - max(0., w[2] - start[2]) + 10 * max(0., start[0] - w[0])
+        old = S.ShelfRegrasp._retract(arm, q0, start, R)
+        self.assertEqual((old[1], old[2], old[3]), (S.RETRACT_M, S.RAISE_M[0], False))
+        track, back_m, raise_m, first = S.ShelfRegrasp._retract(arm, q0, start, R, near)
+        self.assertTrue(first)
+        self.assertGreaterEqual(min(near(x) for x in track), min(S.RETRACT_CLEAR_M, near(q0)) - .0003)
+        arm.d.qpos[:] = track[-1]
+        mj.mj_kinematics(arm.m, arm.d)
+        self.assertAlmostEqual(arm.d.xpos[arm.hand][0], start[0] - back_m, places=3)
+        self.assertAlmostEqual(arm.d.xpos[arm.hand][2], start[2] + raise_m, places=3)
+        with self.assertRaises(S.Unreachable):
+            S.ShelfRegrasp._retract(arm, q0, start, R, lambda qx: -1. if np.any(qx != q0) else 0.)
+
+
+class TestPulledTieBreak(unittest.TestCase):
+    def test_median_of_tied_fits_along_the_long_axis(self):
+        from unittest import mock
+        import trimstack.vision_pulled as VP
+        prior = np.eye(4)
+        prior[:3, 3] = [.2, .95, 1.14]
+        calls = []
+
+        def fake_icp(Q, A0, V, N, tree, iters=30):
+            k = len(calls)
+            calls.append(k)
+            A = prior.copy()
+            # Tied fits at +30, -2, -1, +0, +1 mm along the long axis; every other start scores clearly worse
+            shift = {0: .030, 1: -.002, 2: -.001, 3: 0., 4: .001}.get(k, -.050)
+            A[0, 3] += shift
+            dist = np.full(len(Q), .0006 if k < 5 else .0015)
+            return A, dist
+        P = np.random.default_rng(0).normal(size=(400, 3)) * .01 + prior[:3, 3]
+        spec = dict(frame_s=1., now_s=1.)
+        with mock.patch.object(VP, '_inputs', lambda sp: ({}, None, 'cad', np.eye(4))), \
+                mock.patch.object(VP, '_cad', lambda path: (np.zeros((3, 3)), np.zeros((3, 3)), None)), \
+                mock.patch.object(VP, '_points', lambda *a: P), mock.patch.object(VP, '_icp', fake_icp):
+            res = VP.estimate_pulled(None, np.zeros((4, 4)), spec, prior)
+        self.assertEqual(len(calls), len(VP.STARTS_X) * len(VP.STARTS_PITCH_DEG) * len(VP.STARTS_Z))
+        self.assertTrue(res['ok'])
+        self.assertAlmostEqual(res['T_rack_part'][0][3], prior[0, 3], places=6)   # median of the five tied fits
+
+    def test_constants(self):
+        import trimstack.vision_pulled as VP
+        self.assertEqual(VP.STARTS_Z, (0., -.01, -.02))
+        self.assertTrue(all(z <= 0 for z in VP.STARTS_Z))      # a released part never rises above the prior
+        self.assertGreater(VP.SIDE_CROP_M, .003)
+        self.assertLess(VP.TIE_SCORE_M, 1e-4)
+
+
 class TestStepAgain(unittest.TestCase):
     """A refused stroke-2 plan from the measured stance starts one more step back (within MAX_STEPS)."""
 
