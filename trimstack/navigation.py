@@ -108,11 +108,6 @@ LAT_PULSE_VY, LAT_PULSE_N, LAT_PULSE_SETTLE_S, LAT_PULSE_CAP_S, LAT_PULSE_WAIT_S
 RAMP_IN_HOLD = os.environ.get('TRIM_DEST_RAMP_IN_HOLD', '0') == '1'
 RAMP_DUR_S = 1.5      # the left-arm ramp duration (transfer_place.LEFT_HOLD_S); the settle timeout counts from its end
 RAMP_TICK_S = .002    # overrun margin past ramp_t_end (the done() test is on the global clock; float rounding on the end tick)
-# TRIM_DEST_RAMP_EARLY (default off, development; needs TRIM_DEST_RAMP_IN_HOLD): the left-arm ramp runs at the approach start with the
-# robot standing (zero twist), before the walk. The brake then sees a finished ramp, and the window check is unchanged. Walking during
-# the ramp was tried once (NOTES 19, early ramp, the rack was lost) and is not used here.
-RAMP_EARLY = os.environ.get('TRIM_DEST_RAMP_EARLY', '0') == '1'
-RAMP_EARLY_SETTLE_S = .5    # extra time after the early ramp's end before the approach ends (overrun; it does not walk on)
 # TRIM_DEST_RANGE_BACK (default off): the retry servo backs up when the range overshoots the window (ex < -range_tol).
 # Measured (NOTES, backward characterisation): a -0.30 m/s burst moves the base backward by the table below after a 1.5 s
 # settle (standing, unloaded, seeds 9301 and 9319). -0.05 and -0.10 m/s are not realised; -0.15 is realised about a third and
@@ -479,31 +474,6 @@ class DestApproach(Approach):
         return bool(DEST_LAT_HOLD_WINDOW and self.ramp_started and self.ramp_window_met and self.ramp_done_ok and not self.ramp_overrun
                     and self.retries == self.ramp_latch_retry and not forced_now)
 
-    def _early_ramp_wait(self, obs):
-        """TRIM_DEST_RAMP_EARLY: True while the approach stands for the early ramp. The ramp starts once (first call), then the
-        approach waits for done. False only when the walk may start (ramp done, or flag off). An overrun sets reason and stands."""
-        if not (RAMP_EARLY and RAMP_IN_HOLD and self.ramp_hook is not None) or self.ramp_done_ok:
-            return False
-        if not self.ramp_started:
-            self.ramp_hook.start(float(self.t), np.asarray(obs.joints, float))
-            self.ramp_started = True
-            self.ramp_t_end = float(self.t) + RAMP_DUR_S
-            self.retry_log.append(dict(t=round(float(self.t), 3), event='early ramp start'))
-        if self.ramp_hook.done(float(self.t)):
-            self.ramp_done_ok = True
-            self.ramp_end_logged = True        # the early ramp's end is logged here, not by the brake-time ramp gate
-            self.retry_log.append(dict(t=round(float(self.t), 3), event='early ramp done'))
-            return False
-        if float(self.t) > self.ramp_t_end + RAMP_EARLY_SETTLE_S:
-            # Overrun: the ramp is still not done, so the walk must not start (walking during the ramp lost the rack, NOTES 19).
-            # The approach stands still and ends here; the window check is not reached.
-            if not self.ramp_overrun:
-                self.ramp_overrun = True
-                self.retry_log.append(dict(t=round(float(self.t), 3), event='early ramp overrun'))
-                self.reason = 'Early ramp not done (overrun)'
-            return True
-        return True
-
     def _ramp_gate(self, joints, yaw=None):
         """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold). True while it must run; False once the
         hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run).
@@ -515,9 +485,7 @@ class DestApproach(Approach):
             self.ramp_hook.start(float(self.t), np.asarray(joints, float))
             self.ramp_started = True
             self.ramp_t_end = float(self.t) + RAMP_DUR_S
-            # TRIM_DEST_RAMP_EARLY: the latch is never set (the window check runs at settle), even if the brake fires before the ramp.
-            self.ramp_window_met = bool(DEST_LAT_HOLD_WINDOW and not RAMP_EARLY and self.window is not None and yaw is not None
-                                        and self._window_ok(yaw))
+            self.ramp_window_met = bool(DEST_LAT_HOLD_WINDOW and self.window is not None and yaw is not None and self._window_ok(yaw))
             self.ramp_latch_retry = self.retries      # the latch applies to this attempt only (a retry clears it)
             ev = dict(t=round(float(self.t), 3), event='ramp start')
             if DEST_LAT_HOLD_WINDOW:
@@ -938,10 +906,8 @@ class DestApproach(Approach):
                 self.stage = 'SONIC brake and settle'
                 self.halt = self.t
                 self.lp_n, self.lp_end, self.lp_quiet, self.lp_block, self.lp_free = 0, None, None, 0., -np.inf   # TRIM_DEST_LAT_PULSE: budget per brake hold
-            elif self.t >= 5.6 + ((RAMP_DUR_S + RAMP_EARLY_SETTLE_S) if (RAMP_EARLY and self.ramp_hook is not None) else 0.):
+            elif self.t >= 5.6:
                 self.reason = 'Approach timeout'
-            elif self._early_ramp_wait(obs):
-                self.stage = 'early ramp (standing)'      # TRIM_DEST_RAMP_EARLY: zero twist until the ramp is done
             else:
                 self.stage = 'SONIC visual approach'
                 if self.range < -self.goal[0] + self.CREEP_ZONE_M:
