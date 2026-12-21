@@ -2369,3 +2369,23 @@ Amends the plan in 72614977. Code: commit f2804c94 (latch; retry, overrun and qu
 - **Time to dock.** dock_ready time minus the carry_start label time, per run with dock-ready; median and range.
 - **Heading error at dock-ready (truth evaluation only).** tick_truth column 13 (yaw, rad) at the dock_ready time, expressed relative to the destination rack frame; p50 and p95. Cross-check against the audit base_error yaw at the stop. Place outcomes are reported only as secondary (placement is refused at the nominal hold).
 - **Reporting.** Labelled "development; gate pending; not held-out". Every failure is reported.
+
+## Amendment 2 to the TRIM_DEST_LAT_HOLD_WINDOW plan: status, latch scope, place-begin record, paired analysis (written before any launch of the next batch; development; gate pending; not held-out)
+
+**Status.** The 40-run batch in 4cfc70a0 was NOT launched by this session. Launch is on hold (coordinator): the batch of record for fb04acbd/72614977 runs first. The code for this plan is commit f2804c94 plus the place-begin change in the next commit. The next batch needs its own store, frozen code of the commit it runs, and this amendment's pre-registration.
+
+**Item 1: latch scope and the place-begin gate.**
+- The reviewer's scope covered the latch at ramp start: retry (the latch is tied to the retry count it was set on), overrun (the latch needs the hook to report done), the settle-timeout branch (unchanged, does not consult the latch), and the forced-correction knob (overrides the latch). Two review rounds found no further must-fix.
+- The place-begin base gate (carry.py, REESTIMATE path) checks only that the base fit is steady. It does NOT re-check the dock window. So a latched accept can carry into placement. The backstop is the planner's reach check: a plan the window no longer supports is refused, not executed. This is a known gap, not closed here.
+- The place-begin record now logs latched and win_now (window state at place begin, logging only). A placement gate on win_now is a behaviour change and is NOT made; it needs the coordinator's decision.
+
+**Item 2: the place-begin record at dock-ready.**
+- Before the change, the record was written after the planner returned, so a refused plan left no record. The write now precedes the planner call (carry.py _place_begin), so the record exists whenever the base fit is steady, including when the planner refuses.
+- Not covered: a base gate that rejects before a steady fit (missed fits or the wait timeout) still writes no record. For dock-ready heading, the batch uses tick_truth column 13, which does not depend on the record.
+
+**Item 3: pre-registered paired analysis (primary comparison).**
+- Pairs: the same seed in both arms (off and on). Seeds and the store are fixed in the batch's own plan; this amendment does not choose them.
+- Primary outcome: dock-ready per run (phase_truth.json dock_ready label). Discordant pairs: b = on success with off failure; c = on failure with off success. Primary test: exact two-sided binomial (McNemar exact) on b and c, with n = b + c.
+- Identity check (determinism): for each pair, the on and off tick logs (twist and stage fields) and tick_truth must be identical before the activation tick. Activation tick: the first tick in the on run where the lateral zeroing changes the commanded twist (in brake hold, inside the window, off-run lateral nonzero). Expected: identical before activation for every pair. Any pair that differs before activation is reported as a determinism failure and is kept in the table.
+- Secondary: Wilson 95% intervals per arm; time to dock (median and range); heading error at dock-ready (p50 and p95, truth only; tick_truth column 13 relative to the destination rack frame, cross-checked against the audit base_error yaw); place outcomes (secondary only; placement is refused at the nominal hold).
+- Results are labelled "development; gate pending; not held-out".
