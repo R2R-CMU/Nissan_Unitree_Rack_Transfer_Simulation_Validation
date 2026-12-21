@@ -2543,3 +2543,21 @@ Corrections to the 39y plan after advisor review.
 Libraries are in a development store (not committed).
 
 **Not done.** Step 3 (development bench insert, set-down, release run): not run. No candidate passes the library's bench criterion; the sign-level survivors were not run on the bench. Step 4 (configuration test: base dx/dy/yaw, torso variation): not run.
+
+## 39z. Plan: first real placement evidence from a sim-picked hold of a library grasp (dev diagnostic; not policy; gate pending)
+
+Scope set by the coordinator after 39y. The three library grasps 123-137929 c80, 123-137929 c42 and 123-100632 c42 pass the source fixture bench (library record) and are sign-feasible through the gated set-down at D01 (39t, and the 39y control). Their blocker is release: the closed fingers penetrate the part in the planner model (-1.0 to -1.3 mm at stall posture), suspected to come from the nominal in-hand prior rather than physics. This block replaces the planner hold with a sim-picked hold.
+
+1. Real hold (diagnostic). Run the engine source pick and withdraw at S15, with the library restricted to one grasp by the existing amendment-3 forced-candidate path (dev_diagnostic=amendment-3; refused on the live path and on the archive store). Candidate first: 123-137929 c80. Fresh store (mktemp, TRIM_RUNS set to it), library copied from the existing part1 library file (copy, not move), 1 seed first, then a second seed if the first completes. At most 2 lanes. Launch only after two consecutive free readings of at least 20 GB available. The run's own hold is the planner input for step 2; the hold is a diagnostic input, not a policy input.
+2. Bench from that hold (dev). Insert, set-down and swept release (TRIM_RELEASE_SWEPT=1, TRIM_PLACE_SUPPORTED_RELEASE=1 for the set-down), sign-gated with margins recorded (band_check conventions). The bench base is a soft fixture: state the fidelity limit (39w-2: about 30 mm x sag, about 2.4 deg pitch). Measure with truth, evaluation only: seated depth and tilt versus the slot, whether the part is still in the slot after the hand retracts, hand-rack contacts, and part disturbance at release. Unique run IDs; fresh store.
+3. Only after 1 and 2: a short note on why the fixture bench approach rejects every wide draw (approach direction versus pigeonhole). No deep debugging in this block.
+
+Stop conditions: a failed run is kept (never deleted or overwritten). Nothing touches the station (8770/8771) or other agents' processes. Kill only own PIDs.
+
+**39z result: step 1 blocked; steps 2 and 3 not run (development diagnostic; gate pending; no claim).**
+- Fresh store with a copy of the 13-grasp part1 library; engine run with the amendment-3 forced-candidate diagnostic at S15 (source), seeds 1 to 3.
+- 123-137929 c80 (seeds 1, 2, 3), 123-137929 c42 (seed 1) and 123-100632 c42 (seed 1): all refused by the policy's pick planner at the observed dock pose with reason "wrist IK" (run stops at 0.65 s, no hold recorded).
+- Control, same path and settings: 83-66784 c80 (seed 1) is not refused and reaches "Check extraction" (18 s). So the pick path works; the refusal is grasp-specific for the three 123-series grasps at this dock.
+- Consequence: no real hold exists for these grasps yet, so the bench stage (insert, set-down, swept release from a measured hold) cannot start. Using the planner's nominal hold instead would repeat the gap that the owner asked to remove.
+- Next step needed: the wrist-IK refusal at the estimated pose (the estimate differs from the nominal by about 3.5 mm pose error in the run record). Options not tried: the policy's IK restarts, or the pick's index-clearance and turn settings. These are policy-side changes and were not made in this block.
+- Run folders are in a development store (not committed). Step 3 (why the fixture bench rejects the wide draws) not addressed.
