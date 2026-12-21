@@ -1442,3 +1442,22 @@ Arms: seq = 01d78df1 with TRIM_DOCK_SEQ=1; base = e86ef0e9 with the flag off. Wi
 - Measured in the loco study (seeds 9341-9342, 1.32 N proxy and unloaded): standing (zero command) yaw drift +1.20 deg/s unloaded, +1.27 deg/s loaded, identical across seeds; detrended standing sway about 1 deg peak (std 0.42 deg). Straight walk at vx 0.20/0.25/0.30 (12 runs): drift -1.09 to +1.83 deg/s, mixed sign, mean about -0.02 deg/s (no consistent bias, so no integral term); detrended gait sway 3-8 deg peak, growing with vx.
 - Loaded baseline ticks (9335-9340, straight-walk ticks, 1 s heading windows, 127 windows): yaw change -5.5 to +6.7 deg; 3 of 127 windows exceed 5 deg. The 9333 excursion (about 12 deg/s over 2 s) is not typical of the baseline runs. The baseline steers during its walks, so this is not like-for-like.
 - Reading: the walk does not hold a heading or a line in the real runs, and the lateral residual after the walk, not the turn, decides most outcomes. Next step is the straight-walk lateral and yaw drift measured in the carry context, not the 1.32 N proxy, before any change to the law. Not claimed as a dock result.
+
+## Read-only analysis: part losses, carry-context plant, dock ends (runs 9301-9340)
+
+No sims. Files: part_loss_classes_9301_9340.json, carry_plant_9301_9340.json, dock_ends_9301_9340.json. Clock: the carry clock (first-fault tick in ms) maps to the sim clock with offset 18.05 s (measured 17.97-18.12 s over all runs with both clocks). Tick-log rows are every 0.02 s.
+
+1. Part losses. 71 runs (19 losses; -r2 duplicates excluded). Losses by manoeuvre at the loss time, with exposure from tick logs (66 runs):
+   - stand/settle: 3 losses in 95 s (3.2 per 100 s).
+   - straight walk: 2 in 50 s (4.0 per 100 s; small n).
+   - lateral: 3 in 358 s (0.8 per 100 s). Lateral+walk: 1 in 130 s.
+   - turn-in-place: 3 in 318 s (0.9 per 100 s).
+   - carry walk (before the destination approach, no tick log): 3 losses (base3-9336, base3-9337, f61-9306). All three runs had the fallback turn profile.
+   - Fallback turn profile: 14 runs, 10 losses. Non-fallback: 57 runs, 9 losses.
+   - Losses by phase (19): carry walk 3; approach 15; placement 0 (base3-9332 is counted in the approach: part lost at 54.7 s sim during stand/settle, the stop text says placement).
+   - Not produced: the in-hand displacement history. evaluation.npz has no time index, so it is not aligned to the loss tick here.
+2. Carry-context plant (real loaded tick logs, baseline and seq2).
+   - Straight walk: 9 blocks in 8 runs (1.6 m total). Too sparse for a stable drift rate. Indicative only: median -0.8 deg/m, IQR -18 to +4 deg/m; the -18 deg/m block is seq2-9333. Carry-context yaw excursions reach 14-28 deg/m in several runs, far above the loco study's standing and walking figures.
+   - Turn-in-place: CCW (positive wz) 26 blocks, realised median 1.2 deg/s (ratio 0.19, IQR 0.14-0.41), 1 s after the command ends the yaw moves -4.3 deg (IQR -4.9 to -0.6). CW 23 blocks, realised -4.4 deg/s (ratio 0.74). Positive commands are barely realised in the carry context, with a recoil after they stop.
+   - 9332 stuck hold (seq2-9332): the robot is upright (pelvis z 0.78 m) and stepping in place (0.4 m path, 2 cm net). Heading oscillates -6.0 to -1.3 deg with the command +0.10 rad/s for 35 s, and the realised yaw rate is -0.16 deg/s. The standing drift (+1.2 deg/s) plus a realised CCW turn would give a rising heading, so a balance of drift against the P law does not explain the flat heading. The CCW turn is not realised on this run, consistent with the asymmetry above. Request mode is 0 on all turn ticks, including seq2-9333, where the CW turn did realise.
+3. Dock ends. 71 truth rows (dock_ends_9301_9340.json: lat = base_error y_m, ex = x_m, yaw_deg). Under the assumed subset convention (|lat| <= 35 mm, ex -60..+30 mm, yaw -5..+3 deg), 10 of 71 are inside, and 2 of those lost the part. The subset came from the withdrawn map, so this count is for re-scoring only.
