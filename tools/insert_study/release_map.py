@@ -3,14 +3,14 @@
 settle-study harness (imported, not modified): compile_slot, body_cloud, placed, origin, simulate, set_profile.
 Per case: final pose (long-axis elevation, rotation from release, lowest point over floor, trailing pad x), stable/inside,
 partner fields, and the number of distinct final poses across seeds.
-Usage: python -B tools/insert_study/release_map.py --harness /home/r2r/nissan-dev-Dvv5A9WN --out DIR
+Usage: python -B tools/insert_study/release_map.py --harness HARNESS_DIR --out DIR
 Scratch output only (the caller chooses DIR)."""
 import argparse, json, sys
 from pathlib import Path
 import numpy as np, mujoco as mj
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--harness', default='/home/r2r/nissan-dev-Dvv5A9WN')
+ap.add_argument('--harness', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--slot', default='D01')
 ap.add_argument('--seeds', default='0,1,2', help='jitter seeds (comma list)')

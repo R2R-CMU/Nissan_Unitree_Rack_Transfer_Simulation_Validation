@@ -19,8 +19,29 @@ from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .place_eval import score
 from .transfer_place import imu_roll_pitch
 
-HOLD_RUN = Path('/home/r2r/nissan-dec-runs/holdD-S15-0-native-standard')
-CANDIDATE_LIB = Path('/home/r2r/nissan-dev-MZ5plE5L/libraries/part1.json')
+class _Unset:
+    """Stands in for a workstation path that was not configured. Any use fails with the variable name."""
+    def __init__(self, name):
+        self.name = name
+    def _fail(self):
+        raise SystemExit('%s must be set to a path (no workstation default path)' % self.name)
+    def __fspath__(self):
+        self._fail()
+    def __str__(self):
+        self._fail()
+    def read_text(self, *a, **k):
+        self._fail()
+    def __truediv__(self, other):
+        self._fail()
+
+
+def _configured(name):
+    import os
+    return Path(os.environ[name]) if os.environ.get(name) else _Unset(name)
+
+
+HOLD_RUN = _configured('TRIM_HOLD_RUN')            # recorded hold run (config.json, trajectory.npz); required for use
+CANDIDATE_LIB = _configured('TRIM_CANDIDATE_LIB')  # grasp candidate library json (part1); required for use
 DT = .001
 DOCK_BASE = np.array([-0.51, 0.0725, 0.78420218, 1., 0., 0., 0.])   # D01 insertion dock (nominal)
 BENCH_PART = 'part_S15'

@@ -46,8 +46,8 @@ if a.lift_mm and not a.roll_sweep:
     ap.error('--lift-mm needs --roll-sweep')
 if a.out.exists():
     sys.exit('choose a new output directory')
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan/tools/insert_study')
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
 from grip_schedule import open_pose, close_pose
 from trimstack.grasp_bench import Bench, NAMES, Tq
 from trimstack.job import ROOT

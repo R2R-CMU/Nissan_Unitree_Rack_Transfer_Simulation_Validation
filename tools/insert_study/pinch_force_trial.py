@@ -27,8 +27,8 @@ ap.add_argument('--pinch', type=Path, required=True)
 ap.add_argument('--pivot', type=Path, required=True)
 ap.add_argument('--candidate', required=True)
 ap.add_argument('--frac', type=float, required=True)
-ap.add_argument('--harness', default='/home/r2r/nissan-dev-Dvv5A9WN')
-ap.add_argument('--release-json', type=Path, default=Path('/home/r2r/nissan-dec-wt-insert-plan/validation/insert_tail_study/release_map_rest_poses.json'))
+ap.add_argument('--harness', required=True)
+ap.add_argument('--release-json', type=Path, default=Path(str(__import__('pathlib').Path(__file__).resolve().parents[2])) / 'validation/insert_tail_study/release_map_rest_poses.json')
 ap.add_argument('--out', type=Path, required=True)
 ap.add_argument('--label', required=True)
 ap.add_argument('--step-s', type=float, default=0.1)
@@ -39,7 +39,7 @@ a = ap.parse_args()
 if a.out.exists():
     sys.exit('choose a new output directory')
 sys.path.insert(0, a.harness)
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
 import settle_study as S
 from build import ROOT as TRIM_ROOT, add_rack, add_trim
 from trimstack.job import ROOT

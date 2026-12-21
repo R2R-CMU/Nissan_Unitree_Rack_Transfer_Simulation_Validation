@@ -24,8 +24,8 @@ import numpy as np
 from scipy.optimize import linprog
 from scipy.spatial.transform import Rotation as Rot
 
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan/tools/insert_study')
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
 from grip_schedule import open_pose, close_pose, opposing_digit, grip_passed
 
 ap = argparse.ArgumentParser()

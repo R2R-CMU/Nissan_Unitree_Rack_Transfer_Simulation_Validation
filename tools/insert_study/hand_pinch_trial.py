@@ -41,7 +41,7 @@ ap.add_argument('--out', type=Path, required=True)
 ap.add_argument('--label', required=True)
 ap.add_argument('--seed', type=int, default=None)
 ap.add_argument('--hold-s', type=float, default=2.0)
-ap.add_argument('--release-json', type=Path, default=Path('/home/r2r/nissan-dec-wt-insert-plan/validation/insert_tail_study/release_map_rest_poses.json'))
+ap.add_argument('--release-json', type=Path, default=Path(str(__import__('pathlib').Path(__file__).resolve().parents[2])) / 'validation/insert_tail_study/release_map_rest_poses.json')
 ap.add_argument('--push-to-mm', type=float, default=6.0)
 ap.add_argument('--push-speed-mm-s', type=float, default=10.0)
 ap.add_argument('--step-s', type=float, default=0.1)
@@ -67,11 +67,11 @@ ap.add_argument('--nudge-cap-N', type=float, default=5.0, help='abort the nudge 
 a = ap.parse_args()
 if a.out.exists():
     sys.exit('choose a new output directory')
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
 from trimstack.grasp_bench import Bench, NAMES, Tq
 from trimstack.job import ROOT
 from trimstack import place_eval
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan/tools/insert_study')
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))
 from grip_schedule import open_pose, close_pose, opposing_digit, grip_passed
 
 pinch = json.loads(a.pinch.read_text())

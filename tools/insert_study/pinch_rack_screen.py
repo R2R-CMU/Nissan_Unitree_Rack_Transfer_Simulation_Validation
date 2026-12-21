@@ -13,14 +13,14 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--out', type=Path, required=True)
 ap.add_argument('--seeds', type=int, default=8)
 ap.add_argument('--sections', type=int, default=6)
-ap.add_argument('--release-json', type=Path, default=Path('/home/r2r/nissan-dec-wt-insert-plan/validation/insert_tail_study/release_map_rest_poses.json'))
+ap.add_argument('--release-json', type=Path, default=Path(str(__import__('pathlib').Path(__file__).resolve().parents[2])) / 'validation/insert_tail_study/release_map_rest_poses.json')
 a = ap.parse_args()
 if a.out.exists():
     sys.exit('choose a new output directory')
-sys.path.insert(0, '/home/r2r/nissan-dec-wt-insert-plan')
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2]))
 from trimstack.grasp_pinch import tail_bench, tail_sections, tail_bank, pad_surface_mm, SEEDS
 from trimstack.job import ROOT
-_src = json.loads(Path('/home/r2r/nissan-dec-wt-insert-plan/validation/insert_tail_study/tail_pinch/pinch_m90_candidates.json').read_text())
+_src = json.loads((Path(__file__).resolve().parents[2] / 'validation/insert_tail_study/tail_pinch/pinch_m90_candidates.json').read_text())
 rest0 = np.asarray(_src['rest_world_m_wxyz'], float)
 centre = np.asarray(_src['slot_centre_m'], float)
 spec = {'source_slot': 'D01', 'rack_index': 1, 'quat_wxyz': rest0[3:7].tolist(), 'rack_full': True, 'no_rack': False}

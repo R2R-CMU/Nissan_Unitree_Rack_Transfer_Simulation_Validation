@@ -4,7 +4,7 @@ is inferred with H from the 66784 reference (as in candidate_depth_sweep). Part 
 PHYSICS REST POSES from the release map (trailing end -90 mm tail-down rest; trailing end -20 mm rest), nominal seed; not a
 free pivot model. Per step: hand-to-rack clearance and PART-to-rack clearance (planner geometry), and the binding pair.
 Usage: python -B tools/insert_study/tail_regrasp.py <candidate-id> ...   (needs TRIM_ROOT, TRIM_MODELS, MUJOCO_GL=egl)
-Set RELEASE_MAP_JSON to the release_map.json used for the rest poses (default: the out36 run)."""
+Set RELEASE_MAP_JSON to the release_map.json used for the rest poses (required; no default). Candidates: TRIM_CANDIDATE_LIB (required)."""
 import json, os, sys
 from pathlib import Path
 import numpy as np, mujoco as mj
@@ -16,7 +16,9 @@ from trimstack.motion import Unreachable
 
 LIB = json.loads(CANDIDATE_LIB.read_text())['candidates']
 REF = next(c for c in LIB if c['id'] == 'part1-83-66784-c80')
-RM = json.loads(Path(os.environ.get('RELEASE_MAP_JSON', '/home/r2r/nissan-dev-IJSMMgIh/out36/release_map.json')).read_text())
+if not os.environ.get('RELEASE_MAP_JSON'):
+    raise SystemExit('RELEASE_MAP_JSON must be set to a release_map.json (no workstation default path)')
+RM = json.loads(Path(os.environ['RELEASE_MAP_JSON']).read_text())
 
 
 def rest_pose(x_mm):

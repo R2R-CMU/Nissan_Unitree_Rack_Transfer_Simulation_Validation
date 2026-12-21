@@ -15,7 +15,9 @@ from trimstack.insert_plan import InsertPlanner, PUSH_PITCHES_DEG, _rot_y_world
 from trimstack.motion import Unreachable
 
 PUSH = '--push' in sys.argv
-RM = json.loads(Path(os.environ.get('RELEASE_MAP_JSON', '/home/r2r/nissan-dev-IJSMMgIh/out36/release_map.json')).read_text())
+if not os.environ.get('RELEASE_MAP_JSON'):
+    raise SystemExit('RELEASE_MAP_JSON must be set to a release_map.json (no workstation default path)')
+RM = json.loads(Path(os.environ['RELEASE_MAP_JSON']).read_text())
 CID = 'part1-83-66784-c80'
 cand = next(c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == CID)
 q_hold, T_truth = hold_truth(model(scene_for('S15', 'standard', True, ROOT)))

@@ -4,14 +4,14 @@ is driven along the part's inclined axis against the trailing end face (the face
 positions only (no part trajectory is prescribed), until the trailing end is at -20 mm or the probe travel limit; then
 1.5 s settle. Compiles its own copy of the settle-study harness model (settle_study.py is imported, not modified).
 Scoring (slot frame, floor at z=0): trailing pad x (bottom face), lowest point, tilt, stable/inside/partner clearance.
-Usage: python -B tools/insert_study/probe_push_physics.py --out DIR --label NAME [--harness /home/r2r/nissan-dev-Dvv5A9WN]"""
+Usage: python -B tools/insert_study/probe_push_physics.py --out DIR --label NAME [--harness HARNESS_DIR]"""
 import argparse, json, sys
 from pathlib import Path
 import numpy as np, mujoco as mj
 import xml.etree.ElementTree as ET
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--harness', default='/home/r2r/nissan-dev-Dvv5A9WN')
+ap.add_argument('--harness', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--label', required=True)
 ap.add_argument('--release-x', type=float, default=-90.0)

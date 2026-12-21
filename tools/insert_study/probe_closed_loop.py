@@ -13,7 +13,7 @@ import numpy as np, mujoco as mj
 import xml.etree.ElementTree as ET
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--harness', default='/home/r2r/nissan-dev-Dvv5A9WN')
+ap.add_argument('--harness', required=True)
 ap.add_argument('--out', required=True)
 ap.add_argument('--label', required=True)
 ap.add_argument('--contact', default='com', choices=['low', 'com', 'high'])
