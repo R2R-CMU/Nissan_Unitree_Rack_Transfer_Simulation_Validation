@@ -2999,3 +2999,35 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The part's tilt relative to gravity changes by only about 1° during the slerp raise. Loss tracks wrist rotation, not gravity direction.
 - **Bench fidelity suspected:** replaying the engine's own recorded hold → carry motion in reverse also lost the part in the bench, although the engine kept the part through that motion. The bench grasp is set up kinematically, and the hand closure came from an unloaded run, so the bench contact state likely differs from the engine's.
   - Next: a static-hold check, a forward replay of the recorded transition, and if needed a bench start from a recorded engine state with the part in hand at dock-ready (development initial condition only). Then the raise variants again, before any planner change.
+
+## 2026-12-20 21:05 — The insert bench does not reproduce in-hand contact; placement work moves into the engine; carry losses follow the seed; part2 S07 extracts once (development; gates pending)
+
+- **Bench fidelity gap** (dev/integ-place bbacfe26):
+  - At the dock start, the bench holds the part through an 8 s static stand.
+  - It loses the part when replaying the engine's own recorded hold → carry motion, with either finger command, although the engine kept the part through that motion.
+  - Restoring a recorded engine dock-ready state is not possible: records hold qpos only, and the robot falls without qvel and the SONIC state.
+  - **Consequence:** the raise-sweep results above are bench results, not evidence about the engine. An earlier "grip kept from engine state" result came from a restore bug and is retracted.
+  - Next: development-only engine checkpoint/resume at dock-ready (full state, with a continuous-vs-resumed determinism test), so placement variants run on engine physics.
+- **Engine:** a default-off TRIM_PLACE_SONIC_REF=live makes SONIC's arm/waist reference follow the placement segment's commanded posture (6c22044e; unit-tested, two reviewer passes). No engine run with it yet. A default-off left-arm move to the hold posture before plan_insert is next.
+- **Carry losses** (read-only, 69 runs on seeds 9301–9340):
+  - The candidate, source slot and hold length are identical in every run.
+  - Part-to-hand drift during the visual-check hold separates lost from kept (AUC 0.93), but it is engine truth and not policy-observable.
+  - Pick confidence and pick pose error do not separate them (0.53, 0.63). The existing retention screen passed 12 of the 19 lost runs.
+  - The fallback-turn ladder did not change losses (same 5 of 7 seeds lost with it on or off). The fallback is not the cause.
+  - Next: a log-only visual-check in-hand estimate (determinism-checked), then a 20-seed batch to test a policy-side predictor.
+- **Carry-context turns** (scripted, 2 seeds, real part): counter-clockwise and clockwise both realise ≤ 0.20 of command after standing-drift removal. The earlier tick-log asymmetry is not confirmed.
+- **Dock reach:** re-scoring 71 dock ends against the carry-start map (nearest cell; tilt −1.9° / +3.8°):
+
+  | Arm | Plannable |
+  |---|---|
+  | Baseline | 20/38 and 22/38 |
+  | Sequenced | 1/13 |
+  | Lateral-floor fix | 8/10 and 6/10 |
+
+  - A default-off lookup gate (no planner call, about 0.03 ms) is built but not wired into navigation. Direct planner calls take 12–42 s.
+- **Part2 S07** (dev/extract-p23):
+  - Seed 420 re-smoke: extracted. Rear 0.380 m outside the rack, 6.5 s rack-free hold; the policy's own exit check did not confirm it (closure 6.1° vs 3°).
+  - Fresh dev seeds 421–425: clear and held with no fixture hit 0/5 (Wilson 95% [0, 0.43]); part fully out 1/5.
+  - Causes: hand contact with the slot's ceiling board in stroke 1 (2); SONIC step back realised about half of 0.20 m, then the re-centring tripped the tilt limit (2); a hand-check regression on the current posture (1).
+  - A new thumb-slack grip monitor stops the false stops and still fires on the 5 real losses in 591 recorded picks.
+  - Row-1 (S01) base handling is fixed behind a flag; the three-stroke S01 sequence is not built.
