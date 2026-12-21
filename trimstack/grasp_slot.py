@@ -217,6 +217,27 @@ def generate(root, pid, slot, program, rack_min_m):
                 T_bench_part=b.T.tolist(), candidates=cands, reasons=dict(reasons))
 
 
+def admitted(root, pid, slot, sources, rack_min_m):
+    """The stroke-1 set: every candidate from the sources (the live library and generated banks alike) whose robust
+    rack distance reaches rack_min_m at the settled nominal pose. One criterion for all; no IDs are named."""
+    b = Bench(root, pid, spec={'source_slot': slot})
+    b.settle()
+    seen, out, measured = set(), [], []
+    for src in sources:
+        if src.get('part_id', src.get('part', pid)) != pid:
+            raise ValueError('source is for another part')
+        for c in src['candidates']:
+            if c['id'] in seen:
+                raise ValueError('duplicate candidate id across sources')
+            seen.add(c['id'])
+            rob = robust_rack(b, c)
+            measured.append([c['id'], round(1000 * rob, 3)])
+            if rob >= rack_min_m:
+                out.append(dict(c, robust_rack_mm=round(1000 * rob, 3)))
+    return dict(part_id=pid, slot=slot, count=len(out), rack_min_m=rack_min_m, robust_offset_m=ROBUST_OFFSETS_M,
+                source='grasp_slot.admitted', measured=measured, candidates=out)
+
+
 def _claim(path):
     """Create the output file exclusively before any compute, so an existing bank is never overwritten."""
     out = Path(path)
@@ -242,7 +263,10 @@ def main():
     k.add_argument('--iters', type=int, default=1500)
     k.add_argument('--restarts', type=int, default=2)
     k.add_argument('--cap', type=int, default=40)
-    for x in (g, k):
+    m = sub.add_parser('admit', help='stroke-1 set: robust rack admission over libraries and banks')
+    m.add_argument('--source', required=True, action='append', help='a library or bank json (repeat)')
+    m.add_argument('--rack-min', type=float, required=True)
+    for x in (g, k, m):
         x.add_argument('root')
         x.add_argument('part')
         x.add_argument('slot')
@@ -258,6 +282,9 @@ def main():
         if len({p[0] for p in program}) != len(program):
             raise SystemExit('seeds must be distinct (they form the candidate ids)')
         run = lambda: generate(a.root, a.part, a.slot, program, a.rack_min)
+    elif a.cmd == 'admit':
+        sources = [json.loads(Path(p).read_text()) for p in a.source]
+        run = lambda: admitted(a.root, a.part, a.slot, sources, a.rack_min)
     else:
         pool = []
         for p in a.pool:
@@ -276,7 +303,7 @@ def main():
         if out.stat().st_size == 0:
             out.unlink()
         raise
-    print(len(res['candidates']), res['reasons'])
+    print(len(res['candidates']), res.get('reasons', ''))
 
 
 if __name__ == '__main__':

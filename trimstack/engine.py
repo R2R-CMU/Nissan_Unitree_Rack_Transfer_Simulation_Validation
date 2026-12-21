@@ -236,6 +236,14 @@ def simulate(folder,config,live=False):
         keys=('id T_part_hand open close approach_m quality validated '
               'closure_allowance_rad sampled_rack_lower_mm sort_score bench_full cluster').split()
         shelf_job=dict(weights=os.environ['TRIM_MODELS'],bank=[{k:c[k] for k in keys if k in c} for c in bank['candidates']])
+        if config.get('stroke1_set'):
+            # Dev flag (default off): the stroke-1 set copied into the run folder, public grasp keys only.
+            s1=read(folder/'stroke1_set.json')
+            if s1.get('part_id')!=pid or s1.get('slot')!=slot or not s1['candidates']:
+                raise ValueError('Stroke-1 set is empty or for another part or slot')
+            shelf_job['stroke1']=[{k:c[k] for k in keys if k in c} for c in s1['candidates']]
+    elif config.get('stroke1_set'):
+        raise ValueError('stroke1_set needs shelf_regrasp')
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
@@ -592,7 +600,8 @@ def run(folder,config,live=False):
     config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
     config=dict(config,revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')},
-                **({'regrasp_bank_sha':sha(folder/'regrasp_bank.json')} if config.get('shelf_regrasp') else {}))
+                **({'regrasp_bank_sha':sha(folder/'regrasp_bank.json')} if config.get('shelf_regrasp') else {}),
+                **({'stroke1_set_sha':sha(folder/'stroke1_set.json')} if config.get('stroke1_set') and config.get('shelf_regrasp') else {}))
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:
@@ -621,6 +630,7 @@ if __name__=='__main__':
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     p.add_argument('--shelf-regrasp',default=None,help='dev only: shelf-supported stroke, release, step back and regrasp; value is the near-CoM bank json (off by default)')
+    p.add_argument('--stroke1-set',default=None,help='dev only, with --shelf-regrasp: stroke-1 candidate set json (grasp_slot admit; off by default)')
     p.add_argument('--insert-pull',type=float,default=None,help='dev only: shelf-supported pull (m, 0.05-0.30) on insert-mode slots (off by default)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
@@ -628,6 +638,10 @@ if __name__=='__main__':
     if a.inhand_wrist:a.in_hand_cam='wrist_cam'
     if a.inhand_select and not a.inhand_wrist:p.error('--inhand-select needs --inhand-wrist')
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
+    if a.stroke1_set and not a.shelf_regrasp:p.error('--stroke1-set needs --shelf-regrasp')
+    stroke1=read(Path(a.stroke1_set)) if a.stroke1_set else None
+    if stroke1 is not None and (stroke1.get('slot')!=a.slot or not stroke1.get('candidates')):
+        p.error('--stroke1-set is empty or for another slot')
     folder=STORE/a.id
     check_forced_candidate({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {},a.live,STORE)
     folder.mkdir(parents=True,exist_ok=False)
@@ -638,7 +652,9 @@ if __name__=='__main__':
         # The bank is copied into the run folder before the run (its hash goes into config.json). Sensor replay
         # does not support this flag.
         save(folder/'regrasp_bank.json',read(a.shelf_regrasp))
+    if a.stroke1_set:
+        save(folder/'stroke1_set.json',stroke1)
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {})),a.live)

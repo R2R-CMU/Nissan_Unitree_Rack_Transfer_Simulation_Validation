@@ -281,7 +281,7 @@ class Mission:
             if weights:raise ValueError('shelf_regrasp is a docked sequence')
             from .shelf_regrasp import ShelfRegrasp
             self.pick=ShelfRegrasp(root,order,lib,settings,Path(shelf['weights']),shelf['bank'],turn=turn,force=force,cam=cam,
-                                   calibration=calibration,issue=issue,selection=selection)
+                                   calibration=calibration,issue=issue,selection=selection,stroke1=shelf.get('stroke1'))
             return
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         if weights:

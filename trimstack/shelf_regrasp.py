@@ -377,7 +377,7 @@ def no_grasp_reason(rejected):
 
 
 class ShelfRegrasp(Controller):
-    def __init__(self, root, order, lib, settings, loco_weights, bank, **kw):
+    def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -388,6 +388,17 @@ class ShelfRegrasp(Controller):
             if not {'id', 'T_part_hand', 'open', 'close', 'validated'} <= set(c) or not ('quality' in c or 'sort_score' in c):
                 raise ValueError('regrasp bank candidate lacks public grasp keys')
         self.bank = dict(count=len(bank), part_id=lib['part_id'], candidates=list(bank))
+        # Dev flag stroke-1 set (default None): the public candidates admitted by the generator's robust rack check
+        # (grasp_slot.admitted) replace the library at stroke 1 only; stroke 2 keeps ranking the library.
+        self.stroke2_lib = self.lib
+        if stroke1 is not None:
+            if not stroke1:
+                raise ValueError('empty stroke-1 set')
+            for c in stroke1:
+                if not {'id', 'T_part_hand', 'open', 'close', 'validated'} <= set(c) or not ('quality' in c or 'sort_score' in c):
+                    raise ValueError('stroke-1 candidate lacks public grasp keys')
+            self.lib = dict(count=lib['count'], part_id=lib['part_id'], candidates=list(stroke1))
+            self.info['stroke1_set'] = len(stroke1)
         self.support_recentred = False
         self.end_looks = 0
         self.endlook = None
@@ -825,7 +836,7 @@ class ShelfRegrasp(Controller):
     def _plan_next(self, T, q, joints):
         """Plan the next stroke (observe 2) or the regrasp (observe 3) at the estimate T from the measured q."""
         if self.state == 'observe 2':
-            options = rank(self.lib, T, limit=max(8, len(self.lib['candidates'])))
+            options = rank(self.stroke2_lib, T, limit=max(8, len(self.stroke2_lib['candidates'])))
             kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M,
                            support_margin_m=SUPPORT_MARGIN_M), 'stroke 2'
         else:

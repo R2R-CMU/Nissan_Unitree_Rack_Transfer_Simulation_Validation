@@ -47,6 +47,60 @@ class TestDefaultOff(unittest.TestCase):
         self.assertIn("raise ValueError('shelf_regrasp is docked", src)
 
 
+class TestStroke1Set(unittest.TestCase):
+    """Dev flag stroke-1 set (default off): replaces the library at stroke 1 only."""
+    order = dict(source='S07', destination='D01', part='part2')
+    cand = dict(id='a', T_part_hand=np.eye(4).tolist(), open={}, close={}, validated=False, sort_score=1.)
+
+    def _make(self, **kw):
+        lib = dict(count=7, part_id='part2', candidates=[dict(self.cand, id='lib')])
+        with tempfile.TemporaryDirectory() as w:
+            return lib, S.ShelfRegrasp(ROOT, self.order, lib, None, w, [dict(self.cand, id='bank')], **kw)
+
+    def test_default_keeps_the_library_for_both_strokes(self):
+        self.assertIsNone(inspect.signature(S.ShelfRegrasp.__init__).parameters['stroke1'].default)
+        lib, p = self._make()
+        self.assertIs(p.lib, lib)
+        self.assertIs(p.stroke2_lib, lib)
+        self.assertNotIn('stroke1_set', p.info)
+
+    def test_set_replaces_stroke_one_only(self):
+        lib, p = self._make(stroke1=[dict(self.cand, id='s1')])
+        self.assertEqual([c['id'] for c in p.lib['candidates']], ['s1'])
+        self.assertIs(p.stroke2_lib, lib)
+        self.assertEqual(p.info['stroke1_set'], 1)
+        self.assertIn('rank(self.stroke2_lib', inspect.getsource(S.ShelfRegrasp._plan_next))
+
+    def test_ranking_routes_by_stage(self):
+        from unittest import mock
+        seen = []
+
+        def fake_rank(library, T, limit=5, **kw):
+            seen.append([c['id'] for c in library['candidates']])
+            raise StopIteration
+        lib, p = self._make(stroke1=[dict(self.cand, id='s1')])
+        for state in ('observe 2', 'observe 3'):
+            p.state = state
+            with mock.patch.object(S, 'rank', fake_rank), self.assertRaises(StopIteration):
+                p._plan_next(np.eye(4), None, None)
+        self.assertEqual(seen, [['lib'], ['bank']])
+        self.assertIn('rank(self.lib', inspect.getsource(policy.Controller.observe))   # stroke 1 ranks self.lib
+
+    def test_set_validation(self):
+        with self.assertRaises(ValueError):
+            self._make(stroke1=[])
+        with self.assertRaises(ValueError):
+            self._make(stroke1=[{'id': 'x'}])
+
+    def test_mission_and_engine_wiring_are_flag_gated(self):
+        self.assertIn("stroke1=shelf.get('stroke1')", inspect.getsource(policy.Mission.__init__))
+        src = inspect.getsource(engine.simulate)
+        self.assertIn("if config.get('stroke1_set'):", src)
+        self.assertIn("raise ValueError('stroke1_set needs shelf_regrasp')", src)
+        self.assertIn("s1.get('slot')!=slot", src)
+        self.assertNotIn('stroke1_set', policy.settings_for({'stroke1_set': True}))
+
+
 class TestBoardRank(unittest.TestCase):
     """Stroke-1 board ranking (dev flag shelf_regrasp only): absent by default; the scored Pick is executed."""
 

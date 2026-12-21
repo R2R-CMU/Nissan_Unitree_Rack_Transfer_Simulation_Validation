@@ -1064,3 +1064,28 @@ Best new clearance per run: 12.5-20.9 mm.
 **Status.** No engine wiring yet and no sims. Merged has no effect on the contact seeds. Replacing the stroke-1 set needs new flag-gated plumbing; owner decision requested. Tilted approaches would also need a planner change, a second change, so they are not used.
 
 **Provenance.** Sample pools: 12 program entries over seeds 37-41, 83-84, 123, 137-140 (aligned/wide/tucked; normal or uniform roll; kept opening 0.3-1.0; band upper edge 63-120 mm), 2.4M samples, 44 screened, no duplicate IDs. `build` ran in two shards (pool[0::2] seed 500, pool[1::2] seed 501), rack_min 3 mm, 1500 climb iterations, 2 restarts; the shards' build records are under `parts` in the bank. Review fixes after the bank was built (no effect on it): each closure variant now has its own robust gap measured and is admitted on it (re-measured for all 28: equal to the inherited values), duplicate-ID and mode checks, the output file is created exclusively before compute, and a `build` CLI subcommand.
+
+## 30. Stroke-1 set flag (owner decision: option b) and offline gate with the admitted set (development; gate pending)
+
+**Owner decision.** The stroke-1 set is whatever passes the generator's robust rack admission (>= 3 mm with the hand shifted +-4 mm), applied the same way to old and new candidates. `grasp_slot admit` over the live library and `stroke1_bank_s07.json` admits 29: the 28 new candidates plus library 105329 (6.95 mm). The other 13 library candidates measure -3.2 to +0.6 mm. The set is in `stroke1_admitted_s07.json`, which records every measured value.
+
+**Flag.** `engine --stroke1-set <json>` is dev only, needs `--shelf-regrasp`, and is off by default.
+- The set is copied into the run folder as `stroke1_set.json`, and its sha goes into config.json.
+- Part, slot and non-empty set are checked; only public grasp keys are passed.
+- `ShelfRegrasp(stroke1=...)` replaces the library at stroke 1 only, including re-looks and re-centres. Stroke 2 keeps ranking the library; the regrasp keeps its bank.
+- With the flag off, `self.lib` and `stroke2_lib` are the library object, so plans are unchanged.
+- `info['library']` still counts the library; `info['stroke1_set']` counts the set.
+
+**Offline gate with the admitted set** (same runs as section 29):
+
+| | Estimates (11) | Truth (15) |
+|---|---|---|
+| Some candidate > 7 mm | 11 | 15 |
+| Some candidate passes 5 mm | 11 | 15 |
+| Executed (rank order, hrc 5 mm) plans | 11 | 15 |
+| Executed board clearance > 7 mm | 5 | 10 |
+| Executed board clearance > 5 mm | 9 | 15 |
+
+- Worst executed estimates: 455 at 2.88 mm and 441 at 4.25 mm.
+- 105329 is never the executed choice, so the result is identical to the new-bank-only check in section 29.
+- Most executed: s41-47317-k-c42.
