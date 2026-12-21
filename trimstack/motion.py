@@ -740,7 +740,7 @@ class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
-                 grip_monitor=None):
+                 grip_monitor=None, keep_base=False):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -833,7 +833,10 @@ class Pick:
                         elif arm.sling and ready[21] > .04:
                             # In a crouch, turn and cant the shoulder for wrist-roll clearance.
                             ready[19:21] = [-.25, -.20]
-                        if slot_info['row'] == 1:
+                        if slot_info['row'] == 1 and not keep_base:
+                            # Row 1 plans from the dock base and legs (the start may be the observation posture).
+                            # Dev flag shelf_regrasp only (keep_base, default False): after a SONIC step back the
+                            # start is the estimated stance, so the base and legs are kept.
                             ready[:19] = dock_qpos(root,slot)[:19]
                         if arm.body_clear is not None:
                             ready[19:22] = arm.body_clear['torso']

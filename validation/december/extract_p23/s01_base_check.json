@@ -1,0 +1,28 @@
+{
+ "label": "development; gate pending; planner only, no dynamics",
+ "slot": "S01",
+ "row": 1,
+ "base": "dock minus 0.20 m in x",
+ "checks": [
+  {
+   "step": "stroke 0.16->0.46 (insert_pull 0.30)",
+   "reset": "refused (wrist IK)",
+   "keep_base": "part2-123-48126-c80",
+   "plan_base_x_minus_dock": -0.2,
+   "hand_err_mm_at_true_base": 0.1
+  },
+  {
+   "step": "stroke 0.46->0.565 (insert_pull 0.105)",
+   "reset": "refused (wrist IK)",
+   "keep_base": "part2-83-7103-c80",
+   "plan_base_x_minus_dock": -0.2,
+   "hand_err_mm_at_true_base": 0.1
+  },
+  {
+   "step": "regrasp at 0.565, withdraw 0.30, near-CoM bank",
+   "reset": "refused (wrist IK)",
+   "keep_base": "part2-123-114009-c42"
+  }
+ ],
+ "s07_row2_flag_on_off_identical": true
+}

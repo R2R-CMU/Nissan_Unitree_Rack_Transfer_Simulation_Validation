@@ -448,3 +448,40 @@ S01 row-1 base handling was not started.
 - **End:** the normal Pick terminal, "visual lift confirmation required".
 - **Still open:** in-hand rotation at the end is 6.1° from closure, so the closure screen (≤ 3°) fails.
 - **Code version:** this run used the code before three review fixes. Those fixes are the entry target taken from the planned pre-grasp, the pre-grasp depth check (this plan: −0.7 mm, limit −2 mm), and logging of the entry and preshape contacts. None of them changes this plan.
+
+## 16. Five dev seeds at S07, and row-1 base handling (dev flag `shelf_regrasp`; development; gate pending)
+
+**Five dev seeds (421–425), code 8292af4f, S07, stick, 1 lane** (`seeds_s07.json`). Truth is used for evaluation only.
+
+| Measure | Result | Wilson 95% |
+|---|---|---|
+| Clear and held, no fixture hit (truth) | 0/5 | 0–0.43 |
+| Part fully out and held rack-free (truth) | 1/5 | 0.04–0.62 |
+| Policy's own exit check confirmed | 0/5 | 0–0.43 |
+
+| Seed | Where it ended | Cause |
+|---|---|---|
+| 421 | regrasp done, part out (rear −0.380 m, 6.5 s rack-free hold) | in stroke 1, index_0 grazed the shelf below the slot during the withdraw, so it counts as a fixture hit; exit check unconfirmed; closure 5.3° |
+| 422 | regrasp refused | default plan robot–part clearance 9.9 mm (limit 10 mm); both body-clear variants failed wrist IK. In stroke 1 the wrist yaw link touched the shelf below during lift and withdraw. |
+| 423 | stroke 2 refused | the one candidate the planner accepted failed the new hand check: 3.9 mm at the pre-grasp pose itself, 4.8 mm at the start of align. The 8 entry directions do not move either end (best 4.8 mm). Robot clearance was 49 mm, so before 8292af4f this plan would have run. |
+| 424 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.10 m of the 0.20 m step back with 12.8° yaw. Three moves did not close the range. Re-centring then asked for 0.064 m of pelvis shift over planted feet. |
+| 425 | stance transition stopped (pelvis tilt limit) | SONIC realised 0.09 m of the step back with 8.3° yaw (first move timed out settling). Re-centring asked for 0.09 m. |
+
+No run had left-arm contact or solver warnings. Read together:
+- Three separate gaps: stroke-1 shelf contact (421, 422), planner margins (422, 423) and the step back (424, 425).
+- None of them is in the regrasp grip or withdraw. Both runs that reached the withdraw (420c, 421) kept the part.
+- 423 is a cost of the hand check. Its 5 mm limit applies to the pre-grasp pose and the align start, not only to the transit between them. Whether to exempt those two ends (the pre-grasp pose already has its own 2 mm graze check) is open. It was not changed after seeing this seed.
+
+**Grip monitor, out of sample.** On 420c and 421 the old monitor would have fired falsely during the withdraw (grip signal minimum 0.014 Nm while truth shows the part held). thumb_slack did not fire (thumb group minimum 0.23 Nm). That makes 3 intact holds with no false stop. Sensitivity to real losses is still based on the 11 earlier runs.
+
+**Row-1 base handling (S01).**
+- **The bug:** for row-1 slots `Pick` replaced the base and legs with the dock pose before planning. That is right at the dock, where the start may be the observation posture. After a step back it plans from a base 0.20 m from where the robot stands.
+- **The fix:** a new `Pick` setting `keep_base` (default False) skips that reset. Only the shelf_regrasp planner calls set it. With the flag off, the planner and the docked controller are unchanged.
+- **Planner-only check** (`s01_base_check.json`):
+  - Setup: S01, settled part2 poses, base 0.20 m behind the dock.
+  - Strokes 0.16→0.46 m and 0.46→0.565 m: refused for every candidate with the reset ("wrist IK"); planned with `keep_base`. The planned base is the start base, and the hand is 0.1 mm from its target there.
+  - Regrasp 114009-c42 at 0.565 m with a 0.30 m withdraw: refused with the reset, planned with `keep_base`.
+  - At S07 (row 2), plans with the flag on and off are identical.
+  - The §11 stance probe moved the dock reference itself, so it never hit the reset. Its S01 numbers already assume this behaviour.
+- **Still refused at row 1:** the engine keeps refusing shelf_regrasp on row 1. S01 needs its own sequence: a 0.16 m first stroke, a third stroke with no base move, and a 0.30 m withdraw. The state machine has two strokes and S07's constants.
+- **Unverified without dynamics:** the stance waist pitch, the range-fit gates and the observation torso were all set at S07.

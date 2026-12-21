@@ -718,7 +718,7 @@ class ShelfRegrasp(Controller):
         rejected = []
         for _ in range(PART_TRIES):
             pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
-                        **kw)
+                        keep_base=True, **kw)
             rejected += pick.rejected
             c = pick.candidate
             if c is None:
@@ -737,7 +737,7 @@ class ShelfRegrasp(Controller):
                     for u in ENTRY_DIRS:
                         try:
                             alt = Pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
-                                       keep_left_arm=True, entry_offset_m=ENTRY_M * np.asarray(u), **kw)
+                                       keep_left_arm=True, keep_base=True, entry_offset_m=ENTRY_M * np.asarray(u), **kw)
                         except (Unreachable, ValueError):
                             continue
                         if alt.candidate is None:

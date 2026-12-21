@@ -1,0 +1,122 @@
+{
+ "label": "development; gate pending",
+ "code": "8292af4f",
+ "slot": "S07",
+ "solver": "stick",
+ "dev_seeds": [
+  421,
+  422,
+  423,
+  424,
+  425
+ ],
+ "summary": {
+  "clear_and_held": {
+   "k": 0,
+   "n": 5,
+   "wilson95": [
+    0,
+    0.434
+   ]
+  },
+  "part_out_rack_free": {
+   "k": 1,
+   "n": 5,
+   "wilson95": [
+    0.036,
+    0.624
+   ]
+  },
+  "policy_exit_confirmed": {
+   "k": 0,
+   "n": 5,
+   "wilson95": [
+    0,
+    0.434
+   ]
+  },
+  "left_contact_runs": 0,
+  "solver_warning_runs": 0
+ },
+ "runs": [
+  {
+   "seed": 421,
+   "end": "regrasp end",
+   "clear_and_held": false,
+   "part_out_rack_free": true,
+   "final_rear_mm": -380.0,
+   "rack_free_hold_ms": 6531,
+   "fixture_hits": [
+    "source_row1_shelf"
+   ],
+   "fixture_contact": "stroke 1 withdraw, index_0",
+   "step_back_realised_m": 0.113,
+   "step_back_yaw_deg": 4.8,
+   "plan_stroke2": "part2-83-99741-c80 default 36.3 mm",
+   "plan_regrasp": "part2-123-114009-c42 body-clear yaw -0.40 lat -0.030, entry (0,-0.05,-0.05), 17.3 mm",
+   "closure_end_deg": 5.3
+  },
+  {
+   "seed": 422,
+   "end": "regrasp: no feasible grasp with robot-part clearance",
+   "clear_and_held": false,
+   "part_out_rack_free": false,
+   "final_rear_mm": 299.7,
+   "fixture_hits": [
+    "source_row1_shelf"
+   ],
+   "fixture_contact": "stroke 1 lift/withdraw, wrist yaw link",
+   "step_back_realised_m": 0.17,
+   "step_back_yaw_deg": 3.0,
+   "regrasp_rejects": "default robot-part 9.9 mm (limit 10); body-clear variants wrist IK"
+  },
+  {
+   "seed": 423,
+   "end": "stroke 2: no feasible grasp with robot-part clearance",
+   "clear_and_held": false,
+   "part_out_rack_free": false,
+   "final_rear_mm": 604.4,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.136,
+   "step_back_yaw_deg": 7.9,
+   "stroke2_rejects": "10 wrist IK, 3 discontinuous withdraw, 1 hand-part 3.9 mm at pre-grasp (entry best 4.8 mm; robot 49 mm)"
+  },
+  {
+   "seed": 424,
+   "end": "stance interrupted: pelvis tilt limit",
+   "clear_and_held": false,
+   "part_out_rack_free": false,
+   "final_rear_mm": 606.2,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.101,
+   "step_back_yaw_deg": 12.8,
+   "step_moves": 3,
+   "recentre_shift_m": 0.064
+  },
+  {
+   "seed": 425,
+   "end": "stance interrupted: pelvis tilt limit",
+   "clear_and_held": false,
+   "part_out_rack_free": false,
+   "final_rear_mm": 602.3,
+   "fixture_hits": [],
+   "step_back_realised_m": 0.086,
+   "step_back_yaw_deg": 8.3,
+   "step_moves": 1,
+   "recentre_shift_m": 0.092
+  }
+ ],
+ "grip_monitor_out_of_sample": {
+  "runs": [
+   "420c",
+   "421"
+  ],
+  "old_monitor_false_fire": 2,
+  "thumb_slack_fire": 0,
+  "grip_min_nm": 0.014,
+  "thumb_group_min_nm": [
+   0.235,
+   0.234
+  ]
+ }
+}

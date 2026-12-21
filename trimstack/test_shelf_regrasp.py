@@ -191,6 +191,40 @@ class TestHandTransit(unittest.TestCase):
         self.assertEqual(pc.hand_margin(post, on)[0], np.inf)
 
 
+class TestRowOneBase(unittest.TestCase):
+    """Row-1 slot S01: Pick plans from the dock base unless keep_base (dev flag shelf_regrasp only) is set."""
+
+    def test_keep_base_plans_from_the_stepped_back_start(self):
+        from .motion import Pick, dock_qpos
+        from .grasp_bench import Bench
+        from .grasp_window import settle_pulled
+        from .grasps import rank
+        from .job import STORE
+        self.assertFalse(inspect.signature(Pick).parameters['keep_base'].default)
+        lib_path = STORE / 'libraries' / 'part2.json'
+        if not lib_path.is_file():
+            self.skipTest('part2 library not in TRIM_RUNS')
+        lib = json.loads(lib_path.read_text())
+        b = Bench(ROOT, 'part2', spec={'source_slot': 'S01', 'setback_m': .006 - .16})
+        settle_pulled(b)
+        T = b.T.copy()
+        T[:3, 3] += np.asarray(b.slot['pos'], float)
+        q = dock_qpos(ROOT, 'S01').copy()
+        q[0] -= .20                                   # a 0.20 m step back
+        opts = rank(lib, T, limit=len(lib['candidates']))
+        on = Pick(ROOT, 'S01', T, opts, start=q, insert_pull_m=.30, keep_left_arm=True, keep_base=True)
+        self.assertIsNotNone(on.candidate)
+        self.assertTrue(np.allclose(on.arm.ctx['start'][:19], q[:19]))
+        off = Pick(ROOT, 'S01', T, opts, start=q, insert_pull_m=.30, keep_left_arm=True)
+        if off.candidate is not None:                 # default: the plan is made from the dock base and legs
+            self.assertTrue(np.allclose(off.arm.ctx['start'][:19], dock_qpos(ROOT, 'S01')[:19]))
+
+    def test_regrasp_planner_calls_keep_base_and_engine_refuses_row_one(self):
+        src = inspect.getsource(S.ShelfRegrasp._plan_clear)
+        self.assertEqual(src.count('Pick('), src.count('keep_base=True'))
+        self.assertIn("db.slots[slot]['row']<2", inspect.getsource(engine))
+
+
 class TestReanchor(unittest.TestCase):
     def test_anchor_moves_with_the_correction(self):
         from types import SimpleNamespace

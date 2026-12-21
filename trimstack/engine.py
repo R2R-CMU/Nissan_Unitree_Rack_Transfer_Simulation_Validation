@@ -225,7 +225,9 @@ def simulate(folder,config,live=False):
                   or config.get('turn') or config.get('force_candidate')):
         raise ValueError('shelf_regrasp is docked, depth on, without in-hand frames, insert_pull, turn or forcing')
     if shelf and (db.slots[slot]['mode']!='insert' or db.slots[slot]['row']<2):
-        # The sequence constants come from the S07 planner search; row-1 picks re-plan from the dock base.
+        # The sequence constants (STROKES, STEP_BACK_M, FINAL_PULL_M) come from the S07 planner search. Row-1 base
+        # handling after the step back is fixed (Pick keep_base), but the S01 sequence (0.16 m first stroke, a third
+        # stroke with no base move, 0.30 m withdraw) is not implemented, so row 1 stays refused.
         raise ValueError('shelf_regrasp needs an insert-mode slot above row 1')
     shelf_job=None
     if shelf:
