@@ -542,3 +542,26 @@ No left-arm contact and no solver warnings.
 - **The cap does not remove stance tilt.** 427 and 429 tipped at exactly 0.05 m. The earlier passes were all at or below 0.048 m.
 - **Stance across 421–430:** 4/10 stopped in the stance transition.
 - **Not reached:** S07 did not reach the 3/5 needed for the S01 three-stroke work.
+
+## 19. Stance without re-centring, stroke-2 torso pitch, hand–rack check at the close (dev flag `shelf_regrasp`; development; gate pending)
+
+**Stance: no pelvis move (`STANCE_RECENTRE = False`, the regrasp default; the capped re-centre stays available with True).**
+- The stance transition keeps the measured pelvis position and only changes height, torso and arms. Stroke 2 is planned from that measured stance.
+- When the stroke-2 plan is refused and the range is still short of the target by more than 0.03 m, the policy takes one more SONIC step back toward the target range, then re-measures, re-images and re-plans, within the existing 3-move limit. The old shortfall loop before the stance runs only with re-centring on.
+- **Offline check on the recorded stances of 421–429** (430 never reached the stance). The part pose is the evaluation-truth pose at the stance, an offline stand-in for the image estimate, which the runs that tipped never took. Stroke-2 plans:
+
+| Stance | Torso pitch | Plans |
+|---|---|---|
+| uncentred (measured) | stance pitch | 9/9 |
+| uncentred (measured) | dock pitch | 3/9 |
+| centred (old) | dock pitch | 6/9 |
+
+**Torso pitch (`keep_torso_pitch`, Pick setting, default False; `KEEP_STANCE_PITCH = ('stroke 2',)`).**
+- Replay on the recorded policy estimates and stances of 420c, 421, 422, 423, 426 and 428:
+  - **Stroke 2:** plans 5/6 with the dock pitch and 6/6 with the stance pitch. This includes 423, whose 4.8 mm hand point came from the pitch change.
+  - **Regrasp:** plans 3/5 with the dock pitch and 1/5 with the stance pitch. 421 and 420c, the two runs that extracted, are lost.
+- So the stance pitch is used for stroke 2 only, and the regrasp keeps the dock pitch.
+
+**Hand–rack check at the close.** The check now also covers close and grip check, as a group with its own floor; lift and withdraw keep a shared floor. No box may come closer than min(5 mm, its distance at the start of the group). A close-phase refusal does not try the smaller lifts. The extra SONIC step requests the shortfall plus SONIC's 0.02 m stopping lead. On the ten recorded stroke-1 estimates, 9 plan; 422 refuses, as before. The guarded approach is still not covered; in 429 the thumb touched the shelf under the part there.
+
+Default plans are bit-identical (4 cases).

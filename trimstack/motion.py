@@ -150,17 +150,18 @@ def check_insert_pull(value):
     if not INSERT_PULL_MIN_M <= value <= INSERT_PULL_MAX_M:
         raise ValueError('insert_pull outside the development range')
     return value
-HAND_RACK_PHASES = ('lift', 'withdraw')   # loaded phases checked by hand_rack_margin (the hand rises with the part)
-HAND_RACK_LIFTS = (.002, .001)   # smaller lifts (m) tried when the planned lift fails hand_rack_margin
-HAND_RACK_NEAR_M = .25
-HAND_RACK_TOL_M = .0003   # above the IK convergence tolerance (0.18 mm): sliding along a board is not an approach    # rack boxes farther than this from the wrist are not tested
+HAND_RACK_PHASES = (('close', 'check grip'), ('lift', 'withdraw'))   # hand_rack_margin groups, one floor per group
+HAND_RACK_LIFTS = (.002, .001)   # smaller lifts (m) tried when lift or withdraw fails hand_rack_margin
+HAND_RACK_NEAR_M = .25    # rack boxes farther than this from the wrist are not tested after the group's first waypoint
+HAND_RACK_TOL_M = .0003   # above the IK convergence tolerance (0.18 mm): sliding along a board is not an approach
 
 
 def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
     """Right hand and wrist geoms against the source-rack boxes over the planned waypoints of phases (planner model,
-    nominal base from base_q; no plant data). A box may not come closer than min(margin, its distance at the first
-    checked waypoint): the fingers start at the shelf the part rests on and lift away from it, while a board the
-    hand rises toward must keep margin. Returns the worst offending distance (m) and where, or (inf, None)."""
+    nominal base from base_q; no plant data). Within each phase group a box may not come closer than min(margin,
+    its distance at the group's first waypoint): the fingers start at the shelf the part rests on and lift away from
+    it, while a board the hand moves toward must keep margin. Returns the worst offending distance (m) and where, or
+    (inf, None)."""
     m, d = arm.m, arm.d
     if getattr(arm, '_hand_rack', None) is None:
         names = [m.body(m.geom_bodyid[g]).name for g in range(m.ngeom)]
@@ -171,18 +172,21 @@ def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
         arm._hand_rack = (hand, rack)
     hand, rack = arm._hand_rack
     ft = np.zeros(6)
-    floor = None
     best, where = np.inf, None
+    group = {name: i for i, names in enumerate(phases) for name in names}
+    floor, current = None, None
     for name, _, angles, _ in segments:
-        if name not in phases:
+        if name not in group:
             continue
+        if group[name] != current:
+            floor, current = None, group[name]     # one floor per phase group
         for a in angles:
             q = np.asarray(base_q, float).copy()
             q[7:][arm.order] = a
             d.qpos[:] = q
             mj.mj_kinematics(m, d)
             w = d.xpos[arm.hand]
-            # Every box gets its floor at the first checked waypoint; later waypoints test the boxes near the wrist.
+            # Every box gets its floor at the group's first waypoint; later waypoints test the boxes near the wrist.
             near = rack if floor is None else [
                 b for b in rack if np.all(np.abs(w - d.geom_xpos[b]) <= m.geom_size[b] + HAND_RACK_NEAR_M)]
             dist = {}
@@ -791,7 +795,7 @@ class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
-                 grip_monitor=None, keep_base=False, hand_rack_clear_m=None):
+                 grip_monitor=None, keep_base=False, hand_rack_clear_m=None, keep_torso_pitch=False):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -845,6 +849,8 @@ class Pick:
         arm.exit_torso = np.array([.20,-.25,-.16] if crouched else [-.20,0.,0.])
         if arm.body_clear is not None:
             arm.exit_torso = np.array(arm.body_clear['exit_torso'], float)
+        elif keep_torso_pitch:
+            arm.exit_torso[2] = self.initial_qpos[21]   # dev flag shelf_regrasp only: the withdraw keeps the pitch
         # Dev flag insert_pull (default off): a longer shelf-supported pull on insert-mode slots only.
         if insert_pull_m is not None:
             insert_pull_m = check_insert_pull(insert_pull_m)
@@ -876,6 +882,10 @@ class Pick:
                     try:
                         ready = self.initial_qpos.copy()
                         ready[21:24] = dock_qpos(root,slot)[21:24]
+                        if keep_torso_pitch:
+                            # Dev flag shelf_regrasp only (default False): the waist pitch stays at the start pitch
+                            # (no return to the dock pitch before the reach).
+                            ready[21] = self.initial_qpos[21]
                         if keep_left_arm:
                             # Dev flag shelf_regrasp only (default False): the left shoulder keeps the start posture.
                             # After a SONIC step back the stance legs differ from the dock legs and the dock left
@@ -916,8 +926,8 @@ class Pick:
                                     hr, at = hand_rack_margin(arm, ready, segments, hand_rack_clear_m)
                                     tried = '%.1f mm at lift %.0f mm: %s' % (1000 * hr, 1000 * lift, at)
                                     for low in HAND_RACK_LIFTS:
-                                        if at is None:
-                                            break
+                                        if at is None or not at.endswith((' in lift', ' in withdraw')):
+                                            break     # a smaller lift cannot change close or grip check
                                         if low >= lift:
                                             continue
                                         try:

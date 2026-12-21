@@ -60,6 +60,12 @@ ENTRY_DIRS = tuple((0., np.cos(a), np.sin(a)) for a in np.radians(np.arange(0, 3
 RACK_CLEAR_M = 0.003            # body-clearing plans: attached part to every rack box not already touched at rest
 RACK_REST_M = 0.003             # boxes this close to the part at the estimate are resting contacts (shelves, wall)
 HAND_RACK_CLEAR_M = 0.005       # strokes: right hand / wrist to rack boards over lift and withdraw (planner model)
+STANCE_RECENTRE = False         # True: the pelvis is re-centred over the feet before the stance (capped at
+                                # RECENTRE_MAX_M, NOTES 17); False: plan from the measured stance, no pelvis move
+                                # (NOTES 19). With False, a refused stroke-2 plan takes one more SONIC step back.
+KEEP_STANCE_PITCH = ('stroke 2',)   # plans that keep the stance waist pitch (no return to the dock pitch); the
+                                    # regrasp keeps the dock pitch: the stance pitch lost 2 of 3 regrasp plans offline
+                                    # (NOTES 19)
 RECENTRE_MAX_M = 0.05        # stance re-centring cap (m); 0.048 m passed and 0.064-0.092 m tipped the pelvis (NOTES 16)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
@@ -445,7 +451,9 @@ class ShelfRegrasp(Controller):
         raise Unreachable(why)
 
     # ---- locomotion -----------------------------------------------------------
-    def _begin_loco(self, joints):
+    def _begin_loco(self, joints, again=None):
+        """SONIC stand, arms, step back STEP_BACK_M and range fit; again=metres: one more step back of that length
+        toward the same target range (after a refused stroke-2 plan)."""
         from .locomotion import LocoSkill
         from .unloaded import sonic, _joint_set
         skill = LocoSkill(self.root, self.weights)
@@ -467,8 +475,11 @@ class ShelfRegrasp(Controller):
         self.arm_goal = np.where(hands, 0., goal[self.arm_adr + 7])
         self.cd = mj.MjData(skill.m)
         self.loco_plan = ['stand', 'arms', 'step back', 'range']
-        self.target_range = float(-self.nom[0]) + STEP_BACK_M   # the planner's stance: dock range plus STEP_BACK_M
-        self.step_request, self.steps = STEP_BACK_M, 0
+        if again is None:
+            self.target_range = float(-self.nom[0]) + STEP_BACK_M   # the planner's stance: dock range plus STEP_BACK_M
+            self.step_request, self.steps = STEP_BACK_M, 0
+        else:
+            self.step_request = float(again)
         self.range_seed = float(skill.last_range)
         self.range_hits, self.range_frames = [], 0
         self.loco_act = None
@@ -546,7 +557,7 @@ class ShelfRegrasp(Controller):
                 centred = -float(qm[0] + self._recentre(qm)[0])
                 self.log[-1]['centred_range_m'] = round(centred, 4)
                 short = self.target_range - centred
-                if short > RANGE_TOL_M and self.steps < MAX_STEPS:
+                if STANCE_RECENTRE and short > RANGE_TOL_M and self.steps < MAX_STEPS:
                     # Closed loop on the measured range: step back again for the shortfall (odometry stop).
                     self.step_request = short
                     self.range_hits, self.range_frames = [], 0
@@ -622,6 +633,8 @@ class ShelfRegrasp(Controller):
     def _recentre(self, q):
         """Pelvis xy move toward the dock offset over the mean ankle position, capped at RECENTRE_MAX_M (the stance
         is then planned from where the pelvis ends; a larger shift tips the pelvis over planted feet)."""
+        if not STANCE_RECENTRE:
+            return np.zeros(2)
         shift = self._feet_mid(q) + self._dock_offset() - q[:2]
         n = float(np.linalg.norm(shift))
         return shift * min(1., RECENTRE_MAX_M / n) if n > 0 else shift
@@ -732,6 +745,8 @@ class ShelfRegrasp(Controller):
         if self.pick is None or self.pick.candidate is None:
             self._record(event='plan', ok=False,
                          rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
+            if nxt == 'stroke 2' and self._step_again(obs.joints):
+                return
             err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
             self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
             return
@@ -743,13 +758,26 @@ class ShelfRegrasp(Controller):
                      part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
         self.state = nxt
 
+    def _step_again(self, joints):
+        """After a refused stroke-2 plan from the measured stance (no re-centring): one more SONIC step back toward
+        the target range, then a new range fit, stance, image and plan; within MAX_STEPS. True when started."""
+        from .locomotion import FORWARD_LEAD
+        short = self.target_range - float(-self.nom[0])
+        if STANCE_RECENTRE or self.steps >= MAX_STEPS or short <= RANGE_TOL_M:
+            return False
+        self._record(event='step again', short_m=round(short, 4), steps=self.steps)
+        self.state = 'step back'
+        self._begin_loco(joints, again=short + FORWARD_LEAD)   # SONIC stops FORWARD_LEAD before the request
+        return True
+
     def _plan_clear(self, T, options, q, kw):
         """Planner calls on the ranked options; a candidate that fails the part clearance is dropped and the planner
         runs again on the rest. Returns (pick or None, rejections, clearance of the returned plan)."""
+        pitch = ('stroke 2' if kw.get('insert_pull_m') is not None else 'regrasp') in KEEP_STANCE_PITCH
         rejected = []
         for _ in range(PART_TRIES):
             pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
-                        keep_base=True, **kw)
+                        keep_base=True, keep_torso_pitch=pitch, **kw)
             rejected += pick.rejected
             c = pick.candidate
             if c is None:
@@ -768,7 +796,8 @@ class ShelfRegrasp(Controller):
                     for u in ENTRY_DIRS:
                         try:
                             alt = Pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
-                                       keep_left_arm=True, keep_base=True, entry_offset_m=ENTRY_M * np.asarray(u), **kw)
+                                       keep_left_arm=True, keep_base=True, keep_torso_pitch=pitch,
+                                       entry_offset_m=ENTRY_M * np.asarray(u), **kw)
                         except (Unreachable, ValueError):
                             continue
                         if alt.candidate is None:
@@ -823,7 +852,8 @@ class ShelfRegrasp(Controller):
         room = (inside[:, 1].min() - (slot['pos'][1] - half) if side < 0
                 else slot['pos'][1] + half - inside[:, 1].max())
         lat = float(np.clip(room - SLOT_SIDE_MARGIN_M, 0., BODY_CLEAR_LAT_MAX))
-        pitch = float(dock_qpos(self.root, self.slot)[21])   # the planner's regrasp waist pitch (dock)
+        # The planner's regrasp waist pitch: the stance pitch (KEEP_STANCE_PITCH) or the dock pitch.
+        pitch = float(q[21] if 'regrasp' in KEEP_STANCE_PITCH else dock_qpos(self.root, self.slot)[21])
         out = []
         for mag in BODY_CLEAR_YAW:
             yaw = side * mag
@@ -898,6 +928,8 @@ class ShelfRegrasp(Controller):
             cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
             if obs.rgb is not None and obs.depth is not None:
                 self._observe_pulled(obs)
+                if self.state == 'step back':
+                    return cmd, 'register pulled part', 0., '', dict(self.info, want_depth=True)
                 return cmd, 'register pulled part', 0., self.fail, self.info
             return cmd, 'wait for head image', 0., '', None
         if self.state in ('stroke 2', 'regrasp'):

@@ -249,12 +249,17 @@ class TestStrokeAndStance(unittest.TestCase):
                                             {'reason': 'pre-grasp hand 3.0 mm inside the part'}]),
                          'no feasible grasp with robot-part, hand-part clearance')
 
-    def test_recentre_is_capped(self):
+    def test_recentre_off_by_default_and_capped_when_on(self):
         from types import SimpleNamespace
+        from unittest import mock
         q = np.zeros(50)
+        self.assertFalse(S.STANCE_RECENTRE)
+        fake = SimpleNamespace(_feet_mid=lambda q: np.array([-.09, .02]), _dock_offset=lambda: np.zeros(2))
+        self.assertTrue(np.array_equal(S.ShelfRegrasp._recentre(fake, q), np.zeros(2)))   # no pelvis move
         for want, cap in (([-.09, .02], True), ([-.03, .01], False)):
             fake = SimpleNamespace(_feet_mid=lambda q, w=want: np.asarray(w, float), _dock_offset=lambda: np.zeros(2))
-            shift = S.ShelfRegrasp._recentre(fake, q)
+            with mock.patch.object(S, 'STANCE_RECENTRE', True):
+                shift = S.ShelfRegrasp._recentre(fake, q)
             if cap:
                 self.assertAlmostEqual(float(np.linalg.norm(shift)), S.RECENTRE_MAX_M, places=9)
                 self.assertAlmostEqual(float(shift[1] / shift[0]), want[1] / want[0], places=9)
@@ -296,6 +301,39 @@ class TestRowOneBase(unittest.TestCase):
         src = inspect.getsource(S.ShelfRegrasp._plan_clear)
         self.assertEqual(src.count('Pick('), src.count('keep_base=True'))
         self.assertIn("db.slots[slot]['row']<2", inspect.getsource(engine))
+
+
+class TestTorsoPitch(unittest.TestCase):
+    """keep_torso_pitch (dev flag shelf_regrasp only, default False)."""
+
+    def test_default_off_and_exit_pitch(self):
+        from .motion import Pick
+        self.assertFalse(inspect.signature(Pick).parameters['keep_torso_pitch'].default)
+        q = observe_qpos(ROOT, 'S07').copy()
+        q[21] = -.20
+        self.assertEqual(Pick(ROOT, 'S07', None, [], start=q).arm.exit_torso[2], 0.)
+        self.assertAlmostEqual(Pick(ROOT, 'S07', None, [], start=q, keep_torso_pitch=True).arm.exit_torso[2], -.20)
+        src = inspect.getsource(S.ShelfRegrasp._plan_clear)
+        self.assertEqual(src.count('Pick('), src.count('keep_torso_pitch=pitch'))
+        self.assertEqual(S.KEEP_STANCE_PITCH, ('stroke 2',))
+
+
+class TestStepAgain(unittest.TestCase):
+    """A refused stroke-2 plan from the measured stance starts one more step back (within MAX_STEPS)."""
+
+    def test_conditions(self):
+        from types import SimpleNamespace
+        from .locomotion import FORWARD_LEAD
+        calls = []
+        for steps, rng, want in ((1, .45, True), (S.MAX_STEPS, .45, False), (1, .53, False)):
+            fake = SimpleNamespace(target_range=.547, nom=np.r_[-rng, np.zeros(49)], steps=steps, state='observe 2',
+                                   _record=lambda **k: None,
+                                   _begin_loco=lambda j, again=None: calls.append(again))
+            self.assertEqual(S.ShelfRegrasp._step_again(fake, np.zeros(43)), want)
+            self.assertEqual(fake.state, 'step back' if want else 'observe 2')
+            self.assertEqual(fake.steps, steps)
+        self.assertEqual(len(calls), 1)
+        self.assertAlmostEqual(calls[0], .547 - .45 + FORWARD_LEAD)
 
 
 class TestReanchor(unittest.TestCase):
