@@ -787,10 +787,10 @@ No left-arm contact and no solver warnings.
     - A floor on the divider and upper board would have to sit between 1.12 and 1.34 mm. That is too fine to pick from this sample, given 2–3 mm of base and estimate error.
   - *Each candidate planned alone on the estimate,* measuring guarded-approach and close distance to the divider and upper board only:
     - 440: 4782-c80 1.12 mm, 2033-c42 1.72 mm, 5107-c80 3.3 mm.
-    - 441: 5107-c80 2.28 mm is the only offline plan. 4782-c80 is refused here (divider collision) although it planned in the run; the cause is not established.
+    - 441: 5107-c80 2.28 mm is the only offline plan, and it is the candidate the run executed (correction in §26).
     - 437: 4782-c80 is the only plan (1.46 mm).
   - *Two possible rules:*
-    - Ranking the feasible stroke-1 plans by that clearance would have moved 440 and 441 to 5107-c80 and left 437 unchanged.
+    - Ranking the feasible stroke-1 plans by that clearance would have moved 440 to 5107-c80 and left 437 and 441 unchanged (441 already ran 5107-c80).
     - A 2 mm floor would also refuse 437, which succeeded.
 - **Item 2 is open; no code change.**
   - Proposed: rank feasible stroke-1 plans by divider and upper-board clearance (geometric, no candidate IDs).
@@ -828,7 +828,7 @@ All five ran on one committed state with the diagnosis switch unset. Up to two l
 
 | Seed | Where it ended | Detail |
 |---|---|---|
-| 441 | held, but fixture hit | Regrasp held; longest rack-free hold 1.6 s. The fixture hit is stroke 1 (4782-c80): the middle finger rested on the S07 divider from the close through the withdraw, at about 0 mm. This is the §24 tight-candidate pattern. |
+| 441 | held, but fixture hit | Regrasp held; longest rack-free hold 1.6 s. The fixture hit is stroke 1 (5107-c80, planned 2.28 mm from the divider; correction in §26): the middle finger rested on the S07 divider from the close through the withdraw, at about 0 mm. |
 | 442 | refused at the dock | head-image observability (half-surface fits disagree) |
 | 443 | **clear and held** | support re-centre 0.5, yaw −0.40 |
 | 444 | **clear and held** | support re-centre 0.5, yaw −0.40 |
@@ -847,3 +847,56 @@ S07 is at 2/5 on fresh dev seeds, below 3/5, so S01 is not built. Over 436–445
 - dock observability: 442;
 - regrasp reach: 445 (wrist IK);
 - the thumb-only grip in the turn: 436.
+
+## 26. Front-end look, stroke-1 board ranking, re-centre on any refusal; 441 harness correction (dev flag `shelf_regrasp`; development; gate pending)
+
+**441 "offline mismatch" was a labelling error, not a harness fault.**
+- 441's stroke 1 executed part2-37-5107-c80 (stroke-end event). 4782-c80 was the observe-2 (stroke-2) plan.
+- The offline stroke-1 rebuild picks the run's candidate on 9/9 runs with a stroke end (426, 432, 436, 437, 438, 441, 443, 444, 445).
+- §24 and §25 are corrected. 441's 5107-c80 was planned 2.28 mm from the divider and still touched it, so clearance ranking would not have changed 441.
+- Still open: the offline *estimator* rebuild disagrees with three logged estimates (422 observe 2, 435 and 437 observe 3, §24). The likely cause is the rebuilt prior (truth attitude instead of the policy's IMU), but this is not established. The front-end-look evaluation below uses the logged estimates directly, so it does not depend on that rebuild.
+
+**1. Front-end look (long-axis constraint).**
+- *Sequence.* At observe 3, after a regrasp plan exists, once per run and not in diagnosis runs:
+  1. Turn the waist yaw to −1.0 rad (−1.3 rad if that fails).
+  2. A pose is used only if its predicted view holds at least 1000 camera-facing near-end CAD samples inside the image, and its waist path passes four checks at every waypoint: planner collision and static torque, support margin, robot–part clearance (10 mm) and hand–part clearance (5 mm).
+  3. Image, and fit the near end along the part's long axis.
+  4. Turn back on a path checked at the corrected estimate.
+  5. Plan again at the corrected estimate.
+- *Fallbacks.*
+  - The pre-look plan is kept if the fit is refused and the joints are back within 0.02 rad.
+  - A new image is taken instead if the pelvis attitude (IMU) changed by more than 0.5° over the look.
+  - The run never stops for the look, except when the checked return is blocked.
+- *Fit.* A 1-D search over ±40 mm in 1 mm steps along the long axis, with two terms over a 60 mm window at the near end:
+  - the image points' capped (8 mm) distance to the CAD, which penalises a CAD shorter than the seen part;
+  - the fraction of camera-facing CAD samples where measured depth is more than 10 mm farther than predicted, which penalises a CAD longer than the seen part.
+  - Nearer depth (occluders) and missing depth count as no evidence.
+  - A result is accepted only with a clear minimum (cost rise ≥ 0.05 at ±8 mm) inside ±35 mm.
+- *Offline evaluation.* Every recorded observe-3 estimate (n = 31 frames from 29 distinct estimates) was rendered with the recorded scene and the same renderer as the engine's recapture, with the waist re-posed. The fit used the policy's own q and the logged estimate. Error is robot-relative: truth carried into the policy's base estimate, which is the frame the planner uses.
+
+| Yaw −1.0 | Fit accepted | Long-axis error after (max) | Frames > 2 mm after |
+|---|---|---|---|
+| logged estimates | 31/31 | 3.8 mm | 1 (428: 21.8 → 3.8) |
+| logged + 10 mm injected slide | 31/31 | 1.8 mm | 0 |
+| logged − 10 mm injected slide | 30/31 (one at the search edge) | 3.8 mm | 1 |
+| with 0.6 mm depth noise and 5 % dropout | 32/32, 31/32, 31/32 | 3.8 mm | 1 each |
+
+  - Old-estimator frames with large real long-axis errors are corrected: 433 32.5 → 0.5 mm, 435 8.5 → 0.5 mm, 437 −2.7 → 0.3 mm.
+  - On the current estimator (seeds 441–445) the robot-relative long-axis error is already ≤ 0.2 mm. The look leaves it within 1.0 mm. The ±4.4 mm quoted in §25 is in the truth rack frame and is dominated by the base estimate, which a second image through the same base cannot correct and which the plan shares.
+  - Yaw −0.7 sees the end too poorly (accepted 20/31), so it is not used.
+- *Path feasibility offline:* the look path passes at every post-re-centre observe-3 estimate (and at every estimate where a regrasp plan exists).
+  - Before the re-centre, the right shoulder is within 2–9 mm of the part, so the look would be refused there.
+  - This is one reason the look runs only after a plan exists.
+- *Cost:* about 4 s of sim time (1.5 s out, 0.5 s settle, image, 1.5 s back, 0.5 s settle), within the 70 s shelf budget (held runs end near 57 s).
+- *Disclosure:* the yaw values, thresholds and window were chosen on these dev frames. The fit has not run in a live run before the batch below.
+
+**2. Stroke-1 board ranking.**
+- Up to 6 feasible stroke-1 plans are made (each planned or refused candidate is set aside, with no new plan after 20 s).
+- Each is scored by the minimum right hand/wrist distance, over the guarded approach and close, to the rack boxes other than the one the part rests on. That box is found geometrically: the highest box below the part centre whose footprint contains it.
+- The highest score is executed, as the same Pick object that was scored. Ties keep library order.
+- There is no floor and there are no IDs. The key is set only by `shelf_regrasp`, and default plans are bit-identical (4 recorded plans compared).
+- The offline result reproduces §24: 440 → 5107-c80 (3.3 mm, from 4782-c80 1.12 mm); 441 and 437 are unchanged.
+
+**3. Support re-centre on any regrasp refusal.**
+- The re-centre now fires on any refusal (reach, clearance or support), still once per run, and only while fewer than 3 moves have been used. It counts as a move.
+- Behaviour change: a refusal after three stroke-2 steps no longer re-centres; the old trigger had no move limit.

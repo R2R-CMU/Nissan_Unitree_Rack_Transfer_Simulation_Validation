@@ -1,11 +1,12 @@
 """This process never receives a plant model, base or part poses, contacts, or evaluator data."""
 from dataclasses import dataclass
+from time import perf_counter
 from pathlib import Path
 import os
 import numpy as np
 import mujoco as mj
 from .job import read,sha
-from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix,check_insert_pull
+from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix,check_insert_pull,board_clearance
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad,_design
 from .grasps import rank
 from .sensor_contract import validate
@@ -30,6 +31,7 @@ def settings_for(config):
     # Dev flag insert_pull (metres, default off): recorded only when set, so flag-off configs are unchanged.
     if config.get('insert_pull') is not None:out['insert_pull']=check_insert_pull(config['insert_pull'])
     return out
+BOARD_RANK_WALL_S=20.    # board_rank (dev flag shelf_regrasp): no further plan is started after this (s)
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2
 RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
@@ -88,6 +90,8 @@ class Controller:
         self.insert_pull=settings.get('insert_pull')
         # Dev flag shelf_regrasp only (default absent): hand-to-rack clearance over the loaded plan phases.
         self.hand_rack_clear=settings.get('hand_rack_clear')
+        # Dev flag shelf_regrasp only (default absent): rank feasible plans by hand-to-board clearance (board_rank).
+        self.board_rank=int(settings.get('board_rank') or 0)
         # Amendment 4l selection ('4l' or None). None is the default estimator; the policy never reads truth.
         self.selection=selection
         self.cam=cam  # in-hand camera (Amendment 4); the head is the default
@@ -165,7 +169,11 @@ class Controller:
                                  else 'No collision-free grasp in this library')
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
+        if self.board_rank:
+            self.pick=self._board_ranked(T,options,dict(start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
+                     **({'hand_rack_clear_m':self.hand_rack_clear} if self.hand_rack_clear is not None else {})))
+        else:
+            self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
                      **({'hand_rack_clear_m':self.hand_rack_clear} if self.hand_rack_clear is not None else {}))
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
@@ -174,6 +182,25 @@ class Controller:
         c=self.pick.candidate
         if c is None:self.info['reason']=self.pick.hold_reason
         else:self.info['candidate']=c['id']
+    def _board_ranked(self,T,options,kw):
+        # Dev flag shelf_regrasp only: plan the ranked options, set each planned candidate aside and plan the rest
+        # again (at most board_rank plans); execute the plan whose hand stays farthest from the rack boards other
+        # than the shelf the part rests on, over the guarded approach and close. A computed score: no floor and no
+        # grasp IDs; ties keep the library order. The executed Pick is the one that was scored.
+        rest,plans,t0=list(options),[],perf_counter()
+        while len(plans)<self.board_rank and (rest or not plans) and perf_counter()-t0<BOARD_RANK_WALL_S:
+            p=Pick(self.root,self.slot,T,rest,**kw)
+            if p.candidate is None:
+                if not plans:return p
+                break
+            score,where=board_clearance(p.arm,p.arm.ctx['start'] if p.arm.ctx else p.initial_qpos,p.path,T[:3,3])
+            plans.append((score,-len(plans),p,where))
+            gone={p.candidate['id']}|{r.get('id') for r in p.rejected}   # planned or refused: not planned again
+            rest=[c for c in rest if c['id'] not in gone]
+        best=max(plans,key=lambda x:x[:2])
+        self.info['board_rank']=[dict(id=p.candidate['id'],clear_mm=round(1000*sc,2),where=w,chosen=p is best[2])
+                                 for sc,_,p,w in plans]
+        return best[2]
     def verify_exit(self,obs):
         # Bound the unseen end even if grip feedback is positive. The grasp
         # transform is a hypothesis only. It is never proof of retention.

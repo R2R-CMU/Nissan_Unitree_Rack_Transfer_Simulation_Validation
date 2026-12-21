@@ -20,10 +20,11 @@ import numpy as np
 import mujoco as mj
 
 from .grasps import rank
-from .motion import Pick, Unreachable, dock_qpos, observe_qpos, _layout, _sample_surface, _sample_box, _sample_sphere
+from .motion import Pick, Unreachable, dock_qpos, observe_qpos, _layout, _sample_surface, _sample_box, _sample_sphere, \
+    support_margin
 from .policy import Controller, settings_for, cad_path
 from .vision import make_spec
-from .vision_pulled import estimate_pulled
+from .vision_pulled import estimate_pulled, fit_front_end, end_in_view
 
 STROKES = (0.20, 0.30)          # S07 sequence from the planner-only stance search (NOTES §11)
 STEP_BACK_M = 0.20
@@ -77,9 +78,18 @@ KEEP_STANCE_PITCH = ('stroke 2',)   # plans that keep the stance waist pitch (no
 #   'recentre' capped pelvis re-centre (RECENTRE_MAX_M) after release 2, before the regrasp image
 #   'slow'     regrasp withdraw at half speed
 DIAG_CHOICES = ('noexit', 'recentre', 'slow')
-SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused on the support margin: one capped pelvis re-centre over the
+SUPPORT_RECENTRE = (.5, .75, 1.)   # regrasp refused (any reason, NOTES 26): one capped pelvis re-centre over the
                                    # planted feet, the smallest fraction of the RECENTRE_MAX_M-capped shift whose plan
                                    # from the planned re-centred stance passes every check, then a new image (NOTES 22)
+END_LOOK = True       # front-end look before the regrasp (NOTES 26); False restores the f79728dd sequence
+END_LOOK_YAWS = (-1.0, -1.3)   # rad, waist yaw tried in this order (offline: -1.0 sees the end on 31/31 frames, NOTES 26)
+END_LOOK_VIEW = 1000  # camera-facing near-end CAD samples that must project inside the image at the look pose
+END_LOOK_WP = 13      # waypoints of the waist move (each checked)
+END_LOOK_S = 1.5      # s, waist move out and back
+END_LOOK_SETTLE_S = .5
+END_LOOK_BACK_RAD = .02   # max joint error back at the observation posture for keeping the pre-look plan
+END_LOOK_IMU_DEG = .5  # pelvis attitude change over the look above this: a new image instead of the old estimate
+BOARD_RANK = 6        # stroke 1: feasible plans ranked by hand-to-board clearance (policy.Controller; NOTES 26)
 RECENTRE_MAX_M = 0.05        # stance re-centring cap (m); 0.048 m passed and 0.064-0.092 m tipped the pelvis (NOTES 16)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
 
@@ -140,6 +150,21 @@ class PartClearance:
         mj.mj_kinematics(self.arm.m, d)
         return [(g, d.geom_xpos[g] + local @ d.geom_xmat[g].reshape(3, 3).T)
                 for g, local in (self.geoms if geoms is None else geoms)]
+
+    def config_margin(self, qs, T_world_part):
+        """Smallest signed distance (m) to the part at the estimate over whole-body configurations qs: robot geoms
+        less PART_CLEAR_M, right hand and wrist less HAND_CLEAR_M (the larger shortfall is reported), and where."""
+        if self.part is None:
+            self.part = PartSDF(self.visual)
+        Ti = np.linalg.inv(np.asarray(T_world_part, float))
+        best, where = np.inf, None
+        for q in qs:
+            for floor, geoms in ((PART_CLEAR_M, self.geoms), (HAND_CLEAR_M, self.hand_geoms)):
+                for g, pts in self._points(q, geoms):
+                    dist = self.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=floor) - floor
+                    if dist < best:
+                        best, where = dist, self.names[g]
+        return best, where
 
     def hand_margin(self, pick, T_world_part):
         """Smallest signed distance (m) from the right hand and wrist to the part at the estimate over the pre-grasp
@@ -347,7 +372,8 @@ def no_grasp_reason(rejected):
 
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, **kw):
-        settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M)
+        settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
+                        board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
         self.weights = Path(loco_weights)
         if not self.weights.is_dir():
@@ -357,6 +383,9 @@ class ShelfRegrasp(Controller):
                 raise ValueError('regrasp bank candidate lacks public grasp keys')
         self.bank = dict(count=len(bank), part_id=lib['part_id'], candidates=list(bank))
         self.support_recentred = False
+        self.end_looks = 0
+        self.endlook = None
+        self.image_shape = None
         self.diag = os.environ.get('TRIM_SHELF_DIAG') or None
         if self.diag not in (None,) + DIAG_CHOICES:
             raise ValueError('unknown TRIM_SHELF_DIAG')
@@ -784,6 +813,11 @@ class ShelfRegrasp(Controller):
             return
         T = np.linalg.inv(np.asarray(spec['T_camera_rack'])) @ np.asarray(res['T_camera_part'])
         self._record(event='pulled estimate', T_world_part=T.round(5).tolist(), frame_s=obs.frame_s, **rec)
+        self.image_shape = obs.depth.shape
+        self._plan_next(T, q, obs.joints)
+
+    def _plan_next(self, T, q, joints):
+        """Plan the next stroke (observe 2) or the regrasp (observe 3) at the estimate T from the measured q."""
         if self.state == 'observe 2':
             options = rank(self.lib, T, limit=max(8, len(self.lib['candidates'])))
             kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M,
@@ -810,12 +844,11 @@ class ShelfRegrasp(Controller):
         if self.pick is None or self.pick.candidate is None:
             self._record(event='plan', ok=False,
                          rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
-            if nxt == 'stroke 2' and self._step_again(obs.joints):
+            if nxt == 'stroke 2' and self._step_again(joints):
                 return
-            if (nxt == 'regrasp' and not self.support_recentred and self.diag is None
-                    and any(r['reason'].startswith('support margin') for r in rejected)):
+            if nxt == 'regrasp' and self._recentre_due(rejected):
                 self.support_recentred = True
-                if self._support_recentre(obs.joints, T, options, kw):
+                if self._support_recentre(joints, T, options, kw):
                     return
             err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
             self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
@@ -826,7 +859,101 @@ class ShelfRegrasp(Controller):
                      entry_offset_m=None if entry is None else np.round(entry, 4).tolist(),
                      clearance_mm=round(1000 * float(best[2]), 1),
                      part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
+        if nxt == 'regrasp' and self._begin_end_look(q, T):
+            return
         self.state = nxt
+
+    # ---- front-end look (NOTES 26) -------------------------------------------
+    def _waist_path(self, q0, q1, T, back=False):
+        """Checked waist move q0 -> q1 at the planted stance: planner collision and static torque (bank), support
+        margin, robot-part and hand-part clearance at the estimate T, at every waypoint but the measured start (and,
+        back=True, the end: the posture the robot held before the look). Returns (ramp, None) or (None, why)."""
+        arm = self.hold.arm
+        path = np.linspace(q0, q1, END_LOOK_WP)
+        try:
+            ramp = arm.bank(path)
+        except Unreachable as exc:
+            return None, 'blocked: ' + str(exc)[:50]
+        sm, _ = support_margin(arm, q0, [('end look', 0., ramp[0], None)], None)
+        if sm < SUPPORT_MARGIN_M:
+            return None, 'support margin %.1f mm' % (1000 * sm)
+        dist, where = self.clearance.config_margin(path[1:-1] if back else path[1:], T)
+        if dist < 0:
+            return None, 'part clearance %.1f mm short at %s' % (-1000 * dist, where)
+        return ramp, None
+
+    def _begin_end_look(self, q, T):
+        """Once per run, after a regrasp plan at the estimate T: turn the waist so the part's near end is in the head
+        image (smallest END_LOOK_YAWS turn whose predicted view and checked path pass), image, fit the end along the
+        long axis, turn back, and plan again at the corrected estimate. False (plan kept) when off, already used or
+        no look pose passes."""
+        if not END_LOOK or self.end_looks >= 1 or self.diag is not None:
+            return False
+        tried = []
+        for yaw in END_LOOK_YAWS:
+            ql = q.copy()
+            ql[19] = yaw
+            n = end_in_view(make_spec(self.root, self.slot, ql, self.t, self.t), T, self.image_shape)
+            if n < END_LOOK_VIEW:
+                tried.append((yaw, 'near end in view %d' % n))
+                continue
+            ramp, why = self._waist_path(q, ql, T)
+            if ramp is None:
+                tried.append((yaw, why))
+                continue
+            self.end_looks += 1
+            self.endlook = dict(T=T, q=q.copy(), imu=self.imu.copy(), yaw=yaw, pick=self.pick,
+                                plan={k: self.info.pop(k, None) for k in ('candidate', 'plan_variant', 'plan_clearance_m')})
+            self.script = self._executor(q, [('end look', END_LOOK_S, *ramp),
+                                             ('end look settle', END_LOOK_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
+            self.pick = None
+            self.state = 'end look'
+            self._record(event='end look', yaw=yaw, view_samples=n, tried=tried)
+            return True
+        self._record(event='end look', yaw=None, tried=tried)
+        return False
+
+    def _end_image(self, obs):
+        """Near-end fit on the look image; then the checked waist move back to the observation posture."""
+        q = self._q(obs.joints)
+        T0 = self.endlook['T']
+        res = fit_front_end(obs.depth, make_spec(self.root, self.slot, q, obs.t, obs.frame_s), T0)
+        T1 = T0.copy()
+        if res['ok']:
+            T1[:3, 3] += res['delta_m'] * T0[:3, 0]
+        self.endlook['T1'], self.endlook['fit_ok'] = T1, bool(res['ok'])
+        self._record(event='end fit', **{k: res.get(k) for k in ('ok', 'reason', 'delta_mm', 'points', 'samples',
+                                                                  'cost', 'rise', 'near_end', 'elapsed_ms')})
+        q_back = q.copy()
+        q_back[7:] = self.endlook['q'][7:]
+        ramp, why = self._waist_path(q, q_back, T1, back=True)    # at the best estimate only
+        if ramp is None:
+            self._stop('end look return blocked: ' + why)
+            return
+        self.script = self._executor(q, [('end look return', END_LOOK_S, *ramp),
+                                         ('end look return settle', END_LOOK_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
+        self.state = 'end return'
+
+    def _end_return(self, obs):
+        """Back at the observation posture: plan at the corrected estimate, or take a new image when the pelvis
+        attitude changed over the look (the first estimate is then stale). True when a new image is requested."""
+        a, b = self.endlook['imu'], self.imu
+        turned = float(np.degrees(2 * np.arccos(min(1., abs(float(np.dot(a, b)) / (np.linalg.norm(a) * np.linalg.norm(b)))))))
+        self.state = 'observe 3'
+        self._record(event='end look return', pelvis_turn_deg=round(turned, 3))
+        if turned > END_LOOK_IMU_DEG:
+            self._record(event='recapture request')
+            return True
+        back = float(np.max(np.abs(np.asarray(obs.joints, float) - self.endlook['q'][7:])))
+        if not self.endlook['fit_ok'] and back < END_LOOK_BACK_RAD:
+            # Fit refused (estimate unchanged) and the posture is back: the plan made before the look is kept.
+            self.pick = self.endlook['pick']
+            self.info.update({k: v for k, v in self.endlook['plan'].items() if v is not None})
+            self._record(event='plan kept', candidate=self.pick.candidate['id'], joint_return_rad=round(back, 4))
+            self.state = 'regrasp'
+            return False
+        self._plan_next(self.endlook['T1'], self._q(obs.joints), obs.joints)
+        return False
 
     def _plan_variants(self, T, options, q, kw, nxt):
         """The default plan, then (regrasp, default refused) the body-clearing variants; the variant plan with the
@@ -854,8 +981,14 @@ class ShelfRegrasp(Controller):
                 break      # the default plan keeps the clearance: no body-clearing move
         return best, rejected
 
+    def _recentre_due(self, rejected):
+        """Support re-centre trigger after a refused regrasp plan: any refusal (support, reach or clearance), once per
+        run, with no diagnosis set, counted as a move within MAX_STEPS (NOTES 26)."""
+        return bool(rejected) and not self.support_recentred and self.diag is None and \
+            getattr(self, 'steps', 0) < MAX_STEPS
+
     def _support_recentre(self, joints, T, options, kw):
-        """Regrasp refused on the support margin from the measured stance: capped pelvis re-centre over the planted
+        """Regrasp refused from the measured stance (any reason): capped pelvis re-centre over the planted
         feet (leg IK, as the stance transition) by the smallest SUPPORT_RECENTRE fraction whose regrasp plan from the
         planned re-centred stance, at the same estimate, passes every check; then a new image and plan. True when
         started (once per run)."""
@@ -883,6 +1016,7 @@ class ShelfRegrasp(Controller):
             self.script = self._executor(q, [('regrasp re-centre', STANCE_S, *ramp),
                                              ('regrasp re-centre settle', STANCE_SETTLE_S, ramp[0][-1:], ramp[1][-1:])])
             self.nom = path[-1].copy()
+            self.steps = getattr(self, 'steps', 0) + 1     # counted as a move within MAX_STEPS
             self.state = 'recentre'
             self._record(event='support re-centre', fraction=fraction, shift_xy=(goal[:2] - q[:2]).round(4).tolist(),
                          predicted_variant=best[1], predicted_clearance_mm=round(1000 * float(best[2]), 1), tried=tried)
@@ -1009,7 +1143,7 @@ class ShelfRegrasp(Controller):
                 self._stop('stroke 1: ' + self.pick.reason)
                 return cmd, phase, effort, self.fail, self.info
             self.state = 'release 1'
-            self._record(event='stroke end', candidate=self.pick.candidate['id'])
+            self._record(event='stroke end', candidate=self.pick.candidate['id'], board_rank=self.info.get('board_rank'))
             self._begin_release(obs.joints)
             return cmd, self.state, effort, self.fail, self.info
         if obs.t < self.t or obs.t - self.t > .01:
@@ -1069,6 +1203,27 @@ class ShelfRegrasp(Controller):
             self.state = 'observe 2'
             self._record(event='recapture request')
             return cmd, 'stance transition', 0., '', dict(self.info, recapture_request=True)
+        if self.state in ('end look', 'end return'):
+            cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            phase = 'front-end look' + (' return' if self.state == 'end return' else '')
+            if not self.script.done:
+                return cmd, phase, 0., '', None
+            if self.script.index < len(self.script.path):
+                self._stop(phase + ' interrupted: ' + self.script.reason)
+                return cmd, phase, 0., self.fail, self.info
+            if self.state == 'end look':
+                self.state = 'end image'
+                self._record(event='recapture request')
+                return cmd, phase, 0., '', dict(self.info, recapture_request=True)
+            if self._end_return(obs):
+                return cmd, phase, 0., '', dict(self.info, recapture_request=True)
+            return cmd, phase, 0., self.fail, self.info
+        if self.state == 'end image':
+            cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
+            if obs.rgb is not None and obs.depth is not None:
+                self._end_image(obs)
+                return cmd, 'register near end', 0., self.fail, self.info
+            return cmd, 'wait for head image', 0., '', None
         if self.state in ('observe 2', 'observe 3'):
             cmd = self.script.step(obs.joints, obs.rates, self.imu, .001, obs.tactile)
             if obs.rgb is not None and obs.depth is not None:

@@ -47,6 +47,73 @@ class TestDefaultOff(unittest.TestCase):
         self.assertIn("raise ValueError('shelf_regrasp is docked", src)
 
 
+class TestBoardRank(unittest.TestCase):
+    """Stroke-1 board ranking (dev flag shelf_regrasp only): absent by default; the scored Pick is executed."""
+
+    def _run(self, scores, limit=6, n=4):
+        from types import SimpleNamespace
+        from unittest import mock
+        made = []
+
+        class FakePick:
+            def __init__(self, root, slot, T, cands, **kw):
+                self.candidate = cands[0] if cands else None
+                self.rejected = []
+                self.arm, self.initial_qpos, self.path, self.kw = SimpleNamespace(ctx=None), np.zeros(50), [], kw
+                made.append(self)
+        fake = SimpleNamespace(root=ROOT, slot='S07', board_rank=limit, info={})
+        opts = [{'id': 'c%d' % k} for k in range(n)]
+        it = iter(scores)
+        with mock.patch.object(policy, 'Pick', FakePick), \
+                mock.patch.object(policy, 'board_clearance', lambda *a: (next(it), 'x')):
+            p = policy.Controller._board_ranked(fake, np.eye(4), opts, dict(start=None))
+        return p, made, fake.info
+
+    def test_default_settings_have_no_board_rank(self):
+        self.assertNotIn('board_rank', policy.settings_for({}))
+        c = policy.Controller(ROOT, dict(source='S07', destination='D01', part='part2'),
+                              dict(count=0, part_id='part2', candidates=[]))
+        self.assertEqual(c.board_rank, 0)
+        self.assertEqual(S.BOARD_RANK, 6)
+
+    def test_constant_score_keeps_the_first_plan(self):
+        p, made, info = self._run([.002] * 4)
+        self.assertIs(p, made[0])
+        self.assertEqual(p.candidate['id'], 'c0')
+        self.assertEqual([e['chosen'] for e in info['board_rank']], [True, False, False, False])
+
+    def test_largest_clearance_wins_and_is_the_scored_object(self):
+        p, made, info = self._run([.001, .003, .003, .002])
+        self.assertIs(p, made[1])                   # tie with c2: library order
+        self.assertEqual(len(made), 4)              # four plans; the empty remainder is not planned
+        self.assertEqual([e['clear_mm'] for e in info['board_rank']], [1., 3., 3., 2.])
+
+    def test_refused_candidates_are_not_planned_again(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        seen = []
+
+        class FakePick:
+            def __init__(self, root, slot, T, cands, **kw):
+                seen.append([c['id'] for c in cands])
+                ok = [c for c in cands if c['id'] != 'bad']
+                self.candidate = ok[0] if ok else None
+                self.rejected = [{'id': 'bad', 'reason': 'wrist IK'}] if any(c['id'] == 'bad' for c in cands) else []
+                self.arm, self.initial_qpos, self.path = SimpleNamespace(ctx=None), np.zeros(50), []
+        fake = SimpleNamespace(root=ROOT, slot='S07', board_rank=6, info={})
+        with mock.patch.object(policy, 'Pick', FakePick), mock.patch.object(policy, 'board_clearance', lambda *a: (.002, 'x')):
+            policy.Controller._board_ranked(fake, np.eye(4), [{'id': i} for i in ('bad', 'a', 'b')], {})
+        self.assertEqual(seen, [['bad', 'a', 'b'], ['b']])
+
+    def test_limit_and_refusal(self):
+        p, made, _ = self._run([.001, .004, .005], limit=2)
+        self.assertEqual(len(made), 2)
+        self.assertIs(p, made[1])
+        p, made, info = self._run([], n=0)
+        self.assertIsNone(p.candidate)
+        self.assertNotIn('board_rank', info)
+
+
 class TestSequenceConstants(unittest.TestCase):
     def test_s07_sequence(self):
         self.assertEqual(S.STROKES, (0.20, 0.30))
@@ -327,6 +394,16 @@ class TestStrokeAndStance(unittest.TestCase):
         self.assertIsNone(recs[-1]['fraction'])
         self.assertEqual(S.SUPPORT_RECENTRE, (.5, .75, 1.))
 
+    def test_recentre_fires_on_any_refusal_once_within_the_move_limit(self):
+        from types import SimpleNamespace
+        due = S.ShelfRegrasp._recentre_due
+        fake = SimpleNamespace(support_recentred=False, diag=None, steps=1)
+        for reason in ('wrist IK', 'part clearance 9.3 mm: x', 'support margin 30.0 mm in lift'):
+            self.assertTrue(due(fake, [{'reason': reason}]))
+        self.assertFalse(due(fake, []))
+        for k, v in (('support_recentred', True), ('diag', 'noexit'), ('steps', S.MAX_STEPS)):
+            self.assertFalse(due(SimpleNamespace(**dict(vars(fake), **{k: v})), [{'reason': 'wrist IK'}]))
+
     def test_no_grasp_reason_names_the_checks(self):
         self.assertEqual(S.no_grasp_reason([]), 'no feasible grasp')
         self.assertEqual(S.no_grasp_reason([{'reason': 'hand-part clearance 3.9 mm: x'}, {'reason': 'wrist IK'}]),
@@ -566,6 +643,117 @@ class TestPulledEstimatorGates(unittest.TestCase):
         far = V.copy()
         far[:, 2] -= .6                                  # most of the part beside or behind the camera: refused
         self.assertEqual(len(_points(depth, s, T, K, np.eye(4), far)), 0)
+
+
+
+class TestFrontEndLook(unittest.TestCase):
+    """Front-end look (dev flag shelf_regrasp only, NOTES 26): the near-end fit and the look sequence."""
+
+    @staticmethod
+    def scene(shape=(270, 480), truth=np.eye(4)):
+        from .vision import _cad, intrinsics, _design
+        slots, parts = _design(str(Path(ROOT).resolve()))
+        V, _, _ = _cad(str(Path(ROOT) / parts[slots['S07']['part']]['visual']))
+        K = intrinsics(shape)
+        x_lo = V[:, 0].min()
+        eye, at = np.array([x_lo - .25, .12, .25]), np.array([x_lo + .05, 0., 0.])
+        z = (at - eye) / np.linalg.norm(at - eye)
+        x = np.cross(z, [0, 0, 1.])
+        x /= np.linalg.norm(x)
+        Tc = np.eye(4)
+        Tc[:3, :3] = np.stack([x, np.cross(z, x), z])
+        Tc[:3, 3] = -Tc[:3, :3] @ eye
+        C = (V @ truth[:3, :3].T + truth[:3, 3]) @ Tc[:3, :3].T + Tc[:3, 3]   # the part at truth, splatted 3x3 over a wall
+        q = C @ K.T
+        uv = np.round(q[:, :2] / q[:, 2:3]).astype(int)
+        depth = np.full(shape, 1.5, np.float32)
+        for du in (-1, 0, 1):
+            for dv in (-1, 0, 1):
+                u, v = uv[:, 0] + du, uv[:, 1] + dv
+                ok = (u >= 0) & (u < shape[1]) & (v >= 0) & (v < shape[0]) & (C[:, 2] > .05)
+                np.minimum.at(depth, (v[ok], u[ok]), C[ok, 2].astype(np.float32))
+        return depth, dict(root=ROOT, slot='S07', T_camera_rack=Tc, frame_s=0., now_s=0.)
+
+    def test_fit_recovers_a_long_axis_offset(self):
+        from .vision_pulled import fit_front_end, end_in_view
+        depth, spec = self.scene()
+        self.assertGreater(end_in_view(spec, np.eye(4), depth.shape), S.END_LOOK_VIEW)
+        for off in (0., .007, -.012):
+            T = np.eye(4)
+            T[0, 3] = off
+            r = fit_front_end(depth, spec, T)
+            self.assertTrue(r['ok'], r['reason'])
+            self.assertAlmostEqual(r['delta_m'], -off, delta=.0011)
+            self.assertEqual(r['near_end'], '-x')
+
+    def test_fit_refuses_without_the_part_in_view(self):
+        from .vision_pulled import fit_front_end, end_in_view
+        depth, spec = self.scene()
+        r = fit_front_end(np.full(depth.shape, 1.5, np.float32), spec, np.eye(4))
+        self.assertFalse(r['ok'])
+        self.assertIsNone(r['delta_m'])
+        T = np.eye(4)
+        T[0, 3] = 3.                                  # far beside the camera
+        self.assertEqual(end_in_view(spec, T, depth.shape), 0)
+        self.assertFalse(fit_front_end(depth, spec, T)['ok'])
+
+    def test_look_off_once_and_not_in_diagnosis(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        recs = []
+        for kw in (dict(end_looks=1, diag=None), dict(end_looks=0, diag='slow')):
+            fake = SimpleNamespace(_record=lambda **k: recs.append(k), **kw)
+            self.assertFalse(S.ShelfRegrasp._begin_end_look(fake, np.zeros(50), np.eye(4)))
+        with mock.patch.object(S, 'END_LOOK', False):
+            fake = SimpleNamespace(_record=lambda **k: recs.append(k), end_looks=0, diag=None)
+            self.assertFalse(S.ShelfRegrasp._begin_end_look(fake, np.zeros(50), np.eye(4)))
+        self.assertEqual(recs, [])
+        self.assertTrue(S.END_LOOK)
+        self.assertEqual(S.END_LOOK_YAWS, (-1.0, -1.3))
+
+    def test_return_plans_at_the_corrected_estimate_or_asks_for_an_image(self):
+        from types import SimpleNamespace
+        from scipy.spatial.transform import Rotation
+        T1 = np.eye(4)
+        T1[0, 3] = -.01
+        for deg, image in ((.2, False), (1., True)):
+            planned, recs = [], []
+            r = Rotation.from_euler('z', deg, degrees=True).as_quat()      # x y z w
+            fake = SimpleNamespace(endlook=dict(imu=np.array([1., 0, 0, 0]), T1=T1, fit_ok=True, q=np.zeros(50)),
+                                   imu=np.r_[r[3], r[:3]],
+                                   _record=lambda **k: recs.append(k), _q=lambda j: np.zeros(50),
+                                   _plan_next=lambda T, q, j: planned.append(T), state='end return')
+            self.assertEqual(S.ShelfRegrasp._end_return(fake, SimpleNamespace(joints=np.zeros(43))), image)
+            self.assertEqual(fake.state, 'observe 3')
+            self.assertAlmostEqual(recs[0]['pelvis_turn_deg'], deg, places=3)
+            self.assertEqual(len(planned), 0 if image else 1)
+            if planned:
+                self.assertIs(planned[0], T1)
+        # Fit refused and the posture back: the pre-look plan is kept, not planned again.
+        planned, recs = [], []
+        old = SimpleNamespace(candidate={'id': 'c'})
+        fake = SimpleNamespace(endlook=dict(imu=np.array([1., 0, 0, 0]), T1=T1, fit_ok=False, q=np.zeros(50), pick=old,
+                                            plan=dict(candidate='c', plan_variant='default', plan_clearance_m=None)),
+                               imu=np.array([1., 0, 0, 0]), info={}, _record=lambda **k: recs.append(k),
+                               _q=lambda j: np.zeros(50), _plan_next=lambda T, q, j: planned.append(T), state='end return')
+        self.assertFalse(S.ShelfRegrasp._end_return(fake, SimpleNamespace(joints=np.full(43, .01))))
+        self.assertEqual((fake.state, fake.pick, planned), ('regrasp', old, []))
+        self.assertEqual(fake.info, dict(candidate='c', plan_variant='default'))
+        fake.state = 'end return'
+        S.ShelfRegrasp._end_return(fake, SimpleNamespace(joints=np.full(43, .05)))   # posture not back: plan again
+        self.assertEqual(len(planned), 1)
+
+    def test_fit_on_the_plus_x_end(self):
+        from .vision_pulled import fit_front_end
+        flip = np.diag([-1., -1., 1., 1.])            # the part turned 180 deg about z: its +x end faces the camera
+        depth, spec = self.scene(truth=flip)
+        for off in (0., .009):
+            T = flip.copy()
+            T[0, 3] = -off                            # +off along the flipped part's own x axis
+            r = fit_front_end(depth, spec, T)
+            self.assertTrue(r['ok'], r['reason'])
+            self.assertEqual(r['near_end'], '+x')
+            self.assertAlmostEqual(r['delta_m'], -off, delta=.0011)
 
 
 if __name__ == '__main__':

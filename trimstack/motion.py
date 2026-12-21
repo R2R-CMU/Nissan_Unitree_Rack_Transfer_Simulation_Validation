@@ -156,13 +156,9 @@ HAND_RACK_NEAR_M = .25    # rack boxes farther than this from the wrist are not 
 HAND_RACK_TOL_M = .0003   # above the IK convergence tolerance (0.18 mm): sliding along a board is not an approach
 
 
-def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
-    """Right hand and wrist geoms against the source-rack boxes over the planned waypoints of phases (planner model,
-    nominal base from base_q; no plant data). Within each phase group a box may not come closer than min(margin,
-    its distance at the group's first waypoint): the fingers start at the shelf the part rests on and lift away from
-    it, while a board the hand moves toward must keep margin. Returns the worst offending distance (m) and where, or
-    (inf, None)."""
-    m, d = arm.m, arm.d
+def _hand_rack_geoms(arm):
+    """Right hand and wrist collision geoms, and the source-rack boxes, of the planner model (cached on the arm)."""
+    m = arm.m
     if getattr(arm, '_hand_rack', None) is None:
         names = [m.body(m.geom_bodyid[g]).name for g in range(m.ngeom)]
         hand = [g for g in range(m.ngeom) if ('right_hand' in names[g] or 'right_wrist' in names[g])
@@ -170,7 +166,58 @@ def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
         rack = [g for g in range(m.ngeom) if m.geom(g).name.startswith('source_') and m.geom_type[g] == mj.mjtGeom.mjGEOM_BOX
                 and (m.geom_contype[g] or m.geom_conaffinity[g])]
         arm._hand_rack = (hand, rack)
-    hand, rack = arm._hand_rack
+    return arm._hand_rack
+
+
+BOARD_PHASES = ('guarded approach', 'close')   # board_clearance: where the hand enters the opening
+BOARD_RANGE_M = .05                            # board_clearance reports at most this distance
+
+
+def board_clearance(arm, base_q, segments, point, phases=BOARD_PHASES):
+    """Smallest right hand/wrist distance (m, capped at BOARD_RANGE_M) to the source-rack boxes other than the one the
+    part rests on, over the planned waypoints of phases, and where. The supporting box is found geometrically: the
+    highest box whose top lies below point (the estimated part centre) and whose footprint contains it. Planner model
+    and plan only (dev flag shelf_regrasp: stroke-1 ranking)."""
+    m, d = arm.m, arm.d
+    hand, rack = _hand_rack_geoms(arm)
+    q = np.asarray(base_q, float).copy()
+    d.qpos[:] = q
+    mj.mj_kinematics(m, d)
+    point = np.asarray(point, float)
+    support, top = None, -np.inf
+    for b in rack:
+        R = d.geom_xmat[b].reshape(3, 3)
+        local = R.T @ (point - d.geom_xpos[b])
+        z = d.geom_xpos[b, 2] + np.abs(R[2]) @ m.geom_size[b]
+        if np.all(np.abs(local[:2]) <= m.geom_size[b, :2]) and top < z <= point[2]:
+            support, top = b, z
+    boards = [b for b in rack if b != support]
+    ft = np.zeros(6)
+    best, where = BOARD_RANGE_M, None if support is not None else 'no supporting box found'
+    for name, _, angles, _ in segments:
+        if name not in phases:
+            continue
+        for a in angles:
+            q[7:][arm.order] = a
+            d.qpos[:] = q
+            mj.mj_kinematics(m, d)
+            for b in boards:
+                for g in hand:
+                    x = mj.mj_geomDistance(m, d, g, b, BOARD_RANGE_M, ft)
+                    if x < best:
+                        best, where = x, f'{m.body(m.geom_bodyid[g]).name} / {m.geom(b).name} in {name}' + (
+                            '' if support is not None else ' (no supporting box found)')
+    return float(best), where
+
+
+def hand_rack_margin(arm, base_q, segments, margin, phases=HAND_RACK_PHASES):
+    """Right hand and wrist geoms against the source-rack boxes over the planned waypoints of phases (planner model,
+    nominal base from base_q; no plant data). Within each phase group a box may not come closer than min(margin,
+    its distance at the group's first waypoint): the fingers start at the shelf the part rests on and lift away from
+    it, while a board the hand moves toward must keep margin. Returns the worst offending distance (m) and where, or
+    (inf, None)."""
+    m, d = arm.m, arm.d
+    hand, rack = _hand_rack_geoms(arm)
     ft = np.zeros(6)
     best, where = np.inf, None
     group = {name: i for i, names in enumerate(phases) for name in names}
