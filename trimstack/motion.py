@@ -23,8 +23,8 @@ CONTACT_DEPTH = os.environ.get('TRIM_CONTACT_DEPTH', '0') == '1'
 
 
 def collision_message(hits, depth=None):
-    """Text of the Unreachable raised by _Arm.ff (hits must be non-empty). hits: [(geom or body names of the contact, signed dist m), ...] in
-    contact order. The leading text is the first contact's names (unchanged); depth=True appends all contacts' distances."""
+    """Text of the Unreachable raised by _Arm.ff (hits must be non-empty).
+    hits: [(geom or body names of the contact, signed dist m), ...] in contact order. The leading text is the first contact's names (unchanged); depth=True appends all contacts' distances."""
     if not hits:
         raise ValueError('collision_message needs at least one contact')
     depth = CONTACT_DEPTH if depth is None else depth
