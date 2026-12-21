@@ -2980,3 +2980,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The earlier clearance numbers for part2 were mis-signed by the nearest-normal distance check on the thin section. A ray-crossing inside test now replaces it, and earlier part2 negatives are suspect.
   - Smoke, seed 420 (n=1): the regrasp closed and lifted, and the part followed the wrist within 2 mm. The rear moved from 0.300 to 0.209 m before the grip monitor flagged "opposed finger load lost" while the hold was intact (truth, evaluation only). The part was not extracted.
   - Open: the hand bumps the part before the grasp (up to 33 mm, settling back), and the grip monitor gives a false positive during a lateral withdraw.
+
+## 2026-12-20 20:35 — Carry-start insert reach map; raise sweep loses the part; bench grasp initialisation suspected (development; gates pending)
+
+- **Insert reach at D01, part1, from the engine's carry dock-ready posture** (planner only; dev/insert-reach fcffe6e1):
+  - Start posture: waist, right arm and hand from run 9332 at dock-ready; left arm from the hold, because the dock left arm fails every plan on a left-thumb/left-hip collision.
+  - Plannable of 325, waist search off → on:
+    - pitch −1.9°: 71 → 136;
+    - pitch +3.8°/roll −1.9° (9332's dock tilt): 36 → 107.
+  - Realised dock ends whose nearest grid point plans: 18–20 of 30.
+  - Lateral reach −75..+150 mm; range −100..+100 mm.
+  - New risk: the raise from carry rotates the part about 100° in 1.65 s (wrist roll about 1.8 rad, peak joint speed about 1.9 rad/s). A quarter of the plans touch a joint limit in the raise.
+  - Caveat: 9332 had dropped its part during the carry, so its dock-ready arm is unloaded. A loaded warm-start stand is within 1.4° on the right arm.
+  - This supersedes the withdrawn hold-start map.
+- **Raise sweep in the placement bench** (dock start, live SONIC reference, compensation off, one draw each, no placements):
+  - Slerp raise at 1×, 2× and 4× duration, and squeeze 0.6: grip contact lost during the raise; the part ends 230–518 mm short of the mouth.
+  - Pitch raise at 1× and 2×: grip held through the insert, but the part misses the mouth by 0.56–0.67 m. At 4×, the grip was lost.
+  - The part's tilt relative to gravity changes by only about 1° during the slerp raise. Loss tracks wrist rotation, not gravity direction.
+- **Bench fidelity suspected:** replaying the engine's own recorded hold → carry motion in reverse also lost the part in the bench, although the engine kept the part through that motion. The bench grasp is set up kinematically, and the hand closure came from an unloaded run, so the bench contact state likely differs from the engine's.
+  - Next: a static-hold check, a forward replay of the recorded transition, and if needed a bench start from a recorded engine state with the part in hand at dock-ready (development initial condition only). Then the raise variants again, before any planner change.
