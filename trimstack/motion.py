@@ -16,6 +16,24 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 
+# DEVELOPMENT, diagnostic only (TRIM_CONTACT_DEPTH=1, default off): the rack or self collision message also lists every
+# contact found at the pose with its signed distance (m; negative = penetration). The first contact's names and the
+# exception type are the same with the flag off, so no decision changes.
+CONTACT_DEPTH = os.environ.get('TRIM_CONTACT_DEPTH', '0') == '1'
+
+
+def collision_message(hits, depth=None):
+    """Text of the Unreachable raised by _Arm.ff (hits must be non-empty). hits: [(geom or body names of the contact, signed dist m), ...] in
+    contact order. The leading text is the first contact's names (unchanged); depth=True appends all contacts' distances."""
+    if not hits:
+        raise ValueError('collision_message needs at least one contact')
+    depth = CONTACT_DEPTH if depth is None else depth
+    text = 'rack or self collision: ' + ', '.join(hits[0][0])
+    if depth:
+        text += ' | contacts: ' + '; '.join('%s dist %.4f m' % (' <-> '.join(names), dist) for names, dist in hits)
+    return text
+
+
 @lru_cache(maxsize=3)
 def _layout(root):
     reach = json.loads((root / 'reach.json').read_text())
@@ -461,10 +479,10 @@ class _Arm:
         d, m = self.d, self.m
         d.qpos[:] = pose
         mj.mj_forward(m, d)
-        for c in d.contact:
-            if self.floor not in c.geom and c.dist <= 0:
-                names = [m.geom(g).name or m.body(m.geom_bodyid[g]).name for g in c.geom]
-                raise Unreachable('rack or self collision: ' + ', '.join(names))
+        hits = [([m.geom(g).name or m.body(m.geom_bodyid[g]).name for g in c.geom], float(c.dist))
+                for c in d.contact if self.floor not in c.geom and c.dist <= 0]
+        if hits:
+            raise Unreachable(collision_message(hits))
         f = d.qfrc_bias.copy()
         mass = m.body_subtreemass[self.pelvis]
         com = d.subtree_com[self.pelvis].copy()
