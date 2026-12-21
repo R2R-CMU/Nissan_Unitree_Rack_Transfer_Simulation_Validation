@@ -1674,7 +1674,7 @@ Tool note: during the burst work a driver marker file was removed with rm -f in 
 
 ### Burst characterisation, refit with 1.2 s and 1.3 s points, and the final pulse rule (Dec 21; before any pulse dock seed)
 
-Coordinator decisions: cap at 2.5 s (the longest measured point, replacing the 1.0 s cap, which gives no motion). Add 1.2 s and 1.3 s points at the same protocol (seeds 9301 and 9319, loads 0 and 1.32 N, vy = +/-0.30 m/s, then zero for 1.5 s). Refit if the linear model misses by more than 0.02 m. Runs in store nissan-dev-v7z6KHiG, folders burst-s<seed>-<p|m>-d<dur>-l<load>.
+Coordinator decisions: cap at 2.5 s (the longest measured point, replacing the 1.0 s cap, which gives no motion). Add 1.2 s and 1.3 s points at the same protocol (seeds 9301 and 9319, loads 0 and 1.32 N, vy = +/-0.30 m/s, then zero for 1.5 s). Refit if the linear model misses by more than 0.02 m. Runs in the dock-lane dev store, folders burst-s<seed>-<p|m>-d<dur>-l<load>.
 
 Signed displacement along the command after settle (mean of 4 runs, both seeds and both loads; ranges within about 0.01 m):
 
@@ -1713,3 +1713,17 @@ Flag: TRIM_DEST_LAT_PULSE (default off). Code and tests follow in the next commi
    - Base truth yaw rate, deg/s, and speed, m/s (global time, same bins as gate-log-r1): hh-r1 59.6-60.5: 2.46, 0.074; 60.5-61.3: 0.08, 0.037; 61.3-63.0: 1.88, 0.018. gate-log-r1: 3.99, 0.074; 2.57, 0.033; 1.51, 0.014; 63.0-64.2: 1.35, 0.008; 64.2-65.4: 0.69, 0.007.
    - Truth yaw at 63.0 s: hh-r1 6.6 deg, gate-log-r1 10.8 deg. The hold reduced creep, but truth yaw still rose after dock. The policy heading (0.048 rad, 2.8 deg) differs from truth yaw (about 6.6 deg) by about 3.8 deg, so the hold keeps the facing at the policy heading and the truth offset is not corrected.
    - Not run: the offline faithful rack_front_gap replay (IMU attitude, encoder joints, dest.range seed). Parked; the gate is unchanged.
+
+### Pulse law implementation (TRIM_DEST_LAT_PULSE, default off), with corrections to the rule above
+
+Corrections to the rule written before the code (both are implementation details the review found, decided before any dock seed):
+- The +0.30 table drops the 1.3 s point (its mean 0.0035 is below the 1.2 s mean 0.005, so it cannot stay monotone). The 88 mm example for the plus sign is therefore 1.35 s (not 1.40 s). The minus-sign value stays 1.29 s.
+- Start delay: no burst within 1.0 s of the brake (LAT_PULSE_START_S). The table was measured from standing, so a burst during the brake deceleration is not on the measured curve.
+- Wait bound: LAT_PULSE_WAIT_S = 13 s after the brake. Each burst and its 1.5 s settle must end inside this bound (1 s start + 3 x (2.5 + 1.5) s = 13 s). The 6 s bound from the first draft allowed only one burst at typical residuals. The retry and transition decisions are deferred while the pulse law owns the settle, and the existing 2.5 s settle-timeout branch is deferred too. Flag-off behaviour is unchanged.
+- Budget reset: the burst count, burst end, settle end and block are reset at each brake (self.halt = self.t), so N = 3 is per brake hold (retries start a new hold).
+- Range abort: a burst aborts if |range + goal_x| leaves range_tol. The forward servo takes over on that tick, and new bursts wait one settle (1.5 s).
+- Pending: retry and transition wait only while a burst or its settle runs, while an abort block runs, or while a burst would start on this tick (the same gate as the start). With yaw outside the window, or a burst that cannot fit inside the wait, no deferral happens.
+- Yaw: the brake-hold wz term runs during a burst. A burst does not start with |yaw| outside the window yaw.
+- Stale visual ticks (over 0.1 s old) command zero and do not advance the burst state. A burst whose clock runs during stale ticks is shorter than planned (not logged separately). Noted, not fixed.
+
+Tests: trimstack/test_lat_pulse.py (duration table, flag-off equivalence, sign, burst then settle then re-measure, N bound, window and yaw gates, range abort and block, start delay and wait bound, pending). Suite: 279 existing tests pass, plus the new ones.
