@@ -203,6 +203,147 @@ def signed_min_gated(part, pts, check=None):
     return float(d.min())
 
 
+class InsideIndex:
+    """Amendment A3: PartSDF.inside (ray parity, three rays) for many points at once. The candidate triangles of each
+    ray come from a 2-D grid on the ray's own projection.
+
+    A hit of the ray from a point p along d (the Moller-Trumbore test in PartSDF.inside) needs p to project, along d,
+    into the triangle's projection. The grid therefore holds each triangle in the cells covered by its projected box
+    on a basis (b1, b2) orthogonal to d, padded by PAD_M; a point is looked up with its own projection (p.b1, p.b2).
+    Every triangle that can hit is a candidate. The original predicate `sel` (the tol band) is then applied to the
+    candidates exactly as in PartSDF.inside: it is not removed, so the set of counted hits is the original one. The
+    Moller-Trumbore expressions and the 2-of-3 parity vote are those of PartSDF.inside, evaluated per (point,
+    candidate) pair. A pair within BOUNDARY_EPS of a decision boundary (u, v, 1-u-v, t), or with |a| within 1e-14 of the
+    near-parallel threshold 1e-12, sends its point to PartSDF.inside itself.
+    The cell index floor((x - origin) / CELL_M) is monotone in x, so a candidate's cell always contains the point."""
+    BOUNDARY_EPS = 1e-9
+    PAD_M = 1e-9
+    CELL_M = .005
+
+    def __init__(self, part):
+        self.part = part
+        self.basis, self.grids = [], []
+        for axis, d in enumerate(part.RAYS):
+            dn = np.asarray(d, float) / np.linalg.norm(d)
+            ek = np.eye(3)[int(np.argmin(np.abs(dn)))]
+            b1 = np.cross(dn, ek)
+            b1 /= np.linalg.norm(b1)
+            b2 = np.cross(dn, b1)
+            self.basis.append((b1, b2))
+            corners = [part.v0, part.v0 + part.e1, part.v0 + part.e2]
+            qs = np.stack([np.stack([c @ b1, c @ b2], axis=1) for c in corners], axis=0)   # (3, T, 2)
+            mn = qs.min(0) - self.PAD_M
+            mx = qs.max(0) + self.PAD_M
+            origin = mn.min(0)
+            c0 = np.floor((mn - origin) / self.CELL_M).astype(np.int64)
+            c1 = np.floor((mx - origin) / self.CELL_M).astype(np.int64)
+            ny = int(c1[:, 1].max()) + 1
+            nx = int(c1[:, 0].max()) + 1
+            keys, tris = [], []
+            for i in range(int((c1[:, 0] - c0[:, 0]).max()) + 1):
+                for j in range(int((c1[:, 1] - c0[:, 1]).max()) + 1):
+                    tri = np.nonzero((c0[:, 0] + i <= c1[:, 0]) & (c0[:, 1] + j <= c1[:, 1]))[0]
+                    keys.append((c0[tri, 0] + i) * ny + (c0[tri, 1] + j))
+                    tris.append(tri)
+            keys, tris = np.concatenate(keys), np.concatenate(tris)
+            order = np.argsort(keys, kind='stable')
+            self.grids.append((origin, nx, ny, keys[order], tris[order]))
+
+    def candidates(self, axis, pt):
+        """Sorted triangle ids whose projection along the ray may contain the projection of pt (a superset)."""
+        origin, nx, ny, keys, tris = self.grids[axis]
+        b1, b2 = self.basis[axis]
+        cx = int(np.floor((pt @ b1 - origin[0]) / self.CELL_M))
+        cy = int(np.floor((pt @ b2 - origin[1]) / self.CELL_M))
+        if cx < 0 or cy < 0 or cx >= nx or cy >= ny:
+            return tris[:0]
+        key = cx * ny + cy
+        lo, hi = np.searchsorted(keys, key, 'left'), np.searchsorted(keys, key, 'right')
+        return np.sort(tris[lo:hi])
+
+    def inside_many(self, pts):
+        """Boolean array: PartSDF.inside of each row of pts (same decisions as the original test)."""
+        part = self.part
+        pts = np.asarray(pts, float).reshape(-1, 3)
+        n = len(pts)
+        votes = np.zeros(n, int)
+        fallback = np.zeros(n, bool)
+        e = self.BOUNDARY_EPS
+        for axis, d in enumerate(part.RAYS):
+            o = [i for i in range(3) if i != axis]
+            cands = [self.candidates(axis, p) for p in pts]
+            lens = np.array([len(c) for c in cands], dtype=np.int64)
+            if lens.sum() == 0:
+                continue
+            pidx = np.repeat(np.arange(n), lens)
+            tid = np.concatenate(cands)
+            P = pts[pidx]
+            sel = np.all((part.tmin[tid][:, o] <= P[:, o] + part.tol) & (part.tmax[tid][:, o] >= P[:, o] - part.tol),
+                         axis=1)
+            pidx, tid, P = pidx[sel], tid[sel], P[sel]
+            if len(tid) == 0:
+                continue
+            e1, e2, v0 = part.e1[tid], part.e2[tid], part.v0[tid]
+            h = np.cross(d, e2)
+            a = np.einsum('ij,ij->i', e1, h)
+            ok_a = np.abs(a) > 1e-12                           # the original's near-parallel filter
+            fallback[pidx[np.abs(np.abs(a) - 1e-12) < 1e-14]] = True
+            bad_a = ~ok_a
+            f = 1. / np.where(bad_a, 1., a)
+            s = P - v0
+            u = f * np.einsum('ij,ij->i', s, h)
+            qv = np.cross(s, e1)
+            v = f * (qv @ d)                                   # the original's expression, row by row
+            t = f * np.einsum('ij,ij->i', e2, qv)
+            # v carries a rounding error of about eps * |qv| * |d| / |a| (the division by a magnifies it), so the band
+            # for v widens with that bound; only pairs with small |a| and v near 0 go to the fallback.
+            v_band = e + 8 * np.finfo(float).eps * np.linalg.norm(qv, axis=1) * np.linalg.norm(d) \
+                / np.abs(np.where(bad_a, 1., a))
+            amb = (np.abs(u) < e) | (np.abs(v) < v_band) | (np.abs(u + v - 1) < e) | (np.abs(t - 1e-9) < e)
+            fallback[pidx[amb]] = True
+            hits = (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-9) & ~bad_a
+            votes += np.bincount(pidx, weights=hits, minlength=n).astype(np.int64) % 2
+        out = votes >= 2
+        for k in np.nonzero(fallback)[0]:
+            out[k] = part.inside(pts[k])
+        return out
+
+    def inside(self, pt):
+        return bool(self.inside_many(np.asarray(pt, float)[None])[0])
+
+
+def inside_index(part):
+    """The InsideIndex of a PartSDF, built once per part object."""
+    idx = getattr(part, '_a3_index', None)
+    if idx is None:
+        idx = InsideIndex(part)
+        part._a3_index = idx
+    return idx
+
+
+def signed_min_fast(part, pts, check=None):
+    """signed_min_gated (A2) with the inside tests of the near points answered together by InsideIndex.inside_many
+    (A3). Same result: the sequential loop returns -d of the first point, in nearest-first order, that lies inside
+    among the points with d < SIGN_M (and inside the triangle box); otherwise the unsigned minimum. The batch
+    evaluates the same points, so it returns the same first point."""
+    keep = np.all((pts >= part.lo) & (pts <= part.hi), axis=1)
+    if not keep.any():
+        return np.inf
+    near = pts[keep]
+    d, _ = part.tree.query(near)
+    lo_v, hi_v = part.tmin.min(0), part.tmax.max(0)     # the triangle box: every mesh triangle lies in it
+    inbox = np.all((near >= lo_v) & (near <= hi_v), axis=1)
+    order = np.argsort(d)
+    ks = order if check is None else order[:check]
+    ks = ks[(d[ks] < part.SIGN_M) & inbox[ks]]
+    if len(ks) == 0:
+        return float(d.min())
+    ins = inside_index(part).inside_many(near[ks])
+    if ins.any():
+        return -float(d[ks[int(np.argmax(ins))]])
+    return float(d.min())
+
+
 def rvec(R):
     return Rot.from_matrix(R).as_rotvec()
 
@@ -532,7 +673,7 @@ class Checker:
             return r
         # clearances
         Ti = np.linalg.inv(T_part)
-        hp = min(signed_min_gated(self.clear.part, self.arm.finger_world(a, self.hand_bodies) @ Ti[:3, :3].T + Ti[:3, 3])
+        hp = min(signed_min_fast(self.clear.part, self.arm.finger_world(a, self.hand_bodies) @ Ti[:3, :3].T + Ti[:3, 3])
                  for a in appr)
         rp = min([self.robot_part(a, T_part) for a in appr] + [self.robot_part(a, self.fk(a) @ H_ph) for a in wd[1:]])
         hr = min(self.hand_rack(a) for a in appr + wd)
