@@ -334,3 +334,41 @@ The store-level check is repeated at launch and its output is recorded before th
 **Outcome of the rule.** Any difference in ok, failure, variant, sol, tails or a logged margin is reported as a difference with the value pair, and it means the unpinned trimstack differs from the pinned tree in a way that affects the planner. No re-pinning and no re-tuning is done to make it pass.
 
 **Status at this entry.** Step 2 unit tests on this branch: 22 tests, all OK (no skips). No A6 run started yet.
+
+### Amendment A6 result (written 2026-12-21 15:04 EST; planner only; development; gate pending)
+
+Run as pre-registered: 8 stances (the A3 ok rows), candidate part3-wc37-2415 at d1 0.25 m, S25, z 0.6217, cone family, 2 shards on the unpinned trimstack of this branch. Rows are in scratch (not committed); the 8 rows were compared with the A3 summary.
+
+- **ok: 8 of 8 identical** (all 8 pass on this tree).
+- failure: none in either set. tails (per stance): identical to the A3 stance_rows.
+- variant and sol: identical to the A3 ok rows for all 8 (straight 2 cm, first grasp solution).
+- Logged margins (hand_part_open_mm, robot_part_mm, hand_rack_mm, part_rack_resting_mm, part_rack_other_mm, com_foreaft_mm, margin_min_rad): identical on all 8 rows at the logged resolution (0.01 mm). Difference count: **0**.
+- Resolution limit: the planner logs the mm values rounded to 0.01 mm, so the 1e-6 m tolerance is met only in the sense that the logged values are equal. A finer comparison needs the raw A3 rows, which were not found in any store.
+- Per-stance times on this run: 9.9 to 11.8 s.
+
+**Verdict:** no difference on the 8 ok rows. The unpinned trimstack does not change these planner outcomes at logged resolution. The pinned tree differs from this branch's trimstack (12 files), so this is evidence for the rows checked, not proof of identity for the other 171 stances.
+
+### Planner export for the three A4 rows, and scope note for an A4 run on this branch (written 2026-12-21 15:06 EST; planner only; no engine run; development; gate pending)
+
+**Export (new, opt-in).** `p3_stance_search.py --export PATH` (default off; `Checker.keep_paths = False`). When on, each passing tail keeps its joint knots and main() writes a JSON. Command used: the A3 cone family, candidate part3-wc37-2415 at d1 0.25 m, S25, z 0.6217, stances (0.05,0.05,15), (0,0,-30), (0,0,30) (the A4 rows), one process. Output: `p3_export_2415_a4.json` (3 entries). Each entry holds: the stance (dx, dy, yaw, z, extrapolated); the base pose in the world and relative to the source rack origin (translation only, from scene.json); the cone variant (index 0 = straight 2 cm; the A3 ok rows all use it) and grasp solution 0; the approach knots (9, pre-grasp to grasp), the close knot, and the withdraw knots after close (30 for each: 2 lift knots, then the -x run); the joint vectors as named qpos blocks (legs 7:19, waist 19:22, right arm 36:43, right hand 43:50); lift; and the margins. The margins reproduce the A3 values (4.93/18.7, 4.93/15.83, 4.95/39.86 mm).
+
+**What is and is not truth-derived in the export.** The joint knots and the variant come from IK and checks on nominal CAD (`T_part_hand`, `T_part_pregrasp`, the hand open/close vectors) and the rack geometry. The planner also takes a **part pose from the floating-hand bench settle** (the `settled.json` input). That is simulated physics, not CAD and not perception. It is written only under the key `planner_input_not_for_runtime` in each entry, labelled as a planner input. The runtime blocks contain no part pose, no sim state and no truth. A unit test enforces the key set and rejects truth-like key names.
+
+**Tests.** 28 tests pass on this branch (22 from A3 plus 6 export tests: joint blocks, entry shapes and values, no-truth schema with finish_export, default off, strict JSON, None margin).
+
+**Scope note: what an A4 run on this branch needs (no code written here).**
+1. *Navigation goal offset.* Needed: a (dx, dy, yaw) goal into the approach. Present: `navigation.DestApproach` sets `self.goal = observe_qpos(root, slot)` (navigation.py:209) and has no offset input. Gap: a goal override in navigation, tested in sim. Effort: about 2 to 3 days including a sim check.
+2. *Crouch to z 0.6217.* Present: `crouch.crouch_legs`, `crouch.crouch_path` (opt-in, dest-dock). Gap: wiring the stance height at the chosen offset with the part resting on the shelf. Effort: about 1 to 2 days.
+3. *Cone sequence.* Planner only (`p3_stance_search` family variants and knots). The engine has no cone playback: `approach_align._plan` is a straight-line planner. Gap: a joint-space playback of the 9 approach knots, the close, and the withdraw knots through the arm controller, with the waist and legs held as the export gives them. Effort: about 3 to 5 days, and it depends on the balance of SONIC at these waist postures (not checked anywhere).
+4. *Part start pose and vision_pulled.* Present: `vision_pulled.estimate_pulled` (perception, with a prior) and `fit_front_end`, `end_in_view`. Gap: its prior is the release wrist pose, which the A4 stances do not produce, because the strokes that bring the part to d1 0.25 m are skipped. Effort: large and unsolved.
+5. *Strokes to d1 0.25 m at S25: unsolved.* The engine's shelf-regrasp constants (`shelf_regrasp.STROKES = (0.20, 0.30)`, from the S07 search) were not verified for S25, and the A4 path check records the first stroke as delivering 0.085 m at the dock (quoted from the extract_p23 notes; not re-verified in this session). Nothing on this branch delivers the part to d1 0.25 m at S25.
+
+**Conclusion.** A4 is not an extraction. It is a development trial of the planned pose on the floating bench or in the engine, with the strokes skipped, the crouch and cone not wired, and the part pose taken from the bench settle. Estimated effort (my estimate, not measured) to run A4 in the engine on this branch: about 1.5 to 2.5 weeks, with the stroke problem as the unknown that can block the whole plan.
+
+### Export review and fixes (written 2026-12-21 15:12 EST; planner only; development; gate pending)
+
+Two reviewer passes on the export (opus reviewer, read-only). Fixed: `--export` on the straight family crashed (now refused unless `--approach-family cone`); `--export` refused with `--nshards` other than 1 and with a non-empty `--out` (guards run right after parse_args); the rack lookup runs only with `--export`; the candidate and `planner_input_not_for_runtime` keys are added by `finish_export` and tested; the status text now states the limit below; a test was renamed to what it checks.
+
+**Limit found in review, not fixed in code.** The knots, lift, withdraw length and margins are solved against the bench-settle part pose (`planner_input_not_for_runtime`), so the export is a planned reference, not a runtime command. A runtime use must re-solve from a perceived part pose, using the exported part-relative targets as the basis for that re-solve. Exporting those targets (T_part_hand, T_part_pregrasp, the variant and lift recipe) is the next step and is not done here. The earlier sentence that the knots come from nominal CAD alone was incomplete and is corrected by the status text in the JSON.
+
+**Verdict.** 28 tests pass after the fixes. The A6 result above stands. The export file is regenerated under the final code.

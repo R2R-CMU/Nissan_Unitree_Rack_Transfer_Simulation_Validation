@@ -320,5 +320,90 @@ class InsideIndexTests(unittest.TestCase):
         self.assertGreater(np.sum(ref < 0), 0)
 
 
+class ExportTests(unittest.TestCase):
+    """--export (off by default): the joint knots of a passing tail, named by qpos block, and a schema check that the
+    export carries no runtime truth. The only part-pose field is the labelled planner input."""
+
+    @staticmethod
+    def _knot(seed):
+        return np.random.default_rng(seed).uniform(-1, 1, 50)
+
+    def _entry(self):
+        row = dict(dx=0.05, dy=0.05, yaw=15.0, z=0.6217, extrapolated=False, sol=0,
+                   variant=P.family_variants()[0], hand_part_open_mm=4.95, robot_part_mm=39.86, hand_rack_mm=4.63,
+                   part_rack_resting_mm=-2.98, part_rack_other_mm=2.0, com_foreaft_mm=75.7, margin_min_rad=0.012,
+                   waist_path_min=[0, 0, 0], waist_path_max=[1, 1, 1])
+        path = dict(approach=[self._knot(i) for i in range(9)], close=self._knot(90),
+                    withdraw=[self._knot(100 + i) for i in range(8)], lift_m=0.0)
+        q_st = self._knot(7)
+        q_st[3:7] = [1, 0, 0, 0]
+        rack = [0.415, 0.6, 0.9]
+        return P.export_entry(row, path, q_st, rack), path, q_st, row
+
+    def test_joint_blocks_are_named_qpos_slices(self):
+        q = np.arange(50, dtype=float)
+        k = P.joint_knot(q)
+        self.assertEqual(k['legs'], list(range(7, 19)))
+        self.assertEqual(k['waist'], [19., 20., 21.])
+        self.assertEqual(k['right_arm'], list(range(36, 43)))
+        self.assertEqual(k['right_hand'], list(range(43, 50)))
+
+    def test_entry_shapes_and_values(self):
+        e, path, q_st, row = self._entry()
+        self.assertEqual(len(e['approach_pre_to_grasp']), 9)
+        self.assertEqual(len(e['withdraw_after_close']), 8)
+        self.assertEqual(e['cone_variant']['index'], 0)
+        self.assertEqual(e['cone_variant']['L'], 0.02)
+        self.assertEqual(e['approach_pre_to_grasp'][3]['right_arm'], list(map(float, path['approach'][3][36:43])))
+        self.assertEqual(e['close']['right_hand'], list(map(float, path['close'][43:50])))
+        self.assertAlmostEqual(e['base_xyz_rack'][0], float(q_st[0]) - 0.415)
+        self.assertEqual(e['base_pose_world']['quat_wxyz'], [1.0, 0.0, 0.0, 0.0])
+
+    def test_export_has_no_truth_fields(self):
+        """Every key is an allowed planner output. The only part pose is under planner_input_not_for_runtime."""
+        e, _, _, _ = self._entry()
+        T = np.eye(4)
+        T[:3, 3] = [0.1, 0.2, 0.3]
+        e = P.finish_export(e, dict(id='part3-wc37-2415', d1_m=0.25), 'S25', 0.6217, T)
+        allowed_top = {'stance', 'base_pose_world', 'base_xyz_rack', 'cone_variant', 'grasp_solution',
+                       'approach_pre_to_grasp', 'close', 'withdraw_after_close', 'lift_m', 'margins',
+                       'candidate', 'planner_input_not_for_runtime'}
+        self.assertEqual(set(e), allowed_top)
+        self.assertEqual(set(e['planner_input_not_for_runtime']), {'part_pose_bench_settle_T'})
+        self.assertEqual(len(e['planner_input_not_for_runtime']['part_pose_bench_settle_T']), 4)
+        bad = ('truth', 'sim', 'true', 'oracle', 'part_qpos', 'obj')
+
+        def walk(node, path=''):
+            if isinstance(node, dict):
+                for key, val in node.items():
+                    self.assertFalse(any(b in key.lower() for b in bad), path + '/' + key)
+                    walk(val, path + '/' + key)
+            elif isinstance(node, list):
+                for i, val in enumerate(node):
+                    walk(val, '%s[%d]' % (path, i))
+        walk(e)
+
+    def test_none_margin_is_strict_json(self):
+        e, path, q_st, row = self._entry()
+        row['hand_part_open_mm'] = None
+        e = P.export_entry(row, path, q_st, [0.415, 0.6, 0.9])
+        import json
+        json.dumps(e, allow_nan=False)
+        self.assertIsNone(e['margins']['hand_part_open_mm'])
+
+    def test_default_is_off(self):
+        self.assertIs(P.Checker.keep_paths, False)
+
+    def test_export_writes_strict_json_from_entry(self):
+        import json
+        import tempfile
+        e, _, _, _ = self._entry()
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'x.json'
+            p.write_text(json.dumps(dict(entries=[e]), allow_nan=False))
+            back = json.loads(p.read_text())
+        self.assertEqual(len(back['entries'][0]['withdraw_after_close']), 8)
+
+
 if __name__ == '__main__':
     unittest.main()

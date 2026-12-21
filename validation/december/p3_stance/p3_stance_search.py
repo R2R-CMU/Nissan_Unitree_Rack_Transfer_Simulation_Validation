@@ -413,6 +413,8 @@ def reach_radius(arm, q, n=3000, seed=0):
 
 
 class Checker:
+    keep_paths = False              # --export: keep the joint knots of passing tails (off by default)
+
     def __init__(self, root, slot, visual, mass, com):
         self.root, self.slot = Path(root), slot
         self.arm = M._Arm(self.root)
@@ -705,7 +707,47 @@ class Checker:
             fails.append('COM fore-aft %.1f mm' % (1e3 * com))
         r['ok'] = not fails
         r['failure'] = '; '.join(fails) or None
+        if r['ok'] and self.keep_paths:
+            r['path'] = dict(approach=[a.copy() for a in appr], close=shut.copy(),
+                             withdraw=[a.copy() for a in wd[1:]], lift_m=r['lift_m'])
         return r
+
+
+JOINT_BLOCKS = dict(legs=slice(7, 19), waist=slice(19, 22), right_arm=slice(36, 43), right_hand=slice(43, 50))
+EXPORT_TITLE = 'Part3 wc37-2415 planner export (planner only; development; gate pending; not an extraction claim)'
+
+
+def joint_knot(q):
+    """One qpos vector as named blocks (qpos indices: legs 7:19, waist 19:22, right arm 36:43, right hand 43:50)."""
+    q = np.asarray(q, float)
+    return {k: [float(x) for x in q[s]] for k, s in JOINT_BLOCKS.items()}
+
+
+def export_entry(row, path, q_stance, rack_pos):
+    """One export entry from a passing row and its kept path. Uses planner outputs only: the stance, the cone variant
+    (index in family_variants), the joint knots, and margins. The base is given in the world and relative to the source
+    rack origin (translation only, as scene.json)."""
+    xyz = [float(x) for x in np.asarray(q_stance, float)[0:3]]
+    return dict(
+        stance=dict(dx=row['dx'], dy=row['dy'], yaw_deg=row['yaw'], z_m=row['z'], extrapolated=row['extrapolated']),
+        base_pose_world=dict(xyz=xyz, quat_wxyz=[float(x) for x in np.asarray(q_stance, float)[3:7]]),
+        base_xyz_rack=[xyz[i] - float(rack_pos[i]) for i in range(3)],
+        cone_variant=dict(index=family_variants().index(row['variant']), **row['variant']),
+        grasp_solution=row['sol'],
+        approach_pre_to_grasp=[joint_knot(q) for q in path['approach']],
+        close=joint_knot(path['close']),
+        withdraw_after_close=[joint_knot(q) for q in path['withdraw']],
+        lift_m=path['lift_m'],
+        margins={k: row[k] for k in ('hand_part_open_mm', 'robot_part_mm', 'hand_rack_mm', 'part_rack_resting_mm',
+                                     'part_rack_other_mm', 'com_foreaft_mm', 'margin_min_rad', 'waist_path_min',
+                                     'waist_path_max')})
+
+
+def finish_export(entry, cand, slot, z, T_settle):
+    """Add the candidate block and the labelled planner input (bench-settle part pose, not a runtime quantity)."""
+    entry['candidate'] = dict(id=cand['id'], d1_m=cand['d1_m'], slot=slot, z_m=z)
+    entry['planner_input_not_for_runtime'] = dict(part_pose_bench_settle_T=np.asarray(T_settle, float).tolist())
+    return entry
 
 
 def main():
@@ -725,7 +767,14 @@ def main():
     ap.add_argument('--approach-family', choices=['straight', 'cone'], default='straight')
     ap.add_argument('--stances', default=None, help='JSON list of [dx, dy, yaw]: restrict the grid to these stances')
     ap.add_argument('--family-log', default=None, help='cone: one line per tail tried')
+    ap.add_argument('--export', default=None, help='write a JSON of the passing rows (joint knots, base, variant); off by default')
     a = ap.parse_args()
+    if a.export and a.approach_family != 'cone':
+        ap.error('--export needs --approach-family cone (the export records the cone variant)')
+    if a.export and a.nshards != 1:
+        ap.error('--export needs --nshards 1 (each shard would overwrite the export file)')
+    if a.export and Path(a.out).exists() and Path(a.out).stat().st_size > 0:
+        ap.error('--export needs a new --out file: remove or rename --out to re-run with --export')
     only_stances = None
     if a.stances:
         only_stances = {(round(float(x), 4), round(float(y), 4), round(float(w), 2))
@@ -738,6 +787,9 @@ def main():
     scene = json.loads((Path(ROOT) / 'scene.json').read_text())
     part = next(p for p in scene['parts'] if p['id'] == 'part3')
     ck = Checker(ROOT, a.slot, Path(ROOT) / part['visual'], part['mass_kg'], part['com_m'])
+    ck.keep_paths = bool(a.export)
+    rack_pos = next(r['pos'] for r in scene['racks'] if r['id'] == 'source') if a.export else None
+    exports = []
     lw, hw = limits(ck.arm.m, WAIST_Q, WAIST_MARGIN_RAD)
     grid = [np.array([y, r, p]) for y in np.linspace(lw[0], hw[0], 21) for r in np.linspace(lw[1], hw[1], 9)
             for p in np.linspace(lw[2], hw[2], 9)]
@@ -791,8 +843,24 @@ def main():
                                 row.update(ck.check(q_st, np.asarray(s['T'], float), c, rmax, grid))
                             row['s'] = round(time.time() - t0, 2)
                             row['family'] = a.approach_family
+                            path = row.pop('path', None)
                             fh.write(json.dumps(row) + '\n')
+                            if path is not None:
+                                exports.append(finish_export(export_entry(row, path, q_st, rack_pos), c, a.slot, z,
+                                                             s['T']))
                             fh.flush()
+    if a.export:
+        doc = dict(title=EXPORT_TITLE,
+                   status='planner only; development; gate pending; no engine run; not an extraction claim. '
+                          'Knots, lift, withdraw length and margins are solved against the bench-settle part pose '
+                          '(planner_input_not_for_runtime), so they are a planned reference, not a runtime command',
+                   planner_source='validation/december/p3_stance/p3_stance_search.py (nominal CAD and rack geometry, '
+                                  'and the bench-settle part pose named below)',
+                   joint_blocks={k: [v.start, v.stop] for k, v in JOINT_BLOCKS.items()},
+                   units='m, rad, deg; wrist and base poses as listed. Left arm and left hand (qpos 22:36) are not '
+                          'exported: they are held at the stance values of the planner',
+                   entries=exports)
+        Path(a.export).write_text(json.dumps(doc, indent=1, allow_nan=False) + '\n')
 
 
 if __name__ == '__main__':
