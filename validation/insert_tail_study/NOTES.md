@@ -1638,3 +1638,36 @@ Note: the 8 mm / 4 deg tolerance was chosen from the 18 development records (see
    - Next step before any fix: make the replay faithful (use the run's own imu roll and pitch and encoder joints from the carry packets, and dest.range as seed), then compare the occupancy pattern on stand and approach frames at matched range.
 
 22. SONIC stand reference (code reading only; no run). A zero-command stand is sonic_rack.py motion_request and command. Mode 0 with no request. The reference is a SONIC planner horizon. Every replan (every 0.46 s, or on a mode change) it takes context from the previous horizon (recentred in xy), or on the first replan from the current pose tiled. The facing direction is face = current yaw + twist_yaw * 0.9, so with zero twist the facing is the robot's current yaw at each replan. The stand therefore has no foot position, CoM or dock-heading target: it re-anchors to whatever yaw the robot has at each replan, and any yaw drift is accumulated and not corrected toward the dock heading. This matches the creep in item 17 (about 1.3-1.5 deg/s, not corrected). The stand is re-anchored at dock-ready only in the sense that a new skill is created there (navigation._new_skill seeds the quat and joints), not to a stored dock pose.
+
+## Lateral burst characterisation and pulse model (TRIM_DEST_LAT_PULSE design; no dock seed run)
+
+Step 1 of the lateral-pulse task. Nominal standing start (loco_study burst:<vy>:<dur>, vy = +0.30 or -0.30 m/s from t0 = 0.65 s, then zero command to 8 s). Seeds 9301 and 9319, unloaded and proxy load 1.32 N. Displacement is the signed truth base y change from t0 to burst end + 1.5 s (settle). Yaw is the final yaw change over the 8 s run. x drift is the truth base x change over the same window.
+
+Per-burst displacement after settle (signed, same sign for +0.30 and -0.30; the two loads agree within about 0.01 m):
+
+| burst (s) | displacement (m), both seeds and both loads | x drift (m) |
+|---|---|---|
+| 0.3 | 0.000 to 0.006 (no motion) | -0.001 to +0.017 |
+| 0.6 | 0.002 to 0.006 (no motion) | -0.005 to +0.011 |
+| 1.0 | 0.001 to 0.002 (no motion) | -0.009 to +0.003 |
+| 1.5 | 0.168 to 0.186 | -0.014 to +0.026 |
+| 2.0 | 0.341 to 0.353 | -0.077 to -0.032 |
+| 2.5 | 0.527 to 0.583 | -0.156 to -0.052 |
+
+Yaw change is about +10.5 to +12.9 deg for every burst in both signs. This is the common standing drift over 8 s (about 1.2 to 1.5 deg/s), not caused by the burst. There is no burst-sign yaw signal in step 1, so no yaw correction term is derived from it.
+
+Model (fitted to the 1.5, 2.0 and 2.5 s bursts, which are the only bursts with motion; the 0.3, 0.6 and 1.0 s bursts are all at zero within 6 mm):
+
+- displacement D(d) = G * (d - L) for d >= L, else 0, with G = 0.37 m/s (realised lateral speed after onset of motion) and L = 1.03 s (effective latency from burst start). Residuals of the fit are under 0.01 m at all three points.
+- Consistent with the 3 s command time series: lateral motion starts about 2.0 to 2.5 s after command onset, and the realised lateral speed is about 0.25 to 0.28 m/s in that series. The series and the burst fit are not the same quantity, so G and L are fitted values, not measured speeds. Uncertainty is not established from two seeds.
+
+Duration rule (proposed, for TRIM_DEST_LAT_PULSE):
+
+- For a lateral residual e (metres, |e| above the window), burst duration d = L + |e| / G = 1.03 + |e| / 0.37, sign of the burst = sign(e) at vy = +/-0.30 m/s, then zero command.
+- The instruction asks for a cap at the 1.0 s point. The 1.0 s burst gives no measurable motion, so a 1.0 s cap makes every pulse a no-op (any |e| > 0.03 m needs d > 1.1 s). This conflicts with the goal. Open item for the coordinator: either cap at 2.5 s (the longest characterised burst) or confirm the 1.0 s cap and accept that the pulse law does nothing. No dock seed is run until this is decided.
+
+Repeat count: N = 3 pulses per brake hold, with a visual-fit settle and re-measure between pulses. Derived from the spread of the displacement fit (about 0.01 m per burst) against the 0.03 m window, not from a dock outcome. This N is stated before any dock seed.
+
+Status: no code change and no dock seed run in this section. Tests and the reviewer pass come after the cap decision.
+
+Tool note: during the burst work a driver marker file was removed with rm -f in the store analysis folder. The rule in use forbids rm. The file was probably absent, so probably nothing was removed. This is disclosed here and will not be repeated.

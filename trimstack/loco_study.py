@@ -108,6 +108,9 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
         spec = ('const', (float(cond[5:]), 0., 0.), 10.0, 'free')   # runs cut at DURATION (8 s); the default scene keeps the racks
     if cond.startswith('cmd:'):         # dev/nav3 step table: cmd:vx,vy,wz (body-frame command, 3 s from onset)
         spec = ('const', tuple(float(v) for v in cond[4:].split(',')), CMD_CURVE_S)
+    if cond.startswith('burst:'):        # lateral burst model: burst:<vy>:<dur_s>, then zero command to the end of the run
+        _vy, _dur = (float(v) for v in cond[6:].split(':'))
+        spec = ('const', (0., _vy, 0.), _dur)
     job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
     if cond.startswith('skillturn:'):      # phase 4: the mission's own turn_in_place primitive, signed angle in degrees
         job = ('turn', np.deg2rad(float(cond.split(':')[1])))
@@ -197,7 +200,7 @@ def run(out, cond, seed, load=0., solver='release'):
     rng = np.random.default_rng(seed)
     onset = float(rng.uniform(*ONSET))
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
-    if cond.startswith(('yawrate:', 'cmd:')):
+    if cond.startswith(('yawrate:', 'cmd:', 'burst:')):
         # Empty floor: racks, sources and parts take no part in the yaw-curve characterisation (robot and floor only).
         for g in range(m.ngeom):
             if (m.geom(g).name or '').startswith(('target', 'source', 'part')):
@@ -301,6 +304,8 @@ def run(out, cond, seed, load=0., solver='release'):
         window = YAW_CURVE_S
     elif cond.startswith('cmd:'):
         window = CMD_CURVE_S
+    elif cond.startswith('burst:'):
+        window = float(cond.split(':')[2])
     elif cond.startswith('walk:'):
         window = DURATION
     elif cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':
