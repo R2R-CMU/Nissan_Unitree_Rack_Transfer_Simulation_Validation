@@ -66,6 +66,13 @@ ACQUIRE_RANGES = np.arange(.5, 1.65, .1)  # candidate rack-front distances for t
 ACQUIRE_LATERAL_M = .5                       # looser lateral gate for the first fit only (m)
 REACQ_RANGE_M = .20                         # dev/nav3: lost re-sweep accepts ranges within this of the last accepted range
 SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off): sequenced dock law (dock_seq.py)
+# TRIM_DEST_WINDOW_BAND (default off): the dock range acceptance is the planner reach band of NOTES 39o instead of
+# |ex| <= range_tol. Derivation: the rack front is at x = 0 and DOCK_BASE x = -0.51, so the range is 0.51 - dx and
+# ex = range + goal[0] = -dx. The 39o band (base dx -6..+7 cm, the planner plans there at dy 0 and yaw 0) therefore maps to
+# ex in [-0.07, +0.06]; the 1 cm margin on each side is already applied. The band contains the old +-0.05 window.
+# Retry and done bounds (retry_ex_m) are unchanged: a pose inside the band is accepted at the brake end and does not retry.
+DEST_WINDOW_BAND = os.environ.get('TRIM_DEST_WINDOW_BAND', '0') == '1'
+WINDOW_BAND_EX = (-0.07, 0.06)
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
@@ -552,6 +559,9 @@ class DestApproach(Approach):
         lat, yaw_tol = self.window
         fresh = self.t - self.last_seen <= .3
         ex = float(self.range + self.goal[0])
+        if DEST_WINDOW_BAND:
+            # TRIM_DEST_WINDOW_BAND: range acceptance is the planner reach band (see WINDOW_BAND_EX); lateral and yaw unchanged
+            return fresh and abs(self.goal[1] - self.y) <= lat and abs(yaw) <= yaw_tol and WINDOW_BAND_EX[0] <= ex <= WINDOW_BAND_EX[1]
         if ABOVE_ON:
             # TRIM_DOCK_ABOVE_THRESHOLD: conservative subset of the planner reach region (fit-based, no truth)
             ey = float(self.goal[1] - self.y)
