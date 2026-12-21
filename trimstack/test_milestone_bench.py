@@ -270,7 +270,7 @@ class StaticHolds(unittest.TestCase):
 
     def test_flag_needs_milestone_and_gate(self):
         with self.assertRaises(SystemExit):
-            ib.main(['--out', '/tmp/x', '--static-holds'])
+            ib.main(['--out', 'scratch_out', '--static-holds'])
 
 
 if __name__ == '__main__':

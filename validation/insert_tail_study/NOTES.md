@@ -2984,7 +2984,7 @@ Labels: development; probes; gate pending; not held-out. No pass claimed.
 - Primary: dock-ready (phase_truth dock_ready label), exact McNemar on discordant pairs, with an exact binomial CI for the discordant split.
 - Secondary: time to dock (first dock-ready tick, from the run's phase truth), truth lateral during the ramp and at brake (evaluation only), count of place-begin records written, count of place-begin window refusals, and the place outcome (report, including refusals by the planner at the nominal hold).
 - Gate: none of this claims a pass. A null result is reported as a null result.
-- Lanes: at most 2, launched after two consecutive free -g readings with >= 20 GB available. Fresh store via mktemp -d /home/r2r/nissan-dev-XXXXXXXX. No pre-created run folders.
+- Lanes: at most 2, launched after two consecutive free -g readings with >= 20 GB available. Fresh store via mktemp -d (fresh store). No pre-created run folders.
 - Calibration provenance caveat: the --inhand-calibration file is the one the batch of record used (under the heldout_v2 calibration store, draw85840). It is reused unchanged so the pairs match the batch; its provenance is to be confirmed by the coordinator before any claim.
 
 **Reviewer (Opus) result.** First pass: no correctness bugs; findings addressed: timeout extension only with a hook; latch forced False under TRIM_DEST_RAMP_EARLY; the early ramp sets ramp_end_logged so no false brake-time ramp end; place-begin recheck event labelled as dock-ready estimates (not a fresh pose re-measurement); hand-off tests added; overrun now ends the approach (was walk-on). Re-review of the fixes: no findings; flag-off logic equals HEAD. Tests: 33 OK, 1 skipped. Pre-existing, not changed: duplicated TRIM_PLACE_BEGIN_LOG block in carry.py (second write overwrites the first; a _ramp_latched exception is not caught there).
@@ -3164,7 +3164,7 @@ Labels: development; probe; gate pending; not held-out. No pass claimed.
 
 **Item 3 (base motion).** Base truth (evaluation only) during the raise and the insert, against the arm load (the arm's inertial and gravity load from the base_truth and rack_log records). The fall (sensor tilt) time and the stage it starts in. No change to the base or the stand.
 
-**Runs (two lanes, fresh stores from mktemp -d /home/r2r/nissan-dev-XXXXXXXX; no run folder is created before launch).**
+**Runs (two lanes, fresh stores from mktemp -d (fresh store); no run folder is created before launch).**
 - Run S4-static (store role: static-hold store): the amendment-3 options with --static-holds, --trace-from "static hold start", --pad-log, seed 9312, the combined-r3-s9312 hold, the part1 library, the five release flags, TRIM_BENCH_CONTACT_FORCE=1, --milestone-tilt, --stand gate, --warm-json (the settled warm stand), --base-comp --base-comp-wide, --offset-range-m -0.06, --log-rack, --free-settle-s 3, and the default RAISE_S (1.65 s).
 - Run S4-base (store role: baseline store): the same options without --static-holds, --trace-from "raise trim". It reproduces amendment 3 R1 (raise slip 17.94 mm, index loss at about 6.10 s, fall at 10.68 s, part_rack_ticks 3318, mouth setback -358.58 mm) as a determinism check, and it adds the planned raise rotation record (item 2) and the base truth for item 3.
 - Pre-stated expectations (not criteria): S4-base reproduces R1 to the digit; S4-static differs only where the holds change the timing.
@@ -3213,3 +3213,9 @@ Labels: development; probe; gate pending; not held-out. No pass claimed.
 - pitch_phase_deg in the JSON is None (report snapshot issue, noted above).
 - No pass claimed. The placement failed in both runs.
 - Labels: development; diagnostic; gate pending; bench, not a full mission; no pass claimed; the placement failed.
+
+## 39am. Numbering and heading erratum (written 2026-12-21T18:20Z; editorial only)
+- Two different sections are headed "39al": the TRIM_DEST_RAMP_EARLY pre-registration, and the planted-offset sign test. From here, the sign test is cited as 39al-b and the ramp pre-registration as 39al-a.
+- A third "39al. TRIM_DEST_RAMP_EARLY" heading line appears directly above "39ae amendment 1 result". It is a stray heading carried in from a shared staging area. It has no body; the text under it belongs to 39ae amendment 1.
+- The ramp pre-registration (39al-a) describes code that is not committed. No run of that flag exists.
+- Store-path templates in two earlier lines were redacted to "mktemp -d (fresh store)" for the public repository; no content change.
