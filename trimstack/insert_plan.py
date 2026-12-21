@@ -65,7 +65,10 @@ PARTNER_TARGET_MM = 31.   # place (lean): partner-side clearance target (rule >=
 # before the fingers open, so the release is supported, not a free fall (planned; support is detected by the policy).
 SUPPORTED_RELEASE = _os_ir.environ.get('TRIM_PLACE_SUPPORTED_RELEASE', '0') == '1'
 SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
-RELEASE_PART_MM, RELEASE_RACK_MM = 3., 2.   # supported release: finger-part break distance and finger-rack clearance (mm)
+# supported release margins, pre-registered (NOTES 39c): the rule distance plus the RSS tracking budget, max over all hand bodies
+RELEASE_RACK_BUDGET_MM, RELEASE_PART_BUDGET_MM = 6.78, 8.51   # RSS of arm and finger residuals through the Jacobians (mm)
+RELEASE_PART_MM = 3. + RELEASE_PART_BUDGET_MM    # hand-to-part margin: 3 mm rule plus the budget (11.51 mm)
+RELEASE_RACK_MM = 2. + RELEASE_RACK_BUDGET_MM    # hand-to-rack margin: 2 mm rule plus the budget (8.78 mm)
 FINGER_LIMIT_MARGIN_RAD = .02             # supported release: margin kept from a finger joint limit (logged)
 FINGER_OPEN_MAX_SCALE = 3.               # supported release: opening may go this far past the planned open posture, within the limits
 SUPPORT_TOL_MM = .5             # bottom within this of the slot floor counts as floor-supported
@@ -901,7 +904,7 @@ class InsertPlanner:
                 p_s, R_s = self._fk(qh)      # the lift starts at the actual release wrist (the set-down end, not o_rest)
                 hr0 = self._hand_rack(qh) * 1e3
                 if hr0 < RELEASE_RACK_MM:
-                    msg = 'set-down release: hand-rack %.2f mm at the release posture < %.1f mm' % (hr0, RELEASE_RACK_MM)
+                    msg = 'set-down release: hand-rack %.2f mm at the release posture < %.2f mm' % (hr0, RELEASE_RACK_MM)
                     self.report['failure'] = msg
                     raise Unreachable(msg)
                 def _clr(p):
@@ -1242,7 +1245,7 @@ class InsertPlanner:
             if f_pass is None:
                 failed.append('%s (max part %.2f mm)' % (name, 1e3 * max_part))
         if failed:
-            raise Unreachable('release: %s cannot break part contact with %.0f mm rack clearance within the joint limits'
+            raise Unreachable('release: %s cannot break part contact with %.2f mm rack clearance within the joint limits'
                               % (', '.join(failed), RELEASE_RACK_MM))
         return out
 

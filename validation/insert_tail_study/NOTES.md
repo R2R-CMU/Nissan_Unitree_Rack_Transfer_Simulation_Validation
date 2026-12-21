@@ -1844,3 +1844,41 @@ Tests: trimstack/test_lat_pulse.py (duration table, flag-off equivalence, sign, 
 - Pick-side fields (validated, quality, geometry_score) are not used as a filter here. With no releasable candidate, the intersection with the pick-side set is empty.
 - Reading: the release rule and the grasp geometry conflict across the library as it stands. This is evidence for option (i), a different grasp posture or a grasp-library change, and it is not a reason to relax the rule.
 - Diagnostics and outputs: scratch only (not committed).
+
+39c. Reconciliation and pre-registered release margins (planner design; development; gate pending). Written before the release-height scan (step 3 of the Dec 21 plan).
+
+Step 1, reconciling the release-posture hand-to-rack value. The same planner state gives different numbers only because the inputs differed:
+- 1.95 mm (staged run, plan_variant): hold_frames from the hold run, dock base (DOCK_BASE), torso end (0.85, 0.30, 0.40), in-hand truth pose. The prefix is the same for all 38 prefixes of the search (1.95 to 1.98 mm, median 1.95); the torso choice does not change it.
+- 1.21 mm (test fixture of the earlier commit): base estimate (0.4813, 0.0955, 0.1155), torso end (0.85, 0.47, 0.20), and a trajectory row for the hold. Different planner base, so not the staged run. The fixture now uses the staged inputs (test_supported_release.py) and reproduces 1.95 mm.
+- 1.85 mm (earlier probe): taken at a lift knot IK'd from o_rest, before the lift started from the actual release wrist. The release-posture value is 1.95 mm.
+- Binding pair, staged inputs: right_wrist_yaw_link to target_cheek0_1 at 1.95 mm. The next pairs are right_hand_index_1_link to target_row1_shelf at 2.31 mm and right_hand_middle_0_link to target_cheek0_1 at 4.56 mm. So the 2 mm hand-to-rack value at the release posture is set by the wrist and the insert geometry, not by the fingers.
+
+Step 2, pre-registered budget (linearised; no truth).
+- Arm term: per-joint max |arm_qerr| over stages insert, release, retract, nudge, open out, set-down, with ARM_VEL_REF on (bench logs vref/on, drifted-base control): [0.0027, 0.0067, 0.0029, 0.0062, 0.0031, 0.0077, 0.0092] rad. Off, for comparison: [0.0105, 0.0234, 0.0131, 0.0559, 0.0118, 0.0075, 0.0182] (max) and RMS about 0.001 to 0.002 rad on, 0.002 to 0.027 rad off.
+- Finger term: per-joint max |fing_err| over the same stages in the measured-finger run (mf): [0.0432, 0.1104, 0.0496, 0.0263, 0.0073, 0.1042, 0.038] rad (thumb 0 to 2, middle 0 to 1, index 0 to 1).
+- Jacobians: central differences (h = 1e-4 rad) of each hand body's distance to the rack and to the released part, over the 7 right-arm joints (qpos 36 to 42) and the 7 finger joints (43 to 49), at the release posture (staged inputs, opened fingers, part at o_rest).
+- Budget per body = RSS over joints of |J| times e (arm and finger terms), max over all hand bodies.
+
+Result (mm):
+| body | hand-to-rack budget | hand-to-part budget |
+|---|---|---|
+| right_hand_thumb_2_link | 6.78 | 8.51 (max over all bodies, hand-to-part) |
+| right_hand_index_1_link | 4.40 | 6.64 |
+| right_hand_thumb_1_link | 1.00 | 5.12 |
+| right_hand_middle_1_link | 2.58 | 3.84 |
+| right_hand_index_0_link | 2.97 | 3.92 |
+| right_hand_middle_0_link | 2.11 | 1.63 |
+| right_hand_thumb_0_link | 1.72 | 2.20 |
+| right_wrist_yaw_link | 1.74 | 1.24 |
+Max over all hand bodies: rack 6.78 mm (right_hand_thumb_2_link), part 8.51 mm (right_hand_thumb_2_link).
+
+Registered margins (pre-registered; these replace the 2 and 3 mm rule distances as the planner's release acceptance, per the coordinator's decision):
+- Hand-to-rack release margin = 2.0 + 6.78 = 8.78 mm.
+- Finger-to-part release margin = 3.0 + 8.51 = 11.51 mm.
+Context rows (not gating):
+- Insert plan clearance at its last knot, hand-to-rack: 1.9 mm (planner's own report, flag off).
+- Flag-off reverse retract, hand-to-part with fingers fully open: 0.03 mm.
+- Staged release posture (step 1): hand-to-rack 1.95 mm, binding pair above.
+Caveats: first-order (the Jacobian is linear around the release posture; the residuals are maxima over the stages and not a worst case over poses). The residuals come from drifted-base control runs, labelled. The finger term uses the measured-finger run, the only run with a finger residual. No truth is used by the planner; these numbers are report-only context for the design.
+
+39d. Correction to 39b (grasp library; in-hand pose). The staged library runs took the in-hand transform and hold posture from the hold run (recorded with grasp part1-83-66784-c80), for every candidate. insert_plan uses candidate['T_part_hand'] only for its sign check. So 39b's result is valid for c80 only and is NOT a per-grasp result for the other 12 entries. Also checked: the hold's hand-to-part translation (0.296, 0.095, -0.095) m is about 4 cm from inv(T_part_hand) of c80 (0.313, 0.057, -0.076) m, so the library convention for T_part_hand (frame and part-origin convention) is not yet confirmed. Until it is, no per-candidate in-hand pose is built and the 13-entry scan (step 3) is not run on the other entries. Open question for the owner: the frame and origin convention of T_part_hand, and whether it is a nominal grasp pose or a measured one.

@@ -1,63 +1,96 @@
-"""Supported-release planner path (TRIM_PLACE_SUPPORTED_RELEASE): with the real PLACE_SETTINGS (retract_reverse=True) the flag-on
-prefix must contain the set-down and the release opening, and the retract override must be recorded. Development; gate pending.
-Data-gated like test_staged_search (TRIM_TEST_REC, TRIM_TEST_LIB); skipped when the records are absent."""
+"""Supported-release planner path (TRIM_PLACE_SUPPORTED_RELEASE). Development; gate pending.
+With the real PLACE_SETTINGS (retract_reverse=True) the flag-on prefix must contain the set-down and the release opening, the
+retract override must be recorded, and the tail must refuse under a named rule or retract. The inputs are built as
+insert_bench.plan_variant builds them for the staged run (hold run, dock base, torso end), so the values match that run.
+The staged-input tests are data-gated (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT) and skip otherwise; the constant and Fibonacci tests always run."""
+import os
+import re
 import unittest
 
 import numpy as np
 
 from . import insert_plan as ip
-from .insert_plan import Unreachable
 from . import transfer_place as tp
-from .test_staged_search import HAVE_DATA, _inputs, _planner
+from .motion import Unreachable
+
+CANDIDATE = 'part1-83-66784-c80'
+NEEDED = ('TRIM_HOLD_RUN', 'TRIM_CANDIDATE_LIB', 'TRIM_ROOT')
+HAVE = all(os.environ.get(k) for k in NEEDED)
 
 
-@unittest.skipUnless(HAVE_DATA, 'seed 9312 records not set (TRIM_TEST_REC, TRIM_TEST_LIB)')
+def _staged_inputs():
+    """(candidate, q_hold, T_truth, planner) exactly as insert_bench.plan_variant builds them for the staged run."""
+    from . import insert_bench as ib
+    import json
+    cand = next(c for c in json.loads(ib.CANDIDATE_LIB.read_text())['candidates'] if c['id'] == CANDIDATE)
+    m = ib.model(ib.scene_for('S15', 'standard', True, ib.ROOT))
+    q_hold, T_truth, _Tw = ib.hold_frames(m, ib.HOLD_RUN)
+    pl = ip.InsertPlanner(ib.ROOT, 'D01', ib.DOCK_BASE, torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=tp.PLACE_ZC_PART1_D01)
+    pl.arm.ik_restart = tp.IK_RESTART
+    return cand, np.asarray(q_hold, float), np.asarray(T_truth, float), pl
+
+
+OLD_PART_MM, OLD_RACK_MM = 3., 2.     # the rule before the pre-registered RSS budgets (NOTES 39c); used to reproduce the 1.95 mm
+
+
+@unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
 class SupportedReleaseStages(unittest.TestCase):
+    """Stage and reconciliation tests run with the 3/2 mm rule (monkeypatched, labelled), so the prefix can reach the tail."""
     def setUp(self):
-        self._saved = ip.SUPPORTED_RELEASE
+        self._saved = (ip.SUPPORTED_RELEASE, ip.RELEASE_PART_MM, ip.RELEASE_RACK_MM)
         ip.SUPPORTED_RELEASE = True          # the module reads the env at import; the test forces the flag
+        ip.RELEASE_PART_MM, ip.RELEASE_RACK_MM = OLD_PART_MM, OLD_RACK_MM
 
     def tearDown(self):
-        ip.SUPPORTED_RELEASE = self._saved
+        ip.SUPPORTED_RELEASE, ip.RELEASE_PART_MM, ip.RELEASE_RACK_MM = self._saved
 
     def test_flag_on_prefix_has_set_down_and_release_opening(self):
-        cand, q, T = _inputs()
-        q = np.r_[np.zeros(7), q]
-        pl = _planner()
-        kw = dict(tp.PLACE_SETTINGS)
-        self.assertTrue(kw['retract_reverse'], 'the real settings are retract_reverse=True')
-        st = pl._plan_prefix(q_hold=q, T_wrist_part=T, candidate=cand, **kw)
+        cand, q, T, pl = _staged_inputs()
+        st = pl._plan_prefix(q_hold=q, T_wrist_part=T, candidate=cand, **dict(tp.PLACE_SETTINGS))
         names = [s[0] for s in st['stages']]
         self.assertIn('set-down', names)
         self.assertIsNotNone(st.get('opened_rel'), 'the release opening search ran')
         self.assertFalse(st['retract_reverse'], 'the supported release overrides retract_reverse')
         self.assertTrue(pl.report.get('retract_reverse_overridden'), 'the override is logged')
 
+    def test_tail_refusal_matches_staged_value(self):
+        """Reconciliation: the release-posture hand-to-rack value on these inputs is the staged run's 1.95 mm (NOTES 39c)."""
+        cand, q, T, pl = _staged_inputs()
+        st = pl._plan_prefix(q_hold=q, T_wrist_part=T, candidate=cand, **dict(tp.PLACE_SETTINGS))
+        with self.assertRaises(Unreachable) as cm:
+            pl._plan_tail(st)          # under the 3/2 mm rule the release posture (1.95 mm) must refuse
+        msg = str(cm.exception)
+        self.assertTrue(msg.startswith('set-down release'), msg)
+        self.assertEqual(pl.report.get('failure'), msg, 'a supported-release refusal names its rule in the report')
+        m = re.search(r'hand-rack ([-0-9.]+) mm', msg)
+        self.assertIsNotNone(m, msg)
+        self.assertAlmostEqual(float(m.group(1)), 1.95, delta=0.05)
+
     def test_flag_off_prefix_has_no_set_down(self):
         ip.SUPPORTED_RELEASE = False
-        cand, q, T = _inputs()
-        q = np.r_[np.zeros(7), q]
-        pl = _planner()
+        cand, q, T, pl = _staged_inputs()
         st = pl._plan_prefix(q_hold=q, T_wrist_part=T, candidate=cand, **dict(tp.PLACE_SETTINGS))
         self.assertNotIn('set-down', [s[0] for s in st['stages']])
         self.assertNotIn('retract_reverse_overridden', pl.report)
 
 
-    @unittest.skipUnless(HAVE_DATA, 'seed 9312 records not set (TRIM_TEST_REC, TRIM_TEST_LIB)')
-    def test_tail_retract_names_its_rule_or_retracts(self):
-        cand, q, T = _inputs()
-        q = np.r_[np.zeros(7), q]
-        pl = _planner()
-        kw = dict(tp.PLACE_SETTINGS)
-        st = pl._plan_prefix(q_hold=q, T_wrist_part=T, candidate=cand, **kw)
+class PreRegisteredMargins(unittest.TestCase):
+    def test_margins_are_rule_plus_budget(self):
+        self.assertAlmostEqual(ip.RELEASE_RACK_MM, 2.0 + ip.RELEASE_RACK_BUDGET_MM)
+        self.assertAlmostEqual(ip.RELEASE_PART_MM, 3.0 + ip.RELEASE_PART_BUDGET_MM)
+
+    @unittest.skipUnless(HAVE, 'staged-run records not set (TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB, TRIM_ROOT)')
+    def test_release_refuses_by_name_under_the_registered_margins(self):
+        saved = ip.SUPPORTED_RELEASE
+        ip.SUPPORTED_RELEASE = True
         try:
-            segs = pl._plan_tail(st)
-        except Unreachable as exc:
-            msg = str(exc)
-            self.assertTrue(msg.startswith('set-down release') or msg.startswith('retract lift-to-clear'), msg)
-            self.assertEqual(pl.report.get('failure'), msg, 'a supported-release refusal names its rule in the report')
-        else:
-            self.assertIn('retract', [s[0] for s in segs])
+            cand, q, T, pl = _staged_inputs()
+            with self.assertRaises(Unreachable) as cm:
+                pl._plan_prefix(q_hold=q, T_wrist_part=T, candidate=cand, **dict(tp.PLACE_SETTINGS))
+            self.assertIn('cannot break part contact', str(cm.exception))
+        finally:
+            ip.SUPPORTED_RELEASE = saved
 
 
 class FibonacciDirections(unittest.TestCase):
