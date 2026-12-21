@@ -597,7 +597,7 @@ class InsertPlanner:
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
              retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
-             finger_open=None, release_order=None):
+             finger_open=None, release_order=None, closed_from_hold=False):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -625,13 +625,13 @@ class InsertPlanner:
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
         """
-        return self._plan_tail(self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, push=push, squeeze=squeeze, raise_order=raise_order, stop_insert=stop_insert, hold_fingers=hold_fingers, place=place, open_order=open_order, lean_wall=lean_wall, release_mode=release_mode, open_frac=open_frac, insert_depth_m=insert_depth_m, stop_m=stop_m, part_roll_deg=part_roll_deg, walk_back_m=walk_back_m, retract_reverse=retract_reverse, retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir, hand_part_override_mm=hand_part_override_mm, finger_open=finger_open, release_order=release_order))
+        return self._plan_tail(self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, push=push, squeeze=squeeze, raise_order=raise_order, stop_insert=stop_insert, hold_fingers=hold_fingers, place=place, open_order=open_order, lean_wall=lean_wall, release_mode=release_mode, open_frac=open_frac, insert_depth_m=insert_depth_m, stop_m=stop_m, part_roll_deg=part_roll_deg, walk_back_m=walk_back_m, retract_reverse=retract_reverse, retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir, hand_part_override_mm=hand_part_override_mm, finger_open=finger_open, release_order=release_order, closed_from_hold=closed_from_hold))
 
     def _plan_prefix(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
              retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
-             finger_open=None, release_order=None):
+             finger_open=None, release_order=None, closed_from_hold=False):
         """Nudge-independent prefix of plan(): screen-free stages up to the release (see plan). Returns a state dict for _plan_tail."""
         if float(candidate['T_part_hand'][0][3]) > 0:
             raise ValueError('gripped end is the +x end; this planner grips the -x end only')
@@ -641,6 +641,10 @@ class InsertPlanner:
             raise ValueError('finger_open and release_order are defined for the non-place open release only')
         # place-then-release: insert to the stop, lower to the floor, slow open, settle, then any push
         stop_insert = bool(stop_insert or place)
+        if closed_from_hold and hold_fingers is None:
+            raise ValueError('closed_from_hold needs hold_fingers (the measured finger posture)')
+        if hold_fingers is not None and np.shape(hold_fingers) != (7,):
+            raise ValueError('hold_fingers must have 7 finger joint values')
         self.set_in_hand(T_wrist_part)
         self._lever_part = self._part_lever(q_hold)
         shut = self.closed_posture(candidate)
@@ -650,6 +654,11 @@ class InsertPlanner:
         q0[-7:] = shut
         if hold_fingers is not None:     # replanning from a measured posture: keep its finger closure
             q0[-7:] = np.asarray(hold_fingers, float)
+        if closed_from_hold:
+            # DEVELOPMENT (diagnostic, default off; NOTES 39ac): the closed posture the stages drive to is the measured
+            # hold posture (the 7 finger joints as the sim reports them), not the library close command. With squeeze=0
+            # a finger posture that rests on the part gives no grip force in the PD law (insert_bench 1246): use with squeeze.
+            shut = np.asarray(hold_fingers, float).copy()
         torso0 = q0[19:22].copy()
         self.report = dict(slot=self.slot, candidate=candidate.get('id'), failure=None)
 
