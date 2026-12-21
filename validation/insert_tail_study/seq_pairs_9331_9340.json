@@ -1,0 +1,468 @@
+{
+ "note": "paired run, seeds 9331-9340, wire recipe, TRIM_TRANSFER_PLACE=1; seq = 01d78df1 (TRIM_DOCK_SEQ=1), base = e86ef0e9 (flag 0); truth from audit carry.base_error",
+ "rows": [
+  {
+   "seed": 9331,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": -0.2872,
+   "y": 0.2025,
+   "yaw": -2.167,
+   "seq_ok": false,
+   "cycles": 2,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 1,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "yaw abort -8.1 deg"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -138 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 98 mm"
+    ],
+    [
+     "seq lat_back",
+     "lateral residual -198 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9331,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Dock window not reached after retries",
+   "x": 0.1407,
+   "y": 0.087,
+   "yaw": 0.863,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9332,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": -0.4014,
+   "y": 0.0025,
+   "yaw": -2.728,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9332,
+   "arm": "base",
+   "stop": "place not placed: in-hand estimate rejected (no consistent registration)",
+   "x": -0.031,
+   "y": 0.0196,
+   "yaw": 1.073,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": true,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9333,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": -0.0002,
+   "y": 0.2533,
+   "yaw": -87.62,
+   "seq_ok": false,
+   "cycles": 2,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "walk time cap reached"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -309 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9333,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Dock window not reached after retries",
+   "x": 0.0728,
+   "y": 0.1257,
+   "yaw": -1.623,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9334,
+   "arm": "seq",
+   "stop": "carry failed: turn: settle timeout",
+   "x": -0.319,
+   "y": 0.8373,
+   "yaw": -76.582,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9334,
+   "arm": "base",
+   "stop": "carry failed: turn: settle timeout",
+   "x": -0.319,
+   "y": 0.8373,
+   "yaw": -76.582,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9335,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": -0.0932,
+   "y": 0.2513,
+   "yaw": -2.348,
+   "seq_ok": false,
+   "cycles": 2,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "brake at ex 49 mm"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -174 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 91 mm"
+    ],
+    [
+     "seq lat_back",
+     "lateral residual -120 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9335,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Excess pelvis tilt during transition",
+   "x": 0.1287,
+   "y": 0.0254,
+   "yaw": -0.058,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9336,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": -0.2528,
+   "y": 0.0837,
+   "yaw": -14.459,
+   "seq_ok": false,
+   "cycles": 3,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "walk time cap reached"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -168 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 149 mm"
+    ],
+    [
+     "seq lat_back",
+     "lateral residual -108 mm"
+    ],
+    [
+     "seq settle",
+     "squared up"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -59 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 178 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9336,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Approach timeout",
+   "x": -0.0604,
+   "y": 0.1659,
+   "yaw": -1.63,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9337,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": 0.2716,
+   "y": 0.3204,
+   "yaw": -88.205,
+   "seq_ok": false,
+   "cycles": 3,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "brake at ex -7 mm"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -345 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 434 mm"
+    ],
+    [
+     "seq lat_back",
+     "lateral residual -331 mm"
+    ],
+    [
+     "seq settle",
+     "squared up"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -334 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9337,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Dock window not reached after retries",
+   "x": 0.1572,
+   "y": 0.086,
+   "yaw": 3.539,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9338,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": -0.2583,
+   "y": 0.0813,
+   "yaw": -4.058,
+   "seq_ok": false,
+   "cycles": 2,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 1,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "yaw abort -8.2 deg"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -46 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 228 mm"
+    ],
+    [
+     "seq lat_back",
+     "lateral residual -139 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9338,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Approach timeout",
+   "x": -0.1815,
+   "y": 0.053,
+   "yaw": -3.022,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9339,
+   "arm": "seq",
+   "stop": "place not placed: in-hand estimate rejected (ambiguous consistent clusters)",
+   "x": -0.0182,
+   "y": -0.0115,
+   "yaw": -2.488,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": true,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9339,
+   "arm": "base",
+   "stop": "carry failed: Destination approach: Dock window not reached after retries",
+   "x": 0.0273,
+   "y": 0.0503,
+   "yaw": 4.426,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": false,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  },
+  {
+   "seed": 9340,
+   "arm": "seq",
+   "stop": "Trial timeout",
+   "x": 0.1786,
+   "y": 0.2262,
+   "yaw": -56.643,
+   "seq_ok": false,
+   "cycles": 2,
+   "placed": false,
+   "passed": false,
+   "lost": true,
+   "yaw_aborts": 0,
+   "events": [
+    [
+     "seq walk",
+     "heading ok"
+    ],
+    [
+     "seq settle",
+     "walk time cap reached"
+    ],
+    [
+     "seq back",
+     "overshoot ex -69 mm: back 80 mm"
+    ],
+    [
+     "seq settle",
+     "walked back: check the pose"
+    ],
+    [
+     "seq lat_turn",
+     "lateral -192 mm"
+    ],
+    [
+     "seq lat_walk",
+     "turned; walk 137 mm"
+    ]
+   ]
+  },
+  {
+   "seed": 9340,
+   "arm": "base",
+   "stop": "place not placed: in-hand estimate rejected (ambiguous consistent clusters)",
+   "x": 0.0227,
+   "y": 0.0194,
+   "yaw": 0.445,
+   "seq_ok": false,
+   "cycles": 0,
+   "placed": true,
+   "passed": false,
+   "lost": false,
+   "yaw_aborts": 0,
+   "events": []
+  }
+ ]
+}

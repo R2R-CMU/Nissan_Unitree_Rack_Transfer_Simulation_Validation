@@ -1431,3 +1431,14 @@ Above-threshold dock law (TRIM_DOCK_ABOVE_THRESHOLD, commit 9e908b40), paired ag
 - Baseline: dock window not reached 8/10, approach timeout 2/10.
 - Part lost: abv 3/10, base 2/10.
 - Reading: the first version of (a) is worse than the baseline. The pulse retry (b) and in-place turn (c) were rarely reached, so they are untested in practice. The heading-steer law needs a redesign before pulses are worth testing.
+
+## Sequenced dock law (TRIM_DOCK_SEQ), paired on seeds 9331-9340
+
+Arms: seq = 01d78df1 with TRIM_DOCK_SEQ=1; base = e86ef0e9 with the flag off. Wire recipe, TRIM_TRANSFER_PLACE=1. Truth from audit carry.base_error. Data: seq_pairs_9331_9340.json.
+
+- Result: the sequenced arm is worse than the baseline. Sequencer completions 0/10 (no seq ok). Placement reached 1/10 (Wilson 0.018-0.404) vs base 2/10 (0.057-0.510). Passed transfer 0/10 both arms. Part lost 6/10 (0.313-0.832) vs base 3/10 (0.108-0.603). Mean cycles used 1.6.
+- Failure path (8 of 10 seq runs walk, then leave the walk): the walk drifts laterally by 100-430 mm and the walk-time cap or brake fires; the lateral turn-walk-turn then runs out the time limit. Two runs never leave the turn (9332, and 9334 with a turn settle timeout). Two runs (9331, 9338) hit the 8 deg walk abort within about 1 s of the walk starting.
+- Turn hold (9331/9332): with the earlier gyro-norm gate, the hold never started under gait sway. The one-gait-cycle heading filter (20283316, 01d78df1) removes that gate. On 9332 the heading still sits at about -2.5 deg (range -1.5 to -6.4) for 35 s, so the hold does not complete in the real run. Cause not yet isolated (no tick log on that run's turn; the fix adds the periodic tick log in carry.py).
+- Measured in the loco study (seeds 9341-9342, 1.32 N proxy and unloaded): standing (zero command) yaw drift +1.20 deg/s unloaded, +1.27 deg/s loaded, identical across seeds; detrended standing sway about 1 deg peak (std 0.42 deg). Straight walk at vx 0.20/0.25/0.30 (12 runs): drift -1.09 to +1.83 deg/s, mixed sign, mean about -0.02 deg/s (no consistent bias, so no integral term); detrended gait sway 3-8 deg peak, growing with vx.
+- Loaded baseline ticks (9335-9340, straight-walk ticks, 1 s heading windows, 127 windows): yaw change -5.5 to +6.7 deg; 3 of 127 windows exceed 5 deg. The 9333 excursion (about 12 deg/s over 2 s) is not typical of the baseline runs. The baseline steers during its walks, so this is not like-for-like.
+- Reading: the walk does not hold a heading or a line in the real runs, and the lateral residual after the walk, not the turn, decides most outcomes. Next step is the straight-walk lateral and yaw drift measured in the carry context, not the 1.32 N proxy, before any change to the law. Not claimed as a dock result.
