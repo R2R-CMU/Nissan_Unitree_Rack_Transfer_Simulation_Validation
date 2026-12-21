@@ -1204,9 +1204,10 @@
   "tick_log": true,
   "turn_profile": "baseline",
   "turn_s": 1.65,
-  "phase": "carry posture/pre-walk",
+  "phase": "carry walk (before approach)",
   "carry_t": 19.299,
-  "walk_t0": null
+  "walk_t0": null,
+  "note": "fault at carry clock 19.3 s, inside the carry walk (walk start 1.5 s, approach 28.3 s); seq2 run, no carry_end record"
  },
  {
   "run": "seq2-s9337-r1",
@@ -1223,9 +1224,10 @@
   "tick_log": true,
   "turn_profile": "baseline",
   "turn_s": 1.65,
-  "phase": "carry posture/pre-walk",
+  "phase": "carry walk (before approach)",
   "carry_t": 19.355,
-  "walk_t0": null
+  "walk_t0": null,
+  "note": "fault at carry clock 19.3 s, inside the carry walk (walk start 1.5 s, approach 28.3 s); seq2 run, no carry_end record"
  },
  {
   "run": "seq2-s9338-r1",
