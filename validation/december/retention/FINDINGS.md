@@ -3076,3 +3076,27 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The one bench-passing cradle (wc37-2415) is unreachable in every stance searched.
   - Not yet a proven limit: a wider dx range and other approach directions are still to search. The 0.60–0.62 m crouch range is unrated for SONIC.
 - **Part2 S07:** a fore-aft support refusal gate (35 mm margin) and one re-centre before the regrasp (ebb0cf78). Fresh seeds 436–440 are running.
+
+## 2026-12-20 23:35 — Part2 S07 forward-tip cause and support gate; D01 placement margin under 1 mm; station lists all development runs (development; gates pending)
+
+- **Part2 S07 forward tip** (dev/extract-p23 8048c71d, b6713452, ebb0cf78):
+  - Replays of 432 and 435 from regrasp start: exact determinism (1136 frames, max |Δq| 0).
+  - With the exit sweep off, or a half-speed withdraw, the robot still tips on the same clock. There is no robot–rack contact before the fall.
+  - The cause, by elimination: at withdraw start the CoM is only 14.5–15.8 mm inside the support polygon of the staggered feet (60.6 mm in the held seed 426). The earlier "about 40 mm" front-edge margin measured to the forward foot only.
+  - Correction to the 21:55 entry: the robot did not hit the shelf below. That fixture hit was the stroke-1 close.
+  - **Fix:** a support-margin refusal gate. The CoM must sit inside the hull of both feet by 0.035 m, a threshold derived from a 10 N hand-load budget; the threshold was set after seeing the tipped plans, as disclosed. There is also one pelvis re-centre before the regrasp when the gate refuses. Planner inputs only, no truth. Reviewer-passed, and default plans are bit-identical.
+  - **Fresh dev seeds 436–440:** clear and held 1/5 (Wilson 95% [0.04, 0.62]); regrasp tips 0/3.
+    - 436: grip lost 5.9 s into the hold (22 mm slip).
+    - 438: part rested on the upper board after the release-2 retract.
+    - 439: dock refusal.
+    - 440: the stroke-1 approach touched the divider and board.
+  - The turning-trim refusals (428, 433) come from observe-3 estimate error: 24–30 mm along the long axis, against 2–6 mm in held runs. The truth-pose plans clear by more than 37 mm. A long-axis tie-break and a back-first release-2 retract followed in 3e90d156; seeds 441–445 are running.
+- **Part1 D01 placement** (dev/integ-place 3ba095b0):
+  - The wrist IK failure at 9312 is a stationary point: it stalls at 2.19 mm, more iterations do not help, and no joint is at a limit.
+  - Default-off deterministic IK restarts recover 9 of the 69 failing solver calls without changing any successful call (tolerance unchanged). 9312 still fails.
+  - With every reach-map assumption applied, the cell plans to within 0.05 mm of retract penetration. With the policy's 3 mm in-hand estimate it is 0.95 mm.
+  - A retract nudge sweep (±x/±y/±z at 2, 4 and 6 mm) gives at most 0.57 mm clearance for candidate 83-66784-c80.
+  - **So this grasp has under 1 mm of placement margin at D01.** Next is an offline per-candidate insertion-margin survey under ±3 mm / ±2° in-hand perturbation, to decide whether grasp ranking by destination margin can give at least 3 mm, or whether D01 is a geometry limit for part1.
+- **Station:** build e6d9b2b0 (dev/station-transfer; reviewer-passed, 32 tests) is now serving on 8770.
+  - It lists development runs of every mode (transfer, shelf_regrasp, pickup; the newest 80 per mode), each labelled "development; gate pending", from three development stores.
+  - The swap was made while the station was idle. The rollback build 5346ed80 is kept.
