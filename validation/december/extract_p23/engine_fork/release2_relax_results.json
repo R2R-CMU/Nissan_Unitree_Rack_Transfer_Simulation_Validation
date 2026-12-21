@@ -1,0 +1,862 @@
+{
+ "note": "development; gate pending. NOTES 40a/43: release2-relax dev check and fresh 486-495 (code e652c54e).",
+ "identity": [
+  {
+   "run": "shelf-s07-xr2-xs1-451",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs1-455",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs1-463",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-439",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-441",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-449",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-455",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-462",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-467",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-451",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-457",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-458",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-460",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-461",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-463",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-465",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-466",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-469",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-470",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-471",
+   "sensors": "identical",
+   "ctrl": "identical"
+  },
+  {
+   "run": "shelf-s07-xr2-xs2-474",
+   "sensors": "identical",
+   "ctrl": "identical"
+  }
+ ],
+ "reruns_478_481": [
+  {
+   "run": "shelf-s07-xr2rc-new-478",
+   "stop": "opposed finger load lost",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 0,
+   "longest_free_hold_ms": 735,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": "roty+0.15",
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "opposed finger load lost"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xr2rc-new-479",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 12,
+   "longest_free_hold_ms": 1719,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": "roty+0.15",
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xr2rc-new-480",
+   "stop": "opposed finger load lost",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 0,
+   "longest_free_hold_ms": 992,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": "roty+0.15",
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "opposed finger load lost"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xr2rc-new-481",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 3,
+   "longest_free_hold_ms": 1708,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": "roty+0.15",
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  }
+ ],
+ "fresh": [
+  {
+   "run": "shelf-s07-xfr-new-486",
+   "stop": "observability refused: half-surface fits disagree",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 0,
+   "longest_free_hold_ms": 0,
+   "events": []
+  },
+  {
+   "run": "shelf-s07-xfr-new-487",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": true,
+   "rack_free_hold_ms": 1418,
+   "longest_free_hold_ms": 5029,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.75,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-488",
+   "stop": "regrasp: no feasible grasp with robot-part clearance",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 0,
+   "longest_free_hold_ms": 0,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 1.0,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "stop",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "regrasp: no feasible grasp with robot-part clearance"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-489",
+   "stop": "observability refused: half-surface fits disagree",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 0,
+   "longest_free_hold_ms": 0,
+   "events": []
+  },
+  {
+   "run": "shelf-s07-xfr-new-490",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 81,
+   "longest_free_hold_ms": 1786,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-491",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": true,
+   "rack_free_hold_ms": 6410,
+   "longest_free_hold_ms": 6410,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-492",
+   "stop": "opposed finger load lost",
+   "clear_and_held": false,
+   "rack_free_hold_ms": 0,
+   "longest_free_hold_ms": 754,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": "roty+0.15",
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "opposed finger load lost"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-493",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": true,
+   "rack_free_hold_ms": 6420,
+   "longest_free_hold_ms": 6420,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-494",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": true,
+   "rack_free_hold_ms": 1264,
+   "longest_free_hold_ms": 5034,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": "roty+0.15",
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  },
+  {
+   "run": "shelf-s07-xfr-new-495",
+   "stop": "Grip and full clearance need independent confirmation",
+   "clear_and_held": true,
+   "rack_free_hold_ms": 6425,
+   "longest_free_hold_ms": 6425,
+   "events": [
+    {
+     "event": "release start",
+     "state": "release 1",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 2",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "release start",
+     "state": "release 2",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "re-centre first",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "support re-centre",
+     "state": "recentre",
+     "fraction": 0.5,
+     "variant": null,
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "plan",
+     "state": "observe 3",
+     "fraction": null,
+     "variant": "default",
+     "relax": null,
+     "reason": null
+    },
+    {
+     "event": "regrasp end",
+     "state": "regrasp",
+     "fraction": null,
+     "variant": null,
+     "relax": null,
+     "reason": "visual lift confirmation required"
+    }
+   ]
+  }
+ ]
+}

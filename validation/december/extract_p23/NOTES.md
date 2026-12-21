@@ -1743,3 +1743,22 @@ Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the resu
 
 **The 'regrasp lost' criterion** uses the Pick end reason, which now detects loss again.
 - **Possible false 'load lost' at 0.12.** With the one-sided residual, a held finger pushed past nominal reads no load, which is possible only if the contact gives way by about 0.042 rad. So every 'regrasp lost' in the study is checked against the sim part pose (truth, evaluation only) before it is counted. A loss with the part still in hand is reported separately as a monitor false stop.
+
+## 43. Fresh seeds 486–495 with `--regrasp-recentre refused --release2-relax` (development; gate pending)
+
+Code e652c54e; same stroke-1 set as xs2. Launched after the 40a dev check passed: identity 21/21 bit-identical, and re-runs of 478–481 met every release-2 criterion 4/4. Nothing was changed after the results.
+
+**Clear-and-held: 5/10, Wilson 23.7–76.3%.** The intervals overlap with the 436–455 baseline (4/19, 8.5–43.3%), with 476–485 (re-centre only; 2/10, 5.7–51.0%) and with xs2 466–475 (0/10). The direction is positive; this n does not separate them.
+
+**Funnel (n=10):**
+- **Dock:** observability refused, 2 (486, 489). This is the parked dock-observability issue.
+- **Stroke 1 and release:** 0 losses. Release 2 used the relaxed retract in 2 runs (492, 494; both roty+0.15). There were no release-2 IK stops, against 4/10 in 476–485.
+- **Regrasp plan:** 1 (488). The default was refused, the re-centre at fraction 1.0 predicted a plan, and after the new image no plan passed robot-part clearance.
+- **Regrasp lost:** 1 (492). The default planned directly from the measured stance, with no re-centre (the 'refused' rule).
+- **Held, not clear-and-held:** 1 (490). End-of-hold chatter: final run 81 ms, longest 1.8 s.
+- **Clear-and-held:** 5 (487, 491, 493, 494, 495), all via a re-centre.
+
+**Regrasp stage:**
+- 7 runs re-centred: 5 clear-and-held, 1 held without clear-and-held, 1 plan refused.
+- 1 planned directly and lost.
+- This matches the fork table.
