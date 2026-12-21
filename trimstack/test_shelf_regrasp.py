@@ -83,10 +83,13 @@ class TestPartClearance(unittest.TestCase):
                                    path=cls.hold.path)
 
     def test_right_hand_excluded_and_robot_geoms_sampled(self):
-        names = set(self.pc.names.values())
-        self.assertTrue(names)
-        self.assertFalse(any(n.startswith('right_hand') or n == 'right_wrist_yaw_link' for n in names))
-        self.assertIn('torso_link', names)
+        hand = lambda n: n.startswith('right_hand') or n == 'right_wrist_yaw_link'
+        robot = {self.pc.names[g] for g, _ in self.pc.geoms}
+        hands = {self.pc.names[g] for g, _ in self.pc.hand_geoms}
+        self.assertTrue(robot and hands)
+        self.assertFalse(any(hand(n) for n in robot))
+        self.assertTrue(all(hand(n) for n in hands))
+        self.assertIn('torso_link', robot)
 
     def test_far_part_passes_and_part_on_torso_fails(self):
         arm = self.hold.arm
@@ -151,6 +154,41 @@ class TestBodyClear(unittest.TestCase):
         v = S.ShelfRegrasp._body_clear_variants(fake, np.eye(4), q)
         self.assertTrue(all(x['torso'][0] > 0 for x in v))
         self.assertAlmostEqual(v[0]['lat_m'], .010 - S.SLOT_SIDE_MARGIN_M, places=6)
+
+
+class TestHandTransit(unittest.TestCase):
+    """Pre-grasp hand check and the dev entry option (default off)."""
+
+    def test_entry_default_off_and_validation(self):
+        from .motion import Pick
+        q = observe_qpos(ROOT, 'S07')
+        self.assertIsNone(inspect.signature(Pick).parameters['entry_offset_m'].default)
+        self.assertIsNone(Pick(ROOT, 'S07', None, [], start=q).arm.entry_offset)
+        self.assertIsNone(inspect.signature(Pick).parameters['grip_monitor'].default)
+        self.assertIsNone(Pick(ROOT, 'S07', None, [], start=q).grip_monitor)
+        with self.assertRaises(ValueError):
+            Pick(ROOT, 'S07', None, [], start=q, grip_monitor='other')
+        for bad in ([0., 0., .01], [0., 0., .2], [0., np.nan, .05], [0., .05]):
+            with self.assertRaises(ValueError):
+                Pick(ROOT, 'S07', None, [], start=q, entry_offset_m=bad)
+
+    def test_hand_margin_only_pre_grasp_phases(self):
+        from types import SimpleNamespace
+        from .motion import Pick
+        from .policy import cad_path
+        q = observe_qpos(ROOT, 'S07')
+        hold = Pick(ROOT, 'S07', None, [], start=q)
+        pc = S.PartClearance(hold.arm, cad_path(ROOT, 'S07'))
+        hold.arm.d.qpos[:] = q
+        import mujoco as mj
+        mj.mj_kinematics(hold.arm.m, hold.arm.d)
+        on = np.eye(4)
+        on[:3, 3] = hold.arm.d.xpos[hold.arm.hand]
+        angles = hold.path[0][2]
+        pre = SimpleNamespace(arm=hold.arm, initial_qpos=q, path=[('align', .1, angles, None)])
+        post = SimpleNamespace(arm=hold.arm, initial_qpos=q, path=[('guarded approach', .1, angles, None)])
+        self.assertLess(pc.hand_margin(pre, on)[0], S.HAND_CLEAR_M)
+        self.assertEqual(pc.hand_margin(post, on)[0], np.inf)
 
 
 class TestReanchor(unittest.TestCase):

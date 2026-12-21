@@ -30,6 +30,12 @@ def _model(root):
     return mj.MjModel.from_xml_path(str(root / 'approach.xml'))
 
 
+ENTRY_STEPS = 12   # dev entry_offset_m only
+ENTRY_S = .7
+ENTRY_WIDE_RAD = .6
+THUMB_SLACK_NM = .10   # dev grip_monitor='thumb_slack' only
+
+
 def check_body_clear(spec):
     """Validate the dev-only body-clearing regrasp settings (None keeps the default planner). lat_m is the signed
     world-y move of the part (the caller picks the side)."""
@@ -505,11 +511,18 @@ class _Arm:
                 reach = self._reach(q, p, R, approach)
                 if tree is not None:
                     reach = self._clear_index(init, open_q, p, R, approach, tree, reach)
-                pre = np.linspace(start, reach[0], 35)
+                # The entry ends at the pre-grasp actually planned (reach[0] may carry the index-clearance shift).
+                entry = self._entry(reach[0], self._hand_xyz(reach[0]), R, open_q, shut_q)
+                pre = np.linspace(start, reach[0] if entry is None else entry[0], 35)
                 duration = max(.78, .95 * np.max(np.abs(pre[-1]-pre[0])))
                 closure = np.linspace(reach[-1], np.r_[reach[-1][:-7], shut_q], 18)
-                path = [('align',duration,*self.bank(pre)), ('guarded approach',1.15,*self.bank(reach)),
-                        ('close',.52,*self.bank(closure)),('check grip',.22,*self.bank(closure[-1:]))]
+                if entry is not None:
+                    preshape = np.linspace(entry[-1], reach[0], 8)
+                path = [('align',duration,*self.bank(pre))] + \
+                    ([] if entry is None else [('entry', ENTRY_S, *self.bank(entry)),
+                                               ('preshape', .3, *self.bank(preshape))]) + \
+                    [('guarded approach',1.15,*self.bank(reach)),
+                     ('close',.52,*self.bank(closure)),('check grip',.22,*self.bank(closure[-1:]))]
                 break
             except Unreachable as e:
                 why = str(e)
@@ -520,6 +533,32 @@ class _Arm:
                         candidate=candidate, lift_m=lift_m, pull_m=pull_m, shut_q=shut_q.copy())
         path.extend(self._tail(closure[-1], start, p, R, point, part, candidate, lift_m, pull_m))
         return path
+
+    def _entry(self, pre_q, pre_xyz, R, open_q, shut_q):
+        """Straight pre-grasp entry from pre_xyz + entry_offset to pre_xyz with the fingers opened ENTRY_WIDE_RAD
+        beyond the library open posture (away from closure, within joint limits), or None when no entry offset is set
+        (default planner). A 'preshape' phase then sets the library open posture at the pre-grasp."""
+        off = getattr(self, 'entry_offset', None)
+        if off is None:
+            return None
+        lo, hi = self.m.jnt_range[-7:, 0], self.m.jnt_range[-7:, 1]
+        wide = np.clip(open_q + np.sign(open_q - shut_q) * ENTRY_WIDE_RAD, lo, hi)
+        q = pre_q.copy()
+        q[-7:] = wide
+        track = []
+        for u in np.linspace(0., 1., ENTRY_STEPS):
+            q = self.solve(q, pre_xyz + off * u, R)
+            track.append(q.copy())
+        track = track[::-1]            # from the offset pose to the pre-grasp
+        if np.linalg.norm(self._hand_xyz(track[0]) - (pre_xyz + off)) > .003 or \
+                np.max(np.abs(np.diff(track, axis=0))) > .28:
+            raise Unreachable('pre-grasp entry IK')
+        return np.asarray(track)
+
+    def _hand_xyz(self, q):
+        self.d.qpos[:] = q
+        mj.mj_kinematics(self.m, self.d)
+        return self.d.xpos[self.hand].copy()
 
     def reanchor(self, sensed, ctx, bank_index):
         """Early tactile stop. Re-anchor the rest of the plan to the measured wrist pose.
@@ -700,7 +739,8 @@ class _Arm:
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
-                 insert_pull_m=None, keep_left_arm=False, body_clear=None):
+                 insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
+                 grip_monitor=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
@@ -708,6 +748,18 @@ class Pick:
         rec = recs[slot]
         self.arm = arm = _Arm(root, index_clear)
         arm.body_clear = check_body_clear(body_clear)
+        arm.entry_offset = None
+        if grip_monitor not in (None, 'thumb_slack'):
+            raise ValueError('unknown grip monitor')
+        # Dev flag shelf_regrasp only: 'thumb_slack' also requires the thumb group to be slack before declaring the
+        # opposed load lost (a part pressed on the thumb and palm with the fingers unloaded is still held).
+        self.grip_monitor = grip_monitor
+        if entry_offset_m is not None:
+            # Dev flag shelf_regrasp only: reach the pre-grasp along a straight line from this world offset.
+            arm.entry_offset = np.asarray(entry_offset_m, float)
+            if arm.entry_offset.shape != (3,) or not np.isfinite(arm.entry_offset).all() or \
+                    not .02 <= np.linalg.norm(arm.entry_offset) <= .15:
+                raise ValueError('entry_offset_m out of range')
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''
@@ -897,7 +949,10 @@ class Pick:
                     if self.obstruction>.040:
                         self._finish('early contact during approach')
                 if name in ('lift','withdraw','turn trim downward','hold for visual check'):
-                    self.lost = self.lost + dt if self.grip_effort < .045 else 0.
+                    slack = self.grip_effort < .045
+                    if self.grip_monitor == 'thumb_slack':
+                        slack = slack and effort[:3].max() < THUMB_SLACK_NM
+                    self.lost = self.lost + dt if slack else 0.
                     if self.lost>.065:
                         self._finish('opposed finger load lost')
                 if not self.done and self.t>=duration:

@@ -457,7 +457,7 @@ def simulate(folder,config,live=False):
                     poses.append(d.xpos[body].copy()-pose0)
                     wrist_xyz.append(d.xpos[hand].copy());part_xyz.append(d.xpos[body].copy());stages.append(stage)
                     g=d.contact.geom
-                    if contact_log and stage in ('align','guarded approach','close','check grip'):
+                    if contact_log and stage in ('align','entry','preshape','guarded approach','close','check grip'):
                         for ga,gb in g[(obj[g[:,0]]|obj[g[:,1]])]:
                             contact_rows.append([k,stage,m.body(m.geom_bodyid[ga]).name,m.geom(int(ga)).name,m.body(m.geom_bodyid[gb]).name,m.geom(int(gb)).name])
                     support=bool((obj[g[:,0]] & fixture[g[:,1]] | obj[g[:,1]] & fixture[g[:,0]]).any())

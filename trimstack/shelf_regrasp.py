@@ -49,6 +49,13 @@ BODY_CLEAR_EXIT_YAW = 0.2       # further waist yaw during the withdraw (rad)
 BODY_CLEAR_LAT_MAX = 0.03       # sideways move cap (m)
 BODY_CLEAR_LAT_FRAC = 0.15      # completed over this fraction of the withdraw
 SLOT_SIDE_MARGIN_M = 0.005      # kept to the slot's side bound (scene layout) at the estimate
+GRIP_MONITOR = 'thumb_slack'    # regrasp hold monitor (NOTES section 15): fingers and thumb both slack
+HAND_CLEAR_M = 0.005            # right hand / wrist to the estimated part before the guarded approach
+PRE_GRASP = ('settle', 'orient torso', 'align', 'entry')   # plan phases checked by hand_margin
+PREGRASP_GRAZE_M = 0.002        # the pre-grasp hand (start of the guarded approach) may be at most this far inside
+ENTRY_FINAL = 3                 # last entry waypoints (the final approach onto the pre-grasp) not checked
+ENTRY_M = 0.07                  # straight pre-grasp entry length tried when the default transit touches the part
+ENTRY_DIRS = tuple((0., np.cos(a), np.sin(a)) for a in np.radians(np.arange(0, 360, 45)))   # world y-z plane
 RACK_CLEAR_M = 0.003            # body-clearing plans: attached part to every rack box not already touched at rest
 RACK_REST_M = 0.003             # boxes this close to the part at the estimate are resting contacts (shelves, wall)
 STANCE_WAIST_PITCH = -0.20   # rad; the part registers from -0.15 (dev check), the dock observation uses -0.46
@@ -71,17 +78,16 @@ def stow_qpos(q, left_arm=None):
 
 class PartClearance:
     """Robot surface samples (every collision geom of the robot except the right hand) against the part CAD at the
-    estimated pose. Encoders, the plan and the estimate only; no simulator state."""
+    estimated pose; the right hand and wrist are checked separately on the pre-grasp transit (hand_margin).
+    Encoders, the plan and the estimate only; no simulator state."""
     def __init__(self, arm, visual):
         m = arm.m
         self.arm, self.visual = arm, visual
         hand = {m.body(b).name for b in range(m.nbody) if m.body(b).name.startswith('right_hand')} | {'right_wrist_yaw_link'}
-        self.geoms = []
+        self.geoms, self.hand_geoms = [], []
         for g in range(m.ngeom):
             b = m.geom_bodyid[g]
             if m.body_rootid[b] != arm.pelvis or not (m.geom_contype[g] or m.geom_conaffinity[g]):
-                continue
-            if m.body(b).name in hand:
                 continue
             kind, size = m.geom_type[g], m.geom_size[g].astype(float)
             if kind == 7:
@@ -101,15 +107,51 @@ class PartClearance:
                 local = np.vstack([local, cap + [0, 0, size[1]], cap - [0, 0, size[1]]]) if kind == 3 else local
             else:
                 continue
-            self.geoms.append((g, local))
-        self.names = {g: m.body(m.geom_bodyid[g]).name for g, _ in self.geoms}
+            (self.hand_geoms if m.body(b).name in hand else self.geoms).append((g, local))
+        self.names = {g: m.body(m.geom_bodyid[g]).name for g, _ in self.geoms + self.hand_geoms}
         self.part = None
 
-    def _points(self, q):
+    def _points(self, q, geoms=None):
         d = self.arm.d
         d.qpos[:] = q
         mj.mj_kinematics(self.arm.m, d)
-        return [(g, d.geom_xpos[g] + local @ d.geom_xmat[g].reshape(3, 3).T) for g, local in self.geoms]
+        return [(g, d.geom_xpos[g] + local @ d.geom_xmat[g].reshape(3, 3).T)
+                for g, local in (self.geoms if geoms is None else geoms)]
+
+    def hand_margin(self, pick, T_world_part):
+        """Smallest signed distance (m) from the right hand and wrist to the part at the estimate over the pre-grasp
+        transit (PRE_GRASP phases, before the guarded approach, where the hand is meant to touch), and where."""
+        if self.part is None:
+            self.part = PartSDF(self.visual)
+        Ti = np.linalg.inv(np.asarray(T_world_part, float))
+        best, where = np.inf, None
+        for name, _, angles, _ in pick.path:
+            if name not in PRE_GRASP:
+                continue
+            seq = angles[:-ENTRY_FINAL] if name == 'entry' else (angles[::2] if len(angles) > 2 else angles)
+            for a in seq:
+                q = np.empty(50)
+                q[:7] = pick.initial_qpos[:7]
+                q[7:][pick.arm.order] = a
+                for g, pts in self._points(q, self.hand_geoms):
+                    dist = self.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=HAND_CLEAR_M)
+                    if dist < best:
+                        best, where = dist, f'{self.names[g]} in {name}'
+        return best, where
+
+    def pregrasp_depth(self, pick, T_world_part):
+        """Signed hand-part distance (m, parity sign at any distance) at the first guarded-approach waypoint."""
+        if self.part is None:
+            self.part = PartSDF(self.visual)
+        Ti = np.linalg.inv(np.asarray(T_world_part, float))
+        for name, _, angles, _ in pick.path:
+            if name == 'guarded approach':
+                q = np.empty(50)
+                q[:7] = pick.initial_qpos[:7]
+                q[7:][pick.arm.order] = angles[0]
+                return min(self.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=0.)
+                           for _, pts in self._points(q, self.hand_geoms))
+        return np.inf
 
     def margin(self, pick, T_world_part, stop_below=None):
         """Smallest signed robot-part distance (m) over the planned path and where it occurs. The part is at the
@@ -246,14 +288,14 @@ class PartSDF:
             votes += int(((u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-9)).sum() % 2)
         return votes >= 2
 
-    def min_signed(self, pts, check=4):
+    def min_signed(self, pts, check=4, sign_lo=None):
         keep = np.all((pts >= self.lo) & (pts <= self.hi), axis=1)
         if not keep.any():
             return np.inf
         near = pts[keep]
         d, _ = self.tree.query(near)
         for k in np.argsort(d)[:check]:
-            if self.SIGN_LO_M <= d[k] < self.SIGN_M and self.inside(near[k]):
+            if (self.SIGN_LO_M if sign_lo is None else sign_lo) <= d[k] < self.SIGN_M and self.inside(near[k]):
                 return -float(d[k])
         return float(d.min())
 
@@ -623,7 +665,7 @@ class ShelfRegrasp(Controller):
             kw, nxt = dict(insert_pull_m=STROKES[1]), 'stroke 2'
         else:
             options = rank(self.bank, T, limit=max(8, len(self.bank['candidates'])))
-            kw, nxt = dict(pull_m=FINAL_PULL_M), 'regrasp'
+            kw, nxt = dict(pull_m=FINAL_PULL_M, grip_monitor=GRIP_MONITOR), 'regrasp'
         # The planner's collision model has no part body. Each planned path is also checked against the CAD at the
         # estimated pose (attached to the hand from the lift on); a candidate that passes the planner but not this
         # check is dropped and the planner runs again on the remaining ranked options.
@@ -663,7 +705,9 @@ class ShelfRegrasp(Controller):
             self._stop(f'{nxt}: ' + (err or 'no feasible grasp with robot-part clearance'))
             return
         self.info['candidate'] = self.pick.candidate['id']
+        entry = self.pick.arm.entry_offset
         self._record(event='plan', ok=True, candidate=self.pick.candidate['id'], variant=best[1],
+                     entry_offset_m=None if entry is None else np.round(entry, 4).tolist(),
                      clearance_mm=round(1000 * float(best[2]), 1),
                      part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
         self.state = nxt
@@ -680,7 +724,37 @@ class ShelfRegrasp(Controller):
             if c is None:
                 break
             dist, where = self.clearance.margin(pick, T, stop_below=PART_CLEAR_M)
-            if dist >= PART_CLEAR_M and kw.get('body_clear') is not None:
+            if dist >= PART_CLEAR_M:
+                hand, at = self.clearance.hand_margin(pick, T)
+                depth = self.clearance.pregrasp_depth(pick, T)
+                if depth < -PREGRASP_GRAZE_M:
+                    dist, where = None, None
+                    rejected.append({'id': c['id'], 'reason': 'pre-grasp hand %.1f mm inside the part' % (-1000 * depth)})
+                elif hand < HAND_CLEAR_M:
+                    # Re-plan this candidate with a straight pre-grasp entry; keep the entry with the largest hand
+                    # clearance that also keeps the robot clearance.
+                    best = None
+                    for u in ENTRY_DIRS:
+                        try:
+                            alt = Pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
+                                       keep_left_arm=True, entry_offset_m=ENTRY_M * np.asarray(u), **kw)
+                        except (Unreachable, ValueError):
+                            continue
+                        if alt.candidate is None:
+                            continue
+                        h2, at2 = self.clearance.hand_margin(alt, T)
+                        if h2 < HAND_CLEAR_M or (best is not None and h2 <= best[1]):
+                            continue
+                        d2, w2 = self.clearance.margin(alt, T, stop_below=PART_CLEAR_M)
+                        if d2 >= PART_CLEAR_M:
+                            best = (alt, h2, d2, w2)
+                    if best is None:
+                        dist, where = None, None
+                        rejected.append({'id': c['id'],
+                                         'reason': 'hand-part clearance %.1f mm: %s' % (1000 * hand, at)})
+                    else:
+                        pick, _, dist, where = best
+            if dist is not None and dist >= PART_CLEAR_M and kw.get('body_clear') is not None:
                 # The sideways move is new: the attached part must also keep clear of the rack boxes it was not
                 # already touching at the estimate (the planner model has no part body).
                 rack, box = self.clearance.rack_margin(pick, T)

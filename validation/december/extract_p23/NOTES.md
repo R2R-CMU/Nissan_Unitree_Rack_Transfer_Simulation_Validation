@@ -394,3 +394,57 @@ Two defects remain:
 2. **The grip monitor fires during a hold that truth shows was intact.** Lowering the threshold is not proposed without data.
 
 S01 row-1 base handling was not started.
+
+## 15. Sign flip audit, hand transit and grip monitor (dev flag `shelf_regrasp`; development; gate pending)
+
+**PartNear sign flip: which numbers it affects.**
+- `motion.PartNear` signs each distance by the single nearest CAD sample normal.
+- **Per-point error rate:** I compared it with ray parity on random points near each part:
+  - near the surface (0.5–30 mm), disagreement was 1/1500 for part1, 0/1500 for part2 and 9/1500 for part3;
+  - uniform in the part box, about 1 point in 1000.
+- **Why that small rate matters:** a clearance is a minimum over thousands of robot surface points, so a single false-inside point decides it. On part2 it reported −15 to −38 mm where parity gives −1.6 to +21 mm (§14).
+- **Earlier part2 numbers affected:** every part2 robot–part clearance before §14 used it. That covers the §12 offline stance sweep (4–9.6 mm best, down to −28 mm) and the first version of the §14 probe. Those values are not valid as signed distances. The §12 smoke refusal (8.7 mm, positive) is confirmed by parity.
+- **Other production use:** only the index clearance of Amendment 7 (part1, the gate-1 configuration `index_clear` 0.005 m) uses it. It takes a minimum over index-finger surface points against the part.
+  - A false-inside point there can only enlarge the lateral approach shift. The rule never refuses a grasp.
+  - Its numbers (raw estimated clearance 1.1–1.7 mm) sit in the 0–2 mm band, where part1 disagreement was 1/452.
+  - I did not re-score the recorded gate runs.
+- **Part3:** there is no part3 robot–part clearance code. Part3 work is parked (§13).
+- The shelf-regrasp check uses `PartSDF` (parity sign).
+
+**Hand transit check.**
+- **The check:** the right hand and wrist are now checked against the estimated CAD over settle, orient torso, align and the new entry phase, against a 5 mm margin. The last 3 entry waypoints, the preshape and the guarded approach are excluded, because there the hand is meant to reach the part.
+- **What it finds:** on the 420b plans every regrasp variant, the default included, has the index at 0.1–0.2 mm from the part in align. That is the bump seen in the smoke.
+- **Why a different route alone does not help:** the near-CoM candidates' open posture is a pinch preshape with the middle finger folded. The pre-grasp itself touches the part (thumb −0.7 mm), so any route that ends there touches the part.
+- **Fix (flag path only):**
+  - `Pick(entry_offset_m)` joint-interpolates to an offset pose, then enters the pre-grasp in a straight line with the fingers opened 0.6 rad beyond the library open posture (within joint limits). A 0.3 s 'preshape' then sets the library posture.
+  - The policy tries 8 world y–z directions at 0.07 m and keeps the largest hand clearance that also keeps the robot clearance.
+  - On the 420b estimate it chooses (0, −0.05, −0.05) m. Hand clearance is 14.0 mm (wrist, entry) and robot clearance 20.6 mm.
+  - Stroke 2 passes the hand check unchanged, with no entry needed.
+  - The default planner is unchanged: bit-identical on 3 plans.
+
+**Grip monitor false positive** (`grip_monitor_offline.json`).
+- **Why the smoke stopped (420b):** the policy's effort signal is the encoder tracking residual × kp per digit; the monitor requires min(max of the thumb group, max of the finger group) ≥ 0.045.
+  - The index_0 effort fell from 0.38 to 0.01 Nm from the lift on. Meanwhile thumb_1 stayed at 0.35 and thumb_0 rose from 0.02 to 0.32.
+  - Evaluation-only contact replay shows thumb_2, index_1 and the wrist holding the part (0.3–0.6 N each) off the rack throughout.
+- **Hypothesis result:** partly confirmed. The drop begins during the lift, while the lower shelf still touches the part intermittently. It continues after the part is off-support. The part's weight rotates it onto the thumb and the wrist/palm and unloads the index.
+- **Offline replay:** I reconstructed the current monitor from the recorded torque and rate logs of 591 Pick runs (dev stores plus the main run store, held-out seeds excluded). It fired on 12:
+
+| Case | Runs | What truth shows |
+|---|---|---|
+| Gap losses | 5 | part1/part2 bench grips; wrist–part distance grows more than 25 mm; monitor fires 31–44 ms after |
+| Grips not carrying the part | 6 | hand contact 0–0.5 N, the part on the sling |
+| Intact hold | 1 | the 420b smoke |
+
+- **New detector (`grip_monitor='thumb_slack'`, regrasp only):** it also requires the thumb group to be slack (max < 0.10 Nm). It fires at the same millisecond on all 11 others and does not fire on 420b. It gives identical results for thumb thresholds from 0.08 to 0.20.
+- **Caveat:** this rule is fitted to one counterexample, so it is used only on this flag path.
+
+**Re-smoke, seed 420 (dev, n = 1): extracted.**
+- The run reached the regrasp the same way as before.
+- The policy chose waist yaw −0.40 rad with −0.027 m sideways (robot clearance 20.6 mm) and the entry (0, −0.05, −0.05) m.
+- **Before the grip:** the part moved at most 3.8 mm, all of it in the guarded approach. Align left it untouched; entry and preshape moved it at most 1 mm.
+- **Withdraw:** the thumb-slack monitor did not stop the withdraw. The part came fully out, and the final rear face is 0.380 m outside the rack.
+- **Hold:** clear and held, with 6.5 s rack-free in the 7 s visual hold and 13.5 s without rack support.
+- **Clean otherwise:** no fixture hits, no left-arm contact, right-only clean, no solver warnings, neighbour drift 0.13 mm.
+- **End:** the normal Pick terminal, "visual lift confirmation required".
+- **Still open:** in-hand rotation at the end is 6.1° from closure, so the closure screen (≤ 3°) fails.
+- **Code version:** this run used the code before three review fixes. Those fixes are the entry target taken from the planned pre-grasp, the pre-grasp depth check (this plan: −0.7 mm, limit −2 mm), and logging of the entry and preshape contacts. None of them changes this plan.

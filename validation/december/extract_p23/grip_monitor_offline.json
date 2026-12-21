@@ -1,0 +1,273 @@
+{
+ "label": "development; gate pending; offline, recorded logs, evaluation-only truth",
+ "method": {
+  "signal": "policy effort per digit = min(|torque command + kd*rate|, limit) for the 7 right-hand actuators, reconstructed from the bus log; current monitor: min(max thumb group, max finger group) < 0.045 for 65 ms in lift/withdraw/turn/hold; thumb_slack adds max thumb group < 0.10",
+  "truth": "wrist-part distance change > 25 mm after the last check grip (gap loss), plus link-level contacts from replaying recorded full-scene qpos frames (contact presence and static force estimate, evaluation only)",
+  "runs": "591 recorded Pick runs with a lift phase in the dev stores and the main run store, held-out seeds excluded; 145 runs of other controllers (carry, timeouts) excluded because the reconstruction does not apply"
+ },
+ "events": [
+  {
+   "run": "ph-01-S15-104",
+   "slot": "S15",
+   "seed": 104,
+   "stage_span": [
+    "lift",
+    "lift"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 535,
+   "thumb_slack_fires_ms_after_lift": 535,
+   "effort_at_current_fire_Nm": [
+    0.0,
+    0.023,
+    0.01,
+    0.016,
+    0.001,
+    0.178,
+    0.088
+   ]
+  },
+  {
+   "run": "pg-05-S15-101",
+   "slot": "S15",
+   "seed": 101,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 1357,
+   "thumb_slack_fires_ms_after_lift": 1357,
+   "effort_at_current_fire_Nm": [
+    0.016,
+    0.015,
+    0.0,
+    0.028,
+    0.013,
+    0.007,
+    0.002
+   ]
+  },
+  {
+   "run": "pg-05-S17-100",
+   "slot": "S17",
+   "seed": 100,
+   "stage_span": [
+    "lift",
+    "turn trim downward"
+   ],
+   "truth_gap_loss": true,
+   "current_fires_ms_after_lift": 4201,
+   "thumb_slack_fires_ms_after_lift": 4201,
+   "effort_at_current_fire_Nm": [
+    0.004,
+    0.025,
+    0.0,
+    0.005,
+    0.002,
+    0.009,
+    0.002
+   ]
+  },
+  {
+   "run": "pg-025-S15-104",
+   "slot": "S15",
+   "seed": 104,
+   "stage_span": [
+    "lift",
+    "lift"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 376,
+   "thumb_slack_fires_ms_after_lift": 376,
+   "effort_at_current_fire_Nm": [
+    0.009,
+    0.036,
+    0.02,
+    0.006,
+    0.003,
+    0.203,
+    0.097
+   ]
+  },
+  {
+   "run": "pg-025-S18-101",
+   "slot": "S18",
+   "seed": 101,
+   "stage_span": [
+    "lift",
+    "turn trim downward"
+   ],
+   "truth_gap_loss": true,
+   "current_fires_ms_after_lift": 3660,
+   "thumb_slack_fires_ms_after_lift": 3660,
+   "effort_at_current_fire_Nm": [
+    0.013,
+    0.016,
+    0.0,
+    0.004,
+    0.001,
+    0.007,
+    0.001
+   ]
+  },
+  {
+   "run": "pg-025-S17-104",
+   "slot": "S17",
+   "seed": 104,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 679,
+   "thumb_slack_fires_ms_after_lift": 679,
+   "effort_at_current_fire_Nm": [
+    0.003,
+    0.038,
+    0.025,
+    0.02,
+    0.004,
+    0.185,
+    0.095
+   ]
+  },
+  {
+   "run": "pg-025-S15-102",
+   "slot": "S15",
+   "seed": 102,
+   "stage_span": [
+    "lift",
+    "lift"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 288,
+   "thumb_slack_fires_ms_after_lift": 288,
+   "effort_at_current_fire_Nm": [
+    0.021,
+    0.017,
+    0.014,
+    0.006,
+    0.001,
+    0.164,
+    0.077
+   ]
+  },
+  {
+   "run": "pg-05-S18-100",
+   "slot": "S18",
+   "seed": 100,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": true,
+   "current_fires_ms_after_lift": 3142,
+   "thumb_slack_fires_ms_after_lift": 3142,
+   "effort_at_current_fire_Nm": [
+    0.016,
+    0.012,
+    0.0,
+    0.003,
+    0.001,
+    0.004,
+    0.001
+   ]
+  },
+  {
+   "run": "pg-05-S17-101",
+   "slot": "S17",
+   "seed": 101,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": true,
+   "current_fires_ms_after_lift": 3188,
+   "thumb_slack_fires_ms_after_lift": 3188,
+   "effort_at_current_fire_Nm": [
+    0.016,
+    0.012,
+    0.0,
+    0.003,
+    0.001,
+    0.005,
+    0.001
+   ]
+  },
+  {
+   "run": "pg-05-S15-103",
+   "slot": "S15",
+   "seed": 103,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": true,
+   "current_fires_ms_after_lift": 3164,
+   "thumb_slack_fires_ms_after_lift": 3164,
+   "effort_at_current_fire_Nm": [
+    0.016,
+    0.012,
+    0.0,
+    0.003,
+    0.001,
+    0.005,
+    0.001
+   ]
+  },
+  {
+   "run": "ph-01-S15-102",
+   "slot": "S15",
+   "seed": 102,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 1213,
+   "thumb_slack_fires_ms_after_lift": 1213,
+   "effort_at_current_fire_Nm": [
+    0.016,
+    0.017,
+    0.001,
+    0.034,
+    0.015,
+    0.01,
+    0.002
+   ]
+  },
+  {
+   "run": "shelf-s07-bodyclear-420b",
+   "slot": "S07",
+   "seed": 420,
+   "stage_span": [
+    "lift",
+    "withdraw"
+   ],
+   "truth_gap_loss": false,
+   "current_fires_ms_after_lift": 1466,
+   "thumb_slack_fires_ms_after_lift": null,
+   "effort_at_current_fire_Nm": [
+    0.317,
+    0.348,
+    0.147,
+    0.028,
+    0.017,
+    0.014,
+    0.002
+   ]
+  }
+ ],
+ "truth_contact_checks": {
+  "ph-01-S15-104": "hand contacts fall to ~0 N by the fire time; part in the sling (grip lost)",
+  "pg-05-S15-101": "no hand contact at the fire time (grip lost)",
+  "pg-025-S15-102": "thumb/index contact gone, middle 0.2 N (grip lost)",
+  "ph-01-S15-102": "only middle 0.2 N (grip lost)",
+  "shelf-s07-bodyclear-420b": "thumb_2 0.4-0.5 N, index_1 0.3-0.6 N and wrist 0.4-0.6 N throughout the withdraw, part off the rack and following the wrist (held)",
+  "pg-025-S15-104": "hand contacts 0-0.3 N, part carried by the sling and divider (hand not carrying)",
+  "pg-025-S17-104": "hand contacts 0-0.4 N, part carried by the sling and divider (hand not carrying)"
+ },
+ "finding_420b": "index_0 effort fell 0.38 -> 0.01 Nm from the lift on while thumb_1 stayed 0.35 and thumb_0 rose 0.02 -> 0.32: once the shelves stop supporting the part its weight rotates it onto the thumb and the wrist/palm and unloads the index; the old drag-on-shelf hypothesis is only partly right (the dip starts in the lift, while the part still touches the lower shelf intermittently, and continues off-support)",
+ "summary": "current monitor fired on 12 of 591 Pick runs: 5 gap losses, 6 grips not carrying the part (part on the sling, hand contact 0-0.5 N), 1 intact hold (S07 shelf-regrasp smoke). thumb_slack fires at the same millisecond on the 11 and not on the intact hold. n=1 counterexample: the rule is fitted to one event and is used only on the shelf-regrasp flag path."
+}
