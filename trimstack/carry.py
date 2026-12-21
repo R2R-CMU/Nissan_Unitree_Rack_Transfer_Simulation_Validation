@@ -33,6 +33,7 @@ HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 
 
+PLAN_DUMP = os.environ.get('TRIM_PLACE_PLAN_DUMP', '')   # DIAGNOSTIC, default off: planner inputs pickled once per plan
 STAND_HEADING_HOLD = os.environ.get('TRIM_STAND_HEADING_HOLD', '0') == '1'   # DEVELOPMENT, default off: placement stand faces the dock-ready heading
 STAND_TEST_S = float(os.environ.get('TRIM_CARRY_STAND_TEST', '0'))   # drift isolation experiment (default off)
 CARRY_STEP_SPEED = float(os.environ.get("TRIM_CARRY_STEP", ".20"))  # m/s, visual step back (navigation: BACK_SPEED 0.20). Experiment knob.
@@ -814,6 +815,15 @@ class Carry:
             plan_joints = np.asarray(obs.joints, float).copy()
             if self._left is not None:
                 plan_joints[15:22] = self._left['a1']         # the planner takes the hold left arm (TRIM_PLACE_LEFT_HOLD)
+            if PLAN_DUMP:
+                # DIAGNOSTIC (TRIM_PLACE_PLAN_DUMP=<file>): the exact planner inputs, for offline replay. Changes no command.
+                import pickle
+                with open(PLAN_DUMP, 'wb') as fh:
+                    pickle.dump(dict(base=np.asarray(base, float), T_wrist_part=np.asarray(est['T_wrist_part'], float),
+                                     plan_joints=plan_joints, candidate=self.pick.candidate, order=self.pick.arm.order,
+                                     dest_slot=dest_slot, part_id=part_id, root=str(self.root), t=float(obs.t),
+                                     dest_range=float(dest.range), dest_y=float(dest.y), fit0=self._place_fit0,
+                                     heading_dock=float(heading), reestimate=bool(pbg.REESTIMATE)), fh)
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
                                            self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
         except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold
