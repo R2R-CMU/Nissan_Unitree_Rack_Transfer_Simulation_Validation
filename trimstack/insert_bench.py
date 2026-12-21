@@ -399,9 +399,36 @@ def _quat_angle_deg(qa_wxyz, qb_wxyz):
     return float(np.degrees((ra.inv() * rb).magnitude()))
 
 
+def wrist_reference_fields(P, qe, planned_arm, order, base_plan=None):
+    """DEVELOPMENT (39ae amend. 7, evaluation only: nothing executed or planned depends on it).
+
+    Wrist tracking at a stage end through the planner FK. qe: the executed full joint vector (sim base, sim arm).
+    planned_arm: the planned arm and hand in motor order. P.base is the bench planner's base, which main() builds at the
+    nominal base; it is not the base the executed plan was made from (the gate's measured base, base_plan).
+    arm_mm, arm_rot_deg: executed minus planned arm joints at the same base (base-independent).
+    world_mm: executed wrist minus the planned wrist at P.base (the nominal reference; kept for earlier notes).
+    world_plan_mm: the same against base_plan, the base the executed plan was made from (the comparison that matters).
+    base_term_mm: distance between the planned wrist at base_plan and at P.base (planned arm). Not additive with world_mm."""
+    qe = np.asarray(qe, float)
+    qp = qe.copy(); qp[:7] = P.base
+    qp[7:50][order] = np.asarray(planned_arm, float)
+    qa = qp.copy(); qa[7:50][order] = qe[7:50][order]
+    (pp, Rp), (pa, Ra), (pn, _Rn) = P._fk(qp), P._fk(qa), P._fk(qe)
+    out = dict(arm_mm=round(1e3 * float(np.linalg.norm(pa - pp)), 2),
+               world_mm=round(1e3 * float(np.linalg.norm(pn - pp)), 2),
+               arm_rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(Ra.T @ Rp) - 1) / 2, -1, 1)))), 2))
+    if base_plan is not None:
+        qb = qp.copy(); qb[:7] = np.asarray(base_plan, float)
+        pb = P._fk(qb)[0]
+        out['world_plan_mm'] = round(1e3 * float(np.linalg.norm(pn - pb)), 2)
+        out['base_term_mm'] = round(1e3 * float(np.linalg.norm(pb - pp)), 2)
+    return out
+
+
 class Bench:
     def __init__(self, planner, q_hold, T_truth, base=None):
         self.P = planner
+        self.plan_base = None      # DEVELOPMENT (39ae amend. 7): base the executed plan was made from (set in segs_for)
         self.base = np.asarray(DOCK_BASE if base is None else base, float)   # executed dock base (docking error)
         xml = scene_for('S15', 'standard', True, ROOT)
         self.m = model(with_base_weld(xml) if DIAG_ON else xml)      # the weld exists only with --diag-rigid-base
@@ -1066,16 +1093,10 @@ class Bench:
                 self.diag['recapture_t'] = round(float(self.d.time), 3)
         if CONTACT_FORCE and n > 0:
             # DEVELOPMENT (evaluation only): wrist tracking at the stage end. arm = executed minus planned arm joints through the
-            # planner FK at the PLAN base (arm tracking only); world = executed wrist at the sensed base minus the planned wrist
-            # at the plan base (includes the base sag).
-            qe = self.d.qpos[:50].copy()
-            qp = qe.copy(); qp[:7] = self.P.base
-            qp[7:50][self.order] = np.asarray(angles[-1], float)
-            qa = qp.copy(); qa[7:50][self.order] = self.d.qpos[7:50][self.order]
-            (pp, Rp), (pa, Ra), (pn, _Rn) = self.P._fk(qp), self.P._fk(qa), self.P._fk(qe)
-            rec['wrist_end'] = dict(arm_mm=round(1e3 * float(np.linalg.norm(pa - pp)), 2),
-                                    world_mm=round(1e3 * float(np.linalg.norm(pn - pp)), 2),
-                                    arm_rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(Ra.T @ Rp) - 1) / 2, -1, 1)))), 2))
+            # planner FK at the same base (arm tracking only); world = executed wrist minus the planned wrist at the nominal
+            # planner base (P.base), and world_plan_mm at the gate base the plan was made from (see wrist_reference_fields).
+            rec['wrist_end'] = wrist_reference_fields(self.P, self.d.qpos[:50].copy(), angles[-1], self.order,
+                                                      None if name.startswith('pre-raise') else self.plan_base)   # the recorded pre-raise is not planned at the gate base
         if is_hold and hold_rows:
             rec['static_hold'] = summarise_hold(hold_rows, seconds, hold_slip0, self.in_hand_slip(),
                                                 disp=hold_disp, p0=hold_p0)
@@ -1399,6 +1420,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             # closed loop: after each raise, re-measure and plan the rest from the measured posture and in-hand
             # pose. The second re-measure matters: the in-hand pose moves (slips ~8 mm) during the replanned raise.
             pending = rest_fn(bench)
+            bench.plan_base = None      # DEVELOPMENT (39ae amend. 7): a replanned rest is not made at the gate base; no world_plan_mm after it
             replans += 1
     if last_a is None:
         # no segment was planned (e.g. the level gate timed out, or a sonic_only stand): hold the settle posture and
@@ -2066,6 +2088,7 @@ def main(argv=None):
                         a0 = np.asarray(segs_ok[0][2], float)[:1]
                         f0 = np.asarray(segs_ok[0][3], float)[:1]      # same feed-forward as the first posture (gravity and load)
                         segs_ok = [('engage dwell', DIAG_ENGAGE_S, np.repeat(a0, 2, axis=0), np.repeat(f0, 2, axis=0))] + list(segs_ok)
+                    bench.plan_base = np.asarray(info['plan_base_used'], float)          # DEVELOPMENT (39ae amend. 7): evaluation reference, set only after the plan is complete
                 except (Unreachable, ValueError) as exc:     # ValueError: the static-hold split refused (no crossing)
                     info['failed'] = 'gate plan: ' + str(exc)[:200]
                     if isinstance(info.get('gate'), dict):
