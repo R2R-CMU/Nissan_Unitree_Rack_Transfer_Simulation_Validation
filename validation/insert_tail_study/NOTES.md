@@ -1955,3 +1955,18 @@ Reading: with the nominal prior, two of six grasps clear the insert under the pe
 - Effect: every per-body margin grows. Examples: wrist rack 2 + hypot(1.74, 4.76) = 7.07 mm; index_1 rack 2 + hypot(4.40, 4.76) = 8.48 mm; thumb_2 part 3 + hypot(3.39, 4.76) = 8.84 mm; middle_0 part 3 + hypot(1.50, 4.76) = 7.99 mm.
 - Consequence for the supported-release prefix: with the term, the release-opening search for c80 at the staged posture refuses (middle max part 14.36 mm, index max part 8.41 mm cannot break contact within the per-body margins). The reconciliation tests therefore reproduce the 39c regime explicitly (budgets {} and ESTIMATOR_T_MM = 0, labelled), not the new margins.
 - 39h relabel: the A1 perturbation column was not a fixed-plan perturbation. Each perturbed variant was re-planned from its perturbed in-hand pose (hold variation (i)). The estimator term (ii) is now in the margins used by that re-plan, but A1 numbers in 39h predate it and must be re-run before they are used.
+
+## Lateral pulse law (TRIM_DEST_LAT_PULSE): null result, and the run 9319 part loss (Dec 21)
+
+Pulse law: code commit 18237f76 (default off, not in any combined-run flag set). Replays on frozen tree 18237f76, dock-lane recipe, tick log on, flag off vs TRIM_DEST_LAT_PULSE=1.
+- Replay, 20 used seeds (diagnostic, excluded from rates): docked off 0/20, on 1/20 (9307). Discordant pairs: 1 on-only, 0 off-only; exact sign test p = 1.0. Lost part: off 0, on 1 (9319). Stops: off 20 dock gate not met; on 18 dock gate not met, 1 lost rack while settling (9322), 1 docked (9307). Bursts occurred in 19 of 20 on-runs (tick log, vy = -0.30 or +0.30).
+- Fresh 12 pairs (the dock gate stops after 9353 in ascending order from the stop breakdown; these seeds were run earlier in the base and vis recipes, so "not used before" holds only for the lateral-floor set): docked off 0/12, on 0/12; lost 0/0; stops off 12 dock gate, on 11 dock gate and 1 leg settle refusal (9363). Bursts in 11 of 12 on-runs. Sign test: no discordant pairs.
+- Result: a null result. The pulse law does not change docking in these runs, and it stays default off.
+
+Run 9319 (pulse on) part loss, from the run's own logs (truth used for evaluation only):
+- The part left the hand (engine truth, first part_floor fault) at tick 73112, which is 73.11 s on the run clock. The carry window ends at 79.66 s with stop 'Dock window not reached after retries' and lost_part True.
+- Phase at release: the approach brake hold (navigation stage 'dest_approach', dest stage 'SONIC brake and settle'). The release is inside a burst, not in the walk.
+- Burst timing (tick log, vy = -0.30): 54.90-55.10 (0.20 s), 57.00-58.50 (1.50 s), 60.30-60.50 (0.20 s), 69.60-71.08 (1.48 s), 72.88-74.24 (1.36 s), 75.74-76.80 (1.06 s). The release at 73.11 falls 0.23 s into the 72.88-74.24 burst, after vy was held at -0.30 from 72.9 s. The previous burst had ended 1.8 s earlier.
+- In-hand drift before release: not logged over the carry window. evaluation.npz covers only the pick stages (the part at z 0.737 m during the hold for the visual check); carry frames hold depth only. grip_drift_mm = 3.55 is the pick-time grip check, not a carry-time measurement. The drift_max_mm 672 in the audit is after the loss.
+- Reading: pulse bursts can dislodge the part: n=1. The release coincides with a -0.30 m/s burst in the lateral direction. Causal link is not established: one run, no drift trace before release, and the burst start is inside the brake hold where the arm is held by the carry controller.
+- Logging gap: the lp_log burst events were not written to the run outputs, so the burst timing above comes from the tick log (vy sign and magnitude). Added in the next commit to the dest log as 'lat_pulse'.
