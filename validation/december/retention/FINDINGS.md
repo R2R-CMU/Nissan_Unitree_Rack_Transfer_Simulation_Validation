@@ -3727,3 +3727,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Placement:** a rigid pelvis fixture is implemented as a diagnostic instrument only. It is withheld from scoring, never touches the part and is not policy. One run will separate base motion from grasp limits as the first cause of in-hand slip, with the reading stated before the run.
 - **Part2 fresh-seed evaluation** (seeds 496–515, squeeze 0.04 configuration, decision thresholds pre-registered): 14 of 20 seeds launched.
 - Placed parts: still 0.
+
+## 2026-12-21 14:11 — Part2 S07 fresh seeds 15/20 clear-and-held; planner kinematics verified; wrist-reference correction (development; gate pending)
+
+- **Part2 (S07) on fresh dev seeds 496–515** (dev/extract-p23 1728e878; pre-registered at 6bb5ee83 and 0c08867f before any run; configuration: refused-plan re-centre, relaxed release 2, regrasp squeeze 0.04).
+  - Clear-and-held 15/20 (75%), Wilson 95% CI 53.1–88.8%. Read back from the results file.
+  - Against the pre-registered rule:
+    - improvement over seeds 486–495 (5/10) is NOT established; 19/20 was required;
+    - the bound against seeds 436–455 (4/19) is met (lower bound 53.1% against upper 43.3%). This is descriptive, since seeds and configuration differ. No gate pass.
+  - Failures:
+    - 4/20 regrasp plan refused (no feasible grasp with robot–part clearance);
+    - 1/20 stroke-1 finger load lost, with the part left on the rack.
+  - Left-arm contact 0 in all runs, fixture hits 0, regrasp losses 0. Release 2 passed in 19/20.
+  - Diagnosis of the refusals is in progress (fork-based, pre-registered, with a no-regression check on all 15 successes).
+  - Not held-out. Seeds 421–515 are now development seeds.
+- **Placement planner kinematics verified** (dev/integ-place 803f9801). Across 200 random joint vectors, the planner's forward kinematics equals the simulator's to 0.000 mm. Rack and slot frames agree. Leg joint error has no effect on the wrist, because the pelvis is the floating root.
+- **Correction:** the bench's world-wrist error figures used the nominal base instead of the measured base the plan was made from. The 7.5 and 25 mm values in the rigid-base diagnostic were entirely this artifact. About 30 mm of the earlier 119–154 mm world figures is this artifact, and the rest is real base motion. The 12:35 entry's statement that the 119 mm error is "this base motion" is corrected accordingly.
+- **What remains real in placement:** the part shifts about 19 mm and 8° in the hand between the raise and align, and the planner's in-hand estimate doesn't include it. The planned insert therefore drives the part into the rack. Next: re-estimate the in-hand pose with policy sensors before insert, and replan (pre-registered, default-off flag).
+- Placed parts: still 0.
