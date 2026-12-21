@@ -33,6 +33,7 @@ HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 
 
+STAND_HEADING_HOLD = os.environ.get('TRIM_STAND_HEADING_HOLD', '0') == '1'   # DEVELOPMENT, default off: placement stand faces the dock-ready heading
 STAND_TEST_S = float(os.environ.get('TRIM_CARRY_STAND_TEST', '0'))   # drift isolation experiment (default off)
 CARRY_STEP_SPEED = float(os.environ.get("TRIM_CARRY_STEP", ".20"))  # m/s, visual step back (navigation: BACK_SPEED 0.20). Experiment knob.
 
@@ -247,6 +248,12 @@ class TransferMission(NavMission):
         return self._event('Destination dock ready')
 
 
+def quat_yaw(q):
+    """Yaw (rad) of a wxyz quaternion (policy-side IMU state)."""
+    w, x, y, z = np.asarray(q, float)
+    return float(math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z)))
+
+
 def held_indices(m):
     """Actuator (motor) indices held by the Pick law: the right shoulder, elbow, wrist and hand, and the waist.
     The waist carries the held arm. Navigation's own waist target is zero and would move the part out of the hold."""
@@ -358,6 +365,7 @@ class Carry:
     _base_gate = None      # DEVELOPMENT (TRIM_PLACE_REESTIMATE): policy-side base stability gate (place_base_gate)
     _gate_log = ()         # DEVELOPMENT (TRIM_PLACE_REESTIMATE): per-frame fits while waiting (diagnostics; replaced per instance)
     _place_fit0 = None     # DEVELOPMENT (TRIM_PLACE_REESTIMATE): (range, heading) fit the plan was made from
+    _dock_yaw = None      # DEVELOPMENT (TRIM_STAND_HEADING_HOLD): policy-side (IMU) yaw captured on the dock-ready tick
     _sonic_fh = None      # DEVELOPMENT (TRIM_SONIC_LOG): the per-tick SONIC request log, opened on first use
     _left_early = False   # DEVELOPMENT (TRIM_PLACE_LEFT_EARLY): the ramp was started during the approach
     _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
@@ -816,7 +824,9 @@ class Carry:
         # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
         if self.level_gate is None and self._left is None and not (pbg.REESTIMATE and self._base_gate is not None):
-            self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
+            skill = self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
+            if STAND_HEADING_HOLD:
+                skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(dest.imu))
         elif self.nav.act is not None and self.nav.act[0] == 'stand':
             # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
             # item so the insert's stand item starts on the next block.
@@ -846,7 +856,10 @@ class Carry:
 
     def _start_stand(self, dest, joints, seconds, quat):
         """Fresh SONIC stand for `seconds` at the dock (navigation's stand_test stage), seeded from `quat`."""
-        self.nav._new_skill(quat, -float(dest.range), float(dest.y), float(dest.range), 0., joints)
+        skill = self.nav._new_skill(quat, -float(dest.range), float(dest.y), float(dest.range), 0., joints)
+        if STAND_HEADING_HOLD:
+            # the stand faces the dock-ready heading for its whole life (no xy re-anchor: heading only)
+            skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(quat))
         self.nav.plan = [('stand', float(seconds))]
         self.nav.stage = 'stand_test'
 
@@ -941,6 +954,8 @@ class Carry:
         if obs.t > self.t_imu:
             mj.mju_quatIntegrate(self.imu, np.asarray(obs.gyro, float), float(obs.t) - self.t_imu)
         self.t_imu = max(self.t_imu, float(obs.t))
+        if STAND_HEADING_HOLD and self._dock_yaw is None and self.nav.stage == 'docked':
+            self._dock_yaw = quat_yaw(self.imu)   # policy estimate only (IMU integration), never truth
         if self.t_posture is None:
             self.t_posture = float(obs.t)
             self.events.append([round(obs.t - self.t_hold, 3), 'carry posture start'])

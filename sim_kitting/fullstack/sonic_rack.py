@@ -39,12 +39,16 @@ class SonicRackLocomotion:
         self.job.kd[job.leg_a] = sonic.KD[:12]
         self.job._leg = self.command
 
+    # DEVELOPMENT (TRIM_STAND_HEADING_HOLD): policy-side heading the facing is held to. None = the sim yaw (unchanged).
+    heading_hold = None
+
     def motion_request(self, twist, speed, yaw):
         mode = int(speed > (0.045 if self.mode == 1 else 0.075))
+        face_yaw = yaw if self.heading_hold is None else self.heading_hold
         return (
             mode,
             (max(0.10, min(0.6, speed)) if mode else -1),
-            yaw + float(twist[2]) * 0.9,
+            face_yaw + float(twist[2]) * 0.9,
         )
 
     def command(self, twist):
