@@ -171,6 +171,30 @@ def _fib_dirs(n):
     phi = np.pi * (1. + 5. ** .5) * i
     r = np.sqrt(1. - z * z)
     return list(np.stack([r * np.cos(phi), r * np.sin(phi), z], 1))
+# DEVELOPMENT, default off (TRIM_RELEASE_ROBUST=1 or plan(release_robust=True); NOTES 39aw): after the release the retract is the
+# first straight wrist retreat (lengths ascending, then directions -x, +z and the sampled set) that keeps the hand off the
+# released part at the estimate AND at the six estimator-sized in-hand cases (hand trajectory fixed, part perturbed), keeps
+# the existing zero hand-rack limit, and has no hand self-collision. No threshold is changed.
+RELEASE_ROBUST = _os_ir.environ.get('TRIM_RELEASE_ROBUST', '0') == '1'
+ROBUST_LEN_M = (.005, .010, .020, .030, .045, .060, .100, .150, .200, RETRACT_M)
+ROBUST_BACK_M = (.02, .04, .06, .10, .15, .25)   # NOTES 39ax: two-segment back-off distance (m, -x)
+ROBUST_LIFT_M = (.01, .02, .03, .04, .06)         # NOTES 39ax: two-segment lift height (m, +z), = SHELF_LIFT_GRID_M
+ROBUST_PERT_T_MM, ROBUST_PERT_R_DEG = 1.5, 0.4
+
+
+def robust_in_hand_cases(T):
+    """The in-hand case set of NOTES 39av/39aw: the estimate T (wrist frame) and six estimator-sized perturbations
+    (translation ROBUST_PERT_T_MM along each wrist axis; rotation ROBUST_PERT_R_DEG about each wrist axis, left-multiplied).
+    Returns [(name, T_case)], the estimate first."""
+    T = np.asarray(T, float)
+    out = [('nominal', T)]
+    for k, ax in enumerate('xyz'):
+        e = np.zeros(3); e[k] = 1.0
+        Tt = T.copy(); Tt[:3, 3] += ROBUST_PERT_T_MM * 1e-3 * e
+        out.append(('t%s+%.1fmm' % (ax, ROBUST_PERT_T_MM), Tt))
+        Tr = T.copy(); Tr[:3, :3] = Rotation.from_rotvec(np.radians(ROBUST_PERT_R_DEG) * e).as_matrix() @ T[:3, :3]
+        out.append(('r%s+%.1fdeg' % (ax, ROBUST_PERT_R_DEG), Tr))
+    return out
 SEPARATE_LIFT_M = .020         # release: the hand lifts this far along the clearance gradient (+z fallback), fingers open, before any -x motion
 PUSH_LOCK_TOL_M = .0015         # pre-contact point convergence (hand closest point to its target)
 # waist search (plan_waist_search, development, default off): waist triples (yaw, roll, pitch; qpos 19:22) in radians
@@ -610,7 +634,7 @@ class InsertPlanner:
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
              retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
-             finger_open=None, release_order=None, closed_from_hold=False):
+             finger_open=None, release_order=None, closed_from_hold=False, release_robust=None):
         """Segment list [(name, seconds, angles, ff)]. Raises Unreachable naming the stage.
 
         q_hold: 50-vector robot qpos at the end of the source pick. Only joints 7: are used; the
@@ -638,14 +662,17 @@ class InsertPlanner:
         raise_order: 'pitch' (wrist pitch back about world y, then translate and roll) or 'slerp'
         (one translate with the shortest-arc rotation to the align orientation).
         """
-        return self._plan_tail(self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, push=push, squeeze=squeeze, raise_order=raise_order, stop_insert=stop_insert, hold_fingers=hold_fingers, place=place, open_order=open_order, lean_wall=lean_wall, release_mode=release_mode, open_frac=open_frac, insert_depth_m=insert_depth_m, stop_m=stop_m, part_roll_deg=part_roll_deg, walk_back_m=walk_back_m, retract_reverse=retract_reverse, retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir, hand_part_override_mm=hand_part_override_mm, finger_open=finger_open, release_order=release_order, closed_from_hold=closed_from_hold))
+        return self._plan_tail(self._plan_prefix(q_hold=q_hold, T_wrist_part=T_wrist_part, candidate=candidate, push=push, squeeze=squeeze, raise_order=raise_order, stop_insert=stop_insert, hold_fingers=hold_fingers, place=place, open_order=open_order, lean_wall=lean_wall, release_mode=release_mode, open_frac=open_frac, insert_depth_m=insert_depth_m, stop_m=stop_m, part_roll_deg=part_roll_deg, walk_back_m=walk_back_m, retract_reverse=retract_reverse, retract_nudge_m=retract_nudge_m, retract_nudge_dir=retract_nudge_dir, hand_part_override_mm=hand_part_override_mm, finger_open=finger_open, release_order=release_order, closed_from_hold=closed_from_hold, release_robust=release_robust))
 
     def _plan_prefix(self, q_hold, T_wrist_part, candidate, push=None, squeeze=0., raise_order='pitch', stop_insert=False,
              hold_fingers=None, place=False, open_order='thumb_last', lean_wall=False, release_mode='open',
              open_frac=1.0, insert_depth_m=0., stop_m=PUSH_STOP_M, part_roll_deg=0., walk_back_m=None,
              retract_reverse=False, retract_nudge_m=0.0, retract_nudge_dir=None, hand_part_override_mm=0.0,
-             finger_open=None, release_order=None, closed_from_hold=False):
+             finger_open=None, release_order=None, closed_from_hold=False, release_robust=None):
         """Nudge-independent prefix of plan(): screen-free stages up to the release (see plan). Returns a state dict for _plan_tail."""
+        robust_on = RELEASE_ROBUST if release_robust is None else bool(release_robust)
+        if robust_on and (push is not None or place or release_mode != 'open' or SUPPORTED_RELEASE or walk_back_m):
+            raise ValueError('release_robust is defined for the push-free, non-place open release only (no supported release)')
         if float(candidate['T_part_hand'][0][3]) > 0:
             raise ValueError('gripped end is the +x end; this planner grips the -x end only')
         if release_order not in (None, 'thumb_first'):
@@ -1000,7 +1027,14 @@ class InsertPlanner:
         n_ret = None
         reversed_done = False
         fing_retract = None
-        if retract_reverse and push is None and not limp:
+        robust_on = bool(st.get('robust_on', False))
+        if robust_on and push is None and not limp:
+            # DEVELOPMENT (NOTES 39aw): the straight retreat search replaces the nudge and reversed-track retract
+            qr, rrep = self._robust_retract(rel[-1], np.asarray(rel[-1][-7:], float).copy(), o_rest, R_ins, torso_r, opened=opened)
+            self.report['release_robust'] = rrep
+            stages.append(('retract', RETRACT_S, qr, 'free'))
+            n_ret = len(qr)
+        elif retract_reverse and push is None and not limp:
             # reverse the insert track: the same postures back to the align pose, with the release finger posture held
             # (the retract then retraces the path the hand inserted along, instead of a straight -x line)
             fing_rel = np.asarray(rel[-1][-7:], float).copy()
@@ -1329,6 +1363,99 @@ class InsertPlanner:
         self.report['push'] = push
         self.report['stop_support'] = dict(hover=self.report.get('stop_hover'), contact=self.report.get('stop_contact'))
         return out
+
+    def _robust_retract(self, q_rel, fing_rel, o_part, R_part, torso_r, opened=None):
+        """DEVELOPMENT (NOTES 39aw, 39ax). Retreats from the release posture, fingers held at the release opening.
+        The released part is at (o_part, R_part) at the estimate; case k places it at P_nom . inv(T_wp) . T_k, so the hand
+        trajectory is fixed and the part is perturbed relative to the hand. Family A: straight wrist retreats. Family B:
+        two-segment polylines (back then lift, lift then back). A candidate passes only if, for every case and sample, the
+        hand-part distance is >= 0 and the hand-rack distance is >= 0, there is no hand self-collision, and the walk posture
+        from the candidate end (the planner's _walk rule, fingers at the open posture) passes the same checks and has no
+        non-floor contact (walk-aware, NOTES 39ax). Returns (samples, report)."""
+        q_rel = np.asarray(q_rel, float).copy()
+        q_rel[-7:] = fing_rel
+        p0, R0 = self._fk(q_rel)
+        T_inv = np.linalg.inv(np.asarray(self.T_wp, float))
+        P_nom = np.eye(4)
+        P_nom[:3, :3], P_nom[:3, 3] = R_part, o_part
+        cases = []
+        for name, T_k in robust_in_hand_cases(self.T_wp):
+            Pk = P_nom @ T_inv @ T_k
+            cases.append((name, (Pk[:3, 3].copy(), Pk[:3, :3].copy())))
+        # the release posture itself is the first sample of every retreat: a penetration there rules out all retreats
+        at_rel = {name: 1e3 * float(self._hand_part(q_rel, Pk)) for name, Pk in cases}
+        bad = {k: v for k, v in at_rel.items() if v < 0.}
+        if bad:
+            k0 = min(bad, key=bad.get)
+            msg = ('release posture penetrates the released part at case %s by %.2f mm (no retreat can start there)'
+                   % (k0, -bad[k0]))
+            self.report['failure'] = msg
+            raise Unreachable(msg)
+        rack_rel = 1e3 * float(self._hand_rack(q_rel))
+        if rack_rel < 0.:
+            msg = 'release posture: hand-rack %.2f mm (no retreat can start there)' % rack_rel
+            self.report['failure'] = msg
+            raise Unreachable(msg)
+        opened = fing_rel if opened is None else np.asarray(opened, float)
+        dirs = [np.array([-1., 0., 0.]), np.array([0., 0., 1.])] + \
+               [u for u in _fib_dirs(RETRACT_DIRS_N) if u[2] >= RETRACT_DIR_MIN_Z]
+        cands = [('straight', 'L%.0fmm d%s' % (1e3 * L, np.round(d, 2).tolist()), [p0, p0 + d * float(L)])
+                 for L in ROBUST_LEN_M for d in dirs]
+        for b_ in ROBUST_BACK_M:
+            for h_ in ROBUST_LIFT_M:
+                back = p0 + np.array([-float(b_), 0., 0.])
+                cands.append(('back_lift', 'b%.0fmm h%.0fmm' % (1e3 * b_, 1e3 * h_),
+                              [p0, back, back + np.array([0., 0., float(h_)])]))
+                cands.append(('lift_back', 'b%.0fmm h%.0fmm' % (1e3 * b_, 1e3 * h_),
+                              [p0, p0 + np.array([0., 0., float(h_)]), back + np.array([0., 0., float(h_)])]))
+        rej = dict(ik=0, rack=0, self=0, part=0, walk=0)
+        for fam, label, wps in cands:
+            poses = [(wps[0], R0)]
+            for w0, w1 in zip(wps[:-1], wps[1:]):
+                poses += [(w0 + (w1 - w0) * u, R0) for u in np.linspace(0., 1., N_MOVE)[1:]]
+            n = len(poses)
+            torso = [torso_r[0] + (torso_r[-1] - torso_r[0]) * u for u in np.linspace(0., 1., n)]
+            try:
+                ql = self._ik_track(q_rel, poses, torso)
+            except Unreachable:
+                rej['ik'] += 1
+                continue
+            for q in ql:
+                q[-7:] = fing_rel
+            if min(self._hand_rack(q) for q in ql) < 0:
+                rej['rack'] += 1
+                continue
+            if not all(self._self_free_q(q) for q in ql):
+                rej['self'] += 1
+                continue
+            try:
+                for q in ql:
+                    self.arm.ff(q, 0.)                 # arm-link rack contact and load limits, as the retract bank checks
+            except Unreachable:
+                rej['self'] += 1
+                continue
+            if any(min(self._hand_part(q, Pk) for q in ql) < 0 for _k, Pk in cases):
+                rej['part'] += 1
+                continue
+            try:
+                qw, drop = self._walk(ql[-1], opened)
+                for q in qw:
+                    self.arm.ff(q, 0.)                 # no rack or self contact (raises)
+            except Unreachable:
+                rej['walk'] += 1
+                continue
+            if min(self._hand_rack(q) for q in qw) < 0 or not all(self._self_free_q(q) for q in qw) \
+                    or any(min(self._hand_part(q, Pk) for q in qw) < 0 for _k, Pk in cases):
+                rej['walk'] += 1
+                continue
+            part_min = {k: round(1e3 * min(self._hand_part(q, Pk) for q in ql), 2) for k, Pk in cases}
+            rep = dict(family=fam, label=label, walk_drop_m=drop, rack_min_mm=round(1e3 * min(self._hand_rack(q) for q in ql), 2),
+                       part_min_mm=part_min, rejected=dict(rej), n_cases=len(cases))
+            return ql, rep
+        msg = ('release robust: no retreat (straight %d, two-segment %d) passes the 7 in-hand cases and the walk posture '
+               '(rejected %s)' % (len(ROBUST_LEN_M) * len(dirs), len(cands) - len(ROBUST_LEN_M) * len(dirs), rej))
+        self.report['failure'] = msg
+        raise Unreachable(msg)
 
     def _shelf(self, q, name='target_row1_shelf'):
         """World min and max corners (m) of a rack box geom at posture q (the rack is fixed; no part is used)."""
