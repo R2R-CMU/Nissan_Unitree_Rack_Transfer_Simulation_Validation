@@ -3553,3 +3553,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Downstream, clear-and-held stayed 0/4 (two direct-default grip losses, two lost to end-of-hold grip chatter).
   - Next: an identity check on 21 dev runs, then fresh seeds 486–495, then a squeeze-level study on grip chatter.
 - Placed parts: still 0.
+
+## 2026-12-21 10:05 — Insertion, not release, is the first placement blocker: 0/117 held-out holds pass the gated insert; a feasibility map over the whole grasp space is under way (development; gate pending)
+
+- **Gated insert on the 117 held-out holds** (grasp 83-66784 c80, dock aim, planner only; dev/integ-place 6dc08c7a): 0/117 are sign-feasible.
+  - 102 are refused by the right wrist-yaw link against the destination cheek, and 15 by the right middle finger base, all at the insert stage.
+  - Across the 13 library grasps, 10 are refused in the insert prefix.
+  - Placement is therefore blocked before set-down or release.
+- **Finger posture:** modelling the closed fingers at their contact-stall posture instead of the commanded close cuts the modelled finger–part overlap at the set-down pose from 7–12 mm to 1.0–1.3 mm. The residual points to an in-hand pose or geometry inconsistency, still open.
+- **Support-detector trip cause:** with contact-force logging, the hand–rack force is flat at 1.7–2.8 N from the first tick, while the torque-drop signal rises from 0.02 to 0.97 (correlation 0.09). The trip is not hand landing. The earlier "pinned base" bench wording was wrong: the bench base is a soft fixture that sags about 30 mm.
+- **Next, a physical-feasibility question:** does any right-hand grasp on part1 permit D01 insertion? The method:
+  - sample the grasp generator's whole candidate space;
+  - map hand-to-rack clearance along the insertion path and at the seated pose;
+  - run the gated plan and check source extraction for survivors;
+  - if none survive, test the insert configuration (torso, approach direction, slot-spec orientation tolerance) before any limit claim.
+- **Part2 squeeze study** (dev/extract-p23 de6e19bb), pre-registered:
+  - levels 0–0.12 rad under the 1.4 Nm finger limit, on 16 dev runs;
+  - adoption only if clear-and-held reaches at least 12/16 (baseline 8/16), with at most 1/16 lost and no new fixture hits.
+  - A monitor bug that would have masked empty-hand detection was found and fixed in review before any run.
+- Placed parts: still 0.
