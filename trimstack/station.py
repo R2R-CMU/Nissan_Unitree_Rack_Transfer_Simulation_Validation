@@ -19,7 +19,7 @@ TRANSFER_SLOTS=tv.transfer_slots(ORDER)  # part1 sources that resolve to D01 (de
 TRANSFER_DIR=Path(__file__).resolve().parents[1]  # working directory of the transfer child (contains the trimstack package)
 # Read-only run stores (development). Colon-separated directories; never written by the station.
 EXTRA=[Path(p).resolve() for p in os.environ.get('TRIM_EXTRA_RUNS','').split(os.pathsep) if p.strip()]
-DEV_LIMIT=40                                  # newest development transfer runs listed in history
+DEV_LIMIT=80                                  # newest development runs listed per mode (transfer, shelf regrasp, pickup, ...)
 DEV_CACHE={'t':-1e9,'items':[]}
 SUMMARY_CACHE={'t':-1e9,'value':None}
 REV=revision()[:8]
@@ -39,25 +39,45 @@ def locate(name):
 def optional(path):
     return read(path) if path.is_file() else {}
 
+def run_mode(cfg):
+    """Listing mode of a run: transfer, shelf_regrasp, unloaded, or the config mode (default pickup)."""
+    if tv.is_transfer(cfg):return 'transfer'
+    if cfg.get('shelf_regrasp'):return 'shelf_regrasp'
+    return cfg.get('mode','pickup')
+
 def row(f,store):
     s=read(f/'state.json');cfg=optional(f/'config.json')
     if not isinstance(s,dict) or not isinstance(cfg,dict):raise ValueError('unreadable run')
     return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
         status=s['state'],backend=cfg.get('backend','native'),videos=(f/'movies.json').exists(),
         stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
-        store=store,mode='transfer' if tv.is_transfer(cfg) else cfg.get('mode','pickup'))
+        store=store,mode=run_mode(cfg))
 
 def development_runs():
-    """Newest loaded transfer runs in the development stores, cached for 30 s. Unreadable folders are skipped."""
+    """Newest runs of every mode in the development stores, cached for 30 s. Read only.
+    Each mode keeps its own DEV_LIMIT newest runs (by state file time), so one mode cannot push out another.
+    Unreadable folders are skipped; a run ID already seen in an earlier store is listed once."""
     if EXTRA and time.monotonic()-DEV_CACHE['t']>30:
-        items=[]
+        groups={}
+        seen=set()
         for root in EXTRA:
-            for p in root.glob('*/config.json'):
+            for p in sorted(root.glob('*/config.json')):
+                folder=p.parent
                 try:
-                    if not tv.is_transfer(read(p)) or not ID.fullmatch(p.parent.name) or not (p.parent/'state.json').is_file():continue
-                    items.append(row(p.parent,'development'))
+                    if not ID.fullmatch(folder.name) or folder.name in seen or not (folder/'state.json').is_file():continue
+                    seen.add(folder.name)   # first store holding state.json wins, as in locate()
+                    cfg=read(p)
+                    if not isinstance(cfg,dict):continue
+                    groups.setdefault(run_mode(cfg),[]).append(((folder/"state.json").stat().st_mtime,folder))
                 except Exception:continue
-        DEV_CACHE.update(t=time.monotonic(),items=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True)[:DEV_LIMIT])
+        items=[]
+        for found in groups.values():
+            kept=0
+            for _,folder in sorted(found,key=lambda t:t[0],reverse=True):
+                if kept>=DEV_LIMIT:break
+                try:items.append(row(folder,'development'));kept+=1
+                except Exception:continue
+        DEV_CACHE.update(t=time.monotonic(),items=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True))
     return DEV_CACHE['items']
 
 def development_summary():
@@ -332,7 +352,8 @@ class Handler(BaseHTTPRequestHandler):
             if f is None:return self.send_error(404)
             cfg=optional(f/'config.json')
             payload=dict(active=ACTIVE,trial=read(f/'state.json'),cfg=cfg,store=store,
-                        movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists())
+                        movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists(),
+                        stills=[c for c in CAMERAS if (f/(c+'.jpg')).is_file() or (c=='g1_head_rgb' and (f/'head.jpg').is_file())])
             if tv.is_transfer(cfg):
                 try:payload['transfer']=tv.phases(f)
                 except Exception as exc:payload['transfer']=dict(phases=[],error=str(exc))

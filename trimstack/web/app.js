@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), put=(id,t)=>{$(id).textContent=t}
 const el=(tag,name='',cls='')=>{const a=document.createElement(tag);a.textContent=name;a.className=cls;return a}
 const get=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Station unavailable');return r.json()}
 const labels={part1:'Short trim',part2:'Long trim',part3:'Pillar cover'}
-let cam='overview',cat,trial,chosen='',slot='S13',active=null,dev=false,vid='',picture='',t=0,pending=false,connected=false,frameBusy=false
+let cam='overview',cat,trial,chosen='',slot='S13',active=null,dev=false,vid='',picture='',t=0,pending=false,connected=false,frameBusy=false,stillFallback='',savedCam=null
 const stamp=s=>s?new Date(s).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):''
 const v=$('film'),panel=document.querySelector('dialog')
 const nice=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'Waiting'
@@ -43,7 +43,7 @@ function makeCatalog(){
  for(const [name,label] of Object.entries(cat.cameras)){
   const b=el('button',label);b.dataset.camera=name
   b.onclick=async()=>{
-   cam=name;highlight()
+   cam=name;savedCam=null;highlight()
    if(active===chosen)await command('view')
    showMedia()
   }
@@ -68,6 +68,7 @@ function controls(){
 async function command(action){
  if(pending)return
  if(action==='view'&&trial?.cfg?.mode==='unloaded')return
+ if(action==='start')savedCam=null  // a live run starts on the camera now shown
  pending=true;controls()
  try{
  const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -128,12 +129,18 @@ function updateLoop(s,cfg){
 }
 function update(){
  $('phases').hidden=true;$('storenote').hidden=true
+ if(trial.store!=='development'&&savedCam!==null){cam=savedCam;savedCam=null;stillFallback='';highlight()}
  const s=trial.trial, a=s.audit||{}, order=s.order||{}, cfg=trial.cfg
  if(cfg.mode==='unloaded')return updateLoop(s,cfg)
  if(cfg.mode==='transfer'||cfg.transfer==='D01')return updateTransfer(trial)
  const running=['starting','running','paused'].includes(s.state)
  put('title',[order.source,labels[order.part],stamp(s.start)].filter(Boolean).join(' / ')||chosen)
- put('mode',(running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial')+'   /   '+(cfg.stock?'Full rack':'Isolated part'))
+ const dev=trial.store==='development', noRecording=!trial.movies?.views
+ put('mode',[cfg.shelf_regrasp?'Shelf regrasp':'',running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial',cfg.stock?'Full rack':'Isolated part',dev?'development; gate pending':''].filter(Boolean).join('   /   '))
+ $('storenote').hidden=!dev
+ put('storenote',dev?['Development store, read only.',noRecording?'Still frames only: this run has no recording.':'','Not a scored result.'].filter(Boolean).join(' '):'')
+ // Development runs without a recording open on a camera they actually have (head camera for these runs).
+ if(dev&&noRecording&&trial.stills?.length&&!trial.stills.includes(cam)&&stillFallback!==trial.trial.id){if(savedCam===null)savedCam=cam;cam=trial.stills[0];stillFallback=trial.trial.id;highlight()}
  put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
  const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
  put('pull',mm(a.withdraw_mm??a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
@@ -152,6 +159,7 @@ function update(){
  else if(!s.library&&s.library===0)notice('No grasp available','No safe finger clearance found','Review the opening and hand fit. The robot did not reach into the slot.')
  else if(s.vision&&!s.vision.ok)notice('Pose uncertain',nice(s.reason),'Check visibility in the head camera before another test.')
  else if(a.fixture_hits?.length)notice('Review contact','The robot touched the rack.','Inspect the right hand and check the approach before retrying.')
+ else if(dev)notice(cfg.shelf_regrasp?'Shelf regrasp run':'Development run',nice(s.reason||s.state),'Development; gate pending. Not a scored result.')
  else notice('Pickup incomplete',nice(s.reason||'Review this pickup'),'Inspect the recording. The robot did not start carrying the part.')
  controls();showMedia()
 }
@@ -193,7 +201,7 @@ $('history').onclick=async()=>{
   const name=x.slot+' / '+stamp(x.start)
   if(![name,x.id,x.reason,x.backend].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
   const row=el('button','','row');row.title=x.reason||x.status
-  row.append(el('b',name),el('span',x.id),el('span',(x.store==='development'?'Development store / ':'')+(x.mode==='transfer'?'Loaded transfer / ':'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
+  row.append(el('b',name),el('span',x.id),el('span',(x.store==='development'?'Development store, gate pending / ':'')+({transfer:'Loaded transfer / ',shelf_regrasp:'Shelf regrasp / '}[x.mode]||'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
   row.onclick=()=>{chosen=x.id;clearMedia('Loading trial');trial=null;panel.close();refresh()}
   area.append(row)
  }

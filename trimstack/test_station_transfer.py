@@ -303,6 +303,63 @@ class StationTransferTest(unittest.TestCase):
         self.assertEqual(info['summary']['runs'], 1)
         self.assertIn('development; gates pending', info['banner'].lower())
 
+    def _shelf_run(self, name, start, when=None):
+        f = make_run(self.extra, name, slot='S07', state='review', reason='Check extraction', events=['lift'], transfer=False)
+        cfg = json.loads((f / 'config.json').read_text())
+        cfg.update(shelf_regrasp=True, depth=True, stock=True, profile='standard')
+        (f / 'config.json').write_text(json.dumps(cfg))
+        s_ = json.loads((f / 'state.json').read_text())
+        s_.update(start=start, order=dict(source='S07', destination='D01', part='part2'))
+        (f / 'state.json').write_text(json.dumps(s_))
+        if when is not None:
+            os.utime(f / 'state.json', (when, when))
+        return f
+
+    def test_development_lists_every_mode_newest_first(self):
+        make_run(self.extra, 'dev-tr', slot='S13', state='review', reason='x', events=[], transfer=True)
+        make_run(self.extra, 'dev-pick', slot='S01', state='review', reason='pick', events=[], transfer=False)
+        self._shelf_run('shelf-s07-ebb-1', '2026-12-21T03:00:00.000+00:00')
+        self._shelf_run('shelf-s07-ebb-2', '2026-12-21T04:00:00.000+00:00')
+        (self.extra / 'shelf-no-state').mkdir()
+        (self.extra / 'shelf-no-state' / 'config.json').write_text(json.dumps(dict(shelf_regrasp=True)))
+        before = sorted(str(p) for p in self.extra.rglob('*'))
+        station.index()
+        dev = [r for r in station.CATALOG if r['store'] == 'development']
+        self.assertEqual([r['id'] for r in dev], ['shelf-s07-ebb-2', 'shelf-s07-ebb-1', 'dev-pick', 'dev-tr'])
+        self.assertEqual({r['id']: r['mode'] for r in dev},
+                         {'shelf-s07-ebb-2': 'shelf_regrasp', 'shelf-s07-ebb-1': 'shelf_regrasp', 'dev-pick': 'pickup', 'dev-tr': 'transfer'})
+        self.assertEqual(station.locate('shelf-s07-ebb-2'), (self.extra / 'shelf-s07-ebb-2', 'development'))
+        self.assertEqual(station.locate('shelf-no-state'), (None, None))
+        self.assertEqual(sorted(str(p) for p in self.extra.rglob('*')), before)
+
+    def test_per_mode_limit_keeps_other_modes_listed(self):
+        for i in range(4):
+            make_run(self.extra, 'tr-%d' % i, slot='S13', state='review', reason='x', events=[], transfer=True)
+            os.utime(self.extra / ('tr-%d' % i) / 'state.json', (1000 + i, 1000 + i))
+        for i in range(2):
+            self._shelf_run('sh-%d' % i, '2026-12-21T0%d:00:00.000+00:00' % (i + 1), when=500 + i)
+        with mock.patch.object(station, 'DEV_LIMIT', 2):
+            station.index()
+        ids = {r['id'] for r in station.CATALOG if r['store'] == 'development'}
+        # Two newest transfers by state-file time, and both shelf runs (their own limit).
+        self.assertEqual(ids, {'tr-2', 'tr-3', 'sh-0', 'sh-1'})
+
+    def test_non_transfer_dev_run_is_loadable_and_tagged(self):
+        self._shelf_run('shelf-s07-ebb-9', '2026-12-21T05:00:00.000+00:00')
+        station.index()
+        self.assertEqual(station.locate('shelf-s07-ebb-9')[1], 'development')
+        cfg = json.loads((self.extra / 'shelf-s07-ebb-9' / 'config.json').read_text())
+        self.assertEqual(station.run_mode(cfg), 'shelf_regrasp')
+        self.assertEqual(station.run_mode({}), 'pickup')
+        self.assertEqual(station.run_mode(dict(transfer='D01')), 'transfer')
+
+    def test_web_labels_development_non_transfer_runs(self):
+        js = (Path(station.WEB) / 'app.js').read_text()
+        self.assertIn("'development; gate pending'", js)
+        self.assertIn("'Shelf regrasp'", js)
+        self.assertIn('stillFallback', js)
+        self.assertIn('Development store, gate pending', js)
+
     def test_web_files_expose_transfer_mode(self):
         web = Path(station.WEB)
         html = (web / 'index.html').read_text()
