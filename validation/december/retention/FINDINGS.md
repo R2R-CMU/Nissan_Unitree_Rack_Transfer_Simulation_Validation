@@ -3182,3 +3182,35 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The 22:45 statement that the reach-map vs engine disagreement is "about planner settings, not dock or estimate inputs" was based on the wrong cell and is withdrawn. At the correct cell the map records the configured pair as plannable. Which map assumption (truth in-hand, start posture, base) flips it is being tested.
   - A default-off reach-map torso-pair order for the waist search is in (dd4483c4, reviewer-passed, bit-identical when off).
   - The engine placement attempt is pending planner speed-up: one plan() takes about 7 s, and the 8-pair waist search 81 s, against the 70 s sensor guard, which is unchanged.
+
+## 2026-12-21 02:05 — Transfer funnel: the dock is the main loss; lateral stall below the SONIC deadband; engine bug, placement planned during the walk; slot-clearance grasp generator (development; gates pending)
+
+- **Transfer funnel** (dev/integ-place af3b2cbd). 88 part1 S15→D01 runs: 38 baseline arms plus 50 visual-check-log runs.
+  - Pick ok 88; part kept through the carry 76.
+  - Dock estimate taken 10; accepted 5; plan_insert reached 5; placed 0.
+  - The new dock-recipe batch (seeds 9502–9530) is consistent with this: 4 of 26 kept-part runs reached a dock estimate, and all 4 estimates were rejected.
+  - **Carry-loss predictor:** 80 runs, 9 losses. Translation drift AUC 0.70 (95% CI 0.48–0.91): not established. Rotation drift is reversed (exploratory). Finger features are underpowered. The predictor work is parked.
+- **Why kept-part runs do not dock** (89 runs, 7ab81b67):
+  - The dock gate was not met in 60 runs. 34 had lateral out of the window, 24 had range and lateral out, and in 59 of the 60 the lateral residual was on one side (median 0.088 m).
+  - The rest: approach timeout 17, leg-settle refusal 4, turn failure 3, lost rack while settling 3, fall or tilt 2.
+  - **Mechanism:** the robot stalls in "SONIC brake and settle" with a lateral command of about −0.05 m/s, below SONIC's lateral deadband, while the retry servo is inactive at that stage.
+  - A default-off lateral floor outside the dock window (d6f005da) is in paired replay on used seeds.
+  - "carry.docked = 0 in every run" is a scoring artefact: it is set only when a run ends exactly at "docked with part".
+- **Engine bug** (e690b561). With TRIM_TRANSFER_PLACE=1, placement setup (_place_begin) was called at the start of the carry walk. The insert was planned from the walk estimate, and the policy blocked during the walk; this caused every 9312 "sensor process timed out" at 19.5 s.
+  - Now placement waits for the docked stage.
+  - Under audit:
+    - which recorded runs were affected;
+    - whether the early call changed the walk or dock (stand, left ramp, SONIC references);
+    - which earlier plan_insert results came from walk estimates.
+  - **The funnel and stop-breakdown above are provisional until that audit is done.**
+- **Placement planner speed** (6fb25f8a, dd4483c4):
+  - plan() is split into a prefix (screen, insert, release) and a retract tail. The staged search is one prefix per torso pair, then nudge options in separating-normal order, stopping at the first strict pass.
+  - It refuses with "planning budget exceeded" at 55 s, below the unchanged 70 s guard.
+  - Torso pairs are ordered from the carry-start reach map, via a conversion recovered from 29 runs (sd about 1 mm).
+  - All default-off, bit-identical, and reviewer-passed.
+- **Part2 S07 stroke-1 grasp generator** (dev/extract-p23 e01eb2cb, abe8cb71):
+  - It samples wider wrist roll, narrower pre-shapes and grasp points further along the part, then admits a grasp only if hand–rack clearance stays ≥ 3 mm under ±4 mm hand shifts.
+  - 28 new admitted closures; of the old 14, only one passes the same admission.
+  - **Offline gate** (11 policy estimates, 15 truth poses): runs with some candidate clearing more than 7 mm went from 0/11 and 0/15 to 11/11 and 15/15.
+  - **Bench:** all pass the short draws (4–10 mm slip), none passes the full draw, which is the same as the old set.
+  - Paired replays on 439, 440, 441, 449, 451 and 455 are running, then fresh seeds 456–465.
