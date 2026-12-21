@@ -150,6 +150,15 @@ class RampLatchTests(unittest.TestCase):
         src = inspect.getsource(carry)
         self.assertIn('quiet=bool(qr_l and qg_l)', src)
 
+    def test_place_begin_record_written_before_planner(self):
+        import pathlib
+        src = (pathlib.Path(__file__).resolve().parent / 'carry.py').read_text()
+        plan = src.index("segs, rep = tplace.plan_insert(self.root, base")
+        self.assertLess(src.index("_pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG'"), plan)
+        self.assertLess(src.index("json.dump(_rec, _fh)"), plan)
+        self.assertIn("win_now=_win_now", src)
+        self.assertIn("latched=_latched", src)
+
     def test_flag_off_no_latch_and_no_new_log_events(self):
         nav.DEST_LAT_HOLD_WINDOW = False
         s, events = self.stub(ex=-0.01, ey=-0.02)
