@@ -3292,3 +3292,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The bench did not predict the stroke-1 engine load loss either.
   - **Next:** extend the bench to the engine's 200 mm stroke and the regrasp turn and hold, and validate it against the recorded S07 outcomes with a pre-registered agreement rule before using it for admission. Not chosen: a variant order from the engine table, which would be tuning on development seeds.
 - Placed parts: still 0. Part3: the stance search is still running (6 h); not a proven limit.
+
+## 2026-12-21 04:05 — Root causes for dock and placement drift found in the locomotion interface; heading hold lets the placement base gate pass (development; gates pending)
+
+- **SONIC lateral threshold** (scripted steps from nominal standing, 2 seeds, unloaded and 1.32 N proxy; dev/integ-place 23e03e64, e69b1a1b):
+  - ±0.30 m/s is realised at 71–80% with the correct sign; ±0.15 m/s at 14–16%, with yaw coupling.
+  - Bursts at 0.30 m/s give no lateral motion up to 1.0 s, then about 0.37 m/s × (d − 1.03 s) (1.5–2.5 s points; refit with 1.2 and 1.3 s points in 55290357).
+  - The 0.15 m/s dock floor sat below this threshold, which explains its null result.
+  - The dock reference is consistent with the 72 mm visual-to-cell frame offset. The one-sided dock residual (median +88 mm, 148 of 148 positive) is a real offset.
+  - **Next:** a pulsed lateral dock law (TRIM_DEST_LAT_PULSE, default off), with its rule fixed from the plant model before any dock seed.
+- **SONIC stand creep** (code reading and logs; 3a2309fe, c140271f). The zero-command stand (mode 0) sets face = current yaw at every replan (0.46 s), so yaw disturbances are integrated and never corrected.
+  - The SONIC request during the placement stand is exactly zero (logging run, bit-identical outputs). The base yaw creep (+1.3 to 1.5°/s after the left-hold ramp) is therefore a stand-reference property, not a leftover command.
+  - The same creep appears in the unloaded step tests.
+- **Stand heading hold** (3fbc4c3b, TRIM_STAND_HEADING_HOLD, default off). The placement stand faces the policy's IMU yaw at dock-ready.
+  - On 9312 (hh-r1), the yaw rate in the 60.5–61.3 s bin fell from 2.57 to 0.08°/s.
+  - **The policy-side base stability gate passed near 62.2 s for the first time**, with range, heading and lateral present and steady.
+  - The gyro-integrated yaw matches truth to 0.01°, so the policy heading is not drifting; the body rotates away from the facing target.
+  - The ramp-time translation (about 70 mm at 0.074 m/s) is unchanged.
+  - **Then:** the staged planner refused ("no pair and nudge plans"). Its cause is being split offline (refit vs dock base, 2×2) with per-stage refusal reasons.
+- **Early left-hold ramp during the approach** (e719a69a, default off): failed the approach ("Lost rack while settling"). Not to be used as is.
+- **Leak note:** origin/dev/integ-place contains hard-coded workstation scratch paths as script defaults in tools/insert_study and two trimstack modules, pushed before the push gate existed. A forward cleanup is queued; history is not rewritten.
+- Placed parts: still 0.
