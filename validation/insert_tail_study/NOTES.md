@@ -2867,3 +2867,5 @@ Labels: development; gate pending; not held-out. No pass claimed. No code writte
 **Reviewer.** Code and tests checked by the reviewer before use.
 
 Labels: development; gate pending; no pass claimed.
+
+**39ad amendment 2, item 7 (clarification, written before the code change).** The whole-plan check "part-rack penetration along the plan" refuses any stage with part-rack clearance below zero. At the set-down and release stages the part rests on the row-1 shelf by design: the planned set-down presses the part onto the shelf (the set-down overtravel, 2.5 mm by default, 0.3 mm with the preload). 39w C already defines that part-shelf contact at the set-down end as INTENDED and excluded from the gate. The check is brought into line with 39w C: for the set-down and release stages only, the part-rack sign check accepts penetration down to the set-down press depth (the overtravel in use, plus 0.1 mm numerical tolerance). Every other stage keeps the zero threshold. Margins are unchanged. Stated before the code.
