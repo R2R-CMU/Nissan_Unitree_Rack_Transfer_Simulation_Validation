@@ -2940,3 +2940,26 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **The dock acceptance window used by all three dock laws came from the withdrawn hold-start reach map** (19:05 correction). Dock-law changes are paused until the carry-start reach map exists.
 - **Next, analysis only:** classify every part loss in 9301–9340 by phase and manoeuvre; extract carry-context drift per metre; re-score the recorded truth dock ends against the new map; and consider a dock gate defined as "the insert planner returns a plan from the measured state" instead of a fixed window.
 - **Placement start state:** an offline planner probe using the recorded dock-ready joints of one run (9332) fails on a left-thumb/left-hip collision; with the hold left arm it plans. This is not yet confirmed at the engine's own plan time. Engine records of the runs that reached placement are being checked before any fix.
+
+## 2026-12-20 19:35 — Part losses concentrate in the wrist-IK fallback turn; counter-clockwise turns barely realised while carrying (development; gates pending)
+
+- **Part-loss classification** (read-only analysis; 71 loaded runs on seeds 9301–9340, all arms, duplicates excluded; 19 losses):
+  - By phase: carry walk before the approach 5; destination approach 14; placement 0.
+  - **Fallback-turn runs lose most parts:** 10 losses in the 14 runs that took the wrist-IK fallback turn profile at carry start, against 9 losses in the other 57 runs. Every carry-walk loss was a fallback run.
+  - Approach losses per 100 s of exposure:
+
+    | Manoeuvre | Losses per 100 s | Losses / exposure |
+    |---|---|---|
+    | Stand/settle | 3.2 | 3 in 95 s |
+    | Straight walk | 4.0 | 2 in 50 s (small n) |
+    | Lateral | 0.8 | 3 in 358 s |
+    | Turn in place | 0.9 | 3 in 318 s |
+
+- **Turn asymmetry in the carry context** (real loaded tick logs):
+  - Counter-clockwise turn in place: realised at a median 0.19 of the command, with about 4° of recoil after the command stops.
+  - Clockwise: 0.74 of the command.
+  - This explains the stuck heading hold in run 9332: +0.10 rad/s was commanded for 35 s and the heading did not move.
+  - A clean carry-context turn study (real part, carry posture) is next, before any law relies on it.
+- **Straight loaded walk:** too few blocks for a stable per-metre rate; yaw excursions of 14–28°/m appear in several runs.
+- **Dock ends:** 71 truth rows tabulated. 10/71 fall inside the old acceptance subset, which came from the withdrawn reach map; they are kept for re-scoring against the carry-start map.
+- **Next:** a default-off fix for the fallback turn (in review), paired on the seeds that take the fallback; the carry-context turn study; the carry-start reach map; and the placement bench from the dock-ready posture.
