@@ -403,7 +403,7 @@ def _fork_key(variant):
 
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
-                 release2_relax=False, **kw):
+                 release2_relax=False, regrasp_squeeze=None, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -446,6 +446,11 @@ class ShelfRegrasp(Controller):
         self.regrasp_recentre = regrasp_recentre
         if regrasp_recentre:
             self.info['regrasp_recentre'] = regrasp_recentre
+        if regrasp_squeeze is not None and not 0. < float(regrasp_squeeze) <= .14:
+            raise ValueError('regrasp_squeeze out of range')
+        self.regrasp_squeeze = None if regrasp_squeeze is None else float(regrasp_squeeze)
+        if regrasp_squeeze is not None:
+            self.info['regrasp_squeeze'] = self.regrasp_squeeze
         if not isinstance(release2_relax, bool):
             raise ValueError('release2_relax must be a bool')
         self.release2_relax = release2_relax
@@ -908,6 +913,8 @@ class ShelfRegrasp(Controller):
         else:
             options = rank(self.bank, T, limit=max(8, len(self.bank['candidates'])))
             kw, nxt = dict(pull_m=FINAL_PULL_M, grip_monitor=GRIP_MONITOR, support_margin_m=SUPPORT_MARGIN_M), 'regrasp'
+            if getattr(self, 'regrasp_squeeze', None) is not None:
+                kw['squeeze_rad'] = self.regrasp_squeeze      # dev flag regrasp_squeeze (NOTES 42)
             if self.diag == 'noexit':
                 kw['exit_sweep'] = False
             elif self.diag == 'slow':

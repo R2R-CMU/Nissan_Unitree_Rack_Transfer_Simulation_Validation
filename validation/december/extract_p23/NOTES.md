@@ -1684,3 +1684,62 @@ Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the resu
 - The station refuses to serve with TRIM_ARM_VEL_REF or TRIM_PICK_TRACK_LOG set.
 - A run with the switch on records `arm_vel_ref: true` in its outcome.
 - The tracking log needs an absolute path. It writes a row (pid, slot, candidate, reason) for every Pick that finishes, even with no samples.
+
+## 42. Regrasp squeeze-level study: pre-registration (development; dev seeds only; gate pending)
+
+**Owner reprioritisation.** This runs before the velocity-reference replay. The evaluation definition is not changed.
+
+**Question.** Does a firmer regrasp squeeze remove the end-of-hold contact chatter that breaks clear-and-held (§39, 39a)?
+
+**Knob: dev flag `--regrasp-squeeze RAD`, default off.**
+- Scope: the regrasp Pick only. Stroke 1 and stroke 2 are unchanged.
+- Which joints: the commanded finger target moves RAD further along the closing direction, sign(close - open), on every finger joint whose close and open targets differ. For the bank grasp 114009-c42 these are thumb_1, thumb_2, index_0 and index_1.
+- Timing: ramped in over the 'close' segment, then held through 'check grip', lift, withdraw, turn and the hold. Clipped to the joint range.
+- The grip monitors ('check grip', 'opposed finger load lost', thumb_slack) keep reading the encoder residual against the nominal target. So the squeeze offset never reads as load, and the policy-side monitors are unchanged.
+
+**Levels.** 0 (the existing 'refused' runs), 0.04, 0.08 and 0.12 rad.
+
+**Actuator limit (Dex3-1 model).**
+- Finger PD kp is 10 Nm/rad, so the extra squeeze torque is +0.4, +0.8 and +1.2 Nm.
+- Joint torque limits: 1.4 Nm for thumb_1/2, index and middle; 2.45 Nm for thumb_0, which is not squeezed. Commands stay clipped at these limits, so 0.12 rad sits just under saturation for a joint already near its contact allowance.
+- Part mass: 0.23 kg.
+
+**Dev runs.** The 16 'refused' dev runs whose regrasp went through a re-centre: the 14 default-fork re-centre cells plus xs1-455 and xs1-463. Each runs at the three non-zero levels, 48 runs.
+- Baseline (level 0): clear-and-held 8/16, regrasp lost 0/16.
+- Identity: each run must be bit-identical to its 'refused' run up to the start of the regrasp 'close' segment. Any mismatch: report and stop.
+
+**Metrics per run.**
+- final rack-free run (`rack_free_hold_ms`) and clear-and-held;
+- longest free hold;
+- grip drift and grip angle;
+- modelled pad force (both channels) at the last reset and at the end;
+- regrasp end (held or lost);
+- fixture hits and neighbour drift;
+- peak finger command relative to the limit.
+
+**Decision rule, fixed now.**
+- Adopt the smallest level that meets all of:
+  - clear-and-held ≥ 12/16 (baseline +4);
+  - regrasp lost ≤ 1/16;
+  - no new fixture hits.
+- Otherwise adopt no squeeze change and report.
+- An adopted level then goes to fresh seeds (next unused, after 486–495) with the funnel and Wilson CI. Nothing is tuned on those seeds.
+
+*42a. Reviewer amendment, before any squeeze run.*
+
+**The bug.** Reading the monitors against the nominal target was wrong. A finger that runs free to the squeezed target would read kp·squeeze (0.4–1.2 Nm) as load, so an empty or slipping grip would never stop.
+
+**The fix.** With the squeeze on, each squeezed finger joint uses a one-sided residual along the closing direction: kp·max(0, dir·(nominal - encoder)).
+- A finger blocked short of nominal reads as before.
+- A finger that runs free past nominal reads 0.
+- Joints that are not squeezed keep |residual|.
+
+**New tests.** At every level (0, 0.04, 0.08, 0.12):
+- an empty hand stops with 'no opposed finger load';
+- a slip at lift stops with 'opposed finger load lost';
+- a held part stops with neither.
+
+**Effective squeeze on 114009-c42.** thumb_1 closes to -1.029 against its -1.047 limit, so its squeeze is capped at 0.018 rad at every level. The levels therefore differ on thumb_2, index_0 and index_1.
+
+**The 'regrasp lost' criterion** uses the Pick end reason, which now detects loss again.
+- **Possible false 'load lost' at 0.12.** With the one-sided residual, a held finger pushed past nominal reads no load, which is possible only if the contact gives way by about 0.042 rad. So every 'regrasp lost' in the study is checked against the sim part pose (truth, evaluation only) before it is counted. A loss with the part still in hand is reported separately as a monitor false stop.

@@ -34,6 +34,8 @@ ENTRY_STEPS = 12   # dev entry_offset_m only
 ENTRY_S = .7
 ENTRY_WIDE_RAD = .6
 THUMB_SLACK_NM = .10   # dev grip_monitor='thumb_slack' only
+SQUEEZE_MAX_RAD = .14  # dev squeeze_rad bound: kp 10 Nm/rad x 0.14 = the 1.4 Nm finger limit
+SQUEEZE_HOLD_PHASES = ('check grip', 'lift', 'withdraw', 'turn trim downward', 'hold for visual check')
 
 
 def check_body_clear(spec):
@@ -907,8 +909,14 @@ class Pick:
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
                  grip_monitor=None, keep_base=False, hand_rack_clear_m=None, keep_torso_pitch=False,
-                 exit_sweep=True, withdraw_scale=1., support_margin_m=None):
+                 exit_sweep=True, withdraw_scale=1., support_margin_m=None, squeeze_rad=None):
         started = perf_counter()
+        # Dev flag regrasp_squeeze (NOTES 42), default None: commanded finger targets move squeeze_rad further along
+        # the closing direction from 'close' on; monitors keep the nominal target.
+        if squeeze_rad is not None and not 0. < float(squeeze_rad) <= SQUEEZE_MAX_RAD:
+            raise ValueError('squeeze_rad out of range')
+        self.squeeze = None if squeeze_rad is None else float(squeeze_rad)
+        self.squeeze_now = None
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
@@ -1116,6 +1124,23 @@ class Pick:
                             else 'part pose unavailable') if self.candidate is None else ''
         self.plan_s = perf_counter() - started
 
+    def _squeeze_update(self, name, u):
+        """Dev squeeze offset (finger actuator order): ramped over 'close' with the closure progress, then held."""
+        ctx = self.arm.ctx
+        if ctx is None or (name != 'close' and name not in SQUEEZE_HOLD_PHASES and self.squeeze_now is None):
+            return
+        if getattr(self, 'squeeze_dir', None) is None:
+            shut = np.asarray(ctx['shut_q'], float)
+            opened = self.arm.fingers_q(ctx['candidate']['open'])
+            d = np.where(np.abs(shut - opened) > 1e-6, np.sign(shut - opened), 0.)   # finger joint order
+            self.squeeze_dir = d[self.arm.order[-7:] - 36]                             # -> finger actuator order
+            m = self.arm.m
+            rng = m.jnt_range[m.actuator_trnid[-7:, 0]]
+            self.finger_lo, self.finger_hi = rng[:, 0], rng[:, 1]
+        w = (3. - 2. * u) * u * u if name == 'close' else 1.
+        if name == 'close' or name in SQUEEZE_HOLD_PHASES:
+            self.squeeze_now = self.squeeze * w * self.squeeze_dir
+
     def _finish(self,reason):
         self.phase = 'hold'
         self.done = True
@@ -1160,7 +1185,15 @@ class Pick:
                 a2 = min(k+1,len(angles)-1)
                 self.target = angles[k] + (frac-k)*(angles[a2]-angles[k])
                 self.ff = ff[k] + (frac-k)*(ff[a2]-ff[k])
+                if self.squeeze is not None:
+                    self._squeeze_update(name, u)
                 err = np.abs(sensed-self.target)
+                if self.squeeze_now is not None:
+                    # Dev squeeze: one-sided finger residual along the closing direction, so a finger that runs free
+                    # to the squeezed target reads no load (a blocked finger reads as before).
+                    sq = self.squeeze_dir != 0
+                    one = np.maximum(0., self.squeeze_dir * (self.target[-7:] - sensed[-7:]))
+                    err[-7:] = np.where(sq, one, err[-7:])
                 if TRACK_LOG:
                     s = getattr(self, 'track', None)
                     if s is None:
@@ -1193,6 +1226,14 @@ class Pick:
                         self.index += 1
                         if self.index == len(self.path):
                             self._finish(self.hold_reason or 'visual lift confirmation required')
+        if self.squeeze_now is not None:
+            # Dev squeeze: the commanded finger target only (monitors above: one-sided residual against nominal).
+            target = self.target.copy()
+            target[-7:] = np.clip(target[-7:] + self.squeeze_now, self.finger_lo, self.finger_hi)
+            if ARM_VEL_REF and not self.done:
+                qd_ref = VEL_REF_MASK * planned_rate(angles, u, duration)
+                return np.clip(self.ff + a.kp*(target-sensed) + a.kd*(qd_ref - rates), -a.limit, a.limit)
+            return np.clip(self.ff + a.kp*(target-sensed) - a.kd*rates, -a.limit, a.limit)
         if ARM_VEL_REF and not self.done:
             # Dev (TRIM_ARM_VEL_REF): damp toward the planned rate of the current segment.
             qd_ref = VEL_REF_MASK * planned_rate(angles, u, duration)
