@@ -142,6 +142,8 @@ class Bench:
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
+        self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
+        self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
         self.base_comp = None      # DEVELOPMENT (--base-comp): base_comp.BaseComp; needs the stand's sensors (see run)
         self.comp_applied = 0.     # the offset actually added to the targets this tick (ramped), for the shift record
@@ -369,6 +371,23 @@ class Bench:
         T[:3, 3] = self.d.qpos[a:a + 3] + np.asarray(err_mm, float) * 1e-3
         return T
 
+    def stab_row(self, name):
+        """Evaluator only (truth): robot CoM (xy, pelvis subtree) and the box of all contacts on the ankle roll links (xy, any contact, not only the floor)."""
+        d, m = self.d, self.m
+        com = np.asarray(d.subtree_com[1], float)     # pelvis subtree: the robot (the world and rack bodies excluded, the part is a free body)
+        feet = []
+        for i in range(d.ncon):
+            c = d.contact[i]
+            b1 = m.body(m.geom_bodyid[c.geom1]).name
+            b2 = m.body(m.geom_bodyid[c.geom2]).name
+            if 'ankle_roll' in b1 or 'ankle_roll' in b2:
+                feet.append(np.asarray(c.pos, float)[:2])
+        box = None
+        if feet:
+            f = np.asarray(feet)
+            box = [round(float(v), 4) for v in (f[:, 0].min(), f[:, 0].max(), f[:, 1].min(), f[:, 1].max())]
+        return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box]
+
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
@@ -462,8 +481,13 @@ class Bench:
                 rec['arm_err_excess_max'] = round(max(rec.get('arm_err_excess_max', 0.),
                                                       float(e - base)), 4)
             if self.stand is not None:
+                if self.live_ref:
+                    # DEVELOPMENT (--sonic-ref live): SONIC's arm/waist reference follows the commanded posture of the segment
+                    self.stand.ref_tq = np.asarray(planned, float).copy()
                 # Legs from the transfer's own navigation stand (one tick of SONIC, sensor inputs only). Actuators 0..11 = legs.
                 raw[:12] = self.stand.legs(d)
+                if self.tilt_trace is not None and i_tick % 10 == 0:
+                    self.stab_trace.append(self.stab_row(name))
             d.ctrl[:] = np.clip(raw, -self.limit, self.limit)
             # finger PD torque before clipping, against the joint actuator force limit (hardware bound)
             fr = np.abs(raw[-7:])
@@ -601,7 +625,7 @@ def _odo_xy(legs):
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
-                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False):
+                stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
 
     sep_fn(bench) -> segments: release separation, replaces the insert retract; push_fn follows it.
@@ -613,6 +637,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         from .base_comp import BaseComp, WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD, POS_BOUND_M, ROT_BOUND_RAD
         pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
         bench.base_comp = BaseComp(bench.m, pos_bound=pb, rot_bound=rb)     # DEVELOPMENT: needs a stand (sensor base); see run()
+    bench.live_ref = bool(live_ref)
     if tilt_trace or base_comp:
         bench.tilt_trace = []      # DEVELOPMENT: sensor-only pelvis attitude and leg odometry, every 0.1 s, all stages
     bench.warm = warm
@@ -831,11 +856,15 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             res['push_replan']['fail'] = 'approach clearance gate'
     if bench.tilt_trace is not None:
         res['tilt_trace'] = bench.tilt_trace
+        res['stab_trace_evaluator_only'] = bench.stab_trace
     if bench.base_comp is not None:
         # the clipped corrections (bounded log) and the plan time, for the record
         res['base_comp'] = dict(log=bench.base_comp.log,
                                 plan_t_s=None if bench.base_comp.plan is None else round(bench.base_comp.plan['t'], 4))
     return res
+
+
+START_JOINTS = None     # DEVELOPMENT: 43-vector of the dock start (set by --dock-start)
 
 
 def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., raise_order='pitch', mode='push',
@@ -851,6 +880,13 @@ def plan_variant(root, candidate, dest, err_mm, dy=None, dz=0., squeeze=0., rais
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
     plan_fn = planner.plan_waist_search if waist_search else planner.plan   # DEVELOPMENT: waist search (reach study)
     q_hold, T_truth, Tw = hold_frames(model(scene_for('S15', 'standard', True, ROOT)), hold_run)
+    if START_JOINTS is not None:
+        # DEVELOPMENT (--dock-start): the bench starts from the engine's dock-ready carry joints (waist, right arm, right hand);
+        # the left arm keeps the hold posture (its dock posture collides with the left hip in the planner, see NOTES)
+        keep = np.zeros(43, bool)
+        keep[list(range(12, 15)) + list(range(29, 43))] = True
+        q_hold = np.array(q_hold, float)
+        q_hold[7:50] = np.where(keep, START_JOINTS, q_hold[7:50])
     cand = next((c for c in json.loads(CANDIDATE_LIB.read_text())['candidates'] if c['id'] == candidate), None)
     if cand is None:
         raise ValueError('candidate %s is not in %s' % (candidate, CANDIDATE_LIB))
@@ -1049,7 +1085,9 @@ def main(argv=None):
     ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
     ap.add_argument('--base-comp-wide', action='store_true', help='DEVELOPMENT: base comp bounds 30 mm and 6 deg (for the arm-extension tilt)')
+    ap.add_argument('--sonic-ref', choices=['stand', 'live'], default='stand', help='DEVELOPMENT: stand = SONIC arm/waist reference fixed at the stand start (engine: carry target); live = follows the commanded posture')
     ap.add_argument('--tilt-trace', action='store_true', help='DEVELOPMENT: log IMU pitch/roll/yaw and odometry every 0.1 s (also on with --base-comp)')
+    ap.add_argument('--dock-start', default=None, help='DEVELOPMENT: .npy 43-vector of the engine dock-ready joints; right arm, waist and hand start there, left arm stays at the hold')
     ap.add_argument('--arm', choices=['insert', 'carry'], default='insert',
                     help='DEVELOPMENT sonic_only: insert = bench insert hold posture; carry = recorded carry state (--state-record)')
     ap.add_argument('--state-record', default=None, help='DEVELOPMENT: loaded record folder for --arm carry (trajectory.npz)')
@@ -1078,6 +1116,10 @@ def main(argv=None):
                     help='free settle after the placement stages, s (default: FREE_SETTLE_S)')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
+    global START_JOINTS
+    if a.dock_start is not None:
+        START_JOINTS = np.load(a.dock_start)
+        assert START_JOINTS.shape == (43,), START_JOINTS.shape
     global FREE_SETTLE_S
     if a.free_settle_s is not None:
         FREE_SETTLE_S = float(a.free_settle_s)
@@ -1219,7 +1261,8 @@ def main(argv=None):
                       corr=a.correct, limp=(a.release == 'limp'), push_fn=push_fn, post_fn=post_fn,
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
-                      wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace)
+                      wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace,
+                      live_ref=(a.sonic_ref == 'live'))
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'
