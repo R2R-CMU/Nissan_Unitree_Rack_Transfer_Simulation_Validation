@@ -70,6 +70,12 @@ RELEASE_SWEPT = _os_ir.environ.get('TRIM_RELEASE_SWEPT', '0') == '1'
 # DEVELOPMENT (NOTES 39w, C): set-down end hand-rack margin refused when on. Default off: sign-feasible plans carry the margin slack.
 SETDOWN_MARGIN_GATE = _os_ir.environ.get('TRIM_SETDOWN_MARGIN_GATE', '0') == '1'
 SETDOWN_S, N_SETDOWN, SETDOWN_OVER_M = 1.0, 24, .0025   # set-down duration, knots, overtravel into the shelf (m)
+# DEVELOPMENT, default off (TRIM_SETDOWN_PRELOAD=1; NOTES 39ad): the set-down end stops at the support contact plus a
+# small press, not 2.5 mm past it. Tolerance stated before any run: the hand-derived part origin at the set-down end must
+# agree with the planned contact height within SETDOWN_AGREE_M. The preload value (0.3 mm) was set after one trial at 0.5 mm (NOTES 39ad).
+SETDOWN_PRELOAD_ON = _os_ir.environ.get('TRIM_SETDOWN_PRELOAD', '0') == '1'
+SETDOWN_PRELOAD_M = .0003          # chosen after the 0.5 mm trial sat at the tolerance (IK residual 0.4 um; NOTES 39ad)
+SETDOWN_AGREE_M = .0005
 # per-body clearance margins (NOTES 39e, a pre-scan design correction): each hand body must keep its own rule distance plus its
 # own RSS tracking budget. Rack budget: arm term plus the grip-phase finger residual (measured, squeeze to insert). Part
 # budget: arm term plus the free-motion finger residual (retract, fingers settled open, contact lost). Both from the bench logs
@@ -1297,7 +1303,7 @@ class InsertPlanner:
 
     def _set_down(self, q, R_ins, o):
         """Planned set-down: the wrist lowers the part along -z until its bottom meets the row-1 shelf top, then
-        SETDOWN_OVER_M further (overtravel into the shelf). Raises Unreachable if the part footprint is not over the shelf."""
+        SETDOWN_OVER_M further (overtravel into the shelf), or SETDOWN_PRELOAD_M with TRIM_SETDOWN_PRELOAD. Raises Unreachable if the part footprint is not over the shelf."""
         lo_w, hi_w = self._shelf(q)
         fx = (float(o[0] + self.lo[0]), float(o[0] + self.hi[0]))
         fy = (float(o[1] - self.hi[2]), float(o[1] + self.hi[2]))
@@ -1306,8 +1312,10 @@ class InsertPlanner:
         # contact height from the part pieces themselves (the bounding box bottom is not the lowest piece when tilted)
         z_c = self._shelf_contact_z(q, o)
         self._last_z_c = z_c
-        z_t = z_c - SETDOWN_OVER_M
+        over = SETDOWN_PRELOAD_M if SETDOWN_PRELOAD_ON else SETDOWN_OVER_M
+        z_t = z_c - over
         self.report['set_down_dz_mm'] = round(1e3 * (float(o[2]) - z_t), 2)
+        self.report['set_down_over_mm'] = round(1e3 * over, 2)
         if z_t >= float(o[2]):
             return [np.asarray(q, float).copy()]
         poses = [self._wrist_for_part(R_ins, np.array([o[0], o[1], z])) for z in np.linspace(o[2], z_t, N_SETDOWN)]

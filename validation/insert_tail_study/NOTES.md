@@ -2659,3 +2659,24 @@ Reading: the flag as written does not produce docks in this batch (0 of 20 both 
 **4. Consequence.** The swept release is still sign-infeasible at the 9312 hold (about -2.5 mm), so the bench insert, set-down and swept release run (2c of the 39ab plan) is NOT started. The base-input wiring is not changed.
 
 Labels: development; diagnostic; gate pending; no pass claimed.
+
+## 39ad. Set-down end: hand-derived part z versus the shelf contact; preload flag; release at measured closure (development; diagnostic; gate pending; no pass claimed)
+
+**1. Reading verified (planner, 9312 truth hold, 83-66784 c80, dx +6 cm, library close posture in the set-down).** The hand-derived part origin (wrist pose times the in-hand transform, rigid in hand) falls from 1.1232 m at the set-down start to 1.1127 m at the end, a 10.5 mm descent. The planned shelf contact is 1.1152 m, so the contact is reached about 8 mm into the descent. The end is 2.5 mm below contact (SETDOWN_OVER_M = 2.5 mm, _set_down). The rest pose used by the release check is the contact height, which is why the two poses differed by 2.5 mm. Confirmed: the plan drives the hand past the support.
+
+**2. Flag (TRIM_SETDOWN_PRELOAD, default off).** When on, the set-down end is the contact height minus a small press, SETDOWN_PRELOAD_M = 0.3 mm. Stated before the run: the hand-derived origin at the set-down end must agree with the planned contact height within SETDOWN_AGREE_M = 0.5 mm. Default off keeps the 2.5 mm overtravel unchanged.
+- Disclosure: a first trial used 0.5 mm. The end then sat at -0.50 mm, and the IK residual took it to -0.5004 mm, just outside the tolerance. The preload was moved to 0.3 mm after that trial. The tolerance (0.5 mm) was NOT changed.
+- Result with the flag on: the hand-derived end origin is contact minus 0.3 mm (agreement within the tolerance).
+
+**3. Release at the 9312 hold with measured closure (closed_from_hold; set-down preload on; swept release on; squeeze 0).**
+- squeeze 0.3 (PLACE_SETTINGS): refused, thumb -1.61, middle -2.98, index -2.74 mm. The squeeze drives the fingers 30 percent of the open-to-close range past the measured posture.
+- squeeze 0.0: refused, thumb -0.66 mm, index -0.10 mm (middle now passes). The measured hold itself shows contact penetration of the same order (thumb_2 -0.52 mm, index_1 -0.08 mm, 39ac item 1), so the residual is at the level of the physical soft-contact depth.
+- Reading: sign-infeasible under the closed-datum rule by about 0.7 mm at the thumb. The gate is not loosened. The insert and set-down stages are sign-feasible; the release is the only refusal.
+
+**4. Consequence.** The swept release is not sign-feasible at the 9312 hold with measured closure, so the bench insert, set-down and swept release run is NOT started. The base-input wiring is not changed.
+
+Tests: trimstack.test_insert_plan (SetDownPreload: defaults and tolerance statement; set-down end agreement with the flag on, asserting the stated rule, IK tracking to the planned end and the flag branch; skipped unless TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB are set) and test_measured_fingers: 23 run, OK.
+
+Labels: development; diagnostic; gate pending; no pass claimed.
+- Caveat (not tested): a 0.3 mm press may sit inside the MuJoCo contact margin, so the simulated shelf may barely load the part. No bench run was made, so no release behaviour is claimed from it.
+- Pre-existing failure, not from this change: test_supported_release.test_tail_refusal_matches_staged_value fails on the HEAD tree (1db00aaf) as well as on the working tree. Not investigated here.

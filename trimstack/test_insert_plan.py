@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from trimstack import insert_plan as ip
 from trimstack.insert_plan import (InsertPlanner, ROT_X_90, SETBACK_M, FRONT_OFF_M, PUSH_STANDOFF_M, _quat_wxyz,
                                    _undo_turn, _rot_y_world, mj_quat_to_mat, end_face, end_patch, pre_contact_target)
 
@@ -239,3 +240,34 @@ class SimRestPartRack(unittest.TestCase):
             # signed distance (negative = penetration): a rest in contact is about 0 (within the 0.05 mm contact tolerance)
             self.assertLess(dist * 1e3, 0.5, 'trailing %s mm: part not in contact with the rack' % case['trailing_end_x_mm'])
             self.assertGreater(dist * 1e3, -0.5, 'trailing %s mm: part penetrates the rack' % case['trailing_end_x_mm'])
+
+
+class SetDownPreload(unittest.TestCase):
+    """NOTES 39ad: with TRIM_SETDOWN_PRELOAD the set-down end sits at the shelf contact plus a small press, and the
+    hand-derived part origin agrees with the planned contact height within SETDOWN_AGREE_M (stated before the run)."""
+
+    def test_defaults_and_stated_tolerances(self):
+        self.assertLessEqual(ip.SETDOWN_PRELOAD_M, ip.SETDOWN_AGREE_M)
+        self.assertGreater(ip.SETDOWN_OVER_M, ip.SETDOWN_AGREE_M)     # the default overtravel is outside the tolerance
+
+    @unittest.skipUnless(ROOT and os.environ.get('TRIM_HOLD_RUN') and os.environ.get('TRIM_CANDIDATE_LIB'),
+                         'needs TRIM_ROOT, TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB')
+    def test_setdown_end_agrees_with_contact(self):
+        from trimstack import insert_bench as ib, transfer_place as tp, band_check as bc
+        cand = bc._library_candidate('part1-83-66784-c80')
+        m = ib.model(ib.scene_for('S15', 'standard', True, ib.ROOT))
+        q_hold, T_truth, _ = ib.hold_frames(m, ib.HOLD_RUN)
+        prev = (ip.SUPPORTED_RELEASE, ip.SETDOWN_PRELOAD_ON)
+        ip.SUPPORTED_RELEASE, ip.SETDOWN_PRELOAD_ON = True, True
+        try:
+            pl = ip.InsertPlanner(ib.ROOT, 'D01', bc._base(0.06, 0., 0.), torso_align=np.array([-0.2, 0., 0.]),
+                                  torso_end=np.array([0.85, 0.30, 0.40]), z_c=tp.PLACE_ZC_PART1_D01)
+            pl.arm.ik_restart = tp.IK_RESTART
+            _segs, info = pl.plan_setdown(q_hold, np.asarray(T_truth, float), cand, **dict(tp.PLACE_SETTINGS))
+            qend = info['stages'][-1][2][-1]
+            z_end = pl._part_pose(qend)[2, 3]
+            self.assertLessEqual(abs(z_end - pl._last_z_c), ip.SETDOWN_AGREE_M + 1e-9)     # the stated rule
+            self.assertLess(abs(z_end - (pl._last_z_c - ip.SETDOWN_PRELOAD_M)), 5e-5)       # IK tracks the planned end
+            self.assertAlmostEqual(pl.report['set_down_over_mm'], 1e3 * ip.SETDOWN_PRELOAD_M)  # flag branch taken
+        finally:
+            ip.SUPPORTED_RELEASE, ip.SETDOWN_PRELOAD_ON = prev

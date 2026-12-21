@@ -92,7 +92,8 @@ def main(argv=None):
         print(json.dumps(dict(candidate=a.candidate, feasible=False, reason=str(exc)[:200])), flush=True)
         return 1
     print(json.dumps(dict(candidate=a.candidate, feasible=True, setdown_margin=info.get('setdown_margin'),
-                          release_swept=ip.RELEASE_SWEPT, setdown_margin_gate=ip.SETDOWN_MARGIN_GATE)), flush=True)
+                          release_swept=ip.RELEASE_SWEPT, setdown_margin_gate=ip.SETDOWN_MARGIN_GATE,
+                          setdown_preload=ip.SETDOWN_PRELOAD_ON)), flush=True)
     for row in stage_rows(pl, info['stages']):
         print(json.dumps(dict(candidate=a.candidate, **row)), flush=True)
     return 0
