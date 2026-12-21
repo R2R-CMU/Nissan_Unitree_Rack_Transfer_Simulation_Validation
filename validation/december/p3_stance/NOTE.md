@@ -127,3 +127,11 @@ Supersedes the grid in the pre-registration above where they differ.
 - **Execution:** 2 lanes, each on half the grid by shard, with per-row resume.
 - **Pinned runner:** the search imports the trimstack tree of the dev/p3-stance branch (the reach branch lacks the shelf-regrasp clearance module). A small runner pins that tree before importing this script. The runner lives outside the repository and is not committed.
 - **Tests:** 12 unit tests pass against the pinned tree.
+
+### Amendment A1 run: stopped at the timing gate; partial result (13:28; development; planner only; gate pending)
+
+- One stance timed first: 11 tails in 0.64 s, all rejected at approach. Gate passed, so the grid was launched on 2 lanes.
+- Stance stall: after 58 stances (of 179), both lanes stopped progressing. Both processes used about 109% CPU and the next stance ran for more than 3 minutes. Both lanes were stopped by PID.
+- Per-tail timing breakdown on the stalled stance (dx -0.05, dy -0.05, yaw 15): tails rejected at approach take about 0 s; tails that reach the clearance check take 17 to 67 s each (signed part distance over the approach knots). A timing run on that stance was stopped at its 300 s timeout after 10 of 11 tails.
+- Partial result: 58 of 179 stances completed; 0 ok rows; 638 tails (approach 447, withdraw 191, clearance 0 in the completed stances). Summary: p3_family_2415_partial_summary.json.
+- The remaining 121 stances are not run. A full run needs a pre-registered cost change for the clearance stage (for example, a cheaper robot-part bound) before it is resumed. This is not done here.
