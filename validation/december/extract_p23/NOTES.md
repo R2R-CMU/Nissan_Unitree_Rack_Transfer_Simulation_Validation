@@ -1137,3 +1137,65 @@ Every run below used `--stroke1-set stroke1_admitted_s07.json` (ID prefix `xs1`)
 **Assessment.** The set removes the fixture contacts and the dock refusals, but it is worse end to end (0/10). It should stay off by default. Either next step is a separate change:
 - (i) add release-plan feasibility and a grip-load floor to the generator's admission;
 - (ii) rank within the admitted set by bench short-draw slip.
+
+## 32. Admission (i): release feasibility and grip-load floor, criteria fixed before any computation (development; gate pending)
+
+Owner decision: add a release/retract plan-feasibility check and a grip-load floor to `grasp_slot admit`, as one change.
+- Seeds 456-465 informed this change and are now development seeds. Replays on 439-465 are diagnostics.
+- Evaluation is fresh seeds 466-475.
+- The criteria below were written before computing them on any candidate. They use only the candidate, the planner and the bench. No recorded run or seed enters them.
+
+**Criterion G (grip-load floor).**
+- *Protocol:* the library's short-draw bench, unchanged (`grasp_bench.run(partial=True)` after `Bench.vary()`, both bench profiles `parts` and `fine`), so G is measured on the same draws as the library's own short-draw admission.
+- *Signal:* at every 1 ms step, the controller's own grip-effort estimate, `e = min(max_thumb, max_finger) of min(kp*|q_cmd - q|, limit)`, with kp = 10 as on the robot's hand joints (`motion.py`), measured on the bench's digit encoders.
+- *Floor:* the policy's own thresholds, with no margin added and nothing fitted:
+  - at the end of the confirm phase, e >= 0.06 Nm (the 'check grip' threshold);
+  - during lift, draw and hold, e never stays below 0.045 Nm for longer than 65 ms (the 'opposed finger load lost' monitor).
+- *Admission:* the policy's monitor would not stop the bench draw on either profile.
+
+**Criterion R (release feasibility).**
+- *Poses:* the nominal placement pose (`scene.json`) and the same +-4 mm part offsets per axis as the robust rack check, 7 poses in all.
+- *Plan:* stroke 1 as the controller plans it (`Pick` from the nominal dock configuration, insert pull 0.20 m, hand-rack clearance 5 mm, default index clearance). Then release 1 as the controller plans it: `ShelfRegrasp._begin_release` from the planned end configuration, covering release lower, open, every retract variant and stow.
+- *Admission:* at the nominal pose both stroke 1 and release 1 plan, and at every offset pose where stroke 1 plans, release 1 plans too.
+
+**The robust rack check (>= 3 mm under +-4 mm) is unchanged.** It is applied to the library and the generated bank alike; no IDs are named.
+
+**Stop rule:** if only the s140-48460 and s137-152431 clusters were admitted and they then failed release IK, report and stop. Criteria are not loosened.
+
+*Amendment to R, made before the admission was run.* A smoke test on one candidate showed that the `scene.json` placement is the unsettled spawn pose: stroke 1 does not plan there (wrist IK). R therefore uses the bench-settled nominal pose instead, the same pose the robust rack check uses (bench frame = world translated to the slot centre). The thresholds and the rest of the definition are unchanged.
+
+**Admission result** (`stroke1_admitted_gr_s07.json`; every measured value is recorded there). Of the 42 candidates (14 library, 28 generated), 29 pass the robust rack check.
+- **G rejects one:** s140-48460-c42. On profile `fine` its effort stays below 0.045 Nm for 1.3 s of the draw.
+- **R rejects 24 of the remaining 28:**
+  - Stroke 1 does not plan at the settled nominal pose (wrist IK) for 105329, 48460 (-k, c80, c120), 83743, 18445, 120215, 137682, 16601, 16048, 28150, 79058 and 7275.
+  - Release 1 is blocked by wrist IK at one or more offset poses for every s41-47317 variant and both s137-152431 variants.
+- **Admitted (4):** s139-108590-c80 (robust rack 16.9 mm; stroke and release plan at 7/7 poses) and s140-109895-c42/c80/c120 (3.2 mm; 6/6 poses where stroke 1 plans). Neither is the 48460 or 152431 cluster, so the stop rule does not apply.
+
+**G does not reproduce the engine's load loss.** On the bench every s41-47317 variant stays at 0.13-0.92 Nm through the draw, never under the 0.045 Nm floor. In the engine it fell under the floor after the stroke. The short-draw bench (85 mm, part still on the shelf) differs from the engine stroke (200 mm shelf-supported pull by the arm). 47317 is excluded here by R, not G. A grip loss on the admitted candidates would therefore not have been screened by the bench.
+
+**Diagnostic offline gate on recorded poses** (excluded from rates; not used for admission).
+- *Estimates:* 20 (the 439-465 set, minus 464, which has no estimate). The executed choice plans on 20/20; board clearance is > 5 mm on 18 and > 7 mm on 8.
+- *Truth poses:* 24. Plans on 24/24; > 5 mm on 21 and > 7 mm on 13.
+- *Executed:* 109895-c42 or 108590-c80.
+
+*Second amendment, after code review and before any engine seed.* The admission above is superseded.
+- **R misses yaw.** The pose set shifted position only, but IK feasibility at this dock is decided by yaw, so the 4 candidates admitted above were unproven at other yaws. R now adds two poses turned +-0.01 rad about the vertical, for 9 poses in all. The value comes from the existing +-4 mm offset applied at the ends of a 0.8 m part (0.004 / 0.4 m), not from any run.
+- **G off-by-one.** The controller's accumulator (65 additions of 0.001 > 0.065 in floating point) fires on the 65th slack step. G now reproduces that accumulator exactly and reads the effort before each command, as Pick does.
+- **Bench aborts.** A bench abort during the draw (rack, palm, crossing, lost) counts as a G failure.
+- **Index clearance.** R records the runtime index clearance it used.
+
+**Admission with the amended criteria** (`stroke1_admitted_gr_s07.json`, superseding the 4-candidate file).
+- **Admitted: one candidate, s139-108590-c80.**
+  - Robust rack 16.9 mm. Stroke 1 and release 1 plan at all 9 poses.
+  - G passes on both profiles (minimum 0.20 Nm).
+  - Bench: short draws pass with 6.3 mm slip; the full draw fails at about 41 mm slip, as every candidate does.
+- **Now rejected by R** (release wrist IK at the yaw or offset poses): the three s140-109895 variants admitted before.
+- **Rejections by cluster:**
+  - 47317 (all variants) and 152431 (both): release wrist IK.
+  - 48460: stroke 1 does not plan at the nominal pose (c80, c120, -k), or the variant fails G (c42).
+  - Ten other generated clusters and library 105329: stroke 1 does not plan at the nominal pose.
+- The admitted candidate is from neither the 48460 nor the 152431 cluster, so the stop rule does not apply.
+- **Risk: a set of one leaves stroke 1 no fallback.** If it does not plan at runtime, the run refuses at the dock.
+
+**Diagnostic on recorded poses** (excluded from rates; not used for admission). With `release_plans`, s139-108590-c80 plans both stroke 1 and release 1 at all 20 recorded estimates and all 25 settled truth poses of runs 421-465.
+- *Coverage limit of R.* Yaw is checked at the nominal position only, never combined with a shift. Corners where shift and yaw combine are not covered.

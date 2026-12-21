@@ -1,0 +1,1227 @@
+{
+ "part_id": "part2",
+ "slot": "S07",
+ "count": 1,
+ "rack_min_m": 0.003,
+ "robust_offset_m": 0.004,
+ "criteria": {
+  "robust_rack": true,
+  "grip": true,
+  "release": true,
+  "grip_floor": {
+   "kp": 10.0,
+   "check_nm": 0.06,
+   "lost_nm": 0.045,
+   "lost_s": 0.065,
+   "profiles": [
+    "parts",
+    "fine"
+   ],
+   "bench_abort": "fails G"
+  },
+  "release_floor": {
+   "offset_m": 0.004,
+   "yaw_rad": 0.01,
+   "pose": "bench-settled nominal",
+   "index_clear": 0.0
+  }
+ },
+ "source": "grasp_slot.admitted",
+ "measured": [
+  [
+   "part2-37-4782-c80",
+   -1.912
+  ],
+  [
+   "part2-83-99741-c80",
+   0.597
+  ],
+  [
+   "part2-83-76005-c80",
+   -2.512
+  ],
+  [
+   "part2-37-5107-c80",
+   -2.138
+  ],
+  [
+   "part2-83-7103-c80",
+   -1.271
+  ],
+  [
+   "part2-37-3252-c80",
+   -2.66
+  ],
+  [
+   "part2-83-36912-c80",
+   -0.725
+  ],
+  [
+   "part2-37-2033-c42",
+   -1.432
+  ],
+  [
+   "part2-123-48126-c80",
+   -1.097
+  ],
+  [
+   "part2-83-85546-c80",
+   -1.265
+  ],
+  [
+   "part2-123-37306-c80",
+   -1.76
+  ],
+  [
+   "part2-123-105329-c80",
+   6.954,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.5672,
+      "min_nm": 0.4542,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.5657,
+      "min_nm": 0.4684,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-83-82102-c42",
+   -3.225
+  ],
+  [
+   "part2-123-36481-c80",
+   0.374
+  ],
+  [
+   "part2-s140-48460-k-c80",
+   3.737,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.1799,
+      "min_nm": 0.1625,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2059,
+      "min_nm": 0.1278,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 1,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s140-48460-k-c120",
+   3.737,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.363,
+      "min_nm": 0.3412,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3759,
+      "min_nm": 0.3629,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 1,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s41-47317-k-c42",
+   4.521,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2381,
+      "min_nm": 0.1313,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2366,
+      "min_nm": 0.1418,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 5,
+     "release_ok": 3
+    }
+   }
+  ],
+  [
+   "part2-s41-47317-k-c80",
+   4.521,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2941,
+      "min_nm": 0.2941,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3042,
+      "min_nm": 0.3042,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 6,
+     "release_ok": 4
+    }
+   }
+  ],
+  [
+   "part2-s140-48460-k-c42",
+   3.737,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.0992,
+      "min_nm": 0.0468,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.1156,
+      "min_nm": 0.0291,
+      "longest_slack_ms": 1302,
+      "ok": false,
+      "reason": "load lost on the draw"
+     }
+    }
+   }
+  ],
+  [
+   "part2-s137-152431-k-c42",
+   4.112,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.296,
+      "min_nm": 0.2137,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2971,
+      "min_nm": 0.2122,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 7,
+     "release_ok": 6
+    }
+   }
+  ],
+  [
+   "part2-s140-48460-k",
+   3.737,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.8097,
+      "min_nm": 0.7078,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.8127,
+      "min_nm": 0.7216,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 1,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s137-152431-k-c80",
+   4.112,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.5389,
+      "min_nm": 0.4493,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.5402,
+      "min_nm": 0.4541,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 8,
+     "release_ok": 7
+    }
+   }
+  ],
+  [
+   "part2-s41-47317-k-c120",
+   4.521,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3957,
+      "min_nm": 0.3606,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.405,
+      "min_nm": 0.3718,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 6,
+     "release_ok": 4
+    }
+   }
+  ],
+  [
+   "part2-s40-83743-k-c80",
+   5.621,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4199,
+      "min_nm": 0.42,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4049,
+      "min_nm": 0.3992,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s37-18445-k-c42",
+   4.095,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2342,
+      "min_nm": 0.1854,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2359,
+      "min_nm": 0.1849,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s139-108590-k-c80",
+   16.927,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2618,
+      "min_nm": 0.2009,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2625,
+      "min_nm": 0.2029,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": true,
+     "reason": "",
+     "poses_planned": 9,
+     "release_ok": 9
+    }
+   }
+  ],
+  [
+   "part2-s140-120215-k-c42",
+   4.156,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2078,
+      "min_nm": 0.1261,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2051,
+      "min_nm": 0.1177,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s139-137682-k-c80",
+   15.768,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4446,
+      "min_nm": 0.3869,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4573,
+      "min_nm": 0.4165,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s41-47317-k",
+   4.521,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.918,
+      "min_nm": 0.6677,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.9225,
+      "min_nm": 0.6439,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 6,
+     "release_ok": 4
+    }
+   }
+  ],
+  [
+   "part2-s140-120215-k-c80",
+   4.156,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2376,
+      "min_nm": 0.1639,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2558,
+      "min_nm": 0.161,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s37-16601-k-c42",
+   4.162,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3496,
+      "min_nm": 0.2684,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3417,
+      "min_nm": 0.2537,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s37-16601-k-c80",
+   4.162,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.7136,
+      "min_nm": 0.5365,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.706,
+      "min_nm": 0.5401,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s37-16601-k-c120",
+   4.162,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.8507,
+      "min_nm": 0.7268,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.8434,
+      "min_nm": 0.7231,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s140-109895-k-c42",
+   3.236,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2101,
+      "min_nm": 0.1339,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2249,
+      "min_nm": 0.1314,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 8,
+     "release_ok": 7
+    }
+   }
+  ],
+  [
+   "part2-s137-16048-k-c80",
+   3.681,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2488,
+      "min_nm": 0.1084,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2605,
+      "min_nm": 0.1207,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s139-28150-k-c80",
+   16.838,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.453,
+      "min_nm": 0.3644,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4284,
+      "min_nm": 0.3404,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 2,
+     "release_ok": 2
+    }
+   }
+  ],
+  [
+   "part2-s140-109895-k-c80",
+   3.236,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2403,
+      "min_nm": 0.1583,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2466,
+      "min_nm": 0.1593,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 8,
+     "release_ok": 7
+    }
+   }
+  ],
+  [
+   "part2-s137-79058-k-c80",
+   11.546,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2681,
+      "min_nm": 0.2215,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.256,
+      "min_nm": 0.2189,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s140-109895-k-c120",
+   3.236,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3265,
+      "min_nm": 0.1995,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.3552,
+      "min_nm": 0.1969,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "release blocked: wrist IK",
+     "poses_planned": 8,
+     "release_ok": 7
+    }
+   }
+  ],
+  [
+   "part2-s138-7275-k-c80",
+   7.268,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4189,
+      "min_nm": 0.3508,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.4044,
+      "min_nm": 0.3591,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s137-16048-k-c120",
+   3.681,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2659,
+      "min_nm": 0.1487,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.2698,
+      "min_nm": 0.1449,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ],
+  [
+   "part2-s138-7275-k-c120",
+   7.268,
+   {
+    "grip": {
+     "parts": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.5473,
+      "min_nm": 0.5377,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     },
+     "fine": {
+      "bench_failure": [],
+      "steps": 3860,
+      "confirm_nm": 0.5374,
+      "min_nm": 0.5376,
+      "longest_slack_ms": 0,
+      "ok": true,
+      "reason": ""
+     }
+    }
+   },
+   {
+    "release": {
+     "ok": false,
+     "reason": "stroke 1 does not plan at the nominal pose",
+     "poses_planned": 0,
+     "release_ok": 0
+    }
+   }
+  ]
+ ],
+ "candidates": [
+  {
+   "id": "part2-s139-108590-k-c80",
+   "T_part_hand": [
+    [
+     0.9173127660700232,
+     0.15866121112185727,
+     -0.3651902371234888,
+     -0.5467139102813834
+    ],
+    [
+     0.18899760897217413,
+     0.6337617781912058,
+     0.7500839368408885,
+     -0.0344627971626909
+    ],
+    [
+     0.3504528399196765,
+     -0.7570816525245294,
+     0.5513711802433713,
+     -0.015035829887519676
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "open": {
+    "right_hand_thumb_0_joint": 0.07918502729792452,
+    "right_hand_thumb_1_joint": -0.9812779120465905,
+    "right_hand_thumb_2_joint": -0.647415938166424,
+    "right_hand_index_0_joint": 1.3508987607618053,
+    "right_hand_index_1_joint": 1.6421540690944845,
+    "right_hand_middle_0_joint": 0.2110260938746523,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "close": {
+    "right_hand_thumb_0_joint": 0.2160995089721402,
+    "right_hand_thumb_1_joint": -1.0472,
+    "right_hand_thumb_2_joint": -0.8232176326863978,
+    "right_hand_index_0_joint": 1.5036916394092064,
+    "right_hand_index_1_joint": 1.6253574743267385,
+    "right_hand_middle_0_joint": 0.22285440731718928,
+    "right_hand_middle_1_joint": 0.17399562469673885
+   },
+   "approach_m": 0.08,
+   "quality": 2.2470178340429467,
+   "validated": false,
+   "opening_kept": 0.7785760041095248,
+   "roll_mode": "uniform",
+   "contacts": [
+    {
+     "digit": "middle",
+     "closure_fraction": 0.3,
+     "point_part_m": [
+      -0.3562996068935465,
+      -0.0008533807819545323,
+      0.015965350764178883
+     ],
+     "normal_part": [
+      -0.034802405988040894,
+      0.6728714460803347,
+      -0.738940328840701
+     ],
+     "skin_point_m": [
+      -0.3562774507419186,
+      -0.0011330780504166676,
+      0.01627387439608463
+     ],
+     "skin_error_mm": 0.417
+    },
+    {
+     "digit": "thumb",
+     "closure_fraction": 0.78,
+     "point_part_m": [
+      -0.40255833585519124,
+      -0.007342910326713777,
+      0.007501699735343305
+     ],
+     "normal_part": [
+      0.6378092003163388,
+      -0.6607557959538543,
+      0.3957286976012999
+     ],
+     "skin_point_m": [
+      -0.4025584005366819,
+      -0.007337665914817823,
+      0.007498537102946592
+     ],
+     "skin_error_mm": 0.0061
+    }
+   ],
+   "sampled_rack_lower_mm": 20.014,
+   "sampled_digit_lower_mm": 1.686,
+   "climb_start_rack_mm": 1.672,
+   "wrist_shift_mm": 24.19,
+   "robust_rack_mm": 16.927,
+   "closure_allowance_rad": 0.08,
+   "T_part_pregrasp": [
+    [
+     0.9173127660700232,
+     0.15866121112185727,
+     -0.3651902371234888,
+     -0.6267130547649123
+    ],
+    [
+     0.18899760897217413,
+     0.6337617781912058,
+     0.7500839368408885,
+     -0.03452543389899553
+    ],
+    [
+     0.3504528399196765,
+     -0.7570816525245294,
+     0.5513711802433713,
+     -0.01540046469485026
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "approach_part": [
+    0.9999893060441125,
+    0.0007829592038078987,
+    0.004557935091632287
+   ],
+   "extraction_part": [
+    -0.9999893060441125,
+    -0.0007829592038078987,
+    -0.004557935091632287
+   ],
+   "clear_draw_m": 0.8688879246711732,
+   "release": {
+    "right_hand_thumb_0_joint": 0.07918502729792452,
+    "right_hand_thumb_1_joint": -0.9812779120465905,
+    "right_hand_thumb_2_joint": -0.647415938166424,
+    "right_hand_index_0_joint": 1.3508987607618053,
+    "right_hand_index_1_joint": 1.6421540690944845,
+    "right_hand_middle_0_joint": 0.2110260938746523,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "max_payload_moment_Nm": 1.2433,
+   "geometry_score": 2.047057834042947,
+   "cluster": [
+    -27,
+    -2,
+    -1,
+    1,
+    2,
+    -3
+   ],
+   "sort_score": 6.904476,
+   "bench_full": false,
+   "bench_short": true,
+   "adverse_pass": 0,
+   "adverse_count": 0,
+   "bench_robust": false,
+   "scope": "diagnostic short draw only"
+  }
+ ]
+}

@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .grasp_bench import NAMES, Bench, Rot, T, pose
+from .grasp_bench import NAMES, Bench, Rot, T, pose, run
 from .grasps import _clearance, _geometry, _prioritize, _rerank, _screen, _synergies, _validate
 
 ROLL_MODES = ('normal', 'uniform')
@@ -217,11 +217,130 @@ def generate(root, pid, slot, program, rack_min_m):
                 T_bench_part=b.T.tolist(), candidates=cands, reasons=dict(reasons))
 
 
-def admitted(root, pid, slot, sources, rack_min_m):
+# The controller's grip monitor (motion.Pick): hand kp, 'check grip' threshold, 'opposed finger load lost' threshold
+# and duration. Criterion G applies them unchanged to the library's short-draw bench (NOTES 32).
+HAND_KP = 10.
+GRIP_CHECK_NM = .06
+GRIP_LOST_NM = .045
+GRIP_LOST_S = .065
+SHORT_PHASES = (('approach', 1150), ('close', 520), ('confirm', 220), ('lift', 600), ('draw', 950), ('hold', 420))
+BENCH_PROFILES = ('parts', 'fine')
+
+
+def grip_floor(b, c):
+    """Library short draw (grasp_bench.run partial=True) with the controller's grip-effort estimate at every 1 ms step:
+    min(max thumb, max finger) of min(kp*|command - encoder|, limit). Passes when the effort at the end of the
+    confirm phase reaches GRIP_CHECK_NM and, over lift, draw and hold, never stays below GRIP_LOST_NM for more
+    until the controller's accumulator exceeds GRIP_LOST_S (the monitor would not stop the draw)."""
+    rec = []
+    plain = b.step
+
+    def step(p, q):
+        # As Pick.step: the encoder before the command against the new target.
+        e = np.minimum(HAND_KP * np.abs(np.asarray(q) - b.d.qpos[b.qi]), b.fmax)
+        rec.append(float(min(e[:3].max(), e[3:].max())))
+        plain(p, q)
+    b.step = step
+    try:
+        rep = run(b, c, partial=True)
+    finally:
+        del b.step
+    n = [k for _, k in SHORT_PHASES]
+    confirm_end, total = sum(n[:3]) - 1, sum(n)
+    out = dict(bench_failure=rep['failure'], steps=len(rec))
+    if len(rec) < total:
+        return dict(out, ok=False, reason='draw incomplete')
+    mon = np.asarray(rec[confirm_end + 1:total]) < GRIP_LOST_NM
+    longest, run_len, lost, fired = 0, 0, 0., False
+    for x in mon:
+        run_len = run_len + 1 if x else 0
+        longest = max(longest, run_len)
+        lost = lost + .001 if x else 0.      # the controller's accumulator, float for float
+        fired = fired or lost > GRIP_LOST_S
+    out.update(confirm_nm=round(rec[confirm_end], 4), min_nm=round(float(min(rec[confirm_end + 1:total])), 4),
+               longest_slack_ms=int(longest))
+    if rec[confirm_end] < GRIP_CHECK_NM:
+        return dict(out, ok=False, reason='check grip below floor')
+    if fired:
+        return dict(out, ok=False, reason='load lost on the draw')
+    return dict(out, ok=True, reason='')
+
+
+def _index_clear():
+    """The runtime stroke-1 index clearance (policy.settings_for, as the controller reads it)."""
+    from .policy import settings_for
+    return settings_for({})['index_clear']
+
+
+def release_plans(root, slot, c, T_world_part):
+    """Stroke 1 as the controller plans it, then release 1 as the controller plans it from the planned end
+    configuration (ShelfRegrasp._begin_release: lower, open, every retract variant, stow). Returns None when stroke 1
+    does not plan, else (ok, reason)."""
+    from types import SimpleNamespace
+    from .motion import Pick, dock_qpos
+    from . import shelf_regrasp as S
+    start = dock_qpos(root, slot)
+    pk = Pick(root, slot, T_world_part, [c], start=start, index_clear=_index_clear(), turn=None,
+              insert_pull_m=S.STROKES[0], hand_rack_clear_m=S.HAND_RACK_CLEAR_M)
+    if pk.candidate is None:
+        return None
+    q = start.copy()
+    tail = q[7:]
+    tail[pk.arm.order] = np.asarray(pk.path[-1][2][-1])
+    fake = SimpleNamespace(pick=pk, state='release 1', clearance=None, stopped=None, log=[], info={})
+    fake._q = lambda joints: q.copy()
+    fake._hand = lambda arm, qq: S.ShelfRegrasp._hand(fake, arm, qq)
+    fake._retract = S.ShelfRegrasp._retract
+    fake._executor = lambda q0, segs: segs
+    fake._record = lambda **kw: None
+    fake._stop = lambda why: setattr(fake, 'stopped', why)
+    S.ShelfRegrasp._begin_release(fake, q[7:])
+    return (fake.stopped is None, fake.stopped or '')
+
+
+YAW_OFFSET_RAD = .01   # the +-4 mm offset at the ends of a part 0.8 m long (NOTES 32, second amendment)
+
+
+def release_floor(root, slot, c, T0, offset=ROBUST_OFFSETS_M, yaw=YAW_OFFSET_RAD):
+    """Criterion R: at the nominal pose T0 stroke 1 and release 1 plan, and at each +-offset part shift and +-yaw
+    turn about the vertical where stroke 1 plans, release 1 plans too."""
+    rows = []
+    poses = [(np.zeros(3), 0.)] + [(s * offset * e, 0.) for e in np.eye(3) for s in (-1, 1)]
+    poses += [(np.zeros(3), s * yaw) for s in (-1, 1)]
+    for shift, turn in poses:
+        Tk = np.array(T0, float)
+        Tk[:3, 3] += shift
+        Tk[:3, :3] = Rot.from_rotvec([0., 0., turn]).as_matrix() @ Tk[:3, :3]
+        rows.append(release_plans(root, slot, c, Tk))
+    nominal = rows[0]
+    ok = nominal is not None and nominal[0] and all(r is None or r[0] for r in rows[1:])
+    why = ('stroke 1 does not plan at the nominal pose' if nominal is None else
+           next((r[1] for r in rows if r is not None and not r[0]), ''))
+    return dict(ok=bool(ok), reason='' if ok else why, poses_planned=sum(r is not None for r in rows),
+                release_ok=sum(bool(r and r[0]) for r in rows))
+
+
+def nominal_pose(b):
+    """The bench-settled nominal pose as T_world_part: the bench frame is the world translated to the slot centre
+    (grasp_bench.Bench places the rack geoms at pos - slot pos, no rotation)."""
+    W = np.array(b.T, float)
+    W[:3, 3] += np.asarray(b.slot['pos'], float)
+    return W
+
+
+def admitted(root, pid, slot, sources, rack_min_m, grip=False, release=False):
     """The stroke-1 set: every candidate from the sources (the live library and generated banks alike) whose robust
-    rack distance reaches rack_min_m at the settled nominal pose. One criterion for all; no IDs are named."""
+    rack distance reaches rack_min_m at the settled nominal pose; with grip, also criterion G (grip_floor on both
+    bench profiles); with release, also criterion R (release_floor). One set of criteria for all; no IDs are named."""
     b = Bench(root, pid, spec={'source_slot': slot})
     b.settle()
+    benches = []
+    if grip:
+        for name in BENCH_PROFILES:
+            bb = Bench(root, pid, name, {'source_slot': slot})
+            bb.vary()
+            benches.append((name, bb))
+    T0 = nominal_pose(b) if release else None
     seen, out, measured = set(), [], []
     for src in sources:
         if src.get('part_id', src.get('part', pid)) != pid:
@@ -231,10 +350,27 @@ def admitted(root, pid, slot, sources, rack_min_m):
                 raise ValueError('duplicate candidate id across sources')
             seen.add(c['id'])
             rob = robust_rack(b, c)
-            measured.append([c['id'], round(1000 * rob, 3)])
-            if rob >= rack_min_m:
+            row = [c['id'], round(1000 * rob, 3)]
+            ok = rob >= rack_min_m
+            if ok and grip:
+                g = {name: grip_floor(bb, c) for name, bb in benches}
+                row.append(dict(grip=g))
+                ok = all(v['ok'] for v in g.values())
+            if ok and release:
+                rl = release_floor(root, slot, c, T0)
+                row.append(dict(release=rl))
+                ok = rl['ok']
+            measured.append(row)
+            if ok:
                 out.append(dict(c, robust_rack_mm=round(1000 * rob, 3)))
     return dict(part_id=pid, slot=slot, count=len(out), rack_min_m=rack_min_m, robust_offset_m=ROBUST_OFFSETS_M,
+                criteria=dict(robust_rack=True, grip=grip, release=release,
+                              **({'grip_floor': dict(kp=HAND_KP, check_nm=GRIP_CHECK_NM, lost_nm=GRIP_LOST_NM,
+                                                     lost_s=GRIP_LOST_S, profiles=list(BENCH_PROFILES),
+                                                     bench_abort='fails G')} if grip else {}),
+                              **({'release_floor': dict(offset_m=ROBUST_OFFSETS_M, yaw_rad=YAW_OFFSET_RAD,
+                                                        pose='bench-settled nominal',
+                                                        index_clear=_index_clear())} if release else {})),
                 source='grasp_slot.admitted', measured=measured, candidates=out)
 
 
@@ -266,6 +402,8 @@ def main():
     m = sub.add_parser('admit', help='stroke-1 set: robust rack admission over libraries and banks')
     m.add_argument('--source', required=True, action='append', help='a library or bank json (repeat)')
     m.add_argument('--rack-min', type=float, required=True)
+    m.add_argument('--grip', action='store_true', help='criterion G: grip-load floor on the short-draw bench')
+    m.add_argument('--release', action='store_true', help='criterion R: release 1 plans after stroke 1')
     for x in (g, k, m):
         x.add_argument('root')
         x.add_argument('part')
@@ -284,7 +422,7 @@ def main():
         run = lambda: generate(a.root, a.part, a.slot, program, a.rack_min)
     elif a.cmd == 'admit':
         sources = [json.loads(Path(p).read_text()) for p in a.source]
-        run = lambda: admitted(a.root, a.part, a.slot, sources, a.rack_min)
+        run = lambda: admitted(a.root, a.part, a.slot, sources, a.rack_min, a.grip, a.release)
     else:
         pool = []
         for p in a.pool:
