@@ -236,24 +236,6 @@ def collect(hold_dir, out_path, limit=None, group='hold', reest_dir=None):
     return recs
 
 
-if __name__ == '__main__':
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--analyse', nargs=3, metavar=('HOLD_JSON', 'ALIGN_JSON', 'RUN_JSON'), default=None,
-                    help='no simulation: variant table from the collected files and the amendment-8 run JSON')
-    ap.add_argument('--hold', default=os.environ.get('TRIM_HOLD_RUN'))
-    ap.add_argument('--out', default=None)
-    ap.add_argument('--limit', type=int, default=None)
-    ap.add_argument('--group', choices=('hold', 'align'), default='hold')
-    ap.add_argument('--reest', default=os.environ.get(REEST_RUN_ENV))
-    a = ap.parse_args()
-    if a.analyse:
-        print(json.dumps(analyse(*a.analyse), indent=1))
-    else:
-        if not a.out:
-            ap.error('--out is required for collection')
-        collect(a.hold, a.out, a.limit, a.group, a.reest)
-
-
 # ---------------------------------------------------------------------------------------------------------------
 # Analysis (NOTES 39ae amendment 9). Reads the collected JSON files; no simulation. Variant definitions are the
 # pre-registered ones in the NOTES. Evaluation only: truth is read from the amendment-8 rack log (the simulator's own
@@ -369,4 +351,76 @@ def analyse(hold_json, align_json, rack_log_json):
             auc = (rk[bad].sum() - npos * (npos + 1) / 2) / (npos * nneg)
             rel['auc_out_of_budget_by_' + nm] = round(float(auc), 3)
     out['residual_vs_error'] = rel
+    thr = []
+    for th in (0.80, 0.85, 0.90, 0.95):
+        rj = res > th
+        thr.append(dict(rule='residual_mm >', threshold=th, bad_rejected=int((rj & bad).sum()),
+                        good_rejected=int((rj & ~bad).sum())))
+    for th in (600, 650, 700):
+        rj = inl < th
+        thr.append(dict(rule='inliers <', threshold=th, bad_rejected=int((rj & bad).sum()),
+                        good_rejected=int((rj & ~bad).sum())))
+    out['gate_thresholds'] = dict(n_bad=int(bad.sum()), n_good=int((~bad).sum()), table=thr)
+    # (b-t) time-separated fusion over the align hold: instants ordered by time, one draw per instant (the first
+    # accepted, registered); and the same over every draw index (post hoc sensitivity, labelled as such)
+    holdp = {}
+    for r in align:
+        if r['group'] == 'align_hold':
+            holdp.setdefault(r['pid'], {'t': float(r['label'].split('t=')[1]), 'draws': []})['draws'].append(r)
+    order = sorted(holdp, key=lambda p_: holdp[p_]['t'])
+    tt = {p_: holdp[p_]['t'] for p_ in order}
+    rack_ts = np.array([e['t'] for e in rack_log], float)
+
+    def truth_at(t):
+        e = rack_log[int(np.argmin(np.abs(rack_ts - t)))]
+        return np.linalg.inv(_pose_from_log(e['hand_pos_mm'], e['hand_quat'])) @ _pose_from_log(e['part_pos_mm'],
+                                                                                             e['part_quat'])
+
+    def fused_table(select):
+        tab = {}
+        for K in (2, 3, 4):
+            fm, fd, times_ = [], [], []
+            for i in range(K - 1, len(order)):
+                win = order[i - K + 1:i + 1]
+                got = []
+                for p_ in win:
+                    got.extend(select(holdp[p_]['draws']))
+                if len(got) < 2:
+                    continue
+                e = re_.error_vs_truth(_mean_pose([g['T'] for g in got]), truth_at(tt[order[i]]))
+                fm.append(e['err_mm']); fd.append(e['err_deg']); times_.append(tt[order[i]])
+            tab['K%d' % K] = _stats(fm, fd, len(order) - K + 1)
+            tab['K%d' % K]['end_instants_s'] = times_
+        return tab
+
+    def first_accepted(draws):
+        acc = [r for r in sorted(draws, key=lambda r: r['seed']) if r['ok']]
+        return acc[:1]
+
+    out['b_t_time_fusion_registered_first_accepted_per_instant'] = fused_table(first_accepted)
+    out['b_t_all_accepted_draws_post_hoc'] = fused_table(lambda draws: [r for r in draws if r['ok']])
+    # post hoc sensitivity (labelled): one fixed draw index d in every window (the registered rule uses the first
+    # accepted draw per instant; this asks whether the verdict depends on which draw is used)
+    out['b_t_fixed_draw_index_post_hoc'] = {}
+    for dsel in range(4):
+        out['b_t_fixed_draw_index_post_hoc']['draw%d' % dsel] = fused_table(
+            lambda draws, dsel=dsel: [r for r in draws if r['seed'] == dsel and r['ok']])
     return out
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--analyse', nargs=3, metavar=('HOLD_JSON', 'ALIGN_JSON', 'RUN_JSON'), default=None,
+                    help='no simulation: variant table from the collected files and the amendment-8 run JSON')
+    ap.add_argument('--hold', default=os.environ.get('TRIM_HOLD_RUN'))
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--limit', type=int, default=None)
+    ap.add_argument('--group', choices=('hold', 'align'), default='hold')
+    ap.add_argument('--reest', default=os.environ.get(REEST_RUN_ENV))
+    a = ap.parse_args()
+    if a.analyse:
+        print(json.dumps(analyse(*a.analyse), indent=1))
+    else:
+        if not a.out:
+            ap.error('--out is required for collection')
+        collect(a.hold, a.out, a.limit, a.group, a.reest)
