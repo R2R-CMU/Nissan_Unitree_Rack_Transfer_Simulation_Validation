@@ -1635,3 +1635,34 @@ Code bf76484d; same stroke-1 set as xs2. The rule was not changed after the resu
   - dev seeds first (478–481 by re-run, plus the 21 dev runs, for identity where release 2 already succeeds);
   - then fresh seeds from 486 onward with the funnel and Wilson CI.
 - *Physical risk:* the planner cannot judge whether the re-oriented open hand disturbs the part on the rack. The dev re-runs check part tilt and rear after release 2 (release_2 audit block).
+
+*40a. Implementation and dev check, written before any run.*
+
+**Implementation.**
+- Flag `--release2-relax` (engine -> shelf_job -> ShelfRegrasp(release2_relax=True)), default off.
+- `_retract(relax=True)` appends the pre-registered alternatives after every plain kind. The list is `RELAX_ALTERNATIVES`: hand-y +0.15, hand-y -0.15, hand-x +0.15, hand-x -0.15, lateral -0.01.
+  - Each alternative is tried over all 10 back-first kinds, in their order.
+  - It is ramped in over the 6 straight-back waypoints and then held.
+  - It applies only at release 2, because the hand-part floor exists only there.
+- The release plan uses only the policy's own state: stance-estimate base, gyro-integrated IMU orientation, encoders. A leakage test (`TestRelease2Relax.test_policy_inputs_only`) checks that the planned q carries the IMU estimate and the nominal base.
+- The alternative used is logged as `retract_relax` in 'release start'.
+- With the flag off, plans are unchanged; when the plain kinds pass, the flag changes nothing.
+
+**Dev check.**
+1. **Identity.** Run the 21 current-code dev runs (xs1/xs2) with `--release2-relax` only. Release 2 passed in all of them, so the flag is inactive, and all 21 must be bit-identical in sensors and ctrl to the recorded runs. Any mismatch: report and stop.
+2. **Re-runs of 478–481** with `--regrasp-recentre refused --release2-relax`:
+   - the bus must be identical to the recorded run up to the release-2 start;
+   - a relaxed retract must be found;
+   - after release 2, the audit `release_2` block must show `on_rack_after` true, `robot_on_part_after` false, |tilt after - tilt at stow| ≤ 1.0 deg and |z after - z at stow| ≤ 2 mm;
+   - part rear is reported against the 0.29–0.31 m of normal release-2 runs.
+3. **Threshold for fresh seeds.** Fresh seeds 486–495 run with `--regrasp-recentre refused --release2-relax`, scored by funnel and clear-and-held with Wilson CI, only if:
+   - the identity check is 21/21, and
+   - at least 3 of the 4 re-runs meet every release-2 criterion in step 2.
+
+*40b. Reviewer pass applied before any run.*
+- When the alternatives are also refused, the stop reason keeps the plain-kind reason, with '; relaxed alternatives also refused' added.
+- The constructor accepts only a bool.
+- More tests: the refusal reason and an intermediate ramp value.
+- **Caveat on the evidence:** the 4/4 offline feasibility used the recorded pelvis orientation. The policy uses its IMU estimate, and the wrist-pitch margin is as small as 0.004 rad, so the re-runs of 478–481 are the real test.
+- **Planning time:** the 'release start' wall time of the re-runs is reported (the engine waits at most 70 s for a policy reply).
+- **Floor sampling:** the hand-part floor is sampled every second waypoint, as before. That matters more for a rotating hand, and is one more reason to check part tilt and z after release 2.

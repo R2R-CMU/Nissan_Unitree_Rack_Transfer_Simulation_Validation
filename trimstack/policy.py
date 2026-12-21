@@ -282,7 +282,8 @@ class Mission:
             from .shelf_regrasp import ShelfRegrasp
             self.pick=ShelfRegrasp(root,order,lib,settings,Path(shelf['weights']),shelf['bank'],turn=turn,force=force,cam=cam,
                                    calibration=calibration,issue=issue,selection=selection,stroke1=shelf.get('stroke1'),
-                                   **({'regrasp_recentre':shelf['regrasp_recentre']} if shelf.get('regrasp_recentre') else {}))
+                                   **({'regrasp_recentre':shelf['regrasp_recentre']} if shelf.get('regrasp_recentre') else {}),
+                                   **({'release2_relax':True} if shelf.get('release2_relax') else {}))
             return
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         if weights:

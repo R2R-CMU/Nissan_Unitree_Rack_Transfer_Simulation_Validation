@@ -246,8 +246,14 @@ def simulate(folder,config,live=False):
             # Dev flag (default off, NOTES 38): re-centre before the body-clearing regrasp variants.
             if config['regrasp_recentre'] not in ('refused','always'):raise ValueError('unknown regrasp_recentre')
             shelf_job['regrasp_recentre']=config['regrasp_recentre']
+        if config.get('release2_relax'):
+            # Dev flag (default off, NOTES 40): refusal-based release-2 retract alternatives.
+            if config['release2_relax'] is not True:raise ValueError('release2_relax must be true')
+            shelf_job['release2_relax']=True
     elif config.get('stroke1_set'):
         raise ValueError('stroke1_set needs shelf_regrasp')
+    elif config.get('release2_relax'):
+        raise ValueError('release2_relax needs shelf_regrasp')
     elif config.get('regrasp_recentre'):
         raise ValueError('regrasp_recentre needs shelf_regrasp')
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
@@ -638,6 +644,7 @@ if __name__=='__main__':
     p.add_argument('--shelf-regrasp',default=None,help='dev only: shelf-supported stroke, release, step back and regrasp; value is the near-CoM bank json (off by default)')
     p.add_argument('--stroke1-set',default=None,help='dev only, with --shelf-regrasp: stroke-1 candidate set json (grasp_slot admit; off by default)')
     p.add_argument('--regrasp-recentre',choices=['refused','always'],default=None,help='dev only, with --shelf-regrasp: re-centre before the body-clearing regrasp variants (NOTES 38; off by default)')
+    p.add_argument('--release2-relax',action='store_true',help='dev only, with --shelf-regrasp: refusal-based release-2 retract alternatives (NOTES 40; off by default)')
     p.add_argument('--insert-pull',type=float,default=None,help='dev only: shelf-supported pull (m, 0.05-0.30) on insert-mode slots (off by default)')
     a=p.parse_args()
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
@@ -647,6 +654,7 @@ if __name__=='__main__':
     if not re.fullmatch('[a-zA-Z0-9_-]{1,65}',a.id):p.error('bad id')
     if a.stroke1_set and not a.shelf_regrasp:p.error('--stroke1-set needs --shelf-regrasp')
     if a.regrasp_recentre and not a.shelf_regrasp:p.error('--regrasp-recentre needs --shelf-regrasp')
+    if a.release2_relax and not a.shelf_regrasp:p.error('--release2-relax needs --shelf-regrasp')
     stroke1=read(Path(a.stroke1_set)) if a.stroke1_set else None
     if stroke1 is not None and (stroke1.get('slot')!=a.slot or not stroke1.get('candidates')):
         p.error('--stroke1-set is empty or for another slot')
@@ -665,4 +673,4 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'release2_relax':True} if a.release2_relax else {})),a.live)

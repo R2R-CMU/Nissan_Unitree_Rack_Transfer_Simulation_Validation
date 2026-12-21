@@ -34,6 +34,10 @@ RAISE_M = (0.015, 0.02, 0.025, 0.03, 0.04)   # tried in order
 RETRACT_CLEAR_M = 0.002         # release 2: the open hand may not come closer to the part (prior pose) than min(this,
                                 # its distance when open); else the retract backs off first (NOTES 24)
 RETRACT_FIRST_BACK_M = 0.02     # back-first retract: straight back this far before the raise
+# Dev flag release2_relax (NOTES 40), default off: when every release-2 retract is refused, the back-first retracts
+# again with these alternatives in this order, ramped in over the straight-back part: hand re-orientation (rad)
+# about the hand y then x axis, then a world lateral offset (m). Same IK, continuity, bank and hand-part checks.
+RELAX_ALTERNATIVES = (('rot', 1, .15), ('rot', 1, -.15), ('rot', 0, .15), ('rot', 0, -.15), ('lat', None, -.01))
 STAND_S = 1.0
 RANGE_FRAMES = 8      # head depth frames (100 ms apart) for the post-step-back range fit
 RANGE_HITS = 3        # fits needed; the median range and plane heading are used
@@ -385,13 +389,21 @@ def no_grasp_reason(rejected):
     return 'no feasible grasp' + (' with ' + ', '.join(kinds) + ' clearance' if kinds else '')
 
 
+def _axis_rot(axis, angle):
+    """Rotation matrix of angle (rad) about a unit axis (Rodrigues)."""
+    x, y, z = np.asarray(axis, float) / np.linalg.norm(axis)
+    K = np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
+    return np.eye(3) + np.sin(angle) * K + (1. - np.cos(angle)) * K @ K
+
+
 def _fork_key(variant):
     """'default' or the body-clear waist yaw magnitude as '%.2f' (FORK_CHOICES)."""
     return 'default' if variant is None else '%.2f' % abs(variant['torso'][0])
 
 
 class ShelfRegrasp(Controller):
-    def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None, **kw):
+    def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
+                 release2_relax=False, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -434,6 +446,11 @@ class ShelfRegrasp(Controller):
         self.regrasp_recentre = regrasp_recentre
         if regrasp_recentre:
             self.info['regrasp_recentre'] = regrasp_recentre
+        if not isinstance(release2_relax, bool):
+            raise ValueError('release2_relax must be a bool')
+        self.release2_relax = release2_relax
+        if release2_relax:
+            self.info['release2_relax'] = True
         self.state = 'stroke 1'
         self.script = None
         self.skill = None
@@ -511,7 +528,12 @@ class ShelfRegrasp(Controller):
                 Ti = np.linalg.inv(self.prior)
                 near = lambda qx: min(clear.part.min_signed(pts @ Ti[:3, :3].T + Ti[:3, 3], sign_lo=0.)
                                       for _, pts in clear._points(qx, clear.hand_geoms))
-            back, back_m, raise_m, first = self._retract(arm, hands[-1], p - [0., 0., lift], R, near)
+            relax = near is not None and getattr(self, 'release2_relax', False)
+            back, back_m, raise_m, first = self._retract(arm, hands[-1], p - [0., 0., lift], R, near,
+                                                         **({'relax': True} if relax else {}))
+            alt = None
+            if relax and isinstance(first, tuple):
+                first, alt = first
             segs.append(('release retract', 1.4, *arm.bank(back)))
             stow = back[-1].copy()
             stow[36:43] = stow_qpos(back[-1])[36:43]
@@ -527,10 +549,10 @@ class ShelfRegrasp(Controller):
             self._stop('release blocked: ' + str(exc))
             return
         self._record(event='release start', prior_xyz=self.prior[:3, 3].round(4).tolist(), retract_back_m=back_m, retract_raise_m=raise_m,
-                     retract_back_first=first)
+                     retract_back_first=first, **({'retract_relax': alt} if alt else {}))
 
     @staticmethod
-    def _retract(arm, q, p0, R, near=None):
+    def _retract(arm, q, p0, R, near=None, relax=False):
         """Open hand away from the part: raise, then back along -x, with the grasp orientation. The first
         feasible pair in a fixed order is used (the wrist can sit near a stop after a long pull). With near (hand-part
         signed distance of a configuration; release 2), a retract on which the hand comes closer to the part than
@@ -541,7 +563,14 @@ class ShelfRegrasp(Controller):
         kinds = [(b, r, False) for b in (RETRACT_M, .06) for r in RAISE_M]
         if near is not None:
             kinds += [(b, r, True) for b in (RETRACT_M, .06) for r in RAISE_M]
-        for back_m, raise_m, first in kinds:
+        kinds = [(b, r, f, None) for b, r, f in kinds]
+        if relax and near is not None:
+            # Dev flag release2_relax (NOTES 40): tried only after every kind above is refused.
+            kinds += [(b, r, True, alt) for alt in RELAX_ALTERNATIVES for b in (RETRACT_M, .06) for r in RAISE_M]
+        plain_why = None
+        for back_m, raise_m, first, alt in kinds:
+            if alt is not None and plain_why is None:
+                plain_why = why
             if first:
                 f = RETRACT_FIRST_BACK_M
                 offs = [[-f * u, 0., 0.] for u in np.linspace(0, 1, 6)]
@@ -549,10 +578,17 @@ class ShelfRegrasp(Controller):
             else:
                 offs = [[0., 0., raise_m * u] for u in np.linspace(0, 1, 6)]
                 offs += [[-back_m * u, 0., raise_m] for u in np.linspace(0, 1, 21)[1:]]
+            Rs = [R] * len(offs)
+            if alt is not None:
+                ramp = [min(1., i / 5.) for i in range(len(offs))]     # over the straight-back part (6 waypoints)
+                if alt[0] == 'rot':
+                    Rs = [_axis_rot(R[:, alt[1]], alt[2] * u) @ R for u in ramp]
+                else:
+                    offs = [[o[0], o[1] + alt[2] * u, o[2]] for o, u in zip(offs, ramp)]
             qq, track = q.copy(), []
             try:
-                for o in offs:
-                    qq = arm.solve(qq, p0 + o, R)
+                for o, Rk in zip(offs, Rs):
+                    qq = arm.solve(qq, p0 + o, Rk)
                     track.append(qq.copy())
             except Unreachable as exc:
                 why = str(exc)
@@ -571,7 +607,11 @@ class ShelfRegrasp(Controller):
                 if low is not None:
                     why = 'hand-part %.1f mm in the retract' % (1000 * low)
                     continue
+            if alt is not None:
+                return track, back_m, raise_m, (first, '%s%s%+.2f' % (alt[0], {0: 'x', 1: 'y'}.get(alt[1], ''), alt[2]))
             return track, back_m, raise_m, first
+        if plain_why is not None:
+            why = plain_why + '; relaxed alternatives also refused'
         raise Unreachable(why)
 
     # ---- locomotion -----------------------------------------------------------

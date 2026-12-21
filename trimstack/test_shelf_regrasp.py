@@ -276,6 +276,112 @@ class TestRegraspRecentre(unittest.TestCase):
             self.assertEqual(seen, [False] * len(S.SUPPORT_RECENTRE))
 
 
+class TestRelease2Relax(unittest.TestCase):
+    """Dev flag release2_relax (NOTES 40): absent by default; alternatives only after every release-2 retract is refused."""
+
+    def test_default_off_and_validation(self):
+        order = dict(source='S07', destination='D01', part='part2')
+        lib = dict(count=0, part_id='part2', candidates=[])
+        with tempfile.TemporaryDirectory() as w:
+            p = S.ShelfRegrasp(ROOT, order, lib, None, w, [])
+            self.assertFalse(p.release2_relax)
+            self.assertNotIn('release2_relax', p.info)
+            with self.assertRaises(ValueError):
+                S.ShelfRegrasp(ROOT, order, lib, None, w, [], release2_relax='yes')
+            self.assertTrue(S.ShelfRegrasp(ROOT, order, lib, None, w, [], release2_relax=True).info['release2_relax'])
+
+    def _arm(self, ok):
+        from types import SimpleNamespace
+        calls = []
+
+        def solve(seed, xyz, R):
+            calls.append((np.asarray(xyz).copy(), np.asarray(R).copy()))
+            if not ok(xyz, R):
+                raise S.Unreachable('wrist IK')
+            q = np.asarray(seed, float).copy()
+            q[:3] = xyz
+            return q
+        return SimpleNamespace(solve=solve, bank=lambda track: None), calls
+
+    def test_order_and_label(self):
+        R = np.eye(3)
+        # Fixed-orientation retracts all fail; any re-oriented target passes.
+        arm, calls = self._arm(lambda xyz, Rk: not np.allclose(Rk, R) or np.allclose(xyz, [0., 0., 0.]))
+        near = lambda q: .01
+        with self.assertRaises(S.Unreachable):
+            S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, near)
+        n_plain = len(calls)
+        calls.clear()
+        track, back_m, raise_m, first = S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, near, relax=True)
+        self.assertEqual((back_m, raise_m, first), (S.RETRACT_M, S.RAISE_M[0], (True, 'roty+0.15')))
+        self.assertGreaterEqual(len(calls), n_plain)                  # every plain kind is tried first
+        self.assertTrue(all(np.allclose(Rk, R) for _, Rk in calls[:n_plain]))
+        # The rotation ramps in over the straight-back part and is then held.
+        Rend = S._axis_rot(R[:, 1], .15) @ R
+        self.assertTrue(np.allclose(calls[-1][1], Rend))
+        self.assertTrue(np.allclose(calls[n_plain][1], R))           # u = 0 at the first waypoint
+
+    def test_lateral_last_and_release1_untouched(self):
+        R = np.eye(3)
+        arm, calls = self._arm(lambda xyz, Rk: np.allclose(Rk, R) and xyz[1] < -1e-6 or np.allclose(xyz, 0.))
+        track, back_m, raise_m, first = S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, lambda q: .01, relax=True)
+        self.assertEqual(first, (True, 'lat-0.01'))
+        self.assertAlmostEqual(track[-1][1], -.01)
+        arm, calls = self._arm(lambda xyz, Rk: np.allclose(Rk, R) and np.allclose(xyz, 0.))
+        with self.assertRaises(S.Unreachable):                       # release 1 (near None): no alternatives
+            S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, None, relax=True)
+        self.assertTrue(all(np.allclose(Rk, R) for _, Rk in calls))
+
+    def test_policy_inputs_only(self):
+        """Leakage: the release-2 retract (and its alternatives) is planned from the policy's own state only: base from
+        the stance estimate (nom), pelvis orientation from the gyro-integrated IMU estimate, encoder joints."""
+        from types import SimpleNamespace
+        from unittest import mock
+        seen = {}
+        nom = np.zeros(50); nom[:3] = [-.5, 1.18, .78]; nom[3] = 1.
+        imu = np.array([.99, 0., 0., .1]) / np.linalg.norm([.99, 0., 0., .1])
+        joints = np.linspace(-.1, .1, 43)
+
+        def retract(arm, q, p0, R, near=None, **kw):
+            seen['retract_q'], seen['relax'] = q.copy(), kw.get('relax', False)
+            raise S.Unreachable('wrist IK')
+
+        def hand(arm, q):
+            seen['hand_q'] = q.copy()
+            return np.zeros(3), np.eye(3)
+        part = SimpleNamespace(min_signed=lambda pts, sign_lo=0.: .006)
+        clear = SimpleNamespace(part=part, _points=lambda q, g: [(None, np.zeros((1, 3)))], hand_geoms=None)
+        arm = SimpleNamespace(ctx=None, solve=lambda seed, xyz, R: np.asarray(seed, float).copy(),
+                              bank=lambda *a: (None, None), fingers_q=lambda spec: np.zeros(7))
+        fake = SimpleNamespace(pick=SimpleNamespace(arm=arm, candidate={'T_part_hand': np.eye(4).tolist(), 'open': {}}),
+                               nom=nom, imu=imu, state='release 2', clearance=clear, release2_relax=True,
+                               _hand=hand, _retract=retract, _stop=lambda r: seen.setdefault('stop', r),
+                               root=ROOT, slot='S07')
+        fake._q = lambda j: S.ShelfRegrasp._q(fake, j)
+        S.ShelfRegrasp._begin_release(fake, joints)
+        for k in ('hand_q', 'retract_q'):
+            self.assertTrue(np.allclose(seen[k][3:7], imu), k)
+            self.assertTrue(np.allclose(seen[k][:3], nom[:3]), k)
+        self.assertTrue(np.allclose(seen['hand_q'][7:], joints))
+        self.assertTrue(seen['relax'])
+        self.assertTrue(seen['stop'].startswith('release blocked'))
+
+    def test_relaxed_logged_and_refusal_reason(self):
+        R = np.eye(3)
+        arm, calls = self._arm(lambda xyz, Rk: np.allclose(xyz, 0.))
+        with self.assertRaises(S.Unreachable) as cm:
+            S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, lambda q: .01, relax=True)
+        self.assertEqual(str(cm.exception), 'wrist IK; relaxed alternatives also refused')
+        with self.assertRaises(S.Unreachable) as cm:
+            S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, lambda q: .01)
+        self.assertEqual(str(cm.exception), 'wrist IK')
+        # Intermediate ramp value: waypoint 1 of the first alternative is 0.03 rad about hand y.
+        arm, calls = self._arm(lambda xyz, Rk: not np.allclose(Rk, R) or np.allclose(xyz, [0., 0., 0.]))
+        S.ShelfRegrasp._retract(arm, np.zeros(50), np.zeros(3), R, lambda q: .01, relax=True)
+        rots = [Rk for _, Rk in calls if not np.allclose(Rk, R)]
+        self.assertTrue(np.allclose(rots[0], S._axis_rot(R[:, 1], .03) @ R))
+
+
 class TestBoardRank(unittest.TestCase):
     """Stroke-1 board ranking (dev flag shelf_regrasp only): absent by default; the scored Pick is executed."""
 
