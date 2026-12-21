@@ -84,3 +84,30 @@ Script: `validation/december/p3_stance/p3_stance_search.py` on branch dev/p3-sta
 - The strokes that bring the part to d1.
 - Perception error.
 - The NOTES claim "wc37-705 at 1 of 36 S28-posture stances" was not reproduced with the planner's arm-only ik_check (0 of 90; their grid is unknown). With the waist free, this search finds wc37-705 at 51 S25 stances at the S28 crouch depth, which agrees with it qualitatively.
+
+## Approach family for wc37-2415: cone and two-segment pre-grasp (planner only; development; gate pending)
+
+Written before any run of this family. Status: design only at the time of writing.
+
+**Question.** wc37-2415 is the bench-passing cradle (W1 hold 3/4, withdraw 3/4). Its grasp solves at 179 S25 stances at the 0.6217 crouch (the 8 cm straight approach fails at all 179, in approach: 57 touch row-6 shelf, 35 right/left hip links, 63 wrist IK not converging, 24 other). Does a different approach direction or a shorter approach make any of those 179 stances approach- and withdraw-feasible?
+
+**Stances.** The 179 unique (dx, dy, yaw) stances at z = 0.6217 where the 8 cm grasp row reached the approach stage, taken from the frozen snapshot of grid4_S25 plus grid4x_S25. Those include dx -0.15 and -0.20 (outside the -0.10..+0.10 registered grid); they are reported separately. No other stance is run.
+
+**Approach variants (51 per stance; generic option, not candidate-specific).** Let d be the candidate's own unit approach direction (the direction from the grasp pose to its pre-grasp). Variants:
+- straight: length L along d, L in {0.02, 0.04, 0.06} m (3);
+- tilted, one segment: length L along the direction u(phi) = cos(25 deg) d + sin(25 deg) (cos(phi) b1 + sin(phi) b2), with b1 the unit vector toward world -x projected perpendicular to d, b2 = d x b1, and phi in {0, 45, ..., 315} deg (8 azimuths; phi = 0 is the direction in the cone closest to -x) (24);
+- tilted, two segments: first L/2 along u(phi), then L/2 along d (24).
+The 8 cm straight pre-grasp is not re-run (already failed at every stance).
+
+**Per stance.** The grasp solutions are the top 3 by widest joint margin (the existing solver output, unchanged). Variants are tried in the order above, and for each variant each of the 3 grasp solutions in order. The first passing (variant, solution) is recorded and the stance is then done. If none passes, the stance is recorded with its failure counts by stage over all tails tried.
+
+**Acceptance (unchanged from the existing check).** A tail is ok only if all of these hold:
+- every approach knot passes the planner static check (`_Arm.ff`, rack/self contact and lateral support) with the open hand, and joint steps are at most 0.28 rad;
+- the closed hand passes at the grasp;
+- the withdraw with the part attached passes unchanged (lift, then -x to 30 mm past the far end; continuity; `_Arm.ff` with the part load);
+- clearances at the existing thresholds: robot to part at least 10 mm; open hand to part at least 0; hand to rack at least 0; part to other rack boxes at least 0; part to resting box at least -3 mm (graze tolerance); fore-aft COM margin at least 10 mm.
+Joint margins are reported, not gated.
+
+**Failure stages reported.** Per tail: grasp IK, approach IK / discontinuity, approach collision (by named body), close, withdraw, and each clearance; counts per stance. A tail that fails in more than one place is counted at the first failing stage.
+
+**Not done.** No bench trial is run on the new approach; a planner-ok stance here is still only planner-feasible. The search code runs on the trimstack of branch dev/p3-stance (the reach branch lacks shelf_regrasp.PartClearance); the runner pins that tree and is not committed.
