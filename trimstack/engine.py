@@ -10,6 +10,7 @@ from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
 from .inhand import CAMERAS,GATE
 from .inhand_calibration import load_calibration,check_calibration
+from .truth_orient import quat_to_rpy   # evaluation only (tick_truth cols 11:14)
 from .inhand_study import build_wrist_root
 from .motion import TURN_PROFILES
 from .carry_eval import CarryEval
@@ -343,7 +344,7 @@ def simulate(folder,config,live=False):
                 if k%40==0:
                     frames.append(d.qpos.copy());times.append(d.time);phases.append(stage)
                 if tick_truth_on and k%20==0:
-                    tick_truth.append([d.time,d.qpos[0],d.qpos[1],d.qpos[2],d.qvel[0],d.qvel[1],d.qvel[2],d.qpos[3],d.qpos[4],d.qpos[5],d.qpos[6]])   # cols 7:11 = base quaternion (w,x,y,z), evaluation only
+                    tick_truth.append([d.time,d.qpos[0],d.qpos[1],d.qpos[2],d.qvel[0],d.qvel[1],d.qvel[2],d.qpos[3],d.qpos[4],d.qpos[5],d.qpos[6]]+list(quat_to_rpy(d.qpos[3:7])))   # cols 7:11 = base quaternion (w,x,y,z); cols 11:14 = roll, pitch, yaw (rad); evaluation only
                 rgb=depth=frame_s=None
                 if walking and k%100==0:
                     mj.mj_forward(m,d)
