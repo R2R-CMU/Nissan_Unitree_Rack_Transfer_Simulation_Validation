@@ -3551,3 +3551,46 @@ Reading: the turn translation is seed-dependent (0 to +0.11 m in these four runs
 
 **Not claimed.** No dock rate; no pass; no default change; labels diagnostic, development, not an evaluation.
 
+## 39at results 1: turn-rate diagnostic (W25) and the choice of option (b) (written 2026-12-21T21:06Z real clock; diagnostic; development; not an evaluation)
+
+**Runs (store role: 39at diagnostic store; per-run sidecars; tick logs now per run).** w25-s9601 and w25-s9602, TRIM_CARRY_TURN_WMAX=0.25, batch flags.
+- Both stopped with "carry failed: turn: move timeout" at the first carry turn (-90 deg). In w25-s9601 the yaw stayed at -1.5 to -2.6 deg from 28 s to 34 s, so the turn was not realised at all.
+- So option (a) cannot be tested by lowering the rate: at 0.25 rad/s commanded the base does not turn in this gait (consistent with the carry-context turn study: the realised ratio at 0.10 to 0.20 commanded is about 0.1, NOTES section 'Carry-context turn study'). The rate is not a free knob in this carry; it is kept at the default 0.42.
+- No turn-translation number is given for W25 (no turn was completed).
+
+**Turn translation at the default rate (truth, evaluation only; tick_truth.npz per run; the turn is the +90 deg turn from the first yaw below -85 deg to the first later yaw at or above -2 deg).**
+- dl-s9601: dy +0.14 m (dx -0.09).
+- b-s9602: dy +0.02 m (dx -0.09).
+- b-s9701: dy +0.08 m (dx -0.06).
+- b-s9702: dy -0.02 m (dx -0.07).
+- The f-arm runs of the same seeds (f-s9601, f-s9602, f-s9701, f-s9702) have identical turn numbers, so the floor knob does not act before the approach.
+Reading: the turn translation spans -0.02 to +0.14 m across four seeds. A fixed compensation cannot remove it.
+
+**Second source (approach walk).** The approach walk changes truth y by +0.10 to +0.11 m in the first 1.5 to 2.5 s in dl-s9601 and b-s9602 (yaw wanders by 5 to 7 deg in the same window). The sign is the same in all runs that show it. The walk therefore adds a lateral residual after the turn, which option (b) at the approach start does not reach.
+
+**Decision by the 39at rule.** (a) is not supported (the turn does not complete at 0.25). Option (b) is chosen: a re-measure with the rack in view while standing at the approach start, then open-loop standing lateral bursts at the realisable speed, then a re-measure. The implementation is below (39at amendment 1).
+
+**Not claimed.** No dock rate; no pass; no default change.
+
+## 39at amendment 1: option (b), TRIM_DEST_STANDOFF_LAT, pre-registered arms and rule (written 2026-12-21T21:06Z real clock; the code is written and tested but uncommitted when this is written; it is committed with this section before any 39at fix run; diagnostic; development; not an evaluation)
+
+**Code (default off).** navigation.py: TRIM_DEST_STANDOFF_LAT=1 enables _standoff_step in the DestApproach walk branch. With the robot standing at the approach start and a fresh fit, a lateral offset outside the window (max(window[0], BRAKE_HOLD_Y_M)) gets one burst at +-0.30 m/s (sign of ey, the standing table lat_pulse_duration), then 1.5 s of zero command, then a re-measure. At most 2 bursts; then the walk runs. The approach timeout is extended by 2 x (2.5 + 1.5) = 8 s when the flag is on. Tests: trimstack/test_standoff_lat.py. The flag does not touch forward speed, yaw or the brake.
+
+**Arms.** Batch flags on every run (TRIM_LEFT_HOME=0, TRIM_CARRY_QPLAN=1, TRIM_CARRY_REF=hold, TRIM_INHAND_DOCK_SELECTION=4l, the 39ap control flags, TRIM_TICK_LOG=1, TRIM_DEST_LOG per run).
+- B (control): batch flags.
+- F (treatment): B plus TRIM_DEST_STANDOFF_LAT=1.
+- Seeds: 9601, 9602, 9701, 9702 (dev; their B runs exist: dl-s9601, b-s9602, b-s9701, b-s9702; the same code apart from the tick-log path, and the turn numbers above match). Fresh dev seeds 9751, 9752, 9753, 9754 (checked against NOTES, the committed JSONs and every store: no run id with these seeds). For the fresh seeds, B and F are both run.
+- New runs: F on 9601, 9602, 9701, 9702, 9751-9754 (8 runs); B on 9751-9754 (4 runs). Run ids f2-s<seed> and b2-s<seed> for the new runs. Store: fresh mktemp -d, libraries copied, sidecar per run. At most 2 lanes.
+
+**Outcome measures (per run, read from the run folder).**
+- Primary: dock-ready = the carry's policy event "Destination dock ready" in audit.json policy_events (carry.py dock-ready event). Reported as counts for F and B, paired by seed. No rate from this sample.
+- Secondary: the standoff events (retry.json: "standoff burst" with e and d, "standoff done" with ey and fresh); the first window check ey (dest log); placement begin (a transfer_place event in state or audit); the stop reason.
+
+**Success rule (stated before the runs).**
+- "The standoff removes the turn residual": the ey recorded at "standoff done" has |ey| <= 0.03 in at least 6 of the 8 F runs, and the B approach-start |ey| is larger in the same seed.
+- "The fix is a direction worth continuing": F reaches dock-ready in more paired seeds than B and no F run has a new stop class (rack lost or a fall) that B does not have.
+- Otherwise: null. The result is reported as it is. No pass is claimed.
+- Expected limit: the approach walk adds a lateral residual of 0.10 m (section 'Second source'), which this flag does not correct, so a null on dock-ready is an acceptable outcome and would point at the walk.
+
+**Labels.** Diagnostic; development; not an evaluation; not held-out; no default change; the lead decides defaults.
+

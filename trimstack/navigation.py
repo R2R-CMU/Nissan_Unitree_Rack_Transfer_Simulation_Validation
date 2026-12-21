@@ -442,9 +442,50 @@ def _early_on(app):
     return bool(RAMP_EARLY and RAMP_IN_HOLD and getattr(app, 'ramp_hook', None) is not None)
 
 
+# TRIM_DEST_STANDOFF_LAT (DEVELOPMENT, default off; 39at): before the approach walk, with the robot standing and the rack in
+# view, a lateral offset outside the window gets a timed burst at +-LAT_PULSE_VY (the standing table, LAT_PULSE_TABLE), then
+# LAT_PULSE_SETTLE_S of zero command, then a re-measure. At most STANDOFF_N bursts, then the walk runs. The walk's own drift
+# after this point is not corrected here.
+STANDOFF_LAT_ON = os.environ.get('TRIM_DEST_STANDOFF_LAT', '0') == '1'
+STANDOFF_N = 2
+STANDOFF_FIT_S = .1          # a burst starts only on a fit at most this old (the brake-hold pulse law uses the same 0.1 s)
+
+
 def _approach_timeout_s(app):
-    """Approach timeout: 5.6 s, extended by the early ramp's length and settle margin only when the early ramp is active."""
-    return 5.6 + ((RAMP_DUR_S + RAMP_EARLY_SETTLE_S) if _early_on(app) else 0.)
+    """Approach timeout: 5.6 s, extended by the early ramp's length and settle margin only when the early ramp is active,
+    and, when TRIM_DEST_STANDOFF_LAT is on, by the time the standoff bursts and settles have used (so_extra, not a fixed budget)."""
+    return 5.6 + ((RAMP_DUR_S + RAMP_EARLY_SETTLE_S) if _early_on(app) else 0.) + (
+        getattr(app, 'so_extra', 0.) if STANDOFF_LAT_ON else 0.)
+
+
+def _standoff_step(app):
+    """TRIM_DEST_STANDOFF_LAT: (vx, vy) while a standoff burst or its settle owns the command, else None (the walk runs).
+    A new burst starts only on a fresh fit with |ey| outside the window and fewer than STANDOFF_N bursts; otherwise the
+    standoff ends for this approach (so_done) and the walk runs. Forward is zero during the standoff."""
+    if not STANDOFF_LAT_ON or getattr(app, 'so_done', False) or app.window is None:
+        return None
+    t = float(app.t)
+    if app.so_end is not None:
+        if t < app.so_end:
+            return 0., float(app.so_sign * LAT_PULSE_VY)
+        if t < app.so_quiet:
+            return 0., 0.
+        app.so_end, app.so_quiet = None, None      # settled: re-measure on this tick
+    ey = float(app.goal[1] - app.y)
+    if t - float(app.last_seen) > STANDOFF_FIT_S and app.so_n < STANDOFF_N:
+        return 0., 0.                            # no fresh fit yet: wait (Rack lost ends the approach at 0.3 s)
+    if app.so_n >= STANDOFF_N or abs(ey) <= max(float(app.window[0]), BRAKE_HOLD_Y_M):
+        app.so_done = True
+        app.retry_log.append(dict(t=round(t, 3), event='standoff done', ey=round(ey, 4), n=app.so_n))
+        return None
+    d = lat_pulse_duration(ey)
+    app.so_sign = 1. if ey > 0 else -1.
+    app.so_n += 1
+    app.so_end = t + d
+    app.so_quiet = app.so_end + LAT_PULSE_SETTLE_S
+    app.so_extra = getattr(app, 'so_extra', 0.) + d + LAT_PULSE_SETTLE_S     # time the bursts use; the approach timeout is extended by this only
+    app.retry_log.append(dict(t=round(t, 3), event='standoff burst', n=app.so_n, ey=round(ey, 4), d=round(d, 3), sign=app.so_sign))
+    return 0., float(app.so_sign * LAT_PULSE_VY)
 
 
 class DestApproach(Approach):
@@ -479,6 +520,8 @@ class DestApproach(Approach):
         # TRIM_DEST_LAT_PULSE state (per approach): bursts used, burst end, settle end, burst sign, log
         self.lp_n, self.lp_end, self.lp_quiet, self.lp_sign, self.lp_log = 0, None, None, 0., []
         self.lp_block, self.lp_free = 0., -np.inf
+        # TRIM_DEST_STANDOFF_LAT state (per approach): bursts used, burst end, settle end, sign, done
+        self.so_n, self.so_end, self.so_quiet, self.so_sign, self.so_done = 0, None, None, 0., False
 
     # Corridor fix (round 7): the approach braked 0.065 m early at 0.32 m/s and stopped about 0.08 m past the
     # goal. Creep at walking speed inside CREEP_ZONE_M, then brake 0.06 m before the goal (round 11).
@@ -961,28 +1004,34 @@ class DestApproach(Approach):
             elif self._early_ramp_wait(obs):
                 self.stage = 'early ramp (standing)'      # TRIM_DEST_RAMP_EARLY: zero twist until the ramp is done
             else:
-                self.stage = 'SONIC visual approach'
-                if self.range < -self.goal[0] + self.CREEP_ZONE_M:
-                    vx = self.CREEP_VX
+                so = _standoff_step(self)            # TRIM_DEST_STANDOFF_LAT (default off): standing lateral bursts before the walk
+                if so is not None:
+                    self.stage = 'standoff (standing)'
+                    wz_so = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > BRAKE_HOLD_YAW_RAD else 0.
+                    twist = np.array([so[0] * np.cos(yaw) + so[1] * np.sin(yaw), so[1] * np.cos(yaw) - so[0] * np.sin(yaw), wz_so])
                 else:
-                    vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
-                if ABOVE_ON:
-                    vx = max(vx, ABOVE_VX)      # TRIM_DOCK_ABOVE_THRESHOLD: no sub-threshold forward command on the approach
-                vy = np.clip(self.LAT_GAIN * (self.goal[1] - self.y), -self.LAT_CLIP, self.LAT_CLIP)
-                wz = np.clip(-1.2 * yaw, -.32, .32)
-                if self.STEER:
-                    # TRIM_DOCK_STEER (experiment, default off): the sidestep is not realised by the walk, so steer the heading
-                    # at a look-ahead point on the lateral-corrected goal line, pure pursuit as in _pp_twist. The target heading
-                    # blends to 0 over the 0.3 m before the brake point, so the walk arrives square (yaw 0 at the brake).
-                    # The command is body frame (forward along the body, yaw steering), as in _pp_twist: a rack-frame
-                    # rotation would cancel the sideways motion the heading produces.
-                    ex_rem = float(self.range + self.goal[0])
-                    blend = float(np.clip((ex_rem - self.brake_lead) / .3, 0., 1.))
-                    self.steer_target = blend * float(np.arctan2(self.goal[1] - self.y, self.PP_LOOK_M))
-                    wz = float(np.clip(self.PP_KP * (self.steer_target - yaw), -self.PP_WMAX, self.PP_WMAX))
-                    twist = np.array([vx, 0., wz])
-                else:
-                    twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
+                    self.stage = 'SONIC visual approach'
+                    if self.range < -self.goal[0] + self.CREEP_ZONE_M:
+                        vx = self.CREEP_VX
+                    else:
+                        vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
+                    if ABOVE_ON:
+                        vx = max(vx, ABOVE_VX)      # TRIM_DOCK_ABOVE_THRESHOLD: no sub-threshold forward command on the approach
+                    vy = np.clip(self.LAT_GAIN * (self.goal[1] - self.y), -self.LAT_CLIP, self.LAT_CLIP)
+                    wz = np.clip(-1.2 * yaw, -.32, .32)
+                    if self.STEER:
+                        # TRIM_DOCK_STEER (experiment, default off): the sidestep is not realised by the walk, so steer the heading
+                        # at a look-ahead point on the lateral-corrected goal line, pure pursuit as in _pp_twist. The target heading
+                        # blends to 0 over the 0.3 m before the brake point, so the walk arrives square (yaw 0 at the brake).
+                        # The command is body frame (forward along the body, yaw steering), as in _pp_twist: a rack-frame
+                        # rotation would cancel the sideways motion the heading produces.
+                        ex_rem = float(self.range + self.goal[0])
+                        blend = float(np.clip((ex_rem - self.brake_lead) / .3, 0., 1.))
+                        self.steer_target = blend * float(np.arctan2(self.goal[1] - self.y, self.PP_LOOK_M))
+                        wz = float(np.clip(self.PP_KP * (self.steer_target - yaw), -self.PP_WMAX, self.PP_WMAX))
+                        twist = np.array([vx, 0., wz])
+                    else:
+                        twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
         elif self.halt is not None:
             twist = self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
         self.last_twist = twist
