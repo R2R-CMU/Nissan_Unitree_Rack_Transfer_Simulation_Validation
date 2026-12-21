@@ -3219,3 +3219,38 @@ Labels: development; probe; gate pending; not held-out. No pass claimed.
 - A third "39al. TRIM_DEST_RAMP_EARLY" heading line appears directly above "39ae amendment 1 result". It is a stray heading carried in from a shared staging area. It has no body; the text under it belongs to 39ae amendment 1.
 - The ramp pre-registration (39al-a) describes code that is not committed. No run of that flag exists.
 - Store-path templates in two earlier lines were redacted to "mktemp -d (fresh store)" for the public repository; no content change.
+
+## 39an. TRIM_DEST_RAMP_EARLY fixes after the review (written 2026-12-21T18:31Z (real clock); code and tests only; no run; development; diagnostic; gate pending; no pass claimed)
+
+**Scope.** Fixes to the uncommitted TRIM_DEST_RAMP_EARLY change (39al-a, default off), and one pre-existing logging bug. No simulation was run for this section.
+
+**Fixes, one per review finding.**
+1. Gating. The timeout extension, the window latch, the ramp-end record field and the place-begin recheck now require the flag, TRIM_DEST_RAMP_IN_HOLD and the hook (navigation._early_on; carry.place_begin_window_check). Tests cover each missing prerequisite (test_ramp_early: TickPathTests, PlaceBeginRecheckTests).
+2. Window latch. Decision: intended, documented, tested. With the flag active the latch is never set, so the window is checked at settle as in 39al-a. A latch set at ramp start would skip that check after a ramp that moves the base (39ak). Known consequence: when the brake fires before the early ramp starts (robot already inside brake_lead at 0.5 s), the in-hold ramp runs and the window is checked after its pelvis shift. This is reported as the brake-first case; it is not a dock rate.
+3. Brake-time ramp-end log. The early wait sets ramp_end_logged, so no brake-time 'ramp end' is written for an early ramp. The 'latch' field of a 'ramp end' record is now null under the flag (not applicable) instead of False. Test: LatchAndLogTests.
+4. Overrun branch. Kept as a guard against a hook fault. The hook's done() is time-based (carry._RampHook.done; tplace.left_hold_done) and fires at ramp_t_end, so the branch is not reached in a normal run. It is tested through the real walk tick (TickPathTests.test_tick_overrun_stands_and_sets_reason): stand, reason 'Early ramp not done (overrun)', no walk.
+5. Test gaps. The walk tick is tested by driving DestApproach._walk on an object built without __init__ (stub network, no simulator). The place-begin recheck is tested through place_begin_window_check, the record writer, and a source-order test on the call site (inside the planner's try, before plan_insert).
+- Reviewer finding after the fix round (brake fires first, then a retry): the early wait logged 'early ramp done' for an in-hold ramp. Fixed: ramp_early_started marks the early start; the wait returns False for an in-hold ramp (EarlyWaitRetryTests).
+- Reviewer note: the early wait starts at t >= 0.5 s, so the walk budget is 0.5 s longer than the 39al-a text implies (the timeout is 5.6 s plus 2.0 s, so about 7.6 s). Not changed; recorded here.
+- Recheck event now also names the gate-yaw verdict ('gate yaw window ok|lost'), a diagnostic only. The refusal still uses the planning heading alone, as before. If the two yaws disagree the verdicts can differ; that case is visible in the event text.
+
+**Pre-existing bug: duplicated TRIM_PLACE_BEGIN_LOG block (carry.py).** _place_begin had two writes of the place-begin record. The second overwrote the first, and its _ramp_latched() and _window_ok() calls were outside a try. Fix: one helper, carry.write_place_begin_record, holds the first block's body (try-wrapped, logging only).
+- Flag-off difference, the only one: normal runs write the same file (same keys, order and values as HEAD's final second write). When one of those two calls raised, HEAD rejected the placement through the outer except; the record is now written with latched or win_now null and planning continues. This is a change of behaviour with TRIM_PLACE_BEGIN_LOG set, and it is recorded here as the only one. The commit message says the same.
+- Tests: test_ramp_early PlaceBeginRecordTests (HEAD field set on the normal path; exception paths; write failure), test_place_begin_log and test_lat_hold_window updated to the helper.
+
+**Flag-off identity.** Every changed line was checked against HEAD by review (two passes; see below): the timeout is 5.6 + 0. (exact); _early_ramp_wait returns False before any side effect; the latch expression reduces to HEAD's; the recheck returns None before any call; the constructor guard fires only with the flag on. Proof is by unit tests and line-by-line review, not by a sim replay: no replay was run in this section.
+
+**Review.** Opus reviewer, first pass: no correctness bug; five findings above; the duplicate block noted. Re-review of the fixes: no must-fix; the nits applied (a yaw-dependent stub test; the retry test moved to its own class) and the two recorded above.
+
+**Tests.** test_ramp_early, test_ramp_in_hold, test_place_begin_log, test_lat_hold_window: 69 tests, OK, 1 skipped (TruthFrame needs the scene variables). Full trimstack discovery: 476 tests, OK, 43 skipped.
+
+**Calibration provenance for the batch (the --inhand-calibration file, 39al-a).**
+- The file is the held-out v2 calibration for draw 85840, from the held-out v2 calibration store (role name; path not recorded here).
+- How it was produced: trimstack.inhand_calibration (the registered 4e procedure): 30 simulated board poses, AX=XB, leave-one-pose-out QA, and an attempt seed of draw + 1000 r. The calibration_eval.json (evaluator-only) records attempt 0, seed 85840, QA median 0.65 mm, max 2.02 mm, passed; err_t 2.08 mm and err_r 0.16 deg against the simulated camera truth.
+- Measured on simulated board poses only. It was not fitted on the outputs of any held-out engine run (seeds 641-645), and no engine-run data enter its inputs.
+- But the draw is on the held-out v2 list (heldout_draws.json, frozen 2026-12-18), and the same calibration was already used by the dev dock-recipe batch (seeds 9501-9530, 39ak and Dec 21 funnel note). So the calibration is not clean for held-out use.
+- Dev alternative (proposed, not run): produce a calibration for a draw that is on no registered list, for example from the calibration-population draws 40000-40299 of Amendment 9 (which the held-out list does not contain), and use it for control and treatment alike. Confirm the draw is absent from every registered list before use.
+
+**Seeds 9601-9620.** Still unused. Searched: the repo (no match outside NOTES planning text; the JSON numeric matches are values, not seeds) and the run folders of the dev stores by name pattern (no folder named with seeds 9600-9629; depth-limited search, not exhaustive).
+
+**Labels.** development; diagnostic; gate pending; not held-out; no pass claimed. No run was launched.

@@ -277,6 +277,48 @@ class TransferMission(NavMission):
         return self._event('Destination dock ready')
 
 
+def place_begin_window_check(dest, heading):
+    """TRIM_DEST_RAMP_EARLY: policy-side window recheck at place-begin. Returns None when the check is not active (flag off, the
+    early ramp's hook absent, or no window). Else (event text, refusal): refusal is None when the window holds, and the
+    refusal text when it is lost. Inputs are the destination approach's own estimates and the policy heading: no truth.
+    The check uses the dock-ready estimates; it is not a fresh re-measurement of the pose."""
+    if not (_nav.RAMP_EARLY and RAMP_IN_HOLD and getattr(dest, 'ramp_hook', None) is not None
+            and getattr(dest, 'window', None) is not None):
+        return None
+    # Diagnostic: the settle used the gate yaw. If the planning heading and the gate yaw disagree, the verdicts differ; both are logged.
+    gate_yaw = getattr(dest, 'gate_yaw', None)
+    gate_ok = None if gate_yaw is None else bool(dest._window_ok(float(gate_yaw)))
+    detail = '' if gate_ok is None else (' (gate yaw window %s)' % ('ok' if gate_ok else 'lost'))
+    if bool(dest._window_ok(float(heading))):
+        return ('place-begin window recheck (dock-ready estimates): ok' + detail, None)
+    return ('place-begin window recheck (dock-ready estimates): lost' + detail,
+            'window lost before placement (TRIM_DEST_RAMP_EARLY recheck)')
+
+
+def write_place_begin_record(path, dest, dest_slot, base, heading, t, reestimate):
+    """TRIM_PLACE_BEGIN_LOG: policy-side place-begin record (the planner's inputs as the policy holds them; no evaluator-side
+    values). Logging only: a failure here changes no command. Written before the planner call, so a refused plan still leaves
+    it. The engine reads this file on the same tick (engine.py, the logging side) and never sends it back to the policy."""
+    _src = ('reestimate_imu_yaw_fit' if (reestimate and DEST_FIT_IMU_YAW) else
+            'reestimate_fit' if reestimate else 'dock_rack_heading')
+    try:
+        _latched = bool(dest._ramp_latched()) if hasattr(dest, '_ramp_latched') else None
+    except Exception:
+        _latched = None
+    try:
+        _win_now = bool(dest._window_ok(float(heading))) if getattr(dest, 'window', None) is not None else None
+    except Exception:
+        _win_now = None
+    _rec = dict(t=round(float(t), 4), dest_slot=dest_slot, reestimate=bool(reestimate), heading_source=_src,
+                base_xyz=[float(base[0]), float(base[1]), float(base[2])], base_wxyz=[float(v) for v in base[3:7]],
+                yaw_rad=float(heading), dest_range=float(dest.range), dest_y=float(dest.y), latched=_latched, win_now=_win_now)
+    try:
+        with open(path, 'w') as _fh:
+            json.dump(_rec, _fh)
+    except OSError:
+        pass          # logging only: a failed write changes no command
+
+
 def _ramp_flags_check():
     """TRIM_DEST_RAMP_IN_HOLD refuses to start when it cannot act (a silent no-op would hide a failed experiment)."""
     if not (TRANSFER_PLACE and tplace.LEFT_HOLD and pbg.REESTIMATE):
@@ -463,6 +505,8 @@ class Carry:
         self._hook_stand = False            # the placement stand was started at dock-ready by the ramp path
         if RAMP_IN_HOLD:
             _ramp_flags_check()
+        if _nav.RAMP_EARLY and not RAMP_IN_HOLD:
+            raise ValueError('TRIM_DEST_RAMP_EARLY needs TRIM_DEST_RAMP_IN_HOLD=1 (the early ramp is the in-hold ramp moved earlier)')
         _window_band_flags_check()
         self.order = dict(order or {})      # work order from the engine: part id and destination (placement stage)
         self.dock_inhand = dock_inhand      # opt-in dock wrist estimate (calibration dict) or None
@@ -935,45 +979,14 @@ class Carry:
             # The record is written before the planner call, so a refused plan (the planner's exception) still leaves it.
             _pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG', '')
             if _pb_log:
-                # Policy-side place-begin record (the planner's inputs as the policy holds them; no evaluator-side values). Written
-                # before the planner call, so a refused plan still leaves it. The engine reads this file on the same tick
-                # (engine.py, the logging side) and never sends it back to the policy. Logging only: a failure here changes no command.
-                _src = ('reestimate_imu_yaw_fit' if (pbg.REESTIMATE and DEST_FIT_IMU_YAW) else
-                        'reestimate_fit' if pbg.REESTIMATE else 'dock_rack_heading')
-                try:
-                    _latched = bool(dest._ramp_latched()) if hasattr(dest, '_ramp_latched') else None
-                except Exception:
-                    _latched = None
-                try:
-                    _win_now = bool(dest._window_ok(float(heading))) if getattr(dest, 'window', None) is not None else None
-                except Exception:
-                    _win_now = None
-                _rec = dict(t=round(float(obs.t), 4), dest_slot=dest_slot, reestimate=bool(pbg.REESTIMATE),
-                            heading_source=_src, base_xyz=[float(base[0]), float(base[1]), float(base[2])],
-                            base_wxyz=[float(v) for v in base[3:7]], yaw_rad=float(heading),
-                            dest_range=float(dest.range), dest_y=float(dest.y), latched=_latched, win_now=_win_now)
-                try:
-                    with open(_pb_log, 'w') as _fh:
-                        json.dump(_rec, _fh)
-                except OSError:
-                    pass          # logging only: a failed write changes no command
-            # The record is written before the planner call, so a refused plan (the planner's exception) still leaves it.
-            _pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG', '')
-            if _pb_log:
-                # Policy-side place-begin record (the planner's inputs as the policy holds them; no evaluator-side values). The engine
-                # reads this file on the same tick (engine.py, the logging side) and never sends it back to the policy.
-                _src = ('reestimate_imu_yaw_fit' if (pbg.REESTIMATE and DEST_FIT_IMU_YAW) else
-                        'reestimate_fit' if pbg.REESTIMATE else 'dock_rack_heading')
-                try:
-                    with open(_pb_log, 'w') as _fh:
-                        json.dump(dict(t=round(float(obs.t), 4), dest_slot=dest_slot, reestimate=bool(pbg.REESTIMATE),
-                                       heading_source=_src, base_xyz=[float(base[0]), float(base[1]), float(base[2])],
-                                       base_wxyz=[float(v) for v in base[3:7]], yaw_rad=float(heading),
-                                       dest_range=float(dest.range), dest_y=float(dest.y),
-                                       latched=bool(dest._ramp_latched()) if hasattr(dest, '_ramp_latched') else False,
-                                       win_now=bool(dest._window_ok(float(heading))) if getattr(dest, 'window', None) is not None else None), _fh)
-                except OSError:
-                    pass          # logging only: a failed write changes no command
+                write_place_begin_record(_pb_log, dest, dest_slot, base, heading, obs.t, pbg.REESTIMATE)
+            # TRIM_DEST_RAMP_EARLY safety: the window is rechecked at place-begin, logged, and a lost window refuses the placement
+            # (the early ramp runs before the walk, so the brake and window check are the only checks on the pose).
+            _chk = place_begin_window_check(dest, heading)
+            if _chk is not None:
+                self.events.append([round(obs.t - self.t_hold, 3), _chk[0]])
+                if _chk[1] is not None:
+                    return reject(_chk[1])
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
                                            self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
         except Exception as exc:                       # any setup or planner failure (Unreachable, hand-part check, ...): hold

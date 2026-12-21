@@ -155,6 +155,8 @@ class RampLatchTests(unittest.TestCase):
         src = (pathlib.Path(__file__).resolve().parent / 'carry.py').read_text()
         plan = src.index("segs, rep = tplace.plan_insert(self.root, base")
         self.assertLess(src.index("_pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG'"), plan)
+        self.assertLess(src.index("write_place_begin_record(_pb_log"), plan)
+        self.assertEqual(src.count("os.environ.get('TRIM_PLACE_BEGIN_LOG'"), 1)   # one place-begin write (NOTES 39an)
         self.assertLess(src.index("json.dump(_rec, _fh)"), plan)
         self.assertIn("win_now=_win_now", src)
         self.assertIn("latched=_latched", src)

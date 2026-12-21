@@ -23,9 +23,9 @@ class Leakage(unittest.TestCase):
 
     def test_policy_record_block_has_no_truth_keys(self):
         src = (ROOT / 'carry.py').read_text()
-        i = src.index("_pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG'")
-        j = src.index('json.dump(dict(', i)
-        keys = src[j:src.index('_fh)', j)]          # the record's dict literal only (comments excluded)
+        i = src.index("def write_place_begin_record(")
+        j = src.index('_rec = dict(', i)
+        keys = src[j:src.index('\n    try:', j)]    # the record's dict literal only (comments excluded)
         self.assertNotRegex(keys, r'truth|qpos|xpos|mujoco', 'the policy-side place-begin record must hold no truth')
 
     def test_truth_is_written_only_by_engine(self):
