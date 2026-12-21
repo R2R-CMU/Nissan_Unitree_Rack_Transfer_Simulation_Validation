@@ -353,6 +353,7 @@ class Carry:
     _left = None          # class defaults: the left-arm ramp state and hold posture (TRIM_PLACE_LEFT_HOLD); set per run in __init__
     left_hold = None
     _base_gate = None      # DEVELOPMENT (TRIM_PLACE_REESTIMATE): policy-side base stability gate (place_base_gate)
+    _gate_log = ()         # DEVELOPMENT (TRIM_PLACE_REESTIMATE): per-frame fits while waiting (diagnostics; replaced per instance)
     _place_fit0 = None     # DEVELOPMENT (TRIM_PLACE_REESTIMATE): (range, heading) fit the plan was made from
     _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
 
@@ -697,6 +698,8 @@ class Carry:
         Returns False while waiting for a head-depth frame (no plan yet), None once planned or rejected."""
         def reject(why):
             self.place_status = dict(status='not placed', reason=why)
+            if pbg.REESTIMATE and self._base_gate is not None:   # DEVELOPMENT: keep the gate diagnostics on a rejection
+                self.place_status['base_gate'] = dict(frames=list(self._gate_log), misses=getattr(self._base_gate, 'n_miss', 0))
             self.events.append([round(obs.t - self.t_hold, 3), 'place not placed: ' + why])
         est = self.inhand_est
         if est is None or not est.get('ok') or est.get('T_wrist_part') is None:
@@ -758,12 +761,23 @@ class Carry:
                 # estimate has been steady for pbg.STABLE_S. The lateral y stays the dock fit (not refit here).
                 if self._base_gate is None:
                     self._base_gate = pbg.BaseGate()
+                    self._gate_log = []
                     if self.level_gate is None and self._left is None:
                         # the legs need a standing controller during the wait; the insert continues this stand
                         self._start_stand(dest, obs.joints, pbg.WAIT_MAX_S + 3.0, self.imu)
                 fit = self._dest_fit(obs, dest.range)
+                # diagnostics only (not in the gate): both fits on every waited frame, for the miss rates per component
+                try:
+                    rk = self._rack_fit(obs, dest.range)
+                except Exception:
+                    rk = None
+                self._gate_log.append([round(float(obs.t), 3), None if fit is None else [round(v, 4) for v in fit],
+                                       None if rk is None else [round(v, 4) for v in rk]])
                 if fit is None:
-                    return reject('dock fit failed at dock (range, heading, lateral)')
+                    # a missing fit is "not yet steady": the stability window and the WAIT_MAX_S timer are unchanged
+                    if self._base_gate.miss(obs.t):
+                        return reject('base estimate not steady within %.1f s (%d missed fits)' % (pbg.WAIT_MAX_S, self._base_gate.n_miss))
+                    return False
                 self._base_gate.update(obs.t, fit[0], fit[1], fit[2])
                 if not self._base_gate.stable(obs.t):
                     if self._base_gate.waiting_too_long(obs.t):
@@ -807,6 +821,8 @@ class Carry:
                                  part=part_id, dest_slot=dest_slot, level_gate_rule=(self.level_gate.rule if self.level_gate is not None else None),
                                  segments=[[n, round(float(s), 3)] for n, s, _, _ in segs],
                                  planner={k: v for k, v in rep.items() if isinstance(v, (int, float, str))})
+        if pbg.REESTIMATE:   # DEVELOPMENT: the gate's per-frame log (diagnostics), flag on only
+            self.place_report['base_gate'] = dict(frames=list(self._gate_log), misses=getattr(self._base_gate, 'n_miss', 0))
         self.events.append([round(obs.t - self.t_hold, 3), 'place planned: ' + json.dumps(dict(base=self.place_report['base'], heading_rad=self.place_report['heading_rad']))])
 
     def _place_active(self):

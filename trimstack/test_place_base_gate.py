@@ -73,5 +73,39 @@ class Drift(unittest.TestCase):
         self.assertFalse(pbg.REESTIMATE)
 
 
+class MissedFrames(unittest.TestCase):
+    """A missing fit is 'not yet steady': it does not reset the window, and 4 s of misses rejects."""
+
+    def test_miss_then_steady_fits_pass(self):
+        # a miss must not clear the window: 0.3 s of fits before the miss plus 0.2 s after it make 0.5 s
+        g = pbg.BaseGate()
+        for t in (10.0, 10.1, 10.2):
+            g.update(t, 0.5, 0.1, 0.09)
+        self.assertFalse(g.miss(10.3))              # a missed frame, no reject
+        g.update(10.4, 0.5, 0.1, 0.09)
+        g.update(10.5, 0.5, 0.1, 0.09)
+        self.assertTrue(g.stable(10.5))
+
+    def test_miss_does_not_reset_the_timer(self):
+        g = pbg.BaseGate()
+        g.update(5.0, 0.5, 0.1, 0.09)
+        self.assertFalse(g.waiting_too_long(5.0))    # the first not-steady call starts the timer (as carry does)
+        self.assertFalse(g.miss(5.0 + pbg.WAIT_MAX_S - 0.1))
+        self.assertTrue(g.miss(5.0 + pbg.WAIT_MAX_S + 0.1))
+
+    def test_four_seconds_of_misses_reject(self):
+        g = pbg.BaseGate()
+        t0 = 5.0
+        self.assertFalse(g.miss(t0))
+        self.assertFalse(g.miss(t0 + 0.1 * 35))     # 3.5 s
+        self.assertTrue(g.miss(t0 + pbg.WAIT_MAX_S + 0.1))   # past 4 s: reject
+
+    def test_misses_are_counted(self):
+        g = pbg.BaseGate()
+        for k in range(3):
+            g.miss(1.0 + 0.1 * k)
+        self.assertEqual(g.n_miss, 3)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -42,6 +42,12 @@ class BaseGate:
         return ((max(bs) - min(bs) <= STABLE_RANGE_M) and (max(as_) - min(as_) <= STABLE_YAW_RAD)
                 and (max(ys) - min(ys) <= STABLE_LAT_M))
 
+    def miss(self, t):
+        """A depth frame gave no fit: the base is not yet steady (the stability window is unchanged). True when the wait
+        has run past WAIT_MAX_S, which rejects the placement."""
+        self.n_miss = getattr(self, 'n_miss', 0) + 1
+        return self.waiting_too_long(t)
+
     def waiting_too_long(self, t):
         if self.wait_t0 is None:
             self.wait_t0 = float(t)
