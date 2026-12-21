@@ -53,5 +53,30 @@ class StandHeadingHoldTest(unittest.TestCase):
             self.assertAlmostEqual(carry.quat_yaw(_quat_about_z(yaw)), yaw, places=12)
 
 
+
+class DestFitAttitudeTest(unittest.TestCase):
+    """TRIM_DEST_FIT_IMU_YAW: the placement dest fit attitude. Flag off is the yaw-free level attitude (unchanged)."""
+
+    def test_default_is_off(self):
+        self.assertFalse(carry.DEST_FIT_IMU_YAW)
+
+    def test_flag_off_is_the_level_attitude_bit_identical(self):
+        from trimstack import transfer_place as tplace
+        imu = _quat_about_z(0.4)
+        for roll, pitch in ((0.0, 0.0), (0.02, -0.01)):
+            got = carry.dest_fit_attitude(imu, roll, pitch, imu_yaw=False)
+            self.assertTrue(np.array_equal(got, tplace.level_quat(roll, pitch)))
+            self.assertAlmostEqual(carry.quat_yaw(got), 0.0, places=12)   # yaw-free
+
+    def test_flag_on_passes_the_policy_yaw_through(self):
+        imu = _quat_about_z(0.4) * 1.0
+        imu = imu / np.linalg.norm(imu)
+        got = carry.dest_fit_attitude(imu, 0.02, -0.01, imu_yaw=True)
+        self.assertAlmostEqual(carry.quat_yaw(got), 0.4, places=12)
+        self.assertAlmostEqual(float(np.linalg.norm(got)), 1.0, places=12)
+        scaled = carry.dest_fit_attitude(2.0 * imu, 0., 0., imu_yaw=True)
+        self.assertTrue(np.allclose(scaled, imu))
+
+
 if __name__ == '__main__':
     unittest.main()

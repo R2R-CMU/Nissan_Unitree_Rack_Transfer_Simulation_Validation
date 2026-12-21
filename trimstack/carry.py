@@ -34,6 +34,7 @@ ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 
 
 PLAN_DUMP = os.environ.get('TRIM_PLACE_PLAN_DUMP', '')   # DIAGNOSTIC, default off: planner inputs pickled once per plan
+DEST_FIT_IMU_YAW = os.environ.get('TRIM_DEST_FIT_IMU_YAW', '0') == '1'   # DEVELOPMENT, default off: placement dest fit uses the policy's own attitude (yaw included)
 STAND_HEADING_HOLD = os.environ.get('TRIM_STAND_HEADING_HOLD', '0') == '1'   # DEVELOPMENT, default off: placement stand faces the dock-ready heading
 STAND_TEST_S = float(os.environ.get('TRIM_CARRY_STAND_TEST', '0'))   # drift isolation experiment (default off)
 CARRY_STEP_SPEED = float(os.environ.get("TRIM_CARRY_STEP", ".20"))  # m/s, visual step back (navigation: BACK_SPEED 0.20). Experiment knob.
@@ -247,6 +248,15 @@ class TransferMission(NavMission):
         # The destination dock ends the transfer. Leg 3 (return) is not part of this phase.
         self.stage = 'docked'
         return self._event('Destination dock ready')
+
+
+def dest_fit_attitude(imu, roll, pitch, imu_yaw=False):
+    """Attitude (wxyz) for the placement dest fit. Default: yaw-free from the IMU roll and pitch (unchanged).
+    imu_yaw=True (TRIM_DEST_FIT_IMU_YAW): the policy's own IMU attitude, yaw included, normalised. Never truth."""
+    if imu_yaw:
+        q = np.asarray(imu, float)
+        return q / np.linalg.norm(q)
+    return tplace.level_quat(roll, pitch)
 
 
 def quat_yaw(q):
@@ -690,7 +700,7 @@ class Carry:
         d0 = mj.MjData(m)
         roll, pitch = tplace.imu_roll_pitch(self.imu)
         d0.qpos[0:3] = [0., 0., tplace.PLACE_BASE_Z]
-        d0.qpos[3:7] = tplace.level_quat(roll, pitch)
+        d0.qpos[3:7] = dest_fit_attitude(self.imu, roll, pitch, imu_yaw=DEST_FIT_IMU_YAW)
         d0.qpos[7:] = np.asarray(obs.joints, float)
         depth = np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)
         hit = rack_front_gap(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
@@ -948,6 +958,7 @@ class Carry:
             self._sonic_fh = open(os.environ['TRIM_SONIC_LOG'], 'a', buffering=1)
         rec = dict(t=round(float(obs.t), 4), stage=str(self.nav.stage),
                    act=None if self.nav.act is None else str(self.nav.act[0]))
+        rec['imu'] = [round(float(v), 6) for v in self.imu]   # the policy's own attitude (wxyz), logging only
         for name in ('skill', 'dest'):
             obj = getattr(self.nav, name, None)
             net = getattr(obj, 'network', None) if obj is not None else None
