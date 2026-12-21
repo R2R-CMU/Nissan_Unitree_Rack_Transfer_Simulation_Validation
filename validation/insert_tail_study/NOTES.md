@@ -1706,3 +1706,10 @@ x drift: bursts up to 1.3 s give x within 0.013 m. The 2.5 s burst gives up to -
 Re-measure and hand-back: after each pulse and 1.5 s settle, the window (range, lateral, yaw) is re-checked on the visual fit. If lateral is still outside the window and pulses remain (below N) and range is in tolerance, another pulse fires. If the range has left tolerance, the pulse law is off and the existing forward servo (brake-hold vx, then the retry servo) handles it. After N pulses, the existing retry logic runs.
 
 Flag: TRIM_DEST_LAT_PULSE (default off). Code and tests follow in the next commit.
+
+23. Stand heading hold (TRIM_STAND_HEADING_HOLD, default off; commit 3fbc4c3b; development; gate pending). The placement stand faces the policy-side IMU heading captured on the dock-ready tick, not the sim yaw at each replan. Heading only; no xy re-anchor. Unit tests: flag off uses the previous expression; flag on holds face to the stored heading after a simulated yaw change.
+   - Run hh-r1 (seed 9312, tree 3fbc4c3b, REESTIMATE=1, SONIC log on, heading hold on, same flags as gate-log-r1). Stopped at 62.2 s by a placement planning refusal ("staged search: no pair and nudge plans", 1 prefix, 0 tails, 8.4 s), not by the base gate.
+   - Stand facing (SONIC log, 59.7 to 62.2 s): constant 0.0482 rad on all 2480 stand ticks, so the hold is active and the replan never re-reads the sim yaw.
+   - Base truth yaw rate, deg/s, and speed, m/s (global time, same bins as gate-log-r1): hh-r1 59.6-60.5: 2.46, 0.074; 60.5-61.3: 0.08, 0.037; 61.3-63.0: 1.88, 0.018. gate-log-r1: 3.99, 0.074; 2.57, 0.033; 1.51, 0.014; 63.0-64.2: 1.35, 0.008; 64.2-65.4: 0.69, 0.007.
+   - Truth yaw at 63.0 s: hh-r1 6.6 deg, gate-log-r1 10.8 deg. The hold reduced creep, but truth yaw still rose after dock. The policy heading (0.048 rad, 2.8 deg) differs from truth yaw (about 6.6 deg) by about 3.8 deg, so the hold keeps the facing at the policy heading and the truth offset is not corrected.
+   - Not run: the offline faithful rack_front_gap replay (IMU attitude, encoder joints, dest.range seed). Parked; the gate is unchanged.
