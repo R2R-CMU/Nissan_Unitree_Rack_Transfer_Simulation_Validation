@@ -19,11 +19,12 @@ import mujoco as mj
 import numpy as np
 
 from .motion import observe_qpos
-from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI
+from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI, rack_front_gap
 from . import locomotion
 from . import grip as grip_law
 from . import transfer_place as tplace
 from .unloaded_dock import rack_front as _rack_front
+from . import place_base_gate as pbg
 from .motion import _model as _approach_model
 from .locomotion import VIS_LEAD
 from .unloaded import sonic
@@ -351,6 +352,8 @@ class Carry:
 
     _left = None          # class defaults: the left-arm ramp state and hold posture (TRIM_PLACE_LEFT_HOLD); set per run in __init__
     left_hold = None
+    _base_gate = None      # DEVELOPMENT (TRIM_PLACE_REESTIMATE): policy-side base stability gate (place_base_gate)
+    _place_fit0 = None     # DEVELOPMENT (TRIM_PLACE_REESTIMATE): (range, heading) fit the plan was made from
     _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
 
     def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None, hold_joints=None):
@@ -643,6 +646,11 @@ class Carry:
 
     def _rack_heading(self, obs, b):
         """Bias-free rack-front heading (rad): the fit on a model with zero base yaw and IMU roll and pitch. None if no fit."""
+        fit = self._rack_fit(obs, b)
+        return None if fit is None else fit[1]
+
+    def _rack_fit(self, obs, b):
+        """Rack-front fit from the head depth frame (policy sensors only): (range, heading), or None if no fit."""
         if self._rack_model is None:
             self._rack_model = _approach_model(self.root)
         m = self._rack_model
@@ -653,7 +661,27 @@ class Carry:
         d0.qpos[7:] = np.asarray(obs.joints, float)
         depth = np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)
         hit = _rack_front(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
-        return None if hit is None else float(hit[1])
+        return None if hit is None else (float(hit[0]), float(hit[1]))
+
+    def _dest_fit(self, obs, b):
+        """DEVELOPMENT (TRIM_PLACE_REESTIMATE): (range, heading, lateral) from navigation's dock fit (rack_front_gap, the
+        same estimator as the dock window), lateral = the rack post edge minus the fitted edge. Policy sensors only."""
+        dest = getattr(self.nav, 'dest', None)
+        if dest is None or getattr(dest, 'edge_y', None) is None:
+            return None
+        if self._rack_model is None:
+            self._rack_model = _approach_model(self.root)
+        m = self._rack_model
+        d0 = mj.MjData(m)
+        roll, pitch = tplace.imu_roll_pitch(self.imu)
+        d0.qpos[0:3] = [0., 0., tplace.PLACE_BASE_Z]
+        d0.qpos[3:7] = tplace.level_quat(roll, pitch)
+        d0.qpos[7:] = np.asarray(obs.joints, float)
+        depth = np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)
+        hit = rack_front_gap(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
+        if hit is None:
+            return None
+        return float(hit[0]), float(hit[1]), float(dest.edge_y - hit[2])
 
     def _left_ref(self, t):
         """DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): SONIC's left-arm reference follows the ramp, then holds the hold posture."""
@@ -694,7 +722,7 @@ class Carry:
                 self.level_gate = tplace.LevelGate(obs.t, tilt=CARRY_TILT_GATE)
                 # The gate waits on the SONIC stand it measures (same skill as the insert stand), not on frozen walk legs.
                 # Seeded from the current integrated IMU, not the dock-time fit attitude.
-                self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0 + (tplace.LEFT_HOLD_S if tplace.LEFT_HOLD else 0.), self.imu)
+                self._start_stand(dest, obs.joints, tplace.LEVEL_TIMEOUT_S + 1.0 + (tplace.LEFT_HOLD_S if tplace.LEFT_HOLD else 0.) + (pbg.WAIT_MAX_S if pbg.REESTIMATE else 0.), self.imu)
             if tplace.LEFT_HOLD and self._gate_ready:
                 status, why = 'ready', None        # TRIM_PLACE_LEFT_HOLD: a gate that has passed stays passed (the ramp moves the pelvis)
             else:
@@ -713,25 +741,45 @@ class Carry:
                 if self.level_gate is None:
                     # Docked navigation ignores the arm reference (zero output), so SONIC must stand for the ramp to act.
                     # The stand covers the ramp, the depth wait (cap 150 ticks) and margin; the plan then continues it.
-                    self._start_stand(dest, obs.joints, tplace.LEFT_HOLD_S + 3.0, self.imu)
+                    self._start_stand(dest, obs.joints, tplace.LEFT_HOLD_S + 3.0 + (pbg.WAIT_MAX_S if pbg.REESTIMATE else 0.), self.imu)
             if not tplace.left_hold_done(obs.t, self._left['t0']):
                 return False
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
             self.place_wait += 1
-            if self.place_wait > 150:
-                return reject('no head depth at dock (waited 150 ticks)')
+            if self.place_wait > (5000 if pbg.REESTIMATE else 150):   # flag on: the base gate's own timeout governs once it runs
+                return reject('no head depth at dock (waited 150 ticks)' if not pbg.REESTIMATE else 'no head depth at dock (waited %d ticks)' % self.place_wait)
             return False
         part_id = self.order.get('part', 'part1')
         dest_slot = order_dest or getattr(self.nav, 'dest_slot', 'D01')
         try:
-            heading = self._rack_heading(obs, dest.range)
-            if heading is None:
-                return reject('rack-front fit failed at dock')
-            if tplace.MEASURED_BASE:          # DEVELOPMENT, default off: IMU tilt and leg-encoder height (policy sensors only)
-                base = tplace.measured_base_estimate(self.root, self.imu, obs.joints, dest.range, dest.y, heading)
+            if pbg.REESTIMATE:
+                # DEVELOPMENT, default off: the plan base uses a fresh range and heading from the head depth, after the base
+                # estimate has been steady for pbg.STABLE_S. The lateral y stays the dock fit (not refit here).
+                if self._base_gate is None:
+                    self._base_gate = pbg.BaseGate()
+                    if self.level_gate is None and self._left is None:
+                        # the legs need a standing controller during the wait; the insert continues this stand
+                        self._start_stand(dest, obs.joints, pbg.WAIT_MAX_S + 3.0, self.imu)
+                fit = self._dest_fit(obs, dest.range)
+                if fit is None:
+                    return reject('dock fit failed at dock (range, heading, lateral)')
+                self._base_gate.update(obs.t, fit[0], fit[1], fit[2])
+                if not self._base_gate.stable(obs.t):
+                    if self._base_gate.waiting_too_long(obs.t):
+                        return reject('base estimate not steady within %.1f s' % pbg.WAIT_MAX_S)
+                    return False
+                self._place_fit0 = fit
+                base = tplace.base_estimate(fit[0], fit[2], fit[1])
+                heading = fit[1]
             else:
-                base = tplace.base_estimate(dest.range, dest.y, heading)
+                heading = self._rack_heading(obs, dest.range)
+                if heading is None:
+                    return reject('rack-front fit failed at dock')
+                if tplace.MEASURED_BASE:          # DEVELOPMENT, default off: IMU tilt and leg-encoder height (policy sensors only)
+                    base = tplace.measured_base_estimate(self.root, self.imu, obs.joints, dest.range, dest.y, heading)
+                else:
+                    base = tplace.base_estimate(dest.range, dest.y, heading)
             plan_joints = np.asarray(obs.joints, float).copy()
             if self._left is not None:
                 plan_joints[15:22] = self._left['a1']         # the planner takes the hold left arm (TRIM_PLACE_LEFT_HOLD)
@@ -744,7 +792,7 @@ class Carry:
         # Legs: navigation returns zero torque in its docked stage, so the insert runs under the same SONIC stand that the
         # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
-        if self.level_gate is None and self._left is None:
+        if self.level_gate is None and self._left is None and not (pbg.REESTIMATE and self._base_gate is not None):
             self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
         elif self.nav.act is not None and self.nav.act[0] == 'stand':
             # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
@@ -765,7 +813,7 @@ class Carry:
         """True while the placement stage owns the stop decision (insert, gate wait, or the dock wait for the insert)."""
         if not TRANSFER_PLACE:
             return False
-        if self.place is not None or self.place_status is not None or self.level_gate is not None or self._left is not None:
+        if self.place is not None or self.place_status is not None or self.level_gate is not None or self._left is not None or self._base_gate is not None:
             return True                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started
         return self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50)
 
@@ -780,7 +828,7 @@ class Carry:
         if status.get('fail') or self.nav.stage == 'failed':
             return 'carry failed: ' + str(status.get('reason', 'navigation failed'))
         if self.place is None and self.place_status is None:
-            if self.nav.stage != 'docked' and self._left is None and self.level_gate is None:
+            if self.nav.stage != 'docked' and self._left is None and self.level_gate is None and self._base_gate is None:
                 # the plan uses the dock estimates only: no planning while the carry walks. Once _place_begin has started a
                 # stand (level gate or LEFT_HOLD ramp) the stage is 'stand_test', so the guard only holds before that start.
                 return ''
@@ -790,6 +838,19 @@ class Carry:
             return 'place not placed: ' + self.place_status['reason']
         if not self.place.done and self.nav.stage == 'done':
             return 'place aborted: the stand ended before the insert'
+        if pbg.REESTIMATE and self._place_fit0 is not None and not self.place.done and getattr(obs, 'depth', None) is not None:
+            # DEVELOPMENT, default off: the live base fit left the plan's fit: stop, do not continue on a stale plan
+            dest = getattr(self.nav, 'dest', None)
+            try:
+                fit = None if dest is None else self._dest_fit(obs, dest.range)
+            except Exception as exc:                  # a fit error stops the insert (never continues on the plan unchecked)
+                return 'place base drift abort: fit error %s' % type(exc).__name__
+            if fit is None:
+                return 'place base drift abort: no fit'
+            exceeded, dev = pbg.drift(self._place_fit0, fit)
+            if exceeded:
+                self.events.append([round(obs.t - self.t_hold, 3), 'place base drift: ' + json.dumps(dev)])
+                return 'place base drift abort'
         if not self.place.done:
             return ''
         if self.place.stall is not None:
