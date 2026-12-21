@@ -3632,3 +3632,8 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - A planted sign test of the lateral window map (dy = −ey) is running.
 - **Part2 (S07):** the squeeze study (levels 0.04/0.08/0.12, 48 dev runs, adoption needs clear-and-held ≥12/16 and lost ≤1/16) is running; level 0.08 is in progress.
 - Placed parts: still 0.
+
+## 2026-12-21 12:13 — Correction to the 12:09 entry (probe P1 figures)
+
+- The 12:09 entry quoted P1 figures (about 1 cm lateral over 1.2 m, odometry error up to 6 cm) from a zero-offset control walk, not the heading-offset walks. Those figures are withdrawn as a description of P1.
+- The P1 result as recorded (NOTES 39ak, unloaded, 0.2 m/s, 6 s walks, seeds 9311 and 9314): only one of four positive-offset walks gave lateral gain near tan(θ) (0.127 m/m against 0.176 at 10°). Others gave −0.044 to +0.021 m/m. A 15° walk fell or stopped, and a −10° offset never turned. The conclusion is unchanged: heading offset is not a reliable lateral correction on these probes.
