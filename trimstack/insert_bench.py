@@ -76,7 +76,7 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
                    'reestimate hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold
 from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
-                         error_vs_truth, within_budget)
+                         error_vs_truth, within_budget, registration_record)
 GRIP_RELEASE_RAMP_S = 0.3
 # DEVELOPMENT (NOTES 39ae amendment 3, default off, --milestone-slow-raise): the raise trim lasts 3.3 s instead of 1.65 s.
 # The index pad reaches its friction limit later and the in-hand creep is about half at matched hand angles.
@@ -1745,7 +1745,7 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
     return rest
 
 
-def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232):
+def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, dense_assoc=False):
     """DEVELOPMENT (NOTES 39ae amend. 8, --milestone-reestimate; evaluation fields are labelled). The hook after the
     'reestimate hold' stage. Policy inputs only: the wrist_cam depth frame at the encoder state, the encoders, the library
     prior (inverse of the candidate's T_part_hand), the public CAD path (inside estimate_from_sample), the run's calibration,
@@ -1769,7 +1769,7 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232):
         try:
             sample, frame_s = sensor.sample(bench.d, rng)
             prior = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
-            est = estimate_from_sample(sample, vroot, prior, calibration)
+            est = estimate_from_sample(sample, vroot, prior, calibration, dense_assoc=dense_assoc)
         except Exception as exc:      # a sensor or estimator error is an estimator result, not a crash of the run
             rec.update(ok=False, reason='sensor/estimator error: ' + str(exc)[:200],
                        action='refused: remaining segments run as planned')
@@ -1777,7 +1777,9 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232):
         T = est.get('T_wrist_part')
         rec.update(frame_s=round(float(frame_s), 6), ok=bool(est.get('ok')), reason=est.get('reason'),
                    inliers=est.get('inliers'), inlier_fraction=est.get('inlier_fraction'), residual_mm=est.get('residual_mm'),
-                   sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), points=est.get('points'))
+                   sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), points=est.get('points'),
+                   dense_assoc=bool(dense_assoc),
+                   registrations=[registration_record(est, float(sample.t) - float(frame_s))])
         # EVALUATION ONLY: the simulator's wrist-to-part pose at this instant, read after the estimate is fixed
         if T is not None:
             err = error_vs_truth(T, bench.in_hand())
@@ -1857,7 +1859,7 @@ def transition_stage(prev, first, prev_ff, first_ff, rate):
     return D, stage, j, R, step
 
 
-def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3, zc=1.1232):
+def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3, zc=1.1232, dense_assoc=False):
     """DEVELOPMENT (NOTES 39ae amend. 9 design; --milestone-reestimate-fuse, default off). The last `fuse` frames of the
     1.0 s hold, one per 0.1 s stage, each estimated at its own tick (sample built from the bench state at that tick, so the
     frame age is 0). Fused estimate = mean translation and mean rotation (scipy Rotation.mean) of the accepted frames (needs 2 or more);
@@ -1876,10 +1878,11 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
 
     def frame(bench):
         sample, frame_s = sensor.sample(bench.d, rng)
-        est = estimate_from_sample(sample, vroot, prior, calibration)
+        est = estimate_from_sample(sample, vroot, prior, calibration, dense_assoc=dense_assoc)
         f = dict(t=round(float(bench.d.time), 4), frame_s=round(float(frame_s), 6), ok=bool(est.get('ok')),
                  reason=est.get('reason'), inliers=est.get('inliers'), residual_mm=est.get('residual_mm'),
-                 sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), T=None)
+                 sigma_t_mm=est.get('sigma_t_mm'), sigma_r_deg=est.get('sigma_r_deg'), T=None,
+                 registration=registration_record(est, float(sample.t) - float(frame_s)))
         if est.get('ok'):
             f['T'] = np.asarray(est['T_wrist_part'], float)
         # EVALUATION ONLY: the simulator's in-hand pose at this tick, read after the estimate is fixed
@@ -1950,7 +1953,7 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
     return reest
 
 
-def grasp_time_estimate(root, cand, hold_dir, seed, frames=3):
+def grasp_time_estimate(root, cand, hold_dir, seed, frames=3, dense_assoc=False):
     """DEVELOPMENT (NOTES 39ae amend. 10, --no-truth-plan). The policy's own in-hand estimate at the grasp: `frames` wrist_cam
     depth frames rendered from the hold run's wrist root at the recorded hold posture (independent sensor noise, fixed per
     seed), each through the policy estimator with the library prior, the public CAD path and the run's calibration. The
@@ -1971,9 +1974,10 @@ def grasp_time_estimate(root, cand, hold_dir, seed, frames=3):
     recs, got = [], []
     for i in range(frames):
         sample, frame_s = sensor.sample(d, rng)
-        est = estimate_from_sample(sample, vroot, prior, calibration)
+        est = estimate_from_sample(sample, vroot, prior, calibration, dense_assoc=dense_assoc)
         recs.append(dict(i=i, ok=bool(est.get('ok')), reason=est.get('reason'), inliers=est.get('inliers'),
-                         residual_mm=est.get('residual_mm'), sigma_t_mm=est.get('sigma_t_mm')))
+                         residual_mm=est.get('residual_mm'), sigma_t_mm=est.get('sigma_t_mm'),
+                         registration=registration_record(est, float(sample.t) - float(frame_s)), dense_assoc=bool(dense_assoc)))
         if est.get('ok') and est.get('T_wrist_part') is not None:
             got.append(np.asarray(est['T_wrist_part'], float))
     if not got:
@@ -2168,6 +2172,9 @@ def main(argv=None):
     ap.add_argument('--milestone-reestimate-fuse', type=int, default=0, choices=(0, 3),
                     help='DEVELOPMENT (NOTES 39ae amend. 9): 3 = fuse the last three frames of the amendment-8 hold (0.1 s apart) '
                          'and add the smooth transition to the replan; needs --milestone-reestimate; 0 = amendment-8 path')
+    ap.add_argument('--milestone-dense-assoc', action='store_true',
+                    help='DEVELOPMENT (NOTES 39ae amend. 12, default off): the re-estimate and grasp-time frames use the dense '
+                         'CAD association (selection 4l) instead of the sparse one; needs --milestone-reestimate or --no-truth-plan')
     ap.add_argument('--no-truth-source', default='estimate', choices=('estimate', 'nominal'),
                     help='DEVELOPMENT (NOTES 39ae amend. 10, with --no-truth-plan): estimate = the policy grasp-time estimate '
                          '(wrist_cam frames at the hold; refused by the estimator at the hold posture in the 39ae amend. 10 check); '
@@ -2199,6 +2206,8 @@ def main(argv=None):
                      '--diag-rigid-base, --static-holds, --correct, --waist-search or --dock-start')
     if a.milestone_reestimate_fuse and not a.milestone_reestimate:
         ap.error('--milestone-reestimate-fuse needs --milestone-reestimate')
+    if a.milestone_dense_assoc and not (a.milestone_reestimate or a.no_truth_plan):
+        ap.error('--milestone-dense-assoc needs --milestone-reestimate or --no-truth-plan')
     if a.no_truth_plan:
         if not a.milestone or a.mode != 'insert' or a.stand != 'gate':
             ap.error('--no-truth-plan needs --milestone, --mode insert and --stand gate')
@@ -2316,7 +2325,7 @@ def main(argv=None):
                 grasp_rec = dict(ok=True, source='nominal library grasp (inverse of the candidate T_part_hand, the estimator prior)',
                                  sensing=False)
             else:
-                policy_T, grasp_rec = grasp_time_estimate(root, cand_g, hold_g, seed_g)
+                policy_T, grasp_rec = grasp_time_estimate(root, cand_g, hold_g, seed_g, dense_assoc=a.milestone_dense_assoc)
                 grasp_rec['source'] = 'grasp-time estimate (policy sensors)'
                 if policy_T is None:
                     raise Unreachable('no grasp-time estimate (policy estimator refused every frame)')
@@ -2473,9 +2482,10 @@ def main(argv=None):
         seed_ = a.seed if a.seed is not None else hold_seed(hold_dir_)
         if a.milestone_reestimate_fuse:
             reest_fn = make_reestimate_fused(root, cand, a.dest, q_hold, hold_dir_, seed_, reest_ctx,
-                                             fuse=a.milestone_reestimate_fuse, zc=a.zc)
+                                             fuse=a.milestone_reestimate_fuse, zc=a.zc, dense_assoc=a.milestone_dense_assoc)
         else:
-            reest_fn = make_reestimate(root, cand, a.dest, q_hold, hold_dir_, seed_, reest_ctx, zc=a.zc)
+            reest_fn = make_reestimate(root, cand, a.dest, q_hold, hold_dir_, seed_, reest_ctx, zc=a.zc,
+                                       dense_assoc=a.milestone_dense_assoc)
     push_fn, post_fn = make_push(planner, cand, a.err_mm) if a.push == 'replan' else (None, None)
     sep_fn = make_separate(planner, cand, a.err_mm) if a.push == 'replan' else None
     if a.pre_raise_hold is not None and a.pre_raise_direction == 'forward':

@@ -438,7 +438,8 @@ def simulate(folder,config,live=False):
                     dock_wrist_pending=True
                 if dock_wrist and packet is not None and 'dock_in_hand' in packet and dock_pending is not None:
                     # Evaluator-only: the policy's dock estimate against the truth captured at the same frame.
-                    est=packet['dock_in_hand'];dock_record=dict(k=dock_pending['k'],t=dock_pending['t'],in_hand=est,err=hold_error(est,dock_pending))
+                    est=packet['dock_in_hand'];dock_record=dict(k=dock_pending['k'],t=dock_pending['t'],in_hand=est,err=hold_error(est,dock_pending),
+                        truth_evaluation_only=dict(truth_t=dock_pending['truth_t'],truth_R=dock_pending['truth_R']))   # evaluator record; no policy code reads it
                     save(folder/'inhand_dock.json',dock_record);dock_pending=None
                 if packet is not None and 'dock' in packet:
                     s.update(packet)

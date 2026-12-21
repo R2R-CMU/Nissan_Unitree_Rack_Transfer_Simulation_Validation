@@ -55,7 +55,7 @@ class Budget(unittest.TestCase):
 class Leakage(unittest.TestCase):
     def test_estimator_entry_point_takes_no_simulator_or_truth(self):
         params = list(inspect.signature(re_.estimate_from_sample).parameters)
-        self.assertEqual(params, ['sample', 'vroot', 'prior', 'calibration'])
+        self.assertEqual(params, ['sample', 'vroot', 'prior', 'calibration', 'dense_assoc'])   # dense_assoc: default-off flag (amend. 12)
         src = inspect.getsource(re_.estimate_from_sample)
         import re as _re
         for pat in (r'\bin_hand\(', r'truth', r'MjData', r'\bbench\b', r'qpos', r'\bT_true\b'):
@@ -491,3 +491,72 @@ class FusedTransition(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DenseAssocAndLogging(unittest.TestCase):
+    """NOTES 39ae amendment 12: the dense association flag (default off) and the per-frame registration record.
+    The record is logging only; the truth field is written by the evaluator and no policy function reads it."""
+
+    def _estimate(self, **kw):
+        calls = []
+
+        def fake(root, cam, depth, joints, prior, path, age_s, calibration=None, **extra):
+            calls.append(dict(extra))
+            return dict(ok=True, T_wrist_part=np.eye(4).tolist(), reason='registered', inliers=900,
+                        inlier_fraction=0.99, residual_mm=0.5, sigma_t_mm=[1., 1., 1.], sigma_r_deg=[.1, .1, .1])
+
+        old_est, old_cad = re_.estimate_in_hand, re_.cad_path
+        try:
+            re_.estimate_in_hand = fake
+            re_.cad_path = lambda root, slot: 'CAD-PATH'
+            out = re_.estimate_from_sample(_sample(t=2.0, age=0.05), Path('/unused-root'), _pose(0.1, 0.2, 0.3),
+                                           dict(X=np.eye(4), cov=np.eye(6)), **kw)
+        finally:
+            re_.estimate_in_hand, re_.cad_path = old_est, old_cad
+        return calls[0], out
+
+    def test_flag_off_is_the_unchanged_call(self):
+        kw, _ = self._estimate()
+        self.assertEqual(kw, {})        # no selection argument: the sparse association, exactly as before the flag
+        kw, _ = self._estimate(dense_assoc=False)
+        self.assertEqual(kw, {})
+
+    def test_flag_on_uses_dense_association(self):
+        kw, out = self._estimate(dense_assoc=True)
+        self.assertEqual(kw, {'selection': '4l'})
+        self.assertTrue(out['ok'])
+
+    def test_bench_hooks_default_off(self):
+        for fn in (ib.make_reestimate, ib.make_reestimate_fused, ib.grasp_time_estimate):
+            self.assertIs(inspect.signature(fn).parameters['dense_assoc'].default, False)
+
+    def test_registration_record_fields_and_frame_age(self):
+        est = dict(ok=True, T_wrist_part=_pose(0.1, 0., 0.).tolist(), reason='registered', inliers=900, inlier_fraction=0.99,
+                   residual_mm=0.5, sigma_t_mm=[1., 1., 1.], sigma_r_deg=[.1, .1, .1])
+        rec = re_.registration_record(est, 0.0123456789)
+        self.assertEqual(set(rec), {'ok', 'reason', 'inliers', 'inlier_fraction', 'residual_mm', 'sigma_t_mm', 'sigma_r_deg',
+                                    'pose', 'cluster', 'frame_age_s'})
+        self.assertEqual(rec['frame_age_s'], 0.012346)
+        self.assertEqual(np.asarray(rec['pose']).shape, (4, 4))
+        ref = re_.registration_record(dict(ok=False, reason='low explanation', inliers=500), 0.0)
+        self.assertIsNone(ref['pose'])
+        self.assertFalse(ref['ok'])
+
+    def test_no_policy_code_reads_the_evaluation_truth_field(self):
+        root = Path(re_.__file__).resolve().parent
+        for name in ('inhand.py', 'carry.py', 'policy.py', 'reestimate.py'):
+            text = (root / name).read_text()
+            if name == 'reestimate.py':
+                # the bench evaluation (make_reestimate) writes the field; the estimator and the record helper must not read it
+                src = inspect.getsource(re_.estimate_from_sample) + inspect.getsource(re_.registration_record)
+                self.assertNotIn('truth_evaluation_only', src)
+                continue
+            self.assertNotIn('truth_evaluation_only', text, name)
+        self.assertNotIn('truth', inspect.getsource(re_.registration_record))
+
+    def test_registration_record_is_strict_json_for_refused_frames(self):
+        import json as _json
+        rec = re_.registration_record(dict(ok=False, reason='weak CAD match', residual_mm=np.inf, sigma_t_mm=None), 0.1)
+        _json.dumps(rec, allow_nan=False)
+        self.assertIsNone(rec['residual_mm'])
+

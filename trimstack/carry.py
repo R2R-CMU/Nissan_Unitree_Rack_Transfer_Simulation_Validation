@@ -357,6 +357,8 @@ if not (np.isfinite(POSTURE_S) and POSTURE_S > 0):
 DOCK_SELECTION = os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None
 if DOCK_SELECTION not in (None, '4l'):
     raise ValueError("TRIM_INHAND_DOCK_SELECTION must be unset or '4l'")
+# Amendment 12 (development, default off; needs TRIM_INHAND_DOCK_SELECTION=4l): dense local refinement of two-cluster splits.
+DOCK_REFINE = os.environ.get('TRIM_INHAND_DENSE_REFINE') == '1'
 POSTURE_STEPS = 16       # waypoints for the gravity feedforward (arm model, Pick-style)
 LEFT_TO_HOME = os.environ.get('TRIM_LEFT_HOME', '1') == '1'   # left shoulder, elbow, wrist ramp toward zero (experiment knob)
 LEFT_WORDS = tuple(os.environ.get('TRIM_LEFT_WORDS', 'shoulder elbow wrist').split())   # experiment knob
@@ -740,12 +742,13 @@ class Carry:
             from .inhand import consistent_estimate
             res = consistent_estimate(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
                                       float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'],
-                                      selection=DOCK_SELECTION)
+                                      selection=DOCK_SELECTION, dense_refine=DOCK_REFINE)
         T = res.get('T_wrist_part')
         est = dict(ok=bool(res.get('ok')), T_wrist_part=None if T is None else np.asarray(T, float).tolist(), reason=res.get('reason'))
         if DOCK_SELECTION is not None:
             # Diagnostics for the experiment: cluster size, registrations and envelope offsets (no truth).
-            est.update({k: res[k] for k in ('n_registered', 'cluster', 'envelope_off_mm', 'envelope_rot_deg', 'second_cluster') if k in res})
+            est.update({k: res[k] for k in ('n_registered', 'cluster', 'envelope_off_mm', 'envelope_rot_deg', 'second_cluster',
+                                            'registrations', 'refinement') if k in res})
         self.dock_pending = est
         self.inhand_est = est
         self.events.append([round(obs.t - self.t_hold, 3), 'dock in-hand estimate ' + json.dumps(dict(ok=est['ok'], reason=est['reason']))])

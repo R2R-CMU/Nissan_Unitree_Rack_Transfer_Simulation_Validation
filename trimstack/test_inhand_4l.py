@@ -204,3 +204,124 @@ class TestDockConsistency(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RefinementRule(unittest.TestCase):
+    """NOTES 39ae amendment 12 Q3: the pre-registered constants, the truth-free choice of refine_clusters, and the logging
+    of consistent_estimate (logging only; the decision is the same with and without it)."""
+
+    def test_pre_registered_constants(self):
+        from . import inhand as ih
+        self.assertEqual(ih.REFINE['iters'], 30)
+        self.assertEqual((ih.REFINE['stop_mm'], ih.REFINE['stop_deg']), (.02, .005))
+        self.assertEqual((ih.REFINE['merge_mm'], ih.REFINE['merge_deg']), (1.0, .5))
+        self.assertEqual(ih.REFINE['support_mm'], 1.0)
+        self.assertEqual(ih.REFINE['margin_points'], 80)
+        self.assertEqual(ih.REFINE['thresholds'], (.010, .010, .006, .006, .004, .003))
+
+    def _stub_refine(self, outcomes, supports):
+        from . import inhand as ih
+        it = iter(outcomes)
+        sup = iter(supports)
+        old = (ih.refine_dense, ih.tight_support)
+
+        def fake_refine(V, N, P, c, R, t):
+            out = next(it)
+            return None if out is None else (out[:3, :3], out[:3, 3], 3)
+
+        ih.refine_dense = fake_refine
+        ih.tight_support = lambda V, N, P, c, R, t: next(sup)
+        return old
+
+    def _restore(self, old):
+        from . import inhand as ih
+        ih.refine_dense, ih.tight_support = old
+
+    def test_single_solution_is_accepted_without_a_choice(self):
+        from . import inhand as ih
+        A = _pose(np.eye(3), [0.001, 0., 0.])
+        old = self._stub_refine([A, A.copy()], [2000, 1990])
+        try:
+            r = ih.refine_clusters(None, None, None, None, [A, A])
+        finally:
+            self._restore(old)
+        self.assertEqual(r['status'], 'single')
+        np.testing.assert_allclose(r['T'], A)
+
+    def test_margin_picks_the_winner_and_refuses_a_small_margin(self):
+        from . import inhand as ih
+        A = _pose(np.eye(3), [0., 0., 0.])
+        B = _pose(np.eye(3), [0.010, 0., 0.])
+        old = self._stub_refine([A, B], [2000, 1900])
+        try:
+            picked = ih.refine_clusters(None, None, None, None, [A, B])
+        finally:
+            self._restore(old)
+        self.assertEqual((picked['status'], picked['margin']), ('picked', 100))
+        np.testing.assert_allclose(picked['T'], A)
+        old = self._stub_refine([A, B], [2000, 1950])
+        try:
+            refused = ih.refine_clusters(None, None, None, None, [A, B])
+        finally:
+            self._restore(old)
+        self.assertEqual((refused['status'], refused['T']), ('refused', None))
+
+    def test_no_candidate(self):
+        from . import inhand as ih
+        A = _pose(np.eye(3), [0., 0., 0.])
+        old = self._stub_refine([None], [])
+        try:
+            r = ih.refine_clusters(None, None, None, None, [A])
+        finally:
+            self._restore(old)
+        self.assertEqual(r['status'], 'none')
+
+    def test_consistent_estimate_logs_registrations_and_refines_only_when_asked(self):
+        from . import inhand as ih
+        A = _pose(np.eye(3), [0.0005, 0., 0.])
+        B = _pose(np.eye(3), [0.0205, 0., 0.])
+        seeds = [A, A, A, B, B, B, B]
+        seq = list(seeds)
+
+        def fake(root, cam, depth, joints, prior, path, age_s, calibration=None, **kw):
+            if seq:
+                T = seq.pop(0)
+                return dict(ok=True, T_wrist_part=T.tolist(), reason='registered', inliers=900, inlier_fraction=.99,
+                            residual_mm=.5, sigma_t_mm=[1., 1., 1.], sigma_r_deg=[.1, .1, .1])
+            return dict(ok=True, T_wrist_part=A.tolist(), reason='registered', inliers=900, inlier_fraction=.99,
+                        residual_mm=.5, sigma_t_mm=[1., 1., 1.], sigma_r_deg=[.1, .1, .1])
+
+        old = ih.estimate_in_hand
+        try:
+            ih.estimate_in_hand = fake
+            off = ih.consistent_estimate(None, 'wrist_cam', None, None, np.eye(4), None, 0.05, calibration=None,
+                                         seeds=[np.eye(4)] * 7)
+        finally:
+            ih.estimate_in_hand = old
+        self.assertEqual(off['reason'], 'ambiguous consistent clusters')
+        self.assertFalse(off['ok'])
+        self.assertNotIn('refinement', off)
+        self.assertEqual(len(off['registrations']), 7)
+        labels = [r['cluster'] for r in off['registrations']]
+        # the four-member clique is the largest (label 0); the three-member clique is label 1
+        self.assertEqual(labels[:3], [1, 1, 1])
+        self.assertEqual(labels[3:], [0, 0, 0, 0])
+        self.assertEqual(off['registrations'][0]['frame_age_s'], 0.05)
+        self.assertEqual(np.asarray(off['registrations'][0]['pose']).shape, (4, 4))
+        # the same seeds with the refinement on: the refinement is run and its single solution is registered again
+        seq[:] = list(seeds)
+        old_est, old_obs, old_ref = ih.estimate_in_hand, ih.observed_points, ih.refine_clusters
+        try:
+            ih.estimate_in_hand = fake
+            ih.observed_points = lambda *a, **k: (None, None, None, np.zeros(3))
+            ih.refine_clusters = lambda V, N, P, c, starts: dict(status='single', T=A, margin=None, n_starts=2,
+                                                                 n_candidates=2, merged_n1=[1000])
+            on = ih.consistent_estimate(None, 'wrist_cam', None, None, np.eye(4), None, 0.05, calibration=dict(X=np.eye(4)),
+                                        seeds=[np.eye(4)] * 7, dense_refine=True)
+        finally:
+            ih.estimate_in_hand, ih.observed_points, ih.refine_clusters = old_est, old_obs, old_ref
+        self.assertTrue(on['ok'])
+        self.assertEqual(on['reason'], 'consistent (dense refinement)')
+        np.testing.assert_allclose(on['T_wrist_part'], A)
+        self.assertEqual(on['refinement']['status'], 'single')
+

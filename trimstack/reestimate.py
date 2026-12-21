@@ -40,18 +40,39 @@ def calibration_for(vroot, calibration_path):
     return dict(X=cal['X'], cov=cal['cov'])
 
 
-def estimate_from_sample(sample, vroot, prior, calibration):
+def estimate_from_sample(sample, vroot, prior, calibration, dense_assoc=False):
     """One policy-side estimate. Inputs: sample.wrist_depth and sample.wrist_frame_s (validated against sample.t),
     sample.joints (encoders), the library prior (4x4, wrist to part), the public CAD path and the calibration.
-    Returns the estimator record (ok, T_wrist_part or None, reason, ...). Nothing is substituted on refusal."""
+    Returns the estimator record (ok, T_wrist_part or None, reason, ...). Nothing is substituted on refusal.
+    dense_assoc (NOTES 39ae amendment 12, default off): selection '4l' (dense CAD association) instead of the default
+    sparse association. Off passes selection=None, the same call as before the flag."""
     if not isinstance(sample, Sample):
         raise ValueError('estimate_from_sample takes a policy Sample')
     validate(sample)
     if sample.wrist_depth is None:
         return refused('wrist_cam', 'no wrist frame in this sample')
     root = Path(vroot)
+    extra = dict(selection='4l') if dense_assoc else {}     # flag off: the call is exactly the amendment-8 call
     return estimate_in_hand(root, 'wrist_cam', sample.wrist_depth, sample.joints, np.asarray(prior, float),
-                            cad_path(root, SLOT), float(sample.t - sample.wrist_frame_s), calibration=calibration)
+                            cad_path(root, SLOT), float(sample.t - sample.wrist_frame_s), calibration=calibration, **extra)
+
+
+def registration_record(est, frame_age_s, cluster=None):
+    """Per-frame registration record for the run record (logging only; no decision reads it). Fields: ok, reason, inliers,
+    inlier_fraction, residual_mm, sigma_t_mm, sigma_r_deg, the 4x4 wrist-to-part pose (None if not ok), the cluster label
+    (None for a single frame) and the frame age in seconds."""
+    T = est.get('T_wrist_part') if est.get('ok') else None
+    def fin(x):     # non-finite values (inf residual of a refused frame) are logged as None: the run record is strict JSON
+        if x is None:
+            return None
+        if isinstance(x, (list, tuple)):
+            return [fin(v) for v in x]
+        return float(x) if np.isfinite(x) else None
+    return dict(ok=bool(est.get('ok')), reason=est.get('reason'), inliers=est.get('inliers'),
+                inlier_fraction=fin(est.get('inlier_fraction')), residual_mm=fin(est.get('residual_mm')),
+                sigma_t_mm=fin(est.get('sigma_t_mm')), sigma_r_deg=fin(est.get('sigma_r_deg')),
+                pose=None if T is None else np.round(np.asarray(T, float), 6).tolist(),
+                cluster=cluster, frame_age_s=round(float(frame_age_s), 6))
 
 
 class WristSensor:
