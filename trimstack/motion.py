@@ -67,6 +67,9 @@ def observe_qpos(root, slot):
     return q
 
 
+IK_LOG = os.environ.get('TRIM_PLACE_IK_LOG', '0') == '1'   # DEVELOPMENT (default off): wrist IK residual in the failure message
+
+
 def _rvec(R):
     quat = np.empty(4)
     mj.mju_mat2Quat(quat, np.ascontiguousarray(R).reshape(9))
@@ -411,6 +414,12 @@ class _Arm:
             if np.linalg.norm(dq) < 1e-6:
                 break
             q[:] = np.clip(q + dq * (.18 / max(.18, np.max(abs(dq)))), low, high)
+        if IK_LOG:
+            # DEVELOPMENT, logging only (TRIM_PLACE_IK_LOG=1, default off): residual of the last iterate, in the message
+            mj.mj_kinematics(m, d)
+            res = dict(pos_mm=round(1e3 * float(np.linalg.norm(xyz - d.xpos[self.hand])), 2),
+                       rot_deg=round(float(np.degrees(np.linalg.norm(_rvec(R @ d.xmat[self.hand].reshape(3, 3).T)))), 2))
+            raise Unreachable('wrist IK (last iterate residual %s)' % res)
         raise Unreachable('wrist IK')
 
     def ff(self, pose, weight=0., point=None):
