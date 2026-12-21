@@ -274,6 +274,9 @@ CARRY_TILT_GATE = os.environ.get('TRIM_CARRY_TILT_GATE', '0') == '1'
 # Tight dock acceptance (TRIM_DOCK_ACCEPT_TIGHT=1, experiment, default off): the navigation window and the placement gate
 # both use lateral 2 cm, yaw 1.5 deg, range error 2 cm (rack-front fit, policy estimates only).
 DOCK_ACCEPT_TIGHT = os.environ.get('TRIM_DOCK_ACCEPT_TIGHT', '0') == '1'
+# DEVELOPMENT, default off (TRIM_PLACE_LEFT_EARLY=1, needs TRIM_PLACE_LEFT_HOLD and TRIM_PLACE_REESTIMATE): the left-arm
+# ramp starts during the destination approach, so it finishes and the balance settles before dock-ready.
+LEFT_EARLY = os.environ.get('TRIM_PLACE_LEFT_EARLY', '0') == '1'
 TIGHT_LAT_M, TIGHT_YAW_DEG, TIGHT_RANGE_M = 0.02, 1.5, 0.02
 DOCK_REAPPROACH = os.environ.get('TRIM_DOCK_REAPPROACH', '0') == '1'   # lateral re-approach on the dock retry path (default off)
 DOCK_STEER = os.environ.get('TRIM_DOCK_STEER', '0') == '1'   # heading pure pursuit on the approach walk (experiment, default off)
@@ -355,6 +358,7 @@ class Carry:
     _base_gate = None      # DEVELOPMENT (TRIM_PLACE_REESTIMATE): policy-side base stability gate (place_base_gate)
     _gate_log = ()         # DEVELOPMENT (TRIM_PLACE_REESTIMATE): per-frame fits while waiting (diagnostics; replaced per instance)
     _place_fit0 = None     # DEVELOPMENT (TRIM_PLACE_REESTIMATE): (range, heading) fit the plan was made from
+    _left_early = False   # DEVELOPMENT (TRIM_PLACE_LEFT_EARLY): the ramp was started during the approach
     _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
 
     def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None, hold_joints=None):
@@ -689,9 +693,13 @@ class Carry:
         skill = getattr(self.nav, 'skill', None)
         if self._left is None or skill is None:
             return
+        job = skill.job
+        dest = getattr(self.nav, 'dest', None)
+        if getattr(self.nav, 'stage', None) == 'dest_approach' and dest is not None and getattr(dest, 'job', None) is not None:
+            job = dest.job          # the approach's own SONIC job (the walk skill is not running there; TRIM_PLACE_LEFT_EARLY)
         vals = tplace.left_hold_ramp(self._left['a0'], self._left['a1'], t, self._left['t0'])
         for aid, v in zip(self.left_ids, vals):
-            skill.job.targetq[aid] = float(v)
+            job.targetq[aid] = float(v)
 
     def _place_begin(self, obs):
         """Plan the insert once, from the dock estimates only. Any rejection holds the part and stops the run.
@@ -762,7 +770,7 @@ class Carry:
                 if self._base_gate is None:
                     self._base_gate = pbg.BaseGate()
                     self._gate_log = []
-                    if self.level_gate is None and self._left is None:
+                    if self.level_gate is None and (self._left is None or self._left_early):
                         # the legs need a standing controller during the wait; the insert continues this stand
                         self._start_stand(dest, obs.joints, pbg.WAIT_MAX_S + 3.0, self.imu)
                 fit = self._dest_fit(obs, dest.range)
@@ -829,8 +837,10 @@ class Carry:
         """True while the placement stage owns the stop decision (insert, gate wait, or the dock wait for the insert)."""
         if not TRANSFER_PLACE:
             return False
-        if self.place is not None or self.place_status is not None or self.level_gate is not None or self._left is not None or self._base_gate is not None:
-            return True                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started
+        if self.place is not None or self.place_status is not None or self.level_gate is not None or self._base_gate is not None:
+            return True
+        if self._left is not None and not self._left_early:
+            return True                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started                                  # _left: the left-arm ramp (TRIM_PLACE_LEFT_HOLD) has started
         return self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50)
 
     def _start_stand(self, dest, joints, seconds, quat):
@@ -948,6 +958,12 @@ class Carry:
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
         frame = None if depth is None else obs.frame_s
+        if (LEFT_EARLY and pbg.REESTIMATE and TRANSFER_PLACE and tplace.LEFT_HOLD and self._left is None
+                and self.left_hold is not None and self.nav.stage == 'dest_approach'):
+            # DEVELOPMENT (TRIM_PLACE_LEFT_EARLY): start the left-arm ramp during the approach, not at the dock
+            self._left = dict(t0=float(obs.t), a0=np.asarray(obs.joints, float)[15:22].copy(), a1=self.left_hold.copy())
+            self._left_early = True
+            self.events.append([round(obs.t - self.t_hold, 3), 'left arm to hold start (approach)'])
         self._left_ref(obs.t)                 # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): no-op unless the left-arm ramp has started
         live_place = tplace.SONIC_REF_LIVE and self.place is not None and not self.place.done
         if live_place:
