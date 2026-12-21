@@ -2922,3 +2922,21 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The waist-search code itself is unaffected; it stays default-off.
 - **Placement bench, base-motion compensation off vs on** (20 L1 draws each, from an extended-arm stand at about +5° pitch): 0/20 and 0/20 placed (Wilson 95% [0.00, 0.16]). Every draw was refused by the planner, so compensation was never exercised. This was a setup error; no conclusion about compensation is drawn.
 - **Next:** a planner-only check at the recorded dock-ready joints and tilt. Then the reach map and the 2 × 20 bench re-run from the carry dock-ready posture, which is the posture the engine actually executes from.
+
+## 2026-12-20 19:15 — Sequenced dock law fails its paired test, with more parts lost; dock-law work paused pending the carry-start reach map (development; gates pending)
+
+- **Sequenced dock law** (default-off flag; dev/integ-place 01d78df1: one-gait-cycle heading filter and an 8° walk abort), paired against the baseline on seeds 9331–9340, wire recipe. Wilson 95% intervals:
+
+  | Measure | Sequenced | Baseline |
+  |---|---|---|
+  | Sequencer completions | 0/10 | — |
+  | Placement reached | 1/10 [0.02, 0.40] | 2/10 [0.06, 0.51] |
+  | Transfers passed | 0/10 [0, 0.28] | 0/10 [0, 0.28] |
+  | Part lost | 6/10 [0.31, 0.83] | 3/10 [0.11, 0.60] |
+
+  - Failure path: 8/10 sequenced runs walk; the straight walk drifts 100–430 mm laterally, and the lateral turn-walk-turn then runs out the 60 s budget. Two runs never complete the initial turn hold. Two hit the 8° abort within about 1 s of walk onset.
+  - Extra manoeuvring is costing parts.
+- **Carry-context drift** (real loaded baseline tick logs, 9335–9340, 127 one-second straight-walk windows): heading changes −5.5 to +6.7°, 3 above 5°. The 12°/s excursion seen in 9333 is atypical. Standing drift (+1.2°/s at zero command) is consistent and affects turn holds and settles.
+- **The dock acceptance window used by all three dock laws came from the withdrawn hold-start reach map** (19:05 correction). Dock-law changes are paused until the carry-start reach map exists.
+- **Next, analysis only:** classify every part loss in 9301–9340 by phase and manoeuvre; extract carry-context drift per metre; re-score the recorded truth dock ends against the new map; and consider a dock gate defined as "the insert planner returns a plan from the measured state" instead of a fixed window.
+- **Placement start state:** an offline planner probe using the recorded dock-ready joints of one run (9332) fails on a left-thumb/left-hip collision; with the hold left arm it plans. This is not yet confirmed at the engine's own plan time. Engine records of the runs that reached placement are being checked before any fix.
