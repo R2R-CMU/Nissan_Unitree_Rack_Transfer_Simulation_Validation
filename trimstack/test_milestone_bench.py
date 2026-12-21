@@ -190,5 +190,88 @@ class SlowRaiseFlag(unittest.TestCase):
         self.assertIn('not both', str(c2.exception))
 
 
+class _StubBench:
+    """Planner-FK stand-in: the hand turns about z by 120 deg per unit of the first motor angle (no simulation)."""
+    def wrist_fk(self, a):
+        th = np.radians(120. * float(a[0]))
+        R = np.array([[np.cos(th), -np.sin(th), 0.], [np.sin(th), np.cos(th), 0.], [0., 0., 1.]])
+        return np.zeros(3), R
+
+
+def _linear_raise(n, s_of_k):
+    ang = np.zeros((n, 7))
+    ang[:, 0] = s_of_k
+    ang[:, 1] = 2. * np.asarray(s_of_k)
+    ff = np.zeros((n, 3))
+    return ang, ff
+
+
+class StaticHolds(unittest.TestCase):
+    """DEVELOPMENT (NOTES 39ae amendment 4): the static-hold split and the net/path rotation record (no simulation)."""
+    def test_grip_offset_is_on_in_static_holds(self):
+        self.assertEqual(ib.grip_command_weight('static hold 45', 0.), 1.)
+        self.assertEqual(ib.grip_command_weight('static hold start', 3.), 1.)
+
+    def test_time_law_inverse(self):
+        for u in (0., .13, .5, .87, 1.):
+            self.assertAlmostEqual(ib._inv_smooth(ib._smooth(u)), u, places=9)
+
+    def test_sub_move_replays_the_planned_path(self):
+        n = 21
+        ang, ff = _linear_raise(n, np.linspace(0., 1., n))
+        u1, u2 = .2, .6
+        qa, fa = ib._sub_move(ang, ff, u1, u2, 33)
+        q0, _ = ib._at_u(qa, fa, 0.)
+        q1, _ = ib._at_u(qa, fa, 1.)
+        np.testing.assert_allclose(q0, ib._at_u(ang, ff, u1)[0], atol=1e-12)     # endpoints are exact
+        np.testing.assert_allclose(q1, ib._at_u(ang, ff, u2)[0], atol=1e-12)
+        for up in (.1, .5, .9):
+            got, _ = ib._at_u(qa, fa, up)
+            want, _ = ib._at_u(ang, ff, u1 + (u2 - u1) * up)
+            np.testing.assert_allclose(got, want, atol=1e-2)   # the bench's linear interpolation between the 33 samples (about 1 %)
+
+    def test_net_and_path_rotation(self):
+        # out and back: 0 -> 60 -> 120 -> 60 -> 0 deg: net 0 at the end, path 240, net maximum 120
+        ang, _ = _linear_raise(5, [0., .5, 1., .5, 0.])
+        net, path = ib.raise_path_angles(_StubBench(), ang)
+        self.assertAlmostEqual(float(net[-1]), 0., places=6)
+        self.assertAlmostEqual(float(net.max()), 120., places=6)
+        self.assertAlmostEqual(float(path[-1]), 240., places=6)
+
+    def test_split_structure_and_holds(self):
+        n = 41
+        ang, ff = _linear_raise(n, np.linspace(0., 1., n))         # net 120 deg over the raise, linear in the sample index
+        segs = [('raise trim', 1.65, ang, ff), ('align at mouth', .6, np.tile(ang[-1], (4, 1)), np.zeros((4, 3)))]
+        out = ib.static_hold_split(_StubBench(), segs)
+        names = [s[0] for s in out]
+        self.assertEqual(names[0], 'static hold start')
+        self.assertEqual([x for x in names if x.startswith('static hold')],
+                         ['static hold start', 'static hold 45', 'static hold 90', 'static hold align'])
+        self.assertEqual(names[-1], 'align at mouth')
+        moves = [s for s in out if s[0] == 'raise trim']
+        self.assertAlmostEqual(sum(m[1] for m in moves), 1.65, places=9)   # the raise keeps its total time
+        for s in out:
+            if s[0].startswith('static hold'):
+                self.assertEqual(s[1], ib.STATIC_HOLD_S)
+                self.assertTrue(np.allclose(s[2], s[2][0]))                 # still: every row the same posture
+        hold_net = {h['name']: h['net_deg'] for h in ib.STATIC_HOLD_PLAN}
+        self.assertGreaterEqual(hold_net['static hold 45'], 45.)
+        self.assertLess(hold_net['static hold 45'], 45. + 120. / (n - 1) + 1e-6)
+        self.assertGreaterEqual(hold_net['static hold 90'], 90.)
+        self.assertLess(hold_net['static hold 90'], 90. + 120. / (n - 1) + 1e-6)
+        self.assertAlmostEqual(hold_net['static hold align'], 120., places=4)
+        last_hold = [s for s in out if s[0] == 'static hold align'][0]
+        np.testing.assert_allclose(last_hold[2][0], ang[-1])
+
+    def test_no_crossing_is_refused(self):
+        ang, ff = _linear_raise(11, np.linspace(0., .2, 11))         # net 24 deg only
+        with self.assertRaises(ValueError):
+            ib.static_hold_split(_StubBench(), [('raise trim', 1.65, ang, ff)], deg=(45.,))
+
+    def test_flag_needs_milestone_and_gate(self):
+        with self.assertRaises(SystemExit):
+            ib.main(['--out', '/tmp/x', '--static-holds'])
+
+
 if __name__ == '__main__':
     unittest.main()

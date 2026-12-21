@@ -93,11 +93,21 @@ def motor_grip_offset(grip_joint, order):
 def grip_command_weight(name, t_in_stage):
     """Weight (0..1) of the grip-command offset in stage `name`, t_in_stage seconds into it. 1 in the closed stages, linear
     ramp to 0 over GRIP_RELEASE_RAMP_S inside 'release', 0 otherwise (the settle keeps the library closure as its command)."""
-    if name in GRIP_CMD_STAGES:
-        return 1.
+    if name in GRIP_CMD_STAGES or name.startswith('static hold'):
+        return 1.      # the static holds (NOTES 39ae amendment 4) are closed stages: the same grip command as the raise
     if name == 'release':
         return float(max(0., 1. - float(t_in_stage) / GRIP_RELEASE_RAMP_S))
     return 0.
+# DEVELOPMENT (NOTES 39ae amendment 4, --static-holds, default off; diagnostic and evaluation only): the raise trim is split at
+# the samples where the NET hand rotation from the hold pose reaches each angle in STATIC_HOLD_DEG; the hand is held still
+# for STATIC_HOLD_S at the start, at each split and at the align pose. The pads are summarised over the last
+# STATIC_HOLD_SUMMARY_S of each hold. The split moves follow the planned path (same posture samples, same smoothstep law).
+STATIC_HOLD_S = 1.5
+STATIC_HOLD_DEG = (45., 90.)
+STATIC_HOLD_SUMMARY_S = 1.0
+STATIC_HOLD_PLAN = []    # the holds of the last run: stage name, sample index, net and path rotation (deg), written to the run JSON
+RAISE_PATH = {}          # the raise trim's net and path-integrated hand rotation (deg), written to the run JSON (evaluation only)
+PAD_FINGERS = ('thumb', 'index', 'middle')
 CORR_STAGES = ('align at mouth', 'insert', 'lower', 'release', 'settle', 'retract', 'push posture', 'push approach',
                  'push', 'retract after push', 'walk posture')   # closed-loop wrist correction (encoders + FK only)
 PUSH_TRACE_TICKS = 100   # evaluator-only trace of the part during the push, every 100 ms
@@ -191,6 +201,133 @@ def classify(m, g):
     if name.startswith('part_S'):
         return 'other_part'
     return 'robot'
+
+
+def _smooth(u):
+    """The bench's time law (Bench.run): smoothstep."""
+    return u * u * (3. - 2. * u)
+
+
+def _inv_smooth(s):
+    """Time fraction u in [0, 1] with _smooth(u) = s (closed form of the cubic; exact at 0 and 1)."""
+    return float(0.5 - np.sin(np.arcsin(1. - 2. * float(np.clip(s, 0., 1.))) / 3.))
+
+
+def _at_u(angles, ff, u):
+    """Posture and feed-forward at time fraction u of a segment, by the same rule as Bench.run."""
+    n = len(angles)
+    if n == 1:
+        return np.asarray(angles[0], float), np.asarray(ff[0], float)
+    s = _smooth(u) * (n - 1)
+    k = min(int(s), n - 2)
+    w = s - k
+    return angles[k] + w * (angles[k + 1] - angles[k]), ff[k] + w * (ff[k + 1] - ff[k])
+
+
+def _sub_move(angles, ff, u1, u2, m):
+    """m samples of the planned move between time fractions u1 and u2, placed on the bench's own smoothstep grid, so that
+    the sub-move replays the planned path between those fractions."""
+    qa, fa = [], []
+    for i in range(m):
+        q, f = _at_u(angles, ff, u1 + (u2 - u1) * _inv_smooth(i / (m - 1.)))
+        qa.append(q)
+        fa.append(f)
+    return np.array(qa, float), np.array(fa, float)
+
+
+def _rot_angle_deg(Ra, Rb):
+    return float(np.degrees(np.arccos(np.clip((np.trace(Ra.T @ Rb) - 1.) / 2., -1., 1.))))
+
+
+def raise_path_angles(bench, angles):
+    """Net and path-integrated hand rotation (deg) at each motor-order sample, from the planner FK (evaluation only).
+    net = angle from the first pose; path = sum of the sample-to-sample rotation angles."""
+    R = [bench.wrist_fk(np.asarray(a, float))[1] for a in angles]
+    net = np.array([_rot_angle_deg(R[0], Rk) for Rk in R])
+    path = np.zeros(len(R))
+    for k in range(1, len(R)):
+        path[k] = path[k - 1] + _rot_angle_deg(R[k - 1], R[k])
+    return net, path
+
+
+def raise_path_record(bench, segs):
+    """Record the planned raise trim's net (hold to align) and path-integrated rotation into RAISE_PATH (evaluation only)."""
+    idx = [i for i, s in enumerate(segs) if s[0] == 'raise trim']
+    if len(idx) != 1:
+        return None
+    _, sec, ang, _ = segs[idx[0]]
+    net, path = raise_path_angles(bench, ang)
+    RAISE_PATH.clear()
+    RAISE_PATH.update(seconds=round(float(sec), 4), samples=len(ang), net_deg=round(float(net[-1]), 2),
+                      path_deg=round(float(path[-1]), 2), net_max_deg=round(float(net.max()), 2))
+    return RAISE_PATH
+
+
+def static_hold_split(bench, segs, deg=STATIC_HOLD_DEG, hold_s=STATIC_HOLD_S):
+    """DEVELOPMENT (NOTES 39ae amendment 4): split the raise trim at the first samples whose net hand rotation reaches each
+    angle in deg, and insert a still hold (hold_s) at the start, at each split and at the align pose. Returns the new segment
+    list; the record goes to STATIC_HOLD_PLAN."""
+    idx = [i for i, s in enumerate(segs) if s[0] == 'raise trim']
+    if len(idx) != 1:
+        raise ValueError('static holds need exactly one raise trim segment')
+    r = idx[0]
+    _, sec, ang, ff = segs[r]
+    ang, ff = np.asarray(ang, float), np.asarray(ff, float)
+    n = len(ang)
+    net, path = raise_path_angles(bench, ang)
+    cuts = []
+    for d in deg:
+        hit = np.nonzero(net >= d)[0]
+        if hit.size == 0:
+            raise ValueError('the raise never reaches %g deg of net hand rotation' % d)
+        cuts.append(int(hit[0]))
+    bounds = [0] + cuts + [n - 1]
+    if any(b <= a for a, b in zip(bounds, bounds[1:])) or cuts[0] <= 0:
+        raise ValueError('static hold samples are not increasing: %s' % (bounds,))
+    names = ['static hold start'] + ['static hold %d' % int(round(d)) for d in deg] + ['static hold align']
+    out = []
+    STATIC_HOLD_PLAN.clear()
+    us =[_inv_smooth(k / (n - 1.)) for k in bounds]
+    for j, k in enumerate(bounds):
+        out.append((names[j], float(hold_s), np.tile(ang[k], (2, 1)), np.tile(ff[k], (2, 1))))
+        STATIC_HOLD_PLAN.append(dict(name=names[j], sample=int(k), u=round(float(us[j]), 4),
+                                     net_deg=round(float(net[k]), 2), path_deg=round(float(path[k]), 2)))
+        if j < len(bounds) - 1:
+            # oversampled 4x: the bench interpolates linearly between the samples, so the sub-move samples are kept dense
+            qa, fa = _sub_move(ang, ff, us[j], us[j + 1], max(3, 4 * (bounds[j + 1] - k) + 1))
+            out.append(('raise trim', float(sec) * (us[j + 1] - us[j]), qa, fa))
+    return list(segs[:r]) + out + list(segs[r + 1:])
+
+
+def pad_finger(oname):
+    """Finger of a part contact from the other geom's name (pad_thumb, pad_index, pad_middle), else None."""
+    s = str(oname or '')
+    for fg in PAD_FINGERS:
+        if ('pad_' + fg) in s:
+            return fg
+    return None
+
+
+def summarise_hold(rows, seconds, slip0, slip1):
+    """DEVELOPMENT (NOTES 39ae amendment 4, evaluation only): per finger pad over the last STATIC_HOLD_SUMMARY_S of a still hold.
+    rows: (t, pad_detail) per tick, pad_detail entries [geom, class, N, T, mu, pos, normal]. Per tick and finger: the total
+    normal force of its pad contacts (N) and the largest T/N over its contacts. Also the in-hand slip change over the hold."""
+    win = [(t, pads) for t, pads in rows if t >= float(seconds) - STATIC_HOLD_SUMMARY_S - 1e-9]
+    out = dict(window_s=STATIC_HOLD_SUMMARY_S, ticks=len(win), slip_change_mm=None)
+    if slip0 is not None and slip1 is not None:
+        out['slip_change_mm'] = round(float(slip1 - slip0), 2)
+    for fg in PAD_FINGERS + ('other',):
+        ns, ratios = [], []
+        for _, pads in win:
+            sel = [p for p in pads if (pad_finger(p[0]) == fg if fg != 'other' else (pad_finger(p[0]) is None and p[1] == 'hand'))]
+            ns.append(sum(float(p[2]) for p in sel))
+            ratios.append(max([float(p[3]) / float(p[2]) for p in sel if float(p[2]) > 1e-6] or [0.]))
+        if not ns:
+            continue
+        ns, ratios = np.asarray(ns), np.asarray(ratios)
+        out[fg] = dict(N_min=round(float(ns.min()), 3), N_mean=round(float(ns.mean()), 3), N_end=round(float(ns[-1]), 3),
+                       TN_max=round(float(ratios.max()), 3), frac_ticks_N_below_0p5=round(float((ns < 0.5).mean()), 3))
+    return out
 
 
 class Bench:
@@ -594,6 +731,9 @@ class Bench:
                    part_other_ticks=0, robot_rack_ticks=0, pairs=set(), grip_min=None, grip_max=None)
         grips = []
         cmd_grips = []     # DEVELOPMENT (NOTES 39ae amendment 2): effort against the commanded target (offset included), evaluation only
+        is_hold = name.startswith('static hold')     # DEVELOPMENT (NOTES 39ae amendment 4): still hold, pads summarised
+        hold_rows = []
+        hold_slip0 = self.in_hand_slip() if is_hold else None
         steps = int(round(seconds / DT))
         base, streak, i_arm = None, 0, 0
         stall_streak = 0
@@ -774,6 +914,8 @@ class Bench:
                 self.hp_force.append(self.hand_part_force())
             if self.pad_log is not None:
                 self.pad_log.append(self.pad_detail())
+            if is_hold:
+                hold_rows.append((t, self.pad_detail()))
             if name == 'push' and i_tick % PUSH_TRACE_TICKS == 0:
                 rec.setdefault('push_trace_evaluator_only', []).append(self.push_state(round(t, 3)))
             rel = self.in_hand()
@@ -799,6 +941,8 @@ class Bench:
             rec['wrist_end'] = dict(arm_mm=round(1e3 * float(np.linalg.norm(pa - pp)), 2),
                                     world_mm=round(1e3 * float(np.linalg.norm(pn - pp)), 2),
                                     arm_rot_deg=round(float(np.degrees(np.arccos(np.clip((np.trace(Ra.T @ Rp) - 1) / 2, -1, 1)))), 2))
+        if is_hold and hold_rows:
+            rec['static_hold'] = summarise_hold(hold_rows, seconds, hold_slip0, self.in_hand_slip())
         rec['seconds_run'] = round(float(t), 4)
         if arm_err:
             rec['arm_err_p95'] = round(float(np.percentile(arm_err, 95)), 5)   # measured free-motion arm error (rad)
@@ -1493,6 +1637,9 @@ def main(argv=None):
     ap.add_argument('--raise-s', type=float, default=None, help='DEVELOPMENT: raise trim duration (planner RAISE_S, default 1.65 s)')
     ap.add_argument('--milestone-slow-raise', action='store_true',
                     help='DEVELOPMENT (NOTES 39ae amendment 3, default off): with --milestone, the raise trim lasts MILESTONE_SLOW_RAISE_S (3.3 s) instead of 1.65 s')
+    ap.add_argument('--static-holds', action='store_true',
+                    help='DEVELOPMENT (NOTES 39ae amendment 4, default off, diagnostic and evaluation only): with --milestone and --stand gate, '
+                         'hold still STATIC_HOLD_S at the start, at the net hand rotations STATIC_HOLD_DEG along the raise trim and at the align pose; pads summarised per hold')
     ap.add_argument('--pre-raise-hold', default=None, help='DEVELOPMENT: trajectory.npz of the engine placement run; the bench starts at the dock joints, plays the recorded carry-to-hold transition in reverse, then plans from the recorded hold (rows 450..488 of base3-s9332-r1)')
     ap.add_argument('--pre-raise-hold-run', default=None, help='DEVELOPMENT: hold run for the in-hand transform (default: the bench hold run)')
     ap.add_argument('--pre-raise-direction', choices=['reverse', 'forward'], default='reverse', help='DEVELOPMENT: reverse = carry to hold (dock start); forward = hold to carry (from the bench hold start, no dock overlay)')
@@ -1542,11 +1689,17 @@ def main(argv=None):
         raise SystemExit('--pad-log needs --trace-part (the pads are written into the part trace)')
     if a.milestone_tilt and (not a.milestone or a.stand != 'gate'):
         ap.error('--milestone-tilt needs --milestone and --stand gate')
+    if a.static_holds and (not a.milestone or a.stand != 'gate'):
+        ap.error('--static-holds needs --milestone and --stand gate')
+    if a.static_holds and a.replan:
+        ap.error('--static-holds is not combined with --replan (the replan runs after every raise trim segment)')
     if a.milestone and a.pre_raise_hold is not None:
         ap.error('--milestone is not defined with --pre-raise-hold (the grip offset is taken from the recorded hold)')
     if a.milestone and a.waist_search:
         ap.error('--milestone plans with the fixed torso (the milestone call ignores --waist-search); drop one')
     global START_JOINTS, START_HAND, PLAN_HOLD, START_STATE
+    RAISE_PATH.clear()          # DEVELOPMENT (39ae amend. 4): no record carries over from an earlier call in this process
+    STATIC_HOLD_PLAN.clear()
     START_HAND = a.dock_start_hand
     if a.start_state is not None:
         if a.start_t is None:
@@ -1707,7 +1860,10 @@ def main(argv=None):
                     # planned after the gate's measured base and the settle (same skill, no restart)
                     segs_ok = plan_with(np.asarray(info['measured_base'], float))
                     info['plan_base_used'] = [float(v) for v in info['measured_base']]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
-                except Unreachable as exc:
+                    raise_path_record(bench, segs_ok)           # DEVELOPMENT (39ae amend. 4): planned net and path rotation, evaluation only
+                    if a.static_holds:
+                        segs_ok = static_hold_split(bench, segs_ok)   # DEVELOPMENT (39ae amend. 4): still holds along the raise
+                except (Unreachable, ValueError) as exc:     # ValueError: the static-hold split refused (no crossing)
                     info['failed'] = 'gate plan: ' + str(exc)[:200]
                     if isinstance(info.get('gate'), dict):
                         info['gate'].update(planned=False, pass_rule=None, plan_reason=str(exc)[:200])
@@ -1813,6 +1969,14 @@ def main(argv=None):
     res['hold_run'] = str(a.hold_run or HOLD_RUN)
     res['bench_pin_base'] = bool(_os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1')
     res['milestone'] = bool(a.milestone)
+    # DEVELOPMENT (NOTES 39ae amendment 4, evaluation only): the planned raise's rotation, and the static-hold record if on
+    if RAISE_PATH and isinstance(exec_plan.get('rep'), dict):
+        RAISE_PATH['pitch_phase_deg'] = exec_plan['rep'].get('raise_pitch_deg')    # the planner's phase-A pitch (insert_plan)
+    res['raise_path'] = dict(RAISE_PATH) if RAISE_PATH else None
+    res['static_holds'] = [dict(h) for h in STATIC_HOLD_PLAN] if a.static_holds else None
+    res['static_hold_stages'] = [dict(r.get('static_hold') or {}, stage=r.get('stage'), slip_mm_max=r.get('slip_mm_max'))
+                                 for r in (res.get('segments') or []) if str(r.get('stage', '')).startswith('static hold')
+                                 ] if a.static_holds else None
     if a.milestone:
         _er = exec_plan.get('rep') or rep
         res['executed_plan'] = dict(stages=[st.get('stage') for st in _er.get('stages', [])], failure=_er.get('failure'),
