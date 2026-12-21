@@ -3447,3 +3447,26 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Both fail under a fixed-plan perturbation of the size of the measured c80 hold gap. That check is being redone with re-planning per hold, plus a separate in-hand estimator term.
   - If every grasp fails with all measured terms in, the error stack will be itemised (tracking, finger, slot calibration, in-hand estimation) to show whether the fix is control, sensing or a physical limit.
 - Placed parts: still 0.
+
+## 2026-12-21 07:52 — Ramp in the brake hold works but docking overshoots; slot clearance smaller than the part–rack error stack; Part2 re-centre rule (development; gate pending)
+
+- **Timestamp note:** the entry headed "07:20" was committed at 07:16.
+- **Ramp in the brake hold** (dev/integ-place d454774f → 3fcfb5e4 → 962f9b2b, TRIM_DEST_RAMP_IN_HOLD, default off).
+  - **Reviews:** three Opus reviews. The first two were NOT OK: a crash (the hook was bound to the mission, not the carry), mixed approach and global clocks (the arm would step to the hold and could deadlock the brake hold), then placement never starting after the hook stand. All fixed; the third review was OK. Flag-off control is unchanged.
+  - **Seed 9312 smoke** (962f9b2b, full flag set): the ramp ran smoothly in the brake hold (u 0 → 1 over 53.10–54.60 s). The base was already 5.6 cm too close before the ramp (range tolerance 5 cm), and the ramp moved it about 3.7 cm closer. The retry servo is forward-only, so it cannot back up; the run stopped "Dock window not reached after retries" at 58.66 s. The combined run was not launched.
+  - **Next:** a ramp-off control on 9312 to attribute the overshoot; the brake-hold range error across earlier runs; and a characterisation of SONIC's response to backward commands before any backward retry term. No fixed approach offset tuned on 9312.
+- **Seed 9319 lost part** (lateral pulse on, logs only): the part left the hand 0.23 s into a −0.30 m/s burst during the brake hold. n=1, causality not established.
+- **Placement margins by pair kind** (4c3c9b04, 7f94da27):
+  - Hand–rack margins carry tracking, finger and slot-calibration terms only. Part–rack margins carry in-hand translation (max 3.40 mm, held-out 611 batch), rotation (1.0° × 0.248 m lever = 4.33 mm), slot calibration (4.76 mm) and arm tracking.
+  - An intermediate commit had wrongly put in-hand terms into the hand–rack margins; that is corrected forward.
+  - **Part–rack slack is −2.6 mm for every grasp:** the slot clearance at the target pose is smaller than this error stack, so grasp choice cannot fix it. This is a requirement estimate, not a limit. The slot-cal value is the max of 2 slots × 10 draws, and compliant contact or lead-in during insertion is not modelled. The required sensing accuracy is being derived.
+  - **Hand–rack:** best nominal grasp 37-8290 c80 has the wrist at +1.21 mm and index_0 at −2.25 mm. A +10° part roll clears all hand bodies nominally, but the perturbed holds are not run.
+  - Hold-variation robustness is being redone with the empirical hold distribution instead of a ±45.6 mm / 15.2° axis worst case.
+- **Part2 S07 engine-fork evaluator** (dev/extract-p23 51da37d4, d3f82ea9, bf76484d).
+  - **Fidelity:** 21/21 bit-identical.
+  - **Variant results** (21 runs × 3 forced variants):
+    - every cell that went through the support re-centre held: 19/19 (Wilson 83–100%);
+    - every cell planned from the measured stance without a re-centre lost the part: 30/30 (hold Wilson 0–11%).
+  - **Rule** (refusal-based, no truth): re-centre before any body-clear variant. Committed as a default-off dev flag. A pre-registered dev check is running, then fresh seeds 476–485.
+  - **New bottleneck:** 10 holds that never confirm clear-and-held, with only 5–275 ms rack-free.
+- Placed parts: still 0.
