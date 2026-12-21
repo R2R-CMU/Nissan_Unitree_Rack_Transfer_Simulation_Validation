@@ -1492,7 +1492,7 @@ No sims. Files: part_loss_classes_9301_9340.json, carry_plant_9301_9340.json, do
 
 ## Replay, placement entry and in-hand tie-break (development; gate pending)
 
-Frozen code: git archive of dev/integ-place d5812d22 (own repo, commit 506675e), outside the branch. Runs use the dock_lane.sh recipe env (TRIM_CARRY_QPLAN=1, TRIM_LEFT_HOME=0, TRIM_CARRY_REF=hold, TRIM_CARRY_LOG=1, TRIM_TRUTH_PHASES=1, TRIM_INHAND_DOCK_SELECTION=4l) with the draw85840 calibration. Scratch store: /home/r2r/nissan-dev-HdMXRe6Y.
+Frozen code: git archive of dev/integ-place d5812d22 (own repo, commit 506675e), outside the branch. Runs use the dock_lane.sh recipe env (TRIM_CARRY_QPLAN=1, TRIM_LEFT_HOME=0, TRIM_CARRY_REF=hold, TRIM_CARRY_LOG=1, TRIM_TRUTH_PHASES=1, TRIM_INHAND_DOCK_SELECTION=4l) with the draw85840 calibration. Scratch store: a workstation-only scratch directory (not committed).
 
 Determinism: seed 9340 replayed flags-off on the frozen HEAD matches the recorded trajectory (base3-s9340-r1, revision e86ef0e9) with max qpos difference 0.0 over all 1281 samples to 51.2 s (dock-ready, part in hand). The flags-on run (TRIM_TRANSFER_PLACE=1, TRIM_PLACE_LEFT_HOLD=1) is identical to flags-off to dock-ready, then stops at the in-hand estimate ("ambiguous consistent clusters"), as in the record.
 
