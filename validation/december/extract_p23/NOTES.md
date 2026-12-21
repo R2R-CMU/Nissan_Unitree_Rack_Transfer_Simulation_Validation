@@ -1089,3 +1089,51 @@ Best new clearance per run: 12.5-20.9 mm.
 - Worst executed estimates: 455 at 2.88 mm and 441 at 4.25 mm.
 - 105329 is never the executed choice, so the result is identical to the new-bank-only check in section 29.
 - Most executed: s41-47317-k-c42.
+
+## 31. Stroke-1 set in the engine: paired replays and fresh seeds 456-465, code abe8cb71 (development; gate pending)
+
+Every run below used `--stroke1-set stroke1_admitted_s07.json` (ID prefix `xs1`). Replays are reruns and are excluded from rates.
+
+**Paired replays (439, 440, 441, 449, 451, 455).**
+- Each has the same dock estimate as its recorded run, bit for bit.
+- The 1 kHz sensor bus is identical up to 2.402 s. The stroke-1 choice is ready at 1.2-1.9 s.
+- Dock refusals 439, 451 and 455 are identical over the whole of the recorded run.
+- In every run the executed stroke-1 candidate is the one the offline gate predicted.
+
+| Seed | Recorded | Replay with the set (stroke-1 candidate) |
+|---|---|---|
+| 439 | dock: no feasible grasp | stroke 1: opposed finger load lost (s41-47317-c42) |
+| 440 | stroke 1: no opposed finger load, 2 fixture hits (4782) | stroke 1: opposed finger load lost (47317-c42) |
+| 441 | held, divider contact | release 1 blocked: wrist IK (s140-48460-c80) |
+| 449 | hold: load lost, divider contact (xb0 control: stroke 1, 2 fixture hits) | stroke 1: opposed finger load lost (47317-c42) |
+| 451 | dock: no feasible grasp | regrasp turn: opposed finger load lost (s137-152431-c42) |
+| 455 | dock: no feasible grasp | clear-and-held (48460-c80) |
+
+**Fresh dev seeds 456-465.**
+
+| Seed | Funnel stage | Stop | Stroke-1 candidate | Stroke-1 slip (mm) |
+|---|---|---|---|---|
+| 456 | stroke 1 | opposed finger load lost | 47317-c80 | 1.3 |
+| 457 | stroke 1 | opposed finger load lost | 47317-c42 | 3.2 |
+| 458 | release 1 | wrist IK | 152431-c80 | 0.4 |
+| 459 | stroke 1 | opposed finger load lost | 47317-c42 | 7.1 |
+| 460 | release 1 | wrist IK | 48460-c80 | 0.5 |
+| 461 | stroke 1 | opposed finger load lost | 47317-c80 | 1.2 |
+| 462 | release 1 | wrist IK | 48460-c80 | -0.1 |
+| 463 | held, hold broken | grip and clearance need confirmation | 47317-c42 | 3.5 |
+| 464 | dock | observability: half-surface fits disagree | - | - |
+| 465 | stroke 1 | opposed finger load lost | 47317-c42 | 4.9 |
+
+**Rates.**
+- Clear-and-held: 0/10 (Wilson 95% 0-27.8%). Baseline 436-455: 4/19 excluding the 452 crash (8.5-43.3%).
+- Stroke-1 and release-1 stops: 8/10 (49.0-94.3%). Baseline: 1/20 (0.9-23.6%).
+- Fixture contacts: none in all 16 runs. Left arm clean in all 16.
+
+**Two new losses, both after a stroke that physically completed.** The part travelled 199-203 mm with the hand.
+
+1. *Load lost at the stroke-1 visual-check hold.* Every case is the s41-47317 cluster: 8 of the 9 runs that executed it at stroke 1 stopped there (463 survived). The grip-effort estimate, taken from the encoder tracking residual, falls below 0.045 Nm within about 270 ms of the hold. Stroke-1 slip with this cluster is 1.2-7.1 mm; with 48460 and 152431 it is 0.5 mm or less. This matches the bench caveat: short-draw slip of 4-10 mm, and no full draw passes. Grip quality, not clearance, is now the stroke-1 limit.
+2. *Release 1 blocked by wrist IK* with s140-48460-c80 and s137-152431-c80. The admission checks approach, closure and the stroke; it does not check that the release and retract after the stroke can be planned.
+
+**Assessment.** The set removes the fixture contacts and the dock refusals, but it is worse end to end (0/10). It should stay off by default. Either next step is a separate change:
+- (i) add release-plan feasibility and a grip-load floor to the generator's admission;
+- (ii) rank within the admitted set by bench short-draw slip.
