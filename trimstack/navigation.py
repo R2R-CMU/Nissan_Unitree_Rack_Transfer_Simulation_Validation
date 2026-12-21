@@ -93,6 +93,13 @@ LAT_PULSE_VY, LAT_PULSE_N, LAT_PULSE_SETTLE_S, LAT_PULSE_CAP_S, LAT_PULSE_WAIT_S
 RAMP_IN_HOLD = os.environ.get('TRIM_DEST_RAMP_IN_HOLD', '0') == '1'
 RAMP_DUR_S = 1.5      # the left-arm ramp duration (transfer_place.LEFT_HOLD_S); the settle timeout counts from its end
 RAMP_TICK_S = .002    # overrun margin past ramp_t_end (the done() test is on the global clock; float rounding on the end tick)
+# TRIM_DEST_RANGE_BACK (default off): the retry servo backs up when the range overshoots the window (ex < -range_tol).
+# Measured (NOTES, backward characterisation): a -0.30 m/s burst moves the base backward by the table below after a 1.5 s
+# settle (standing, unloaded, seeds 9301 and 9319). -0.05 and -0.10 m/s are not realised; -0.15 is realised about a third and
+# only after about 1 s. So only -0.30 has a table. Durations are the inverse of the table, capped at RANGE_BACK_CAP_S.
+RANGE_BACK_ON = os.environ.get('TRIM_DEST_RANGE_BACK', '0') == '1'
+RANGE_BACK_VX, RANGE_BACK_SETTLE_S, RANGE_BACK_CAP_S, RANGE_BACK_MAX, RANGE_BACK_EXTRA_S = .30, 1.5, 1.0, 2, 3.0
+RANGE_BACK_TABLE = ((0., .2, .3, .4, .5, 1.0), (0., .009, .012, .036, .068, .277))   # (burst s, backward displacement m)
 LAT_PULSE_FREE_S = 1.05      # after a burst's settle, the quiet check waits this long before a settle-timeout retry
 LAT_PULSE_START_S = 1.0       # no burst within this time of the brake (the table is measured from standing)
 # Measured displacement along the command (m) after burst end + 1.5 s, by burst length (s); mean of seeds 9301/9319, loads 0/1.32 N.
@@ -347,6 +354,34 @@ class S13Approach(Approach):
         return _brake_hold_twist(self, yaw)
 
 
+def range_back_duration(overshoot_m):
+    """Backward burst length (s) for an overshoot (m) from RANGE_BACK_TABLE (-0.30 m/s), capped at RANGE_BACK_CAP_S."""
+    ts, ds = RANGE_BACK_TABLE
+    return float(min(RANGE_BACK_CAP_S, np.interp(abs(float(overshoot_m)), ds, ts)))
+
+
+def _range_back(app, ex):
+    """TRIM_DEST_RANGE_BACK: -RANGE_BACK_VX while a backward burst or its settle owns the forward command; None otherwise.
+    A burst starts when ex < -retry_ex_m (the done bound), at most RANGE_BACK_MAX per retry attempt. The settle is 1.5 s of zero forward."""
+    if getattr(app, 'rb_k', None) != app.retries:          # new attempt: reset the budget
+        app.rb_k, app.rb_end, app.rb_quiet, app.rb_n = app.retries, None, None, 0
+    t = float(app.t)
+    if app.rb_end is not None:
+        if t < app.rb_end:
+            return -RANGE_BACK_VX
+        if t < app.rb_quiet:
+            return 0.
+        app.rb_end, app.rb_quiet = None, None
+    if float(ex) < -app.retry_ex_m and app.rb_n < RANGE_BACK_MAX:     # the same bound as done, so no dead band
+        d = range_back_duration(-float(ex))
+        app.rb_n += 1
+        app.rb_end = t + d
+        app.rb_quiet = app.rb_end + RANGE_BACK_SETTLE_S
+        app.retry_log.append(dict(t=round(t, 3), event='range back', ex=round(float(ex), 4), d=round(d, 3), n=app.rb_n))
+        return -RANGE_BACK_VX
+    return None
+
+
 def _lat_pulse_base(app):
     """Start of the pulse wait: the later of the brake and the end of the left-arm ramp (the budget runs after the ramp)."""
     return max(float(app.halt), float(getattr(app, 'ramp_t_end', float('-inf'))))
@@ -529,7 +564,11 @@ class DestApproach(Approach):
         ex = float(self.range + self.goal[0])
         ey = float(self.goal[1] - self.y)
         vx = float(np.clip(.6 * ex, 0., .15)) if ex > self.retry_ex_m else 0.
-        if self.FWD_MIN > 0 and ex > self.retry_ex_m:
+        if RANGE_BACK_ON:
+            rb = _range_back(self, ex)                 # TRIM_DEST_RANGE_BACK: backward burst on overshoot, then settle
+            if rb is not None:
+                vx = rb
+        if self.FWD_MIN > 0 and ex > self.retry_ex_m and not (RANGE_BACK_ON and getattr(self, 'rb_end', None) is not None):
             vx = max(vx, min(self.FWD_MIN, .15))     # test knob (capped at the servo's own 0.15 m/s) (TRIM_DEST_FWD_MIN, default 0): SONIC does not realize forward commands below about 0.15
         vy = float(np.clip(self.LAT_GAIN * ey, -self.LAT_CLIP, self.LAT_CLIP))
         if self.LAT_MIN and abs(ey) > (self.window[0] if self.window else 0.) and abs(vy) < self.LAT_MIN:
@@ -538,7 +577,10 @@ class DestApproach(Approach):
             # experiment (TRIM_DEST_LAT_FLOOR, default off): lateral command above LAT_CLIP, outside the corridor tolerance
             vy = float(np.sign(ey) * LAT_FLOOR_V)
         wz = float(np.clip(-1.2 * yaw, -.32, .32)) if abs(yaw) > self.retry_yaw_rad else 0.
-        done = (ex <= self.retry_ex_m and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
+        ex_ok = abs(ex) <= self.retry_ex_m if RANGE_BACK_ON else ex <= self.retry_ex_m     # with range back, an overshoot is not done
+        done = (ex_ok and abs(ey) <= self.window[0] and abs(yaw) <= self.window[1]) if self.window else True
+        if RANGE_BACK_ON and getattr(self, 'rb_end', None) is not None:
+            done = False                               # a backward burst or its settle is running
         return np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz]), done
 
     def _above_twist(self, yaw):
@@ -799,7 +841,7 @@ class DestApproach(Approach):
             self.retry_log.append(dict(t=round(float(self.t), 3), ex=round(float(self.range + self.goal[0]), 4),
                                        ey=round(float(self.goal[1] - self.y), 4), yaw=round(float(yaw), 4),
                                        retry=self.retries, done=bool(done)))
-            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if (self.PULSE or self.STATION or ABOVE_ON) else self.RETRY_TIMEOUT_S):
+            if done or self.t - self.retry_t0 > (self.PULSE_TIMEOUT_S if (self.PULSE or self.STATION or ABOVE_ON) else self.RETRY_TIMEOUT_S + (RANGE_BACK_EXTRA_S if RANGE_BACK_ON else 0.)):
                 self.retry_stage = False
                 self.backout_wanted, self.backout_t0 = False, None
                 self.halt = None

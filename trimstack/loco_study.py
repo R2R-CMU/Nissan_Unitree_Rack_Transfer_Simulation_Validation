@@ -111,6 +111,9 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
     if cond.startswith('burst:'):        # lateral burst model: burst:<vy>:<dur_s>, then zero command to the end of the run
         _vy, _dur = (float(v) for v in cond[6:].split(':'))
         spec = ('const', (0., _vy, 0.), _dur)
+    if cond.startswith('xburst:'):       # forward/backward burst: xburst:<vx>:<dur_s>, then zero command to the end of the run
+        _vx, _dur = (float(v) for v in cond[7:].split(':'))
+        spec = ('const', (_vx, 0., 0.), _dur)
     job = SKILL.get(cond) if cond in SKILL else (VIS.get(cond) if cond in VIS else None)
     if cond.startswith('skillturn:'):      # phase 4: the mission's own turn_in_place primitive, signed angle in degrees
         job = ('turn', np.deg2rad(float(cond.split(':')[1])))
@@ -200,7 +203,7 @@ def run(out, cond, seed, load=0., solver='release'):
     rng = np.random.default_rng(seed)
     onset = float(rng.uniform(*ONSET))
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
-    if cond.startswith(('yawrate:', 'cmd:', 'burst:')):
+    if cond.startswith(('yawrate:', 'cmd:', 'burst:', 'xburst:')):
         # Empty floor: racks, sources and parts take no part in the yaw-curve characterisation (robot and floor only).
         for g in range(m.ngeom):
             if (m.geom(g).name or '').startswith(('target', 'source', 'part')):
@@ -304,7 +307,7 @@ def run(out, cond, seed, load=0., solver='release'):
         window = YAW_CURVE_S
     elif cond.startswith('cmd:'):
         window = CMD_CURVE_S
-    elif cond.startswith('burst:'):
+    elif cond.startswith(('burst:', 'xburst:')):
         window = float(cond.split(':')[2])
     elif cond.startswith('walk:'):
         window = DURATION
