@@ -3269,3 +3269,26 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The 9312 replay with the flag on is next.
   - **Root-cause candidate for later:** finish the left-hold ramp during the approach, before dock-ready.
 - Placed parts: still 0.
+
+## 2026-12-21 03:45 — Dock lateral floor: no effect, sideways motion not realised; placement base creeps while standing; S07 admission fixes stroke 1, loss moves to the regrasp (development; gates pending)
+
+- **Dock lateral floor** (TRIM_DEST_BRAKE_LAT_FLOOR, default off). 20 paired seeds, pre-chosen ascending lateral-stall seeds, frozen tree d6f005da:
+  - Docked: off 0/20, on 2/20. One-sided sign test p = 0.25, not significant. Lost part 0/20 in both arms.
+  - The tick log confirms the floor fired on every on-arm run (172–270 ticks).
+  - Realised lateral speed over the fired windows: median 2 mm/s against a 150 mm/s command (about 1.5%). **The robot does not move sideways in response to the command.**
+  - The floor is not a fix and stays off.
+  - **Next:** scripted ±0.15 and ±0.30 m/s lateral steps at the dock-stop pose, loaded and unloaded, and an offline check of whether the one-sided 88 mm residual is partly a reference offset (cf. the 72 mm estimate-to-cell lateral offset).
+- **Placement base gate** (06869489 and f0afde42, TRIM_PLACE_REESTIMATE, default off). The 9312 rerun gate-f0af-r1 ended "base estimate not steady within 4.0 s". No plan was made.
+  - The range and heading fits returned on every frame; the lateral fit (rack_front_gap) missed 37 of 42 frames. Head frames show no arm occlusion. The lateral estimator at this dock is parked as a separate item.
+  - The base truth kept moving through the whole 4 s stand, well after the left-hold ramp ended: about −9 and −18 mm/s, +2°/s. This sustained creep is not a decaying balance transient.
+  - **Next:** log the SONIC input each tick (logging only, bit-identical outputs) to tell a non-zero command from stand-under-load creep. The early left-hold ramp (e719a69a, default off) is not yet engine-run.
+  - Together with the dock result, **the SONIC lateral and stand response is now the common suspect** for both docking and placement.
+- **Part2 S07, admission (i)** (91e90269, 474527af). Release feasibility and a grip-load floor (the controller's own thresholds) were pre-registered and amended before any engine seed. One stroke-1 candidate was admitted (s139-108590-c80).
+  - **Fresh 466–475: 0/10 clear-and-held** (Wilson 0–27.8%), against 4/19 on 436–455.
+  - Stroke-1 and release-1 stops fell from 8/10 to 1/10. Losses after the regrasp started: 6/6.
+  - Release-2 wrist IK: 2/10. Dock observability: 1/10.
+  - No fixture contacts; left arm clean in all 26 runs.
+  - **Diagnostic:** with the new stroke 1, stroke 2 always picks library 4782 and the regrasp takes the yaw −0.30 or default variant. Those lost load in 14/15 and 5/6 cases.
+  - The bench did not predict the stroke-1 engine load loss either.
+  - **Next:** extend the bench to the engine's 200 mm stroke and the regrasp turn and hold, and validate it against the recorded S07 outcomes with a pre-registered agreement rule before using it for admission. Not chosen: a variant order from the engine table, which would be tuning on development seeds.
+- Placed parts: still 0. Part3: the stance search is still running (6 h); not a proven limit.
