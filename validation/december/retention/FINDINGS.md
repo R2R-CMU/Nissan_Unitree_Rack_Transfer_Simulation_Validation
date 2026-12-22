@@ -5735,3 +5735,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Decision:** two stages, as for the long trim: first pull while the part lies on the shelf (the hand does not carry the weight), then grasp again near the centre of mass with three fingers. Next: the largest distance from the centre of mass that the hand can hold with margin, and how far the part has to be pulled first.
 - **Left-arm pilots:** the unchanged long-trim run (S07, seed 702) also agrees exactly with its record (difference 0.0 over 1524 samples).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:38 — Way out of the hand: 18 complete paths with at least 3.8 mm to the part, but the thumb does not get into that position yet (offline, geometry only)
+
+- After an independent review the rules of the search were corrected; **all earlier numbers of paths (5 and 6, 4 and 1) are invalid.** Corrected search for the part in its rest position: with the thumb swung to its limit **18 complete paths** out of the opening, best smallest distance to the part 3.8 mm.
+- **Still open:** with the hand held still, the thumb passes up to 6.3 mm through the part when it moves from the planned opening position to this limit. No position has been shown that is both reachable and has 3 mm of space. Next: move the thumb there directly from the closed grip, in another order of the joints or with a small motion of the wrist.
+- Distances to the rack before pulling out: index finger 6.0 mm, wrist 12.8 mm, middle finger 14.6 mm, thumb 17.8 mm. The release position therefore does not have to be changed because of the rack.
+- First contact when pulling out along the old path: in all six cases the pad of the index finger, 40 to 51 N.
+- Placed parts: still 0. Full transfers: still 0.
