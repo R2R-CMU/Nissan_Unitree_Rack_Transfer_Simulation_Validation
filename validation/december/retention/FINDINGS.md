@@ -4379,3 +4379,16 @@ New method (sideways position from the divider walls, guarded part registration;
 
 **Raised part:** the raise cannot be planned from 120 mm or further behind the present stand (wrist cannot reach). The stepping tests therefore raise at 75 mm and then step back. No stepping result yet.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 01:04 — With the raised part the feet do step when walking, but not when turning; correction on the head-camera calibration (development; one bench run; gates pending)
+
+**First stepping test** (dev/step-servo, uncommitted test code, seed 9312: raise, 0.25 m step back, 0.60 rad turn command; no rack contact, closest 150 mm; part in the hand at the end):
+- **Turning, even with a large command, is not usable as a correction.** The hips twist 34° while both feet stay planted; only the left foot steps, near the end. Three seconds later the heading is back at −37° (it started at −50°). The part shifts up to 13.8 mm in the hand (limit 5 mm).
+- **Walking does move the feet.** In the 0.25 m step back both feet stepped and turned.
+- **The heading ran away in that step back,** from −16° to −50°. This step-back command has no heading feedback in the code. The next tests use walking with heading feedback toward the rack direction.
+- **Record lost:** this run overwrote an earlier result with the same name (a planning refusal at 00:42, wrist cannot reach, no simulation). The other record of that kind was copied to a new name, and the test script is to refuse existing names.
+
+**Head-camera calibration: correction to the previous entry.**
+- The code review found that the calibration images were taken with the robot standing inside the destination rack, which hides part of the arm. The 0.43° / 1.8 mm result is therefore not a valid measure of the calibration accuracy. It stays on record.
+- The accuracy study with the calibrated camera has not been run. Its batch of 50 simulated calibrations was refused by the permission check and waits for the owner. The review findings are being fixed first.
+- Placed parts: still 0. Full transfers: still 0.
