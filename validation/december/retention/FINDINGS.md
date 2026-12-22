@@ -5615,3 +5615,18 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Pilots (registered):** one short-trim extraction, one long-trim extraction and one carry, each with the original software version, once unchanged (must repeat the record exactly) and once with the new posture. Judged: at least 10 mm between left arm and everything else, right arm at least 5 mm from the body, same evaluation of success as before. One pair each is no proof of an equal success rate.
 - A complete repeat of the affected batches would be 167 runs, about 25 h one after the other. This is decided after the pilots.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:58 — During the walk a bare link of the index finger is at its friction limit (diagnostic, one seed)
+
+- Share of the friction limit used by the bare finger links that also hold the part, 19.6 to 35 s of the walk of seed 9312 (contact setting 50 / 200):
+
+| Link | Median | Share of time above 90 % |
+|---|---|---|
+| Index finger, last link | 99 % / 96 % | 75 % / 64 % |
+| Middle finger, last link | 37 % / 43 % | 18 % / 24 % |
+| Thumb, last link | 18 % / 20 % | 6 % / 0 % |
+
+- The rubber pads of thumb and middle finger use only 18 to 30 %. The earlier entry looked only at the pads and therefore missed this. The index pad itself no longer touches the part at that time; only the bare metal link does, with lower friction (1.0 instead of 1.7; both values unchanged).
+- This fits a part that turns about thumb and middle finger while the index finger slides. It is not proven yet: it is still open whether the index finger brakes or drives the turning, and whether it also slides when standing. The replay with identical motion is running.
+- **Protection of the gates:** the scoring scripts now refuse runs with the diagnostic mark; tested.
+- Placed parts: still 0. Full transfers: still 0.
