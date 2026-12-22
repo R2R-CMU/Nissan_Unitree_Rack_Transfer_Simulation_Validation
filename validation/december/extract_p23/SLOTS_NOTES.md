@@ -419,3 +419,9 @@ Decision (coordinator): N = 5. N = 7 is not better within these numbers and cost
 - Rebuilt with slot S12 by the registered rule (grasp_bank.py, d1 0.36, region -0.028,0): 7 bases admitted, raw_draws 7, 24 geometry variants. The file in the slot folder (S12x) has provenance slot S09, 8 bases, raw_draws 8. The two differ in candidate ids and content: the S12x file is not the S12 rule's output.
 - Labelling: the S12 runs (581 baseline and mount01, and any other S12 dev run) used the S09-built S12x file. They are labelled "bank built for S09" in the run records. Their results stand as measured; they are not S12-rule results. A re-run with the S12 bank is a separate, labelled run.
 - Start check (engine.check_regrasp_bank, called at launch for part2 banks): refused if no provenance, if provenance slot differs from the run slot, or if the candidate count differs from the admitted count. Tests: trimstack/test_mount_error.py (RegraspBankCheckTest). Reviewed before commit.
+
+**55.17f Registration before the runs (2026-12-22 11:01 EST).**
+- Noise draw: dev option --noise-draw N (config key noise_draw). Default absent: the observation noise key is [90003, seed, k] as before (unchanged). With N: [90003, seed, k, N]. A second draw of the same seed and configuration is a second result only if N differs.
+- Runs (S07 rule bank S07b, commit with the check, noise and vote on): 473 noise draw 2 (the 473 run on aaa4eb59 with no draw is one result, already done; its repeat counts once); 484 and 527 with the default draw.
+- Two S07 development seeds never run on any engine slot: 421 and 426 (seeds of the 55.16 pose draws only; no row in SLOTS_RESULTS.csv). Not reserved (reserved: 611-615, 641-645, 569, 722-730, 756-759, 763). Run once each on S07 with the rule bank, noise and vote on, default draw. Registered before the run; no result seen yet.
+- Summaries count one result per seed and noise draw.

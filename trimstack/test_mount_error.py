@@ -121,3 +121,12 @@ class RegraspBankCheckTest(unittest.TestCase):
         check_regrasp_bank(b, 'S09')
         with self.assertRaisesRegex(ValueError, 'built for slot S09'):
             check_regrasp_bank(b, 'S07')
+
+
+class NoiseKeyTest(unittest.TestCase):
+    def test_default_noise_key_unchanged_and_draw_changes_it(self):
+        from .engine import noise_key
+        self.assertEqual(noise_key(473, 1200, {}), [90003, 473, 1200])
+        self.assertEqual(noise_key(473, 1200, {'noise_draw': None}), [90003, 473, 1200])
+        self.assertEqual(noise_key(473, 1200, {'noise_draw': 2}), [90003, 473, 1200, 2])
+        self.assertNotEqual(noise_key(473, 1200, {'noise_draw': 2}), noise_key(473, 1200, {}))
