@@ -5474,3 +5474,18 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - For comparison: raised hold 24 mm, arms-down posture 9 mm between the same links.
 - **Consequences:** every reach result now needs at least 5 mm between the right arm and the body, measured geometrically. The earlier reach results are rechecked. All recorded extraction, carry and insertion runs that support a result are being audited for hidden overlaps; until then no earlier result is claimed to be free of them.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:34 — Self-overlap audit, first results: right arm clear, left hand inside the left hip (evaluation of recorded runs)
+
+- Method: recorded joint states replayed at 20 Hz, smallest signed distance between collision geometries of links that are not neighbours; checked on two postures with known distances. The head has no collision geometry in the model and is not covered.
+
+| Records | Right arm to torso | Left hand to left hip |
+|---|---|---|
+| 3 carry runs (seeds 9312, 7, 9001) | at least 17 mm, no overlap | **41 to 49 mm inside, for 50 to 54 s of each run** |
+| 16 insertion and stand tests | at least 12 mm, except the run that ended in a fall | 2 to 4.5 mm inside in every hold; up to 19 mm without a fall |
+
+- So the working arm did not pass through the body in these records, but the rest posture of the left arm is not possible on a real robot. The left arm does not touch the part or the rack; whether a correct posture changes balance and walking is not known and has to be tested.
+- **These carry, insertion and stand results are therefore marked: left-arm posture physically invalid, to be repeated with a corrected posture.** The held-out extraction batches of the short and long trim are being audited now; their status is open.
+- A corrected left-arm rest posture with at least 10 mm distance is being worked out. No new engine runs of the long trim until it is settled.
+- **Long trim, S07 with the full library, voting and camera noise:** seeds 421 and 426 (never run before) also held (57.8 s, 921 mm; 58.0 s, 908 mm). In total 6 of 6 distinct seed and noise combinations on S07, development. Planning takes 23 to 50 s of computing time per plan and is not included in these times. All of these runs are subject to the audit above.
+- Placed parts: still 0. Full transfers: still 0.
