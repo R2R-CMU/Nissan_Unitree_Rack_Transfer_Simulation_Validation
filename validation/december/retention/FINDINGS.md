@@ -5687,3 +5687,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **In-hand measurement with 7 starting values around the grip point** (seed 9312, 144 cases so far, starting value turned by up to 25° or shifted by up to 45 mm): 44 accepted, **none of them wrong** (largest error 4.5 mm and 2.8°; "wrong" means more than 5 mm or 3°), but **100 of 144 refused** because the solutions differ. Safe, but not usable like this. The run continues with the registered rule; the cause of the refusals is analysed next.
 - **Pillar cover:** first analysis: one group of the present grasps misses the reachable range by 61 mm and 8° with a wrist joint at its limit, another group is reachable for the wrist at the planned standing position. The limits for the search among new grasps were registered before counting.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:33 — Pillar cover: why no attempt has worked so far (offline; no usable grasp yet)
+
+- **Planned start posture not possible:** at the planned standing position the right shoulder is inside the torso, 26 mm at S25 to S27 and 13 mm at S28 to S30, before the arm has moved. Turning the right shoulder out by 0.3 rad gives 13 mm distance. So this can be corrected.
+- **Grasps:** only 6 exist. Results of the registered filters, with the present start posture:
+
+| Filter | Left of 6 |
+|---|---|
+| Hand at least 3 mm from the rack | 3 |
+| Arm path found by the planner | 3 at S25 to S28, 0 at S29 and S30 |
+| Right arm at least 5 mm from the body | **0** (because of the start posture) |
+| Holding force at the measured weight of 0.459 kg | 0 confirmed, 3 not evaluated |
+
+- **Automatic generation of new grasps:** all of 15,000 attempts are rejected as a collision with the holding fixture. That points to an error in the setup of the generator for this part; it is checked first, with the two trims as a control. No statement on the number of possible grasps can be made before that.
+- The pillar cover weighs about 3.4 times as much as the short trim. Whether the hand can hold it with a sufficient margin is calculated next, before large searches.
+- Placed parts: still 0. Full transfers: still 0.
