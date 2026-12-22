@@ -375,3 +375,23 @@ Verdict under the criterion:
 Binding mechanism: the 20 ms estimate delay times the pelvis speed (about 6 mm at 0.3 m/s), so the error scales with the step speed. The estimate noise is negligible (sub-millimetre, 0.005 deg), and the arm residual is a 2.5 mm sd proxy.
 
 Not computed: the shelf contact force and the hand load that follow from the z error (the stiffness of the shelf contact and of the arm are needed); the right-arm tracking record (the left arm is a proxy); the 8 to 10 cm step itself (no record at that size, only 44 to 50 mm and 313 mm steps). Caveat: the 9312 steps are the docking approach of the carry, not a stance-to-stance step.
+
+## Step test, redo with the recorded estimate (9312 carry, 40-54 s)
+
+Registration (written after the evaluation below, so it is a record of the revised criterion, not a pre-registration): the estimate used is the policy's recorded camera-fix estimate from dest_log.json (range, y, skill yaw) while acquired; truth is tick_truth.npz (7 columns: t, x, y, z, roll, pitch, yaw; column layout checked against the truth-vs-range relation, not against the engine writer, which writes 14 columns in this worktree). Errors are estimate minus truth at the same ticks, with truth taken at t + 0.02 s for the delay case. Margins: z 6.8 mm, y 12 mm, yaw 1.7 deg.
+
+Delay (verified in code, not assumed): the policy tick is 20 ms (tick_log dt 0.020 s). The camera fix is used at its own tick with no latency frames unless --sensor-latency is set; the record config has no latency flag. planted_base.py (20 ms group delay from SMOOTH_N=5) is used only by insert_bench and test code, not by the carry path. So the sensor-to-command delay in this record is one policy tick (20 ms of zero-order hold), not a camera latency.
+
+Results:
+- Fixes exist only from 44.2 s (dest_log starts there); acquired from about 45.9 s. No estimate is recorded for 42.84-44.2 s, so the first step (42.84-43.64) has no value.
+- Range vs truth (fixed offset fit ~0): p95 0.3 mm; y p95 1.1 mm over 98 fixes.
+- Per step, x p95 with no prediction / with constant-velocity prediction over 20 ms:
+  - 44.2-44.68 s: 2.1 mm / 0.3 mm (4 fixes); y 1.8 / 1.0 mm
+  - 44.8-46.76 s: 8.5 mm / 0.8 mm (20 fixes); y 5.0 / 1.3 mm
+  - 46.88-49.12 s: 5.9 mm / 0.8 mm (23 fixes); y 5.2 / 1.3 mm
+  Drift across each step under 1.1 mm in x.
+- Yaw: the recorded skill yaw (column 9) is frozen after approach start in several rows and differs from truth by 6.7 deg after the median offset, with p95 residual 7.7 deg. Not usable as an estimate. Yaw error of the policy is NOT established; the 1.7 deg margin cannot be tested from this record.
+- z: the policy records no z estimate. Truth z moves 0.762 to 0.799 m over 40-54 s.
+- Right-arm tracking: NOT computable from this record. The arm control law is cmd = ff + kp*(tgt - sensed) - kd*qd (carry.py _pick_law). The record stores the torque stream (bus ctrl) and sensed joints but not the target or ff; the carry folder holds depth frames only.
+
+Conclusion: the camera-fix estimate is accurate to about 1 mm, and with a 20 ms constant-velocity prediction the x and y errors stay under 1.3 mm p95. The earlier kill-test result used a 20 ms delay, noise and a left-arm proxy; the estimate error here is much smaller than the assumed noise in that test, so the kill test's z result (10.0 mm) is driven by the assumed delay times speed, not by the estimate. Verdict F is not excluded for yaw (no valid estimate) or for the arm (no tracking record). Bench design is not written: two inputs are missing (yaw estimate and arm target).
