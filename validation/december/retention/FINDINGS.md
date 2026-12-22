@@ -4554,3 +4554,20 @@ Insert planner at the measured base pose of each raise run (tilt and height incl
 
 - Fewer wrong estimates, but also fewer right ones: the registered condition for new simulation runs is not met. "Wrong" means over 1° or 5 mm; this limit is not validated, since the old method held 20 of 20 on S07 in simulation.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 03:44 — 20 s hold after the raise: heading slows, sway grows, the part creeps in the hand (seed 9312, one run; development; diagnostic; gate pending)
+
+No correction, no insertion, no rack contact, part held. Truth values, scoring only.
+
+| | 0–5 s | 15–20 s |
+|---|---|---|
+| Vertical sway of the part (peak to peak, drift removed) | 12 mm | 24 mm |
+| Main sway frequency | 0.6 Hz | 1.6 Hz |
+| Left knee motion (peak to peak) | 6.3° | 11.0° |
+
+- **Heading** goes from −4.3° to +6.7° and is still creeping (0.3° in the last 2 s). The part origin drifts about 52 / 54 mm (x / y).
+- **Waiting does not help:** the sway does not settle, it doubles. The arm joints barely move (about 0.5° or less); the legs do, mainly the left.
+- **Part in the hand:** creeps about 0.45 mm/s: 3.0 mm at 5 s, about 5 mm at 10 s, 9.3 mm at 20 s. The 5 mm limit is **exceeded** after about 10 s.
+- Consequence: the insertion has to run in the first seconds with an arm correction that follows the body. The existing sensor-based position estimate has a 95th-percentile error of 4–6 mm in the hold (provisional need: 2 mm); an estimate from the sole contact points is being built (dev/step-servo 3407f0af logs the sensor readings).
+- **New survey:** Part2 extraction at S09–S12 with the unchanged S08 method; preflight running, no results.
+- Placed parts: still 0. Full transfers: still 0.
