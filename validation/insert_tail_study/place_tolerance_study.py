@@ -30,7 +30,8 @@ NOTES 39az additions: --profile selects the planner configuration BEFORE trimsta
   bench-ms     the bench milestone (insert_bench.py:1600-1611): five release flags on, squeeze 0, hold_fingers, closed_from_hold.
   Every profile sets every planner flag explicitly, so no flag leaks in from the shell. The flags line records them.
 
-Usage: place_tolerance_study.py OUT.jsonl [--profile P] [--stage gate|grid] [--anchor E|F|N] [--release-robust]
+NOTES 39bc: --cells-json runs the grid stage on an explicit cell list for one anchor and bypasses the origin gate (the origin
+  is still computed and logged as a control). Usage: place_tolerance_study.py OUT.jsonl [--profile P] [--stage gate|grid] [--anchor E|F|N] [--release-robust]
 Env: TRIM_ROOT (frozen release), TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB are not needed (candidate and posture come from inputs).
 """
 import argparse, json, os, re, sys, time
@@ -124,6 +125,48 @@ def fused_align_estimate(path=ALIGN_RECORDS, labels=ALIGN_INSTANTS):
 def base_offset(lat, fwd, yaw_deg):
     """Base 7-vector: lateral (base y, m), forward (pelvis +x, m), yaw (deg about base z). Zero offset is DOCK_BASE."""
     return ib.base_pose_offset(float(lat), float(yaw_deg), dr_m=-float(fwd))
+
+
+def base_offset_from(b0, lat, fwd, yaw_deg):
+    """As base_offset, but from base b0 (7-vector) instead of DOCK_BASE (NOTES 39bc: the truth ceiling uses its own run base).
+    Same formula as insert_bench.base_pose_offset: lateral adds to y, forward adds to x, yaw rotates the orientation about z."""
+    from scipy.spatial.transform import Rotation as _R
+    b = np.asarray(b0, float)
+    p = b[:3] + np.array([0., float(lat), 0.])
+    p[0] += float(fwd)
+    x, y, z, w = (_R.from_euler('ZYX', [float(yaw_deg), 0., 0.], degrees=True) * _R.from_quat([b[4], b[5], b[6], b[3]])).as_quat()
+    return np.array([p[0], p[1], p[2], w, x, y, z])
+
+
+def classify_refusal(text):
+    """Coarse class of a planner refusal text (NOTES 39bc). The exception prefix (e.g. 'Unreachable: ') is stripped first.
+    'time_budget' is a planner time or evaluation budget refusal, kept apart from geometric classes; 'none' for a feasible plan."""
+    if text is None:
+        return 'none'
+    t = re.sub(r'^\w+: ', '', text.strip()).lower()
+    if re.search(r'\bbudget\b|\bwall\b|timeout|time limit', t):
+        return 'time_budget'
+    if 'no straight retreat' in t or 'release robust' in t:
+        return 'release_robust'
+    if 'start-depth' in t or 'start depth' in t:
+        return 'start_depth'
+    if re.search(r'\brack\b.*\bpenetrat|\bpart-rack\b|\bhand-rack\b', t):
+        return 'rack_or_self'
+    if re.search(r'penetrat|released part', t):
+        return 'release_penetration'
+    if re.search(r'\brack\b|self collision|self-collision', t):
+        return 'rack_or_self'
+    if re.search(r'wrist ik|\bik\b|joint limit|\breach\b', t):
+        return 'ik_reach'
+    if re.search(r'\bwalk\b', t):
+        return 'walk'
+    return 'other'
+
+
+def load_cells(path):
+    """A cell list written before the run (NOTES 39bc): JSON list of [kind, lat, fwd, yaw]."""
+    rows = json.loads(Path(path).read_text())
+    return [(str(k), float(a), float(b), float(c)) for k, a, b, c in rows]
 
 
 def perturbations(T):
@@ -229,7 +272,8 @@ def feasible_all(inp, base, T_anchor):
     for name, T in perturbations(T_anchor):
         r = plan_cell(inp, base, T)
         rows.append(dict(case=name, feasible=r['feasible'], reason=r['reason'], margin_mm=r['margin_mm'], minima=r['minima'],
-                         report_failure=r['report_failure'], retract_reversed=r.get('retract_reversed')))
+                         report_failure=r['report_failure'], retract_reversed=r.get('retract_reversed'),
+                         refusal_class=classify_refusal(r['reason'])))
     return all(r['feasible'] for r in rows), rows
 
 
@@ -273,9 +317,16 @@ def main(argv=None):
                     help='default: E, F and N; T = seed-9312 truth control (evaluation only, clause b); '
                          'A12 = amendment-12 fused policy estimate (primary case, NOTES 39ax)')
     ap.add_argument('--release-robust', action='store_true', help='NOTES 39aw: robust straight retract (default off)')
+    ap.add_argument('--cells-json', type=Path, default=None,
+                    help='NOTES 39bc: grid stage runs exactly these [kind, lat, fwd, yaw] cells (list written before the run)')
     a = ap.parse_args(argv)
+    if a.cells_json and (a.stage != 'grid' or not a.anchor):
+        ap.error('--cells-json needs --stage grid and one --anchor')
     if a.out.exists():
         sys.exit('choose a new output file')
+    cells_list = load_cells(a.cells_json) if a.cells_json else None   # read once, before the output is opened (NOTES 39bc review)
+    if cells_list is not None and not cells_list:
+        sys.exit('--cells-json is empty')
     if a.profile != PROFILE:
         sys.exit('profile is fixed at import (sys.argv); got %r, process has %r' % (a.profile, PROFILE))
     if a.release_robust:
@@ -302,7 +353,9 @@ def main(argv=None):
         T_of['A12'] = case['T']
         anchors = ['A12']
     log = open(a.out, 'w')
-    log.write(json.dumps(dict(stage='flags', profile=PROFILE, **flags_record(), settings=SETTINGS)) + '\n')
+    log.write(json.dumps(dict(stage='flags', profile=PROFILE, **flags_record(), settings=SETTINGS,
+                              cells_json=str(a.cells_json) if a.cells_json else None,
+                              cells=cells_list)) + '\n')
     origin_ok = {}
     for an in anchors:
         t0 = time.time()
@@ -311,11 +364,12 @@ def main(argv=None):
         log.write(json.dumps(dict(stage='gate_origin', anchor=an, feasible_all=ok, rows=rows, secs=round(time.time() - t0, 1))) + '\n')
         log.flush()
     if a.stage == 'grid':
-        for an in [k for k in anchors if origin_ok.get(k)]:
-            for kind, lat, fwd, yaw in cells():
-                base = base_offset(lat, fwd, yaw)
-                ok, rows = feasible_all(inp, base, T_of[an])
-                log.write(json.dumps(dict(stage='grid', anchor=an, kind=kind, lat=lat, fwd=fwd, yaw=yaw, feasible_all=ok,
+        grid_cells = cells_list if cells_list is not None else list(cells())
+        for an in [k for k in anchors if origin_ok.get(k) or a.cells_json]:
+            for kind, lat, fwd, yaw in grid_cells:
+                base = base_offset_from(base_of[an], lat, fwd, yaw)
+                ok, rows = feasible_all(inp_of[an], base, T_of[an])
+                log.write(json.dumps(dict(stage='grid', anchor=an, kind=kind, lat=lat, fwd=fwd, yaw=yaw, base=[round(float(v), 6) for v in base], feasible_all=ok,
                                           rows=rows)) + '\n')
                 log.flush()
     log.close()
