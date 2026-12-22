@@ -274,3 +274,18 @@ Base interpolation at constant rack wrist pose (A: x -0.50, y 0, yaw 20, roll -0
 - Not computed: the robot-rack distance along B (at least 30 mm), the part clearance to shelf and dividers at the hand-over knot, the 10 mm base error at A and at B (the robust version), the joint speed for a 1.5 s step (a 0.15 rad per-step change over 1.5 s gives about 2 rad/s per joint at most; to be confirmed).
 
 Second row (D07 to D12): NOT started. The reference part path and the corridor work are for row 1 (D01) only; a row-2 part path needs the insertion target of that slot (the rack-frame goal pose), which this study does not contain.
+
+## Addendum 14 (pre-registration, written 2026-12-22 before the evaluation; development; diagnostic; gate NOT met; geometric; no statement on balance)
+
+Primary track: one pair of stances (A to B) with the base interpolated at a constant rack wrist pose, hand-over knot free in 16 to 52.
+
+Criteria (fixed before evaluation):
+1. Arm solutions: every distinct solution from 49 starts per step; body clearance at least 5 mm (torso, pelvis, legs, left arm; collision geoms); joint margin at least 0.03 rad; smallest singular value at least 0.045; graph step at most 0.15 rad along a continuous motion.
+2. Near limit of B: whole robot (legs, pelvis, torso, elbow, forearm) at least 30 mm from the rack at every knot from the hand-over to REL and on the way out. Wrist, hand and forearm inside the opening: actual clearance reported separately, no 30 mm rule.
+3. Far limit of B: still connected to REL.
+4. Grid for B: x -0.42, -0.40, -0.38, -0.36; y -0.03, 0.00, +0.03; yaw 15, 20, 25 deg (coarse; 14 bases). A: x -0.50, y 0, yaw 20, with and without the +-10 mm base error in x and y.
+5. Hand-over knot: any knot 16 to 52, with the part clearance to shelf and dividers, the leading end position relative to the mouth, and the wrist error tolerance in y, z and yaw against the measured step error (z 6 to 10 mm, y 7 to 10 mm, yaw 1.1 to 1.35 deg from the step study).
+6. Real pelvis motion (recorded SONIC step trajectories, sway, bob, yaw) and the feet-planted base shift in 12d-1: to be requested; not part of this addendum's first evaluation.
+7. Joint speed lists for the best hand-over knots, from the retimed chain (not the 2 rad/s bound).
+
+Decision rule: the window is the set of B bases that keep criteria 1 to 3 true. The track counts as feasible only if the window contains a base whose near-limit rack distance is at least 30 mm (criterion 2) and whose hand-over tolerance covers the step error (criterion 5).
