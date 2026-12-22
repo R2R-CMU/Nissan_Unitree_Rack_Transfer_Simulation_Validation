@@ -119,3 +119,58 @@ Question 1 (general reach, independent of feet and waist): can the right arm ALO
 - Fine grid around the best coarse pose (2025 poses): maximum coverage 25.7 percent, at x -0.675 y -0.025 z 0.77 yaw 0 roll -0.1 pitch 0.5 (and equal-coverage neighbours). The failure is at the insert, with right-arm joint index 2 (the third right-arm joint in the planner's ranges) at its limit, margin 0.012 rad.
 - Conclusion for this grasp (part1-83-66784-c80) and this path, with the waist locked to the torso: no torso pose lets the right arm alone follow the path from align to hand clear. The best arm-alone coverage is about one quarter of the path travel, limited by a right-arm joint limit at the insert.
 - Not done: the other-grasp test (up to 5 admitted grasps) and the part-yaw/pitch variants; the mapping of a full-coverage torso to stance and W (none exists).
+
+## Addendum 5 (written 2026-12-22T14:10Z, on the coordinator's instruction, before any result of this addendum; development; diagnostic; gate NOT met)
+
+Status of Addendum 4: the result is "no solution found with this solver and this start posture". It is NOT yet a kinematic limit. The claim is tested here.
+
+1. Redundancy. Torso poses: the best 20 of the Addendum 4 fine map and 20 spread over the coarse map (fixed by the sort order in the output files). Starts: 30 random right-arm postures within the planner's joint limits (seed 20261222) plus an elbow sweep (9 values of the right elbow joint across its range, other joints from the reference posture). Tracking as in Addendum 4 (planner solver, step bound 0.28 rad per knot, waist locked to the torso). Coverage per branch (each start). The stop joint is named by qpos index and joint name. The null-space motion is not separately controlled: the start choice is the only branch control, and the report says so.
+2. Per-sample reachability, independent of path order: for each torso pose of item 1 and each path knot, is the knot reached by any of the 31 starts alone (no tracking)? A knot unreachable from every torso pose tested is reported as an unreachable sample; a knot reachable from some torso pose but not from the best one is a different case. A tracking failure alone is not a proof.
+3. Decomposition of the path travel (part origin, stage by stage): before the mouth (align), inside the rack (insert), set-down, release, retract (hand retreat). Coverage for the inside part alone, and the longest contiguous covered piece anywhere on the path, found by starting the track at each knot from the reference posture and from the 31 starts.
+4. Orientation: the part pose at each knot is rotated about the part origin by a yaw or pitch offset of +-1 and +-2 deg (the in-hand range of TOLERANCE_NOTES items 8 and 9, up to 2 deg). Wrist targets from the planner's own conversion. Coverage per offset.
+5. Other admitted grasps: up to 5 admitted library grasps for part1, chosen in library order from those whose planner reference plan at the present stance is accepted (a grasp whose reference plan fails is reported as such and not counted). The in-hand pose used for each grasp is the planner's own (see the code note in the results). Same measure as Item 1.
+6. Multi-piece insertion: the path is split into pieces; each piece is covered by the arm alone with a torso pose from the Item 1 set; between pieces the part stands still (the wrist world pose at the boundary is fixed) and the torso changes. Greedy: the piece covers the longest contiguous run from the current boundary. The number of pieces and the largest torso change (waist-equivalent, pelvis fixed) are reported.
+7. Item 3 of the earlier list: waist path length per axis of the reference and the two accepted plans from their stored segments. Minimum-peak waist speed for a rest-to-rest move over the insert: linear at constant speed (peak = delta/T, lower bound) and smoothstep (peak = 1.5 delta/T). Peak waist speed at insert durations 5, 8 and 12 s. Stride-1 clearances (the Addendum 2 limits with the -1.0 mm shelf rule) and COM travel (Addendum 2 item 4) for the reference and the two accepted plans.
+8. Box maps (old Items 2): only after Item 5, only at L 0.2 and 0.3, around the best torso, at most 30 minutes in total.
+
+## Addendum 6 (written 2026-12-22T14:25Z, on the coordinator's instruction, before the ranking below; development; diagnostic; gate NOT met)
+
+WITHDRAWN (Addendum 9): the roll-first ranking below is withdrawn. A later run with 0.06 rad roll still moved the pelvis 49 mm, and across four runs the forward reach of the hand relative to the pelvis fits better. Hypothesis only. The record is kept. Current reporting: waist change per axis, change of the hand position relative to the pelvis, and centre-of-mass change with the part included; no preferred order.
+
+[Record of the withdrawn text] Ranking rule for items 5 to 7 (replaces the yaw-first order of Addendum 2 for these items): stances, grasps and piecewise solutions are ranked first by the roll change from settle to release, then by pitch change, then by yaw change. Waist change is reported per axis separately everywhere. Basis: three runs show pelvis sideways motion with measured waist roll at about 250 to 340 mm/rad (correlation 0.99, quasi-static); yaw and pitch responses are not yet known (being fitted). So roll is the costly axis by the current evidence.
+
+Box map (old item 2, now with separate limits, roll first): roll limited to 0.05 or 0.10 rad; yaw free up to 1.0 rad and pitch free up to 0.4 rad (torso_align = torso_end = W centre as before, with the per-axis box). Priority over the equal-limit maps (L 0.2 and 0.3). Time cap 30 minutes in total. Not started until item 5 is reported.
+
+Note on Addendum 4 (for correctness): the earlier coverage used the reference posture at align without solving knot 0, so its numbers differ from the solved-knot measure of Addendum 5 by about 30 mm. Addendum 5 supersedes the coverage figures.
+
+## Addendum 7 (written 2026-12-22T14:34Z, on the coordinator's instruction, before the torso optimisation below; development; diagnostic; gate NOT met)
+
+Corrections first. (a) Item 5 of the previous report (other grasps) is INVALID: the run wrapper overwrote the grasp in-hand pose with the recorded pose, so all five rows are the present grasp. Those rows are kept in run5d.json and marked invalid, not used. The fix is a policy_T argument to the run wrapper, and an assertion that the planner's in-hand equals the intended grasp. (b) Grasps c42, c80 and c120 of one id share one hand pose (the closure differs), so distinct hand poses are needed: 83-35696, 83-28098, 123-137929, 37-8290, 123-100632 (library order).
+
+Torso optimisation for the present grasp (item C), registered before any run:
+- Start: the best five torso poses of the Addendum 5 set (40 poses, multi-start, 40 starts per pose: reference, 9 elbow, 30 random, fixed seed 20261222).
+- Local search (hill climbing on the objective below): steps 25 mm in x, y, z; 5 deg (0.087 rad) in yaw; 0.1 rad in roll and pitch; then a finer pass of 12.5 mm, 2.5 deg and 0.05 rad. Stop when no neighbour improves.
+- Objective: covered insert + set-down + release travel (contiguous from the align knot), in mm; tie-break: the largest minimum joint-limit margin over the covered samples.
+- Sub-case (i): torso pose fully free (x, y, z, yaw, roll, pitch).
+- Sub-case (ii): roll and pitch fixed to the best (i) pose, yaw and x, y, z free (the waist yaw is the only free torso rotation).
+- Standing check, for the best pose of each sub-case: map to pelvis plus waist (pelvis roll and pitch 0, pelvis height 0.772, pelvis x, y and yaw free, waist yaw, roll, pitch by least squares on the torso pose). Report the pelvis stance, the waist angles, the residual, and whether the waist is within the planner's limits. A residual above 5 mm or 0.02 rad means the pose is not reachable for the standing robot with a level pelvis, and is reported as not reachable.
+- Retreat (hand clear): reported separately; the retreat may use the waist, the clearance checks apply.
+- Other grasps (item D): the same search for 3 to 5 distinct hand poses, only after C.
+
+## Addendum 8 (written 2026-12-22T15:33Z; development; diagnostic; gate NOT met; no pass claimed)
+
+Validity of the runs (as the coordinator asked; each file in the job scratch folder, not in the repository):
+- INVALID (frame error, found 2026-12-22): every run that passed the torso frame as the solver's pelvis base with waist zero, i.e. the pelvis-form search (opt11 and its clipped repeat), the pitch sweep (opt12, pitch_*), the candidate check (chk13) and the candidate track (track_c1), and the split of its replay (split1, resid1). The solver then added the pelvis-to-torso offset (-4, 0, +44 mm) a second time, so the wrist was off the target by about 44 mm in z. These results are withdrawn; no posture from them is to be used.
+- RELABEL ONLY (torso frame, waist locked to zero): torso_reach, reach5, run5a, run5b, run5d (the run5d rows are invalid for the grasp comparison, see Addendum 7), opt7, opt8 (the torso-form height sweep), with the torso z label meaning torso_link height, not pelvis height. Their arm tracks are consistent with that frame (the base is the torso frame). A torso z of 0.84 corresponds to a pelvis of about 0.80 with a waist pitch at its 0.52 rad limit (map8 fit, which used the correct FK).
+- VALID, corrected (Addendum 9): reach6 and opt13 (pelvis form, real pelvis and real waist passed to the solver, FK assertion on every track), and replay9 and retract9 on that corrected track.
+
+## Addendum 9 (written 2026-12-22T15:33Z; development; diagnostic; gate NOT met; no pass claimed)
+
+Correction and corrected pelvis-form results at pelvis z 0.785 (D01, constant waist, insert + set-down + release to 495.8 mm):
+- Full coverage (495.8 mm) with arm margin 0.038 rad: x -0.5375, y -0.14, yaw 22.5 deg, waist (yaw, roll, pitch) (0.31, -0.35, 0.47). FK residual at most 0.13 mm / 0.013 deg. Stride-1 clearances (tol_core, knots plus midpoints): hand to rack +1.86 mm at release (reference plan +1.56); wrist to rack at least +12.5 mm; part to shelf -0.26 mm at release (intended contact); part to walls at least +14.3 mm; robot body and left arm to rack beyond 60 mm; robot self-contact none within margin.
+- Also full: x -0.525, y -0.0875, yaw 22.5, waist (0.2, -0.2, 0.3), margin 0.012 rad.
+- Small-lean poses reach 467.1 mm only (x -0.525, y 0.0, yaw 22.5, waist (0.3, -0.1, 0.2), margin 0.020; x -0.5375, y -0.025, yaw 27.5, waist (0.2, -0.1, 0.3), margin 0.012): about 29 mm short of the 495.8 mm to release.
+- Pull-back, arm alone, waist held: 8.3 of 491.7 mm, failing at a joint step above 0.28 rad at knot 97 of the retract. This is a branch change on the retract track, not yet a reach limit.
+- Planner check (chk13 on the uncorrected frame) is INVALID and not repeated until the planner is given the start branch.
+
+Withdrawn: the roll-first ranking in Addendum 6 (see its note).

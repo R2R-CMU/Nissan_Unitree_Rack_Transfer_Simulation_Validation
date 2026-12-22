@@ -1088,6 +1088,28 @@ class StandTestSegments(unittest.TestCase):
             IB.stand_test_segments(b, np.zeros(b.m.nu), np.zeros(b.m.nu), {'waist': [0, 0, 0], 'arm': {'no_such_joint': 1.0}})
 
 
+class StandTestHoldS(unittest.TestCase):
+    """REPLAN amendment 12c: the hold length comes from the JSON (control run) and the frozen reference is allowed with the stand test."""
+
+    def test_hold_length_from_spec(self):
+        b = StandTestSegments._bench(self)
+        segs, rec = IB.stand_test_segments(b, np.zeros(b.m.nu), np.zeros(b.m.nu), {'waist': [0.0, 0.0, 0.0], 'hold_s': 17.156})
+        self.assertAlmostEqual(segs[1][1], 17.156)
+        self.assertAlmostEqual(rec['hold_s'], 17.156)
+        self.assertLess(rec['ramp_s'], 0.01)                      # no waist change: a zero-length ramp
+
+    def test_spec_validation_rejects_bad_hold(self):
+        import tempfile, os, json
+        fd, path = tempfile.mkstemp(suffix='.json')
+        with os.fdopen(fd, 'w') as fh:
+            json.dump({'waist': [0, 0, 0], 'hold_s': -1}, fh)
+        try:
+            with self.assertRaises(SystemExit):
+                IB.stand_test_spec(path)
+        finally:
+            os.unlink(path)
+
+
 class SettleHoldOverride(unittest.TestCase):
     """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
 

@@ -2931,6 +2931,9 @@ def stand_test_spec(path):
         raise SystemExit('--settle-stand-test: arm must map joint names to finite radians')
     if any(k.startswith('left_') for k in arm):
         raise SystemExit('--settle-stand-test: arm entries are right-arm joints only (the left offset is added by the composer)')
+    hs = spec.get('hold_s', STAND_HOLD_S)
+    if not isinstance(hs, (int, float)) or not np.isfinite(hs) or hs <= 0:
+        raise SystemExit('--settle-stand-test: hold_s must be a positive number of seconds')
     return spec
 
 
@@ -2939,6 +2942,7 @@ def stand_test_segments(bench, T_hold, ff, spec, limit=STAND_RAMP_LIMIT_RAD_S, h
     segments (ramp, hold) from the held posture T_hold (actuator order) to the target, and the record. The ramp duration is
     stretched so that no joint exceeds the speed limit. Joints not given keep their held value."""
     m = bench.m
+    hold_s = float(spec.get('hold_s', hold_s))     # amend. 12c: the control hold is given in the JSON
     names = {}
     for a in range(m.nu):
         names[m.joint(m.actuator_trnid[a, 0]).name] = a
@@ -4153,7 +4157,7 @@ def main(argv=None):
         ap.error('--settle-sonic-ref-frozen needs --sonic-ref live')
     if a.settle_stand_test is not None and a.settle_replan is None:
         ap.error('--settle-stand-test needs --settle-replan')
-    if a.settle_stand_test is not None and (a.settle_sonic_ref_frozen or a.settle_arm_only_from_capture or a.settle_legs_hold
+    if a.settle_stand_test is not None and (a.settle_arm_only_from_capture or a.settle_legs_hold
                                             or a.settle_stop_after_align or a.settle_waist_hold or a.settle_hold_override_s is not None):
         ap.error('--settle-stand-test is not combined with the other amend. 8 to 11 settle diagnostics')
     if a.settle_gate_log_only and a.settle_replan is None:
