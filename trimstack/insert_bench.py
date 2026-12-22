@@ -19,6 +19,7 @@ from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .support_detect import SupportDetector
 from . import part_loss
+from . import stand_servo
 # DEVELOPMENT flag (TRIM_SUPPORT_RESIDUAL=1): the support detector measures torque minus the planned feedforward
 SUPPORT_RESIDUAL = _os_bench.environ.get('TRIM_SUPPORT_RESIDUAL', '0') == '1'
 # DEVELOPMENT (NOTES 39w A): log the normal force of every hand-rack contact at every tick of every stage (evaluation only).
@@ -89,6 +90,8 @@ MILESTONE_SLOW_RAISE_S = 3.3
 # is the executed base at the -0.06 range offset.
 STANDOFF_PRESENT_DR = -0.06        # --offset-range-m of the present insert stand (x = -0.45 m); the stand-off start adds METRES
 STANDOFF_WALK_STOP_M = .02         # walk_hold stops .02 m short of its distance (FORWARD_LEAD, navigation.py walk_hold)
+STANDOFF_SERVO_AVG = 5             # samples averaged in a settled pose read (0.5 s at 10 Hz; 39bo amendment 4)
+STANDOFF_LAT_STOP_M = .04          # walk_to stops within 0.04 m of its goal (MissionSkill._twist)
 STANDOFF_WALK_SPEED = .28          # MISSION_WALK_SPEED (navigation.py): the stand skill's walking speed, 0.28 m/s
 STANDOFF_HOLD_S = 3.0
 STANDOFF_CHUNK_S = .1
@@ -96,6 +99,14 @@ STANDOFF_WALK_TIMEOUT_S = 12.0      # above the skill's own move timeout and its
 STANDOFF_DIST_MAX_M = .3          # query range of the truth part-rack minimum distance (m)
 STANDOFF_LOG_TICKS = 10            # per-tick evaluation log every 10 ms (joints, targets, legs, feet, odometry)
 STANDOFF_STAGES = ('step-in', 'step hold', 'stop hold')   # closed-grip stages of the stand-off path (grip command as the raise)
+# DEVELOPMENT (--stand-servo, NOTES 39bo, default off): the servo's target is the present insert stand (x -0.45, y 0.0725, yaw 0).
+STANDOFF_SERVO_TARGET = (float(DOCK_BASE[0]) - STANDOFF_PRESENT_DR, float(DOCK_BASE[1]), 0.)
+STANDOFF_SERVO_SOURCES = {'oracle-noise-A': ('oracle', (.005, .005, np.radians(.5))),     # 39bo amendment 4 (bias drawn per run)
+                          'oracle-noise-B': ('oracle', (.010, .010, np.radians(1.0))),
+                          'oracle-noise-1x': ('oracle', (.030, .060, np.radians(8.))),     # first registration (run as registered)
+                          'oracle-noise-2x': ('oracle', (.060, .120, np.radians(16.))),
+                          'leg-odometry': ('odometry', None),
+                          'headcam-stub': ('stub', None)}
 
 
 def motor_grip_offset(grip_joint, order):
@@ -493,6 +504,7 @@ class Bench:
         self.standoff = None        # DEVELOPMENT (--standoff-raise): record dict (evaluation and abort state), None = off
         self.standoff_log = None    # DEVELOPMENT (--standoff-raise): per-10 ms evaluation rows, None = off
         self.standoff_abort = None  # DEVELOPMENT (--standoff-raise): first abort (monitor or stage), None = none
+        self.servo = None           # DEVELOPMENT (--stand-servo, NOTES 39bo): dict(kind, source) for the closed-loop step, None = off
         self.geom_pairs = None      # DEVELOPMENT (--standoff-raise): (part geom ids, rack geom ids) for the minimum distance
 
     def diag_engage(self, target7):
@@ -989,6 +1001,185 @@ class Bench:
                  odo_disp_m=np.round(np.asarray(sk.p, float) - odo0, 5).tolist(),
                  truth_disp_m=np.round(self.d.qpos[:2] - base0[:2], 5).tolist())
 
+    def servo_in(self, angles, ff, times, poses):
+        """DEVELOPMENT (--stand-servo, NOTES 39bo): the stand-off step as a closed-loop correction on the insert stand. Each
+        move is one navigation primitive (turn, sideways, forward last; step back if overshot); each is followed by a 1 s
+        settle and a fresh pose read from the pose source; the clearance bound is checked before every move; after the last
+        move a 6 s heading hold turns back any yaw error above the engine's turn tolerance (policy-side IMU heading). The
+        legs keep the SONIC stand throughout (zero twist on a stop; no static joint hold). Truth fields are labels only."""
+        legs = self.stand
+        rec = self.standoff
+        if legs is None:
+            raise RuntimeError('servo_in needs the stand (--stand gate)')
+        sk = legs.nav.skill
+        kind_src, half = STANDOFF_SERVO_SOURCES[self.servo['name']]
+        M = float(rec['M'])
+        if kind_src == 'oracle':
+            src = stand_servo.OracleNoisePose(half, self.servo['seed'], bias=self.servo['name'] in ('oracle-noise-A', 'oracle-noise-B'))
+        elif kind_src == 'odometry':
+            src = stand_servo.LegOdometryPose(sk, (STANDOFF_SERVO_TARGET[0] - M, STANDOFF_SERVO_TARGET[1]), lambda: sk.yaw_u)
+        else:
+            src = stand_servo.HeadCamStub()
+        pol = stand_servo.ServoPolicy(*STANDOFF_SERVO_TARGET[:3])
+        hold_a = np.repeat(np.asarray([angles[-1]], float), 2, 0)
+        hold_f = np.repeat(np.asarray([ff[-1]], float), 2, 0)
+        yaw_ref = float(legs.yaw_start)
+        t0 = float(self.d.time)
+        w = dict(t0=round(t0, 4), mode='servo', source=self.servo['name'], privileged=bool(kind_src == 'oracle'),
+                 target=[round(v, 5) for v in STANDOFF_SERVO_TARGET], heading_ref_rad=round(yaw_ref, 5), moves=[], trace=[],
+                 budget=stand_servo.BUDGET, nominal_m=M, base_start=np.round(self.d.qpos[:7], 5).tolist())
+        rec['walk'] = w
+        if self.standoff_abort is not None or legs.abort is not None:
+            w.update(status='servo refused: abort before the servo', stop='zero twist, legs keep the stand')
+            _stop_skill(sk)
+            return
+
+        def chunk(name, sec):
+            self.run(name, sec, hold_a, hold_f, times, poses)
+            if isinstance(src, stand_servo.OracleNoisePose):
+                src.tick(float(self.d.time), self.d.qpos[:7])
+            if round(float(self.d.time) * 1000) % 100 == 0:
+                q = self.d.qpos[:7]
+                w['trace'].append([round(float(self.d.time), 3), round(float(q[0]), 5), round(float(q[1]), 5),
+                                   round(float(_yaw_deg_of(q[3:7])), 3)])
+
+        def aborted():
+            return self.standoff_abort is not None or legs.abort is not None or legs.nav.stage != 'stand_test'
+
+        def settle(sec=1.0, name='step-in'):
+            for _ in range(int(round(sec / STANDOFF_CHUNK_S))):
+                if aborted():
+                    return
+                chunk(name, STANDOFF_CHUNK_S)
+
+        def prim(start, timeout_s, pose_stop=None):
+            start()
+            t_start = float(self.d.time)
+            while True:
+                if self.standoff_abort is not None or legs.abort is not None:
+                    return 'monitor abort'
+                if legs.nav.stage != 'stand_test':
+                    return 'navigation stage ' + str(legs.nav.stage)
+                if sk.mode == 'failed':
+                    return 'failed'
+                if sk.mode == 'done':
+                    return 'done'
+                if float(self.d.time) - t_start > timeout_s:
+                    return 'timeout'
+                if pose_stop is not None:
+                    # NOTES 39bo amendment 3: the walk also stops on a fresh pose, not on odometry alone
+                    pp = src.pose(float(self.d.time))
+                    if pp.ok and pose_stop(pp):
+                        _stop_skill(sk)
+                        return 'pose stop'
+                chunk('step-in', STANDOFF_CHUNK_S)
+
+        used = 0
+        status = None
+        settle(1.0)
+        while status is None:
+            if aborted():
+                status = 'monitor abort' if (self.standoff_abort is not None or legs.abort is not None) else 'navigation stage'
+                break
+            p = src.pose(float(self.d.time), average=STANDOFF_SERVO_AVG)      # settled reads average the latest samples
+            kind, amt = pol.decide(p)
+            mv = dict(t=round(float(self.d.time), 3), kind=kind, amount=None if amt is None else round(float(amt), 5),
+                      pose_est=None if not p.ok else [round(p.x, 5), round(p.y, 5), round(p.yaw, 5)],
+                      age_s=None if not p.ok else round(p.age, 3), used_before=used)
+            w['moves'].append(mv)
+            if kind == 'refuse':
+                status = 'pose refused: ' + str(amt)
+                break
+            if kind == 'done':
+                status = 'within tolerance'
+                break
+            if used >= stand_servo.BUDGET:
+                status = 'budget'
+                break
+            ok, left = stand_servo.clearance_guard(p, kind, amt, pol.tx)
+            mv['clearance_left_mm'] = round(float(left), 2)
+            if not ok:
+                mv['refused'] = 'clearance'
+                status = 'clearance refusal'
+                break
+            if kind == 'turn':
+                res = prim(lambda: sk.turn_in_place(amt), 6.)
+            elif kind == 'lateral':
+                res = prim(lambda: sk.walk_to(0., amt + float(np.sign(amt)) * STANDOFF_LAT_STOP_M), 10.,
+                           pose_stop=lambda pp: float(np.sign(amt)) * pol.errors(pp)['lat'] <= .01)
+                if res == 'pose stop':
+                    res = 'done'
+            elif kind == 'forward':
+                res = prim(lambda: sk.walk_hold(amt + STANDOFF_WALK_STOP_M, yaw_ref, speed=STANDOFF_WALK_SPEED), STANDOFF_WALK_TIMEOUT_S,
+                           pose_stop=lambda pp: pol.errors(pp)['fwd'] <= .01)
+                if res == 'pose stop':
+                    res = 'done'
+            else:
+                res = prim(lambda: sk.step_back(amt + STANDOFF_WALK_STOP_M), 10.)
+            used += 1
+            mv['result'] = res
+            mv['skill_reason'] = None if sk.result is None else str(sk.result.get('reason'))     # what the skill reported
+            mv['skill_yaw_rad'] = None if sk.result is None else round(float(sk.result.get('yaw_rad', 0.)), 5)
+            if res != 'done':
+                _stop_skill(sk)
+            settle(1.0)
+            if aborted():
+                status = 'monitor abort' if (self.standoff_abort is not None or legs.abort is not None) else 'navigation stage'
+            elif res in ('failed', 'timeout'):
+                mv['recovered'] = 're-measure after skill ' + res      # NOTES 39bo amendment 3: odometry is not the stop test
+                continue
+            elif res != 'done':
+                status = res
+        if status in ('within tolerance', 'budget'):
+            # heading hold (NOTES 39bo, item 1): six 1 s periods; a yaw error above the engine's turn tolerance is turned back,
+            # after a fresh pose read and the clearance bound (the same guard as every move; a refused turn is recorded, not run)
+            for _ in range(int(stand_servo.HOLD_S)):
+                if aborted():
+                    status = 'monitor abort' if self.standoff_abort is not None or legs.abort is not None else 'navigation stage'
+                    break
+                err = stand_servo.wrap(yaw_ref - float(sk.yaw_u))
+                if abs(err) > stand_servo.YAW_TOL_RAD and used < stand_servo.BUDGET:
+                    ph = src.pose(float(self.d.time))
+                    amt_h = float(np.clip(err, -stand_servo.TURN_CLIP_RAD, stand_servo.TURN_CLIP_RAD))
+                    ok_h, left_h = stand_servo.clearance_guard(ph, 'turn', amt_h, pol.tx) if ph.ok else (False, None)
+                    rec_h = dict(t=round(float(self.d.time), 3), kind='hold turn', amount=round(amt_h, 5),
+                                 clearance_left_mm=None if left_h is None else round(float(left_h), 2))
+                    if not ok_h:
+                        rec_h['refused'] = 'clearance or pose'
+                    else:
+                        res = prim(lambda: sk.turn_in_place(amt_h), 6.)
+                        used += 1
+                        rec_h['result'] = res
+                        if res != 'done':
+                            _stop_skill(sk)
+                    w['moves'].append(rec_h)
+                settle(stand_servo.HOLD_CHECK_S, name='step hold')
+            if status in ('within tolerance', 'budget') and (self.standoff_abort is not None or legs.abort is not None or legs.nav.stage != 'stand_test'):
+                status = 'monitor abort' if self.standoff_abort is not None or legs.abort is not None else 'navigation stage'
+        if status in ('within tolerance', 'budget'):
+            w.update(status='done', servo_status=status)
+        else:
+            w.update(status='servo refused: ' + str(status), servo_status=status)
+        if status not in ('within tolerance', 'budget') or aborted():
+            _stop_skill(sk)
+        pe = src.pose(float(self.d.time), average=STANDOFF_SERVO_AVG)          # policy-side final pose (after the hold)
+        tr = w['trace']
+        q = self.d.qpos[:7]
+        t_end = float(self.d.time)
+        err = [round(float(q[0] - STANDOFF_SERVO_TARGET[0]), 4), round(float(q[1] - STANDOFF_SERVO_TARGET[1]), 4),
+               round(float(_yaw_deg_of(q[3:7])), 3)]
+        past = [r for r in tr if r[0] <= t_end - 5.0 + 1e-6]
+        drift5 = None
+        if past:
+            r0 = past[-1]
+            drift5 = dict(dx_mm=round(1e3 * float(q[0] - r0[1]), 2), dy_mm=round(1e3 * float(q[1] - r0[2]), 2),
+                          dyaw_deg=round(float(_yaw_deg_of(q[3:7])) - r0[3], 3), window_s=round(t_end - r0[0], 3))
+        w.update(corrections=used, t1=round(t_end, 4), skill_mode=str(sk.mode),
+                 base_end=np.round(self.d.qpos[:7], 5).tolist(), nav_abort=legs.abort,
+                 odo_end=np.round(np.asarray(sk.p, float), 5).tolist(),
+                 final_pose_est=None if not pe.ok else [round(pe.x, 5), round(pe.y, 5), round(pe.yaw, 5)],
+                 final_error_truth_label_mm_deg=err, drift_last5s_truth_label=drift5)
+
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, support=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
@@ -1442,8 +1633,9 @@ def standoff_segments(bench, segs, M):
     a_last = np.asarray(raise_seg[2], float)[-1:]
     f_last = np.asarray(raise_seg[3], float)[-1:]
     keep = [raise_seg,
-            ('walk-in', float(M), a_last, f_last),
-            ('step hold', STANDOFF_HOLD_S, np.repeat(a_last, 2, 0), np.repeat(f_last, 2, 0))]
+            ('walk-in', float(M), a_last, f_last)]
+    if getattr(bench, "servo", None) is None:      # the servo (--stand-servo) holds for its own 6 s after the last move
+        keep.append(('step hold', STANDOFF_HOLD_S, np.repeat(a_last, 2, 0), np.repeat(f_last, 2, 0)))
     if bench.standoff is not None:
         bench.standoff['raise_samples'] = int(len(raise_seg[2]))
     return keep
@@ -1499,6 +1691,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         bench.standoff_log = []
         bench.standoff = dict(standoff, dmin_part_rack_mm=dict(mm=1e3 * STANDOFF_DIST_MAX_M, t=None, stage=None), walk=None,
                               exec_base_start=[float(v) for v in bench.base[:3]])
+        if standoff.get('servo') is not None:
+            bench.servo = dict(standoff['servo'])          # DEVELOPMENT (--stand-servo, NOTES 39bo)
     bench.reset()
     d, m = bench.d, bench.m
     body = m.body(BENCH_PART).id
@@ -1544,7 +1738,10 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         if name == 'walk-in':
             # DEVELOPMENT (--standoff-raise): the step in with the part held (its own loop of 0.1 s chunks, see Bench.walk_in).
             # Any walk end other than 'done' goes straight to the stop hold (the walk's abort path holds the legs).
-            bench.walk_in(seconds, angles, ff, times, poses)
+            if bench.servo is not None:
+                bench.servo_in(angles, ff, times, poses)      # DEVELOPMENT (--stand-servo, NOTES 39bo): closed-loop step, hold included
+            else:
+                bench.walk_in(seconds, angles, ff, times, poses)
             if bench.standoff_abort is not None or bench.standoff['walk'].get('status') != 'done':
                 pending = [('stop hold', STANDOFF_HOLD_S, np.repeat(np.asarray(angles, float)[-1:], 2, 0),
                             np.repeat(np.asarray(ff, float)[-1:], 2, 0))]
@@ -1761,6 +1958,17 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     if standoff is not None:
         res['standoff'] = standoff_summary(bench)
         res['standoff_log'] = bench.standoff_log
+        fp = (bench.standoff or {}).get('walk', {}) or {}
+        if getattr(bench, 'servo', None) is not None and getattr(bench, 'plan_fn', None) is not None:
+            # DEVELOPMENT (--stand-servo, NOTES 39bo): planner verdict at the final pose. Planning only; the measured base is
+            # the policy's final estimate (height and attitude from the stand's nominal values); the truth base is a label.
+            verdict = {}
+            if fp.get('final_pose_est') is not None:
+                x_, y_, yaw_ = fp['final_pose_est']
+                base_est = np.array([x_, y_, float(DOCK_BASE[2]), np.cos(yaw_ / 2), 0., 0., np.sin(yaw_ / 2)])
+                verdict['measured'] = bench.plan_fn(base_est)
+            verdict['truth_label'] = bench.plan_fn(np.asarray(bench.d.qpos[:7], float).copy())
+            res['standoff']['planner_verdict'] = verdict
     if log_rack:
         res['rack_log'] = bench.rack_log
         # DEVELOPMENT (NOTES 39bj): two evaluation events from the truth rows; SHIFTED always, LOST at the 150 mm rule
@@ -2654,11 +2862,16 @@ def main(argv=None):
                     help='DEVELOPMENT (NOTES 39bl, default off): raise at a stand-off METRES further back (the present-stand raise '
                          'executed from the base shifted back), then step in with the part held, then hold 3 s. Needs --milestone, '
                          '--mode insert, --stand gate and --stop-after step-in; the range offset is set from METRES')
+    ap.add_argument('--stand-servo', choices=sorted(STANDOFF_SERVO_SOURCES), default=None,
+                    help='DEVELOPMENT (NOTES 39bo, default off): with --standoff-raise, the step is a closed-loop correction on the '
+                         'insert stand from the named pose source (oracle-noise-* is a labelled privileged diagnostic)')
     ap.add_argument('--stop-after', choices=['step-in'], default=None,
                     help='DEVELOPMENT (NOTES 39bl): with --standoff-raise, the run ends after the step in and the 3 s hold')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     standoff_cfg = None
+    if a.stand_servo is not None and not a.standoff_raise:
+        ap.error('--stand-servo needs --standoff-raise')
     if a.standoff_raise or a.stop_after:
         if not a.standoff_raise or a.stop_after != 'step-in':
             ap.error('--standoff-raise METRES needs --stop-after step-in (and --stop-after needs --standoff-raise)')
@@ -2682,6 +2895,10 @@ def main(argv=None):
             ap.error('the stand-off offset is zero')
         a.log_rack = True                                      # the in-hand and contact records need the rack log
         standoff_cfg = dict(M=float(a.standoff_raise), offset_range_m=float(a.offset_range_m))
+        if a.stand_servo is not None:
+            if a.seed is None:
+                ap.error('--stand-servo needs --seed')
+            standoff_cfg['servo'] = dict(name=a.stand_servo, seed=int(a.seed))
         print('STANDOFF (--standoff-raise): stand-off %.3f m, range offset %.3f m; evaluation labels are not policy inputs'
               % (a.standoff_raise, a.offset_range_m), file=sys.stderr)
     if a.milestone_slow_raise:
@@ -2956,6 +3173,19 @@ def main(argv=None):
                     segs_ok = plan_with(plan_b)
                     info['plan_base_used'] = [float(v) for v in plan_b]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
                     reest_ctx['plan_base_used'] = np.asarray(info['plan_base_used'], float)   # DEVELOPMENT (39ae amend. 8)
+                    if standoff_cfg is not None and a.stand_servo is not None:
+                        def _verdict(base7, _pw=plan_with):
+                            # DEVELOPMENT (NOTES 39bo): the gate's plan closure at another base; exec_plan is restored after it
+                            snap = dict(exec_plan)
+                            try:
+                                segs_v = _pw(np.asarray(base7, float))
+                                return dict(ok=bool(segs_v), n_segments=len(segs_v), error=None)
+                            except Exception as exc:
+                                return dict(ok=False, n_segments=0, error=str(exc)[:200])
+                            finally:
+                                exec_plan.clear()
+                                exec_plan.update(snap)
+                        bench.plan_fn = _verdict
                     raise_path_record(bench, segs_ok)           # DEVELOPMENT (39ae amend. 4): planned net and path rotation, evaluation only
                     if standoff_cfg is not None:
                         segs_ok = standoff_segments(bench, segs_ok, standoff_cfg['M'])
