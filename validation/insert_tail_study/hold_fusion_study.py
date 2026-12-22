@@ -33,7 +33,8 @@ ENC_RAD = np.radians(0.2)
 NOISE_RAD = np.radians(0.05)
 PITCH_M = 0.141          # destination plate pitch (rack CAD parameter)
 WIN_LEN = 4.3
-WIN_STARTS = np.round(np.arange(0.0, 5.0 + 1e-9, 0.05), 3)   # every 0.05 s (39bx scores)
+WIN_STARTS = np.round(np.arange(0.0, 5.5 + 1e-9, 0.05), 3)   # every 0.05 s; scored 0 to 5 s; 4 to 5.5 s reported separately (amendment 3)
+MAIN_HI, LATE_LO, LATE_HI = 5.0, 4.0, 5.5
 KEY_AVAIL_S = 0.2 + 0.10 + 0.02   # key frames at 0 to 0.2 s, released after delay and compute (causal output starts here)
 
 
@@ -130,6 +131,7 @@ def leg_draw(sim, k, arm):
     spec = LEG_ARMS[arm]
     legs, waist, arm7 = sim.legs.copy(), sim.waist.copy(), sim.arm.copy()
     gyro = 0.0
+    offs_wa = np.zeros(10)
     if spec['zeros']:
         rng = np.random.default_rng(39001 + k)
         offs = rng.normal(0, ENC_RAD, 22)
@@ -138,7 +140,8 @@ def leg_draw(sim, k, arm):
         legs = legs + offs[:12] + rn.normal(0, NOISE_RAD, legs.shape)
         waist = waist + offs[12:15] + rn.normal(0, NOISE_RAD, waist.shape)
         arm7 = arm7 + offs[15:22] + rn.normal(0, NOISE_RAD, arm7.shape)
-    return legs, waist, arm7, gyro
+        offs_wa = np.concatenate([offs[12:15], offs[15:22]])
+    return legs, waist, arm7, gyro, offs_wa
 
 
 def cam_draw(cam_dir, scen, k):
@@ -179,6 +182,7 @@ def window_changes(err_p, err_y, h0, n):
         i0 = h0 + int(round(s0 * 100))
         i1 = i0 + int(round(WIN_LEN * 100))
         if i1 >= n:
+            rows.append(None)
             continue
         if np.any(np.isnan(err_p[i0])) or np.any(np.isnan(err_p[i1])):
             rows.append(None)
@@ -211,7 +215,7 @@ def series_errors(sim, hand_est):
 
 
 def run_leg_only(sim, arm, k):
-    legs, waist, arm7, gyro = leg_draw(sim, k, arm)
+    legs, waist, arm7, gyro, _ = leg_draw(sim, k, arm)
     T_leg = sim.leg_pose_series(legs, waist, sim.imu, gyro)
     H = sim.hand_base_series(waist, arm7)
     h0 = sim.h0
@@ -228,7 +232,12 @@ def run_fused(sim, cam_arm_scen, cam_d, legs_arm, k):
     h0 = sim.h0
     if cam_d is None or cam_d.get('status') == 'key_refused' or not cam_d.get('key', {}).get('ok'):
         return None, dict(key='refused')
-    legs, waist, arm7, gyro = leg_draw(sim, k, legs_arm)   # policy-side encoders of the leg draw (independent of camera)
+    legs, waist, arm7, gyro, offs_leg = leg_draw(sim, k, legs_arm)
+    # amendment 3 (shared zeros): the waist and arm zeros are the camera draw's zeros (one physical offset per joint,
+    # read by both chains). The leg draw's own noise on those encoders is kept (camera-side noise samples are not stored).
+    off_w, off_a = cam_offsets(cam_d)
+    waist = waist - offs_leg[:3] + off_w
+    arm7 = arm7 - offs_leg[3:] + off_a
     T_leg = sim.leg_pose_series(legs, waist, sim.imu, gyro)
     H = sim.hand_base_series(waist, arm7)
     key = cam_d['key']
@@ -284,6 +293,12 @@ DELAY_S = 0.10
 COMPUTE_S = 0.02
 
 
+def wsub(rows_per_draw, lo, hi):
+    """Keep the windows whose start is in [lo, hi] (per draw lists aligned to WIN_STARTS)."""
+    idx = [i for i, s0 in enumerate(WIN_STARTS) if lo - 1e-9 <= s0 <= hi + 1e-9]
+    return [[r[i] for i in idx] for r in rows_per_draw]
+
+
 def stats_of(rows_per_draw):
     """Pool all windows of all draws; per-draw p95 summaries."""
     pooled = [r for rows in rows_per_draw for r in rows if r is not None]
@@ -332,12 +347,12 @@ def controller_view(ep_list, h0):
 def cmd_run(args):
     sim = Sim(os.environ['TRIM_ROOT'], args.cache)
     n = len(sim.tau)
-    res = dict(record_role='dev', draws_leg=args.draws_leg, draws_cam=args.draws_cam, s_pos_mm=(S_POS_M * 1e3).tolist(),
+    res = dict(record_role=args.role, draws_leg=args.draws_leg, draws_cam=args.draws_cam, s_pos_mm=(S_POS_M * 1e3).tolist(),
                s_rot_deg=np.degrees(S_ROT_RAD).tolist(), delay_s=DELAY_S, compute_s=COMPUTE_S, pitch_m=PITCH_M,
                n_ticks=n, hold_ticks=n - sim.h0, arms={})
     # leg-only comparator (own draws, 200 per leg arm; key aligned to truth, labelled)
     res['leg_only'] = {}
-    for la in ['L0', 'L1', 'L2']:
+    for la in ([] if args.skip_leg else ['L0', 'L1', 'L2']):
         rows_all, ep_all = [], []
         draws = [1] if la == 'L0' else list(range(1, args.draws_leg + 1))
         for k in draws:
@@ -345,11 +360,15 @@ def cmd_run(args):
             rows, ep, ey = arm_windows(sim, est)
             rows_all.append(rows)
             ep_all.append(ep)
-        res['leg_only'][la] = dict(draws=len(draws), stats=stats_of(rows_all),
-                                   coverage=coverage(rows_all),
+        res['leg_only'][la] = dict(draws=len(draws), stats=stats_of(wsub(rows_all, 0, MAIN_HI)),
+                                   stats_late=stats_of(wsub(rows_all, LATE_LO, LATE_HI)),
+                                   coverage=coverage(wsub(rows_all, 0, MAIN_HI)),
                                    controller=controller_view(ep_all, sim.h0), longest_gap_s=0.0)
         print('leg', la, res['leg_only'][la]['stats'] and res['leg_only'][la]['stats']['norm'], flush=True)
+    names = args.ladder_names.split(',') if args.ladder_names else None
     for name, cscen, la in LADDER:
+        if names and name not in names:
+            continue
         draws = [1] if name == 'A0' else list(range(1, args.draws_cam + 1))
         cam_rows, cam_ep, fus_rows, fus_ep, fus_refused, cam_refused, cam_gap, fus_counts = [], [], [], [], 0, 0, [], []
         reasons, n_missing, invalid_total = {}, 0, 0
@@ -382,10 +401,15 @@ def cmd_run(args):
         res['arms'][name] = dict(camera_scen=cscen, leg_arm=la, draws=len(draws),
                                  draws_missing_files=n_missing, key_refusal_reasons=reasons,
                                  fused_invalid_ticks=invalid_total,
-                                 camera_only=dict(stats=stats_of(cam_rows), coverage=coverage(cam_rows),
+                                 camera_only=dict(stats=stats_of(wsub(cam_rows, 0, MAIN_HI)),
+                                                  stats_late=stats_of(wsub(cam_rows, LATE_LO, LATE_HI)),
+                                                  coverage=coverage(wsub(cam_rows, 0, MAIN_HI)),
                                                   controller=controller_view(cam_ep, sim.h0), key_refused=cam_refused,
                                                   longest_gap_s_per_draw=cam_gap),
-                                 fused=dict(stats=stats_of(fus_rows), coverage=coverage(fus_rows),
+                                 fused=dict(stats=stats_of(wsub(fus_rows, 0, MAIN_HI)),
+                                            stats_late=stats_of(wsub(fus_rows, LATE_LO, LATE_HI)),
+                                            coverage=coverage(wsub(fus_rows, 0, MAIN_HI)),
+                                            coverage_late=coverage(wsub(fus_rows, LATE_LO, LATE_HI)),
                                             controller=controller_view(fus_ep, sim.h0), key_refused=fus_refused,
                                             gate_counts=fus_counts))
         print(name, 'cam', (res['arms'][name]['camera_only']['stats'] or {}).get('norm'),
@@ -512,6 +536,9 @@ def main():
     r.add_argument('--draws-leg', type=int, default=200)
     r.add_argument('--draws-cam', type=int, default=32)
     r.add_argument('--out', required=True)
+    r.add_argument('--skip-leg', action='store_true')
+    r.add_argument('--role', default='dev')
+    r.add_argument('--ladder-names', default='')
     args = ap.parse_args()
     if args.cmd == 'cache':
         cache(args.log, args.out)

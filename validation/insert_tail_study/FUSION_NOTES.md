@@ -204,3 +204,38 @@ Reading (development only):
 5. Gate counts: the Mahalanobis gate (chi2 22.46) dominates the rejections; the 10 mm position cap and the 1 deg rotation cap reject little; the offset bound never fires (0 in all arms).
 
 Correction to 39bx-F (appended in the same commit as this section): the test-record camera renders started at about 05:50 EST, before the freeze commit 988428dc was written. Rendering runs the camera study only and does not use the estimator; no test-record output has been scored, and none is scored before this section. The rendering start is therefore not a breach of the freeze, but the statement 'Rendering started after this freeze' in 39bx-F is wrong and is corrected here.
+
+## 39bx-A3. Amendment 3 before any test scoring: shared zeros, windows 4 to 5.5 s, absolute look at 4 to 5 s (written 2026-12-22 06:21 EST; development; offline; gate pending)
+
+Reason: the 39bx-L reading (item 3) showed that the independent-zero pairing is not the physical model. The coordinator's instruction is applied: one physical zero per joint, read by both chains.
+
+1. Shared zeros (amendment 3a). In the fused path the waist (3) and arm (7) zeros used by the policy-side chain are the camera draw's zeros (the values the camera chain read, from the camera JSON). The leg draw keeps its own noise on those encoders (camera-side noise samples are not stored, so the two noise sequences remain independent, which is a stated stand-in). The 12 leg zeros stay the leg draw's own, since the camera chain does not read leg zeros (39bx item 11, rank check: not observable).
+2. Windows (amendment 3b). Scored windows are unchanged: starts 0 to 5 s. In addition, starts 4 to 5.5 s are reported separately ('stats_late', 'coverage_late'), because the planned insertion starts after about 4 s of hold, when the body moves 6 to 15 mm in 4.3 s (coordinator's fact, from the stored trajectory; not re-derived here).
+3. Absolute look at 4 to 5 s (amendment 3c). The absolute hand-to-rack error of a look averaged over the frames at 4.0 to 4.95 s, and of one frame at 4.5 s, from the stored development frames, seeds 1 to 32 (the same accepted keys as 39bx-S1). Not a fused result; the camera alone.
+
+Results (development; the old independent-zero numbers of 39bx-L are kept, not replaced).
+
+Shared-zero ladder (dev_ladder_shared, 200 leg draws not rerun; 32 camera draws; windows 0 to 5 s; mm):
+
+| arm | refused | coverage | norm median / p95 | x p95 | y p95 | z p95 | yaw p95 deg | late 4 to 5.5 s: norm p95 | late x / y / z p95 | invalid ticks | Mahalanobis rejects |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 noise, L0 | 5 | 0.79 | 0.91 / 1.78 | 1.36 | 1.15 | 1.14 | 0.05 | 1.55 | 1.27 / 1.20 / 0.55 | 0 | 9 |
+| A2 encn, L1 | 6 | 0.73 | 1.57 / 3.29 | 2.38 | 1.94 | 2.23 | 0.45 | 2.61 | 2.13 / 1.90 / 1.22 | 1658 | 2223 |
+| A3 encn, L2 | 6 | 0.73 | 1.56 / 3.26 | 2.34 | 2.00 | 2.20 | 0.45 | 2.56 | 2.11 / 1.90 / 1.19 | 1658 | 2226 |
+| A4 mount05n, L2 | 8 | 0.63 | 1.57 / 3.21 | 2.32 | 2.06 | 2.10 | 0.44 | 2.76 | 2.26 / 1.98 / 1.26 | 5112 | 2085 |
+| A5 mount01n, L2 | 8 | 0.56 | 1.53 / 3.10 | 2.40 | 2.04 | 1.92 | 0.44 | 2.70 | 2.23 / 2.04 / 1.26 | 8250 | 2046 |
+
+Camera only (same draws, shared zeros; zero-order hold): norm p95 16.3 to 16.9 mm over 0 to 5 s; norm p95 11.8 to 11.9 mm over 4 to 5.5 s. The camera on its own does not meet the target at any window.
+
+Diagnostic (development, 26 encn draws, not a registered arm): the same camera draws with the ideal leg (L0) instead of the 0.2 deg leg zeros (L1): invalid ticks 0 (L1: 1658), Mahalanobis rejects 693 (L1: 2223), norm p95 2.10 mm (L1: 3.29). So the rejections and the invalid latch come from the 12 leg zeros, which the camera does not read and the offset state cannot absorb. Shared waist and arm zeros did not remove them (the old independent-zero result and the shared one differ only slightly in the rejections). The leg zeros are the cause of the fused loss in this model, consistent with item 11 (not observable).
+
+Absolute look, averaged over 4.0 to 4.95 s (accepted keys, dev seeds 1 to 32; norm median / p95 mm; axis p95 x, y, z mm); one frame at 4.5 s in brackets:
+- noise (27): 0.68 / 1.04; axis 0.60, 0.32, 0.77 [one frame 1.21 / 2.48]
+- encn (26): 1.39 / 2.38; axis 1.52, 0.64, 1.92 [1.55 / 3.17]
+- mount01n (24): 1.58 / 3.50; axis 2.29, 1.28, 3.28 [1.70 / 3.61]
+- mount05n (24): 3.70 / 5.99; axis 4.79, 2.41, 4.82 [3.61 / 6.95]
+Averaging over one second helps only in the noise arm; in the mount and zero arms the error is the same constant term at every look.
+
+Reading (development only): fusion (with leg encoder zeros) does not beat the leg estimate alone in the 4 to 5.5 s windows: the leg-only L1 p95 is 2.7 mm norm over 0 to 5 s (39bx-L); the fused A2 late p95 is 2.6 mm; neither meets 1.0 mm. Fusion with the ideal leg (A1, noise camera) is the only arm that is clearly better than the leg alone (1.55 mm late norm p95 against 2.7 mm). Under the registered encoder errors the camera is needed for the absolute pose; for the change over a window it does not add the accuracy the target needs.
+
+Freeze status: amendment 3 is in this commit, before any test scoring. The test records are run after this commit with the amended code (shared zeros, windows 0 to 5 and 4 to 5.5).
