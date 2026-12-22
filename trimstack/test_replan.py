@@ -113,7 +113,7 @@ class SettleRefusal(unittest.TestCase):
         bench = types.SimpleNamespace(d=types.SimpleNamespace(time=3.0, qpos=np.zeros(50)), planted=None, stand=None, raise_pose0=None, last_cmd=None, last_off=np.zeros(43), last_left=np.zeros(43),
                                       base_comp=None, reest_prev_cmd=last, reest_prev_ff=lastf, replan_stopped=False,
                                       in_hand=lambda: np.eye(4))
-        settle = IB.make_settle_replan('/nonexistent', {'id': 'x'}, 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin')
+        settle = IB.make_settle_replan('/nonexistent', {'id': 'x'}, 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin', base_mode='standin')
         segs = settle(bench, [('align at mouth', 1.0, np.zeros((2, 43)), np.zeros((2, 43)))])
         self.assertEqual(len(segs), 1)
         self.assertEqual(segs[0][0], 'replan refused hold')
@@ -182,6 +182,9 @@ class RackExcludes(unittest.TestCase):
 # function. The composer sum mirrors Bench.run: command = trajectory + left + base-comp + grip, then + wrist offset (off).
 
 DT_TEST = 0.01
+_TSTD = np.eye(4)
+_TSTD[:3, :3] = Rotation.from_euler('xyz', [0.2, -0.1, 0.4]).as_matrix()     # non-identity in-hand stand-in
+_TSTD[:3, 3] = [0.01, -0.02, 0.03]
 
 
 class _FakeArm:
@@ -204,6 +207,7 @@ class _FakePlanner:
 
     def plan(self, q_now, T, cand, **kw):
         _FakePlanner.calls.append(np.array(q_now, float))
+        _FakePlanner.T_seen = np.array(T, float)
         if _FakePlanner.raise_exc is not None:
             raise _FakePlanner.raise_exc
         return [tuple(s) for s in _FakePlanner.segs]
@@ -272,14 +276,14 @@ def _drive(segs, L, G, comp_fn, off_fn):
 
 def _fake_bench(q_last, L, G, off, base_drift_m=0.03, standoff=None):
     d = types.SimpleNamespace(time=8.0, qpos=np.zeros(50))
-    d.qpos[:7] = [0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]
+    d.qpos[:7] = [0.1, -0.2, 0.79, np.cos(0.15), 0.0, 0.0, np.sin(0.15)]     # non-identity attitude (yaw 0.3 rad)
     planted = _FakePlanted()
     planted.base = planted.base + np.array([base_drift_m, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
     b = types.SimpleNamespace(
         d=d, planted=planted, stand=_FakeStand(), raise_pose0=np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]),
         last_cmd=q_last.copy(), last_off=off.copy(), last_left=L.copy(), last_grip=G.copy(), off=off.copy(),
         base_comp=_FakeCap(standoff), reest_prev_cmd=q_last.copy(), reest_prev_ff=np.zeros(43), replan_stopped=False,
-        keep_comp_free=False, order=np.arange(43), in_hand=lambda: np.eye(4), settle_rec=None)
+        keep_comp_free=False, order=np.arange(43), in_hand=lambda: _TSTD.copy(), settle_rec=None)
     return b
 
 
@@ -324,8 +328,9 @@ class SettleHookComposer(unittest.TestCase):
         base = [('align at mouth', 1.0, self.plan_rows + self.L, self.ff), ('insert', 1.0, _rows(self.plan_rows[-1] + self.L, self.plan_rows[-1] + self.L + 0.01, 3), np.zeros((3, 43)))]
         _FakePlanner.segs = base + list(extra)
 
-    def _hook(self, bench):
-        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin')
+    def _hook(self, bench, base_mode='standin', base_err=None, inhand_err=None):
+        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
+                                       base_mode=base_mode, base_err=base_err, inhand_err=inhand_err)
         return settle(bench, [])
 
     def _bench(self, **kw):
@@ -347,8 +352,9 @@ class SettleHookComposer(unittest.TestCase):
         # planner input: frozen posture with the left term, fingers without the grip term; base is the policy base
         q_in = _FakePlanner.calls[0]
         self.assertLess(float(np.max(np.abs(q_in[7:50] - (self.q_cmd - self.G)))), 1e-12)
-        pb = IB.policy_base(IB.RAISE_PLAN_BASE_REF, b.raise_pose0, b.planted.base)
-        self.assertLess(float(np.max(np.abs(q_in[:7] - pb))), 1e-12)
+        # amend. 6 (standin): the planning base is the truth at the replan instant (zero error)
+        self.assertLess(float(np.max(np.abs(q_in[:7] - b.d.qpos[:7]))), 1e-12)
+        self.assertLess(float(np.max(np.abs(np.asarray(b.settle_rec['plan_base_used']) - b.d.qpos[:7]))), 1e-12)
         # the clearance of the bridge start is taken on the composed command (q_last)
         self.assertTrue(any(np.allclose(q[7:50], self.q_cmd, atol=1e-12) for q in _FakePlanner.seen))
 
@@ -491,7 +497,7 @@ class SettleFingerCheck(unittest.TestCase):
                                  ('retract', 1.0, ret, np.zeros((3, 43)))]
             bench = _fake_bench(q_last.copy(), L, G, off)
             bench.last_cmd = q_last.copy()
-            settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin')
+            settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin', base_mode='standin')
             settle(bench, [])
             fc = bench.settle_rec['finger_check_evaluation_only']
             self.assertIn('retract', fc)
@@ -501,6 +507,98 @@ class SettleFingerCheck(unittest.TestCase):
             self.assertIn('align at mouth', bench.settle_rec['planner_stage_hand_rack_mm'])
         finally:
             IB.InsertPlanner, IB.SETTLE_REPLAN_S = saved
+
+
+
+class SettleBaseModes(unittest.TestCase):
+    """REPLAN amendment 6, through the real hook: planning base modes, base and in-hand error arguments, the hand-log frame."""
+
+    def setUp(self):
+        self._saved = (IB.InsertPlanner, IB.SETTLE_REPLAN_S)
+        IB.InsertPlanner = _FakePlanner
+        IB.SETTLE_REPLAN_S = 4.5
+        _FakePlanner.raise_exc = None
+        _FakePlanner.hand_mm, _FakePlanner.part_mm = 20.0, 20.0
+        _FakePlanner.calls = []
+        _FakePlanner.seen = []
+        self.q_last = np.linspace(-0.2, 0.2, 43)
+        self.L, self.G, self.off = np.zeros(43), np.zeros(43), np.zeros(43)
+        self.L[15] = 0.15
+        _FakePlanner.segs = [('align at mouth', 1.0, np.repeat(self.q_last[None], 3, 0), np.zeros((3, 43)))]
+
+    def tearDown(self):
+        IB.InsertPlanner, IB.SETTLE_REPLAN_S = self._saved
+
+    def _run(self, base_mode, base_err=None, inhand_err=None):
+        b = _fake_bench(self.q_last.copy(), self.L, self.G, self.off.copy(), base_drift_m=0.03)
+        b.last_cmd = self.q_last.copy()
+        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
+                                       base_mode=base_mode, base_err=base_err, inhand_err=inhand_err)
+        settle(b, [])
+        return b
+
+    def test_standin_base_is_truth_at_capture_exactly(self):
+        b = self._run('standin')
+        self.assertTrue(b.settle_rec['ok'])
+        self.assertLess(float(np.max(np.abs(_FakePlanner.calls[0][:7] - b.d.qpos[:7]))), 1e-12)
+        self.assertEqual(b.settle_rec['settle_base_source'], 'standin')
+
+    def test_nominal_base_is_policy_base(self):
+        b = self._run('nominal')
+        pb = IB.policy_base(IB.RAISE_PLAN_BASE_REF, b.raise_pose0, b.planted.base)
+        self.assertLess(float(np.max(np.abs(_FakePlanner.calls[0][:7] - pb))), 1e-12)
+        self.assertLess(float(np.max(np.abs(np.asarray(b.settle_rec['plan_base_used']) - pb))), 1e-12)
+
+    def test_base_error_is_additive_in_the_world_frame(self):
+        err = [10., -5., 2., 1.5, -1.0, 2.0]
+        b = self._run('standin', base_err=err)
+        truth = b.d.qpos[:7]
+        got = _FakePlanner.calls[0][:7]
+        self.assertLess(float(np.max(np.abs(got[:3] - (truth[:3] + 1e-3 * np.array([10., -5., 2.]))))), 1e-12)
+        R_got = Rotation.from_quat([got[4], got[5], got[6], got[3]])
+        R_t = Rotation.from_quat([truth[4], truth[5], truth[6], truth[3]])
+        R_exp = Rotation.from_euler('xyz', [1.5, -1.0, 2.0], degrees=True) * R_t      # world-frame error applied on the left
+        self.assertLess((R_exp.inv() * R_got).magnitude(), 1e-9)
+        R_wrong = R_t * Rotation.from_euler('xyz', [1.5, -1.0, 2.0], degrees=True)
+        self.assertGreater((R_wrong.inv() * R_got).magnitude(), 1e-3)           # the other order is not what the code does
+        self.assertEqual(b.settle_rec['settle_base_error_mm_deg'], err)
+
+    def test_inhand_error_is_part_frame_and_zero_error_is_identity(self):
+        b0 = self._run('standin')
+        T0 = _FakePlanner.T_seen.copy()
+        self.assertLess(float(np.max(np.abs(T0 - _TSTD))), 1e-12)         # zero error: the stand-in itself
+        err = [1., 0., 0., 0., 0., 0.]
+        self._run('standin', inhand_err=err)
+        T1 = _FakePlanner.T_seen
+        E = np.eye(4); E[0, 3] = 0.001
+        self.assertLess(float(np.max(np.abs(T1 - _TSTD @ E))), 1e-12)          # part frame: T times the error (right multiply)
+        self.assertGreater(float(np.max(np.abs(T1 - E @ _TSTD))), 1e-4)        # not the other order
+
+    def test_hand_log_uses_the_plan_base_used(self):
+        b = self._run('standin', base_err=[5., 0., 0., 0., 0., 0.])
+        pb = np.asarray(b.settle_rec['plan_base_used'], float)
+        self.assertLess(float(np.max(np.abs(pb - _FakePlanner.calls[0][:7]))), 1e-12)
+        # the logging function itself: the planned wrist is the FK at the plan base used (base-dependent fake FK)
+        seen = []
+        class _P:
+            def _fk(self, q):
+                seen.append(np.array(q[:7], float))
+                return (np.array(q[:3], float), np.eye(3))
+        class _M:
+            def body(self, name):
+                return types.SimpleNamespace(id=0)
+        fake = types.SimpleNamespace(settle_rec=dict(b.settle_rec), comp_applied=np.zeros(43), P=_P(), m=_M(),
+                                     _q_motor=lambda a: np.r_[np.zeros(7), np.asarray(a, float)])
+        dd = types.SimpleNamespace(time=9.0, xpos=np.zeros((1, 3)), qpos=np.zeros(50))
+        IB.Bench._planned_hand_log(fake, dd, 'replan refused hold', np.zeros(43))
+        self.assertLess(float(np.max(np.abs(seen[0] - pb))), 1e-12)       # FK taken at the plan base used
+        row = fake.settle_rec['hand_log_evaluation_only'][0]
+        self.assertEqual(len(row), 5)
+
+    def test_base_mode_is_required_in_the_factory(self):
+        for bad in (None, 'policy', 'Standin'):
+            with self.assertRaises(ValueError):
+                IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin', base_mode=bad)
 
 
 if __name__ == '__main__':

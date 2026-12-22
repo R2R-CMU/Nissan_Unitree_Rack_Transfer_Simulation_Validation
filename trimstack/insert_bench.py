@@ -1391,10 +1391,10 @@ class Bench:
         the planned posture WITHOUT the base-comp correction, in the replan plan frame; the actual wrist position in the world
         frame; the pelvis truth (evaluation only). Units mm. Not read by any policy path."""
         rec = self.settle_rec
-        if rec.get('plan_base_policy') is None:
+        if rec.get('plan_base_used') is None:
             return
         q = np.asarray(self._q_motor(np.asarray(planned, float) - np.asarray(self.comp_applied, float)), float).copy()
-        q[:7] = np.asarray(rec['plan_base_policy'], float)
+        q[:7] = np.asarray(rec['plan_base_used'], float)      # amend. 6: the plan frame is the base used for planning (world)
         p_plan = self.P._fk(q)[0]
         p_act = d.xpos[self.m.body('right_wrist_yaw_link').id]
         rec.setdefault('hand_log_evaluation_only', []).append([round(float(d.time), 4), name, np.round(1e3 * p_plan, 2).tolist(),
@@ -2882,7 +2882,27 @@ def _finger_check(P, base7, order, segs):
     return out
 
 
-def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None):
+def apply_pose_error(pose7, err6):
+    """DEVELOPMENT (REPLAN_NOTES amend. 6): additive error of a base pose (7: xyz m, wxyz). err6 = X, Y, Z (mm), ROLL, PITCH,
+    YAW (deg). Position is added in the world frame; attitude is the world-frame rotation R_err * R (zero error = same pose)."""
+    p = np.asarray(pose7, float)[:3] + 1e-3 * np.asarray(err6, float)[:3]
+    q = np.asarray(pose7, float)[3:]
+    Rb = Rotation.from_quat([q[1], q[2], q[3], q[0]])
+    Re = Rotation.from_euler('xyz', np.asarray(err6, float)[3:], degrees=True)
+    x = (Re * Rb).as_quat()
+    return np.r_[p, x[3], x[0], x[1], x[2]]
+
+
+def apply_inhand_error(T, err6):
+    """DEVELOPMENT (REPLAN_NOTES amend. 6): the in-hand transform times an error transform in the part frame (zero error = T)."""
+    e = np.asarray(err6, float)
+    E = np.eye(4)
+    E[:3, :3] = Rotation.from_euler('xyz', e[3:], degrees=True).as_matrix()
+    E[:3, 3] = 1e-3 * e[:3]
+    return np.asarray(T, float) @ E
+
+
+def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -2897,7 +2917,11 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
     from . import transfer_place as _tplace
     if inhand not in ('standin', 'library'):
         raise ValueError('make_settle_replan needs inhand = standin or library (no default)')
+    if base_mode not in ('standin', 'nominal'):
+        raise ValueError('make_settle_replan needs base_mode = standin or nominal (no default)')
     plan_ref = np.asarray(plan_base_ref, float)
+    base_err = [0.] * 6 if base_err is None else [float(v) for v in base_err]
+    inhand_err = [0.] * 6 if inhand_err is None else [float(v) for v in inhand_err]
 
     def _refuse(bench, rec, why):
         rec.update(ok=False, action=why)
@@ -2938,8 +2962,18 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         bench._prev_cmd = q_last.copy()          # the first hold tick's step is measured against q_last
         bench._prev_name = 'settle hold'
         rec['recapture_t_s'] = round(float(bench.d.time), 4)
-        plan_base = policy_base(plan_ref, cap['base'], base_now)
-        rec.update(plan_base_policy=plan_base.tolist(), plan_base_truth_evaluation_only=np.round(bench.d.qpos[:7], 5).tolist())
+        policy_b = policy_base(plan_ref, cap['base'], base_now)
+        truth_b = np.asarray(bench.d.qpos[:7], float).copy()
+        # amend. 6: the planning base is the truth at the replan instant (labelled stand-in) plus the stated error, or the policy base
+        if base_mode == 'standin':
+            plan_base = apply_pose_error(truth_b, base_err)
+        else:                                                    # 'nominal' (validated above)
+            plan_base = np.asarray(policy_b, float)
+        rec.update(settle_base_source=base_mode, settle_base_error_mm_deg=base_err, settle_inhand_error_mm_deg=inhand_err,
+                   plan_base_policy=np.asarray(policy_b, float).tolist(), plan_base_used=np.asarray(plan_base, float).tolist(),
+                   plan_base_truth_standin_at_capture=np.round(truth_b, 5).tolist(),
+                   plan_base_minus_truth_mm=np.round(1e3 * (np.asarray(plan_base, float)[:3] - truth_b[:3]), 3).tolist(),
+                   plan_base_truth_evaluation_only=np.round(truth_b, 5).tolist())
         # in-hand: both are recorded; the one named by --settle-inhand is used
         T_lib = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
         T_std = np.asarray(bench.in_hand(), float)
@@ -2948,6 +2982,9 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         rec.update(inhand_library_assumed=np.round(T_lib, 6).tolist(), inhand_standin_truth=np.round(T_std, 6).tolist(),
                    inhand_library_minus_standin_mm=np.round(dt, 3).tolist(), inhand_library_minus_standin_deg=round(dang, 3))
         T = T_std if inhand == 'standin' else T_lib
+        if any(float(v) != 0.0 for v in inhand_err):
+            T = apply_inhand_error(T, inhand_err)                  # amend. 6: stated in-hand error (part frame)
+            rec['inhand_used'] = np.round(T, 6).tolist()
         # planner input: the frozen posture with the left offset (the grip is not an input; the planner's fingers are its own)
         start_m = T_hold + L
         q_now = np.array(bench.d.qpos[:50], float)
@@ -3556,6 +3593,12 @@ def main(argv=None):
                     help='DEVELOPMENT (REPLAN_NOTES item B, default off): hold at the raise end with the correction on for SECONDS, then replan from the settled base; needs --planted-base, --base-comp-guard and --base-comp-rehearsal')
     ap.add_argument('--settle-inhand', choices=['standin', 'library'], default=None,
                     help='DEVELOPMENT (REPLAN_NOTES amend. 4; required with --settle-replan, no default): in-hand pose of the replan: standin = simulator wrist-to-part pose (labelled stand-in for the camera), library = the planner assumed pose')
+    ap.add_argument('--settle-base', choices=['standin', 'nominal'], default=None,
+                    help='DEVELOPMENT (REPLAN_NOTES amend. 6; required with --settle-replan, no default): planning base at the replan. standin = simulator base truth at the replan instant (LABELLED STAND-IN for the head-camera estimate) plus --settle-base-err; nominal = the policy base (raise reference plus planted-foot change, as in run 2)')
+    ap.add_argument('--settle-base-err', type=float, nargs=6, default=[0.0] * 6, metavar=('X_MM', 'Y_MM', 'Z_MM', 'ROLL_DEG', 'PITCH_DEG', 'YAW_DEG'),
+                    help='DEVELOPMENT (amend. 6, default 0): additive error of the planning base (standin mode); position in the world frame, attitude composed in the world frame')
+    ap.add_argument('--settle-inhand-err', type=float, nargs=6, default=[0.0] * 6, metavar=('X_MM', 'Y_MM', 'Z_MM', 'ROLL_DEG', 'PITCH_DEG', 'YAW_DEG'),
+                    help='DEVELOPMENT (amend. 6, default 0): additive error of the in-hand transform, in the part frame (T times the error transform)')
     ap.add_argument('--settle-replan-dy', type=float, default=0.0, metavar='METRES',
                     help='DEVELOPMENT (REPLAN_NOTES item B, default 0): lateral shift of the replanned insertion goal in the plan frame, |m| <= 0.03; needs --settle-replan')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
@@ -4182,7 +4225,17 @@ def main(argv=None):
             ap.error('--settle-replan needs --raise-plan-ref (the plan reference of the replan is the raise reference)')
         if a.settle_inhand is None:
             ap.error('--settle-replan needs --settle-inhand standin or library (no default)')
-        settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand)
+        if a.settle_base is None:
+            ap.error('--settle-replan needs --settle-base standin or nominal (no default)')
+        if not np.all(np.isfinite(a.settle_base_err)) or not np.all(np.isfinite(a.settle_inhand_err)):
+            ap.error('--settle-base-err and --settle-inhand-err must be finite')
+        if np.any(np.abs(a.settle_base_err[:3]) > 100.) or np.any(np.abs(a.settle_base_err[3:]) > 10.) or \
+                np.any(np.abs(a.settle_inhand_err[:3]) > 10.) or np.any(np.abs(a.settle_inhand_err[3:]) > 10.):
+            ap.error('settle errors: |translation| <= 100 mm for the base, <= 10 mm for the in-hand pose; |rotation| <= 10 deg')
+        if a.settle_base == 'nominal' and any(float(v) != 0.0 for v in a.settle_base_err):
+            ap.error('--settle-base-err is used with --settle-base standin only')
+        settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand,
+                                       base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,
