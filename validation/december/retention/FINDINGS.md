@@ -4945,3 +4945,22 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
   (Figures for seed 9312.) The shift of -10 mm is therefore also needed for the part's place in the opening. When letting go and moving out, the hand has only 1.5 to 2.9 mm, whatever the shift.
 - Six earlier insertions that hit the rack: whether the wrong position in the hand was the cause cannot be decided; the planned paths were not stored.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 08:08 — Rehearsal without rack contact FAILED: the robot stepped and turned while the planner computed; first-estimate fault is a per-image accident (development; diagnostic; gates not met)
+
+- **Run (seed 9312, body position and in-hand pose are labelled simulator stand-ins; robot and part cannot touch the rack, so never a placement):** the planner accepted the full insertion this time. The run then failed its registered criteria: safety freeze at 43.5 s, part lost at 45.4 s, hand error far above 5 mm. Seeds 7 and 9001 are not run.
+- **What the record shows:**
+  - The planner needed 26.4 s; the simulated robot stands and waits that long. In this time the left foot stepped back about 140 mm and the body turned from about 5° to 30°. "The body settles after 4 s" (earlier entries) comes from holds of about 10 s and **does not hold for longer waits**.
+  - The hand itself stayed in place during the wait, but the part creeps in the grip by about 0.4 to 0.6 mm/s. This also occurs in all four earlier 10 s holds. From the measurement to the start of the motion: about 14 mm and 4.5°, so the measured in-hand pose was out of date.
+  - During the insertion the robot stepped again. After the freeze the planned motion seems to have continued with a frozen correction (planned minus actual hand up to about 260 mm sideways). This is probably a fault in the code; it is being checked and must be fixed before any run with rack contact.
+- **Consequences:** planning time (target below 3 s) is now the first priority; a check before the motion must refuse when the body has moved or the measurement is old; a freeze must stop the motion. A diagnostic run with a 3 s wait will separate the effect of the waiting time.
+- **First estimate of the long trim (offline, simulated noise):** the wrong solution (turned by more than 1.5°) occurs in 29 of 270 single images with the simple noise (10.7 %, 95 % interval 7.3 to 15.1 %) and in 56 of 870 with the stereo noise model (6.4 %, 4.9 to 8.3 %), on formerly good and bad seeds alike. The fit score does not tell the right solution from the wrong one. A majority vote is estimated to reduce this to about 0.7 to 1.7 % with 5 images and 0.3 to 0.7 % with 7; this estimate re-uses the same images and assumes independent errors, so it is optimistic until tested with shared camera errors.
+
+| Held-out opening (ideal images) | Successful | Refused | Grip lost |
+|---|---|---|---|
+| S07 (complete) | 9 of 10 | 0 | 1 |
+| S08 (running) | 6 of 6 | 0 | 0 |
+| S10 (complete) | 7 of 10 | 2 | 1 |
+| S11 (running) | 8 of 9 | 1 | 0 |
+
+- Placed parts: still 0. Full transfers: still 0.
