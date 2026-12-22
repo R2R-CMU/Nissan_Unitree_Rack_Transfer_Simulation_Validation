@@ -4013,3 +4013,14 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - The planner screen of S08–S12 is not read as a result, because its S07 control does not match the earlier record (6 and 18 stances in two reruns, against 11).
 - **Process:** two agent commands were denied by the safety check and not retried: a commit whose text contained workstation paths, and a recursive delete of a scratch copy. Nothing leaked and nothing was deleted. The notes were rewritten without paths.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 20:56 — Cause found: part creep in the hand during the raise loses the release plan; the supported fix to test is a slower raise (oracle diagnostic and planner only; one seed; development; gates pending)
+
+- **Reconciled** (dev/integ-place 55331f81, 39be; seed 9312). With everything else fixed, the true in-hand pose before the raise plans all seven stages (39.61 mm end slack, matching 39az). The true pose after the raise and align hold is refused: −4.83 mm against −0.10 mm, against −4.84 mm in the live run. Creep between the two poses: 21.19 mm, 9.14°.
+  - So the 39az result (truth 7/7 under the bench profile) holds for the pre-raise pose only. This confirms the suspicion in the 20:28 entry.
+  - Limit: the live arm posture at align end was not recorded, so the comparison uses the recorded hold arm.
+- **Threshold along the measured creep:** plans are accepted up to 14.84 mm and refused from 15.90 mm. Recorded creep: 19.6–21.2 mm for the 1.65 s raise, 8.5 mm for a 3.3 s raise. By the planner's rule a slower raise should keep the plan. It has not been shown to place the part.
+- **Falls** (existing data, 9 free-base runs that reached insertion). Part–rack contact came first in all nine, about 1.0 s before the fall, at 82–135 N peak, with the base still within 39 mm and 3°. In three of them a refused replan was followed by the earlier plan. The order is established, not that the contact causes the fall. Balance has not been shown to be the limit.
+- **Fixed:** the bench now stops and holds, with the grip closed, when a replan is refused. Anything after a refused replan in earlier runs was execution of an outdated plan.
+- **Next (pre-registered, seed 9312):** two runs with the 3.3 s raise: one oracle diagnostic, and one truth-free using the robot's own in-hand estimate.
+- Placed parts: still 0. Full transfers: still 0.
