@@ -616,3 +616,69 @@ with the R1 rule per frame, and returns the first accepted frame, at most three 
 Review fixes (same day). Reading audit.json no longer crashes runs without an audit (five accepted runs have none): a run is
 treated as part-held unless the audit says lost_part true, and the 0.6 m check then applies. The grip pivot G used for starts is the
 same for S13 and S15 (both part1); it is not checked for other parts and is a limit of the start construction.
+
+## Follow-up 4 (2026-12-22): option 'retry' built offline (not wired)
+
+Built in trimstack/raised_inhand.py: settle_hook option 'retry' (SETTLE_OPTIONS off, wrist, retry). Frames are live wrist_cam frames in
+order, each (t, depth, joints, joint_rate_rad_s), the rate being the largest arm encoder rate. At most three frames are tried. A frame is
+tried only if its rate is at most 0.02 rad/s (REST_RAD_S). Each tried frame runs rule R1 (seven starts: the last accepted estimate and six
+15 deg rotations about the grip pivot; fast estimator path; dense refinement; cluster rule with margin 80 and two members). The first
+accepted frame counts if its pose is within 60 mm and 25 deg of the last accepted estimate and the part surface is visible (at least
+the estimator's point gate of 150 points near the prior). After three refusals the outcome is 'in-hand pose unknown' with no pose and no
+insertion. Every try is logged with its time and reason. The off path is unchanged (returns None without any call; test kept).
+Start value: the policy's last accepted estimate (the dock estimate), never a library pose. No truth, no simulator, no stored state.
+
+Tests: 41 unit tests pass (one replay test is skipped unless TRIM_REPLAY_DIR is set). Replay is deterministic on recorded frames; the
+rest-frame replay registers on the first try, 2.0 mm and 0.7 deg from the dock estimate, with a covariance (diagonal 2e-6 to 2e-5); the
+moving-frame replay is refused by the rest gate.
+
+CORRECTION of the earlier retry statement. The encoder rate at the dock instant of the 36 accepted dock records (the 35 plus one
+later record) is at or below 0.02 rad/s in only 9 records; the other 27 are moving (0.14 or about 2.1 rad/s). So the images behind
+conditions A and B were NOT taken at rest. The rest gate did not exist then.
+
+What the 35 images support (answer to item 3). They show that R1 with the dock estimate as start and the 60/25 sanity check accepts
+the policy's own dock frames within about 2.3 mm of their estimates. They do not support any at-rest claim, any false-accept rate, or
+the 95 % limit on a rest-only sample. For a rest-only claim a new set of at-rest frames is needed; the 9 at-rest records are too few.
+
+Insertion interface (item 5). The result is a dict: ok, reason, pose (wrist-to-part 4x4, list), time_s (time stamp of the accepted
+frame), tries_used, attempts (time and reason of each try), sanity_offset_mm and sanity_offset_deg, covariance (6x6, the estimator
+covariance of the accepted start closest to the R1 pose; no fusion credit). Refusal: ok False, reason 'in-hand pose unknown', pose None.
+Where the planner takes its in-hand pose today: (a) planning posture uses the library grasp pose (carry.py, the set_inhand call from
+inhand_from_library, around the carry-plan block); (b) insertion uses self.inhand_est, set at the dock by estimate_in_hand (carry.py, the
+dock in-hand block, around the line 'self.inhand_est = est'), read in the place block as est = self.inhand_est and passed as
+est['T_wrist_part'] to tplace.plan_insert (around 'segs, rep = tplace.plan_insert').
+
+Exact call (proposed, not wired; for the place block, replacing the read of self.inhand_est, after the hold and before the checks):
+
+    from .raised_inhand import settle_hook
+    r = settle_hook(INHAND_REMEASURE, self.root, live_frames, np.asarray(self.inhand_est['T_wrist_part'], float),
+                    self.dock_inhand['calibration'], cad_path(self.root, self.slot), now_s=obs.t,
+                    pivot_part_m=GRIP_PIVOT_PART_M)
+    est = dict(ok=r['ok'], T_wrist_part=r['pose'], reason=r['reason'], time_s=r['time_s'], covariance=r.get('covariance'))
+
+where INHAND_REMEASURE is 'off' by default and 'retry' when enabled; live_frames is a list of up to three (t, obs.wrist_depth, obs.joints,
+joint_rate) captured from the live stream while the hand is at rest (the joint rate is the largest arm encoder difference over the frame
+interval, computed by the caller); GRIP_PIVOT_PART_M is the grip point of the grasp library for the part (for part1 the value used by the
+study is [-0.175, -0.030, -0.003] m). No planner input other than the est dict changes; the posture planner keeps the library pose
+until a separate decision. Nothing in carry.py was edited.
+
+Open items: the live frame capture (three frames at rest with rates) is not written in the policy; it needs the caller. The grip pivot
+is taken as the study's constant (part1 only). The default remains off.
+
+## Follow-up 4b: first test of rule A on a new walk, prediction written before any run (2026-12-22)
+
+Record: one walk (the newest record, not among the 78 dock records of the earlier selection). It docked at 54.0 s, phase 'Carry walk',
+part in hand (audit: not lost), left arm folded in this walk. The policy's dock estimate was REFUSED ('ambiguous consistent clusters',
+7 registered, cluster 5). Encoder rate at the dock instant: 0.081 rad/s (not at rest, above the 0.02 gate). Image pose: at the dock
+instant (dock_ready), not in the raised hold. The 35 earlier images were also at the dock instant, but they were selected because the
+policy ACCEPTED their dock estimate; this walk was selected because the policy refused it. The comparison is therefore not fair on
+selection, and the 35 images do not describe refused docks.
+
+Rule A as registered needs a start: the policy's last accepted estimate. This walk has none (the dock estimate was refused). So rule A
+cannot be run unchanged on it, and no run is made here. Predictions, written before any run:
+- P1 (certain by construction): rule A cannot start; any run would need a start the policy does not have.
+- P2 (if the library pose were used as a start, which is not rule A): refused or wrong, as for the 39 part-held refusals in Follow-up 3c,
+  because the library start is not a valid start without a check. Low confidence; no run.
+- P3 (retry gate at this instant): refused as 'not at rest' at 0.081 rad/s, so the rest gate would prevent any frame from being used here
+  until the hand is still.
+Finger contact with the folded left arm is a possible new class; not tested here.
