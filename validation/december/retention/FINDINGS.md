@@ -4357,3 +4357,25 @@ New method (sideways position from the divider walls, guarded part registration;
 - Stepping tests with the raised part: the first two starts stopped in planning (wrist cannot reach), before any motion. No result.
 - Station build aee9ff96: large result files are now summarised, and files that cannot be read get a row with the reason.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 00:54 — S08 with the wall-based sideways fix: seed 563 now extracts (not counted), first fresh seed 565 extracts; first head-camera calibration (development; interim; gates pending)
+
+**S08 engine runs** (dev/extract-p23 ac02a04e, lateral_walls on, no camera mounting error applied; policy sensors only):
+
+| Seed | Counted | Result | Held without the rack | Final pull |
+|---|---|---|---|---|
+| 563 | no (the seed used for the diagnosis) | part clear and held | 13.4 s | 924 mm |
+| 565 | yes, 1 of 5 fresh seeds | part clear and held | 13.4 s | 912 mm |
+
+- No fixture contact and no left-arm contact in either run. Extraction only; no transfer.
+- **The cause is confirmed on 563.** The walls gave a sideways correction of 15.4 mm at the second look. The pulled-part estimate before the regrasp is within about 4 / 1 / 1 mm (x/y/z) of the true position logged at the following approach. It was 39 / 18 / 8 mm off in the failed run.
+- **Open point in 565:** the part touched the right upper arm (shoulder roll link) at some time in the run. The planned clearance was 10.5 mm. Time and force are not yet examined.
+- Four fresh seeds are still to run. No rate is claimed.
+
+**Head-camera calibration against the robot's own hand** (dev/dest-stance, uncommitted code under review; one simulated shift, seed 0):
+- Mounting error before: about 0.69° in total. After: 0.43° and 1.8 mm in total. **The 0.1° / 1 mm per axis assumed in the previous entry is not reached in this case.**
+- Rotation and translation errors partly cancel: a point 0.6 m or 1.2 m in front of the camera is off by 1.3–1.9 mm. So the effect on the part estimate can be smaller than the angle suggests; it has to be computed with the real calibration residuals.
+- Two of three attempts were refused by the quality check, the third passed. One case; no rate.
+
+**Raised part:** the raise cannot be planned from 120 mm or further behind the present stand (wrist cannot reach). The stepping tests therefore raise at 75 mm and then step back. No stepping result yet.
+- Placed parts: still 0. Full transfers: still 0.
