@@ -4199,3 +4199,21 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **Correction to the head-camera accuracy entry.** The error of about 2 mm holds at S07 only, an end slot. For slots away from the rack end, the sideways value is odometry and was 8–14 mm wrong in these three runs. The same problem can be expected at interior slots of both racks.
 - **Next.** A sideways measurement against the rack that works at every slot and refuses when it has none; a check after the second pull that repeats the pull when the part is short; then fresh S08 seeds. The destination estimate gets the same requirement.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:57 — Second correction on S08 seed 563: the part was in the right place, the camera estimate was wrong (development; analysis; gates pending)
+
+- **Withdrawn.** The 22:54 entry says the second pull came up about 4 cm short. It did not. That entry used the robot's own estimate of the part position. The simulator's record (evaluation only) puts the part at x −106.9 mm, against −106.8 and −104.3 mm in the two successful S08 runs. Found by the agent (dev/extract-p23 41677128, §53.B) and re-checked by the lead.
+- **What failed.** The estimate after the second pull was wrong by +38 mm along the part, +18 mm sideways and +8 mm in height, and was accepted as good. The turn check then refused all eight grasps for a part position that was not real.
+
+| Recapture after the second pull (first image) | Error x / y / z (mm) | Share of points explained | Accepted |
+|---|---|---|---|
+| S08 562 | −3.8 / −7.0 / +1.3 | 0.998 | yes |
+| S08 564 | −3.4 / −9.9 / +1.3 | 0.997 | yes |
+| S08 563 | **+37.8 / +18.1 / +8.3** | 0.922 | yes, wrongly |
+
+- **Two separate faults.**
+  - Sideways position away from the rack end is unmeasured leg odometry (8–14 mm wrong in these runs). The part estimate inherits it.
+  - The part registration can accept a wrong solution. Whether the sideways error started it in 563 is being tested.
+- **Next.** Measure the sideways position against the rack at every slot, make the registration refuse doubtful solutions and look again, score both offline on all recorded images, then run fresh S08 seeds. The repeat-the-pull idea is dropped. No clearance limit changes.
+- **Lesson for these notes:** two readings of this failure were published before the true part position was compared with the estimate. That comparison now comes first.
+- Placed parts: still 0. Full transfers: still 0.
