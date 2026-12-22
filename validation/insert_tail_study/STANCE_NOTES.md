@@ -377,3 +377,45 @@ Item 2, combined hand-over error at knot 20 (1000 samples): y uniform +-7.4 mm; 
 - The estimator's test on other recordings (commit 65e7eaa7) is pending; the figures above are the input distributions as given by the coordinator, not measured errors.
 
 Not done in this pass: item 3 (clearance of hand or wrist to the rack along knots 24 to 82 without REL, with the branch check); item 4 (10 mm and 1.4 deg base error for the whole chain at A and B).
+
+## Addendum 18 (2026-12-22): raised path connection (item 1) and arrival boundary (new item)
+
+Criteria note: the raise criteria (steps <= 0.15 rad, joint margin 0.03, sv 0.045, body clearance >= 5 mm, hand-over raised
+at knots 16/20/24) were taken from the coordinator message. The raised corridor sampling (arc_raise.py, DZ 10/15/20 mm) was
+launched BEFORE these criteria were written into these notes; this addendum is therefore a late registration for item 1.
+
+Item 1 result (raised path, geometric, no statement on balance). Raise profile: 0 mm up to knot 8, linear to DZ at knot 16,
+held to knot 48, linear back to 0 at knot 64. A chain 0..h, interpolation A to B at h (19 steps, rack wrist target raised by
+DZ), B chain h..83 (REL), common pose at h with part fixed (in-hand INH).
+- DZ 10 mm: connected at h = 16, 20, 24. Min clearance knots 0-58: 12.75 mm (part vs rack, knot 58).
+- DZ 15 mm: connected at h = 16, 20, 24. Min clearance knots 0-58: 14.08 mm (part vs rack, knot 58).
+- DZ 20 mm: connected at h = 16, 20, 24. Min clearance knots 0-58: 14.08 mm (part vs rack, knot 58).
+- Knots 59-83 (reviewer request; minima from the saved per-knot values, DZ 10 mm, h 16): hand vs rack 1.85 mm at knot 83
+  (REL; hand_rack 4.99 mm at knot 78); wrist vs rack 12.71 mm at knot 66; part vs rack -0.31 mm at knot 78 (part seated in
+  the rack from insert to release, by design; not a hand-over result). Item 3 (hand or wrist >= 5 mm, knots 24-82 without REL)
+  is not met at knots 78-83 for these paths.
+- Latent issue (reviewer): raise_chain.py uses DZ, not dz_of(H), in the interpolation. All tested h (16, 20, 24) lie on the
+  raise plateau (knots 16-48), so the result is unchanged; it would be wrong for h outside 16-48.
+- Reviewer finding: the interpolation poses at h are not measured for rack clearance; a separate continuation check gave at
+  least 16.6 mm at DZ 10/20 (reviewer run, not in the saved results). Interpolation clearance at DZ 15 not checked.
+- Scratch outputs (per-knot values) are in the stance job scratch folder raise/chain_*.json, not in the repository.
+
+Arrival (new item, reg-9312-on record, end-of-record joints t = 58.32 s; in-hand taken from the record, stable at
+about 325 mm part-wrist over the record). Grid: base x -0.55..-0.20 (2 cm), y -0.05..+0.17 (2 cm), yaw 0..25 (5 deg).
+Distances via tol_core sample_minima with body-named pairs; values of 60.0 mm mean "no pair within 60 mm".
+- Direction: clearance falls as x increases (toward the rack). The constraint is an upper bound on arrival x.
+  The whole grid x -0.55..-0.33 is clear (>= 60 mm); no lower limit inside the grid.
+- Base pose keeps the record's z (0.780) and tilt (roll -1.49, pitch 4.48 deg); x, y, yaw replaced (reviewer fix; the
+  earlier run dropped the tilt and gave -0.31 at yaw 0 instead).
+- Largest arrival x (2 cm grid) with min distance >= 30 mm, over y -0.05..0.17:
+  yaw 0: -0.29; yaw 5: -0.29 (y 0.09 onwards -0.27); yaw 10: -0.33; yaw 15: -0.37; yaw 20: -0.41; yaw 25: -0.45.
+  The limits are almost independent of y (within one grid step).
+- Binding pairs: part_S15 vs target_row5_shelf / target_divider_D17 (yaw >= 5); at yaw 0 the left hand
+  (left_hand_index_0/1_link) against source_cart row4 shelf (note: source_cart is in the rack group but is the source cart,
+  not the destination rack).
+- Goal implication with the observed stop spread (goal -0.51 stopped at -0.37 to -0.40, i.e. +0.11 to +0.14): goal x must
+  be <= boundary - 0.14 for the worst case. At yaw 0: goal <= -0.43. At yaw 10: goal <= -0.47. At yaw 15: goal <= -0.51.
+  At yaw 20: goal <= -0.55. At yaw 25: goal <= -0.59. With the 0.11 spread the goals are 0.03 further out. No statement that B is usable as a dock goal: this is geometric only, and the record's in-hand is used.
+- Reviewer (agent a8cca9eb28cefee32): no bug changes the connection result. Arrival limits corrected as above.
+- Not done: carry-phase (t = 18.5 s) cross-check of the arrival; item 2 (requirement map); item 3 branch check (knots 24-82);
+  item 4 (10 mm / 1.4 deg base error across the chain).
