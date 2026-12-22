@@ -250,3 +250,52 @@ Model (registered before running): rack height error e applied to every stage. H
 | +3 | 10 | 12.74 | 14.96 | 16.91 | -1.45 | -0.27 | -1.45 |
 
 Reading: h adds 1 mm of part-shelf clearance at insert per mm of h, and the hand/wrist insert minimum rises to 12.74 mm for h of 2 mm or more. The release and retract hand/wrist clearance does not depend on h (the release is at the planned height in this model). Rack height +3 mm gives a hand collision at release (-1.45 mm) regardless of h, so h cannot fix a +3 mm rack error in this model. Rack height -3 mm gives 4.55 mm at release. The part-shelf value stays at -0.27 mm because the settled part follows the shelf in the model; the real drop and tilt on late detection are not computed. Rack +1 mm is the part-shelf limit at set-down from the axis table.
+
+### Correction to the height-margin table of ce350c65 (2026-12-22T14:45Z, `date -u`)
+
+The release and retract rows of the height table (the e -3, 0, +3 rows at release and retract, hand/wrist 4.55, 1.55, -1.45) are INVALID. The script kept the hand at its planned height and placed the part on the shifted shelf, so the hand clearance equals 1.55 - e by construction. That is a modelling error, not a result. The statement "h cannot fix the release collision at e +3" is also withdrawn: when the hand lowers the part until it touches, hand and part stop at the real shelf and the hand-shelf clearance is about 1.55 mm for every e (see the lower-to-contact cases below). The insert rows (part-shelf rising 1 mm per mm of h; hand/wrist 12.74 mm for h of 2 or more) are not affected by this error.
+
+### Lower-to-contact, overtravel, release above contact, raised pull-back (2026-12-22T14:46Z, `date -u`; seed 9312, y_c -10 mm, corrected mapping; scratch h2_study.py)
+
+Rack frame: hand joints fixed at the planned posture; rack offset R moves the shelf. Hand-shelf clearance D = 1.55 - R at release and retract (nominal 1.55 mm). Model: insert R = e - h; lower to contact with overtravel o gives R = o, with the part held in the hand (rigid), so overtravel shows as part-shelf penetration; release above contact by s gives R = -s before the drop; the raised pull-back gives R = -r for the retract stage. Hand-part (finger) clearance is not computed in this replay. Rigid in-hand pose is assumed throughout.
+
+Insert, travel = h - e (hand descent from insert height to contact):
+
+| e (mm) | h (mm) | Travel (mm) | Hand/wrist (mm) | Part-shelf (mm) |
+|---|---|---|---|---|
+| -3 | 0 / 4 / 10 | 3 / 7 / 13 | 12.74 | 10.96 / 14.96 / 20.96 |
+| 0 | 0 / 4 / 10 | 0 / 4 / 10 | 11.83 / 12.74 / 12.74 | 7.96 / 11.96 / 17.96 |
+| +3 | 0 / 2 / 4 / 10 | -3 / -1 / 1 / 7 | 8.83 / 10.83 / 12.74 / 12.74 | 4.96 / 6.96 / 8.96 / 14.96 |
+
+Reading: travel is negative (the hand would have to rise) for e = +3 when h is 0 or 2, so h must be at least 3 mm for a +3 mm rack error. Insert clearance is not the limit for any h shown. Travel reaches 13 mm at e = -3, h = 10.
+
+Lower to contact, release and retract, with overtravel o (hand-shelf and part-shelf, mm; the same for every e because the hand stops on the real shelf):
+
+| Overtravel o (mm) | Hand/wrist to shelf | Part-shelf |
+|---|---|---|
+| 0 | 1.55 | -0.27 (touching) |
+| 0.5 | 1.05 | -0.77 |
+| 1 | 0.55 | -1.27 |
+| 2 | -0.45 (hand contact) | -2.27 |
+
+Overtravel above about 1.5 mm brings the hand into the shelf, and the part penetrates the shelf by o + 0.27 mm.
+
+Release 1, 2, 3 mm above contact, hand-shelf clearance during and after release (before the drop of s; the drop is for simulation to judge, not computed here):
+
+| Release height above contact s (mm) | Hand/wrist to shelf (mm) |
+|---|---|
+| 1 | 2.55 |
+| 2 | 3.55 |
+| 3 | 4.55 |
+
+The part-shelf values for these rows are the floating part before the drop and are not meaningful after the drop; after the drop the part sits on the shelf (-0.27 mm by construction). The drop height is s.
+
+Hand raised before the pull-back, after release at contact (retract stage):
+
+| Raise r (mm) | Hand/wrist to shelf (mm) |
+|---|---|
+| 0 | 1.55 |
+| 2 | 3.55 |
+| 4 | 5.55 |
+
+Hand-to-part clearance for the raised pull-back (fingers still open, part on shelf) is not computed here; it needs the finger path and is open.
