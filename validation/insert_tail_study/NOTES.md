@@ -4542,3 +4542,21 @@ Raise (3.3 s window): xy error 95th percentile 8.8 / 12.7 / 15.1 mm; yaw at most
 **Step 5 corrections.** The corrections (a) to (c) are in the pre-registration above. The +15 mm clearance figures (nominal 90/100/103 mm, worst corner 49/54/61 mm with the pivot at the pelvis) are the lead's figures from clr_fwd_fix.py; they were not re-run in this entry.
 
 **Hand back.** Stop rule met at step 1 (estimate error above the 2 mm target at the 95th percentile). Steps 2 and 4 are read; no run, no code change in this entry. Step 3 (20 s holds, with and without correction) is not run.
+
+## 39bt. Planted-foot base estimate, the stance and height faults, a 20 s hold run, and the bounds re-captured at hold start (pre-registration; written 2026-12-22T08:32Z real clock, before any code change or run of this entry; development; diagnostic; bench, not a full mission; gate pending; no pass claimed)
+
+**Context (lead, from the code).** locomotion._odometry() fixes the lower ankle and swaps stance at 1 cm; in the raise (seed 9312) the left foot's contact moves from four points to a line, so it rocks on an edge and its ankle moves while the sole edge stands still. base_comp.base_pose() sets z = 0 for plan and now, so height changes are never corrected; the part moves up to about 9 mm vertically within half a second in the hold. skill.height exists in _odometry but BaseComp does not use it.
+
+**Step A (run, logging only).** Seed 9312, the same start as the dense run (dr +0.0054 m, ey +0.0176 m, yaw -12.44 deg), raise from the present stand, 20 s hold, no correction. New default-off logging (--policy-log): each raise and hold tick gets the policy's own readings: leg, waist and arm encoders as sensed, IMU quaternion, skill.p, skill.height, and the truth fields in a separate evaluator record. If the bench encoders are noise-free this is stated; the project's encoder zero offset (0.2 deg) and noise (0.05 deg) are added only in the offline scoring and labelled ASSUMED.
+
+**Step B (offline).** Pelvis pose from the sole contact points: the lowest sole points of each foot (from leg kinematics and IMU attitude), held fixed on the floor while the foot carries, both feet fused; output x, y, z and attitude. Slip and rocking are tested. Compared with truth (rack-log pelvis) and with the old odometry: error of the change since the hold start over windows of 4.3 s (raise end to set-down) and 20 s; median, p95 and max for x, y, z and yaw. The effect of constant encoder zeros is shown (it mostly cancels in the change).
+
+**Step C (correction, reading only).** The BaseComp bounds are measured from the plan time; re-capture the plan at hold start. Then only the motion within the insertion time (about 4.3 s) counts. From the records: whether 30 mm and 6 deg (wide bounds) and MAX_TOTAL_RAD 0.15 suffice for that window. Numbers reported; no bound changed.
+
+**Step D (gated on B).** If B gives p95 at or below 2 mm per axis over 4.3 s: implement the correction default off, reviewer pass, then 9312, 7 and 9001 with the correction active in the 20 s hold; measures as registered in 39bs. If B does not reach 2 mm: hand back with the error by source.
+
+**Step E (parallel, from A).** Why the body turns in the hold: whether the live reference follows its own yaw, or hip yaw torque from the extended arm. A steady heading would halve the problem. Proposal only; nothing tuned.
+
+**The 2 mm target** is provisional. It is taken from the 39bc in-hand tolerance table (rows cited when the number is registered); the number is confirmed or changed here before step D.
+
+**Not changed:** no limit, bound or criterion; no truth in any policy path; truth fields are evaluator labels only.
