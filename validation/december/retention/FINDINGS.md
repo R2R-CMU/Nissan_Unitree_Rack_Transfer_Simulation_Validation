@@ -5657,3 +5657,17 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Not shown yet: that the thumb can move to such a position without pushing the part, that the arm can follow such a path, and that the part stays still in the contact simulation.
 - **Pilots for the left-arm posture:** three first starts ended before any simulation because the folder with the grasp libraries was missing (setup error, no result; folders kept). The first unchanged short-trim run is now running.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:20 — Coverage of the 30 source openings: extraction shown in 18, none in 12 (status from the run files)
+
+| Openings | Part | Extraction and hold shown | Main gap |
+|---|---|---|---|
+| S13 to S24 | short trim | yes, all 12 openings | repeat with corrected left-arm posture |
+| S07 to S12 | long trim | yes, all 6 openings (held-out 40 of 46) | same; refused or lost starts |
+| S01 to S06 | long trim, bottom row | **no**: 20 runs in S01, 0 held; S02 to S06 never run | the two-stage pull is not implemented for this row; the part does not come out completely |
+| S25 to S30 | pillar cover | **no**: 26 runs in S25 and S28, 0 held; S26, S27, S29, S30 never run | the arm reaches none of the 6 grasps in the library |
+
+- "Shown" means extraction and hold only. A complete transfer has not been achieved from any opening.
+- For S01 to S06 grasp banks were built with the unchanged rule (8 each, 7 for S06). Offline, 6 grasps per opening have an arm path at the nominal part position (0.5 mm clearance there, not usable as a result); a statement on clearance needs a real measurement of the part position after the first pull.
+- Next: more automatically generated grasps for the pillar cover, filtered by reach, collision, grip and pulling path; then the sequence for the bottom row.
+- Placed parts: still 0. Full transfers: still 0.
