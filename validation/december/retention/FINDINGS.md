@@ -5183,3 +5183,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Long trim, S07 473 with camera noise, vote and one simulated camera mounting error: pulled out and held** (54.3 s, 888 mm, no left-hand contact). The same seed failed twice without the mounting error because of too little shoulder space. One run; it shows how close this seed is to the limit, not that a mounting error helps.
 - S09 582 (noise and vote, no mounting error): pulled out and held. Both noise series, one result per seed: **8 of 10** (failures: 473 shoulder space, 583 our software error).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:15 — Top shelf: full arm coverage with a small lean (offline); shoulder space stops a second long-trim slot (development; gates not met)
+
+- **Top shelf, still waist, pelvis at 0.785 m, seed 9312, present grasp:** full coverage of insertion, set-down and release (496 of 496 mm) with waist yaw 0.20, roll -0.10, **pitch 0.20 rad**, robot turned by 20°; smallest distance of an arm joint to its limit 0.125 rad. The candidates published earlier today needed a pitch of 0.45 to 0.47 rad.
+  - Upper-body lean moves the centre of mass about 22 mm forward compared with the present hold (arm unchanged, part not included); 39 mm for the 0.45 rad candidate.
+  - Arm geometry only. Still open: collisions with the rack and the robot itself, the raise into this posture, allowed standing error, a real standing test with the part.
+- **Long trim with camera noise, vote and one simulated camera mounting error:** S07 473 pulled out and held; **S10 583 stopped (40.4 s): no second grasp with enough shoulder space.** S11 577 running. So far 1 of 2.
+- The same limit stopped S07 473 twice without the mounting error. Shoulder space at the second grasp is now the main open problem of the long trim. The 10 mm rule stays.
+- Placed parts: still 0. Full transfers: still 0.
