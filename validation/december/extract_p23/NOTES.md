@@ -2268,3 +2268,24 @@ Reuse unchanged: the `grasp_slot` CLI and the engine row gate's logic. Regenerat
 **Scorer.** `score49.py` is usable for an S07 control. For another slot it needs per-slot revision and sha values; the criteria themselves are unchanged. Not changed here.
 
 **Not established.** Whether S08 to S12 plan any stage; whether any slot yields a regrasp bank; whether the S07 stroke-1 set can be reproduced; and what the divider and post geometry is per column. Next step, if the owner wants it: (1) record the exact `grasp_slot sample` and `build` commands for the S07 set and reproduce its one candidate ID; (2) define a slot-parameterised bank generator with recorded settings and run the S07 control first; only then §50 screen and pilot.
+
+## 50b. Corrections to 50a and the screen registration (development; no runs; gate pending)
+
+Written 2026-12-21 20:52 EST, after the §50a commit (6b2ce3a5), before any screen run. Base code 97385d4b.
+
+**Corrections to §50a.**
+1. *The regrasp bank is slot-independent in the engine.* `engine.py:234` reads `regrasp_bank.json` with no slot check, and `:630` and `:689` hash and copy it. The bank is a part2 set in the part frame. Its four variants (114009 c42, c80, c120 and base) are therefore reusable unchanged at S07 to S12 in code terms. The clearance checks run against the slot at run time. So the bank is not a blocker for reuse. Its provenance is still not recorded: it has no generator in the repository, which limits reproducibility, not reuse.
+2. *The stroke-1 programme is partly recorded.* `stroke1_bank_s07.json` `source` is `grasp_slot.build`. The candidate IDs encode the sample seeds (37 to 41, 83, 84, 123, 137 to 140, matching §29). The sample output files that carry the `program` key were not found in the scratch folders or the dev stores; `library.json` files there are run-folder libraries, not sample pools. The programme's count, mode, roll and band arguments are therefore recoverable only from §29 prose, not exactly.
+3. *The stance grid is generic.* `stance_probe.py` takes PART and SLOT as arguments. Its S07 results (`stance_results.json`, 2026-12-20 17:12) cover part2 at S01 and S07 and part3 at S25 and S28. The planner-only stance screen is therefore runnable at S08 to S12 without code change; it is the §11 method.
+4. The §50a "20:40" heading was not from `date`; §50a is retained as written, and this section is the correction.
+
+**Registration of the planner-only screen (not yet run).**
+- Stage A, frozen inputs: the part2 bank `p2_near.json` (sha recorded by the engine as `regrasp_bank_sha`) and the frozen S07 stroke-1 set (`stroke1_admitted_gr_s07.json`, one candidate). Stance probe `stance_probe.py part2 <SLOT> <library> <out>` with the §11 grid (dx 0 to -0.45 m in 0.05 m steps, dy -0.15, 0, +0.15 m, yaw -15, 0, +15 deg), pre-pull 0.36 m, pull 0.085 to 0.12 m, final withdraw 0.30 m, with the bank passed as `--regrasp`.
+- Slot order: S08, S09, S10, S11, S12, then S07 as the control. S07 is run last and its result is compared with the recorded S07 rows; any mismatch is reported, not fixed.
+- Feasibility per slot: a planner-only plan at some stance for each of stroke 1, release 1, the step back, stroke 2, release 2, regrasp and withdraw, each with the policy's thresholds unchanged (no clearance floor loosened). Failure class per slot from the first refusing constraint.
+- Stage B (per-slot stroke-1 set): only for slots that pass stage A, `grasp_slot sample`, `build` and `admit` with the §29 settings, and a recorded programme written to the run's output before the build. Not run here.
+- Rows 1 (S01 to S06) and 5 and 6 (S25 to S30) are not in this screen. Row 1 is refused by `engine.py:227-231` for simulation.
+
+**Pilot rules (unchanged from §50, applied only if stage A and B pass).** Seeds from 559 upward after the seed check, excluding 611 to 615, 641 to 645, and every reserved range found; 3 seeds per slot; at most 4 slots, in the registered order; at most 2 lanes; the launch gate and rerun rule of §49; the §49 scorer with per-slot sha values and criteria unchanged; failure classes per run, no rates.
+
+**Status.** Audit done (§50a with the corrections above). Screen not run. No seeds used. No code changed. The screen needs roughly one stance-probe run per slot; wall time not measured.
