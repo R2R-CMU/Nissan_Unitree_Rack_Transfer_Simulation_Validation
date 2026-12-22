@@ -158,6 +158,33 @@ class RackLateralTests(unittest.TestCase):
         self.assertAlmostEqual(RL._visible_face(walls, 0, .5, 1., 1.0), .003 + RL.RESID_M, places=6)
         self.assertAlmostEqual(RL._visible_face(walls, 0, .5, -1., 1.0), -(.003 + RL.RESID_M), places=6)
 
+    def test_visibility_rule_refuses_the_one_sided_lock(self):
+        # NOTES 55.9: the reviewer's lock (camera between the -y walls and the false planes 20 mm from them). The
+        # present fit accepts a 15.1 mm error; with the visibility rule the fit must refuse or return the truth.
+        cam = np.array([-.5, .81, 1.0])
+        false = [y + .020 for y in Y_WALLS if y < .81]
+        depth = _render(_camera(cam), seed=3, standoff=RL.RESID_M, false_planes=false)
+        present = RL.fit_walls(depth, K, _camera(cam), _walls(), visible_face=True)
+        self.assertTrue(present['ok'])
+        self.assertGreater(abs(present['e_m']), .012)            # the wrong lock the rule is for
+        fit = RL.fit_walls(depth, K, _camera(cam), _walls(), visible_face=True, visibility_check=True)
+        self.assertFalse(fit['ok'])
+        self.assertIn(fit['reason'], ('lock ambiguous', 'face not confirmed'))
+
+    def test_visibility_rule_accepts_clean_views(self):
+        for cam, name in ((np.array([-.5, .67, 1.0]), 'between'), (np.array([-.5, 1.05, 1.0]), 'one-sided')):
+            depth = _render(_camera(cam), seed=12, standoff=RL.RESID_M)
+            for err in (-.012, .0, .012):
+                fit = RL.fit_walls(depth, K, _camera(cam + np.array([0., err, 0.])), _walls(), visible_face=True,
+                                   visibility_check=True)
+                self.assertTrue(fit['ok'], name + ' ' + fit['reason'])
+                self.assertAlmostEqual(fit['e_m'], err, delta=.0015)
+
+    def test_visibility_rule_needs_the_visible_face_mode(self):
+        cam = np.array([-.5, .67, 1.0])
+        with self.assertRaises(ValueError):
+            RL.fit_walls(_render(_camera(cam)), K, _camera(cam), _walls(), visibility_check=True)
+
     def test_refuses_without_walls(self):
         T = _camera([-.5, 1.05, 1.0])
         fit = RL.fit_walls(_render(T), K, T, None)

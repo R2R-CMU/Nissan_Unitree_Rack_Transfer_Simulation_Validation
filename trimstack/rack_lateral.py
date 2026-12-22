@@ -128,7 +128,56 @@ def _visible_face(walls, j, g, s, z):
     return -float(g - np.min(band[:, 0] - band[:, 1] / 2) + RESID_M)
 
 
-def fit_walls(depth, K, T, walls, visible_face=False):
+# NOTES 55.9 (pre-registered): visibility rule V and runner-up rule R, dev flag visibility_check (default off)
+VIS_DEPTH_AGREE_M = 4 * WALL_BAND_M    # 10 mm: measured depth against the predicted nearest face along each ray
+VIS_MIN_PIXELS = 400                   # pixels assigned to the nearest wall on a side before that side is tested
+VIS_AGREE_FRAC = .5                    # fraction of those pixels that must agree
+RUNNER_UP_M = .010                     # offsets at least this far from the chosen one are the runner-up candidates
+RUNNER_UP_FRAC = .9                    # a runner-up scoring at least this fraction of the best refuses the fit
+
+
+def _check_visibility(depth, K, T, walls, grid, w0, w_ref, disp, cam_y, score, deltas):
+    """Rule R then rule V. Returns a refusal reason, or '' when the fit may stand.
+    Rule V is evaluated at the refined offset w_ref (the fit's own median), not the coarse search offset: a face error
+    of 1.5 mm is a depth error of about 17 mm on the oblique rays, so a coarse offset would refuse good fits.
+    Rule V: each valid pixel is assigned to the first predicted visible face its ray hits (rack model extents). For the
+    nearest wall on each side of the camera with enough assigned pixels, the measured depth must agree with the
+    predicted depth for at least VIS_AGREE_FRAC of them."""
+    far = np.abs(deltas - w0) >= RUNNER_UP_M
+    if far.any() and score[far].max() >= RUNNER_UP_FRAC * score.max():
+        return 'lock ambiguous'
+    valid = np.isfinite(depth) & (depth > .15) & (depth < 3.)
+    v, u = np.nonzero(valid)
+    R = np.asarray(T)[:3, :3]
+    c_r = -R.T @ np.asarray(T)[:3, 3]                       # camera centre, rack frame
+    dirs = np.column_stack([(u - K[0, 2]) / K[0, 0], (v - K[1, 2]) / K[1, 1], np.ones(len(u))])
+    d_r = dirs @ R                                          # ray directions, rack frame
+    f = np.asarray(grid, float) + w_ref + disp               # predicted visible faces at the refined offset
+    with np.errstate(divide='ignore', invalid='ignore'):
+        S = (f[None, :] - c_r[1]) / d_r[:, 1:2]
+        px = c_r[0] + S * d_r[:, 0:1]
+        pz = c_r[2] + S * d_r[:, 2:3]
+    hit = (S > 0) & (px > walls['x'][0]) & (px < walls['x'][1]) & (pz > walls['z'][0]) & (pz < walls['z'][1])
+    Sh = np.where(hit, S, np.inf)
+    first = np.argmin(Sh, axis=1)
+    has = np.isfinite(Sh[np.arange(len(first)), first])
+    z = depth[v, u]
+    sides = [(f > cam_y), (f < cam_y)]
+    for side, pick in zip(sides, (np.argmin, np.argmax)):
+        cand = np.nonzero(side)[0]
+        if len(cand) == 0:
+            continue
+        j = cand[pick(f[cand])]
+        sel = has & (first == j)
+        if np.count_nonzero(sel) < VIS_MIN_PIXELS:
+            continue
+        agree = np.abs(z[sel] - Sh[sel, j]) < VIS_DEPTH_AGREE_M
+        if agree.mean() < VIS_AGREE_FRAC:
+            return 'face not confirmed'
+    return ''
+
+
+def fit_walls(depth, K, T, walls, visible_face=False, visibility_check=False):
     """Wall fit. In: depth, intrinsics K, camera-to-rack guess T (4x4), rack walls (from rack_walls).
     Out: dict with ok, reason, w_m (guessed-minus-true offset before face term), face_term_m, e_m (base lateral
     error, guessed minus true, after the face term and RESID_M), spread_mm, walls, margin_mm, yaw_slope_rad, points.
@@ -170,7 +219,7 @@ def fit_walls(depth, K, T, walls, visible_face=False):
         cnt = np.bincount(k[hit], minlength=len(grid))
         score[i] = 1e6 * np.count_nonzero(cnt >= MIN_WALL_POINTS) + np.count_nonzero(hit)
     w0 = float(deltas[int(np.argmax(score))])
-    offs, faces, xs = [], [], []
+    offs, faces, xs, peak_j = [], [], [], []
     for j, g in enumerate(grid):
         if visible_face:
             s = 1. if cam_y > g + w0 else -1.
@@ -191,11 +240,23 @@ def fit_walls(depth, K, T, walls, visible_face=False):
             face = 0.5 * walls['t'][j] * (1. if cam_y > g else -1.)
         offs.append(float(np.median(near[:, 1]) - g))
         faces.append(face)
+        peak_j.append(j)
         xs.append(float(np.median(near[:, 0])))
     out['walls'] = len(offs)
     if len(offs) < MIN_WALLS:
         out['reason'] = 'too few walls'
         return out
+    if visibility_check:
+        if not visible_face:
+            raise ValueError('visibility_check needs visible_face')
+        w_ref = float(np.median(np.asarray(offs) - np.asarray(faces)))
+        disp = np.where(cam_y > np.asarray(grid) + w_ref, 1., -1.) * half_m     # walls without a peak: symmetric
+        for j, fc in zip(peak_j, faces):
+            disp[j] = fc
+        why = _check_visibility(depth, K, T, walls, grid, w0, w_ref, disp, cam_y, score, deltas)
+        if why:
+            out['reason'] = why
+            return out
     offs, faces, xs = np.asarray(offs), np.asarray(faces), np.asarray(xs)
     raw = offs - faces                    # the face term is removed per wall before comparing walls
     spread = float(raw.max() - raw.min())
