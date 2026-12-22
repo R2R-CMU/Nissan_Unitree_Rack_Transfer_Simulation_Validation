@@ -4848,3 +4848,21 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 
 **Held-out test of the long trim (Part2) extraction: started.** 60 runs, S07 to S12, ten unused seeds each, frozen code, registered before the first run; stop only for infrastructure faults or three lost parts; no replacement of failures.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 07:05 — Insertion plan with the true position of the part in the hand and a 10 mm sideways shift: accepted, much more room for the hand (development; offline; gate pending)
+
+- **With the recorded position of the part in the hand** (simulator state, stand-in for a measurement; body settled for 4 s) the planner accepts the insertion for all three seeds. Part to rack is 8.0 mm at the insert; hand to rack 2.8 / 2.0 / 2.1 mm (seeds 9312 / 7 / 9001). The planner turns the hand so that the part is straight.
+- **Sideways shift of the target, seed 9312 only:**
+
+| Shift | Planner | Hand to rack at the insert |
+|---|---|---|
+| 0 mm | accepted | 2.8 mm |
+| -7 mm | accepted | 9.7 mm |
+| -10 mm | accepted | 11.8 mm |
+| -13.5 mm | accepted | 11.8 mm |
+| +7, +10, +13.5 mm | refused, wrist against the rack | – |
+
+- **Fault found in the planner:** it checks the hand's way out with closed fingers although they are open at that moment, and so states about 3.2 mm too much room there. To be corrected.
+- Correction of the previous entry on turning errors: a pitch of 0.5° moves the part by up to 3.7 mm, not 1.6 mm.
+- **Open:** the part's own room to the side walls with the shift, the shift for the other two seeds, the tolerance against measured sensor errors, the planning time, and a sensor measurement of the part in the hand.
+- Placed parts: still 0. Full transfers: still 0.
