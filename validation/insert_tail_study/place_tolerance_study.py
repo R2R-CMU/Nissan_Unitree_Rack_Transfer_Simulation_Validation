@@ -23,15 +23,51 @@ NOTES 39aw additions: anchor F (the align-hold fused estimate of seed 9312, from
   at 7.651 s, first accepted draw per instant; the E plan posture is kept); --release-robust turns on the robust retract
   (insert_plan.RELEASE_ROBUST search, planner only; default off, the 39av construction is unchanged without it).
 
-Usage: place_tolerance_study.py OUT.jsonl [--stage gate|grid] [--anchor E|F|N] [--release-robust]
+NOTES 39az additions: --profile selects the planner configuration BEFORE trimstack is imported (its flags are read at import).
+  study        the 39av-39ax configuration, kept for the record (MEASURED_FINGERS on, plain planner, release flags off);
+  engine       the engine's environment defaults (carry._place_begin -> transfer_place.plan_insert; MEASURED_FINGERS off);
+  engine-staged  engine plus TRIM_PLACE_STAGED_SEARCH=1 (the search of the placed-d347 engine record; wall-clock budget);
+  bench-ms     the bench milestone (insert_bench.py:1600-1611): five release flags on, squeeze 0, hold_fingers, closed_from_hold.
+  Every profile sets every planner flag explicitly, so no flag leaks in from the shell. The flags line records them.
+
+Usage: place_tolerance_study.py OUT.jsonl [--profile P] [--stage gate|grid] [--anchor E|F|N] [--release-robust]
 Env: TRIM_ROOT (frozen release), TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB are not needed (candidate and posture come from inputs).
 """
-import argparse, json, os, sys, time
+import argparse, json, os, re, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-os.environ.setdefault('TRIM_PLACE_MEASURED_FINGERS', '1')      # as in the 39at dock runs (env of dl-s9601); flags recorded in the output
+_OFF = {'TRIM_PLACE_STAGED_SEARCH': '0', 'TRIM_PLACE_NUDGE_SEARCH': '0', 'TRIM_PLACE_WAIST_SEARCH': '0',
+        'TRIM_PLACE_IK_RESTART': '0', 'TRIM_PLACE_LEFT_HOLD': '0', 'TRIM_PLACE_MEASURED_BASE': '0',
+        'TRIM_PLACE_SUPPORTED_RELEASE': '0', 'TRIM_RELEASE_SWEPT': '0', 'TRIM_RELEASE_START_DEPTH': '0',
+        'TRIM_RETRACT_REVERSED': '0', 'TRIM_SETDOWN_PRELOAD': '0', 'TRIM_RELEASE_ROBUST': '0',
+        'TRIM_PLACE_MEASURED_FINGERS': '0', 'TRIM_PLACE_REACH_PAIR_ORDER': '0', 'TRIM_SETDOWN_MARGIN_GATE': '0',
+        'TRIM_PLACE_LEVEL_GATE': '0', 'TRIM_PLACE_TILT_GATE': '0', 'TRIM_PLACE_SONIC_REF': '0', 'TRIM_ARM_VEL_REF': '0',
+        'TRIM_PLACE_IK_LOG': '0'}
+_BENCH_RELEASE = {'TRIM_PLACE_SUPPORTED_RELEASE': '1', 'TRIM_RELEASE_SWEPT': '1', 'TRIM_RELEASE_START_DEPTH': '1',
+                  'TRIM_SETDOWN_PRELOAD': '1', 'TRIM_RETRACT_REVERSED': '1'}
+PROFILES = {
+    'study': dict(_OFF, TRIM_PLACE_MEASURED_FINGERS='1'),
+    'engine': dict(_OFF),
+    'engine-staged': dict(_OFF, TRIM_PLACE_STAGED_SEARCH='1'),
+    'bench-ms': dict(_OFF, **_BENCH_RELEASE),
+}
+
+
+def _profile_from_argv(argv):
+    for i, a in enumerate(argv):
+        if a == '--profile' and i + 1 < len(argv):
+            return argv[i + 1]
+        if a.startswith('--profile='):
+            return a.split('=', 1)[1]
+    return 'study'
+
+
+PROFILE = _profile_from_argv(sys.argv[1:])
+if PROFILE not in PROFILES:
+    sys.exit('unknown --profile %r (choose %s)' % (PROFILE, ', '.join(sorted(PROFILES))))
+os.environ.update(PROFILES[PROFILE])      # read at import of trimstack (insert_plan, transfer_place)
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
@@ -124,10 +160,33 @@ def load_amend12_case(path=AMEND12_CASE):
     return dict(plan_joints=q[7:50].copy(), T=np.asarray(d['T_wrist_part_policy'], float)), np.asarray(d['plan_base_used'], float)
 
 
+_RE_LIMIT = re.compile(r'distance (-?\d+\.\d+) mm against its limit (-?\d+\.\d+) mm')
+_RE_PEN = re.compile(r'penetrates\b.*?\bby (\d+\.\d+) mm')
+_RE_SIGNED = re.compile(r'part penetration (-?\d+\.\d+) mm')   # insert_plan.py release posture: signed value
+
+
+def parse_margin(text, start_depth=False):
+    """Margin (mm) of a refusal from the planner's own text: distance minus the body's own limit when the text states both
+    ("distance -2.51 mm against its limit -1.22 mm" gives -1.29), else minus the penetration when it states one (zero
+    limit). None when the text states neither (the refusal is then reported by its text only). NOTES 39az."""
+    t = text or ''
+    m = _RE_LIMIT.search(t)
+    if m:
+        return float(m.group(1)) - float(m.group(2))
+    m = _RE_SIGNED.search(t)
+    if m:
+        # the release posture print is the raw depth; with the start-depth rule the limit is not in the text, so no margin
+        return None if start_depth else float(m.group(1))
+    m = _RE_PEN.search(t)
+    if m:
+        return -float(m.group(1))
+    return None
+
+
 def plan_cell(inp, base, T, settings=None):
     """The carry's placement plan (transfer_place.plan_insert with the same settings), keeping the planner report on refusal.
     Any exception is a refusal, as the carry treats it (carry.py:981)."""
-    rec = dict(feasible=False, reason=None, segments=None, minima={}, report_failure=None)
+    rec = dict(feasible=False, reason=None, segments=None, minima={}, report_failure=None, margin_mm=None)
     planner = None
     try:
         planner = InsertPlanner(ib.ROOT, 'D01', base, torso_align=np.array([-0.2, 0., 0.]),
@@ -136,13 +195,26 @@ def plan_cell(inp, base, T, settings=None):
         planner.clear_fingers = inp['plan_joints'][-7:].copy() if tp.MEASURED_FINGERS else None
         q_hold = np.zeros(50)
         q_hold[7:50] = inp['plan_joints']
-        segs = planner.plan(q_hold, np.asarray(T, float), inp['candidate'], **(SETTINGS if settings is None else settings))
+        kw = SETTINGS if settings is None else settings
+        T_wp = np.asarray(T, float)
+        # the same dispatch as transfer_place.plan_insert (engine) and insert_bench.plan_variant (bench milestone)
+        if PROFILE == 'bench-ms':
+            planner.clear_fingers = None      # the bench milestone does not set the measured-finger check
+            segs = planner.plan(q_hold, T_wp, inp['candidate'], hold_fingers=np.asarray(q_hold[43:50], float),
+                                closed_from_hold=True, **dict(kw, squeeze=0.0))
+        elif tp.STAGED_SEARCH:
+            segs = planner.plan_staged_search(q_hold, T_wp, inp['candidate'], **kw)
+        else:
+            segs = planner.plan(q_hold, T_wp, inp['candidate'], **kw)
         rec.update(feasible=True, segments=segs, release_robust=(planner.report.get('release_robust')))
     except Exception as exc:
         rec.update(feasible=False, reason='%s: %s' % (type(exc).__name__, str(exc)))   # full text (NOTES 39ax)
+        from trimstack import insert_plan as _ip
+        rec['margin_mm'] = parse_margin(rec['reason'], start_depth=bool(_ip.RELEASE_START_DEPTH))
     if planner is not None:
         rep = dict(planner.report)
         rec['report_failure'] = rep.get('failure')
+        rec['retract_reversed'] = rep.get('retract_reversed')      # u and end slack of the reversed retract (NOTES 39az)
         # minima: top-level keys exist only after a full pass; on refusal the per-stage rows (rep['stages']) carry them
         top = {k: v for k, v in rep.items() if isinstance(v, (int, float)) and any(t in k for t in ('min', 'margin', 'clear', 'ratio'))}
         stages = [{k: v for k, v in st.items() if isinstance(v, (int, float, str, type(None)))} for st in (rep.get('stages') or [])
@@ -156,8 +228,8 @@ def feasible_all(inp, base, T_anchor):
     rows = []
     for name, T in perturbations(T_anchor):
         r = plan_cell(inp, base, T)
-        rows.append(dict(case=name, feasible=r['feasible'], reason=r['reason'], minima=r['minima'],
-                         report_failure=r['report_failure']))
+        rows.append(dict(case=name, feasible=r['feasible'], reason=r['reason'], margin_mm=r['margin_mm'], minima=r['minima'],
+                         report_failure=r['report_failure'], retract_reversed=r.get('retract_reversed')))
     return all(r['feasible'] for r in rows), rows
 
 
@@ -177,9 +249,25 @@ def cells():
             yield ('latfwd', lat, fwd, 0.)
 
 
+def flags_record():
+    """Every planner flag that reaches a plan (read from the modules, after the profile env is set), for the output flags line."""
+    from trimstack import insert_plan as ip
+    return dict(MEASURED_FINGERS=tp.MEASURED_FINGERS, MEASURED_BASE=tp.MEASURED_BASE, LEFT_HOLD=tp.LEFT_HOLD,
+                IK_RESTART=tp.IK_RESTART, WAIST_SEARCH=tp.WAIST_SEARCH, NUDGE_SEARCH=tp.NUDGE_SEARCH,
+                STAGED_SEARCH=tp.STAGED_SEARCH, SUPPORTED_RELEASE=ip.SUPPORTED_RELEASE, RELEASE_SWEPT=ip.RELEASE_SWEPT,
+                RELEASE_START_DEPTH=ip.RELEASE_START_DEPTH, RETRACT_REVERSED=ip.RETRACT_REVERSED,
+                SETDOWN_PRELOAD=ip.SETDOWN_PRELOAD_ON, RELEASE_ROBUST=ip.RELEASE_ROBUST,
+                REACH_PAIR_ORDER=ip.REACH_PAIR_ORDER, SETDOWN_MARGIN_GATE=ip.SETDOWN_MARGIN_GATE,
+                squeeze=(0.0 if PROFILE == 'bench-ms' else float(SETTINGS.get('squeeze', 0.))), hold_fingers_used=PROFILE == 'bench-ms',
+                closed_from_hold=PROFILE == 'bench-ms', search=('staged' if tp.STAGED_SEARCH else 'plain'),
+                base_source='DOCK_BASE (origin) or the anchor case base')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('out', type=Path)
+    ap.add_argument('--profile', default='study', choices=sorted(PROFILES),
+                    help='planner configuration (NOTES 39az); default study = the 39av-39ax record')
     ap.add_argument('--stage', choices=['gate', 'grid'], default='gate')
     ap.add_argument('--anchor', choices=['E', 'F', 'N', 'T', 'A12'], default=None,
                     help='default: E, F and N; T = seed-9312 truth control (evaluation only, clause b); '
@@ -188,7 +276,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.out.exists():
         sys.exit('choose a new output file')
+    if a.profile != PROFILE:
+        sys.exit('profile is fixed at import (sys.argv); got %r, process has %r' % (a.profile, PROFILE))
     if a.release_robust:
+        if PROFILE == 'bench-ms':
+            sys.exit('--release-robust is refused with bench-ms (insert_plan refuses it with SUPPORTED_RELEASE)')
         SETTINGS['release_robust'] = True
     inp = load_inputs()
     anchors = [a.anchor] if a.anchor else ['E', 'F', 'N']
@@ -210,9 +302,7 @@ def main(argv=None):
         T_of['A12'] = case['T']
         anchors = ['A12']
     log = open(a.out, 'w')
-    log.write(json.dumps(dict(stage='flags', MEASURED_FINGERS=tp.MEASURED_FINGERS, IK_RESTART=tp.IK_RESTART,
-                              WAIST_SEARCH=tp.WAIST_SEARCH, NUDGE_SEARCH=tp.NUDGE_SEARCH, STAGED_SEARCH=tp.STAGED_SEARCH,
-                              settings=SETTINGS)) + '\n')
+    log.write(json.dumps(dict(stage='flags', profile=PROFILE, **flags_record(), settings=SETTINGS)) + '\n')
     origin_ok = {}
     for an in anchors:
         t0 = time.time()

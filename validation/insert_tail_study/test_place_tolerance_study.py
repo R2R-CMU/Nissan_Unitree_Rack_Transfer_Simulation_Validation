@@ -124,5 +124,44 @@ class ReleaseRobustOption(unittest.TestCase):
         self.assertEqual(mine['reason'], 'Unreachable: retract: hand penetrates the released part by 0.99 mm')
 
 
+
+
+class ProfileAndMargin(unittest.TestCase):
+    """NOTES 39az: profile selection, profile environments, and the margin parsed from the planner's own refusal text."""
+
+    def test_profile_from_argv(self):
+        self.assertEqual(pts._profile_from_argv(['out.jsonl']), 'study')
+        self.assertEqual(pts._profile_from_argv(['out.jsonl', '--profile', 'engine']), 'engine')
+        self.assertEqual(pts._profile_from_argv(['--profile=bench-ms', 'out.jsonl']), 'bench-ms')
+
+    def test_profile_environments(self):
+        flags = [k for k in pts._OFF]
+        for name, env in pts.PROFILES.items():
+            self.assertEqual(sorted(env), sorted(set(pts._OFF) | set(env)), name)      # every planner flag set explicitly
+            for k in flags:
+                self.assertIn(env[k], ('0', '1'), (name, k))
+        self.assertEqual(pts.PROFILES['engine']['TRIM_PLACE_MEASURED_FINGERS'], '0')
+        self.assertEqual(pts.PROFILES['engine']['TRIM_PLACE_STAGED_SEARCH'], '0')
+        self.assertEqual(pts.PROFILES['engine-staged']['TRIM_PLACE_STAGED_SEARCH'], '1')
+        self.assertEqual(pts.PROFILES['study']['TRIM_PLACE_MEASURED_FINGERS'], '1')
+        for k in ('TRIM_PLACE_SUPPORTED_RELEASE', 'TRIM_RELEASE_SWEPT', 'TRIM_RELEASE_START_DEPTH',
+                  'TRIM_SETDOWN_PRELOAD', 'TRIM_RETRACT_REVERSED'):
+            self.assertEqual(pts.PROFILES['bench-ms'][k], '1', k)
+            self.assertEqual(pts.PROFILES['study'][k], '0', k)                          # the study record has no release rule
+
+    def test_parse_margin(self):
+        t1 = ('retract reversed: no common opening keeps the reversed path clear; best u 1.00: part start-depth at '
+              'right_hand_index_1_link, distance -2.51 mm against its limit -1.22 mm, path fraction 0.20')
+        self.assertAlmostEqual(pts.parse_margin(t1), -1.29, places=9)
+        self.assertAlmostEqual(pts.parse_margin('retract: hand penetrates the released part by 0.99 mm'), -0.99, places=9)
+        self.assertIsNone(pts.parse_margin('rack or self collision: target_cheek0_1, right_hand_middle_0_link'))
+        self.assertIsNone(pts.parse_margin(None))
+        self.assertIsNone(pts.parse_margin('release posture: part penetration -0.50 mm at x', start_depth=True))
+        self.assertAlmostEqual(pts.parse_margin('release posture: part penetration -0.50 mm at x'), -0.5, places=9)
+        self.assertIsNone(pts.parse_margin('walk posture: rack or self collision: target_row1_shelf'))
+        self.assertEqual({k for k, v in pts.PROFILES['bench-ms'].items() if v == '1'}, set(pts._BENCH_RELEASE))
+        self.assertFalse({k for k, v in pts.PROFILES['engine'].items() if v == '1'})
+
+
 if __name__ == '__main__':
     unittest.main()
