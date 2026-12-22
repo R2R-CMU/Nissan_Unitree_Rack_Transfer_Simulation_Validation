@@ -263,3 +263,14 @@ Two stances (hand-over at the same knot, wrist pose fixed in the rack frame):
 - Smallest base shift covering all 495.8 mm with a joint-continuous hand-over: none found (no pair). If the joint step is not limited (not a valid hold), the pair x -0.50 to x -0.40 gives coverage from knot 0 to 83.
 
 Not done in this addendum: the 10-step base interpolation at constant wrist pose (the joint difference of 0.5 rad or more at the hand-over suggests it fails, not computed); part support at the hand-over (clearance to shelf and dividers at the hand-over knot; not computed for this track); robot-rack distance check for the x -0.40 to -0.36 bases (not computed; their 30 mm robot-rack limit is not verified); the 12d-1 pelvis motion of +45 mm sideways applied as a relative base shift (not run).
+
+### Addendum 13, correction (2026-12-22; geometric; no statement on balance)
+The sentence "a two-stance hold does not exist" is WITHDRAWN. It applied the 0.15 rad step between arm solutions of different bases. Across a 10 cm base shift the arm joints at the same wrist pose must differ by 0.5 to 0.8 rad (compensation), so the step rule belongs only to motion along one base.
+
+Base interpolation at constant rack wrist pose (A: x -0.50, y 0, yaw 20, roll -0.06; B: x -0.40, y 0, yaw 20, roll -0.20; 19 intermediate base and waist steps; every distinct arm solution per step; 5 mm, margin 0.03, sv 0.045; graph step <= 0.15 rad):
+- Chain exists at knots 20, 24, 28, 32, 36, 40, 44, 48, 52 and at knot 16 (one solution per step). Start from A's forward-connected set (knots 0 to 52) and end at B's backward-connected set (knots 16 to 83 = REL).
+- Full path: A from knot 0 to hand-over knot 52, interpolation at knot 52, B from knot 52 to REL (knot 83). Connected: yes. Length 495.8 mm (full), under the three rules above, geometric.
+- Smallest base shift tested that connects: x -0.40 (0.10 m from A). B at x -0.42: the backward chain reaches down only to knot 37, and the interpolation fails at the last step into B's own solutions at knots 40 to 52 (step above 0.15 rad). B at x -0.45 does not reach REL.
+- Not computed: the robot-rack distance along B (at least 30 mm), the part clearance to shelf and dividers at the hand-over knot, the 10 mm base error at A and at B (the robust version), the joint speed for a 1.5 s step (a 0.15 rad per-step change over 1.5 s gives about 2 rad/s per joint at most; to be confirmed).
+
+Second row (D07 to D12): NOT started. The reference part path and the corridor work are for row 1 (D01) only; a row-2 part path needs the insertion target of that slot (the rack-frame goal pose), which this study does not contain.

@@ -1,0 +1,62 @@
+{
+ "held_upright_pre_opening": {
+  "route_a": {
+   "min_part_mm": -15.101,
+   "min_rack_kit_mm": 5.685,
+   "pair_at_min": [
+    "right_hand_thumb_2_link",
+    "part_S15",
+    "part_S15_h27"
+   ]
+  },
+  "route_b": {
+   "min_part_mm": -0.292,
+   "min_rack_kit_mm": 5.685,
+   "pair_at_min": [
+    "right_hand_thumb_2_link",
+    "part_S15",
+    "part_S15_h90"
+   ]
+  },
+  "route_c_bfs": {
+   "min_part_mm": 0.213,
+   "min_rack_kit_mm": 5.685,
+   "pair_at_min": [
+    "right_hand_thumb_2_link",
+    "part_S15",
+    "part_S15_h21"
+   ],
+   "nodes": 19
+  }
+ },
+ "leaned_at_rest": {
+  "route_a": {
+   "min_part_mm": -13.899,
+   "min_rack_kit_mm": 6.943,
+   "pair_at_min": [
+    "right_hand_thumb_2_link",
+    "part_S15",
+    "part_S15_h27"
+   ]
+  },
+  "route_b": {
+   "min_part_mm": -5.034,
+   "min_rack_kit_mm": 6.943,
+   "pair_at_min": [
+    "right_hand_thumb_2_link",
+    "part_S15",
+    "part_S15_h27"
+   ]
+  },
+  "route_c_bfs": {
+   "min_part_mm": -3.314,
+   "min_rack_kit_mm": 6.943,
+   "pair_at_min": [
+    "right_hand_thumb_2_link",
+    "part_S15",
+    "part_S15_h27"
+   ],
+   "nodes": 19
+  }
+ }
+}

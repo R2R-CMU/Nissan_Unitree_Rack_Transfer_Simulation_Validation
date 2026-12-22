@@ -1,0 +1,3073 @@
+{
+ "2": {
+  "rack_translation_mm": [
+   -545.655,
+   -7.539,
+   31.007
+  ],
+  "tilt_deg_end": 13.765,
+  "axis_world_end": [
+   1.0,
+   0.015,
+   -0.002
+  ],
+  "end_contacts_part": [
+   [
+    "target_cart",
+    "target_divider_D01",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.009
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.006
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.004
+   ]
+  ],
+  "place_eval": {
+   "slot": "D01",
+   "settled_in": "D01",
+   "correct_opening": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "released": true,
+   "warnings": 0,
+   "final_half_second_span_mm": 0.001,
+   "final_half_second_angle_deg": 0.001,
+   "lean_side": "right (-Y)",
+   "partner_free_width_mm": 34.19,
+   "partner_side_clear": true,
+   "mouth_setback_mm": 6.56,
+   "orientation_error_deg": 14.56,
+   "right_orientation": "pending human review (KPI.md)",
+   "placed": true,
+   "failed": []
+  },
+  "bounds_slot_mm": {
+   "lo": [
+    6.56,
+    -67.5,
+    -0.01
+   ],
+   "hi": [
+    458.53,
+    33.31,
+    165.18
+   ]
+  },
+  "timeline": [
+   {
+    "t": 0.05,
+    "phase": "opening",
+    "tilt_deg": 0.105,
+    "hand_bodies": [
+     "right_hand_index_1_link",
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.259
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.111
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.134
+     ],
+     [
+      "103",
+      "right_hand_index_1_link",
+      -0.067
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.1,
+    "phase": "opening",
+    "tilt_deg": 0.353,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.18
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.077
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.108
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.15,
+    "phase": "opening",
+    "tilt_deg": 0.479,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.101
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.071
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.08
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.2,
+    "phase": "opening",
+    "tilt_deg": 0.543,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.016
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.25,
+    "phase": "opening",
+    "tilt_deg": 2.058,
+    "hand_bodies": [
+     "right_hand_middle_1_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.005
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.3,
+    "phase": "opening",
+    "tilt_deg": 7.273,
+    "hand_bodies": [
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.121
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 2
+   },
+   {
+    "t": 0.35,
+    "phase": "opening",
+    "tilt_deg": 11.265,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.077
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.027
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.033
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.4,
+    "phase": "opening",
+    "tilt_deg": 11.802,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.031
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.45,
+    "phase": "opening",
+    "tilt_deg": 12.654,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.036
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.5,
+    "phase": "opening",
+    "tilt_deg": 13.773,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.038
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.032
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.046
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.008
+     ]
+    ],
+    "n_wall_shelf": 9
+   },
+   {
+    "t": 0.75,
+    "phase": "rest",
+    "tilt_deg": 13.764,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.0,
+    "phase": "rest",
+    "tilt_deg": 13.764,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.25,
+    "phase": "rest",
+    "tilt_deg": 13.764,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.5,
+    "phase": "rest",
+    "tilt_deg": 13.764,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.75,
+    "phase": "rest",
+    "tilt_deg": 13.765,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 2.0,
+    "phase": "rest",
+    "tilt_deg": 13.765,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   }
+  ]
+ },
+ "3": {
+  "rack_translation_mm": [
+   -545.655,
+   -7.539,
+   30.007
+  ],
+  "tilt_deg_end": 13.566,
+  "axis_world_end": [
+   1.0,
+   0.015,
+   0.002
+  ],
+  "end_contacts_part": [
+   [
+    "target_cart",
+    "target_divider_D01",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.009
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.007
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.002
+   ]
+  ],
+  "place_eval": {
+   "slot": "D01",
+   "settled_in": "D01",
+   "correct_opening": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "released": true,
+   "warnings": 0,
+   "final_half_second_span_mm": 0.001,
+   "final_half_second_angle_deg": 0.001,
+   "lean_side": "right (-Y)",
+   "partner_free_width_mm": 34.4,
+   "partner_side_clear": true,
+   "mouth_setback_mm": 6.35,
+   "orientation_error_deg": 14.36,
+   "right_orientation": "pending human review (KPI.md)",
+   "placed": true,
+   "failed": []
+  },
+  "bounds_slot_mm": {
+   "lo": [
+    6.35,
+    -67.5,
+    -0.01
+   ],
+   "hi": [
+    458.37,
+    33.1,
+    165.31
+   ]
+  },
+  "timeline": [
+   {
+    "t": 0.05,
+    "phase": "opening",
+    "tilt_deg": 0.105,
+    "hand_bodies": [
+     "right_hand_index_1_link",
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.259
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.111
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.134
+     ],
+     [
+      "103",
+      "right_hand_index_1_link",
+      -0.067
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.1,
+    "phase": "opening",
+    "tilt_deg": 0.546,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.122
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.054
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.092
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.163
+     ]
+    ],
+    "n_wall_shelf": 6
+   },
+   {
+    "t": 0.15,
+    "phase": "opening",
+    "tilt_deg": 0.645,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.077
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.071
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.08
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.2,
+    "phase": "opening",
+    "tilt_deg": 0.697,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.028
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.011
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.25,
+    "phase": "opening",
+    "tilt_deg": 2.296,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.011
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.3,
+    "phase": "opening",
+    "tilt_deg": 7.41,
+    "hand_bodies": [
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.146
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.016
+     ]
+    ],
+    "n_wall_shelf": 2
+   },
+   {
+    "t": 0.35,
+    "phase": "opening",
+    "tilt_deg": 11.041,
+    "hand_bodies": [
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.013
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.143
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.092
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.4,
+    "phase": "opening",
+    "tilt_deg": 11.633,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.45,
+    "phase": "opening",
+    "tilt_deg": 12.412,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.008
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.002
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.031
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.032
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.5,
+    "phase": "opening",
+    "tilt_deg": 13.537,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.017
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.002
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.044
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.03
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.75,
+    "phase": "rest",
+    "tilt_deg": 13.564,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.008
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.0,
+    "phase": "rest",
+    "tilt_deg": 13.564,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.25,
+    "phase": "rest",
+    "tilt_deg": 13.565,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.5,
+    "phase": "rest",
+    "tilt_deg": 13.565,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.75,
+    "phase": "rest",
+    "tilt_deg": 13.565,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 2.0,
+    "phase": "rest",
+    "tilt_deg": 13.566,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   }
+  ]
+ },
+ "4": {
+  "rack_translation_mm": [
+   -545.655,
+   -7.539,
+   29.007
+  ],
+  "tilt_deg_end": 13.576,
+  "axis_world_end": [
+   1.0,
+   0.015,
+   0.004
+  ],
+  "end_contacts_part": [
+   [
+    "target_cart",
+    "target_divider_D01",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.009
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.007
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.002
+   ]
+  ],
+  "place_eval": {
+   "slot": "D01",
+   "settled_in": "D01",
+   "correct_opening": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "released": true,
+   "warnings": 0,
+   "final_half_second_span_mm": 0.001,
+   "final_half_second_angle_deg": 0.001,
+   "lean_side": "right (-Y)",
+   "partner_free_width_mm": 34.32,
+   "partner_side_clear": true,
+   "mouth_setback_mm": 6.22,
+   "orientation_error_deg": 14.37,
+   "right_orientation": "pending human review (KPI.md)",
+   "placed": true,
+   "failed": []
+  },
+  "bounds_slot_mm": {
+   "lo": [
+    6.22,
+    -67.5,
+    -0.01
+   ],
+   "hi": [
+    458.25,
+    33.18,
+    165.31
+   ]
+  },
+  "timeline": [
+   {
+    "t": 0.05,
+    "phase": "opening",
+    "tilt_deg": 0.105,
+    "hand_bodies": [
+     "right_hand_index_1_link",
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.259
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.111
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.134
+     ],
+     [
+      "103",
+      "right_hand_index_1_link",
+      -0.067
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.1,
+    "phase": "opening",
+    "tilt_deg": 0.589,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.114
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.051
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.088
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.15,
+    "phase": "opening",
+    "tilt_deg": 0.857,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.05
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.069
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.079
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ]
+    ],
+    "n_wall_shelf": 6
+   },
+   {
+    "t": 0.2,
+    "phase": "opening",
+    "tilt_deg": 0.877,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.028
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.02
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.015
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.013
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.25,
+    "phase": "opening",
+    "tilt_deg": 2.455,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.3,
+    "phase": "opening",
+    "tilt_deg": 7.418,
+    "hand_bodies": [
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.094
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.065
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.35,
+    "phase": "opening",
+    "tilt_deg": 11.249,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.155
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.106
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.05
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.013
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.4,
+    "phase": "opening",
+    "tilt_deg": 11.837,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.003
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.002
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.026
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.023
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.45,
+    "phase": "opening",
+    "tilt_deg": 12.664,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.05
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.016
+     ]
+    ],
+    "n_wall_shelf": 2
+   },
+   {
+    "t": 0.5,
+    "phase": "opening",
+    "tilt_deg": 13.573,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.054
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.029
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.75,
+    "phase": "rest",
+    "tilt_deg": 13.575,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.008
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.0,
+    "phase": "rest",
+    "tilt_deg": 13.575,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.25,
+    "phase": "rest",
+    "tilt_deg": 13.575,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.5,
+    "phase": "rest",
+    "tilt_deg": 13.575,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.75,
+    "phase": "rest",
+    "tilt_deg": 13.576,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 2.0,
+    "phase": "rest",
+    "tilt_deg": 13.576,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   }
+  ]
+ },
+ "5": {
+  "rack_translation_mm": [
+   -545.655,
+   -7.539,
+   28.007
+  ],
+  "tilt_deg_end": 13.617,
+  "axis_world_end": [
+   1.0,
+   0.015,
+   0.002
+  ],
+  "end_contacts_part": [
+   [
+    "target_cart",
+    "target_divider_D01",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.009
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.007
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.003
+   ]
+  ],
+  "place_eval": {
+   "slot": "D01",
+   "settled_in": "D01",
+   "correct_opening": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "released": true,
+   "warnings": 0,
+   "final_half_second_span_mm": 0.001,
+   "final_half_second_angle_deg": 0.001,
+   "lean_side": "right (-Y)",
+   "partner_free_width_mm": 34.33,
+   "partner_side_clear": true,
+   "mouth_setback_mm": 6.07,
+   "orientation_error_deg": 14.42,
+   "right_orientation": "pending human review (KPI.md)",
+   "placed": true,
+   "failed": []
+  },
+  "bounds_slot_mm": {
+   "lo": [
+    6.07,
+    -67.5,
+    -0.01
+   ],
+   "hi": [
+    458.08,
+    33.17,
+    165.28
+   ]
+  },
+  "timeline": [
+   {
+    "t": 0.05,
+    "phase": "opening",
+    "tilt_deg": 0.105,
+    "hand_bodies": [
+     "right_hand_index_1_link",
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.259
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.111
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.134
+     ],
+     [
+      "103",
+      "right_hand_index_1_link",
+      -0.067
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.1,
+    "phase": "opening",
+    "tilt_deg": 0.589,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.114
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.051
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.088
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.15,
+    "phase": "opening",
+    "tilt_deg": 1.091,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.019
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.067
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.076
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.014
+     ]
+    ],
+    "n_wall_shelf": 6
+   },
+   {
+    "t": 0.2,
+    "phase": "opening",
+    "tilt_deg": 1.1,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.042
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.001
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.012
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.25,
+    "phase": "opening",
+    "tilt_deg": 2.541,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.3,
+    "phase": "opening",
+    "tilt_deg": 7.423,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.019
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.091
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.204
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.095
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.35,
+    "phase": "opening",
+    "tilt_deg": 11.503,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.147
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.1
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.061
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.028
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.4,
+    "phase": "opening",
+    "tilt_deg": 12.209,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.012
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.027
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.45,
+    "phase": "opening",
+    "tilt_deg": 13.001,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.001
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.001
+     ]
+    ],
+    "n_wall_shelf": 2
+   },
+   {
+    "t": 0.5,
+    "phase": "opening",
+    "tilt_deg": 13.616,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.001
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.029
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ]
+    ],
+    "n_wall_shelf": 6
+   },
+   {
+    "t": 0.75,
+    "phase": "rest",
+    "tilt_deg": 13.616,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.0,
+    "phase": "rest",
+    "tilt_deg": 13.616,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.25,
+    "phase": "rest",
+    "tilt_deg": 13.616,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.5,
+    "phase": "rest",
+    "tilt_deg": 13.616,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.75,
+    "phase": "rest",
+    "tilt_deg": 13.617,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 2.0,
+    "phase": "rest",
+    "tilt_deg": 13.617,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   }
+  ]
+ },
+ "6": {
+  "rack_translation_mm": [
+   -545.655,
+   -7.539,
+   27.007
+  ],
+  "tilt_deg_end": 13.593,
+  "axis_world_end": [
+   1.0,
+   0.015,
+   0.003
+  ],
+  "end_contacts_part": [
+   [
+    "target_cart",
+    "target_divider_D01",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.009
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.007
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.002
+   ]
+  ],
+  "place_eval": {
+   "slot": "D01",
+   "settled_in": "D01",
+   "correct_opening": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "released": true,
+   "warnings": 0,
+   "final_half_second_span_mm": 0.001,
+   "final_half_second_angle_deg": 0.001,
+   "lean_side": "right (-Y)",
+   "partner_free_width_mm": 34.34,
+   "partner_side_clear": true,
+   "mouth_setback_mm": 5.89,
+   "orientation_error_deg": 14.39,
+   "right_orientation": "pending human review (KPI.md)",
+   "placed": true,
+   "failed": []
+  },
+  "bounds_slot_mm": {
+   "lo": [
+    5.89,
+    -67.5,
+    -0.01
+   ],
+   "hi": [
+    457.91,
+    33.16,
+    165.3
+   ]
+  },
+  "timeline": [
+   {
+    "t": 0.05,
+    "phase": "opening",
+    "tilt_deg": 0.105,
+    "hand_bodies": [
+     "right_hand_index_1_link",
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.259
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.111
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.134
+     ],
+     [
+      "103",
+      "right_hand_index_1_link",
+      -0.067
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.1,
+    "phase": "opening",
+    "tilt_deg": 0.589,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.114
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.051
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.088
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.15,
+    "phase": "opening",
+    "tilt_deg": 1.311,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.08
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.072
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.03
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.023
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.2,
+    "phase": "opening",
+    "tilt_deg": 1.327,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.043
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.003
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.015
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.25,
+    "phase": "opening",
+    "tilt_deg": 2.857,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.011
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.3,
+    "phase": "opening",
+    "tilt_deg": 7.665,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.096
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.228
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.103
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.35,
+    "phase": "opening",
+    "tilt_deg": 11.746,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.076
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.031
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.083
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.053
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.4,
+    "phase": "opening",
+    "tilt_deg": 12.306,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.033
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.45,
+    "phase": "opening",
+    "tilt_deg": 13.092,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.5,
+    "phase": "opening",
+    "tilt_deg": 13.59,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.004
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.017
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.75,
+    "phase": "rest",
+    "tilt_deg": 13.591,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.0,
+    "phase": "rest",
+    "tilt_deg": 13.592,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.25,
+    "phase": "rest",
+    "tilt_deg": 13.592,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.5,
+    "phase": "rest",
+    "tilt_deg": 13.592,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.75,
+    "phase": "rest",
+    "tilt_deg": 13.592,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 2.0,
+    "phase": "rest",
+    "tilt_deg": 13.593,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.007
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 4
+   }
+  ]
+ },
+ "8": {
+  "rack_translation_mm": [
+   -545.655,
+   -7.539,
+   25.007
+  ],
+  "tilt_deg_end": 14.044,
+  "axis_world_end": [
+   1.0,
+   0.015,
+   -0.007
+  ],
+  "end_contacts_part": [
+   [
+    "target_cart",
+    "target_divider_D01",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.009
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.005
+   ],
+   [
+    "target_cart",
+    "target_row1_shelf",
+    -0.004
+   ]
+  ],
+  "place_eval": {
+   "slot": "D01",
+   "settled_in": "D01",
+   "correct_opening": true,
+   "inside": true,
+   "no_overhang": true,
+   "stable": true,
+   "released": true,
+   "warnings": 0,
+   "final_half_second_span_mm": 0.0,
+   "final_half_second_angle_deg": 0.001,
+   "lean_side": "right (-Y)",
+   "partner_free_width_mm": 33.86,
+   "partner_side_clear": true,
+   "mouth_setback_mm": 5.69,
+   "orientation_error_deg": 14.85,
+   "right_orientation": "pending human review (KPI.md)",
+   "placed": true,
+   "failed": []
+  },
+  "bounds_slot_mm": {
+   "lo": [
+    5.69,
+    -67.5,
+    -0.01
+   ],
+   "hi": [
+    457.62,
+    33.64,
+    165.02
+   ]
+  },
+  "timeline": [
+   {
+    "t": 0.05,
+    "phase": "opening",
+    "tilt_deg": 0.105,
+    "hand_bodies": [
+     "right_hand_index_1_link",
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.259
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.111
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.134
+     ],
+     [
+      "103",
+      "right_hand_index_1_link",
+      -0.067
+     ]
+    ],
+    "n_wall_shelf": 7
+   },
+   {
+    "t": 0.1,
+    "phase": "opening",
+    "tilt_deg": 0.589,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "93",
+      "right_hand_thumb_2_link",
+      -0.114
+     ],
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.051
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.088
+     ]
+    ],
+    "n_wall_shelf": 3
+   },
+   {
+    "t": 0.15,
+    "phase": "opening",
+    "tilt_deg": 1.801,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.043
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.072
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.145
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.134
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.2,
+    "phase": "opening",
+    "tilt_deg": 1.794,
+    "hand_bodies": [
+     "right_hand_middle_1_link",
+     "right_hand_thumb_2_link"
+    ],
+    "wall_or_shelf": [
+     [
+      "pad_thumb",
+      "right_hand_thumb_2_link",
+      -0.049
+     ],
+     [
+      "pad_middle",
+      "right_hand_middle_1_link",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.015
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.002
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.25,
+    "phase": "opening",
+    "tilt_deg": 3.086,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ]
+    ],
+    "n_wall_shelf": 1
+   },
+   {
+    "t": 0.3,
+    "phase": "opening",
+    "tilt_deg": 7.734,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.033
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.217
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.353
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.223
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.35,
+    "phase": "opening",
+    "tilt_deg": 12.73,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.028
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.011
+     ]
+    ],
+    "n_wall_shelf": 2
+   },
+   {
+    "t": 0.4,
+    "phase": "opening",
+    "tilt_deg": 13.753,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.011
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.013
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.003
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.0
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 0.45,
+    "phase": "opening",
+    "tilt_deg": 14.041,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.004
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.0
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.015
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.008
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.5,
+    "phase": "opening",
+    "tilt_deg": 14.042,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.002
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.012
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 0.75,
+    "phase": "rest",
+    "tilt_deg": 14.042,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.001
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.01
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 5
+   },
+   {
+    "t": 1.0,
+    "phase": "rest",
+    "tilt_deg": 14.043,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.25,
+    "phase": "rest",
+    "tilt_deg": 14.043,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.006
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.5,
+    "phase": "rest",
+    "tilt_deg": 14.043,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 1.75,
+    "phase": "rest",
+    "tilt_deg": 14.044,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   },
+   {
+    "t": 2.0,
+    "phase": "rest",
+    "tilt_deg": 14.044,
+    "hand_bodies": [],
+    "wall_or_shelf": [
+     [
+      "target_divider_D01",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.009
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.005
+     ],
+     [
+      "target_row1_shelf",
+      "target_cart",
+      -0.004
+     ]
+    ],
+    "n_wall_shelf": 4
+   }
+  ]
+ }
+}
