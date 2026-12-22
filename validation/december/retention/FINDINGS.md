@@ -5516,3 +5516,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The motion of the working arm is not affected in these runs. The left arm does not touch the part or the rack. Whether the balance changes with a correct posture has to be measured.
 - Possible correction: in one phase of a long-trim run the left shoulder is turned out by 0.38 instead of 0.12 rad, and there is no overlap. A posture on this basis is being worked out and will be tested in three pilot runs first.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:44 — Top shelf with the arm kept clear of the body: full path not found yet (offline, partial search; gates not met)
+
+- With at least 5 mm between right arm and torso at every point, the best path found covers **459 of 496 mm** (opening D01, waist turning during the insertion). None of the 129 earlier full solutions satisfies the rule.
+- This is **not a limit of the robot.** Only 24 of the 87 standing positions that satisfy the rule at the start were followed to the end; the free elbow position was not used; several best values lie at the edge of the searched range.
+- It is also not a safe value: near the end the arm is almost stretched, and a 10 mm error of the pelvis position already breaks the path. In the stand test with a turning waist the pelvis moved by 45 mm.
+- The earlier reach results with a leaning waist (strong, medium, small lean) and the comparison of grasps at the hold posture are marked invalid until they are rechecked individually with the same rule.
+- Next: the usable reach with all arm solutions, joint reserve and the recorded pelvis motion. The remaining deficit decides between a small additional waist roll, another grip point, a step during the insertion, or an earlier release with a push.
+- **Repeats of the held-out batches** (left-arm posture) will be registered as a paired re-measurement with the original software version and only the posture changed. They will not count as new held-out evidence for the improved pipeline.
+- Placed parts: still 0. Full transfers: still 0.
