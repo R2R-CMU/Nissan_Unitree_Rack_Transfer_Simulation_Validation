@@ -5997,3 +5997,14 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Consequence for the pilot pair old/new left-arm posture:** both runs had the same settings, so the comparison remains valid, but these settings lack the arm movement and the placement stage of the full pipeline. The planned comparison over three seeds will use one written, versioned set of settings.
 - From now on the development version of the carry software stores all settings with each run, and a tool compares two runs and refuses "same" when anything differs or is unknown. Older runs count as unknown.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:24 — WITHDRAWN: "release passes all 14 predeclared cases"; the planned way out was not carried out completely (fixture, development)
+
+- The result of 14 passed cases was published before the review of the test script was finished. The review found errors that make the series **invalid**. It is withdrawn, together with the statement in the two earlier entries that the hand completes the planned 168 mm path.
+- **Main error:** the wrist reaches a joint limit after 60 to 72 of 168 mm. From there on the hand follows the position but turns away from the planned orientation by up to about 34°. The position error of 1.9 mm did not show this. The calculation of the arm motion ignored the joint limits.
+- Offsets of the part had been applied in the wrong reference frame, and the hand partly overlapped the part at the start (1.0 to 6.1 mm). Six of eight offset cases touched the shelf already before the release. The holding times differed between the cases.
+- **What remains valid** (nominal position, height 3 mm, the motion that was really carried out): the last finger leaves the part after 0.043 s, the part tips to its planned lean without hand contact, the samples show no force of the hand on the part afterwards, and the part stays placed. This is an indication, not a proof of the way out.
+- During the opening the rack takes up 5 to 19 N from the part.
+- **Next:** arm motion with joint limits, from the standing position the robot would really have, orientation error and largest force recorded in every step, offsets in the frame of the hand, equal holding times, distance of the arm to the body. Then all 14 cases again.
+- Rule from now on: no result of a test series is published before its script has been reviewed.
+- Placed parts: still 0. Full transfers: still 0.
