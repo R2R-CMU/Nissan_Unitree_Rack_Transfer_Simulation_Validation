@@ -2461,3 +2461,25 @@ Written 2026-12-21 21:15 EST (heading from `date` at writing). Code: commit ccd7
 **5. Pilot (not registered here).** Only after items 3 and 4 produce a bank and a set, and after a registered §51a with the seed check and launch gate. If either is empty, that is the result and no pilot runs.
 
 **Status.** No pilot result. Seeds 559 to 561: the scan of stores, worktrees, job folders and markdown found no use (the only hit is an earlier check's summary line). Seeds not yet used.
+
+## 51a. Stroke-1 set and regrasp bank from the rule, results; pilot pre-registration (development; fresh dev seeds; not held-out; no gate claim)
+
+**Results of §51 items 3 and 4 (written 2026-12-21 21:33 EST, from `date`).**
+- Regrasp bank, rule as registered (§50h, as implemented in the frozen code): 8 bases from 252,000 raw draws; 28 closure variants (4 rejected, self-crossing); all 8 chosen variants pass the dock IK check. Ranked by raw generator quality, with the admitted bank of 8. The bank is not changed on account of any ranking. Revision recorded in the bank as `unknown` because the archived build had no git metadata; the code is ccd7b0a2 (identical `trimstack` to the frozen 6392e0bb). Engine-input sha256 (the engine's own `save` format): regrasp bank `d328ee5e`.
+- Stroke-1 set, rule as registered (§51 item 4, recorded programme). Four sample runs reproduce the recorded rejection counts exactly; the two parity shards reproduce the recorded shard counts (16 and 12). Admission (G and R, thresholds unchanged): **one candidate, `part2-s139-108590-k-c80`**. This is the same candidate the §32 set held, and the set file is byte-identical to the §49 set (sha `bbeef78f`). So the old candidate reappears; the test does not show a new candidate.
+- Recorded programme total is 1.6M draws, not the 2.4M in §29 (§51 item 4).
+
+**Pilot pre-registration (written before any pilot launch).**
+- Frozen code: archive of commit 6392e0bb (the NOTES commit on top of ccd7b0a2). `git diff 6e6ccde2 6392e0bb -- trimstack` lists `grasps.py` (default-off `region` parameter; default path tested to equal the old sampler), `test_grasp_region.py` (its test), and the new `grasp_bank.py` and `test_grasp_bank.py` (not imported by the engine). Everything else the engine uses is the §49 code.
+- Inputs (the engine re-saves them; sha256 of the saved file): regrasp bank `d328ee5e…` (the rule-built S07 bank, this section item 3); stroke-1 set `bbeef78f…` (this section item 4, identical to §49's set).
+- Harness first (not counted): seed 503 with the §49 inputs (regrasp bank sha `5191536e`, stroke-1 sha `bbeef78f`) at the frozen revision, full §49 flags, run id `shelf-s07-xchk-p51-503`. Pass only if `bus.npz` is bit-identical to the recorded §48 run `shelf-s07-xra2u-503` and `config.json` has the frozen revision, `regrasp_recentre_again` true and both shas as above. Fail: the queue does not start; the result is reported.
+- Pilot: S07, seeds **559, 560, 561** in that order. Seed check (§51, run 2026-12-21 21:27 to 21:30 EST, every JSON, log, command, markdown and `NOTES` line in the stores, worktrees and job folders for 559 to 580): no use. Excluded by the rule: 611 to 615 and 641 to 645.
+- Configuration: the §49 flags exactly (`--slot S07 --stock --solver stick --shelf-regrasp <rule bank> --stroke1-set <rule stroke-1 set> --regrasp-recentre refused --release2-relax --regrasp-squeeze 0.04 --regrasp-recentre-again`), env `TRIM_REVISION` = 6392e0bb, `TRIM_RUNS` = the new store, `TRIM_ROOT` and `TRIM_MODELS` as §49, `MUJOCO_GL=egl`, `OMP_NUM_THREADS=1`, no other `TRIM_` variable. Run ids `shelf-s07-xp51-<seed>`; rerun on infrastructure kill as `-r1` (§49 rule).
+- Store: a new folder made by `mktemp -d` with the dev-store prefix (eight random characters). The three part libraries are copied from the dev store's `libraries` folder (role: the §49 source); no run folder is created in advance.
+- Lanes: at most 2. Launch gate as §49 (two `free -g` readings of at least 20 GB available 5 s apart, 1-minute load below 40, at most 2 sim processes already running). Driver detached with its own log and PID file.
+- Scorer: `score49.py` copied to a new scratch folder, with only `REV` set to 6392e0bb and the two sha prefixes set to `d328ee5e` and `bbeef78f`. Its original is unchanged.
+- Primary: clear-and-held count out of 3 (engine `clear_and_held`, `left_contact_steps` 0, `right_only_clean`). Failure classes per run as in §49. **No rate claim from 3 seeds**, and no comparison with §49.
+- Stop conditions as §49: harness fails; any run's `config.json` revision or sha differs; an uncovered memory kill; a permission or safety block.
+- If the rule-built inputs had been empty, there would be no pilot. They are non-empty, so the pilot runs. The hand-chosen bank (§49) is not used for any pilot run.
+
+**Status.** No pilot run yet at the time of writing.
