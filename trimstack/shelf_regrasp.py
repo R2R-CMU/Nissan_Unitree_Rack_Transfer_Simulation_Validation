@@ -1044,7 +1044,7 @@ class ShelfRegrasp(Controller):
                 self.recentre_again_used = True
                 if self._support_recentre(joints, T, options, kw, again=True):
                     return
-            err = next((r['reason'] for r in rejected if r['reason'].startswith('planning error')), None)
+            err = next((r['reason'] for r in rejected if r['reason'].startswith(('planning error', 'planning time budget'))), None)
             self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
             return
         self.info['candidate'] = self.pick.candidate['id']

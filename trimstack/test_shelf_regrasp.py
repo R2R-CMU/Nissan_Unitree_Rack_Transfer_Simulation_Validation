@@ -136,6 +136,13 @@ class TestForkVariant(unittest.TestCase):
             S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
             self.assertEqual(seen, want)
 
+            seen = []
+            fake = SimpleNamespace(fork_variant='0.40', _body_clear_variants=lambda T, q: [v3, v4],
+                                   _plan_clear=lambda T, o, q, kw: seen.append(kw['body_clear']) or (None, [], None),
+                                   _record=lambda **kw: None)
+            S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {'insert_pull_m': .3}, 'stroke 2')
+            self.assertEqual(seen, [None])        # stroke 2 is never forced
+
     def test_plan_budget_refuses_without_searching(self):
         # Planning time budget (NOTES 55.17c): an expired tick deadline refuses the plan with a reason, and the planner
         # is not called at all; a deadline in the future searches as before.
@@ -155,12 +162,6 @@ class TestForkVariant(unittest.TestCase):
         fake._plan_deadline = time.perf_counter() + 1000.
         S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
         self.assertTrue(len(seen) >= 1)
-        seen = []
-        fake = SimpleNamespace(fork_variant='0.40', _body_clear_variants=lambda T, q: [v3, v4],
-                               _plan_clear=lambda T, o, q, kw: seen.append(kw['body_clear']) or (None, [], None),
-                               _record=lambda **kw: None)
-        S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {'insert_pull_m': .3}, 'stroke 2')
-        self.assertEqual(seen, [None])        # stroke 2 is never forced
 
     def test_forced_pick_matches_unforced_best(self):
         from types import SimpleNamespace
