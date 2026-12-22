@@ -4914,3 +4914,17 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - 11 of the 12 seeds show the same wrong solution (3.2 to 4.4°); seed 494 (1.8°) looks different. Runs of older code that ended with "opposed finger load lost" without naming the stage (52, all in the second row) are not counted as first-pull losses here, so the 3 % may be too low.
 - The conclusion holds, in a weaker form: a turned first estimate makes a lost grip far more likely, but not certain. In the held-out S07 and S10 runs up to the previous entry, 2 of 16 with an estimate had it.
 - The correction of the fit is being developed on development seeds only.
+
+## 2026-12-22 07:34 — LIMITATION: the images that locate the part during extraction carry no sensor noise; held-out interim 18 of 22 (development; gates pending)
+
+- **Limitation, confirmed in the engine code:** the first look at the part and the later looks at the pulled part use a perfect simulated depth image. Noise (0.6 mm, 5 % missing pixels) is added only while walking and for the in-hand check. **All extraction success rates of this shelf pipeline so far, including the running held-out test, are therefore for ideal images at these looks** and may be too good. The wrong solution of the first estimate (previous entries) appears even with perfect images.
+- Consequence: a switch for sensor noise at every look is being added. The correction of the first estimate is developed with noise, and the next held-out test will include it. The running test goes on unchanged and is labelled accordingly.
+
+| Held-out opening (ideal images) | Successful | 95 % interval | Refused | Grip lost |
+|---|---|---|---|---|
+| S07 (complete) | 9 of 10 | 55 to 100 % | 0 | 1 |
+| S10 (complete) | 7 of 10 | 35 to 93 % | 2 | 1 |
+| S11 (running) | 2 of 2 | – | 0 | 0 |
+
+- **Rebuilt step "settle, measure, plan":** code finished with tests; the arm now moves to the new plan along a checked path instead of jumping. The rehearsal without contact follows.
+- Placed parts: still 0. Full transfers: still 0.
