@@ -556,3 +556,13 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 - Code (this commit): the stand test now runs with --settle-sonic-ref-frozen; the JSON takes an optional hold_s (positive seconds, validated). Unit tests: 62 OK.
 - The held waist for the control is taken from the R5 record at the capture (same seed, same posture); 12c-3 is therefore a control with a waist equal to the R5 held waist, not the 12a value, to within a few 1e-4 rad.
 - W is only an example of a changed waist, not an insertion posture.
+
+### 12c-3 RESULT (control: no waist change; hold 17.16 s after the capture; seed 9312; reference live; the only change is the hold length)
+- Yaw change over the 17 s: 0.6 to 6.3 deg = 5.7 deg. Prediction (below 5 deg) MISSED by 0.7 deg; reported as missed.
+- Pelvis range in the last 5 s: 6 x 5 mm; feet at most 8 mm. The control stood quietly.
+- Reading (coordinator): the waist change causes the stepping and the turn seen in 12a (yaw 45 deg and feet stepping), not the hold itself.
+- Part creep in the control (hand frame, rack_log part and hand poses, hand_quat): translation 7.5 mm over 17 s, components (+3.0, +3.5, +5.8) mm, rate 0.39 mm/s at 14.7 to 18 s, 0.42 at 18 to 22, 0.44 at 22 to 26, 0.47 at 26 to 31.9 (speeding up slightly, NOT slowing). Rotation of the part relative to the hand: 2.6 deg over the run, rate about 0.1 deg/s, steady.
+- Finger error (7 finger joints): the mean at the start and the end differs by less than 0.005 rad, no yielding trend. Arm forces are small (max 2.6 N at the first joint).
+- Solver: the bench sets opt.impratio = 50 and stick (the gate profile), per insert_bench Bench.__init__. Not changed.
+- Which pads carry load, and per-contact forces: NOT in these records (no per-contact force log). Contact slip versus finger yielding: the finger error does not move, so yielding is not visible; the creep is in the part's pose relative to the hand, which needs per-contact data to attribute.
+- Time from the settle capture to release in the present plan: no record reaches release. Run 3 (the only full plan record): insert from 42.71 to 45.41 s, after a 41.11 s planning hold; release comes after insert. So capture to insert end is about 31 s and release is later. At 0.4 to 0.5 mm/s the creep is about 13 to 14 mm by insert end, a rough extrapolation, not measured.
