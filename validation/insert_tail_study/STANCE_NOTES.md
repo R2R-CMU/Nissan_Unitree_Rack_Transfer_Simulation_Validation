@@ -335,3 +335,12 @@ Item B (30 mm whole-robot rack rule), evaluated first:
 - Pass: all categories (other than hand and wrist inside the opening) at least 30 mm at every evaluated knot.
 
 Item A (part out of the rack by B alone): NOT evaluated in this pass; no sampling planner exists in this study for free part poses. Not reported as impossible; reported as not started.
+
+### Addendum 16 results (geometric; no statement on balance)
+Item B, 30 mm whole-robot rule (every second knot from the first connected knot to REL; one valid arm solution per knot; y 0, yaw 20; roll ramp to -0.20):
+- x -0.34 (from knot 24), x -0.36 (from 21), x -0.38 (from 18), x -0.40 (from 16), x -0.42 (from 37): legs, pelvis, torso, left arm, right upper arm and right elbow at least 50 mm from the rack at every evaluated knot (50 mm is the query cutoff: each pair is at least 50 mm apart).
+- Right wrist and hand: minimum 1.9 mm, the hand inside the opening (expected; excluded from the 30 mm rule by criterion).
+- So the 30 mm whole-robot rule does not bind for x -0.34 to -0.42 along these chains.
+- Not verified: feet and head as separate lines (categories with no matched geoms are absent; feet may be inside the legs category), the other arm solutions per knot, the exit path after release.
+
+Item A (part out of the rack by B alone, with free part pose): NOT evaluated; no sampling planner exists for free part poses in this study. Not reported as impossible; reported as not started.
