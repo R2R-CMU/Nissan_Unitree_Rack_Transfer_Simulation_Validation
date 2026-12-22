@@ -10,7 +10,10 @@ from pathlib import Path
 
 LABEL = 'placement bench (development; not a transfer; gate pending)'
 ORACLE_LABEL = 'oracle diagnostic, not policy (uses true part pose)'
-FILE = re.compile(r'(milestone|oracle-replan)-[A-Za-z0-9_-]{1,50}\.json')
+FILE = re.compile(r'[A-Za-z0-9_-]{1,65}\.json')
+HEAD = 256 * 1024         # bytes read to rule out files that cannot be bench results
+HEAD_KEYS = ('"placed"', '"plan_failed"', '"oracle_diagnostic"')
+SMALL = 64 * 1024        # files this small are parsed in full
 ID = re.compile('[a-zA-Z0-9_-]{1,65}')
 LIMIT = 80            # newest bench files listed
 TEXT = 200            # longest text field passed through
@@ -27,9 +30,12 @@ def text(v):
 
 
 def number(v):
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
         return None
-    return v
+    try:
+        return v if math.isfinite(v) else None
+    except OverflowError:
+        return None
 
 
 def texts(v):
@@ -79,16 +85,62 @@ def replan_record(d):
     return dict(refused=refused, action=text(action), reason=text(re_.get('replan_reason') or re_.get('reason')) if refused else None)
 
 
+def is_bench_name(name):
+    """Any JSON at a store root except part traces and logs; the content decides the rest."""
+    stem = name[:-5] if name.endswith('.json') else name
+    return bool(FILE.fullmatch(name)) and not name.endswith('_part_trace.json') and not re.search(r'(^|[-_])log([-_]|$)', stem.lower())
+
+
+def bench_result(d):
+    """Bench result keys: a placement verdict plus a bench-only key, or a plan refusal record."""
+    if not isinstance(d, dict) or 'diag_label' in d or d.get('scored') is False:
+        return False       # diagnostic instruments are not results and are not listed
+    if 'plan_failed' in d:
+        return True
+    return 'placed' in d and any(k in d for k in ('milestone', 'failed', 'stand', 'oracle_diagnostic'))
+
+
+def base_error(d):
+    """First over-bound base correction from base_comp.log (sensor-estimate wrist correction, mm and deg).
+    None when base_comp is not recorded; {'none': True} when no over-bound correction was logged."""
+    bc = d.get('base_comp')
+    if not isinstance(bc, dict) or not isinstance(bc.get('log'), list):
+        return None
+    if not bc['log']:
+        return None if ('plan_t_s' in bc and bc['plan_t_s'] is None) else dict(none=True)   # no plan: nothing was checked
+    e = bc['log'][0]
+    if not isinstance(e, list) or len(e) < 4:
+        return None
+    return dict(none=False, t=number(e[0]), mm=number(e[1]), deg=number(e[2]), capped=e[3] is True,
+                note=text(e[4]) if len(e) > 4 else None)
+
+
+def creep_mm(d):
+    """Largest in-hand creep over the last second of a static hold (evaluation only); None when not recorded."""
+    stages = d.get('static_hold_stages') if isinstance(d.get('static_hold_stages'), list) else []
+    vals = [number(r.get('slip_last1s_creep_mm')) for r in stages if isinstance(r, dict)]
+    vals = [v for v in vals if v is not None]
+    return max(vals) if vals else None
+
+
+def head_says_bench(path):
+    """Cheap pre-check: a bench result has one of the HEAD_KEYS near the top of the file."""
+    with open(path, 'rb') as f:
+        head = f.read(HEAD).decode('utf-8', 'replace')
+    return any(k in head for k in HEAD_KEYS)
+
+
 def summarize(path, stem, mtime):
-    """One summary row, or None when the file is unreadable, partial, or not a milestone record."""
+    """One summary row, or None when the file is unreadable, partial, or not a bench result."""
     p = Path(path)
     try:
-        if p.stat().st_size > MAX_BYTES:
+        size = p.stat().st_size
+        if size > MAX_BYTES or (size > SMALL and not head_says_bench(p)):
             return None
         d = json.loads(p.read_text())
     except Exception:
         return None
-    if not isinstance(d, dict) or ('placed' not in d and 'plan_failed' not in d):
+    if not bench_result(d):
         return None
     oracle = stem.startswith('oracle-replan-') or 'oracle_diagnostic' in d
     try:
@@ -124,6 +176,9 @@ def summarize(path, stem, mtime):
             label=ORACLE_LABEL if oracle else LABEL,
             replan=replan_record(d),
             fall=fall_record(d.get('stand')),
+            raise_s=number((d.get('raise_path') or {}).get('seconds')) if isinstance(d.get('raise_path'), dict) else None,
+            creep_mm=creep_mm(d),
+            base_error=base_error(d),
         )
     except Exception:
         return None
@@ -147,11 +202,11 @@ class Scanner:
             rows, seen, live = [], set(), set()
             for root in roots:
                 try:
-                    paths = sorted(Path(root).glob('milestone-*.json')) + sorted(Path(root).glob('oracle-replan-*.json'))
+                    paths = sorted(q for q in Path(root).glob('*.json') if q.is_file())
                 except OSError:
                     continue
                 for p in paths:
-                    if not FILE.fullmatch(p.name) or p.name.endswith('_part_trace.json') or p.name[:-5] in seen:
+                    if not is_bench_name(p.name) or p.name[:-5] in seen:
                         continue
                     try:
                         st = p.stat()

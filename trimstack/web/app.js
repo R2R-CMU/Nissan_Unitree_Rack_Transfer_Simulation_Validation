@@ -210,6 +210,9 @@ $('history').onclick=async()=>{
   field('Replan',x.replan?(x.replan.refused?'refused, earlier plan ran on':'used')+(x.replan.reason?' / reason: '+x.replan.reason:''):'not recorded')
   field('Failed checks',x.failed.length?x.failed.join('; '):'none recorded')
   field('Estimator error (evaluation only, engine truth)',x.estimator_error?x.estimator_error.source+': '+(x.estimator_error.err_mm??'?')+' mm, '+(x.estimator_error.err_deg??'?')+' deg':'not recorded')
+  field('Raise duration',x.raise_s!=null?x.raise_s+' s':'not recorded')
+  field('In-hand creep, last 1 s of static hold (evaluation only)',x.creep_mm!=null?x.creep_mm+' mm':'not recorded')
+  field('First over-bound base correction (sensor estimate)',!x.base_error?'not recorded':x.base_error.none?'none over the bound logged':'wrist needed '+(x.base_error.mm??'?')+' mm / '+(x.base_error.deg??'?')+' deg at t = '+(x.base_error.t??'?')+' s'+(x.base_error.capped?'; applied at the bound':'')+(x.base_error.note?' ('+x.base_error.note+')':''))
   field('Part trace',x.part_trace?'written':'not written')
   benchDetailArea.append(el('p',x.kind==='oracle'?'Oracle diagnostic: reads the true part pose by design. Not a policy result, not a transfer. Gate pending.':'Development store, read only. Not a transfer. Gate pending. Not a scored result.','note'))}
  const fill=()=>{area.replaceChildren();benchArea.replaceChildren();benchDetailArea.replaceChildren()

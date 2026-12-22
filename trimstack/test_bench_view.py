@@ -201,5 +201,58 @@ class OracleTest(unittest.TestCase):
         self.assertEqual(out['oracle_label'], bv.ORACLE_LABEL)
 
 
+class ContentDiscoveryTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_any_json_with_bench_keys_is_listed_by_content(self):
+        (self.store / 'slowraise-policy-9312.json').write_text(json.dumps(full_result()))
+        (self.store / 'slowraise-oracle-9312.json').write_text(json.dumps(full_result(oracle_diagnostic=bv.ORACLE_LABEL)))
+        out = {r['id']: r['kind'] for r in bv.Scanner().rows([self.store])['runs']}
+        self.assertEqual(out, {'slowraise-policy-9312': 'policy', 'slowraise-oracle-9312': 'oracle'})
+
+    def test_logs_traces_and_unrelated_json_are_skipped(self):
+        (self.store / 'run-log.json').write_text(json.dumps(full_result()))
+        (self.store / 'x_part_trace.json').write_text(json.dumps(full_result()))
+        (self.store / 'config.json').write_text(json.dumps(dict(slot='S13', seed=1)))
+        (self.store / 'big-other.json').write_text(json.dumps(dict(filler=['x' * 1000] * 200)))   # large, no bench keys
+        self.assertEqual(bv.Scanner().rows([self.store])['runs'], [])
+        self.assertFalse(bv.head_says_bench(self.store / 'big-other.json'))
+
+    def test_raise_creep_and_base_error_fields(self):
+        p = self.store / 'slowraise-policy-9312.json'
+        p.write_text(json.dumps(full_result(raise_path=dict(seconds=3.3, samples=40),
+                                            base_comp=dict(log=[[11.8, 121.105, 22.907, True, 'capped at the bound'],
+                                                                [12.82, 165.1, 23.3, True, 'x']], plan_t_s=4.7),
+                                            static_hold_stages=[dict(stage='hold', slip_last1s_creep_mm=0.42),
+                                                                dict(stage='hold2', slip_last1s_creep_mm=0.9)])))
+        r = bv.summarize(p, 'slowraise-policy-9312', 0.0)
+        self.assertEqual(r['raise_s'], 3.3)
+        self.assertEqual(r['creep_mm'], 0.9)
+        self.assertEqual(r['base_error'], dict(none=False, t=11.8, mm=121.105, deg=22.907, capped=True, note='capped at the bound'))
+
+    def test_missing_fields_are_none(self):
+        p = self.store / 'milestone-plain-1.json'
+        p.write_text(json.dumps(full_result(base_comp=dict(log=[]), static_hold_stages=None)))
+        r = bv.summarize(p, 'milestone-plain-1', 0.0)
+        self.assertIsNone(r['raise_s'])
+        self.assertIsNone(r['creep_mm'])
+        self.assertEqual(r['base_error'], dict(none=True))
+        q = self.store / 'milestone-plain-2.json'
+        q.write_text(json.dumps(full_result(static_hold_stages=5, base_comp=None, raise_path=dict(seconds=10 ** 400))))
+        r2 = bv.summarize(q, 'milestone-plain-2', 0.0)
+        self.assertIsNone(r2['creep_mm'])
+        self.assertIsNone(r2['base_error'])
+        self.assertIsNone(r2['raise_s'])
+
+    def test_diagnostic_instruments_are_not_listed(self):
+        (self.store / 'diag-rigid-9312.json').write_text(json.dumps(full_result(diag_label='diagnostic instrument; not a result', placed=None, scored=False)))
+        self.assertEqual(bv.Scanner().rows([self.store])['runs'], [])
+
+
 if __name__ == '__main__':
     unittest.main()
