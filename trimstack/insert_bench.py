@@ -75,7 +75,7 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 # DEVELOPMENT (NOTES 39ae, --milestone only): the closed datum is the MEASURED hold posture, so the finger PD error there is
 # zero and the fingers would carry no grip force. The policy commanded the library closure and stalled on the part; the bench
 # adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
-GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
+GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold', 'stand ramp', 'stand hold',
                    'reestimate hold', 'replan refused hold', 'settle hold', 'planning hold', 'bridge')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold; 'replan refused hold' (NOTES 39be part 3): the same closed grip while a refused replan holds
 from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
                          error_vs_truth, within_budget, registration_record,
@@ -2910,6 +2910,56 @@ BRIDGE_CLEAR_MM = 10.0       # mm: hand-to-rack and part-to-rack minimum along t
 BRIDGE_STRIDE_S = 0.002
 
 
+STAND_RAMP_LIMIT_RAD_S = 0.10     # DEVELOPMENT (amend. 12): the stand-test ramp's peak joint speed limit (smoothstep peak = 1.5 * step / duration)
+STAND_HOLD_S = 10.0                 # DEVELOPMENT (amend. 12): the stand-test hold
+
+
+def stand_test_spec(path):
+    """DEVELOPMENT (amend. 12): read and validate the stand-test JSON before the run starts. None when the flag is absent.
+    The arm entries are the RIGHT arm and waist only: the left-arm offset is added by the composer."""
+    if path is None:
+        return None
+    if not str(path).strip():
+        raise SystemExit('--settle-stand-test: empty path')
+    with open(path) as fh:
+        spec = json.load(fh)
+    w = spec.get('waist')
+    if not isinstance(w, list) or len(w) != 3 or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in w):
+        raise SystemExit('--settle-stand-test: waist must be three finite numbers [yaw, roll, pitch]')
+    arm = spec.get('arm', {})
+    if not isinstance(arm, dict) or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in arm.values()):
+        raise SystemExit('--settle-stand-test: arm must map joint names to finite radians')
+    if any(k.startswith('left_') for k in arm):
+        raise SystemExit('--settle-stand-test: arm entries are right-arm joints only (the left offset is added by the composer)')
+    return spec
+
+
+def stand_test_segments(bench, T_hold, ff, spec, limit=STAND_RAMP_LIMIT_RAD_S, hold_s=STAND_HOLD_S):
+    """DEVELOPMENT (REPLAN_NOTES amend. 12). spec = {'waist': [yaw, roll, pitch], 'arm': {joint name: rad}, 'source': str}. Returns the
+    segments (ramp, hold) from the held posture T_hold (actuator order) to the target, and the record. The ramp duration is
+    stretched so that no joint exceeds the speed limit. Joints not given keep their held value."""
+    m = bench.m
+    names = {}
+    for a in range(m.nu):
+        names[m.joint(m.actuator_trnid[a, 0]).name] = a
+    target = np.asarray(T_hold, float).copy()
+    wn = ('waist_yaw_joint', 'waist_roll_joint', 'waist_pitch_joint')
+    wv = dict(zip(wn, [float(v) for v in spec['waist']]))
+    for jn, val in list(wv.items()) + list((k, float(v)) for k, v in spec.get('arm', {}).items()):
+        if jn not in names:
+            raise ValueError('stand test: joint %s is not an actuator in this model' % jn)
+        target[names[jn]] = val
+    step = float(np.max(np.abs(target - np.asarray(T_hold, float))))
+    dur = max(1e-3, 1.5 * step / float(limit))
+    rec = dict(source=spec.get('source'), waist=[round(v, 4) for v in spec['waist']], n_arm_joints=len(spec.get('arm', {})),
+               ramp_s=round(dur, 3), ramp_max_step_rad=round(step, 4), speed_limit_rad_s=float(limit),
+               peak_speed_rad_s=round(1.5 * step / dur, 4), hold_s=float(hold_s),
+               diagnostic='DIAGNOSTIC: loaded stand test (amend. 12); cannot count toward any criterion')
+    ramp = ('stand ramp', dur, np.stack([np.asarray(T_hold, float), target]), np.stack([ff, ff]))
+    hold = ('stand hold', float(hold_s), np.repeat(target[None], 2, 0), np.repeat(ff[None], 2, 0))
+    return [ramp, hold], rec
+
+
 def bridge_duration(hold, first):
     """Duration (s) of the bridge from the hold posture to the first planned posture (both planned space, motor order):
     1.5 times the largest joint change over the reference speed, at least BRIDGE_MIN_S. Returns (D, largest change rad)."""
@@ -3059,7 +3109,7 @@ def stretch_factor(peak, limit):
 
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
                        hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False, gate_enforce=True,
-                       sonic_ref_frozen=False, legs_hold=False, stop_after_align=False):
+                       sonic_ref_frozen=False, legs_hold=False, stop_after_align=False, stand_test=None):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3145,6 +3195,13 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
                 return _refuse(bench, rec, 'refused: --settle-legs-hold needs the stand')
             bench.stand.switch_to_hold(bench.d)
             rec['legs_hold_t_s'] = round(float(bench.d.time), 4)
+        if stand_test is not None:
+            # DEVELOPMENT (amend. 12, loaded stand test): no planner, no bridge, no insert. From the held posture: a slow ramp
+            # of the waist and the arm to the given posture, then a 10 s hold. Stage names are closed-grip stages with no correction.
+            segs_st, st_rec = stand_test_segments(bench, T_hold, np.asarray(bench.reest_prev_ff, float), stand_test)
+            rec.update(ok=True, action='stand test: slow ramp to the posture, then a hold; no bridge, no insert',
+                       stages=[x[0] for x in segs_st], stand_test=st_rec)
+            return segs_st
         if arm_only_from_capture:
             # DIAGNOSTIC (REPLAN_NOTES amend. 10, R3): the correction is arm-only from the capture on; the hold before it is unchanged
             bench.base_comp.set_arm_only()
@@ -3864,6 +3921,8 @@ def main(argv=None):
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 10, R3, default off): the base-comp correction is arm-only from the settle capture on; needs --settle-replan')
     ap.add_argument('--settle-sonic-ref-frozen', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 11, R5, default off): SONIC arm/waist reference frozen at the settle capture; needs --settle-replan and --sonic-ref live')
+    ap.add_argument('--settle-stand-test', default=None, metavar='JSON',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 12, default off): loaded stand test after the settle capture: ramp to the posture in JSON {waist:[y,r,p], arm:{joint:rad}, source:str}, then a 10 s hold; needs --settle-replan')
     ap.add_argument('--settle-legs-hold', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 11, R6, default off): legs switch to the static joint hold of the measured posture at the settle capture; needs --settle-replan')
     ap.add_argument('--settle-stop-after-align', action='store_true',
@@ -4092,6 +4151,11 @@ def main(argv=None):
         ap.error('--settle-sonic-ref-frozen, --settle-legs-hold and --settle-stop-after-align need --settle-replan')
     if a.settle_sonic_ref_frozen and a.sonic_ref != 'live':
         ap.error('--settle-sonic-ref-frozen needs --sonic-ref live')
+    if a.settle_stand_test is not None and a.settle_replan is None:
+        ap.error('--settle-stand-test needs --settle-replan')
+    if a.settle_stand_test is not None and (a.settle_sonic_ref_frozen or a.settle_arm_only_from_capture or a.settle_legs_hold
+                                            or a.settle_stop_after_align or a.settle_waist_hold or a.settle_hold_override_s is not None):
+        ap.error('--settle-stand-test is not combined with the other amend. 8 to 11 settle diagnostics')
     if a.settle_gate_log_only and a.settle_replan is None:
         ap.error('--settle-gate-log-only needs --settle-replan')
     if a.settle_arm_only_from_capture and a.settle_replan is None:
@@ -4528,7 +4592,8 @@ def main(argv=None):
                                        hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold,
                                        waist_speed_limit=a.settle_waist_speed_limit, arm_only_from_capture=a.settle_arm_only_from_capture,
                                        gate_enforce=not a.settle_gate_log_only, sonic_ref_frozen=a.settle_sonic_ref_frozen,
-                                       legs_hold=a.settle_legs_hold, stop_after_align=a.settle_stop_after_align)
+                                       legs_hold=a.settle_legs_hold, stop_after_align=a.settle_stop_after_align,
+                                       stand_test=stand_test_spec(a.settle_stand_test))
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

@@ -486,3 +486,36 @@ Background (coordinator): the rehearsals use --sonic-ref live, so SONIC's arm an
 
 ### Proposed next run (not started; the coordinator asked for no run yet)
 - R7 (proposal): R3c configuration (waist latched, arm-only, gate log-only, stop after align) with the raise-trim waist yaw held at its stand-start value (the lateral and yaw drift removed at its source). Prediction: pelvis y at the planning hold within 20 mm of the stand start, and the arm cap no longer binding in align. Not implemented yet (needs a flag and a unit test).
+
+### Amendment 12 (registered before its first run; loaded stand test; DIAGNOSTIC; seed 9312; rack non-colliding; NO insertion)
+Purpose: test whether the robot can stand with a constant waist W and the start-of-insertion arm posture, before any insertion with W constant.
+- Start: the raised hold (settle capture, as in R3c/R5). Then a slow ramp of the waist and the arm to W and the posture P (ramp limit 0.10 rad/s per joint, peak = 1.5 * step / duration), then a 10 s hold with SONIC reference live. Implemented as `--settle-stand-test JSON` (stand_test_segments; closed grip; no wrist or base correction; no planner, no bridge, no insert). The JSON is {waist: [yaw, roll, pitch], arm: {joint: rad}, source: str}.
+- Candidates for W (coordinator, arm geometry only so far): (0.30, -0.20, 0.45) and (0.41, -0.35, 0.40). The matching arm posture P is NOT yet available: the stance-study agent (aacc98) has not computed postures for these W; its own candidates are (0.31, -0.35, 0.47) and (0.1, -0.2, 0.47), reported separately, and it will send joint values only after its collision check passes. No run until P is checked, and no posture that collides with the robot itself.
+- Report items: fall, pelvis drift and attitude over the 10 s, foot steps, COM relative to both feet (truth, evaluation only, from evaluator_truth_qpos50 with FK), grip slip, arm error.
+- PREDICTION (written before the run): the robot stands 10 s without a step, and the pelvis drift is below 20 mm in the last 5 s.
+- If it stands: second run (amendment 12b), same start, the arm follows the new insertion path in free space with W constant; compare the pelvis shift with the 49 to 68 mm of the old plan (R3c 49, R1 68, run 4 65).
+- Reviewer check of 21e46068 (failure list now includes a recorded stand fall) and of the stand-test code before the first run.
+
+### Amendment 12 review (one reviewer round; no blocking findings)
+- Fixed before commit: JSON validated when read (waist three finite values, arm finite, right-arm names only, empty path refused); the stand test refuses the other amend. 8 to 11 settle diagnostics (sonic-ref-frozen, arm-only, legs-hold, stop-after-align, waist-hold, hold override).
+- Deferred, stated here (not fixed; they do not change the stand-test result format):
+  - Joint names are checked inside the settle hook, at capture (mid-run on a typo). A typo gives a traceback at the capture, not at launch.
+  - The feed-forward stays at the raise-end value through the ramp and hold. With a large waist change the gravity term is stale, so the posture may sag off target: report the measured joint error and the posture error at the hold.
+  - The arm entries are absolute targets for the right arm; the composer adds the left offset. Left-arm entries are refused.
+  - The first-tick step of the ramp is not written to the step record (early return skips _prev_cmd).
+- Default path: the failure-list change (21e46068) applies only where a fall is recorded; the stand test is behind its flag.
+
+### Amendment 12 status: NOT RUN
+- Blocked on the arm posture P. The stance-study agent (aacc98) has not computed postures for the coordinator's W candidates; it will send joint values only after its collision check. No run until P passes the check; the code is ready (`--settle-stand-test JSON`).
+
+### Amendment 12 change (coordinator): W values
+- The two W candidates in the amendment 12 registration above, (0.30, -0.20, 0.45) and (0.41, -0.35, 0.40), are DROPPED (text kept, not used).
+- New main candidate from the stance study: W (yaw, roll, pitch) = (0.20, -0.10, 0.20), full coverage, arm margin 0.125 rad. Second: (0.20, -0.10, 0.30).
+
+### Amendment 12a (registered before its run; waist only; DIAGNOSTIC; seed 9312; rack non-colliding; NO insertion)
+- Waist ramps from the raised hold to W = (0.20, -0.10, 0.20) (slow ramp, 0.10 rad/s peak per joint); the ARM stays at the raised posture relative to the torso (no arm entries in the spec). Then a 10 s hold with SONIC reference live. Closed grip; no correction; no planner, no bridge, no insert.
+- Before the launch: offline self-collision check of robot and part along the ramp (arm and part turn with the torso; towards the legs and the left arm). A collision means no run and a report to the coordinator.
+- Prediction (written before the run): the robot stands 10 s without a step, and the pelvis drift is below 20 mm in the last 5 s.
+- Report: fall, pelvis drift and attitude over 10 s, foot steps, COM relative to both feet at the start, after the ramp and at the end (truth, evaluation only, FK of evaluator_truth_qpos50), compared with R5 (63 to 75 mm to the right during the hold): more even or less even; grip slip; arm error (stale feed-forward effect visible here).
+- Feed-forward fix (recompute the arm gravity feed-forward along the ramp) is NOT in 12a; it is required before the full amendment 12 run (the coordinator's item 3).
+- The full amendment 12 run (with the arm posture from aacc98 as JSON) comes after 12a.

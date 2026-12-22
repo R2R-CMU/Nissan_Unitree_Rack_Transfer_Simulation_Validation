@@ -372,7 +372,7 @@ Proposed bench run (design only, approved; not started; to be run with the new c
 
 ### Registration: contact detection on the bench insert records (2026-12-22T15:10Z, `date -u`)
 
-Scope: the bench JSON runs with rack_log part-rack ticks (14 files, 12 run ids; AiDPVUYc has three runs). These are collisions at insert speed, not gentle set-downs, so the result answers only whether the permitted signals show the first contact at all and how fast. Not set-down speeds.
+Scope: the bench JSON runs with rack_log part-rack ticks (14 files, 12 run ids; standoff store has three runs). These are collisions at insert speed, not gentle set-downs, so the result answers only whether the permitted signals show the first contact at all and how fast. Not set-down speeds.
 
 Signal classes (from insert_bench.py rack_log, around lines 1703 to 1714): permitted are arm_qerr (commanded minus measured joint), arm_qd (measured joint rate), arm_ctrl (commanded control), arm_pd (kp times the tracking error, computed from commands and encoders) and arm_ff (feedforward). Not permitted: arm_force (d.actuator_force, a plant value). The real torque estimate is not logged; arm_pd is used as the closest permitted torque proxy, and the model-based residual is the feedforward minus the PD output.
 
@@ -386,7 +386,7 @@ NOT set-down speeds. These are collisions at insert or step-in speed (travel abo
 
 Method as run (scratch detect_bench2.py; deviations from the registration noted): window [t0 - 1.0 s, t0 + 1.0 s] around the truth first part-rack tick. Statistic: max over the 7 arm joints of |arm_qerr - causal median of the previous 0.2 s|, which removes the motion-induced tracking error. Threshold T = 0.0188 rad, the maximum of the statistic over the pre-contact 1 s of all contact runs (pooled). Detection = first tick after t0 with the statistic above T. False alarms: three hold runs of about 0.24 min each, 0 alarms. The first version (whole-run median, threshold 0.166 rad) was discarded: its detections were seconds late. Its output is in detect_bench.json. Not used for detection: arm_force (plant actuator force) and normal_force_N (truth only). Signals used: arm_qerr and hand_pos_mm.
 
-Distinct motions. Same first-contact time and part-trace size: PWS6sVRf and DqWW7pON (one motion). ZhDm8vkk and stPSrNtg (one motion). SHlfHocp is at 9.582 s against 9.581 s, but its part-trace size differs, so it is counted as separate. Total distinct insert or step-in motions: 12 (joOXk3Zf is a raise-stage contact, counted once).
+Distinct motions. Same first-contact time and part-trace size: bench store 1 and bench store 2 (one motion). bench store 4 and bench store 5 (one motion). bench store 6 is at 9.582 s against 9.581 s, but its part-trace size differs, so it is counted as separate. Total distinct insert or step-in motions: 12 (bench store 9 is a raise-stage contact, counted once).
 
 | Run (distinct) | Truth first contact (s), stage | Detected | Delay (ms) | Travel (mm) | Direction (joint, sign) |
 |---|---|---|---|---|---|
@@ -411,11 +411,11 @@ Reading: at this speed the qerr statistic fires within 1 s of the first contact 
 
 Offline, seed 9312, set-down pose, no bench run. Steps: (1) vertical hand stiffness from the joint gains used in the bench, K = inv(J diag(1/Kp) J^T), arm joints only; then legs and waist added separately; force per mm of commanded overtravel and joint error per mm. Gains from motion.py (shoulder and elbow 255, wrist 120, waist 600, ankle 650). (2) Slip or tilt force in the grip: only if a retention record holds the friction and pad forces; any truth value labelled as evaluator data, moment included. (3) Usable commanded-overtravel window against rack height error -3 to +3 mm and hand height error. (4) Quiet-hold joint noise projected on the step-1 pattern, detectability at 5 mm/s, false alarms per minute, from the hold records. (5) Release remedy: move the command back to the measured posture plus the part-free gravity term before opening, from encoders and the model. Also check whether the bench can log a motor torque estimate as the real G1 reports it; no plant actuator force unlabelled.
 
-Addenda to the contact-detection entry (4598b100): (a) the threshold was taken from the same contact runs it is scored on, so 6 of 12 is optimistic. (b) SHlfHocp shares its first-contact time (9.58 s) with ZhDm8vkk; the hand paths up to contact are compared below and the count is corrected to 11 if they are the same motion.
+Addenda to the contact-detection entry (4598b100): (a) the threshold was taken from the same contact runs it is scored on, so 6 of 12 is optimistic. (b) bench store 6 shares its first-contact time (9.58 s) with bench store 4; the hand paths up to contact are compared below and the count is corrected to 11 if they are the same motion.
 
 ### Compliant set-down: results (2026-12-22T15:13Z, `date -u`; seed 9312, set-down pose, corrected mapping; scratch stiffness.py; no bench run)
 
-(a) Detection addendum. The threshold was taken from the same contact runs it is scored on, so 6 of 12 is optimistic. (b) SHlfHocp and ZhDm8vkk share the first-contact time (9.58 s), but their hand paths differ up to contact: hand position differs by up to 2.05 mm (mean 0.38 mm), and arm control by up to 0.26. They are not the same motion, so the count stays at 12 distinct runs (11 if the two are merged as near-duplicates).
+(a) Detection addendum. The threshold was taken from the same contact runs it is scored on, so 6 of 12 is optimistic. (b) bench store 6 and bench store 4 share the first-contact time (9.58 s), but their hand paths differ up to contact: hand position differs by up to 2.05 mm (mean 0.38 mm), and arm control by up to 0.26. They are not the same motion, so the count stays at 12 distinct runs (11 if the two are merged as near-duplicates).
 
 (1) Vertical hand stiffness, K = inv(J diag(1/Kp) J^T), joint gains from motion.py (shoulder and elbow 255, wrist 120, waist 600):
 - Arm only (7 joints): Kz = 6.40 N/mm (diagonal 15.8, 11.7, 6.4 N/mm). Force per mm of commanded overtravel: 6.4 N. Joint error per mm of hand displacement (rad): shoulder 0.0012, 0.0060, -0.0023, 0.0040, -0.0003, 0.0021, wrist 0.
@@ -431,3 +431,18 @@ Addenda to the contact-detection entry (4598b100): (a) the threshold was taken f
 (5) Release remedy (design, not run): before opening, set the command back to the measured posture plus the part-free gravity term, from encoders and the model. A stored overtravel of 1 mm would otherwise push the hand down by the joint errors above (about 0.006 rad on the second shoulder joint) when the fingers open. The remedy removes that stored error. It is not verified on the bench.
 
 Motor torque estimate: the bench has no torque estimate of the real G1 (the only torque field, actuator_force, is the plant's actuator force and may not be used). No logging addition was made; the real estimate needs the robot's SDK field name, which is not in the repository. Not done.
+
+### Correction: pad forces exist in the stored records (2026-12-22T15:14Z, `date -u`)
+
+The statement in the compliant set-down results that the stored records hold no pad forces is WRONG. The part-trace files of two runs hold per-contact pad data under the keys "pads" and "pads_fields": ae4-static-9312 (static-hold store, 2075 ticks) and ae4-base-9312 (baseline store, 1475 ticks). Fields: geom, class, normal_N, tangential_N, mu, pos_part_m, normal_world_into_part. These are simulator contact values (truth, evaluator data); they may be used for slip analysis labelled as evaluator data, not as a detection signal. First tick (5.201 s, hold): thumb 8.60 N normal, 1.19 N tangential, mu 1.0; middle 4.89 / 1.66, mu 1.7; index 3.86 / 1.59, mu 1.7. The slip margin is computed below.
+
+### Slip margin from logged pad forces, and detection noise in slow phases (2026-12-22T15:16Z, `date -u`; EVALUATOR DATA for pad forces; scratch slip_lp.py, slip_run.py, slow_noise.py)
+
+Slip margin (static friction cones, square inner approximation; normal forces as logged; part weight 1.32 N at the inertial centre; external vertical force applied at one pad position at a time; positive = upward on the part):
+- Hold tick (5.201 s, static-hold store): largest upward force before slip 5.95 N (applied at the thumb position), 7.72 N (middle), 6.73 N (index). Largest downward force 4.3 to 5.0 N.
+- Raised pose: in both stored runs the pads report no contact at the walk posture (zero pads), so no raised-pose slip limit exists in the records.
+- Index unloading (static hold 90 deg, 9.09 s; the two-pad tick of the static-hold store): only thumb and middle pads have contact. The friction-cone problem is infeasible even with zero external force, so two pads with the logged normals cannot hold the part statically.
+
+Detection noise in slow phases (no rack contact; stages raise trim, settle, free settle, reestimate hold, hold; 0.98 min over 19 records): residual = projection of arm qerr on the vertical pattern minus its causal 0.5 s median. Gravity of arm and part is not subtracted explicitly (no projection of the gravity model onto these logs); the causal median removes the slow offset instead. Noise standard deviation 6.9 N (0.0085 rad). False alarms per minute at 4, 5, 6 N: about 19000, 16000, 13000 per minute (threshold 0.0050, 0.0062, 0.0074 rad).
+
+Conclusion: a stop force of 4 to 6 N is not detectable with this residual during slow motion (noise 6.9 N against 4 to 6 N thresholds), and the false-alarm rate is unusable. With the hold-state slip limit of about 6 N upward (thumb point), a stop force of 4 N leaves a margin of about 2 N and 6 N leaves none. The grasp does not support a force-based stop at this resolution: the stop must come from geometry or from a pre-planned travel, not from a 4 to 6 N detection. The two-pad state (index unloaded) cannot hold the part statically under the logged normals, so set-down after index unloading is not supported by this grasp.

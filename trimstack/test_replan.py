@@ -1053,6 +1053,41 @@ class Amend11Flags(unittest.TestCase):
         self.assertIn('live_ref_frozen', src)
 
 
+class StandTestSegments(unittest.TestCase):
+    """REPLAN amendment 12: the loaded stand-test segments (ramp to W and the arm posture, then hold), on the real model."""
+
+    def _bench(self):
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        order = np.array([m.jnt_qposadr[m.actuator_trnid[a, 0]] - 7 for a in range(m.nu)], int)
+
+        class B: pass
+        b = B(); b.m = m; b.order = order
+        return b
+
+    def test_ramp_reaches_target_within_speed_limit(self):
+        b = self._bench()
+        T = np.zeros(b.m.nu)
+        ff = np.zeros(b.m.nu)
+        spec = {'waist': [0.3, -0.2, 0.45], 'arm': {'left_elbow_joint': 0.5}, 'source': 'test'}
+        segs, rec = IB.stand_test_segments(b, T, ff, spec)
+        ramp, hold = segs
+        self.assertEqual(ramp[0], 'stand ramp')
+        self.assertEqual(hold[0], 'stand hold')
+        self.assertAlmostEqual(hold[1], IB.STAND_HOLD_S)
+        names = {b.m.joint(b.m.actuator_trnid[a, 0]).name: a for a in range(b.m.nu)}
+        end = ramp[2][1]
+        self.assertAlmostEqual(end[names['waist_yaw_joint']], 0.3)
+        self.assertAlmostEqual(end[names['waist_pitch_joint']], 0.45)
+        self.assertAlmostEqual(end[names['left_elbow_joint']], 0.5)
+        self.assertLessEqual(rec['peak_speed_rad_s'], IB.STAND_RAMP_LIMIT_RAD_S + 1e-9)
+        self.assertTrue(np.allclose(hold[2][0], end))                 # the hold holds the target
+
+    def test_unknown_joint_is_refused(self):
+        b = self._bench()
+        with self.assertRaises(ValueError):
+            IB.stand_test_segments(b, np.zeros(b.m.nu), np.zeros(b.m.nu), {'waist': [0, 0, 0], 'arm': {'no_such_joint': 1.0}})
+
+
 class SettleHoldOverride(unittest.TestCase):
     """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
 
