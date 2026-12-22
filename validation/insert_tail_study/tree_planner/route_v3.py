@@ -33,6 +33,7 @@ out['gap_to_shelf_mm'] = np.array(gaps)
 out['gap_beyond_200mm'] = np.array(beyond)
 out['t_s'] = t
 out['retime_note'] = np.array('t_s from retime.py: speed limit 1.0 rad/s and accel 5 rad/s^2 (design values, not G1 datasheet); constant-accel segments')
+assert len(t) == len(P) and np.all(np.diff(t) >= 0) and t[0] == 0.0, 'times do not match the path'
 np.savez(ARGV[3], **out)
 print('rows', len(P), 'height_above_end_mm at row 0 and last', round(out['height_above_end_mm'][0], 2), round(out['height_above_end_mm'][-1], 2),
       'gap min (mm)', round(float(np.min(gaps)), 3), 'gap last', round(gaps[-1], 3), 'total s', round(float(t[-1]), 3), flush=True)
