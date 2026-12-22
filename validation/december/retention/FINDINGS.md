@@ -6270,3 +6270,10 @@ Placed parts: still 0. Full transfers: still 0.
 - **Stance, geometry only:** with the joint margin of 0.03 rad, x = -0.40, -0.39 and -0.38 m each have a continuous way in; further positions are being calculated.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 17:13 — Correction: no swapped fingers; the way out stands as a provisional result (development, not reviewed)
+
+- The suspension in the previous entry was based on a wrong suspicion. The list of finger values is in another order than the model, but every value is assigned to the right joint; checked in the model and against the recorded grip.
+- Geometry only: smallest distance to the rack 7.5 mm at the start of the opening and 9.3 mm during the straight retreat; hand to part at least 5.8 mm with the part dropped by 4 mm.
+- **Sensitive to direction:** eight directions 3° off give between 4.3 and 13.6 mm to the rack; of two directions 6° off, one fails the 3 mm limit (2.7 mm). A direction that tolerates an error of the robot's heading is being chosen. A planted finger collision has not been run yet.
+- The way in ends exactly where the way out begins. The joined route has not been checked as a whole.
