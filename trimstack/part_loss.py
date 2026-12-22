@@ -72,21 +72,34 @@ def _runs(flags):
     return out
 
 
-def part_lost_record(evid, gap_ticks=LOSS_GAP_TICKS):
+# The window end for the 'part_lost' field (NOTES 39bk task 2): the first tick of a release stage. Set-down is not an
+# end: the hand still holds the part there.
+RELEASE_START_STAGES = ('release', 'limp', 'open out')
+# Note: RELEASE_STAGES below (used by in_hand_events) also ends at set-down; RELEASE_START_STAGES does not, so a drop
+# during set-down can show in in_hand.lost but not in part_lost.
+
+
+def part_lost_record(evid, gap_ticks=LOSS_GAP_TICKS, end_stages=None):
     """Evaluation field (truth labels). evid: sequence of (t, stage, part_hand, part_rack) per tick.
 
-    The window is every tick before the first 'insert' tick (the whole run when there is no insert): raise, align,
-    re-estimate hold, replan-refused hold, settle and free settle all count, so a drop in a stop-and-hold is caught.
+    end_stages=None (the pre-insert record, field 'part_lost_pre_insert'): the window is every tick before the first
+    'insert' tick (the whole run when there is no insert): raise, align, re-estimate hold, replan-refused hold, settle
+    and free settle all count.
+    end_stages=RELEASE_START_STAGES (field 'part_lost'): the window is every tick before the first tick of a release
+    stage, so a part lost during insertion is inside the window.
     lost is True when, after the first part-hand contact, a gap of gap_ticks or more ticks occurs and no sustained
     contact (gap_ticks or more) follows it. A brief touch after a long gap does not clear the loss.
     lost is False when no such gap follows the contact; None when there is no evidence or no part-hand contact.
     """
     if not evid:
         return dict(lost=None, t_lost=None, first_rack_contact=None, basis='no evidence recorded')
-    end = next((k for k, e in enumerate(evid) if e[1] == 'insert'), len(evid))
+    if end_stages is None:
+        end = next((k for k, e in enumerate(evid) if e[1] == 'insert'), len(evid))
+    else:
+        end = next((k for k, e in enumerate(evid) if e[1] in end_stages), len(evid))
     win = list(evid[:end])
     if not win:
-        return dict(lost=None, t_lost=None, first_rack_contact=None, basis='no pre-insert window in the run')
+        return dict(lost=None, t_lost=None, first_rack_contact=None, basis='no window before the end stage in the run')
     first_rack = next((float(e[0]) for e in win if e[3]), None)
     hand = [int(bool(e[2])) for e in win]
     if not any(hand):

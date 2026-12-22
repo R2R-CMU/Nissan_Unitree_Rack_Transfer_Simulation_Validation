@@ -1475,7 +1475,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                part_robot_ticks=sum(r['part_robot_ticks'] for r in bench.log),
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
-               part_lost=part_loss.part_lost_record(bench.hp_evid),
+               part_lost=part_loss.part_lost_record(bench.hp_evid, end_stages=part_loss.RELEASE_START_STAGES),
+               part_lost_pre_insert=part_loss.part_lost_record(bench.hp_evid),   # DEVELOPMENT (NOTES 39bk): old window
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
     if reest_fn is not None:
         res['reestimate'] = getattr(bench, 'reest_record', None)     # DEVELOPMENT (NOTES 39ae amend. 8); None if align never ran
@@ -1484,10 +1485,12 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             res['replan_stopped'] = True
             res['placed'] = False
             res['failed'] = list(res.get('failed') or []) + ['replan refused: stop and hold, no insert']
-    if isinstance(res.get('part_lost'), dict) and res['part_lost'].get('lost') is True:
+    if (isinstance(res.get('part_lost'), dict) and res['part_lost'].get('lost') is True) or \
+            (isinstance(res.get('part_lost_pre_insert'), dict) and res['part_lost_pre_insert'].get('lost') is True):
         # DEVELOPMENT (NOTES 39bj): a lost part is never a safe stop-and-hold
         res['placed'] = False
-        res['failed'] = list(res.get('failed') or []) + ['part lost (part-hand contact absent before the window end)']
+        fired = 'part_lost' if (res.get('part_lost') or {}).get('lost') is True else 'part_lost_pre_insert'
+        res['failed'] = list(res.get('failed') or []) + ['part lost (%s: part-hand contact absent for 50 ticks or more)' % fired]
     if log_rack:
         res['rack_log'] = bench.rack_log
         # DEVELOPMENT (NOTES 39bj): two evaluation events from the truth rows; SHIFTED always, LOST at the 150 mm rule

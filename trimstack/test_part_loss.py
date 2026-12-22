@@ -83,6 +83,27 @@ class PartLostRecordTests(unittest.TestCase):
         ev = self._evid([1] * 100, stage='raise trim') + self._evid([0] * 200, stage='insert')
         self.assertFalse(pl.part_lost_record(ev)['lost'])
 
+    def test_insert_loss_is_lost_in_release_window(self):
+        # NOTES 39bk task 2: a drop during insertion is inside the window that runs to release
+        ev = [(0.001 * i, 'insert', int(i < 100), 0) for i in range(220)]
+        self.assertIsNone(pl.part_lost_record(ev)['lost'])                      # pre-insert record: empty window, no evidence
+        r = pl.part_lost_record(ev, end_stages=pl.RELEASE_START_STAGES)
+        self.assertTrue(r['lost'])
+        self.assertAlmostEqual(r['t_lost'], 0.001 * 100, places=6)
+
+    def test_release_start_ends_the_window(self):
+        ev = self._evid([1] * 100, stage='insert') + self._evid([0] * 120, stage='release')
+        r = pl.part_lost_record(ev, end_stages=pl.RELEASE_START_STAGES)
+        self.assertFalse(r['lost'])                                             # the drop is the intended release
+
+    def test_set_down_does_not_end_the_window(self):
+        ev = self._evid([1] * 100, stage='insert') + self._evid([0] * 120, stage='set-down')
+        self.assertTrue(pl.part_lost_record(ev, end_stages=pl.RELEASE_START_STAGES)['lost'])
+
+    def test_no_window_before_release_is_none(self):
+        self.assertIsNone(pl.part_lost_record(self._evid([1] * 50, stage='release'),
+                                              end_stages=pl.RELEASE_START_STAGES)['lost'])
+
 
 class InHandEventsTests(unittest.TestCase):
     def _rows(self, shifts_mm, stage='raise trim'):
