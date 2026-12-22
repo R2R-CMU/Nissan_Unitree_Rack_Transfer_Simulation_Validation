@@ -5120,3 +5120,23 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Insertion with extra height (offline, seed 9312, shift -10 mm):** each extra millimetre gives one millimetre between part and shelf during the insertion. With 4 mm extra height and the rack 3 mm higher than estimated, 9.0 mm remain between part and shelf and 12.7 mm between hand or wrist and rack.
 - **The release values of the same study are invalid** and are being repeated: the calculation moved the part with the shelf but left the hand at its planned height.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:57 — Withdrawn: "the body follows the waist roll"; next test is the leg controller (development; diagnostic; gates not met)
+
+- **Run with the waist held and the correction on the arm only (seed 9312, check before moving recorded, not enforced; it would have refused):** bridge and align completed, safety stop at the start of the insertion (predicted hand error 17.7 mm). The arm correction reached its limit (0.15 rad, shoulder roll).
+- **The registered prediction is not confirmed.** The waist roll changed by only 0.06 rad. The relation published earlier today (251 to 336 mm per rad) would give 15 to 20 mm of sideways movement; it was 49 mm. **That relation and the statement that standing positions with more waist roll are worse are withdrawn.** Within one run all quantities change together, so the high correlation was no evidence.
+- Comparison across runs, from the start of the arm motion to the end of "align":
+
+| Run | Waist roll | Hand forward of the pelvis | Pelvis sideways |
+|---|---|---|---|
+| 3 s wait, plan waist | +0.26 rad | +70 mm | +65 mm |
+| Waist speed limit | +0.26 rad | +59 mm | +68 mm |
+| Waist held, no new arm path | +0.02 rad | +7 mm | +4 mm (peak +12) |
+| Waist held, arm-only correction | +0.06 rad | +56 mm | +49 mm |
+
+  The forward reach of the arm fits all four. Four values from one seed: a hypothesis.
+- **Not varied so far: the leg controller.** Its reference follows the commanded arm posture. Next two runs: reference kept fixed, and legs held at their joint angles, each during the short arm motion only. All runs also start from the same uneven stance (centre of mass 60 to 70 mm to the right of the middle between the feet).
+- **Second shelf (offline, arm geometry only):** with a still waist the arm covers the full path at a height that equals the second shelf with the pelvis at about 0.66 m (deep crouch). At normal standing height it covers at most 418 of 483 mm. For the top shelf about 3 cm of height are missing for the insertion alone.
+- **Set-down (offline):** coming in 3 mm or more above the planned height covers a rack that is 3 mm too high. Lowering must stop within about 1 mm after contact: at 2 mm the hand touches the shelf.
+- **Long trim:** S07 473 repeated without a change to the grasp search: stopped again (shoulder clearance). S10 583 ended with a **software error of ours** in the new planning limit (fixed, with a test); it counts as a failed run.
+- Placed parts: still 0. Full transfers: still 0.
