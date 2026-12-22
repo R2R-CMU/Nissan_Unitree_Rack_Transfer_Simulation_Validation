@@ -4718,3 +4718,29 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 
 **Wall fit** (offline, interim replay of the agent's code): all stored images of S11 and S12, and all 120 repeats with simulated depth noise, are now accepted, within 1 mm of truth; no wrong acceptance on any image with a truth record. **But two S10 images accepted before are now refused** (spread 3.3 mm, limit 3 mm). The outer side panel of the rack is probably modelled with the wrong thickness. The limit stays; the new simulation runs wait until this is solved.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:44 — Hand hold on three seeds; first figures for the measured hand-to-rack position (development; diagnostic; gates not met)
+
+**Hand hold, unchanged configuration, ideal simulated sensors.** Settings were chosen on seed 9312 only.
+
+| Seed | Hand, 4.3 s | Hand, 10 s | Hand change over 4.3 s, 95th percentile (registered measure) |
+|---|---|---|---|
+| 9312 (tuned on) | 3.5 mm | 3.5 mm | 2.65 mm |
+| 7 | 3.5 mm | 4.2 mm | 3.34 mm |
+| 9001 | 5.7 mm | 5.7 mm | 4.20 mm |
+
+- No bound, joint cap or guard was reached, no rack contact, the part was held in all three. The two new seeds are worse than the tuned one, and none meets 2.5 mm. At seed 9001 the largest movement happens within the first second.
+
+**Measured hand-to-rack position at the start of the hold** (offline, head camera, one recorded hold, 32 draws per row, ASSUMED sensor errors, one frame):
+
+| Sensor errors | No position obtained | Error, median | Error, 95th percentile |
+|---|---|---|---|
+| Depth noise | 5 of 32 | 1.2 mm | 1.9 mm |
+| + joint encoder errors | 6 of 32 | 1.3 mm | 3.1 mm |
+| + camera mounting 0.1° / 1 mm | 8 of 32 | 1.8 mm | 4.0 mm |
+| + camera mounting 0.5° / 3 mm | 8 of 32 | 3.6 mm | 6.3 mm |
+
+- The planned insertion leaves 0.7 to 2.5 mm between hand and rack. **A single head-camera look is not accurate or reliable enough for that**, and about one look in five gives no position. Averaging several frames helps against noise, not against mounting errors.
+- No accepted position was off by a whole plate column (141 mm).
+- Being studied: letting the robot calibrate itself on its own hand, using the visible faces of the opening for the sideways position, and why looks are refused.
+- Placed parts: still 0. Full transfers: still 0.
