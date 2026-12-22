@@ -368,3 +368,23 @@ Disclosure: these runs were launched before this section was written, and their 
 4. Separation check (the limit must separate the solutions): relative rotation between each wrong-solution frame and the median good frame of the same seed (seeds with both kinds present): 421 min 2.48 median 3.88; 427 1.70 / 3.25; 473 3.06 / 4.56; 483 3.53 / 4.59; 484 4.26 / 4.58; 509 2.36 (one wrong frame); 527 3.70 (one wrong frame). The minimum (1.70, seed 427) equals the limit: the separation is marginal, and this is stated, not hidden.
 5. Internal consistency (a risk the evaluation must measure): the wrong-solution frames of one seed agree with each other (pairwise relative rotation median 0.4 to 1.4 deg; 484: all 15 pairs compatible at 1.7 deg). A majority of wrong frames in a group would therefore be accepted as a clean clique. The vote can fail only where wrong frames form a majority of the group; this is measured in the evaluation (wrong share), not assumed away.
 6. Code: `first_vote.ROT_LIM_DEG` is set to 1.7 (from 1.5 placeholder) after this addendum; the value is recorded in the record of every decision.
+
+**55.11c Close-out of the held-out batch 55.11 (stopped by rule 9(a); numbers verified from the ledger and the audit.json of each run folder; time from `date`: 2026-12-22 08:40 EST).**
+1. Why it stopped. S09 721 and its single rerun (-r1) both ended with "Sensor process timed out" at the same tick (sim 36.037 s, observe 3, after the third look). The policy did not answer within the 70 s poll limit twice. Rule 9(a) (infrastructure fault that survives the single rerun) stopped the batch. Both lanes have exited. Seed 721 is spent (no further held-out use); its diagnosis is in 55.11d.
+2. Started: 46 seeds. Per slot (successes from the audit; started from the ledger):
+   | slot | started | audited | success | refusal | physical failure | no audit |
+   | S07 | 10 | 10 | 9 | 0 | 1 (703) | 0 |
+   | S08 | 10 | 10 | 10 | 0 | 0 | 0 |
+   | S09 | 1 | 0 | 0 | 0 | 0 | 1 (721) |
+   | S10 | 10 | 10 | 7 | 2 (735, 737) | 1 (736) | 0 |
+   | S11 | 10 | 10 | 9 | 1 (747) | 0 | 0 |
+   | S12 | 5 | 5 | 5 | 0 | 0 | 0 |
+   | total | 46 | 45 | 40 | 3 | 2 | 1 |
+3. Headline (conservative, 721 counted as a failure): 40 of 46 = 87.0 %; exact 95 % Clopper-Pearson 73.7 to 95.1 %.
+   Registered definition (only runs with an audit count): 40 of 45 = 88.9 %; exact 95 % Clopper-Pearson 75.9 to 96.3 %.
+   Per slot (audited runs, CP 95 %): S07 9/10 (55.5 to 99.7 %); S08 10/10 (69.2 to 100 %); S10 7/10 (34.8 to 93.3 %); S11 9/10 (55.5 to 99.7 %); S12 5/5 (47.8 to 100 %); S09 0/0 (721 not audited; headline 0/1, 0 to 97.5 %).
+4. Refusals (counted separately, not failures): 735, 737 (S10) and 747 (S11), each "observability refused: half-surface fits disagree" at observe 2 (sim 0.651 s). Losses (physical failures): 703 (S07) and 736 (S10), both "stroke 1: opposed finger load lost" at about 7.2 and 7.7 s sim. None of the 45 audited runs had a left-arm contact step.
+5. Times and grip (40 successes): sim time median 57.60 s, p95 60.93 s; wall time median 307.0 s, p95 347.1 s (wall_seconds of each audit). Grip drift median 1.57 mm, maximum 5.19 mm (S07 runs 4.0 to 5.2 mm, other slots 0.2 to 1.8 mm; drift above 5 mm is flagged as slip: 701 at 5.0 mm and 705 at 5.2 mm).
+6. Unrun seeds (14, reserved for the next held-out batch only, not for development): S09 722 to 730 (9 seeds) and S12 756 to 759 and 763 (5 seeds). Reason: the batch stopped by rule 9(a) after 721.
+7. Image noise. The images of this batch are the clean renders at the observe and recapture ticks (the observation_noise flag was not set; 55.16 item 2). The batch is a noise-free evaluation.
+8. Records: SLOTS_RESULTS.csv has 46 new rows (one per seed, the file's columns; blanks where the audit does not record the field; mounting error none). Rows and numbers are verified from the audit files by a read-only script in the job folder (not committed).
