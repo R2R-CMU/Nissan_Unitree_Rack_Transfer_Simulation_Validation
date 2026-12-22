@@ -2,12 +2,14 @@
 import argparse,statistics as st
 import numpy as np
 from .job import STORE,read,sha,save
+from .diag_guard import refuse_if_diagnostic
 
 def one(name):
     f=STORE/name
     s=read(f/'state.json')
     cfg=read(f/'config.json')
     metrics=s.get('audit',{})
+    refuse_if_diagnostic(name,audit=metrics,state=s,config=cfg)   # diagnostic-solver runs never enter a report
     # The log explicitly distinguishes preserved short endpoint observations from longer holds.
     summary=dict(run=name,revision=cfg['revision'],slot=cfg['slot'],profile=cfg['profile'],
         seed=cfg['seed'],backend=cfg['backend'],stock=cfg['stock'],walk=cfg.get('walk',False),
