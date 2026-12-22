@@ -343,3 +343,29 @@ Old (uncorrected) and new (corrected), variant a unless marked b:
 | yaw -1 | 2.4 insert | same | same |
 
 The corrected mapping leaves variant a unchanged for seed 7 and changes variant b at release for z +1 and pitch +1, where the hand-shelf limit becomes the binding entry.
+
+### Lift with the part, then open and pull back (2026-12-22T15:08Z, `date -u`; seed 9312, y_c -10 mm, corrected mapping; scratch lift_study.py)
+
+Lower to contact, lift hand and part together by b (closed grip), open there (part drops b), pull back at that height. Hand to shelf follows the rack-frame rule (1.55 + b). Hand to part with the part dropped by b (same relative motion as a raise by b), minimum over the retract samples, mm:
+
+| b (mm) | Hand/wrist to shelf (expected) | Hand/wrist to part |
+|---|---|---|
+| 1 | 2.55 | -0.39 |
+| 2 | 3.55 | -1.23 |
+| 3 | 4.55 | -2.07 |
+
+Every variant ends with hand-to-part below 0. The opening movement itself is not separately resolved in this replay: the replay starts from the planned open posture and does not model the finger closing-to-opening sweep.
+
+Wider opening (finger joints shifted together, clipped to joint range, retract postures; hand-to-part, mm): +0.1 rad gives -8.74; +0.2 rad gives -16.01; -0.1 rad gives -2.91; -0.2 rad gives -8.01. The planned posture (-0.11 at zero shift) is the best of these uniform shifts. A per-joint opening direction was not searched.
+
+Conclusion for this grasp: lifting after the opening does not give hand-to-part clearance in this model. A release at contact with about 1.5 mm to the shelf, or another opening order or grasp, is needed.
+
+### Contact detection: record survey (registered item B, now with priority; result: no clean record)
+
+Stores searched: held-out dev store (60 held-out runs with evaluation.npz) and run directory (one destination log, cell-20261220T015408-a80ddf).
+
+- Held-out runs cover pick, align, close and lift. The truth flag in evaluation.npz column 1 (part on any fixture) is true from align onward, so it marks the source rack, not a set-down. No run has a set-down or insert stage.
+- The one destination log has only dest_approach rows (162) and one failed row. No insertion into the trim rack is recorded.
+- Conclusion: no existing record has a clean rack contact at set-down or insert, so offline detection delay and false alarms cannot be measured from these records.
+
+Proposed bench run (design only, approved; not started; to be run with the new constant-waist stance, agent aacc98): lower at 5 mm/s from 5 mm above contact, with rack height error -3, 0 and +3 mm. Log joint encoders, commands and motor torque estimates only. Truth contact (evaluation contact flags, part-rack) is for scoring only. Report detection delay in ms and mm at 5, 10 and 20 mm/s, false alarms on hold records, and overtravel. Requirement: overtravel at most 1 mm (hand touches at about 1.5 mm).
