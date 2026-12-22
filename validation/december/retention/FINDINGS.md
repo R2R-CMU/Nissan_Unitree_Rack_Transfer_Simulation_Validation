@@ -6103,3 +6103,30 @@ Allowed: 50 mm distance, 30 mm sideways, 3° yaw. Negative distance = too close 
 - **Left arm:** the walking controller always gets the reference 0.2 rad for the left shoulder while the arm is really held at 0.40 rad. This contradiction may explain the larger sideways error with the held arm; not tested yet. Three runs with a matching reference are being prepared.
 - **Raised insertion path (geometry, reviewed):** the path with the part raised by 10 to 20 mm and a change of standing position connects in all nine cases tested. Smallest distance to the rack until shortly before the end: 12.75 mm. The final centimetres and the way out of the hand remain open. With the present scatter when stopping, the closer standing position cannot be approached directly.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 15:00 — Docking: a repeatable corrective walk; insertion: a candidate for one standing position (development, not reviewed unless stated)
+
+**Placement after the only docked walk (seed 9312, hold off).** A repeat with the planner input logged is bit-identical (1536 rows). At planning time the planner used a heading of 0.0°, the truth was 5.5°. Between "docked" and planning the robot moved 7 cm back and turned by 2.8°; two seconds after docking it was outside the docking window. Correcting the heading alone does not make the target reachable: in the offline replay the wrist fails at the true heading for every distance tested from the rack (x -0.55 to -0.48 m). The cause is therefore not settled; a map of the standing positions the arm needs is being computed.
+
+**Corrective walk (walking study without rack and without the real part; 2 to 4 distinct starts per cell).** Walk 0.35 m at 0.25 m/s, sideways command varied; displacement 3 s after the stop, heading change about 6 s after the stop:
+
+| Sideways command (m/s) | Sideways (mm) | Heading (deg) |
+|---|---|---|
+| +0.05 | +24 to +40 | +2.0 to +4.7 |
+| 0 | -21 to +3 | +1.8 to +3.8 |
+| -0.05 | -54 to -60 | +4.4 to +8.3 |
+| -0.10 | -95 to -109 | +9.3 to +13.9 |
+| -0.15 | -147 to -157 | +12.1 to +16.3 |
+| -0.20 | -226 to -250 | +14.5 to +17.4 |
+
+- Position repeats well, but the robot goes on turning for about 5 s after the stop. The window is 3°.
+- Starting the walk turned by -6° (command -0.05): final heading +0.3°, +1.3°, +1.7° (prediction 0 ± 3°, met 3 of 3), but sideways now -54 to -101 mm. Starting at -3° (command 0): +4.7°, +1.6°, +2.1° (prediction 0 ± 2°, met 1 of 3).
+- Backward walk (command -0.30 m/s, 0.20 m): ends at -0.50 to -0.51 m, about 0.29 m of run-out. Another command length gave a different run-out, so it is not a constant.
+- The docking sequence built on this is not wired in; its third review found it not ready (the rule for "standing still" almost never triggers).
+
+**Insertion at the top shelf (geometry only, no statement on balance).**
+- The planner for a direct tilted entry passed both controls (free opening: path found and confirmed by the exact check; blocked opening: none in 2422 valid samples). From a stance 0.40 m in front of the rack, turned by 20°, it found a path; the exact check rejects 0 of 170 points, smallest part-to-rack distance 8.9 mm. The distance part to robot was not measured in that check and is being repeated. The path covers the entry only: at its inner end the part is still 85 mm away along the insertion direction.
+- For the remaining part, a stance at 0.38 m with the same angle has a connected path to the release; smallest hand-to-rack distance 2.5 mm (wanted 5). Whether both parts join at one stance is open.
+- Release: with the hand fully opened the index finger overlaps the shelf by 0.7 mm in the model, so there is no valid way out yet. Earlier "no path" counts of the escape search are unusable (review found an error in the criterion).
+
+Placed parts: still 0. Full transfers: still 0.
