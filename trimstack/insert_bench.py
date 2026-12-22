@@ -2931,7 +2931,7 @@ def apply_inhand_error(T, err6):
 
 
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
-                       hold_override_s=None):
+                       hold_override_s=None, waist_hold=False):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3056,6 +3056,42 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         # the planner's postures carry the left offset (it was in its input); they are returned in planned space
         segs = [(sg[0], sg[1], np.asarray(sg[2], float) - L, np.asarray(sg[3], float)) for sg in segs]
         P0, F0 = np.asarray(segs[0][2], float)[0].copy(), np.asarray(segs[0][3], float)[0].copy()
+        if waist_hold:
+            # DIAGNOSTIC (REPLAN_NOTES amend. 8 item A1): the waist is held at its value at the freeze through bridge and align.
+            # The planner's arm postures are kept; only the waist columns are replaced. Insert keeps the planner's waist (switch recorded).
+            wi = np.array([a for a in range(bench.m.nu) if 'waist' in bench.m.joint(bench.m.actuator_trnid[a, 0]).name], int)
+            Hw = np.asarray(T_hold, float)[wi].copy()
+            rec['waist_hold'] = dict(mode='A1 waist held through bridge and align (arm postures from the planner, not re-solved)', actuators=wi.tolist(),
+                                     diagnostic='DIAGNOSTIC: assumes a planner time not yet reached; cannot count toward any criterion',
+                                     held=np.round(Hw, 5).tolist(), planner_bridge_end_waist_dev_rad=round(float(np.max(np.abs(P0[wi] - Hw))), 5))
+            P0 = P0.copy()
+            P0[wi] = Hw
+            new_segs = []
+            for sg in segs:
+                if sg[0] == 'align at mouth':
+                    A0 = np.array(sg[2], float, copy=True)
+                    A = A0.copy()
+                    A[:, wi] = Hw
+
+                    def _wrist(rows):
+                        out = []
+                        for r in rows:
+                            q43 = np.zeros(bench.m.nq - 7)
+                            q43[np.asarray(bench.order, int)] = r
+                            out.append(bench.base_comp._fk(np.asarray(plan_base, float), q43)[0])
+                        return np.asarray(out, float)
+                    # the arm is NOT re-solved: the wrist displacement the held waist causes, against the planner's own align rows
+                    dw = 1e3 * np.linalg.norm(_wrist(A) - _wrist(A0), axis=1)
+                    rec['waist_hold']['align_wrist_dev_mm_max'] = round(float(np.max(dw)), 2)
+                    rec['waist_hold']['align_wrist_dev_mm_end'] = round(float(dw[-1]), 2)
+                    sg = (sg[0], sg[1], A, sg[3])
+                new_segs.append(sg)
+            segs = new_segs
+            al = [sg for sg in segs if sg[0] == 'align at mouth']
+            ins = [sg for sg in segs if sg[0] == 'insert']
+            if al and ins:
+                rec['waist_hold']['align_to_insert_waist_step_rad'] = round(float(np.max(np.abs(
+                    np.asarray(ins[0][2], float)[0, wi] - np.asarray(al[0][2], float)[-1, wi]))), 5)
         D, big = bridge_duration(T_hold, P0)
         rec.update(bridge_largest_joint_rad=round(big, 5), bridge_D_s=round(D, 4))
         if D > BRIDGE_MAX_S:
@@ -3643,6 +3679,8 @@ def main(argv=None):
                     help='DEVELOPMENT (REPLAN_NOTES item B, default 0): lateral shift of the replanned insertion goal in the plan frame, |m| <= 0.03; needs --settle-replan')
     ap.add_argument('--settle-hold-override-s', type=float, default=None, metavar='SECONDS',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 7 item 4, default off): the simulated planning hold is this many seconds instead of the measured planner time; assumes a planner time not yet reached; cannot count toward any criterion; needs --settle-replan; (0, 10]')
+    ap.add_argument('--settle-waist-hold', action='store_true',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 8 item A1, default off): the waist is held at its freeze value through bridge and align; needs --settle-replan')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
                     help='DEVELOPMENT (REPLAN_NOTES item C, default off): truncate the plan after insert (no set-down, release or retract); needs --settle-replan; placed is forced false')
     ap.add_argument('--rehearsal-rack-noncollide', action='store_true',
@@ -3857,6 +3895,8 @@ def main(argv=None):
         ap.error('--settle-replan-dy needs --settle-replan')
     if a.settle_hold_override_s is not None and a.settle_replan is None:
         ap.error('--settle-hold-override-s needs --settle-replan')
+    if a.settle_waist_hold and a.settle_replan is None:
+        ap.error('--settle-waist-hold needs --settle-replan')
     if a.rehearsal_end_insert and a.settle_replan is None:
         ap.error('--rehearsal-end-insert needs --settle-replan')
     if a.rehearsal_rack_noncollide and not a.rehearsal_end_insert:
@@ -4282,7 +4322,7 @@ def main(argv=None):
             ap.error('--settle-hold-override-s must be finite and in (0, 10] s')
         settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand,
                                        base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err,
-                                       hold_override_s=a.settle_hold_override_s)
+                                       hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

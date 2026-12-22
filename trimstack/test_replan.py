@@ -228,6 +228,10 @@ class _FakeCap:
         self.standoff = np.zeros(3) if standoff is None else np.asarray(standoff, float)
         self.captures = []
 
+    def _fk(self, base, q43):
+        # deterministic stand-in for the wrist FK: a function of the arm joints only (the waist does not move it here)
+        return np.asarray(q43, float)[20:23].copy(), np.eye(3)
+
     def capture_pose(self, t, base7):
         self.captures.append((float(t), np.asarray(base7, float).copy()))
 
@@ -328,9 +332,9 @@ class SettleHookComposer(unittest.TestCase):
         base = [('align at mouth', 1.0, self.plan_rows + self.L, self.ff), ('insert', 1.0, _rows(self.plan_rows[-1] + self.L, self.plan_rows[-1] + self.L + 0.01, 3), np.zeros((3, 43)))]
         _FakePlanner.segs = base + list(extra)
 
-    def _hook(self, bench, base_mode='standin', base_err=None, inhand_err=None):
+    def _hook(self, bench, base_mode='standin', base_err=None, inhand_err=None, waist_hold=False):
         settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
-                                       base_mode=base_mode, base_err=base_err, inhand_err=inhand_err)
+                                       base_mode=base_mode, base_err=base_err, inhand_err=inhand_err, waist_hold=waist_hold)
         return settle(bench, [])
 
     def _bench(self, **kw):
@@ -697,6 +701,51 @@ class FreezeDuringRefusedHold(unittest.TestCase):
         b.run('replan refused hold', 0.2, cmd, np.zeros((200, 43)), times, poses)
         self.assertIsNone(b.freeze_stop)
         self.assertEqual(len(times), 200)
+
+
+class SettleWaistHold(unittest.TestCase):
+    """REPLAN amendment 8 item A1 (diagnostic): the waist is held at the freeze value through bridge and align (the real hook)."""
+
+    setUp = SettleHookComposer.setUp
+    tearDown = SettleHookComposer.tearDown
+    _segs_plan = SettleHookComposer._segs_plan
+    _hook = SettleHookComposer._hook
+    _bench = SettleHookComposer._bench
+
+    def _bench_waist(self):
+        b = self._bench()
+        names = {a: ('waist_roll_joint' if a in (12, 13, 14) else 'right_elbow_joint') for a in range(43)}
+        b.m = types.SimpleNamespace(nu=43, nq=50, actuator_trnid=np.array([[a, 0] for a in range(43)]),
+                                    joint=lambda j: types.SimpleNamespace(name=names[j]))
+        return b
+
+    def test_waist_held_in_bridge_and_align_only(self):
+        self._segs_plan()
+        b = self._bench_waist()
+        segs = self._hook(b, waist_hold=True)
+        self.assertTrue(b.settle_rec['ok'], b.settle_rec.get('action'))
+        wi = [12, 13, 14]
+        T_hold = self.q_cmd - self.L - self.G
+        wh = b.settle_rec['waist_hold']
+        self.assertTrue(np.allclose(wh['held'], T_hold[wi], atol=1e-5))
+        bridge = [sg for sg in segs if sg[0] == 'bridge'][0]
+        self.assertTrue(np.allclose(np.asarray(bridge[2])[-1][wi], T_hold[wi], atol=1e-9))
+        align = [sg for sg in segs if sg[0] == 'align at mouth'][0]
+        self.assertTrue(np.allclose(np.asarray(align[2])[:, wi], T_hold[wi], atol=1e-9))
+        insert = [sg for sg in segs if sg[0] == 'insert'][0]
+        self.assertTrue(np.allclose(np.asarray(insert[2]), np.asarray(_FakePlanner.segs[1][2]) - self.L, atol=1e-9))
+        self.assertIn('align_to_insert_waist_step_rad', wh)
+        self.assertIn('align_wrist_dev_mm_max', wh)
+        self.assertIn('DIAGNOSTIC', wh['diagnostic'])
+
+    def test_default_hook_does_not_touch_waist(self):
+        self._segs_plan()
+        b = self._bench_waist()
+        segs = self._hook(b, waist_hold=False)
+        self.assertNotIn('waist_hold', b.settle_rec)
+        align = [sg for sg in segs if sg[0] == 'align at mouth'][0]
+        wi = [12, 13, 14]
+        self.assertTrue(np.allclose(np.asarray(align[2])[:, wi], self.plan_rows[:, wi], atol=1e-9))   # planner's own waist
 
 
 class SettleHoldOverride(unittest.TestCase):
