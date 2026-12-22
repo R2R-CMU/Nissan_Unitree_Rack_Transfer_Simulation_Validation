@@ -5539,3 +5539,23 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The right arm never overlaps the torso. The distances are for the collision shapes; between the visible surfaces the smallest value in the short trim is 3.0 mm, which is a small reserve.
 - The extraction numbers stay as measured with the mark "left-arm posture not possible on a real robot, to be repeated". A corrected posture and three pilot runs are being prepared.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:51 — First valid release test: the part comes to rest after opening, but the hand drags it when pulling out (fixture, development; no usable release)
+
+- Contact simulation from a recorded state with the part in the hand. The hand was turned to the planned release orientation (11.4° against the hold, part kept, 18 N grip). Then the destination rack was placed so that the part hung 2 to 8 mm above the shelf of opening D01, and the hand was opened. This is a fixture: the robot's body is held, and the rack is moved to the part.
+
+| Height above the shelf | After opening: speed / hand contacts | Hand force while pulling out | Part moved / turned in total |
+|---|---|---|---|
+| 2 mm | 0.001 mm/s / 0 | 40 N | 28 mm / 15° |
+| 3 mm | 0.001 mm/s / 0 | 47 N | 27 mm / 14° |
+| 4 mm | 0.001 mm/s / 0 | 47 N | 41 mm / 15° |
+| 5 mm | 0.001 mm/s / 0 | 49 N | 55 mm / 31° |
+| 6 mm | 0.001 mm/s / 0 | 83 N | 56 mm / 29° |
+| 8 mm | 0.001 mm/s / 0 | 85 N | 31 mm / 26° |
+
+- **Opening works at all six heights:** the part lies still on the shelf and the hand no longer touches it. **Pulling the hand out does not work:** the hand catches the part.
+- By the wording of the registered criterion, 8 mm is a pass and the others fail because of a wall contact of 0.002 to 0.005 mm. This wording missed the dragging. No case is counted as a usable release.
+- The path for pulling out was taken from the plan as a relative motion; the waist stayed fixed. An overlap between index finger and part on this path had already been found offline.
+- Next: search for a free way out of the opened hand, with other finger openings; if there is none for this grasp, the way out becomes a criterion for choosing the grasp.
+- Side result: in this direction the closed grip loses the part at about 26° hand tilt (one path, two speeds).
+- Placed parts: still 0. Full transfers: still 0.
