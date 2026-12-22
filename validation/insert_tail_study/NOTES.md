@@ -4525,3 +4525,20 @@ Limit 15 mm: every corner clears by at least 39 mm.
 5. Corrections to 39br (written here): (a) clr_fwd.py turned the corner cases about the world origin, not the robot base. With the pivot at the pelvis (clr_fwd_fix.py, every 30th raise sample), the +15 mm start gives nominal 90/100/103 mm and worst corner 49/54/61 mm, not 55/59/66 mm; the conclusion is unchanged. (b) The +15 mm start is a second fit to the same three seeds, not a test. (c) The planner table used truth base poses for the measured postures; the table is evaluation, not a policy input.
 
 **Stop rule.** If step 1 or step 2 shows that the correction cannot work (for example the estimate error at the 95th percentile is above the 2 mm target, or the bounds cannot hold the part within the in-hand limit), the entry hands back before step 3.
+
+## 39bs results (written 2026-12-22T08:32Z real clock; development; diagnostic; gate pending; no pass claimed; no new run; no code change)
+
+**Step 1, policy-side base estimate against truth (offline, three dense runs).** Sources: the tilt trace of each dense run (its rows are IMU pitch, roll and yaw, and odometry x and y, from the stand's own sensors, every 0.1 s, same sim tick as the rack log). Truth: rack-log pelvis. Errors are changes since the first sample of each window (the policy frame starts at the stand-in draw base, with a constant offset of 14 to 36 mm and 12.4 deg in yaw; the offset is removed). Data gap: the leg and waist encoder positions are not logged in the dense runs; the leg odometry is the one in the tilt trace, not a re-derivation from encoders. Latency: not estimated (same sim tick).
+
+Hold (5 s window): xy error median 2.1 / 3.1 / 2.9 mm, 95th percentile 3.8 / 4.3 / 5.9 mm, max 4.5 / 4.6 / 6.4 mm (seeds 9312 / 7 / 9001). Yaw error at most 0.03 deg (the IMU yaw tracks the 6 to 7 deg turn). Pitch and roll errors at most 0.06 deg. Half-second peak-to-peak of the xy error: median 1.2 to 2.0 mm, max 2.2 mm.
+Raise (3.3 s window): xy error 95th percentile 8.8 / 12.7 / 15.1 mm; yaw at most 0.06 deg.
+
+**Reading against the pre-registered stop rule.** The 95th-percentile xy error of the policy estimate in the hold is above the 2 mm target (3.8 to 5.9 mm). The rule in this entry says to hand back before step 3 in that case. Step 3 is therefore not run.
+
+**Step 2, bounds (reading only; no run).** The BaseComp bounds are 15 mm and 2 deg (default), and 30 mm and 6 deg (wide, base_comp.py). The hold needs about 6.5 deg of yaw, above the wide 6 deg bound, and the part moves 33 to 39 mm in the world, above the wide 30 mm bound. So the existing bounds do not hold the hand's world pose through the hold, with the truth motion. The arm reach at the changed base, the joint-speed limits and the feedback into balance were not checked (no run). No limit has been changed.
+
+**Step 4, time from raise end to set-down (planner segment durations, the raise-end pose of seed 9312; planner only).** raise trim 1.65 s, align at mouth 0.60 s, insert 2.70 s, set-down 1.00 s: 4.3 s from raise end to set-down end. The dense runs took 3.3 s for the raise, twice the planned 1.65 s; the bench's slow-raise profile is the likely cause. Whether the slow profile also stretches the insert segments is not checked; so the 4.3 s figure is the planner's, not the bench's.
+
+**Step 5 corrections.** The corrections (a) to (c) are in the pre-registration above. The +15 mm clearance figures (nominal 90/100/103 mm, worst corner 49/54/61 mm with the pivot at the pelvis) are the lead's figures from clr_fwd_fix.py; they were not re-run in this entry.
+
+**Hand back.** Stop rule met at step 1 (estimate error above the 2 mm target at the 95th percentile). Steps 2 and 4 are read; no run, no code change in this entry. Step 3 (20 s holds, with and without correction) is not run.
