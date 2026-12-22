@@ -29,6 +29,7 @@ YAW_TOL = .05            # Documented turn tolerance (rad), on the IMU-integrate
 TURN_KP = 1.5
 TURN_KI = .8
 TURN_WMAX = .42
+YAW_HOLD_TOL = np.radians(0.5)   # DEVELOPMENT (NOTES 39bh): deadband of the stand heading hold
 VIS_LEAD = .03           # Visual stop lead (m).
 VIS_LOST = .3            # Seconds without a rack-front fit before the step fails.
 DT = .02
@@ -55,6 +56,10 @@ def nav3_trace(rec):
 
 class LocoSkill:
     turn_wmax = None      # per-instance yaw-rate cap (experiment); None = module TURN_WMAX
+    # DEVELOPMENT (NOTES 39bh, --yaw-hold, default off): heading target (rad, on the IMU-integrated heading) that a stand with no
+    # primitive holds with a yaw-rate command. None = no hold (the stand twist stays zero, as before).
+    yaw_hold = None
+    _yaw_hold_I = 0.
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
 
     def __init__(self, root, weights):
@@ -298,8 +303,20 @@ class LocoSkill:
                 self._finish(True, 'settled')
             elif self.t - self.prim['settle_t'] > self._settle_timeout():
                 self._finish(False, 'settle timeout')
+        if self.prim is None and self.yaw_hold is not None:
+            twist = self._yaw_hold_twist()
         self.network.command(twist)
         return self.job.targetq.copy(), twist.copy(), self.heading, self.mode, fallen
+
+    def _yaw_hold_twist(self):
+        """DEVELOPMENT (NOTES 39bh, default off): PI heading hold on the IMU-integrated yaw (policy signal only). Same gains as
+        the turn primitive, with a 0.5 deg deadband so the stand does not chase noise."""
+        err = float(self.yaw_hold - self.yaw_u)
+        if abs(err) < YAW_HOLD_TOL:
+            self._yaw_hold_I = 0.          # no windup inside the deadband
+            return np.zeros(3)
+        self._yaw_hold_I = float(np.clip(self._yaw_hold_I + err * DT, -.5, .5))
+        return np.array([0., 0., float(np.clip(TURN_KP * err + TURN_KI * self._yaw_hold_I, -TURN_WMAX, TURN_WMAX))])
 
     def _visual(self, joints, depth):
         """Rack-front fit from the head depth via the existing unloaded_dock.rack_front."""

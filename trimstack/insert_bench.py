@@ -1958,6 +1958,42 @@ def transition_stage(prev, first, prev_ff, first_ff, rate):
     return D, stage, j, R, step
 
 
+# DEVELOPMENT (NOTES 39bh, --sensed-replan, default off; env TRIM_REPLAN_SENSED_BASE=1): the fused replan takes its planner
+# base from the policy-side base at the replan instant instead of the gate's plan base. The sensed base is the plan base with
+# the leg odometry (absolute x, y in the plan frame); z is the plan z (not re-measured: a known residual of about 3 mm); attitude is the IMU quaternion (gyro-integrated).
+# No simulator truth is read. A sensed base outside the box below is refused (stop and hold, no insert). The box is the largest
+# drift from the gate base at which the planner accepted, in both 39bh replays (fraction 0.5 of the gate-to-true path): 24 mm
+# in x, 46 mm in y, 9.5 deg in yaw. It is a refusal box, not a verified region; the planner's own refusal remains the gate.
+SENSED_TOL_XY_MM = (24.0, 46.0)
+SENSED_TOL_YAW_DEG = 9.5
+
+
+def _yaw_q(q):
+    """Yaw (rad) of a wxyz quaternion (evaluation and tolerance checks only)."""
+    from scipy.spatial.transform import Rotation as _R
+    return float(_R.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX')[0])
+
+
+def sensed_base(bench, plan_base7):
+    """Policy-side base at the replan instant (see the comment above). Returns (base7, check dict). No truth is read."""
+    from scipy.spatial.transform import Rotation as _R
+    odo_now = _odo_xy(bench.stand)       # odometry is seeded from the draw base, so it is the absolute x, y in the plan frame
+    q_imu = np.asarray(bench.stand.imu, float)
+    q_imu = q_imu / np.linalg.norm(q_imu)
+    xy = np.asarray(odo_now, float)
+    base7 = np.r_[xy, float(plan_base7[2]), q_imu]
+
+    def yaw(q):
+        return float(_R.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX')[0])
+    dxy = 1000. * (xy - np.asarray(plan_base7[:2], float))
+    dyaw = float(np.degrees(np.arctan2(np.sin(yaw(q_imu) - yaw(np.asarray(plan_base7[3:7], float))),
+                                       np.cos(yaw(q_imu) - yaw(np.asarray(plan_base7[3:7], float))))))
+    inside = bool(abs(dxy[0]) <= SENSED_TOL_XY_MM[0] and abs(dxy[1]) <= SENSED_TOL_XY_MM[1] and abs(dyaw) <= SENSED_TOL_YAW_DEG)
+    check = dict(dx_mm=round(float(dxy[0]), 2), dy_mm=round(float(dxy[1]), 2), dyaw_deg=round(dyaw, 2), inside_tolerance=inside,
+                 tolerance=dict(xy_mm=list(SENSED_TOL_XY_MM), yaw_deg=SENSED_TOL_YAW_DEG), source='policy: leg odometry and IMU attitude')
+    return base7, check
+
+
 def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3, zc=1.1232, dense_assoc=False):
     """DEVELOPMENT (NOTES 39ae amend. 9 design; --milestone-reestimate-fuse, default off). The last `fuse` frames of the
     1.0 s hold, one per 0.1 s stage, each estimated at its own tick (sample built from the bench state at that tick, so the
@@ -2015,11 +2051,29 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
         rec['truth_evaluation_only'] = error_vs_truth(T, bench.in_hand())
         rec['budget'] = dict(mm=BUDGET_MM, deg=BUDGET_DEG)
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
-        P2 = InsertPlanner(root, dest, np.asarray(ctx['plan_base_used'], float), torso_align=np.array([-0.2, 0., 0.]),
+        base_used = np.asarray(ctx['plan_base_used'], float)
+        if _os_bench.environ.get('TRIM_REPLAN_SENSED_BASE', '0') == '1':
+            # DEVELOPMENT (NOTES 39bh): the planner base is the policy-side base at this instant (no truth read)
+            base_used, sb = sensed_base(bench, base_used)
+            rec['sensed_base'] = sb
+            rec['sensed_base7'] = np.round(np.asarray(base_used, float), 6).tolist()
+            if not sb['inside_tolerance']:
+                rec.update(ok=False, action='refused: sensed base outside the tolerance box, stop and hold, no insert')
+                return refused_hold(bench, rec)
+            if bench.base_comp is not None:
+                # the plan is now made at the sensed base: the compensation reference is recaptured with the same sensor sample
+                # (otherwise the correction would undo the drift already planned for)
+                bench.base_comp.capture(float(bench.d.time), bench.stand.imu.copy(), _odo_xy(bench.stand))
+            # EVALUATION ONLY: the sensed base against the simulator's pelvis pose at this instant (never fed back)
+            tr = np.asarray(bench.d.qpos[:7], float)
+            rec['sensed_base_error_vs_truth_evaluation_only'] = dict(
+                dxy_mm=round(float(1000*np.hypot(*(base_used[:2]-tr[:2]))), 2),
+                dyaw_deg=round(float(np.degrees(np.arctan2(np.sin(_yaw_q(base_used[3:7])-_yaw_q(tr[3:7])), np.cos(_yaw_q(base_used[3:7])-_yaw_q(tr[3:7]))))), 2))
+        P2 = InsertPlanner(root, dest, base_used, torso_align=np.array([-0.2, 0., 0.]),
                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
         P2.arm.ik_restart = _tplace.IK_RESTART
         q_now = np.array(bench.d.qpos[:50], float)
-        q_now[:7] = np.asarray(ctx['plan_base_used'], float)
+        q_now[:7] = base_used
         try:
             segs = P2.plan(q_now, np.asarray(T, float), cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
                            **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
@@ -2136,6 +2190,10 @@ def diag_record(rec):
 
 
 def main(argv=None):
+    # DEVELOPMENT (NOTES 39bh): the sensed-replan and yaw-hold flags are read from the environment; clear any value a previous
+    # call in this process left behind. They are set again below only when their flags are given and accepted.
+    _os_bench.environ.pop('TRIM_STAND_YAW_HOLD', None)
+    _os_bench.environ.pop('TRIM_REPLAN_SENSED_BASE', None)
     ap = argparse.ArgumentParser(description='DEVELOPMENT BENCH, not a pipeline trial (simulation only).')
     ap.add_argument('--candidate', default='part1-83-66784-c80')
     ap.add_argument('--dest', default='D01')
@@ -2272,6 +2330,12 @@ def main(argv=None):
     ap.add_argument('--milestone-reestimate-fuse', type=int, default=0, choices=(0, 3),
                     help='DEVELOPMENT (NOTES 39ae amend. 9): 3 = fuse the last three frames of the amendment-8 hold (0.1 s apart) '
                          'and add the smooth transition to the replan; needs --milestone-reestimate; 0 = amendment-8 path')
+    ap.add_argument('--yaw-hold', action='store_true',
+                    help='DEVELOPMENT (NOTES 39bh, default off): the stand holds its starting heading with a yaw-rate command on the '
+                         'IMU-integrated yaw (policy signal only); needs --milestone and --stand gate')
+    ap.add_argument('--sensed-replan', action='store_true',
+                    help='DEVELOPMENT (NOTES 39bh, default off): the fused replan takes its planner base from the policy-side base '
+                         '(leg odometry and IMU attitude) and refuses outside the tolerance box; needs --milestone-reestimate-fuse 3')
     ap.add_argument('--milestone-dense-assoc', action='store_true',
                     help='DEVELOPMENT (NOTES 39ae amend. 12, default off): the re-estimate and grasp-time frames use the dense '
                          'CAD association (selection 4l) instead of the sparse one; needs --milestone-reestimate or --no-truth-plan')
@@ -2312,6 +2376,16 @@ def main(argv=None):
         ap.error('--milestone-reestimate-fuse needs --milestone-reestimate')
     if a.milestone_dense_assoc and not (a.milestone_reestimate or a.no_truth_plan):
         ap.error('--milestone-dense-assoc needs --milestone-reestimate or --no-truth-plan')
+    if a.yaw_hold and not (a.milestone and a.stand == 'gate'):
+        ap.error('--yaw-hold needs --milestone and --stand gate')
+    if a.sensed_replan and not (a.milestone_reestimate and a.milestone_reestimate_fuse == 3):
+        ap.error('--sensed-replan needs --milestone-reestimate and --milestone-reestimate-fuse 3')
+    if a.sensed_replan and a.oracle_replan:
+        ap.error('--sensed-replan is not combined with --oracle-replan (one replan hook only)')
+    if a.yaw_hold:
+        _os_bench.environ['TRIM_STAND_YAW_HOLD'] = '1'      # read by StandLegs at construction (default off)
+    if a.sensed_replan:
+        _os_bench.environ['TRIM_REPLAN_SENSED_BASE'] = '1'  # read by make_reestimate_fused (default off)
     if a.no_truth_plan:
         if not a.milestone or a.mode != 'insert' or a.stand != 'gate':
             ap.error('--no-truth-plan needs --milestone, --mode insert and --stand gate')

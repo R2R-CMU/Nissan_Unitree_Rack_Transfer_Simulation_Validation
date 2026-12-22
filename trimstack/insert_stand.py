@@ -56,6 +56,9 @@ class StandLegs:
         from .carry import TransferMission, held_indices
         self.nav = TransferMission(root, weights, dest_slot='D01')
         self.nav._new_skill(np.asarray(seed_quat, float), -float(rng), float(lat), float(rng), 0., joints)
+        if os.environ.get('TRIM_STAND_YAW_HOLD', '0') == '1':
+            # DEVELOPMENT (NOTES 39bh, --yaw-hold, default off): hold the heading the stand starts with (IMU-integrated yaw)
+            self.nav.skill.yaw_hold = float(self.nav.skill.yaw_u)
         self.nav.plan = [('stand', float(plan_s))]
         self.nav.stage = 'stand_test'
         self.m = m
