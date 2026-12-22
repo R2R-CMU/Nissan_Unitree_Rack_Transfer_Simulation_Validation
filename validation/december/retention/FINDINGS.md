@@ -4117,3 +4117,24 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - It is **not adopted**. It needs a code change and simulation runs first.
 - **Conflict with the raise.** At that target the planned part-to-rack clearance during the raise is reported as 26 mm, while the hand was about 69 mm closer to the rack in the run that dropped its part than in the run before it. Planning the insertion favours standing nearer the rack; raising the part safely favours standing farther away. Whether one stand can serve both is being checked.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:29 — Every recorded bench insertion hit the rack within about 1.3 s and the part shifted in the hand (development; seed 9312 only; gates pending)
+
+In-hand displacement is measured in the hand frame from the start of the record (evaluation data). "Lost" means more than 150 mm before release starts. That threshold was set after seeing the data: shifts that stayed in the hand reach about 85 mm, drops exceed 280 mm.
+
+| Run | First part-rack contact | Largest shift | Outcome |
+|---|---|---|---|
+| milestone-4l | 1.1 s into insertion | 23 mm before contact | lost at 10.83 s, during insertion |
+| milestone-fuse | 1.1 s into insertion | 23 mm before contact | lost at 10.87 s, during insertion |
+| oracle-replan (oracle) | 1.1 s into insertion | 23 mm before contact | lost at 10.87 s, during insertion |
+| milestone-reestimate | 1.1 s into insertion | 59 mm before release | held until release, then on the floor |
+| slowraise-oracle (oracle) | 1.2 s into insertion | 44 mm before release | held until release, then on the floor |
+| slowraise-policy | 1.25 s into insertion | 85 mm before release | held until release, then on the floor |
+| milestone-liveref | during the raise | 3 mm before contact | lost at 7.82 s, during the raise |
+| milestone-yawfix | none | 11 mm | stopped before insertion, part still held |
+
+- A ninth run had its plan refused and has no motion record. All runs share one seed, so they are not independent trials.
+- **Reading.** In all six insertions the base was already 5–10 cm away from the position the plan assumed. A stop at first contact is needed in the insertion as well as in the raise.
+- **Station** build 997f1f1c shows these outcomes per run and makes all 1,625 development runs reachable (previously the newest 80 per type).
+- **Part2 at S08** (selection only, no simulation run yet): the regrasp rule and the first-pull sampling both return candidates at S08, with the same identifiers as at S07.
+- Placed parts: still 0. Full transfers: still 0.
