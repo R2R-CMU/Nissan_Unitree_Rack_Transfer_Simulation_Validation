@@ -5907,3 +5907,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Still open:** heights 2 and 5 mm, offsets of the part in the hand, distance of the arm to the body from the real standing position. The robot's body is held in this test and the rack is brought to the part.
 - Housekeeping: a development snapshot pushed shortly before contained per-step contact logs of these two runs (forces and displacements, no part geometry, no robot trajectory). They are being replaced by summaries; the earlier version stays in the public history because history is not rewritten.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:04 — Correction: the carry walk IS repeatable; the original record had a different docking setting (development)
+
+- **Withdrawn:** the statements in the entry on the third pilot that identical settings lead to different outcomes and that docking is therefore "on the edge". Both were wrong.
+- The unchanged pilot run and the two diagnostic runs are **bit-identical over their full length** (1,493 stored states). They count as one result, not as three.
+- The original record of seed 9312 used another docking rule: its log shows an acceptance range per grasp with an aim point shifted by 6 cm. The later runs did not have it. That explains why the runs separate when the destination approach begins. This rule had been marked as invalid in the notes and is off by default.
+- **Cause of the mistake:** the stored configuration of a run does not contain the environment settings, so the difference was invisible. All settings will be stored with every run, and a comparison tool will refuse to call runs identical when they are not. Whether this one setting explains the difference completely is tested by reproducing the record.
+- **Corrected result of the third pilot** (same settings, only the left-arm posture differs):
+
+| Left-arm posture | Outcome | Sideways error at the end |
+|---|---|---|
+| Old | docked | inside the window |
+| New | **not docked** | 33 mm, allowed 30 mm |
+
+- So the new posture may well affect docking. It is one pair; three seeds with both postures follow.
+- In the original record the sideways error was 51 mm after all retries; it hardly shrank although a sideways correction was commanded all the time.
+- The corrected posture has been rebuilt to use only values the robot can measure. It is tested in software only, not yet in simulation, and not yet the default.
+- Placed parts: still 0. Full transfers: still 0.
