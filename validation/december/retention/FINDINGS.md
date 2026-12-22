@@ -5414,3 +5414,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **No change of the official solver profile.** All retention results so far were obtained with impratio 50 and stay as they are.
 - Reach with a turning waist: the limiting joint is the right wrist yaw at the start of the insertion (0.012 rad from its limit). Collision checks follow.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:18 — Closing the hand harder does not stop the turning while standing; S07 527 held (development; gates not met)
+
+- **Repeat of the invalid rows of the short test** (settings now reset before every case and printed with each row; seed 9312, standing, component diagnostic). Official profile: 0.138°/s.
+
+| Change | Turning rate |
+|---|---|
+| Solver iterations 200 instead of 50 | 0.138°/s |
+| Solver tolerance 1e-12 | 0.138°/s |
+| 10 extra friction iterations of the solver (noslip) | 0.021°/s |
+| Hand closed 5 / 10 / 20 % further | 0.137 / 0.137 / 0.135°/s |
+
+- So the solver converges, and the turning comes from the softness of its friction model. A firmer closure within these limits lowers the load on the friction limit of the index link (68 to 44 %) but hardly the turning rate.
+- The suspicion that the index finger is commanded to open during the walk was wrong (a torque was read as a position; it was not entered here before). The finger targets stay fixed from the close to the end of the walk; the index torque falls from 0.46 to about 0.1 Nm because the finger moves towards its target.
+- What remains for the part's rotation: grasps with a smaller gravity moment, and updating the estimate of the part in the hand before the insertion. The walk is tested separately (registered: seed 9312 once with the official profile and once with impratio 200 as a diagnostic).
+- **Long trim, S07 seed 527 with the full library, voting and camera noise:** held, 58.0 s, 909 mm, no contact with the left arm. With the full library, seeds 473, 484 and 527 were each run once with this noise setting and all three held (planning time not included).
+- Placed parts: still 0. Full transfers: still 0.
