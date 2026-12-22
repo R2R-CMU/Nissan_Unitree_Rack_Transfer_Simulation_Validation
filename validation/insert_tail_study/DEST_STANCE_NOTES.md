@@ -84,3 +84,16 @@ Reason: the coordinator's correction. The end post is usable only for the end co
 - Scoring: a wrong-column answer (lateral error above half the pitch, 70.5 mm) that is accepted is a false accept, counted separately from the 10 mm / 1 deg rule.
 - Fused lateral and tags disagreement refuses (rule as in the pre-registration above).
 - The mapping for y is therefore y = lattice_plate_or_post_y - e, with the matched lattice index and e the observed edge in the level frame, instead of the single post face. The sign and the zero-offset residual rule stay as stated above.
+
+Correction (heading of amendment 1): the `date` output at its commit (e15534b4) was 2026-12-21 22:55 EST, not 23:20 as written above. The content is unchanged; this line supersedes the heading time.
+
+### 39bm amendment 2 (pre-registered before any estimator number on the grid; written after a diagnostic bias check, disclosed; date below)
+
+Diagnostic run before this amendment (not a grid result): on the zero-noise render at the P1 posture, the seed -0.35 fit gave the plane angle -20.45 deg against truth -20.5 deg (sign +1 confirmed), and a plane distance 11 mm short of the truth x. At the cells with true yaw -40 deg, the seed window of +/-6 deg around -20 deg could not reach the plane. Those two facts change three things, fixed now:
+
+- Seeds. The true yaws in the grid span -40 to 0 deg (posture yaw -20.4 deg plus offsets -20 to +20 deg), so the seed set is SEEDS = (-0.70, -0.525, -0.35, -0.175, 0.0, +0.175) rad (-40 to +10 deg, 6 seeds, each window +/-6 deg). The 2-seed agreement rule of the first pre-registration is withdrawn: with 10 deg seed spacing only one seed usually contains the true plane, so that rule would refuse nearly everything.
+- Seed selection. Each seed that gives a lattice-confirmed fit is a candidate. The candidate with the most band points is taken. It is accepted only if the next candidate with a yaw more than 1 deg different has at most 0.8 times its band points; otherwise refuse with reason `seed_ambiguous`.
+- Plane distance offset. A calibration offset b0 is measured once on the zero-noise render at P1 and zero offset (the true x minus the fit's -b) and fixed for all cells. It is a single constant from CAD-free truth at calibration time, not fitted per cell. The zero-noise check then requires, for the P1 zero-offset, residual at most 1 mm after b0 and the slope of x on the grid offset within 0.02 of 1. Failure is reported as a failure of the check.
+- Lateral. The lattice match needs at least 2 strips and is accepted only when unique. The lateral error at zero noise is reported as-is; it is not calibrated per opening (no per-opening constant).
+- The first pre-registration's mapping for x (x = front_x - b) and yaw (yaw = +a) stands; the yaw sign is +1 by the check above. The y mapping (y = C - e) stands and is the one the zero-noise check tests.
+- Everything else (grid, noise model, masks, tags, both-rule, pass rule, reporting) is unchanged.
