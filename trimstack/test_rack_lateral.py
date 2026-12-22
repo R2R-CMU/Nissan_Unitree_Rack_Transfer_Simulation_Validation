@@ -30,16 +30,18 @@ def _camera(cam_centre_rack):
     return T
 
 
-def _render(T_true, walls_y=Y_WALLS, seed=None):
-    """Depth image of the walls from the true camera pose: ray-cast each pixel against the visible wall faces."""
+def _render(T_true, walls_y=Y_WALLS, seed=None, standoff=0., false_planes=()):
+    """Depth image of the walls from the true camera pose: ray-cast each pixel against the visible wall faces.
+    The visible face of a wall sits THICK/2 + standoff from its centre, towards the camera (standoff = 0 is the
+    legacy synthetic frame). false_planes: extra lateral planes (absolute y) that the ray can also hit."""
     R = T_true[:3, :3]
     c = -R.T @ T_true[:3, 3]                         # camera centre, rack frame
     v, u = np.mgrid[0:H, 0:W]
     dc = np.column_stack([((u - K[0, 2]) / K[0, 0]).ravel(), ((v - K[1, 2]) / K[1, 1]).ravel(), np.ones(H * W)])
     dr = dc @ R                                       # ray directions, rack frame (R^T applied row-wise)
     depth = np.full(H * W, np.inf)
-    for y in walls_y:
-        face = y + .5 * THICK * (1. if c[1] > y else -1.)
+    faces = [y + (THICK / 2 + standoff) * (1. if c[1] > y else -1.) for y in walls_y] + list(false_planes)
+    for face in faces:
         with np.errstate(divide='ignore', invalid='ignore'):
             s = (face - c[1]) / dr[:, 1]          # depth along the ray (z-depth equals s since dc has z = 1)
         p = c[None, :] + s[:, None] * dr
@@ -57,6 +59,72 @@ def _walls():
 
 
 class RackLateralTests(unittest.TestCase):
+
+    def test_visible_face_between_walls(self):
+        # camera between walls, faces at the signed stand-off the option predicts: the error is recovered with no
+        # separate residual subtraction, and the walls agree
+        cam = np.array([-.5, .67, 1.0])
+        depth = _render(_camera(cam), seed=7, standoff=RL.RESID_M)
+        for err in (-.012, .0, .015):
+            fit = RL.fit_walls(depth, K, _camera(cam + np.array([0., err, 0.])), _walls(), visible_face=True)
+            self.assertTrue(fit['ok'], fit['reason'])
+            self.assertAlmostEqual(fit['e_m'], err, delta=.0015)
+            self.assertLess(fit['spread_mm'], 1.5)
+
+    def test_visible_face_legacy_frame_between_walls_is_refused(self):
+        # a frame with faces at t/2 (no stand-off) read by the option: the walls differ by the stand-off in sign-
+        # dependent amounts, so the walls disagree and the fit refuses rather than reporting a wrong error
+        cam = np.array([-.5, .67, 1.0])
+        depth = _render(_camera(cam), seed=8, standoff=0.)
+        fit = RL.fit_walls(depth, K, _camera(cam), _walls(), visible_face=True)
+        self.assertFalse(fit['ok'])
+        self.assertEqual(fit['reason'], 'walls disagree')
+
+    def test_visible_face_one_sided_cannot_tell_stand_off_from_error(self):
+        # one side seen: a constant stand-off is indistinguishable from a lateral error, so the option returns the
+        # stand-off as an error of -RESID_M (documented limit; the stand-off has to be trusted, not measured here)
+        cam = np.array([-.5, 1.05, 1.0])
+        depth = _render(_camera(cam), seed=8, standoff=0.)
+        fit = RL.fit_walls(depth, K, _camera(cam), _walls(), visible_face=True)
+        self.assertTrue(fit['ok'], fit['reason'])
+        self.assertAlmostEqual(fit['e_m'], -RL.RESID_M, delta=.0003)
+
+    def test_visible_face_one_sided_matches_legacy(self):
+        # camera beyond all walls: every wall is seen from the +y side (s = +1 for all), so the visible-face and legacy computations
+        # use the same face term and must agree
+        cam = np.array([-.5, 1.05, 1.0])
+        depth = _render(_camera(cam), seed=9, standoff=RL.RESID_M)
+        for err in (-.012, .0, .015):
+            T_guess = _camera(cam + np.array([0., err, 0.]))
+            a = RL.fit_walls(depth, K, T_guess, _walls(), visible_face=True)
+            b = RL.fit_walls(depth, K, T_guess, _walls())
+            self.assertTrue(a['ok'], a['reason'])
+            self.assertAlmostEqual(a['e_m'], err, delta=.0015)
+            self.assertAlmostEqual(a['e_m'], b['e_m'], delta=.0003)
+
+    def test_false_surface_both_sides_rejected_by_the_sign(self):
+        # a second lateral surface 43 mm from every wall centre (the S11 and S12 case), with the walls seen from both
+        # sides. The legacy fit locks onto it and refuses; the visible-face fit returns the true error (the sign
+        # breaks the constant-offset lock because the walls on the two sides predict opposite faces).
+        cam = np.array([-.5, .67, 1.0])
+        depth = _render(_camera(cam), seed=10, standoff=RL.RESID_M, false_planes=Y_WALLS + .043)
+        legacy = RL.fit_walls(depth, K, _camera(cam), _walls())
+        self.assertFalse(legacy['ok'])
+        self.assertEqual(legacy['reason'], 'walls disagree')
+        fit = RL.fit_walls(depth, K, _camera(cam), _walls(), visible_face=True)
+        self.assertTrue(fit['ok'], fit['reason'])
+        self.assertAlmostEqual(fit['e_m'], 0., delta=.0015)
+
+    def test_false_surface_one_sided_refused_by_the_period_guard(self):
+        # one side seen: the same false surface is not separated by the sign. Both computations lock onto the 43 mm
+        # offset and are refused by the period guard, because 43 mm exceeds pitch/2 - AMBIG_MARGIN_M (40.5 mm). A
+        # false surface at a smaller offset would not be refused this way (documented limit).
+        cam = np.array([-.5, 1.05, 1.0])
+        depth = _render(_camera(cam), seed=11, standoff=RL.RESID_M, false_planes=Y_WALLS + .043)
+        for vis in (False, True):
+            fit = RL.fit_walls(depth, K, _camera(cam), _walls(), visible_face=vis)
+            self.assertFalse(fit['ok'])
+            self.assertEqual(fit['reason'], 'period ambiguous')
 
     def test_recovers_guess_error(self):
         cam = np.array([-.5, 1.05, 1.0])
@@ -80,6 +148,15 @@ class RackLateralTests(unittest.TestCase):
         self.assertTrue(fit['ok'], fit['reason'])
         self.assertLess(fit['spread_mm'], 1.5)
         self.assertAlmostEqual(fit['e_m'], -RL.RESID_M, delta=.0015)
+
+    def test_visible_face_uses_the_plates_of_the_points_height(self):
+        # a wall whose outer plate is thick low down (7.5 mm, z 0.5 to 0.7) and thin higher up (6 mm, z 0.9 to 1.1):
+        # points at each height take the outer face of the plates of that band, not the merged maximum
+        walls = dict(y=np.array([.5]), t=np.array([.0075]),
+                     plates=[np.array([[.5, .0075, .5, .7], [.5, .006, .9, 1.1]])])
+        self.assertAlmostEqual(RL._visible_face(walls, 0, .5, 1., .6), .00375 + RL.RESID_M, places=6)
+        self.assertAlmostEqual(RL._visible_face(walls, 0, .5, 1., 1.0), .003 + RL.RESID_M, places=6)
+        self.assertAlmostEqual(RL._visible_face(walls, 0, .5, -1., 1.0), -(.003 + RL.RESID_M), places=6)
 
     def test_refuses_without_walls(self):
         T = _camera([-.5, 1.05, 1.0])

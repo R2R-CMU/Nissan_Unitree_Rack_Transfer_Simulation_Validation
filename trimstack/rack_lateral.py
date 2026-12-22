@@ -71,7 +71,10 @@ def rack_walls(m, d, rack):
     groups.append(cur)
     ys = np.array([rows[g, 0].mean() for g in groups])
     thick = np.array([rows[g, 1].max() for g in groups])
-    return dict(y=ys, t=thick,
+    # the plates of each wall, with their height ranges: the thickness that faces the camera depends on the height
+    # (outer cheeks are thicker only in the lower bands), so the fit selects the plates at the points' height
+    plates = [rows[g][:, [0, 1, 4, 5]] for g in groups]
+    return dict(y=ys, t=thick, plates=plates,
                 x=(float(rows[:, 2].max() + X_PAD_M[0]), float(rows[:, 3].min() - X_PAD_M[1])),
                 z=(float(rows[:, 4].min()), float(rows[:, 5].max())))
 
@@ -110,10 +113,34 @@ def wall_points(depth, K, T, walls):
     return P[keep]
 
 
-def fit_walls(depth, K, T, walls):
+def _visible_face(walls, j, g, s, z):
+    """Visible-face displacement of wall j (side s) from its own plates in the height band z of the points: the
+    outer face of the plates whose z range holds z (all plates if none does), plus RESID_M towards the camera."""
+    pl = walls.get('plates')
+    if pl is None:
+        return s * (.5 * walls['t'][j] + RESID_M)
+    P_ = np.asarray(pl[j], float)
+    band = P_[(P_[:, 2] <= z) & (z <= P_[:, 3])]
+    if len(band) == 0:
+        band = P_
+    if s > 0:
+        return float(np.max(band[:, 0] + band[:, 1] / 2) - g + RESID_M)
+    return -float(g - np.min(band[:, 0] - band[:, 1] / 2) + RESID_M)
+
+
+def fit_walls(depth, K, T, walls, visible_face=False):
     """Wall fit. In: depth, intrinsics K, camera-to-rack guess T (4x4), rack walls (from rack_walls).
     Out: dict with ok, reason, w_m (guessed-minus-true offset before face term), face_term_m, e_m (base lateral
-    error, guessed minus true, after the face term and RESID_M), spread_mm, walls, margin_mm, yaw_slope_rad, points."""
+    error, guessed minus true, after the face term and RESID_M), spread_mm, walls, margin_mm, yaw_slope_rad, points.
+
+    visible_face (dev flag lateral_visible_face, default False; NOTES 55): the face the camera sees is predicted as
+    wall + offset + s * (half + RESID_M), with s = +1 when the camera is on the +y side of that face and -1 otherwise.
+    The offset search and the per-wall peak window use the median plate thickness of the rack (half = t_median / 2).
+    The per-wall face term uses the outer face of the wall's plates in the height band of its observed points
+    (_visible_face; the plates of a wall can differ in thickness and height). The separate RESID_M subtraction is not
+    applied (e_m = median of the per-wall residuals; face_term_m includes RESID_M in this mode). Walls without a peak
+    are skipped, as in the legacy fit; a wall that is skipped can hide a false lock on a subset of walls (NOTES 55.0a).
+    With visible_face False the output is the legacy computation, unchanged."""
     out = dict(ok=False, reason='', w_m=None, face_term_m=None, e_m=None, spread_mm=None, walls=0,
                margin_mm=None, yaw_slope_rad=None, points=0)
     if walls is None:
@@ -127,18 +154,29 @@ def fit_walls(depth, K, T, walls):
     grid = walls['y']
     pitch = spacing(grid)
     deltas = np.arange(-pitch / 2, pitch / 2, DELTA_STEP_M)
+    cam_y = float(np.linalg.inv(T)[1, 3])     # camera centre, rack frame
+    # search and peak window: the median plate thickness of the rack, symmetric (the per-height choice comes after
+    # the peak is found; on the S10 to S12 frames the median gives spreads of 1.9 to 2.5 mm, the merged maximum 3.3 to 3.8)
+    half_m = .5 * float(np.median(walls['t'])) + RESID_M
     score = np.empty(len(deltas))
     for i, d in enumerate(deltas):
-        dist = np.abs(P[:, 1:2] - (grid + d)[None, :])
+        if visible_face:
+            pred = grid + d + np.where(cam_y > grid + d, half_m, -half_m)
+        else:
+            pred = grid + d
+        dist = np.abs(P[:, 1:2] - pred[None, :])
         k = np.argmin(dist, axis=1)
         hit = dist[np.arange(len(P)), k] < WALL_BAND_M
         cnt = np.bincount(k[hit], minlength=len(grid))
         score[i] = 1e6 * np.count_nonzero(cnt >= MIN_WALL_POINTS) + np.count_nonzero(hit)
     w0 = float(deltas[int(np.argmax(score))])
-    cam_y = float(np.linalg.inv(T)[1, 3])     # camera centre, rack frame
     offs, faces, xs = [], [], []
     for j, g in enumerate(grid):
-        c = g + w0
+        if visible_face:
+            s = 1. if cam_y > g + w0 else -1.
+            c = g + w0 + s * half_m
+        else:
+            c = g + w0
         sel = P[np.abs(P[:, 1] - c) < PEAK_WIN_M]
         if len(sel) < MIN_WALL_POINTS:
             continue
@@ -147,7 +185,10 @@ def fit_walls(depth, K, T, walls):
         near = sel[np.abs(sel[:, 1] - centre) < WALL_BAND_M]
         if len(near) < MIN_WALL_POINTS:
             continue
-        face = 0.5 * walls['t'][j] * (1. if cam_y > g else -1.)
+        if visible_face:
+            face = _visible_face(walls, j, g, s, float(np.median(near[:, 2])))
+        else:
+            face = 0.5 * walls['t'][j] * (1. if cam_y > g else -1.)
         offs.append(float(np.median(near[:, 1]) - g))
         faces.append(face)
         xs.append(float(np.median(near[:, 0])))
@@ -170,5 +211,6 @@ def fit_walls(depth, K, T, walls):
     if abs(w) > pitch / 2 - AMBIG_MARGIN_M:
         out['reason'] = 'period ambiguous'
         return out
-    out.update(ok=True, reason='walls', e_m=float(np.median(raw)) - RESID_M)
+    e = float(np.median(raw)) if visible_face else float(np.median(raw)) - RESID_M
+    out.update(ok=True, reason='walls', e_m=e)
     return out

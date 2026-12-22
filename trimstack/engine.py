@@ -255,6 +255,11 @@ def simulate(folder,config,live=False):
             # Dev flag (default off, NOTES 54): rack-wall lateral correction, guarded registration, re-look on refusal.
             if config['lateral_walls'] is not True:raise ValueError('lateral_walls must be true')
             shelf_job['lateral_walls']=True
+        if config.get('lateral_visible_face'):
+            # Dev flag (default off, NOTES 55): wall fit predicts the visible face; needs lateral_walls.
+            if config['lateral_visible_face'] is not True:raise ValueError('lateral_visible_face must be true')
+            if not config.get('lateral_walls'):raise ValueError('lateral_visible_face needs lateral_walls')
+            shelf_job['lateral_visible_face']=True
         if config.get('regrasp_squeeze') is not None:
             # Dev flag (default off, NOTES 42): regrasp finger squeeze (rad) beyond the close target.
             if not 0.<float(config['regrasp_squeeze'])<=.14:raise ValueError('regrasp_squeeze out of range')
@@ -275,6 +280,8 @@ def simulate(folder,config,live=False):
         raise ValueError('regrasp_recentre_again needs shelf_regrasp')
     elif config.get('lateral_walls'):
         raise ValueError('lateral_walls needs shelf_regrasp')
+    elif config.get('lateral_visible_face'):
+        raise ValueError('lateral_visible_face needs shelf_regrasp')
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
     assert m.nu==43 and m.opt.timestep==.001
@@ -666,6 +673,7 @@ if __name__=='__main__':
     p.add_argument('--stroke1-set',default=None,help='dev only, with --shelf-regrasp: stroke-1 candidate set json (grasp_slot admit; off by default)')
     p.add_argument('--regrasp-recentre',choices=['refused','always'],default=None,help='dev only, with --shelf-regrasp: re-centre before the body-clearing regrasp variants (NOTES 38; off by default)')
     p.add_argument('--lateral-walls',action='store_true',help='dev only, with --shelf-regrasp: rack-wall lateral correction of the base and guarded pulled-part registration, re-look on refusal (NOTES 54; off by default)')
+    p.add_argument('--lateral-visible-face',action='store_true',help='dev only, with --lateral-walls: the wall fit predicts the visible face (wall + side * (t/2 + residual)) instead of the wall centre (NOTES 55; off by default)')
     p.add_argument('--regrasp-recentre-again',action='store_true',help='dev only, with --shelf-regrasp and --regrasp-recentre: one further re-centre to the first move goal after a refused plan (NOTES 48; off by default)')
     p.add_argument('--release2-relax',action='store_true',help='dev only, with --shelf-regrasp: refusal-based release-2 retract alternatives (NOTES 40; off by default)')
     p.add_argument('--regrasp-squeeze',type=float,default=None,help='dev only, with --shelf-regrasp: regrasp finger squeeze rad (0-0.14; NOTES 42; off by default)')
@@ -680,6 +688,7 @@ if __name__=='__main__':
     if a.regrasp_recentre and not a.shelf_regrasp:p.error('--regrasp-recentre needs --shelf-regrasp')
     if a.release2_relax and not a.shelf_regrasp:p.error('--release2-relax needs --shelf-regrasp')
     if a.lateral_walls and not a.shelf_regrasp:p.error('--lateral-walls needs --shelf-regrasp')
+    if a.lateral_visible_face and not a.lateral_walls:p.error('--lateral-visible-face needs --lateral-walls')
     if a.regrasp_recentre_again and (not a.shelf_regrasp or not a.regrasp_recentre):p.error('--regrasp-recentre-again needs --shelf-regrasp and --regrasp-recentre')
     if a.regrasp_squeeze is not None and (not a.shelf_regrasp or not 0.<a.regrasp_squeeze<=.14):p.error('--regrasp-squeeze needs --shelf-regrasp and 0 < rad <= 0.14')
     stroke1=read(Path(a.stroke1_set)) if a.stroke1_set else None
@@ -700,4 +709,4 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)

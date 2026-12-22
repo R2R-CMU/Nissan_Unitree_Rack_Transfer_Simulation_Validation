@@ -410,7 +410,8 @@ def _fork_key(variant):
 
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
-                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, lateral_walls=False, **kw):
+                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, lateral_walls=False,
+                 lateral_visible_face=False, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -477,12 +478,21 @@ class ShelfRegrasp(Controller):
         if not isinstance(lateral_walls, bool):
             raise ValueError('lateral_walls must be a bool')
         self.lateral_walls = lateral_walls
+        # Dev flag lateral_visible_face (NOTES 55), default off, needs lateral_walls: the wall fit predicts the visible
+        # face (wall + offset + side * (t/2 + RESID_M)) instead of the wall centre. Recorded in the lateral events.
+        if not isinstance(lateral_visible_face, bool):
+            raise ValueError('lateral_visible_face must be a bool')
+        if lateral_visible_face and not lateral_walls:
+            raise ValueError('lateral_visible_face needs lateral_walls')
+        self.lat_visible = lateral_visible_face
         self.lat_walls = None              # rack wall model, read from the policy's rack geoms (set below)
         self.lat_applied = None            # nominal y correction applied at the first pulled image (metres; nominal only)
         self.lat_looks = 0                 # re-looks used in this run
         self._relook = False
         if lateral_walls:
             self.info['lateral_walls'] = True
+            if lateral_visible_face:
+                self.info['lateral_visible_face'] = True
             self.lat_walls = rack_walls(self.hold.arm.m, self.hold.arm.d, 'source')
             if self.lat_walls is None:
                 raise ValueError('lateral_walls: no rack walls in the model')
@@ -926,9 +936,10 @@ class ShelfRegrasp(Controller):
         q = self._q(obs.joints)
         spec = make_spec(self.root, self.slot, q, obs.t, obs.frame_s)
         K = np.asarray(intrinsics(obs.depth.shape))
-        fit = fit_walls(obs.depth, K, np.asarray(spec['T_camera_rack']), self.lat_walls)
+        fit = fit_walls(obs.depth, K, np.asarray(spec['T_camera_rack']), self.lat_walls, visible_face=self.lat_visible)
         rec = {k: fit.get(k) for k in ('ok', 'reason', 'w_m', 'face_term_m', 'e_m', 'spread_mm', 'walls', 'margin_mm')}
-        self._record(event='lateral walls', frame_s=obs.frame_s, **{k: (round(v, 5) if isinstance(v, float) else v) for k, v in rec.items()})
+        self._record(event='lateral walls', frame_s=obs.frame_s, fit='visible_face' if self.lat_visible else 'legacy',
+                     **{k: (round(v, 5) if isinstance(v, float) else v) for k, v in rec.items()})
         if not fit['ok']:
             return 'lateral: ' + fit['reason']
         if self.lat_applied is None:
