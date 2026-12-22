@@ -206,6 +206,18 @@ def check_forced_candidate(config,live,store):
         raise ValueError('forced candidate refused on the archive or station store')
     if not re.fullmatch(r'part[0-9]+-[0-9]+-[0-9]+-c[0-9]+',str(config['force_candidate'])):raise ValueError('bad candidate id')
 
+def check_regrasp_bank(bank,slot):
+    """Start check for a regrasp bank (NOTES 55.17d). A part2 bank must carry provenance from the registered rule
+    (grasp_bank.py) for this slot, and must hold as many candidates as the rule admitted. Otherwise it is refused
+    with a message; no bank is substituted. Banks of other parts are not checked here."""
+    if bank.get('part_id',"part2")!='part2':return      # the rule's banks carry part_id; a bank without it is treated as part2
+    pr=bank.get('provenance')
+    if not isinstance(pr,dict):raise ValueError('regrasp bank refused: no provenance (not built by the registered rule); slot %s'%slot)
+    if pr.get('slot')!=slot:raise ValueError('regrasp bank refused: built for slot %s, run slot is %s'%(pr.get('slot'),slot))
+    n=len(bank.get('candidates',[]))
+    if n!=pr.get('admitted'):
+        raise ValueError('regrasp bank refused: %d candidates, the rule admitted %s'%(n,pr.get('admitted')))
+
 def mount_error(m,seed,deg,mm,cam='g1_head_rgb'):
     """Dev flag mount_error (NOTES 55.17d), default off. A constant mounting error of the SIMULATED head camera only:
     a rotation of deg about an axis and an offset of mm, both drawn from the run seed. Applied to the model of the
@@ -767,7 +779,9 @@ if __name__=='__main__':
     if a.shelf_regrasp:
         # The bank is copied into the run folder before the run (its hash goes into config.json). Sensor replay
         # does not support this flag.
-        save(folder/'regrasp_bank.json',read(a.shelf_regrasp))
+        bank=read(a.shelf_regrasp)
+        check_regrasp_bank(bank,a.slot)        # refuses a bank that the rule did not build for this slot (NOTES 55.17d)
+        save(folder/'regrasp_bank.json',bank)
     if a.stroke1_set:
         save(folder/'stroke1_set.json',stroke1)
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),

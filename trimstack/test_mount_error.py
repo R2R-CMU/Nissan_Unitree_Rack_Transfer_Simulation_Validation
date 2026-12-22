@@ -69,3 +69,55 @@ class MountErrorTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RegraspBankCheckTest(unittest.TestCase):
+    """Start check of the regrasp bank (NOTES 55.17d): refuses the cases that the S07 and S12 gaps came from."""
+
+    def bank(self, slot='S07', admitted=2, n=2, provenance=True, part='part2'):
+        from .engine import check_regrasp_bank
+        b = dict(part_id=part, slot=slot, candidates=[{'id': 'x%d' % i} for i in range(n)])
+        if provenance:
+            b['provenance'] = dict(slot=slot, admitted=admitted, bases=admitted)
+        return b
+
+    def test_good_bank_passes(self):
+        from .engine import check_regrasp_bank
+        check_regrasp_bank(self.bank(), 'S07')
+
+    def test_missing_provenance_refused(self):
+        from .engine import check_regrasp_bank
+        with self.assertRaisesRegex(ValueError, 'no provenance'):
+            check_regrasp_bank(self.bank(provenance=False), 'S07')
+
+    def test_other_slot_refused(self):
+        from .engine import check_regrasp_bank
+        with self.assertRaisesRegex(ValueError, 'built for slot S09'):
+            check_regrasp_bank(self.bank(slot='S09'), 'S07')
+        b = self.bank(); b['provenance']['slot'] = 'S09'
+        with self.assertRaisesRegex(ValueError, 'built for slot S09'):
+            check_regrasp_bank(b, 'S07')
+
+    def test_fewer_bases_than_admitted_refused(self):
+        from .engine import check_regrasp_bank
+        with self.assertRaisesRegex(ValueError, 'candidates'):
+            check_regrasp_bank(self.bank(admitted=3, n=2), 'S07')
+        check_regrasp_bank(self.bank(admitted=2, n=2), 'S07')
+
+    def test_other_parts_not_checked(self):
+        from .engine import check_regrasp_bank
+        check_regrasp_bank(dict(part_id='part1', candidates=[]), 'S07')
+
+    def test_bank_without_part_key_is_checked_as_part2(self):
+        from .engine import check_regrasp_bank
+        with self.assertRaisesRegex(ValueError, 'no provenance'):
+            check_regrasp_bank(dict(slot='S07', candidates=[{'id': 'a'}]), 'S07')
+
+    def test_real_shape_bank_for_another_slot_is_refused(self):
+        # the shape the rule writes: part_id, slot, candidates, provenance (slot, admitted, bases)
+        from .engine import check_regrasp_bank
+        b = dict(part_id='part2', slot='S09', d1_m=0.36, candidates=[{'id': 'a'}, {'id': 'b'}],
+                 provenance=dict(slot='S09', admitted=2, bases=2))
+        check_regrasp_bank(b, 'S09')
+        with self.assertRaisesRegex(ValueError, 'built for slot S09'):
+            check_regrasp_bank(b, 'S07')

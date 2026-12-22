@@ -414,3 +414,8 @@ Decision (coordinator): N = 5. N = 7 is not better within these numbers and cost
 - Result of the S07 build (rule as registered, 10:31 to 10:34 EST): 8 bases admitted of 8, 28 geometry variants; candidate ids equal the S09 bank ids (same 8 bases). The earlier S07 bank with one base was an artefact of the pre-rule file (no provenance). The 473 and 484 refusals of 55.17c-era runs were measured on that file.
 - Bases per slot, in the pf folder: S07 old file 1 (pre-rule, no provenance); S07 rebuilt 8; S08 8; S09 8; S10 8; S11 8; S12 bank 8 but its provenance says slot S09 (ids equal S09; the S12 runs used it). Slots S01 to S06 and S13 to S30 have no bank in this folder; not built, not checked.
 - Open: the S12 bank must be rebuilt with slot S12 to match the rule; not changed in this entry.
+
+**55.17e S12 bank check and start check (2026-12-22 10:51 EST).**
+- Rebuilt with slot S12 by the registered rule (grasp_bank.py, d1 0.36, region -0.028,0): 7 bases admitted, raw_draws 7, 24 geometry variants. The file in the slot folder (S12x) has provenance slot S09, 8 bases, raw_draws 8. The two differ in candidate ids and content: the S12x file is not the S12 rule's output.
+- Labelling: the S12 runs (581 baseline and mount01, and any other S12 dev run) used the S09-built S12x file. They are labelled "bank built for S09" in the run records. Their results stand as measured; they are not S12-rule results. A re-run with the S12 bank is a separate, labelled run.
+- Start check (engine.check_regrasp_bank, called at launch for part2 banks): refused if no provenance, if provenance slot differs from the run slot, or if the candidate count differs from the admitted count. Tests: trimstack/test_mount_error.py (RegraspBankCheckTest). Reviewed before commit.
