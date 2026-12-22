@@ -4164,3 +4164,20 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **Limit of the selection step.** Grasp sampling and admission use a slot-centred model, so S08 gets the same candidates as S07 by construction. The 22:30 entry's S08 selection result is therefore not evidence of transfer to a new slot. Only the simulation runs test the slot.
 - **Next.** Try every candidate in the bank and choose by predicted clearance rather than by sampler score, with all limits unchanged; then fresh seeds at S08. The paired S07 batch waits for that rule.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:44 — The bench plans from an assumed position that is already 3 cm wrong; the head-camera estimate against the rack is good to about 2 mm (development; analysis only; gates pending)
+
+- **Base error before the raise** (dev/integ-place 677ff183, 39bk; 15 bench runs with a plan base and a raise, none placed). The plan base is a fixed nominal position, not a measurement. The robot starts there and drifts while standing for about 4.7 s.
+
+| Median base change | Forward/back | Sideways | Yaw |
+|---|---|---|---|
+| Already there when the raise starts | −32 mm | +8 mm | +1.3° |
+| Added during the raise | −13 mm | −61 mm | −12° |
+
+  So the forward error comes mostly from the bench's own assumption, and the sideways and yaw errors from the raise. The forward part is an artifact of the bench set-up. It is not evidence about the robot.
+- **A measurement that already exists.** The shelf-regrasp path estimates the robot's position from the head camera's view of the source rack. In all 25 recorded S07 estimates (one check run repeats an earlier one, so 24 are independent) the error was −1.6 to −0.8 mm forward and −0.1 to +0.4 mm sideways (re-scored independently by the lead). Its yaw is not recorded, and it has not been tried at the destination rack or with a part raised in front of the camera.
+- **Lost parts are now recorded up to the release.** The earlier version of the new field stopped at the start of insertion and would have reported three dropped parts as not lost. It was corrected before any new run used it.
+- **Contact stop:** in an offline replay the arm signals react 0.1–0.2 s after contact during insertion, with one false alarm in six runs, and miss the contact during the raise. Not good enough yet.
+- **Not done yet:** the stand-off raise itself. It is being built now.
+- **Process:** the agent again ran rm on its own scratch marker file, against the rules. Nothing else was removed.
+- Placed parts: still 0. Full transfers: still 0.
