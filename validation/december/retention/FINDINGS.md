@@ -5559,3 +5559,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Next: search for a free way out of the opened hand, with other finger openings; if there is none for this grasp, the way out becomes a criterion for choosing the grasp.
 - Side result: in this direction the closed grip loses the part at about 26° hand tilt (one path, two speeds).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:54 — Wrist measurement of the part in the hand: height error comes from the camera calibration; result depends too much on the starting value (offline, development; gate not met)
+
+- **Height error:** without noise, seed 9312, three instants: -1.88, -1.83, -1.70 mm with the wrist-camera calibration of the run; +0.02, -0.48, -0.02 mm with the true camera position (diagnosis only, never available to the robot). So the calibration causes most of it. Its own quality figure (0.65 mm) is measured in other arm postures and does not show the error in the raised posture. Not corrected yet: this needs calibration postures close to the raised one.
+- **Starting value:** shifts of 15 to 45 mm along each axis are corrected. Rotations are not corrected reliably: 5° about one axis or 10° about another ends 7.4 mm away from the truth, other larger rotations are fine or refused. The required range of 25° is **not met**. The earlier "0 wrong of 15" is valid only for the starting values of those runs.
+- Next: several starting values around the grip point, about which the part really turns, and refusal if two solutions fit similarly well.
+- **Computing time:** a faster setting gave the same results on 3 of 3 images in 1.6 to 3.6 s instead of about 12 s; to be checked on all 15 instants.
+- The measurement is not connected to the insertion yet.
+- Placed parts: still 0. Full transfers: still 0.
