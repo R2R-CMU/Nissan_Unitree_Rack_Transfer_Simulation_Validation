@@ -5526,3 +5526,16 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Next: the usable reach with all arm solutions, joint reserve and the recorded pelvis motion. The remaining deficit decides between a small additional waist roll, another grip point, a step during the insertion, or an earlier release with a push.
 - **Repeats of the held-out batches** (left-arm posture) will be registered as a paired re-measurement with the original software version and only the posture changed. They will not count as new held-out evidence for the improved pipeline.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:44 — Audit of the held-out batches complete for 107 of 167 records: left hand inside the hip in every run that moved (evaluation of recorded runs)
+
+| Batch | Records | Left hand inside left hip | Depth | Right arm to torso, smallest |
+|---|---|---|---|---|
+| Short trim, first held-out batch (seeds 611 to 615) | 60 | 59 | 38 mm at S13 to S18, 8 mm at S19 to S24 | 14.9 mm |
+| Long trim, held-out batch (47 folders, both attempts of seed 721) | 47 | 44 | up to 33 mm | 11.7 mm |
+| Short trim, second held-out batch (seeds 641 to 645) | 60 | not checked yet | | |
+
+- The 4 records without overlap are runs that stopped at 0.64 s, before the arm had moved. So **every one of the 103 checked runs in which the robot moved is affected.** This is a property of the programmed rest posture, not of single seeds.
+- The right arm never overlaps the torso. The distances are for the collision shapes; between the visible surfaces the smallest value in the short trim is 3.0 mm, which is a small reserve.
+- The extraction numbers stay as measured with the mark "left-arm posture not possible on a real robot, to be repeated". A corrected posture and three pilot runs are being prepared.
+- Placed parts: still 0. Full transfers: still 0.
