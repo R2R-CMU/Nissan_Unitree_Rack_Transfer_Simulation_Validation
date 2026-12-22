@@ -612,3 +612,19 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 ### Corrections to the 12d-3 and 12d-1 notes (coordinator reading, checked)
 - 12d-3 (roll only): no turning, one foot adjustment. The left ankle moved 41 mm between about 16 and 19.5 s, during the roll ramp, and then stayed (last 5 s: 1.4 mm at most; right ankle 0.8 mm over the run). The 40.6 mm figure is the whole-run range, not the last 5 s. Heading change over the 10 s hold 2.3 deg; over the full 17 s after the capture 5 deg (the control's figure).
 - The sentence "the quiet waist yaw range is at or below about -0.11" in the step-timing paragraph does NOT follow. 12d-1 held yaw +0.20 quietly for 10 s with yaw alone. The first foot movements at waist yaw -0.06 (12a) and -0.11 (12c-1) happened while pitch was changing at the same time, so they do not give a yaw limit.
+
+### Amendment 12e (released by the coordinator; registered before any run; NOT RUN: the arm posture data is not yet received)
+- Posture (coordinator): pelvis x -0.45, y 0, yaw 30 deg, z 0.775; waist yaw -0.28 to +0.15 rad during the insertion; roll and pitch at the hold values. The arm joint values per knot come from the stance study (agent aacc98) as JSON; NOT yet received, so nothing is built or run.
+- Coordinator's offline clearances: hand 12.1 mm, wrist 12.7 mm, part 6.8 mm during the insertion; no self contact.
+- Sequence: raised hold; slow approach to knot 0; insertion; set-down; release point WITHOUT opening the hand; the path backwards; 3 s hold. Planned times about 4.9 s. Seed 9312; --pad-log on.
+- Free space: the rack is non-colliding, as in the earlier diagnostic, but the motion is kept at the planned pose for evaluation.
+- PREDICTION (registered before the run): heading change below 5 deg; no step (feet below 10 mm); pelvis motion below 15 mm during the insertion.
+- Measurements (truth, evaluation only): pelvis and heading in each stage; wrist error in the RACK frame against the plan, split into arm tracking, pelvis motion and part rotation in the hand; the smallest clearances the actual motion would have against the real rack, by replaying the recorded states with the rack collision geoms. That last number decides whether the run uses the colliding rack.
+- Launch gate as always: two readings of at least 20 GB free, at most 2 engine or bench processes, load below 50.
+
+### 12e: posture file v2 approach clearance check (NOT met; 12e NOT started)
+- posture_12e_v2.json: 472 samples at 0.04 s, approach 3.0 s, pause 1.0 s, path 7.45 s, total 18.9 s; max joint speed 0.97 rad/s, max waist yaw rate 0.074 rad/s. No clearance field in the file.
+- Coordinator condition: approach clearance to the body above 20 mm before the run. Measured by me (robot geoms, planned pelvis pose x -0.45, y 0, z 0.775, yaw 30 deg; approach samples 0 to 3.0 s; legs taken from a candidate-1 row): right shoulder roll link against the torso link, -2.6 mm at the start of the approach and -13.2 mm at 2.96 s (signed; negative = penetration). The condition is NOT met.
+- Caveat: the legs are approximate (candidate-1 row); the shoulder and torso geometry is the arm's own. The shoulder-torso overlap is the limit for the approach as written.
+- Decision: 12e is not started. The approach must be re-planned (or the shoulder roll kept away from the torso) and re-checked before a run.
+- Builder for posture sequences (approach, pauses, knots, return on the same path): sequence_spec and sequence_segments, flag --settle-sequence JSON (steps of stand ramp or stand hold, right arm and waist, speed limit 1 rad/s). 66 unit tests OK.

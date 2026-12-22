@@ -2966,6 +2966,72 @@ def stand_test_segments(bench, T_hold, ff, spec, limit=STAND_RAMP_LIMIT_RAD_S, h
     return [ramp, hold], rec
 
 
+SEQ_SPEED_LIMIT_RAD_S = 1.0     # DEVELOPMENT (amend. 12e): peak joint speed limit of a sequence step (smoothstep peak = 1.5 * step / seconds)
+
+
+def sequence_spec(path):
+    """DEVELOPMENT (amend. 12e). Read and validate a posture sequence JSON before the run starts:
+    {source: str, steps: [{name: str, seconds: float > 0, waist: [yaw, roll, pitch] or null, arm: {right joint: rad}}]}.
+    Steps are played in order from the held posture; a null waist keeps the previous waist target. Right arm only."""
+    if path is None:
+        return None
+    if not str(path).strip():
+        raise SystemExit('--settle-sequence: empty path')
+    with open(path) as fh:
+        spec = json.load(fh)
+    steps = spec.get('steps')
+    if not isinstance(steps, list) or not steps:
+        raise SystemExit('--settle-sequence: steps must be a non-empty list')
+    for i, st in enumerate(steps):
+        sec = st.get('seconds')
+        if not isinstance(sec, (int, float)) or not np.isfinite(sec) or sec <= 0:
+            raise SystemExit('--settle-sequence: step %d seconds must be a positive number' % i)
+        w = st.get('waist')
+        if w is not None and (not isinstance(w, list) or len(w) != 3 or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in w)):
+            raise SystemExit('--settle-sequence: step %d waist must be three finite numbers or null' % i)
+        arm = st.get('arm', {})
+        if not isinstance(arm, dict) or not all(isinstance(v, (int, float)) and np.isfinite(v) for v in arm.values()):
+            raise SystemExit('--settle-sequence: step %d arm must map joint names to finite radians' % i)
+        if any(k.startswith('left_') for k in arm):
+            raise SystemExit('--settle-sequence: arm entries are right-arm joints only')
+    return spec
+
+
+def sequence_segments(bench, T_hold, ff, spec, limit=SEQ_SPEED_LIMIT_RAD_S):
+    """DEVELOPMENT (amend. 12e). One segment per step, each a smoothstep from the previous target to this step's target
+    (actuator order). Returns (segments, record) or raises ValueError when a step exceeds the speed limit. Closed grip: the
+    names must be closed-grip stage names (the caller uses 'stand ramp' and 'stand hold')."""
+    m = bench.m
+    names = {}
+    for a in range(m.nu):
+        names[m.joint(m.actuator_trnid[a, 0]).name] = a
+    cur = np.asarray(T_hold, float).copy()
+    wn = ('waist_yaw_joint', 'waist_roll_joint', 'waist_pitch_joint')
+    segs, rec_steps = [], []
+    for i, st in enumerate(spec['steps']):
+        tgt = cur.copy()
+        if st.get('waist') is not None:
+            for jn, val in zip(wn, st['waist']):
+                tgt[names[jn]] = float(val)
+        for jn, val in st.get('arm', {}).items():
+            if jn not in names:
+                raise ValueError('sequence: joint %s is not an actuator in this model' % jn)
+            tgt[names[jn]] = float(val)
+        step = float(np.max(np.abs(tgt - cur)))
+        peak = 1.5 * step / float(st['seconds'])
+        if peak > float(limit) + 1e-9:
+            raise ValueError('sequence step %d (%s): peak %.3f rad/s above the limit %.2f' % (i, st.get('name'), peak, limit))
+        name = st.get('name', 'stand ramp')
+        if name not in ('stand ramp', 'stand hold'):
+            raise ValueError('sequence step %d: name must be stand ramp or stand hold (closed grip, no correction)' % i)
+        segs.append((name, float(st['seconds']), np.stack([cur, tgt]), np.stack([ff, ff])))
+        rec_steps.append(dict(name=name, seconds=float(st['seconds']), max_step_rad=round(step, 4), peak_rad_s=round(peak, 4)))
+        cur = tgt
+    rec = dict(source=spec.get('source'), n_steps=len(segs), steps=rec_steps, speed_limit_rad_s=float(limit),
+               diagnostic='DIAGNOSTIC: posture sequence (amend. 12e); cannot count toward any criterion until its registered run')
+    return segs, rec
+
+
 def bridge_duration(hold, first):
     """Duration (s) of the bridge from the hold posture to the first planned posture (both planned space, motor order):
     1.5 times the largest joint change over the reference speed, at least BRIDGE_MIN_S. Returns (D, largest change rad)."""
@@ -3115,7 +3181,7 @@ def stretch_factor(peak, limit):
 
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
                        hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False, gate_enforce=True,
-                       sonic_ref_frozen=False, legs_hold=False, stop_after_align=False, stand_test=None):
+                       sonic_ref_frozen=False, legs_hold=False, stop_after_align=False, stand_test=None, sequence=None):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3201,6 +3267,15 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
                 return _refuse(bench, rec, 'refused: --settle-legs-hold needs the stand')
             bench.stand.switch_to_hold(bench.d)
             rec['legs_hold_t_s'] = round(float(bench.d.time), 4)
+        if sequence is not None:
+            # DEVELOPMENT (amend. 12e): the posture sequence replaces the plan after the capture; no planner, no bridge, no insert
+            try:
+                segs_sq, sq_rec = sequence_segments(bench, T_hold, np.asarray(bench.reest_prev_ff, float), sequence)
+            except ValueError as exc:
+                return _refuse(bench, rec, 'refused: sequence not run: %s' % exc)
+            rec.update(ok=True, action='posture sequence: approach, pauses, knots and return; no planner, no bridge, no insert',
+                       stages=[x[0] for x in segs_sq], sequence=sq_rec)
+            return segs_sq
         if stand_test is not None:
             # DEVELOPMENT (amend. 12, loaded stand test): no planner, no bridge, no insert. From the held posture: a slow ramp
             # of the waist and the arm to the given posture, then a 10 s hold. Stage names are closed-grip stages with no correction.
@@ -3929,6 +4004,8 @@ def main(argv=None):
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 11, R5, default off): SONIC arm/waist reference frozen at the settle capture; needs --settle-replan and --sonic-ref live')
     ap.add_argument('--settle-stand-test', default=None, metavar='JSON',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 12, default off): loaded stand test after the settle capture: ramp to the posture in JSON {waist:[y,r,p], arm:{joint:rad}, source:str}, then a 10 s hold; needs --settle-replan')
+    ap.add_argument('--settle-sequence', default=None, metavar='JSON',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 12e, default off): posture sequence after the settle capture (steps of stand ramp or stand hold, right arm and waist); needs --settle-replan and --sonic-ref live')
     ap.add_argument('--settle-legs-hold', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 11, R6, default off): legs switch to the static joint hold of the measured posture at the settle capture; needs --settle-replan')
     ap.add_argument('--settle-stop-after-align', action='store_true',
@@ -4157,6 +4234,10 @@ def main(argv=None):
         ap.error('--settle-sonic-ref-frozen, --settle-legs-hold and --settle-stop-after-align need --settle-replan')
     if a.settle_sonic_ref_frozen and a.sonic_ref != 'live':
         ap.error('--settle-sonic-ref-frozen needs --sonic-ref live')
+    if a.settle_sequence is not None and (a.settle_replan is None or a.sonic_ref != 'live'):
+        ap.error('--settle-sequence needs --settle-replan and --sonic-ref live')
+    if a.settle_sequence is not None and a.settle_stand_test is not None:
+        ap.error('--settle-sequence and --settle-stand-test are alternatives')
     if a.settle_stand_test is not None and a.settle_replan is None:
         ap.error('--settle-stand-test needs --settle-replan')
     if a.settle_stand_test is not None and (a.settle_arm_only_from_capture or a.settle_legs_hold
@@ -4599,7 +4680,7 @@ def main(argv=None):
                                        waist_speed_limit=a.settle_waist_speed_limit, arm_only_from_capture=a.settle_arm_only_from_capture,
                                        gate_enforce=not a.settle_gate_log_only, sonic_ref_frozen=a.settle_sonic_ref_frozen,
                                        legs_hold=a.settle_legs_hold, stop_after_align=a.settle_stop_after_align,
-                                       stand_test=stand_test_spec(a.settle_stand_test))
+                                       stand_test=stand_test_spec(a.settle_stand_test), sequence=sequence_spec(a.settle_sequence))
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

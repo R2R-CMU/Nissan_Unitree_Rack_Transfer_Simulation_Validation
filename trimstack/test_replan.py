@@ -1110,6 +1110,54 @@ class StandTestHoldS(unittest.TestCase):
             os.unlink(path)
 
 
+class PostureSequence(unittest.TestCase):
+    """REPLAN amendment 12e: the posture sequence builder (approach, pauses, knots, return) on the real model."""
+
+    def _bench(self):
+        return StandTestSegments._bench(self)
+
+    def test_steps_reach_targets_and_chain(self):
+        b = self._bench()
+        T = np.zeros(b.m.nu)
+        spec = {'steps': [{'name': 'stand ramp', 'seconds': 3.0, 'waist': [0.1, 0.0, 0.0], 'arm': {'right_elbow_joint': 0.2}},
+                          {'name': 'stand hold', 'seconds': 1.0, 'waist': None, 'arm': {}},
+                          {'name': 'stand ramp', 'seconds': 2.0, 'waist': [0.1, 0.0, 0.0], 'arm': {'right_elbow_joint': 0.1}}]}
+        segs, rec = IB.sequence_segments(b, T, np.zeros(b.m.nu), spec)
+        names = {b.m.joint(b.m.actuator_trnid[a, 0]).name: a for a in range(b.m.nu)}
+        self.assertEqual([s[0] for s in segs], ['stand ramp', 'stand hold', 'stand ramp'])
+        self.assertAlmostEqual(segs[0][2][1][names['waist_yaw_joint']], 0.1)
+        self.assertAlmostEqual(segs[0][2][1][names['right_elbow_joint']], 0.2)
+        self.assertTrue(np.allclose(segs[1][2][0], segs[1][2][1]))    # the pause holds
+        self.assertAlmostEqual(segs[2][2][1][names['right_elbow_joint']], 0.1)
+        self.assertEqual(rec['n_steps'], 3)
+
+    def test_speed_limit_refuses_fast_step(self):
+        b = self._bench()
+        spec = {'steps': [{'name': 'stand ramp', 'seconds': 0.1, 'waist': [1.0, 0.0, 0.0], 'arm': {}}]}
+        with self.assertRaises(ValueError):
+            IB.sequence_segments(b, np.zeros(b.m.nu), np.zeros(b.m.nu), spec)
+
+    def test_only_closed_grip_names(self):
+        b = self._bench()
+        spec = {'steps': [{'name': 'release', 'seconds': 2.0, 'waist': None, 'arm': {}}]}
+        with self.assertRaises(ValueError):
+            IB.sequence_segments(b, np.zeros(b.m.nu), np.zeros(b.m.nu), spec)
+
+    def test_spec_validation(self):
+        import tempfile, os, json
+        bad = [{'steps': []}, {'steps': [{'name': 'stand ramp', 'seconds': 0, 'arm': {}}]},
+               {'steps': [{'name': 'stand ramp', 'seconds': 1.0, 'arm': {'left_elbow_joint': 0.1}}]}]
+        for body in bad:
+            fd, path = tempfile.mkstemp(suffix='.json')
+            with os.fdopen(fd, 'w') as fh:
+                json.dump(body, fh)
+            try:
+                with self.assertRaises(SystemExit):
+                    IB.sequence_spec(path)
+            finally:
+                os.unlink(path)
+
+
 class SettleHoldOverride(unittest.TestCase):
     """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
 

@@ -177,7 +177,7 @@ Withdrawn: the roll-first ranking in Addendum 6 (see its note).
 
 ## Addendum 10 (written 2026-12-22; development; diagnostic; gate NOT met; no pass claimed)
 
-Convention, corrected. The library in-hand (inverse of the candidate's hand-to-part transform, as the extraction and carry code use it) is correct. The 37.2 mm / 12.2 deg gap between the library pose and the recorded in-hand for candidate 83-66784-c80 is sliding of the part in the hand during the carry (about 45 mm / 15 deg by the end of the carry, per the engine run). The recorded in-hand is therefore the slid pose, and the library pose is the pose of a part that did not slide. The earlier statement that the gap is a fixed frame offset is withdrawn. The hint from the wrist-camera prior (34 to 35 mm vs truth at the raised hold) is a different quantity and is not compared here.
+Convention, corrected. The library in-hand (inverse of the candidate's hand-to-part transform, as the extraction and carry code use it) is correct. The 37.2 mm / 12.2 deg gap between the library pose and the recorded in-hand for candidate 83-66784-c80 is a ROTATION of the part about the grip during the carry (about 15 deg; about 6 mm at the grip and about 44 mm at the part origin, per the engine run), not a slide. The recorded in-hand is therefore the slid pose, and the library pose is the pose of a part that did not slide. The earlier statement that the gap is a fixed frame offset is withdrawn; so is the word 'sliding' in the first version of this paragraph. The hint from the wrist-camera prior (34 to 35 mm vs truth at the raised hold) is a different quantity and is not compared here.
 
 Planner failure for the library pose (candidate 83-66784-c80). The planner's insert track check (insert_plan.py, joint step above 0.28 rad between consecutive knots) raises 'discontinuous insert track'. The present plan with the slid pose succeeds. A check on the library pose at which knot and joint is still to be recorded.
 
@@ -194,3 +194,32 @@ Waist yaw moving during insertion, recorded in-hand (INH). Roll and pitch held a
 - Stance window at full coverage (refinement grid): x about -0.46 to -0.44 (20 mm width), y -0.01 to 0.01 (20 mm), yaw 27.5 to 32.5 deg (5 deg), pelvis z 0.770 to 0.785 (all sampled values), d 0.30 to 0.48.
 
 Not done in this addendum: clearances over the ramped path (rack, self, legs, left arm, part to walls and shelf); the reversed pull-back with the waist turning back; the library-pose and 137929 ramp with the fix refined to the same grid; the planner failure knot for the library pose; the opened-finger posture of the other agent. The arm margin target (0.03 rad) is not met by any run in this addendum.
+
+## Addendum 11 (written 2026-12-22; development; diagnostic; gate NOT met; no pass claimed)
+
+Central point, recorded in-hand (INH), pelvis x -0.45, y 0.00, yaw 30 deg, z 0.775; waist yaw -0.28 to +0.15 linear in time over the 4.9 s align-to-release window; roll -0.06 and pitch -0.08 at the hold. Start-waist grid (item 1, w0 -0.40 to +0.05, w1 at most +0.20, rate at most 0.1 rad/s, pelvis yaw 30 and 35): no full-coverage point reaches margin 0.03 rad; the margin stays 0.012 rad (align knot, right wrist yaw). Result table:
+
+| item | value |
+|---|---|
+| coverage to release | 495.8 mm of 495.8 mm |
+| arm margin | 0.012 rad (binding: knot 0, right wrist yaw, 0.012 rad from its limit) |
+| insertion, hand to rack (min) | +12.1 mm (target_row1_shelf) |
+| insertion, wrist to rack | +12.7 mm |
+| insertion, part to shelf | +6.8 mm |
+| insertion, part to side walls | +14.3 mm |
+| set-down, hand to rack | +5.4 mm |
+| release, hand to rack / part on shelf | +1.9 mm / -0.24 mm (intended contact) |
+| robot body to rack (all stages) | at least 60 mm |
+| robot self-contact (MuJoCo contacts) | none, 0 penetrations |
+| pull-back (reversed path, waist turning back, opened fingers -0.107, -0.468, -0.94, 0.0, 0.242, 0.174, 0.069) | hand to rack +1.57 mm; part to shelf -0.24 mm at release; hand to part -1.36 mm (index pad vs part_S15_h3, row 40): NOT collision-free |
+| standing window at full coverage | x -0.46 to -0.44 (20 mm); y -0.01 to +0.01; yaw 27.5 to 32.5 deg; z 0.770 to 0.785; waist-yaw rate 0.088 rad/s |
+
+Posture file for amendment 12e (posture_12e.json in the job's stance folder, not in the repository): right arm 7 joints by name, waist yaw/roll/pitch per knot, times, stage names. Its finite-difference arm speed reaches 5.5 rad/s at a stage transition with short knot spacing; this is NOT an acceptable motion as it stands. The file is for the planner check, not for a run.
+
+NOT covered:
+- the approach from the hold posture to knot 0 (joint speed at most 0.5 rad/s, hand-space interpolation, gravity tilt at most 15 deg; not computed; the hold arm and knot-0 arm branch check is not done);
+- the return (retract) with the waist (only the reversed path, with the hand-to-part contact above);
+- real pelvis motion, tracking error, part rotation in the hand, openings D02 to D06;
+- forearm and upper arm (lumped as robot in the clearance classes; legs and left arm are inside that class too).
+
+Planner options (item 3 of the coordinator's list) and the D02 to D06 coverage are not done.
