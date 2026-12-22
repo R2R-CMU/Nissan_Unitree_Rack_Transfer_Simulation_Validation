@@ -4972,3 +4972,21 @@ Rules: no edits to trimstack/*.py; scratch only; no runs were added to the recor
 6. The six earlier insertions that hit the rack (NOTES before 39bk): compare the in-hand assumption with the records if stored there; no guess. If not stored, say so.
 
 Rules: analysis only; at most two processes; nice 10; the recorded in-hand pose is a labelled stand-in, not a policy input; no store names or workstation paths in NOTES.
+
+**39bz amendment 3 results (analysis only; bench code unchanged; pre-registration is commit f0f9bff4). Partial: items 3, 5 and 6 not done (see end).**
+
+Correction to amendment 2 (the rotation figures there were wrong and are replaced): with the planner's in-hand pose, pitch about y of -0.5 deg moves the worst part clearance from -0.29 to -3.95 mm (insert 7.95 to 4.42), so pitch is asymmetric and about 3.5 to 3.7 mm per 0.5 deg; roll about x moves the part by 0.1 to 0.2 mm per 0.25 to 0.5 deg (not 0.5 mm); the hand is moved by 0.3 to 0.6 mm by roll and 1.0 to 1.4 mm by yaw (0.5 deg).
+
+Item 4 (retract 2.42 against -0.76, resolved). The planner's retract row (144 postures, hand minimum 2.42 mm) is computed with the insertion-end finger closure (the fingers still closed on the part), not the opened fingers the executed retract uses. On the same postures with the insertion-end fingers the planner's own hand function gives 2.43 mm; with the released fingers it gives -0.76 mm, which the replay reproduces. So the planner overstates retract hand clearance by about 3.2 mm. Insert and set-down differ by about 0.6 mm because the planner's hand set adds the wrist-link collision geoms (these can only lower its minimum); the planner's values are the lower bound there.
+
+Item 1 (planning with the recorded in-hand pose, a labelled stand-in; +4 s; left shoulder pitch +0.15 rad; seeds 9312, 7, 9001). All three accepted (failure None). Planner's own stage minima (part to rack at insert, set-down, release, retract; hand to rack at insert):
+- seed 9312: part 7.96, -0.28, -0.28, 0.02; hand 2.75 (insert), 1.55 (release and retract).
+- seed 7: part 7.95, -0.27, -0.27, 0.03; hand 1.96, 2.04 (release), 1.96.
+- seed 9001: part 7.95, -0.27, -0.27, 0.03; hand 2.08, 2.17 (release), 2.08.
+The planner turns the hand so the part is straight: the part-to-rack at insert stays about 8 mm, so the planned part pose is not the one the old plan produced (which the recorded pose would have put at -7.7 mm). Replay of the new segments with the recorded pose on every sample (wrist geoms excluded, so the replay is not lower than the planner): insert hand 3.77, 3.63, 3.55 mm; retract hand 1.54, 2.10, 2.00 mm; part values match the planner's to 0.3 mm.
+
+Item 2 (planner opening centre line, y_c shift; seed 9312, +4 s, recorded in-hand pose; scratch wrapper on InsertPlanner.plan, the bench is unchanged; the clearance checks use the nominal rack). Accepted: 0 mm (insert hand 2.75), -7 mm (9.74), -10 mm (11.83), -13.5 mm (11.83; part 7.96 at insert, -0.27 at set-down and release, unchanged). Refused: +7 mm (wrist against target_cheek0_1), +10 mm and +13.5 mm (wrist against target_post1_0). Sign: a negative y_c shift raises the hand clearance, the same direction as rack +y in the replay (amendment 2 sweep), so y_c negative corresponds to rack +y. The part-to-rack minima do not change with the shift (vertical part against shelf at release and retract). The best setting by the amendment 3 rule is -10 mm (planner hand 11.83 mm; -13.5 gives the same value and the rule ties to the smaller |dy|, so the choice is -10 mm). Side-wall split on every sample and the per-axis tolerance table (item 3) were not computed; the part side-wall clearance was not split out for the shifts.
+
+Not done: item 3 (tolerance per axis for hand and part before first contact; the sensor fit against the 39bx-T p95 values; how accurately the in-hand pose must be known); item 5 (profiling the 14 to 28 s planning time; the plan-before-raise test); item 6 (the six earlier insertions that hit the rack: no comparison made; the records were not checked). Seeds 7 and 9001 were not run at the offsets (only at offset 0 with the recorded pose).
+
+Memory: the planner was run one process at a time while available memory was above 22 GB; no other process was started.
