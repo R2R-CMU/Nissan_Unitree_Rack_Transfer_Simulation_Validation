@@ -5703,3 +5703,18 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Automatic generation of new grasps:** all of 15,000 attempts are rejected as a collision with the holding fixture. That points to an error in the setup of the generator for this part; it is checked first, with the two trims as a control. No statement on the number of possible grasps can be made before that.
 - The pillar cover weighs about 3.4 times as much as the short trim. Whether the hand can hold it with a sufficient margin is calculated next, before large searches.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:34 — Top shelf: no single standing position of the 54 calculated covers the whole insertion (offline, geometry only)
+
+- Opening D01, insertion path 495.8 mm, waist turning during the insertion. For each point of the path many arm solutions were sampled; kept if the right arm stays clear of the body, no joint is closer than 0.03 rad to its limit and the arm is not nearly stretched (smallest singular value 0.03).
+
+| Required distance arm to body | Longest stretch from the start of the path | Longest stretch anywhere |
+|---|---|---|
+| 0 mm | 434 mm | 443 mm |
+| 2 mm | 377 mm | 426 mm |
+| 5 mm | 377 mm | 410 mm |
+
+- **0 of 54 positions cover the full path**, even with 0 mm required. An earlier search following one solution had reached 459 mm at a position that is not in this grid; the grid is therefore not proof of a limit. This position is being recalculated.
+- The best position for the beginning is 50 cm in front of the reference, the best for the end 42 cm: **the two complement each other.** Next question: can the arm hold the part still in the opening while the robot moves about 8 cm forward, and does that cover the whole path?
+- No statement on balance or on real steps.
+- Placed parts: still 0. Full transfers: still 0.
