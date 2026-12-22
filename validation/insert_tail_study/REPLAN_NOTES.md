@@ -66,3 +66,30 @@ Written 2026-12-22 06:30 EST (`date`), before any code change, unit test, offlin
 ## Rules
 
 No truth in any policy path; no seed 569; no head-camera calibration batch; no push; no welding, friction change or prescribed part motion; right arm only for the part; no hard-coded winning grasp; no rm; no git stash, amend, rebase; commits by BillyChern with the GIT_AUTHOR and GIT_COMMITTER variables set to BillyChern, no Co-Authored-By or Generated-with lines; path grep before each commit; launch gate before each run (two `free -g` readings 5 s apart with at least 20 GB available, at most 2 engine or insert_bench processes already running, 1-minute load below 50).
+
+## Amendment 1 (written 2026-12-22 06:34 EST, after the offline clearance scan and before any run of this file)
+
+Clearance scan window and time base. The item A check was written as "0 to 10 s". The reference record runs 18.6 s in total: the stand and the raise come first and the 10 s hold is the last 10 s (hold start at run time 8.6 s). The check was therefore run over the WHOLE reference record, run time 0 to 18.6 s, every 0.5 s (a stricter window). The ramp is keyed to run time (0 at the stand start, 1 after 2.0 s). Collision-compatible pairs only (the MuJoCo contype and conaffinity rule, as in 39bz amendment 1). Left arm = the hold template posture (labelled stand-in); legs, waist and right arm = the reference record's policy encoders; base = the record's truth (labelled proxy); pairs beyond 100 mm are reported as 100.
+
+Result (scan script kept in the job scratch area, log clear_scan2.log):
+- Offset ON (+0.15 rad, ramped): worst body clearance 27.0 mm, at run time 18.5 s (hold +9.9 s). Right arm, part and rack: above 100 mm (no pair within the cutoff). Criterion 15 mm: MET.
+- Offset OFF: worst body clearance -17.9 mm, at run time 17.5 s (the left arm into the body with the reference waist and arm posture, consistent with 39bz amendment 1, which gave -16.5 mm at +6 s). The offset is therefore needed for the body clearance.
+- At +4, +5 and +6 s (hold) the values agree with 39bz amendment 1 (ON 31.2 to 31.8 mm; OFF -14.7 to -16.5 mm).
+- Limit of this check: it is geometric only (no balance response, no planner call). The planner acceptance of the left-arm posture in the run is tested by the run itself (the 39bz acceptance was for +4 to +6 s).
+
+Decision: run 1 may start (item A clearance gate met). The timing and the balance justification are checked in run 1 by the base table, as already registered. No other item of this file is changed.
+
+## Amendment 2 (written 2026-12-22 06:35 EST, after the code of items A to C and before any run of this file; from the lead)
+
+1. New flag --settle-replan-dy METRES (default 0.0, |value| <= 0.03 m, needs --settle-replan). It shifts the replanned insertion target: the planner's opening centre line y_c (insert_plan.InsertPlanner, used for the insert target) is set to nominal plus dy. The opening bounds used by the clearance checks are not shifted. The record keeps y_c_nominal_m and y_c_used_m. In insert mode the existing plan_variant dy has no effect (it is used only in push mode), so the flag does not use it. Run 1 does not use this flag (run 1 is unaffected, as the lead instructed).
+2. Run 2 value of dy: if the result of NOTES 39bz amendment 2 (the lateral analysis, offline) is recorded in NOTES.md before run 2 is launched, run 2 uses that value and this file is amended with the value before launch. If it is not there, run 2 uses dy = 0 and does not wait.
+3. A cap hit in run 1 is reported with the guard and hand figures (guard freeze, hand 4.3 s change, hand excursion, base table), and is not judged alone.
+4. The part-to-rack clearance of run 2 (the offline clearance to the real rack, per stage) is computed with the part pose RECORDED in the hand at each stage (the in-hand pose from the run record), not with the planner's assumed in-hand pose. The planner's assumed pose and the recorded pose differ by 8 to 11 mm in the 39bz analysis; that difference is unexplained and is reported, not resolved here.
+
+## Amendment 3 (written 2026-12-22 06:38 EST, after the independent review of the items A to C diff and before any run of this file)
+
+Review. The reviewer (Opus) reported no blocking finding for run 1 or for the default path (read review, no tick-by-tick comparison with HEAD was run). It reported blocking findings for run 2 (the settle replan). Fixed before this commit: CLI conflicts (--settle-replan now accepted with --planted-base and --raise-plan-ref); the grip stays closed in the settle hold; the refusal hold is a corrected stage; no free settle after the settle replan; the left offset is not added twice after the replan (the planner input keeps it, the returned postures do not); the planned-hand log cannot read a missing plan base on refusal; the replan plan base uses the planted pose at the RAISE start (not the settle start).
+
+Open (run 2 NOT launched; run 2 needs these fixed and reviewed again): (3) continuity at the switch: the correction is zeroed by the new capture and align at mouth is not a correction stage, so the switch is discontinuous (reviewer estimate about 0.096 rad for the waist at the settled pose); (7) the rack diagnostic (non-colliding rack geoms) drops the other parts, which are free bodies on the rack; it must disable only the pairs with the held part and robot. Also open: the lateral offset (--settle-replan-dy) is implemented as the planner opening centre line y_c; it is untested in a run.
+
+Run 2 therefore is not launched by this file. Run 1 is registered as before (the item A path has no open reviewer finding).
