@@ -3911,3 +3911,11 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - Under check: whether that re-registration used sparse or dense association. If dense, the 2.15 mm fused bench result may rest on one seed.
 - Station: the amendment-10 no-truth bench store was added to the extra-runs list. Bench milestone files do not appear in the station catalog (engine runs only); recorded as a station gap.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 19:24 — Dense in-hand "ok" is not an accuracy check; station shows placement bench runs (development; diagnostic; gates pending)
+
+- **Amendment 12c** (dev/integ-place c67f9c06): the agreement-gate re-registration uses dense association. It returned "ok" on all 8 truth-scored frames while landing 0.6–8.8 mm away from the refined in-band pose. So an accepted dense fit does not by itself certify accuracy; this is consistent with the amendment-11 residual-gap finding.
+- **The amendment-12 bench figures are one sample.** The grasp-time 3.06 mm and fused 2.15 mm come from a single bench seed (9312). The fused figure is three frames from one 0.2 s window at one hold. They show that a truth-free plan is possible, not how often it is accurate.
+- **Station 8770** now serves 1799d1ad (dev/station-transfer). It adds a read-only "placement bench (development; not a transfer; gate pending)" section listing the 4 bench runs; none placed. The 427 trial rows are unchanged. The build was staged on a separate port first; rollback is the previous build. Known gap: refused bench plans do not record whether they were truth-free.
+- **Part2 §49** is paused by the launch gate: load is about 43 from other users' jobs, which are left untouched. 9 of its runs have started.
+- Placed parts: still 0. Full transfers: still 0.
