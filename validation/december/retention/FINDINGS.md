@@ -4798,3 +4798,31 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 **How much position error the insertion tolerates** (offline, one plan, seed 9312): **not settled yet.** Sideways, every 1 mm of error takes 1 mm of the hand's gap at the insert, which is 2.5 mm in the planner and 3.1 mm in this check. The gap seems to be uneven: moving the rack 3 mm in one direction doubles it, so a sideways offset of the path may give more room. Two items are open: this check shows the part overlapping the rack by 8 to 11 mm where the planner has 8 mm of free space, and the reason is not known; and the study's turning figure (0.1°) is withdrawn, because the rack was turned about a point more than 1 m away from the opening.
 - In work: settle, measure and plan as one step, with the left arm moved, followed by a rehearsal without contact.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 06:34 — The planned insertion hugs one side of the opening; what the head camera and the legs can deliver (development and test recordings; offline; gates pending)
+
+**Hand room in the opening** (offline, one plan, seed 9312, rack moved sideways against the plan, true body position as stand-in). Smallest hand-to-rack distance:
+
+| Sideways shift | Insert | Set down | Release | Retract |
+|---|---|---|---|---|
+| 0 mm (planned) | 3.1 mm | 3.1 mm | 0.0 mm | -0.8 mm |
+| 3 mm | 6.1 mm | 6.1 mm | 3.0 mm | 2.2 mm |
+| 7 mm | 10.1 mm | 10.1 mm | 6.4 mm | 5.7 mm |
+| 14 mm | 17.1 mm | 10.8 mm | 6.4 mm | 5.7 mm |
+| 20 mm | 14.0 mm | 10.8 mm | 6.4 mm | 5.7 mm |
+
+- So a sideways shift of the target by 7 to 20 mm would give the hand far more room. **Not shown yet:** whether the part itself has that room. The part's overlap of 8 to 11 mm in this check is still unexplained and hides its side distance.
+
+**Head camera, position of the PART relative to the rack, development recording, look averaged over 1 s after settling** (assumed sensor errors; accepted looks only; 95th percentile):
+
+| Sensor errors | Sideways | Height |
+|---|---|---|
+| Depth noise | 0.4 mm | 0.7 mm |
+| + joint encoder errors | 2.2 mm | 2.6 mm |
+| + camera mounting 0.1° / 1 mm | 2.8 mm | 3.0 mm |
+| + camera mounting 0.5° / 3 mm | 4.9 mm | 5.8 mm |
+
+- The figures given before are for the wrist point. At the part, 0.33 m further out, the turning error of the hand adds to them; these larger values are the relevant ones for the part.
+- **Two test recordings, scored once with frozen code:** over 4.3 s windows starting 4 to 5.5 s into the hold, legs alone 2.9 and 2.2 mm (95th percentile), legs and camera combined 2.8 and 2.5 mm, both with joint encoder errors. The combination brings no clear gain. The camera is needed for the position of the rack, not for tracking.
+- The camera gave no position in 3 to 31 % of the draws with sensor errors on the test recordings. That would stop a mission; repeated looks during the waiting time are being examined, as is measuring part and opening in the same image, where mounting errors largely cancel.
+- Placed parts: still 0. Full transfers: still 0.
