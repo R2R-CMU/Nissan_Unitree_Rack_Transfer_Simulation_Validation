@@ -5466,3 +5466,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The three earlier failures of the release test are explained: the pinned joints were free inside the solver step.
 - The arm motion file for the standing test is not usable yet (joint speeds up to 5.5 rad/s at a stage change).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:30 — Withdrawal: the planned top-shelf insertion with a turning waist presses the arm into the torso (offline; gates not met)
+
+- The entry "Top-shelf insertion with a turning waist: no collision on the planned path" said that the robot does not touch itself. **That is wrong.** At the start of the insertion the right upper arm (shoulder roll link) overlaps the torso by 8 to 10 mm (collision geometry; 13 mm with the visual meshes). The plan is not valid. The standing test was stopped before it ran.
+- Why it was missed: in our simulation models the links of the robot never collide with each other (their collision filters do not match). A check that counts simulator contacts therefore always reports zero. The distances to the rack and of the part are not affected.
+- For comparison: raised hold 24 mm, arms-down posture 9 mm between the same links.
+- **Consequences:** every reach result now needs at least 5 mm between the right arm and the body, measured geometrically. The earlier reach results are rechecked. All recorded extraction, carry and insertion runs that support a result are being audited for hidden overlaps; until then no earlier result is claimed to be free of them.
+- Placed parts: still 0. Full transfers: still 0.
