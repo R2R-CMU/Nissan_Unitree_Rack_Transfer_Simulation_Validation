@@ -5242,3 +5242,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Hypothesis: the balance controller takes the changed waist as its reference and answers with a turn. Next: the same time without any waist change (control), then the changed waist with the reference kept fixed.
 - **Reach at the top shelf, calculation repeated with the frame error fixed (first result, wrist target reproduced by the full robot model within 0.2 mm):** still waist, pelvis at 0.785 m, **467 of 496 mm**. So 29 mm are missing at the end of the path; the joint margin is small (0.02 rad). More start postures are running.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:31 — Long trim with a camera mounting error: 4 of 5; why slot S07 runs out of shoulder space (development; gates not met)
+
+- **Camera noise, vote and one simulated camera mounting error, one run per seed: 4 of 5 pulled out and held** (S07 473, S11 577, S12 581, S09 582; no left-hand contact). Failed: S10 583, 40.4 s, best second grasp 10.0 mm, just under the 10 mm rule. One mounting error only, so this does not cover the range of possible errors.
+- **Cause found for S07:** its grasp library has only one base grasp, the libraries of S09, S10 and S11 have eight. In the failed 473 run that single grasp left 8.2 mm at the shoulder. Passing runs on the other slots use grasps with 10.5 to 14.9 mm.
+- Next: an S07 library with eight base grasps from the same automatic rule; an offline replay to compare waist angle, grasp position, an extra pull and a step back. The 10 mm rule stays. These seeds are development data for that choice.
+- S10 583 without the mounting error is being repeated with the fixed software.
+- **Top shelf, corrected calculation:** full coverage (496 mm, checked with the full robot model) needs a strong lean: waist 0.31 / -0.35 / 0.47 rad, arm joint margin 0.04 rad. With a small lean 467 mm. Collisions not yet assessed.
+- Placed parts: still 0. Full transfers: still 0.
