@@ -2386,3 +2386,29 @@ The §50f run used one pre-pull (0.50 m) and one final (0.365 m), so it cannot r
 - Acceptance: the control reproduces §11 if the count of stances with any withdraw accepted is 11, and the same 11 stances are accepted (the stored list is the comparison). The stage-A grid of §50e is then valid for S08 to S12 only if this holds. If it does not, the mismatch is reported first and S08 to S12 are not read.
 
 **Generator control (in progress).** The region-window sampler (committed as 1373ef53, default off, with a default-equivalence test that passes) is being run with the search programme (seeds 37, 83, 123; 252,000 raw samples) and region (-0.028, 0.0) m, on the part2 bench at S07 with setback 0.006 - 0.36 m. Its acceptance check is §50h, to be registered before it is compared with the gate-2 record.
+
+## 50h. Generator control result and the automatic selection rule, registered before any slot feasibility is read (development; gate pending)
+
+Written 2026-12-21 20:55 EST? No: heading below is from `date` at the time of writing (see the line after this heading).
+
+**Generator control (run, uncounted for any result, reported here).** The library sampler with the region window (committed in 1373ef53, default off) and the search programme (seeds 37, 83, 123; 252,000 raw samples), on part2 at S07 with setback 0.006 - 0.36 m, returned 8 accepted base grasps:
+- part2-83-48076 (quality 2.079), part2-123-28971 (2.341), part2-123-46610 (2.609), part2-123-48660 (2.606), part2-123-49440 (2.336), part2-123-114009 (2.245), part2-123-123262 (2.315), part2-123-133697 (2.576).
+- These are the same 8 base IDs and the same generator qualities (to three decimals) as the gate-2 record. So the gate-2 candidate set is reproduced.
+- Rejection counts differ slightly from the gate-2 record: fixture 207,343 (record 207,233), open-contact 44,640 (record 44,750), closing-on-rack 8 (same), blocked-approach 1. The totals match (252,000). The difference is in how the two runs label the rejections, and is not explained here.
+- 114009 is 7th of 8 by generator quality, as recorded.
+
+**Selection history (restated).** The four-variant bank used for §43 to §49 was chosen from 114009 by bench results on gate-2 dev seeds, after the generator had run. That is not a rule fixed in advance. §50h replaces it with a rule that uses no bench outcome.
+
+**Automatic selection rule (fixed now, before any slot feasibility is read).**
+1. Generator: `generate` with the region window (-0.028, 0.0) m and the search programme, as in the control, on the part2 bench at the slot, setback 0.006 - 0.36 m, with validation off (geometry only, no bench draws).
+2. One closure variant per base grasp: the variant with the higher generator quality; ties by the larger digit clearance.
+3. Admission (the policy's own IK check, no slot result used): the planner's own-approach IK, with `window_screen.ik_check`, at the dock stance (0, 0, 0) for the regrasp pose at d1 = 0.36 m. A candidate fails admission if the check fails. No other threshold is set.
+4. Ranking: generator quality, descending; ties by identifier.
+5. Bank: the admitted candidates in that order, each with d1_m = 0.36 m. No cap, no bench, no hand edit, no reference to any identifier.
+6. Stroke-1 set: `grasp_slot sample`, `build` and `admit` at the slot with the programme and arguments recorded in the output folder. Its admission thresholds are those already fixed for S07 (robust rack 3 mm, offsets 4 mm, grip floor and release floor as in §32). Nothing else.
+
+**Where 114009 lands.** Under steps 2 to 4, 114009 is ranked 7th of 8 by quality (its base variant is the one kept if its quality is the higher). Its admission (step 3) is recorded when the bank is built; the record will state the pass or fail, and the bank will not be changed to include or exclude it.
+
+**Reporting rule.** The planner screen and the pilot use the bank produced by this rule. If the rule admits nothing feasible at a slot, that is the result for that slot. The result will not fall back to 114009.
+
+**Status.** The generator control matched. The region parameter is in the committed code (default off). Next: the bank build with the rule, the stroke-1 regeneration, the review, and the pilot. None run yet.
