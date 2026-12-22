@@ -737,7 +737,7 @@ def _build(
 
 
 def generate(
-    root, part_id, seed=37, count=None, *, spec=None, save=None, validate=True
+    root, part_id, seed=37, count=None, *, spec=None, save=None, validate=True, region=None
 ):
     """Offline library generation. Count overrides the standard three-seed search."""
     import re
@@ -752,7 +752,7 @@ def generate(
     b = Bench(root, part_id, spec=spec)
     design = _check_design(b, spec)
     program = SEARCH if count is None else ((seed, count, "aligned"),)
-    raw, reasons = _sample_ensemble(b, program)
+    raw, reasons = _sample_ensemble(b, program, region)
     return _build(
         root, b, spec, design, program, raw, reasons, validate=validate, save=save
     )

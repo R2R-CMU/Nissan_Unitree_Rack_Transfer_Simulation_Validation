@@ -28,3 +28,9 @@ class TestRegionDefault(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestGenerateRegionPassThrough(unittest.TestCase):
+    def test_generate_signature_defaults_to_no_region(self):
+        import inspect
+        self.assertIsNone(inspect.signature(L.generate).parameters['region'].default)
