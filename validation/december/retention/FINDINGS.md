@@ -5743,3 +5743,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Distances to the rack before pulling out: index finger 6.0 mm, wrist 12.8 mm, middle finger 14.6 mm, thumb 17.8 mm. The release position therefore does not have to be changed because of the rack.
 - First contact when pulling out along the old path: in all six cases the pad of the index finger, 40 to 51 N.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:40 — Turning of the part during the walk: cause not found, study closed (diagnostic, one seed)
+
+- Test with the hand held still and the load that the part felt during the walk, 15 s each. Reference in the recorded walk: 0.39 °/s.
+
+| Load on the part | Turning rate |
+|---|---|
+| Gravity only, original hand orientation | 0.144 °/s |
+| Mean load of the walk (changed direction only) | 0.148 °/s (0.30 in the first 5 s, then falling) |
+| Complete load of the walk with shocks | 0.156 °/s |
+| The same, contact setting 200 (diagnosis) | 0.124 °/s |
+
+- **Three of four predictions made before the test were not met**; the rate of the walk is not reproduced (60 % too low). The start position of the hand differs from the one in the recorded walk (66°), so the carrying posture is not finally excluded as a cause.
+- Excluded or insufficient as the only cause so far: contact creep alone, load and shocks on the part with the hand held still. The sliding index link has only a small moment. Not tested: motion of the fingers under the walk's shocks in the original grip.
+- **Decision:** no further search for the cause. The robot will measure the part in the hand before the insertion and correct for it; this works for any cause, as long as the part stays within the range of the measurement.
+- Placed parts: still 0. Full transfers: still 0.
