@@ -4546,9 +4546,15 @@ def main(argv=None):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'
         res['stand'] = summarise(res['stand'], res['stand'].get('t_insert_start'))
-        for key in ('failed', 'stand_fail'):
-            if res['stand'].get(key):
-                reason = res['stand'][key] if key == 'failed' else 'stand: %s' % (res['stand'][key],)
+        for key in ('failed', 'stand_fail', 'fall_t'):
+            if res['stand'].get(key) is not None and res['stand'].get(key) is not False:
+                # amend. 11 review: a fall (truth tilt or height trip, stand fall_t) is a failure of the run, not only a note
+                if key == 'failed':
+                    reason = res['stand'][key]
+                elif key == 'stand_fail':
+                    reason = 'stand: %s' % (res['stand'][key],)
+                else:
+                    reason = 'stand: fall at %s s (truth tilt or height trip)' % (res['stand'][key],)
                 res['failed'] = list(res.get('failed') or []) + [str(reason)[:200]]
                 res['placed'] = False
     trace = res.pop('part_trace', None)

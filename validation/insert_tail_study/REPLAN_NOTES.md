@@ -454,3 +454,35 @@ Background (coordinator): the rehearsals use --sonic-ref live, so SONIC's arm an
 - Starting stance (coordinator, from the records): the stance at capture is the same in all runs and lopsided: centre of mass about 60 to 70 mm to the right of the foot midpoint, right foot about 90 mm behind the left. The next variable after R5 and R6 is the starting stance; check whether the hold records of seeds 7 and 9001 differ.
 - Code: `--settle-sonic-ref-frozen` needs --sonic-ref live; `--settle-legs-hold` and `--settle-stop-after-align` need --settle-replan. Structural tests only; the run itself is the test.
 - Commit note: the code for amendment 11 is commit 3f5ef877; this registration and the R3c correction are in the following commit (3f5ef877 did not include the notes).
+
+### R5 result (amendment 11, SONIC reference frozen at the capture; seed 9312, 3 s hold, waist latched, gate log-only; commit a7bb2afc code 3f5ef877)
+- Guard freeze in align at 18.90 s (predicted hand departure 18.6 mm); the run stopped BEFORE the end of align (align spanned 18.70 to 18.90 s; the stop-after-align branch did not fire because the guard froze first). The reference-equality check (sonic_ref_tq_at_stop) is therefore not recorded.
+- Truth pelvis y: 1.0 mm at 17.70 s (bridge start); 51.7 mm at 18.90 s (freeze). Shift 50.7 mm by 18.90 s.
+- Arm cap: right_shoulder_roll_joint at the 0.15 rad cap from 18.53 s (-0.151 requested, -0.150 applied).
+- Criterion (registered): shift below 24.5 mm (half of R3c's 49 mm) would mean a reference-driven shift. The shift is 50.7 mm by the freeze, so by the registered criterion the shift is mechanical, not a response to the reference. Caveat: measured at 18.90 s, not at the end of align.
+
+### R6 result (amendment 11, legs static hold of the measured posture from 14.70 s; seed 9312; otherwise as R3c and R5)
+- Switch to hold at 14.709 s (sim clock; stand trace mode change).
+- The robot FELL. Stand fall_t = 15.429 s (truth tilt or height trip). Guard freeze in the planning hold at 15.00 s (predicted hand departure 24.3 mm); the arm bridge never started, so R6 says nothing about the arm-driven shift.
+- Recording gap (found here, fixed in code): the fall was in stand.fall_t, but the result-level `failed` list did not include it (the top-level 'fell' key does not exist; the only failure in that list was from the 'failed' key). Fixed so a recorded fall is added to `failed` (code change in the same commit as these notes).
+- Stand trace (truth, sim clock; mode switch 14.709 s), z mm / pitch deg / roll deg / x mm / y mm:
+  - 14.699 (sonic): 775.4 / 4.83 / 0.42 / -525.1 / 13.3
+  - 14.749 (hold): 773.6 / 4.39 / 0.10 / -523.3 / 11.0
+  - 14.849: 767.5 / 2.80 / -0.06 / -512.0 / -2.1
+  - 14.949: 760.8 / 2.72 / 0.67 / -497.5 / -25.7
+  - 15.049: 752.0 / 3.63 / 2.03 / -479.0 / -55.9
+  - 15.199: 729.1 / 6.94 / 6.18 / -436.7 / -117.6
+  - 15.349: 680.1 / 11.85 / 13.94 / -368.5 / -205.2
+  - 15.499: 581.6 / 16.88 / 28.97 / -268.3 / -322.3
+- Base velocity before the switch (truth, 14.6 to 14.7 s): about -12 mm/s in y and about +5 mm/s in x. After the switch: about -131 mm/s in y and +113 mm/s in x over 14.75 to 14.85 s. This is a step-like transient at the switch, not a slow drift.
+- Not in the record (needs a replay, not done): leg torques before and after the switch, foot contact loads, centre of mass against the right sole. The record has no foot positions and no leg torques (only encoder and IMU policy values and the stand trace).
+- Candidate causes, not yet separated: (a) the switch from SONIC to the static PD (zero feed-forward; the hold targets are the measured angles at a 4.8 deg pitch and +0.4 deg roll lean); (b) the lopsided stance (below) with the body already moving at the switch (about -12 mm/s in y); (c) base velocity at the switch (above). Separation needs an offline replay of the switch state (torque and COM against the right sole), which is the next step before any further legs-hold run.
+
+### Starting stance (offline, from the records; no run)
+- Hold records (planted-base): all three lean right (-Y) (9312, 7, 9001). Partner free width 74, 85, 87 mm. Orientation error 12.0, 11.2, 12.2 deg. Final half-second span 2.2, 1.9, 1.3 mm. The stance is the same across seeds, so it is not a seed artefact.
+- Where it comes from (truth, R6 run of 9312, stage starts): stand start y +90 mm, yaw -12.4 deg; settle start y +106 mm, yaw -7.5 deg; raise trim start y +107 mm, yaw -7.3 deg; settle hold start (10.2 s) y +46 mm, yaw -4.8 deg, waist yaw -0.20 rad; planning hold (14.7 s) y +13 mm, yaw +0.6 deg, roll +0.4 deg, pitch +4.8 deg. The lateral and yaw change happens in the RAISE TRIM (6.9 to 10.2 s) and the settle; the stand itself leaves the pelvis at y +90 mm.
+- The centre of mass 63 mm right of the foot midpoint quoted by the coordinator is not in these records (no foot or COM fields); it cannot be checked offline here.
+- Ways to an even stance from permitted signals (proposal, no run): (1) hold the waist yaw at the stand-start value through the raise (the yaw change of -0.20 rad is the largest single change of the raise); (2) a short step in place before the settle; (3) the turn to the constant-waist candidate (agent aacc98: 15 to 40 deg). Option 1 is the cheapest to test; prediction: pelvis y at the planning hold within 20 mm of the stand-start value.
+
+### Proposed next run (not started; the coordinator asked for no run yet)
+- R7 (proposal): R3c configuration (waist latched, arm-only, gate log-only, stop after align) with the raise-trim waist yaw held at its stand-start value (the lateral and yaw drift removed at its source). Prediction: pelvis y at the planning hold within 20 mm of the stand start, and the arm cap no longer binding in align. Not implemented yet (needs a flag and a unit test).
