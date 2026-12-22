@@ -294,3 +294,23 @@ C. Retreat rule: design text only, no code. Stated in the next report.
 D. Gate (addenda 1 and 2, unchanged): settled test at 30 mm / 6 deg over 2.0 s (before the capture, may delay it, at most N = 3 re-measures); validity test immediately before the bridge: planted-foot change from the capture at most 15 mm and 3 deg, no detected foot step, in-hand age at most 5.0 s at bridge start; detection continues during bridge and insert (freeze). Planted-foot pose logged per tick. Test through the real loop; one reviewer round.
 
 Not in scope: contact insertion, seeds 7 and 9001, solver or friction change, the owner-decided contact profile.
+
+### Amendment 8 results (all DIAGNOSTIC; seed 9312; rack non-colliding; 3 s hold override; no claim counts toward any criterion)
+
+D0 (default-path comparison on the head commit 226cf231, flags off, same command as the 11c1b4ab reference): all 18600 rack_log ticks identical; only the label and the base_comp record keys differ. Code after 226cf231 (waist hold, A1) is under flags that default off; the default check was not repeated after d8cc7d97.
+
+A1 (waist held at its freeze value through bridge and align; arm postures from the planner, NOT re-solved; commit d8cc7d97; store recorded as label DIAG-A1waist-hold3s-...-9312a1): the run ran; the freeze latched at 19.3 s at the first insert tick ("predicted hand departure 56.6 mm"), so align completed (18.70-19.30 s) and the insert did not run.
+- Held waist (actuators 12-14): [-0.277, -0.058, -0.083] rad; the planner's waist at the bridge end was 0.083 rad from it; the switch to the planner's waist at insert is a one-tick command step of 0.083 rad (recorded; not a ramp).
+- Wrist deviation: the held-waist align posture is 54.6 mm (max, and at the end) from the planner's own align posture (FK of the modified rows against the planner rows, plan base). The arm alone cannot reach the planner's align posture with the waist held. The smallest waist change that reaches it is the planner's own waist (0.083 rad); A1 is already that change, so there is no smaller one to use.
+- Hand tracking against the MODIFIED plan (offline, the planned-hand log uses the modified rows): bridge p95 1.7 / 2.7 / 2.6 mm (x/y/z); align p95 3.0 / 2.1 / 0.8 mm. This is tracking, not the criterion: the criterion is against the planner's plan, which is off by 54.6 mm.
+- Pelvis (truth, from the freeze instant 14.70 s): max displacement 25.3 mm, reached at 15.6 s in the planning hold (criterion below 20 mm: FAIL). Within bridge and align the pelvis part was not separated out; the maximum is the planning hold.
+- Foot lift (truth FK, from the freeze instant): left max 1.0 mm, right max 0.1 mm (criterion 5 mm: PASS).
+- Signed clearances (offline, scene unmodified): bridge and align, part to robot minimum 16.6 mm, no part-rack pairs within 100 mm; hand-rack at the 50 mm cap throughout; refused hold (after the stop, 19.3-20.3 s) part shelf +32.6 mm, side +25.9 mm (no overlap, unlike run 4).
+- In-hand age: 3.0 s at bridge start (capture 14.70 s), 4.6 s at the stop.
+
+Result: A FAILS on two criteria: the pelvis is 25.3 mm (above 20 mm) and the hand is 54.6 mm off the planner's align posture (the criterion is 5 mm p95). The foot criterion passes.
+Decision: B is NOT run (A did not hold). A2 (correction arm-only through bridge and align) is NOT run: the 54.6 mm wrist deviation is structural (the planner's arm posture needs the planner's waist), not from the correction, so A2 cannot close it; the stop is not a pass.
+
+C (retreat rule): design text, requested as the next report; not written here.
+D (gate): implemented in a later commit if reached; not part of this result.
+Not in scope and not run: contact insertion, seeds 7 and 9001, solver or friction changes.
