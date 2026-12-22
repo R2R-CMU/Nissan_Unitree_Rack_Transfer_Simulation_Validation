@@ -971,7 +971,8 @@ class Carry:
                                        base_wxyz=[float(v) for v in base[3:7]], yaw_rad=float(heading),
                                        dest_range=float(dest.range), dest_y=float(dest.y),
                                        latched=bool(dest._ramp_latched()) if hasattr(dest, '_ramp_latched') else False,
-                                       win_now=bool(dest._window_ok(float(heading))) if getattr(dest, 'window', None) is not None else None), _fh)
+                                       win_now=bool(dest._window_ok(float(heading))) if getattr(dest, 'window', None) is not None else None,
+                                       **({'place_profile': tplace.profile_record()} if tplace.PLACE_PROFILE else {})), _fh)
                 except OSError:
                     pass          # logging only: a failed write changes no command
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
@@ -1002,6 +1003,8 @@ class Carry:
                                  planner={k: v for k, v in rep.items() if isinstance(v, (int, float, str))})
         if pbg.REESTIMATE:   # DEVELOPMENT: the gate's per-frame log (diagnostics), flag on only
             self.place_report['base_gate'] = dict(frames=list(self._gate_log), misses=getattr(self._base_gate, 'n_miss', 0))
+        if rep.get('place_profile') is not None:   # NOTES 39bb: the resolved placement profile and its flags (absent when off)
+            self.place_report['place_profile'] = rep['place_profile']
         self.events.append([round(obs.t - self.t_hold, 3), 'place planned: ' + json.dumps(dict(base=self.place_report['base'], heading_rad=self.place_report['heading_rad']))])
 
     def _place_active(self):

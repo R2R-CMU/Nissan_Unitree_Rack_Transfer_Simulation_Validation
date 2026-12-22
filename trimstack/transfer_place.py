@@ -201,11 +201,43 @@ STAGED_SEARCH = _os.environ.get('TRIM_PLACE_STAGED_SEARCH', '0') == '1'
 IK_RESTART = _os.environ.get('TRIM_PLACE_IK_RESTART', '0') == '1'
 
 
+def _plan_profile(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot, part_id,
+                  waist_search, nudge_search, staged_search):
+    """TRIM_PLACE_PROFILE path (NOTES 39bb). Refuses any explicit search request and any release flag not in effect."""
+    from . import insert_plan as _ip
+    from .insert_plan import InsertPlanner
+    if _os.environ.get('TRIM_PLACE_PROFILE_ACK') != 'planning-only':
+        # fail closed (NOTES 39bb): execution does not yet add the bench grip-command offset (SegmentTrack), so the profile is
+        # planning-equivalent only and must be acknowledged explicitly
+        raise ValueError('TRIM_PLACE_PROFILE=%s needs TRIM_PLACE_PROFILE_ACK=planning-only (grip offset not executed)' % PLACE_PROFILE)
+    if any(x not in (None, False) for x in (waist_search, nudge_search, staged_search)):
+        raise ValueError('TRIM_PLACE_PROFILE=%s is plain search only' % PLACE_PROFILE)
+    if not (_ip.SUPPORTED_RELEASE and _ip.RELEASE_SWEPT and _ip.RELEASE_START_DEPTH and _ip.SETDOWN_PRELOAD_ON and _ip.RETRACT_REVERSED):
+        raise ValueError('TRIM_PLACE_PROFILE=%s: a release flag is not in effect (insert_plan imported before the profile)' % PLACE_PROFILE)
+    zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
+    planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id)
+    planner.arm.ik_restart = IK_RESTART
+    if not np.array_equal(np.asarray(planner.arm.order), np.asarray(arm_order)):
+        raise ValueError('planner actuator order differs from the carry arm')
+    q_hold = np.zeros(50)
+    q_hold[7:50] = np.asarray(q_joints, float)
+    hold_fingers = np.asarray(q_joints, float)[-7:].copy()           # the finger encoders at plan time (policy-available)
+    segments = planner.plan(q_hold, np.asarray(T_wrist_part, float), candidate, hold_fingers=hold_fingers, closed_from_hold=True,
+                            **dict(PLACE_SETTINGS, squeeze=0.0))
+    rep = dict(planner.report)
+    rep['place_profile'] = profile_record()
+    return segments, rep
+
+
 def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1',
                 waist_search=None, nudge_search=None, staged_search=None, ik_restart=None):
     """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds).
     waist_search: None = WAIST_SEARCH (environment, default off); True plans through InsertPlanner.plan_waist_search."""
     from .insert_plan import InsertPlanner
+    if PLACE_PROFILE:
+        return _plan_profile(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot, part_id,
+                             waist_search, nudge_search, staged_search)
     # The measured height applies to part1 at D01 only; other destinations and parts keep the previous planner value.
     zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
@@ -236,6 +268,42 @@ def _smooth_index(u, n):
 # toward zero rate, D = -kd*qd. Shared by SegmentTrack (engine) and the bench, so both use the same law.
 ARM_VEL_REF = _os.environ.get('TRIM_ARM_VEL_REF', '0') == '1'
 MEASURED_FINGERS = _os.environ.get('TRIM_PLACE_MEASURED_FINGERS', '0') == '1'   # DEVELOPMENT, default off
+
+# DEVELOPMENT, default off (TRIM_PLACE_PROFILE=bench-ms, NOTES 39bb): the bench milestone profile on the engine path. Empty =
+# off (no change at all). bench-ms = planner.plan with squeeze 0.0, hold_fingers = the joint encoders' finger part of the
+# plan posture (plan_joints[-7:], policy-available), closed_from_hold, and the five release flags. Unknown names and
+# conflicting individually set flags are refused. The release flags are read at insert_plan import, so they are set here
+# before that import; plan_insert refuses if insert_plan was imported earlier without them.
+PLACE_PROFILE = _os.environ.get('TRIM_PLACE_PROFILE', '').strip()
+PLACE_PROFILES = ('bench-ms',)
+PROFILE_RELEASE_FLAGS = ('TRIM_PLACE_SUPPORTED_RELEASE', 'TRIM_RELEASE_SWEPT', 'TRIM_RELEASE_START_DEPTH',
+                         'TRIM_SETDOWN_PRELOAD', 'TRIM_RETRACT_REVERSED')
+PROFILE_CONFLICT_FLAGS = ('TRIM_PLACE_STAGED_SEARCH', 'TRIM_PLACE_NUDGE_SEARCH', 'TRIM_PLACE_WAIST_SEARCH',
+                          'TRIM_PLACE_MEASURED_FINGERS')
+if PLACE_PROFILE:
+    if PLACE_PROFILE not in PLACE_PROFILES:
+        raise ValueError('unknown TRIM_PLACE_PROFILE %r (known: %s)' % (PLACE_PROFILE, ', '.join(PLACE_PROFILES)))
+    for _k in PROFILE_CONFLICT_FLAGS:
+        if _os.environ.get(_k, '0') == '1':
+            raise ValueError('TRIM_PLACE_PROFILE=%s conflicts with %s=1' % (PLACE_PROFILE, _k))
+    for _k in PROFILE_RELEASE_FLAGS:
+        if _os.environ.get(_k, '1') != '1':
+            raise ValueError('TRIM_PLACE_PROFILE=%s conflicts with %s=%s' % (PLACE_PROFILE, _k, _os.environ[_k]))
+        _os.environ[_k] = '1'
+
+
+def profile_record():
+    """The resolved placement profile and every flag it depends on (NOTES 39bb). None when the profile is off."""
+    if not PLACE_PROFILE:
+        return None
+    from . import insert_plan as _ip
+    return dict(name=PLACE_PROFILE, squeeze=0.0, hold_fingers='plan_joints[-7:] (joint encoders)', closed_from_hold=True,
+                search='plain', squeeze_setting=0.0, SUPPORTED_RELEASE=bool(_ip.SUPPORTED_RELEASE),
+                RELEASE_SWEPT=bool(_ip.RELEASE_SWEPT), RELEASE_START_DEPTH=bool(_ip.RELEASE_START_DEPTH),
+                SETDOWN_PRELOAD=bool(_ip.SETDOWN_PRELOAD_ON), RETRACT_REVERSED=bool(_ip.RETRACT_REVERSED),
+                STAGED_SEARCH=bool(STAGED_SEARCH), NUDGE_SEARCH=bool(NUDGE_SEARCH), WAIST_SEARCH=bool(WAIST_SEARCH),
+                MEASURED_FINGERS=bool(MEASURED_FINGERS), LEFT_HOLD=bool(LEFT_HOLD), IK_RESTART=bool(IK_RESTART),
+                base_source='engine base_estimate (destination fit)', in_hand_source='in-hand estimate (policy)')
 
 
 def planned_rate(angles, u, seconds):
