@@ -6170,3 +6170,34 @@ Placed parts: still 0. Full transfers: still 0.
 **Part pose in the hand from the wrist camera (reviewed).** Refusing ambiguous results: 341 of 360 cases accepted (94.7 %), none of them wrong, largest error 2.34 mm and 0.42°. The registered limit of 95 % accepted is **not met**. The 360 cases are 24 disturbed start values on each of only 15 images, so they are not independent. The previous rule accepted 116 of 360, one of them wrong (9.4 mm, 6.3°). No image after the walk is included yet.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 16:21 — Part lost in 6 of 17 carried walks; one geometric path front to release; turning while standing is a twist (development, not reviewed unless stated)
+
+**Part loss while walking (new, most important).** All 17 recordings at hand of walks carrying the short trim from S15 were checked against the simulated part pose (evaluation only). In 6 the part leaves the hand and falls to the floor:
+
+| Walk | Time of loss (s) | Reported end reason until now |
+|---|---|---|
+| seed 7, left thumb folded | 49.5 | dock window not reached |
+| seed 9001, left thumb folded | 45.9 | rack lost from view |
+| seed 9202, carry-dock | 48.6 | dock window not reached |
+| seed 9202, integrated dock | 45.9 | dock window not reached |
+| seed 9205, carry-dock | about 19.2 (start of the walk) | dock window not reached |
+| seed 9205, integrated dock | about 19.2 (start of the walk) | dock window not reached |
+
+- The loss was missed in the earlier evaluation of the two walks with folded thumb; the entry of 15:47 is incomplete in this respect.
+- The policy did not notice the loss and went on. A loss check from permitted sensors is missing.
+- In the four late losses nothing hits the part: more than 150 mm to the rack, at least 12 mm to the wrist; three fingers hold it until about 0.1 s before. Wrist acceleration 5 to 9 m/s²; a walk that kept the part had 9 as well. Cause open; an own study has started.
+- The 17 walks are not a sample for a rate: several share a seed, and settings differ. Folded thumb: lost 2 of 3; same seeds without it: 0 of 3. This does not show that the thumb is the cause, but the option stays off.
+
+**Left thumb folded, series complete.** Docked 0 of 3 against 1 of 3 without (seed 9312). No conclusion on docking. The control run is identical to the earlier one in all 1536 recorded rows. Distance of the left hand to the body: still being computed.
+
+**Insertion at the top shelf, one stance (x -0.40 m, 20°), geometry only, no statement on balance.**
+- With the waist roll as a planning variable there is one continuous path from the front of the rack to the release (78 postures, about 1000 checked points). The part follows its reference within 0.44 mm. The only contacts are the part on its own shelf while being set down (86 points). Part to rack during entry at least 16.9 mm, wrist to rack 12.7 mm, arm to own body 5.2 mm.
+- Release height: with the finger angles measured under load the hand clears the shelf by 3.5 mm; released 4 mm higher by 7.5 mm, the part then drops about 3.6 mm. Values in the notes with commanded finger angles are being corrected (index and middle finger were swapped). A first check of the higher variant returned only cut-off values and is void.
+- Opening the hand: a motion from the grip to an open posture exists at the lower height; smallest rack distance 4.3 mm, no deeper contact with the part than at the grip. The way out of the rack is open.
+
+**Heading while standing (walking controller alone, no part, no rack).** Aiming 5.5° beyond the goal ends at +0.2° to +0.8° (0.60 m walk) and -0.3° to +1.0° (0.35 m walk) in 3 of 3 fresh starts each, about 11 to 14 s after the stop. Goals of 13° and 20°: 14.5° to 14.8° (limit ±1.5°: borderline) and 19.2° to 19.6° (met 3 of 3). But the feet stay planted: the robot twists its pelvis, and about 3 s after the command ends it is back at about 5°. The command must therefore stay on, and the feet should arrive turned. Gains on the heading error, also with an integral term, were rejected.
+
+**Position from the head camera.** At the accepted fits of five walks the range is within 0.3 mm and the lateral position within 1.1 mm (95 %). This holds for an ideal camera mounting; a mounting error is not included. The separate state estimator failed its acceptance test and is not pursued.
+
+Placed parts: still 0. Full transfers: still 0.
