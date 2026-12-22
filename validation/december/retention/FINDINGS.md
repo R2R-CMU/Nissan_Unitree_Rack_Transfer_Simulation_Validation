@@ -5030,3 +5030,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Insertion, waist (offline geometry):** at 27 standing positions near the present one, none of 160 constant waist postures lets the arm follow the insertion path. Direct planner calls for 10 postures at 3 positions agree. With a waist movement of up to 0.5 rad, the planner accepts 2 of 125 positions (present plan: 1.05 rad). Clearances and balance of these two are not checked yet.
 - **Next:** a limit on the waist speed during the insertion (first 0.10 rad/s), and a map of how far the arm alone can reach from any upper-body position.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:11 — Correction: swapped finger joints in the offline clearance and tolerance check; fast insertion planner, first result (development; gates not met)
+
+- **Error in our offline check:** the tolerance and clearance replay for the insertion wrote the planner's joint angles in the wrong order. Two pairs of finger joints (index and middle finger) were exchanged. Arm, waist and part positions were right. The simulation runs do not use this replay.
+- **Corrected so far (seed 9312, shift -10 mm), smallest distance between hand and rack:**
+
+| Stage | Before | Corrected |
+|---|---|---|
+| Insert | 13.3 mm | 11.8 mm |
+| Set-down | 5.0 mm | 3.6 mm |
+| Release, pull back | 1.56 mm | 1.55 mm |
+
+  Part clearances are unchanged. The hand column for the other shifts and seeds, and **the tolerance table for the rack position published earlier, are provisional until recomputed.** A run of 500 combined errors was stopped as invalid.
+- **Why it was missed:** the first check compared the planner's hand value with our wrist value. The replay is now compared with the planner at every stage.
+- **Fast insertion planner:** with the path in the rack computed once, adapting it to the robot's position takes 1.0 to 1.8 s (full planning: about 25 s). One seed, prepared with the final robot position, which is not known in advance. In the realistic order it refused (waist 0.091 rad from the start of the path, provisional limit 0.05). A test with 200 random errors is next.
+- **Arm alone:** with the present grasp and a fixed upper body, the best of 6525 upper-body positions covers 26 % of the 988 mm hand and part path before an arm joint reaches its limit. Only one starting arm posture was tried, so this is not proof of a limit.
+- Placed parts: still 0. Full transfers: still 0.
