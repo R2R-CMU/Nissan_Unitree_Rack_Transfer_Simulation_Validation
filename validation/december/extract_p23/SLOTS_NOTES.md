@@ -97,9 +97,9 @@ Observation across S09 to S12 so far (counted runs only): the same stage refusal
 Results added after the lead's 05:0x instruction (numbers in SLOTS_RESULTS.csv):
 - S09 572: counted success (clear and held, left-arm 0, right-only clean). Sim 54.1 s, withdraw 859.3 mm, lift 3.7 mm, drift 1.8 mm, first estimate error (+1.4, +3.6, +1.3) mm, 0.88 deg.
 - S10 574: counted success. Sim 54.1 s, withdraw 869.1 mm, lift 3.3 mm, drift 1.4 mm, first estimate error (+1.9, -1.3, +0.6) mm, 0.69 deg.
-- S10 575: launched in lane B after S09 572 (run in progress when this was written; pending in the table).
+- S10 575: counted success (clear and held, left-arm 0, right-only clean). Sim 57.5 s, withdraw 870.2 mm, lift 4.6 mm, drift 1.5 mm, first estimate error (+4.9, +5.8, +0.7) mm, 1.02 deg.
 
-Tally so far (counted, first 9 runs excluding S10 575): S09 3 runs (2 success, 1 failure at observation); S10 3 runs (3 success); S11 1 failure; S12 1 failure.
+Tally (8 counted runs, final for this pass): S09 3 runs (2 success; 1 failure at observation, 571); S10 3 runs (3 success); S11 1 failure (576, lateral walls at observe 2); S12 1 failure (579, lateral walls at observe 2). Seeds 577, 578, 580 and 581 are unused and paused, per the lead's instruction. Clopper-Pearson not computed: the slots are not pooled in the registration, and the count is too small to state a rate.
 
 S09 571, from the image (vision, observation at 0.65 s): the observability check refused with split_mm 9.89 against OBS_SPLIT_MM = 8.0 (the refusal is 1.9 mm over the limit). The other checks passed: confidence 0.861 (threshold 0.45), side and top errors 0, support error 0.04 mm, sigma_y 0.35 mm (threshold in the code). The successful S09 570 run has split 1.07 mm and S10 573 has 6.31 mm, so 571 is clearly above the other successes but not by a large margin. No pose was published (the refused fit writes no estimated pose), so there is no estimate-to-truth error for 571. The check was not changed.
 
