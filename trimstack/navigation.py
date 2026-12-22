@@ -1155,6 +1155,12 @@ class MissionSkill(LocoSkill):
         self._begin('walk_hold', distance=float(distance), heading=float(heading),
                     speed=WALK_SPEED if speed is None else float(speed))
 
+    def timed_twist(self, vx, vy, wz, duration, heading=None):
+        """DEVELOPMENT (NOTES 39bq characterisation, --char-cmd, default off): body twist (vx, vy, wz) for `duration` s, then the
+        usual settle. With a heading, wz is replaced by the walk_hold heading gain and clip (IMU heading, odometry frame)."""
+        self._begin('timed', vel=(float(vx), float(vy), float(wz)), duration=float(duration),
+                    heading=None if heading is None else float(heading))
+
     def _twist(self):
         p = self.prim
         if self.TURN_FIX_BAND is not None and p is not None and p['kind'] == 'turn' and self.mode == 'moving':
@@ -1168,6 +1174,13 @@ class MissionSkill(LocoSkill):
             if abs(p['target'] - self.yaw_u) < self.TURN_HANDOVER:
                 return np.zeros(3)
         p = self.prim
+        if p['kind'] == 'timed':
+            if self.t - p['t0'] >= p['duration']:
+                return np.zeros(3)
+            vx, vy, wz = p['vel']
+            if p['heading'] is not None:
+                wz = float(np.clip(1.2 * wrap(p['heading'] - self.yaw_u), -.3, .3))
+            return np.array([vx, vy, wz])
         if p['kind'] == 'vis_back' and 'target_range' in p:
             # Round 11: stop when the head-depth range (rack_front, visual) reaches the target; waits for a fit.
             if p['r'] is None:
@@ -1205,6 +1218,8 @@ class MissionSkill(LocoSkill):
         p = self.prim
         if p['kind'] == 'walk_hold':
             return MOVE_TIMEOUT + p['distance'] / .1
+        if p['kind'] == 'timed':
+            return MOVE_TIMEOUT + p['duration']
         if p['kind'] == 'walk_to':
             return MOVE_TIMEOUT + float(np.linalg.norm(p['goal'] - p['p0'])) / .1
         return super()._timeout()

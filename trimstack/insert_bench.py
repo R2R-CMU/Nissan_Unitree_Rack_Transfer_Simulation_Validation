@@ -96,9 +96,33 @@ STANDOFF_WALK_SPEED = .28          # MISSION_WALK_SPEED (navigation.py): the sta
 STANDOFF_HOLD_S = 3.0
 STANDOFF_CHUNK_S = .1
 STANDOFF_WALK_TIMEOUT_S = 12.0      # above the skill's own move timeout and its settle (6 s, navigation.py)
-STANDOFF_DIST_MAX_M = .3          # query range of the truth part-rack minimum distance (m)
+STANDOFF_DIST_MAX_M = .5          # query range (39bq amendment 1: widened from .3 so a 0.30 m start reads true) of the truth part-rack minimum distance (m)
 STANDOFF_LOG_TICKS = 10            # per-tick evaluation log every 10 ms (joints, targets, legs, feet, odometry)
 STANDOFF_STAGES = ('step-in', 'step hold', 'stop hold')   # closed-grip stages of the stand-off path (grip command as the raise)
+# DEVELOPMENT (NOTES 39bq, --char-cmd, default off): the eight characterisation commands run in place of the step-in. Each
+# step is a navigation primitive or a timed body twist (vx, vy, wz m/s, m/s, rad/s; duration s). 'walk' distances are the
+# walk_hold distance (the stop margin is added as in the step-in); its heading is the start heading plus the offset (rad).
+CHAR_COMMANDS = {     # NOTES 39bq amendment 1 (replaces the first list)
+    'B1-turn-0p60': [('turn', 0.60)],
+    'B2-fwd-turn': [('timed', 0.28, 0., 0.3, 1.0)],
+    'B3-back-turn': [('timed', -0.28, 0., 0.3, 1.0)],
+    'B4-sidewalk': [('timed', 0., 0.20, 0., 1.0)],
+    'B5-stepback-walkin': [('back', 0.10), ('walk', 0.10, 0.)],
+    'B6-turn-walk-turn': [('turn', 0.35), ('walk', 0.20, 0.35), ('turn', -0.35)],
+    'B7-long-approach': [('walk', 0.25, 0.)],
+    'B8-turn-0p20': [('turn', 0.20)],
+    # 39bq amendment 4 (held set-up runs): the same commands with heading-held steps where a step moves the base
+    'H2-fwd-turn': [('timed', 0.28, 0., 0.3, 1.0)],
+    'H4-sidewalk': [('timed', 0., 0.20, 0., 1.0)],
+    'H5-stepback-walkin': [('backh', 0.10), ('walk', 0.10, 0.)],
+    'H6-turn-walk-turn': [('turn', 0.35), ('walk', 0.20, 0.35), ('turn', -0.35)],
+    'H7-long-approach': [('walk', 0.25, 0.)],
+    'H8-held-fwd': [('fwdh', 0.25)],
+}
+CHAR_SETUP_BACK_M = .25   # 39bq amendment 4: set-up back step; setup 'held' uses 'backh' (heading hold to the stand start heading)   # 39bq amendment 3: labelled set-up step back after a raise at M = 0.075 (the raise plan fails at M >= 0.12)
+CHAR_AT = ('raise', 'pre')      # 'raise': command after the stand-off raise; 'pre': control, from the stand before the raise
+CHAR_STEP_TIMEOUT_S = 8.       # outer limit over a timed twist's duration (above the skill's own settle)
+CHAR_TURN_TIMEOUT_S = lambda angle: 5. + abs(float(angle)) / .25    # above the skill's move and settle limits
 # DEVELOPMENT (--stand-servo, NOTES 39bo, default off): the servo's target is the present insert stand (x -0.45, y 0.0725, yaw 0).
 STANDOFF_SERVO_TARGET = (float(DOCK_BASE[0]) - STANDOFF_PRESENT_DR, float(DOCK_BASE[1]), 0.)
 STANDOFF_SERVO_SOURCES = {'oracle-noise-A': ('oracle', (.005, .005, np.radians(.5))),     # 39bo amendment 4 (bias drawn per run)
@@ -505,6 +529,7 @@ class Bench:
         self.standoff_log = None    # DEVELOPMENT (--standoff-raise): per-10 ms evaluation rows, None = off
         self.standoff_abort = None  # DEVELOPMENT (--standoff-raise): first abort (monitor or stage), None = none
         self.servo = None           # DEVELOPMENT (--stand-servo, NOTES 39bo): dict(kind, source) for the closed-loop step, None = off
+        self.char = None            # DEVELOPMENT (--char-cmd, NOTES 39bq): dict(name, at) for the characterisation command, None = off
         self.geom_pairs = None      # DEVELOPMENT (--standoff-raise): (part geom ids, rack geom ids) for the minimum distance
 
     def diag_engage(self, target7):
@@ -1000,6 +1025,91 @@ class Bench:
                  odo_end=np.round(np.asarray(sk.p, float), 5).tolist(),
                  odo_disp_m=np.round(np.asarray(sk.p, float) - odo0, 5).tolist(),
                  truth_disp_m=np.round(self.d.qpos[:2] - base0[:2], 5).tolist())
+
+    def char_in(self, angles, ff, times, poses):
+        """DEVELOPMENT (--char-cmd, NOTES 39bq): run one characterisation command (CHAR_COMMANDS) on the stand. Steps run in
+        order; each is one navigation primitive or timed twist, followed by the skill's own settle. The arms and fingers hold
+        the last raised sample (the step-in convention). Truth fields are labels only; no step reads them."""
+        legs = self.stand
+        rec = self.standoff
+        if legs is None:
+            raise RuntimeError('char_in needs the stand (--stand gate)')
+        name = self.char['name']
+        setup_kind = 'backh' if self.char.get('setup') == 'held' else 'back'
+        setup = [(setup_kind, CHAR_SETUP_BACK_M)] if self.char['at'] == 'raise' else []   # labelled set-up, not a characterised command
+        spec = setup + CHAR_COMMANDS[name]
+        sk = legs.nav.skill
+        hold_a = np.repeat(np.asarray([angles[-1]], float), 2, 0)
+        hold_f = np.repeat(np.asarray([ff[-1]], float), 2, 0)
+        yaw0 = float(sk.yaw_u)                              # heading at the command start (odometry frame, policy side)
+        t0 = float(self.d.time)
+        w = dict(t0=round(t0, 4), mode='char', command=name, at=self.char['at'], setup=self.char.get('setup', 'unheld'), setup_steps=len(setup), steps_spec=[list(s) for s in spec],
+                 heading0_rad=round(yaw0, 5), base_start=np.round(self.d.qpos[:7], 5).tolist(), steps=[], status=None)
+        rec['walk'] = w
+        if self.standoff_abort is not None or legs.abort is not None:
+            w.update(status='not started (abort before the command)', stop='zero twist, legs keep the stand')
+            _stop_skill(sk)
+            return
+
+        def chunk():
+            self.run('step-in', STANDOFF_CHUNK_S, hold_a, hold_f, times, poses)
+
+        def prim(start, timeout_s):
+            sk.result = None                                 # no stale result from an earlier step (39bq review)
+            start()
+            t_start = float(self.d.time)
+            while True:
+                if self.standoff_abort is not None or legs.abort is not None:
+                    return 'monitor abort'
+                if legs.nav.stage != 'stand_test':
+                    return 'navigation stage ' + str(legs.nav.stage)
+                if sk.mode == 'failed':
+                    return 'failed'
+                if sk.mode == 'done':
+                    return 'done'
+                if float(self.d.time) - t_start > timeout_s:
+                    return 'timeout'
+                chunk()
+
+        status = 'done'
+        mode_end = None
+        for step in spec:
+            kind = step[0]
+            if kind == 'turn':
+                res = prim(lambda s=step: sk.turn_in_place(s[1]), CHAR_TURN_TIMEOUT_S(step[1]))
+            elif kind == 'timed':
+                res = prim(lambda s=step: sk.timed_twist(s[1], s[2], s[3], s[4]), float(step[4]) + CHAR_STEP_TIMEOUT_S)
+            elif kind == 'walk':
+                # held set-up: the walk heading is the stand start heading plus the offset (the same reference as backh); unheld: post-raise heading
+                walk_ref = legs.yaw_start if self.char.get('setup') == 'held' else yaw0
+                res = prim(lambda s=step, r=walk_ref: sk.walk_hold(s[1] + STANDOFF_WALK_STOP_M, r + s[2], speed=STANDOFF_WALK_SPEED),
+                           STANDOFF_WALK_TIMEOUT_S)
+            elif kind == 'back':
+                res = prim(lambda s=step: sk.step_back(s[1] + STANDOFF_WALK_STOP_M), 10.)
+            elif kind in ('backh', 'fwdh'):
+                # held straight step: body speed +-STANDOFF_WALK_SPEED, wz from the heading hold to the stand start heading
+                sgn = -1. if kind == 'backh' else 1.
+                res = prim(lambda s=step, g=sgn: sk.timed_twist(g * STANDOFF_WALK_SPEED, 0., 0., float(s[1]) / STANDOFF_WALK_SPEED,
+                                                              heading=legs.yaw_start), float(step[1]) / STANDOFF_WALK_SPEED + CHAR_STEP_TIMEOUT_S)
+            else:
+                raise ValueError('unknown characterisation step %r' % (kind,))
+            w['steps'].append(dict(step=list(step), t_end=round(float(self.d.time), 4), result=res,
+                                   skill_reason=None if sk.result is None else str(sk.result.get('reason')),
+                                   skill_fwd_m=None if sk.result is None else round(float(sk.result.get('forward_m', 0.)), 5),
+                                   skill_lat_m=None if sk.result is None else round(float(sk.result.get('lateral_m', 0.)), 5),
+                                   skill_yaw_rad=None if sk.result is None else round(float(sk.result.get('yaw_rad', 0.)), 5)))
+            mode_end = str(sk.mode)                          # captured before any stop (the stop sets 'done')
+            if res != 'done':
+                _stop_skill(sk)
+                status = res
+                break
+        if status == 'done':
+            w.update(status='done', stop=None)
+        else:
+            w.update(status='failed: ' + status, stop='zero twist, legs keep the stand')
+            _stop_skill(sk)
+        w.update(t1=round(float(self.d.time), 4), skill_mode=mode_end, nav_abort=legs.abort,
+                 base_end=np.round(self.d.qpos[:7], 5).tolist(), odo_end=np.round(np.asarray(sk.p, float), 5).tolist())
 
     def servo_in(self, angles, ff, times, poses):
         """DEVELOPMENT (--stand-servo, NOTES 39bo): the stand-off step as a closed-loop correction on the insert stand. Each
@@ -1632,6 +1742,15 @@ def standoff_segments(bench, segs, M):
     raise_seg = segs[0]
     a_last = np.asarray(raise_seg[2], float)[-1:]
     f_last = np.asarray(raise_seg[3], float)[-1:]
+    if getattr(bench, 'char', None) is not None and bench.char['at'] == 'pre':
+        # DEVELOPMENT (NOTES 39bq control): the command from the stand before the raise (arms at the first raise sample), no raise
+        a_first = np.asarray(raise_seg[2], float)[:1]
+        f_first = np.asarray(raise_seg[3], float)[:1]
+        keep = [('char-pre', float(M), a_first, f_first),
+                ('step hold', STANDOFF_HOLD_S, np.repeat(a_first, 2, 0), np.repeat(f_first, 2, 0))]
+        if bench.standoff is not None:
+            bench.standoff['raise_samples'] = 0
+        return keep
     keep = [raise_seg,
             ('walk-in', float(M), a_last, f_last)]
     if getattr(bench, "servo", None) is None:      # the servo (--stand-servo) holds for its own 6 s after the last move
@@ -1693,6 +1812,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                               exec_base_start=[float(v) for v in bench.base[:3]])
         if standoff.get('servo') is not None:
             bench.servo = dict(standoff['servo'])          # DEVELOPMENT (--stand-servo, NOTES 39bo)
+        if standoff.get('char') is not None:
+            bench.char = dict(standoff['char'])            # DEVELOPMENT (--char-cmd, NOTES 39bq)
     bench.reset()
     d, m = bench.d, bench.m
     body = m.body(BENCH_PART).id
@@ -1735,10 +1856,12 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         name, seconds, angles, ff = pending.pop(0)
         n0 = len(poses)
         bench.stage_marks.append((name, n0))
-        if name == 'walk-in':
+        if name in ('walk-in', 'char-pre'):
             # DEVELOPMENT (--standoff-raise): the step in with the part held (its own loop of 0.1 s chunks, see Bench.walk_in).
             # Any walk end other than 'done' goes straight to the stop hold (the walk's abort path holds the legs).
-            if bench.servo is not None:
+            if bench.char is not None:
+                bench.char_in(angles, ff, times, poses)       # DEVELOPMENT (--char-cmd, NOTES 39bq): characterisation command
+            elif bench.servo is not None:
                 bench.servo_in(angles, ff, times, poses)      # DEVELOPMENT (--stand-servo, NOTES 39bo): closed-loop step, hold included
             else:
                 bench.walk_in(seconds, angles, ff, times, poses)
@@ -2865,6 +2988,13 @@ def main(argv=None):
     ap.add_argument('--stand-servo', choices=sorted(STANDOFF_SERVO_SOURCES), default=None,
                     help='DEVELOPMENT (NOTES 39bo, default off): with --standoff-raise, the step is a closed-loop correction on the '
                          'insert stand from the named pose source (oracle-noise-* is a labelled privileged diagnostic)')
+    ap.add_argument('--char-cmd', choices=sorted(CHAR_COMMANDS), default=None,
+                    help='DEVELOPMENT (NOTES 39bq, default off): with --standoff-raise, run this characterisation command in place '
+                         'of the step-in (no servo, no walk-in)')
+    ap.add_argument('--char-setup', choices=['unheld', 'held'], default='unheld',
+                    help='DEVELOPMENT (NOTES 39bq amendment 4): set-up step back unheld (step_back) or heading-held (backh)')
+    ap.add_argument('--char-at', choices=list(CHAR_AT), default='raise',
+                    help='DEVELOPMENT (NOTES 39bq): raise = after the stand-off raise; pre = control from the stand before the raise')
     ap.add_argument('--stop-after', choices=['step-in'], default=None,
                     help='DEVELOPMENT (NOTES 39bl): with --standoff-raise, the run ends after the step in and the 3 s hold')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
@@ -2872,13 +3002,17 @@ def main(argv=None):
     standoff_cfg = None
     if a.stand_servo is not None and not a.standoff_raise:
         ap.error('--stand-servo needs --standoff-raise')
+    if a.char_cmd is not None and not a.standoff_raise:
+        ap.error('--char-cmd needs --standoff-raise')
+    if a.char_at != 'raise' and a.char_cmd is None:
+        ap.error('--char-at needs --char-cmd')
     if a.standoff_raise or a.stop_after:
         if not a.standoff_raise or a.stop_after != 'step-in':
             ap.error('--standoff-raise METRES needs --stop-after step-in (and --stop-after needs --standoff-raise)')
         if not (a.milestone and a.mode == 'insert' and a.stand == 'gate'):
             ap.error('--standoff-raise needs --milestone, --mode insert and --stand gate')
-        if not (0. < a.standoff_raise <= 0.2):
-            ap.error('--standoff-raise must be in (0, 0.2] m')
+        if not (0. < a.standoff_raise <= (0.3 if a.char_cmd is not None else 0.2)):
+            ap.error('--standoff-raise must be in (0, 0.2] m (0.3 m with --char-cmd)')
         if (a.offset_range_m or a.offset_lat_m or a.offset_yaw_deg or a.exec_base_ey is not None or a.exec_base_yaw_deg is not None
                 or a.plan_base_ey is not None or a.plan_base_yaw_deg is not None):
             ap.error('--standoff-raise sets the range offset itself; drop the --offset-*, --exec-base-* and --plan-base-* options')
@@ -2899,6 +3033,10 @@ def main(argv=None):
             if a.seed is None:
                 ap.error('--stand-servo needs --seed')
             standoff_cfg['servo'] = dict(name=a.stand_servo, seed=int(a.seed))
+        if a.char_cmd is not None:
+            if a.stand_servo is not None:
+                ap.error('--char-cmd and --stand-servo are separate experiments')
+            standoff_cfg['char'] = dict(name=a.char_cmd, at=a.char_at, setup=a.char_setup)
         print('STANDOFF (--standoff-raise): stand-off %.3f m, range offset %.3f m; evaluation labels are not policy inputs'
               % (a.standoff_raise, a.offset_range_m), file=sys.stderr)
     if a.milestone_slow_raise:
