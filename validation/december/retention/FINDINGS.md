@@ -4606,3 +4606,20 @@ Same start as the uncorrected 20 s hold. The correction uses only joint encoders
 - **Estimate accuracy** (offline, same recording, 95th percentile of the hand change in 4.3 s, first 5 s): 0.8 mm with ideal sensors, typically 2.1 mm with an assumed 0.2° encoder offset; target 1.0 mm **not met** with realistic sensors. The earlier interim 1.6 mm was the first variant. The old odometry, scored the same way, is at 3.2 mm (ideal sensors); the 4–6 mm quoted before was a different measure.
 - An offline study of tracking the rack directly with the robot's cameras has started (dev/rack-track, pre-registered).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 04:44 — Part2 extraction at two new source openings: S09 and S10, one run each, both held clear (development; gate pending)
+
+Same method and code as for S08, no change per opening. Survey pre-registered on dev/part2-slots (S09 to S12, at most 12 runs).
+
+| Opening | Seed | Held clear of the rack | Pulled out | Slip in the hand | Left-arm contact | Sim time |
+|---|---|---|---|---|---|---|
+| S09 | 570 | yes, 13.5 s | 868 mm | 1.5 mm | none | 57.6 s |
+| S10 | 573 | yes, 13.4 s | 877 mm | 0.3 mm | none | 54.0 s |
+
+- No contact of the robot with the rack was recorded. One run per opening is not a reliability figure.
+- **Two launches of S09 failed before any physics** on wrong input paths (setup errors; kept; not counted as trials).
+- **Limits:** every opening uses the same single admitted first grasp, so there is no backup; no head-camera mounting error is simulated; extraction only, no transport or placement.
+- The offline grasp search gives the same admitted grasp for S08, S09 and S10, because the bench models the surroundings of an opening relative to it. Only the full simulation tests the differences between openings. S11 and S12 follow; S12 has a side wall.
+- **Holding the hand still at the destination:** offline, arm and waist together can cancel the recorded body motion over 6 s (up to 62 mm and 8.0°); the arm alone cannot within the present joint limit of the correction. One more diagnostic hold with wider bounds is being prepared.
+- **Camera tracking of the rack:** the first version sometimes locked onto the neighbouring plate column, 141 mm off. A plausibility gate was added after seeing this; accuracy is not reported yet.
+- Placed parts: still 0. Full transfers: still 0.
