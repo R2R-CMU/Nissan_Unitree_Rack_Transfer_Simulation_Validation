@@ -106,12 +106,12 @@ class TestSqueeze(unittest.TestCase):
                                _plan_variants=lambda T, o, q, kw, nxt, **k: seen.append(dict(kw)) or (None, []),
                                _record=lambda **kw: None, _stop=lambda r: None, _recentre_due=lambda r: False)
         with mock.patch.object(S, 'rank', lambda lib, T, limit: []):
-            S.ShelfRegrasp._plan_next(fake, np.eye(4), np.zeros(50), None)
+            S.ShelfRegrasp._plan_next_impl(fake, np.eye(4), np.zeros(50), None)
         self.assertEqual(seen[0].get('squeeze_rad'), .04)
         fake.state, fake.stroke2_lib, fake._step_again = 'observe 2', {'candidates': []}, lambda j: False
         seen.clear()
         with mock.patch.object(S, 'rank', lambda lib, T, limit: []):
-            S.ShelfRegrasp._plan_next(fake, np.eye(4), np.zeros(50), None)
+            S.ShelfRegrasp._plan_next_impl(fake, np.eye(4), np.zeros(50), None)
         self.assertNotIn('squeeze_rad', seen[0])
 
 

@@ -396,6 +396,7 @@ class _Arm:
         self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
         self.last_clearance = None
         self.clear_evals = 0
+        self.timing = None   # dev flag plan_dump only: per-call timers (dict), None by default
         self.clear_wall = 0.
         self.m = m = _model(root)
         self.d = mj.MjData(m)
@@ -583,7 +584,17 @@ class _Arm:
         return reach
 
     def solve(self, seed, xyz, R):
-        """Constrained damped least squares on the nominal robot and hand model."""
+        """Constrained damped least squares on the nominal robot and hand model (timed when a timing dict is set)."""
+        if self.timing is None:
+            return self._solve(seed, xyz, R)
+        t0 = perf_counter()
+        try:
+            return self._solve(seed, xyz, R)
+        finally:
+            self.timing['ik'] += perf_counter() - t0
+            self.timing['ik_calls'] += 1
+
+    def _solve(self, seed, xyz, R):
         d, m = self.d, self.m
         d.qpos[:] = seed
         low, high = self.ranges[0] + .012, self.ranges[1] - .012
@@ -647,6 +658,20 @@ class _Arm:
         return np.asarray(poses)[:, 7:][:, self.order], ff
 
     def plan(self, start, rec, part, estimate, candidate, lift_m, pull_m):
+        if self.timing is None:
+            return self._plan_path(start, rec, part, estimate, candidate, lift_m, pull_m)
+        # The path timer includes the IK time of its own solves (ik is inside path): do not add them.
+        t0 = perf_counter()
+        try:
+            return self._plan_path(start, rec, part, estimate, candidate, lift_m, pull_m)
+        finally:
+            dt = perf_counter() - t0
+            self.timing['path'] += dt
+            self.timing['path_calls'] += 1
+            cid = str(candidate.get('id'))
+            self.timing['cand'][cid] = self.timing['cand'].get(cid, 0.) + dt
+
+    def _plan_path(self, start, rec, part, estimate, candidate, lift_m, pull_m):
         h = estimate @ np.asarray(candidate['T_part_hand'])
         if h.shape != (4,4) or not np.isfinite(h).all() or abs(np.linalg.det(h[:3,:3])-1)>.001:
             raise Unreachable('invalid hand transform')
@@ -909,7 +934,7 @@ class Pick:
     def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None,
                  insert_pull_m=None, keep_left_arm=False, body_clear=None, entry_offset_m=None,
                  grip_monitor=None, keep_base=False, hand_rack_clear_m=None, keep_torso_pitch=False,
-                 exit_sweep=True, withdraw_scale=1., support_margin_m=None, squeeze_rad=None):
+                 exit_sweep=True, withdraw_scale=1., support_margin_m=None, squeeze_rad=None, timing=None):
         started = perf_counter()
         # Dev flag regrasp_squeeze (NOTES 42), default None: commanded finger targets move squeeze_rad further along
         # the closing direction from 'close' on; monitors keep the nominal target.
@@ -922,6 +947,7 @@ class Pick:
         recs, slots, parts = _layout(root)
         rec = recs[slot]
         self.arm = arm = _Arm(root, index_clear)
+        arm.timing = timing   # dev flag plan_dump only (timers into the dict); None by default
         arm.body_clear = check_body_clear(body_clear)
         arm.entry_offset = None
         # Dev flag shelf_regrasp diagnosis only (defaults: sweep on, scale 1): no waist sweep during a long withdraw,

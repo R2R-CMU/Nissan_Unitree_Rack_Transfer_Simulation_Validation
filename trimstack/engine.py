@@ -322,6 +322,10 @@ def simulate(folder,config,live=False):
             # Dev flag (default off, NOTES 42): regrasp finger squeeze (rad) beyond the close target.
             if not 0.<float(config['regrasp_squeeze'])<=.14:raise ValueError('regrasp_squeeze out of range')
             shelf_job['regrasp_squeeze']=float(config['regrasp_squeeze'])
+        if config.get('plan_dump') is not None:
+            # Dev flag (default off, NOTES 55.19): one JSON line per planner call and tick, written only (absolute path).
+            if not isinstance(config['plan_dump'],str) or not os.path.isabs(config['plan_dump']):raise ValueError('plan_dump must be an absolute path')
+            shelf_job['plan_dump']=config['plan_dump']
         if config.get('release2_relax'):
             # Dev flag (default off, NOTES 40): refusal-based release-2 retract alternatives.
             if config['release2_relax'] is not True:raise ValueError('release2_relax must be true')
@@ -332,6 +336,8 @@ def simulate(folder,config,live=False):
         raise ValueError('release2_relax needs shelf_regrasp')
     elif config.get('regrasp_squeeze') is not None:
         raise ValueError('regrasp_squeeze needs shelf_regrasp')
+    elif config.get('plan_dump') is not None:
+        raise ValueError('plan_dump needs shelf_regrasp')
     elif config.get('regrasp_recentre'):
         raise ValueError('regrasp_recentre needs shelf_regrasp')
     elif config.get('regrasp_recentre_again'):
@@ -752,6 +758,7 @@ if __name__=='__main__':
     p.add_argument('--observe-frames',type=int,default=1,help='dev only: multi-frame vote for the first head estimate, N frames per group at 100 ms steps, 1 = off (NOTES 55.17)')
     p.add_argument('--mount-error',nargs=2,type=float,default=None,metavar=('DEG','MM'),help='dev only: constant mounting error of the simulated head camera (rotation DEG, offset MM), drawn from the run seed, not known to the policy; off by default (NOTES 55.17d)')
     p.add_argument('--noise-draw',type=int,default=None,help='dev only: a further seed for the observation noise draws (default unchanged: the noise follows the scene seed; NOTES 55.17e)')
+    p.add_argument('--plan-dump',default=None,help='dev only: absolute path of a JSON-lines planner dump (shelf regrasp); off by default (NOTES 55.19)')
     p.add_argument('--observation-noise',action='store_true',help='dev only: declared stereo sensor noise on the observation frames (head image, recaptures), seeded; off by default (NOTES 55.15b)')
     p.add_argument('--lateral-visible-face',action='store_true',help='dev only, with --lateral-walls: the wall fit predicts the visible face (wall + side * (t/2 + residual)) instead of the wall centre (NOTES 55; off by default)')
     p.add_argument('--regrasp-recentre-again',action='store_true',help='dev only, with --shelf-regrasp and --regrasp-recentre: one further re-centre to the first move goal after a refused plan (NOTES 48; off by default)')
@@ -767,6 +774,7 @@ if __name__=='__main__':
     if a.stroke1_set and not a.shelf_regrasp:p.error('--stroke1-set needs --shelf-regrasp')
     if a.regrasp_recentre and not a.shelf_regrasp:p.error('--regrasp-recentre needs --shelf-regrasp')
     if a.release2_relax and not a.shelf_regrasp:p.error('--release2-relax needs --shelf-regrasp')
+    if a.plan_dump is not None and (not a.shelf_regrasp or not os.path.isabs(a.plan_dump)):p.error('--plan-dump needs --shelf-regrasp and an absolute path')
     if a.lateral_walls and not a.shelf_regrasp:p.error('--lateral-walls needs --shelf-regrasp')
     if a.lateral_visible_face and not a.lateral_walls:p.error('--lateral-visible-face needs --lateral-walls')
     if a.observe_frames>1 and (a.walk or a.rgb):p.error('--observe-frames is for the docked depth observation (not --walk, not --rgb)')
@@ -794,4 +802,4 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'observation_noise':'stereo'} if a.observation_noise else {}),**({'noise_draw':a.noise_draw} if a.noise_draw is not None else {}),**({'mount_error':[a.mount_error[0],a.mount_error[1]]} if a.mount_error else {}),**({'observe_frames':a.observe_frames} if a.observe_frames>1 else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'observation_noise':'stereo'} if a.observation_noise else {}),**({'noise_draw':a.noise_draw} if a.noise_draw is not None else {}),**({'mount_error':[a.mount_error[0],a.mount_error[1]]} if a.mount_error else {}),**({'observe_frames':a.observe_frames} if a.observe_frames>1 else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {}),**({'plan_dump':a.plan_dump} if a.plan_dump is not None else {})),a.live)

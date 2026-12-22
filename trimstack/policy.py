@@ -368,7 +368,8 @@ class Mission:
                                    **({'recentre_again':True} if shelf.get('regrasp_recentre_again') else {}),
                                    **({'lateral_walls':True} if shelf.get('lateral_walls') else {}),
                                    **({'lateral_visible_face':True} if shelf.get('lateral_visible_face') else {}),
-                                   **({'regrasp_squeeze':shelf['regrasp_squeeze']} if shelf.get('regrasp_squeeze') is not None else {}))
+                                   **({'regrasp_squeeze':shelf['regrasp_squeeze']} if shelf.get('regrasp_squeeze') is not None else {}),
+                                   **({'plan_dump':shelf['plan_dump']} if shelf.get('plan_dump') else {}))
             return
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
         if weights:

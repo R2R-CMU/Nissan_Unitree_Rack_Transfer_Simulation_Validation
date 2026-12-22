@@ -69,7 +69,7 @@ class TestStroke1Set(unittest.TestCase):
         self.assertEqual([c['id'] for c in p.lib['candidates']], ['s1'])
         self.assertIs(p.stroke2_lib, lib)
         self.assertEqual(p.info['stroke1_set'], 1)
-        self.assertIn('rank(self.stroke2_lib', inspect.getsource(S.ShelfRegrasp._plan_next))
+        self.assertIn('rank(self.stroke2_lib', inspect.getsource(S.ShelfRegrasp._plan_next_impl))
 
     def test_ranking_routes_by_stage(self):
         from unittest import mock
@@ -266,7 +266,7 @@ class TestRegraspRecentre(unittest.TestCase):
                                _stop=lambda r: calls.append(('stop', r)), _begin_end_look=lambda q, T: False,
                                _recentre_due=lambda rej: False)
         with mock.patch.object(S, 'rank', lambda lib, T, limit: []):
-            S.ShelfRegrasp._plan_next(fake, np.eye(4), np.zeros(50), None)
+            S.ShelfRegrasp._plan_next_impl(fake, np.eye(4), np.zeros(50), None)
         return calls, fake
 
     def test_plan_next_flow(self):
@@ -866,7 +866,7 @@ class TestRecentreAgain(unittest.TestCase):
                                        SimpleNamespace(recentre_again=flag, recentre_base=base, recentre_again_used=used,
                                                        diag=None, steps=2), rej))
             with mock.patch.object(S, 'rank', lambda lib, T, limit: []):
-                S.ShelfRegrasp._plan_next(fake, np.eye(4), np.zeros(50), None)
+                S.ShelfRegrasp._plan_next_impl(fake, np.eye(4), np.zeros(50), None)
             return calls, fake
         self.assertEqual(run(True, False)[0], [('again', True)])          # one further move after the refusal
         self.assertEqual(run(True, True)[0][0][0], 'stop')                  # already used: no second move
@@ -990,7 +990,7 @@ class TestRowOneBase(unittest.TestCase):
 
     def test_regrasp_planner_calls_keep_base_and_engine_refuses_row_one(self):
         src = inspect.getsource(S.ShelfRegrasp._plan_clear)
-        self.assertEqual(src.count('Pick('), src.count('keep_base=True'))
+        self.assertEqual(src.count('self._pick('), src.count('keep_base=True'))
         self.assertIn("db.slots[slot]['row']<2", inspect.getsource(engine))
 
 
@@ -1005,7 +1005,7 @@ class TestTorsoPitch(unittest.TestCase):
         self.assertEqual(Pick(ROOT, 'S07', None, [], start=q).arm.exit_torso[2], 0.)
         self.assertAlmostEqual(Pick(ROOT, 'S07', None, [], start=q, keep_torso_pitch=True).arm.exit_torso[2], -.20)
         src = inspect.getsource(S.ShelfRegrasp._plan_clear)
-        self.assertEqual(src.count('Pick('), src.count('keep_torso_pitch=pitch'))
+        self.assertEqual(src.count('self._pick('), src.count('keep_torso_pitch=pitch'))
         self.assertEqual(S.KEEP_STANCE_PITCH, ('stroke 2',))
 
 

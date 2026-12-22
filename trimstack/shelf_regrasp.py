@@ -13,7 +13,10 @@ The policy-side state machine runs inside the sensor-only policy process:
 Inputs are the same as the docked controller (encoders, rates, pelvis IMU, head RGB-D on request) plus the
 public near-CoM candidate bank. No plant pose, contact or evaluator data is read. Truth is evaluator-only.
 """
+import hashlib
+import json
 import os
+import sys
 from time import perf_counter
 from pathlib import Path
 
@@ -341,6 +344,35 @@ class PartClearance:
         return None if dist >= PART_CLEAR_M else 'part clearance %.1f mm: %s' % (1000 * dist, where)
 
 
+class _TimedClearance(PartClearance):
+    """Dev flag plan_dump only: PartClearance with timers on the queries and the part SDF build. Same results."""
+    def __init__(self, arm, visual, timer):
+        super().__init__(arm, visual)
+        self.timer = timer
+
+    def _query(self, key, fn, pick, T, **kw):
+        if self.part is None:
+            t1 = perf_counter()
+            self.part = PartSDF(self.visual)
+            self.timer['sdf'] += perf_counter() - t1
+            self.timer['sdf_builds'] += 1
+        t0 = perf_counter()
+        try:
+            return fn(pick, T, **kw)
+        finally:
+            self.timer[key] += perf_counter() - t0
+            self.timer[key + '_calls'] += 1
+
+    def margin(self, pick, T_world_part, stop_below=None):
+        return self._query('query', super().margin, pick, T_world_part, stop_below=stop_below)
+
+    def hand_margin(self, pick, T_world_part):
+        return self._query('hand', super().hand_margin, pick, T_world_part)
+
+    def pregrasp_depth(self, pick, T_world_part):
+        return self._query('pregrasp', super().pregrasp_depth, pick, T_world_part)
+
+
 def _box_sdf(P, c, R, h):
     loc = np.abs((P - c) @ R) - h
     return np.linalg.norm(np.maximum(loc, 0), axis=1) + np.minimum(loc.max(1), 0)
@@ -429,10 +461,30 @@ def _fork_key(variant):
     return 'default' if variant is None else '%.2f' % abs(variant['torso'][0])
 
 
+def options_digest(cands):
+    """sha256 over the fields the planner reads from each option, in order (dev flag plan_dump; plan_replay checks it)."""
+    keys = [dict(id=c.get('id'), T_part_hand=c.get('T_part_hand'), open=c.get('open'), close=c.get('close'),
+                 approach_m=c.get('approach_m')) for c in cands]
+    return hashlib.sha256(json.dumps(_plain(keys), sort_keys=True).encode()).hexdigest()
+
+
+def _plain(x):
+    """JSON-ready copy of a record value (arrays to lists, numpy scalars to Python numbers)."""
+    if isinstance(x, dict):
+        return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    if isinstance(x, np.ndarray):
+        return _plain(x.tolist())
+    if isinstance(x, np.generic):
+        return x.item()
+    return x
+
+
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
                  release2_relax=False, regrasp_squeeze=None, recentre_again=False, lateral_walls=False,
-                 lateral_visible_face=False, **kw):
+                 lateral_visible_face=False, plan_dump=None, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -443,6 +495,19 @@ class ShelfRegrasp(Controller):
             if not {'id', 'T_part_hand', 'open', 'close', 'validated'} <= set(c) or not ('quality' in c or 'sort_score' in c):
                 raise ValueError('regrasp bank candidate lacks public grasp keys')
         self.bank = dict(count=len(bank), part_id=lib['part_id'], candidates=list(bank))
+        # Dev flag plan_dump (default None, off): one JSON line per Pick call and per plan tick with the policy-side
+        # planner inputs, timings and refusals. Written only; the planner never reads the file.
+        self.plan_dump = None
+        if plan_dump is not None:
+            if not Path(plan_dump).is_absolute():
+                raise ValueError('plan_dump needs an absolute path')
+            self.plan_dump = Path(plan_dump)
+            if self.plan_dump.exists() or not self.plan_dump.parent.is_dir():
+                raise ValueError('plan_dump file must be new and in an existing directory')
+            self.plan_dump.write_text('')
+            self._dump_buf, self._dump_seq, self._dump_depth, self._dump_failed = [], 0, 0, False
+            self._clr_timer = dict(query=0., query_calls=0, hand=0., hand_calls=0, pregrasp=0., pregrasp_calls=0,
+                                   sdf=0., sdf_builds=0)
         # Dev flag stroke-1 set (default None): the public candidates admitted by the generator's robust rack check
         # (grasp_slot.admitted) replace the library at stroke 1 only; stroke 2 keeps ranking the library.
         self.stroke2_lib = self.lib
@@ -1004,13 +1069,28 @@ class ShelfRegrasp(Controller):
         T = np.linalg.inv(np.asarray(spec['T_camera_rack'])) @ np.asarray(res['T_camera_part'])
         self._record(event='pulled estimate', T_world_part=T.round(5).tolist(), frame_s=obs.frame_s, **rec)
         self.image_shape = obs.depth.shape
+        if getattr(self, 'plan_dump', None) is not None:
+            self._estimate_quality = dict(rec)   # dump only: the pulled fit's quality fields (no covariance)
         self._plan_next(T, q, obs.joints)
 
     def _plan_next(self, T, q, joints):
+        """Dev flag plan_dump: flushes the dump lines of this tick at every exit; otherwise the plain planner."""
+        if getattr(self, 'plan_dump', None) is None:
+            return self._plan_next_impl(T, q, joints)
+        self._dump_depth += 1
+        try:
+            return self._plan_next_impl(T, q, joints)
+        finally:
+            self._dump_depth -= 1
+            self._dump_flush(self._dump_depth)
+
+    def _plan_next_impl(self, T, q, joints):
         """Plan the next stroke (observe 2) or the regrasp (observe 3) at the estimate T from the measured q."""
         self._plan_t0 = perf_counter()
         self._plan_deadline = self._plan_t0 + PLAN_TIME_STOP_S   # safety stop for the whole tick
         self._plan_calls = 0
+        if getattr(self, 'plan_dump', None) is not None:
+            self._tick_clr0 = dict(self._clr_timer)
         if self.state == 'observe 2':
             options = rank(self.stroke2_lib, T, limit=max(8, len(self.stroke2_lib['candidates'])))
             kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M,
@@ -1028,7 +1108,8 @@ class ShelfRegrasp(Controller):
         # estimated pose (attached to the hand from the lift on); a candidate that passes the planner but not this
         # check is dropped and the planner runs again on the remaining ranked options.
         if self.clearance is None:
-            self.clearance = PartClearance(self.hold.arm, cad_path(self.root, self.slot))
+            self.clearance = (_TimedClearance(self.hold.arm, cad_path(self.root, self.slot), self._clr_timer)
+                              if getattr(self, 'plan_dump', None) is not None else PartClearance(self.hold.arm, cad_path(self.root, self.slot)))
         self.info.pop('plan_variant', None)
         self.info.pop('plan_clearance_m', None)
         best = None
@@ -1164,6 +1245,89 @@ class ShelfRegrasp(Controller):
         self._plan_next(self.endlook['T1'], self._q(obs.joints), obs.joints)
         return False
 
+    def _pick(self, *args, **kw):
+        """Pick call. With plan_dump off this is exactly Pick(*args, **kw)."""
+        if getattr(self, 'plan_dump', None) is None:
+            return Pick(*args, **kw)
+        timing = dict(ik=0., ik_calls=0, path=0., path_calls=0, cand={})
+        t0 = perf_counter()
+        try:
+            pick = Pick(*args, timing=timing, **kw)
+        except (Unreachable, ValueError) as exc:
+            self._dump_call(args, kw, timing, perf_counter() - t0, None, str(exc)[:160])
+            raise
+        self._dump_call(args, kw, timing, perf_counter() - t0, pick, None)
+        return pick
+
+    def _dump_call(self, args, kw, timing, wall, pick, error):
+        """Buffers one Pick record; the clearance is attached later and the lines are written at the tick exit."""
+        if getattr(self, '_dump_failed', True):
+            return
+        try:
+            self._dump_seq += 1
+            options = args[3]
+            rec = dict(kind='pick', seq=self._dump_seq, slot=self.slot, t=getattr(self, 't', None), state=self.state,
+                       call=getattr(self, '_plan_calls', None), estimate=args[2], q=kw.get('start'),
+                       options=[c.get('id') for c in options], options_sha=options_digest(options),
+                       settings={k: v for k, v in kw.items() if k != 'start'},
+                       estimate_quality=getattr(self, '_estimate_quality', None),
+                       support_recentred=bool(getattr(self, 'support_recentred', False)),
+                       regrasp_recentre=getattr(self, 'regrasp_recentre', None),
+                       budget=dict(max_plan_calls=MAX_PLAN_CALLS, plan_time_stop_s=PLAN_TIME_STOP_S, part_tries=PART_TRIES),
+                       wall_s=round(wall, 4), timing=timing, error=error, clearance_m=None,
+                       refusals=[dict(id=r.get('id'), reason=str(r.get('reason'))[:160])
+                                 for r in (pick.rejected if pick is not None else [])],
+                       chosen=pick.candidate.get('id') if pick is not None and pick.candidate is not None else None)
+            self._dump_buf.append((rec, pick))
+        except Exception as exc:   # the dump never changes the plan
+            self._dump_fail(exc)
+
+    def _dump_mark(self, pick, dist):
+        """Attaches the robot-part clearance of this Pick call (the value the policy checked) to its record."""
+        if getattr(self, 'plan_dump', None) is None or getattr(self, '_dump_failed', True):
+            return
+        for rec, p in self._dump_buf:
+            if p is pick:
+                # a non-finite clearance (no part sample in range) is recorded as null and not compared
+                rec['clearance_m'] = float(dist) if dist is not None and np.isfinite(dist) else None
+
+    def _dump_flush(self, depth):
+        """Writes this tick's Pick records, then one tick record (outermost exit writes the whole tick)."""
+        buf = getattr(self, '_dump_buf', None)
+        if getattr(self, '_dump_failed', True) or buf is None:
+            if buf is not None:
+                self._dump_buf = []
+            return
+        pick = self.pick
+        chosen = [rec['seq'] for rec, p in buf if p is pick and pick is not None and pick.candidate is not None]
+        base = getattr(self, '_tick_clr0', None) or dict(self._clr_timer)
+        now = dict(self._clr_timer)
+        clr = {k: round(now[k] - base.get(k, 0), 6) for k in now}
+        for rec, _p in buf:
+            self._dump_line(rec)
+        self._dump_buf = []
+        self._dump_line(dict(kind='tick', slot=self.slot, t=getattr(self, 't', None), state=self.state, depth=depth,
+                             ok=bool(chosen), chosen_seq=chosen[-1] if chosen else None,
+                             candidate=pick.candidate.get('id') if chosen else None,
+                             variant=self.info.get('plan_variant'), clearance_m=self.info.get('plan_clearance_m'),
+                             plan_calls=getattr(self, '_plan_calls', 0),
+                             plan_s=round(perf_counter() - getattr(self, '_plan_t0', perf_counter()), 4),
+                             clearance_timer=clr))
+
+    def _dump_line(self, rec):
+        if getattr(self, '_dump_failed', True):
+            return
+        try:
+            with self.plan_dump.open('a') as f:
+                f.write(json.dumps(_plain(rec), sort_keys=True) + '\n')
+        except Exception as exc:   # disk or path failure: stop dumping, keep planning
+            self._dump_fail(exc)
+
+    def _dump_fail(self, exc):
+        if not getattr(self, '_dump_failed', True):
+            print('plan_dump disabled: %s' % exc, file=sys.stderr, flush=True)
+        self._dump_failed = True
+
     def _plan_variants(self, T, options, q, kw, nxt, default_only=False):
         """The default plan, then (regrasp, default refused) the body-clearing variants; the variant plan with the
         largest robot-part clearance. default_only (dev flag regrasp_recentre): the default plan alone. Returns
@@ -1296,13 +1460,14 @@ class ShelfRegrasp(Controller):
             if _count_pick(self):
                 rejected.append({'id': None, 'reason': 'planning budget exceeded (%s)' % _over_plan_budget(self)})
                 break
-            pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
+            pick = self._pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
                         keep_base=True, keep_torso_pitch=pitch, **kw)
             rejected += pick.rejected
             c = pick.candidate
             if c is None:
                 break
             dist, where = self.clearance.margin(pick, T, stop_below=PART_CLEAR_M)
+            self._dump_mark(pick, dist)
             if dist >= PART_CLEAR_M:
                 hand, at = self.clearance.hand_margin(pick, T)
                 depth = self.clearance.pregrasp_depth(pick, T)
@@ -1317,7 +1482,7 @@ class ShelfRegrasp(Controller):
                         if _count_pick(self):
                             break
                         try:
-                            alt = Pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
+                            alt = self._pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
                                        keep_left_arm=True, keep_base=True, keep_torso_pitch=pitch,
                                        entry_offset_m=ENTRY_M * np.asarray(u), **kw)
                         except (Unreachable, ValueError):
@@ -1328,6 +1493,7 @@ class ShelfRegrasp(Controller):
                         if h2 < HAND_CLEAR_M or (best is not None and h2 <= best[1]):
                             continue
                         d2, w2 = self.clearance.margin(alt, T, stop_below=PART_CLEAR_M)
+                        self._dump_mark(alt, d2)
                         if d2 >= PART_CLEAR_M:
                             best = (alt, h2, d2, w2)
                     if best is None:
