@@ -6041,3 +6041,23 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Right arm while walking:** the joints follow their targets with at most 5.6 mrad (95th percentile).
 - **Distance of the robot to the rack** in the closer standing position: at least 50 mm for legs, torso and upper arm according to the calculation (30 mm required). A control test of this calculation is still pending. Hand or wrist inside the opening: 1.9 mm at the closest point, too little; another arm posture is being searched.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:46 — Correction: the 7.4 mm position estimate depended on a start attitude taken from simulator truth
+
+- The entry of 13:39 is **too optimistic and must not be used as evidence**. The offline evaluation gave the estimator the exact body attitude at the start from the simulation. The robot does not have that value. The estimator does not correct its tilt from gravity, so an error at the start stays.
+- Sensitivity test with the frozen version on the same recording (start while standing, 100 ms camera delay, noise added; 95th percentile, worst of three walking windows):
+
+| Error of the start attitude | Sideways | Forward |
+|---|---|---|
+| none (simulator truth, as published) | 6.8 mm | 8.6 mm |
+| 0.5° roll | **41.7 mm** | 53.5 mm |
+| 0.5° pitch | 20.3 mm | 18.9 mm |
+| 1° roll | 30.7 mm | 38.6 mm |
+| 1° pitch | 33.5 mm | 26.7 mm |
+
+- Limit with the hand in the shelf: 12 mm sideways. **Not met with a realistic start attitude.** Starting in the middle of a step also fails (73 mm), even with the exact attitude.
+- The attempted test on other recordings is no independent test: the only one with camera fixes is an identical copy of the development recording. The other recordings contain no camera fixes.
+- Next: estimate tilt and sensor bias from gravity while standing and walking, no simulator value anywhere in the estimator's start, and a test for that; then new recordings with camera fixes.
+- **Distance of the robot to the rack** (closer standing position), now with a control test that detects a collision: legs and feet at least 221 mm, torso and pelvis 291 mm, elbow and forearm 88 mm; 30 mm required. The 1.9 mm at the hand occurs at the release point on the shelf.
+- **Part raised by 10 to 20 mm at the change of standing position** (geometry, not reviewed): allowed tilt in the tight direction 2° instead of 0.5°, height at least 12 mm; allowed yaw in the tight direction unchanged 1.35°. Whether the raised path connects to the rest of the insertion is open.
+- Placed parts: still 0. Full transfers: still 0.
