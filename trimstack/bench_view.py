@@ -16,17 +16,21 @@ HEAD_KEYS = ('"placed"', '"plan_failed"', '"oracle_diagnostic"')
 SMALL = 64 * 1024        # files this small are parsed in full
 ID = re.compile('[a-zA-Z0-9_-]{1,65}')
 LIMIT = 80            # newest bench files listed by default; the full history is listed with all=1
-# Part loss rule. Fixed in code before the 9 outcomes were reviewed. Correction (after the first review of the
-# outcomes): the first draft judged only stages before a fixed list, which mislabelled push and limp runs. The rule
-# now judges only the listed JUDGED_STAGES, and stops judging once a release stage has been seen (latch).
-# The hand-frame offset of the part (part position minus hand position, rotated into the hand frame by the hand
-# quaternion, [w,x,y,z]) is compared with its first recorded value; a deviation above LOST_MM is a loss.
-# The final part height below FLOOR_Z_MM is 'ended on the floor'.
-LOST_MM = 50.0
+# Part loss rule. Two outcomes, kept apart.
+# (a) LOST: the in-hand displacement (part position relative to the hand, in the hand frame, from the first recorded
+#     sample) passes LOST_MM in a judged stage before any release stage. LOST_MM = 150 mm was set after looking at
+#     the recorded bench data, not before: recorded in-hand shifts that stayed in the hand reach about 85 mm, and the
+#     drops seen reach more than 280 mm. The reported t is the moment the displacement first passes LOST_MM.
+# (b) SHIFT: the largest displacement (mm) and orientation change (deg) before release, shown whenever it is recorded.
+#     For a lost run it is taken up to the first rack contact or the loss, whichever comes first; otherwise up to release.
+# End state, separate from (a) and (b): 'ended on the floor' when the final part height is below FLOOR_Z_MM.
+# A release stage latches judging off; the release itself is an intended separation of part and hand.
+# Correction after review: an earlier draft used a 50 mm threshold and called shifts during retract or insert losses.
+LOST_MM = 150.0
 FLOOR_Z_MM = 60.0
 JUDGED_STAGES = ('stand', 'settle', 'squeeze', 'raise trim', 'align at mouth', 'insert', 'lower', 'set-down',
                  'stall hold', 'stall backout', 'hold', 'engage dwell', 'reestimate hold', 'reestimate transition',
-                 'replan refused hold')
+                 'replan refused hold', 'free settle')   # free settle counts after a refused replan (no release)
 JUDGED_PREFIXES = ('static hold',)      # closed-grip static holds, judged like the stages above
 RELEASE_STAGES = ('release', 'limp', 'open out')
 CHECK_TAG = 'xchk'    # runs whose id contains this are harness or cross-check runs
@@ -166,13 +170,40 @@ def _hand_offset(e):
         return None
 
 
+def _quat(v):
+    try:
+        w, x, y, z = [float(c) for c in v]
+    except (TypeError, ValueError, OverflowError):
+        return None
+    n = math.sqrt(w * w + x * x + y * y + z * z)
+    if not n or not math.isfinite(n):
+        return None
+    return (w / n, x / n, y / n, z / n)
+
+
+def _rel_quat(e):
+    """Part orientation relative to the hand, conj(hand) * part, as [w,x,y,z]; None when missing."""
+    h, p = _quat(e.get('hand_quat') or ()), _quat(e.get('part_quat') or ())
+    if h is None or p is None:
+        return None
+    hw, hx, hy, hz = h[0], -h[1], -h[2], -h[3]
+    pw, px, py, pz = p
+    return (hw * pw - hx * px - hy * py - hz * pz, hw * px + hx * pw + hy * pz - hz * py,
+            hw * py - hx * pz + hy * pw + hz * px, hw * pz + hx * py - hy * px + hz * pw)
+
+
+def _angle_deg(a, b):
+    if a is None or b is None:
+        return None
+    dot = min(1.0, abs(sum(x * y for x, y in zip(a, b))))
+    return math.degrees(2.0 * math.acos(dot))
+
+
 def part_loss(d):
-    """Derived part-loss outcome from rack_log (evaluation data), with an explicit part_lost field taking precedence.
-    Explicit forms: {lost: True, t_lost, first_rack_contact, ...} (producer part_loss.py), {t, stage} (older form),
-    or a bare bool. An explicit loss wins; an explicit no-loss only scopes its window, so a derived loss still shows."""
+    """Derived part outcome from rack_log (evaluation data). An explicit part_lost record takes precedence for the
+    loss outcome. Returns the loss state and label, the shift (b), and the end state, each kept separate."""
     explicit = d.get('part_lost')
-    exp_lost, exp_t, exp_stage, exp_false = False, None, None, False
-    exp_contact = None
+    exp_lost, exp_t, exp_stage, exp_false, exp_contact = False, None, None, False, None
     if isinstance(explicit, dict):
         exp_contact = number(explicit.get('first_rack_contact'))
         if explicit.get('lost') is True:
@@ -186,14 +217,16 @@ def part_loss(d):
     elif explicit is False:
         exp_false = True
     rl = d.get('rack_log')
-    ref, lost, contact, final, released = None, None, None, None, False
+    ref = ref_rel = None
+    contact, final, released = None, None, False
+    pre = []                                  # (t, stage, offset, relative orientation) in judged stages before release
     if isinstance(rl, list):
         for e in rl:
             if not isinstance(e, dict):
                 continue
             stage = e.get('stage')
             if stage in RELEASE_STAGES:
-                released = True                    # latch: an intended release separates part and hand
+                released = True               # latch: an intended release separates part and hand
             pr = e.get('part_rack')
             if contact is None and isinstance(pr, list) and pr and isinstance(pr[0], dict):
                 geoms = pr[0].get('geoms') if isinstance(pr[0].get('geoms'), list) else []
@@ -204,37 +237,65 @@ def part_loss(d):
             off = _hand_offset(e)
             if off is None:
                 continue
+            rel = _rel_quat(e)
             if ref is None:
-                ref = off
+                ref, ref_rel = off, rel
             judged = stage in JUDGED_STAGES or (isinstance(stage, str) and stage.startswith(JUDGED_PREFIXES))
-            if lost is None and not released and judged and math.dist(off, ref) > LOST_MM:
-                lost = (number(e.get('t')), text(stage))
+            if judged and not released:
+                pre.append((number(e.get('t')), text(stage), off, rel))
     if contact is None and exp_contact is not None:
         contact = dict(t=exp_contact, geoms=[], body=None)     # explicit record without rack_log
-    if exp_lost:
-        if exp_t is not None:
-            label = 'Part lost at t = %s s' % exp_t + (' during %s' % exp_stage if exp_stage else '')
-        else:
-            label = 'Part lost (time not recorded)'
-        return dict(state='lost', t=exp_t, stage=exp_stage, source='explicit field', contact=contact, label=label)
-    if lost is not None:
-        when = 'at t = %s s ' % lost[0] if lost[0] is not None else ''
-        return dict(state='lost', t=lost[0], stage=lost[1], source='derived from rack_log', contact=contact,
-                    label='Part lost %sduring %s' % (when, lost[1]))
+    end = 'ended on the floor' if final is not None and final < FLOOR_Z_MM else None
     if ref is None:
-        if exp_false:
-            return dict(state='none_explicit', t=None, stage=None, source='explicit field', contact=contact,
-                        label='explicit field reports no loss in its window')
-        return dict(state='not_recorded', t=None, stage=None, source='rack_log absent or unusable', contact=contact,
-                    label='not recorded')
-    if final is not None and final < FLOOR_Z_MM:
-        return dict(state='on_floor', t=None, stage=None, source='derived from rack_log', contact=contact,
-                    label='ended on the floor')
+        if exp_lost:
+            state_label = ('Part lost at t = %s s' % exp_t) if exp_t is not None else 'Part lost (time not recorded)'
+            return dict(state='lost', t=exp_t, stage=exp_stage, source='explicit field', contact=contact,
+                        label=state_label + (' during %s' % exp_stage if exp_stage else ''), shift=None,
+                        shift_label=None, end=end)
+        return dict(state='none_explicit' if exp_false else 'not_recorded', t=None, stage=None,
+                    source='explicit field' if exp_false else 'rack_log absent or unusable', contact=contact,
+                    label='explicit field reports no loss in its window' if exp_false else 'not recorded',
+                    shift=None, shift_label=None, end=end)
+    lost = None
+    for t, st, off, rel in pre:
+        if t is not None and math.dist(off, ref) > LOST_MM:
+            lost = (t, st)
+            break
+    # Shift window: up to the first rack contact or the loss, whichever comes first (lost runs); else to release.
+    loss_t = exp_t if exp_lost and exp_t is not None else (lost[0] if lost is not None else None)   # explicit time first
+    contact_t = contact.get('t') if contact is not None else None
+    ends = [v for v in (contact_t, loss_t) if v is not None]
+    if loss_t is not None or (exp_lost and ends):
+        window_end = min(ends) if ends else None
+        scope = 'up to first rack contact' if window_end is not None and window_end == contact_t else 'up to the loss'
+        window = [x for x in pre if x[0] is not None and window_end is not None and x[0] <= window_end]
+    else:
+        scope = 'before release'
+        window = pre
+    shift = None
+    if window:
+        mm = max(math.dist(off, ref) for _, _, off, _ in window)
+        degs = [a for a in (_angle_deg(rel, ref_rel) for _, _, _, rel in window) if a is not None]
+        shift = dict(mm=round(mm, 1), deg=round(max(degs), 1) if degs else None, scope=scope)
+    shift_label = None
+    if shift is not None:
+        shift_label = 'Part shifted in the hand: max %s mm / %s deg %s' % (
+            shift['mm'], shift['deg'] if shift['deg'] is not None else '?', shift['scope'])
+    if exp_lost:
+        label = ('Part lost at t = %s s' % exp_t) if exp_t is not None else 'Part lost (time not recorded)'
+        return dict(state='lost', t=exp_t, stage=exp_stage, source='explicit field', contact=contact,
+                    label=label + (' during %s' % exp_stage if exp_stage else ''), shift=shift,
+                    shift_label=shift_label, end=end)
+    if lost is not None:
+        when = 'at t = %s s ' % lost[0]
+        return dict(state='lost', t=lost[0], stage=lost[1], source='derived from rack_log', contact=contact,
+                    label='Part lost %sduring %s' % (when, lost[1]), shift=shift, shift_label=shift_label, end=end)
     if exp_false:
         return dict(state='none_explicit', t=None, stage=None, source='explicit field', contact=contact,
-                    label='explicit field reports no loss in its window; derived rule: no loss')
+                    label='explicit field reports no loss in its window; derived rule: no loss', shift=shift,
+                    shift_label=shift_label, end=end)
     return dict(state='none', t=None, stage=None, source='derived from rack_log', contact=contact,
-                label='no loss detected by the rule')
+                label='no loss detected by the rule', shift=shift, shift_label=shift_label, end=end)
 
 
 def summarize(path, stem, mtime):

@@ -256,7 +256,7 @@ class ContentDiscoveryTest(unittest.TestCase):
 
 def sample(t, stage, part, hand=(0.0, 0.0, 0.0), quat=(1.0, 0.0, 0.0, 0.0), rack=None):
     return dict(t=t, stage=stage, part_pos_mm=list(part), hand_pos_mm=list(hand), hand_quat=list(quat),
-                part_rack=rack or [])
+                part_quat=list(quat), part_rack=rack or [])
 
 
 class PartLossRuleTest(unittest.TestCase):
@@ -280,8 +280,9 @@ class PartLossRuleTest(unittest.TestCase):
         rl = [sample(0.0, 'stand', (300, 0, 900)), sample(5.0, 'release', (900, 0, 500)),
               sample(6.0, 'free settle', (900, 0, 40))]
         out = bv.part_loss(self.rec(rl))
-        self.assertEqual(out['state'], 'on_floor')
-        self.assertEqual(out['label'], 'ended on the floor')
+        self.assertEqual(out['state'], 'none')
+        self.assertEqual(out['end'], 'ended on the floor')
+        self.assertEqual(out['shift']['mm'], 0.0)   # only the pre-release samples count for the shift
 
     def test_hand_frame_rotation_keeps_held_part_stable(self):
         import math
@@ -317,6 +318,71 @@ class PartLossRuleTest(unittest.TestCase):
         self.assertEqual(bv.part_loss(self.rec(rl))['label'], 'Part lost at t = 1.0 s during lower')
         rl2 = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'static hold 45', (600, 0, 900))]
         self.assertEqual(bv.part_loss(self.rec(rl2))['label'], 'Part lost at t = 1.0 s during static hold 45')
+
+    def test_shifted_but_held_is_not_lost(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (300 + 75, 0, 900)),
+              sample(2.0, 'insert', (300 + 60, 0, 900)), sample(3.0, 'release', (300 + 60, 0, 900))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['state'], 'none')
+        self.assertEqual(out['shift']['mm'], 75.0)
+        self.assertEqual(out['shift_label'], 'Part shifted in the hand: max 75.0 mm / 0.0 deg before release')
+        self.assertIsNone(out['end'])
+
+    def test_drop_passing_150_mm_is_lost_and_shift_stops_at_contact(self):
+        rack = [dict(geoms=['target_divider_D07', 'part_S15_h5'], body_part_side='part_S15', pos_mm=[0, 0, 0])]
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'raise trim', (340, 0, 900)),
+              sample(2.0, 'raise trim', (300, 0, 900), rack=rack), sample(3.0, 'insert', (300 + 200, 0, 900)),
+              sample(4.0, 'insert', (300 + 200, 0, 40))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['label'], 'Part lost at t = 3.0 s during insert')
+        self.assertEqual(out['shift']['scope'], 'up to first rack contact')
+        self.assertEqual(out['shift']['mm'], 40.0)
+        self.assertEqual(out['end'], 'ended on the floor')
+
+    def test_relative_rotation_angle_is_measured(self):
+        import math
+        c, sn = math.cos(math.radians(7.5)), math.sin(math.radians(7.5))   # quaternion half angle: 15 deg rotation
+        rl = [dict(sample(0.0, 'stand', (300, 0, 900)), part_quat=[1.0, 0.0, 0.0, 0.0]),
+              dict(sample(1.0, 'insert', (300, 0, 900)), part_quat=[c, 0.0, 0.0, sn])]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['shift']['deg'], 15.0)
+        self.assertEqual(out['shift']['mm'], 0.0)
+
+    def test_lost_window_ends_at_earlier_of_contact_and_loss(self):
+        rack = [dict(geoms=['target_divider_D07', 'part_S15_h5'], body_part_side='part_S15', pos_mm=[0, 0, 0])]
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (320, 0, 900), rack=rack),
+              sample(2.0, 'insert', (300 + 200, 0, 900))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual((out['state'], out['shift']['scope'], out['shift']['mm']), ('lost', 'up to first rack contact', 20.0))
+        no_contact = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (300 + 200, 0, 900))]
+        out2 = bv.part_loss(self.rec(no_contact))
+        self.assertEqual((out2['state'], out2['shift']['scope']), ('lost', 'up to the loss'))
+
+    def test_explicit_loss_selects_the_lost_window(self):
+        rack = [dict(geoms=['a', 'b'], body_part_side='part_S15', pos_mm=[0, 0, 0])]
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (320, 0, 900), rack=rack),
+              sample(2.0, 'insert', (420, 0, 900))]
+        out = bv.part_loss(dict(self.rec(rl), part_lost=dict(lost=True, t_lost=2.0)))
+        self.assertEqual(out['state'], 'lost')
+        self.assertEqual(out['shift']['mm'], 20.0)
+        self.assertEqual(out['shift']['scope'], 'up to first rack contact')
+
+    def test_explicit_time_wins_over_a_later_derived_loss(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (320, 0, 900)),
+              sample(2.0, 'insert', (420, 0, 900)), sample(3.0, 'insert', (500, 0, 900))]
+        out = bv.part_loss(dict(self.rec(rl), part_lost=dict(lost=True, t_lost=1.0)))
+        self.assertEqual(out['label'], 'Part lost at t = 1.0 s')
+        self.assertEqual((out['shift']['mm'], out['shift']['scope']), (20.0, 'up to the loss'))
+
+    def test_odd_quaternion_does_not_raise(self):
+        rl = [dict(sample(0.0, 'stand', (300, 0, 900)), part_quat=[10 ** 400, 0, 0, 0])]
+        out = bv.part_loss(self.rec(rl))
+        self.assertIn(out['state'], ('none', 'not_recorded'))
+
+    def test_free_settle_after_refused_replan_is_judged(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'replan refused hold', (300, 0, 900)),
+              sample(2.0, 'free settle', (300, 0, 600))]
+        self.assertEqual(bv.part_loss(self.rec(rl))['state'], 'lost')
 
     def test_explicit_contact_without_rack_log(self):
         out = bv.part_loss(dict(full_result(), part_lost=dict(lost=True, t_lost=4.25, first_rack_contact=4.0)))

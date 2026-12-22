@@ -202,6 +202,8 @@ $('history').onclick=async()=>{
   const field=(name,value)=>benchDetailArea.append(el('p',name+': '+value,'note'))
   if(x.check_run)benchDetailArea.append(el('b',x.check_run))
   field('Part loss',x.part_loss?.label||'not recorded')
+  field('Shift',x.part_loss?.shift_label||'not recorded')
+  if(x.part_loss?.end)field('End state',x.part_loss.end)
   field('First part-rack contact',x.part_loss?.contact?'t = '+(x.part_loss.contact.t??'?')+' s'+(x.part_loss.contact.body?', body '+x.part_loss.contact.body:'')+((x.part_loss.contact.geoms||[]).length?', geoms '+x.part_loss.contact.geoms.join(' / '):''):(!x.part_loss||x.part_loss.state==='not_recorded'?'not recorded':'none in the recorded window'))
   field('Run',x.id+' / slot '+x.slot+' / seed '+(x.seed??'not recorded'))
   field('Status',x.status)
@@ -236,7 +238,7 @@ $('history').onclick=async()=>{
   benchArea.append(el('b',heading,kind==='oracle'?'oracle':''))
   for(const x of group){
    const row=el('button','',kind==='oracle'?'row oracle':'row');row.title=(x.plan_refused||x.status)
-   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+'Part loss: '+(x.part_loss?.label||'not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
+   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+'Part loss: '+(x.part_loss?.label||'not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status+(x.part_loss?.end?' / '+x.part_loss.end:'')+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
    row.onclick=()=>benchShow(x)
    benchArea.append(row)
   }
