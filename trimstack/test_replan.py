@@ -948,15 +948,17 @@ class ArmOnlyCorrection(unittest.TestCase):
 
     def test_zero_waist_columns_real_model(self):
         m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
-        from trimstack.base_comp import correction_joints, zero_waist_columns
+        from trimstack.base_comp import correction_joints, latch_waist_columns
         acts = correction_joints(m, True)
         out = np.zeros(m.nu)
         out[acts] = 0.05
-        z = zero_waist_columns(out, acts, m)
+        latch = np.zeros(m.nu)
+        latch[[a for a in acts if 'waist' in m.joint(m.actuator_trnid[a, 0]).name]] = -0.1
+        z = latch_waist_columns(out, acts, m, latch)
         wa = [a for a in acts if 'waist' in m.joint(m.actuator_trnid[a, 0]).name]
         aa = [a for a in acts if a not in wa]
         self.assertGreater(len(wa), 0)
-        self.assertTrue(np.all(z[wa] == 0.0))
+        self.assertTrue(np.all(z[wa] == -0.1))        # the waist is the latched value
         self.assertTrue(np.allclose(z[aa], 0.05))
         self.assertTrue(np.all(out[wa] == 0.05))      # input untouched
 
@@ -998,12 +1000,14 @@ class ArmOnlyRealBaseComp(unittest.TestCase):
         aa = [a for a in correction_joints(m, True) if a not in wa]
         self.assertGreater(float(np.max(np.abs(out_full[wa]))), 0.0)      # the waist is in use with the full correction
         bc.set_arm_only()
-        out_arm = bc.delta_pose(0.2, 1, base_now, planned, order)
-        self.assertTrue(np.all(out_arm[wa] == 0.0))
+        base_after = np.array([0.0, 0.03, 0.79, np.cos(0.04 / 2), 0.0, 0.0, np.sin(0.04 / 2)])   # the base moves after the switch
+        out_arm = bc.delta_pose(0.2, 1, base_after, planned, order)
+        # 10a: no step at the switch: the waist stays at the value it had before the switch (latched), tick after tick
+        self.assertTrue(np.allclose(out_arm[wa], out_full[wa], atol=1e-12))
         self.assertGreater(float(np.max(np.abs(out_arm[aa]))), 0.0)       # the arm still corrects
         bc.freeze = dict(t=0.25, reason='test')
-        out_frz = bc.delta_pose(0.3, 2, base_now, planned, order)
-        self.assertTrue(np.all(out_frz[wa] == 0.0))                       # the freeze hold keeps the arm-only waist at zero
+        out_frz = bc.delta_pose(0.3, 2, base_after, planned, order)
+        self.assertTrue(np.allclose(out_frz[wa], out_full[wa], atol=1e-12))   # the freeze hold keeps the latched waist
 
     def test_cap_log_names_the_binding_joint(self):
         from trimstack.base_comp import BaseComp, correction_joints

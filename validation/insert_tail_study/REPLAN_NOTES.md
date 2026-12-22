@@ -400,3 +400,21 @@ Offline body-response fit (no run): pelvis x, y, yaw against the measured waist 
 
 Criteria (amendment 5 unchanged): hand p95 at most 5 mm per axis per stage against the planner's own plan; no freeze; no fall; both feet down; no part loss; signed clearances to the real rack; pelvis path (truth) and correction size per joint reported.
 Not in scope: contact insertion, seeds 7 and 9001, solver or friction change.
+
+### Amendment 10 result: R3 (arm-only correction, zeroed at the capture; DIAGNOSTIC; seed 9312; 3 s hold; commit 9e71e8cd)
+FAILED, and NOT a test of the prediction: guard freeze at 15.30 s in the planning hold (predicted hand departure 16.0 mm), 0.6 s after the capture; no bridge, no align, no insert. The gate was not checked (no bridge tick).
+Cause analysis (code and record, not a per-joint log):
+- The record has no per-joint waist value of the correction (the cap log is empty: no cap was hit). The measured waist roll did not step at the switch: -0.063 at 14.7 s and -0.062 to -0.063 through 15.3 s.
+- In the settle hook the capture resets the correction to zero (capture_pose sets delta_now to zero), so the correction in use at the capture is zero, not about -0.1 rad. A latch at the capture and a zeroing at the capture therefore give the same numbers. The working hypothesis of a waist step at the switch is NOT supported by the record.
+- The pre-capture correction is held inside the hold trajectory (last_cmd includes comp_applied, so T_hold carries it). The bridge then moves from T_hold to the new plan, which is how today's correction is absorbed. This is the existing mechanism, not a change of R3.
+- Remaining explanation (not tested): with the waist fixed, the arm must carry the whole base correction from the capture on, which gave a hand departure of 16 mm in 0.6 s.
+
+Amendment 10a (registered before its code): at the switch the waist entries of the correction are LATCHED at their value at the switch (constant from then on); only the arm entries stay active. Because the capture resets the correction to zero, the latch at the settle capture is zero; the record logs the latched value (arm_only_latch_rad) so R3b shows it. The old correction is absorbed in the bridge exactly as today (through T_hold). Unit test: no step in any waist command at the switch (the first post-switch waist command equals the last pre-switch one, and stays equal through the freeze hold).
+Prediction (unchanged from amendment 10): the measured roll goes only from -0.13 to about 0; the pelvis y shifts 30 to 45 mm by the end of align, instead of about 80 mm; if the pelvis still reaches about 80 mm the loop idea is wrong.
+R3b: amendment 10a, seed 9312, 3 s hold, no speed limit, DIAGNOSTIC.
+
+### Amendment 10b (applied after the 10a review; registered as part of R3b before its run)
+- The latch at the settle capture is ZERO by construction: capture_pose starts the new reference with zero correction. Latching the pre-reset value instead would count the waist correction twice (it is already inside the hold trajectory T_hold), so it is not used. The latch therefore states the correction in use since the capture, which is zero.
+- The waist stays at that latch through an ARM-ONLY SOLVE: the waist Jacobian columns are masked when frozen (base_comp.solve), so the arm takes up the whole base error. The earlier solve shared the error between waist and arm and the waist part was then overwritten, so the arm did not take up the remainder (reviewer FK check: a 1 deg yaw base error leaves 1.94 mm at the hand when the waist is latched and the arm solve does not compensate).
+- Test: the base moves after the switch; the waist must stay at the latch (no step) through the arm-only solve and the freeze hold, and the arm must move.
+- R3 (zeroed waist, shared solve) is therefore NOT repeated; R3b is the first run of the arm-only solve. Prediction (unchanged): roll only -0.13 to about 0; pelvis y 30 to 45 mm by the end of align, instead of about 80 mm.

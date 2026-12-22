@@ -3118,6 +3118,9 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
             # DIAGNOSTIC (REPLAN_NOTES amend. 10, R3): the correction is arm-only from the capture on; the hold before it is unchanged
             bench.base_comp.set_arm_only()
             rec['arm_only_from_capture_t_s'] = round(float(bench.d.time), 4)
+            wl = np.asarray(getattr(bench.base_comp, 'waist_latch', np.zeros(bench.m.nu)), float)
+            rec['arm_only_latch_rad'] = {bench.m.joint(bench.m.actuator_trnid[a, 0]).name: round(float(wl[a]), 5)
+                                         for a in getattr(bench.base_comp, 'acts', []) if 'waist' in bench.m.joint(bench.m.actuator_trnid[a, 0]).name}
         # DEVELOPMENT (amend. 7 item 3): the validity test reads this capture (planted-foot pose, slips, in-hand measurement time)
         bench.gate = dict(capture_t=float(bench.d.time), capture_pose=np.asarray(base_now, float).copy(),
                           slips0=int(bench.planted.slips), checked=False)

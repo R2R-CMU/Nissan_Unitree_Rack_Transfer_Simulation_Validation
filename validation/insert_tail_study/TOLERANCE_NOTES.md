@@ -203,3 +203,23 @@ Start check for every table (scratch script regress_check.py): replay stage mini
 - Earlier validation compared the planner's hand value with our wrist-only value at y_c 0. That hid the palm and finger-mapping errors. It is wrong and is retired.
 - Nominal hand-or-wrist minimum at insert, seed 9312, by y_c (planner, mm): 0 -> 2.75; -3.5 -> 6.25; -5 -> 7.74; -7 -> 9.74; -10 -> 11.83; -13.5 -> 11.83. From -10 mm on the limit is the hand, not the wrist.
 - Part-rack, retract and walk posture: the replay does not match the planner there, and the cause is the part pose, not the hand. insert_plan.py _stage_row (about lines 2436 to 2440) passes the released part pose (rel) to _clearance once the part has left the hand; the planner then keeps the part in its settled pose in the opening. The replay keeps the part at the in-hand pose computed from the moving wrist, so at retract the part still sits 0.27 mm into the shelf in the replay (planner 0.00 to 0.02) and at walk posture it is 30.7 mm away (planner 8.0). This is an inference from the code, not yet verified by a replay with the settled pose. Until it is, the replay's part-rack values after release are not used for any claim. Insert, set-down and release part-rack values match the planner.
+
+### Corrected 9312 single-axis table, y_c -10 mm (2026-12-22T14:39Z, `date -u`)
+
+Old (uncorrected mapping) and new (corrected mapping), seed 9312, variant a unless marked b. The table was run with the corrected finger mapping and the old table is kept.
+
+| Axis | Old (a) | New (a) | New (b) |
+|---|---|---|---|
+| x +/-1 | beyond 30 mm | beyond 30 mm | beyond 30 mm |
+| y +1 | 17.0 insert part-side | 17.0 insert part-side | same |
+| y -1 | 12.0 retract hand-rack | 13.0 insert wrist-rack (-0.26) | same |
+| z +1 | 1.0 set-down part-shelf | 1.0 set-down part-shelf | 2.0 release hand-rack (-0.45) |
+| z -1 | beyond 30 mm | beyond 30 mm | beyond 30 mm |
+| roll +1 | beyond 5 deg | beyond 5 deg | beyond 5 deg |
+| roll -1 | 3.8 set-down part-shelf | 3.8 set-down part-shelf | beyond 5 deg |
+| pitch +1 | 0.2 set-down part-shelf | 0.2 set-down part-shelf | 0.3 release hand-rack (-0.20) |
+| pitch -1 | 3.8 set-down part-shelf | 3.8 set-down part-shelf | beyond 5 deg |
+| yaw +1 | 1.7 retract hand-rack | 1.8 insert wrist-rack (-0.17) | same |
+| yaw -1 | 2.4 insert part-side | 2.4 insert part-side | same |
+
+The y -1 and yaw +1 limits move from the hand at retract to the wrist at insert under the corrected mapping. Part-side and part-shelf limits are unchanged. The planner's hand_rack is min(hand, wrist), so at the planner level these two limits are the wrist at insert. Files: task2exact_9312_-10.0_uncorrected.json and task2exact_9312_-10.0_corrected.json (scratch).

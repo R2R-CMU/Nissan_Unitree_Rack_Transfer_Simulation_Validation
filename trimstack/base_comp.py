@@ -33,13 +33,14 @@ FREEZE_SPEED_MM_S = 50.0                                        # DEVELOPMENT (N
 GUARD_WINDOW_S = 0.5
 
 
-def zero_waist_columns(out, acts, m):
-    """DEVELOPMENT (REPLAN_NOTES amend. 10, R3): a copy of the actuator-order offset with the waist entries of the correction
-    joints set to zero (arm-only correction). Non-waist entries are unchanged."""
+def latch_waist_columns(out, acts, m, latch):
+    """DEVELOPMENT (REPLAN_NOTES amend. 10a): a copy of the actuator-order offset with the waist entries of the correction
+    joints replaced by the latched values (constant from the switch on); non-waist entries are unchanged."""
     out = np.array(out, float, copy=True)
+    latch = np.asarray(latch, float)
     for a in np.asarray(acts, int):
         if 'waist' in m.joint(m.actuator_trnid[a, 0]).name:
-            out[a] = 0.0
+            out[a] = latch[a]
     return out
 
 
@@ -86,7 +87,8 @@ class BaseComp:
         self._wlp = None
         self.delta_raw = np.zeros(self.m.nu)
         self._arm = None
-        self.waist_frozen = False        # DEVELOPMENT (amend. 10, R3): arm-only correction from set_arm_only() on
+        self.waist_frozen = False        # DEVELOPMENT (amend. 10, R3/10a): arm-only correction (waist latched) from set_arm_only() on
+        self.waist_latch = np.zeros(self.m.nu)
         self.cap_joint_log = []          # DEVELOPMENT (amend. 10): per-joint cap record (binding joint, requested, applied)
         if self.waist_lp_tau is not None:
             if not use_waist:
@@ -213,6 +215,11 @@ class BaseComp:
             if np.linalg.norm(err) < 1e-7:
                 break
             J = np.vstack([Jp, Jr])
+            if self.waist_frozen:
+                # DEVELOPMENT (amend. 10b): arm-only solve. The waist columns are masked, so the waist stays at its latched value
+                # and the arm takes up the whole base error (the old solve shared it and the waist part was overwritten).
+                J = J.copy()
+                J[:, self._waist_k] = 0.0
             dq = J.T @ np.linalg.solve(J @ J.T + LAMBDA * np.eye(6), err)
             dq = np.clip(dq, -MAX_STEP_RAD, MAX_STEP_RAD)
             q[self.qidx] = q[self.qidx] + dq
@@ -245,7 +252,14 @@ class BaseComp:
         return self.delta_now
 
     def set_arm_only(self):
-        """DEVELOPMENT (amend. 10, R3): from now on the waist entries of the correction are zero (arm-only)."""
+        """DEVELOPMENT (amend. 10a): at the switch the waist entries of the correction are LATCHED at their current values
+        (constant from then on); only the arm entries stay active. The latch is the correction in use at the switch
+        (capture_pose resets it to zero, so at the settle capture the latch is zero)."""
+        self.waist_latch = np.zeros(self.m.nu)
+        if self.acts is not None:
+            self.waist_latch = np.asarray(self.delta_now, float).copy()
+        self._waist_k = np.array([k for k, a in enumerate(self.acts)
+                                  if 'waist' in self.m.joint(self.m.actuator_trnid[a, 0]).name], int)
         self.waist_frozen = True
 
     def standoff_factor(self, t):
@@ -331,7 +345,7 @@ class BaseComp:
             return np.zeros(self.m.nu)
         if self.freeze is not None:
             # latched: the last solve's offset without the lead is held (NOTES 39bv, 39bw); arm-only (amend. 10) keeps the waist at zero
-            self.delta_now = zero_waist_columns(self.delta_raw, self.acts, self.m) if self.waist_frozen else self.delta_raw.copy()
+            self.delta_now = latch_waist_columns(self.delta_raw, self.acts, self.m, self.waist_latch) if self.waist_frozen else self.delta_raw.copy()
             return self.delta_now
         if _held or i_tick % self.every == 0:
             # planned actuator-order targets -> joint order (actuator a sits at joint index order[a] = qpos index - 7)
@@ -364,7 +378,7 @@ class BaseComp:
                     self.cap_log.append([round(float(t), 3), None, 'lead term clipped at the joint cap or limit'])
                     self._last_lead_log_t = float(t)
             if self.waist_frozen:
-                out = zero_waist_columns(out, self.acts, self.m)
+                out = latch_waist_columns(out, self.acts, self.m, self.waist_latch)
             self.delta_now = out
             if info['cap_hit'] and info.get('pre_cap_total') is not None and len(info['pre_cap_total']) == len(self.acts):
                 # DEVELOPMENT (amend. 10): the binding joint is the one whose unclipped total exceeds the cap most; requested is
