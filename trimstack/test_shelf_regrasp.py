@@ -158,8 +158,17 @@ class TestForkVariant(unittest.TestCase):
         best, rej = S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
         self.assertIsNone(best)
         self.assertEqual(seen, [])
-        self.assertIn('planning time budget exceeded', rej[0]['reason'])
+        self.assertIn('planning budget exceeded (time)', rej[0]['reason'])
+        # the deterministic limit: a count over MAX_PLAN_CALLS refuses even with no wall-clock deadline
+        seen.clear()
+        fake._plan_deadline = float('inf')
+        fake._plan_calls = S.MAX_PLAN_CALLS + 1
+        best, rej = S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+        self.assertIsNone(best)
+        self.assertEqual(seen, [])
+        self.assertIn('planning budget exceeded (calls)', rej[0]['reason'])
         fake._plan_deadline = time.perf_counter() + 1000.
+        fake._plan_calls = 0
         S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
         self.assertTrue(len(seen) >= 1)
 

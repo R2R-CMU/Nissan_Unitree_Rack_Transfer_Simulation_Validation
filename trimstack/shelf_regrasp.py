@@ -54,11 +54,24 @@ STANCE_S = 2.5
 PART_CLEAR_M = .01    # robot (not the right hand) to estimated part surface, along the whole planned path
 PART_TRIES = 6        # planner calls per plan (each drops the candidate that failed the part clearance)
 def _over_plan_budget(obj):
-    """True when the planning deadline of this tick (set in _plan_next) has passed; no deadline means no limit."""
-    return perf_counter() > getattr(obj, '_plan_deadline', float('inf'))
+    """Planning budget state of this tick (set in _plan_next). 'calls': the deterministic limit (Pick calls per tick,
+    MAX_PLAN_CALLS). 'time': the wall-clock safety stop (PLAN_TIME_STOP_S), never expected to decide. None: within."""
+    if getattr(obj, '_plan_calls', 0) > MAX_PLAN_CALLS:
+        return 'calls'
+    if perf_counter() > getattr(obj, '_plan_deadline', float('inf')):
+        return 'time'
+    return None
 
 
-PLAN_BUDGET_S = 30.0  # wall-clock budget of one tick's planning (all variants, retries and re-centres); over it the plan is refused
+def _count_pick(obj):
+    """Count one planner (Pick) call of this tick; returns the budget state after it."""
+    obj._plan_calls = getattr(obj, '_plan_calls', 0) + 1
+    return _over_plan_budget(obj)
+
+
+MAX_PLAN_CALLS = 60   # deterministic planning budget: Pick calls per tick (all variants, retries, entries, re-centres).
+                      # Not yet calibrated on development seeds (NOTES 55.17c): a refusal at this count is a failure.
+PLAN_TIME_STOP_S = 45.0  # wall-clock safety stop only (below the 70 s sensor poll limit); it refuses and is recorded
 # (held-out S09 721 kept the policy in one plan for more than 70 s; the sensor poll limit is 70 s). A single Pick call is not interruptible.
 STANCE_SETTLE_S = 1.0
 # Body-clearing regrasp (planner-only probe, NOTES §14): when the default regrasp plan fails the part clearance,
@@ -995,7 +1008,8 @@ class ShelfRegrasp(Controller):
 
     def _plan_next(self, T, q, joints):
         """Plan the next stroke (observe 2) or the regrasp (observe 3) at the estimate T from the measured q."""
-        self._plan_deadline = perf_counter() + PLAN_BUDGET_S      # one budget for the whole tick
+        self._plan_deadline = perf_counter() + PLAN_TIME_STOP_S   # safety stop for the whole tick
+        self._plan_calls = 0
         if self.state == 'observe 2':
             options = rank(self.stroke2_lib, T, limit=max(8, len(self.stroke2_lib['candidates'])))
             kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M,
@@ -1044,7 +1058,7 @@ class ShelfRegrasp(Controller):
                 self.recentre_again_used = True
                 if self._support_recentre(joints, T, options, kw, again=True):
                     return
-            err = next((r['reason'] for r in rejected if r['reason'].startswith(('planning error', 'planning time budget'))), None)
+            err = next((r['reason'] for r in rejected if r['reason'].startswith(('planning error', 'planning budget'))), None)
             self._stop(f'{nxt}: ' + (err or no_grasp_reason(rejected)))
             return
         self.info['candidate'] = self.pick.candidate['id']
@@ -1168,8 +1182,9 @@ class ShelfRegrasp(Controller):
         for variant in variants:
             if _over_plan_budget(self):
                 # defined refusal: the plan is not finished in the budget; the caller treats it as a failed plan
-                self._record(event='plan time budget', budget_s=PLAN_BUDGET_S, variants_done=variants.index(variant))
-                rejected.append({'id': None, 'reason': 'planning time budget exceeded (%.0f s)' % PLAN_BUDGET_S})
+                self._record(event='plan time budget', state=_over_plan_budget(self), calls=getattr(self, '_plan_calls', 0),
+                             variants_done=variants.index(variant), wall_s=round(perf_counter(), 3))
+                rejected.append({'id': None, 'reason': 'planning budget exceeded (%s)' % _over_plan_budget(self)})
                 break
             label = 'default' if variant is None else 'body-clear yaw %.2f lat %.3f' % (variant['torso'][0],
                                                                                          variant['lat_m'])
@@ -1230,7 +1245,8 @@ class ShelfRegrasp(Controller):
         tried = []
         for fraction, only in order:
             if _over_plan_budget(self):
-                self._record(event='support re-centre', fraction=None, tried=tried + [(fraction, 'plan time budget')])
+                self._record(event='support re-centre', fraction=None, tried=tried + [(fraction, 'planning budget')],
+                             budget=_over_plan_budget(self), calls=getattr(self, '_plan_calls', 0), wall_s=round(perf_counter(), 3))
                 return False
             goal = q.copy()
             goal[:2] = q[:2] + fraction * shift
@@ -1276,8 +1292,8 @@ class ShelfRegrasp(Controller):
         pitch = ('stroke 2' if kw.get('insert_pull_m') is not None else 'regrasp') in KEEP_STANCE_PITCH
         rejected = []
         for _ in range(PART_TRIES):
-            if _over_plan_budget(self):
-                rejected.append({'id': None, 'reason': 'planning time budget exceeded (%.0f s)' % PLAN_BUDGET_S})
+            if _count_pick(self):
+                rejected.append({'id': None, 'reason': 'planning budget exceeded (%s)' % _over_plan_budget(self)})
                 break
             pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
                         keep_base=True, keep_torso_pitch=pitch, **kw)
@@ -1297,7 +1313,7 @@ class ShelfRegrasp(Controller):
                     # clearance that also keeps the robot clearance.
                     best = None
                     for u in ENTRY_DIRS:
-                        if _over_plan_budget(self):
+                        if _count_pick(self):
                             break
                         try:
                             alt = Pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
