@@ -167,3 +167,29 @@ Rules unchanged (no truth in any policy path except the labelled stand-in, no se
 - Retract finger check (planner's own hand function, evaluation only): not reached (no plan was returned to the record beyond the refusal).
 - Offline clearance: scratch script run on the record; only the refused hold stage exists.
 - Reviewer round 1 (commit 19bc8c64 pre-state): no blocking code defect; blocking test gaps fixed (tests tightened: planner input, first posture, bridge rate, hand gate, latched guard refusal); non-blocking items 1, 2, 3, 5, 7, 10 fixed; items 4 (ref-planned flag with settle replan), 6 (body clearance not recorded in the bridge), 8 (FREE_SETTLE_S forced 0) open and recorded here.
+
+## Amendment 6 (written before any code change of this amendment; development; diagnostic; gate not met; no pass claimed)
+
+Trigger. Run 2 (commit 4d8e0301) was refused by the planner ("wrist IK") at the replan. The lead's check of the record: the in-hand stand-in is right (0.4 mm, 0.2 deg from the offline value for seed 9312). The base is the cause candidate: at the replan the planning base (policy_base, built from the nominal constant RAISE_PLAN_BASE_REF plus the planted-foot change) differs from the truth base by +96.7 / -30.4 / +1.9 mm and 7.9 deg yaw (the nominal constant is not the settled base; the accepted offline plans of NOTES 39bz amendment 3 and TOLERANCE_NOTES task 1 used the true settled base).
+
+Item 1, offline check (done before this amendment's code; one planner call each; `base_check.py` in the job scratch area; posture = the refused-hold posture recorded at the replan instant, sensed; in-hand = recorded stand-in; dy = -0.010 m on y_c; candidate part1-83-66784-c80; the same plan settings as the hook).
+- Policy base (the run 2 planning base): REFUSED, "wrist IK", at the raise trim, 1.06 s.
+- True base (the record's truth base at the replan, evaluation only): ACCEPTED, 7 stages (raise trim, align at mouth, insert, set-down, release, retract, walk posture), failure none, 13.1 s planner wall time.
+So the planning base explains the refusal for this posture. The planner's own stage minima are in the results below.
+
+Item 2, the change (default off; the nominal behaviour is kept as an option).
+- New flag --settle-base {standin, nominal}, REQUIRED with --settle-replan, no default. standin: the plan base is the simulator's base truth at the ONE capture instant (LABELLED STAND-IN for the head camera estimate), plus an additive error --settle-base-err X Y Z ROLL PITCH YAW (mm, mm, mm, deg, deg, deg; default 0). nominal: the policy base as in run 2 (kept for comparison; labelled policy).
+- New flag --settle-inhand-err X Y Z ROLL PITCH YAW (mm, deg; default 0), additive error of the in-hand transform in the part frame (T_std times the error transform), so that camera errors can be tested later.
+- The correction after the replan uses only the planted-foot change (unchanged): the base-comp reference is captured at the same instant from the same base sample as the plan base, as before. In standin mode the policy base is still computed and recorded (for the base error), not used for planning.
+- Hand against plan, frame fixed: the planned wrist is the forward kinematics of the planned posture with the plan base used for planning; the actual wrist is the forward kinematics of the recorded actual posture with the actual (truth) base; both are in the world frame, and the plan base equals the truth base in standin mode with zero error, so the comparison is in one frame. The old record (plan base policy against world) is not used.
+- Record: settle_base_source, settle_base_error, settle_inhand_error, plan base used, and the policy base, all recorded.
+
+Item 3, runs (unchanged criteria of amendment 5; the planner is called once per run).
+- Run 3: seed 9312, the diagnostic rehearsal (path (b), labelled DIAGNOSTIC, placed forced false), flags as run 2 plus --settle-base standin, --settle-inhand standin, dy -0.010 m (TOLERANCE_NOTES has a result for -10 mm: partner width 36.9 mm meets 29.9 mm; at 0 mm it fails at 26.9 mm; part to side walls 16.9 mm at set-down).
+- Seeds 7 and 9001: only if seed 9312 completes the insert without a fall and without a guard freeze. Same flags, the hold run for each seed as in the diagnostic runs of amendment 4.
+- Criteria as amendment 5 section 6 (exit 0; no fall; no guard freeze; no cap hit; no left-arm contact; hand p95 at insert at or below 5 mm per axis; actual clearance above 0 mm for every unintended contact; a refusal reason recorded if any). Not a placement in any case.
+- Retract finger check (amendment 5 item 8) is read from the run record of seed 9312 (the plan exists now).
+
+Tests before any run: through the real hook (fake planner and bench state): standin uses the truth base at the capture plus the error (exact), nominal uses the policy base (exact), the error arguments shift the base and the in-hand transform in the stated frames, the planner input base equals the plan base, the hand-log frame is the plan base (planned wrist from FK with the plan base), the settle-base flag is required (no default), the planner refusal and bridge refusal still hold without motion, the default path is unchanged (tick comparison repeated after the commit).
+
+Rules unchanged (truth only as labelled stand-in and in the scoring; no seed 569; no head-camera calibration batch; no push; no rm, stash, amend or rebase; BillyChern identity; no trailers; one run at a time; launch gate).
