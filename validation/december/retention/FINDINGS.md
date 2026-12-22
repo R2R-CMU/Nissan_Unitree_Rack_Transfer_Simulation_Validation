@@ -5671,3 +5671,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - For S01 to S06 grasp banks were built with the unchanged rule (8 each, 7 for S06). Offline, 6 grasps per opening have an arm path at the nominal part position (0.5 mm clearance there, not usable as a result); a statement on clearance needs a real measurement of the part position after the first pull.
 - Next: more automatically generated grasps for the pillar cover, filtered by reach, collision, grip and pulling path; then the sequence for the bottom row.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:21 — Corrections on the index finger; replay of the walk not valid (diagnostic, one seed)
+
+- **Correction 1:** the pad of the index finger does not lose the part when the arm is raised. In the recorded run it touches the part for a single instant at 4.9 s and then not again until 37.8 s. From 5.5 s on the index finger holds only with its bare last link.
+- **Correction 2:** the sliding index link is probably not the main cause of the turning. Its sideways force has almost no moment about the turning axis (mean +0.002 Nm; middle link -0.023, thumb link +0.006 Nm).
+- **When the sliding begins:** typical share of the friction limit 37 to 49 % up to 18 s, 99.9 % from the change to the carrying posture at 18 s, 99 % during the walk. So it begins with the **change of posture**, before the walk.
+- **Replay with identical motion failed its own check** and gives no result: hand acceleration 41 % too high in the best version (limit 10 %); in another version the part falls out of the hand. The robot's weight on the legs is not reproduced.
+- Next: a simpler test with the hand held still, in which the part gets the measured load of the walk; once only the changed direction of gravity, once with the shocks. That separates the carrying posture from the walking.
+- Placed parts: still 0. Full transfers: still 0.
