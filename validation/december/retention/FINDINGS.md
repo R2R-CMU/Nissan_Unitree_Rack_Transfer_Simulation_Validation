@@ -5979,3 +5979,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Clearance of the part at the possible take-over points: 8.9 to 9.1 mm to the shelf, 16.8 to 17.4 mm to the sides.
 - **Not checked:** distance of the whole robot to the rack (30 mm rule), tolerated error of the hand during the shift, real body motion, balance. Next: raise the part during the shift (there is room above), take over even earlier, if possible before the part enters.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:21 — Pillar cover: two of the eight grips are robust; 6 to 12 cm of pull may be enough; no simple rule predicts a good grip (carry test, development)
+
+- Each of the eight holding grips was tested in 15 predeclared cases (hand displaced by ±3 mm and rotated by ±2° about three axes, part mass ±5 percent, nominal case): **85 of 120 held**.
+- Two grips held in 14 of 15 cases each; the weakest held in 6 of 15. Mass changes never led to a loss, errors of the hand did. A grip error of 2 to 3 mm or 2° is therefore critical for most of these grips.
+- **Shorter pull:** the hand is at least 10 mm from the rack when the part has been pulled out by 60 to 120 mm, depending on the grip (30 mm distance: 120 to 150 mm). Forearm not included yet. The part would then rest on the shelf much more safely than at 200 mm.
+- **What makes a grip hold:** the distance to the centre of gravity does not explain it. Three-finger grips held in 6 of 98 cases, two-finger grips in 2 of 168. A rule derived from this (three fingers, at least 190 mm from the centre of gravity) was registered and tested on newly drawn grips: 2 of 60 held, required were 10 percent. **The rule is not confirmed.** Good grips therefore have to be found by sampling and testing in simulation.
+- The six old library grips use two fingers, which can hardly resist a rotation of the part about the line between them.
+- Not shown yet: reach with the whole robot, first pull, letting go and gripping again, walking.
+- Placed parts: still 0. Full transfers: still 0.
