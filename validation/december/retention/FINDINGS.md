@@ -5321,3 +5321,23 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The part slides in the hand at the same rate in all quiet runs.
 - **Long trim:** the program now refuses to start with a grasp library that has no origin record, too few grasps or was built for another slot. Repeats of S07 473 are running.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:56 — The short trim slides about 45 mm in the hand between gripping and the destination rack (development; gates not met)
+
+- Continuous development run, seed 9312, present grasp. Position of the part in the hand compared with the planned grasp (simulator truth, evaluation only):
+
+| Moment | Shift | Rotation |
+|---|---|---|
+| Hand closed | 3.5 mm | 0.6° |
+| After pulling out and turning down | 16 mm | 5° |
+| Start of the carry (18 s) | 18 mm | 5.8° |
+| Carry, 30 s | 34 mm | 11° |
+| Carry, 39 s | 45 mm | 15° |
+| Carry, 59 s | 45 mm | 15° |
+
+- The part is not lost, but it does not stay where it was gripped. From 39 s to 59 s it hardly moves. In the raised hold at the destination it slides on at 0.4 to 0.47 mm/s.
+- **This corrects the last entry:** the 37 mm and 12° between the grasp library and the insertion study is **not a frame error**, it is this sliding. The frame conversion is confirmed (3.5 mm at the closing of the hand).
+- The present insertion plan was made for the part in its shifted position. With the part in its planned position the planner finds no path for the present grasp. The coverage values for other grasps hold for a part that did not slide.
+- The passed parts of the retention tests cover shorter holds, not this carry.
+- Next: the same history for other seeds and grasps; whether the grip reaches its friction limit or the simulated contact creeps below it; then remedies. Friction and solver settings are not changed.
+- Placed parts: still 0. Full transfers: still 0.
