@@ -566,3 +566,14 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 - Solver: the bench sets opt.impratio = 50 and stick (the gate profile), per insert_bench Bench.__init__. Not changed.
 - Which pads carry load, and per-contact forces: NOT in these records (no per-contact force log). Contact slip versus finger yielding: the finger error does not move, so yielding is not visible; the creep is in the part's pose relative to the hand, which needs per-contact data to attribute.
 - Time from the settle capture to release in the present plan: no record reaches release. Run 3 (the only full plan record): insert from 42.71 to 45.41 s, after a 41.11 s planning hold; release comes after insert. So capture to insert end is about 31 s and release is later. At 0.4 to 0.5 mm/s the creep is about 13 to 14 mm by insert end, a rough extrapolation, not measured.
+
+### 12c-1 RESULT (changed waist W = (0.20, -0.10, 0.20), SONIC reference frozen at the capture, 10 s hold; seed 9312)
+- Yaw change over the 10 s hold: 55.3 deg. Prediction (below 5 deg) FAILED by a wide margin. The yaw range in the last 5 s is 24.8 deg.
+- Pelvis: xy change over the hold (-347, -181) mm; last 5 s xy range 236 x 170 mm (12a: 59 x 59 mm). The body walked and turned.
+- Attitude: max roll 3.5 deg, max pitch 4.2 deg. No fall recorded (fall_t None). Legs error up to 0.42 rad, arm error up to 0.009 rad.
+- Reading: freezing the reference at the capture does NOT stop the turn. The turn is not only the policy answering the live reference; the changed waist itself drives it, with the reference fixed. The hypothesis that the reference is the cause is not supported by 12c-1.
+
+### Amendment 12c-2 (registered before its run; DIAGNOSTIC; seed 9312; same ramp, W, and 10 s hold as 12a)
+- The live reference (no frozen reference) plus the existing yaw hold (--yaw-hold: the policy-side heading held at the stand-start IMU yaw, environment TRIM_STAND_YAW_HOLD=1, read by StandLegs at construction).
+- Prediction (written before the run): yaw change over the 10 s hold below 5 deg; pelvis last-5 s range below 20 mm.
+- Reading rule: if the yaw hold keeps the heading, the turn is a heading error the policy corrects only with a hold; if not, the waist change itself makes the body unstable, and the next step is a different posture form (not a yaw hold).
