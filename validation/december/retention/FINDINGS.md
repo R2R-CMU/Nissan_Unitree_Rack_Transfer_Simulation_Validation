@@ -5111,3 +5111,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Not known yet: whether the arm covers the path there, collisions with the shelf above, and balance. A search is running.
 - Fast insertion planner: saved as work in progress, **not validated**; two blocking review points open (check of the pull-back, joint steps between stages).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:44 — Body quieter with the waist held during the wait; approach from above gives room during the insertion (development; diagnostic; gates not met)
+
+- **Correction with the arm only, waist held at its value (seed 9312, 3 s wait):** the check before moving refused: correction 0.0813 rad on one joint, limit 0.08. No arm motion, so the main question is **still not answered**. The limit is not changed.
+  - During the 3 s wait the pelvis moved 13.1 mm lengthways and 12.4 mm sideways, against 21.8 and 24.7 mm in the runs with the full correction (same seed, same phase). Hand error at most 2.9 mm (95 %). One seed.
+  - Next: the same run with this check recorded but not enforced. It is a diagnostic and cannot count for a gate.
+- **Insertion with extra height (offline, seed 9312, shift -10 mm):** each extra millimetre gives one millimetre between part and shelf during the insertion. With 4 mm extra height and the rack 3 mm higher than estimated, 9.0 mm remain between part and shelf and 12.7 mm between hand or wrist and rack.
+- **The release values of the same study are invalid** and are being repeated: the calculation moved the part with the shelf but left the hand at its planned height.
+- Placed parts: still 0. Full transfers: still 0.
