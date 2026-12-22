@@ -4759,3 +4759,14 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 - At 5 s the body stands within about 17 mm (forward), 15 mm (sideways) and 1.5° of turn across the three seeds.
 - **Next:** wait 4 to 5 s, measure, and plan the insertion from there; check reach and how much position error the path tolerates; then the rehearsal away from the rack. The waiting adds 4 to 5 s to the cycle.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 06:05 — First success at S11 with the new wall fit; insertion plan from the settled position blocked by the left arm; camera and leg fusion not better than legs alone (development; gates pending)
+
+**S11 seed 577 (new seed, new wall fit): held clear** for 13.4 s, 869 mm out, slip 1.4 mm in the hand, no left-arm contact, no recorded robot contact with the rack. One run. S11 578, S12 580 and 581, S09 582 and S10 583 follow, registered beforehand, no change between runs.
+
+**Wall fit, offline replay before these runs** (interim count of the lead): 1050 checks with a truth record (750 images, 300 noise repeats). S07 to S10: 918 of 924 accepted (old fit 916, none lost). S11 and S12: 126 of 126 (old fit 0). No accepted value more than 2 mm off. The side panel of the rack is now modelled with its thickness at the height where it is seen.
+
+**Insertion planned from the settled position** (offline, three seeds): accepted at the start of the hold, refused at 4, 5 and 6 s in all three. The refusing check is the robot's own left hand or wrist against its left hip, after the waist has turned with the correction. The left arm's posture in this check is a stand-in, because it was not recorded. The insertion itself has not been checked from there yet. Next: left arm slightly outwards. No rehearsal run was made.
+
+**Combining head camera and leg estimate** (offline, development recording, assumed sensor errors): legs alone 1.3 to 1.4 mm median, 2.7 to 2.9 mm 95th percentile over 4.3 s. The combination does not improve on that so far; its error model gave the same joint different offsets in the two paths and is being corrected. The two test recordings are not scored yet.
+- Placed parts: still 0. Full transfers: still 0.
