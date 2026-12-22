@@ -18,6 +18,7 @@ from .job import ROOT
 from .motion import Unreachable, _layout
 from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .support_detect import SupportDetector
+from . import part_loss
 # DEVELOPMENT flag (TRIM_SUPPORT_RESIDUAL=1): the support detector measures torque minus the planned feedforward
 SUPPORT_RESIDUAL = _os_bench.environ.get('TRIM_SUPPORT_RESIDUAL', '0') == '1'
 # DEVELOPMENT (NOTES 39w A): log the normal force of every hand-rack contact at every tick of every stage (evaluation only).
@@ -466,6 +467,7 @@ class Bench:
         self.warn0 = 0
         self.ref = None
         self.hp_flag = []           # per tick: 1 when a part-hand contact exists (trace only)
+        self.hp_evid = []          # DEVELOPMENT (NOTES 39bj): per tick (t, stage, part-hand flag, part-rack flag) for the part-loss record
         self.hp_force = None        # per tick: [body, Fx, Fy, Fz] of hand-on-part force (N), trace only; None = off
         self.pad_log = None         # DEVELOPMENT (--pad-log, NOTES 39ae amendment 3): per tick, every contact with the part (evaluation only); None = off
         self.rack_log = None        # per tick (evaluation only): part-rack contacts, hand pose, arm error; None = off
@@ -842,12 +844,17 @@ class Bench:
         d, m = self.d, self.m
         com = np.asarray(d.subtree_com[1], float)     # pelvis subtree: the robot (the world and rack bodies excluded, the part is a free body)
         feet = []
+        per_foot = {'L': [], 'R': []}     # DEVELOPMENT (NOTES 39bj): contact points per ankle-roll side, world mm, for step versus roll
         for i in range(d.ncon):
             c = d.contact[i]
             b1 = m.body(m.geom_bodyid[c.geom1]).name
             b2 = m.body(m.geom_bodyid[c.geom2]).name
             if 'ankle_roll' in b1 or 'ankle_roll' in b2:
                 feet.append(np.asarray(c.pos, float)[:2])
+                for body, side in ((b1, 'L' if 'left' in b1 else ('R' if 'right' in b1 else None)),
+                                    (b2, 'L' if 'left' in b2 else ('R' if 'right' in b2 else None))):
+                    if 'ankle_roll' in body and side is not None:     # the foot's own ankle-roll body decides its side
+                        per_foot[side].append([round(1e3 * float(v), 2) for v in c.pos])
         box = None
         if feet:
             f = np.asarray(feet)
@@ -870,7 +877,8 @@ class Bench:
         tilt_plan = float(np.degrees(np.arccos(np.clip(planned_part[2, 2], -1, 1))))
         tilt_act = float(np.degrees(np.arccos(np.clip(tp[2, 2], -1, 1))))
         return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box,
-                [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2)]
+                [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2),
+                per_foot]
 
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, support=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
@@ -1030,6 +1038,7 @@ class Bench:
             times.append(float(self.d.time))
             poses.append(self.d.qpos[self.part_adr:self.part_adr + 7].copy())
             self.hp_flag.append(int(c['part_hand'] > 0))
+            self.hp_evid.append((float(self.d.time), name, int(c['part_hand'] > 0), int(c['part_rack'] > 0)))
             if self.rack_log is not None:
                 self.rack_log.append(self.rack_tick(name, np.abs(target_cmd[ARM] - sensed[ARM]).max(),
                                                     np.abs(d.actuator_force[ARM]).max(),
@@ -1466,6 +1475,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                part_robot_ticks=sum(r['part_robot_ticks'] for r in bench.log),
                finger_tau_peak=max((r.get('finger_tau_peak', 0.) for r in bench.log), default=0.),
                finger_sat_ticks=sum(r.get('finger_sat_ticks', 0) for r in bench.log),
+               part_lost=part_loss.part_lost_record(bench.hp_evid),
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
     if reest_fn is not None:
         res['reestimate'] = getattr(bench, 'reest_record', None)     # DEVELOPMENT (NOTES 39ae amend. 8); None if align never ran
@@ -1474,8 +1484,14 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             res['replan_stopped'] = True
             res['placed'] = False
             res['failed'] = list(res.get('failed') or []) + ['replan refused: stop and hold, no insert']
+    if isinstance(res.get('part_lost'), dict) and res['part_lost'].get('lost') is True:
+        # DEVELOPMENT (NOTES 39bj): a lost part is never a safe stop-and-hold
+        res['placed'] = False
+        res['failed'] = list(res.get('failed') or []) + ['part lost (part-hand contact absent before the window end)']
     if log_rack:
         res['rack_log'] = bench.rack_log
+        # DEVELOPMENT (NOTES 39bj): two evaluation events from the truth rows; SHIFTED always, LOST at the 150 mm rule
+        res['in_hand'] = part_loss.in_hand_events(bench.rack_log)
     if stand_info is not None:
         res['stand'] = stand_info
     if trace_part:
