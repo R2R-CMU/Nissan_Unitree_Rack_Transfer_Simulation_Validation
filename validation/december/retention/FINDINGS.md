@@ -4448,3 +4448,18 @@ New method (sideways position from the divider walls, guarded part registration;
 
 **Placement, planner check in progress** (real raised posture, live reference, seed 9312 only, level base): the pose chosen before (y +0.0725 m) is refused at x −0.55 m; around y 0 to +0.03 m, x −0.55 to −0.525 m, almost all cells are accepted for yaw −8 to +8°. Seeds 7 and 9001, the real base tilt and the clearances follow.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 01:56 — Confirmed: no Part2 engine run so far includes a head-camera mounting error; remaining errors of the new registration (development; offline; gates pending)
+
+- **Confirmed from the code and run configurations:** the S07 and S08 engine runs applied no camera mounting error. Their results (S07 20/20 and 3/3, S08 2/3 and 4/5) hold for a perfectly mounted head camera only.
+- **Offline, 27 runs, one constant assumed mounting error per run** (estimates counted as wrong by the registered error limits):
+
+| Mounting error (assumed) | Old method | New method |
+|---|---|---|
+| 0.5° and 3 mm per axis | 61 of 78 wrong | 41 of 62 accepted ones wrong |
+| 0.1° and 1 mm per axis | 21 of 78 wrong | 15 of 77 accepted ones wrong |
+
+- **Without mounting error,** the new method removes the effect of a wrong sideways start. With a correct start and depth noise it is not better than the old one on S07 (8 of 118 against 6 of 119 wrong). The remaining errors lie along the part's length, up to 12.7 mm, and the guard does not catch them. Their effect on the regrasp is not examined.
+- **Upper-arm contact (S08):** the runs did not store which robot link touches at which time, so time, force and load share cannot be recovered. The next runs are to record it.
+- **Next** (dev/extract-p23 29567059): choose the first estimate with rest poses from the CAD, replay the lost pull of seed 569 as an uncounted diagnostic, then fresh seeds.
+- Placed parts: still 0. Full transfers: still 0.
