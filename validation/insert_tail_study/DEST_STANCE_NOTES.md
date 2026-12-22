@@ -72,3 +72,15 @@ Mapping from the depth fit to the base pose (in world axes, with the level frame
 - No simulation run, no control change, no bench or engine change.
 - The render model's destination board is hypothetical. The rack and part geometry are the stocked model; the policy-side CAD is the same model's geometry.
 - Latency is not simulated.
+
+### 39bm amendment 1 (pre-registered before any estimator number; written 2026-12-21 23:20 EST by `date`)
+
+Reason: the coordinator's correction. The end post is usable only for the end column of openings. Lateral must not rest on the end post for interior openings, and the estimator must never fall back to odometry silently.
+
+- Rack model is an input (CAD: lateral plate positions and posts, front plane x = 0, pitch read from the plate list). No slot name is hard-coded in the estimator. The destination has 7 lateral plates at y = -0.177, -0.318, -0.459, -0.600, -0.741, -0.882, -1.023 m (pitch 0.141 m, 6 columns), two end posts at y = -0.162 and -1.038 m, and 3 rows of openings: 18 openings in all.
+- Lateral sources, reported per axis: `end_post` (the post face, used only when the lattice match puts the view on an end column), `divider_lattice` (front-plane edges matched to the full CAD lattice of plates and posts), `tags` (the hypothetical board, see above). The estimator reports which one gave y.
+- Pitch ambiguity: the observed front-plane edge set is matched to the CAD lattice by translation. The match is accepted only if the best translation residual is at most 5 mm and the second-best candidate (a different lattice index) has residual at least 10 mm worse. Otherwise refuse with reason `pitch_ambiguous`. Odometry is not an input, so there is no odometry fallback.
+- Study coverage: lateral stance shifted by whole columns (k pitch, k from 0 to 5) and the robot at each of the 18 openings, at zero noise (one draw per opening and posture, the sign/scale and pitch checks). Full noisy grid at the D01 opening (end column) and at one interior opening (k = 3). The D01 end-column result alone is not reported as the destination answer.
+- Scoring: a wrong-column answer (lateral error above half the pitch, 70.5 mm) that is accepted is a false accept, counted separately from the 10 mm / 1 deg rule.
+- Fused lateral and tags disagreement refuses (rule as in the pre-registration above).
+- The mapping for y is therefore y = lattice_plate_or_post_y - e, with the matched lattice index and e the observed edge in the level frame, instead of the single post face. The sign and the zero-offset residual rule stay as stated above.
