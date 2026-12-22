@@ -4339,3 +4339,21 @@ The two columns come from different test cases.
 - **Correction to the stand-off comparison (fixed 2 of 3, live 0 of 3).** The two passes ended 91 and 138 mm sideways of the target, where there is more room. Their closest distances (103 and 98 mm) do not hold at the target. The choice of the fixed reference stays, now for a better reason: at the old target the live reference leaves only 3–20 mm against 29–49 mm.
 - **Next.** Find commands that make the robot step with the part raised, then correct the feet, not the hips (dev/step-servo).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 00:44 — Source rack: the head camera's mounting error matters for the part estimate; a calibrated camera would be enough (development; offline; interim; gates pending)
+
+New method (sideways position from the divider walls, guarded part registration; dev/extract-p23 ac02a04e, default off). Recorded S07 and S08 images with simulated depth noise. The first row was read at 149 rows from an earlier test that reused the same mounting error for many images, so it has few independent cases and is indicative only. The second row has one constant error per run (27 runs).
+
+| Mounting error of the head camera | Along the part x, median / p95 | Sideways y, median / p95 | Height z, median / p95 |
+|---|---|---|---|
+| up to 0.5° and 3 mm per axis (project assumption, uncalibrated) | 7.7 / 17 mm | 0.9 / about 3 mm | about 4.5 / 11 mm |
+| up to 0.1° and 1 mm per axis (**assumed** result of a calibration) | 2.2 / 7.4 mm | 0.3 / 0.7 mm | 1.2 / 3.0 mm |
+
+- Relative to the hand, which is what the regrasp needs, the second case gives 2.1 / 5.9 mm along the part (median / p95). 152 of 156 cases accepted.
+- **Whether a calibration reaches 0.1° and 1 mm is not shown yet.** It is being built on dev/dest-stance.
+- Whether the earlier Part2 engine runs applied a mounting error is being confirmed. If they did not, their success counts (S07 20/20 and 3/3, S08 2/3) hold for a perfectly mounted camera only.
+- **Unexplained:** the wall method carries a constant of 1.87 mm that the rack model does not explain (set on S07, checked on S08).
+- S08 runs with both fixes have started: seed 563 first, not counted, then five new seeds; no camera mounting error applied.
+- Stepping tests with the raised part: the first two starts stopped in planning (wrist cannot reach), before any motion. No result.
+- Station build aee9ff96: large result files are now summarised, and files that cannot be read get a row with the reason.
+- Placed parts: still 0. Full transfers: still 0.
