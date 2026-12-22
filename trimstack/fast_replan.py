@@ -17,6 +17,8 @@ import mujoco as mj
 from trimstack import insert_plan as IP
 from trimstack.motion import Unreachable
 
+ARMW = np.r_[36:43, 19:22]  # arm and waist qpos (stage-boundary step check)
+WAIST_MARGIN_RAD = IP.WAIST_MARGIN_RAD   # planner candidates stay this far inside the waist joint limits
 TRACK_STEP_MAX = .28       # planner _ik_track: consecutive samples within a track (max joint step, rad)
 BRANCH_STEP_MAX = .12      # planner _solve_near trigger for its seed search (counted, not refused; FASTPLAN addendum 2)
 ARM = slice(36, 43)        # right arm, solved by IK (qpos)
@@ -183,6 +185,7 @@ def _replan_once(prep, planner, base_m, inh_m, q_now, waist_off=(0., 0., 0.), bu
         first_sol, held_waist_delta = None, None
         ramp_n = sum(len(prep['stages'][i][2]) for i in range(min(2, len(prep['stages']))))
         ramp_i = 0
+        last_sol, boundary = None, []
         for si, (name, sec, qs, prof) in enumerate(prep['stages']):
             track = []
             for k, q0 in enumerate(qs):
@@ -190,7 +193,7 @@ def _replan_once(prep, planner, base_m, inh_m, q_now, waist_off=(0., 0., 0.), bu
                 q[BASE] = base_m
                 q[keep] = q_now[keep]
                 q[WAIST] = q[WAIST] + np.asarray(waist_off, float)
-                if np.any(q[WAIST] < wl[0] - 1e-9) or np.any(q[WAIST] > wl[1] + 1e-9):
+                if np.any(q[WAIST] < wl[0] + WAIST_MARGIN_RAD - 1e-9) or np.any(q[WAIST] > wl[1] - WAIST_MARGIN_RAD + 1e-9):
                     raise FastReject('waist joint limit', name)
                 lam = 0.
                 if si < 2:
@@ -204,23 +207,38 @@ def _replan_once(prep, planner, base_m, inh_m, q_now, waist_off=(0., 0., 0.), bu
                     T_hand = np.array(prep['hand_plan'][si][k], float) @ Delta
                     T_hand[:3, 3] += lam * dp0
                 if track:
-                    ref = track[-1]
-                    seed = track[-1].copy()
-                    seed[WAIST] = q[WAIST]
+                    cands = [(track[-1], track[-1], None)]
                 elif first_sol is None:
-                    ref = held
-                    seed = held.copy()
-                    seed[WAIST] = q[WAIST]
+                    cands = [(held, held, None)]
                 else:
-                    ref = q
-                    seed = q.copy()
-                try:
-                    sol = np.array(planner.arm.solve(seed, T_hand[:3, 3], T_hand[:3, :3]), float)
-                except Unreachable as exc:
-                    raise FastReject('IK: %s' % exc, name)
+                    # stage boundary: continue from the previous stage's last solution (the planner's continuity); the
+                    # stored posture of this sample is the second attempt
+                    cands = [(last_sol, last_sol, 'previous'), (q, last_sol, 'stored')]   # the boundary step is always against last_sol
+                sol, exc_last = None, None
+                for seed_src, ref_, tag in cands:
+                    seed = np.array(seed_src, float).copy()
+                    seed[WAIST] = q[WAIST]
+                    try:
+                        cand = np.array(planner.arm.solve(seed, T_hand[:3, 3], T_hand[:3, :3]), float)
+                    except Unreachable as exc:
+                        exc_last = exc
+                        continue
+                    cand[FINGERS] = q[FINGERS]         # the stored commanded finger posture (the solve does not move fingers)
+                    cand[WAIST] = q[WAIST]             # the stored torso value for this sample (the solve does not move the waist)
+                    cand[BASE] = base_m
+                    if tag is not None:
+                        bstep = float(np.max(np.abs(cand[ARMW] - ref_[ARMW])))
+                        if bstep > TRACK_STEP_MAX:
+                            exc_last = 'boundary step %.3f rad (%s seed)' % (bstep, tag)
+                            continue
+                        boundary.append(dict(stage=name, seed=tag, arm_waist_step_rad=round(bstep, 4)))
+                    sol, ref = cand, ref_
+                    break
+                if sol is None:
+                    raise FastReject('IK: %s' % exc_last, name)
                 n_solve += 1
-                sol[FINGERS] = q[FINGERS]          # the stored commanded finger posture (the solve does not move fingers)
-                sol[WAIST] = q[WAIST]              # the stored torso value for this sample (the solve does not move the waist)
+                sol[FINGERS] = q[FINGERS]
+                sol[WAIST] = q[WAIST]
                 sol[BASE] = base_m
                 step = float(np.max(np.abs(sol[ARM] - ref[ARM])))
                 if step > BRANCH_STEP_MAX:
@@ -236,6 +254,7 @@ def _replan_once(prep, planner, base_m, inh_m, q_now, waist_off=(0., 0., 0.), bu
                 track_check(track, name)
                 max_step = max(max_step, float(np.max(np.abs(np.diff(np.asarray(track), axis=0)))))
             qs_new.append(np.asarray(track))
+            last_sol = track[-1]
         # bridge (addendum 3, as amended by the coordinator): smoothstep from the held posture to the path start; duration
         # from the per-joint speed limits (waist 0.10 rad/s, other joints the bench rate 0.5 rad/s), peak factor 1.5
         dq = qs_new[0][0] - held
@@ -261,17 +280,31 @@ def _replan_once(prep, planner, base_m, inh_m, q_now, waist_off=(0., 0., 0.), bu
             rows.append(planner._stage_row(name, qn, ff, prof, released=rel))
         # retract: the planner's reversed-retract checks (end margins per body, self-collision), and a guard on hand-part
         if IP.RETRACT_REVERSED:
+            # the planner's reversed-retract checks on the replayed retract rows: per-sample start depth per body, rack,
+            # self-collision (InsertPlanner.reversed_path_worst, the same function _reversed_retract calls), and the end
+            # margins of _reversed_retract (end_slack)
+            thr = getattr(planner, '_release_thr', None)
             for (name, sec, qn, prof), rel in zip(stages_in, rels):
-                if name in RETRACT_STAGES and rel is not None:
-                    for q in qn:
-                        if not planner._self_free_q(q):
-                            raise FastReject('retract self-collision', name)
-                    q_end, pose_end = qn[-1], rel[-1]
-                    pd = planner._body_dists(q_end, 'part', pose=pose_end)
-                    rd = planner._body_dists(q_end, 'rack')
-                    for b in pd:
-                        if 1e3 * pd[b] < planner._mg(b, 'part') or 1e3 * rd[b] < planner._mg(b, 'rack'):
-                            raise FastReject('retract end margin (%s)' % b, name)
+                if name not in RETRACT_STAGES or rel is None:
+                    continue
+                poses = [r for r in rel if r is not None]
+                if not poses:
+                    continue
+                p0 = poses[0]
+                if any(not (np.allclose(r[0], p0[0]) and np.allclose(r[1], p0[1])) for r in poses):
+                    raise FastReject('retract part pose is not constant', name)
+                if thr is None:
+                    raise FastReject('reversed retract: no start depths (release not planned)', name)
+                w = planner.reversed_path_worst(list(qn), p0, thr)
+                if w is not None and w[0] < 0.:
+                    raise FastReject('reversed retract: %s at %s, distance %s mm against %s mm (path fraction %.2f)'
+                                     % (w[1], w[2], None if w[4] is None else round(w[4], 2),
+                                        None if w[5] is None else round(w[5], 2), w[3]), name)
+                pd = planner._body_dists(qn[-1], 'part', pose=p0)
+                rd = planner._body_dists(qn[-1], 'rack')
+                end_slack = min(min(1e3 * pd[b] - planner._mg(b, 'part'), 1e3 * rd[b] - planner._mg(b, 'rack')) for b in pd)
+                if end_slack < 0.:
+                    raise FastReject('retract end margin slack %.2f mm' % end_slack, name)
         press_mm = 1e3 * (IP.SETDOWN_PRELOAD_M if IP.SETDOWN_PRELOAD_ON else IP.SETDOWN_OVER_M) + .1
         bad = gates(rows, [r['stage'] for r in rows], retract_reversed=IP.RETRACT_REVERSED, press_mm=press_mm,
                     hand_part_exempt=('push',))
@@ -290,7 +323,7 @@ def _replan_once(prep, planner, base_m, inh_m, q_now, waist_off=(0., 0., 0.), bu
                    bridge_max_step_rad=round(bridge_step, 4), held_waist_delta_rad=round(held_waist_delta, 4),
                    start_offset_mm=round(1e3 * float(np.linalg.norm(dp0)), 2), n_branch_over_012=n_over_012,
                    max_branch_step_rad=round(max_over_012, 4), waist_offset_rad=[float(x) for x in waist_off],
-                   stages=stage_rec, wall_s=round(time.time() - t_wall, 3), cpu_s=round(time.process_time() - t_cpu, 3),
+                   boundary_steps=boundary, stages=stage_rec, wall_s=round(time.time() - t_wall, 3), cpu_s=round(time.process_time() - t_cpu, 3),
                    qpos=[(n, s, qn) for n, s, qn, _p in stages_in])
         out = [(n, s, ang, ff) for (n, s, _q, _p), (_n, _s, ang, ff) in zip(stages_in, segs)]
         return out, rec

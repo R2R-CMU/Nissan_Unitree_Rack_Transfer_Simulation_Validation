@@ -57,6 +57,7 @@ class GateTests(unittest.TestCase):
         self.assertEqual(FR.TRACK_STEP_MAX, .28)
         self.assertEqual(FR.BRANCH_STEP_MAX, .12)
         self.assertEqual(FR.ARM, slice(36, 43))
+        self.assertEqual(FR.WAIST_MARGIN_RAD, IP.WAIST_MARGIN_RAD)
 
     def test_reject_names_stage(self):
         e = FR.FastReject('IK: x', 'insert')
@@ -101,7 +102,7 @@ class PlannerCaseTests(unittest.TestCase):
 
     def test_bridge_is_checked_and_timed(self):
         c = self.case
-        out, rec = FR.replan(c['prep'], c['planner'], c['base'], c['inh'], c['qn'])
+        out, rec = FR.replan(c['prep'], c['planner'], c['base0'], c['inh0'], c['qn0'])   # pre-raise inputs: accepted
         self.assertEqual(out[0][0], 'bridge')
         self.assertLessEqual(rec['bridge_max_step_rad'], FR.TRACK_STEP_MAX)
         self.assertGreater(rec['bridge_s'], 0.)
@@ -136,6 +137,45 @@ class PlannerCaseTests(unittest.TestCase):
         np.testing.assert_allclose(pl.m.body_pos[pb], pos)
         np.testing.assert_allclose(pl.m.body_quat[pb], quat)
         self.assertIs(pl.report, rep)
+
+    def _inh_error(self, dt_mm=(0., 0., 0.), rot_deg=(0., 0., 0.)):
+        from scipy.spatial.transform import Rotation as Rot
+        T = np.array(self.case['inh0'], float)
+        T[:3, :3] = T[:3, :3] @ Rot.from_rotvec(np.radians(rot_deg)).as_matrix()     # rotation in the part frame
+        T[:3, 3] += np.asarray(dt_mm, float) * 1e-3
+        return T
+
+    def test_reviewer_cases_are_refused(self):
+        """Reversed-retract start depth: in-hand errors the earlier review showed accepted by mistake (4.07 mm, 3.95 mm)."""
+        c = self.case
+        for rot in ((0., -2., 0.), (0., 0., 2.)):
+            with self.assertRaises(FR.FastReject, msg='rot %s' % (rot,)) as cm:
+                FR.replan(c['prep'], c['planner'], c['base0'], self._inh_error(rot_deg=rot), c['qn0'])
+            self.assertIn('reversed retract', cm.exception.reason, rot)
+
+    def test_translation_and_rotation_errors(self):
+        """Each error either passes every planner check (then the hand must not jump at release) or is refused."""
+        c = self.case
+        pl, prep = c['planner'], c['prep']
+        cases = [dict(dt_mm=(0., 3., 0.)), dict(dt_mm=(0., -3., 0.)), dict(dt_mm=(0., 0., 3.)), dict(dt_mm=(0., 0., -3.)),
+                 dict(rot_deg=(0., 2., 0.)), dict(rot_deg=(2., 0., 0.)), dict(rot_deg=(0., 0., -2.))]
+        outcomes = {}
+        for kw in cases:
+            try:
+                out, rec = FR.replan(prep, pl, c['base0'], self._inh_error(**kw), c['qn0'])
+            except FR.FastReject as e:
+                outcomes[str(kw)] = 'refused: ' + e.reason
+                continue
+            outcomes[str(kw)] = 'accepted'
+            flat, flags = [], []
+            for (n, s_, qn), F in zip(rec['qpos'][1:], prep['in_hand']):
+                flat += list(qn); flags += list(F)
+            t = flags.index(False)
+            jump = 1e3 * float(np.linalg.norm(pl._fk(flat[t])[0] - pl._fk(flat[t - 1])[0]))
+            self.assertLess(jump, 1.5, kw)
+        print('\nin-hand error outcomes (base0):', outcomes)
+        self.assertEqual(len(outcomes), len(cases))
+
 
 
 if __name__ == '__main__':

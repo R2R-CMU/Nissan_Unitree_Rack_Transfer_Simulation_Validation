@@ -1504,6 +1504,26 @@ class InsertPlanner:
                 return False
         return True
 
+    def reversed_path_worst(self, samples, pose_rel, thr):
+        """Worst (margin, kind, body, path fraction, distance mm or None, limit mm or None) of one reversed-retract path
+        (NOTES 39ad amendment 2): per sample, the part start-depth per body against thr, the rack distance per body, and
+        self-collision (which ranks worst when nothing else violates). None when the path is clear. Called by _reversed_retract
+        and by the fixed-path replan (trimstack/fast_replan.py); the body of the check is unchanged from _reversed_retract."""
+        n = len(samples)
+        worst = None
+        for k, q in enumerate(samples):
+            frac = k / max(n - 1, 1)
+            for b, v in self._body_dists(q, 'part', pose=pose_rel).items():
+                if worst is None or v - thr[b] < worst[0]:
+                    worst = (v - thr[b], 'part start-depth', b, frac, 1e3 * v, 1e3 * thr[b])
+            for b, v in self._body_dists(q, 'rack').items():
+                if worst is None or v < worst[0]:
+                    worst = (v, 'rack', b, frac, 1e3 * v, 0.)
+            if worst is None or worst[0] >= 0.:
+                if not self._self_free_q(q):
+                    worst = (-1.0, 'self-collision', 'hand', frac, None, None)
+        return worst
+
     def _reversed_retract(self, stages, qi, fing_now, hold_open, pose_rel):
         """DEVELOPMENT (NOTES 39ad amendment 2): the set-down and insert track reversed, with the fingers at the smallest common
         fraction u of the release opening that passes every sample: part distance >= min(start depth, 0) - tolerance per
@@ -1527,19 +1547,7 @@ class InsertPlanner:
                 q2 = q.copy()
                 q2[-7:] = fing
                 samples.append(q2)
-            # worst: (margin in m, kind, body, path fraction, distance mm or None, limit mm or None); self-collision ranks worst
-            worst = None
-            for k, q in enumerate(samples):
-                frac = k / max(n - 1, 1)
-                for b, v in self._body_dists(q, 'part', pose=pose_rel).items():
-                    if worst is None or v - thr[b] < worst[0]:
-                        worst = (v - thr[b], 'part start-depth', b, frac, 1e3 * v, 1e3 * thr[b])
-                for b, v in self._body_dists(q, 'rack').items():
-                    if worst is None or v < worst[0]:
-                        worst = (v, 'rack', b, frac, 1e3 * v, 0.)
-                if worst is None or worst[0] >= 0.:
-                    if not self._self_free_q(q):
-                        worst = (-1.0, 'self-collision', 'hand', frac, None, None)
+            worst = self.reversed_path_worst(samples, pose_rel, thr)
             end = samples[-1]
             pd = self._body_dists(end, 'part', pose=pose_rel)
             rd = self._body_dists(end, 'rack')
