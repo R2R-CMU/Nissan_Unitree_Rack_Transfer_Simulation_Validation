@@ -418,3 +418,29 @@ R3b: amendment 10a, seed 9312, 3 s hold, no speed limit, DIAGNOSTIC.
 - The waist stays at that latch through an ARM-ONLY SOLVE: the waist Jacobian columns are masked when frozen (base_comp.solve), so the arm takes up the whole base error. The earlier solve shared the error between waist and arm and the waist part was then overwritten, so the arm did not take up the remainder (reviewer FK check: a 1 deg yaw base error leaves 1.94 mm at the hand when the waist is latched and the arm solve does not compensate).
 - Test: the base moves after the switch; the waist must stay at the latch (no step) through the arm-only solve and the freeze hold, and the arm must move.
 - R3 (zeroed waist, shared solve) is therefore NOT repeated; R3b is the first run of the arm-only solve. Prediction (unchanged): roll only -0.13 to about 0; pelvis y 30 to 45 mm by the end of align, instead of about 80 mm.
+
+### R3b result (amendment 10b, seed 9312, 3 s hold, DIAGNOSTIC, commit c0496a7b)
+- Gate REFUSED at 17.70 s (worst correction joint 0.0813 rad against the 0.08 rad limit); no bridge, no align, no insert. The prediction (roll -0.13 to about 0; pelvis y 30 to 45 mm by the end of align) is NOT tested.
+- Hold data (coordinator reading of the record): with the waist latched, pelvis range 14.7 to 17.7 s is 13.1 mm (x) / 12.4 mm (y), against 21.8 / 24.7 mm in A1 and R1; hand p95 at most 2.9 mm; after the refusal pelvis y stays within about 2 mm. Supports the loop idea for the hold (one seed).
+- The 0.08 rad limit is NOT changed after the fact.
+
+### Amendment 10c (registered before its run)
+- The validity gate is evaluated and logged, NOT enforced, in a diagnostic run (`--settle-gate-log-only`, default off, needs --settle-replan). A refusal is recorded as "gate would have refused" (gate.would_refuse) and the run continues. The guard freeze stays active.
+- The per-stage worst correction joint is logged (gate.worst_abs_rad: value and joint name at the worst tick).
+- Proposal, NOT applied to R3b: the reserve rule should count ACTIVE joints only (a latched waist joint carries no further correction and needs no reserve). Registered as a proposal for the lead.
+- Prediction unchanged: roll only -0.13 to about 0; pelvis y 30 to 45 mm at the end of align.
+- Test: the flag is plumbed and the default is enforced (structural test only; the log-only branch is exercised by the run itself).
+- R3c: amendment 10c, seed 9312, 3 s hold, DIAGNOSTIC label "gate would have refused".
+
+### R3c result (amendment 10c, seed 9312, 3 s hold, log-only gate, DIAGNOSTIC, commit 9a050721)
+- Gate evaluated and logged, not enforced: "would refuse" at 17.70 s (correction 0.081 rad on a joint above 0.08; pos 9.6 mm, rot 3.0 deg, slips 0). The run continued through bridge, align and insert.
+- Worst correction joint at that check: an ARM joint, right_shoulder_roll_joint (not a waist joint). The waist latch is zero (capture resets the correction), so waist_yaw/roll/pitch carry no latched value here; the latched-waist reserve rule would not change the decision in this run.
+- The arm joint right_shoulder_roll_joint was at the 0.15 rad cap from 18.70 s (base_comp_cap_joint_log: -0.150 requested, -0.150 applied at 18.70; -0.170 requested and capped from 18.81 s). The arm-only correction must carry the whole base error, so the cap binds on the arm during the bridge.
+- Freeze in insert at 19.30 s: predicted hand departure 17.7 mm above 15 mm (guard freeze, not enforced by the gate). The insert did not run; no contact.
+- Prediction check (truth pelvis y from the evaluator; measured roll = torso_qpos index 1):
+  - Pelvis y: 13.3 mm at the settle capture (14.70 s), 6.5 mm at the planning-hold end (17.70 s), 54.8 mm at 19.30 s (align end). Shift from the capture 41.5 mm; from the planning-hold end 48.3 mm. The registered band was 30 to 45 mm; the 80 mm "loop is wrong" case was not reached. Reference for the shift: capture (the registered prediction does not name the reference; 41.5 mm is inside the band, 48.3 mm is just above it).
+  - Measured roll: -0.063 at the capture, -0.062 at 17.70 s, 0.000 at 19.30 s. The prediction said -0.13 to about 0; this run's roll started at -0.06, not -0.13, so the start value differs from the registration. The end value is about 0 as predicted.
+  - Waist yaw (index 0): -0.277 to -0.20 at align end (bridge moves the waist to the align posture).
+- Not done: offline clearance and foot lift (no insert, no contact stage).
+- Interpretation (one seed): the waist latch removes the waist share of the correction, so the arm cap binds on the arm during the bridge. The R3b hold result (pelvis 13 / 12 mm) and the pelvis shift in align (41.5 mm) are both consistent with the loop idea, but the arm cap, not the waist, now limits the run. Arm-only is not sufficient as is.
+- Destination option (D07, stance agent check): not yet parameterised; the slot is not a parameter in the current code. Keep general when the destination is chosen.

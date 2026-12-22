@@ -1028,6 +1028,17 @@ class ArmOnlyRealBaseComp(unittest.TestCase):
         self.assertGreater(abs(req), 0.15)                                # the requested value is beyond the cap
 
 
+class GateLogOnly(unittest.TestCase):
+    """REPLAN amendment 10c: the validity gate can be evaluated without enforcing it (diagnostic)."""
+
+    def test_flag_plumbed_and_default_enforced(self):
+        import inspect
+        sig = inspect.signature(IB.make_settle_replan)
+        self.assertIs(sig.parameters['gate_enforce'].default, True)
+        self.assertTrue(callable(IB.validity_reasons))
+        self.assertTrue('--settle-gate-log-only' in open(IB.__file__).read())
+
+
 class SettleHoldOverride(unittest.TestCase):
     """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
 

@@ -1535,7 +1535,10 @@ class Bench:
                     self.gate.update(checked=True, t_check_s=round(float(self.d.time), 4), age_bridge_start_s=round(age, 3),
                                      pos_mm=round(dpos, 2), rot_deg=round(drot, 2), slips_since=slips_since,
                                      off_max_rad_at_bridge=round(off_max, 5), fail=why or None)
-                    if why:
+                    if why and not getattr(self, 'gate_enforce', True):
+                        # amend. 10c: diagnostic, the gate would have refused here; the run continues
+                        self.gate['would_refuse'] = 'gate would have refused: ' + '; '.join(why)
+                    elif why:
                         self.freeze_stop = dict(t=round(float(self.d.time), 4), stage=name, u=round(u, 4),
                                                 reason='validity gate: ' + '; '.join(why), kind='validity')
                         break
@@ -1547,6 +1550,13 @@ class Bench:
                 rmin = self.gate.setdefault('reserve_min_rad_by_stage', {})
                 res = 0.15 - self.gate_off_max()
                 rmin[name] = round(min(rmin.get(name, res), res), 5)
+                # amend. 10c: per-stage worst joint of the correction, logged (the joint name and its value at the worst tick)
+                acts_w = getattr(self.base_comp, 'acts', None)
+                if acts_w is not None and len(acts_w) > 0 and np.ndim(self.comp_applied) > 0:
+                    a_w = int(list(acts_w)[int(np.argmax(np.abs(np.asarray(self.comp_applied, float)[list(acts_w)])))])
+                    vw = abs(float(self.comp_applied[a_w]))
+                    if vw >= float(self.gate.get('worst_abs_rad', {}).get(name, (0, ''))[0]):
+                        self.gate.setdefault('worst_abs_rad', {})[name] = (round(vw, 5), self.m.joint(self.m.actuator_trnid[a_w, 0]).name)
             if self.settle_rec is not None and self.base_comp is not None and self.base_comp.freeze is not None \
                     and self.freeze_stop is None and not getattr(self, 'replan_stopped', False):
                 # DEVELOPMENT (REPLAN_NOTES amend. 7): a guard freeze latched in a settle run STOPS the trajectory clock. This
@@ -3043,7 +3053,7 @@ def stretch_factor(peak, limit):
 
 
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
-                       hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False):
+                       hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False, gate_enforce=True):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3114,6 +3124,7 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         bench.reest_prev_cmd = T_hold                # a refusal from here on holds this trajectory
         base_now = bench.planted.pose7(bench.stand.imu)      # ONE base sample: the reference capture and the plan base both use it
         bench.base_comp.capture_pose(float(bench.d.time), base_now)
+        bench.gate_enforce = bool(gate_enforce)     # DEVELOPMENT (amend. 10c): False = the validity gate is evaluated and logged, not enforced
         if arm_only_from_capture:
             # DIAGNOSTIC (REPLAN_NOTES amend. 10, R3): the correction is arm-only from the capture on; the hold before it is unchanged
             bench.base_comp.set_arm_only()
@@ -3831,6 +3842,8 @@ def main(argv=None):
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 9, default off): stretch the bridge and all later planned segments so no waist joint exceeds this speed; needs --settle-replan; [0.01, 1.0]')
     ap.add_argument('--settle-arm-only-from-capture', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 10, R3, default off): the base-comp correction is arm-only from the settle capture on; needs --settle-replan')
+    ap.add_argument('--settle-gate-log-only', action='store_true',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 10c, default off): the validity gate is evaluated and logged ("would have refused") but not enforced; needs --settle-replan')
     ap.add_argument('--settle-waist-hold', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 8 item A1, default off): the waist is held at its freeze value through bridge and align; needs --settle-replan')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
@@ -4049,6 +4062,8 @@ def main(argv=None):
         ap.error('--settle-hold-override-s needs --settle-replan')
     if a.settle_waist_hold and a.settle_replan is None:
         ap.error('--settle-waist-hold needs --settle-replan')
+    if a.settle_gate_log_only and a.settle_replan is None:
+        ap.error('--settle-gate-log-only needs --settle-replan')
     if a.settle_arm_only_from_capture and a.settle_replan is None:
         ap.error('--settle-arm-only-from-capture needs --settle-replan')
     if a.settle_waist_speed_limit is not None and a.settle_replan is None:
@@ -4481,7 +4496,8 @@ def main(argv=None):
         settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand,
                                        base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err,
                                        hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold,
-                                       waist_speed_limit=a.settle_waist_speed_limit, arm_only_from_capture=a.settle_arm_only_from_capture)
+                                       waist_speed_limit=a.settle_waist_speed_limit, arm_only_from_capture=a.settle_arm_only_from_capture,
+                                       gate_enforce=not a.settle_gate_log_only)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

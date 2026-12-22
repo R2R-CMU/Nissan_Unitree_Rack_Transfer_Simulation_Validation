@@ -299,3 +299,11 @@ Hand raised before the pull-back, after release at contact (retract stage):
 | 4 | 5.55 |
 
 Hand-to-part clearance for the raised pull-back (fingers still open, part on shelf) is not computed here; it needs the finger path and is open.
+
+### Registration before computing: hand-to-part after pull-back and contact detection (2026-12-22T14:47Z, `date -u`)
+
+(A) Hand-to-part clearance, part resting on the shelf (settled pose), hand raised 0, 2, 4 mm and pulled back, with the corrected finger order and the planner's opened finger posture (the release-end posture); also a wider opening if joint limits allow. Method: replay hand geoms (hand and wrist) against the part pieces at the settled pose; report the minimum per raise. Limits unchanged.
+
+(B) Contact detection from permitted signals only: arm joint encoders, commanded positions, and motor torque estimates as the robot reports them. No contact arrays and no simulated forces from the plant. Use only existing records in which the part really touched the shelf or a side during set-down; truth contact is used only for scoring. Report detection delay (ms and mm) at 5, 10 and 20 mm/s lowering speed, and false alarms on hold records. Requirement: overtravel at most 1 mm. If no record has a clean set-down contact, say so and propose the smallest bench run (not started).
+
+Order: finish the seed 7 axis run if it is already running (it is), then stop the seed 9001 table and the draws, since the insertion path may move to another opening (D07).
