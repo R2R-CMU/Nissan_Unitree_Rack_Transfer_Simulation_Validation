@@ -473,3 +473,19 @@ Stance A, planted mouth barrier (valid iff leading edge outside band of +-5 mm a
 Base x -0.40, y 0, yaw 20, roll -0.20, seed 1: FOUND in 0.9 s (43 inside, 20 front nodes, 533 calls); 10 path points; dense slow re-check 170 points: 0 invalid; start lead +84.7 mm inside, end -30.1 mm in front (goal met); minimum part-to-rack 8.9 mm (first point), minimum arm-to-body 7.45 mm; part-to-robot at least 60 mm at every point. Start state (arm7, waist yaw): [1.8943, -0.2533, -1.4781, -0.7782, -1.7048, -0.2217, -1.0041, -0.1681]; end state: [2.2333, -0.1686, -0.8557, -0.3446, -1.6887, 0.5502, -1.5692, -0.2000] (waist yaw at its limit).
 
 Not done for this result: link from the start pose (84.7 mm inside) to the reference chain (needs the same base and roll -0.20); tilt of the part from the hold over the path; wrist-yaw margin per point; reachability of the end pose from the carry posture with the stance; base offsets and replanning; seeds beyond 1; the 20,000-node budget (runs stopped by time, at about 2,000 to 3,000 nodes per 900 s). Known coverage gaps (reviewer): part to wrist-roll, wrist-pitch and elbow links, hand and wrist to right upper arm, other scene parts and the floor are not checked; the verifier's 0.005 rad steps do not bound part-tip motion (the planner's 2 mm cap does); "not found" means the time limit was reached, not that no path exists.
+
+## Addendum 21 (correction of addenda 18 and 19, 2026-12-22): the waist roll is a ramp, not a fixed value
+
+Correction. Addenda 18 and 19 describe the release bases as 'roll -0.20' and the hand-over chains as at 'fixed roll'. That
+is wrong for the corridors. In arc.py and arc_raise.py the waist roll is a ramp in time: roll(k) = -0.06 + (ROLL_END + 0.06)
+* fa(k), with fa(k) = min(t_of[k] / T_RAMP, 1); ROLL_END = -0.20 is reached only at the end of the ramp (knot 83). Yaw is
+-0.28 + 0.43 * fa, pitch -0.08 (fixed). The base (x, y, yaw 20, z 0.775) is fixed.
+Check (fk24.py, R40_20 node 144, knot 24, DZ 20 mm, base x -0.40 y 0): with the ramp roll -0.1016 the wrist target is
+reproduced to 0.01 mm; with roll -0.200 the error is 42.6 mm. An independent recomputation (entry agent ad5ce5820e43267d6)
+gives 0.19 mm at -0.102 and 42 to 44 mm at -0.200.
+Consequences: the arm joints in the corridors, the chains of addenda 18 and 19 and the goal sets (raise/gs_x40_dz20.npz and
+the other gs_* files) were all solved with the ramp and are internally consistent. Results that say 'fixed roll -0.20' must
+be read as 'ramp to -0.20 at knot 83'. hand82.py had the same mistake (waist written as the REL value); it is fixed to the
+ramp (knot 82 waist yaw 0.141, roll -0.197, pitch -0.08). No constant-roll corridor has been computed.
+Not changed here: the stance B tree notes (commit 7ed008e0d, addendum 20 of another agent) use 'roll -0.20' for B; check
+them against the ramp.
