@@ -5384,3 +5384,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The third version starts from the saved simulator state, keeps the real masses and controller gains and holds only the pelvis. It shows a steady 0.137°/s and 0.39 mm/s at the part origin (full simulation: 0.39 to 0.47 mm/s), with the same four contacts and similar forces. The formal comparison with the registered 25 % criterion follows.
 - In this test the part moves only 0.02 mm/s at the grip, and all contacts are below their friction limit (17 to 68 % of it). This **suggests** creep of the simulated soft contact rather than slipping. The registered variations (time step, solver settings, stronger closure) decide it. Solver settings for official results stay unchanged.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:12 — Correction of a foot movement; top-shelf reach with a turning waist has a usable window offline; S07 484 held (development; gates not met)
+
+- **Correction, roll-only stand run:** the 41 mm movement of the left foot was not in the last 5 s. It happened between about 16 and 19.5 s, while the waist was still moving; afterwards the foot stayed within 1.4 mm. The figure was taken over the whole run by mistake.
+- **Insertion with a turning waist (offline, arm geometry only, seed 9312 rack position):** a finer search around the best point covers the whole path (insertion, set-down, release) in 129 of 432 combinations of standing position, height and waist travel. The coarse search had 2 of 270.
+  - A coarse search with a part that has not turned in the hand, for the present grasp and for one other grasp, also finds full coverage (1 and 2 of 270). The first calculation of these two cases was wrong (the grasp cancelled out) and was replaced before it was published.
+  - One arm joint still runs at the margin of 0.012 rad set in the solver. Collisions, pull-back and the allowed standing error are not evaluated yet. **Not a usable plan yet.**
+- **Turning of the part in the hand, three seeds** (recorded runs, simulator truth, evaluation only): during the walk 0.41, 0.38 and 0.19°/s for seeds 9312, 7 and 9001; at the grip about 0.1 mm/s in all three.
+- **Long trim, S07 seed 484 with the full library, voting and camera noise:** held, 57.8 s, 918 mm, no contact with the left arm. One run; the planning time is not included in the 57.8 s.
+- Placed parts: still 0. Full transfers: still 0.
