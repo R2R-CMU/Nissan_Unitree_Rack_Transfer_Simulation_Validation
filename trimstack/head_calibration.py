@@ -24,6 +24,7 @@ Usage (dev): see the study driver; calibrate(...) and load_head_calibration(...)
 """
 import hashlib
 import json
+import zlib
 from pathlib import Path
 
 import mujoco as mj
@@ -34,7 +35,7 @@ from . import navigation as nav
 from .rack_register import _edges
 from .vision import intrinsics
 
-SCHEMA = 'head_calibration/1'
+SCHEMA = 'head_calibration/2'          # 39bs review: estimator hash and encoder readings of all joints
 CAMERA = 'g1_head_rgb'
 TORSO = 'torso_link'
 ARM_ROOT = 'right_shoulder_pitch_link'
@@ -46,14 +47,11 @@ N_POSES = 30
 MAX_ATTEMPTS = 3
 RAYS_PER_POSE = 500
 ITERS = 40
-FD_STEP = 1e-3               # finite-difference step of the HEAD solver (39bp amendment 3); unused since 39bs
 TUKEY_M = 0.006
 GRAZE_ND = 0.1               # 39bs: rays with |n.D| below this get no derivative (plane approximation weakest there)
 FIT_LOSS = 'soft_l1'           # scipy loss for the depth residuals (f_scale TUKEY_M)
 ARM_MASK_M = 0.02
 SIL_PX = 3
-STEP_T_M = 2e-4
-STEP_R_RAD = np.radians(0.02)
 QA_MED_MM = 1.5               # a priori (39bp task B; as the wrist calibration)
 QA_MAX_MM = 3.0
 QA_FOLDS = 5               # grouped leave-6-poses-out (39bp amendment 1)
@@ -70,6 +68,17 @@ SETTLE_S = 0.5                # settle before each capture (latency: zero by con
 MIN_POSE_PX = 1500
 VIS_PX_CAND = 1500
 MIN_KEPT_POSES = 20
+# 39bs review (M4): second start, fixed policy-side offset (not truth); its agreement with the first start is logged
+# (39bp convergence criterion 0.02 deg and 0.2 mm), not used as a gate.
+SECOND_START = np.r_[np.radians([0.5, -0.5, 0.5]), [2e-3, -2e-3, 2e-3]]
+AGREE_ROT_DEG = 0.02
+AGREE_TRANS_MM = 0.2
+
+
+# 39bs review (B1, finding 7): code identity of the records = the estimator module and the modules it calls
+ESTIMATOR_FILES = ('head_calibration.py', 'rack_register.py', 'vision.py', 'navigation.py')
+ESTIMATOR_SHA256 = hashlib.sha256(b''.join((Path(__file__).resolve().parent / f).read_bytes()
+                                           for f in ESTIMATOR_FILES)).hexdigest()
 
 
 def _load(xml_path):
@@ -319,12 +328,28 @@ def _jacobian(arm, obs, delta, r0, scale):
     return J
 
 
+def _covariance(A, rms):
+    """Covariance rms^2 A^-1 with column scaling; None when A has a zero column or is singular or near-singular
+    (cond above 1e10 after scaling): a failed attempt, never a finite garbage matrix (39bs review finding 3)."""
+    d = np.sqrt(np.abs(np.diag(A)))
+    if not np.all(d > 0):
+        return None
+    An = A / d[:, None] / d[None, :]
+    if not np.all(np.isfinite(An)) or np.linalg.cond(An) > 1e10:
+        return None
+    try:
+        cov = np.linalg.inv(An) / d[:, None] / d[None, :] * rms ** 2
+    except np.linalg.LinAlgError:
+        return None
+    return cov if np.all(np.isfinite(cov)) else None
+
+
 def _fit(arm, obs, delta0, iters=ITERS):
     """Trust-region least squares (scipy, soft-L1 loss, f_scale TUKEY_M) on the depth residuals, with the analytic
     point-to-plane Jacobian of _eval (one ray cast per pose per evaluation; the last evaluation is reused for the
-    Jacobian at the same point). A plain or damped Gauss-Newton stopped 0.3 to 0.5 deg from the minimum (the hit
-    geometry is piecewise); the trust-region solver with a robust loss reached 0.03 deg in the clean case (39bp task B
-    notes). Covariance: Gauss-Newton on the Tukey inliers at the solution. Returns (delta, converged, cov, rms_m, n_in)."""
+    Jacobian at the same point). Covariance: Gauss-Newton on the Tukey inliers at the solution; a singular normal
+    matrix gives cov None (a failed attempt, not an exception). Returns a dict: delta, converged (scipy status > 0),
+    status, nfev, cov, rms (m), n_in."""
     from scipy.optimize import least_squares
     cache = {}
 
@@ -345,30 +370,42 @@ def _fit(arm, obs, delta0, iters=ITERS):
     res = least_squares(fun, np.asarray(delta0, float), jac=jac, loss=FIT_LOSS,
                         f_scale=TUKEY_M, x_scale=np.array([1e-2] * 3 + [1e-3] * 3), max_nfev=iters * 10)
     delta = res.x
+    out = dict(delta=delta, converged=bool(res.status > 0), status=int(res.status), nfev=int(res.nfev),
+               cov=None, rms=None, n_in=0)
     r, J = ev(delta)
     ok = np.isfinite(r)
     r = r[ok]
     J = J[ok]
     w = np.where(np.abs(r) < TUKEY_M, (1. - np.clip(r / TUKEY_M, -1., 1.) ** 2) ** 2, 0.)
     inl = w > 0
+    out['n_in'] = int(inl.sum())
     if inl.sum() < 100:
-        return delta, False, None, None, int(inl.sum())
+        return out
     rms = float(np.sqrt(np.sum(w[inl] * r[inl] ** 2) / np.sum(w[inl])))
-    A = (J[inl] * w[inl, None]).T @ J[inl]
-    cov = np.linalg.inv(A) * rms ** 2
-    return delta, res.status > 0, cov, rms, int(inl.sum())
+    cov = _covariance((J[inl] * w[inl, None]).T @ J[inl], rms)
+    if cov is None:
+        return out
+    out.update(cov=cov, rms=rms)
+    return out
 
 
-def _pose_obs(arm, capture_pose, stance, arm7_enc, depth):
-    """Policy-side observation of one capture: arm pixels, depth, the kinematic snapshot at the encoder reading."""
-    arm.set_pose(stance, arm7_enc)
+def _pose_obs(arm, enc43, depth):
+    """Policy-side observation of one capture: the encoder readings of all 43 joints (zero offsets and noise included,
+    39bp task B; the true joints are never given to the policy), the arm pixels and the kinematic snapshot."""
+    enc43 = np.asarray(enc43, float)
+    arm7 = enc43[[int(q) - 7 for q in arm.qadr]]
+    arm.set_pose(enc43, arm7)
     u, v, z = arm.arm_pixels(depth)
     n_raw = len(z)
     if len(z) > RAYS_PER_POSE:
         sel = np.linspace(0, len(z) - 1, RAYS_PER_POSE).astype(int)
         u, v, z = u[sel], v[sel], z[sel]
-    return dict(u=u, v=v, z=z, arm=np.asarray(arm7_enc, float), stance=np.asarray(stance, float), n_arm=n_raw,
-                snap=arm.snapshot())
+    return dict(u=u, v=v, z=z, arm=arm7, enc43=enc43, n_arm=n_raw, snap=arm.snapshot())
+
+
+def pose_seed_for(shift):
+    """Pose-sampling seed for one calibration: a stream unrelated to the mounting draw of the same shift (39bs review)."""
+    return zlib.crc32(('head-cal-pose-%d' % shift).encode())
 
 
 def sample_poses(arm, stance, seed, n_poses=N_POSES, n_cand=600):
@@ -430,20 +467,22 @@ def motion_time_s(poses):
     return path + SETTLE_S * len(P)
 
 
-def calibrate(arm, capture, stance, seed, attempts=MAX_ATTEMPTS):
-    """Run the calibration. capture(poses) is the sensor side: returns, per pose, (depth image, encoder reading of the
-    right arm) for the true arm angles of that pose. Returns a dict with ok, X, cov, qa and the attempt log."""
+def calibrate(arm, capture, stance, pose_seed, attempts=MAX_ATTEMPTS):
+    """Run the calibration. capture(poses) is the sensor side: returns, per pose, (depth image, encoder readings of all 43
+    joints). pose_seed drives the pose sampling only. Returns a dict with ok, X, cov, qa, time_s and the attempt log.
+    Each attempt logs its fit status, its evaluation count, the second start (logged, not gating: 39bp convergence
+    criterion 0.02 deg / 0.2 mm) and its time."""
     log = []
     time_total = 0.                       # 39bs: every sampled pose of every attempt, dropped poses included
     for a in range(attempts):
-        poses = sample_poses(arm, stance, seed + 1000 * a)
+        poses = sample_poses(arm, stance, pose_seed + 1000 * a)
         if poses is None:
             log.append(dict(attempt=a, ok=False, reason='pose_sampling', time_s=0.))
             continue
         time_att = motion_time_s(poses)
         time_total += time_att
         caps = capture(poses)
-        obs = [_pose_obs(arm, p, stance, enc, depth) for (depth, enc), p in zip(caps, poses)]
+        obs = [_pose_obs(arm, enc, depth) for (depth, enc) in caps]
         keep = [i for i, o in enumerate(obs) if o['n_arm'] >= MIN_POSE_PX]
         if len(keep) < MIN_KEPT_POSES:
             log.append(dict(attempt=a, ok=False, reason='too_few_arm_pixels', kept=len(keep),
@@ -451,20 +490,27 @@ def calibrate(arm, capture, stance, seed, attempts=MAX_ATTEMPTS):
             continue
         obs = [obs[i] for i in keep]
         poses = [poses[i] for i in keep]
-        delta, conv, cov, rms, n_in = _fit(arm, obs, np.zeros(6))
-        if cov is None:
-            log.append(dict(attempt=a, ok=False, reason='fit_failed', n_in=n_in, time_s=time_att))
+        fit = _fit(arm, obs, np.zeros(6))
+        if fit['cov'] is None:
+            log.append(dict(attempt=a, ok=False, reason='fit_failed', status=fit['status'], nfev=fit['nfev'],
+                            n_in=fit['n_in'], time_s=time_att))
             continue
+        delta, conv, cov, rms, n_in = fit['delta'], fit['converged'], fit['cov'], fit['rms'], fit['n_in']
+        second = _fit(arm, obs, SECOND_START)
+        d_rot, d_tr = _pose_distance(delta, second['delta'])
+        sec_log = dict(status=second['status'], nfev=second['nfev'], rot_deg=d_rot, trans_mm=d_tr,
+                       agrees=bool(second['cov'] is not None and second['converged'] and d_rot <= AGREE_ROT_DEG
+                                    and d_tr <= AGREE_TRANS_MM))
         # QA (39bp amendment 1): grouped leave-6-poses-out, 5 folds; each held-out pose is predicted with the fit of
         # the other folds, and its median absolute depth residual (mm) is the QA statistic.
         folds = [list(range(f, len(obs), QA_FOLDS)) for f in range(QA_FOLDS)]
         loo = np.full(len(obs), np.inf)
         for fold in folds:
             rest = [o for i, o in enumerate(obs) if i not in fold]
-            dl, cf, cov_f, _, _ = _fit(arm, rest, np.zeros(6))      # fresh start: no held-out information
-            if cov_f is None or not cf:
+            ff = _fit(arm, rest, np.zeros(6))                      # fresh start: no held-out information
+            if ff['cov'] is None or not ff['converged']:
                 continue                                              # a failed fold leaves its poses at inf
-            X = _delta_X(arm.X_nom, dl)
+            X = _delta_X(arm.X_nom, ff['delta'])
             for i in fold:
                 t = arm.predict(X, obs[i]['u'], obs[i]['v'], obs[i]['snap'])
                 r = np.abs(obs[i]['z'] - t)
@@ -473,43 +519,54 @@ def calibrate(arm, capture, stance, seed, attempts=MAX_ATTEMPTS):
         qa = dict(median_mm=float(np.median(loo)), max_mm=float(np.max(loo)), per_pose_mm=[float(v) for v in loo],
                   folds=QA_FOLDS, passed=bool(np.median(loo) <= QA_MED_MM and np.max(loo) <= QA_MAX_MM
                                               and np.isfinite(loo).all()))
-        # inflation (39bp amendment 3): held-out median residual over the fit's inlier rms, both in mm (the earlier
-        # ratio mixed the rotation block in rad^2 with depth residuals in mm)
+        # inflation (39bp amendment 3): held-out median residual over the fit's inlier rms, both in mm
         infl = max(1., 1.4826 * float(qa['median_mm']) / max(float(rms * 1000.), 1e-9))
         ok_attempt = bool(qa['passed'] and conv)
-        log.append(dict(attempt=a, ok=ok_attempt, converged=bool(conv), rms_mm=float(rms * 1000.), n_in=n_in, qa=qa,
-                        inflation=infl, dropped_poses=len(caps) - len(keep), time_s=time_att))
+        log.append(dict(attempt=a, ok=ok_attempt, converged=bool(conv), status=fit['status'], nfev=fit['nfev'],
+                        second_start=sec_log, rms_mm=float(rms * 1000.), n_in=n_in, qa=qa, inflation=infl,
+                        dropped_poses=len(caps) - len(keep), time_s=time_att))
         n_used = a + 1
         if ok_attempt:
             return dict(ok=True, X=_delta_X(arm.X_nom, delta), cov=cov * infl ** 2, qa=qa, inflation=infl,
                         attempts_used=n_used, log=log, poses=[list(map(float, p)) for p in poses],
                         pose_arrays=[np.asarray(p, float) for p in poses], time_s=time_total,
-                        obs_meta=[dict(u=o['u'], v=o['v'], z=o['z'], enc=o['arm']) for o in obs])
+                        obs_meta=[dict(u=o['u'], v=o['v'], z=o['z'], enc=o['arm'], enc43=o['enc43']) for o in obs])
     return dict(ok=False, X=None, cov=None, qa=None, attempts_used=attempts, log=log, time_s=time_total)
 
 
+def _pose_distance(d1, d2):
+    """Rotation (deg) and translation (mm) distance between two perturbations of the nominal extrinsic."""
+    from scipy.spatial.transform import Rotation
+    dR = Rotation.from_rotvec(d1[:3]).inv() * Rotation.from_rotvec(d2[:3])
+    return float(np.degrees(np.linalg.norm(dR.as_rotvec()))), float(np.linalg.norm(d1[3:] - d2[3:]) * 1000.)
+
+
 def record(result, arm):
-    """Policy-visible record (schema head_calibration/1). No truth, no seed, no simulator state."""
+    """Policy-visible record (schema head_calibration/2). No truth, no seed, no simulator state."""
     if not result['ok']:
         raise ValueError('no record for a failed calibration')
     X = np.asarray(result['X'], float)
     pose_sha = hashlib.sha256(json.dumps(result['poses']).encode()).hexdigest()
-    return dict(schema=SCHEMA, procedure='39bp task B (amendments 1 and 3; 39bs: analytic point-to-plane Jacobian, visual meshes only): free-space right-arm poses with arm pixels '
-                                         'gated per pose, trust-region fit on arm-depth residuals, grouped 5-fold QA '
-                                         '1.5/3.0 mm median/max, up to 3 attempts, covariance inflation',
+    return dict(schema=SCHEMA, procedure='39bp task B (amendments 1 and 3; 39bs and 39bs review): free-space right-arm '
+                                         'poses with arm pixels gated per pose, encoder readings of all joints, trust-region '
+                                         'fit on arm-depth residuals with an analytic Jacobian, grouped 5-fold QA 1.5/3.0 mm '
+                                         'median/max, up to 3 attempts, covariance inflation',
                 attempts_used=int(result['attempts_used']), qa=dict(median_mm=result['qa']['median_mm'],
                 max_mm=result['qa']['max_mm'], passed=True), inflation=float(result['inflation']),
                 X=X.tolist(), cov=np.asarray(result['cov']).tolist(), model_sha256=arm.xml_sha,
-                poses_sha256=pose_sha, n_poses=len(result['poses']))
+                estimator_sha256=ESTIMATOR_SHA256, poses_sha256=pose_sha, n_poses=len(result['poses']))
 
 
 def load_head_calibration(path, xml_path):
-    """Read and validate calibration.json for the robot model at xml_path. Refuses on schema, QA, hash mismatch or a
-    non-rigid X. Returns (X, cov)."""
+    """Read and validate calibration.json for the robot model at xml_path and for this estimator code. Refuses on
+    schema (an old-format record is refused), estimator hash, QA, model hash, a non-rigid X or an invalid covariance.
+    Returns (X, cov)."""
     d = json.loads(Path(path).read_text())
-    if set(d) != {'schema', 'procedure', 'attempts_used', 'qa', 'inflation', 'X', 'cov', 'model_sha256', 'poses_sha256',
-                  'n_poses'} or d['schema'] != SCHEMA:
-        raise ValueError('head calibration: unexpected schema')
+    if set(d) != {'schema', 'procedure', 'attempts_used', 'qa', 'inflation', 'X', 'cov', 'model_sha256',
+                  'estimator_sha256', 'poses_sha256', 'n_poses'} or d['schema'] != SCHEMA:
+        raise ValueError('head calibration: unexpected schema (old or foreign record refused)')
+    if d['estimator_sha256'] != ESTIMATOR_SHA256:
+        raise ValueError('head calibration: record was made by a different estimator (code hash mismatch)')
     if d['qa'].get('passed') is not True:
         raise ValueError('head calibration did not pass its QA')
     sha = hashlib.sha256(Path(xml_path).read_bytes()).hexdigest()
@@ -565,7 +622,7 @@ class SensorSide:
         self.X_true = np.eye(4)
         self.X_true[:3, :3] = _quat_to_R(quat)
         self.X_true[:3, 3] = self.nom_pos + self.trans
-        self.zero = shift_zero43(shift_seed)[[int(self.m.jnt_qposadr[self.m.joint(n).id]) - 7 for n in ARM_JOINTS]]
+        self.zero43 = shift_zero43(shift_seed)                   # per-shift encoder zeros, all 43 joints
         robot_b = _subtree_bodies(self.m, 'pelvis')
         # render only the robot's visual meshes (XML group 1): the camera sees the visual meshes, not the collision
         # geoms (XML group 4). The rack is not drawn (39bp amendment 3).
@@ -593,8 +650,10 @@ class SensorSide:
         mj.mj_forward(self.m, d)
 
     def capture_all(self, poses):
-        """Per pose: depth image (noisy) and encoder reading (true angles + zero offset + reading noise)."""
+        """Per pose: depth image (noisy) and the encoder readings of all 43 joints: the true joints (the commanded stance
+        and the arm pose) plus the per-shift zero offsets and the per-frame reading noise (39bp amendment 3)."""
         out = []
+        arm_idx = [int(self.m.jnt_qposadr[self.m.joint(n).id]) - 7 for n in ARM_JOINTS]
         for p in poses:
             self._set(p)
             opt = mj.MjvOption()
@@ -605,7 +664,9 @@ class SensorSide:
             clean = self.renderer.render().copy()
             self.renderer.disable_depth_rendering()
             depth = nav._sensor_depth(clean, self.rng, self.f_px)
-            enc = np.asarray(p, float) + self.zero + self.rng.normal(0., ENC_NOISE_RAD, len(p))
+            true43 = self.stance.copy()
+            true43[arm_idx] = np.asarray(p, float)
+            enc = true43 + self.zero43 + self.rng.normal(0., ENC_NOISE_RAD, 43)
             out.append((depth, enc))
         return out
 
@@ -633,7 +694,7 @@ def _bodyT(d, m, name):
     return T
 
 
-def hand_point_error(arm, sens, stance, X_est, obs_meta, pose_arrays):
+def hand_point_error(arm, sens, X_est, obs_meta, pose_arrays):
     """ADDITIONAL metric (39bp amendment 3, not the pre-registered one): error of the arm-surface points, expressed in
     the right hand frame as the policy computes it (policy FK from the encoder readings, estimated camera X_est)
     against the simulator truth (true joints and links, true camera). Constant arm errors do not cancel here.
@@ -646,7 +707,7 @@ def hand_point_error(arm, sens, stance, X_est, obs_meta, pose_arrays):
         sens._set(q)
         Ht_inv = np.linalg.inv(_bodyT(sens.d, sens.m, HAND))
         P_true = (Ht_inv @ _bodyT(sens.d, sens.m, TORSO) @ np.asarray(sens.X_true) @ pc.T).T[:, :3]
-        arm.set_pose(stance, o['enc'])
+        arm.set_pose(o['enc43'], o['enc'])
         Hp_inv = np.linalg.inv(_bodyT(arm.d, arm.m, HAND))
         P_est = (Hp_inv @ arm.T_torso() @ np.asarray(X_est) @ pc.T).T[:, :3]
         errs.append(np.linalg.norm(P_est - P_true, axis=1) * 1000.)

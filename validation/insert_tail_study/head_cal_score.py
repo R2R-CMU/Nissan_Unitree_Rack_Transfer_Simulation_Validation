@@ -88,27 +88,37 @@ def summarise(recs, th, group=('stand',)):
     return rows
 
 
+def is_no_cal(r):
+    return str(r['why']).startswith('no_calibration')
+
+
 def stats_of(rows):
-    """Statistics over the rows that are not 'no_calibration' (those are counted separately, see main)."""
-    rows = [r for r in rows if not r['why'].startswith('no_calibration')]
-    n = len(rows)
+    """Statistics over all rows. Failed or not-run calibrations ('no_calibration', 39bs review B2) are counted in
+    n_jobs and in the refusal rate with them; the refusal rate without them is reported beside it, not instead."""
+    n_all = len(rows)
+    n_no = sum(1 for r in rows if is_no_cal(r))
+    evald = [r for r in rows if not is_no_cal(r)]
     acc = [r for r in rows if r['ok']]
     refusals = defaultdict(int)
     for r in rows:
         if not r['ok']:
             refusals[r['why']] += 1
-    out = dict(n=n, accepted=len(acc), refusal_rate=1. - len(acc) / max(n, 1), refusals=dict(refusals))
+    out = dict(n_jobs=n_all, n_no_calibration=n_no, n_evaluated=len(evald), accepted=len(acc),
+               refusal_rate=1. - len(acc) / max(n_all, 1),
+               refusal_rate_evaluated_only=1. - len(acc) / max(len(evald), 1), refusals=dict(refusals))
     if acc:
         A = np.abs(np.array([[a['ex'], a['ey'], a['eyaw'], a['ep']] for a in acc]))
         for k, name in enumerate(('x_mm', 'y_mm', 'yaw_deg', 'e_part_mm')):
             col = A[:, k]
-            out[name] = dict(p50=float(np.median(col)), p95=float(np.percentile(col, 95)), max=float(np.max(col)))
+            out[name] = dict(p50=float(np.median(col)), p95=float(np.percentile(col, 95)), max=float(np.max(col)),
+                             n=len(col))
         sg = np.array([a['ep'] for a in acc])
         out['e_part_signed_mm'] = dict(p5=float(np.percentile(sg, 5)), p50=float(np.median(sg)),
-                                       p95=float(np.percentile(sg, 95)))
+                                       p95=float(np.percentile(sg, 95)), n=len(sg))
         t = np.array([a['rec'].get('time_s') or np.nan for a in acc], float)
         if np.isfinite(t).any():
-            out['time_s'] = dict(p50=float(np.nanmedian(t)), p95=float(np.nanpercentile(t, 95)))
+            out['time_s'] = dict(p50=float(np.nanmedian(t)), p95=float(np.nanpercentile(t, 95)),
+                                 n=int(np.isfinite(t).sum()))
         out['false_accept_A'] = int(np.sum((A[:, 0] > 5) | (A[:, 1] > 5) | (A[:, 2] > 0.5)))
         out['false_accept_B'] = int(np.sum((A[:, 0] > 10) | (A[:, 1] > 10) | (A[:, 2] > 1.0)))
         out['wrong_column'] = int(np.sum(A[:, 1] > WRONG_COLUMN_MM))
@@ -123,38 +133,42 @@ def by_key(rows, keyf):
 
 
 def need_per_group(rows, keyf):
-    g = defaultdict(list)
+    """Need per cell (39bs review B2). The denominator is every job of the cell (failed and not-run calibrations are
+    refusals). 'met' is True or False only when no job of the cell lacks a calibration; otherwise it is None, and the
+    full-denominator verdict is given as met_full_denominator. A cell is never met on the reduced denominator alone."""
+    groups = defaultdict(list)
     for r in rows:
-        if not r['why'].startswith('no_calibration'):
-            g[keyf(r['rec'])].append(r)
+        groups[keyf(r['rec'])].append(r)
     out = {}
-    all_rows = defaultdict(list)
-    for r in rows:
-        all_rows[keyf(r['rec'])].append(r)
-    for k in sorted(all_rows, key=str):
-        if k not in g:                      # only uncalibrated runs: reported as not evaluated, not dropped
-            out[str(k)] = dict(refusal=None, met=None, n_no_calibration=len(all_rows[k]))
-    for k, v in sorted(g.items(), key=lambda kv: str(kv[0])):
+    for k in sorted(groups, key=str):
+        v = groups[k]
+        st = stats_of(v)
         acc = [r for r in v if r['ok']]
-        refusal = 1. - len(acc) / max(len(v), 1)
+        n_shifts = len({r['rec']['shift'] for r in v})
+        base = dict(n_jobs=st['n_jobs'], n_no_calibration=st['n_no_calibration'], n_shifts=n_shifts,
+                    accepted=st['accepted'], refusal_rate=st['refusal_rate'],
+                    refusal_rate_evaluated_only=st['refusal_rate_evaluated_only'])
         if not acc:
-            out[str(k)] = dict(refusal=refusal, met=False)
+            out[str(k)] = dict(base, met_full_denominator=False, met=False if st['n_no_calibration'] == 0 else None)
             continue
         p95 = lambda vals: float(np.percentile(np.abs(vals), 95))
         y95 = p95([r['ey'] for r in acc])
         yaw95 = p95([r['eyaw'] for r in acc])
         ep95 = p95([r['ep'] for r in acc])
-        met = bool(y95 <= NEED['y'] and yaw95 <= NEED['yaw'] and ep95 <= NEED['epart'] and refusal <= NEED['refusal'])
-        out[str(k)] = dict(refusal=refusal, p95_y=y95, p95_yaw=yaw95, p95_epart=ep95, met=met)
+        full = bool(st['refusal_rate'] <= NEED['refusal'] and y95 <= NEED['y'] and yaw95 <= NEED['yaw']
+                    and ep95 <= NEED['epart'])
+        met = full if st['n_no_calibration'] == 0 else None
+        out[str(k)] = dict(base, p95_y_mm=y95, p95_yaw_deg=yaw95, p95_epart_mm=ep95, met_full_denominator=full,
+                           met=met, p95_n=len(acc))
     return out
 
 
 def admissible(rows):
-    s = stats_of(rows)            # 'no_calibration' rows are excluded here as well
+    s = stats_of(rows)            # failed and not-run calibrations count in the accepted share (39bs review B2)
     if s['accepted'] == 0:
         return False, s
     ok = (s.get('false_accept_B', 1) == 0 and s.get('false_accept_A', 1) <= 0.02 * s['accepted']
-          and s['accepted'] / max(s['n'], 1) >= MIN_ACCEPT_SHARE)
+          and s['accepted'] / max(s['n_jobs'], 1) >= MIN_ACCEPT_SHARE)
     return ok, s
 
 
@@ -178,6 +192,36 @@ def select(dev, arm_filter):
     return (None if best is None else best[1]), n_adm
 
 
+def job_key(r):
+    return (r.get('split'), r.get('posture'), round(float(r['stand']), 6), r.get('cell'), round(float(r['dy_shift']), 6),
+            r.get('draw'), r.get('shift'), r.get('opening'))
+
+
+def check_jobs(rows, split):
+    """Job count, duplicates, missing and extra against jobs_for(split) (39bs review B2), per arm."""
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from validation.insert_tail_study import head_cal_study as hcs
+    expect = defaultdict(int)
+    for j in hcs.jobs_for(split):
+        expect[(split, j['posture'], round(float(j['stand']), 6), j['cell'], round(float(j['dy_shift']), 6),
+                j['draw'], j['shift'], j['opening'])] += 1
+    out = {}
+    for arm in sorted({r.get('arm') for r in rows} | {'control', 'calibrated'}, key=str):
+        got = defaultdict(int)
+        for r in rows:
+            if r.get('arm') == arm:
+                got[job_key(r)] += 1
+        out[arm] = dict(n_expected=sum(expect.values()), n_rows=sum(got.values()),
+                        duplicates=sum(c - 1 for c in got.values() if c > 1),
+                        missing=sum(max(0, expect[k] - got.get(k, 0)) for k in expect),
+                        extra=sum(max(0, got[k] - expect.get(k, 0)) for k in got))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dev', required=True)
@@ -188,7 +232,21 @@ def main():
     dev = load(args.dev)
     test = load(args.test)
     opens = load(args.open) if args.open else []
-    res = {'no_calibration_counts': {}}
+    res = {'no_calibration_counts': {}, 'job_check': {}}
+    bad = []
+    for name, rows, split in (('dev', dev, 'dev'), ('test', test, 'test'), ('open', opens, 'open')):
+        if rows or name in ('dev', 'test') or (name == 'open' and args.open):
+            res['job_check'][name] = check_jobs(rows, split)
+            for arm, c in res['job_check'][name].items():
+                if c['missing'] or c['extra'] or c['duplicates']:
+                    bad.append((name, arm, c))
+            unfinished = sum(1 for r in rows if str(r.get('reason', '')).startswith(
+                ('no_calibration:not_run', 'no_calibration:inconsistent')))
+            if unfinished:
+                bad.append((name, 'unfinished calibrations', unfinished))
+    print(json.dumps(res['job_check'], indent=1, sort_keys=True), flush=True)     # job check first (39bs review B2)
+    if bad:
+        raise SystemExit('job check failed (missing, extra or duplicate rows); no score is written: %s' % bad)
     for name, rows in (('dev', dev), ('test', test), ('open', opens)):
         cnt = defaultdict(int)
         for r in rows:
@@ -205,6 +263,15 @@ def main():
                         dev_a_priori=stats_of(summarise([r for r in dev if sel(r)], A_PRIORI)),
                         dev_chosen=stats_of(summarise([r for r in dev if sel(r)], th_used)))
         tst = [r for r in test if sel(r) and r['split'] == 'test']
+        # matched jobs: the control rows of every job whose calibrated run exists (not a no_calibration row)
+        cal_keys = {job_key(r) for r in test if r.get('arm') == 'calibrated' and r.get('split') == 'test'
+                    and not str(r.get('reason', '')).startswith('no_calibration')}
+        ctl_matched = [r for r in test if r.get('arm') == 'control' and r.get('split') == 'test'
+                       and job_key(r) in cal_keys]
+        res[arm]['control_matched_jobs'] = dict(n=len(ctl_matched), thresholds_source=('dev choice for this arm' if chosen is not None else 'a priori (no admissible set)'), chosen=stats_of(summarise(ctl_matched, th_used)),
+                                                a_priori=stats_of(summarise(ctl_matched, A_PRIORI)),
+                                                need_cells=need_per_group(summarise(ctl_matched, th_used),
+                                                                          lambda r: (r['posture'], r['stand'], r['cell'])))
         res[arm]['test_chosen_by_stand'] = by_key(summarise(tst, th_used), stand)
         res[arm]['test_chosen_total'] = stats_of(summarise(tst, th_used))
         res[arm]['test_a_priori_total'] = stats_of(summarise(tst, A_PRIORI))

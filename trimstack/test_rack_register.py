@@ -174,10 +174,11 @@ class HeadCalibrationRoundTrip(unittest.TestCase):
             self.assertIsNotNone(poses)
             sens = hc.SensorSide(xml, 7, stance)
             caps = sens.capture_all(poses)
-            obs = [hc._pose_obs(arm, p, stance, enc, depth) for (depth, enc), p in zip(caps, poses)]
-            delta, conv, cov, rms, n_in = hc._fit(arm, obs, np.zeros(6))
-            self.assertTrue(conv)
-            e = hc.pose_error(hc._delta_X(arm.X_nom, delta), sens.X_true)
+            obs = [hc._pose_obs(arm, enc, depth) for (depth, enc) in caps]
+            fit = hc._fit(arm, obs, np.zeros(6))
+            self.assertTrue(fit['converged'])
+            self.assertIsNotNone(fit['cov'])
+            e = hc.pose_error(hc._delta_X(arm.X_nom, fit['delta']), sens.X_true)
         finally:
             hc.ENC_ZERO_RAD, hc.LINK_POS_M, hc.LINK_ROT_RAD, hc.ENC_NOISE_RAD = saved
         self.assertLess(e['rot_deg'], 0.05)     # 39bs clean case, 30 poses, depth noise on: 0.012 deg
@@ -192,7 +193,7 @@ class HeadCalibrationRoundTrip(unittest.TestCase):
         stance = np.zeros(43)
 
         def capture(poses):
-            return [(np.zeros(hc.IMG_HW, np.float32), np.asarray(p, float)) for p in poses]
+            return [(np.zeros(hc.IMG_HW, np.float32), np.zeros(43)) for p in poses]
 
         res = hc.calibrate(arm, capture, stance, 7)
         self.assertFalse(res['ok'])
@@ -211,7 +212,7 @@ class HeadCalibrationRoundTrip(unittest.TestCase):
         self.assertIsNotNone(poses)
         sens = hc.SensorSide(xml, 7, stance)
         caps = sens.capture_all(poses)
-        obs = [hc._pose_obs(arm, p, stance, enc, depth) for (depth, enc), p in zip(caps, poses)]
+        obs = [hc._pose_obs(arm, enc, depth) for (depth, enc) in caps]
         delta = np.array([0.004, -0.003, 0.002, 0.001, -0.002, 0.0015])
         r, J = hc._eval(arm, obs, delta)
         r0 = hc._residuals(arm, obs, delta)
@@ -258,6 +259,106 @@ class Leakage(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(a, c)
         self.assertIn('"ok": true', a)
+
+
+class HeadCalibrationRecords(unittest.TestCase):
+    """Record format, estimator identity and bookkeeping on synthetic data (no simulation)."""
+
+    def _record(self, tmp, sha=None, schema=None):
+        from trimstack import head_calibration as hc
+        xml = Path(tmp) / 'model.xml'
+        xml.write_bytes(b'<mujoco/>')
+        import hashlib
+        rec = dict(schema=schema or hc.SCHEMA, procedure='x', attempts_used=1,
+                   qa=dict(median_mm=0.5, max_mm=1.0, passed=True), inflation=1.0, X=np.eye(4).tolist(),
+                   cov=np.eye(6).tolist(), model_sha256=hashlib.sha256(xml.read_bytes()).hexdigest(),
+                   estimator_sha256=sha or hc.ESTIMATOR_SHA256, poses_sha256='0', n_poses=30)
+        p = Path(tmp) / 'cal.json'
+        p.write_text(json.dumps(rec))
+        return p, xml
+
+    def test_accepts_current_record(self):
+        import tempfile
+        from trimstack import head_calibration as hc
+        with tempfile.TemporaryDirectory() as tmp:
+            p, xml = self._record(tmp)
+            X, cov = hc.load_head_calibration(p, xml)
+            self.assertTrue(np.allclose(X, np.eye(4)))
+
+    def test_refuses_other_estimator_hash(self):
+        import tempfile
+        from trimstack import head_calibration as hc
+        with tempfile.TemporaryDirectory() as tmp:
+            p, xml = self._record(tmp, sha='0' * 64)
+            with self.assertRaises(ValueError):
+                hc.load_head_calibration(p, xml)
+
+    def test_refuses_old_schema_alone(self):
+        """Old schema with a valid hash is refused on the schema (the invalid 0.43 deg smoke record is head_calibration/1)."""
+        import tempfile
+        from trimstack import head_calibration as hc
+        with tempfile.TemporaryDirectory() as tmp:
+            p, xml = self._record(tmp, schema='head_calibration/1')
+            with self.assertRaises(ValueError):
+                hc.load_head_calibration(p, xml)
+
+    def test_refuses_missing_hash_alone(self):
+        import tempfile
+        from trimstack import head_calibration as hc
+        with tempfile.TemporaryDirectory() as tmp:
+            p, xml = self._record(tmp)
+            d = json.loads(p.read_text())
+            d.pop('estimator_sha256')
+            p.write_text(json.dumps(d))
+            with self.assertRaises(ValueError):
+                hc.load_head_calibration(p, xml)
+
+    def test_refuses_failed_qa_and_model_hash(self):
+        import tempfile
+        from trimstack import head_calibration as hc
+        with tempfile.TemporaryDirectory() as tmp:
+            p, xml = self._record(tmp)
+            d = json.loads(p.read_text())
+            d['qa']['passed'] = False
+            p.write_text(json.dumps(d))
+            with self.assertRaises(ValueError):
+                hc.load_head_calibration(p, xml)
+            p2, xml2 = self._record(tmp)
+            xml2.write_bytes(b'<mujoco><other/></mujoco>')
+            with self.assertRaises(ValueError):
+                hc.load_head_calibration(p2, xml2)
+
+    def test_covariance_refuses_singular_information(self):
+        from trimstack import head_calibration as hc
+        rng = np.random.default_rng(0)
+        J = rng.normal(size=(40, 5))
+        J = np.column_stack((J, J[:, 0]))                  # rank 5 of 6: singular
+        self.assertIsNone(hc._covariance(J.T @ J, 1e-3))
+        K = rng.normal(size=(40, 6))
+        self.assertIsNotNone(hc._covariance(K.T @ K, 1e-3))
+        self.assertIsNone(hc._covariance(np.zeros((6, 6)), 1e-3))
+
+    def test_store_guard_refuses_non_empty_store_without_resume(self):
+        """The guard refuses before any calibration or posture load (no simulation is started)."""
+        import tempfile
+        import types
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'validation' / 'insert_tail_study'))
+        import head_cal_study as hcs
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'old.txt').write_text('x')
+            args = types.SimpleNamespace(root=tmp, out=tmp, shifts='0-0', resume=False)
+            with self.assertRaises(SystemExit):
+                hcs.run_calibrate(args)
+
+    def test_pose_seed_and_distance_helpers(self):
+        from trimstack import head_calibration as hc
+        seeds = [hc.pose_seed_for(k) for k in range(50)]
+        self.assertEqual(len(set(seeds)), 50)                       # one stream per shift
+        self.assertTrue(all(sd != k for sd, k in zip(seeds, range(50))))   # not the mounting seed itself
+        d = np.array([0.01745329, 0., 0., 0.001, 0., 0.])         # 1 deg about x, 1 mm in x
+        rot, tr = hc._pose_distance(np.zeros(6), d)
+        self.assertAlmostEqual(rot, 1.0, places=5)
+        self.assertAlmostEqual(tr, 1.0, places=5)
 
 
 if __name__ == '__main__':

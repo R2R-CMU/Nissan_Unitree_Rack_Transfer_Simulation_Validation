@@ -128,33 +128,88 @@ def mount_apply(sensor, cam_id, nom_pos, nom_quat, rot, trans):
     sensor.cam_pos[cam_id] = nom_pos + trans
 
 
+def _atomic_write(path, text):
+    """Temporary file in the same directory, then os.replace (39bs review M2)."""
+    path = Path(path)
+    tmp = path.with_name('.%d.' % os.getpid() + path.name + '.tmp')      # per process (finding 3)
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
+def _sha_file(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _check_manifest(out, shifts, posture_sha, xml_sha):
+    """One batch manifest per store (39bs review finding 6): every lane writes or checks the same estimator hash, posture
+    file hash and the store's shift range identity; a lane with a different estimator or posture is refused."""
+    mp = out / 'batch_manifest.json'
+    want = dict(estimator_sha256=hc.ESTIMATOR_SHA256, posture_P1_sha256=posture_sha, model_sha256=xml_sha)
+    if not mp.exists():
+        # per-process temporary file, published with os.link (fails if another lane published first); then both
+        # lanes compare the published manifest with their own (39bs review finding 3)
+        tmp = out / ('.manifest.%d.tmp' % os.getpid())
+        tmp.write_text(json.dumps(dict(want, first_shift_range=shifts), indent=1) + '\n')
+        try:
+            os.link(tmp, mp)
+        except FileExistsError:
+            pass
+        finally:
+            if tmp.exists():
+                os.unlink(tmp)                                           # removed on every path (finding 2)
+    got = json.loads(mp.read_text())
+    if {k: got.get(k) for k in want} != want:
+        raise SystemExit('batch manifest mismatch (estimator, posture or robot model differs from this store): ' + str(mp))
+
+
+def _eval_ok_and_current(ev, shift):
+    return ev.get('shift') == shift and ev.get('estimator_sha256') == hc.ESTIMATOR_SHA256
+
+
 def run_calibrate(args):
     root = Path(args.root)
     xml = root / 'g1_free.xml'
     out = Path(args.out)
+    if out.exists() and any(out.iterdir()) and not args.resume:
+        raise SystemExit('refusing a non-empty store without --resume: ' + str(out) + ' (use a fresh store for a batch)')
     out.mkdir(parents=True, exist_ok=True)
     a, b = [int(v) for v in args.shifts.split('-')]
     post, _ = load_posture(POSTURES['P1'])
     stance = post[7:50]
+    _check_manifest(out, [a, b], _sha_file(POSTURES['P1']), _sha_file(xml))
     arm = hc.ArmModel(xml)
     for shift in range(a, b + 1):
-        if (out / ('cal_%d.json' % shift)).exists():
+        p = out / ('cal_%d.json' % shift)
+        e = out / ('cal_%d_eval.json' % shift)
+        if p.exists() and e.exists():
+            ev = json.loads(e.read_text())
+            if not _eval_ok_and_current(ev, shift) or ev.get('ok') is not True:
+                raise SystemExit('shift %d: stored records are not from this estimator or not ok; refusing to skip' % shift)
+            hc.load_head_calibration(p, xml)          # skip only a valid record of this estimator and model
             continue
+        if p.exists():                                # a policy record without a complete pair: keep it aside, re-run
+            k = 0
+            while (out / ('cal_%d.stale%d.json' % (shift, k))).exists():
+                k += 1
+            os.replace(p, out / ('cal_%d.stale%d.json' % (shift, k)))
         t0 = time.time()
         sens = hc.SensorSide(xml, shift, stance)
-        res = hc.calibrate(arm, sens.capture_all, stance, shift)
-        ev = dict(shift=shift, ok=bool(res['ok']), attempts_used=res['attempts_used'], log=res['log'], time_s=res['time_s'],
-                  wall_s=time.time() - t0, mount_rot_deg=np.degrees(sens.rot).tolist(),
-                  mount_trans_mm=(sens.trans * 1000.).tolist(), note='evaluator only; truth is not read by the policy')
+        res = hc.calibrate(arm, sens.capture_all, stance, hc.pose_seed_for(shift))
+        ev = dict(shift=shift, ok=bool(res['ok']), attempts_used=res['attempts_used'], log=res['log'],
+                  time_s=res['time_s'], wall_s=time.time() - t0, mount_rot_deg=np.degrees(sens.rot).tolist(),
+                  mount_trans_mm=(sens.trans * 1000.).tolist(), estimator_sha256=hc.ESTIMATOR_SHA256,
+                  note='evaluator only; truth is not read by the policy')
+        rec = None
         if res['ok']:
             rec = hc.record(res, arm)
-            (out / ('cal_%d.json' % shift)).write_text(json.dumps(rec, indent=1) + '\n')
-            e = hc.pose_error(res['X'], sens.X_true)
-            ev.update(truth=e, time_motion_s=res['time_s'], qa=res['qa'],
-                      hand_relative=hc.hand_point_error(arm, sens, stance, res['X'], res['obs_meta'],
-                                                        res['pose_arrays']))
-        (out / ('cal_%d_eval.json' % shift)).write_text(json.dumps(ev, indent=1, default=float) + '\n')
-        print('shift', shift, 'ok', res['ok'], 'attempts', res['attempts_used'], 'wall %.0f s' % ev['wall_s'], flush=True)
+            ev.update(truth=hc.pose_error(res['X'], sens.X_true), qa=res['qa'],
+                      hand_relative=hc.hand_point_error(arm, sens, res['X'], res['obs_meta'], res['pose_arrays']))
+        _atomic_write(e, json.dumps(ev, indent=1, default=float) + '\n')      # evaluator record first
+        if rec is not None:
+            _atomic_write(p, json.dumps(rec, indent=1) + '\n')                 # policy record last
+        print('shift', shift, 'ok', res['ok'], 'attempts', res['attempts_used'], 'time_s %.0f' % res['time_s'],
+              'wall %.0f s' % ev['wall_s'], flush=True)
 
 
 def run_study(args):
@@ -185,10 +240,18 @@ def run_study(args):
         if shift not in cal_cache:
             p = store / ('cal_%d.json' % shift)
             e = store / ('cal_%d_eval.json' % shift)
-            if p.exists():
-                cal_cache[shift] = (hc.load_head_calibration(p, xml)[0], None)
+            if p.exists() and e.exists():
+                ev = json.loads(e.read_text())
+                if ev.get('ok') is True and _eval_ok_and_current(ev, shift):
+                    cal_cache[shift] = (hc.load_head_calibration(p, xml)[0], None)
+                else:
+                    cal_cache[shift] = (None, 'no_calibration:inconsistent')
             elif e.exists():
-                cal_cache[shift] = (None, 'no_calibration:failed')
+                ev = json.loads(e.read_text())
+                failed_now = ev.get('ok') is False and _eval_ok_and_current(ev, shift)
+                cal_cache[shift] = (None, 'no_calibration:failed' if failed_now else 'no_calibration:inconsistent')
+            elif p.exists():
+                cal_cache[shift] = (None, 'no_calibration:inconsistent')
             else:
                 cal_cache[shift] = (None, 'no_calibration:not_run')
         return cal_cache[shift]
@@ -199,6 +262,22 @@ def run_study(args):
         raise SystemExit('missing posture files for split %s: %s (pass --postures)' % (args.split, ','.join(missing)))
     if Path(args.out).exists():
         raise SystemExit('refusing to append to an existing output file (duplicate-count guard): ' + args.out)
+    mp = store / 'batch_manifest.json'
+    if not mp.exists():
+        raise SystemExit('study: the store has no batch manifest (not a completed calibration store): ' + str(store))
+    man = json.loads(mp.read_text())
+    if man.get('estimator_sha256') != hc.ESTIMATOR_SHA256 or man.get('model_sha256') != _sha_file(xml):
+        raise SystemExit('study: the store was calibrated with another estimator or robot model')
+    if man.get('posture_P1_sha256') != _sha_file(POSTURES['P1']):
+        raise SystemExit('study: the P1 posture file differs from the one the store was calibrated with')
+    unresolved = []
+    for shift in sorted({j['shift'] for j in jobs}):      # resolve every calibration before the output is opened
+        _, why = calibration_for(shift)
+        if why in ('no_calibration:not_run', 'no_calibration:inconsistent'):
+            unresolved.append((shift, why))
+    if unresolved and not getattr(args, 'allow_partial', False):
+        raise SystemExit('study: shifts without a finished calibration (store incomplete or inconsistent): %s '
+                         '(finish the batch first; --allow-partial only for a documented partial study)' % unresolved)
     out = open(args.out, 'w')
     for job in jobs:
         post, part_T = posts[job['posture']]
@@ -288,6 +367,8 @@ def main():
     ap.add_argument('--split', default='dev')
     ap.add_argument('--shard', default='0/1')
     ap.add_argument('--postures', default='', help='P1=PATH,P2=PATH,P3=PATH (posture result files)')
+    ap.add_argument('--allow-partial', action='store_true', help='study: accept shifts not run or inconsistent (stated)')
+    ap.add_argument('--resume', action='store_true', help='calibrate: continue a non-empty store (valid shifts skipped)')
     args = ap.parse_args()
     for item in filter(None, args.postures.split(',')):
         k, v = item.split('=', 1)

@@ -484,3 +484,51 @@ Unchanged from the earlier entry: no calibrate() run, no study driver run, no ba
 - Old records: the schema name and loader are unchanged, so a record written by the old estimator would pass the loader. No batch has run; a fresh store is required. Whether to add a schema bump is the owner's call.
 - Tests after the review fixes: HeadCalibrationRoundTrip (round trip, per-column Jacobian check) and the new calibrate time-accounting test (blank depth frames, every attempt refused, time_s equals the sum over the three attempts of motion_time_s of the sampled poses). The reviewer's pass covered the code before these last edits; the per-column test covers the Jacobian change.
 - Driver: head_cal_study.py writes time_s in the evaluator record on failure as well (edit only, not run).
+
+## 39bs review amendment (written 2026-12-22 02:39 EST by `date`, before any batch; fixes from the independent review of fbad42f5; no batch, no calibrate() run, no study run)
+
+Status: development. The batch is NOT run; it awaits the user's approval. Nothing here is an accuracy claim.
+
+Changes, each one fixing a finding (the pre-registered thresholds, the QA limits 1.5 mm median and 3.0 mm maximum, criteria C and the need are unchanged):
+
+- B1 (store and record identity): the calibration driver refuses a non-empty store unless --resume is given. The record schema is head_calibration/2 and carries estimator_sha256, the SHA-256 of trimstack/head_calibration.py. The loader refuses any other schema (so an old-format record, such as the invalid 0.43 deg smoke record, is refused) and any other estimator hash. A skip requires both cal_<shift>.json and cal_<shift>_eval.json and checks the record with the loader; a stale record stops the run rather than being skipped.
+- B2 (scorer bookkeeping, head_cal_score.py): failed and not-run calibrations ('no_calibration') are counted in n_jobs and in the refusal rate; the refusal rate without them is reported beside it. Criterion C's accepted share uses all jobs. A need cell reports met = True or False only when no job of the cell lacks a calibration; otherwise met is None, and met_full_denominator gives the full-denominator verdict. Each cell reports n_shifts. The control arm is also scored on the jobs matched to the calibrated arm (control_matched_jobs). A job check against jobs_for(split) reports expected, rows, duplicates, missing and extra per arm.
+- M1 (aggregator, head_cal_aggregate.py): requires all shifts 0 to 49 (a missing shift is an error), reports ok/N, attempts, failure reasons, and percentiles labelled 'accepted only, n=', for all shifts and without shifts 0 and 7.
+- M2 (writes): each record is written to a temporary file in the same directory and moved with os.replace. The evaluator record is written first, the policy record last.
+- M3 (what the policy sees): the policy receives encoder readings of all 43 joints (per-shift zero offsets and per-frame reading noise, as 39bp task B says), not the exact finger joints. The true arm angles are no longer passed to the policy-side capture (the unused capture_pose argument is removed). The pose-sampling seed is a CRC of the shift label, unrelated to the mounting draw seed.
+- M4 (fit status): each attempt logs the scipy status, the evaluation count, and the second start. The second start is a fixed policy-side offset (0.5 deg, 0.5 deg, 0.5 deg, 2 mm, -2 mm, 2 mm), not truth. Its agreement with the first start is logged against the 39bp convergence criterion (0.02 deg and 0.2 mm). THIS AGREEMENT IS NOT A GATE: it is logged only, and the amendment states that the criterion is not enforced in this version. A singular normal matrix is a failed attempt (cov None), not an exception. Constants FD_STEP, STEP_T_M and STEP_R_RAD were removed (unused).
+
+Stated limitation (for the reader of any batch result): QA cannot see constant encoder zeros. A constant per-joint zero offset shifts the policy's kinematics the same way in all poses and in the leave-out folds, so the QA statistic stays at its clean value. The real accuracy of the calibration under the assumed zero offsets is therefore UNKNOWN until the batch is run; no QA pass implies an accuracy.
+
+Also stated: a failed calibration writes only the evaluator record (cal_<shift>_eval.json), so the study treats the shift as failed; a failed shift is re-run on --resume (both files must exist to skip).
+
+Not changed: the QA limits, the thresholds, criterion C, the need, the test split rule, the sampler, the pixel gates, the attempts (3), the shifts (dev 0 to 24, test 25 to 49).
+
+### 39bs review amendment, second round (written 2026-12-22 02:46 EST by `date`, after the second independent review; before any batch)
+
+Corrections and additions to the review amendment above (no batch run):
+- The second start is (+0.5 deg, -0.5 deg, +0.5 deg, +2 mm, -2 mm, +2 mm) as in the code (the earlier text had the wrong sign on the second rotation axis). It is logged only, and its agreement requires the second fit to converge.
+- Estimator identity (review finding 7): ESTIMATOR_SHA256 is the SHA-256 of head_calibration.py, rack_register.py, vision.py and navigation.py together, because these are called by the estimator and by the sensor model. Any change to them invalidates the records.
+- Batch manifest (finding 6): a non-empty store needs --resume; a batch_manifest.json in the store records the estimator hash and the SHA-256 of the P1 posture file, and every lane checks it. Three lanes use one fresh store, all started with --resume (the guard refuses a non-empty store without --resume, and an empty store with --resume is a fresh start).
+- Stale records (finding 4): a policy record without a complete pair is moved aside to cal_<shift>.stale.json before a re-run. A skip requires both files, an ok evaluator record of this estimator and shift, and a valid policy record. The study reads a shift as calibrated only when both records are present and ok; a pair that disagrees is 'no_calibration:inconsistent'.
+- Evaluator records (finding 5): the aggregator refuses a record of another estimator or shift. An ok record without its policy record (a crash between the two writes) is counted as a failure, 'policy_record_missing', never as accepted.
+- Covariance (finding 3): the normal matrix is column-scaled; a zero column, a non-finite matrix or a condition number above 1e10 is a failed fit (cov None, logged fit_failed). Tested on a rank-deficient matrix.
+- Scorer (findings 1 and 2): the control arm on the matched jobs uses the test rows of every job whose calibrated run exists (not a no_calibration row); choice stated here. The scorer prints the job check first and refuses to score (SystemExit, no output) when any arm of dev, test or open has missing, extra or duplicate rows.
+- Tests: the trimstack test module now ends with its main guard; the loader refusals (schema alone, hash alone, failed QA, model hash), the covariance guard, the store guard and the scorer refusal are tested with synthetic data. The control-matched computation has no test of its own in this round (stated gap).
+- Not gated, still: the second-start agreement; QA cannot see constant encoder zeros (above), so the real accuracy is unknown until the batch.
+
+### 39bs review amendment, third round (written 2026-12-22 02:54 EST by `date`; before any batch)
+
+- Manifest (second reviewer, findings 3 and 4): the manifest is published with os.link from a per-process temporary file (a lane that loses the race reads the published one), then every lane compares its own hash set with the published manifest. The manifest now also carries model_sha256 (the robot XML) and the first shift range is stored for information only.
+- Study (findings 5 and 6): the study requires the store's manifest with the current estimator hash and robot model hash; every calibration of the shard is resolved before the output file is opened (a refused policy record stops the study before any output). A failed evaluator record counts as no_calibration:failed only if its hash and shift are current; otherwise it is no_calibration:inconsistent.
+- Stale records (finding 9): each stale move goes to cal_<shift>.stale<k>.json with the next free k.
+- Scorer (findings 1 and 10): the job check runs for dev and test always and for open whenever --open is given; the scorer refuses an incomplete set. control_matched_jobs states its threshold source (dev choice for the arm, or a priori).
+- Aggregator (finding 7): an ok evaluator record needs a policy record with the current schema and estimator hash; otherwise it is counted as a failure ('policy_record_missing' or 'policy_record_refused'); a failed record with a policy record present is flagged ('failed_with_policy_record').
+- Tests: aggregator tests use valid fixtures and cover counts, the 49-shift case (error names shift 49), a wrong estimator hash, and an ok record without its policy record. Not tested: the manifest race and the study's calibration_for branches (closure; stated gap). Known and accepted: a completed failure is re-calibrated on --resume (seeded, so the cost is time only).
+
+### 39bs review amendment, fourth round (written 2026-12-22 02:57 EST by `date`; before any batch)
+
+- Completion (third reviewer, finding 1): the study refuses any shard whose shifts are not run or inconsistent (SystemExit) unless --allow-partial is given (a stated partial study). A failed calibration (no_calibration:failed) is accepted as a refusal. The scorer also refuses a file that has unfinished calibrations. The manifest says the store was started, not finished; completion is the study's check.
+- Study: the P1 posture file hash must match the manifest. Temporary files are per process; the manifest temporary file is removed on every path.
+- Aggregator: an ok record also needs the manifest's robot model hash and qa.passed.
+- Operational: the estimator hash covers head_calibration.py, rack_register.py, vision.py and navigation.py. Commit them before launch; any later edit makes --resume, the study and the aggregator refuse the store.
