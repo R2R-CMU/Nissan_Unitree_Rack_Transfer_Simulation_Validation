@@ -5941,3 +5941,32 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Limits of this calculation: it uses the approach walk (up to about 0.3 m/s), which is faster than a slow 10 cm step; a constant sideways offset was removed with the help of the simulator state, so the sideways figures are too favourable; the walking sensors of the legs, which have no camera delay, are not used yet.
 - Next: camera fixes combined with leg and inertial sensors, for slow steps, without removing the offset. If that is not enough, the shift must happen where an error of the hand is harmless, or with the feet planted.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:14 — Release passes all 14 predeclared cases; first pillar-cover grips that hold in the carry test; cause of the position error narrowed down (development)
+
+**Release and way out (fixture, robot body held, rack brought to the part).** Cases fixed before the runs; one run each, criteria unchanged (hand force at most 1 N, part moves at most 5 mm and 2° while the hand moves out, then placement evaluation):
+
+| Cases | Passed |
+|---|---|
+| Height above the shelf 2, 3, 5 mm, each without and with 1 s rest | 6 of 6 |
+| Part displaced in the hand by ±2 mm (two directions), at 3 mm | 4 of 4 |
+| Part rotated in the hand by ±2° (yaw, pitch), at 3 mm | 4 of 4 |
+
+- While the hand moves out, the part moves by at most 0.006 mm and 0.006°; final lean 10.8° to 12.7°; distance of the hand to the rack at the end at least 38.7 mm.
+- Limits: the hand force while moving out was sampled every 20 ms in this series, and contacts between hand and rack are not in its summaries (they were 0 N in the two earlier, fully recorded runs). One part, one grip, one opening. The standing position is not the real one, and the insertion before it is not included. This is not a success rate for placing.
+
+**Pillar cover, carry test (rack removed, part free, 3 s settling, 10 s hold; at most 5 mm, 3°, 20 mm drop).** Grips on the section in front of the shelf:
+
+| Pulled out by | Grips found | Held |
+|---|---|---|
+| 200 mm | 227 | **8** |
+| 224 mm | 39 | 0 |
+
+- These are the first pillar-cover grips that hold. Six use the thumb and two fingers, two the thumb and one finger; movement in the hand 1.3 to 4.6 mm.
+- Control: a long-trim grip that holds in the full simulation stays in the hand here, but slightly exceeds the limits (5.2 mm, 3.6°). The test is therefore rather strict.
+- Not shown: reaching these grips with the robot, pulling the part to 200 mm first, letting go and gripping again, walking.
+
+**Position accuracy.** Camera fixes combined with leg and inertial sensors: in the first recorded walking window the error is below 1 mm even with 200 ms camera delay; in the two later windows it reaches 90 to 133 mm forward and 41 to 47 mm sideways (95th percentile at 200 ms). The main cause is a jump of 77 mm within 80 ms in the leg-based position. Yaw is accurate enough (0.1 to 0.3°), height is not (17.5 mm, needed 6.8 mm). A shift of the body with the hand in the shelf stays blocked until this is solved or avoided.
+
+**Repeatability confirmed once more:** a walk with additional logging is bit-identical to the unchanged pilot run over its full length.
+- Placed parts: still 0. Full transfers: still 0.
