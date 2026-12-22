@@ -5680,3 +5680,10 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Replay with identical motion failed its own check** and gives no result: hand acceleration 41 % too high in the best version (limit 10 %); in another version the part falls out of the hand. The robot's weight on the legs is not reproduced.
 - Next: a simpler test with the hand held still, in which the part gets the measured load of the walk; once only the changed direction of gravity, once with the shocks. That separates the carrying posture from the walking.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:24 — First pilot check passed; safer in-hand measurement refuses too often (interim, development)
+
+- **Left-arm pilot P1, unchanged run:** short trim S13, seed 611, original software version: all recorded joint and part positions agree exactly with the held-out record (largest difference 0.0 over 453 samples). So the comparison with the new posture will be clean. The new posture itself has not been run yet; the unchanged long-trim run is running.
+- **In-hand measurement with 7 starting values around the grip point** (seed 9312, 144 cases so far, starting value turned by up to 25° or shifted by up to 45 mm): 44 accepted, **none of them wrong** (largest error 4.5 mm and 2.8°; "wrong" means more than 5 mm or 3°), but **100 of 144 refused** because the solutions differ. Safe, but not usable like this. The run continues with the registered rule; the cause of the refusals is analysed next.
+- **Pillar cover:** first analysis: one group of the present grasps misses the reachable range by 61 mm and 8° with a wrist joint at its limit, another group is reachable for the wrist at the planned standing position. The limits for the search among new grasps were registered before counting.
+- Placed parts: still 0. Full transfers: still 0.
