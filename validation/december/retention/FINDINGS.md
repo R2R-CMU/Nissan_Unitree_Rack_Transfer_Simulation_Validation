@@ -5726,3 +5726,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Straight lines are too simple a type of path here. Next: first a short way off the part, then out along the opening, as on the way in.
 - **Pilots:** the first complete unchanged walk (P3) departs from the record at 18.04 s because settings of the original run were missing. It counts as a setup error, not as a result, and is repeated with the complete settings.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:35 — Pillar cover: the present grasps cannot carry the part, independent of friction; two-stage pull decided (offline)
+
+- All 6 grasps hold the part between two fingers about 210 mm away from its centre of mass. Weight 4.50 N, turning moment 0.95 Nm. In the calculation with point contacts, two contacts on one line cannot take up a moment about this line; no solution exists even with a friction value of 10. This agrees with the earlier bench test of the library: full pull failed for all 6, 0 of 18 load cases passed, only the short pull works. (Correction: the previous entry called 3 grasps "not evaluated"; they had failed.)
+- For comparison: the short trim causes 0.11 to 0.12 Nm in its present grasp.
+- This is a statement about these six grasps, not about the pillar cover in general.
+- **Decision:** two stages, as for the long trim: first pull while the part lies on the shelf (the hand does not carry the weight), then grasp again near the centre of mass with three fingers. Next: the largest distance from the centre of mass that the hand can hold with margin, and how far the part has to be pulled first.
+- **Left-arm pilots:** the unchanged long-trim run (S07, seed 702) also agrees exactly with its record (difference 0.0 over 1524 samples).
+- Placed parts: still 0. Full transfers: still 0.
