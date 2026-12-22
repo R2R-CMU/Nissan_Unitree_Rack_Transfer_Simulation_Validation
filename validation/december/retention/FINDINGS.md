@@ -5075,3 +5075,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Next for the long trim:** more second grasps and body positions, with the 10 mm rule unchanged; then a camera mounting error in the runs.
 - **Correction of detail:** of the 126 hand clearance rows reported as equal to the planner's, 54 are at the 50 mm measuring limit in both and prove nothing. 72 rows are real comparisons; all 72 agree.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:34 — The arm alone covers 86 % of the insertion from one upper-body position; long trim with noise 4 of 5; arm-only correction run gave no answer (development; gates not met)
+
+- **Reach of the arm (offline, seed 9312, present grasp, upper body fixed).** The earlier figure of 26 % came from one starting arm posture and counted the retreat of the hand too. With 40 starting postures for each of 40 upper-body positions, the best covers **418 of 483 mm** of the insertion. That position came from a coarse grid and is not optimised yet; collisions and whether the standing robot can take it are not checked. An optimisation is next. If the whole insertion is possible with a fixed waist, the body shift caused by the waist disappears from this step.
+- **Comparison with five other grasps: invalid.** A programming error used the same recorded grasp for all five. To be repeated with different hand poses.
+- **Correction with the arm only (seed 9312, diagnostic): stopped 0.6 s after the measurement,** before the arm moved. The waist share of the correction was switched to zero in one step instead of being held. The run says nothing about the idea. To be repeated.
+- **Allowed error of the rack position, recomputed with the right finger order (seed 9312, shift -10 mm, one axis at a time):** sideways +17.0 / -13.0 mm (before -12.0), higher 1.0 mm (part on shelf) or 2.0 mm (hand at release), roll -3.8°, pitch +0.2 / +0.3°. Heading and the other two seeds follow. The height is still the critical direction.
+- **Long trim with camera noise and vote (no mounting error), five development seeds:** S07 509, 527, 484 and S09 571 pulled out and held; S07 473 stopped (shoulder clearance). **4 of 5.** Seeds 509, 473 and 484 had a wrong first estimate and failed in earlier runs with one image.
+- **Vote, same images for comparison:** one image is wrong in 65 of 870 (lower noise, 7.5 %) and 56 of 870 (higher noise, 6.4 %). Two of the three wrong votes come from one seed (583). The registered target of 600 groups is not reached (174 per level).
+- Placed parts: still 0. Full transfers: still 0.
