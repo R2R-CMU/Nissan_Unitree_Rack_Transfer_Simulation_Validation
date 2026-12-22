@@ -5103,3 +5103,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
   This is the plan only, without body movement or tracking error. "Lower" means only that nothing touches; the part would then not rest on the shelf. The table must be repeated if the insertion path changes.
 - **Long trim with camera noise and vote, no mounting error:** S09 seed 721 also pulled out and held (921 mm, 13.6 s without the rack). Total 5 of 6 development seeds; S07 473 failed. The largest number of planner calls in one step was 22 (limit 60).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:41 — Insertion with a still waist: about 6 to 8 cm of height missing at the top shelf; second shelf to be tested (offline; development; gates not met)
+
+- Search with several starting arm postures (seed 9312, present grasp, arm geometry only, no collision check). Full path (insertion, release, hand retreat) with a fixed upper body was found only for a pelvis height of 0.85 to 0.875 m. **Not usable:** with straight legs the pelvis is at 0.792 m. At 0.77 m the best so far is 443 of 483 mm of the insertion.
+- All insertion work so far uses opening D01 in the top row (shelf at 1.027 m). Openings D07 to D12 accept the same part, have the same size (135 x 280 mm) and are 286 mm lower. The task documents allow a declared loading sequence, so a first complete placement may use the second row. It must be stated with every result. The top row stays an open requirement.
+- Not known yet: whether the arm covers the path there, collisions with the shelf above, and balance. A search is running.
+- Fast insertion planner: saved as work in progress, **not validated**; two blocking review points open (check of the pull-back, joint steps between stages).
+- Placed parts: still 0. Full transfers: still 0.
