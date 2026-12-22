@@ -6201,3 +6201,15 @@ Placed parts: still 0. Full transfers: still 0.
 **Position from the head camera.** At the accepted fits of five walks the range is within 0.3 mm and the lateral position within 1.1 mm (95 %). This holds for an ideal camera mounting; a mounting error is not included. The separate state estimator failed its acceptance test and is not pursued.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 16:28 — Corrections to the previous entry (part loss, insertion path); first results of one-minute stands (development, not reviewed)
+
+- **Part loss: four of the six were already known.** The previous entry called the losses new and listed "dock window not reached" as the only reason reported. For seeds 9202 and 9205 the loss is already recorded in the entry of 19 December, 15:00. New are the two walks with the folded left thumb (seeds 7 and 9001), where the evaluation had missed it.
+- **Time of the loss in seed 9205 (carry-dock run):** the grip is gone at 18.96 to 19.08 s, not at about 19.2 s.
+- **Mechanism, seen at 1 kHz in five of the six runs:** the finger targets are fixed, a few hundredths of a radian beyond the point of contact. When the middle finger slips off the part it closes to its target, and its torque falls to zero; thumb and index finger follow at once or up to about 0.2 s later. No command to the hand changes. This agrees with the grip mechanism described on 19 December. Why the middle finger slips off is open. Remaining finger travel to the target is a possible loss signal from encoders alone; not tested yet.
+- **Insertion path:** the previous entry gave 86 points where the part touches its shelf during set-down. The repaired check gives 40, deepest value -0.31 mm. In the variant whose height never goes below 4 mm above the end position there are 0 rule violations in 1021 points: part to its shelf at least 3.6 mm, hand to rack 7.5 mm, wrist to rack 12.7 mm, arm to own body 5.2 mm. Geometry with an exact robot position; independent review pending.
+- **Standing for 60 s (walking controller alone, one start each):** with a heading command 5.5° beyond a goal of 0° the heading stays within about 0.8° until the command ends. For a goal of 20° (command 21°) it creeps from 18.6° to 21.3°, limit 21.5°.
+- **Curve walk (one start):** the robot ends turned by about 11.5° and keeps it for the recorded 10 s without any heading command. Next: curves to 20° followed by a 60 s stand, three fresh starts.
+- **After docking (one walk, seed 9312):** motor commands jump at about 59.8 s, near the change from walking to planning, and the robot moves 70 mm back and turns 2.8°. Code path being identified.
+
+Placed parts: still 0. Full transfers: still 0.
