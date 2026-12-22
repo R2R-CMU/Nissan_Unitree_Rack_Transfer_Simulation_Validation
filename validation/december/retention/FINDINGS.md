@@ -4527,3 +4527,30 @@ Insert planner at the measured base pose of each raise run (tilt and height incl
 - "Accepted" is a planning result. No insertion was run from here.
 - **Calibration code** (dev/dest-stance 2ee64fc9): review findings fixed (old records refused, failures counted, encoder readings for all joints). 36 tests run, one skipped (leakage test, needs a separate bundle). The last edits are under independent review. No accuracy study was run.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 03:29 — The body keeps moving after the raise: no insertion until the hand can be held still (development; diagnostic; gate pending)
+
+**Decision:** the proposed direct insertion after the raise is not run. Read from the three raise runs (truth, scoring only):
+
+| Seed | Part-rack minimum, raise | Part-rack minimum, 5 s hold | Part origin moves in the hold (x / y) |
+|---|---|---|---|
+| 9312 | 105 mm | 73 mm | 37 / 29 mm |
+| 7 | 115 mm | 72 mm | 39 / 30 mm |
+| 9001 | 118 mm | 81 mm | 33 / 34 mm |
+
+- On top of the drift there is sway, mostly 5–13 mm within half a second. The planned hand-rack gaps of the insertion are 0.7–2.5 mm. The planner results of 26 of 27 are for a standing base and do not cover this.
+- The feet stay planted (seed 9312: foot contact points move at most about 5 mm in the hold); the body turns above them.
+- The existing sensor-based arm compensation was switched on but **not active** in this stage. Next: measure base motion from IMU and joint encoders, use it to hold the hand still, and test 20 s holds with and without it.
+- **Correction:** for the start 15 mm closer, the worst-corner clearance is 49 / 54 / 61 mm, not the 55 / 59 / 66 mm in the branch notes (start error was turned about the wrong point). The limit is 15 mm; the conclusion is unchanged.
+
+**First part estimate, depth noise only** (30 images × 5 draws, development images; no camera mounting error):
+
+| Slot | Method | Right | Wrong | Refused |
+|---|---|---|---|---|
+| S07 | old | 74 | 30 | 1 |
+| S07 | rest-pose check | 68 | 13 | 24 |
+| S08 | old | 39 | 5 | 1 |
+| S08 | rest-pose check | 20 | 1 | 24 |
+
+- Fewer wrong estimates, but also fewer right ones: the registered condition for new simulation runs is not met. "Wrong" means over 1° or 5 mm; this limit is not validated, since the old method held 20 of 20 on S07 in simulation.
+- Placed parts: still 0. Full transfers: still 0.
