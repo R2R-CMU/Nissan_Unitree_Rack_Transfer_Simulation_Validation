@@ -1327,6 +1327,8 @@ class Bench:
         self.last_ff = None             # DEVELOPMENT (amend. 7): feed-forward of the last tick (the tick's own f)
         self.keep_comp_free = False     # DEVELOPMENT (amend. 5): a refused replan keeps the correction in the free settle
         self.freeze_stop = None         # DEVELOPMENT (amend. 7): set when a guard freeze latches in a settle run (trajectory stops)
+        self.gate_buf = None            # DEVELOPMENT (amend. 7 item 3): per-tick planted-foot buffer, settle runs only
+        self.gate = None                # DEVELOPMENT (amend. 7 item 3): the capture the validity test reads
         if not self.left_on:
             return
         lbody = ('left_shoulder', 'left_elbow', 'left_wrist', 'left_hand')
@@ -1509,6 +1511,26 @@ class Bench:
             self.last_off = np.array(self.off, float, copy=True) if self.corr_on else np.zeros(43)
             self.last_traj = np.array(target, float, copy=True)             # the segment's own trajectory (no extra term)
             self.last_ff = np.array(f, float, copy=True)
+            if self.gate_buf is not None and self.planted is not None and self.stand is not None:
+                self.gate_buf.append((float(self.d.time), np.asarray(self.planted.pose7(self.stand.imu), float), int(self.planted.slips)))
+            if self.gate is not None and self.planted is not None and name in ('bridge', 'insert') and \
+                    (not self.gate.get('checked') or name == 'insert'):
+                if name == 'bridge' and not self.gate.get('checked'):
+                    # DEVELOPMENT (amend. 7 item 3): validity test on the first bridge tick, before any bridge motion of this tick
+                    pn = np.asarray(self.planted.pose7(self.stand.imu), float)
+                    dpos, drot = pose_change(self.gate['capture_pose'], pn)
+                    age = float(self.d.time) - self.gate['capture_t']
+                    slips_since = int(self.planted.slips) - self.gate['slips0']
+                    why = validity_reasons(age, dpos, drot, slips_since)
+                    self.gate.update(checked=True, t_check_s=round(float(self.d.time), 4), age_bridge_start_s=round(age, 3),
+                                     pos_mm=round(dpos, 2), rot_deg=round(drot, 2), slips_since=slips_since, fail=why or None)
+                    if why:
+                        self.freeze_stop = dict(t=round(float(self.d.time), 4), stage=name, u=round(u, 4),
+                                                reason='validity gate: ' + '; '.join(why), kind='validity')
+                        break
+                elif name == 'insert':
+                    self.gate.setdefault('age_insert_start_s', round(float(self.d.time) - self.gate['capture_t'], 3))
+                    self.gate['age_insert_end_s'] = round(float(self.d.time) - self.gate['capture_t'], 3)
             if self.settle_rec is not None and self.base_comp is not None and self.base_comp.freeze is not None \
                     and self.freeze_stop is None and not getattr(self, 'replan_stopped', False):
                 # DEVELOPMENT (REPLAN_NOTES amend. 7): a guard freeze latched in a settle run STOPS the trajectory clock. This
@@ -2070,6 +2092,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     push_cap: arm tracking-error rise (rad) that stops the push early; the push is otherwise run in full."""
     bench = Bench(planner, q_hold, T_truth, base=exec_base)
     bench.grip_off = None if grip_off is None else motor_grip_offset(grip_off, bench.order)
+    if settle_fn is not None:
+        bench.gate_buf = []             # DEVELOPMENT (amend. 7 item 3): settle runs only
     if comp_stages is not None:
         bench.comp_stages = tuple(comp_stages)
     if settle_fn is not None:
@@ -2396,6 +2420,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         res['left_arm'] = bench.left_log                             # DEVELOPMENT (REPLAN_NOTES item A): left-arm record
     if bench.settle_rec is not None:
         res['settle_replan'] = bench.settle_rec                      # DEVELOPMENT (REPLAN_NOTES item B): replan record
+        if bench.gate_buf:
+            # DEVELOPMENT (amend. 7 item 3): planted-foot pose per tick (every 10th tick, evaluation record; the gate reads every tick)
+            bench.settle_rec['planted_pose7_every10'] = [[round(e[0], 4), np.round(e[1], 5).tolist(), e[2]] for e in bench.gate_buf[::10]]
+            if bench.gate is not None:
+                bench.settle_rec['gate'] = {k: v for k, v in bench.gate.items() if k != 'capture_pose'}
     if REHEARSAL_END_INSERT:
         # DEVELOPMENT (REPLAN_NOTES item C): a rehearsal never counts as a placement; the diagnostic label is kept with it
         res['placed'] = False
@@ -2728,7 +2757,8 @@ def freeze_stop_hold(bench, ff):
     bench.reest_prev_cmd = np.asarray(bench.last_traj, float).copy()
     bench.reest_prev_ff = np.asarray(bench.last_ff, float).copy()     # the feed-forward of the stop tick, not the segment end
     bench.keep_comp_free = True
-    rec['action'] = 'guard freeze: trajectory stopped, hold, no further advance (no plan runs)'
+    rec['action'] = ('%s: trajectory stopped, hold, no further advance (no plan runs)'
+                     % ('validity gate' if bench.freeze_stop.get('kind') == 'validity' else 'guard freeze'))
     bench.settle_rec.update(action=rec['action'], stopped=True)
     return refused_hold(bench, rec)
 
@@ -2930,6 +2960,52 @@ def apply_inhand_error(T, err6):
     return np.asarray(T, float) @ E
 
 
+# DEVELOPMENT (REPLAN_NOTES amend. 7 addenda 1-2, item 3): pre-bridge gate, policy data only (planted-foot pose, slip events, in-hand age)
+GATE_SETTLE_S = 2.0            # settled test window (s), before the capture
+GATE_SETTLE_POS_MM, GATE_SETTLE_ROT_DEG = 30.0, 6.0      # settled test: the correction's WIDE bounds (base_comp.py)
+GATE_VALID_POS_MM, GATE_VALID_ROT_DEG = 15.0, 3.0        # validity test: change since the capture, immediately before the bridge
+GATE_AGE_MAX_S = 5.0           # validity test: in-hand measurement age at bridge start (s)
+
+
+def pose_change(p0, p1):
+    """Position change (mm) and attitude change (deg, geodesic) between two planted-foot pose7 (x, y, z, w, x, y, z; wxyz)."""
+    p0 = np.asarray(p0, float)
+    p1 = np.asarray(p1, float)
+    dpos = 1e3 * float(np.linalg.norm(p1[:3] - p0[:3]))
+    R0 = Rotation.from_quat([p0[4], p0[5], p0[6], p0[3]])
+    R1 = Rotation.from_quat([p1[4], p1[5], p1[6], p1[3]])
+    return dpos, float(np.degrees((R0.inv() * R1).magnitude()))
+
+
+def settled_test(buf, t_now):
+    """Settled test over the last GATE_SETTLE_S seconds of the planted buffer [(t, pose7, slips)]: the largest change of any
+    sample against the first sample of the window. Returns (ok, pos_mm, rot_deg, reason)."""
+    win = [e for e in buf if e[0] >= t_now - GATE_SETTLE_S - 1e-9]
+    if len(win) < 2 or win[-1][0] - win[0][0] < GATE_SETTLE_S - 0.05:
+        return False, None, None, 'settled test: window not filled (%d samples)' % len(win)
+    pos = rot = 0.0
+    for e in win:
+        dp, dr = pose_change(win[0][1], e[1])
+        pos, rot = max(pos, dp), max(rot, dr)
+    if pos > GATE_SETTLE_POS_MM or rot > GATE_SETTLE_ROT_DEG:
+        return False, round(pos, 2), round(rot, 2), ('settled test: planted-foot change %.1f mm / %.1f deg over %.1f s above %g mm / %g deg'
+                                                     % (pos, rot, GATE_SETTLE_S, GATE_SETTLE_POS_MM, GATE_SETTLE_ROT_DEG))
+    return True, round(pos, 2), round(rot, 2), 'settled'
+
+
+def validity_reasons(age_s, pos_mm, rot_deg, slips_since):
+    """Validity test reasons (empty list = pass): in-hand age at the bridge start, change since the capture, slip events."""
+    out = []
+    if age_s > GATE_AGE_MAX_S:
+        out.append('in-hand age %.2f s above %g s' % (age_s, GATE_AGE_MAX_S))
+    if pos_mm > GATE_VALID_POS_MM or rot_deg > GATE_VALID_ROT_DEG:
+        out.append('planted-foot change %.1f mm / %.1f deg since the capture above %g mm / %g deg'
+                   % (pos_mm, rot_deg, GATE_VALID_POS_MM, GATE_VALID_ROT_DEG))
+    # DEVIATION (REPLAN_NOTES amend. 9 registration, slip note): slip events are logged only, not a refusal. The estimator's
+    # slip counter counts anchor residuals above 3 mm, not foot steps (it fired 17 times before bridge start in the 3 s runs).
+    return out
+
+
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
                        hold_override_s=None, waist_hold=False):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
@@ -2982,6 +3058,15 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         if bool(np.any(np.asarray(bench.base_comp.standoff, float) != 0.0)):
             rec.update(ok=False)
             return _refuse(bench, rec, 'refused: a base-comp stand-off is not combined with the settle replan (counted once only)')
+        # DEVELOPMENT (amend. 7 item 3): settled test over the 2.0 s before the capture (policy data only)
+        if bench.gate_buf is None:
+            rec.update(ok=False)
+            return _refuse(bench, rec, 'refused: no planted-foot buffer for the gate; hold continues, no motion')
+        ok_s, pmm, rdeg, why_s = settled_test(bench.gate_buf, float(bench.d.time))
+        rec['gate_settled'] = dict(ok=ok_s, pos_mm=pmm, rot_deg=rdeg, reason=why_s)
+        if not ok_s:
+            rec.update(ok=False)
+            return _refuse(bench, rec, 'refused: %s; hold continues, no motion' % why_s)
         # FREEZE. q_last is the last composed command; its terms are inside the trajectory, so the composer adds them once.
         L = np.asarray(bench.last_left, float)
         G = np.asarray(bench.last_grip, float)
@@ -2993,6 +3078,10 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         bench.reest_prev_cmd = T_hold                # a refusal from here on holds this trajectory
         base_now = bench.planted.pose7(bench.stand.imu)      # ONE base sample: the reference capture and the plan base both use it
         bench.base_comp.capture_pose(float(bench.d.time), base_now)
+        # DEVELOPMENT (amend. 7 item 3): the validity test reads this capture (planted-foot pose, slips, in-hand measurement time)
+        bench.gate = dict(capture_t=float(bench.d.time), capture_pose=np.asarray(base_now, float).copy(),
+                          slips0=int(bench.planted.slips), checked=False)
+        rec['gate_capture'] = dict(capture_t_s=round(float(bench.d.time), 4), pose7=np.round(np.asarray(base_now, float), 5).tolist())
         bench._prev_cmd = q_last.copy()          # the first hold tick's step is measured against q_last
         bench._prev_name = 'settle hold'
         rec['recapture_t_s'] = round(float(bench.d.time), 4)

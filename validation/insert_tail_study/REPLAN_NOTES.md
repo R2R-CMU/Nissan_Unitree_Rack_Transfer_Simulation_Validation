@@ -314,3 +314,34 @@ Decision: B is NOT run (A did not hold). A2 (correction arm-only through bridge 
 C (retreat rule): design text, requested as the next report; not written here.
 D (gate): implemented in a later commit if reached; not part of this result.
 Not in scope and not run: contact insertion, seeds 7 and 9001, solver or friction changes.
+
+### Amendment 8 reading (from the lead, recorded)
+A1: waist hypothesis supported (one seed): pelvis y 6 to 19 mm through bridge and align, hand p95 at most 3 mm (against the modified plan), both feet planted; the 56.6 mm freeze at 19.3 s is at the start of insert, where the plan returns to its own waist: expected. Insert not tested. B not run: stretching a 1.05 rad waist swing is no longer the preferred path.
+
+### Amendment 9 (registered 2026-12-22 before its code; DIAGNOSTIC until W is known; seed 9312; rack non-colliding; one run at a time)
+
+Preset waist. One constant waist posture W (yaw, roll, pitch in rad; value from the stance agent; a parameter until then) is used for the whole replan from the settle hold to release:
+1. The raise ends at W: the waist moves slowly from its raise value to W over a duration S (argument --preset-waist-s, seconds). This ramp is part of the raise, before the settle. (Not implemented in this amendment's first code; the hook checks the posture at the freeze instead, see 3.)
+2. The settle hold, bridge and insert stages keep the waist trajectory constant at W. The planner computes the plan FOR W: torso_align = W and torso_end = W (the planner's own align and insert-end waist triples), not a frozen waist inside an old plan. The A1 finding (54.6 mm wrist deviation from a held old waist) is why the plan itself must carry W.
+3. The hook checks at the freeze that the waist is at W (tolerance 0.02 rad per joint). If not, the settle is refused with the hold and no motion (the stance preset has not been reached).
+4. Correction: default keeps the correction on all joints (the measured waist motion from the correction is recorded separately: max and end of the waist command minus W during settle to release). Option --preset-arm-only-correction: the correction is arm-only (the base-comp no-waist behaviour) through settle to release.
+
+Measurements (record only; all DIAGNOSTIC): the waist command minus W per stage (max abs); the part of it from the correction (the base-comp waist term) versus the planner; pelvis displacement (truth, scoring only) from the freeze; hand-vs-planner-plan per axis (p95) through align and insert; foot lift (truth FK); freeze and its reason; signed clearances (offline, scene unmodified).
+
+Criteria (unchanged from amendment 5 and 7): no fall, no freeze, hand p95 at most 5 mm per axis at insert, pelvis displacement below 20 mm, foot lift at most 5 mm, part clearance above zero for unintended contact, placed never true. A result is diagnostic only.
+
+Gaps stated now: the raise ramp (item 1) and the planner's waist-lock check on W are not yet verified on a planner run; the first code only uses the planner's align and insert triples and the posture check. Until W is known, W is a parameter; tests use fake planner data.
+
+Not in scope: contact insertion, seeds 7 and 9001, solver or friction change, the owner-decided contact profile.
+
+### Retreat rule (C) with the lead's additions (design text; no code)
+Before the mouth: the hand retreats along the recorded approach path (reverse of the align approach, in the plan frame) to the stand-off posture, at a limited speed (a fixed fraction of the approach speed, so the balance is not disturbed again: the speed limit is a per-tick joint-rate cap, and the waist is held; the correction stays on). The policy knows the approach path it planned and its own sensed joints; it does not know the true rack pose.
+Inside the opening (the part has entered the mouth): the plain hold failed in run 4 (the hand moved 61 mm and the part reached -13 mm signed to the rack). The safe action is a slow retreat along the recorded insertion path with the correction active, so the part comes back out of the opening. The measured condition that chooses hold or retreat: retreat if the policy-side guard departure is above 15 mm AND the part-in-hand estimate is within the mouth band; hold only if the departure is below 15 mm (the body is steady). A retreat that cannot be followed (the planned path gives no reverse posture) falls back to hold and is recorded.
+Stated uncertainty: the policy knows the insertion path and the guard reading; it does not know the true clearance to the rack, so a retreat is judged by the guard reading, not by contact. This text is not a pre-registered criterion until it is coded and tested.
+
+### Gate (amendment 7 item 3) as implemented: registered deviations and expected effects
+Deviations (stated before any run with the gate):
+- D1 slips: the estimator's slip counter counts per-sphere anchor residuals above 3 mm, not foot steps (17 counts before bridge start in the 3 s runs; a synthetic vertical lift gave 0). The "no detected foot step" check is therefore NOT a refusal; slip counts are logged since the capture. A foot-step detector is not implemented (a policy-side foot-lift signal is needed; the truth FK may not be used by the policy).
+- D2 retries: the registered wait of 1.0 s, re-capture and re-measure (at most N = 3) is NOT implemented; the first failure of the settled test or the validity test is final (refusal, hold, no motion).
+- The settled test uses the first sample of the 2.0 s window as reference (not peak-to-peak); the attitude change is the full geodesic angle (stricter than yaw alone).
+Expected effects (replay of the reviewer on the 3 s runs): the validity displacement limit (15 mm / 3 deg since the capture) refuses the 3 s diagnostic runs at 3.0 s (18.2 mm / 4.0 deg). The in-hand age limit (5.0 s from capture to bridge start) refuses every run with the measured planner time (15 to 26 s); only the 3 s override is inside it. Both are the registered limits, not tuned.

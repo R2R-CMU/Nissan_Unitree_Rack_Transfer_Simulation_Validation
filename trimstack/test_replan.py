@@ -241,6 +241,8 @@ class _FakeStand:
 
 
 class _FakePlanted:
+    slips = 0
+
     def __init__(self):
         self.base = np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0])
 
@@ -287,7 +289,8 @@ def _fake_bench(q_last, L, G, off, base_drift_m=0.03, standoff=None):
         d=d, planted=planted, stand=_FakeStand(), raise_pose0=np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]),
         last_cmd=q_last.copy(), last_off=off.copy(), last_left=L.copy(), last_grip=G.copy(), off=off.copy(),
         base_comp=_FakeCap(standoff), reest_prev_cmd=q_last.copy(), reest_prev_ff=np.zeros(43), replan_stopped=False,
-        keep_comp_free=False, order=np.arange(43), in_hand=lambda: _TSTD.copy(), settle_rec=None)
+        keep_comp_free=False, order=np.arange(43), in_hand=lambda: _TSTD.copy(), settle_rec=None,
+        gate_buf=[(t, planted.base.copy(), 0) for t in np.arange(6.0, 8.0 + 1e-9, 0.01)], gate=None)
     return b
 
 
@@ -746,6 +749,128 @@ class SettleWaistHold(unittest.TestCase):
         align = [sg for sg in segs if sg[0] == 'align at mouth'][0]
         wi = [12, 13, 14]
         self.assertTrue(np.allclose(np.asarray(align[2])[:, wi], self.plan_rows[:, wi], atol=1e-9))   # planner's own waist
+
+
+class GatePure(unittest.TestCase):
+    """REPLAN amendment 7 item 3: the gate functions (pure, policy-side inputs only)."""
+
+    def _pose(self, x=0.0, yaw=0.0):
+        q = [np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]          # wxyz
+        return np.array([x, 0.0, 0.79, q[0], q[1], q[2], q[3]])
+
+    def test_pose_change_units(self):
+        dpos, drot = IB.pose_change(self._pose(0.0), self._pose(0.040, np.radians(5.0)))
+        self.assertAlmostEqual(dpos, 40.0, places=3)
+        self.assertAlmostEqual(drot, 5.0, places=3)
+
+    def test_settled_window_limits(self):
+        buf = [(t, self._pose(0.001 * (t - 8.0)), 0) for t in np.arange(6.0, 8.0 + 1e-9, 0.01)]
+        ok, pmm, rdeg, why = IB.settled_test(buf, 8.0)
+        self.assertTrue(ok, why)
+        buf2 = [(t, self._pose(0.030 * (t - 6.0)), 0) for t in np.arange(6.0, 8.0 + 1e-9, 0.01)]   # 60 mm in 2 s
+        ok2, _, _, why2 = IB.settled_test(buf2, 8.0)
+        self.assertFalse(ok2)
+        self.assertIn('settled test', why2)
+        ok3, _, _, why3 = IB.settled_test(buf[:5], 8.0)
+        self.assertFalse(ok3)
+        self.assertIn('not filled', why3)
+
+    def test_validity_reasons(self):
+        self.assertEqual(IB.validity_reasons(3.0, 2.0, 0.5, 0), [])
+        self.assertTrue(any('age' in r for r in IB.validity_reasons(5.5, 0.0, 0.0, 0)))
+        self.assertTrue(any('planted-foot' in r for r in IB.validity_reasons(1.0, 16.0, 0.0, 0)))
+        self.assertEqual(IB.validity_reasons(1.0, 0.0, 0.0, 3), [])          # slips are logged only (deviation registered)
+        self.assertEqual(run_age_limit(), 5.0)
+
+
+def run_age_limit():
+    return IB.GATE_AGE_MAX_S
+
+
+class GateHook(unittest.TestCase):
+    """The gate in the real settle hook: a settled-test refusal moves nothing; a capture sets the validity record."""
+
+    setUp = SettleHookComposer.setUp
+    tearDown = SettleHookComposer.tearDown
+    _segs_plan = SettleHookComposer._segs_plan
+    _hook = SettleHookComposer._hook
+    _bench = SettleHookComposer._bench
+
+    def _bench_gate(self, drift_m):
+        b = self._bench()
+        b.planted = _FakePlanted()
+        b.stand = _FakeStand()
+        b.gate_buf = [(t, np.array([drift_m * (t - 6.0) / 2.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]), 0)
+                      for t in np.arange(6.0, 8.0 + 1e-9, 0.01)]
+        return b
+
+    def test_settled_refusal_holds_without_capture(self):
+        self._segs_plan()
+        b = self._bench_gate(0.08)                     # 80 mm in 2 s
+        segs = self._hook(b)
+        self.assertFalse(b.settle_rec['ok'])
+        self.assertIn('settled test', b.settle_rec['refusal_detail'])
+        self.assertIsNone(b.gate)
+        self.assertTrue(all(sg[0] == 'replan refused hold' for sg in segs))
+
+    def test_quiet_buffer_sets_capture_record(self):
+        self._segs_plan()
+        b = self._bench_gate(0.0)
+        segs = self._hook(b)
+        self.assertTrue(b.settle_rec['ok'], b.settle_rec.get('action'))
+        self.assertEqual(b.gate['capture_t'], 8.0)
+        self.assertFalse(b.gate['checked'])
+        self.assertEqual(b.gate['slips0'], 0)
+
+    def test_gate_is_off_without_settle(self):
+        b = IB.Bench.__new__(IB.Bench)
+        self.assertIsNone(getattr(b, 'gate_buf', None))
+
+
+class GateValidityRealLoop(unittest.TestCase):
+    """REPLAN amendment 7 item 3 through the REAL Bench.run loop: a validity refusal on the first bridge tick moves nothing."""
+
+    @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('TRIM_MODELS') and os.environ.get('TRIM_HOLD_RUN')
+                         and os.environ.get('TRIM_CANDIDATE_LIB'), 'needs the TRIM_* environment')
+    def test_bridge_validity_refusal_stops_before_any_tick(self):
+        from trimstack.insert_plan import InsertPlanner
+        from trimstack import transfer_place as _tplace
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        q_hold, T_truth, _ = IB.hold_frames(m, IB.HOLD_RUN)
+        P = InsertPlanner(IB.ROOT, 'D01', np.array(IB.RAISE_PLAN_BASE_REF, float), torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=_tplace.PLACE_ZC_PART1_D01)
+        b = IB.Bench(P, q_hold, T_truth)
+        IB.mj.mj_forward(b.m, b.d)
+        b.corr_on = True
+        b.settle_rec = dict(ok=True)
+        pose_now = np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0])
+
+        class _Pl:
+            slips = 0
+            steps = 0
+            def pose7(self, imu):
+                return pose_now.copy()
+
+            def step_joints(self, *a, **k):
+                return None
+
+        class _Stand:
+            imu = np.array([1.0, 0., 0., 0.])
+            ref_tq = None
+            def legs(self, d):
+                return np.zeros(12)
+            class nav:
+                class skill:
+                    p = np.zeros(2)
+        b.planted = _Pl()
+        b.stand = _Stand()
+        b.gate = dict(capture_t=0.0, capture_pose=np.array([0.040, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]), slips0=0, checked=False)
+        times, poses = [], []
+        b.run('bridge', 0.5, np.repeat(np.asarray(q_hold[7:50], float)[None], 50, 0), np.zeros((50, 43)), times, poses)
+        self.assertTrue(b.gate['checked'])
+        self.assertIsNotNone(b.freeze_stop)
+        self.assertIn('validity gate', b.freeze_stop['reason'])
+        self.assertLess(len(times), 1)
 
 
 class SettleHoldOverride(unittest.TestCase):
