@@ -141,7 +141,7 @@ def _screen(b, pose0, openq, closeq, details=False):
     return quality, touched
 
 
-def _sample(b, seed, count, mode="wide"):
+def _sample(b, seed, count, mode="wide", region=None):
     tight = mode == "aligned"
     from .grasp_bench import NAMES, Rot, T
 
@@ -154,9 +154,12 @@ def _sample(b, seed, count, mode="wide"):
     area = np.linalg.norm(
         np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1
     )
+    lo, hi = (
+        (0.006, 0.045) if tight else (0.004, 0.063)
+    ) if region is None else region
     allow = (
-        (xyz[:, 0] < (0.045 if tight else 0.063))
-        & (xyz[:, 0] > (0.006 if tight else 0.004))
+        (xyz[:, 0] < hi)
+        & (xyz[:, 0] > lo)
         & (abs(norm[:, 0]) < 0.7)
         & (xyz[:, 2] > -0.075)
     )
@@ -226,11 +229,11 @@ def _sample(b, seed, count, mode="wide"):
     return candidates, reasons
 
 
-def _sample_ensemble(b, program):
+def _sample_ensemble(b, program, region=None):
     samples = []
     rejected = Counter()
     for seed, n, mode in program:
-        c, r = _sample(b, seed, n, mode)
+        c, r = _sample(b, seed, n, mode, region)
         samples += c
         rejected.update(r)
     return samples, rejected
