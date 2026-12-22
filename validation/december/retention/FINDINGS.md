@@ -5506,3 +5506,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Computing time about 9 s per measurement on this workstation; no statement about onboard computers.
 - **Audit of the re-search for the top shelf:** none of the 129 standing positions of the turning-waist plan keeps 5 mm between arm and body; all fail at the start of the insertion.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:38 — Left hand inside the hip also in the held-out extraction runs; confirmed on the real surface (evaluation of recorded runs)
+
+- First 10 held-out runs checked (5 short trim, 5 long trim). Right arm: at least 15.6 mm from the torso, no overlap. **Left thumb inside the left hip in all 10:** 38 mm deep for 9.3 s (short trim), 33 mm deep for 13.4 s (long trim).
+- Checked against the actual triangle surface of the hip, not only its convex hull, in one run of each kind: the last thumb link lies completely inside at 9.5 and 14 s (short trim) and to 89 % at 1.9 s (long trim). In the carry run of seed 9312 also completely at 14 and 50 s.
+- An earlier difference between two measures was an error of the evaluation script (distances taken at the last instead of the worst moment); after the correction they agree.
+- **Consequence for published results:** the extraction results of the short trim and of the long trim (40 of 46) were obtained with a rest posture of the left arm that a real robot cannot take. The numbers stay as measured and are marked accordingly. They are **not to be used as evidence for the real robot** until they are repeated with a corrected posture. The complete audit of both batches is running.
+- The motion of the working arm is not affected in these runs. The left arm does not touch the part or the rack. Whether the balance changes with a correct posture has to be measured.
+- Possible correction: in one phase of a long-trim run the left shoulder is turned out by 0.38 instead of 0.12 rad, and there is no overlap. A posture on this basis is being worked out and will be tested in three pilot runs first.
+- Placed parts: still 0. Full transfers: still 0.
