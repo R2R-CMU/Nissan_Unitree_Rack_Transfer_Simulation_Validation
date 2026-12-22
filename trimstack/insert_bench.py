@@ -1324,7 +1324,9 @@ class Bench:
         self.last_left = np.zeros(43)
         self.last_grip = np.zeros(43)   # DEVELOPMENT (amend. 5): grip term of the last tick (motor order, finger entries only)
         self.last_traj = None           # DEVELOPMENT (amend. 5): trajectory of the last tick (no left, grip or correction)
+        self.last_ff = None             # DEVELOPMENT (amend. 7): feed-forward of the last tick (the tick's own f)
         self.keep_comp_free = False     # DEVELOPMENT (amend. 5): a refused replan keeps the correction in the free settle
+        self.freeze_stop = None         # DEVELOPMENT (amend. 7): set when a guard freeze latches in a settle run (trajectory stops)
         if not self.left_on:
             return
         lbody = ('left_shoulder', 'left_elbow', 'left_wrist', 'left_hand')
@@ -1449,7 +1451,7 @@ class Bench:
                     self.left_t0 = float(d.time)
                 self.last_left = left_ramp(d.time, self.left_t0, LEFT_RAMP_S) * self.left_vec
                 planned = np.asarray(planned, float) + self.last_left
-            if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0:
+            if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0 and self.freeze_stop is None:
                 self.correct(planned, sensed, rec)      # error against the PLANNED posture, not the offset command
             if self.corr_on and name in CORR_STAGES and rec.get('drift') and i_tick % CORR_EVERY == 0:
                 rec['drift'][-1]['slip_mm'] = round(float(self.in_hand_slip()), 2)
@@ -1506,6 +1508,13 @@ class Bench:
             self.last_cmd = np.array(target_cmd, float, copy=True)          # DEVELOPMENT (amend. 4): switch continuity
             self.last_off = np.array(self.off, float, copy=True) if self.corr_on else np.zeros(43)
             self.last_traj = np.array(target, float, copy=True)             # the segment's own trajectory (no extra term)
+            self.last_ff = np.array(f, float, copy=True)
+            if self.settle_rec is not None and self.base_comp is not None and self.base_comp.freeze is not None \
+                    and self.freeze_stop is None and not getattr(self, 'replan_stopped', False):
+                # DEVELOPMENT (REPLAN_NOTES amend. 7): a guard freeze latched in a settle run STOPS the trajectory clock. This
+                # tick's composed command is the hold (the caller holds last_traj with the terms latched); nothing advances.
+                self.freeze_stop = dict(t=round(float(self.d.time), 4), stage=name, u=round(u, 4), reason=self.base_comp.freeze.get('reason'))
+                break
             if self.settle_rec is not None:
                 # DEVELOPMENT (REPLAN_NOTES amend. 5): measured command steps. The largest tick-to-tick step of the composed
                 # command per stage, and the step at each stage's first tick (the switch), in the settle record.
@@ -2185,6 +2194,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                         thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)),
                         stall=(stall_cfg if (name == 'insert' and stall_cfg is not None) else None),
                         support=sup_det)
+        if settle_fn is not None and bench.freeze_stop is not None and not getattr(bench, 'replan_stopped', False):
+            # DEVELOPMENT (REPLAN_NOTES amend. 7): the freeze stopped the trajectory; the rest of the plan is dropped and the
+            # last composed command is held (closed grip, correction latched) for the refused-hold stage
+            pending = freeze_stop_hold(bench, ff)
+            continue
         if standoff is not None and bench.standoff_abort is not None and name != 'stop hold':
             # DEVELOPMENT (--standoff-raise): stop on a monitor trip. Legs keep the SONIC stand (zero twist; no static joint hold);
             # arms and fingers hold the sensed posture (closure command kept). The rest of the plan (walk) is dropped.
@@ -2705,6 +2719,20 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
     return rest
 
 
+def freeze_stop_hold(bench, ff):
+    """DEVELOPMENT (REPLAN_NOTES amend. 7). A guard freeze latched in a settle run: the plan is dropped, the hold is the last
+    composed trajectory (bench.last_traj, the terms latched) with the closed grip; the record keeps the stop and the reason."""
+    rec = dict(stage='freeze stop', t_s=round(float(bench.d.time), 4))
+    bench.settle_rec['freeze_stop'] = dict(bench.freeze_stop, hold_rule='last composed trajectory, terms latched, closed grip')
+    bench.settle_rec['ok'] = False
+    bench.reest_prev_cmd = np.asarray(bench.last_traj, float).copy()
+    bench.reest_prev_ff = np.asarray(bench.last_ff, float).copy()     # the feed-forward of the stop tick, not the segment end
+    bench.keep_comp_free = True
+    rec['action'] = 'guard freeze: trajectory stopped, hold, no further advance (no plan runs)'
+    bench.settle_rec.update(action=rec['action'], stopped=True)
+    return refused_hold(bench, rec)
+
+
 def replan_posture(bench):
     """DEVELOPMENT (NOTES 39bf, evaluation and replay only): the encoder and floating-base posture (qpos 0..49) at the replan
     instant, as the replan reads it. It is recorded at the replan instant, before the estimate and the plan are made, and is not a new planner input."""
@@ -2902,7 +2930,8 @@ def apply_inhand_error(T, err6):
     return np.asarray(T, float) @ E
 
 
-def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None):
+def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
+                       hold_override_s=None):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -2922,6 +2951,8 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
     plan_ref = np.asarray(plan_base_ref, float)
     base_err = [0.] * 6 if base_err is None else [float(v) for v in base_err]
     inhand_err = [0.] * 6 if inhand_err is None else [float(v) for v in inhand_err]
+    if hold_override_s is not None and not (np.isfinite(hold_override_s) and 0.0 < float(hold_override_s) <= 10.0):
+        raise ValueError('hold_override_s must be finite and in (0, 10] s')
 
     def _refuse(bench, rec, why):
         rec.update(ok=False, action=why)
@@ -2933,6 +2964,9 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
                    inhand_source=inhand, plan_base_ref=plan_ref.tolist(), sim_paused_during_plan=True,
                    truth_evaluation_only=None, target_dy_m=float(SETTLE_REPLAN_DY))
         bench.settle_rec = rec
+        if hold_override_s is not None:      # DIAGNOSTIC label on every settle record, refusals included
+            rec.update(settle_hold_override_s=float(hold_override_s),
+                       diagnostic='DIAGNOSTIC: assumes a planner time not yet reached; cannot count toward any criterion')
         cap = None if bench.raise_pose0 is None else dict(base=bench.raise_pose0)
         if bench.last_cmd is None:
             bench.last_cmd = np.asarray(bench.reest_prev_cmd, float).copy()
@@ -3031,6 +3065,12 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         rec['bridge_clearance'] = bclr
         plan_wall = t_plan
         rec['plan_wall_s'] = round(plan_wall, 2)
+        if hold_override_s is not None:
+            # DIAGNOSTIC (REPLAN_NOTES amend. 7 item 4): the simulated planning hold is the stated time, not the measured one.
+            # Assumes a planner time not yet reached; cannot count toward any criterion. The planner itself ran as usual.
+            plan_wall = float(hold_override_s)
+            rec.update(settle_hold_override_s=float(hold_override_s), measured_plan_wall_s=round(t_plan, 2),
+                       diagnostic='DIAGNOSTIC: assumes a planner time not yet reached; cannot count toward any criterion')
         rec['bridge_check_wall_s'] = round(_time.perf_counter() - t_wall - t_plan, 2)
         if bclr['hand_min_mm'] < BRIDGE_CLEAR_MM or bclr['part_min_mm'] < BRIDGE_CLEAR_MM:
             return _refuse(bench, rec, 'bridge refused: clearance %.1f mm hand, %.1f mm part below %.0f mm; hold continues, no motion'
@@ -3601,6 +3641,8 @@ def main(argv=None):
                     help='DEVELOPMENT (amend. 6, default 0): additive error of the in-hand transform, in the part frame (T times the error transform)')
     ap.add_argument('--settle-replan-dy', type=float, default=0.0, metavar='METRES',
                     help='DEVELOPMENT (REPLAN_NOTES item B, default 0): lateral shift of the replanned insertion goal in the plan frame, |m| <= 0.03; needs --settle-replan')
+    ap.add_argument('--settle-hold-override-s', type=float, default=None, metavar='SECONDS',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 7 item 4, default off): the simulated planning hold is this many seconds instead of the measured planner time; assumes a planner time not yet reached; cannot count toward any criterion; needs --settle-replan; (0, 10]')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
                     help='DEVELOPMENT (REPLAN_NOTES item C, default off): truncate the plan after insert (no set-down, release or retract); needs --settle-replan; placed is forced false')
     ap.add_argument('--rehearsal-rack-noncollide', action='store_true',
@@ -3813,6 +3855,8 @@ def main(argv=None):
         ap.error('--settle-replan-dy must be finite with |value| <= 0.03 m')
     if a.settle_replan_dy != 0.0 and a.settle_replan is None:
         ap.error('--settle-replan-dy needs --settle-replan')
+    if a.settle_hold_override_s is not None and a.settle_replan is None:
+        ap.error('--settle-hold-override-s needs --settle-replan')
     if a.rehearsal_end_insert and a.settle_replan is None:
         ap.error('--rehearsal-end-insert needs --settle-replan')
     if a.rehearsal_rack_noncollide and not a.rehearsal_end_insert:
@@ -4234,8 +4278,11 @@ def main(argv=None):
             ap.error('settle errors: |translation| <= 100 mm for the base, <= 10 mm for the in-hand pose; |rotation| <= 10 deg')
         if a.settle_base == 'nominal' and any(float(v) != 0.0 for v in a.settle_base_err):
             ap.error('--settle-base-err is used with --settle-base standin only')
+        if a.settle_hold_override_s is not None and not (np.isfinite(a.settle_hold_override_s) and 0.0 < a.settle_hold_override_s <= 10.0):
+            ap.error('--settle-hold-override-s must be finite and in (0, 10] s')
         settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand,
-                                       base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err)
+                                       base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err,
+                                       hold_override_s=a.settle_hold_override_s)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

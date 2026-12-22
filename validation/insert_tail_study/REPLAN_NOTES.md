@@ -218,3 +218,60 @@ These limits are proposals; they are checked against run 3's policy data before 
 Item 4 (diagnostic only, registered before code): a flag --settle-hold-override-s S (default: absent = the measured planning wall time, as now). With it, the simulated planning hold is S seconds instead of the measured time. The record and the label state "DIAGNOSTIC: assumes a planner time not yet reached; cannot count toward any criterion". Run: seed 9312, S = 3.0, all other flags as run 3 (standin base, standin in-hand, dy -0.010, rehearsal path (b)). The purpose: to separate the waiting time (the base drift during the planning hold) from the rest. After one reviewer round (the reviewer checks the freeze change and the gate), one run. Seeds 7 and 9001 are not run in this amendment.
 
 Rules unchanged: no contact insertion; no solver or friction change (the contact profile is an owner decision); no truth in the policy path except the labelled stand-ins and the scoring; one run at a time; launch gate; BillyChern identity; no trailers; only own paths staged.
+
+### Amendment 7, addendum to item 3 (registered 2026-12-22, before the gate code; corrections from the lead applied)
+
+Instants at which the checks run (the lead's correction, adopted):
+1. SETTLED TEST: before the capture. The planted-foot pose change is measured over the trailing window; the capture is taken only when the test passes.
+2. VALIDITY TEST: after the planning hold, immediately before the bridge starts. Inputs: planted-foot pose change since the capture (limit 15 mm position, 3 deg yaw; the freeze depart limit and the 3 deg are stated in amendment 7 item 3), any detected foot step since the capture (refuse on any detected step), and the age of the in-hand measurement at the START of the bridge (limit 5.0 s, not 2.0 s: the earlier 2.0 s limit would refuse every run because the planner needs about 3 s to 26 s; the in-hand part creeps about 0.4 to 0.6 mm/s in the reference holds, so 5 s is about 2 to 3 mm against the 7.95 mm part clearance at insert).
+3. DETECTION CONTINUES during the bridge and insert: the freeze (hand departure, speed) and the foot-step detection keep running; a latched freeze stops the trajectory (item 2). The in-hand age is also recorded at the START and END of insert (record only; no gate in insert).
+
+Limits, with the reason for each:
+- Settled test: planted-foot change at most 3 mm / 0.5 deg over the last 2.0 s is PROVISIONAL. The lead notes the base change from +4 s in a previous hold was 6 to 15 mm in 4.3 s, so 3 mm / 0.5 deg in 2 s may refuse quiet holds wrongly. The replay on the three earlier 10 s holds decides the value: if it refuses those holds, the limit is taken from the correction's capability (POS_BOUND_M 15 mm, ROT_BOUND 2 deg, WIDE 30 mm / 6 deg in base_comp.py) and not from run 3. Reported as the false-refusal count on the earlier holds.
+- Validity test (before bridge): planted change 15 mm / 3 deg since the capture; no detected foot step; in-hand age at most 5.0 s at bridge start.
+- Re-measure: on a validity failure, hold (correction on, closed grip), wait 1.0 s, re-capture and re-measure; at most N = 3 re-measures; then refuse (hold, no plan, no motion).
+
+Replay (offline, before any run, on the recorded policy-side data only; no truth in the gate): run 3 (seed 9312) must REFUSE at the validity test before the bridge. The three earlier 10 s holds: count the refusals of the settled test and the validity test. The planted-foot pose is not logged per tick in the existing records; the replay uses the logged policy-side odometry (skill_p) and IMU yaw as the proxy, and this proxy is labelled as such. The gate code logs the planted-foot pose per tick so the next replay uses it directly.
+
+### Amendment 7, addendum 2 (replay on the policy-side data, before the gate code; the settled limit is revised)
+
+Replay method (job scratch replay script and output, not in the repo): inputs are the policy-side logs only (skill_p odometry xy, imu_q yaw); no truth. Records: run 3 (seed 9312, the failed run) and the three reference 10 s holds of the 39bw configuration with the 110 mm / 14 deg bounds: seed 9312 (store named in the job scratch record list, ref 39bw hold10 9312), seed 7 (store in scratch list, hold10 seed 7), seed 9001 (store in scratch list, hold10 seed 9001). Caveat: skill_p is the policy's own odometry, not the planted-foot pose (not logged per tick); the gate code will log the planted-foot pose.
+
+Results of the PROVISIONAL settled test (3 mm / 0.5 deg over 2.0 s, sampled every 1 s):
+- Run 3: 26 of 29 instants fail. The test refuses; the run is not an argument for the limit.
+- Reference holds (8 instants each): 8 of 8 fail on 9312, 8 of 8 on seed 7, 8 of 8 on seed 9001. The provisional limit would refuse every reference hold, so it is withdrawn.
+
+Window maxima over the 2.0 s windows (position mm, yaw deg): run 3 34.6 / 7.4; reference 9312 25.6 / 3.5; seed 7 27.4 / 4.7; seed 9001 31.3 / 4.7. The reference holds drift by 4 to 5 mm/s on the odometry and contain some steps; a rate limit does not fit them.
+
+REVISED settled test (the correction's wide bound, base_comp.py WIDE_POS_BOUND_M 30 mm and WIDE_ROT_BOUND_RAD 6 deg): the planted-foot change over the trailing 2.0 s must be at most 30 mm and 6 deg. Replay with this value: reference holds refuse 1 instant of 24 (seed 9001 at 31.3 mm, 9.4 to 12.4 s); run 3 refuses 5 of 29 instants (34.6 mm at 18.2 s and 33.7 mm at 22.2 s, and the 6 deg yaw at 22.2 s with 3.65 deg below it). The settled test therefore does not separate run 3; the VALIDITY test does.
+
+Validity test, replay on run 3 at the bridge start (41.1 s): displacement since the capture 87.6 mm and 34.6 deg (limits 15 mm / 3 deg: REFUSE), age 30.9 s (limit 5.0 s: REFUSE). The gate refuses run 3 before the bridge, as required. The 10 s reference holds never reach a bridge, so their validity result is not a refusal count; their displacement at 10 s is 32 to 45 mm and 9 to 10 deg, which shows why the validity limit cannot be applied to a hold that is not a planned replan.
+
+The replay confirms: the settled test is a timing gate (it may delay a capture, with at most N re-measures, not refuse a run); the validity test before the bridge is the refusal gate. The revised settled values are registered here before the gate code. The provisional 3 mm / 0.5 deg is withdrawn.
+
+### Amendment 7 results (development, diagnostic; no pass claimed; sign convention: clearance negative = penetration)
+
+Run 3 (seed 9312, commit 3ac7b0b0 code, 26.4 s planner wall, FAILED amendment 5): record kept. Offline clearance (scratch script, signed, all rows to 45.4 s; the freeze was at 43.5 s and the trajectory was NOT stopped in this run, the stop is item 2 code):
+| stage | t (s) | part shelf min mm | part side min mm | part other min mm | hand-rack min mm | hand-vs-plan median / p95 mm (x, y, z) |
+| planning hold | 14.7-41.1 | none | none | none | 50 (cap) | not computed (planned posture) |
+| bridge | 41.1-42.1 | none | 29.7 | none | 50 | 4.7/10.6, 1.8/3.5, 1.9/2.8 |
+| align at mouth | 42.1-42.7 | none | 31.3 | none | 50 | 5.9/13.7, 3.1/6.0, 0.9/2.4 |
+| insert | 42.7-45.4 | 12.9 | -32.8 | 22.7 | 50 | 49.2/116.6, 110.5/252.8, 7.5/11.7 |
+Part-to-robot minimum 15.0 mm (insert). Hand-to-rack minimum at the 50 mm query cap in all stages. Insert numbers are after the freeze at 43.5 s and reflect the uncontrolled trajectory, not a stopped run.
+Base (truth, evaluation only): x -531 to -635 mm, yaw 0.8 to 29.7 deg over the hold; the required correction clipped at the 14 deg bound (17 rows).
+Planted-foot step rows 4541 over the 26 s hold (per-tick count, not per foot).
+
+Run 4 (DIAGNOSTIC, seed 9312, flag --settle-hold-override-s 3.0, label DIAG-hold3s-..., commit 599e4c3d code; the freeze stop is in this code): the planner ran for real and took 15.37 s of wall time (the simulated hold was 3.0 s; the measured time is kept in the record). Stages: capture (standin in-hand and base) at 14.70 s; planning hold 14.70-17.70 s; bridge 17.70-18.70 s; align at mouth 18.70-19.00 s; freeze latched at 19.00 s during align ("predicted hand departure 22.0 mm above 15 mm"); the trajectory STOPPED at 19.00 s (freeze_stop recorded); the held command (closed grip, correction latched) ran 19.00-20.00 s. No insert ran: insert metrics are not applicable; in-hand age at bridge start 3.0 s (capture 14.70 s, bridge 17.70 s); at the stop 4.3 s.
+Base during the 3 s wait and the bridge (policy odometry, the track of truth in the same second): odometry y rises from 0.003 m at 17.4 s to 0.015 m at 17.7 s and 0.056 m at 18.4 s; truth y 0.2 mm at 17.2 s, 32.8 mm at 18.2 s, 97.1 mm at 19.2 s. The base steps during the end of the hold and the bridge. The planted-foot step rows: 2001 over the run.
+Offline clearance (signed, scratch script, same convention):
+| stage | t (s) | part shelf min mm | part side min mm | hand-rack min mm | hand-vs-plan median / p95 mm (x, y, z) |
+| planning hold | 14.7-17.7 | none | none | 50 (cap) | 0.5/1.3, 2.8/4.0, 2.1/2.6 |
+| bridge | 17.7-18.7 | 42.1 | 34.5 | 50 | 2.4/5.1, 2.9/4.6, 2.3/4.1 |
+| align at mouth | 18.7-19.0 | 37.1 | 27.5 | 50 | 6.6/8.1, 9.6/17.6, 0.9/4.3 |
+| replan refused hold | 19.0-20.0 | -13.2 | -12.3 | 50 | 61.0/76.3, 20.6/35.7, 3.2/6.7 |
+Whether the freeze stopped the motion: the TRAJECTORY stopped as coded (the planned segments after align did not run). The MOTION did not stop: the base kept stepping in the refused hold, the hand left its plan by 61 mm median in x, and the part reached -13 mm signed to the shelf in that second. The stop holds the command, but the held command does not hold the hand when the base moves. This is a failure of the hold rule, not a pass.
+Retract finger check (planner stage rows, run 3 record, recorded with the plan): hand-rack own fingers 1.573 mm at retract; release-finger reference 1.573 mm; set-down own fingers 3.63 mm. The planner value (2.42 mm in the earlier note) was not re-checked here.
+
+Gate status (item 3): proposed and replayed (addenda 1 and 2). The gate is NOT implemented in code. On run 3 the validity displacement (87.6 mm, 34.6 deg) and age (30.9 s) refuse before the bridge. On run 4 the validity test before the bridge would be borderline: odometry displacement since the 14.70 s capture was near the 15 mm limit at 17.7 s, and the base step was mostly after it.
+Open: the held command must also hold the base's effect on the hand (the hand left the plan by 61 mm with a closed grip); the stop rule needs a base-aware hold or a gate before any motion; neither is in the code. Seeds 7 and 9001 not run.
+Plan frames for the table use the plan base used (standin = truth at capture, error zero, so plan-base minus truth 0.0 mm).

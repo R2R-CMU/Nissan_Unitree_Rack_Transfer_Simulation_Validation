@@ -601,5 +601,122 @@ class SettleBaseModes(unittest.TestCase):
                 IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin', base_mode=bad)
 
 
+
+class FreezeStopsTrajectory(unittest.TestCase):
+    """REPLAN amendment 7: a guard freeze latched in a settle run stops the trajectory clock. Through the REAL Bench.run loop
+    (real MuJoCo model and planner object; only the stand and the base-comp estimator are stubs)."""
+
+    @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('TRIM_MODELS') and os.environ.get('TRIM_HOLD_RUN')
+                         and os.environ.get('TRIM_CANDIDATE_LIB'), 'needs TRIM_ROOT, TRIM_MODELS, TRIM_HOLD_RUN, TRIM_CANDIDATE_LIB')
+    def test_freeze_latched_mid_segment_stops_the_clock_and_the_correction(self):
+        from trimstack.insert_plan import InsertPlanner
+        from trimstack import transfer_place as _tplace
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        q_hold, T_truth, _ = IB.hold_frames(m, IB.HOLD_RUN)
+        P = InsertPlanner(IB.ROOT, 'D01', np.array(IB.RAISE_PLAN_BASE_REF, float), torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=_tplace.PLACE_ZC_PART1_D01)
+        b = IB.Bench(P, q_hold, T_truth)
+        b.corr_on = True
+        b.settle_rec = dict(ok=True)
+
+        class _Stand:
+            imu = np.array([1.0, 0., 0., 0.])
+            ref_tq = None
+            def legs(self, d):
+                return np.zeros(12)
+            class nav:
+                class skill:
+                    p = np.zeros(2)
+        class _Comp:
+            standoff = np.zeros(3)
+            freeze = None
+            n = 0
+            def __init__(self, nu):
+                self.delta_now = np.zeros(nu)
+            def capture_pose(self, t, base7):
+                pass
+            def delta(self, t, i_tick, quat, odo, planned, order):
+                self.n += 1
+                if self.n == 40:                      # the guard trips 40 ticks into the segment
+                    self.freeze = dict(t=t, reason='test freeze')
+                return self.delta_now
+            def delta_pose(self, t, i_tick, base, planned, order):
+                return self.delta_now
+        b.stand = _Stand()
+        b.base_comp = _Comp(b.m.nu)
+        b.comp_stages = tuple(b.comp_stages) + ('insert',)
+        angles = np.repeat(q_hold[7:50][b.order][None], 2, 0)
+        ang = angles.copy()
+        ang[1, 0] += 0.2                                          # the planned segment moves: the clock must stop before the end
+        ff = np.zeros((2, 43))
+        times, poses = [], []
+        t_start = float(b.d.time)
+        IB.mj.mj_forward(b.m, b.d)                                 # the real run starts from a forward pass
+        b.run('insert', 0.5, ang, ff, times, poses)
+        self.assertIsNotNone(b.freeze_stop)
+        self.assertLess(len(times), 500)                          # the 0.5 s segment did not run to its end
+        self.assertLess(float(b.d.time) - t_start, 0.5)
+        off_at_stop = b.off.copy()
+        cmd_at_stop = np.array(b.last_cmd, float)
+        # the held command: last_traj with the terms latched; the wrist offset does not move after the stop
+        b.run('replan refused hold', 0.2, np.repeat(np.asarray(b.last_traj, float)[None], 2, 0), np.zeros((2, 43)), times, poses)
+        self.assertTrue(np.array_equal(b.off, off_at_stop))
+        self.assertLess(float(np.max(np.abs(np.asarray(b.last_cmd, float) - cmd_at_stop))), 1e-9)
+
+
+class FreezeDuringRefusedHold(unittest.TestCase):
+    """REPLAN amendment 7 (review round 1, blocking 1): a freeze during a refused hold must not truncate the hold."""
+
+    @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('TRIM_MODELS') and os.environ.get('TRIM_HOLD_RUN')
+                         and os.environ.get('TRIM_CANDIDATE_LIB'), 'needs the TRIM_* environment')
+    def test_refused_hold_runs_all_ticks_with_freeze_latched(self):
+        from trimstack.insert_plan import InsertPlanner
+        from trimstack import transfer_place as _tplace
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        q_hold, T_truth, _ = IB.hold_frames(m, IB.HOLD_RUN)
+        P = InsertPlanner(IB.ROOT, 'D01', np.array(IB.RAISE_PLAN_BASE_REF, float), torso_align=np.array([-0.2, 0., 0.]),
+                          torso_end=np.array([0.85, 0.30, 0.40]), z_c=_tplace.PLACE_ZC_PART1_D01)
+        b = IB.Bench(P, q_hold, T_truth)
+        IB.mj.mj_forward(b.m, b.d)
+        b.corr_on = True
+        b.settle_rec = dict(ok=False)
+        b.replan_stopped = True
+        class _Comp:
+            standoff = np.zeros(3)
+            freeze = dict(t=0.0, reason='test: latched before the refused hold')
+            def __init__(self, nu):
+                self.delta_now = np.zeros(nu)
+            def delta(self, *a, **k):
+                return self.delta_now
+            def delta_pose(self, *a, **k):
+                return self.delta_now
+        b.base_comp = _Comp(b.m.nu)
+        b.reest_prev_cmd = np.asarray(q_hold[7:50], float).copy()
+        cmd = np.repeat(np.asarray(q_hold[7:50], float)[None], 200, 0)
+        times, poses = [], []
+        b.run('replan refused hold', 0.2, cmd, np.zeros((200, 43)), times, poses)
+        self.assertIsNone(b.freeze_stop)
+        self.assertEqual(len(times), 200)
+
+
+class SettleHoldOverride(unittest.TestCase):
+    """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
+
+    def test_flag_needs_settle_replan_and_range(self):
+        import subprocess, sys
+        env = dict(os.environ)
+        r = subprocess.run([sys.executable, '-B', '-c',
+                            "import sys; sys.argv=['x','--settle-hold-override-s','3','--out','/nonexistent/x.json']; import trimstack.insert_bench as B; B.main()"],
+                           capture_output=True, text=True, env=env, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn('needs --settle-replan', r.stderr)
+
+    def test_factory_rejects_out_of_range(self):
+        for bad in (0.0, -1.0, 10.5, float('nan')):
+            with self.assertRaises(ValueError):
+                IB.make_settle_replan('/nonexistent', {'id': 'part1', 'T_part_hand': np.eye(4)}, 'D01', np.zeros(50),
+                                      np.zeros(7), inhand='standin', base_mode='standin', hold_override_s=bad)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -92,3 +92,88 @@ Six insertion runs with first part-rack contact at insert (NOTES 39bk table: slo
 - Planned joint path: not stored. The `executed_plan` field holds the stage names, the failure field and two flags, with no joint trajectories. So replaying the planned path with the recorded pose, and checking whether it predicts the contact that occurred, cannot be done from the records. Not done; no re-plan was run.
 - Recorded in-hand motion (not the planner's assumption): the NOTES 39bk table gives the in-hand maximum shift (85.5, 59.3, 44.2, 346.5, 356.9 mm for the five insert runs with a number; the sixth is the same as the fused run). These are motions after the raise reference, not an error of the assumed pose, so they do not answer the question.
 - Reading: for the two runs with a stored estimate the planner's in-hand was 3.1 mm and 0.4 deg off the hold truth. This is a different quantity from the 39bz amendment 2 comparison (planner in-hand against the recorded pose during the settled hold, seed 9312 at +4 s: dx +5.9, dy -3.8, dz +3.5 mm, yaw -4.4 deg), so the two figures are not compared directly. Whether the 3.1 mm error explains the contact is not tested here.
+
+### Task 2 (partial; 2026-12-22T13:25Z, `date -u`; development; diagnostic; seed 9312 at y_c -10 mm only)
+
+Unit fix: the step search in the exact script printed translations in metres times 1e-3 (so 0.5 mm read as about 0.0). Fixed: translations are reported in mm and rotations in deg, with assertions that 0.5 mm prints 0.5 and 0.5 deg prints 0.5. Earlier logs from the buggy run are kept as superseded. The other scripts (task2.py, task2b.py, task2v.py, task2_core.py, tol_core.py) convert correctly; only the exact step search had the bug. Contact decisions in the buggy run were not affected by the unit error.
+
+Method: exact replay with sampling stride 1. Coarse steps of 2 mm / 0.5 deg up to 30 mm / 5 deg, then refinement in 0.5 mm / 0.1 deg inside the first bracket. A non-monotonic contact between coarse steps could be missed. Variant a counts the shelf at all stages (with a -1.0 mm allowance outside insert); variant b excludes the shelf outside insert. Margin is in mm, negative means violated.
+
+First unintended contact, rack move (seed 9312, y_c -10 mm):
+
+| Move | Variant a | Variant b |
+|---|---|---|
+| x +/- 1 | > 30 mm (no contact) | > 30 mm |
+| y +1 | 17.0 mm, insert, part-side | 17.0 mm, insert, part-side |
+| y -1 | 12.0 mm, retract, hand-rack | 12.0 mm, retract, hand-rack |
+| z +1 | 1.0 mm, set-down, part-shelf | 2.0 mm, release, hand-rack |
+| z -1 | > 30 mm | > 30 mm |
+| roll +1 | > 5 deg | > 5 deg |
+| roll -1 | 3.8 deg, set-down, part-shelf | > 5 deg |
+| pitch +1 | 0.2 deg, set-down, part-shelf | 0.3 deg, release, hand-rack |
+| pitch -1 | 3.8 deg, set-down, part-shelf | > 5 deg |
+| yaw +1 | 1.7 deg, retract, hand-rack | 1.7 deg, retract, hand-rack |
+| yaw -1 | 2.4 deg, insert, part-side | 2.4 deg, insert, part-side |
+
+Deterministic sensor cases (+/- 1 sigma per axis, variant a; first violation):
+
+| Sensor case | z +1 | pitch +1 | other axes |
+|---|---|---|---|
+| encn | -0.60 mm part-shelf | -0.27 deg part-shelf | none |
+| mount01n | -0.82 mm part-shelf | -0.41 deg part-shelf | none |
+| mount05n | -2.21 mm part-shelf (variant b: -1.37 mm release, hand-rack) | -1.07 deg part-shelf (variant b: -0.06 deg release, hand-rack) | none |
+
+Deterministic in-hand cases (variant a): 1 mm y- gives -0.27 mm (part-shelf); 2 mm y- gives -1.27 mm; 3 mm y- gives -2.27 mm; 0.5 deg yaw gives -0.93 (+) and -0.15 (-); 1 deg yaw gives -2.59 (+) and -1.97 (-); 2 deg yaw gives -5.01 (+) and -5.60 (-). Roll and pitch in-hand cases at 0.5 to 2 deg are clear. The in-hand y- and yaw cases are the set-down shelf margin, not hand contact.
+
+Reading: the binding rack directions at y_c -10 mm are z up (1.0 mm for the part on the shelf, 2.0 mm for the hand at release), pitch +0.2 to +0.3 deg, and the y and yaw directions at 12 to 17 mm and 1.7 to 2.4 deg. Rack x and rack z down are not limiting within 30 mm. A camera height error of about 2.6 to 3.0 mm p95 (lead's figure) is larger than the 1.0 mm z-up limit, so height decides this case.
+
+Not done: the 500-draw combined random cases (not run; the earlier linear screening is not reported as a result because the linear model differed from the exact replay by up to 9.9 mm); seed 7 and seed 9001 at -10 mm (seed 7 was stopped partway, its log is kept, no result); -3.5 mm; the set-down height margin study (task 2 follow-on); the release and retract study.
+
+### Task 3 (planning time; partial; 2026-12-22T13:25Z, `date -u`; development; target below 3 s NOT met)
+
+Scope: one accepted planner call at y_c -10 mm, seed 9312, recorded in-hand pose. Machine load about 37 to 48 on 32 cores; the runner process at nice 10 to 15. CPU time (time.process_time) was not recorded in the timing runs, so only wall time is reported.
+
+Profile (cProfile, one call, wall 40.7 s under profiling, 39.8 s profiler total; load about 37):
+
+| Function (own time) | Own s | Cumulative s | Calls |
+|---|---|---|---|
+| mujoco mj_geomDistance | 12.45 | 12.45 | 5.22 M |
+| motion.py _solve_once (IK) | 4.20 | 10.71 | 1048 |
+| insert_plan genexpr (hand geom loop) | 2.78 | 13.99 | 3.87 M |
+| insert_plan _pieces_dist | 2.70 | 8.89 | 17340 |
+| numpy zeros | 2.67 | 2.67 | 4.32 M |
+| numpy einsum | 1.38 | 1.45 | 86286 |
+| insert_plan _aabb | 1.08 | 1.73 | 34681 |
+| numpy linalg solve | 1.01 | 2.09 | 75547 |
+| insert_plan _ik_track | 0.00 | 10.73 | 8 |
+| insert_plan _stage_row | 0.00 | 3.43 | 7 |
+| insert_plan _hand_rack | 0.01 | 2.55 | 496 |
+| MuJoCo model build (xml) | 0.71 | 0.71 | 1 |
+
+Reading: about half the time is clearance queries (mj_geomDistance called 5.2 M times through _pieces_dist and _hand_rack); about a quarter is the IK solve (1048 calls, most of the rest of the time). Model build is 0.5 s and is not the cost. Grid sampling density is not the driver: the 376 clearance samples per call account for about 1.4 s of cumulative time in _clearance.
+
+Timing variants (10 calls each, same acceptance: all accepted, failure None):
+
+| Variant | Median wall s | Max wall s | Load (1 min) |
+|---|---|---|---|
+| base (current defaults) | 25.1 | 28.4 | about 40 |
+| waist screen seeds 2 | 23.3 | 29.4 | about 45 |
+| approach spacing 6 mm | 27.4 | 30.6 | about 39 |
+
+None of these reaches the 3 s target. Results are noisy under the shared load, and the variants do not change the cost structure.
+
+Not done: the fixed-path variant (path computed in the rack frame before the raise, IK re-solved for the measured base and in-hand pose, one full collision and joint-limit check, fallback to the full planner); the base perturbation sweep (0, 10, 20, 30 mm; 0, 2, 4, 6 deg); CPU time; parallel workers; the other two seeds; and the plan-before-raise timing. Because of the time spent, these were not run, so no acceleration claim is made.
+
+### Correction to the task 2 partial entry (2026-12-22T13:26Z, `date -u`)
+
+Seed 7 at -10 mm was not lost by the process; the coordinator's note named processes 1445655 and 1445656 as superseded old runs, which was wrong. They were the fixed-unit runs. Seed 9312 completed (committed above). The seed 7 run was stopped by the agent to free the machine, so the seed 7 table has no result. This is recorded as an operating decision, not as a tolerance result.
+
+### Pre-registration: height margin h and release/retract (registered 2026-12-22T13:26Z, before computing)
+
+(1) Set-down height margin. Quantity: insert and hold h above the planned set-down height, h in {0, 2, 4, 6, 8, 10} mm, then lower until the shelf carries the part (contact detected by hand/arm load, not by truth). For each h: the largest rack z error (up and down) and pitch error tolerable for part AND hand, using the exact replay on the set-down segment; the upper limit set by the opening above (the upper rack/ceiling geoms of the destination opening); the drop and tilt if the detection is 1, 2 and 3 mm late. Honest limit registered now: the exact replay uses the planner's fixed set-down segment; changing h requires re-planning the lowering, which is not run here. If the lowering cannot be replayed, the result will say so and give only the first-contact geometry at the planned height.
+
+(2) Release and retract. Quantity: the geom pair and rack box limiting the 1.55 mm release/retract hand clearance at seed 9312 y_c -10 mm (and y_c 0 for comparison), and whether a first lift or slide of 2, 3, 4 and 5 mm, or a different opening order, raises it. The planner limits are unchanged; no relaxation.
+
+(3) Seeds 7 and 9001: the -10 mm rack-axis table with the same method as seed 9312.
+
+(4) 500 combined draws by exact replay if the time per draw allows; otherwise the number stated with an exact binomial interval.
