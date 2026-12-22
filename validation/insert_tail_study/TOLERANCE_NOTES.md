@@ -406,3 +406,28 @@ Distinct motions. Same first-contact time and part-trace size: PWS6sVRf and DqWW
 Summary: 6 of 12 distinct motions detected, 6 missed. The first-contact detections are 55 to 918 ms after truth, and the detections that fire occur after 40 to 90 mm of travel. Joint index is the arm index (0 to 6) in the record. The hold-run false-alarm count is based on 0.73 min in total, so it is a weak estimate.
 
 Reading: at this speed the qerr statistic fires within 1 s of the first contact in only 6 of 12 motions, so the permitted signals do not yet show the first contact in a useful time. The torque-residual and the real motor torque estimate are not in these logs; a residual model needs them. Not set-down speeds; no claim about gentle contact.
+
+### Registration: compliant set-down (grip holds; 2026-12-22T15:12Z, `date -u`)
+
+Offline, seed 9312, set-down pose, no bench run. Steps: (1) vertical hand stiffness from the joint gains used in the bench, K = inv(J diag(1/Kp) J^T), arm joints only; then legs and waist added separately; force per mm of commanded overtravel and joint error per mm. Gains from motion.py (shoulder and elbow 255, wrist 120, waist 600, ankle 650). (2) Slip or tilt force in the grip: only if a retention record holds the friction and pad forces; any truth value labelled as evaluator data, moment included. (3) Usable commanded-overtravel window against rack height error -3 to +3 mm and hand height error. (4) Quiet-hold joint noise projected on the step-1 pattern, detectability at 5 mm/s, false alarms per minute, from the hold records. (5) Release remedy: move the command back to the measured posture plus the part-free gravity term before opening, from encoders and the model. Also check whether the bench can log a motor torque estimate as the real G1 reports it; no plant actuator force unlabelled.
+
+Addenda to the contact-detection entry (4598b100): (a) the threshold was taken from the same contact runs it is scored on, so 6 of 12 is optimistic. (b) SHlfHocp shares its first-contact time (9.58 s) with ZhDm8vkk; the hand paths up to contact are compared below and the count is corrected to 11 if they are the same motion.
+
+### Compliant set-down: results (2026-12-22T15:13Z, `date -u`; seed 9312, set-down pose, corrected mapping; scratch stiffness.py; no bench run)
+
+(a) Detection addendum. The threshold was taken from the same contact runs it is scored on, so 6 of 12 is optimistic. (b) SHlfHocp and ZhDm8vkk share the first-contact time (9.58 s), but their hand paths differ up to contact: hand position differs by up to 2.05 mm (mean 0.38 mm), and arm control by up to 0.26. They are not the same motion, so the count stays at 12 distinct runs (11 if the two are merged as near-duplicates).
+
+(1) Vertical hand stiffness, K = inv(J diag(1/Kp) J^T), joint gains from motion.py (shoulder and elbow 255, wrist 120, waist 600):
+- Arm only (7 joints): Kz = 6.40 N/mm (diagonal 15.8, 11.7, 6.4 N/mm). Force per mm of commanded overtravel: 6.4 N. Joint error per mm of hand displacement (rad): shoulder 0.0012, 0.0060, -0.0023, 0.0040, -0.0003, 0.0021, wrist 0.
+- Arm plus waist (10 actuators): Kz = 6.18 N/mm; waist adds three joint errors (about -0.005 rad in the second waist joint per mm, -0.0009 in the third). Waist is in series with the arm, so the stiffness falls slightly.
+- Legs: 12 leg actuators were included and changed nothing at four digits, so the Jacobian gives no leg contribution to the hand here. The floor coupling through the pelvis is not represented by this calculation, so this is a bound, not a measurement.
+
+(4) Quiet-hold noise (three standoff2 hold records, 9000 ticks, qerr projected on the arm pattern): projected standard deviation 0.00057 rad. A 3-sigma detection of the vertical force is 1.4 N, which is 0.22 mm of commanded overtravel. This is for a quiet hold only. At 5 mm/s the motion tracking error is not removed by this noise estimate, so the 5 mm/s detectability is not established. False alarms per minute: not measured. A 3-sigma one-sided test gives 0.27 percent of ticks under Gaussian noise; the per-minute count depends on the sample correlation, which is not measured here (the hold records are 0.7 min in total).
+
+(2) Slip or tilt force in the grip: NOT DONE. The stored records hold no pad normal or tangential forces: the pad detail (normal, tangential, friction) exists only in the in-process bench logger and is not saved in the JSON records. The slip force therefore needs a bench log of pad forces, which is evaluator data and must be labelled as such.
+
+(3) Usable commanded-overtravel window: NOT DONE in full. With Kz = 6.4 N/mm the overtravel force is 6.4 N per mm, so the window is set by the slip force (step 2), which is missing. Against rack height error -3 to +3 mm and the hand height error, the window cannot be given yet.
+
+(5) Release remedy (design, not run): before opening, set the command back to the measured posture plus the part-free gravity term, from encoders and the model. A stored overtravel of 1 mm would otherwise push the hand down by the joint errors above (about 0.006 rad on the second shoulder joint) when the fingers open. The remedy removes that stored error. It is not verified on the bench.
+
+Motor torque estimate: the bench has no torque estimate of the real G1 (the only torque field, actuator_force, is the plant's actuator force and may not be used). No logging addition was made; the real estimate needs the robot's SDK field name, which is not in the repository. Not done.
