@@ -307,3 +307,39 @@ Hand-to-part clearance for the raised pull-back (fingers still open, part on she
 (B) Contact detection from permitted signals only: arm joint encoders, commanded positions, and motor torque estimates as the robot reports them. No contact arrays and no simulated forces from the plant. Use only existing records in which the part really touched the shelf or a side during set-down; truth contact is used only for scoring. Report detection delay (ms and mm) at 5, 10 and 20 mm/s lowering speed, and false alarms on hold records. Requirement: overtravel at most 1 mm. If no record has a clean set-down contact, say so and propose the smallest bench run (not started).
 
 Order: finish the seed 7 axis run if it is already running (it is), then stop the seed 9001 table and the draws, since the insertion path may move to another opening (D07).
+
+### Hand-to-part after the raised pull-back (2026-12-22T15:06Z, `date -u`; registered item A; seed 9312, y_c -10 mm, corrected mapping; scratch hp_study.py)
+
+Part on the shelf at its settled pose; hand and wrist geoms against the part geoms over the planned retract postures. The raise of r is represented by moving the part down by r relative to the hand (the hand-shelf effect of the raise is in the earlier table). Minimum over the retract samples, mm:
+
+| Raise r (mm) | Hand/wrist to part (mm) |
+|---|---|
+| 0 | -0.11 |
+| 2 | -1.23 |
+| 4 | -2.87 |
+
+Reading: at the planned retract the fingers and palm already overlap the part by about 0.1 mm (the planner's own retract hand-part value for seed 9312 is -0.17 mm, the same sign and close, not identical; the two use different sample sets). A raise inside the opened grip makes the overlap larger by about the raise amount, so with the fingers still around the part the raise is not free. The raise helps only once the fingers have cleared the part sideways. A wider opening was not run. Hand-to-part for other seeds and y_c is not computed.
+
+### Contact detection from permitted signals (registered item B): not done
+
+No record was read in this step. The survey of which records contain a real set-down contact, and the detection delay at 5, 10 and 20 mm/s, is open. Proposed smallest bench run if no record has a clean contact: a single set-down at 5 mm/s with the rack raised by 1 mm, logging joint encoders, commands and motor torque estimates only, with truth contact logged for scoring. Not started.
+
+### Seed 7 single-axis table, y_c -10 mm, corrected mapping (2026-12-22T15:06Z, `date -u`; seed 9001 not run, stopped as instructed)
+
+Old (uncorrected) and new (corrected), variant a unless marked b:
+
+| Axis | Old (a) | New (a) | New (b) |
+|---|---|---|---|
+| x +/-1 | beyond 30 mm | beyond 30 mm | beyond 30 mm |
+| y +1 | 17.0 insert part-side | same | same |
+| y -1 | 12.0 insert (wrist side) | same | same |
+| z +1 | 1.0 set-down part-shelf | same | 3.0 release hand-rack (-0.45) |
+| z -1 | beyond 30 mm | same | same |
+| roll +1 | beyond 5 deg | same | same |
+| roll -1 | 3.6 set-down part-shelf | same | beyond 5 deg |
+| pitch +1 | 0.2 set-down part-shelf | same | 0.5 release hand-rack (-0.39) |
+| pitch -1 | 3.8 set-down part-shelf | same | beyond 5 deg |
+| yaw +1 | 1.7 insert | same | same |
+| yaw -1 | 2.4 insert | same | same |
+
+The corrected mapping leaves variant a unchanged for seed 7 and changes variant b at release for z +1 and pitch +1, where the hand-shelf limit becomes the binding entry.
