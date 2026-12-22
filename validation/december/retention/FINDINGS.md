@@ -4866,3 +4866,23 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 - Correction of the previous entry on turning errors: a pitch of 0.5° moves the part by up to 3.7 mm, not 1.6 mm.
 - **Open:** the part's own room to the side walls with the shift, the shift for the other two seeds, the tolerance against measured sensor errors, the planning time, and a sensor measurement of the part in the hand.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 07:14 — Held-out Part2 test: 10 of 14 so far; repeated camera looks solve the missing positions; left-arm offset makes the body less steady (development; gates pending)
+
+**Held-out extraction test, interim (14 of 60 runs; the test goes on unchanged):** 10 successes, 2 refusals, 2 lost grips. S07 5 of 6 (703: grip lost), S10 5 of 8 (735 and 737 refused: the two halves of the part's visible surface gave positions more than 8 mm apart; 736: grip lost). In all four the part stayed on the rack. By the registered rule both lost grips count as lost parts; the third ends the test.
+- **Lead's explanation for the lost grips withdrawn:** in both, the first estimate was about 3 mm wrong in depth and 3 mm in height. In 116 development cases such errors do not separate failures from successes. Those cases mix older code and other kinds of failure, so a narrower comparison follows. The cause is open.
+
+**Repeated looks of the head camera during a 4.5 s wait** (offline, development recording, 32 draws per row, assumed sensor errors):
+
+| Sensor errors | Position at the first look | Position within 4.5 s | First accepted position more than 5 mm wrong |
+|---|---|---|---|
+| Depth noise | 27 of 32 | 32 of 32 | 1 |
+| + joint encoder errors | 26 of 32 | 32 of 32 | 1 |
+| + camera mounting 0.1° / 1 mm | 24 of 32 | 32 of 32 | 2 |
+| + camera mounting 0.5° / 3 mm | 24 of 32 | 30 of 32 | 9 |
+
+- Repeating solves most refusals but also lets wrong positions through; a check against them is needed first.
+- **Part and opening in the same image:** the registered visibility criterion is NOT met. The opening is well visible to head and wrist camera, but each camera sees only one side of the part well, and not the same side. Using both together is examined next.
+
+**Left arm moved outwards (0.15 rad), hold runs:** largest body change over 4.3 s after settling 28 / 21 / 10 mm (seeds 9312 / 7 / 9001) against 5.9 / 14.7 / 6.3 mm without; 4.3 s change of the hand 5.40 / 4.50 / 3.46 mm (95th percentile). Worse than 1.5 times the reference in 2 of 3; the registered rule for dropping it (3 of 3) is not met. Decision: it stays, because the insertion cannot be planned without it; the effect is a known cost. The first rehearsal run was not made: a review found a jump of the arm at the change of plans. That step is being rebuilt.
+- Placed parts: still 0. Full transfers: still 0.
