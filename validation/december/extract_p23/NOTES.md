@@ -2311,4 +2311,41 @@ Written 2026-12-21 20:34 EST (heading from `date` at writing). Base 594ba96a.
 - (a) Stroke 1. The recorded programme is the `grasp_slot sample` arguments and the `build` arguments written to the output folder, at S07, with the seeds 37 to 41, 83, 84, 123, 137 to 140 (§29 prose; the seeds are read from the candidate IDs), rack-min 0.003 and robust offset 0.004 as in `parts`. Pass criterion: at least one candidate admitted under the unchanged G and R thresholds. Not forcing the old ID 108590.
 - (b) Regrasp. Trace of 114009: the candidate ID `part2-123-114009` has the form `part2-<seed>-<index>`. The seed is 123 and the index 114009 is the library sample index. Recovery target: the sampler call that produced it. Path: sample with seed 123 under the library sampler (`grasps.py`) and confirm the index. The slot-parameterised near-CoM generator is to be built next (`grasp_window.py` or an extension of the library sampler), with every setting written into the output and no reference to 114009. This is code work and is not done in this section.
 
-**Stage A results.** To be appended in §50d after the runs. No seeds used. No code changed in this section.
+**Stage A results.** Reported in §50e. No seeds used. No code changed in this section.
+
+## 50d. Provenance of the regrasp bank; corrections to §50 to §50c (development; gate pending)
+
+Written 2026-12-21 20:41 EST (heading from `date`). Base b6b50eda.
+
+**Corrections.**
+1. "No recorded generator" (§50, §50a, §50b, §50c) is wrong. The bank's near-CoM candidates come from a generator documented on the gate-2 branch `origin/dev/gate2-lib`, in `validation/gate2lib/NEAR_COM_PRE_REGISTRATION.md`, with run results in `NEAR_COM_RUN3_*`, `NEAR_COM_RUN5_*` and `NEAR_COM_RUN6_*` on that branch. The recipe: the library sampler `trimstack/grasps.py` with only the sampling window changed (a `REGION` window, bench-x in (-0.028, 0.0) m), pulled-pose setback 0.006 - 0.36 m, library search seeds 37, 83 and 123 (`SEARCH` in this repository's `grasps.py`, 12000 + 100000 + 140000 = 252,000 raw samples), 8 accepted, then closure variants.
+2. The `REGION` copy of `grasps.py` is not committed on that branch; a grep for `REGION` in its `trimstack/` finds nothing. This repository's `trimstack/grasps.py` is byte-identical to the read-only generator tree the gate-2 study used (checked by `cmp`). So the recipe must be re-created here with a default-off parameter (see §50f).
+3. `part2-123-114009` is seed 123, sample index 114009. It was one of the 8 accepted base grasps, ranked 7th by the generator's quality (2.245, the `-c42` variant).
+4. **Selection history, stated plainly.** §7 and §8 of this file record 114009-c120 as "the gate-2 two-stage primitive (11/20 on a floating hand)". The bank `p2_near.json` (four closure variants of 114009, `validated: false`) was then assembled from it. That choice was made from floating-hand bench results on gate-2 dev seeds, after the generator had run. It was not a ranking fixed in advance. On the gate-2 branch, run3 (seeds 101 and 928, pre-registered before the run) passed 3 of 30 trials. The passing candidates were 83-48076 (c80 and c120), not 114009. So the bank's performance on fresh seeds is not evidence that 114009 beats the other accepted grasps.
+5. §50c's registered regrasp pre-pull of 0.36 m and final withdraw of 0.30 m do not match the recorded §11 S07 sequence, which used the regrasp at 0.50 m (candidate 114009-c80) and a withdraw of 0.365 m. §50c is corrected here; the stage-A grid itself is unchanged (see §50e).
+6. §50a and §50b said the citations were "spot-checked by the lead". That was false. The checks were made by the agent writing this thread, on: `engine.py` lines 227-231, 234, 630 and 689; `score49.py` line 5 and lines 49-50; and the one-candidate count of `stroke1_admitted_gr_s07.json`. The citations from the audit report for `shelf_regrasp.py` lines 29-31, `motion_bench.py`, `regrasp_probe.py` and `vision_foundation.py` were NOT re-read and remain unverified.
+7. Headings: §50a was written as "20:40" and §50b as "20:52". Neither came from `date`. `date` read 20:33:56 at §50b. These headings are not amended (append-only); this is the correction. §50c and §50d are headed from `date`.
+
+## 50e. Stage A results (planner only; registered grid; S07 control mismatch reported first; development; gate pending)
+
+Grid and inputs as registered in §50c: dx 0 to -0.45 m in 0.05 m steps; dy -0.15, 0, +0.15 m; yaw -15, 0, +15 deg (90 stances); pre-pulls 0.20 and 0.36 m; pull 0.30 m; regrasp bank `p2_near.json` at its own d1 (0.36 m); finals 0.30 and 0.365 m. The driver was relaunched once after an argument-syntax failure (`--dy=`, `--yaw=`); the failed attempt produced no planner result.
+
+**S07 control: MISMATCH against §11, reported first.**
+- §11 recorded 11 stances with a withdraw; this grid gives 5.
+- Causes identified from the recorded settings, not yet tested: (a) §11's regrasp was at a pre-pull of 0.50 m with candidate 114009-c80, withdraw 0.365 m. This grid tests the bank at 0.36 m with withdraws of 0.30 and 0.365 m; (b) §11's first stroke was from the dock (pre-pull 0, pull 0.20 m), which this grid does not include; (c) the bank's own d1 field (0.36) was used for the candidate, so the 0.50 m regrasp was not represented at all.
+- Control rerun with §11's settings is registered as §50f. Until S07 reproduces its recorded result, S08 to S12 are NOT read as results.
+
+**Raw counts (identical at S07 to S12, 90 stances each):**
+- Stroke 0.20 to 0.30 m accepted at 33 stances; stroke from a 0.36 m pre-pull accepted at 30.
+- Regrasp at 0.36 m with own approach ok: 14 stances per candidate variant; with final withdraw 0.300 m accepted: 5 stances.
+- Stances where the 0.20 to 0.30 m stroke and the regrasp plus withdraw both pass: 3, namely (dx, dy, yaw) = (0, 0, -15), (-0.05, 0, 0) and (-0.10, 0, +15).
+- First refusing constraints: "wrist IK" dominates (81 to 84 of 90 stroke rows at each slot); "rack or self collision: torso_link, right_elbow_link" in 28 rows at each slot. At S08 to S12 the other refusals name the neighbouring column's divider (for example `source_divider_S08` at S09), so the slot is used.
+- Scope: stroke 1 and the regrasp with withdraw only. Release 1, the step back, stroke 2 and release 2 are not screened here.
+
+**Scene check, to explain the identical counts (read from the scene file, values in metres).**
+- Column centres in y: S07 0.9525, S08 0.8115, S09 0.6705, S10 0.5295, S11 0.3885, S12 0.2475 (pitch 0.141).
+- Row-2 dividers (z 1.154, height 0.10, thickness 0.006) in y: 0.882 (S07/S08 boundary), 0.741, 0.600, 0.459, 0.318; the outer cheeks are at y 1.023 (S07 side) and 0.177 (S12 side). Each divider lies 0.0705 from the centres of its two neighbouring slots.
+- So every row-2 slot has the same relative geometry: a divider or cheek at ±0.0705 m, the same height and thickness. S07 and S12 are mirror-image end columns (cheek on the outer side, divider on the inner side). The row-2 shelves (z 1.101 and 1.207) and the upper header are the same for all six slots.
+- Conclusion: identical counts across S07 to S12 are consistent with identical relative geometry, as the planner is run relative to each slot. The mirror of the end columns (S07 against S12) is the one difference that could matter, and it is not tested here. The scene check does not prove the counts; the S07 control (§50f) must match first.
+
+**Status.** Stage A per slot is not a result until the control matches. No pilot, no seeds used, no store created in this section.
