@@ -2433,3 +2433,31 @@ Written 2026-12-21 20:52 EST (heading from `date` at writing).
 **Not done in this section.** Stroke-1 regeneration at S07 (grasp_slot sample, build and admit, with recorded arguments); the review pass on the bank builder and the region change; the S07 pilot with generated inputs (3 seeds, from 559 upward after the seed check). No seeds used. No store created. No pilot result exists.
 
 **Status.** Stage A: not read as a result (control mismatch). Generator: control matched. Selection rule: registered in §50h. Pilot: not run.
+
+## 51. Rule-based regrasp bank and stroke-1 set at S07, pre-registration (development; gate pending; no pilot result)
+
+Written 2026-12-21 21:15 EST (heading from `date` at writing). Code: commit ccd7b0a2 (`trimstack/grasp_bank.py`, `trimstack/test_grasp_bank.py`; default-off, unused by any existing run). `trimstack/grasps.py` is unchanged from 567bcc1c.
+
+**1. The generator path the rule uses (finding, stated before any build).** §50h step 1 says "`generate` with the region window". The literal `grasps.generate(..., setback_m = 0.006 - 0.36)` raises at the design check before any sampling in this code: `_check_design` gives "Source support or clearance violated" (the part's x-minimum is -0.354 m, against the source-support bound of 0 m). A test of the design check's settle step gives "Unstable source support" (qvel 0.0107 against 0.01), and it is also in the gate-2 tree. The design gates are acceptance checks on the source pose; they were not waived.
+- The §50h control (`tmp/gen/gen_control.py`, output `out/gen_control_S07.json`) did not call `generate`. It called `grasps._sample_ensemble(Bench(setback 0.006 - 0.36), SEARCH, region (-0.028, 0.0))` directly. It reproduces §50h exactly: 8 raw bases; reasons fixture 207,343, open-contact 44,640, closing-on-rack 8, blocked-approach 1; raw qualities 2.0794, 2.3407, 2.6090, 2.6061, 2.3356, 2.2449 (114009), 2.3155, 2.5757.
+- So "as in the control" is read as that call path. The rule's step 1 is implemented as `_sample_ensemble` + `_geometry` (which produces the closure variants), with no `_prioritize` and no cap.
+- "Generator quality" is the raw sampler `quality`, the value that reproduces §50h to three decimals. `_prioritize` rewrites `quality` to a composite per variant and is not used. Variants of one base therefore tie on quality, and step 2's tie-break (larger digit clearance, then identifier) decides the variant.
+- Step 3 is `stance_probe.settled_world` at d1 and `window_screen.ik_check` with the planner's two seeds at the dock (0, 0, 0), as stance_probe's regrasp `own_approach`. A failed settle or a failed check fails the base; no sibling fallback.
+
+**2. Smoke run (crash check only; output not used).** The first CLI call crashed at IK setup (string root), after sampling; fixed in the commit above (the admission tools are now built before sampling). A later smoke run completed with 8 bases and 28 closure variants (the count in the gate-2 record); its ranking was not read.
+
+**3. Definitive bank (run from a `git archive` of ccd7b0a2 into a new scratch folder).** Arguments: `grasp_bank ROOT part2 S07 OUT --d1 0.36 --region=-0.028,0.0`. The output carries every argument, the revision, the sampler and geometry counts, and a per-base table (every variant with raw quality and clearances, the chosen variant, IK pass or reason, and rank). The bank is ranked, not forced; the policy's own planning decides feasibility. 114009 is reported wherever it lands; the bank is not changed because of it.
+
+**4. Stroke-1 set at S07, registration (recovered programme).** The programme is recovered from the recorded `grasp_slot sample` outputs (the `program` key in the four sample files kept in the job scratch folder), not from §29 prose:
+- sample A: `37:100000:aligned:normal:1.0:1.0:0.063, 38:100000:aligned:uniform:1.0:1.0:0.063, 39:100000:aligned:uniform:0.3:0.8:0.063, 40:100000:aligned:normal:0.3:0.8:0.063` (rack-min 0);
+- sample B: `83:100000:wide:normal:1.0:1.0:0.063, 84:100000:wide:uniform:0.3:0.8:0.063, 123:100000:tucked:uniform:0.3:0.8:0.063, 41:100000:aligned:uniform:0.3:0.8:0.12`;
+- sample C: `137:200000:aligned:uniform:0.6:1.0:0.063, 138:200000:wide:uniform:0.6:1.0:0.063`;
+- sample D: `139:200000:tucked:uniform:0.6:1.0:0.063, 140:200000:aligned:normal:0.6:1.0:0.09`.
+- Discrepancy: the four sample files total 1.6M draws, not the 2.4M in §29. The sample counts are the recorded ones and are not padded. The 44 screened candidates match §29.
+- The §29 build used two shards split by pool parity. The CLI cannot express that, so the shards are written as parity files in scratch (pool order as in the recorded shard run, checked against its bases before use) and built with `--seed 500` and `--seed 501`, `--rack-min 0.003`, `--iters 1500`, `--restarts 2`, `--cap 40`. This is a stated deviation, with no code change.
+- Admission: `grasp_slot admit` over the recorded 14-candidate library and both shard banks, `--grip --release --rack-min 0.003`. Thresholds and criteria G and R are unchanged from §32.
+- Pass criterion: at least one candidate admitted. The old candidate is not forced.
+
+**5. Pilot (not registered here).** Only after items 3 and 4 produce a bank and a set, and after a registered §51a with the seed check and launch gate. If either is empty, that is the result and no pilot runs.
+
+**Status.** No pilot result. Seeds 559 to 561: the scan of stores, worktrees, job folders and markdown found no use (the only hit is an earlier check's summary line). Seeds not yet used.
