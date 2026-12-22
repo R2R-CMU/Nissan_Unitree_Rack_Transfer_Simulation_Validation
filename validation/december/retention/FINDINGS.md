@@ -5879,3 +5879,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Step during the insertion:** at the first path point calculated, the arm can hold the hand still in the rack while the body moves 10 cm forward: a continuous arm motion exists (geometry only). More points follow.
 - **In-hand measurement:** the registered run so far 306 cases with three seeds: 85 accepted, 0 of them wrong, 221 refused as ambiguous.
 - Placed parts in the sense of the project: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:01 — Top shelf: two standing positions connect on paper; correction on position accuracy; pillar cover regrasp (offline and fixture, development)
+
+- **Correction:** the entry on pilot P2 says that the robot knows its position to about 1 mm while stepping "if the measuring delay of 20 ms is compensated". That figure was obtained with the **camera latency switched off**; the 20 ms are only one control step. It must not be used as the expected accuracy. It is being recalculated with 50, 100 and 200 ms delay.
+- **Insertion in two positions (geometry only):** first position reference x -0.50 m, second -0.40 m, hand kept still in the rack while the body moves. A continuous arm motion exists at all 10 checked points of the path (16 to 52), and the whole path of 495.8 mm is connected from the start to the release for **one pair of positions**. Rules: arm to body at least 5 mm, 0.03 rad to every joint limit, arm not nearly stretched.
+- With the second position at -0.42 m the path does not connect, and -0.45 m does not reach the release point. The second position therefore has little tolerance towards the back.
+- **Not checked yet:** distance of the robot to the rack in the second position, clearance of the part during the shift, position errors, real swaying of the body, balance. Each of these can still rule the plan out. Decision: this is now the main track; these checks come before any simulation run.
+- **Release:** the variant with 1 s rest before pulling out (same height, 3 mm) gives the same result: 0 N, 0.004 mm, placement accepted. Still one height and no offsets.
+- **Pillar cover:** no collision-free grasp was found around the centre of gravity while the part still rests stably on the shelf (pulled out 0.12, 0.16 and 0.20 m, 0 candidates). This region lies inside the rack at a stable pull, so the search was too narrow to judge regrasping; the section in front of the rack is searched next. In the carry test the two short-trim grasps hold; the two pillar pinch grasps and four long-trim candidates drop. A known good long-trim grasp is still missing as a control, so the drops are not yet conclusive.
+- Placed parts: still 0. Full transfers: still 0.
