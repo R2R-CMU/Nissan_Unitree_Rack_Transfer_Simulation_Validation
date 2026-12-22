@@ -2189,6 +2189,16 @@ def diag_record(rec):
                 stage_pelvis_error=rec['stage'], series_every_10_ticks=rec['series'])
 
 
+def reference_mode_record(sonic_ref):
+    """Result-record fields for the SONIC arm/waist reference mode of this run (--sonic-ref). Added 39bi so that a result
+    states which mode it used; the stand record's own sonic_ref is the stand's construction constant and is not the run mode.
+    The value is the requested mode; live mode only acts when a SONIC stand runs (--stand gate or hold).
+    Default ('stand') leaves the simulation unchanged."""
+    if sonic_ref not in ('stand', 'live'):
+        raise ValueError('sonic_ref must be stand or live, got %r' % (sonic_ref,))
+    return dict(sonic_ref_mode=str(sonic_ref), sonic_ref_live=bool(sonic_ref == 'live'))
+
+
 def main(argv=None):
     # DEVELOPMENT (NOTES 39bh): the sensed-replan and yaw-hold flags are read from the environment; clear any value a previous
     # call in this process left behind. They are set again below only when their flags are given and accepted.
@@ -2553,7 +2563,7 @@ def main(argv=None):
     except Unreachable as exc:
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
-        rec = dict(label=a.label, plan_failed=str(exc), no_truth_plan=bool(a.no_truth_plan), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
+        rec = dict(label=a.label, plan_failed=str(exc), no_truth_plan=bool(a.no_truth_plan), **reference_mode_record(a.sonic_ref), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                    exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm,
                    plan_base_ey=a.plan_base_ey, plan_base_yaw_deg=a.plan_base_yaw_deg)
         rec = oracle_output(rec, a.oracle_replan)
@@ -2748,6 +2758,7 @@ def main(argv=None):
     res['bench_pin_base'] = bool(_os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1')
     res['milestone'] = bool(a.milestone)
     res['no_truth_plan'] = bool(a.no_truth_plan)
+    res.update(reference_mode_record(a.sonic_ref))     # 39bi: the SONIC reference mode of this run, recorded in the result
     # the planner's in-hand input: the policy grasp-time estimate when --no-truth-plan (evaluation error only in the record)
     res['grasp_estimate'] = grasp_rec
     # DEVELOPMENT (NOTES 39ae amendment 4, evaluation only): the planned raise's rotation, and the static-hold record if on

@@ -570,5 +570,28 @@ class NoTruthMilestoneLeakage(unittest.TestCase):
         self._spy_plan(self._truth((0., 0., 0.), 0.), policy, no_truth=True, milestone=True, release_flags=False)
 
 
+class ReferenceModeRecord(unittest.TestCase):
+    """NOTES 39bi: the result record states the SONIC reference mode. Default 'stand' is the unchanged behaviour."""
+
+    def test_stand_is_the_default_mode_and_not_live(self):
+        rec = ib.reference_mode_record('stand')
+        self.assertEqual(rec, dict(sonic_ref_mode='stand', sonic_ref_live=False))
+
+    def test_live_mode_is_recorded(self):
+        rec = ib.reference_mode_record('live')
+        self.assertEqual(rec, dict(sonic_ref_mode='live', sonic_ref_live=True))
+
+    def test_unknown_mode_is_refused(self):
+        for bad in ('home', 'hold', '', None):
+            with self.assertRaises(ValueError):
+                ib.reference_mode_record(bad)
+
+    def test_parser_default_is_stand(self):
+        # the argument default must match the unchanged behaviour: a run without --sonic-ref is recorded as stand
+        import inspect
+        src = inspect.getsource(ib.main)
+        self.assertIn("'--sonic-ref', choices=['stand', 'live'], default='stand'", src)
+
+
 if __name__ == '__main__':
     unittest.main()
