@@ -111,6 +111,47 @@ class FirstVoteTest(unittest.TestCase):
         self.assertFalse(leftover(c, img(24.402)))          # the exit check or a later sample: not a vote tick
         self.assertFalse(leftover(c, img(22.850)))          # off the tick grid
 
+    def test_vote_step_runs_the_real_decision_path(self):
+        # Regression for a NameError (FV not imported) that the unit tests missed: drive the real _vote_step with a
+        # stubbed estimator and check the decision, the group-2 path and the no-majority refusal.
+        from types import SimpleNamespace as NS
+        from unittest import mock
+        import trimstack.policy as P
+        def frame(t):
+            return NS(t=t, rgb=None, depth=None, frame_s=t)
+        def spec(p):
+            return {'T_camera_rack': np.eye(4), 'frame_s': p}
+        def run(poses_by_call, n=5):
+            calls = iter(poses_by_call)
+            def fake_estimate(rgb, depth, sp):
+                T = next(calls)
+                return {'ok': T is not None, 'reason': '' if T is not None else 'refused', 'T_camera_part': T}
+            c = NS(observe_frames=n, _frames=[], info={}, _vote_done=None)
+            out = None
+            with mock.patch.object(P, 'estimate', side_effect=fake_estimate):
+                for j in range(2 * n):
+                    out = Controller._vote_step(c, frame(j * .1), spec(j))
+                    if out is not None:
+                        break
+            return out, c
+        good = np.eye(4)
+        good2 = np.eye(4); good2[0, 3] = .001
+        # group 1 majority: 5 valid frames, all compatible
+        out, c = run([good, good2, good, good2, good])
+        self.assertIsNotNone(out)
+        self.assertTrue(c.info['vote'][0]['decided'])
+        # group 2 majority: group 1 has 3 invalid (2 valid, no majority), group 2 has 5 valid
+        out, c = run([None, None, None, good, good, good, good, good, good, good])
+        self.assertIsNotNone(out)
+        self.assertEqual(len(c.info['vote']), 2)
+        self.assertFalse(c.info['vote'][0]['decided'])
+        self.assertTrue(c.info['vote'][1]['decided'])
+        # no majority in either group: refused after 2N frames
+        out, c = run([None] * 10)
+        self.assertFalse(out[1]['ok'])
+        self.assertEqual(out[1]['reason'], 'vote: no majority')
+
+
     def test_refused_combinations_raise(self):
         with self.assertRaises(ValueError):
             settings_for({'observe_frames': 5, 'depth': False})

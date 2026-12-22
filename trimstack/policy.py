@@ -155,6 +155,7 @@ class Controller:
         collected in order; each group of observe_frames frames is estimated by the committed vision.estimate and
         decided by first_vote.decide. Group 2 is used only when group 1 has no majority. Returns (spec, result) when
         decided, or refused after both groups; None while frames are still being collected."""
+        from . import first_vote as FV
         from .first_vote import decide
         self._frames.append((obs,spec))
         n=self.observe_frames
@@ -302,9 +303,9 @@ class Controller:
         if not isinstance(obs,Sample) or obs.t<self.t or obs.t-self.t>.01:
             raise ValueError('Invalid observation or sensor clock')
         # Dev flag observe_frames (NOTES 55.17): a vote frame that arrives after the vote was decided (the engine
-        # captures all 2N frames before it sees the decision) is not an image for the exit check; only the frames at
-        # the vote ticks are stripped, every other sample is passed unchanged.
-        if self.observe_frames>1 and self._is_vote_leftover(obs):
+        # clears its vote capture on the decision reply, so only frames already in flight arrive) is not an image for
+        # the exit check; only samples at the vote ticks are stripped, and never during a recapture.
+        if self.observe_frames>1 and not self.recapture_pending and self._is_vote_leftover(obs):
             obs=drop_vote_leftover(obs)
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
