@@ -108,6 +108,28 @@ as a constraint). Only the first remedy is tested first.
   accepted estimate). Report whether the estimate's track follows the truth displacement, as the difference in
   displacement over 0.5 s, and the residual drift.
 
+## Amendment 1 (2026-12-22 09:06 EST, before any scored output of the rerun)
+
+A first collect run of seed 9312 was stopped after 45 log lines (about 4 instants of the first setting, not analysed).
+A review (read-only) found the following problems in the script, which are corrected here and the run is restarted from
+scratch:
+
+1. The window start is clipped to the first hold-phase sample of the recording (phase "hold for visual check"). For seed
+   9312 this moves the first instant from 10.9 s to 11.04 s (the phase starts at 11.04 s; 10.9 s lies in the turn trim),
+   so seed 9312 has 7 instants (1 s spacing, 11.04 to 17.04 s), not 8. Seeds 7 and 9001 are clipped the same way (9001 would otherwise
+   start in the withdraw phase).
+2. The creep track uses the dense association (arm B). The sparse arm refuses at the hold, so the causal prior would
+   never update.
+3. Stereo depth is clamped at zero (far or sky pixels could otherwise give negative depth, which the sensor contract
+   rejects).
+4. The analysis reports per-frame wrong clusters (a frame that is wrong but averaged away is still counted), and it takes
+   several row files.
+
+Known and not changed: edge dropout uses np.roll, so a step at the image border creates a wrapped edge (border pixels
+only); the edge set is the step pixels plus their 4-neighbours, i.e. wider than "1 px" in one reading. The calibration
+noise seed omits the calibration arm (it is shared across the association arms only). Library-prior arm, part and opening
+pixel check, and world-to-rack alignment check are NOT done in this entry.
+
 ## Results
 
 (Results are appended below this line after the study has been run.)

@@ -101,3 +101,21 @@ Erratum to Addendum 3 (written 2026-12-22T13:58Z, before any constant-W result i
 5. Caveat: the screen follows the reference wrist path, which was planned for the present waist. The direct planner calls do not use that path, and they agree.
 
 Output: validation/insert_tail_study/stance_map_20261222.csv (box L 0.5 coarse and constant-W near map, numeric only).
+
+## Addendum 4 (written 2026-12-22T14:04Z, on the coordinator's instruction, before any torso-reach result; development; diagnostic; gate NOT met)
+
+Question 1 (general reach, independent of feet and waist): can the right arm ALONE follow the reference wrist path from align at mouth through insert, set-down, release and retract, for a torso pose?
+- Torso pose T = 7-vector (x, y, z, yaw, roll, pitch in the rack frame) of the shoulder base. The waist is locked at zero relative to T (the waist is folded into T), so only the 7 right-arm joints move. Mapping to stance + W: base = T composed with the waist transform for W, checked with the planner afterwards.
+- Path: the reference wrist poses (world, rack frame) at every second sample from align at mouth through retract (176 knots as in Addendum 1, minus raise and walk; the raise is excluded here, so this is the align-to-hand-clear path). The part path is the reference part path with the recorded in-hand pose (unchanged).
+- Solver: planner.arm.solve, joint-step bound 0.28 rad per knot, planner joint limits, no random-restart fallback.
+- Measure: coverage = fraction of the path length of the PART origin (reference part poses) covered contiguously from align, i.e. up to the first failing knot. The first failing knot is reported with its failure reason (unreachable or step) and the right-arm joint nearest its limit.
+- Search: coarse, x in {-0.75,-0.65,-0.55,-0.45,-0.35}, y in {-0.30,-0.15,0,0.15,0.30}, z in {0.70,0.77,0.85}, yaw in {-40,-20,0,20,40} deg, roll in {-0.2,0,0.2}, pitch in {-0.2,0,0.2,0.4}. Then a fine grid (0.025 m, 5 deg, 0.1 rad) around the best coarse torso.
+- If a full-coverage torso exists, it is mapped to stance and W and checked with the planner.
+- Other grasps: up to 5, same measure, only if time allows.
+
+### Addendum 4 results (written 2026-12-22T14:08Z; development; diagnostic; gate NOT met; no pass claimed)
+
+- Coarse torso grid, 4500 poses (x, y, z, yaw, roll, pitch as in Addendum 4): maximum arm-alone coverage 22.4 percent of the path part travel (987.5 mm total from align to hand clear). Only 1 of 4500 poses covers 20 percent or more. Almost all poses fail at the first align knots (unreachable), so the align pose itself is the first barrier.
+- Fine grid around the best coarse pose (2025 poses): maximum coverage 25.7 percent, at x -0.675 y -0.025 z 0.77 yaw 0 roll -0.1 pitch 0.5 (and equal-coverage neighbours). The failure is at the insert, with right-arm joint index 2 (the third right-arm joint in the planner's ranges) at its limit, margin 0.012 rad.
+- Conclusion for this grasp (part1-83-66784-c80) and this path, with the waist locked to the torso: no torso pose lets the right arm alone follow the path from align to hand clear. The best arm-alone coverage is about one quarter of the path travel, limited by a right-arm joint limit at the insert.
+- Not done: the other-grasp test (up to 5 admitted grasps) and the part-yaw/pitch variants; the mapping of a full-coverage torso to stance and W (none exists).

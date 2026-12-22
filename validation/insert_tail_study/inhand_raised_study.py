@@ -83,6 +83,7 @@ def stereo_noise(depth, rng, f_px):
         dil |= np.roll(edge, (dv, du), axis=(0, 1))
     out[dil] = 0.
     out[rng.random(z.shape) < DROPOUT] = 0.
+    out[out < 0.] = 0.                              # AMENDMENT 1: noise at far or sky pixels must not give negative depth
     return out.astype(np.float32)
 
 
@@ -157,7 +158,8 @@ def settled_window(traj, ref_t):
     hold = np.where(phase == 'hold for visual check')[0]
     if hold.size == 0:
         raise SystemExit('no hold phase in the trajectory')
-    t0 = ref_t + RAISE_SETTLE_S
+    # AMENDMENT 1 (2026-12-22, before the scored run): the window starts no earlier than the first hold-phase sample.
+    t0 = max(ref_t + RAISE_SETTLE_S, float(times[hold[0]]))
     t1 = float(times[hold[-1]])
     if t0 > t1 - 0.2:
         raise SystemExit('settled window empty')
@@ -241,8 +243,9 @@ def cmd_creep(a):
         for j in range(3):
             rng = np.random.default_rng([int(a.seed), int(round(t * 1000)), 0, j, 99])
             sample, _ = render(sensor, qpos_all[i + j], float(times[i + j]), 'N0', rng, f_px)
-            ef = estimate(sample, vroot, prior0, calib, False)
-            ec = estimate(sample, vroot, causal_prior, calib, False)
+            # AMENDMENT 1: the creep track uses the dense association (arm B); the sparse arm refuses at the hold.
+            ef = estimate(sample, vroot, prior0, calib, True)
+            ec = estimate(sample, vroot, causal_prior, calib, True)
             ests_fixed.append(ef)
             ests_causal.append(ec)
         for name, ests, store in (('fixed', ests_fixed, out['fixed']), ('causal', ests_causal, out['causal'])):
@@ -316,6 +319,12 @@ def cmd_analyse(a):
             for j in range(k):
                 rsn = ests[j]['reason'] or ('ok' if ests[j]['ok'] else 'none')
                 s['reasons'][rsn] = s['reasons'].get(rsn, 0) + 1
+                if ests[j]['ok']:
+                    # AMENDMENT 1: per-frame wrong clusters, so an averaged result cannot hide a bad frame
+                    Tf = np.asarray(ests[j]['T'], float)
+                    ef = pose_error(Tf, Tt, Rw, pts[seed])
+                    s['frames_ok'] = s.get('frames_ok', 0) + 1
+                    s['frames_wrong'] = s.get('frames_wrong', 0) + int(ef['origin_mm'] > WRONG_MM or ef['rot']['mag_deg'] > WRONG_DEG)
             if Te is None:
                 continue
             s['accepted'] += 1
@@ -343,7 +352,8 @@ def cmd_analyse(a):
         s = summary[arm]
         n = s['n']
         rec = dict(noise=arm[0], cal=arm[1], assoc=arm[2], frames=arm[3], instants=n, accepted=s['accepted'],
-                   accept_share=round(s['accepted'] / max(n, 1), 3), wrong=s['wrong'], reasons=s['reasons'])
+                   accept_share=round(s['accepted'] / max(n, 1), 3), wrong=s['wrong'], reasons=s['reasons'],
+                   frames_ok=s.get('frames_ok', 0), frames_wrong=s.get('frames_wrong', 0))
         if 'prior_mm' in s:
             rec['prior_truth_mm'] = stats(s['prior_mm'])
             rec['prior_truth_deg'] = stats(s['prior_deg'])
@@ -366,7 +376,7 @@ def main(argv=None):
     c.add_argument('--instants', type=int, default=8); c.add_argument('--arms', default='')
     k = sub.add_parser('creep'); k.add_argument('--hold', required=True); k.add_argument('--prior', required=True)
     k.add_argument('--seed', type=int, required=True); k.add_argument('--out', required=True)
-    s = sub.add_parser('analyse'); s.add_argument('--rows', required=True); s.add_argument('--out', required=True)
+    s = sub.add_parser('analyse'); s.add_argument('--rows', required=True, nargs='+'); s.add_argument('--out', required=True)
     a = ap.parse_args(argv)
     {'extract': cmd_extract, 'collect': cmd_collect, 'creep': cmd_creep, 'analyse': cmd_analyse}[a.cmd](a)
 

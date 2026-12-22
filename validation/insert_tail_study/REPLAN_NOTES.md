@@ -345,3 +345,24 @@ Deviations (stated before any run with the gate):
 - D2 retries: the registered wait of 1.0 s, re-capture and re-measure (at most N = 3) is NOT implemented; the first failure of the settled test or the validity test is final (refusal, hold, no motion).
 - The settled test uses the first sample of the 2.0 s window as reference (not peak-to-peak); the attitude change is the full geodesic angle (stricter than yaw alone).
 Expected effects (replay of the reviewer on the 3 s runs): the validity displacement limit (15 mm / 3 deg since the capture) refuses the 3 s diagnostic runs at 3.0 s (18.2 mm / 4.0 deg). The in-hand age limit (5.0 s from capture to bridge start) refuses every run with the measured planner time (15 to 26 s); only the 3 s override is inside it. Both are the registered limits, not tuned.
+
+### Amendment 9 (revised before any code; supersedes the preset-W option above, which stays unimplemented)
+Reason: the stance study found no constant waist posture near the present stance that works (0 of 27 x 160 in the screen; direct planner calls agree). The preset W is therefore not available now. The registered alternative is a WAIST SPEED LIMIT.
+
+Mechanism (--settle-waist-speed-limit V, rad/s, default OFF, requires --settle-replan): the bridge and every later planned segment are stretched in time so that no waist joint exceeds V. For a segment with n waypoints and duration T, Bench.run applies a smoothstep over T across the waypoints, so the peak waist speed is 1.5 (n-1) max|waypoint step| / T over the waist joints. The stretch factor is k = max(1, peak/V) and the segment duration becomes k T (smooth start and end kept). The bridge duration is stretched by the same rule before its clearance check. The correction stays active; its waist size is measured against its 0.15 rad cap and is not bounded by this rule.
+
+Runs (DIAGNOSTIC; seed 9312; 3 s hold override; rack non-colliding; one at a time; after one reviewer round):
+- R1: V = 0.10 rad/s; bridge and align, then insert to its end if there is no freeze.
+- R2: V = 0.05 or 0.20 rad/s, chosen after R1 (slower if R1 fails, faster if it passes).
+Criteria (amendment 5): hand p95 at most 5 mm per axis per stage against the planner's own plan; no freeze; no fall; both feet down (truth FK lift at most 5 mm); no part loss; signed clearances to the real rack reported (part creep: 0.4 to 0.6 mm/s expected, so 12 s costs about 6 mm against the 7.95 mm clearance at insert).
+Reported in addition: pelvis path (truth), correction size per joint against its 0.15 rad cap, the joint that binds, and the value that would be needed if the cap is what fails.
+Not in scope: preset W (not available), contact insertion, seeds 7 and 9001, solver or friction change.
+
+### Amendment 9 addendum: validity limit revised (registered BEFORE R1; disclosed: chosen after seeing that the 3 s runs measure 18.2 mm / 4.0 deg since the capture)
+Previous validity limit: 15 mm / 3 deg since the capture. New limits, both required to pass at the first bridge tick:
+- displacement since the capture at most 30 mm and 6 deg (the WIDE constants in base_comp.py, the same as the settled test);
+- the correction in use at bridge start at most 0.08 rad on EVERY joint of its 0.15 rad cap (reserve at least 0.07 rad left for the motion).
+Reason (lead): the plan stays fixed in the rack frame and the correction carries the base change; what counts is the reserve that remains, not the displacement alone.
+The in-hand age limit stays at 5.0 s (it refuses runs at the present planner time, which is intended).
+Reported: the reserve per joint at bridge start and its minimum per stage.
+Replay before R1: runs 3, 4 and A1 with the new limits. Run 3 must still refuse (by age, 30.9 s). Replay gaps stated in the replay result.
