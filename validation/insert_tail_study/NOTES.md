@@ -4903,3 +4903,13 @@ Rules: no truth in any policy path (truth only as the offline proxy and for scor
 - Item 5 (rehearsal run): NOT made; no accepted settled path under the cap.
 - Lead reading checked: the settled base at +4 to +6 s is in the same place for all three seeds (truth, labelled). The lead's 4.3 s window numbers were not re-derived here.
 - Next question for the lead: the planner's self-collision check is hit by the corrected waist with the left arm held at hold posture; a settled insertion needs either a smaller waist correction (the waist should take less of the base correction; W is off) or a planner change that moves the left arm out of the way during the insert (not in this assignment).
+
+**39bz amendment 1 (pre-registration of the left-arm test; written before any clearance or planner computation of this amendment).**
+
+- Left-arm state. The policy record has no left-arm state, and the run record has no left-arm joints. The left-arm posture used here is therefore a STAND-IN: the hold-run posture of the planner's own hold template (labelled). Whether a real left hand or hip touches in a run is not known from the record; the planner's self-collision check is reported as a geometric claim about the stand-in, not as a run fact.
+- Left-arm offsets. Single-joint steps: left shoulder roll and left elbow, each in both signs, 0.05 rad steps up to 0.30 rad (24 candidates). Combined outward steps (roll and elbow together, 6 candidates). The offsets are fixed through the insertion.
+- Clearance criterion (at +4, +5 and +6 s, three seeds, truth base as the proxy, policy encoders for legs, waist and right arm, part pose from the record at the same time, labelled): minimum geometric distance between the left arm (shoulder to hand, including fingers) and (a) the robot body (pelvis, torso, hips, legs), (b) the right arm, (c) the part, (d) the rack, must be at least 15 mm. Smallest candidate (by the sum of absolute offsets) meeting the criterion for all nine cases is chosen; then the planner acceptance is checked at the same nine cases.
+- Left arm free: no touching of the part or rack, and no support on the body.
+- No cap on the waist. The item 2 correction (0.15 rad cap) and the item 3 rack shift (1, 2, 3 mm; 0.25, 0.5 deg) are applied after the choice. Item 4 code and item 5 runs follow the result. Two runs at most in item 5.
+
+Rules: no truth in any policy path (truth only as the offline proxy and for scoring); no seed 569; no calibration batch; no push; BillyChern, no trailer; no store names in NOTES; launch gate before any run.
