@@ -501,6 +501,7 @@ class Bench:
         self.pin_base = _os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1'   # '1' = soft pelvis fixture
         self.pin_pose = None
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
+        self.ref_planned = False   # DEVELOPMENT (NOTES 39bw, --base-comp-ref-planned): reference without the correction
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
@@ -1377,6 +1378,7 @@ class Bench:
                     full = self.base_comp.delta_now
                     factor = max(0., 1. - (float(d.time) - self.comp_off_t) / BASE_COMP_RAMP_S)
                 self.comp_applied = factor * full
+                planned_pre_comp = planned                  # the planned target before the correction (NOTES 39bw, R)
                 planned = planned + self.comp_applied
             if self.grip_off is not None:
                 # DEVELOPMENT (--milestone): library-minus-measured closure added to the finger command in the closed stages
@@ -1425,7 +1427,9 @@ class Bench:
                 self.last_planned = np.asarray(planned, float).copy()
                 if self.live_ref:
                     # DEVELOPMENT (--sonic-ref live): SONIC's arm/waist reference follows the commanded posture of the segment
-                    self.stand.ref_tq = np.asarray(planned, float).copy()
+                    # NOTES 39bw, R (default off): the balance reference may take the planned posture without the correction
+                    ref_src = planned_pre_comp if (self.ref_planned and self.base_comp is not None and self.comp_on) else planned
+                    self.stand.ref_tq = np.asarray(ref_src, float).copy()
                 # Legs from the transfer's own navigation stand (one tick of SONIC, sensor inputs only). Actuators 0..11 = legs.
                 raw[:12] = self.stand.legs(d)
                 if self.tilt_trace is not None and i_tick % 10 == 0:
@@ -1892,7 +1896,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                 trace_part=False, pad_log=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
                 stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
                 grip_off=None, comp_stages=None, reest_fn=None, standoff=None, bounds=None, use_waist=True, guard=False,
-                guard_in_hand=None):
+                guard_in_hand=None, every=20, lead_tau=0.0, waist_lp_tau=None, ref_planned=False):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
     standoff (DEVELOPMENT, NOTES 39bl, --standoff-raise): dict(M=stand-off distance m) or None. The segments then end with
     'walk-in' (step in with the part held) and 'step hold'; the monitor, the stand auto-hold and the evaluation log are on.
@@ -1914,7 +1918,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
         if bounds is not None:
             pb, rb = float(bounds[0]), float(bounds[1])     # DEVELOPMENT (NOTES 39bv, --base-comp-bound-mm/-deg): (m, rad)
-        bench.base_comp = BaseComp(bench.m, pos_bound=pb, rot_bound=rb, use_waist=use_waist)   # DEVELOPMENT: needs a stand; see run()
+        bench.base_comp = BaseComp(bench.m, every=every, pos_bound=pb, rot_bound=rb, use_waist=use_waist, lead_tau=lead_tau,
+                                   waist_lp_tau=waist_lp_tau)   # DEVELOPMENT: needs a stand; see run()
+        bench.ref_planned = bool(ref_planned)
         if PLANTED_BASE is not None:
             from .planted_base import PlantedBase, PLANTED_VARIANTS
             bench.planted = PlantedBase(bench.m, **PLANTED_VARIANTS[PLANTED_BASE])
@@ -2268,6 +2274,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                                 bound_pos_mm=round(1e3 * bench.base_comp.pos_bound, 3),
                                 bound_rot_deg=round(float(np.degrees(bench.base_comp.rot_bound)), 3),
                                 use_waist=bench.base_comp.use_waist, cap_log=bench.base_comp.cap_log,
+                                solve_every=bench.base_comp.every, lead_tau_s=bench.base_comp.lead_tau,
+                                waist_lp_tau_s=bench.base_comp.waist_lp_tau, ref_planned=bool(bench.ref_planned),
                                 guard_on=bool(bench.guard_on), guard_freeze=bench.base_comp.freeze,
                                 guard_rows=bench.base_comp.guard_rows,
                                 guard_plan_base=None if not bench.guard_on else (None if bench.plan_base is None else
@@ -3068,6 +3076,10 @@ def main(argv=None):
     ap.add_argument('--base-comp-bound-mm', type=float, default=None, help='DEVELOPMENT (NOTES 39bv, default off): base comp position bound in mm (needs --base-comp-bound-deg)')
     ap.add_argument('--base-comp-bound-deg', type=float, default=None, help='DEVELOPMENT (NOTES 39bv, default off): base comp rotation bound in deg (needs --base-comp-bound-mm)')
     ap.add_argument('--base-comp-no-waist', action='store_true', help='DEVELOPMENT (NOTES 39bv): base comp on the right arm only (no waist joints)')
+    ap.add_argument('--base-comp-every', type=int, default=20, help='DEVELOPMENT (NOTES 39bw): correction solve period in ticks (default 20)')
+    ap.add_argument('--base-comp-lead-tau', type=float, default=0.0, help='DEVELOPMENT (NOTES 39bw, LF, default off): feed-forward lead of the offset rate, seconds (0.037 registered)')
+    ap.add_argument('--base-comp-waist-lp-tau', type=float, default=None, help='DEVELOPMENT (NOTES 39bw, W, default off): waist offset low-pass time constant, seconds; arm re-solved')
+    ap.add_argument('--base-comp-ref-planned', action='store_true', help='DEVELOPMENT (NOTES 39bw, R, default off): balance reference without the correction')
     ap.add_argument('--base-comp-guard', action='store_true', help='DEVELOPMENT (NOTES 39bv amend. 2, default off): freeze the correction on predicted hand departure (15 mm) or hand speed (50 mm/s); needs --planted-base and --no-truth-plan')
     ap.add_argument('--sonic-ref', choices=['stand', 'live'], default='stand', help='DEVELOPMENT: stand = SONIC arm/waist reference fixed at the stand start (engine: carry target); live = follows the commanded posture')
     ap.add_argument('--tilt-trace', action='store_true', help='DEVELOPMENT: log IMU pitch/roll/yaw and odometry every 0.1 s (also on with --base-comp)')
@@ -3332,6 +3344,18 @@ def main(argv=None):
         ap.error('--base-comp-bound-mm/-deg need --base-comp and positive values')
     if a.base_comp_bound_mm is not None and a.base_comp_wide:
         ap.error('--base-comp-bound-mm is not combined with --base-comp-wide')
+    if (a.base_comp_every != 20 or a.base_comp_lead_tau or a.base_comp_waist_lp_tau is not None or a.base_comp_ref_planned) and not a.base_comp:
+        ap.error('the NOTES 39bw flags need --base-comp')
+    if not np.isfinite(a.base_comp_lead_tau):
+        ap.error('--base-comp-lead-tau must be finite')
+    if a.base_comp_every < 1 or a.base_comp_lead_tau < 0 or (a.base_comp_waist_lp_tau is not None and not a.base_comp_waist_lp_tau > 0):
+        ap.error('--base-comp-every >= 1, --base-comp-lead-tau >= 0, --base-comp-waist-lp-tau > 0')
+    if a.base_comp_ref_planned and a.sonic_ref != 'live':
+        ap.error('--base-comp-ref-planned needs --sonic-ref live (the reference is written only in live mode)')
+    if a.planted_base is not None and a.base_comp_lead_tau > 0 and a.base_comp_every % 10 != 0:
+        ap.error('--base-comp-every must be a multiple of 10 with --planted-base and a lead (the estimate steps every 10 ticks)')
+    if a.base_comp_waist_lp_tau is not None and a.base_comp_no_waist:
+        ap.error('--base-comp-waist-lp-tau is not combined with --base-comp-no-waist')
     if a.base_comp_no_waist and not a.base_comp:
         ap.error('--base-comp-no-waist needs --base-comp')
     if a.base_comp_guard and (a.planted_base is None or not a.no_truth_plan):
@@ -3640,7 +3664,9 @@ def main(argv=None):
                       wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace,
                       live_ref=(a.sonic_ref == 'live'), standoff=standoff_cfg,
                       bounds=(None if a.base_comp_bound_mm is None else (1e-3 * a.base_comp_bound_mm, np.radians(a.base_comp_bound_deg))),
-                      use_waist=not a.base_comp_no_waist, guard=a.base_comp_guard, guard_in_hand=policy_T)
+                      use_waist=not a.base_comp_no_waist, guard=a.base_comp_guard, guard_in_hand=policy_T,
+                      every=a.base_comp_every, lead_tau=a.base_comp_lead_tau, waist_lp_tau=a.base_comp_waist_lp_tau,
+                      ref_planned=a.base_comp_ref_planned)
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'

@@ -4773,3 +4773,40 @@ Old estimator, same draws: C1 3.80, C2 3.98, C3 (gyro 0.2 deg/s) 5.80 mm (group 
 **Deviations and stated limits.** One run only (arm-only unreachable for the corrected record, so the pre-registered pair is not required). The guard's absolute clearance is logged only (amendment 2); the freeze did not trip. Review found that capture_pose had been removed by an edit; it was restored from the branch head before the run, and tests cover the planted path. A short guard replay ran on the recorded policy fields of the older record, not through the bench path; the run itself is the first use of the guard in the bench path. Reach and decomposition numbers are offline and use truth only for scoring. Nothing here is a gate pass.
 
 **Not changed:** no bound, limit or criterion beyond the registered flag values (80 mm, 11 deg for this run; defaults unchanged); no truth in any policy path; the 15 mm and 50 mm/s guard values are as registered.
+
+## 39bw. Joint lag fix, balance reference (R), waist low-pass (W), three runs, and the seed gate (pre-registration; written with the `date -u` stamp above, before any code change, offline variant computation or run of this entry; development; diagnostic; bench, not a full mission; gate pending; no pass claimed)
+
+**Facts used (from the 39bv run record, kBtBs0xf role; policy fields and sensed joints; no truth).** In the 0 to 4.3 s hold window the arm moves slowly: median |qd| per joint 0.015 to 0.030 rad/s. Per joint, a least-squares fit qerr = a + tau*qd gives tau 0.023 to 0.054 s (median 0.037 s) and a static offset a of at most 0.8 mrad; the residual RMS is 0.37 to 1.36 mrad. So the joint error is mostly a velocity lag, with a small static part; no evidence yet of a large static error under load (the stationary samples are only 6 percent of the window, so this is weak).
+
+**1. Lag fix (LF), default off, flag --base-comp-lag-fix.**
+- Feed-forward lead, not a feedback loop: command offset = q*(t) + TAU_LEAD * (q*(t) - q*(t - D)) / D, with TAU_LEAD = 0.037 s (the pooled median above, fixed now) and D the solve period.
+- Solve period: 10 ms (flag --base-comp-every 10; default stays 20). The correction is recomputed at this period; the IK is unchanged.
+- No integral term: a feed-forward lead does not close a loop, so there is no loop gain to stabilise. The total offset (lead included) stays subject to the 0.15 rad cap and the joint limits; any clip is logged with its reason.
+- Gain range (predicted, offline, first-order model sensed(t) = command(t - tau)): TAU_LEAD in {0.02, 0.037, 0.06} s. The prediction is the residual error with and without the lead on the 39bv record's solved posture; the bench result is what counts.
+
+**2. Balance reference (R), default off, flag --base-comp-ref-planned.** The SONIC arm and waist reference receives the PLANNED posture without the correction; the joints get the corrected targets. The policy still senses the real joints. No offline prediction of the balance response is made; it needs the run.
+
+**3. Waist low-pass (W), default off, flag --base-comp-waist-lp TAU_W, TAU_W = 1.0 s.** The waist offset is a first-order low-pass of the solved waist correction; the arm is re-solved with the waist pinned to that low-passed value (the arm takes the remainder). Offline gate (analysis only, truth base of the 39bv C record, same start, 0 to 6 s, 50 ms): W is ACCEPTED only if the arm offset stays within the 0.15 rad cap at every tick AND the hand residual stays below 1 mm and 0.5 deg. If W fails the gate, no run uses W.
+
+**Runs (at most three, seed 9312, the 39bv C start, 10 s hold, planted V3, bounds 80 mm and 11 deg, guard on, ARM+WAIST; label names unique; store new).**
+- (i) LF alone.
+- (ii) LF plus R.
+- (iii) chosen after (i) and (ii) by this rule, fixed now: if W passed the offline gate AND the pelvis excursion at 4.3 s in (ii) is below that in (i), run LF + R + W; if W passed and (ii) is not below (i), run LF + W; if W failed the gate, run no (iii) and say so.
+
+**Scoring.** As in 39bv (hand and part excursions at 1, 2, 4.3, 10 s; 4.3 s change median and p95 for hand and part; pelvis excursion and yaw; sway; in-hand shift; part-rack; freeze and clip times) against the uncorrected record U, plus the 39bv run as the reference for each variant.
+
+**4. Seed gate.** If any run has the hand 4.3 s change p95 at or below 2.5 mm and no guard freeze, that variant is repeated unchanged on seeds 7 and 9001, two runs, with the start of the 39br chosen pose. Interpretation stated now: the 39br choice used one shared start for all three seeds (derived from the three seeds' drift), so the seeds 7 and 9001 runs use that same shared start unless a per-seed start table is supplied. Launch gate for every run as before: two free readings of at least 20 GB 5 s apart; at most two engine, insert_bench or run_pinned processes; one-minute load under 50.
+
+**5. Remaining gap to 1.0 mm.** Stated after the runs, from the decomposition of whichever run is best.
+
+**Not changed:** no limit, the 0.15 rad cap, the 15 mm and 50 mm/s guard values, the 80 mm and 11 deg bounds, or any default. No truth in any policy path. No calibration batch, no seed 569.
+
+**39bw. Results entry (development; diagnostic; gate pending; no pass claimed).** Written before run (i).
+
+- Flag names as coded (the pre-registration text above used other names): `--base-comp-lead-tau 0.037` (LF; the pre-registered `--base-comp-lag-fix` is this flag), `--base-comp-every 10` (solve period 10 ticks = 10 ms), `--base-comp-ref-planned` (R; needs `--sonic-ref live`), `--base-comp-waist-lp-tau TAU_W` (W; built but NOT run, see gate).
+- Lag analysis of the 39bv record (kBtBs0xf): arm target-to-sensed error per joint has a fitted lag tau median 0.037 s, static offset within +-0.82 mrad, moving median |qerr| 0.6 to 1.1 mrad. Static offset under load is therefore small; the dominant term is the dynamic lag. Command-rate analysis was not possible because the record stores torques (arm_ctrl equals arm_force).
+- Offline lag prediction (analysis only, pure-delay joint model, 10 ms, reference from the truth base of the 39bv C record, hold 0 to 6 s): hand error p95 2.73 mm with no lead, 1.52 mm at lead 0.020 s, 0.88 mm at lead 0.037 s, 1.86 mm at lead 0.060 s. This is a model prediction, optimistic relative to the record (the real lag is not a pure delay); the run decides.
+- W offline gate (check39bw.py, bench-style full solve from the planned posture each tick, waist low-pass tau 1.0 s, arm re-solved with the waist pinned): arm max |dq| 0.1778 rad (joint shoulder roll) against the 0.15 rad cap, FAIL. ARM+WAIST reference: arm 0.0708 rad, waist 0.1218 rad. The earlier W FAIL line (0.4345 rad) was from a warm-started solve that was not the bench formulation; it was corrected before this entry. W gate FAILED, so W is not run and run (iii) is not made under the registered rule.
+- Code review (reviewer, two passes): the first pass found that the W arm re-solve used the pinned waist posture as its hand target (critical for W only; fixed: target from the planned posture, start from the pinned posture); the lead was not clipped to the cap and limits (fixed: clipped and logged); a freeze held the lead term (fixed: freeze holds the offset without the lead); the W info merge (fixed); lead and low-pass state not reset on capture (fixed); --base-comp-ref-planned without live ref (now an error); every not a multiple of 10 with the planted estimator and a lead (now an error). Tests: 38 pass (base_comp, planted_base).
+- Defaults unchanged: with no 39bw flag the control path is the same as 39bv; the only new result keys are solve_every, lead_tau_s, waist_lp_tau_s, ref_planned.
+- Second review pass (reviewer): freeze now also sets the command to the held offset without the lead on every tick (delta and delta_pose); the lead clip has its own log timer; --base-comp-lead-tau must be finite; the cap test uses a base motion that clips (0.2 m/s in x with 0.5 m / 1 rad bounds, lead clip logged). Tests: 38 pass. Gate for runs (i) and (ii): reviewer found no blocking issue after these fixes.

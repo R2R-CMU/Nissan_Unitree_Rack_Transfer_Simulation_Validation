@@ -60,9 +60,25 @@ class BaseComp:
     """Per-run compensation state. Built once per bench; capture() at plan time; delta() every tick (recomputed every
     `every` ticks and held in between)."""
 
-    def __init__(self, m, every=20, pos_bound=POS_BOUND_M, rot_bound=ROT_BOUND_RAD, use_waist=True):
+    def __init__(self, m, every=20, pos_bound=POS_BOUND_M, rot_bound=ROT_BOUND_RAD, use_waist=True, lead_tau=0.0,
+                 waist_lp_tau=None):
+        """NOTES 39bw (default off): lead_tau > 0 adds a feed-forward lead of the offset rate (seconds) to the command (lag
+        fix); waist_lp_tau > 0 takes the waist offset as a first-order low-pass of the full solve and re-solves the arm with
+        the waist pinned (variant W; the arm takes the remainder)."""
         self.m = m
         self.every = int(every)
+        self.lead_tau = float(lead_tau)
+        self.waist_lp_tau = None if waist_lp_tau is None else float(waist_lp_tau)
+        self._lead_prev = None
+        self._lead_t = None
+        self._last_lead_log_t = None
+        self._wlp = None
+        self.delta_raw = np.zeros(self.m.nu)
+        self._arm = None
+        if self.waist_lp_tau is not None:
+            if not use_waist:
+                raise ValueError('waist_lp_tau needs the waist in the correction')
+            self._arm = BaseComp(m, every=every, pos_bound=pos_bound, rot_bound=rot_bound, use_waist=False)
         self.pos_bound, self.rot_bound = float(pos_bound), float(rot_bound)
         self.use_waist = bool(use_waist)
         # the clip reason is built from the bound in use (39bv: it was fixed at 15 mm and 2 deg for every bound)
@@ -90,6 +106,44 @@ class BaseComp:
         """Record the plan-time pelvis attitude (IMU) and leg-odometry position. Call when the segments are planned."""
         self.plan = dict(t=float(t), base=base_pose(odo_plan, odo_plan, quat_plan), odo=np.asarray(odo_plan, float)[:2].copy())
         self.delta_now = np.zeros(self.m.nu)
+        self._reset_39bw_state()
+
+    def _clip_total(self, out, q43):
+        """Clip the total offset of each correction joint to the joint cap MAX_TOTAL_RAD and to the joint limits."""
+        out = np.array(out, float)
+        clipped = False
+        for k, a in enumerate(self.acts):
+            v = float(np.clip(out[a], -MAX_TOTAL_RAD, MAX_TOTAL_RAD))
+            tgt = float(np.clip(q43[self.qidx[k]] + v, self.jlo[k], self.jhi[k]))
+            v2 = tgt - q43[self.qidx[k]]
+            clipped = clipped or abs(v2 - out[a]) > 1e-12
+            out[a] = v2
+        return out, clipped
+
+    def _waist_lp_step(self, t, base_now, q43, out, order):
+        """DEVELOPMENT (NOTES 39bw, W): the waist offset is a first-order low-pass (tau = waist_lp_tau) of the full solve's
+        waist offset; the arm is re-solved with the waist pinned at that low-passed offset (the arm takes the remainder)."""
+        wcols = [k for k, a in enumerate(self.acts) if 'waist' in self.m.joint(self.m.actuator_trnid[a, 0]).name]
+        w_full = np.array([out[self.acts[k]] for k in wcols])
+        if self._wlp is None:
+            self._wlp = w_full.copy()
+            self._wlp_t = t
+        else:
+            dt = max(t - self._wlp_t, 1e-6); self._wlp_t = t
+            a_ = dt / (self.waist_lp_tau + dt)
+            self._wlp = self._wlp + a_ * (w_full - self._wlp)
+        q_pin = np.array(q43, float)
+        for j, k in enumerate(wcols):
+            q_pin[self.qidx[k]] += self._wlp[j]
+        self._arm.plan = self.plan
+        dqa, info = self._arm.solve(base_now, q43, q_start=q_pin)
+        self._arm_info = info
+        new = np.zeros(self.m.nu)
+        for k, a in enumerate(self._arm.acts):
+            new[a] = dqa[k]
+        for j, k in enumerate(wcols):
+            new[self.acts[k]] = self._wlp[j]
+        return new
 
     def _fk(self, base, qpos_joint):
         d = self.scratch
@@ -98,9 +152,11 @@ class BaseComp:
         mj.mj_kinematics(self.m, d)
         return d.xpos[self.body].copy(), d.xmat[self.body].reshape(3, 3).copy()
 
-    def solve(self, base_now, planned_qpos):
+    def solve(self, base_now, planned_qpos, q_start=None):
         """Correction for the planned arm posture (qpos order, 43 values) so that the hand pose at base_now equals the hand
-        pose the planned posture had at the plan-time base. Returns (dq over correction joints, info dict)."""
+        pose the planned posture had at the plan-time base. q_start (NOTES 39bw, W) is the posture the iteration starts from
+        (the waist pinned at its low-passed value); the target and the bound always come from planned_qpos. Returns
+        (dq over correction joints relative to planned_qpos, info dict)."""
         base_plan = self.plan['base']
         p_tgt, R_tgt = self._fk(base_plan, planned_qpos)
         q = np.array(planned_qpos, float)
@@ -117,7 +173,8 @@ class BaseComp:
         p_goal = p_cur + e_pos
         R_goal = _rotmat(e_rot) @ R_cur
         d = self.scratch
-        q0 = q.copy()
+        q = np.array(q_start if q_start is not None else planned_qpos, float)
+        q0 = np.array(planned_qpos, float)
         cap_hit = False
         for _ in range(ITERS):
             d.qpos[:7] = base_now
@@ -192,18 +249,27 @@ class BaseComp:
                                    value=round(float(speed), 2))
         return speed
 
+    def _reset_39bw_state(self):
+        """A new capture starts the lead and the low-pass from nothing (NOTES 39bw review finding 6)."""
+        self.delta_raw = np.zeros(self.m.nu)
+        self._lead_prev = None
+        self._lead_t = None
+        self._wlp = None
+
     def capture_pose(self, t, base7):
         """DEVELOPMENT (39bu, --planted-base): reference base pose from an estimator (7 values: xyz, wxyz), taken at the
         moment the stage starts. The position is the estimator's own frame, so only relative poses enter the solve."""
         self.plan = dict(t=float(t), base=np.asarray(base7, float).copy(), odo=np.zeros(2))
         self.delta_now = np.zeros(self.m.nu)
+        self._reset_39bw_state()
 
     def delta_pose(self, t, i_tick, base_now, planned_qpos_actuator, order, _held=False):
         """As delta(), with the current base pose given (7 values) instead of the IMU and leg odometry."""
         if self.plan is None:
             return np.zeros(self.m.nu)
         if self.freeze is not None:
-            return self.delta_now          # latched: the last delta is held (NOTES 39bv)
+            self.delta_now = self.delta_raw.copy()   # latched: the last solve's offset without the lead is held (NOTES 39bv, 39bw)
+            return self.delta_now
         if _held or i_tick % self.every == 0:
             # planned actuator-order targets -> joint order (actuator a sits at joint index order[a] = qpos index - 7)
             q43 = np.zeros(self.m.nq - 7)
@@ -213,6 +279,26 @@ class BaseComp:
             out = np.zeros(self.m.nu)
             for k, a in enumerate(self.acts):
                 out[a] = dq[k]
+            if self._arm is not None:
+                full_info = info
+                out = self._waist_lp_step(float(t), base_now, q43, out, order)
+                # the hand residual and the reason come from the arm solve that sets the final command (NOTES 39bw review)
+                info = dict(self._arm_info, req_pos_mm=full_info['req_pos_mm'], req_rot_deg=full_info['req_rot_deg'],
+                            clipped=bool(full_info['clipped'] or self._arm_info['clipped']),
+                            reason=self._arm_info['reason'] if self._arm_info['clipped'] else full_info['reason'],
+                            cap_hit=bool(full_info['cap_hit'] or self._arm_info['cap_hit']))
+            self.delta_raw = out.copy()
+            if self.lead_tau > 0.0:
+                # feed-forward lead of the offset rate (NOTES 39bw, LF); no feedback term, so no loop gain to stabilise
+                if self._lead_prev is not None and float(t) > self._lead_t:
+                    out = self.delta_raw + self.lead_tau * (self.delta_raw - self._lead_prev) / (float(t) - self._lead_t)
+                self._lead_prev = self.delta_raw.copy()
+                self._lead_t = float(t)
+                # the total offset, lead included, stays within the joint cap and the joint limits (clipped rows are logged)
+                out, lead_clip = self._clip_total(out, q43)
+                if lead_clip and (self._last_lead_log_t is None or float(t) - self._last_lead_log_t >= 1.0):
+                    self.cap_log.append([round(float(t), 3), None, 'lead term clipped at the joint cap or limit'])
+                    self._last_lead_log_t = float(t)
             self.delta_now = out
             if info['clipped'] and (self._last_log_t is None or float(t) - self._last_log_t >= 1.0):
                 self.log.append([round(float(t), 3), info['req_pos_mm'], info['req_rot_deg'], True, info['reason']])

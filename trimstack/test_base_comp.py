@@ -291,10 +291,158 @@ class BenchFlagTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn('--base-comp-guard needs', err)
 
+    def test_39bw_flags_need_base_comp(self):
+        code, err = self._err('--base-comp-lead-tau', '0.037', '--out', 'unused')
+        self.assertEqual(code, 2)
+        self.assertIn('need --base-comp', err)
+
     def test_no_waist_needs_base_comp(self):
         code, err = self._err('--base-comp-no-waist', '--out', 'unused')
         self.assertEqual(code, 2)
         self.assertIn('--base-comp-no-waist needs --base-comp', err)
+
+
+class PlannedLeadWaistTest(unittest.TestCase):
+    """NOTES 39bw: default-off lead term and waist low-pass. Model checks need TRIM_ROOT."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = os.environ.get('TRIM_ROOT')
+        if not root or not (pathlib.Path(root) / 'approach.xml').exists():
+            raise unittest.SkipTest('needs TRIM_ROOT with approach.xml (design root)')
+        cls.m = mj.MjModel.from_xml_path(str(pathlib.Path(root) / 'approach.xml'))
+        cls.order = np.array([cls.m.jnt_qposadr[cls.m.actuator_trnid[a, 0]] - 7 for a in range(cls.m.nu)], int)
+
+    def _posture(self):
+        q = np.zeros(43)
+        for a in bc.correction_joints(self.m):
+            lo, hi = self.m.jnt_range[self.m.actuator_trnid[a, 0]]
+            q[self.order[a]] = 0.5 * (lo + hi) if np.isfinite(lo) and hi > lo else 0.
+        return q
+
+    def _run(self, comp, yaw_end_deg=2.0, steps=12, dt=0.01):
+        q_plan = self._posture()
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        out = None
+        for k in range(1, steps + 1):
+            t = dt * k
+            out = comp.delta(t, int(round(t * 1000)), _quat_z(yaw_end_deg * k / steps), [0.0, 0.0], q_plan[self.order], self.order)
+        return out.copy()
+
+    def test_lead_zero_is_unchanged(self):
+        a = self._run(bc.BaseComp(self.m, every=10))
+        b = self._run(bc.BaseComp(self.m, every=10, lead_tau=0.0))
+        np.testing.assert_array_equal(a, b)
+
+    def test_lead_moves_the_command_ahead_of_the_motion(self):
+        a = self._run(bc.BaseComp(self.m, every=10))
+        b = self._run(bc.BaseComp(self.m, every=10, lead_tau=0.037))
+        self.assertGreater(np.linalg.norm(b - a), 1e-6, 'the lead must change the command while the offset is moving')
+        self.assertTrue(np.all(np.isfinite(b)))
+
+    def test_waist_lp_keeps_the_waist_slow_and_the_arm_takes_the_rest(self):
+        comp = bc.BaseComp(self.m, every=10, waist_lp_tau=1.0)
+        out = self._run(comp)
+        wcols = [a for a in comp.acts if 'waist' in self.m.joint(self.m.actuator_trnid[a, 0]).name]
+        acols = [a for a in comp.acts if a not in wcols]
+        self.assertTrue(wcols and acols)
+        self.assertLess(max(abs(out[a]) for a in wcols), max(abs(out[a]) for a in acols) + 1e-6)
+        self.assertTrue(np.all(np.isfinite(out)))
+
+    def test_waist_lp_needs_the_waist(self):
+        with self.assertRaises(ValueError):
+            bc.BaseComp(self.m, use_waist=False, waist_lp_tau=1.0)
+
+
+class Review39bwTest(unittest.TestCase):
+    """NOTES 39bw review fixes: the waist low-pass keeps the hand on the planned pose, the lead is exact and clipped, and the
+    freeze holds the offset without the lead."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = os.environ.get('TRIM_ROOT')
+        if not root or not (pathlib.Path(root) / 'approach.xml').exists():
+            raise unittest.SkipTest('needs TRIM_ROOT with approach.xml (design root)')
+        cls.m = mj.MjModel.from_xml_path(str(pathlib.Path(root) / 'approach.xml'))
+        cls.order = np.array([cls.m.jnt_qposadr[cls.m.actuator_trnid[a, 0]] - 7 for a in range(cls.m.nu)], int)
+        cls.body = cls.m.body(bc.HAND_BODY).id
+
+    def _posture(self):
+        q = np.zeros(43)
+        for a in bc.correction_joints(self.m):
+            lo, hi = self.m.jnt_range[self.m.actuator_trnid[a, 0]]
+            q[self.order[a]] = 0.5 * (lo + hi) if np.isfinite(lo) and hi > lo else 0.
+        return q
+
+    def _hand(self, base7, q43):
+        d = mj.MjData(self.m)
+        d.qpos[:7] = base7
+        d.qpos[7:] = q43
+        mj.mj_kinematics(self.m, d)
+        return d.xpos[self.body].copy()
+
+    def test_waist_lp_keeps_the_hand_on_the_planned_pose(self):
+        comp = bc.BaseComp(self.m, every=10, waist_lp_tau=1.0)
+        q_plan = self._posture()
+        quat0 = np.array([1., 0, 0, 0])
+        comp.capture(0.0, quat0, [0.0, 0.0])
+        base_plan = bc.base_pose([0.0, 0.0], [0.0, 0.0], quat0)
+        p_ref = self._hand(base_plan, q_plan)
+        worst = 0.0
+        for k in range(1, 201):
+            t = 0.01 * k
+            yaw = 2.0 * min(1.0, t)                       # 2 deg ramp in 1 s, then hold
+            quat = _quat_z(yaw)
+            out = comp.delta(t, int(round(t * 1000)), quat, [0.0, 0.0], q_plan[self.order], self.order).copy()
+            q_c = q_plan.copy()
+            for a in range(self.m.nu):
+                q_c[self.order[a]] += out[a]
+            worst = max(worst, float(np.linalg.norm(self._hand(bc.base_pose([0.0, 0.0], [0.0, 0.0], quat), q_c) - p_ref)))
+        self.assertLess(worst, 1e-4, 'W must keep the hand on its planned pose (review finding 1): %.6f m' % worst)
+
+    def test_lead_is_exact_and_respects_the_cap(self):
+        comp = bc.BaseComp(self.m, every=10, lead_tau=0.037)
+        ref = bc.BaseComp(self.m, every=10)
+        q_plan = self._posture()
+        for c in (comp, ref):
+            c.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        o1 = o2 = None
+        for k in (1, 2):
+            t = 0.01 * k
+            quat = _quat_z(0.5 * k)
+            r = ref.delta(t, int(round(t * 1000)), quat, [0.0, 0.0], q_plan[self.order], self.order).copy()
+            l = comp.delta(t, int(round(t * 1000)), quat, [0.0, 0.0], q_plan[self.order], self.order).copy()
+            if k == 1:
+                o1 = r
+            else:
+                o2 = r
+                expect = o2 + 0.037 * (o2 - o1) / 0.01
+                np.testing.assert_allclose(l, expect, atol=1e-9)
+        big = bc.BaseComp(self.m, every=10, lead_tau=0.5, pos_bound=0.5, rot_bound=1.0)
+        big.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        worst = 0.0
+        for k in range(1, 120):
+            t = 0.01 * k
+            out = big.delta(t, int(round(t * 1000)), _quat_z(0.0), [0.2 * t, 0.0], q_plan[self.order], self.order)
+            for a in big.acts:
+                worst = max(worst, abs(out[a]))
+        self.assertLessEqual(worst, bc.MAX_TOTAL_RAD + 1e-9, 'the lead must not push the offset past the joint cap')
+        self.assertTrue(any('lead' in str(row[2]) for row in big.cap_log), 'a lead clip must be logged')
+
+    def test_freeze_holds_the_offset_without_the_lead_on_every_tick(self):
+        comp = bc.BaseComp(self.m, every=10, lead_tau=0.037)
+        q_plan = self._posture()
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        comp.delta(0.01, 10, _quat_z(np.radians(1.0)), [0.0, 0.0], q_plan[self.order], self.order)
+        comp.delta(0.02, 20, _quat_z(np.radians(2.0)), [0.0, 0.0], q_plan[self.order], self.order)
+        raw = comp.delta_raw.copy()
+        comp.guard_update(0.02, 100.0, [0., 0., 0.])
+        comp.guard_update(0.03, 100.0, [0.05, 0., 0.])       # departure freeze
+        held = comp.delta_pose(0.5, 500, bc.base_pose([0.0, 0.0], [0.0, 0.0], _quat_z(np.radians(9.0))), q_plan[self.order], self.order)
+        np.testing.assert_array_equal(held, raw)
+        plain = comp.delta(0.51, 501, _quat_z(np.radians(9.0)), [0.0, 0.0], q_plan[self.order], self.order)
+        np.testing.assert_array_equal(plain, raw)
+
 
 if __name__ == '__main__':
     unittest.main()
