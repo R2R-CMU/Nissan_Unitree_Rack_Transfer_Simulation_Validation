@@ -4704,3 +4704,17 @@ Joint-lag fix with bounds 110 mm / 14° instead of 80 mm / 11°, chosen after an
 - With an assumed 0.2° encoder error the estimate alone is off by about 2 mm (median draw), so sensing is now at least as large a term as control.
 - **Before any insertion:** a measured hand-to-rack position, a guard that follows the planned path, and a reach check from the shifted body position. Then a rehearsal away from the rack.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:37 — The hand hold carries over to a second seed; wall fit fix replayed on stored images, one regression to solve (development; diagnostic; gates pending)
+
+**Hand hold, seed 7** (not used for any setting; same configuration as the last run at seed 9312; ideal simulated sensors; labelled diagnostic, the 2.5 mm bar stays not met):
+
+| Seed | Hand, 1 s | Hand, 4.3 s | Hand, 10 s | Part, 10 s | Body, 10 s |
+|---|---|---|---|---|---|
+| 9312 (tuned on) | 2.1 mm | 3.5 mm | 3.5 mm | 3.8 mm | 53.8 mm |
+| 7 (new) | 3.4 mm | 3.5 mm | 4.2 mm | 3.8 mm | 53.4 mm |
+
+No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9001 follows.
+
+**Wall fit** (offline, interim replay of the agent's code): all stored images of S11 and S12, and all 120 repeats with simulated depth noise, are now accepted, within 1 mm of truth; no wrong acceptance on any image with a truth record. **But two S10 images accepted before are now refused** (spread 3.3 mm, limit 3 mm). The outer side panel of the rack is probably modelled with the wrong thickness. The limit stays; the new simulation runs wait until this is solved.
+- Placed parts: still 0. Full transfers: still 0.
