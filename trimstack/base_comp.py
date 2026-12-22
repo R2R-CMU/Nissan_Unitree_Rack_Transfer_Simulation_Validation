@@ -33,6 +33,16 @@ FREEZE_SPEED_MM_S = 50.0                                        # DEVELOPMENT (N
 GUARD_WINDOW_S = 0.5
 
 
+def zero_waist_columns(out, acts, m):
+    """DEVELOPMENT (REPLAN_NOTES amend. 10, R3): a copy of the actuator-order offset with the waist entries of the correction
+    joints set to zero (arm-only correction). Non-waist entries are unchanged."""
+    out = np.array(out, float, copy=True)
+    for a in np.asarray(acts, int):
+        if 'waist' in m.joint(m.actuator_trnid[a, 0]).name:
+            out[a] = 0.0
+    return out
+
+
 def correction_joints(m, use_waist=True):
     """Actuator indices of the joints the correction may use: the right shoulder, elbow and wrist (no hand) and, if
     use_waist, the waist (NOTES 39bv, --base-comp-no-waist removes it)."""
@@ -76,6 +86,8 @@ class BaseComp:
         self._wlp = None
         self.delta_raw = np.zeros(self.m.nu)
         self._arm = None
+        self.waist_frozen = False        # DEVELOPMENT (amend. 10, R3): arm-only correction from set_arm_only() on
+        self.cap_joint_log = []          # DEVELOPMENT (amend. 10): per-joint cap record (binding joint, requested, applied)
         if self.waist_lp_tau is not None:
             if not use_waist:
                 raise ValueError('waist_lp_tau needs the waist in the correction')
@@ -184,6 +196,7 @@ class BaseComp:
         q = np.array(q_start if q_start is not None else planned_qpos, float)
         q0 = np.array(planned_qpos, float)
         cap_hit = False
+        pre_total = np.zeros(len(self.qidx))         # DEVELOPMENT (amend. 10): the unclipped total of the iteration that hit the cap
         for _ in range(ITERS):
             d.qpos[:7] = base_now
             d.qpos[7:] = q
@@ -204,6 +217,8 @@ class BaseComp:
             dq = np.clip(dq, -MAX_STEP_RAD, MAX_STEP_RAD)
             q[self.qidx] = q[self.qidx] + dq
             total = q[self.qidx] - q0[self.qidx]
+            if bool(np.any(np.abs(total) > MAX_TOTAL_RAD)):
+                pre_total = np.array(total, float, copy=True)
             cap_hit = cap_hit or bool(np.any(np.abs(total) > MAX_TOTAL_RAD))
             q[self.qidx] = q0[self.qidx] + np.clip(total, -MAX_TOTAL_RAD, MAX_TOTAL_RAD)
             q[self.qidx] = np.clip(q[self.qidx], self.jlo, self.jhi)     # joint limits
@@ -215,7 +230,8 @@ class BaseComp:
         p_f = d.xpos[self.body].copy(); R_f = d.xmat[self.body].reshape(3, 3).copy()
         resid_mm = 1e3 * float(np.linalg.norm(p_goal - p_f))
         info = dict(req_pos_mm=round(1e3 * req_pos, 3), req_rot_deg=round(float(np.degrees(req_rot)), 3), clipped=bool(clipped),
-                    reason=None if not clipped else self.reason, cap_hit=bool(cap_hit), resid_mm=round(resid_mm, 3))
+                    reason=None if not clipped else self.reason, cap_hit=bool(cap_hit), resid_mm=round(resid_mm, 3),
+                    pre_cap_total=[round(float(v), 5) for v in pre_total])
         return dq_out, info
 
     def delta(self, t, i_tick, quat_now, odo_now, planned_qpos_actuator, order):
@@ -227,6 +243,10 @@ class BaseComp:
             base_now = base_pose(odo_now, self.plan['odo'], quat_now)
             return self.delta_pose(t, i_tick, base_now, planned_qpos_actuator, order, _held=True)
         return self.delta_now
+
+    def set_arm_only(self):
+        """DEVELOPMENT (amend. 10, R3): from now on the waist entries of the correction are zero (arm-only)."""
+        self.waist_frozen = True
 
     def standoff_factor(self, t):
         """DEVELOPMENT (NOTES 39by): ramp of the stand-off from the capture time (0 before, 1 after STANDOFF_RAMP_S)."""
@@ -310,7 +330,8 @@ class BaseComp:
         if self.plan is None:
             return np.zeros(self.m.nu)
         if self.freeze is not None:
-            self.delta_now = self.delta_raw.copy()   # latched: the last solve's offset without the lead is held (NOTES 39bv, 39bw)
+            # latched: the last solve's offset without the lead is held (NOTES 39bv, 39bw); arm-only (amend. 10) keeps the waist at zero
+            self.delta_now = zero_waist_columns(self.delta_raw, self.acts, self.m) if self.waist_frozen else self.delta_raw.copy()
             return self.delta_now
         if _held or i_tick % self.every == 0:
             # planned actuator-order targets -> joint order (actuator a sits at joint index order[a] = qpos index - 7)
@@ -342,7 +363,18 @@ class BaseComp:
                 if lead_clip and (self._last_lead_log_t is None or float(t) - self._last_lead_log_t >= 1.0):
                     self.cap_log.append([round(float(t), 3), None, 'lead term clipped at the joint cap or limit'])
                     self._last_lead_log_t = float(t)
+            if self.waist_frozen:
+                out = zero_waist_columns(out, self.acts, self.m)
             self.delta_now = out
+            if info['cap_hit'] and info.get('pre_cap_total') is not None and len(info['pre_cap_total']) == len(self.acts):
+                # DEVELOPMENT (amend. 10): the binding joint is the one whose unclipped total exceeds the cap most; requested is
+                # the unclipped total of that joint, applied is the value after the cap. Every 0.1 s.
+                pre = np.asarray(info['pre_cap_total'], float)
+                k = int(np.argmax(np.abs(pre) - MAX_TOTAL_RAD))
+                a_bind = int(self.acts[k])
+                if self.cap_joint_log == [] or float(t) - self.cap_joint_log[-1][0] >= 0.1:
+                    self.cap_joint_log.append([round(float(t), 3), self.m.joint(self.m.actuator_trnid[a_bind, 0]).name,
+                                               round(float(pre[k]), 4), round(float(np.clip(pre[k], -MAX_TOTAL_RAD, MAX_TOTAL_RAD)), 4)])
             if info['clipped'] and (self._last_log_t is None or float(t) - self._last_log_t >= 1.0):
                 self.log.append([round(float(t), 3), info['req_pos_mm'], info['req_rot_deg'], True, info['reason']])
                 self._last_log_t = float(t)

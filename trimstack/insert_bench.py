@@ -2438,6 +2438,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         res['settle_replan'] = bench.settle_rec                      # DEVELOPMENT (REPLAN_NOTES item B): replan record
         if bench.gate_buf:
             # DEVELOPMENT (amend. 7 item 3): planted-foot pose per tick (every 10th tick, evaluation record; the gate reads every tick)
+            bench.settle_rec['base_comp_cap_joint_log'] = list(getattr(bench.base_comp, 'cap_joint_log', []) or [])
             bench.settle_rec['planted_pose7_every10'] = [[round(e[0], 4), np.round(e[1], 5).tolist(), e[2]] for e in bench.gate_buf[::10]]
             if bench.gate is not None:
                 bench.settle_rec['gate'] = {k: v for k, v in bench.gate.items() if k != 'capture_pose'}
@@ -3042,7 +3043,7 @@ def stretch_factor(peak, limit):
 
 
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
-                       hold_override_s=None, waist_hold=False, waist_speed_limit=None):
+                       hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3113,6 +3114,10 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         bench.reest_prev_cmd = T_hold                # a refusal from here on holds this trajectory
         base_now = bench.planted.pose7(bench.stand.imu)      # ONE base sample: the reference capture and the plan base both use it
         bench.base_comp.capture_pose(float(bench.d.time), base_now)
+        if arm_only_from_capture:
+            # DIAGNOSTIC (REPLAN_NOTES amend. 10, R3): the correction is arm-only from the capture on; the hold before it is unchanged
+            bench.base_comp.set_arm_only()
+            rec['arm_only_from_capture_t_s'] = round(float(bench.d.time), 4)
         # DEVELOPMENT (amend. 7 item 3): the validity test reads this capture (planted-foot pose, slips, in-hand measurement time)
         bench.gate = dict(capture_t=float(bench.d.time), capture_pose=np.asarray(base_now, float).copy(),
                           slips0=int(bench.planted.slips), checked=False)
@@ -3821,6 +3826,8 @@ def main(argv=None):
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 7 item 4, default off): the simulated planning hold is this many seconds instead of the measured planner time; assumes a planner time not yet reached; cannot count toward any criterion; needs --settle-replan; (0, 10]')
     ap.add_argument('--settle-waist-speed-limit', type=float, default=None, metavar='RAD_PER_S',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 9, default off): stretch the bridge and all later planned segments so no waist joint exceeds this speed; needs --settle-replan; [0.01, 1.0]')
+    ap.add_argument('--settle-arm-only-from-capture', action='store_true',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 10, R3, default off): the base-comp correction is arm-only from the settle capture on; needs --settle-replan')
     ap.add_argument('--settle-waist-hold', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 8 item A1, default off): the waist is held at its freeze value through bridge and align; needs --settle-replan')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
@@ -4039,6 +4046,8 @@ def main(argv=None):
         ap.error('--settle-hold-override-s needs --settle-replan')
     if a.settle_waist_hold and a.settle_replan is None:
         ap.error('--settle-waist-hold needs --settle-replan')
+    if a.settle_arm_only_from_capture and a.settle_replan is None:
+        ap.error('--settle-arm-only-from-capture needs --settle-replan')
     if a.settle_waist_speed_limit is not None and a.settle_replan is None:
         ap.error('--settle-waist-speed-limit needs --settle-replan')
     if a.settle_waist_speed_limit is not None and not (np.isfinite(a.settle_waist_speed_limit) and 0.01 <= a.settle_waist_speed_limit <= 1.0):
@@ -4469,7 +4478,7 @@ def main(argv=None):
         settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand,
                                        base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err,
                                        hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold,
-                                       waist_speed_limit=a.settle_waist_speed_limit)
+                                       waist_speed_limit=a.settle_waist_speed_limit, arm_only_from_capture=a.settle_arm_only_from_capture)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

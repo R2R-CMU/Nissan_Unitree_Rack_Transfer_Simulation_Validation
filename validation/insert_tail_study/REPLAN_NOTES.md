@@ -380,3 +380,23 @@ Clearances (offline, signed, scene unmodified): bridge part-side 38.4 mm; align 
 Correction cap: the 0.15 rad cap binds at 19.05 s (align), 21.35 s and 22.35 s (insert). The joint is NOT recorded per binding; the correction on the worst joint reached 0.15 rad in align and insert. Per-joint size: not logged (gap; the reserve per joint is in the gate record only as the maximum).
 Result: R1 FAILS (freeze in insert; hand p95 above 5 mm in align and insert; right foot 5.4 mm; part overlaps the rack geometry by up to 11 mm in insert). The correction cap is the element that runs out: reserve zero from align on.
 R2 not run in this step: the rule says slower if R1 fails, that is 0.05 rad/s, but then the bridge waist stretch gives D = 2.49 s, which the 2.0 s bridge cap refuses (the planned hold is kept, no motion). The lead decides whether to change the cap or the rule before R2.
+
+### Corrections to the amendment 9 result (from the lead; recorded)
+- Align was NOT stretched 5.8x: segment_k = [1.0, 5.83]; align k 1.0 (0.60 s), insert k 5.83.
+- R1 passed the gate only under the revised limits (18.2 mm / 4.0 deg fails the old 15 mm / 3 deg).
+
+### Amendment 10 (registered 2026-12-22 before its code; DIAGNOSTIC; seed 9312; 3 s hold override; rack non-colliding; no speed limit; one run at a time)
+Hypothesis (from the lead's records, correlation only, not a proof of direction): over the arm motion the pelvis y and the MEASURED waist roll correlate at 0.99 with no visible delay in runs 4, A1 and R1 (269, 336, 251 mm/rad). The shift is quasi-static, so a speed limit cannot remove it. In R1 the measured roll went -0.12 to +0.15 rad while the plan asked about -0.13 to 0; the excess is the correction. Suspected loop: the pelvis shifts, the correction rolls the waist, the pelvis shifts more.
+
+R3 (arm-only correction, switched on at the capture): the correction is the base-comp correction with the waist entries set to zero from the capture on (the hold before the capture is identical to the default run). Logged per joint: the binding joint of the 0.15 rad cap and the requested value beyond the cap.
+Prediction (written before the run): the measured roll goes only from -0.13 to about 0; the pelvis y shifts about 30 to 45 mm by the end of align, instead of about 80 mm. If the pelvis still reaches about 80 mm, the loop idea is wrong.
+
+R4 (remove the bridge waist motion at its source): during the settle hold the hand need not stay fixed in the rack frame (stand-off, clearance large). After the raise, the correction is unloaded slowly to zero, the waist settles at the plan's own start posture; then the capture and the plan are made from there. The clearances of the unload are checked offline first (no R4 run before that check).
+Prediction: the pelvis shift over bridge plus align is below 20 mm.
+
+Settled test, tightened (proposal, to be justified on the four reference holds before it is used): a drift-rate limit from the planted base, computed over the settled window (the mean speed of the planted-foot pose over 2.0 s). The value is to be set from the four reference holds (three 10 s holds plus run 3's settle hold) and reported with them; not yet set.
+
+Offline body-response fit (no run): pelvis x, y, yaw against the measured waist roll, pitch and yaw, from all stored runs with waist motion; fit error reported on a run left out. If it holds, the planner may plan with the predicted pelvis motion instead of a fixed base (next amendment). The policy may use such a model only if it is fitted from development runs and driven by the encoder values.
+
+Criteria (amendment 5 unchanged): hand p95 at most 5 mm per axis per stage against the planner's own plan; no freeze; no fall; both feet down; no part loss; signed clearances to the real rack; pelvis path (truth) and correction size per joint reported.
+Not in scope: contact insertion, seeds 7 and 9001, solver or friction change.

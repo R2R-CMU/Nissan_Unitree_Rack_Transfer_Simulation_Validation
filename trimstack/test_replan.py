@@ -937,6 +937,93 @@ class WaistSpeedLimit(unittest.TestCase):
         self.assertNotIn('waist_speed_limit', b.settle_rec)
 
 
+class ArmOnlyCorrection(unittest.TestCase):
+    """REPLAN amendment 10 (R3): the arm-only switch zeroes the waist entries of the correction; nothing else changes."""
+
+    setUp = SettleHookComposer.setUp
+    tearDown = SettleHookComposer.tearDown
+    _segs_plan = SettleHookComposer._segs_plan
+    _bench = SettleHookComposer._bench
+    _bench_waist = SettleWaistHold._bench_waist
+
+    def test_zero_waist_columns_real_model(self):
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        from trimstack.base_comp import correction_joints, zero_waist_columns
+        acts = correction_joints(m, True)
+        out = np.zeros(m.nu)
+        out[acts] = 0.05
+        z = zero_waist_columns(out, acts, m)
+        wa = [a for a in acts if 'waist' in m.joint(m.actuator_trnid[a, 0]).name]
+        aa = [a for a in acts if a not in wa]
+        self.assertGreater(len(wa), 0)
+        self.assertTrue(np.all(z[wa] == 0.0))
+        self.assertTrue(np.allclose(z[aa], 0.05))
+        self.assertTrue(np.all(out[wa] == 0.05))      # input untouched
+
+    def test_hook_switches_only_when_asked(self):
+        self._segs_plan()
+        b = self._bench_waist()
+        b.base_comp.arm_only = False
+        b.base_comp.set_arm_only = lambda: setattr(b.base_comp, 'arm_only', True)
+        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
+                                       base_mode='standin', arm_only_from_capture=False)
+        settle(b, [])
+        self.assertFalse(b.base_comp.arm_only)
+        self._segs_plan()
+        b2 = self._bench_waist()
+        b2.base_comp.arm_only = False
+        b2.base_comp.set_arm_only = lambda: setattr(b2.base_comp, 'arm_only', True)
+        settle2 = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
+                                        base_mode='standin', arm_only_from_capture=True)
+        settle2(b2, [])
+        self.assertTrue(b2.base_comp.arm_only)
+        self.assertIn('arm_only_from_capture_t_s', b2.settle_rec)
+
+
+class ArmOnlyRealBaseComp(unittest.TestCase):
+    """REPLAN amendment 10 (R3) through the REAL BaseComp.delta_pose solve (no simulation): arm-only switch and freeze."""
+
+    def test_arm_only_zeroes_waist_on_solve_and_on_freeze(self):
+        from trimstack.base_comp import BaseComp, correction_joints
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        order = np.array([m.jnt_qposadr[m.actuator_trnid[a, 0]] - 7 for a in range(m.nu)], int)
+        planned = np.zeros(m.nu)
+        bc = BaseComp(m, every=1, use_waist=True, lead_tau=0.0)
+        base0 = np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0])
+        bc.capture_pose(0.0, base0)
+        yaw = 0.05
+        base_now = np.array([0.0, 0.0, 0.79, np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2)])
+        out_full = bc.delta_pose(0.1, 0, base_now, planned, order)
+        wa = [a for a in correction_joints(m, True) if 'waist' in m.joint(m.actuator_trnid[a, 0]).name]
+        aa = [a for a in correction_joints(m, True) if a not in wa]
+        self.assertGreater(float(np.max(np.abs(out_full[wa]))), 0.0)      # the waist is in use with the full correction
+        bc.set_arm_only()
+        out_arm = bc.delta_pose(0.2, 1, base_now, planned, order)
+        self.assertTrue(np.all(out_arm[wa] == 0.0))
+        self.assertGreater(float(np.max(np.abs(out_arm[aa]))), 0.0)       # the arm still corrects
+        bc.freeze = dict(t=0.25, reason='test')
+        out_frz = bc.delta_pose(0.3, 2, base_now, planned, order)
+        self.assertTrue(np.all(out_frz[wa] == 0.0))                       # the freeze hold keeps the arm-only waist at zero
+
+    def test_cap_log_names_the_binding_joint(self):
+        from trimstack.base_comp import BaseComp, correction_joints
+        m = IB.model(IB.scene_for('S15', 'standard', True, IB.ROOT))
+        order = np.array([m.jnt_qposadr[m.actuator_trnid[a, 0]] - 7 for a in range(m.nu)], int)
+        planned = np.zeros(m.nu)
+        bc = BaseComp(m, every=1, pos_bound=0.5, rot_bound=1.5, use_waist=True, lead_tau=0.0)   # wide bounds so the cap binds
+        bc.capture_pose(0.0, np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]))
+        yaw = 0.8
+        big = np.array([0.0, 0.0, 0.79, np.cos(yaw / 2), 0.0, 0.0, np.sin(yaw / 2)])
+        bc.delta_pose(0.1, 0, big, planned, order)
+        acts = correction_joints(m, True)
+        names = [m.joint(m.actuator_trnid[a, 0]).name for a in acts]
+        self.assertTrue(bc.cap_joint_log, 'the 0.8 rad base error with wide bounds should hit the 0.15 rad cap')
+        t_, name, req, applied = bc.cap_joint_log[0]
+        self.assertIn(name, names)
+        self.assertLessEqual(abs(applied), 0.15 + 1e-9)
+        self.assertGreater(abs(req), 0.15)                                # the requested value is beyond the cap
+
+
 class SettleHoldOverride(unittest.TestCase):
     """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
 
