@@ -5358,3 +5358,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Long trim, S07 473 with the full library, repeated on the version with the library check:** identical result (57.8 s, 919 mm). The simulation is deterministic, so this shows reproducibility, not reliability; it counts as one result. Further runs use other camera noise or other seeds.
 - **Sliding of the part:** the controlled experiments are registered and wait for a saved simulator state of a running test.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:06 — Correction: the short trim pivots in the hand, it hardly slides (development; gates not met)
+
+- The entry "The short trim slides about 45 mm in the hand" describes the motion wrongly. The 45 mm were measured at the origin of the part, 178 mm away from the fingers. Evaluated at the grip itself (same run, seed 9312, simulator truth, evaluation only, compared with the planned grasp):
+
+| Moment | At the part origin | Rotation | At the grip |
+|---|---|---|---|
+| After pulling out and turning down (11 s) | 16.1 mm | 5.1° | 0.9 mm |
+| End of the first hold (18 s) | 17.9 mm | 5.8° | 1.0 mm |
+| Carry, 30 s | 33.4 mm | 11.1° | 4.4 mm |
+| Carry, 39.5 s | 44.4 mm | 15.4° | 6.1 mm |
+| Carry, 59 s | 45.3 mm | 15.2° | 7.2 mm |
+
+- So the part turns about the grip. The far end still moves by centimetres, which matters for the insertion, but the remedy is resistance against rotation, not simply more grip force.
+- **Contacts during the raised hold** (recorded contact forces, pitch-only stand run, one run): the pad of the index finger loses the part during the raise, by about 10 s, after reaching its friction limit. After that the part rests on the middle pad (6 to 7.6 N), the thumb pad (1.0 rising to 5.4 N) and two bare finger links, thumb (6.6 falling to 3.1 N) and index (1.9 to 2.9 N).
+- **Friction checked:** 1.7 on all three finger pads and 1.0 on the bare links. The pad value is in the supplied robot models and is unchanged; the recorded contacts used the same values. Earlier calculations that used one friction value per finger are being re-examined.
+- Not yet known: whether the rotation is real slipping at the friction limit or creep of the simulated soft contacts. The registered experiments now measure rotation and motion at the grip.
+- Placed parts: still 0. Full transfers: still 0.
