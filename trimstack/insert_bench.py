@@ -95,6 +95,10 @@ STANDOFF_LAT_STOP_M = .04          # walk_to stops within 0.04 m of its goal (Mi
 STANDOFF_WALK_SPEED = .28          # MISSION_WALK_SPEED (navigation.py): the stand skill's walking speed, 0.28 m/s
 STANDOFF_HOLD_S = 3.0
 STANDOFF_CHUNK_S = .1
+# DEVELOPMENT (NOTES 39br task B, default off): the raise is planned from the present-stand base recorded in run
+# milestone-standoff2-live-9312 (its plan_base_used), not from the measured base; the executed base is the start offset.
+RAISE_PLAN_BASE_REF = [-0.45, 0.0725, 0.78567367, 0.99954546, 0.00130672, -0.03011928, 0.00003938]
+RAISE_GUARD_LIMIT_MM = 15.0        # the raise part-rack limit (unchanged)
 STANDOFF_WALK_TIMEOUT_S = 12.0      # above the skill's own move timeout and its settle (6 s, navigation.py)
 STANDOFF_DIST_MAX_M = .5          # query range (39bq amendment 1: widened from .3 so a 0.30 m start reads true) of the truth part-rack minimum distance (m)
 STANDOFF_LOG_TICKS = 10            # per-tick evaluation log every 10 ms (joints, targets, legs, feet, odometry)
@@ -1734,6 +1738,56 @@ def _stop_skill(sk):
     sk.mode = 'done'
 
 
+def raise_hold_segments(segs, hold_s):
+    """DEVELOPMENT (NOTES 39br task B, --raise-hold-s): the plan cut after 'raise trim', then a hold of hold_s seconds at
+    the raised posture. No walk and no insert. The hold is held at the last raise sample."""
+    if not segs or segs[0][0] != 'raise trim':
+        raise ValueError('raise hold: the plan does not start with raise trim (got %s)' % (segs[0][0] if segs else None))
+    raise_seg = segs[0]
+    a_last = np.asarray(raise_seg[2], float)[-1:]
+    f_last = np.asarray(raise_seg[3], float)[-1:]
+    return [raise_seg, ('step hold', float(hold_s), np.repeat(a_last, 2, 0), np.repeat(f_last, 2, 0))]
+
+
+def raise_guard_verdict(distances_m, limit_mm=RAISE_GUARD_LIMIT_MM):
+    """DEVELOPMENT (NOTES 39br task B): accept the raise only if its part-to-rack minimum over the raise samples is at least
+    limit_mm. distances_m: one part-to-rack distance per raise sample, metres."""
+    vals = [1e3 * float(v) for v in distances_m]
+    if not vals:
+        return dict(ok=False, min_mm=None, n=0, limit_mm=limit_mm, reason='no raise samples')
+    if not all(np.isfinite(v) for v in vals):
+        return dict(ok=False, min_mm=None, n=len(vals), limit_mm=limit_mm, reason='non-finite part-rack distance (refused)')
+    mn = min(vals)
+    if mn >= 1e3 * 0.0499:
+        # the distance query is capped at PART_QUERY_M (50 mm): a value of 50 means 50 mm or more
+        return dict(ok=bool(mn >= limit_mm), min_mm=round(mn, 2), n=len(vals), limit_mm=limit_mm, capped=True,
+                    reason='part-rack minimum >= %.0f mm (query cap) over %d raise samples, limit %.0f mm' % (mn, len(vals), limit_mm))
+    return dict(ok=bool(mn >= limit_mm), min_mm=round(mn, 2), n=len(vals), limit_mm=limit_mm,
+                reason='part-rack minimum %.1f mm over %d raise samples, limit %.0f mm' % (mn, len(vals), limit_mm))
+
+
+def raise_guard_record(base, segs, plan_planner):
+    """DEVELOPMENT (NOTES 39br task B): the raise guard evaluated at the executed (actual) base. A planner is built at that
+    base with the plan's in-hand transform, and the part-to-rack distance is taken at each raise sample (planner geometry;
+    the same clearance query as the plan). Planning only: nothing is executed here."""
+    from .insert_plan import InsertPlanner as _IP
+    P = _IP(ROOT, 'D01', np.asarray(base, float), torso_align=np.array([-0.2, 0., 0.]),
+            torso_end=np.array([0.85, 0.30, 0.40]), part_id='part1')
+    P.set_in_hand(np.asarray(plan_planner.T_wp, float))
+    samples = np.asarray(segs[0][2], float)
+    dists = []
+    base7 = np.asarray(base, float)
+    if not np.isfinite(base7).all() or not np.isfinite(samples).all():
+        return dict(ok=False, min_mm=None, n=len(samples), limit_mm=RAISE_GUARD_LIMIT_MM,
+                    reason='non-finite guard base or raise samples (refused)')
+    for q in samples:
+        qf = np.zeros(50)
+        qf[:7] = base7            # the pelvis pose: the FK of the hand is relative to it (review blocker, NOTES 39br task B)
+        qf[7:50] = q
+        dists.append(P._clearance_in_hand(qf)[0])
+    return raise_guard_verdict(dists)
+
+
 def standoff_segments(bench, segs, M):
     """DEVELOPMENT (--standoff-raise, NOTES 39bl): the plan cut after 'raise trim' (the present-stand raise, executed from the
     stand-off base), then the step in with the part held, then the 3 s hold. Nothing after the raise is planned or run."""
@@ -2871,6 +2925,12 @@ def main(argv=None):
     ap.add_argument('--plan-base-pitch-deg', type=float, default=0., help='DEVELOPMENT: planner base pitch (deg, default 0)')
     ap.add_argument('--plan-base-roll-deg', type=float, default=0., help='DEVELOPMENT: planner base roll (deg, default 0)')
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
+    ap.add_argument('--exec-base-dr', type=float, default=None, metavar='METRES',
+                    help='DEVELOPMENT (NOTES 39br task B, default off): executed dock base range offset (m, +back); planner unchanged')
+    ap.add_argument('--raise-plan-ref', action='store_true',
+                    help='DEVELOPMENT (NOTES 39br task B, default off): plan the raise from RAISE_PLAN_BASE_REF, not the measured base')
+    ap.add_argument('--raise-hold-s', type=float, default=None, metavar='SECONDS',
+                    help='DEVELOPMENT (NOTES 39br task B, default off): run the raise guard, then the raise and a hold of SECONDS; no insert')
     ap.add_argument('--staged', action='store_true',
                     help='DEVELOPMENT: plan with the carry placement planner (staged search, PLACE_SETTINGS); needs --mode insert')
     ap.add_argument('--offset-range-m', type=float, default=0.,
@@ -3145,8 +3205,8 @@ def main(argv=None):
     global FREE_SETTLE_S
     if a.free_settle_s is not None:
         FREE_SETTLE_S = float(a.free_settle_s)
-    if standoff_cfg is not None:
-        FREE_SETTLE_S = 0.0          # DEVELOPMENT (--standoff-raise): the run ends after the 3 s hold (no free settle)
+    if standoff_cfg is not None or a.raise_hold_s is not None:
+        FREE_SETTLE_S = 0.0          # DEVELOPMENT (--standoff-raise, --raise-hold-s): the run ends after the hold (no free settle)
     if a.place and a.dy is None and a.push == 'old':
         ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
@@ -3180,8 +3240,28 @@ def main(argv=None):
     if a.seed is not None and hold_seed(a.hold_run) != a.seed:
         ap.error('--seed %d does not match the hold run seed %d' % (a.seed, hold_seed(a.hold_run)))
     exec_base = None
-    if a.exec_base_ey is not None or a.exec_base_yaw_deg is not None:
-        exec_base = base_pose_offset(a.exec_base_ey or 0., a.exec_base_yaw_deg or 0.)
+    if a.exec_base_ey is not None or a.exec_base_yaw_deg is not None or a.exec_base_dr is not None:
+        exec_base = base_pose_offset(a.exec_base_ey or 0., a.exec_base_yaw_deg or 0., dr_m=a.exec_base_dr or 0.)
+    if a.raise_hold_s is not None:
+        if not (np.isfinite(a.raise_hold_s) and a.raise_hold_s > 0.):
+            ap.error('--raise-hold-s must be a positive number of seconds')
+        if a.standoff_raise or a.char_cmd is not None or a.stop_after is not None:
+            ap.error('--raise-hold-s is not combined with --standoff-raise, --char-cmd or --stop-after')
+        if not (a.milestone and a.mode == 'insert' and a.stand in ('gate', 'hold')):
+            ap.error('--raise-hold-s needs --milestone, --mode insert and --stand gate or hold')
+        if a.free_settle_s is not None:
+            ap.error('--raise-hold-s has no free settle; drop --free-settle-s')
+        if a.start_state is not None or a.oracle_replan or a.milestone_reestimate:
+            ap.error('--raise-hold-s is not combined with --start-state, --oracle-replan or --milestone-reestimate')
+        if a.exec_base_dr is not None and not np.isfinite(a.exec_base_dr):
+            ap.error('--exec-base-dr must be finite')
+        for name in ('static_holds', 'diag_rigid_base', 'pre_raise_hold', 'place'):   # boolean flags only
+            if getattr(a, name, None):
+                ap.error('--raise-hold-s is not combined with --%s' % name.replace('_', '-'))
+    if a.raise_plan_ref and a.raise_hold_s is None:
+        ap.error('--raise-plan-ref needs --raise-hold-s (the reference raise is guarded and cut there)')
+    if a.raise_plan_ref and a.standoff_raise:
+        ap.error('--raise-plan-ref is not combined with --standoff-raise')
     if a.offset_range_m or a.offset_lat_m or a.offset_yaw_deg:
         # DEVELOPMENT (sweep): the executed base and the planner base are both the offset base (replan from it)
         if exec_base is not None or a.exec_base_ey is not None or a.plan_base_ey is not None:
@@ -3304,11 +3384,24 @@ def main(argv=None):
                 try:
                     # planned after the gate's measured base and the settle (same skill, no restart)
                     plan_b = np.asarray(info['measured_base'], float).copy()
+                    if a.raise_plan_ref:
+                        # DEVELOPMENT (NOTES 39br task B): the raise is planned from the recorded present-stand base
+                        plan_b = np.asarray(RAISE_PLAN_BASE_REF, float).copy()
                     if standoff_cfg is not None:
                         # DEVELOPMENT (--standoff-raise): the raise is planned from the present insert stand (the measured stand-off
                         # base moved forward by METRES); the joint samples are then executed from the stand-off base
                         plan_b[0] += float(standoff_cfg['M'])
                     segs_ok = plan_with(plan_b)
+                    if a.raise_hold_s is not None:
+                        # DEVELOPMENT (NOTES 39br task B): the raise guard at the executed base, then the raise and the hold only
+                        # x, y, yaw: the executed base (or the nominal dock base); height from the gate's measured base.
+                        # The measured base's tilt is NOT included (open item in NOTES 39br task B).
+                        guard_base = np.asarray(DOCK_BASE if exec_base is None else exec_base, float).copy()
+                        guard_base[2] = float(info['measured_base'][2])
+                        info['raise_guard'] = raise_guard_record(guard_base, segs_ok, exec_plan['planner'])
+                        if not info['raise_guard']['ok']:
+                            raise ValueError('raise guard: %s' % info['raise_guard']['reason'])
+                        segs_ok = raise_hold_segments(segs_ok, a.raise_hold_s)
                     info['plan_base_used'] = [float(v) for v in plan_b]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
                     reest_ctx['plan_base_used'] = np.asarray(info['plan_base_used'], float)   # DEVELOPMENT (39ae amend. 8)
                     if standoff_cfg is not None and a.stand_servo is not None:
