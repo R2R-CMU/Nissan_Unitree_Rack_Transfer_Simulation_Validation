@@ -1821,6 +1821,66 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
     return reest
 
 
+ORACLE_LABEL = 'oracle diagnostic, not policy'
+
+
+def oracle_output(payload, on):
+    """ORACLE DIAGNOSTIC, NOT POLICY (NOTES 39bd): every output of --oracle-replan carries ORACLE_LABEL. With the flag off the
+    payload is returned unchanged (the same object)."""
+    if not on:
+        return payload
+    if isinstance(payload, dict):
+        return {'oracle_diagnostic': ORACLE_LABEL, **payload}
+    return {'oracle_diagnostic': ORACLE_LABEL, 'payload': payload}
+
+
+def make_oracle_replan(root, dest, cand, q_hold, ctx, zc=1.1232):
+    """ORACLE DIAGNOSTIC, NOT POLICY (NOTES 39bd; bench flag --oracle-replan, default off). The align-end replan of
+    make_reestimate with the in-hand pose taken from the simulator's recorded truth at the end of the reestimate hold
+    (bench.in_hand()), in place of the policy estimate. It asks whether the placement stages can execute when the in-hand
+    pose is known. Everything else is as in make_reestimate: the encoders, the gate's plan base (ctx['plan_base_used']),
+    the hold fingers and the placement settings. Truth enters the planner here by design, so this function must never be
+    reached from the engine, the station or a policy module (test_oracle_replan)."""
+    from . import transfer_place as _tplace
+
+    def reest(bench, pending):
+        rec = dict(oracle_diagnostic=ORACLE_LABEL, mode='oracle truth at hold end', hold_s=REESTIMATE_HOLD_S,
+                   t_s=round(float(bench.d.time), 4))
+        bench.reest_record = rec
+        if ctx.get('plan_base_used') is None:
+            rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
+            return pending
+        T = np.asarray(bench.in_hand(), float)
+        rec['in_hand_truth_used'] = T.tolist()
+        z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
+        P2 = InsertPlanner(root, dest, np.asarray(ctx['plan_base_used'], float), torso_align=np.array([-0.2, 0., 0.]),
+                           torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+        P2.arm.ik_restart = _tplace.IK_RESTART
+        q_now = np.array(bench.d.qpos[:50], float)
+        q_now[:7] = np.asarray(ctx['plan_base_used'], float)
+        try:
+            segs = P2.plan(q_now, T, cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
+                           **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
+        except (Unreachable, ValueError) as exc:
+            rec.update(action='replan refused: remaining segments run as planned', replan_reason=str(exc)[:200])
+            return pending
+        segs = [s for s in segs if s[0] != 'raise trim']
+        if not segs or segs[0][0] != 'align at mouth':
+            rec['action'] = 'replan refused: no align stage in the new plan; remaining segments run as planned'
+            return pending
+        prev = np.asarray(getattr(bench, 'reest_prev_cmd'), float)
+        first = np.asarray(segs[0][2], float)[0]
+        arm = slice(29, 36)     # right arm, motor order (Bench.order)
+        measured = np.asarray(bench.d.qpos[7:50][bench.order], float)
+        rec.update(action='replanned from the oracle truth', stages=[s[0] for s in segs],
+                   continuity=dict(first_cmd_minus_hold_cmd_max_rad=round(float(np.max(np.abs(first - prev))), 5),
+                                   first_cmd_minus_hold_cmd_arm_max_rad=round(float(np.max(np.abs(first[arm] - prev[arm]))), 5),
+                                   hold_end_measured_minus_hold_cmd_arm_max_rad=round(float(np.max(np.abs(measured[arm] - prev[arm]))), 5)))
+        return list(segs)
+
+    return reest
+
+
 TRANSITION_MIN_S = 0.5     # DEVELOPMENT (NOTES 39ae amend. 9): the transition lasts at least this long
 TRANSITION_MAX_S = 2.0     # and at most this long; a longer transition refuses the replan (flag-off remainder runs)
 TRANSITION_RATE_FLOOR = 0.5  # rad/s, declared: rate reference for joints that do not move in the raise trim
@@ -2184,6 +2244,10 @@ def main(argv=None):
                     help='DEVELOPMENT (NOTES 39ae amend. 10): the milestone raise, align and insert are planned from the '
                          'policy grasp-time estimate (wrist_cam frames at the hold, fused), not the recorded truth; the '
                          'truth initialises the bench and is evaluation only; needs --milestone, --mode insert, --stand gate')
+    ap.add_argument('--oracle-replan', action='store_true',
+                    help='ORACLE DIAGNOSTIC, NOT POLICY (NOTES 39bd, default off): after align at mouth, replan the rest from the '
+                         "simulator's recorded in-hand truth at the end of the hold. Every output is labelled. Needs --milestone, "
+                         '--mode insert and --stand gate; refused with --no-truth-plan and the re-estimate options')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
     if a.milestone_slow_raise:
@@ -2219,6 +2283,23 @@ def main(argv=None):
                      '--diag-rigid-base, --static-holds, --correct, --waist-search, --dock-start, --staged or --push')
         if any(float(v) != 0. for v in a.err_mm):
             ap.error('--no-truth-plan adds no error to the policy estimate; drop --err-mm')
+    if a.oracle_replan:
+        # ORACLE DIAGNOSTIC, NOT POLICY (NOTES 39bd): the oracle reads the recorded truth by design; it is refused with every
+        # option that runs a policy-side estimate or a no-truth plan, and with any injected error or perturbation
+        if not a.milestone or a.mode != 'insert' or a.stand != 'gate':
+            ap.error('--oracle-replan needs --milestone, --mode insert and --stand gate')
+        if a.no_truth_plan:
+            ap.error('--oracle-replan is refused with --no-truth-plan (the oracle is the truth-seeded plan; the no-truth plan is a policy path)')
+        if a.milestone_reestimate or a.milestone_reestimate_fuse or a.milestone_dense_assoc:
+            ap.error('--oracle-replan is refused with --milestone-reestimate, --milestone-reestimate-fuse and --milestone-dense-assoc (one replan hook only)')
+        if (a.replan or a.pre_only or a.start_state is not None or a.pre_raise_hold is not None or a.diag_rigid_base
+                or a.static_holds or a.correct or a.waist_search or a.dock_start is not None or a.staged or a.push != 'old'
+                or a.est_dt_mm is not None or a.est_rot_deg is not None or a.inhand_mm is not None or a.inhand_deg is not None):
+            ap.error('--oracle-replan is not combined with --replan, --pre-only, --start-state, --pre-raise-hold, '
+                     '--diag-rigid-base, --static-holds, --correct, --waist-search, --dock-start, --staged, --push or the injected offsets')
+        if any(float(v) != 0. for v in a.err_mm):
+            ap.error('--oracle-replan adds no error to the truth; drop --err-mm')
+        print('ORACLE DIAGNOSTIC, NOT POLICY (--oracle-replan): ' + ORACLE_LABEL, file=sys.stderr)
     if a.static_holds and a.replan:
         ap.error('--static-holds is not combined with --replan (the replan runs after every raise trim segment)')
     if a.milestone and a.pre_raise_hold is not None:
@@ -2362,6 +2443,7 @@ def main(argv=None):
         rec = dict(label=a.label, plan_failed=str(exc), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                    exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm,
                    plan_base_ey=a.plan_base_ey, plan_base_yaw_deg=a.plan_base_yaw_deg)
+        rec = oracle_output(rec, a.oracle_replan)
         (out / (a.label + '.json')).write_text(json.dumps(rec, indent=1, default=float))
         print(json.dumps(rec, default=float))
         return
@@ -2477,7 +2559,10 @@ def main(argv=None):
                                                   a.release, plan_base=plan_base)
             if a.replan else None)
     reest_fn = None
-    if a.milestone_reestimate:
+    if a.oracle_replan:
+        # ORACLE DIAGNOSTIC, NOT POLICY (NOTES 39bd): the replan at the align-end hold uses the recorded in-hand truth
+        reest_fn = make_oracle_replan(root, a.dest, cand, q_hold, reest_ctx, zc=a.zc)
+    elif a.milestone_reestimate:
         # DEVELOPMENT (NOTES 39ae amend. 8): the hold run's wrist root and calibration are read, never written
         hold_dir_ = Path(a.hold_run) if a.hold_run else HOLD_RUN
         seed_ = a.seed if a.seed is not None else hold_seed(hold_dir_)
@@ -2579,14 +2664,17 @@ def main(argv=None):
         res['diag_rigid_base'] = diag_record(DIAG_LAST)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    res = oracle_output(res, a.oracle_replan)
     (out / (a.label + '.json')).write_text(json.dumps(res, indent=1, default=float))
     if trace is not None:
+        trace = oracle_output(trace, a.oracle_replan)
         (out / (a.label + '_part_trace.json')).write_text(json.dumps(trace, default=float))
     keys = ('label', 'part_rack_ticks', 'hand_rack_ticks', 'part_robot_ticks', 'grip_before')
     if not a.diag_rigid_base:
         keys = keys[:1] + ('placed', 'failed', 'lean_side', 'partner_free_width_mm', 'mouth_setback_mm',
                            'final_half_second_span_mm', 'final_half_second_angle_deg') + keys[1:]
-    print(json.dumps({k: res.get(k) for k in keys}, default=float))
+    printed = {k: res.get(k) for k in keys}
+    print(json.dumps(oracle_output(printed, a.oracle_replan), default=float))
 
 
 if __name__ == '__main__':
