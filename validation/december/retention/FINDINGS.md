@@ -5489,3 +5489,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - A corrected left-arm rest posture with at least 10 mm distance is being worked out. No new engine runs of the long trim until it is settled.
 - **Long trim, S07 with the full library, voting and camera noise:** seeds 421 and 426 (never run before) also held (57.8 s, 921 mm; 58.0 s, 908 mm). In total 6 of 6 distinct seed and noise combinations on S07, development. Planning takes 23 to 50 s of computing time per plan and is not included in these times. All of these runs are subject to the audit above.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:36 — The wrist camera can measure the turned part in the hand; height and pitch limits missed (offline, development; gate not met)
+
+- Existing wrist-camera estimator applied to the raised hold before the insertion: 3 seeds (9312, 7, 9001), 15 instants, 5 frames fused, realistic stereo noise. The estimator gets only camera images, joint angles, calibration, CAD and the estimate from the time of the grasp.
+- With dense matching it accepts 15 of 15 (sparse matching 4 to 7 of 15). Error against the simulator truth (evaluation only), median / 95th percentile:
+
+| Camera calibration error | Sideways | Depth in the opening | Height | Pitch | Wrong solutions |
+|---|---|---|---|---|---|
+| As calibrated in the run (0.65 mm) | 0.6 / 1.5 mm | 0.5 / 0.8 mm | 1.3 / 1.5 mm | 0.2 / 0.5° | 0 of 15 |
+| plus 0.1° and 1 mm | 0.8 / 2.0 mm | 1.0 / 1.8 mm | 1.7 / 2.1 mm | 0.2 / 0.4° | 0 of 15 |
+| plus 0.5° and 3 mm | 2.9 / 4.1 mm | 2.0 / 4.7 mm | 2.5 / 3.8 mm | 0.4 / 1.2° | 7 of 15 |
+
+- **Registered rule: not met** (limits 95 % height 1.0 mm and pitch 0.2°; no wrong solutions at the largest calibration error). The sideways and yaw limits are met. The height error is a nearly constant offset, not noise; its cause is being looked for.
+- Why it matters: the part turns by up to 15° in the hand before it arrives at the destination rack. Measuring this and correcting the insertion is now the main remedy. The creep itself (0.4 mm/s) is too slow to be tracked from step to step at this accuracy.
+- Computing time about 9 s per measurement on this workstation; no statement about onboard computers.
+- **Audit of the re-search for the top shelf:** none of the 129 standing positions of the turning-waist plan keeps 5 mm between arm and body; all fail at the start of the insertion.
+- Placed parts: still 0. Full transfers: still 0.
