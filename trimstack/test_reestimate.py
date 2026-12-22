@@ -147,7 +147,7 @@ class HookRefusalsAndReplan(unittest.TestCase):
 
     def test_no_gate_plan_base_refuses(self):
         out = self._hook({})(self.bench, self.pending)
-        self.assertIs(out, self.pending)
+        self.assertEqual([s_[0] for s_ in out], ['replan refused hold'])      # NOTES 39be part 3: stop and hold
         self.assertFalse(self.bench.reest_record['ok'])
 
     def test_estimator_refusal_runs_remaining_segments_and_reads_no_truth(self):
@@ -155,9 +155,10 @@ class HookRefusalsAndReplan(unittest.TestCase):
             raise AssertionError('truth read on a refused estimate')
 
         ib.estimate_from_sample = lambda *a, **k: dict(ok=False, T_wrist_part=None, reason='test refusal')
-        bench = SimpleNamespace(d=self.bench.d, order=self.bench.order, in_hand=no_truth)
+        bench = SimpleNamespace(d=self.bench.d, order=self.bench.order, in_hand=no_truth,
+                                reest_prev_cmd=np.zeros(43), reest_prev_ff=np.zeros(43))
         out = self._hook(dict(plan_base_used=np.zeros(7)))(bench, self.pending)
-        self.assertIs(out, self.pending)
+        self.assertEqual([s_[0] for s_ in out], ['replan refused hold'])
         self.assertFalse(bench.reest_record['ok'])
         self.assertIsNone(bench.reest_record['truth_evaluation_only'])
 
@@ -358,7 +359,7 @@ class FusedTransition(unittest.TestCase):
         ib.estimate_from_sample = est
         bench = self._bench()
         out = self._run_stages(self._hook(), bench)
-        self.assertEqual([s[0] for s in out], ['insert'])                   # the flag-off remainder, unchanged
+        self.assertEqual([s[0] for s in out], ['replan refused hold'])      # NOTES 39be part 3: no stale remainder
         self.assertFalse(bench.reest_record['ok'])
         self.assertEqual(bench.reest_record['reason'], 'fewer than 2 accepted frames')
 
@@ -437,8 +438,8 @@ class FusedTransition(unittest.TestCase):
         for _ in range(10):
             bench.d.time = round(bench.d.time + 0.1, 6)
             pending = hook(bench, pending)
-        self.assertEqual([s_[0] for s_ in pending], ['insert'])
-        self.assertIn('transition refused', bench.reest_record['action'])
+        self.assertEqual([s_[0] for s_ in pending], ['replan refused hold'])
+        self.assertIn('transition refused', bench.reest_record['refusal_detail'])
 
     def test_stage_entries_during_the_hold_keep_the_remaining_holds(self):
         ib.estimate_from_sample = lambda *a, **k: dict(ok=False, T_wrist_part=None, reason='low explanation')
@@ -446,13 +447,14 @@ class FusedTransition(unittest.TestCase):
         hook = self._hook()
         queue = [('reestimate hold', 0.1, np.zeros((2, 43)), np.zeros((2, 43))) for _ in range(10)]
         sizes = []
-        while queue:
+        while queue and queue[0][0] == 'reestimate hold':
             queue.pop(0)                                  # the run loop pops the stage, then calls the hook with the rest
             bench.d.time = round(bench.d.time + 0.1, 6)
             queue = hook(bench, queue)
             sizes.append(len(queue))
         self.assertEqual(sizes[:9], [9 - k for k in range(9)])   # intermediate stage ends keep the remaining holds
-        self.assertEqual(sizes[-1], 0)                          # the refusal at the tenth stage leaves the flag-off remainder
+        self.assertEqual(sizes[-1], 1)                          # the refusal at the tenth stage leaves one still hold, no insert
+        self.assertEqual(queue[0][0], 'replan refused hold')
 
     def test_only_the_raise_trim_sets_the_rate_reference(self):
         bench = SimpleNamespace()

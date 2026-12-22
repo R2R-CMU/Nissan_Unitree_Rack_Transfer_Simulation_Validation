@@ -74,7 +74,7 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 # zero and the fingers would carry no grip force. The policy commanded the library closure and stalled on the part; the bench
 # adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
 GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
-                   'reestimate hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold
+                   'reestimate hold', 'replan refused hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold; 'replan refused hold' (NOTES 39be part 3): the same closed grip while a refused replan holds
 from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
                          error_vs_truth, within_budget, registration_record,
                          safe_registration_record)
@@ -1435,11 +1435,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
             reest_armed = True
             bench.reest_prev_cmd = np.asarray(angles[-1], float)     # the hold command, for the continuity record
             n_st = int(getattr(reest_fn, 'stages', 1))
-            if n_st > 1:
-                # DEVELOPMENT (NOTES 39ae amend. 9, --milestone-reestimate-fuse): the hold is cut into 0.1 s stages with the
-                # same command, so that frames are captured at their own ticks; the transition needs the hold feedforward
-                # and the align-stage rate reference (the bench's planned rate, not a new constant).
-                bench.reest_prev_ff = np.asarray(ff[-1], float)
+            # DEVELOPMENT (NOTES 39be part 3): the hold feed-forward is kept for every reestimate path (a refused replan holds it)
+            bench.reest_prev_ff = np.asarray(ff[-1], float)
+            # DEVELOPMENT (NOTES 39ae amend. 9, --milestone-reestimate-fuse): with n_st > 1 the hold is cut into 0.1 s stages with
+            # the same command, so that frames are captured at their own ticks; the transition needs the hold feedforward
+            # and the align-stage rate reference (the bench's planned rate, not a new constant).
             hold_stages = [('reestimate hold', REESTIMATE_HOLD_S / n_st, np.repeat(np.asarray([angles[-1]], float), 2, 0),
                             np.repeat(np.asarray([ff[-1]], float), 2, 0)) for _ in range(n_st)]
             pending[0:0] = hold_stages
@@ -1469,6 +1469,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                segments=bench.log, replan=getattr(bench, 'replan', None), stop_replan=stop_rep)
     if reest_fn is not None:
         res['reestimate'] = getattr(bench, 'reest_record', None)     # DEVELOPMENT (NOTES 39ae amend. 8); None if align never ran
+        if isinstance(res['reestimate'], dict) and res['reestimate'].get('stopped'):
+            # DEVELOPMENT (NOTES 39be part 3): a refused replan is the outcome; no insert ran
+            res['replan_stopped'] = True
+            res['placed'] = False
+            res['failed'] = list(res.get('failed') or []) + ['replan refused: stop and hold, no insert']
     if log_rack:
         res['rack_log'] = bench.rack_log
     if stand_info is not None:
@@ -1746,6 +1751,21 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
     return rest
 
 
+REFUSED_HOLD_S = 1.0       # DEVELOPMENT (NOTES 39be part 3): a refused replan holds the align posture for this long, then nothing
+
+
+def refused_hold(bench, rec):
+    """DEVELOPMENT (NOTES 39be part 3). A refused replan (sensor, fused, oracle) must not run the stale plan. The record keeps
+    the refusal as the outcome (stopped=True, action names the stop); the remaining segments are replaced by one still hold at
+    the align posture with the same command and feed-forward, so no insert, set-down, release or retract runs."""
+    rec['refusal_detail'] = rec.get('action')
+    rec['action'] = 'refused: stop and hold, no insert'
+    rec['stopped'] = True
+    cmd = np.asarray(bench.reest_prev_cmd, float)
+    ff = np.asarray(getattr(bench, 'reest_prev_ff', np.zeros_like(cmd)), float)
+    return [('replan refused hold', REFUSED_HOLD_S, np.repeat(cmd[None], 2, 0), np.repeat(ff[None], 2, 0))]
+
+
 def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, dense_assoc=False):
     """DEVELOPMENT (NOTES 39ae amend. 8, --milestone-reestimate; evaluation fields are labelled). The hook after the
     'reestimate hold' stage. Policy inputs only: the wrist_cam depth frame at the encoder state, the encoders, the library
@@ -1766,7 +1786,7 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
         bench.reest_record = rec
         if ctx.get('plan_base_used') is None:
             rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
-            return pending
+            return refused_hold(bench, rec)
         try:
             sample, frame_s = sensor.sample(bench.d, rng)
             prior = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
@@ -1774,7 +1794,7 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
         except Exception as exc:      # a sensor or estimator error is an estimator result, not a crash of the run
             rec.update(ok=False, reason='sensor/estimator error: ' + str(exc)[:200],
                        action='refused: remaining segments run as planned')
-            return pending
+            return refused_hold(bench, rec)
         T = est.get('T_wrist_part')
         rec.update(frame_s=round(float(frame_s), 6), ok=bool(est.get('ok')), reason=est.get('reason'),
                    inliers=est.get('inliers'), inlier_fraction=est.get('inlier_fraction'), residual_mm=est.get('residual_mm'),
@@ -1788,7 +1808,7 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
                        budget=dict(mm=BUDGET_MM, deg=BUDGET_DEG))
         if not est.get('ok') or T is None:
             rec['action'] = 'estimator refused: remaining segments run as planned'
-            return pending
+            return refused_hold(bench, rec)
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
         P2 = InsertPlanner(root, dest, np.asarray(ctx['plan_base_used'], float), torso_align=np.array([-0.2, 0., 0.]),
                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
@@ -1802,12 +1822,12 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
         except (Unreachable, ValueError) as exc:
             rec['action'] = 'replan refused: remaining segments run as planned'
             rec['replan_reason'] = str(exc)[:200]
-            return pending
+            return refused_hold(bench, rec)
         # amendment 8: the planned raise trim is dropped; the new align, insert, set-down, release and retract run
         segs = [s for s in segs if s[0] != 'raise trim']
         if not segs or segs[0][0] != 'align at mouth':
             rec['action'] = 'replan refused: no align stage in the new plan; remaining segments run as planned'
-            return pending
+            return refused_hold(bench, rec)
         prev = np.asarray(getattr(bench, 'reest_prev_cmd'), float)
         first = np.asarray(segs[0][2], float)[0]
         arm = slice(29, 36)     # right arm, motor order (Bench.order)
@@ -1849,7 +1869,7 @@ def make_oracle_replan(root, dest, cand, q_hold, ctx, zc=1.1232):
         bench.reest_record = rec
         if ctx.get('plan_base_used') is None:
             rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
-            return pending
+            return refused_hold(bench, rec)
         T = np.asarray(bench.in_hand(), float)
         rec['in_hand_truth_used'] = T.tolist()
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
@@ -1863,11 +1883,11 @@ def make_oracle_replan(root, dest, cand, q_hold, ctx, zc=1.1232):
                            **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
         except (Unreachable, ValueError) as exc:
             rec.update(action='replan refused: remaining segments run as planned', replan_reason=str(exc)[:200])
-            return pending
+            return refused_hold(bench, rec)
         segs = [s for s in segs if s[0] != 'raise trim']
         if not segs or segs[0][0] != 'align at mouth':
             rec['action'] = 'replan refused: no align stage in the new plan; remaining segments run as planned'
-            return pending
+            return refused_hold(bench, rec)
         prev = np.asarray(getattr(bench, 'reest_prev_cmd'), float)
         first = np.asarray(segs[0][2], float)[0]
         arm = slice(29, 36)     # right arm, motor order (Bench.order)
@@ -1966,10 +1986,10 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
         acc = [f for f in st['frames'] if f['ok']]
         if ctx.get('plan_base_used') is None:
             rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
-            return pending
+            return refused_hold(bench, rec)
         if len(acc) < 2:
             rec.update(ok=False, reason='fewer than 2 accepted frames', action='refused: remaining segments run as planned')
-            return pending
+            return refused_hold(bench, rec)
         T = _mean_pose([f['T'] for f in acc])
         rec.update(ok=True, accepted=len(acc), reason='fused', action='replanned from the fused estimate')
         rec['T_wrist_part_policy'] = np.round(np.asarray(T, float), 6).tolist()     # the policy's estimate (not truth)
@@ -1987,11 +2007,11 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
         except (Unreachable, ValueError) as exc:
             rec.update(ok=False, action='replan refused: remaining segments run as planned', replan_reason=str(exc),
                        replan_failure=P2.report.get('failure'), replan_release_open=P2.report.get('release_open'))
-            return pending
+            return refused_hold(bench, rec)
         segs = [sg for sg in segs if sg[0] != 'raise trim']
         if not segs or segs[0][0] != 'align at mouth':
             rec.update(ok=False, action='replan refused: no align stage in the new plan; remaining segments run as planned')
-            return pending
+            return refused_hold(bench, rec)
         prev = np.asarray(bench.reest_prev_cmd, float)
         first = np.asarray(segs[0][2], float)[0]
         try:
@@ -2001,7 +2021,7 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
                                                     bench.reest_raise_rate)
         except ValueError as exc:
             rec.update(ok=False, action='transition refused: remaining segments run as planned', replan_reason=str(exc)[:200])
-            return pending
+            return refused_hold(bench, rec)
         rec['transition'] = dict(seconds=round(D, 4), limiting_joint_motor_index=j,
                                  step_rad=[round(float(x), 5) for x in step], rate_ref_rad_s=[round(float(x), 4) for x in R],
                                  step_max_rad=round(float(step.max()), 5), step_arm_max_rad=round(float(step[29:36].max()), 5))
@@ -2440,7 +2460,7 @@ def main(argv=None):
     except Unreachable as exc:
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
-        rec = dict(label=a.label, plan_failed=str(exc), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
+        rec = dict(label=a.label, plan_failed=str(exc), no_truth_plan=bool(a.no_truth_plan), est_dt_mm=a.est_dt_mm, est_rot_deg=a.est_rot_deg,
                    exec_base_ey=a.exec_base_ey, exec_base_yaw_deg=a.exec_base_yaw_deg, hand_part_override_mm=a.hand_part_override_mm,
                    plan_base_ey=a.plan_base_ey, plan_base_yaw_deg=a.plan_base_yaw_deg)
         rec = oracle_output(rec, a.oracle_replan)

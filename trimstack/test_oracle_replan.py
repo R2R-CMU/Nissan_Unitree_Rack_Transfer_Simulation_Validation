@@ -173,8 +173,10 @@ class OracleReplanHook(unittest.TestCase):
         pending = [_seg('old')]
         reest = ib.make_oracle_replan('/root', 'D01', self.cand, self.q_hold, ctx)
         out = reest(bench, pending)
-        self.assertIs(out, pending)
-        self.assertIn('refused', bench.reest_record['action'])
+        self.assertEqual([s[0] for s in out], ['replan refused hold'])      # stop and hold: no stale plan runs
+        self.assertTrue(bench.reest_record['stopped'])
+        self.assertIn('stop and hold', bench.reest_record['action'])
+        self.assertIn('refused', bench.reest_record['refusal_detail'])
         self.assertIn('stub refusal', bench.reest_record['replan_reason'])
         self.assertEqual(bench.reest_record['oracle_diagnostic'], 'oracle diagnostic, not policy')
 
@@ -182,9 +184,41 @@ class OracleReplanHook(unittest.TestCase):
         bench = _bench(self.T_truth)
         reest = ib.make_oracle_replan('/root', 'D01', self.cand, self.q_hold, {})
         pending = [_seg('old')]
-        self.assertIs(reest(bench, pending), pending)
+        out = reest(bench, pending)
+        self.assertEqual([s[0] for s in out], ['replan refused hold'])
         self.assertEqual(_FakePlanner.calls, [])
         self.assertIn('no gate plan base', bench.reest_record['reason'])
+
+
+class SensorRefusalHolds(unittest.TestCase):
+    """NOTES 39be part 3: the sensor replan (make_reestimate) also stops and holds on a refused plan. The sensor, calibration
+    and estimator are stubbed; the planner is the fake from this module."""
+
+    def test_sensor_planner_refusal_holds_and_runs_no_insert(self):
+        import types
+        _FakePlanner.calls = []
+        _FakePlanner.refuse = True
+        _FakePlanner.segments = [_seg('raise trim'), _seg('align at mouth'), _seg('insert')]
+        bench = _bench(_pose())
+        class _Sensor:
+            def __init__(self, root):
+                pass
+            def sample(self, d, rng):
+                return types.SimpleNamespace(t=1.0), 0.9
+        est = {'ok': True, 'reason': 'registered', 'T_wrist_part': _pose(0.3, 0.09, -0.09), 'inliers': 4000,
+               'inlier_fraction': 1.0, 'residual_mm': 0.5, 'sigma_t_mm': [1., 1., 1.], 'sigma_r_deg': [0.1, 0.1, 0.1],
+               'points': 4000}
+        cand = {'id': 'part1-test', 'T_part_hand': np.eye(4).tolist()}
+        with mock.patch.object(ib, 'InsertPlanner', _FakePlanner), mock.patch.object(ib, 'WristSensor', _Sensor), mock.patch.object(ib, 'calibration_for', lambda *a: None), \
+                mock.patch.object(ib, 'estimate_from_sample', lambda *a, **k: dict(est)), \
+                mock.patch.object(ib, 'safe_registration_record', lambda *a, **k: {}):
+            reest = ib.make_reestimate('/root', cand, 'D01', np.zeros(50), '/hold', 9312, {'plan_base_used': np.zeros(7)})
+            pending = [_seg('insert'), _seg('set-down')]
+            bench.reest_prev_cmd = np.zeros(43); bench.reest_prev_ff = np.zeros(43)
+            out = reest(bench, pending)
+        self.assertEqual([s[0] for s in out], ['replan refused hold'])
+        self.assertTrue(bench.reest_record['stopped'])
+        self.assertEqual(len(_FakePlanner.calls), 1)
 
 
 class OracleUnreachableFromEngine(unittest.TestCase):
@@ -223,6 +257,14 @@ class OracleUnreachableFromEngine(unittest.TestCase):
                 for m in mods:
                     with self.subTest(file=name, module=m):
                         self.assertNotIn(m.split('.')[-1], ('insert_bench', 'insert_stand'))
+
+
+class RefusedHoldGrip(unittest.TestCase):
+    """NOTES 39be part 3: the grip command stays closed through a refused replan's hold (reviewer finding)."""
+
+    def test_grip_offset_stays_on_during_the_refused_hold(self):
+        self.assertEqual(ib.grip_command_weight('replan refused hold', 0.5), 1.0)
+        self.assertEqual(ib.grip_command_weight('reestimate hold', 0.5), 1.0)
 
 
 if __name__ == '__main__':
