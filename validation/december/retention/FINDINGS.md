@@ -4494,3 +4494,20 @@ New method (sideways position from the divider walls, guarded part registration;
 - **Extended planner check:** the target position is also accepted at −10°, −12° and −15° for all three seeds; the −8° edge was not the real limit.
 - **Independent review of the calibration code** (fbad42f5): estimator, Jacobian and quality limits are correct. To fix before any batch: old invalid records could be reused; the scorer left failed calibrations out of its refusal rate; the policy side received exact finger joint angles instead of encoder readings (small, optimistic effect).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 02:44 — Raise from the new start: 3 of 3 without rack contact, end poses repeat within 6 mm / 8 mm / 1.8° (development; diagnostic; gate pending)
+
+Live reference, 5 s hold, no walking, no insertion. Base values are truth, for scoring only (x / y / yaw). Target −525 / +30 mm / −8°.
+
+| Seed | Rack contact (part / hand) | Part shift, raise | Part shift, hold (limit 5 mm) | Base at raise end | Base at hold end |
+|---|---|---|---|---|---|
+| 9312 | none / none | 8.7 mm, 3.9° | 3.0 mm, 1.2° | −543 / +44 / −4.3° | −539 / +48 / +2.3° |
+| 7 | none / none | 3.9 mm, 1.8° | 2.9 mm, 1.2° | −542 / +35 / −5.3° | −541 / +40 / +1.3° |
+| 9001 | none / none | 3.8 mm, 1.8° | 2.7 mm, 1.0° | −543 / +34 / −5.9° | −545 / +42 / +0.5° |
+
+- The part was held in all three runs.
+- **Heading:** all three keep turning by 6.4–6.6° during the hold and end 8.5–10.3° from the target. The turn is similar in every run, so it looks systematic; the cause is under examination.
+- **Limits of this result:** the start was fitted to these three seeds, the robot was placed at the start (no docking), and all use one foot stance. It is not a reliability figure. Other stances are still to be tested.
+- Next: planner check at the measured end poses, cause of the turning, then a proposal for the insertion.
+- Rest-pose selection for the first part estimate: committed, default off (dev/extract-p23 4ceeb3bb); scoring in four separate conditions is running.
+- Placed parts: still 0. Full transfers: still 0.
