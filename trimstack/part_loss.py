@@ -57,6 +57,51 @@ def raise_loss_monitor(rows, stage='raise trim'):
     return None
 
 
+class LiveLossMonitor:
+    """DEVELOPMENT (NOTES 39bl, --standoff-raise, default off): the streaming form of raise_loss_monitor, wired into the bench
+    tick loop. Policy-available input only: max |finger command error| (rad) per 1 kHz tick. The baseline is the median over
+    the first BASE_TICKS ticks of the 'raise trim' stage (the same window as the replay); the rule after the baseline is the
+    replay's rule (FE_HOLD_TICKS consecutive ticks below FE_LOST). Thresholds are the module constants, unchanged.
+
+    update(stage, fe) returns True on the tick the loss is flagged (once). The monitor keeps running after the raise
+    (walk and hold stages) with the same thresholds. `t_lost` is the tick time the run completes.
+    """
+
+    def __init__(self):
+        self._base_vals = []
+        self.baseline = None
+        self.active = False
+        self.inactive_reason = None
+        self._run = 0
+        self.t_lost = None
+        self.n = 0
+
+    def update(self, stage, fe, t=None):
+        if fe is None:
+            return False
+        self.n += 1
+        if self.baseline is None:
+            if stage != 'raise trim':
+                return False
+            self._base_vals.append(float(fe))
+            if len(self._base_vals) < BASE_TICKS:
+                return False
+            self.baseline = float(np.median(self._base_vals))
+            if self.baseline < FE_BASE_MIN:
+                self.inactive_reason = 'no grip offset at baseline'
+                return False
+            self.active = True
+            self._base_vals = []
+            return False
+        if not self.active or self.t_lost is not None:
+            return False
+        self._run = self._run + 1 if float(fe) < FE_LOST else 0
+        if self._run >= FE_HOLD_TICKS:
+            self.t_lost = None if t is None else float(t)
+            return True
+        return False
+
+
 # ---- evaluation: truth part-hand contact before the insert ----
 LOSS_GAP_TICKS = 50     # a hand-contact run (or gap) of this many ticks counts as sustained
 

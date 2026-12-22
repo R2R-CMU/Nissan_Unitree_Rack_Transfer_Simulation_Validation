@@ -83,6 +83,19 @@ GRIP_RELEASE_RAMP_S = 0.3
 # DEVELOPMENT (NOTES 39ae amendment 3, default off, --milestone-slow-raise): the raise trim lasts 3.3 s instead of 1.65 s.
 # The index pad reaches its friction limit later and the in-hand creep is about half at matched hand angles.
 MILESTONE_SLOW_RAISE_S = 3.3
+# DEVELOPMENT (NOTES 39bl, --standoff-raise METRES, default off): raise at a stand-off, then step in with the part held.
+# The raise joint samples are the present-stand plan's, executed from a base METRES further back. The walk command is the
+# nominal distance plus the stand skill's stop margin (MissionSkill.walk_to stops within 0.04 m). The present insert stand
+# is the executed base at the -0.06 range offset.
+STANDOFF_PRESENT_DR = -0.06        # --offset-range-m of the present insert stand (x = -0.45 m); the stand-off start adds METRES
+STANDOFF_WALK_STOP_M = .02         # walk_hold stops .02 m short of its distance (FORWARD_LEAD, navigation.py walk_hold)
+STANDOFF_WALK_SPEED = .28          # MISSION_WALK_SPEED (navigation.py): the stand skill's walking speed, 0.28 m/s
+STANDOFF_HOLD_S = 3.0
+STANDOFF_CHUNK_S = .1
+STANDOFF_WALK_TIMEOUT_S = 12.0      # above the skill's own move timeout and its settle (6 s, navigation.py)
+STANDOFF_DIST_MAX_M = .3          # query range of the truth part-rack minimum distance (m)
+STANDOFF_LOG_TICKS = 10            # per-tick evaluation log every 10 ms (joints, targets, legs, feet, odometry)
+STANDOFF_STAGES = ('step-in', 'step hold', 'stop hold')   # closed-grip stages of the stand-off path (grip command as the raise)
 
 
 def motor_grip_offset(grip_joint, order):
@@ -98,7 +111,7 @@ def motor_grip_offset(grip_joint, order):
 def grip_command_weight(name, t_in_stage):
     """Weight (0..1) of the grip-command offset in stage `name`, t_in_stage seconds into it. 1 in the closed stages, linear
     ramp to 0 over GRIP_RELEASE_RAMP_S inside 'release', 0 otherwise (the settle keeps the library closure as its command)."""
-    if name in GRIP_CMD_STAGES or name.startswith('static hold') or name == 'engage dwell':
+    if name in GRIP_CMD_STAGES or name.startswith('static hold') or name == 'engage dwell' or name in STANDOFF_STAGES:
         return 1.      # the static holds (NOTES 39ae amendment 4) are closed stages: the same grip command as the raise
     if name == 'release':
         return float(max(0., 1. - float(t_in_stage) / GRIP_RELEASE_RAMP_S))
@@ -476,6 +489,11 @@ class Bench:
         self.grip_off = None        # DEVELOPMENT (--milestone): 7-vector finger command offset (grip_command_weight), None = off
         self.comp_stages = BASE_COMP_STAGES   # base-comp stages (run_variant widens them for --milestone)
         self.diag = None            # DEVELOPMENT (39ae amend. 6, --diag-rigid-base): instrument state; None = off
+        self.loss_mon = None        # DEVELOPMENT (--standoff-raise): part_loss.LiveLossMonitor, None = off
+        self.standoff = None        # DEVELOPMENT (--standoff-raise): record dict (evaluation and abort state), None = off
+        self.standoff_log = None    # DEVELOPMENT (--standoff-raise): per-10 ms evaluation rows, None = off
+        self.standoff_abort = None  # DEVELOPMENT (--standoff-raise): first abort (monitor or stage), None = none
+        self.geom_pairs = None      # DEVELOPMENT (--standoff-raise): (part geom ids, rack geom ids) for the minimum distance
 
     def diag_engage(self, target7):
         """DEVELOPMENT (39ae amend. 6): diagnostic instrument, not a result, not policy. Engage the pelvis weld at the current pelvis
@@ -880,6 +898,97 @@ class Bench:
                 [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2),
                 per_foot]
 
+    def _standoff_tick(self, name, target_cmd, sensed):
+        """DEVELOPMENT (--standoff-raise), evaluation and policy-side log every STANDOFF_LOG_TICKS ticks: joints (sensed and
+        commanded, legs included), the SONIC leg targets and the leg torques, per-foot ankle contacts (world mm), the
+        policy-side leg odometry and IMU attitude, the truth base and part, and the minimum part-rack distance (truth)."""
+        d, m = self.d, self.m
+        rec = dict(t=round(float(d.time), 4), stage=name, q=np.round(np.asarray(sensed, float), 5).tolist(),
+                   tq=np.round(np.asarray(target_cmd, float), 5).tolist(),
+                   base=np.round(d.qpos[:7], 5).tolist(),
+                   part=np.round(d.qpos[self.part_adr:self.part_adr + 7], 5).tolist())
+        feet = {'L': [], 'R': []}
+        for i in range(d.ncon):
+            c = d.contact[i]
+            b1, b2 = m.body(m.geom_bodyid[c.geom1]).name, m.body(m.geom_bodyid[c.geom2]).name
+            for body in (b1, b2):
+                if 'ankle_roll' in body:
+                    side = 'L' if 'left' in body else ('R' if 'right' in body else None)
+                    if side is not None:
+                        feet[side].append([round(1e3 * float(v), 2) for v in c.pos] + [round(1e3 * float(c.dist), 3)])
+        rec['feet'] = feet
+        if self.geom_pairs is not None:
+            pg, rg = self.geom_pairs
+            dmin = min((float(mj.mj_geomDistance(m, d, g1, g2, STANDOFF_DIST_MAX_M, np.zeros(6))) for g1 in pg for g2 in rg),
+                       default=STANDOFF_DIST_MAX_M)
+            rec['dmin_part_rack_mm'] = round(1e3 * dmin, 2)
+            st = self.standoff
+            if 1e3 * dmin < st['dmin_part_rack_mm']['mm']:
+                st['dmin_part_rack_mm'] = dict(mm=round(1e3 * dmin, 3), t=round(float(d.time), 4), stage=name)
+        if self.stand is not None:
+            legs = self.stand
+            sk = legs.nav.skill
+            rec['leg_tq_sonic'] = np.round(np.asarray(sk.job.targetq, float)[legs.ids], 5).tolist()
+            rec['odo'] = [round(float(sk.p[0]), 5), round(float(sk.p[1]), 5), round(float(sk.yaw_u), 5),
+                          round(float(sk.height), 5), None if sk.stance is None else int(sk.stance)]
+            rec['imu_q'] = np.round(np.asarray(legs.imu, float), 6).tolist()
+            rec['nav_stage'] = str(legs.nav.stage)
+            rec['skill_mode'] = str(sk.mode)
+            rec['legs_hold'] = legs.hold_tq is not None
+        self.standoff_log.append(rec)
+
+    def walk_in(self, distance, angles, ff, times, poses):
+        """DEVELOPMENT (--standoff-raise, NOTES 39bl): step in by `distance` (m) with the part held. The navigation skill walks
+        the nominal distance plus the walk_to stop margin (the stop rule is the skill's own); the arms and fingers hold the last
+        raised posture on the bench PD law, as the raise did; the legs are the stand's. Ends on the skill's own result ('done');
+        on a failed or timed-out walk, or a monitor abort, the legs switch to the static hold (stop-and-hold)."""
+        legs = self.stand
+        rec = self.standoff
+        if legs is None:
+            raise RuntimeError('walk_in needs the stand (--stand gate)')
+        sk = legs.nav.skill
+        hold_a = np.repeat(np.asarray([angles[-1]], float), 2, 0)
+        hold_f = np.repeat(np.asarray([ff[-1]], float), 2, 0)
+        t0 = float(self.d.time)
+        base0 = self.d.qpos[:7].copy()
+        odo0 = np.asarray(sk.p, float).copy()
+        yaw0 = float(getattr(legs, 'yaw_start', sk.yaw_u))   # heading the stand started with (policy-side), not the raise's yaw
+        w = dict(t0=round(t0, 4), nominal_m=float(distance), command_m=float(distance + STANDOFF_WALK_STOP_M),
+                 heading_rad=round(yaw0, 5), speed_m_s=STANDOFF_WALK_SPEED,
+                 base_start=np.round(base0, 5).tolist(), odo_start=np.round(odo0, 5).tolist())
+        rec['walk'] = w
+        if self.standoff_abort is not None or legs.abort is not None:
+            w.update(status='not started (abort before the step)', stop='zero twist, legs keep the stand')
+            _stop_skill(sk)
+            return
+        # heading-held forward walk of the mission skill (yaw correction to the heading at the step start, policy-side IMU)
+        sk.walk_hold(distance + STANDOFF_WALK_STOP_M, yaw0, speed=STANDOFF_WALK_SPEED)
+        status = 'walking'
+        while True:
+            if self.standoff_abort is not None:
+                status = 'monitor abort'
+                break
+            if sk.mode == 'failed' or legs.nav.stage != 'stand_test' or legs.abort is not None:
+                status = 'failed'
+                break
+            if sk.mode == 'done':
+                status = 'done'
+                break
+            if float(self.d.time) - t0 > STANDOFF_WALK_TIMEOUT_S:
+                status = 'timeout'
+                break
+            self.run('step-in', STANDOFF_CHUNK_S, hold_a, hold_f, times, poses)
+        mode_end = str(sk.mode)                  # captured before any stop (the stop sets 'done')
+        if status != 'done':
+            _stop_skill(sk)                      # stop: zero twist; the legs keep balancing on the SONIC stand (no static hold)
+        w.update(stop=('zero twist, legs keep the stand' if status != 'done' else None), status=status, t1=round(float(self.d.time), 4), skill_mode=mode_end,
+                 skill_result=None if sk.result is None else {k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
+                                                              for k, v in sk.result.items()},
+                 nav_abort=legs.abort, base_end=np.round(self.d.qpos[:7], 5).tolist(),
+                 odo_end=np.round(np.asarray(sk.p, float), 5).tolist(),
+                 odo_disp_m=np.round(np.asarray(sk.p, float) - odo0, 5).tolist(),
+                 truth_disp_m=np.round(self.d.qpos[:2] - base0[:2], 5).tolist())
+
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, support=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
@@ -1099,6 +1208,16 @@ class Bench:
                 rec.setdefault('trace', []).append([round(t, 3), round(float(dt_mm), 2), round(float(ang), 2),
                                                     round(float(min(grips[-1:] or [0.])), 3),
                                                     np.round(sensed[-7:], 3).tolist()])
+            if self.standoff_log is not None and i_tick % STANDOFF_LOG_TICKS == 0:
+                self._standoff_tick(name, target_cmd, sensed)
+            if self.loss_mon is not None:
+                # DEVELOPMENT (--standoff-raise): live finger-error loss monitor (policy-available input only)
+                fe = float(np.max(np.abs(target_cmd[-7:] - sensed[-7:])))
+                if self.loss_mon.update(name, fe, self.d.time) and self.standoff_abort is None:
+                    self.standoff_abort = dict(kind='part loss monitor', t=round(float(self.d.time), 4), stage=name,
+                                               fe_max_rad=round(fe, 4), u=round(u, 4))
+                    rec['loss_trip'] = self.standoff_abort
+                    break
         if name == 'engage dwell' and self.diag is not None:
             # DEVELOPMENT (39ae amend. 6): the pelvis is now at the plan pose; the base-comp reference is taken from the sensors here
             if self.base_comp is not None and self.stand is not None:
@@ -1214,12 +1333,130 @@ def _odo_xy(legs):
     return np.asarray(legs.nav.skill.p, float)[:2].copy()
 
 
+def _yaw_deg_of(q_wxyz):
+    q = np.asarray(q_wxyz, float)
+    return float(np.degrees(Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX')[0]))
+
+
+def _inhand_by_stage(rows):
+    """DEVELOPMENT (--standoff-raise, evaluation only): in-hand displacement (mm) and rotation (deg) from the raise-start
+    reference (the first 'raise trim' row), per stage, for rack-log rows that carry the hand and part poses."""
+    rows = [r for r in rows if 'hand_quat' in r and 'part_quat' in r]
+    ref_i = next((i for i, r in enumerate(rows) if r.get('stage') == 'raise trim'), None)
+    out = {}
+    if ref_i is None:
+        return out
+    Rh0 = part_loss._rot_from_wxyz(rows[ref_i]['hand_quat'])
+    Rp0 = part_loss._rot_from_wxyz(rows[ref_i]['part_quat'])
+    p0 = Rh0.T @ (np.asarray(rows[ref_i]['part_pos_mm'], float) - np.asarray(rows[ref_i]['hand_pos_mm'], float))
+    for r in rows[ref_i:]:
+        Rh = part_loss._rot_from_wxyz(r['hand_quat'])
+        p = Rh.T @ (np.asarray(r['part_pos_mm'], float) - np.asarray(r['hand_pos_mm'], float))
+        dmm = float(np.linalg.norm(p - p0))
+        Rrel = Rh.T @ part_loss._rot_from_wxyz(r['part_quat']); Rrel0 = Rh0.T @ Rp0
+        ang = float(np.degrees(np.arccos(np.clip((np.trace(Rrel0.T @ Rrel) - 1) / 2, -1, 1))))
+        st = out.setdefault(r.get('stage'), dict(max_mm=0., max_deg=0., t0=float(r['t']), t1=float(r['t'])))
+        st['max_mm'] = max(st['max_mm'], dmm)
+        st['max_deg'] = max(st['max_deg'], ang)
+        st['t1'] = float(r['t'])
+    return {k: dict(max_mm=round(v['max_mm'], 2), max_deg=round(v['max_deg'], 2), t0=round(v['t0'], 4), t1=round(v['t1'], 4))
+            for k, v in out.items()}
+
+
+def standoff_summary(bench):
+    """DEVELOPMENT (--standoff-raise, NOTES 39bl): the outcome record. Truth fields are evaluation labels; the policy-side
+    fields (monitor, walk status, leg odometry) are what the stop rule and the step used."""
+    rows = bench.standoff_log or []
+    st = bench.standoff or {}
+    walk = st.get('walk') or {}
+    rack = bench.rack_log or []
+    def base_at(i):
+        r = rows[i]
+        return np.asarray(r['base'], float)
+    def yaw_of(i):
+        return _yaw_deg_of(rows[i]['base'][3:7])
+    idx = lambda pred: [i for i, r in enumerate(rows) if pred(r)]
+    raise_i = idx(lambda r: r['stage'] == 'raise trim')
+    hold_i = idx(lambda r: r['stage'] == 'step hold')
+    out = dict(M_m=st.get('M'), plan_base_used=st.get('plan_base_used'), exec_base_start=st.get('exec_base_start'),
+               nav_abort=None if getattr(bench, "stand", None) is None else bench.stand.abort,
+               monitor=dict(baseline=None if bench.loss_mon is None else bench.loss_mon.baseline,
+                            active=None if bench.loss_mon is None else bench.loss_mon.active,
+                            inactive_reason=None if bench.loss_mon is None else bench.loss_mon.inactive_reason,
+                            t_lost=None if bench.loss_mon is None else bench.loss_mon.t_lost),
+               abort=bench.standoff_abort, walk=walk, dmin_part_rack_mm=st.get('dmin_part_rack_mm'),
+               dmin_sampling_ms=STANDOFF_LOG_TICKS, inhand=_inhand_by_stage(rack))
+    if raise_i and rows:
+        a, b = raise_i[0], raise_i[-1]
+        out['base_change_raise'] = dict(xy_mm=round(1e3 * float(np.linalg.norm(base_at(b)[:2] - base_at(a)[:2])), 2),
+                                        dx_mm=round(1e3 * float(base_at(b)[0] - base_at(a)[0]), 2),
+                                        dy_mm=round(1e3 * float(base_at(b)[1] - base_at(a)[1]), 2),
+                                        dyaw_deg=round(yaw_of(b) - yaw_of(a), 3))
+    if hold_i and rows:
+        a, b = hold_i[0], hold_i[-1]
+        out['base_change_last3s'] = dict(dx_mm=round(1e3 * float(base_at(b)[0] - base_at(a)[0]), 2),
+                                         dy_mm=round(1e3 * float(base_at(b)[1] - base_at(a)[1]), 2),
+                                         dyaw_deg=round(yaw_of(b) - yaw_of(a), 3))
+    if rows:
+        last = rows[-1]
+        b = np.asarray(last['base'], float)
+        tgt = np.array([float(DOCK_BASE[0]) - STANDOFF_PRESENT_DR, float(DOCK_BASE[1])])   # present insert stand (x -0.45, y 0.0725)
+        out['base_error_vs_present_stand_end'] = dict(dx_mm=round(1e3 * float(b[0] - tgt[0]), 2), dy_mm=round(1e3 * float(b[1] - tgt[1]), 2),
+                                                       dyaw_deg=round(_yaw_deg_of(b[3:7]), 3), t=last['t'])
+        out['pelvis_z_min_mm'] = round(1e3 * min(float(r['base'][2]) for r in rows), 1)
+        odo_rows = [r for r in rows if r.get('odo') is not None]
+        if len(hold_i) >= 2 and odo_rows:
+            h0 = next((r for r in rows if r['stage'] == 'step hold'), None)
+            if h0 is not None and h0.get('odo') is not None and rows[-1].get('odo') is not None:
+                od = np.asarray(rows[-1]['odo'][:2], float) - np.asarray(h0['odo'][:2], float)
+                tr = np.asarray(rows[-1]['base'][:2], float) - np.asarray(h0['base'][:2], float)
+                out['leg_odometry_error_last3s_mm'] = round(1e3 * float(np.linalg.norm(od - tr)), 2)
+    cont = {}
+    for r in rack:
+        s_ = r.get('stage')
+        c = cont.setdefault(s_, dict(part_rack_ticks=0, hand_rack_ticks=0))
+        c['part_rack_ticks'] += int(bool(r.get('part_rack')))
+        c['hand_rack_ticks'] += int(bool(r.get('hand_rack_cons')))
+    out['contact_ticks_by_stage'] = cont
+    if bench.hp_evid:
+        out['part_hand_contact_last_tick'] = bool(bench.hp_evid[-1][2])
+    if rack and any('hand_quat' in r for r in rack):
+        ih = part_loss.in_hand_events(rack)
+        out['in_hand_150mm_lost'] = ih.get('lost')
+    return out
+
+
+def _stop_skill(sk):
+    """DEVELOPMENT (--standoff-raise): end the skill's primitive with zero twist. The stand keeps running on SONIC (balancing);
+    no static joint hold is switched in while the robot may still be moving."""
+    sk.prim = None
+    sk.mode = 'done'
+
+
+def standoff_segments(bench, segs, M):
+    """DEVELOPMENT (--standoff-raise, NOTES 39bl): the plan cut after 'raise trim' (the present-stand raise, executed from the
+    stand-off base), then the step in with the part held, then the 3 s hold. Nothing after the raise is planned or run."""
+    if not segs or segs[0][0] != 'raise trim':
+        raise ValueError('standoff: the plan does not start with raise trim (got %s)' % (segs[0][0] if segs else None))
+    raise_seg = segs[0]
+    a_last = np.asarray(raise_seg[2], float)[-1:]
+    f_last = np.asarray(raise_seg[3], float)[-1:]
+    keep = [raise_seg,
+            ('walk-in', float(M), a_last, f_last),
+            ('step hold', STANDOFF_HOLD_S, np.repeat(a_last, 2, 0), np.repeat(f_last, 2, 0))]
+    if bench.standoff is not None:
+        bench.standoff['raise_samples'] = int(len(raise_seg[2]))
+    return keep
+
+
 def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidate, rest_fn=None, corr=False,
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, pad_log=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
                 stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
-                grip_off=None, comp_stages=None, reest_fn=None):
+                grip_off=None, comp_stages=None, reest_fn=None, standoff=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
+    standoff (DEVELOPMENT, NOTES 39bl, --standoff-raise): dict(M=stand-off distance m) or None. The segments then end with
+    'walk-in' (step in with the part held) and 'step hold'; the monitor, the stand auto-hold and the evaluation log are on.
     reest_fn(bench, pending) -> pending: DEVELOPMENT (NOTES 39ae amend. 8, --milestone-reestimate). After the align-at-mouth stage a
     still hold ('reestimate hold') is queued; when it ends, reest_fn gets the remaining segments and returns the list to run.
     grip_off: DEVELOPMENT (--milestone) finger command offset (7, library closure minus measured hold); comp_stages: base-comp
@@ -1250,6 +1487,18 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         stall_cfg = dict(thresh=stall_thresh, ticks=stall_ticks)
     bench.corr_on = bool(corr)
     bench.limp = bool(limp)
+    if standoff is not None:
+        # DEVELOPMENT (--standoff-raise): the live loss monitor, the evaluation log and the part-rack minimum (truth)
+        m_ = bench.m
+        # collision geoms only (contype or conaffinity set): the part's non-colliding skin and the decorative rack geoms are out
+        coll_ = [g for g in range(m_.ngeom) if (m_.geom_contype[g] or m_.geom_conaffinity[g])]
+        pg_ = [g for g in coll_ if classify(m_, g) == 'part']
+        rg_ = [g for g in coll_ if classify(m_, g) == 'rack']
+        bench.geom_pairs = (pg_, rg_)
+        bench.loss_mon = part_loss.LiveLossMonitor()
+        bench.standoff_log = []
+        bench.standoff = dict(standoff, dmin_part_rack_mm=dict(mm=1e3 * STANDOFF_DIST_MAX_M, t=None, stage=None), walk=None,
+                              exec_base_start=[float(v) for v in bench.base[:3]])
     bench.reset()
     d, m = bench.d, bench.m
     body = m.body(BENCH_PART).id
@@ -1262,6 +1511,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     if stand_fn is not None:
         # DEVELOPMENT (--stand): the SONIC stand (and the level gate) before the settle; returns the stand record.
         stand_info = stand_fn(bench, hold_a, hold_f, times, poses)
+        if standoff is not None and bench.stand is not None:
+            bench.stand.auto_hold = True           # DEVELOPMENT (--standoff-raise): stop-and-hold on a navigation stage failure
         if isinstance(stand_info, dict) and stand_info.get('hold') is not None:
             # the stand may own its posture hold (sonic_only carry arm): the settle must hold the same posture
             hold_a, hold_f = stand_info.pop('hold')
@@ -1290,6 +1541,14 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         name, seconds, angles, ff = pending.pop(0)
         n0 = len(poses)
         bench.stage_marks.append((name, n0))
+        if name == 'walk-in':
+            # DEVELOPMENT (--standoff-raise): the step in with the part held (its own loop of 0.1 s chunks, see Bench.walk_in).
+            # Any walk end other than 'done' goes straight to the stop hold (the walk's abort path holds the legs).
+            bench.walk_in(seconds, angles, ff, times, poses)
+            if bench.standoff_abort is not None or bench.standoff['walk'].get('status') != 'done':
+                pending = [('stop hold', STANDOFF_HOLD_S, np.repeat(np.asarray(angles, float)[-1:], 2, 0),
+                            np.repeat(np.asarray(ff, float)[-1:], 2, 0))]
+            continue
         if name == 'release':
             rel_start = n0
         if name == 'push':
@@ -1302,6 +1561,14 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                         thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)),
                         stall=(stall_cfg if (name == 'insert' and stall_cfg is not None) else None),
                         support=sup_det)
+        if standoff is not None and bench.standoff_abort is not None and name != 'stop hold':
+            # DEVELOPMENT (--standoff-raise): stop on a monitor trip. Legs keep the SONIC stand (zero twist; no static joint hold);
+            # arms and fingers hold the sensed posture (closure command kept). The rest of the plan (walk) is dropped.
+            if bench.stand is not None:
+                _stop_skill(bench.stand.nav.skill)
+            now_ = np.asarray(bench.d.qpos[7:50][bench.order], float)
+            now_[-7:] = np.asarray(angles[-1], float)[-7:]
+            pending = [('stop hold', STANDOFF_HOLD_S, np.stack([now_, now_]), np.stack([ff[-1], ff[-1]]))]
         if name == 'push approach':
             push_rep['approach_arm_excess_max'] = rec.get('arm_err_excess_max')
         if name == 'push':
@@ -1491,6 +1758,9 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         res['placed'] = False
         fired = 'part_lost' if (res.get('part_lost') or {}).get('lost') is True else 'part_lost_pre_insert'
         res['failed'] = list(res.get('failed') or []) + ['part lost (%s: part-hand contact absent for 50 ticks or more)' % fired]
+    if standoff is not None:
+        res['standoff'] = standoff_summary(bench)
+        res['standoff_log'] = bench.standoff_log
     if log_rack:
         res['rack_log'] = bench.rack_log
         # DEVELOPMENT (NOTES 39bj): two evaluation events from the truth rows; SHIFTED always, LOST at the 150 mm rule
@@ -2380,8 +2650,40 @@ def main(argv=None):
                     help='ORACLE DIAGNOSTIC, NOT POLICY (NOTES 39bd, default off): after align at mouth, replan the rest from the '
                          "simulator's recorded in-hand truth at the end of the hold. Every output is labelled. Needs --milestone, "
                          '--mode insert and --stand gate; refused with --no-truth-plan and the re-estimate options')
+    ap.add_argument('--standoff-raise', type=float, default=0., metavar='METRES',
+                    help='DEVELOPMENT (NOTES 39bl, default off): raise at a stand-off METRES further back (the present-stand raise '
+                         'executed from the base shifted back), then step in with the part held, then hold 3 s. Needs --milestone, '
+                         '--mode insert, --stand gate and --stop-after step-in; the range offset is set from METRES')
+    ap.add_argument('--stop-after', choices=['step-in'], default=None,
+                    help='DEVELOPMENT (NOTES 39bl): with --standoff-raise, the run ends after the step in and the 3 s hold')
     ap.add_argument('--out', required=True, help='directory for the JSON result (scratch only)')
     a = ap.parse_args(argv)
+    standoff_cfg = None
+    if a.standoff_raise or a.stop_after:
+        if not a.standoff_raise or a.stop_after != 'step-in':
+            ap.error('--standoff-raise METRES needs --stop-after step-in (and --stop-after needs --standoff-raise)')
+        if not (a.milestone and a.mode == 'insert' and a.stand == 'gate'):
+            ap.error('--standoff-raise needs --milestone, --mode insert and --stand gate')
+        if not (0. < a.standoff_raise <= 0.2):
+            ap.error('--standoff-raise must be in (0, 0.2] m')
+        if (a.offset_range_m or a.offset_lat_m or a.offset_yaw_deg or a.exec_base_ey is not None or a.exec_base_yaw_deg is not None
+                or a.plan_base_ey is not None or a.plan_base_yaw_deg is not None):
+            ap.error('--standoff-raise sets the range offset itself; drop the --offset-*, --exec-base-* and --plan-base-* options')
+        if a.free_settle_s is not None:
+            ap.error('--standoff-raise ends after the 3 s hold; drop --free-settle-s')
+        if a.diag_rigid_base:
+            ap.error('--standoff-raise is not combined with --diag-rigid-base')
+        if a.replan or a.push != 'old' or a.place or a.correct or a.release == 'limp' or a.stall_detector or a.oracle_replan \
+                or a.pre_raise_hold is not None or a.start_state is not None or a.dock_start is not None or a.static_holds:
+            ap.error('--standoff-raise is not combined with --replan, --push, --place, --correct, limp release, --stall-detector, '
+                     '--oracle-replan, --pre-raise-hold, --start-state, --dock-start or --static-holds')
+        a.offset_range_m = STANDOFF_PRESENT_DR + float(a.standoff_raise)      # present stand -0.06 plus the stand-off
+        if not a.offset_range_m:
+            ap.error('the stand-off offset is zero')
+        a.log_rack = True                                      # the in-hand and contact records need the rack log
+        standoff_cfg = dict(M=float(a.standoff_raise), offset_range_m=float(a.offset_range_m))
+        print('STANDOFF (--standoff-raise): stand-off %.3f m, range offset %.3f m; evaluation labels are not policy inputs'
+              % (a.standoff_raise, a.offset_range_m), file=sys.stderr)
     if a.milestone_slow_raise:
         if not a.milestone:
             raise SystemExit('--milestone-slow-raise needs --milestone')
@@ -2405,6 +2707,8 @@ def main(argv=None):
         ap.error('--milestone-reestimate-fuse needs --milestone-reestimate')
     if a.milestone_dense_assoc and not (a.milestone_reestimate or a.no_truth_plan):
         ap.error('--milestone-dense-assoc needs --milestone-reestimate or --no-truth-plan')
+    if a.standoff_raise and a.yaw_hold:
+        ap.error('--standoff-raise is not combined with --yaw-hold (the stop sets zero twist; a yaw hold would command a turn)')
     if a.yaw_hold and not (a.milestone and a.stand == 'gate'):
         ap.error('--yaw-hold needs --milestone and --stand gate')
     if a.sensed_replan and not (a.milestone_reestimate and a.milestone_reestimate_fuse == 3):
@@ -2486,6 +2790,8 @@ def main(argv=None):
     global FREE_SETTLE_S
     if a.free_settle_s is not None:
         FREE_SETTLE_S = float(a.free_settle_s)
+    if standoff_cfg is not None:
+        FREE_SETTLE_S = 0.0          # DEVELOPMENT (--standoff-raise): the run ends after the 3 s hold (no free settle)
     if a.place and a.dy is None and a.push == 'old':
         ap.error('--place needs --dy or --mode insert (the grid search does not plan the place stages)')
     if a.dy is None and a.dz:
@@ -2642,10 +2948,18 @@ def main(argv=None):
                 rule = (info.get('gate') or {}).get('rule') or 'band'   # the rule the stand's gate actually used
                 try:
                     # planned after the gate's measured base and the settle (same skill, no restart)
-                    segs_ok = plan_with(np.asarray(info['measured_base'], float))
-                    info['plan_base_used'] = [float(v) for v in info['measured_base']]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
+                    plan_b = np.asarray(info['measured_base'], float).copy()
+                    if standoff_cfg is not None:
+                        # DEVELOPMENT (--standoff-raise): the raise is planned from the present insert stand (the measured stand-off
+                        # base moved forward by METRES); the joint samples are then executed from the stand-off base
+                        plan_b[0] += float(standoff_cfg['M'])
+                    segs_ok = plan_with(plan_b)
+                    info['plan_base_used'] = [float(v) for v in plan_b]   # DEVELOPMENT (39ae amend. 2): set only when the plan succeeds
                     reest_ctx['plan_base_used'] = np.asarray(info['plan_base_used'], float)   # DEVELOPMENT (39ae amend. 8)
                     raise_path_record(bench, segs_ok)           # DEVELOPMENT (39ae amend. 4): planned net and path rotation, evaluation only
+                    if standoff_cfg is not None:
+                        segs_ok = standoff_segments(bench, segs_ok, standoff_cfg['M'])
+                        bench.standoff['plan_base_used'] = [float(v) for v in info['plan_base_used']]
                     if a.static_holds:
                         segs_ok = static_hold_split(bench, segs_ok)   # DEVELOPMENT (39ae amend. 4): still holds along the raise
                     if DIAG_ON:
@@ -2739,7 +3053,7 @@ def main(argv=None):
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, pad_log=a.pad_log, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
                       wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace,
-                      live_ref=(a.sonic_ref == 'live'))
+                      live_ref=(a.sonic_ref == 'live'), standoff=standoff_cfg)
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'
@@ -2807,8 +3121,11 @@ def main(argv=None):
         res['diag_rigid_base'] = diag_record(DIAG_LAST)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    standoff_trace = res.pop('standoff_log', None)      # DEVELOPMENT (--standoff-raise): the 10 ms log goes to its own file
     res = oracle_output(res, a.oracle_replan)
     (out / (a.label + '.json')).write_text(json.dumps(res, indent=1, default=float))
+    if standoff_trace is not None:
+        (out / (a.label + '_standoff_trace.json')).write_text(json.dumps(standoff_trace, default=float))
     if trace is not None:
         trace = oracle_output(trace, a.oracle_replan)
         (out / (a.label + '_part_trace.json')).write_text(json.dumps(trace, default=float))

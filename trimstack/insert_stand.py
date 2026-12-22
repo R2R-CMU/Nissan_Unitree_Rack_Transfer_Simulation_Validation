@@ -81,6 +81,9 @@ class StandLegs:
         self.trace = []                                      # [t, z, pitch, roll, x, y, yaw, imu_pitch, imu_roll, mode] (truth)
         self.fail = None
         self.k = 0
+        self.yaw_start = float(self.nav.skill.yaw_u)   # policy-side heading at the stand start (IMU-integrated)
+        self.auto_hold = False      # DEVELOPMENT (NOTES 39bl, --standoff-raise, default off): a navigation stage failure
+        self.abort = None           # switches the legs to the static hold on the next tick (stop-and-hold); see legs()
 
     def switch_to_hold(self, d):
         """Static stance hold: the legs' PD targets are the measured encoder posture (actuator order) at this tick."""
@@ -94,6 +97,11 @@ class StandLegs:
         gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
         accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
         mj.mju_quatIntegrate(self.imu, gyro, DT)
+        if self.auto_hold and self.hold_tq is None and self.nav.stage != 'stand_test':
+            # DEVELOPMENT (--standoff-raise): the navigation left its stand stage (fall, tilt limit): the legs switch to the
+            # static joint hold on this tick, so the stand never runs with zero torque. Recorded as the abort reason.
+            self.switch_to_hold(d)
+            self.abort = dict(t=round(t, 4), reason='navigation stage ' + str(self.nav.stage), skill_mode=str(self.nav.skill.mode))
         if self.hold_tq is None:
             if self.ref_tq is not None:
                 tq = self.nav.skill.job.targetq
