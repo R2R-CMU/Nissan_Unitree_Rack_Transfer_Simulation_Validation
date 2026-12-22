@@ -4928,3 +4928,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 
 - **Rebuilt step "settle, measure, plan":** code finished with tests; the arm now moves to the new plan along a checked path instead of jumping. The rehearsal without contact follows.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 07:41 — First run of "settle, measure, plan": planner refused, body position wrong; the part has room for the sideways shift (development; diagnostic; gates not met)
+
+- **Run (seed 9312, robot and held part cannot touch the rack in this diagnostic, never a placement):** after the 4.5 s wait the planner refused ("wrist IK"); the robot kept holding, wrist movement at most 2.7 mm, part held. No insertion was made. Criteria not met; seeds 7 and 9001 not run.
+- **Probable cause:** the plan used a body position built on a fixed nominal value. Against the simulator state it was 97 mm too far forward, 30 mm to the side and turned by 7.3°. The accepted offline plans used the true position. The position of the part in the hand was right (0.4 mm, 0.2° from the offline value). Next: the measured absolute position, for now a labelled stand-in from the simulator, then the same run again.
+- **Room for the part with the sideways shift** (offline, three seeds, every sample of the path):
+
+| Shift | Hand (smallest), insert | Part to side walls, insert / set down | Free width for the neighbour part (needs 29.9 mm) |
+|---|---|---|---|
+| 0 mm | 2.8 mm | 14.3 / 26.9 mm | 26.9 mm, **not enough** |
+| -5 mm | 7.7 mm | 14.3 / 21.9 mm | 31.9 mm |
+| -10 mm | 12.7 mm | 14.3 / 16.9 mm | 36.9 mm |
+| -13.5 mm | 13.3 mm | 13.4 / 13.4 mm | 40.4 mm |
+
+  (Figures for seed 9312.) The shift of -10 mm is therefore also needed for the part's place in the opening. When letting go and moving out, the hand has only 1.5 to 2.9 mm, whatever the shift.
+- Six earlier insertions that hit the rack: whether the wrong position in the hand was the cause cannot be decided; the planned paths were not stored.
+- Placed parts: still 0. Full transfers: still 0.
