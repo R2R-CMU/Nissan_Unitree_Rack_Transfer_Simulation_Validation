@@ -5826,3 +5826,22 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Two of two extraction pilots succeed. This is not a success rate. The carry walk with the new posture is running.
 - **Step during the insertion:** with the recorded camera position fixes, the robot knows its position sideways and forward to about 1 mm while stepping, if the measuring delay of 20 ms is compensated. Its yaw angle and the tracking of the right arm cannot be judged from the record; a run with additional logging is approved.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:52 — Third pilot (carry walk): overlap gone, but not docked; correction: the original record had not docked either (development)
+
+- **Correction:** the entry on pilot P3 said that the unchanged walk docks "again" and "like the record". Wrong: the record of seed 9312 ended with "dock window not reached after retries".
+- Outcomes of the same carry (seed 9312, same settings):
+
+| Run | Left-arm posture | Outcome |
+|---|---|---|
+| Original record | old | **not docked** |
+| Unchanged pilot run | old | docked |
+| Two diagnostic runs with additional logging | old | docked |
+| Pilot run | **new** | **not docked** |
+
+- **So docking on the destination rack is on the edge**: identical settings lead to different outcomes because the runs separate at about 45.2 s. Possible causes: tiny differences in the camera images, or planning limits that depend on the computing time. Both are being tested.
+- With the new posture: left arm at least 26.3 mm from the body (collision shapes; before: 49 mm overlap), no contact of the left arm, right arm 17.1 mm. The registered criterion "same outcome as the unchanged run" is **not met**. One run does not show whether the posture is the reason.
+- **Short summary of the three pilots:** overlap removed in all three; both extractions successful; walk completed, docking open.
+- Before the posture becomes standard for new runs, its holding law must use only values that the robot can measure; in the pilot it used exact gravity torques from the simulation. The pilots are therefore marked as development.
+- One record of the second short-trim batch (S23, seed 645) shows only 2 s of overlap because the run was ended by a time-out of the sensor process; it was already counted as an error.
+- Placed parts: still 0. Full transfers: still 0.
