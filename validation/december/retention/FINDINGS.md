@@ -6213,3 +6213,31 @@ Placed parts: still 0. Full transfers: still 0.
 - **After docking (one walk, seed 9312):** motor commands jump at about 59.8 s, near the change from walking to planning, and the robot moves 70 mm back and turns 2.8°. Code path being identified.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 16:49 — Left hand passes through the left hip in the simulation, also in held-out runs; suspected trigger of the part losses; insertion stance at the edge (development, not reviewed unless stated)
+
+**Left hand inside the left hip (new, concerns published series).** The collision masks of the workcell model exclude contact between the left hand or wrist and the left hip. The recordings show an overlap there:
+
+- Five carried walks without the folded left thumb: from about 8.6 s (withdrawal of the part) to the end, deepest 42 to 47 mm (left thumb).
+- Held-out extraction series heldout_v2 (published result 58 of 60): four runs sampled, overlap in all four, in about half of the samples; S13 and S16 left thumb 37 mm, S19 and S22 left wrist 8 mm. The other 56 runs are being evaluated.
+- The values come from convex hulls; the comparison with the true surfaces is open. The left hand does not hold or push the part in these runs. The published counts are not changed, but these arm movements could not be repeated like this on a real robot if the overlap is confirmed.
+- Model and masks stay as they are. New: the evaluation reports robot self-overlap for masked pairs, and no complete transfer will be claimed with one. A left-arm posture without overlap is being worked out.
+
+**Part loss while walking: suspected trigger.** The evaluation recorded with every run agrees with the loss count in 12 of 12 walks. The two walks of seed 9205 are the same event, so there are five separate losses.
+
+- At the change from the long walk to the approach of the rack a new walking controller starts without its history. In all 12 walks the leg torque then jumps by 49 to 58 N m within 1 ms. The four late losses follow 1.22 to 1.32 s later. Six walks with the same jump kept the part. Whether the jump or the first steps after the stop are the trigger is open.
+- One controller kept running through the change is in development (default off). In a first offline model the jump falls from 27 to 5 N m; that model still has an error and does not reach the recorded 50 N m.
+
+**Heading while standing.** The statement that the robot stays turned after a curve is withdrawn: from about 19° at the stop it returns to 9 to 10° (relative to the start), for all curve rates tried up to 0.2 rad/s. A curve followed by a 60 s stand at 20° failed in 3 of 3 runs (21.4° to 24.5°, limit ±1.5°; two of the three have the same yaw course and count once). The rule of fixed offsets is not adopted. Suspected cause: the motion planner carries its own old heading from plan to plan; test running.
+
+**Insertion at the top shelf (geometry only).**
+- Independent review of the path with the height floor of 4 mm: values reproduced, 0 rule violations in 1021 points and with four times finer sampling. Conditions: too fast at the original timing (up to 3.3 rad/s; must be slowed), and the check program must still be shown to flag planted collisions.
+- The stance x = -0.40 m lies at the edge of the workable area: 10 mm further from the rack no continuous way in from the front is found, 10 mm closer it is. The robot moves by millimetres to centimetres while standing. The centre of the area is being searched.
+- Way out: straight retreat of 160 mm with at least 9 mm to the rack; provisional, because the part drops about 3.6 mm at the release and the retreat must also be checked for that position.
+- The limit "arm to own body 5.2 mm" of the previous entries is the shoulder joint itself (8 to 10 mm already in the neutral pose). All other arm links stay at least 90 mm away.
+
+**Part pose in the hand after the walk, from the wrist camera (reviewed).** 35 recorded walks with an accepted first estimate, 3 noise draws each: accepted 83 of 105 (79 %, goal 95 % not met), none wrong, error at most 2.2 mm and 0.31°. A further 43 of the 78 recordings had no accepted first estimate and could not be tested. The earlier 7 of 7 came from a single walk and is withdrawn.
+
+**Balance test of the insertion movement:** not started; the test program is being completed after two reviews.
+
+Placed parts: still 0. Full transfers: still 0.
