@@ -262,3 +262,112 @@ Not done in this entry: the AprilTag study (task 4). The depth need is not met a
 
 Next steps (new pre-registration amendments before any re-run): fix defects 1 to 13; re-run dev, then test, then the extra runs; report per amendment B with the criterion revisited by amendment if it remains uninformative.
 
+
+## 39bp. Pre-registration: fixes to the whole-rack registration, one-time head-camera calibration, and the calibrated accuracy study (pre-registered 2026-12-22 00:12 EST by `date`, before any new error number)
+
+Status: development; diagnostic; offline; rendering only (no closed-loop run, no control change, no engine change). No pass is claimed before the test split is scored once under the frozen rules below. Previous numbers (39bn, amendment C) are the control and are not re-used as evidence for the new method.
+
+### Task A: defects fixed before any new number
+
+- Defect 1 (prior and alias): the coarse y grid is centred on the commanded lateral origin y_cmd = -0.020 m (the dock origin the planner commands at P1; a policy constant), width +/-0.10 m. The alias search covers every plate column of the lattice (k = -6 to +6 pitches, 141 mm, the 7 plates of the CAD): every offset is scored by the two-sided statistic (no refinement); the best 3 offsets are refined. An absolute score floor S_floor = 0.50 (fixed now) refuses 'no_match' when the best refined score is below it.
+- Defect 2: a frame whose refinement did not converge is refused ('no_converge') in the module and in the offline scorer. Pooled non-convergence refuses the estimate.
+- Defect 3: the minimum frame count is a parameter (FRAMES_MIN = 2 for the estimate; a 1-frame arm is run with the minimum set to 1 and labelled).
+- Defect 5: all statistics (per-frame, per-alias, per-mode) are stored before any decision, so the offline scorer re-applies R1 to R5 in full.
+- Defect 6: the sensor-side render sets offscreen multisample samples to zero on the sensor model only (not in the estimator). The calibration's policy-side render is the nominal model and is not affected.
+- Defect 8: the default sensor sources exclude the as-built rack; the as-built displacement applies to plates, cheeks and posts only.
+- Defect 9: every draw seeds on the full configuration (posture, stand-off, cell, draw, study tag, source set). Shared error terms are disclosed.
+- Defect 10: records carry the lateral shift and opening label; the scorer keys on them.
+- Defect 11: the scorer prints per stand-off and per opening class, and signed e_part.
+- Defect 12: stated, not changed: the coarse yaw step (2.5 deg) exceeds the 2 deg distinct limit, so neighbouring coarse cells can count as distinct modes; this affects only the seed-ambiguity refusal, which is stated in the report.
+- Defect 13: the leakage test uses an accepted bundle and checks by construction that the child reads no truth key (child code path has no truth access; the test alters the key and compares bytes).
+- Defect 15 nits: unweighted information matrix (M8) is stated as unweighted; ALIAS_MIN_DY_M is set to 0.05 m, stated here; the calibration argument is added to the signature; surface_tree is removed.
+- Not fixed (listed): none that affect a reported number.
+
+### Task B: calibration observable, choice, and procedure (fixed here)
+
+- Chosen target: the robot's own right arm and hand (shoulder pitch to hand, the 13 arm joints and 7 hand joints as posed), seen by the head camera at K = 30 free-space arm poses with the arm stationary (settled) at each capture. The unknown is the head camera pose in the torso_link frame (the body the camera is mounted on, from the MJCF), i.e. 6 numbers: cam_pos and the rotation vector of cam_quat in torso_link.
+- Why this target: the hand's pose relative to torso_link comes from the encoders alone. A rack target (AprilTags or the rack front at waist angles) is in the workcell frame, so its pose in the torso frame depends on the base pose that the registration is estimating; the mount and the base would be solved jointly and the mount would not be separable from the base pose. The waist alternative is rejected for the same reason: waist encoders give relative motion only.
+- Estimator (policy side): masks the arm pixels by a render of the right arm group at the nominal camera (20 mm); fits X in SE(3) by Gauss-Newton on depth residuals along each ray against the first hit on the arm geometry (MuJoCo ray cast on the arm group), numeric Jacobian, Tukey weights with scale 6 mm, up to 15 iterations, convergence 0.2 mm and 0.02 deg.
+- QA (limits fixed now, a priori): leave-one-pose-out residual, median at most 1.5 mm and maximum at most 3.0 mm (as the wrist calibration). Up to 3 attempts with new arm poses. Covariance from the Gauss-Newton normal matrix, inflated by max(1, LOO rms / predicted).
+- Assumed magnitudes (not from any measurement; marked ASSUMED): joint encoder reading noise 0.05 deg per joint per capture; joint encoder zero offset 0.2 deg per joint, constant per shift (not averaged by poses, not seen by leave-one-out); link tolerance (arm and hand body frames, sensor copy only) 1 mm position and 0.2 deg per link, constant per shift; depth noise as nav._sensor_depth (nominal, measured); latency: no capture while the arm moves (0.5 s settle; latency error zero by construction; a moving-arm case is not claimed).
+- Mounting draws: rotation U(-0.5, 0.5) deg per axis and translation U(-3, 3) mm per axis (navigation.EXTRINSIC_ROT_DEG, EXTRINSIC_TRANS_M), as in 39bn.
+- Schema: calibration_head/1, with the SHA-256 of the robot model XML and of the pose list, X as 4x4, cov 6x6, QA block and attempt count. The loader refuses without QA passed and on a hash mismatch. The evaluator-only file holds the truth error and is not read by the policy.
+- Residual report: at least 50 mounting draws, each with its own calibration run; residual rotation (deg) and translation (mm), and the induced point error at 0.6 m and 1.2 m from the camera.
+
+### Task C: study design, split, and criterion (fixed here)
+
+- Odometry prior: the commanded lateral position is y_cmd = -0.020 m, the commanded stand-off s sets x_cmd = -0.50 - s. The estimator's prior assumes odometry error up to 50 mm (stated as assumed). Half a plate pitch is 70.5 mm, so a prior error below 50 mm leaves a 20.5 mm margin to the wrong column; the estimator is not claimed to disambiguate beyond that and refuses when its scores do not separate.
+- Design: 31 cells as 39bn, but the lateral offsets are dy in {-40, 0, +40} mm (inside the 50 mm odometry bound), not +/-60 mm. The +/-60 mm cells are a separate stress arm (reported as expected refusals or wrong-column tests), not part of the dev or test rules.
+- Fresh seeds: the old test draws have been scored; the new study tag 'b1' gives new streams for every draw. Dev: P1, even cells, draws 0 to 4 (new tag), five stand-offs. Test: P1 odd cells draws 0 to 9 (new tag), P2 and P3 zero offset, draws 0 to 9, five stand-offs.
+- Shifts: each draw has its own mounting error and its own calibration run. Dev uses calibration shifts 0 to 24, test uses 25 to 49 (disjoint). The control (nominal extrinsics) uses the same rendered frames as the calibrated run.
+- Criterion C (replaces amendment B; fixed before the dev scores are read): on dev, among threshold sets with (a) zero false accepts over 10 mm or 1 deg and (b) at most 2 percent of accepted over 5 mm or 0.5 deg and (c) an accepted share of at least 50 percent, choose the set that maximises the accepted count; ties to the a priori set, then to the smaller r_max. If no set meets (a) to (c), the a priori set is reported and the failure stated. The test is scored once with the chosen set and once with the a priori set (both labelled).
+- Need (per cell, test): p95 |ey| at most 4.6 mm, p95 |eyaw| at most 0.53 deg, p95 |e_part| at most 4.6 mm, and refusal at most 50 percent.
+- Metrics per stand-off: x, y, yaw, part position p50, p95, max; refusals by reason; false accepts (rule A over 5 mm or 0.5 deg; rule B over 10 mm or 1 deg); wrong-column accepts (|ey| over 70.5 mm); all 18 openings (8 distinct lateral columns, as the rows share them; the row index is reported).
+- Runtime: wall time per estimate (median, p95), single process, load recorded. Target 0.5 s; reported as measured.
+
+### Task D and E: fixed here
+
+- D (AprilTag rack target): run only if the calibrated need is missed. Hypothetical, labelled, and only the dominant source.
+- E (need check): the insert planner margins are read from dev/place-grid and dev/place-tolerance (39bc, 39bg), planning only; the tolerance in x, y and yaw at which the planned insert clears the rack by 8 mm is reported, and the need is judged against it.
+
+### Task F: bench interface (fixed here)
+
+- pose(frames, rack, robot, stand_m, age_s, calibration) returns a dict with x, y, yaw, age, ok (and reason). age is the age of the newest frame in seconds at the call (not an estimator output).
+
+### 39bp amendment 1 (written 2026-12-22 00:41 EST by `date`, before any calibrated study number; module development diagnostics disclosed)
+
+Disclosed before this amendment (development only, not study results; seed 7 at the P1 stance, one mounting draw, one sensor copy):
+- The first calibration solver (Gauss-Newton and damped Gauss-Newton on depth-along-ray residuals) stopped 0.3 to 0.5 deg from the true camera rotation, although the cost at the truth was lower and the cost profile per axis had its minimum at the truth. Replaced by a trust-region least-squares solve (scipy, soft-L1 loss, scale 6 mm, finite-difference step 1 mrad or 1 mm). With the sensor's arm errors set to zero this gives 0.06 deg, 0.4 mm and 0.22 mm at 0.6 m (diagnostic); with the assumed arm errors of task B it gives 0.24 deg, 3.7 mm and 2.4 mm at 0.6 m (diagnostic). The residual is dominated by the assumed encoder zero offsets and link tolerances, not by the depth noise.
+- A first kinematic-snapshot design gave order-dependent ray hits; removed (kinematics recomputed per evaluation from the joint state).
+- Contact generation is disabled in both calibration models (the collision buffers overflowed at standing stances); the arm poses are not checked for self-collision (stated limit).
+- Arm-pixel silhouette band (3 px around depth edges of the arm render) excluded; the sensor copy has offscreen multisamples zero (39bn defect 6).
+
+Changes fixed now (apply to the calibrated study only):
+1. QA: leave-one-pose-out is replaced by grouped leave-6-poses-out (5 folds of 6 poses; the held-out residual of each pose with the fit of the other folds). Reason: the LOO refit cost about 12 minutes per attempt. The limits 1.5 mm median and 3.0 mm maximum are as set in 39bp (on the per-pose medians).
+2. Shifts: the mounting error and the calibration are per shift, and a shift is shared by the jobs of one split that have the same shift index (25 shifts per split: dev 0 to 24, test 25 to 49; the job-to-shift map is fixed in the driver before the run). Effective number of independent mounts: 25 in dev and 25 in test. This replaces the 39bp sentence 'each draw has its own mounting error'. The residual report (task B3) uses the 50 shifts, each one calibration run.
+3. Openings: the eight distinct lateral columns are run at s = 0 with the commanded lateral origin moved by the column offset (the policy commands the column), two draws each, calibrated and control. Reported as a separate table; not used in any threshold.
+4. Seed ambiguity: the scorer re-applies R5 from stored coarse-mode scores (the module now stores the other distinct modes' scores before deciding).
+5. Scorer: decisions are re-applied offline from stored statistics only; the threshold criterion (C) of 39bp is unchanged.
+
+No change to the 39bp thresholds (a priori values), the criterion C, the need, or the test split rule.
+
+### 39bp amendment 2 (written 2026-12-22 00:51 EST by `date`, before any calibrated study number)
+
+- Defect in 39bp task A: the absolute score floor S_FLOOR = 0.50 was fixed without checking the scale of the score S (M7: fraction of valid rays agreeing minus violations). On the 39bn records (the same statistic, not re-run), the best refined score is 0.06 to 0.45 (median 0.32); accepted fused estimates have best S from 0.15 (5th percentile) to 0.47 (95th). A floor of 0.50 would refuse almost every true pose, including the centre cell of the leakage bundle (refused 'no_match' in the first run here). This was found before any calibrated number, and it is corrected now.
+- New value: S_FLOOR = 0.10 (a priori for the calibrated study, stated now). Basis: the wrong-column accept of 39bn amendment C had best S 0.016, below the floor, and the 5th percentile of accepted true estimates is 0.15, above it. The floor is a backstop only: the alias (pitch) and seed checks remain the primary ambiguity rules.
+- No other threshold changes. The scorer (head_cal_score.py) uses the same floor.
+
+### 39bp amendment 3 (written 2026-12-22 01:21 EST by `date`, before any calibrated study number; responds to the independent review and to the coordinator's hold)
+
+Status: the 50-shift calibration batch and the calibrated study are NOT run. The batch launch was denied by the auto-mode safety check and is held for the user's decision. Nothing below is a result.
+
+1. Validity of the shift-0 smoke (0.43 deg, 1.8 mm; 1.45 mm at 0.6 m). That calibration rendered the arm with the destination rack and the cart in view (the sensor copy rendered the whole scene, the robot standing inside the rack). The accepted fit used silhouette pixels that were partly the rack, so the 0.43 deg is NOT a valid estimate of the calibration accuracy. It stays on record and is not used for any claim.
+2. Sensor render (fix): the calibration sensor copy renders the robot group only (pelvis subtree). The rack, the cart and the world are not drawn.
+3. Pose gating (fix): the arm pixel count is checked per pose. A pose with fewer than MIN_POSE_PX = 1500 arm pixels is dropped; an attempt needs at least MIN_KEPT_POSES = 20 kept poses, otherwise it is refused. Pose sampling keeps only poses whose predicted arm count at the nominal camera is at least VIS_PX_CAND = 1500 (policy side, nominal model only). The earlier rule rejected a whole attempt for one low-count pose.
+4. QA (fix): each grouped fold restarts from zero, and a failed fold leaves its poses at infinity (fails QA). The QA limits (1.5 mm median, 3.0 mm max) are unchanged.
+5. Inflation units (fix): the inflation is the held-out median residual (mm) over the fit's inlier rms (mm). The earlier ratio compared a rotation variance in rad^2 with depth in mm.
+6. Finite-difference step (fix): the Jacobian passed to the solver uses an absolute step FD_STEP = 1e-3 (rad or m); scipy's relative diff_step gave 1.5e-8 at the zero start. Accuracy effect on the clean case (seed 7, no arm errors): 12 poses 0.23 deg and 1.2 mm; 30 poses 0.12 deg and 0.65 mm. Both are stated; the unit test limits are 0.30 deg and 1.5 mm, set to these measured values for 12 poses.
+7. Study estimator inputs (fix): the joint readings given to the estimator are the true joints plus a per-shift zero offset on all 43 joints (waist included) and per-frame reading noise. ASSUMED magnitudes: zero offset 0.2 deg (per joint, per shift, Gaussian); reading noise 0.05 deg (per joint, per frame). Neither is measured. The true joints are not given to the estimator.
+8. Hand-relative metric (ADDITIONAL, not pre-registered): hand_point_error() maps the arm-surface points of the calibration renders into the right-hand frame, once with the policy's estimated camera and encoder readings and once with the true camera, joints and links. Reports median and p95 of the point error in mm. It is reported beside the camera-pose residual, not replacing it.
+9. Openings split: the negative dy_shift seed is replaced by dy_shift*1000 + 10000 (non-negative). The study refuses to write into an existing output file (duplicate guard). The scorer takes the openings file with --open.
+10. Scorer: need cells are keyed by posture, stand and cell; signed e_part is reported; wall time median and p95 are reported; no_calibration rows (failed or not run) are a separate count and are excluded from criterion C, the need and the refusal rates.
+11. Test tolerance (fix): the coarse-grid centring test now uses a non-default commanded lateral (-0.12 m), so it can fail.
+12. Covered by the review: the reviewer found no truth leak into the policy functions and no mismatch between the scorer and the module decision order. The reviewer's findings 1 to 5 are addressed as above. Findings not yet verified: the reviewer's mean residual claim for 30 poses (only the clean case was run).
+
+Not changed: the 39bp thresholds, criterion C, the need, the test split rule, the a priori QA limits.
+
+### 39bp amendment 3 corrections (written 2026-12-22 01:33 EST by `date`, after the independent re-review, before any calibrated study number)
+
+- Item 10 above is kept; the closing sentence of amendment 3 is CORRECTED: criterion C and the need DO change in their denominators when failed or not-run calibrations are excluded. Both are reported: refusal with and without no_calibration rows; the control arm is reported on the same matched jobs; a need cell whose calibrated runs are all not evaluated is reported as met = None with its count, not dropped.
+- Encoder zeros (review finding 1): one per-shift 43-vector (head_calibration.shift_zero43) feeds both the calibration sensor (arm entries) and the study estimator inputs. Before this correction the two drew different arm zeros for the same shift.
+- Postures are passed as arguments (--postures). The driver refuses a split without its required postures before writing output (P1 for dev and open; P1, P2 and P3 for test).
+- attempts_used counts the attempts actually made; ok in an attempt is QA passed AND converged; per-attempt dropped_poses is inside the attempt entry.
+- Absolute-step Jacobian (finding 6) takes its base residuals from _residuals, so rays that gain a hit under a step no longer get a false derivative (the earlier form gave up to 255 in one entry at a 5 mm + 0.5 deg point). The 12-pose clean figure (0.23 deg, 1.2 mm) is unchanged by this fix.
+- Inflation (finding 8) uses 1.4826 times the QA median over the fit rms (both mm).
+- Test (finding 5): the centring test uses a commanded lateral of -0.20 m, well outside the default grid; it fails if the grid ignores the commanded value.
+
+OPEN (stated, not fixed; each would be a further amendment before a calibrated number):
+- time_s excludes dropped poses and failed attempts (finding 7); the time figure is therefore a lower bound.
+- The robot sensor render includes the collision geometry (group 4) as well as the visual meshes; a real camera sees only visual meshes. 0 to 5.6 percent of arm pixels changed by more than 1 mm over 12 poses (finding, open question). Not changed.
+- The schema name in 39bp (calibration_head/1) differs from the code (head_calibration/1). The code name is used.
+- The shift-0 smoke result stays on record and is not a calibration accuracy estimate (see amendment 3, item 1).

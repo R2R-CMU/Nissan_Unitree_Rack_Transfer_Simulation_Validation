@@ -32,11 +32,17 @@ def _code_only(text):
 class Signature(unittest.TestCase):
     def test_entry_point_takes_no_simulator_or_truth(self):
         params = list(inspect.signature(rr.register_base).parameters)
-        self.assertEqual(params, ['frames', 'rack', 'robot', 'stand_m', 'thresholds'])
+        self.assertEqual(params, ['frames', 'rack', 'robot', 'stand_m', 'thresholds', 'y_cmd_m', 'calibration',
+                                  'min_frames'])
 
     def test_frame_fields(self):
         self.assertEqual(set(rr.Frame.__dataclass_fields__), {'depth', 'joints', 'height_m', 'roll_rad', 'pitch_rad',
                                                               'hand_T_part'})
+
+    def test_no_surface_tree_or_fitted_constant(self):
+        code = _code_only(SRC.read_text())
+        self.assertNotIn('surface_tree', code)
+        self.assertNotIn('cKDTree', code)
 
     def test_source_has_no_truth_or_rack_names(self):
         hits = [t for t in FORBIDDEN if t in _code_only(SRC.read_text())]
@@ -101,6 +107,24 @@ def _rays(rack, theta, h, n=1500, seed=0):
     return cam_O_L, D_L[fin], t[fin]
 
 
+class Prior(unittest.TestCase):
+    def test_commanded_lateral_origin_and_lattice_scan(self):
+        self.assertAlmostEqual(rr.Y_CMD_M, -0.020)
+        self.assertEqual(rr.PITCH_K_MAX, 6)
+        self.assertAlmostEqual(rr.S_FLOOR, 0.10)
+        self.assertAlmostEqual(rr.ODOMETRY_BOUND_M, 0.050)
+
+    def test_coarse_grid_is_centred_on_commanded_lateral(self):
+        rack = _synthetic_rack()
+        truth = np.array([-0.5, -0.20, np.radians(-12.)])     # well outside the default grid (-0.02 +/- 0.10)
+        O_L, D_L, z = _rays(rack, truth, 0.8)
+        Pl = O_L + z[:, None] * D_L
+        modes = rr._coarse(rack, Pl, 0.8, -0.5, -0.20)
+        self.assertTrue(len(modes) >= 1)
+        self.assertLess(abs(modes[0][1][1] - (-0.20)), 0.012)     # the grid is centred on the commanded y
+        self.assertTrue(np.all(np.abs(np.array([m[1][1] for m in modes]) + 0.20) <= 0.1 + 1e-9))
+
+
 class Convergence(unittest.TestCase):
     def test_gauss_newton_recovers_pose_from_offset_start(self):
         rack = _synthetic_rack()
@@ -130,6 +154,34 @@ class Convergence(unittest.TestCase):
                            roll_rad=0., pitch_rad=0.)] * 3
         with self.assertRaises(Exception):
             rr.register_base(frames, rack, robot, 0.0)     # a missing model is an error, never an estimate
+
+
+@unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('MUJOCO_GL') == 'egl',
+                     'needs TRIM_ROOT and an EGL renderer (head calibration round trip)')
+class HeadCalibrationRoundTrip(unittest.TestCase):
+    """Noise-free arm depth rendered at a known camera perturbation: the policy-side fit must recover it."""
+
+    def test_recovers_known_extrinsic(self):
+        from trimstack import head_calibration as hc
+        root = Path(os.environ['TRIM_ROOT'])
+        xml = root / 'g1_free.xml'
+        saved = (hc.ENC_ZERO_RAD, hc.LINK_POS_M, hc.LINK_ROT_RAD, hc.ENC_NOISE_RAD)
+        hc.ENC_ZERO_RAD, hc.LINK_POS_M, hc.LINK_ROT_RAD, hc.ENC_NOISE_RAD = 0., 0., 0., 0.
+        try:
+            arm = hc.ArmModel(xml)
+            stance = np.zeros(43)
+            poses = hc.sample_poses(arm, stance, 7, n_poses=12)   # 12 poses: 0.23 deg clean (30 poses: 0.12 deg)
+            self.assertIsNotNone(poses)
+            sens = hc.SensorSide(xml, 7, stance)
+            caps = sens.capture_all(poses)
+            obs = [hc._pose_obs(arm, p, stance, enc, depth) for (depth, enc), p in zip(caps, poses)]
+            delta, conv, cov, rms, n_in = hc._fit(arm, obs, np.zeros(6))
+            self.assertTrue(conv)
+            e = hc.pose_error(hc._delta_X(arm.X_nom, delta), sens.X_true)
+        finally:
+            hc.ENC_ZERO_RAD, hc.LINK_POS_M, hc.LINK_ROT_RAD, hc.ENC_NOISE_RAD = saved
+        self.assertLess(e['rot_deg'], 0.30)
+        self.assertLess(e['trans_mm'], 1.5)     # 12 poses: 1.2 mm; 30 poses: 0.65 mm (clean case)
 
 
 @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('LEAK_BUNDLE') and os.environ.get('MUJOCO_GL') == 'egl',

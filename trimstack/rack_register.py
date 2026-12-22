@@ -1,18 +1,23 @@
-"""Whole-rack registration of head depth to a rack CAD model (NOTES 39bn). DEVELOPMENT, default unused.
+"""Whole-rack registration of head depth to a rack CAD model (NOTES 39bn, amended by 39bp). DEVELOPMENT, default unused.
 
 Estimates the robot base pose (x, y, yaw) in the workcell frame from head-depth frames, by point-to-plane
 registration of the depth points to the rack boxes (the whole rack, not the front plane only).
 
 Entry point (the only one):
 
-    register_base(frames, rack, robot, stand_m, thresholds=DEFAULT_THRESHOLDS) -> dict
+    register_base(frames, rack, robot, stand_m, thresholds=DEFAULT_THRESHOLDS, y_cmd_m=Y_CMD_M,
+                  calibration=None, min_frames=FRAMES_MIN) -> dict
 
 frames: sequence of Frame (depth, joints, height_m, roll_rad, pitch_rad, hand_T_part); no other fields.
 rack:   Rack (box centres and half sizes in the workcell frame). The caller builds it from its own CAD model;
         this module knows no rack or slot names.
 robot:  Robot (policy-side robot model XML, camera, hand and held-part body names, robot root body for the
         robot mask). The model is loaded from its XML path; no simulator object is accepted.
-stand_m: commanded stand-off in metres (the policy's own plan); sets only the coarse x centre.
+stand_m: commanded stand-off in metres (the policy's own plan); sets the coarse x centre.
+y_cmd_m: commanded lateral origin of the base (the policy's own plan); centres the coarse y grid and the
+        pitch-alias scan. Odometry error up to ODOMETRY_BOUND_M is assumed (not measured here).
+calibration: None (nominal head-camera extrinsic from the robot model) or the 4x4 camera pose in the torso_link
+        frame from trimstack/head_calibration.py (the calibrated extrinsic). No other calibration is read.
 
 Inputs are sensor and policy quantities only. No truth, segmentation, object identifier, odometry or fitted
 constant. A value that cannot be measured is refused (ok False with a reason). There is no fallback.
@@ -26,7 +31,6 @@ from typing import Optional, Sequence
 
 import mujoco as mj
 import numpy as np
-from scipy.spatial import cKDTree
 
 from .vision import intrinsics
 
@@ -39,7 +43,9 @@ TAU_FLOOR_M = 0.006           # residual scale floor
 TAU_K = 3.0                   # residual scale in noise sigmas
 COARSE_YAW_DEG = np.arange(-40.0, 10.0 + 1e-9, 2.5)
 COARSE_X_M = np.arange(-0.10, 0.10 + 1e-9, 0.05)      # around the commanded stand
-COARSE_Y_M = np.arange(-0.10, 0.10 + 1e-9, 0.02)      # around the lateral origin of the level frame
+COARSE_Y_M = np.arange(-0.10, 0.10 + 1e-9, 0.02)      # around the commanded lateral origin (39bp, defect 1)
+Y_CMD_M = -0.020              # commanded lateral origin of the dock (policy constant at P1; 39bp)
+ODOMETRY_BOUND_M = 0.050      # assumed bound on the lateral odometry error (39bp; not measured here)
 COARSE_PTS = 150              # pooled points scored at the coarse stage
 COARSE_TOL_M = 0.012
 MAX_RAYS = 600               # rays per frame used by refinement and scoring
@@ -47,7 +53,10 @@ ITERS = 15
 STEP_M = 2e-4
 STEP_RAD = np.radians(0.02)
 PITCH_M = 0.141               # plate lattice pitch of the destination CAD (alias spacing)
+PITCH_K_MAX = 6               # alias scan over every plate column of the 7-plate lattice (39bp, defect 1)
+ALIAS_TOP = 3                 # offsets refined after the quick scan
 ALIAS_MIN_DY_M = 0.05         # a refinement from a pitch offset that lands within this of the best is not an alias
+S_FLOOR = 0.10                # absolute score floor for the best refined pose (39bp amendment 2; was 0.50)
 MODE_DY_M = 0.03
 MODE_DYAW_DEG = 2.0
 FRAMES_MIN = 2
@@ -85,26 +94,6 @@ class Frame:
 class Rack:
     centres: np.ndarray                        # (B, 3) box centres, workcell frame
     halves: np.ndarray                         # (B, 3) box half sizes
-    _tree: object = field(default=None, repr=False, compare=False)
-
-    def surface_tree(self, spacing_m=0.006):
-        """KD tree over the box faces (built once; used by the coarse score)."""
-        if self._tree is None:
-            pts = []
-            for c, h in zip(self.centres, self.halves):
-                for a in range(3):
-                    o = [k for k in range(3) if k != a]
-                    g = np.stack(np.meshgrid(np.arange(-h[o[0]], h[o[0]] + 1e-9, spacing_m),
-                                             np.arange(-h[o[1]], h[o[1]] + 1e-9, spacing_m), indexing='ij'), -1)
-                    G = g.reshape(-1, 2)
-                    for side in (-1.0, 1.0):
-                        P = np.zeros((len(G), 3))
-                        P[:, o[0]] = G[:, 0]
-                        P[:, o[1]] = G[:, 1]
-                        P[:, a] = side * h[a]
-                        pts.append(P + c)
-            self._tree = cKDTree(np.vstack(pts))
-        return self._tree
 
 
 @dataclass
@@ -135,7 +124,10 @@ class Robot:
             m.geom_group[robot_geoms] = 0
             m.geom_group[held_geoms] = 1
             jid = m.body_jntadr[m.body(self.held_body).id]
-            self._pol = dict(model=m, data=mj.MjData(m), held_qadr=int(m.jnt_qposadr[jid]), renderer=None)
+            cid = m.camera(self.camera).id
+            nominal = (m.cam_pos[cid].copy(), m.cam_quat[cid].copy())
+            self._pol = dict(model=m, data=mj.MjData(m), held_qadr=int(m.jnt_qposadr[jid]), renderer=None,
+                             cam_nominal=nominal)
         return self._pol
 
 
@@ -151,6 +143,23 @@ def _level_quat(roll, pitch):
     q = np.zeros(4)
     mj.mju_mulQuat(q, qp, qr)
     return q
+
+
+def _set_camera(robot, pol, calibration):
+    """Head-camera extrinsic in the torso_link frame: the nominal one (None) or the calibrated 4x4. Set on the
+    policy model before any ray is taken; the nominal values are restored when no calibration is given."""
+    m = pol['model']
+    cid = m.camera(robot.camera).id
+    if calibration is None:
+        m.cam_pos[cid], m.cam_quat[cid] = pol['cam_nominal']
+        return
+    X = np.asarray(calibration, float)
+    if X.shape != (4, 4) or not np.isfinite(X).all() or not np.allclose(X[:3, :3].T @ X[:3, :3], np.eye(3), atol=1e-6):
+        raise ValueError('calibration must be a finite 4x4 rigid transform (torso_link <- camera)')
+    q = np.zeros(4)
+    mj.mju_mat2Quat(q, np.ascontiguousarray(X[:3, :3]).ravel())
+    m.cam_pos[cid] = X[:3, 3]
+    m.cam_quat[cid] = q
 
 
 def _level_pose(pol, fr):
@@ -211,13 +220,9 @@ def _edges(depth, valid):
     """Pixels next to a depth discontinuity (EDGE_M to a 4-neighbour) or next to an invalid pixel. Excluded from scoring."""
     e = np.zeros(depth.shape, bool)
     for dv, du in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        sh = np.zeros(depth.shape, float)
-        shv = np.zeros(depth.shape, bool)
         src = np.roll(depth, (dv, du), axis=(0, 1))
         srcv = np.roll(valid, (dv, du), axis=(0, 1))
-        sh[:] = src
-        shv[:] = srcv
-        e |= (~shv) | (np.abs(sh - depth) > EDGE_M)
+        e |= (~srcv) | (np.abs(src - depth) > EDGE_M)
     e[0, :] = e[-1, :] = e[:, 0] = e[:, -1] = True
     return e & valid
 
@@ -279,7 +284,8 @@ def _pose_rays(O_L, D_L, th, h):
 
 
 def _stats(rack, th, rays, h):
-    """Pooled statistics at pose th over all frames' rays (M7, M8). Returns (rows, summary)."""
+    """Pooled statistics at pose th over all frames' rays (M7, M8). Returns (rows, summary). The information
+    matrix is unweighted (NOTES 39bn M8 nit, stated in 39bp)."""
     rows = []
     agree_n = near_n = far_n = N = hits = 0
     rr_all, J_all = [], []
@@ -357,11 +363,12 @@ def _box_dist(P, rack):
     return np.min(np.abs(outside + inside), axis=-1)
 
 
-def _coarse(rack, Pl, h, x0):
-    """Coarse grid over (yaw, x, y) on pooled level-frame points (M4). Returns up to 3 distinct modes."""
+def _coarse(rack, Pl, h, x0, y0):
+    """Coarse grid over (yaw, x, y) on pooled level-frame points (M4), centred on the commanded (x0, y0).
+    Returns up to 3 distinct modes."""
     idx = np.linspace(0, len(Pl) - 1, min(COARSE_PTS, len(Pl))).astype(int)
     P = Pl[idx]
-    XY = np.array([(x0 + dx, dy) for dx in COARSE_X_M for dy in COARSE_Y_M])
+    XY = np.array([(x0 + dx, y0 + dy) for dx in COARSE_X_M for dy in COARSE_Y_M])
     off = np.column_stack((XY[:, 0], XY[:, 1], np.full(len(XY), h)))
     out = []
     for yd in COARSE_YAW_DEG:
@@ -391,28 +398,33 @@ def _subsample(O_L, D_L, z):
 
 
 def register_base(frames: Sequence[Frame], rack: Rack, robot: Robot, stand_m: float,
-                  thresholds: Thresholds = DEFAULT_THRESHOLDS):
-    """Fused base pose (x, y, yaw) in the workcell frame, or a refusal reason. See the module docstring."""
+                  thresholds: Thresholds = DEFAULT_THRESHOLDS, y_cmd_m: float = Y_CMD_M,
+                  calibration=None, min_frames: int = FRAMES_MIN):
+    """Fused base pose (x, y, yaw) in the workcell frame, or a refusal reason. See the module docstring.
+
+    Statistics for every candidate and frame are computed and stored before any refusal rule is applied (39bp).
+    """
     th_ = thresholds
     frames = list(frames)
     for fr in frames:
         if not isinstance(fr, Frame):
             raise TypeError('frames must be Frame records')
     pol = robot.policy()
+    _set_camera(robot, pol, calibration)
     out = dict(ok=False, reason='', x_m=None, y_m=None, yaw_rad=None, sigma=None, frames=[], alias=[],
-               best=None, modes=[])
+               best=None, modes=[], calibrated=calibration is not None, y_cmd_m=float(y_cmd_m), min_frames=int(min_frames))
     per = []
     for fr in frames:
         O_L, D_L, z = _frame_rays(robot, pol, fr)
         if len(z) >= POINTS_MIN:
             per.append((float(fr.height_m), _subsample(O_L, D_L, z)))
-    if len(per) < FRAMES_MIN:
+    if len(per) < min_frames:
         out['reason'] = 'too_few_points'
         return out
     h = float(np.median([p[0] for p in per]))
     rays = [p[1] for p in per]
     Pl = np.vstack([O + z[:, None] * D for O, D, z in rays])
-    modes = _coarse(rack, Pl, h, -(0.50 + float(stand_m)))
+    modes = _coarse(rack, Pl, h, -(0.50 + float(stand_m)), float(y_cmd_m))
     out['modes'] = [dict(coarse=s, theta=[float(v) for v in t]) for s, t in modes]
     cands = []
     for s, t0 in modes:
@@ -423,34 +435,40 @@ def register_base(frames: Sequence[Frame], rack: Rack, robot: Robot, stand_m: fl
         out['reason'] = 'no_converge'
         return out
     cands.sort(key=lambda c: -c[0]['S'])
-    S_best, _, th_best = cands[0]
+    S_best, conv_best, th_best = cands[0]
     out['best'] = dict(S=S_best['S'], theta=[float(v) for v in th_best], rms=S_best['rms'], share=S_best['share'],
-                       sig=[float(v) for v in S_best['sig']])
-    # pitch alias (M6): refine from one plate pitch either side in y; a result that lands on the best is not an alias
-    for sgn in (+1., -1.):
-        th_a, conv_a, Sa = _refine(rack, th_best + np.array([0., sgn * PITCH_M, 0.]), rays, h)
-        if Sa is None:
-            out['alias'].append(dict(sign=sgn, S=None))
+                       sig=[float(v) for v in S_best['sig']], converged=bool(conv_best))
+    # pitch alias (M6, 39bp): quick two-sided score at every plate column of the lattice, then refinement of the top ones
+    quick = []
+    for k in range(-PITCH_K_MAX, PITCH_K_MAX + 1):
+        if k == 0:
             continue
-        out['alias'].append(dict(sign=sgn, S=Sa['S'], theta=[float(v) for v in th_a], converged=bool(conv_a),
-                                 distinct=bool(abs(th_a[1] - th_best[1]) > ALIAS_MIN_DY_M)))
-        if abs(th_a[1] - th_best[1]) > ALIAS_MIN_DY_M and Sa['S'] >= S_best['S'] - th_.m_alias:
-            out['reason'] = 'pitch_ambiguous'
-            return out
+        th_k = th_best + np.array([0., k * PITCH_M, 0.])
+        _, Sq = _stats(rack, th_k, rays, h)
+        quick.append((Sq['S'], k, th_k))
+    quick.sort(key=lambda q: -q[0])
+    for Sq, k, th_k in quick[:ALIAS_TOP]:
+        th_a, conv_a, Sa = _refine(rack, th_k, rays, h)
+        if Sa is None:
+            out['alias'].append(dict(k=k, S_quick=float(Sq), S=None))
+            continue
+        distinct = bool(abs(th_a[1] - th_best[1]) > ALIAS_MIN_DY_M)
+        out['alias'].append(dict(k=k, S_quick=float(Sq), S=float(Sa['S']), theta=[float(v) for v in th_a],
+                                 converged=bool(conv_a), distinct=distinct))
     # other distinct coarse modes (M5, R5)
-    for S, conv, th in cands[1:]:
-        if _distinct(th, th_best) and S['S'] >= S_best['S'] - th_.m_alias:
-            out['reason'] = 'seed_ambiguous'
-            return out
-    # per-frame refinement from the pooled pose (M9) and refusal rules R1 to R3
+    seed_amb = [(S, conv, th) for S, conv, th in cands[1:] if _distinct(th, th_best)]
+    out['seed_S'] = [float(S['S']) for S, _, _ in seed_amb]
+    # per-frame refinement from the pooled pose (M9) and refusal rules R1 to R3; all frames stored
     fr_res = []
     for ray in rays:
         _, conv, S = _refine(rack, th_best, [ray], h)
         if S is None:
-            fr_res.append(dict(ok=False, reason='no_converge'))
+            fr_res.append(dict(ok=False, reason='no_converge', converged=False))
             continue
         why = ''
-        if S['rms'] > th_.r_max_m:
+        if not conv:
+            why = 'no_converge'
+        elif S['rms'] > th_.r_max_m:
             why = 'residual'
         elif S['share'] < th_.f_min:
             why = 'inlier_share'
@@ -461,9 +479,24 @@ def register_base(frames: Sequence[Frame], rack: Rack, robot: Robot, stand_m: fl
                            sig=[float(v) for v in S['sig']], rms=float(S['rms']), share=float(S['share']),
                            converged=bool(conv)))
     out['frames'] = fr_res
+    # decisions (39bp: all statistics above are stored before this point)
+    if not conv_best:
+        out['reason'] = 'no_converge'
+        return out
+    if S_best['S'] < S_FLOOR:
+        out['reason'] = 'no_match'
+        return out
+    for a in out['alias']:
+        if a.get('S') is not None and a['distinct'] and a['S'] >= S_best['S'] - th_.m_alias:
+            out['reason'] = 'pitch_ambiguous'
+            return out
+    for S, conv, th in seed_amb:
+        if S['S'] >= S_best['S'] - th_.m_alias:
+            out['reason'] = 'seed_ambiguous'
+            return out
     acc = [f for f in fr_res if f['ok']]
-    if len(acc) < FRAMES_MIN:
-        out['reason'] = 'too_few_frames:%d<%d' % (len(acc), FRAMES_MIN)
+    if len(acc) < min_frames:
+        out['reason'] = 'too_few_frames:%d<%d' % (len(acc), min_frames)
         return out
     X = np.array([[f['x'], f['y'], f['yaw']] for f in acc])
     med = np.median(X, axis=0)
