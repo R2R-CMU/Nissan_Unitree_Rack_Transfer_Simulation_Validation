@@ -176,5 +176,332 @@ class RackExcludes(unittest.TestCase):
         self.assertTrue(set(b for _, b in pairs) <= rack)
 
 
+
+# ---- REPLAN amendment 5: the settle-replan hook (real make_settle_replan) driven through the composer sum --------------
+# The fakes below replace only the planner (InsertPlanner) and the bench state the hook reads; the hook itself is the real
+# function. The composer sum mirrors Bench.run: command = trajectory + left + base-comp + grip, then + wrist offset (off).
+
+DT_TEST = 0.01
+
+
+class _FakeArm:
+    ik_restart = None
+
+
+class _FakePlanner:
+    """Stands in for InsertPlanner: fixed segments, fixed clearances (metres)."""
+    segs = []
+    hand_mm = 20.0
+    part_mm = 20.0
+    raise_exc = None
+    calls = []
+
+    def __init__(self, root, dest, base, **kw):
+        self.y_c = 0.0
+        self.arm = _FakeArm()
+        self.T_wp = None
+        self.report = {'stages': [{'stage': 'align at mouth', 'hand_rack_min_mm': _FakePlanner.hand_mm}]}
+
+    def plan(self, q_now, T, cand, **kw):
+        _FakePlanner.calls.append(np.array(q_now, float))
+        if _FakePlanner.raise_exc is not None:
+            raise _FakePlanner.raise_exc
+        return [tuple(s) for s in _FakePlanner.segs]
+
+    seen = []
+
+    def _hand_rack(self, q):
+        _FakePlanner.seen.append(np.array(q, float))
+        return _FakePlanner.hand_mm * 1e-3
+
+    def _clearance_in_hand(self, q):
+        _FakePlanner.seen.append(np.array(q, float))
+        return (_FakePlanner.part_mm * 1e-3, None)
+
+
+class _FakeCap:
+    def __init__(self, standoff=None):
+        self.standoff = np.zeros(3) if standoff is None else np.asarray(standoff, float)
+        self.captures = []
+
+    def capture_pose(self, t, base7):
+        self.captures.append((float(t), np.asarray(base7, float).copy()))
+
+
+class _FakeStand:
+    imu = np.array([1.0, 0.0, 0.0, 0.0])
+
+
+class _FakePlanted:
+    def __init__(self):
+        self.base = np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0])
+
+    def pose7(self, imu):
+        return self.base.copy()
+
+
+def _rows(a, b, n=3):
+    """Two-row (or n-row) posture segment from a to b (motor order), as the planner returns them."""
+    return np.stack([a + (b - a) * k / (n - 1) for k in range(n)])
+
+
+def _composer(traj, left, comp, grip, off):
+    """The four-term sum, in the order Bench.run uses: (trajectory + left + base-comp) + grip, then + wrist offset."""
+    planned = np.asarray(traj, float) + left
+    planned = planned + comp
+    planned = planned + grip
+    return planned + off
+
+
+def _drive(segs, L, G, comp_fn, off_fn):
+    """Tick-by-tick run of hook output: returns the composed command per tick (DT_TEST steps) and the stage index per tick.
+    comp_fn / off_fn give the correction terms per tick (zero here unless a test sets them)."""
+    cmds, stage_of = [], []
+    for si, (name, seconds, rows, ff) in enumerate(segs):
+        rows = np.asarray(rows, float)
+        n = max(2, int(round(seconds / DT_TEST)))
+        for k in range(n):
+            t = (k + 1) * DT_TEST
+            u = min(1.0, t / seconds)
+            traj, _ = IB._at_u(rows, np.asarray(ff, float), u) if len(rows) > 1 else (rows[0], None)
+            g = G if name in IB.GRIP_CMD_STAGES else np.zeros(43)
+            cmds.append(_composer(traj, L, comp_fn(len(cmds)), g, off_fn(len(cmds))))
+            stage_of.append(si)
+    return np.array(cmds), stage_of
+
+
+def _fake_bench(q_last, L, G, off, base_drift_m=0.03, standoff=None):
+    d = types.SimpleNamespace(time=8.0, qpos=np.zeros(50))
+    d.qpos[:7] = [0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]
+    planted = _FakePlanted()
+    planted.base = planted.base + np.array([base_drift_m, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    b = types.SimpleNamespace(
+        d=d, planted=planted, stand=_FakeStand(), raise_pose0=np.array([0.0, 0.0, 0.79, 1.0, 0.0, 0.0, 0.0]),
+        last_cmd=q_last.copy(), last_off=off.copy(), last_left=L.copy(), last_grip=G.copy(), off=off.copy(),
+        base_comp=_FakeCap(standoff), reest_prev_cmd=q_last.copy(), reest_prev_ff=np.zeros(43), replan_stopped=False,
+        keep_comp_free=False, order=np.arange(43), in_hand=lambda: np.eye(4), settle_rec=None)
+    return b
+
+
+def _cand():
+    return {'id': 'part1_test', 'T_part_hand': np.eye(4)}
+
+
+class SettleHookComposer(unittest.TestCase):
+    """The real make_settle_replan with fake planner and bench state; the composer sum drives the returned segments."""
+
+    def setUp(self):
+        self._saved = (IB.InsertPlanner, IB.SETTLE_REPLAN_S, IB.SETTLE_REPLAN_DY, IB.REHEARSAL_END_INSERT)
+        IB.InsertPlanner = _FakePlanner
+        IB.SETTLE_REPLAN_S = 4.5
+        IB.SETTLE_REPLAN_DY = 0.0
+        IB.REHEARSAL_END_INSERT = False
+        _FakePlanner.raise_exc = None
+        _FakePlanner.hand_mm, _FakePlanner.part_mm = 20.0, 20.0
+        _FakePlanner.calls = []
+        _FakePlanner.seen = []
+        rng = np.random.default_rng(11)
+        self.q_last = rng.normal(size=43) * 0.2
+        self.L = np.zeros(43)
+        self.L[15] = 0.15                               # left shoulder pitch (motor index 15 in this test)
+        self.G = np.zeros(43)
+        self.G[-7:] = rng.normal(size=7) * 0.05         # grip term (fingers only)
+        self.off = np.zeros(43)
+        self.off[29:36] = rng.normal(size=7) * 0.02     # wrist correction (right arm)
+        self.comp = rng.normal(size=43) * 0.001         # base-comp term (not used by the hold itself)
+        # the last composed command is trajectory + left + comp + grip + off
+        self.traj_last = self.q_last
+        self.q_cmd = _composer(self.traj_last, self.L, self.comp, self.G, self.off)
+        self.plan_first = self.traj_last + 0.02 * rng.normal(size=43) * (np.arange(43) < 29)   # new plan start (motor order)
+        self.plan_rows = _rows(self.plan_first, self.plan_first + 0.05 * np.sign(rng.normal(size=43)) * (np.arange(43) < 29), 5)
+        self.ff = np.zeros((5, 43))
+
+    def tearDown(self):
+        IB.InsertPlanner, IB.SETTLE_REPLAN_S, IB.SETTLE_REPLAN_DY, IB.REHEARSAL_END_INSERT = self._saved
+
+    def _segs_plan(self, extra=()):
+        # the planner returns: align at mouth, insert, then (for the full path) set-down, release, retract
+        base = [('align at mouth', 1.0, self.plan_rows + self.L, self.ff), ('insert', 1.0, _rows(self.plan_rows[-1] + self.L, self.plan_rows[-1] + self.L + 0.01, 3), np.zeros((3, 43)))]
+        _FakePlanner.segs = base + list(extra)
+
+    def _hook(self, bench):
+        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin')
+        return settle(bench, [])
+
+    def _bench(self, **kw):
+        b = _fake_bench(self.q_cmd, self.L, self.G, self.off.copy(), **kw)
+        b.last_cmd = self.q_cmd.copy()
+        return b
+
+    def test_freeze_hold_equals_last_command_with_every_term_once(self):
+        self._segs_plan()
+        b = self._bench()
+        segs = self._hook(b)
+        self.assertTrue(b.settle_rec['ok'], b.settle_rec.get('action'))
+        self.assertEqual(segs[0][0], 'planning hold')
+        hold = np.asarray(segs[0][2], float)[0]
+        # the hold trajectory holds q_last minus the left and grip terms; the composer adds them back once
+        self.assertLess(float(np.max(np.abs(hold - (self.q_cmd - self.L - self.G)))), 1e-12)
+        first = _composer(hold, self.L, 0.0, self.G, 0.0)
+        self.assertLess(float(np.max(np.abs(first - self.q_cmd))), 1e-12)
+        # planner input: frozen posture with the left term, fingers without the grip term; base is the policy base
+        q_in = _FakePlanner.calls[0]
+        self.assertLess(float(np.max(np.abs(q_in[7:50] - (self.q_cmd - self.G)))), 1e-12)
+        pb = IB.policy_base(IB.RAISE_PLAN_BASE_REF, b.raise_pose0, b.planted.base)
+        self.assertLess(float(np.max(np.abs(q_in[:7] - pb))), 1e-12)
+        # the clearance of the bridge start is taken on the composed command (q_last)
+        self.assertTrue(any(np.allclose(q[7:50], self.q_cmd, atol=1e-12) for q in _FakePlanner.seen))
+
+    def test_correction_restarts_from_zero_and_one_capture(self):
+        self._segs_plan()
+        b = self._bench()
+        self._hook(b)
+        self.assertTrue(np.all(b.off == 0.0))
+        self.assertEqual(len(b.base_comp.captures), 1)
+        self.assertLess(float(np.max(np.abs(b.base_comp.captures[0][1] - b.planted.base))), 1e-12)
+
+    def test_continuous_command_and_rate_limit_across_bridge_and_plan(self):
+        self._segs_plan()
+        b = self._bench(base_drift_m=0.03)
+        segs = self._hook(b)
+        cmds, stage_of = _drive(segs, self.L, self.G, lambda k: 0.0, lambda k: 0.0)
+        self.assertLess(float(np.max(np.abs(cmds[0] - self.q_cmd))), 1e-9)        # first tick is q_last
+        bridge_k = [i for i, s in enumerate(stage_of) if segs[s][0] == 'bridge']
+        self.assertTrue(bridge_k)
+        # the bridge peak joint rate is 0.5 rad/s (D already contains the 1.5 peak factor): per tick, per joint
+        bridge_steps = [float(np.max(np.abs(cmds[i + 1] - cmds[i]))) for i in bridge_k[:-1]]
+        self.assertLess(max(bridge_steps), 0.5 * DT_TEST + 1e-6)
+        # switch: the last bridge tick and the first plan tick differ by one tick step only
+        sw = [i for i in range(1, len(stage_of)) if stage_of[i] != stage_of[i - 1]]
+        for i in sw:
+            self.assertLess(float(np.max(np.abs(cmds[i] - cmds[i - 1]))), 0.75 * DT_TEST + 1e-9)
+
+    def test_switch_hand_motion_is_zero_by_construction(self):
+        self._segs_plan()
+        b = self._bench()
+        segs = self._hook(b)
+        names = [s[0] for s in segs]
+        self.assertEqual(names[:2], ['planning hold', 'bridge'])
+        bridge = segs[1]
+        end = _composer(np.asarray(bridge[2], float)[-1], self.L, 0.0, self.G, 0.0)
+        plan0 = _composer(np.asarray(segs[2][2], float)[0], self.L, 0.0, self.G, 0.0)
+        self.assertLess(float(np.max(np.abs(end - plan0))), 1e-12)               # bridge end is the plan first posture
+        # the planner's first posture after the left term is removed once: it is the plan's own first row
+        self.assertLess(float(np.max(np.abs(np.asarray(segs[2][2], float)[0] - self.plan_rows[0]))), 1e-9)
+        self.assertLess(float(np.max(np.abs(np.asarray(bridge[2], float)[-1] - np.asarray(segs[2][2], float)[0]))), 1e-12)
+        self.assertLess(float(np.max(np.abs(np.asarray(bridge[2], float)[0] - (self.q_cmd - self.L - self.G)))), 1e-12)
+
+    def test_planner_refusal_holds_without_motion(self):
+        self._segs_plan()
+        _FakePlanner.raise_exc = IB.Unreachable('test refusal')
+        b = self._bench()
+        segs = self._hook(b)
+        self.assertEqual([s[0] for s in segs], ['replan refused hold'])
+        self.assertFalse(b.settle_rec['ok'])
+        self.assertTrue(b.keep_comp_free)
+        cmds, _ = _drive(segs, self.L, self.G, lambda k: 0.0, lambda k: 0.0)
+        self.assertLess(float(np.max(np.abs(cmds - self.q_cmd))), 1e-12)        # no motion, nothing re-added
+
+    def test_bridge_clearance_refusal_holds_without_motion(self):
+        self._segs_plan()
+        _FakePlanner.part_mm = 5.0                       # part to rack below 10 mm along the bridge
+        b = self._bench(base_drift_m=0.03)
+        segs = self._hook(b)
+        self.assertEqual([s[0] for s in segs], ['replan refused hold'])
+        self.assertIn('clearance', b.settle_rec['refusal_detail'])
+        cmds, _ = _drive(segs, self.L, self.G, lambda k: 0.0, lambda k: 0.0)
+        self.assertLess(float(np.max(np.abs(cmds - self.q_cmd))), 1e-12)
+
+    def test_bridge_too_long_is_refused(self):
+        self._segs_plan()
+        self.plan_rows = self.plan_rows.copy()
+        far = np.zeros((5, 43)) + self.traj_last
+        far[:, 0] = self.traj_last[0] + 1.2              # 1.2 rad on one joint: 3.6 s at the reference speed
+        _FakePlanner.segs = [('align at mouth', 1.0, far + self.L, np.zeros((5, 43)))]
+        b = self._bench()
+        segs = self._hook(b)
+        self.assertEqual([s[0] for s in segs], ['replan refused hold'])
+        self.assertIn('exceeds', b.settle_rec['refusal_detail'])
+
+    def test_hand_clearance_refusal_holds_without_motion(self):
+        self._segs_plan()
+        _FakePlanner.hand_mm = 5.0                        # hand to rack below 10 mm along the bridge
+        b = self._bench(base_drift_m=0.03)
+        segs = self._hook(b)
+        self.assertEqual([s[0] for s in segs], ['replan refused hold'])
+        self.assertIn('clearance', b.settle_rec['refusal_detail'])
+        cmds, _ = _drive(segs, self.L, self.G, lambda k: 0.0, lambda k: 0.0)
+        self.assertLess(float(np.max(np.abs(cmds - self.q_cmd))), 1e-12)
+
+    def test_latched_guard_freeze_refused(self):
+        self._segs_plan()
+        b = self._bench()
+        b.base_comp.freeze = dict(t=1.0, reason='test')
+        segs = self._hook(b)
+        self.assertEqual([s[0] for s in segs], ['replan refused hold'])
+        self.assertEqual(_FakePlanner.calls, [])
+        self.assertEqual(len(b.base_comp.captures), 0)
+
+    def test_standoff_with_settle_replan_refused(self):
+        self._segs_plan()
+        b = self._bench(standoff=[0.04, 0., 0.])
+        segs = self._hook(b)
+        self.assertEqual([s[0] for s in segs], ['replan refused hold'])
+        self.assertEqual(_FakePlanner.calls, [])        # no planner call
+
+    def test_no_set_down_or_release_in_rehearsal(self):
+        self._segs_plan(extra=[('set-down', 1.0, self.plan_rows, self.ff), ('release', 1.0, self.plan_rows, self.ff),
+                               ('retract', 1.0, self.plan_rows, self.ff)])
+        saved = IB.REHEARSAL_END_INSERT
+        IB.REHEARSAL_END_INSERT = True
+        try:
+            b = self._bench()
+            segs = self._hook(b)
+        finally:
+            IB.REHEARSAL_END_INSERT = saved
+        names = [s[0] for s in segs]
+        self.assertEqual(names[-1], 'insert')
+        self.assertFalse(any(n in ('set-down', 'release', 'retract') for n in names))
+
+    def test_bridge_duration_rule(self):
+        D, big = IB.bridge_duration(np.zeros(43), np.r_[np.full(29, 0.1), np.zeros(14)])
+        self.assertAlmostEqual(D, IB.BRIDGE_MIN_S)              # 0.1 rad: 0.3 s, raised to the 1 s minimum
+        D, big = IB.bridge_duration(np.zeros(43), np.r_[np.full(29, 0.5), np.zeros(14)])
+        self.assertAlmostEqual(D, 1.5)                          # 1.5 * 0.5 / 0.5
+        self.assertAlmostEqual(big, 0.5)
+
+
+class SettleFingerCheck(unittest.TestCase):
+    """The evaluation record of the retract and release finger command (planner's hand function, fake here) is written by the hook."""
+
+    def test_record_has_stage_fingers_for_release_and_retract(self):
+        saved = (IB.InsertPlanner, IB.SETTLE_REPLAN_S)
+        IB.InsertPlanner, IB.SETTLE_REPLAN_S = _FakePlanner, 4.5
+        try:
+            _FakePlanner.raise_exc = None
+            _FakePlanner.hand_mm = 20.0
+            q_last = np.linspace(-0.2, 0.2, 43)
+            L, G, off = np.zeros(43), np.zeros(43), np.zeros(43)
+            fing_closed = np.full(7, 0.9)
+            fing_open = np.full(7, 0.1)
+            rows = np.repeat(q_last[None], 3, 0)
+            rel = np.repeat(np.r_[q_last[:-7], fing_open][None], 3, 0)
+            ret = np.repeat(np.r_[q_last[:-7], fing_closed][None], 3, 0)
+            _FakePlanner.segs = [('align at mouth', 1.0, rows, np.zeros((3, 43))), ('release', 1.0, rel, np.zeros((3, 43))),
+                                 ('retract', 1.0, ret, np.zeros((3, 43)))]
+            bench = _fake_bench(q_last.copy(), L, G, off)
+            bench.last_cmd = q_last.copy()
+            settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin')
+            settle(bench, [])
+            fc = bench.settle_rec['finger_check_evaluation_only']
+            self.assertIn('retract', fc)
+            self.assertIn('release', fc)
+            self.assertEqual(fc['retract']['n'], 3)
+            self.assertIsNotNone(fc['retract']['hand_rack_last_release_fingers_mm'])
+            self.assertIn('align at mouth', bench.settle_rec['planner_stage_hand_rack_mm'])
+        finally:
+            IB.InsertPlanner, IB.SETTLE_REPLAN_S = saved
+
+
 if __name__ == '__main__':
     unittest.main()
