@@ -76,7 +76,7 @@ BASE_COMP_RAMP_S = 0.15                              # the offset ramps in over 
 # zero and the fingers would carry no grip force. The policy commanded the library closure and stalled on the part; the bench
 # adds the library-minus-measured closure to the finger command during the closed stages, and ramps it out over the release.
 GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout', 'hold',
-                   'reestimate hold', 'replan refused hold', 'settle hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold; 'replan refused hold' (NOTES 39be part 3): the same closed grip while a refused replan holds
+                   'reestimate hold', 'replan refused hold', 'settle hold', 'planning hold')      # 'reestimate hold' (NOTES 39ae amend. 8): a closed stage, the grip is held through the hold; 'replan refused hold' (NOTES 39be part 3): the same closed grip while a refused replan holds
 from .reestimate import (REESTIMATE_HOLD_S, BUDGET_MM, BUDGET_DEG, WristSensor, calibration_for, estimate_from_sample,
                          error_vs_truth, within_budget, registration_record,
                          safe_registration_record)
@@ -490,14 +490,10 @@ class Bench:
         self.plan_base = None      # DEVELOPMENT (39ae amend. 7): base the executed plan was made from (set in segs_for)
         self.base = np.asarray(DOCK_BASE if base is None else base, float)   # executed dock base (docking error)
         xml = scene_for('S15', 'standard', True, ROOT)
+        if RACK_NONCOLLIDE:
+            xml = rack_exclude_xml(xml, model(xml))     # DIAGNOSTIC (amend. 4): robot and held-part pairs with the rack, this run only
         self.m = model(with_base_weld(xml) if DIAG_ON else xml)      # the weld exists only with --diag-rigid-base
         self.m.opt.impratio = 50.      # stick solver profile (engine solver='stick')
-        if RACK_NONCOLLIDE:
-            # DIAGNOSTIC (REPLAN_NOTES item C): the rack geoms are made non-colliding in THIS run's model only (not a placement)
-            for _g in range(self.m.ngeom):
-                if classify(self.m, _g) == 'rack':
-                    self.m.geom_contype[_g] = 0
-                    self.m.geom_conaffinity[_g] = 0
         self.d = mj.MjData(self.m)
         self.kp, self.kd, self.limit = planner.arm.kp, planner.arm.kd, planner.arm.limit
         self.corr_on = False
@@ -1316,9 +1312,16 @@ class Bench:
         names = [m.joint(int(m.actuator_trnid[a, 0])).name for a in range(m.nu)]
         self.left_k = names.index(LEFT_ARM_NAMES[0])
         self.left_arm_k = np.array([names.index(n) for n in LEFT_ARM_NAMES], int)
-        self.left_on = LEFT_OFF_RAD != 0.0
+        offs = dict(LEFT_OFFSETS) if LEFT_OFFSETS else {LEFT_ARM_NAMES[0]: LEFT_OFF_RAD}
+        self.left_vec = np.zeros(43)
+        for jn, val in offs.items():
+            self.left_vec[names.index(jn)] = float(val)
+        self.left_on = bool(np.any(self.left_vec != 0.0))
         self.left_t0 = None
         self.left_log = None
+        self.last_cmd = None        # DEVELOPMENT (amend. 4): last commanded target (motor order), set in run()
+        self.last_off = np.zeros(43)
+        self.last_left = np.zeros(43)
         if not self.left_on:
             return
         lbody = ('left_shoulder', 'left_elbow', 'left_wrist', 'left_hand')
@@ -1441,7 +1444,8 @@ class Bench:
                 # arm reference, which follows the planned posture when --sonic-ref live is on).
                 if name == 'stand' and self.left_t0 is None:
                     self.left_t0 = float(d.time)
-                planned = apply_left_offset(planned, self.left_k, LEFT_OFF_RAD, left_ramp(d.time, self.left_t0, LEFT_RAMP_S))
+                self.last_left = left_ramp(d.time, self.left_t0, LEFT_RAMP_S) * self.left_vec
+                planned = np.asarray(planned, float) + self.last_left
             if self.corr_on and name in CORR_STAGES and i_tick % CORR_EVERY == 0:
                 self.correct(planned, sensed, rec)      # error against the PLANNED posture, not the offset command
             if self.corr_on and name in CORR_STAGES and rec.get('drift') and i_tick % CORR_EVERY == 0:
@@ -1492,6 +1496,8 @@ class Bench:
                 planned = np.array(planned, float, copy=True)
                 planned[-7:] += grip_weight_at(name, t, getattr(self, 'replan_stopped', False)) * self.grip_off[-7:]
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
+            self.last_cmd = np.array(target_cmd, float, copy=True)          # DEVELOPMENT (amend. 4): switch continuity
+            self.last_off = np.array(self.off, float, copy=True) if self.corr_on else np.zeros(43)
             if self.left_on and self.left_t0 is not None:
                 self._left_log(d, name, sensed, target_cmd)      # DEVELOPMENT (REPLAN_NOTES item A): left-arm record
             if self.settle_rec is not None and i_tick % 10 == 0:
@@ -2033,7 +2039,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     if comp_stages is not None:
         bench.comp_stages = tuple(comp_stages)
     if settle_fn is not None:
-        bench.comp_stages = tuple(bench.comp_stages) + ('settle hold', 'replan refused hold')    # DEVELOPMENT (REPLAN_NOTES item B): corrected holds
+        bench.comp_stages = tuple(bench.comp_stages) + ('settle hold', 'replan refused hold', 'planning hold', 'align at mouth')    # DEVELOPMENT (REPLAN_NOTES item B): corrected holds and the settled align
     if base_comp:
         from .base_comp import BaseComp, WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD, POS_BOUND_M, ROT_BOUND_RAD
         pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
@@ -2708,6 +2714,7 @@ def refused_hold(bench, rec):
 # DEVELOPMENT (REPLAN_NOTES, all default off): item A left-arm shoulder-pitch offset, item B settle-and-replan, item C
 # rehearsal diagnostic. main() sets these from the flags; the defaults keep the HEAD behaviour bit for bit.
 LEFT_OFF_RAD = 0.0                  # rad added to left_shoulder_pitch over the ramp (0 = off)
+LEFT_OFFSETS = None                 # DEVELOPMENT (REPLAN_NOTES amend. 4): {joint name: rad}; when given it replaces LEFT_OFF_RAD
 LEFT_RAMP_S = 2.0                   # s; the ramp starts at the first tick of the 'stand' stage
 LEFT_ARM_NAMES = ('left_shoulder_pitch_joint', 'left_shoulder_roll_joint', 'left_shoulder_yaw_joint', 'left_elbow_joint',
                   'left_wrist_roll_joint', 'left_wrist_pitch_joint', 'left_wrist_yaw_joint')
@@ -2758,68 +2765,107 @@ def truncate_to_insert(segs):
     return list(segs[:names.index('insert') + 1])
 
 
-def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232):
-    """DEVELOPMENT (REPLAN_NOTES item B, --settle-replan; default off). The hook at the end of the 'settle hold' (correction on,
-    no insertion motion). Policy inputs: the planted-foot pose (encoders and IMU only) against the settle capture, the
-    encoders (left arm included at its measured posture) and the raise plan reference. The in-hand transform is the
-    simulator's wrist-to-part pose: a LABELLED STAND-IN for the camera estimate (record key part_pose_standin). The simulator
-    is paused while the planner runs (no physics step); the wall time is recorded. A refusal keeps the hold (refused_hold)."""
+def rack_exclude_xml(xml, m0):
+    """DIAGNOSTIC (REPLAN_NOTES amend. 4, --rehearsal-rack-noncollide): contact-exclude pairs between every robot body and the
+    held part body on one side and every rack body on the other. Other parts keep colliding with the rack (they stay on it).
+    Returns the XML with the excludes added; the rack and the parts are otherwise unchanged."""
+    rack_b, robot_b = set(), set()
+    for g in range(m0.ngeom):
+        bn = m0.body(m0.geom_bodyid[g]).name
+        cls = classify(m0, g)
+        if cls == 'rack':
+            rack_b.add(bn)
+        elif cls in ('robot', 'hand'):
+            robot_b.add(bn)
+    robot_b.add(BENCH_PART)
+    robot_b -= rack_b
+    lines = ['<exclude body1="%s" body2="%s"/>' % (a, b) for a in sorted(robot_b) for b in sorted(rack_b)]
+    block = '\n'.join(lines)
+    if '</contact>' in xml:
+        return xml.replace('</contact>', block + '\n</contact>', 1)
+    return xml.replace('</mujoco>', '<contact>\n' + block + '\n</contact>\n</mujoco>', 1)
+
+
+def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None):
+    """DEVELOPMENT (REPLAN_NOTES item B, --settle-replan; default off; amendment 4 fixes). The hook at the end of the 'settle
+    hold'. Policy inputs: the planted-foot pose against the raise reference (policy_base), the policy's OWN last commanded
+    target (the plan starts from it, so the first new command equals the last one), and the in-hand transform from the
+    explicit source: 'standin' = the simulator's wrist-to-part pose (LABELLED STAND-IN for the camera estimate) or 'library'
+    = the planner's assumed pose (inverse of the candidate's T_part_hand). The simulator is paused while the planner runs;
+    the robot then holds its last command for the measured planning time (a 'planning hold' stage, in simulated seconds
+    equal to the wall seconds). A refusal keeps the hold (refused_hold) with no capture."""
     import time as _time
     from . import transfer_place as _tplace
+    if inhand not in ('standin', 'library'):
+        raise ValueError('make_settle_replan needs inhand = standin or library (no default)')
     plan_ref = np.asarray(plan_base_ref, float)
 
     def settle(bench, pending):
         rec = dict(stage='settle replan', hold_s=float(SETTLE_REPLAN_S), t_s=round(float(bench.d.time), 4),
-                   part_pose_standin='simulator wrist-to-part pose (labelled stand-in, not a policy estimate)',
-                   plan_base_ref=plan_ref.tolist(), sim_paused_during_plan=True, truth_evaluation_only=None)
+                   inhand_source=inhand, plan_base_ref=plan_ref.tolist(), sim_paused_during_plan=True,
+                   truth_evaluation_only=None, target_dy_m=float(SETTLE_REPLAN_DY))
         bench.settle_rec = rec
         cap = None if bench.raise_pose0 is None else dict(base=bench.raise_pose0)
+        if bench.last_cmd is None:
+            bench.last_cmd = np.asarray(bench.reest_prev_cmd, float).copy()
+            bench.last_off = np.zeros(43)
+            bench.last_left = np.zeros(43)
         if bench.planted is None or bench.stand is None or cap is None or bench.base_comp is None:
-            rec.update(ok=False, action='refused: hold continues, no motion (no planted base or settle capture)')
+            rec.update(ok=False, action='refused: hold continues, no motion (no planted base, raise reference or command)')
             return refused_hold(bench, rec)
+        planned_last = np.asarray(bench.last_cmd - bench.last_off - bench.last_left, float)   # planned posture, no extras
+        bench.reest_prev_cmd = planned_last       # the refusal holds this command (the raise end when nothing was commanded)
         base_now = bench.planted.pose7(bench.stand.imu)
         plan_base = policy_base(plan_ref, cap['base'], base_now)
         rec.update(plan_base_policy=plan_base.tolist(), plan_base_truth_evaluation_only=np.round(bench.d.qpos[:7], 5).tolist())
-        T = np.asarray(bench.in_hand(), float)
+        # in-hand: both are recorded; the one named by --settle-inhand is used
+        T_lib = np.linalg.inv(np.asarray(cand['T_part_hand'], float))
+        T_std = np.asarray(bench.in_hand(), float)
+        dt = 1e3 * (T_std[:3, 3] - T_lib[:3, 3])
+        dang = float(np.degrees(np.arccos(np.clip((np.trace(T_std[:3, :3].T @ T_lib[:3, :3]) - 1) / 2, -1, 1))))
+        rec.update(inhand_library_assumed=np.round(T_lib, 6).tolist(), inhand_standin_truth=np.round(T_std, 6).tolist(),
+                   inhand_library_minus_standin_mm=np.round(dt, 3).tolist(), inhand_library_minus_standin_deg=round(dang, 3))
+        T = T_std if inhand == 'standin' else T_lib
+        start_m = np.asarray(bench.last_cmd - bench.last_off, float)          # planner input: keeps the left offset and the correction
         q_now = np.array(bench.d.qpos[:50], float)
+        q_now[7 + np.asarray(bench.order, int)] = start_m
         q_now[:7] = plan_base
         z_c = _tplace.PLACE_ZC_PART1_D01 if (dest == 'D01' and cand['id'].startswith('part1')) else zc
-        P2 = InsertPlanner(root, dest, plan_base, torso_align=np.array([-0.2, 0., 0.]),
-                           torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
-        P2.arm.ik_restart = _tplace.IK_RESTART
-        rec['target_dy_m'] = float(SETTLE_REPLAN_DY)
-        if SETTLE_REPLAN_DY != 0.0:
-            # DEVELOPMENT (REPLAN_NOTES item B, --settle-replan-dy, default 0): lateral shift of the insertion target. The
-            # planner aims at the opening centre line self.y_c (insert_plan.InsertPlanner, the target y of the insert stage);
-            # the opening bounds used by the clearance checks are NOT shifted.
-            rec['y_c_nominal_m'] = float(P2.y_c)
-            P2.y_c = float(P2.y_c) + float(SETTLE_REPLAN_DY)
-            rec['y_c_used_m'] = float(P2.y_c)
         t_wall = _time.perf_counter()
         try:
+            P2 = InsertPlanner(root, dest, plan_base, torso_align=np.array([-0.2, 0., 0.]),
+                               torso_end=np.array([0.85, 0.30, 0.40]), z_c=z_c)
+            P2.arm.ik_restart = _tplace.IK_RESTART
+            rec['y_c_nominal_m'] = float(P2.y_c)
+            if SETTLE_REPLAN_DY != 0.0:
+                P2.y_c = float(P2.y_c) + float(SETTLE_REPLAN_DY)      # lateral insertion target (amendment 2)
+            rec['y_c_used_m'] = float(P2.y_c)
             segs = P2.plan(q_now, T, cand, hold_fingers=np.asarray(q_hold[43:50], float), closed_from_hold=True,
                            **dict(_tplace.PLACE_SETTINGS, squeeze=0.0))
         except (Unreachable, ValueError) as exc:
             rec.update(plan_wall_s=round(_time.perf_counter() - t_wall, 2), reason=str(exc)[:200],
                        action='planner refused: hold continues, no motion')
             return refused_hold(bench, rec)
-        rec['plan_wall_s'] = round(_time.perf_counter() - t_wall, 2)
+        plan_wall = _time.perf_counter() - t_wall
+        rec['plan_wall_s'] = round(plan_wall, 2)
         segs = [s for s in segs if s[0] != 'raise trim']
         if not segs or segs[0][0] != 'align at mouth':
             rec.update(action='planner refused: no align stage in the new plan; hold continues, no motion')
             return refused_hold(bench, rec)
         if REHEARSAL_END_INSERT:
             segs = truncate_to_insert(segs)
-        if bench.left_on:
-            # the planner input (q_now) carries the measured left offset; run() adds the offset again, so remove it here
-            kk = bench.left_k
-            segs = [(sg[0], sg[1], np.asarray(sg[2], float).copy() - np.eye(43)[kk] * LEFT_OFF_RAD, sg[3]) for sg in segs]
-        prev = np.asarray(bench.reest_prev_cmd, float)
-        first = np.asarray(segs[0][2], float)[0]
-        measured = np.asarray(bench.d.qpos[7:50][bench.order], float)
+        first_planner = np.asarray(segs[0][2], float)[0].copy()
+        rec['planner_first_minus_start_max_rad'] = round(float(np.max(np.abs(first_planner - start_m))), 5)
+        # the planner input carries the left offset; run() adds it again, so it is removed from the returned postures
+        segs = [(sg[0], sg[1], np.asarray(sg[2], float) - bench.last_left, sg[3]) for sg in segs]
+        # planning time is simulated: the robot holds its last command (planned posture, no extras) for plan_wall seconds
+        hold_ang = np.repeat(planned_last[None], 2, 0)
+        hold_ff = np.repeat(np.asarray(bench.reest_prev_ff, float)[None], 2, 0)
+        segs = [('planning hold', max(float(plan_wall), 1e-3), hold_ang, hold_ff)] + segs
+        first = np.asarray(segs[1][2], float)[0]
         rec.update(action='replanned from the settled base', stages=[s[0] for s in segs],
-                   continuity=dict(first_cmd_minus_hold_cmd_max_rad=round(float(np.max(np.abs(first - prev))), 5),
-                                   hold_end_measured_minus_hold_cmd_max_rad=round(float(np.max(np.abs(measured - prev))), 5)))
+                   simulated_planning_hold_s=round(max(float(plan_wall), 1e-3), 3),
+                   switch_step_max_rad=round(float(np.max(np.abs(first - planned_last))), 5))
         bench.base_comp.capture_pose(float(bench.d.time), base_now)     # one new reference capture, at the replan
         rec['recapture_t_s'] = round(float(bench.d.time), 4)
         return list(segs)
@@ -3366,10 +3412,14 @@ def main(argv=None):
     ap.add_argument('--start-state', default=None, help='DEVELOPMENT initial condition: trajectory.npz of an engine run; the full qpos at --start-t restores the bench (qvel 0), part included')
     ap.add_argument('--left-shoulder-pitch-offset', type=float, default=0.0, metavar='RAD',
                     help='DEVELOPMENT (REPLAN_NOTES item A, default 0 = off): left shoulder pitch offset (|rad| <= 0.3), ramped in over --left-ramp-s from the first tick of the stand stage; the left-arm record is kept')
+    ap.add_argument('--left-offset-joints', default=None, metavar='NAME=RAD,...',
+                    help='DEVELOPMENT (REPLAN_NOTES amend. 4): left-arm offsets by joint name (e.g. left_shoulder_pitch_joint=0.05,left_shoulder_roll_joint=0.05,left_elbow_joint=0.05); replaces --left-shoulder-pitch-offset when given')
     ap.add_argument('--left-ramp-s', type=float, default=2.0, metavar='SECONDS',
                     help='DEVELOPMENT (REPLAN_NOTES item A): ramp time of --left-shoulder-pitch-offset (default 2.0 s)')
     ap.add_argument('--settle-replan', type=float, default=None, metavar='SECONDS',
                     help='DEVELOPMENT (REPLAN_NOTES item B, default off): hold at the raise end with the correction on for SECONDS, then replan from the settled base; needs --planted-base, --base-comp-guard and --base-comp-rehearsal')
+    ap.add_argument('--settle-inhand', choices=['standin', 'library'], default=None,
+                    help='DEVELOPMENT (REPLAN_NOTES amend. 4; required with --settle-replan, no default): in-hand pose of the replan: standin = simulator wrist-to-part pose (labelled stand-in for the camera), library = the planner assumed pose')
     ap.add_argument('--settle-replan-dy', type=float, default=0.0, metavar='METRES',
                     help='DEVELOPMENT (REPLAN_NOTES item B, default 0): lateral shift of the replanned insertion goal in the plan frame, |m| <= 0.03; needs --settle-replan')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
@@ -3589,6 +3639,17 @@ def main(argv=None):
     if a.rehearsal_rack_noncollide and not a.rehearsal_end_insert:
         ap.error('--rehearsal-rack-noncollide needs --rehearsal-end-insert (the diagnostic is only defined to the end of insert)')
     LEFT_OFF_RAD = float(a.left_shoulder_pitch_offset)
+    global LEFT_OFFSETS
+    LEFT_OFFSETS = None
+    if a.left_offset_joints:
+        LEFT_OFFSETS = {}
+        for item in a.left_offset_joints.split(','):
+            if '=' not in item:
+                ap.error('--left-offset-joints needs NAME=RAD pairs')
+            nm, val = item.split('=', 1)
+            if nm.strip() not in LEFT_ARM_NAMES or not (np.isfinite(float(val)) and abs(float(val)) <= 0.3):
+                ap.error('--left-offset-joints: %s is not a left-arm joint or |value| > 0.3 rad' % nm)
+            LEFT_OFFSETS[nm.strip()] = float(val)
     LEFT_RAMP_S = float(a.left_ramp_s)
     SETTLE_REPLAN_S = None if a.settle_replan is None else float(a.settle_replan)
     SETTLE_REPLAN_DY = float(a.settle_replan_dy)
@@ -3983,7 +4044,9 @@ def main(argv=None):
         # planted-foot change since the settle capture (policy side); the in-hand pose is the labelled stand-in
         if not a.raise_plan_ref:
             ap.error('--settle-replan needs --raise-plan-ref (the plan reference of the replan is the raise reference)')
-        settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc)
+        if a.settle_inhand is None:
+            ap.error('--settle-replan needs --settle-inhand standin or library (no default)')
+        settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

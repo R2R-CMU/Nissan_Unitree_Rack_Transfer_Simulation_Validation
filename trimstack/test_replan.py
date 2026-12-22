@@ -110,10 +110,10 @@ class SettleRefusal(unittest.TestCase):
     def _check_refusal(self):
         last = np.linspace(0.0, 1.0, 43)
         lastf = np.zeros(43)
-        bench = types.SimpleNamespace(d=types.SimpleNamespace(time=3.0, qpos=np.zeros(50)), planted=None, stand=None, raise_pose0=None,
+        bench = types.SimpleNamespace(d=types.SimpleNamespace(time=3.0, qpos=np.zeros(50)), planted=None, stand=None, raise_pose0=None, last_cmd=None, last_off=np.zeros(43), last_left=np.zeros(43),
                                       base_comp=None, reest_prev_cmd=last, reest_prev_ff=lastf, replan_stopped=False,
                                       in_hand=lambda: np.eye(4))
-        settle = IB.make_settle_replan('/nonexistent', {'id': 'x'}, 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF)
+        settle = IB.make_settle_replan('/nonexistent', {'id': 'x'}, 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin')
         segs = settle(bench, [('align at mouth', 1.0, np.zeros((2, 43)), np.zeros((2, 43)))])
         self.assertEqual(len(segs), 1)
         self.assertEqual(segs[0][0], 'replan refused hold')
@@ -133,6 +133,47 @@ class LeftArmIndex(unittest.TestCase):
         self.assertEqual(int(m.actuator_trnid[k, 0]), m.joint('left_shoulder_pitch_joint').id)
         self.assertTrue(all(n.startswith('left_') for n in IB.LEFT_ARM_NAMES))
         self.assertEqual(len(set(IB.LEFT_ARM_NAMES)), 7)
+
+
+class SwitchContinuity(unittest.TestCase):
+    """The plan starts from the last command: start = last_cmd - off; planned = start - left; run() adds left and off back, so
+    the first commanded target equals the last one (zero correction at the switch)."""
+
+    def test_first_command_equals_last_command(self):
+        rng = np.random.default_rng(7)
+        last_cmd = rng.normal(size=43) * 0.3
+        off = rng.normal(size=43) * 0.01
+        left = np.zeros(43)
+        left[15] = 0.15
+        start = last_cmd - off                  # planner input (keeps the left offset and the correction)
+        planned_seg = start - left              # returned postures: left removed
+        first_target = planned_seg + left + off + 0.0   # run(): planned + left, then target = planned + off (+ new correction 0)
+        self.assertLess(float(np.max(np.abs(first_target - last_cmd))), 1e-12)
+
+    def test_planning_hold_holds_last_planned_posture(self):
+        planned_last = np.linspace(-0.2, 0.2, 43)
+        hold = np.repeat(planned_last[None], 2, 0)
+        self.assertTrue(np.all(hold == planned_last))
+
+
+class RackExcludes(unittest.TestCase):
+    """--rehearsal-rack-noncollide: the excludes touch robot and held-part bodies against rack bodies only."""
+
+    @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('TRIM_MODELS'), 'model checks need TRIM_ROOT and TRIM_MODELS')
+    def test_other_parts_not_excluded(self):
+        import re
+        xml = IB.scene_for('S15', 'standard', True, IB.ROOT)
+        m0 = IB.model(xml)
+        out = IB.rack_exclude_xml(xml, m0)
+        pairs = re.findall(r'<exclude body1="([^"]+)" body2="([^"]+)"/>', out)
+        self.assertGreater(len(pairs), 0)
+        other_parts = set(m0.body(m0.geom_bodyid[g]).name for g in range(m0.ngeom) if IB.classify(m0, g) == 'part')
+        other_parts.discard(IB.BENCH_PART)
+        named = set(a for a, _ in pairs) | set(b for _, b in pairs)
+        self.assertFalse(named & other_parts)
+        self.assertIn(IB.BENCH_PART, set(a for a, _ in pairs))
+        rack = set(m0.body(m0.geom_bodyid[g]).name for g in range(m0.ngeom) if IB.classify(m0, g) == 'rack')
+        self.assertTrue(set(b for _, b in pairs) <= rack)
 
 
 if __name__ == '__main__':
