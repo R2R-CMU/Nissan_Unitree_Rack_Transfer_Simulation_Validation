@@ -4463,3 +4463,15 @@ New method (sideways position from the divider walls, guarded part registration;
 - **Upper-arm contact (S08):** the runs did not store which robot link touches at which time, so time, force and load share cannot be recovered. The next runs are to record it.
 - **Next** (dev/extract-p23 29567059): choose the first estimate with rest poses from the CAD, replay the lost pull of seed 569 as an uncounted diagnostic, then fresh seeds.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 02:24 — Placement: end pose chosen, first simulated raise started; calibration fit error found (development; interim; gates pending)
+
+**End pose for the raise-last design** (dev/step-servo 5db1fbab; insert planner with the recorded raised postures, live reference, level base):
+- 17 poses are accepted for all three starts. The rule registered before the table chose x −0.525 m, y +0.030 m, yaw −8° (start yaw −12.4°). Calculated part-rack gap over the raise: 112 / 122 / 144 mm, worst start-error corner 67 / 80 / 101 mm.
+- **Weak points:** −8° is the edge of the tested range, so nothing is known beyond it. In the insert stage itself the planned gaps are about zero (part-rack −0.3 mm, hand-rack 0.7–2.5 mm) at every accepted pose: "accepted" does not mean robust. The tilted-base check is not done.
+- The simulated raises (seeds 9312, 7, 9001) have started. The start offset is fitted to these seeds: a fit, not a test.
+
+**Head-camera calibration fit** (dev/dest-stance, uncommitted, under test): the 0.12° / 0.65 mm error without disturbances came from a solver that had not converged. With the new solver it is about 0.01° / 0.1 mm, in 8 s instead of minutes. This is the clean case without arm errors, **not** the accuracy of a real calibration.
+
+**First part estimate (S08):** the rest pose computed from CAD and physics only has a tilt of 1.97°; the true tilt in the S08 runs was 1.99°. Whether it removes the wrong second solution without refusing good estimates is being scored.
+- Placed parts: still 0. Full transfers: still 0.
