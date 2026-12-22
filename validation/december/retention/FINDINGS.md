@@ -4024,3 +4024,20 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Fixed:** the bench now stops and holds, with the grip closed, when a replan is refused. Anything after a refused replan in earlier runs was execution of an outdated plan.
 - **Next (pre-registered, seed 9312):** two runs with the 3.3 s raise: one oracle diagnostic, and one truth-free using the robot's own in-hand estimate.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 21:16 — Slower raise fixes the in-hand creep, but the robot turns about 20° during the raise and the replan does not know it (development; one seed; run A is an oracle diagnostic, not policy; gates pending)
+
+- **Runs** (dev/integ-place 36dc7461, 39bf; seed 9312; 3.3 s raise). Neither placed. Both parts ended on the floor and both robots fell.
+  - Creep at align end: 8.54 mm (A, oracle) and 8.58 mm (B, truth-free), against 19.6–21.2 mm before. Both release replans were accepted, as the planner threshold predicted.
+  - B planned from the robot's own in-hand estimate only: 2.34 mm / 0.12° error (evaluation only).
+- **Why they do not test placement** (read by the lead from the per-millisecond logs).
+  - Before any rack contact, the pelvis turns from about +1° to −15° during the raise and to about −21° by insert start, and moves about 100 mm sideways.
+  - Both replans assumed the standing position from before the raise (yaw 0). At the replan the true base was about 11 cm and 19–20° away from it.
+  - The base correction needed at insert start was 121–123 mm / 22–23°. It is capped at 15 mm / 2°, so the hand went to the wrong place.
+- **Corrections.**
+  - The run notes say the plans were "executed as planned". That holds for the arm joints only, not for the hand relative to the rack.
+  - The 20:57 entry's "base still within 39 mm and 3°" at first contact measured motion from insert start, not from the position the plan assumed. It understates the error and is being re-scored.
+  - Outdated in-hand pose was therefore not the only cause of the earlier rack contacts: these two runs had fresh plans.
+- **Next:** find why the robot turns and whether the engine path does it too; make the replan use the base estimated at that moment, and refuse if it is out of tolerance; then one pre-registered run.
+- **Process:** an agent reported running one rm on its own scratch file, against the rules, and a second that was denied. No evidence or committed file depends on either.
+- Placed parts: still 0. Full transfers: still 0.
