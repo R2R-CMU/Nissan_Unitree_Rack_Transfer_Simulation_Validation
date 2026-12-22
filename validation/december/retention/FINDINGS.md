@@ -4105,3 +4105,15 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Also learned.** In the heading-hold run the planner accepted the base the robot sensed, but refused the true base 32 mm away (evaluation only). The leg odometry had drifted by then, so sensed base position needs a better source before it is used for planning.
 - **Next.** No more runs of this configuration. First: planned and executed rack clearance in every recorded raise, a raise with enough margin or at a stand-off, a stop on contact or part loss from the robot's own sensors, and an explicit lost-part field in the results.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:09 — The full transfer aims at the corner of the plannable region too; a more central dock target exists on paper (development; planner only; gates pending)
+
+- **Study** (dev/place-tolerance 3d72c54c, 39bg). The engine's dock target is the same nominal position as the bench's. So it also sits on the corner of the plannable region described in the 21:17 entry.
+- **Where the transfer stood when it began placing.** In the recorded run used for these studies the base was +36 mm sideways, −30 mm forward and +6.6° from nominal: outside the plannable region on all three axes. Correcting any one of them alone does not give a plan; correcting all three does.
+- **Search time is not the limit there.** With the in-hand pose from before the raise, plain, waist, nudge and staged searches all fail at that base, also with a 300 s budget. With the pose estimated after the raise, waist, nudge and staged searches find a plan; plain search does not. This extends the 20:54 entry, which had only tried plain search.
+- **Candidate target, chosen from the planner map alone:** 15 mm to the negative side, 40 mm toward the rack, −3°.
+  - 6 of 7 cases plan there. The nearest failing cells sampled are 45 mm, 60 mm and 9° away.
+  - Of a 46-cell local check, 26 cells were completed before it was stopped, all at 6 of 7. No cell reaches 7 of 7. The failing case is always the same 1.5 mm sideways shift.
+  - It is **not adopted**. It needs a code change and simulation runs first.
+- **Conflict with the raise.** At that target the planned part-to-rack clearance during the raise is reported as 26 mm, while the hand was about 69 mm closer to the rack in the run that dropped its part than in the run before it. Planning the insertion favours standing nearer the rack; raising the part safely favours standing farther away. Whether one stand can serve both is being checked.
+- Placed parts: still 0. Full transfers: still 0.
