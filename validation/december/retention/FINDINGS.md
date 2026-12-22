@@ -5457,3 +5457,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Next: the same motion on the standing robot without a colliding rack (registered before the run).
 - **Long trim, S07 seed 473 with a different camera-noise draw:** held, 57.8 s, 919 mm, no contact with the left arm (planning time not included).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:27 — Correction: the pull-back is not free; the hand must stay level (offline and component diagnostic; gates not met)
+
+- **Correction to the table of the last entry:** the 1.6 mm of the pull-back is the distance from the hand to the rack. The distance from the opened hand to the part was missing: the index fingertip overlaps the part by 1.4 mm during the pull-back. The planned release and pull-back are therefore **not collision free**. The insertion itself is not affected.
+- **Release test, step 2: no valid result.** The part was lost before the hand opened, but the arm posture was taken from the earlier plan with a strongly leaning waist and used with an upright waist. This tilted the hand by 45° against the hold; the real plan has a constant 14°. The test is repeated with the right posture.
+- Side result: on this path the part was lost at a hand tilt of roughly 26° (one path, two speeds, short test). The approach to the rack is now limited to 15°.
+- The three earlier failures of the release test are explained: the pinned joints were free inside the solver step.
+- The arm motion file for the standing test is not usable yet (joint speeds up to 5.5 rad/s at a stage change).
+- Placed parts: still 0. Full transfers: still 0.
