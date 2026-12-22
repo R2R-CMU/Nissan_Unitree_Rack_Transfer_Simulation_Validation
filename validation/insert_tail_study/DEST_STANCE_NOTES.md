@@ -97,3 +97,13 @@ Diagnostic run before this amendment (not a grid result): on the zero-noise rend
 - Lateral. The lattice match needs at least 2 strips and is accepted only when unique. The lateral error at zero noise is reported as-is; it is not calibrated per opening (no per-opening constant).
 - The first pre-registration's mapping for x (x = front_x - b) and yaw (yaw = +a) stands; the yaw sign is +1 by the check above. The y mapping (y = C - e) stands and is the one the zero-noise check tests.
 - Everything else (grid, noise model, masks, tags, both-rule, pass rule, reporting) is unchanged.
+
+### 39bm amendment 3 (pre-registered before any noisy grid result; compute budget; written 2026-12-21 late evening by `date`)
+
+Reason: timing of the noisy grid. One draw (3 frames, depth fit with 6 seeds, masks) takes about 3 s, so one 10-draw cell is about 30 s. The full 243-cell 5-D grid at all four stand-offs is about 8 h of compute and does not fit the session.
+
+- Insert stand (s = 0): the full 5-D grid of 243 cells, 10 draws each, as first pre-registered. Split into 3 shards.
+- Stand-offs (s = 0.10, 0.15, 0.20 m): the 3-D grid of x, y and yaw (27 cells), tilt zero, 10 draws each, otherwise identical. The tilt axis at stand-offs is reported as not run.
+- Postures P2 and P3 at zero offset, all stand-offs, 10 draws each (as first pre-registered).
+- Estimators on the grid: depth_seed0 (as-is) and depth_sweep. The tags and both estimators are run on the zero-noise cells and on one noisy cell at the nominal pose, because no tag board is in view (see the tag visibility result, reported as found).
+- Calibration constant x_bias_m = +0.0019 m: measured once from the zero-noise nominal cell (truth x -0.4984 m, depth sweep x -0.5003 m). Fixed for all cells.
