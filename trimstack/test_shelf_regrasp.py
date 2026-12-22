@@ -135,6 +135,26 @@ class TestForkVariant(unittest.TestCase):
                                    _plan_clear=plan_clear, _record=lambda **kw: None)
             S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
             self.assertEqual(seen, want)
+
+    def test_plan_budget_refuses_without_searching(self):
+        # Planning time budget (NOTES 55.17c): an expired tick deadline refuses the plan with a reason, and the planner
+        # is not called at all; a deadline in the future searches as before.
+        import time
+        from types import SimpleNamespace
+        from unittest import mock
+        seen = []
+        def plan_clear(T, options, q, kw):
+            seen.append(1)
+            return None, [], None
+        fake = SimpleNamespace(fork_variant=None, _body_clear_variants=lambda T, q: [{'torso': (0.1, 0.), 'lat_m': 0.}],
+                               _plan_clear=plan_clear, _record=lambda **kw: None, _plan_deadline=time.perf_counter() - 1.)
+        best, rej = S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+        self.assertIsNone(best)
+        self.assertEqual(seen, [])
+        self.assertIn('planning time budget exceeded', rej[0]['reason'])
+        fake._plan_deadline = time.perf_counter() + 1000.
+        S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+        self.assertTrue(len(seen) >= 1)
         seen = []
         fake = SimpleNamespace(fork_variant='0.40', _body_clear_variants=lambda T, q: [v3, v4],
                                _plan_clear=lambda T, o, q, kw: seen.append(kw['body_clear']) or (None, [], None),

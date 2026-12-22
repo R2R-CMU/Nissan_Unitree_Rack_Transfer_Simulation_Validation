@@ -14,6 +14,7 @@ Inputs are the same as the docked controller (encoders, rates, pelvis IMU, head 
 public near-CoM candidate bank. No plant pose, contact or evaluator data is read. Truth is evaluator-only.
 """
 import os
+from time import perf_counter
 from pathlib import Path
 
 import numpy as np
@@ -52,6 +53,13 @@ ARM_RAMP_S = 1.0
 STANCE_S = 2.5
 PART_CLEAR_M = .01    # robot (not the right hand) to estimated part surface, along the whole planned path
 PART_TRIES = 6        # planner calls per plan (each drops the candidate that failed the part clearance)
+def _over_plan_budget(obj):
+    """True when the planning deadline of this tick (set in _plan_next) has passed; no deadline means no limit."""
+    return perf_counter() > getattr(obj, '_plan_deadline', float('inf'))
+
+
+PLAN_BUDGET_S = 30.0  # wall-clock budget of one tick's planning (all variants, retries and re-centres); over it the plan is refused
+# (held-out S09 721 kept the policy in one plan for more than 70 s; the sensor poll limit is 70 s). A single Pick call is not interruptible.
 STANCE_SETTLE_S = 1.0
 # Body-clearing regrasp (planner-only probe, NOTES §14): when the default regrasp plan fails the part clearance,
 # re-plan with the waist turned so the right shoulder moves away from the part and with the part moved sideways in
@@ -987,6 +995,7 @@ class ShelfRegrasp(Controller):
 
     def _plan_next(self, T, q, joints):
         """Plan the next stroke (observe 2) or the regrasp (observe 3) at the estimate T from the measured q."""
+        self._plan_deadline = perf_counter() + PLAN_BUDGET_S      # one budget for the whole tick
         if self.state == 'observe 2':
             options = rank(self.stroke2_lib, T, limit=max(8, len(self.stroke2_lib['candidates'])))
             kw, nxt = dict(insert_pull_m=STROKES[1], hand_rack_clear_m=HAND_RACK_CLEAR_M,
@@ -1157,6 +1166,11 @@ class ShelfRegrasp(Controller):
                 rejected.append({'id': None, 'reason': 'fork variant unavailable', 'variant': self.fork_variant})
         best = None
         for variant in variants:
+            if _over_plan_budget(self):
+                # defined refusal: the plan is not finished in the budget; the caller treats it as a failed plan
+                self._record(event='plan time budget', budget_s=PLAN_BUDGET_S, variants_done=variants.index(variant))
+                rejected.append({'id': None, 'reason': 'planning time budget exceeded (%.0f s)' % PLAN_BUDGET_S})
+                break
             label = 'default' if variant is None else 'body-clear yaw %.2f lat %.3f' % (variant['torso'][0],
                                                                                          variant['lat_m'])
             try:
@@ -1215,6 +1229,9 @@ class ShelfRegrasp(Controller):
             order = passes + [(f, False) for f in SUPPORT_RECENTRE]
         tried = []
         for fraction, only in order:
+            if _over_plan_budget(self):
+                self._record(event='support re-centre', fraction=None, tried=tried + [(fraction, 'plan time budget')])
+                return False
             goal = q.copy()
             goal[:2] = q[:2] + fraction * shift
             try:
@@ -1259,6 +1276,9 @@ class ShelfRegrasp(Controller):
         pitch = ('stroke 2' if kw.get('insert_pull_m') is not None else 'regrasp') in KEEP_STANCE_PITCH
         rejected = []
         for _ in range(PART_TRIES):
+            if _over_plan_budget(self):
+                rejected.append({'id': None, 'reason': 'planning time budget exceeded (%.0f s)' % PLAN_BUDGET_S})
+                break
             pick = Pick(self.root, self.slot, T, options, start=q, index_clear=self.index_clear, keep_left_arm=True,
                         keep_base=True, keep_torso_pitch=pitch, **kw)
             rejected += pick.rejected
@@ -1277,6 +1297,8 @@ class ShelfRegrasp(Controller):
                     # clearance that also keeps the robot clearance.
                     best = None
                     for u in ENTRY_DIRS:
+                        if _over_plan_budget(self):
+                            break
                         try:
                             alt = Pick(self.root, self.slot, T, [c], start=q, index_clear=self.index_clear,
                                        keep_left_arm=True, keep_base=True, keep_torso_pitch=pitch,
