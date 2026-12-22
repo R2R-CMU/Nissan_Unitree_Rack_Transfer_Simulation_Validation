@@ -4300,3 +4300,22 @@ Success rule fixed in advance: part held, at most 5 mm shift in the hand during 
 - **The "stall" is an odometry fault.** At seed 7 the robot moved 107 mm forward and leg odometry reported 16 mm, so the walk waited until it timed out. The first failed run shows the same pattern.
 - **Next.** Advance correction plus a closed-loop final approach on a rack measurement (dev/step-servo, dev/dest-stance), then insertion.
 - Three starts are far too few for a rate. Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 00:07 — Destination rack position: sideways now measured, need still missed; the camera's mounting error dominates (development; provisional; gates pending)
+
+Code: dev/dest-stance ba6f6a0e. The whole rack model is fitted to the head depth image, with the raised part in view. Rendered images with the project's sensor error model; no full simulation. **Provisional:** an independent review found 15 defects in the module and the study; they are listed in the notes and are being fixed.
+
+| | Front plane only (previous) | Whole rack (now), 95% within | Need (not yet checked) |
+|---|---|---|---|
+| Distance x | 6.9 mm | 6.0 mm | — |
+| Sideways y | not measured | 5.1 mm | about 4.6 mm |
+| Heading | 0.80° | 0.65° | about 0.53° |
+| Refused | 32% | 37% | |
+
+The two columns come from different test cases.
+
+- **Main error source:** the assumed mounting error of the head camera (up to 0.5° and 3 mm per axis, constant within a run). Image noise alone gives 1.0 mm sideways and 0.05° heading. More images do not remove a constant error; a calibration can.
+- **One dangerous result:** an estimate two columns off (287 mm) was accepted. No use in control before this is fixed.
+- **Next.** A one-time calibration of the head camera against the robot's own hand, as already done for the wrist camera (0.65 mm median), the defect fixes, and a repeat of the study. The size of the need is checked with the insert planner.
+- The same camera error applies at the source rack. The S07/S08 accuracy figures given so far for the head camera include image noise at most, not this error. They are being re-scored.
+- Placed parts: still 0. Full transfers: still 0.
