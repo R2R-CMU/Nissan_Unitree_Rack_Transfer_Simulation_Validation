@@ -4588,3 +4588,21 @@ Depth noise only, 150 draws, no camera mounting error:
 - The replay of seed 569 with a corrected estimate was **not run**: its launch was refused by the permission check and needs the user's approval.
 - **Foot-based tracking for the hand correction** (interim, one recording, ideal sensors): hand position error 1.6 mm (95th percentile, 4.3 s windows); registered target 1.0 mm.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 04:26 — First hold with sensor-based hand correction: works for under a second, then reaches its limit (seed 9312, one run; development; diagnostic; gate pending)
+
+Same start as the uncorrected 20 s hold. The correction uses only joint encoders and IMU (ideal simulated sensors). Truth values, scoring only.
+
+| | Without correction | With correction |
+|---|---|---|
+| Largest hand movement, first 1 s | 25.6 mm | 4.5 mm |
+| Largest hand movement, first 2 s | 25.6 mm | 23.5 mm |
+| Hand rotation after 4 s | 5.4° | 0.5° |
+| Body movement, first 1 s | 7.1 mm | 16.8 mm |
+
+- **Not solved.** After 0.84 s the needed correction exceeds the 30 mm bound (it grows to 50–73 mm) and the hand drifts with the body. Over the whole hold, the hand change in 4.3 s is as large as without correction (95th percentile 25.5 against 26.2 mm).
+- **Side effect:** the body moves more with correction; the arm motion appears to feed back into the balance. One run each, so not certain.
+- The part was held, without rack contact. Next: check reach for the full correction, then one more diagnostic with wider bounds and a clearance guard.
+- **Estimate accuracy** (offline, same recording, 95th percentile of the hand change in 4.3 s, first 5 s): 0.8 mm with ideal sensors, typically 2.1 mm with an assumed 0.2° encoder offset; target 1.0 mm **not met** with realistic sensors. The earlier interim 1.6 mm was the first variant. The old odometry, scored the same way, is at 3.2 mm (ideal sensors); the 4–6 mm quoted before was a different measure.
+- An offline study of tracking the rack directly with the robot's cameras has started (dev/rack-track, pre-registered).
+- Placed parts: still 0. Full transfers: still 0.
