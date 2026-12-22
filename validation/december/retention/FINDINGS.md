@@ -4319,3 +4319,23 @@ The two columns come from different test cases.
 - **Next.** A one-time calibration of the head camera against the robot's own hand, as already done for the wrist camera (0.65 mm median), the defect fixes, and a repeat of the study. The size of the need is checked with the insert planner.
 - The same camera error applies at the source rack. The S07/S08 accuracy figures given so far for the head camera include image noise at most, not this error. They are being re-scored.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 00:23 — First closed-loop approach run failed: the robot does not step when told to turn; the target stand was too close to the rack (development; one bench run; gates pending)
+
+**Run** (dev/step-servo 0cd0ed52, seed 9312, fixed arm reference). Position source: simulator truth plus noise, a **privileged diagnostic that is never counted**. The registered noise (up to 60 mm and 8° per reading) was a mistake: it was the planner's allowed window, not a measurement error. Reported as registered.
+
+- **Result: failed.** All six corrections were turns and all six ended as failed. Final heading −25°. Part still in the hand, shifted up to 23.4 mm (limit 5 mm). No rack contact, no fall. No insertion attempted; the planner refuses the final pose.
+- **Cause, from the leg joints.** During the turn commands the feet stay planted apart from small shuffles. The hips twist from about −20° to −10° over the feet and spring back within about a second when the command ends. A better position measurement would not have helped.
+- **The raise itself:** the right foot takes a step at about 7.0–7.8 s and turns by 22° (−13° to −35°). Standing then settles toward the feet, and this gives the 13–18° heading error. An earlier entry left open whether the robot steps during the raise; the new leg log shows that it does with the fixed reference.
+
+**The target was too close.** Recorded raised postures placed at two targets (offline; the method reproduces the recorded distances within 0.1 mm):
+
+| Target, distance x | Part-shelf gap, three fixed-reference starts | Worst corner of the allowed position error |
+|---|---|---|
+| −0.45 m (used so far) | 29 / 39 / 49 mm | −4 to +3 mm (contact) |
+| **−0.51 m (new)** | 87 / 94 / 104 mm | 48 to 59 mm |
+
+- After the raise, the insert planner accepts x from −0.55 to −0.43 m in the earlier study, so the new target is inside the window. A new planning check follows.
+- **Correction to the stand-off comparison (fixed 2 of 3, live 0 of 3).** The two passes ended 91 and 138 mm sideways of the target, where there is more room. Their closest distances (103 and 98 mm) do not hold at the target. The choice of the fixed reference stays, now for a better reason: at the old target the live reference leaves only 3–20 mm against 29–49 mm.
+- **Next.** Find commands that make the robot step with the part raised, then correct the feet, not the hips (dev/step-servo).
+- Placed parts: still 0. Full transfers: still 0.
