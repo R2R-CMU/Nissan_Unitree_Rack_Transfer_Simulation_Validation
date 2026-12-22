@@ -5639,3 +5639,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Pulling out remains the open point: after opening, the pad of the thumb is only 0.5 mm away from the part. The search for a free path with other finger openings is running.
 - Wording of the previous entry on finger links: "rubber" and "metal" are descriptions of the model's pad and bare link surfaces; the real materials were not checked.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:14 — Pulling the hand out along the planned path undoes the placement in 6 of 6 fixture cases; free paths found geometrically (development)
+
+- Same placement evaluation as before, now **after** pulling the hand out:
+
+| Height | After opening | After pulling out | Front edge outside the opening | Failed checks |
+|---|---|---|---|---|
+| 2 mm | accepted | rejected | 20 mm | inside, space for neighbour |
+| 3 mm | accepted | rejected | 19 mm | inside, stable, space for neighbour |
+| 4 mm | accepted | rejected | 20 mm | inside, stable, space for neighbour |
+| 5 mm | accepted | rejected | 32 mm | inside, stable, space for neighbour |
+| 6 mm | accepted | rejected | 34 mm | inside, stable, space for neighbour |
+| 8 mm | accepted | rejected | 3 mm | inside, stable |
+
+- **Search for a free way out** (geometry only, hand as a free body, part in its leaned rest position, heights 2 and 3 mm): with the planned finger opening the thumb pad is 0.3 to 0.5 mm away from the part. With the thumb in other positions the smallest distance at the start is about 5 mm, and there are directions in which it grows. For one tested thumb position, 5 and 6 complete paths out of the opening were found; for two others none so far. The search is not finished.
+- Not shown yet: that the thumb can move to such a position without pushing the part, that the arm can follow such a path, and that the part stays still in the contact simulation.
+- **Pilots for the left-arm posture:** three first starts ended before any simulation because the folder with the grasp libraries was missing (setup error, no result; folders kept). The first unchanged short-trim run is now running.
+- Placed parts: still 0. Full transfers: still 0.
