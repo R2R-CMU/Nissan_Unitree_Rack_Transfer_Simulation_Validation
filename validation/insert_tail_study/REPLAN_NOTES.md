@@ -597,3 +597,5 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 - Prediction (12d): one of pitch and yaw turns by more than 20 deg in the hold, the other by less than 6 deg. Yaw alone (12d-1): 1.5 deg, quiet. So the prediction holds if pitch alone turns by more than 20 deg.
 - If pitch is the trigger: 12d-4 (pitch only to +0.05) to find the limit.
 - Pad log (--pad-log with --trace-part) is on for each further diagnostic run.
+
+- Plan (coordinator): drop 12d-4 and 12c-2 for now. The insertion plan of aacc98b12cdf00d1b keeps roll and pitch at the hold and only turns the waist (yaw from -0.28 to +0.15 rad over about 5 to 8 s). 12e (that yaw motion together with the arm path in free space) is to be PREPARED after 12d-3, NOT started, and it needs the posture data from aacc98 after the coordinator confirms its clearances.
