@@ -388,3 +388,20 @@ Disclosure: these runs were launched before this section was written, and their 
 6. Unrun seeds (14, reserved for the next held-out batch only, not for development): S09 722 to 730 (9 seeds) and S12 756 to 759 and 763 (5 seeds). Reason: the batch stopped by rule 9(a) after 721.
 7. Image noise. The images of this batch are the clean renders at the observe and recapture ticks (the observation_noise flag was not set; 55.16 item 2). The batch is a noise-free evaluation.
 8. Records: SLOTS_RESULTS.csv has 46 new rows (one per seed, the file's columns; blanks where the audit does not record the field; mounting error none). Rows and numbers are verified from the audit files by a read-only script in the job folder (not committed).
+
+**55.17c Vote evaluation on the real joint draws (registered vote, N = 5; time 2026-12-22 09:26 EST).**
+Scope, honest: 29 development seeds (the 55.16 seed list), 60 joint draws per seed and noise level, drawn with the registered noise models (L1 hold noise; L2 stereo). Groups are non-overlapping sets of N draws from the same seed (6 groups of 5 per seed, 174 groups per level). This is 174 groups per level, not the 600 groups of the criterion; the pooled bound is therefore not met.
+Results (vote_eval.py, the production first_vote.decide; truth used only for scoring):
+
+| level | groups | decided | refused | wrong accepted | wrong rate | exact 95 % upper | bootstrap by seed (95 %) | group 2 used |
+|---|---|---|---|---|---|---|---|---|
+| L1, N = 5 | 174 | 174 | 0 | 2 | 1.1 % | 4.1 % | 0.0 to 2.9 % | 1 |
+| L2, N = 5 | 174 | 174 | 0 | 1 | 0.6 % | 3.2 % | 0.0 to 1.7 % | 1 |
+| L1, N = 7 | 116 | 116 | 0 | 0 | 0 % | 3.1 % | 0.0 to 0.0 % | 0 |
+| L2, N = 7 | 116 | 116 | 0 | 1 | 0.9 % | 4.7 % | 0.0 to 2.6 % | 1 |
+
+Same draws, single frame: the wrong rate of one frame is 65 of 870 frames at L1 (7.5 %) and 56 of 870 at L2 (6.4 %); the first frame of each group is wrong in 12 of 174 (L1, 6.9 %) and 10 of 174 (L2, 5.7 %). The vote lowers the wrong rate from about 6 to 7 % per frame to 0.6 to 1.1 % per group at N = 5.
+Per seed (wrong accepted groups): L1 N = 5: seed 443 1 of 6, seed 583 1 of 6, all others 0 of 6. L2 N = 5: seed 583 1 of 6, others 0 of 6. L1 N = 7: none. L2 N = 7: seed 583 1 of 4.
+Translation error of the output (median, p95): N = 5 L1 mean 3.97 and 5.84 mm, medoid 3.81 and 6.68 mm, first frame 4.07 and 7.11 mm; N = 5 L2 mean 4.05 and 6.21 mm, medoid 4.19 and 7.16 mm, first frame 4.44 and 7.64 mm.
+Limits: the two wrong accepts on each level are clustered on seed 583 (and 443 at L1). The bootstrap over seeds is over 29 seeds, so its interval is wide. The 55.16 resampling intervals are not CIs (draws re-used) and are not quoted here.
+Decision (coordinator): N = 5. N = 7 is not better within these numbers and costs time. Result is recorded as partial against the 600-group criterion; more groups or seeds would be needed to claim the 0.6 % pooled bound.
