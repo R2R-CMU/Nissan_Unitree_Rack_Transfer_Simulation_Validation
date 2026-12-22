@@ -2483,3 +2483,26 @@ Written 2026-12-21 21:15 EST (heading from `date` at writing). Code: commit ccd7
 - If the rule-built inputs had been empty, there would be no pilot. They are non-empty, so the pilot runs. The hand-chosen bank (§49) is not used for any pilot run.
 
 **Status.** No pilot run yet at the time of writing.
+
+## 51b. Pilot results: rule-built inputs, S07, seeds 559 to 561 (development; fresh dev seeds; not held-out; no gate claim; no rate claim from 3 seeds)
+
+Written 2026-12-21 21:53 EST (heading from `date` at writing). Frozen code 6392e0bb (§51a). Harness and pilot run under the pre-registration in §51a; no change to the configuration, the seeds or the scorer criteria.
+
+**Harness (seed 503, §49 inputs, not counted).** Passed: `bus.npz` bit-identical to the recorded §48 run; config revision 6392e0bb, `regrasp_recentre_again` true, regrasp sha `5191536e`, stroke-1 sha `bbeef78f`. The queue was started.
+
+**Pilot, rule-built inputs (regrasp sha `d328ee5e`, stroke-1 sha `bbeef78f`).**
+- Clear-and-held: 3 of 3 (seeds 559, 560, 561). Left-arm steps 0 on each; right-only clean on each; funnel "clear-and-held" on each; no fixture hits.
+- Grip drift (mm): 1.59, 0.50, 1.41. Longest free hold (ms): 9089, 9287, 7903. Release 2 passed on all three. The again-move did not fire (no refused post-move plan).
+- Failure classes: none. No infrastructure kill, no rerun. Each run's config has revision 6392e0bb and both shas as registered.
+- The stroke-1 set is one candidate (the §32 candidate), so this pilot is one candidate at stroke 1 and the rule-built bank at stroke 2 and regrasp. Result: the rule-built inputs reproduce clear-and-held on three fresh seeds. No claim beyond that: three seeds, no held-out test, and no comparison with §49's 20/20 (different seeds and inputs).
+
+**Ranked bank and where 114009 lands (reported, not used to change anything).** Eight bases, all with the dock IK passing. 114009 is 7th of 8 by raw quality (2.2449), its admitted variant is -c42 (digit clearance 4.239 mm), and it is admitted. The bank was not changed.
+
+**Corrections and disclosures (append-only; for §51a).**
+1. §51a gives the seed check as "21:27 to 21:30 EST" and says it covered "every ... line" of the stores, worktrees and job folders. The times were not taken from `date` and I did not record them. The check was a grep of JSON, output, log, text, args, environment, shell, Python and markdown files for 559 to 580 (a second pass found only the earlier check's own summary line). It is not a scan of every file type or every line form.
+2. §51a item "the stroke-1 set regenerates the old candidate" is correct: the set is the same candidate and the same file bytes as §49's set (sha `bbeef78f`). The test was whether a candidate is admitted; the answer is yes, and it is the old one.
+3. The definitive bank's provenance records revision `unknown` because it was built from an archive without git metadata. The code is commit ccd7b0a2; the `trimstack` tree is identical in 6392e0bb.
+4. Code changes after review: a crash fix (string root), output and parent-folder guards, and a documentation change. The reviewer's first pass found the crash; the re-review found no blocking defects; the last small fixes (folder guard, Path in `_ik_tools`, the CLI syntax note) were not re-reviewed, but the unit tests pass.
+5. The §50h control path (`_sample_ensemble` directly, not `generate`) is recorded in §51 item 1. The literal `generate` call at setback 0.006 - 0.36 is blocked by the design gates in the code, and I did not waive them.
+
+**Status.** Pilot complete; no further seeds used. The seeds used in this section are 503 (harness), 559, 560 and 561.
