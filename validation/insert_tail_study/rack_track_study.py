@@ -39,11 +39,16 @@ HAND_BODY = rs.HAND_BODY
 IMU_SIG = np.radians(0.1)            # ASSUMED (39bq; as rack_register_study.IMU_SIG)
 HEIGHT_SIG_M = 0.002                 # ASSUMED (39bq; as rack_register_study.HEIGHT_SIG_M)
 ENC_OFFSET_RAD = np.radians(0.2)     # ASSUMED task value: encoder zero offset per joint (waist and right arm)
+ENC_NOISE_RAD = np.radians(0.05)     # ASSUMED task value: encoder noise per sample (39bv scenarios only)
 SCENARIOS = {
     'ideal': dict(noise=False, mount=None, enc=False),
     'noise': dict(noise=True, mount=None, enc=False),
     'mount05': dict(noise=True, mount=(0.5, 0.003), enc=True),
     'mount01': dict(noise=True, mount=(0.1, 0.001), enc=True),
+    # 39bv (FUSION_NOTES): encoder noise 0.05 deg per sample on the waist and arm joints read by the camera chain
+    'encn': dict(noise=True, mount=None, enc=True, encn=True),
+    'mount05n': dict(noise=True, mount=(0.5, 0.003), enc=True, encn=True),
+    'mount01n': dict(noise=True, mount=(0.1, 0.001), enc=True, encn=True),
 }
 IMG = (270, 480)
 FOVY = 42.
@@ -267,6 +272,16 @@ def main():
         e_r = Rot.from_rotvec(np.radians(rng.uniform(-1, 1, 3))).as_matrix()
         T_hp = rt.make_T(e_r @ T_hp[:3, :3], T_hp[:3, 3] + e_t)
 
+    enc_rng = np.random.default_rng([a.seed, 0x39C, 5])
+    def read_joints(joints_full):
+        """Encoder reading (policy side): zero offsets plus, in the 39bv scenarios, noise on waist and arm."""
+        j = joints_full + off
+        if sc.get('encn', False):
+            m = np.zeros(43)
+            m[12:15] = 1.
+            m[29:36] = 1.
+            j = j + enc_rng.normal(0., ENC_NOISE_RAD, 43) * m
+        return j
     # ---- sensor side, per frame: truth render (full, rack only, robot only, part only) and noisy depth
     frames = []
     t_start = time.perf_counter()
@@ -306,7 +321,7 @@ def main():
         i = idx[j]
         joints = H['enc_legs'][i]
         joints_full = joints43(H, i)
-        joints_read = joints_full + off
+        joints_read = read_joints(joints_full)
         if sc['noise']:
             roll_m, pitch_m, _ = euler_level(Rot.from_quat([H['base7'][i][4], H['base7'][i][5], H['base7'][i][6], H['base7'][i][3]]).as_matrix())
             roll_m += rd_rng.normal(0, IMU_SIG)
@@ -339,7 +354,7 @@ def main():
     b = np.array([key['x_m'], key['y_m'], h_key])
     i0 = idx[0]
     joints_full0 = joints43(H, i0)
-    joints_read0 = joints_full0 + off
+    joints_read0 = read_joints(joints_full0)
     roll0, pitch0 = frames_key[0].roll_rad, frames_key[0].pitch_rad
     d = level_read(pol, joints_read0, roll0, pitch0)
     if a.cam == 'head':
@@ -359,7 +374,7 @@ def main():
         f = frames[j]
         i = f['i']
         joints_full = joints43(H, i)
-        joints_read = joints_full + off
+        joints_read = read_joints(joints_full)
         base7 = H['base7'][i]
         Rw = Rot.from_quat([base7[4], base7[5], base7[6], base7[3]]).as_matrix()
         roll_t, pitch_t, _ = euler_level(Rw)
@@ -424,6 +439,7 @@ def main():
             Th = e['T_hand']
             row['err_mm'] = (Th[:3, 3] - p_t).tolist()
             row['err_mm'] = [1000 * v for v in row['err_mm']]
+            row['pos_est_mm'] = (1000 * Th[:3, 3]).tolist()     # 39bv: the estimator output (hand position, rack frame)
             row['R_hand_est'] = Th[:3, :3].tolist()
             row['tc_ms'] = 1000 * e['tc']
             row['n_inl'] = e['n_inl']
