@@ -8,6 +8,7 @@ from .job import ROOT,STORE,read,save,utc,Inventory,verify,revision,sha
 from .replay import CAMERAS
 from .inhand_calibration import check_calibration
 from . import transfer_view as tv
+from . import bench_view as bv
 
 WEB=Path(__file__).with_name('web')
 LOCK=threading.Lock()
@@ -22,6 +23,7 @@ EXTRA=[Path(p).resolve() for p in os.environ.get('TRIM_EXTRA_RUNS','').split(os.
 DEV_LIMIT=80                                  # newest development runs listed per mode (transfer, shelf regrasp, pickup, ...)
 DEV_CACHE={'t':-1e9,'items':[]}
 SUMMARY_CACHE={'t':-1e9,'value':None}
+BENCH=bv.Scanner()                          # placement bench milestone files in the development stores (read only)
 REV=revision()[:8]
 ID=re.compile('[a-zA-Z0-9_-]{1,65}')
 def valid(name):
@@ -96,6 +98,10 @@ def index():
     listed={r['id'] for r in items}
     # Primary runs first so the landing run is always a station run; development runs follow, tagged.
     CATALOG=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True)+[r for r in development_runs() if r['id'] not in listed]
+
+def bench_listing():
+    try:return BENCH.rows(EXTRA)
+    except Exception:return dict(label=bv.LABEL,runs=[])
 
 def write_control(f,value,filename='command'):
     temp=f/(filename+'.new')
@@ -342,7 +348,7 @@ class Handler(BaseHTTPRequestHandler):
             index()
             return self.json(dict(runs=CATALOG,active=ACTIVE,cameras=CAMERAS,revision=REV,
                 orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive='/whole-body-old',review=self.server.review,
-                transfer=transfer_info()))
+                transfer=transfer_info(),bench=bench_listing()))
         if path in ('/state','/api/whole-body'):
             primary=next((r['id'] for r in CATALOG if r.get('store')=='station'),'')
             name=parse_qs(url.query).get('id',[None])[0] or ACTIVE or primary
