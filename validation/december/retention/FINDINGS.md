@@ -4484,3 +4484,13 @@ New method (sideways position from the divider walls, guarded part registration;
 - **Rest-pose check for the first part estimate:** not ready for the engine. An independent review found that it would stop with an error at the first image, and that the settling calculation is too slow to run during control. Offline scoring is partial (7 runs) and mixes conditions; no result is claimed.
 - **Calibration fit** (dev/dest-stance fbad42f5): committed; a second review of the final code is running. No accuracy study was run.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 02:35 — First simulated raise from the new start: no rack contact, part held, heading still turning (seed 9312; development; diagnostic; gate pending)
+
+- **Result (one run):** the part was held and neither part nor hand touched the rack. The earlier live-reference run of this seed from the closer stand hit a divider and lost the part. The start was fitted to this seed, so this is a check of the fit, not a test.
+- **Part shift in the hand:** 8.7 mm / 3.9° during the raise, 3.0 mm / 1.2° during the 5 s hold (limit 5 mm, applied to the hold only).
+- **Base (truth, scoring only; x / y / yaw):** raise start −547 / +104 mm / −10.1°, raise end −543 / +44 / −4.3°, hold end −539 / +48 / +2.3°; target −525 / +30 / −8°. The position is 14 and 18 mm off, the **heading 10° off and not settled** after 5 s. The predicted drift covered the raise only.
+- Seeds 7 and 9001 follow. No insertion was attempted.
+- **Extended planner check:** the target position is also accepted at −10°, −12° and −15° for all three seeds; the −8° edge was not the real limit.
+- **Independent review of the calibration code** (fbad42f5): estimator, Jacobian and quality limits are correct. To fix before any batch: old invalid records could be reused; the scorer left failed calibrations out of its refusal rate; the policy side received exact finger joint angles instead of encoder readings (small, optimistic effect).
+- Placed parts: still 0. Full transfers: still 0.
