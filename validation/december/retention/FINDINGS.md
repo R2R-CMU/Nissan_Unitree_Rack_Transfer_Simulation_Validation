@@ -5166,3 +5166,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - These are collisions at insertion speed, not gentle set-downs. No motor torque estimate is logged, so that signal is untested.
 - Next, offline: a soft set-down in which the part on the shelf carries the hand, so that a few mm of extra commanded travel only builds up a limited force. To be computed: force per mm, the force at which the part slips in the grip, and the release.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:12 — Correction on the locked-leg run; the uneven stance over time (development; diagnostic, truth used for evaluation only)
+
+- **Correction:** the previous entry said the run record did not mark the fall. It did (fall time 15.43 s, in the stand section); only the summary list of failures missed it. That is fixed, review pending.
+- At the switch to locked legs the base speed jumped from about 12 to 131 mm/s sideways within 0.1 s. This points to the joint hold starting without the load torque; not proven. No repeat planned.
+- **Centre of mass relative to the middle between the feet** (frozen-reference run, seed 9312, part not included): 63 to 75 mm to the right during the hold, 40 mm at 18.9 s after the arm had moved. The feet did not move. So the robot stands almost on its right foot, and while the arm reaches forward the body moves back towards the middle. Hypothesis: the reach triggers a recentring from an uneven stance. One seed.
+- The hold records of seeds 7 and 9001 also lean to the right, so this is not special to one seed.
+- **Next bench run:** can the robot, with the part in hand, stand for 10 s in the new posture with the still waist? Only then the arm path in free space, and the comparison of the body shift.
+- Placed parts: still 0. Full transfers: still 0.
