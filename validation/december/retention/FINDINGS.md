@@ -4392,3 +4392,26 @@ New method (sideways position from the divider walls, guarded part registration;
 - The code review found that the calibration images were taken with the robot standing inside the destination rack, which hides part of the arm. The 0.43° / 1.8 mm result is therefore not a valid measure of the calibration accuracy. It stays on record.
 - The accuracy study with the calibrated camera has not been run. Its batch of 50 simulated calibrations was refused by the permission check and waits for the owner. The review findings are being fixed first.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 01:24 — New stage order for placement: offset before the raise, no walking after it; S08 now 2 of 2 fresh seeds (development; interim; gates pending)
+
+**Raised-part corrections: not pursued further** (dev/step-servo 50dc88b1; one seed, five raised or pre-raise command runs; two registered commands with heading hold):
+- Before the raise, a 0.60 rad turn makes the feet step; the heading is +28° three seconds later. After the raise the feet stay mostly planted and the turn springs back.
+- With heading hold toward 0, a short step back and a short walk in covered 74 and 119 mm of 250 mm asked. The heading recovered from about −27° to −18° while walking in, and was −22° at the end. The part shifted about 13–14 mm in the hand. This does not prove that a longer walk cannot correct the heading; the shift alone exceeds the 5 mm limit.
+- The servo and its registered runs were not built.
+
+**Offset start, offline** (recorded raises of seeds 9312, 7, 9001 placed rigidly at an offset start; part-rack distance over the whole raise; no simulation yet):
+
+| Arm reference, end pose | Nominal minimum | Worst corner of a 20 mm / 20 mm / 3° start error |
+|---|---|---|
+| fixed, full cancellation, x −0.51 m, yaw 0 | −9 / −8 / −7 mm (collides) | not computed |
+| fixed, x −0.54 m, yaw −4° | 37 / 50 / 49 mm | −7 / 0 / +6 mm |
+| **live, x −0.54 m, yaw 0** | 79 / 90 / 109 mm | 39 / 51 / 69 mm |
+
+- The method reads up to 7 mm too large at some samples against the recorded distances; this is to be corrected first.
+- **The live reference is back as first choice.** It was dropped because of the small gap at the old target and contact in the walk-in; neither applies when the raise comes last. The part loss of the earlier live run came from contact with a rack divider at 7.35 s, started from the closer stand.
+- **Open:** whether the insert planner accepts these end poses, and whether the drift stays the same when the robot has walked up and stands differently. All three starts share one foot stance, and the offset is fitted to them.
+
+**S08** (dev/extract-p23 ac02a04e, no camera mounting error applied): fresh seeds 565 and 566 both clear and held 13.4 s; no fixture or left-arm contact. In both the part touched the right upper arm at some time; under examination. Seed 567 is running, 2 more to come (563 not counted).
+- The 1-minute load limit for starting engine runs was raised from 40 to 50 (scheduling only). It applies from seed 567 on at the latest; the exact start is in the branch notes.
+- Placed parts: still 0. Full transfers: still 0.
