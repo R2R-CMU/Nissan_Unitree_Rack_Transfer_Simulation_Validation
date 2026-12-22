@@ -6288,3 +6288,14 @@ Placed parts: still 0. Full transfers: still 0.
 - Consequence: a route with a few millimetres of room is no use while the base moves by centimetres. Until the controls are done, the insertion geometry is not refined further, except for the question whether a route with a still waist exists.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 17:28 — Part loss while walking: hypothesis on the grip (offline analysis of recorded runs, independently reviewed; not confirmed on new runs)
+
+- Observation: in the recorded runs with 12 distinct closings, the middle finger touches the part either with its rounded pad or with the flat body of the last finger link first. All 4 closings that later lost the part began with the pad, all 8 that kept it with the link body. The classification does not change for force thresholds from 0.05 to 2 N.
+- **Weight of this:** found afterwards. The 12 closings share seeds and are not independent; about 6 independent cases, for which the exact p-value is 0.05 to 0.07. It is a hypothesis for new runs, not a result.
+- Neither the folded left arm nor the code version is needed for a loss (seeds 9202 and 9205 were lost without either), and neither is enough for one (seed 9312 kept the part with both).
+- No friction advantage: the pad has 1.7 and the link body 1.0 in the model.
+- **No detector for the robot:** the simulated finger sensor covers thumb and index finger only and does not separate pad and link; the public documents of the hand do not describe the layout of its pressure cells well enough. A sensor that is not documented will not be modelled. Encoders do not separate the groups.
+- Next: a test of cause and effect with the same seed, in which only the position of the wrist at closing is shifted so that the first contact changes; and a margin for this contact computed from CAD for the grasp library.
+
+Placed parts: still 0. Full transfers: still 0.
