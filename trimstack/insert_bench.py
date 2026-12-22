@@ -946,7 +946,7 @@ class Bench:
             if self.grip_off is not None:
                 # DEVELOPMENT (--milestone): library-minus-measured closure added to the finger command in the closed stages
                 planned = np.array(planned, float, copy=True)
-                planned[-7:] += grip_command_weight(name, t) * self.grip_off[-7:]
+                planned[-7:] += grip_weight_at(name, t, getattr(self, 'replan_stopped', False)) * self.grip_off[-7:]
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             qd = d.qvel[6:49][self.order]
             qd_ref = planned_rate(angles, u, seconds)
@@ -1751,6 +1751,21 @@ def make_rest(root, cand, dest, err_mm, mode, dy, dz, raise_order, cmd_fingers, 
     return rest
 
 
+def replan_posture(bench):
+    """DEVELOPMENT (NOTES 39bf, evaluation and replay only): the encoder and floating-base posture (qpos 0..49) at the replan
+    instant, as the replan reads it. It is recorded at the replan instant, before the estimate and the plan are made, and is not a new planner input."""
+    return dict(qpos_0_49=np.round(np.asarray(bench.d.qpos[:50], float), 6).tolist(), t_s=round(float(bench.d.time), 4),
+                labels='posture_evaluation_only; encoder and base posture, for replay')
+
+
+def grip_weight_at(name, t_in_stage, stopped=False):
+    """DEVELOPMENT (NOTES 39bf): grip_command_weight, except that the free settle after a refused replan keeps the closed
+    grip (weight 1), so that the end state of a stopped run is not a dropped part by construction."""
+    if stopped and name == 'free settle':
+        return 1.
+    return grip_command_weight(name, t_in_stage)
+
+
 REFUSED_HOLD_S = 1.0       # DEVELOPMENT (NOTES 39be part 3): a refused replan holds the align posture for this long, then nothing
 
 
@@ -1761,6 +1776,7 @@ def refused_hold(bench, rec):
     rec['refusal_detail'] = rec.get('action')
     rec['action'] = 'refused: stop and hold, no insert'
     rec['stopped'] = True
+    bench.replan_stopped = True      # NOTES 39bf: the free settle keeps the closed grip (grip_weight_at)
     cmd = np.asarray(bench.reest_prev_cmd, float)
     ff = np.asarray(getattr(bench, 'reest_prev_ff', np.zeros_like(cmd)), float)
     return [('replan refused hold', REFUSED_HOLD_S, np.repeat(cmd[None], 2, 0), np.repeat(ff[None], 2, 0))]
@@ -1784,6 +1800,7 @@ def make_reestimate(root, cand, dest, q_hold, hold_dir, seed, ctx, zc=1.1232, de
     def reest(bench, pending):
         rec = dict(hold_s=REESTIMATE_HOLD_S, t_s=round(float(bench.d.time), 4), truth_evaluation_only=None)
         bench.reest_record = rec
+        rec['posture_evaluation_only'] = replan_posture(bench)   # NOTES 39bf: encoder and base posture at the replan instant
         if ctx.get('plan_base_used') is None:
             rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
             return refused_hold(bench, rec)
@@ -1867,6 +1884,7 @@ def make_oracle_replan(root, dest, cand, q_hold, ctx, zc=1.1232):
         rec = dict(oracle_diagnostic=ORACLE_LABEL, mode='oracle truth at hold end', hold_s=REESTIMATE_HOLD_S,
                    t_s=round(float(bench.d.time), 4))
         bench.reest_record = rec
+        rec['posture_evaluation_only'] = replan_posture(bench)   # NOTES 39bf: encoder and base posture at the replan instant
         if ctx.get('plan_base_used') is None:
             rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')
             return refused_hold(bench, rec)
@@ -1983,6 +2001,7 @@ def make_reestimate_fused(root, cand, dest, q_hold, hold_dir, seed, ctx, fuse=3,
         rec = dict(mode='fused', fuse=fuse, hold_s=REESTIMATE_HOLD_S, t_end_s=round(float(bench.d.time), 4),
                    frames=[{k: v for k, v in f.items() if k != 'T'} for f in st['frames']], truth_evaluation_only=None)
         bench.reest_record = rec
+        rec['posture_evaluation_only'] = replan_posture(bench)   # NOTES 39bf: encoder and base posture at the replan instant
         acc = [f for f in st['frames'] if f['ok']]
         if ctx.get('plan_base_used') is None:
             rec.update(ok=False, reason='no gate plan base', action='refused: remaining segments run as planned')

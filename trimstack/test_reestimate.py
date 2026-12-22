@@ -584,3 +584,28 @@ class LoggingContainment(unittest.TestCase):
                   and getattr(n.func, 'id', None) == 'registration_record']
         self.assertEqual(direct, [])
         self.assertGreaterEqual(src.count('safe_registration_record('), 3)
+
+
+class PostureRecordSensorHook(unittest.TestCase):
+    """NOTES 39bf: the sensor replan (make_reestimate) records the posture at the replan instant (evaluation and replay only)."""
+
+    def test_sensor_hook_records_posture(self):
+        bench = SimpleNamespace(d=SimpleNamespace(time=2.0, qpos=np.arange(60, dtype=float)), order=np.arange(43),
+                                in_hand=lambda: np.eye(4), reest_prev_cmd=np.zeros(43), reest_prev_ff=np.zeros(43))
+        saved = (ib.WristSensor, ib.calibration_for, ib.estimate_from_sample)
+        try:
+            class _S:
+                def __init__(self, root):
+                    pass
+                def sample(self, d, rng):
+                    return SimpleNamespace(t=1.0), 0.9
+            ib.WristSensor = _S
+            ib.calibration_for = lambda *a: None
+            ib.estimate_from_sample = lambda *a, **k: dict(ok=False, T_wrist_part=None, reason='low explanation')
+            hook = ib.make_reestimate(Path('/unused-root'), dict(id='part1-test', T_part_hand=np.eye(4).tolist()), 'D01',
+                                      np.zeros(50), Path('/unused-hold'), 9312, {'plan_base_used': np.zeros(7)})
+            hook(bench, [])
+        finally:
+            ib.WristSensor, ib.calibration_for, ib.estimate_from_sample = saved
+        post = bench.reest_record['posture_evaluation_only']
+        np.testing.assert_allclose(post['qpos_0_49'], np.arange(50, dtype=float))

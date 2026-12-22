@@ -267,5 +267,41 @@ class RefusedHoldGrip(unittest.TestCase):
         self.assertEqual(ib.grip_command_weight('reestimate hold', 0.5), 1.0)
 
 
+class PostureAndStoppedGrip(unittest.TestCase):
+    """NOTES 39bf: the live replan posture is recorded (evaluation and replay only); the free settle after a refused replan
+    keeps the closed grip; the flag-off weights are unchanged."""
+
+    def test_replan_record_carries_the_posture_at_the_replan_instant(self):
+        _FakePlanner.calls = []
+        _FakePlanner.refuse = False
+        _FakePlanner.segments = [_seg('raise trim'), _seg('align at mouth'), _seg('insert')]
+        bench = _bench(_pose())
+        bench.d.qpos[:50] = np.arange(50, dtype=float) * 0.01
+        reest = ib.make_oracle_replan('/root', 'D01', {'id': 'part1-test', 'T_part_hand': np.eye(4).tolist()},
+                                      np.zeros(50), {'plan_base_used': np.zeros(7)})
+        with mock.patch.object(ib, 'InsertPlanner', _FakePlanner):
+            reest(bench, [_seg('old')])
+        post = bench.reest_record['posture_evaluation_only']
+        self.assertEqual(len(post['qpos_0_49']), 50)
+        np.testing.assert_allclose(post['qpos_0_49'], np.round(bench.d.qpos[:50], 6))
+        self.assertIn('evaluation', post['labels'])
+
+    def test_free_settle_keeps_the_grip_only_after_a_stop(self):
+        self.assertEqual(ib.grip_weight_at('free settle', 0.5, stopped=True), 1.0)
+        self.assertEqual(ib.grip_weight_at('free settle', 0.5, stopped=False), 0.0)
+        self.assertEqual(ib.grip_weight_at('insert', 0.5, stopped=False), 1.0)
+        self.assertAlmostEqual(ib.grip_weight_at('release', 0.1, stopped=True), 1. - 0.1 / ib.GRIP_RELEASE_RAMP_S)   # ramp unchanged
+
+    def test_refusal_marks_the_bench_as_stopped(self):
+        _FakePlanner.refuse = True
+        _FakePlanner.calls = []
+        bench = _bench(_pose())
+        reest = ib.make_oracle_replan('/root', 'D01', {'id': 'part1-test', 'T_part_hand': np.eye(4).tolist()},
+                                      np.zeros(50), {'plan_base_used': np.zeros(7)})
+        with mock.patch.object(ib, 'InsertPlanner', _FakePlanner):
+            reest(bench, [_seg('old')])
+        self.assertTrue(bench.replan_stopped)
+
+
 if __name__ == '__main__':
     unittest.main()
