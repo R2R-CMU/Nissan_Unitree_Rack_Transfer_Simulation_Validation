@@ -211,6 +211,8 @@ class Checker:
         mj.mj_kinematics(M2, D2)
         Th = np.eye(4); Th[:3, :3] = D2.xmat[WRIST_BODY].reshape(3, 3); Th[:3, 3] = D2.xpos[WRIST_BODY]
         Tp = Th @ INH
+        if getattr(self, 'part_offset', None) is not None:   # planted-collision test only (world-frame shift of the part)
+            Tp = Tp.copy(); Tp[:3, 3] = Tp[:3, 3] + self.part_offset
         D2.qpos[PART_ADR:PART_ADR + 3] = Tp[:3, 3]
         D2.qpos[PART_ADR + 3:PART_ADR + 7] = Rot.from_matrix(Tp[:3, :3]).as_quat()[[3, 0, 1, 2]]
         mj.mj_kinematics(M2, D2)

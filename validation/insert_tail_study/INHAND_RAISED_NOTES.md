@@ -425,3 +425,86 @@ run takes about 2 s per case (7 dense refinements) on this machine, including th
 minutes). Two known minor issues (review, non-blocking, not changed): the pivot start and the point crop use the grasp prior, not
 the case prior, for translation cases; R1 does not apply the estimate_in_hand gates. The 360 cases share 15 frames and are not
 independent (15 frame-level images).
+
+## Follow-up 3 pre-registration (2026-12-22, before any new scoring; development; gate not met)
+
+Scope set by the coordinator. Item 1 (images at the dock point): finished docked runs in the development stores whose
+record holds the policy's own dock estimate (inhand_dock.json, written by the policy at dock_ready) and a trajectory. Eight
+such runs were found (run labels kept in the local run index, not here). One further finished run has no dock estimate (its
+approach timed out before dock; inhand_dock.json absent), so it cannot be tested with a policy start and is reported as not
+testable.
+
+Start value: the policy's stored dock estimate T_wrist_part (inhand_dock.json), never truth. The 7 remedy starts are the
+start value and the six perturbations about G = [-175, -30, -3] mm (part frame), +/-15 deg about each wrist axis, as in the
+capture test. Truth is used only to render the frame (the recorded state, qpos at the dock instant, with the part free joint in
+the state) and to score.
+
+Frame: rendered at the dock instant of each run (the policy's own dock time, nearest trajectory sample), stereo noise N1 with
+the existing model; the run's own wrist calibration (inhand_calibration.json); the wrist root of the run.
+
+Rule: R1 unchanged (refine_dense on each accepted start; clusters within 1 mm / 0.5 deg; margin 80 support points against every
+other cluster; refuse start_failed, ambiguous, lone_start). Fast path (checked equal on the 15 earlier instants).
+
+Limits (registered before scoring, same as follow-up 2c): 0 accepted wrong answers (more than 5 mm or 3 deg from truth); at least
+95 percent accepted. The limits stay as they are. The eight runs carry one frame each (8 images).
+
+Item 2 (refusals) is design only, from stored solutions: the direction of the difference between competing solutions in the
+refused cases is reported (world z, wrist axes), and the view change that would separate them is named. No new estimator run for
+item 2 in this entry.
+
+Item 3: inhand_raised_calib.py is not run and is not rebuilt under another name. The 50 head-camera calibrations are not touched.
+
+Resource rules: one process at a time, at most 2 threads per process, and only while less than 22 GB is available.
+
+## Follow-up 3 results (2026-12-22, development; N1 noise; fast path)
+
+Item 1 (dock images). Eight finished docked runs were listed. Only one holds an accepted policy dock estimate
+(the policy's own in-hand estimate accepted at dock; the run that reached the dock and failed at placement). The other seven
+were refused by the policy at dock ('ambiguous consistent clusters' or 'low explanation'), so they have no policy start and are
+not testable under this rule. One further finished run has no dock estimate (its approach timed out) and is not testable.
+
+Result for the one testable run (one image, N1): R1 accepted, 7 of 7 starts, origin error 1.80 mm, rotation 0.15 deg, not wrong.
+The policy's own dock estimate for the same frame had 3.17 mm / 0.87 deg. One image is not a statistic; the 0-wrong and 95 percent
+limits are not evaluated on one case.
+
+Item 2 (refusals; design only, from the stored seed-9312 solutions; no estimator run). Among the refused cases, competitor
+solutions within 10 mm of truth (276 pairs, each differing by at least 2 mm from the chosen solution, median 5.4 mm, max 9.8 mm)
+differ mainly along one direction in the part frame, about (0.32, 0.62, 0.72). The first singular direction carries 91 percent of
+the difference variance. So the refusals are a one-dimensional slide, not a set of unrelated minima. A second view resolves a slide
+only if its depth constrains that direction. Proposed design (not run): from the dock posture, rotate the wrist 10 to 15 deg about
+each wrist axis for a second frame; compute the point-to-plane information along the slide direction for each candidate (offline,
+stored CAD and states); the candidate with the largest information along that direction is the one to test. Acceptance of the
+two-view rule (per-image R1 plus agreement) is to be registered before any scoring.
+
+Item 3: inhand_raised_calib.py was not run and not rebuilt under another name. The head-camera calibrations were not touched.
+
+## Follow-up 3b pre-registration (2026-12-22, before rerun; corrects Follow-up 3 results)
+
+The Follow-up 3 result above is withdrawn as incomplete. Review found: (a) the enumeration missed runs; (b) the noise seed was derived
+from the run label, so one run was a single draw; (c) a refused dock estimate crashed the batch.
+
+Selection rule (registered now): every run directory in the development stores that holds a dock record (inhand_dock.json)
+with in_hand.ok true, a trajectory and a dock frame. States (review or error) are recorded but do not exclude a run, because all
+such runs reached the dock. Enumeration: 78 dock records, 35 accepted, all 35 have trajectory and frame.
+
+Draws: each image is rendered with 3 numeric noise draws (seeds 1001, 1002, 1003, N1 model, same frame instant). Each draw is one
+measurement. Reported per image: acceptance fraction over draws and errors; per run and overall.
+
+Start value unchanged: the policy's stored dock estimate. Refused dock records are recorded as no_policy_start and skipped.
+Limits stay as registered in Follow-up 2c: 0 accepted wrong answers and at least 95 percent accepted, now over measurements.
+Known limit: the trajectory is sampled at 25 fps, so the rendered state is the nearest sample (up to 20 ms from the policy's dock
+time). This is reported, not corrected.
+
+## Follow-up 3b results (2026-12-22, development; N1; 3 numeric draws per image; fast path)
+
+Selected runs: 35 dock records with an accepted policy estimate (of 78 dock records). Each image rendered with draws 1001, 1002,
+1003 at the nearest trajectory sample to the policy's dock time. Start value: the policy's stored dock estimate. Rule R1 unchanged.
+
+Measurements: 105. Accepted 83 (79.0 %). Refused 22, all 'lone_start' (no two starts agreed). Accepted and wrong: 0 of 83.
+Accepted errors: p50 origin 1.88 mm, max 2.17 mm, max rotation 0.31 deg. Images: 35; accepted on all three draws 13; at least one
+draw refused 22.
+
+Limits (registered): 0 accepted wrong answers is met; at least 95 percent accepted is NOT met (79.0 %). The Follow-up 3 result above
+(one run, seven of seven) is withdrawn as a single draw. Known limits: the state is the nearest 25 fps sample (up to 20 ms from the
+policy's dock time); the policy's frame used another noise draw; the starts surround an accepted estimate, so this does not test
+recovery from a bad prior. No run identifiers are recorded here.

@@ -631,3 +631,36 @@ Scope: tree planner (validation/insert_tail_study/tree_planner/) and the joined 
 9. Knots 28 and 32 seed 1 found no path in 300 s; not pursued (per coordinator).
 
 No other claim is made: no balance, no tracking, no hardware speed limit, no part slip in the hand.
+
+## Addendum 28 (2026-12-22): withdrawal of the X-10 and X-20 blocker; the joint-margin 0.012 is an IK clip
+
+Withdrawn: the result that the base x -0.41 (X-10) and x -0.42 (X-20) reach only knot 45 and 44, blocked by a joint limit. The
+blocker was the solver, not the geometry. trimstack/motion.py _Arm.solve clips every IK solution to the joint range plus or minus
+0.012 rad (lines 412 and 422: lo + .012, hi - .012). Every corridor node therefore sits at least 0.012 rad from its limit, and
+the nodes at exactly 0.012 are clipped solutions. The 0.03 margin rule could not be met by the clipped solver, and the earlier
+'0.012 at a limit' statement describes the clip.
+Test (arc_m03.py, same corridor script with the solver range shrunk by 0.018 rad, so the clip sits at 0.03; motion.py not
+changed): x -0.40, y 0, yaw 20, roll ramp to -0.20, DZ 20 mm, E4 release. Chain from knot 15 to REL with joint margin >= 0.03 and
+wrist-yaw margin >= 0.2 at every knot; largest margin per knot 0.24 to 0.30 rad at knots 15-30; whole robot to rack >= 60 mm on the
+chain (cut-off). The X-10 and X-20 blocker is withdrawn as a geometric result.
+Consequence: the goal sets (raise/gs_*.npz) and the cell results of addenda 22 to 27 used the clipped solver. Their margin values
+are conservative; their connectivity is superseded by the arc_m03 corridors. Whether the E4 path of ad5ce5820e43267d6 has joints
+below 0.03 rad: to be confirmed on that path (the dense check of addendum 23 gave 0.069 rad minimum, but that path was checked with
+the clipped goals and the 0.03 check used the true limits).
+Control: pads_ctrl.control (loaded grip, knot-83 arm) PASS in each process that uses the new corridors (thumb_2 -0.87,
+middle_1 -0.19, index_1 -0.12 mm).
+Open: corridors arc_m03 at x -0.45 to -0.35 (10 mm steps) with per-x chain, hand, wrist, whole-robot minima; y and yaw axes and
+corners after the x result.
+
+## Addendum 28 (2026-12-22T22:02Z; x -0.40, y 0, yaw 20, DZ 20 mm; geometry and timing only; no balance, no part motion in the hand; NOT verified until the opening is joined and reviewed)
+
+Corrections to Addendum 27 (append only):
+1. Arm-to-body: the "10 mm is not reachable" finding is withdrawn as a goal. The three neighbour pairs torso_link vs right_shoulder_pitch/roll/yaw link are 8.6, 9.7 and 9.2 mm apart in the neutral pose (coordinator check, tmp/lead/shoulder_gap.py), so they are reported separately as the "shoulder joint gap", with a hard limit of 5 mm. Real arm-to-body clearance without them (verify2 group arm_body_nosh): search 89.7 mm (torso vs right_elbow_link); all other arm links stay at least 90 mm from the body.
+2. Front root: seed 4 (search min shoulder gap 5.41 mm, torso vs right_shoulder_roll_link) joins to the E4 chain with the same largest arm step (0.1485 rad) and 1 more row. Used in joined_s4_e4.npz. Dense check: 1058 points, 0 invalid (search 255, entry 639, release 164). Seed 1 (5.22 mm) is superseded.
+3. Shoulder gap in release and entry: 7.46 mm (torso vs right_shoulder_pitch_link).
+4. Set-down: E4 part stays 3.63 to 3.71 mm above target_row1_shelf (two distance computations: verify2 prefilter 0.012 m gives 3.63; route_v3 gives 3.68 minimum over rows and 3.71 at the last row). E4 does not touch the shelf. The part drops about 3.7 mm at the release: stated property, to be judged on the bench.
+5. The dz field is replaced by two named fields in route_v3 files: height_above_end_mm (FK part origin z minus its z at the last row; last row 0.0, row 0 4.14 mm) and gap_to_shelf_mm (min distance part to target_row1_shelf geoms, per row). The field dz is not to be read as contact.
+6. Timing: retime.py gives per-row times t_s with speed limit 1.0 rad/s and acceleration limit 5 rad/s^2. These are DESIGN values, not from a G1 datasheet (the MuJoCo model has no joint velocity or acceleration limits; checked). Constant-acceleration segments; total 5.23 s for 79 rows, max joint speed 1.0 rad/s, max scalar acceleration 5.0 rad/s^2. The 3.30 rad/s of the reference knot timing does not apply to this route. The balance test S0 uses 0.5 s per knot; this route is retimed, not re-timed to S0.
+7. Planted collisions through Checker.check (planted_test.py, planted_partbody.py): clean states at row 0, row 30 and the last row pass. Planted part-rack: part moved 4 mm down into the shelf at the last row, flagged (part vs target_cart, -0.29 mm). Planted part-body: part moved 180 mm in +y at row 0, flagged (body vs part, torso_link vs part_S15, -0.61 mm). Planted hand-rack: arm joint 4 offset by +0.2 rad at the last row, flagged (rack vs right_wrist_yaw_link, 2.57 mm). Planted arm-body: arm joint 1 offset by +0.1 rad at row 0, flagged (body vs right_shoulder_roll_link, 1.21 mm). The planted part offset is applied in Checker.set_state (part_offset attribute, test use only). Previous self-test planted check (Addendum 27) was informational only and is replaced by this.
+8. Fingers: qpos order (thumb0, thumb1, thumb2, middle0, middle1, index0, index1) by joint name. The exit route from a62531692eaddbaeb listed index before middle; this was reported to that agent as a swap, to be corrected there.
+9. Opening and retreat (the exit of a62531692eaddbaeb: opening from the grip, straight retreat in direction 48, 160 mm) are NOT yet joined; the join and the release check with the real finger opening are pending. Two cases to check: part still raised, and part at its rest height, both with the hand on the raised path.

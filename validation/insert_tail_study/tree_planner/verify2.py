@@ -37,6 +37,12 @@ def allmins():
             a, b = int(A[i]), int(B[j])
             d = mj.mj_geomDistance(M2, D2, a, b, 0.2, FROMTO)
             g = group_of(ka, kb)
+            if g == 'arm_body':
+                bn = {M2.body(M2.geom_bodyid[a]).name, M2.body(M2.geom_bodyid[b]).name} - {'torso_link'}
+                if bn & {'right_shoulder_pitch_link', 'right_shoulder_roll_link', 'right_shoulder_yaw_link'}:
+                    g = 'shoulder_gap'      # neighbour links of the torso (coordinator 2026-12-22): reported separately, hard limit 5 mm
+                else:
+                    g = 'arm_body_nosh'
             if g == 'part_rack':
                 g = 'part_rack_shelf' if SUPPORT_TOKEN in (M2.geom(b).name or '') else 'part_rack_other'
             upd(g, d, a, b)
@@ -54,12 +60,12 @@ def self_test():
     z0 = np.load('joined_k18s1.npz'); P0 = z0['path']
     chk.release = True
     chk.set_state(P0[0]); m0 = allmins()
-    ok1 = abs(m0['arm_body'][0] - 5.22) <= 0.05
+    ok1 = abs(m0['shoulder_gap'][0] - 5.22) <= 0.05
     qL = P0[-1]; chk.set_state(qL); m973 = allmins()
     import drive as DR
     _, dref = DR.slow_state(base7, qL, -0.20 if len(qL) < 9 else float(qL[8]))
     ref_shelf = dref['part_rack'] if 'shelf' in dref['pair']['part_rack'] else None
-    ok2 = (ref_shelf is None or abs(m973['part_rack_shelf'][0] - ref_shelf) <= 0.05) and abs(m973['wrist_rack'][0] - dref['wrist_rack']) <= 0.05 and abs(m973['arm_body'][0] - dref['arm_body']) <= 0.05
+    ok2 = (ref_shelf is None or abs(m973['part_rack_shelf'][0] - ref_shelf) <= 0.05) and abs(m973['wrist_rack'][0] - dref['wrist_rack']) <= 0.05 and abs(min(m973['arm_body_nosh'][0], m973['shoulder_gap'][0]) - dref['arm_body']) <= 0.05
     print('REF last row slow', {k: round(float(dref[k]),2) for k in ('part_rack','wrist_rack','arm_body','hand_rack')}, dref['pair']['part_rack'], flush=True)
     # planted collision: part pose shifted 20 mm sideways in y at the set-down state, and at the front state
     flagged = []
@@ -75,7 +81,7 @@ def self_test():
             flagged.append((dy, worst))
         D2.qpos[PART_ADR:PART_ADR + 3] = qi; mj.mj_kinematics(M2, D2)
     ok3 = any(w < 3.0 for dy, w in flagged if dy != 0.0)
-    print('SELFTEST planted_info_only', dict(front_arm_body=m0['arm_body'], shelf_973_part_rack_shelf=m973['part_rack_shelf'], wrist_973=m973['wrist_rack'],
+    print('SELFTEST planted_info_only', dict(front_shoulder_gap=m0['shoulder_gap'], shelf_973_part_rack_shelf=m973['part_rack_shelf'], wrist_973=m973['wrist_rack'],
                              planted=[(d, round(w, 2)) for d, w in flagged]), 'ok', ok1, ok2, ok3, flush=True)
     # ok3 (planted move) is informational only: the planted check does not go through Checker.check (reviewer finding 4)
     if not (ok1 and ok2):
