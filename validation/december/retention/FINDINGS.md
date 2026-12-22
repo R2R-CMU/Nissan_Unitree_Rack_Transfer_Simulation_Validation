@@ -4901,3 +4901,16 @@ All stored shelf runs of the long trim (Part2) with a first estimate, seeds 5xx 
 - Next: reproduce it offline on development seeds, start the fit from both solutions, and look again when they cannot be told apart. The held-out test goes on unchanged as the baseline for the present version. A corrected version needs new held-out seeds.
 - **Held-out test, interim:** 14 of 18 (S07 7 of 8, S10 7 of 10: S10 complete). S11 has started.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 07:27 — Turned first estimates counted over all stored runs (correction of the previous table; development; gates pending)
+
+The previous table covered seeds from 500 on. Over all 308 stored shelf runs of the long trim with a first estimate (149 different opening and seed pairs, several code versions):
+
+| Rotation error of the first estimate | Runs | Grip lost in the first pull | Successful |
+|---|---|---|---|
+| above 1.5° | 14 (12 seeds) | 8 (57 %) | 3 |
+| up to 1.5° | 294 | 8 (3 %) | 166 |
+
+- 11 of the 12 seeds show the same wrong solution (3.2 to 4.4°); seed 494 (1.8°) looks different. Runs of older code that ended with "opposed finger load lost" without naming the stage (52, all in the second row) are not counted as first-pull losses here, so the 3 % may be too low.
+- The conclusion holds, in a weaker form: a turned first estimate makes a lost grip far more likely, but not certain. In the held-out S07 and S10 runs up to the previous entry, 2 of 16 with an estimate had it.
+- The correction of the fit is being developed on development seeds only.
