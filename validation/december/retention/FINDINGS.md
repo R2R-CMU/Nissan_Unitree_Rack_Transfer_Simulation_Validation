@@ -5085,3 +5085,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Long trim with camera noise and vote (no mounting error), five development seeds:** S07 509, 527, 484 and S09 571 pulled out and held; S07 473 stopped (shoulder clearance). **4 of 5.** Seeds 509, 473 and 484 had a wrong first estimate and failed in earlier runs with one image.
 - **Vote, same images for comparison:** one image is wrong in 65 of 870 (lower noise, 7.5 %) and 56 of 870 (higher noise, 6.4 %). Two of the three wrong votes come from one seed (583). The registered target of 600 groups is not reached (174 per level).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:38 — Allowed rack position error, corrected table (seed 9312); long trim with noise 5 of 6 (development; gates not met)
+
+- **Insertion, shift -10 mm, one axis at a time, exact replay with the right finger order:**
+
+| Error of the rack position | Published before | Corrected | First contact |
+|---|---|---|---|
+| Lengthways | more than 30 mm | more than 30 mm | none |
+| Sideways + / - | 17.0 / 12.0 mm | 17.0 / 13.0 mm | part at side / wrist, both during insert |
+| Higher | 1.0 mm (hand 2.0) | 1.0 mm (hand 2.0) | part on shelf / hand at release |
+| Lower | more than 30 mm | more than 30 mm | none |
+| Heading + / - | 1.7 / 2.4° | 1.8 / 2.4° | wrist / part at side, during insert |
+| Pitch + / - | 0.2 (hand 0.3) / 3.8° | same | part on shelf |
+| Roll + / - | more than 5 / 3.8° | same | part on shelf |
+
+  This is the plan only, without body movement or tracking error. "Lower" means only that nothing touches; the part would then not rest on the shelf. The table must be repeated if the insertion path changes.
+- **Long trim with camera noise and vote, no mounting error:** S09 seed 721 also pulled out and held (921 mm, 13.6 s without the rack). Total 5 of 6 development seeds; S07 473 failed. The largest number of planner calls in one step was 22 (limit 60).
+- Placed parts: still 0. Full transfers: still 0.
