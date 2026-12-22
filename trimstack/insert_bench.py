@@ -99,6 +99,7 @@ STANDOFF_CHUNK_S = .1
 # milestone-standoff2-live-9312 (its plan_base_used), not from the measured base; the executed base is the start offset.
 RAISE_PLAN_BASE_REF = [-0.45, 0.0725, 0.78567367, 0.99954546, 0.00130672, -0.03011928, 0.00003938]
 RAISE_GUARD_LIMIT_MM = 15.0        # the raise part-rack limit (unchanged)
+POLICY_LOG = False                 # DEVELOPMENT (NOTES 39bt step A, --policy-log, default off): the policy's own readings per rack tick
 STANDOFF_WALK_TIMEOUT_S = 12.0      # above the skill's own move timeout and its settle (6 s, navigation.py)
 STANDOFF_DIST_MAX_M = .5          # query range (39bq amendment 1: widened from .3 so a 0.30 m start reads true) of the truth part-rack minimum distance (m)
 STANDOFF_LOG_TICKS = 10            # per-tick evaluation log every 10 ms (joints, targets, legs, feet, odometry)
@@ -1458,6 +1459,17 @@ class Bench:
                                                     np.abs(d.actuator_force[ARM]).max(),
                                                     np.abs(target_cmd[12:15] - sensed[12:15]).max(),
                                                     np.abs(target_cmd[0:12] - sensed[0:12]).max()))
+                if POLICY_LOG and self.stand is not None:
+                    # DEVELOPMENT (NOTES 39bt step A, --policy-log, default off): what the policy reads (encoders as sensed,
+                    # IMU, the navigation skill's own odometry and height); the truth base is a sibling evaluator key only.
+                    # Timing: enc_* are the pre-step sample (1 ms older than t); imu_q is integrated before the step; skill_p and
+                    # skill_height update only when the skill runs its block (about 20 ms) and freeze in the static hold.
+                    sk = self.stand.nav.skill
+                    self.rack_log[-1]['policy'] = dict(
+                        enc_legs=np.round(sensed[0:12], 5).tolist(), enc_waist=np.round(sensed[12:15], 5).tolist(),
+                        enc_arm=np.round(sensed[ARM], 5).tolist(), imu_q=np.round(np.asarray(self.stand.imu, float), 6).tolist(),
+                        skill_p=np.round(np.asarray(sk.p, float), 5).tolist(), skill_height=round(float(sk.height), 5))
+                    self.rack_log[-1]['evaluator_truth_base7'] = np.round(np.asarray(d.qpos[:7], float), 6).tolist()
                 # evaluation only: per-joint torque budget of the right arm (command terms and applied actuator force)
                 exec_clear = None
                 geo_split = None
@@ -2927,6 +2939,8 @@ def main(argv=None):
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
     ap.add_argument('--exec-base-dr', type=float, default=None, metavar='METRES',
                     help='DEVELOPMENT (NOTES 39br task B, default off): executed dock base range offset (m, +back); planner unchanged')
+    ap.add_argument('--policy-log', action='store_true',
+                    help='DEVELOPMENT (NOTES 39bt step A, default off): add the policy-side readings to each rack-log tick (needs --log-rack and a stand)')
     ap.add_argument('--raise-plan-ref', action='store_true',
                     help='DEVELOPMENT (NOTES 39br task B, default off): plan the raise from RAISE_PLAN_BASE_REF, not the measured base')
     ap.add_argument('--raise-hold-s', type=float, default=None, metavar='SECONDS',
@@ -3202,7 +3216,10 @@ def main(argv=None):
     if a.dock_start is not None:
         START_JOINTS = np.load(a.dock_start)
         assert START_JOINTS.shape == (43,), START_JOINTS.shape
-    global FREE_SETTLE_S
+    global FREE_SETTLE_S, POLICY_LOG
+    POLICY_LOG = bool(a.policy_log)
+    if a.policy_log and (not a.log_rack or a.stand == 'none'):
+        ap.error('--policy-log needs --log-rack and a stand')
     if a.free_settle_s is not None:
         FREE_SETTLE_S = float(a.free_settle_s)
     if standoff_cfg is not None or a.raise_hold_s is not None:
