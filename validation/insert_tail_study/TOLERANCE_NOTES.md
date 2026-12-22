@@ -223,3 +223,30 @@ Old (uncorrected mapping) and new (corrected mapping), seed 9312, variant a unle
 | yaw -1 | 2.4 insert part-side | 2.4 insert part-side | same |
 
 The y -1 and yaw +1 limits move from the hand at retract to the wrist at insert under the corrected mapping. Part-side and part-shelf limits are unchanged. The planner's hand_rack is min(hand, wrist), so at the planner level these two limits are the wrist at insert. Files: task2exact_9312_-10.0_uncorrected.json and task2exact_9312_-10.0_corrected.json (scratch).
+
+### Height-margin study, approximate model (2026-12-22T14:44Z, `date -u`; seed 9312, y_c -10 mm, corrected mapping; scratch h_study.py)
+
+Model (registered before running): rack height error e applied to every stage. Hand held h above the planned set-down during insert (rack offset e-h for insert only). After release the part is at its settled pose: the in-hand pose at the release-end posture, shifted by e. Metric: min(hand, wrist) to rack and part to shelf/side, mm. Not a re-plan: the lowering and set-down path are the planned ones, so late detection and the true lowering motion are not modelled. Upper limit from the opening above is not identified (the hand/wrist insert minimum saturates at 12.74 mm for h of 2 mm and more, from a geom not identified here).
+
+| e (mm) | h (mm) | Insert hand/wrist | Insert part-shelf | Insert part-side | Release hand/wrist | Release part-shelf | Retract hand/wrist |
+|---|---|---|---|---|---|---|---|
+| -3 | 0 | 12.74 | 10.96 | 16.27 | 4.55 | -0.27 | 4.55 |
+| -3 | 2 | 12.74 | 12.96 | 16.91 | 4.55 | -0.27 | 4.55 |
+| -3 | 4 | 12.74 | 14.96 | 16.91 | 4.55 | -0.27 | 4.55 |
+| -3 | 6 | 12.74 | 16.96 | 16.91 | 4.55 | -0.27 | 4.55 |
+| -3 | 8 | 12.74 | 18.96 | 16.91 | 4.55 | -0.27 | 4.55 |
+| -3 | 10 | 12.74 | 20.96 | 16.91 | 4.55 | -0.27 | 4.55 |
+| 0 | 0 | 11.83 | 7.96 | 14.32 | 1.55 | -0.27 | 1.55 |
+| 0 | 2 | 12.74 | 9.96 | 15.58 | 1.55 | -0.27 | 1.55 |
+| 0 | 4 | 12.74 | 11.96 | 16.91 | 1.55 | -0.27 | 1.55 |
+| 0 | 6 | 12.74 | 13.96 | 16.91 | 1.55 | -0.27 | 1.55 |
+| 0 | 8 | 12.74 | 15.96 | 16.91 | 1.55 | -0.27 | 1.55 |
+| 0 | 10 | 12.74 | 17.96 | 16.91 | 1.55 | -0.27 | 1.55 |
+| +3 | 0 | 8.83 | 4.96 | 9.24 | -1.45 | -0.27 | -1.45 |
+| +3 | 2 | 10.83 | 6.96 | 10.72 | -1.45 | -0.27 | -1.45 |
+| +3 | 4 | 12.74 | 8.96 | 14.93 | -1.45 | -0.27 | -1.45 |
+| +3 | 6 | 12.74 | 10.96 | 16.27 | -1.45 | -0.27 | -1.45 |
+| +3 | 8 | 12.74 | 12.96 | 16.91 | -1.45 | -0.27 | -1.45 |
+| +3 | 10 | 12.74 | 14.96 | 16.91 | -1.45 | -0.27 | -1.45 |
+
+Reading: h adds 1 mm of part-shelf clearance at insert per mm of h, and the hand/wrist insert minimum rises to 12.74 mm for h of 2 mm or more. The release and retract hand/wrist clearance does not depend on h (the release is at the planned height in this model). Rack height +3 mm gives a hand collision at release (-1.45 mm) regardless of h, so h cannot fix a +3 mm rack error in this model. Rack height -3 mm gives 4.55 mm at release. The part-shelf value stays at -0.27 mm because the settled part follows the shelf in the model; the real drop and tilt on late detection are not computed. Rack +1 mm is the part-shelf limit at set-down from the axis table.
