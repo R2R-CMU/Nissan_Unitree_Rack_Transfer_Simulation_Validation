@@ -776,10 +776,12 @@ class GatePure(unittest.TestCase):
         self.assertIn('not filled', why3)
 
     def test_validity_reasons(self):
-        self.assertEqual(IB.validity_reasons(3.0, 2.0, 0.5, 0), [])
-        self.assertTrue(any('age' in r for r in IB.validity_reasons(5.5, 0.0, 0.0, 0)))
-        self.assertTrue(any('planted-foot' in r for r in IB.validity_reasons(1.0, 16.0, 0.0, 0)))
-        self.assertEqual(IB.validity_reasons(1.0, 0.0, 0.0, 3), [])          # slips are logged only (deviation registered)
+        self.assertEqual(IB.validity_reasons(3.0, 20.0, 4.0, 0.05), [])
+        self.assertTrue(any('age' in r for r in IB.validity_reasons(5.5, 0.0, 0.0, 0.0)))
+        self.assertTrue(any('planted-foot' in r for r in IB.validity_reasons(1.0, 31.0, 0.0, 0.0)))
+        self.assertTrue(any('planted-foot' in r for r in IB.validity_reasons(1.0, 0.0, 6.5, 0.0)))
+        self.assertTrue(any('correction' in r for r in IB.validity_reasons(1.0, 0.0, 0.0, 0.09)))
+        self.assertEqual(IB.GATE_OFF_MAX_RAD, 0.08)
         self.assertEqual(run_age_limit(), 5.0)
 
 
@@ -871,6 +873,68 @@ class GateValidityRealLoop(unittest.TestCase):
         self.assertIsNotNone(b.freeze_stop)
         self.assertIn('validity gate', b.freeze_stop['reason'])
         self.assertLess(len(times), 1)
+
+
+class WaistSpeedLimit(unittest.TestCase):
+    """REPLAN amendment 9 (waist speed limit): pure rule, and the real hook stretches the bridge and every planned segment."""
+
+    setUp = SettleHookComposer.setUp
+    tearDown = SettleHookComposer.tearDown
+    _segs_plan = SettleHookComposer._segs_plan
+    _hook = SettleHookComposer._hook
+    _bench = SettleHookComposer._bench
+    _bench_waist = SettleWaistHold._bench_waist
+
+    def _hook(self, bench, V=0.1):
+        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
+                                       base_mode='standin', waist_speed_limit=V)
+        return settle(bench, [])
+
+    def test_peak_rule(self):
+        A = np.zeros((3, 43))
+        A[1, 12] = 0.3
+        A[2, 12] = 0.3
+        # 2 intervals, max step 0.3 rad, duration 1 s: peak = 1.5 * 2 * 0.3 / 1 = 0.9 rad/s
+        self.assertAlmostEqual(IB.waist_peak_speed(A, 1.0, [12]), 0.9, places=9)
+        self.assertAlmostEqual(IB.stretch_factor(0.9, 0.1), 9.0, places=9)
+        self.assertEqual(IB.stretch_factor(0.05, 0.1), 1.0)
+
+    def test_gate_reserve_reads_the_base_comp_term(self):
+        b = IB.Bench.__new__(IB.Bench)
+        b.base_comp = types.SimpleNamespace(acts=np.array([3, 7]))
+        b.off = np.zeros(43)                      # the --correct integrator: must not be read
+        b.comp_applied = np.zeros(43)
+        b.comp_applied[7] = -0.12
+        b.off[3] = 0.9
+        self.assertAlmostEqual(b.gate_off_max(), 0.12, places=9)
+        b.comp_applied = 0.0
+        self.assertEqual(b.gate_off_max(), 0.0)
+
+    def test_hook_brings_every_segment_under_the_limit(self):
+        self._segs_plan()
+        b = self._bench_waist()
+        V = 0.05
+        segs = self._hook(b, V=V)
+        self.assertTrue(b.settle_rec['ok'], b.settle_rec.get('action'))
+        wi = [12, 13, 14]
+        for sg in segs:
+            if sg[0] in ('planning hold', 'replan refused hold'):
+                continue
+            pk = IB.waist_peak_speed(sg[2], sg[1], wi)
+            self.assertLessEqual(pk, V + 1e-9, sg[0])
+        rec = b.settle_rec['waist_speed_limit']
+        self.assertEqual(rec['limit_rad_s'], V)
+        self.assertGreater(rec['bridge_k'], 1.0)          # the stretch is really exercised
+        self.assertTrue(any(k > 1.0 for k in rec['segment_k']))
+        self.assertAlmostEqual(b.settle_rec['bridge_D_s'], rec['bridge_D_before_s'] * rec['bridge_k'], places=3)
+
+    def test_default_hook_has_no_speed_record(self):
+        self._segs_plan()
+        b = self._bench_waist()
+        settle = IB.make_settle_replan('/nonexistent', _cand(), 'D01', np.zeros(50), IB.RAISE_PLAN_BASE_REF, inhand='standin',
+                                       base_mode='standin')
+        settle(b, [])
+        self.assertNotIn('waist_speed_limit', b.settle_rec)
 
 
 class SettleHoldOverride(unittest.TestCase):

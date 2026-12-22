@@ -1404,6 +1404,15 @@ class Bench:
         rec.setdefault('hand_log_evaluation_only', []).append([round(float(d.time), 4), name, np.round(1e3 * p_plan, 2).tolist(),
                                                np.round(1e3 * p_act, 2).tolist(), np.round(1e3 * d.qpos[:3], 2).tolist()])
 
+    def gate_off_max(self):
+        """Largest |base-comp correction| in use on the correction joints (base_comp.acts), actuator order: self.comp_applied,
+        the offset added to the targets this tick (the --correct wrist integrator self.off is not the base-comp term)."""
+        acts = getattr(self.base_comp, 'acts', None)
+        comp = np.asarray(self.comp_applied, float)
+        if acts is None or len(acts) == 0 or comp.ndim == 0:
+            return 0.0
+        return float(np.max(np.abs(comp[np.asarray(acts, int)])))
+
     def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, support=None):
         """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
@@ -1521,9 +1530,11 @@ class Bench:
                     dpos, drot = pose_change(self.gate['capture_pose'], pn)
                     age = float(self.d.time) - self.gate['capture_t']
                     slips_since = int(self.planted.slips) - self.gate['slips0']
-                    why = validity_reasons(age, dpos, drot, slips_since)
+                    off_max = self.gate_off_max()
+                    why = validity_reasons(age, dpos, drot, off_max)
                     self.gate.update(checked=True, t_check_s=round(float(self.d.time), 4), age_bridge_start_s=round(age, 3),
-                                     pos_mm=round(dpos, 2), rot_deg=round(drot, 2), slips_since=slips_since, fail=why or None)
+                                     pos_mm=round(dpos, 2), rot_deg=round(drot, 2), slips_since=slips_since,
+                                     off_max_rad_at_bridge=round(off_max, 5), fail=why or None)
                     if why:
                         self.freeze_stop = dict(t=round(float(self.d.time), 4), stage=name, u=round(u, 4),
                                                 reason='validity gate: ' + '; '.join(why), kind='validity')
@@ -1531,6 +1542,11 @@ class Bench:
                 elif name == 'insert':
                     self.gate.setdefault('age_insert_start_s', round(float(self.d.time) - self.gate['capture_t'], 3))
                     self.gate['age_insert_end_s'] = round(float(self.d.time) - self.gate['capture_t'], 3)
+            if self.gate is not None and self.gate.get('checked') and self.base_comp is not None:
+                # DEVELOPMENT (amend. 9 addendum): the reserve per stage (worst correction joint against its cap), logged
+                rmin = self.gate.setdefault('reserve_min_rad_by_stage', {})
+                res = 0.15 - self.gate_off_max()
+                rmin[name] = round(min(rmin.get(name, res), res), 5)
             if self.settle_rec is not None and self.base_comp is not None and self.base_comp.freeze is not None \
                     and self.freeze_stop is None and not getattr(self, 'replan_stopped', False):
                 # DEVELOPMENT (REPLAN_NOTES amend. 7): a guard freeze latched in a settle run STOPS the trajectory clock. This
@@ -2963,7 +2979,8 @@ def apply_inhand_error(T, err6):
 # DEVELOPMENT (REPLAN_NOTES amend. 7 addenda 1-2, item 3): pre-bridge gate, policy data only (planted-foot pose, slip events, in-hand age)
 GATE_SETTLE_S = 2.0            # settled test window (s), before the capture
 GATE_SETTLE_POS_MM, GATE_SETTLE_ROT_DEG = 30.0, 6.0      # settled test: the correction's WIDE bounds (base_comp.py)
-GATE_VALID_POS_MM, GATE_VALID_ROT_DEG = 15.0, 3.0        # validity test: change since the capture, immediately before the bridge
+GATE_VALID_POS_MM, GATE_VALID_ROT_DEG = 30.0, 6.0        # validity test (amend. 9 addendum): change since the capture (WIDE bounds)
+GATE_OFF_MAX_RAD = 0.08        # validity test (amend. 9 addendum): correction in use on every joint at bridge start, of its 0.15 rad cap
 GATE_AGE_MAX_S = 5.0           # validity test: in-hand measurement age at bridge start (s)
 
 
@@ -2993,21 +3010,39 @@ def settled_test(buf, t_now):
     return True, round(pos, 2), round(rot, 2), 'settled'
 
 
-def validity_reasons(age_s, pos_mm, rot_deg, slips_since):
-    """Validity test reasons (empty list = pass): in-hand age at the bridge start, change since the capture, slip events."""
+def validity_reasons(age_s, pos_mm, rot_deg, off_max_rad):
+    """Validity test reasons (empty list = pass): in-hand age at the bridge start, displacement since the capture, and the
+    correction in use on the worst joint (amend. 9 addendum: at most GATE_OFF_MAX_RAD, the rest of the 0.15 rad cap is the reserve).
+    Slip events are logged only (deviation D1: the slip counter counts anchor residuals, not foot steps)."""
     out = []
     if age_s > GATE_AGE_MAX_S:
         out.append('in-hand age %.2f s above %g s' % (age_s, GATE_AGE_MAX_S))
     if pos_mm > GATE_VALID_POS_MM or rot_deg > GATE_VALID_ROT_DEG:
         out.append('planted-foot change %.1f mm / %.1f deg since the capture above %g mm / %g deg'
                    % (pos_mm, rot_deg, GATE_VALID_POS_MM, GATE_VALID_ROT_DEG))
-    # DEVIATION (REPLAN_NOTES amend. 9 registration, slip note): slip events are logged only, not a refusal. The estimator's
-    # slip counter counts anchor residuals above 3 mm, not foot steps (it fired 17 times before bridge start in the 3 s runs).
+    if off_max_rad > GATE_OFF_MAX_RAD:
+        out.append('correction %.3f rad on a joint above %g rad (reserve below %.3f rad)'
+                   % (off_max_rad, GATE_OFF_MAX_RAD, 0.15 - off_max_rad))
     return out
 
 
+def waist_peak_speed(angles, seconds, wi):
+    """Peak waist speed (rad/s) of one planned segment under Bench.run: a smoothstep over the segment's duration across its
+    n waypoints, so the peak is 1.5 (n-1) max|waypoint step| / seconds on the waist columns wi (amend. 9)."""
+    A = np.asarray(angles, float)
+    if len(A) < 2 or len(wi) == 0:
+        return 0.0
+    dmax = float(np.max(np.abs(np.diff(A[:, wi], axis=0))))
+    return 1.5 * (len(A) - 1) * dmax / float(seconds)
+
+
+def stretch_factor(peak, limit):
+    """k = max(1, peak / limit): the time stretch that brings the waist peak to the limit (smooth start and end kept)."""
+    return max(1.0, float(peak) / float(limit))
+
+
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
-                       hold_override_s=None, waist_hold=False):
+                       hold_override_s=None, waist_hold=False, waist_speed_limit=None):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3182,6 +3217,22 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
                 rec['waist_hold']['align_to_insert_waist_step_rad'] = round(float(np.max(np.abs(
                     np.asarray(ins[0][2], float)[0, wi] - np.asarray(al[0][2], float)[-1, wi]))), 5)
         D, big = bridge_duration(T_hold, P0)
+        if waist_speed_limit is not None:
+            # DIAGNOSTIC (REPLAN_NOTES amend. 9, waist speed limit): the bridge and every later planned segment are stretched so
+            # that no waist joint exceeds the limit; the correction stays on. The record keeps the factors and the peaks.
+            wi = np.array([a for a in range(bench.m.nu) if 'waist' in bench.m.joint(bench.m.actuator_trnid[a, 0]).name], int)
+            pk_b = waist_peak_speed(np.stack([T_hold, P0]), D, wi)
+            k_b = stretch_factor(pk_b, waist_speed_limit)
+            D_before = D
+            D = D * k_b
+            peaks_before = [round(waist_peak_speed(np.asarray(sg[2], float), sg[1], wi), 4) for sg in segs]
+            segs = [(sg[0], sg[1] * stretch_factor(waist_peak_speed(sg[2], sg[1], wi), waist_speed_limit),
+                     np.asarray(sg[2], float), sg[3]) for sg in segs]
+            rec['waist_speed_limit'] = dict(limit_rad_s=float(waist_speed_limit), bridge_peak_before_rad_s=round(pk_b, 4),
+                                            bridge_D_before_s=round(D_before, 4), bridge_k=round(k_b, 4),
+                                            segment_peaks_before_rad_s=peaks_before,
+                                            segment_k=[round(stretch_factor(p, waist_speed_limit), 4) for p in peaks_before],
+                                            diagnostic='DIAGNOSTIC: waist speed limit (amend. 9); cannot count toward any criterion')
         rec.update(bridge_largest_joint_rad=round(big, 5), bridge_D_s=round(D, 4))
         if D > BRIDGE_MAX_S:
             rec.update(plan_wall_s=round(t_plan, 2))
@@ -3768,6 +3819,8 @@ def main(argv=None):
                     help='DEVELOPMENT (REPLAN_NOTES item B, default 0): lateral shift of the replanned insertion goal in the plan frame, |m| <= 0.03; needs --settle-replan')
     ap.add_argument('--settle-hold-override-s', type=float, default=None, metavar='SECONDS',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 7 item 4, default off): the simulated planning hold is this many seconds instead of the measured planner time; assumes a planner time not yet reached; cannot count toward any criterion; needs --settle-replan; (0, 10]')
+    ap.add_argument('--settle-waist-speed-limit', type=float, default=None, metavar='RAD_PER_S',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 9, default off): stretch the bridge and all later planned segments so no waist joint exceeds this speed; needs --settle-replan; [0.01, 1.0]')
     ap.add_argument('--settle-waist-hold', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 8 item A1, default off): the waist is held at its freeze value through bridge and align; needs --settle-replan')
     ap.add_argument('--rehearsal-end-insert', action='store_true',
@@ -3986,6 +4039,10 @@ def main(argv=None):
         ap.error('--settle-hold-override-s needs --settle-replan')
     if a.settle_waist_hold and a.settle_replan is None:
         ap.error('--settle-waist-hold needs --settle-replan')
+    if a.settle_waist_speed_limit is not None and a.settle_replan is None:
+        ap.error('--settle-waist-speed-limit needs --settle-replan')
+    if a.settle_waist_speed_limit is not None and not (np.isfinite(a.settle_waist_speed_limit) and 0.01 <= a.settle_waist_speed_limit <= 1.0):
+        ap.error('--settle-waist-speed-limit must be finite in [0.01, 1.0] rad/s')
     if a.rehearsal_end_insert and a.settle_replan is None:
         ap.error('--rehearsal-end-insert needs --settle-replan')
     if a.rehearsal_rack_noncollide and not a.rehearsal_end_insert:
@@ -4411,7 +4468,8 @@ def main(argv=None):
             ap.error('--settle-hold-override-s must be finite and in (0, 10] s')
         settle_fn = make_settle_replan(root, cand, a.dest, q_hold, RAISE_PLAN_BASE_REF, zc=a.zc, inhand=a.settle_inhand,
                                        base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err,
-                                       hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold)
+                                       hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold,
+                                       waist_speed_limit=a.settle_waist_speed_limit)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,

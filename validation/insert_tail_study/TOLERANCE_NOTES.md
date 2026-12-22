@@ -177,3 +177,20 @@ Seed 7 at -10 mm was not lost by the process; the coordinator's note named proce
 (3) Seeds 7 and 9001: the -10 mm rack-axis table with the same method as seed 9312.
 
 (4) 500 combined draws by exact replay if the time per draw allows; otherwise the number stated with an exact binomial interval.
+
+### Correction: finger joint mapping in the replay (2026-12-22T14:11Z, `date -u`)
+
+The planner stores segment angles in motor order: the arm bank returns poses[:, 7:][:, order] with order = jnt_qposadr[actuator] - 7. The replay in tol_core.sample_minima wrote them as qpos[7:50] = q43, which is only correct where order is the identity. For actuators 39 to 42 the qpos addresses are 48, 49, 46, 47, so the index and middle finger values are swapped in the replay. The corrected write is qpos[7 + order] = q43.
+
+Effect at seed 9312, y_c -10 mm, nominal rack (hand_rack minimum over each stage, mm; part values unchanged):
+
+| Stage | Hand, replay as before | Hand, corrected | Part shelf | Part side |
+|---|---|---|---|---|
+| insert | 13.26 | 11.83 | 7.96 both | 14.32 both |
+| set-down | 5.03 | 3.60 | -0.27 both | 16.92 both |
+| release | 1.56 | 1.55 | -0.27 both | 16.92 both |
+| retract | 1.56 | 1.55 | -0.27 both | 14.32 both |
+
+Reading: the release and retract hand values now equal the planner's 1.55 mm, which supports the correction. The insert and set-down hand values in the earlier task 1 table are about 1.4 mm too high, so the planner-side figures in task 1 for hand at insert and set-down need recomputing; the part values and the release and retract hand values do not change.
+
+Consequences: the task 2 first-contact table (seed 9312, 7, 9001) is affected only where a hand limit at insert or set-down could have been the first contact; the listed binding hand contacts are at release and retract (unchanged). The seven-seed task 2 table therefore stands for the listed entries, but hand-at-insert and set-down contacts were not searched under the corrected mapping. The random exact draw run (encn, 20 draws, pass counts 14 and 17) used the uncorrected mapping, is invalid, and was stopped. Task 1 hand rows for other y_c and seeds, and the height-margin study, are not recomputed.
