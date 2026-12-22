@@ -5598,3 +5598,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Pulling out: in the cases evaluated (3 to 8 mm) the **pad of the index finger** is the first to hit the part, at step 46 to 48 of the path, with 44 to 53 N. Before that the part moves by less than 0.5 mm. An offline check had found an overlap of the same finger near the same place. The planned path does not take into account that the part has tipped.
 - **Audit complete:** also in the second held-out batch of the short trim (seeds 641 to 645) the left hand is inside the hip in 60 of 60 runs, 8 or 38 mm deep. Together 163 of 163 held-out runs in which the robot moved are affected; the right arm stays at least 11.7 mm from the torso (collision shapes).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:57 — Corrected left-arm posture found offline; three pilot runs approved (not run yet)
+
+- The left arm holds its programmed start posture; no phase of the task sets it on purpose. Replay of about 9500 recorded robot states with only the outward turn of the left shoulder changed, smallest distance to the legs:
+
+| Left shoulder roll | Distance to the legs | Distance to the torso |
+|---|---|---|
+| 0.12 rad (used so far) | 48 mm overlap | 15 mm |
+| 0.30 rad | 8 mm overlap | 22 mm |
+| 0.35 rad | 11 mm | 25 mm |
+| **0.40 rad (chosen)** | **31 mm** | 27 mm |
+| 0.45 rad | 44 mm | 29 mm |
+
+- The source rack is never closer than 50 mm to the left arm. The calculated shift of the robot's centre of mass is 6 mm for 0.35 rad; slightly more for 0.40 rad. The replay cannot show how the walking controller reacts; the pilots test this.
+- **Pilots (registered):** one short-trim extraction, one long-trim extraction and one carry, each with the original software version, once unchanged (must repeat the record exactly) and once with the new posture. Judged: at least 10 mm between left arm and everything else, right arm at least 5 mm from the body, same evaluation of success as before. One pair each is no proof of an equal success rate.
+- A complete repeat of the affected batches would be 167 runs, about 25 h one after the other. This is decided after the pilots.
+- Placed parts: still 0. Full transfers: still 0.
