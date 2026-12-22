@@ -3998,3 +3998,18 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Next:** reproduce the recorded programme, define a selection rule before looking at slot results, then pilot S07 with generated and automatically selected grasps.
 - **Station 8770** now serves 6ec0c0d8. The oracle run is listed under its own heading, "oracle diagnostic, not policy (uses true part pose)", with the refused replan and the fall time. The bench section has 5 runs, none placed; the 427 trial rows are unchanged. The previous build is kept for rollback.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 20:54 — No placement plan at the recorded engine base under any setup replayed; Part2 grasp generator reproduced (development; planner only; gates pending)
+
+- **Engine base** (dev/place-tolerance c782383a, 39bb; offline replay; some inputs reconstructed).
+  - The bench placement profile accepts the nominal case at two of three anchors, but only at the bench's nominal standing position.
+  - At a base recorded in an engine run (about 3.0 cm in x, 3.6 cm in y and 6.6° in yaw away), the engine default and the bench profile are both refused on wrist IK at all three anchors.
+  - Not yet known: whether that base was inside the dock window, whether the engine's dock target equals the bench's nominal position, and whether the staged search combined with the bench release settings finds a plan there. Being traced.
+- **Opt-in profile** (default off, locked to planning only). It does not yet send the bench's finger grip command, so it must not be executed. The engine path already stops and holds when a plan is refused.
+- **Staged search with a CPU-time budget** (6bb688e4, 39ba): E 4/7, F 0/7, N 0/7. Every refusal ran out of the 55 s of compute, so F and N are "no plan found within the budget", not "no plan exists".
+- **Part2 grasp generation** (dev/extract-p23 567bcc1c, §50d–50i).
+  - The recorded generator, rerun from its seeds, returns the same 8 base grasps and the same qualities (three decimals). Its rejection counts differ slightly by category; the totals match; unexplained.
+  - The grasp used for the S07 20/20 ranks 7th of 8 by generator quality. An automatic selection rule was registered before reading any slot feasibility. A pilot at S07 using only automatically selected grasps is being built.
+  - The planner screen of S08–S12 is not read as a result, because its S07 control does not match the earlier record (6 and 18 stances in two reruns, against 11).
+- **Process:** two agent commands were denied by the safety check and not retried: a commit whose text contained workstation paths, and a recursive delete of a scratch copy. Nothing leaked and nothing was deleted. The notes were rewritten without paths.
+- Placed parts: still 0. Full transfers: still 0.
