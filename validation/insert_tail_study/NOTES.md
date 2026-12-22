@@ -4404,3 +4404,19 @@ Known limits, stated not fixed: the control C0 (--char-at pre) has no live loss 
 - The 15 mm limit and every other clearance limit are unchanged.
 
 **Hand-back state.** A(i) is done. A(ii) (planner grid) is not yet run: it needs a harness that builds the InsertPlanner at the recorded posture, a candidate grasp and an in-hand estimate; that harness is not in this worktree yet. The "wrist IK" and "discontinuous insert track" verdicts of the servo runs are to be read from their logs in A(ii), not inferred. Tasks B, C and D are not started. Task E is not started. Launch gate not passed (load above 50 at 06:24Z to 06:28Z).
+
+## 39br amendment 1 (written 2026-12-22T06:44Z real clock, `date -u`, after 12 coarse cells were seen and before any further cell; development; diagnostic; gate pending; no pass claimed)
+
+**Why.** The first 12 coarse live cells (seed 9312, offline planner, branch trimstack, bench-ms profile) were seen before this amendment. Result seen so far: lead pose (x -0.54, y 0.0725, yaw 0) refused by wrist IK; every y 0.0725 and 0.1025 cell at x -0.55 refused by wrist IK; accepted cells only at y 0.0425 (x -0.55 yaw -8 and 0; x -0.525 yaw -8 and 0). The accepted cells lie on the edge of the registered y range, so the window was extended downward. This extension is made because the window's edge was reached, after those cells were seen.
+
+**Controls run before this amendment (offline, same harness).** Harness control: the 39bc origin (DOCK_BASE, E anchor) gives the same verdicts as the recorded 39bc origin (7 cases, 6/7, ty+1.5 mm refused by rack or self collision at target_cheek0_1) when run with the 98ac6130 tree, and nominal accepted on both the 98ac6130 tree and the branch tree. The branch tree therefore reproduces the 39bc origin. The lead-pose refusal is the same on both trees (wrist IK), so it is not a code change.
+
+**Changes (registered now).**
+1. y range extended down: the coarse y set becomes {-0.03, 0.0, 0.03, 0.0725, 0.1025} m. The y values 0.0425 and 0.0425-based cells already run stay recorded and are not rerun; the 0.0725 and 0.1025 cells at x -0.55 are rerun under a new output name.
+2. Grid for seed 9312 first: x {-0.55, -0.525, -0.50} m by y (above) by yaw {-8, 0, 8} deg, 45 cells. Refine only around the accepted region, with 1 cm in y and 2 deg in yaw, after the coarse grid has been read.
+3. Seeds 7 and 9001 are run only at the promising region (poses accepted for seed 9312). A pose counts ACCEPTED only if all three seeds are accepted at the same nominal estimate.
+4. The planner base is level at the nominal height in these cells. The selection step is then repeated at the best pose with the recorded base tilt and height of each seed (the measured base of the run); the verdict of that repeat is the one used.
+5. Clearance and start-error corners are recomputed for the new y: the part-rack minimum over the raise and the eight corners of the start-error box (20 mm, 20 mm, 3 deg) are recomputed at each candidate end pose with the extended y. Nothing from the earlier cells is reused for that.
+6. The planner's own clearance and joint margin are reported for accepted poses. The 39bc origin hand-rack minimum (near 1 mm) and the part-rack minimum (-0.27 mm in the insert stages) show that accepted is not yet robust. The best pose is also run at plus or minus 10 mm and plus or minus 2 deg of execution error (plan at the estimate, evaluate at the true base). The 39bc tool has in-hand perturbations only; base perturbation is not in it, so this check is NOT done yet and is reported as not done unless the harness supports it.
+
+**Unchanged.** The selection rule of 39br (largest margin m(E), live first, fixed only offline, 15 mm limit, window edge measured on the extended grid), the x range, the yaw range, the rule that a pose needs all three seeds, and the hand-back conditions.
