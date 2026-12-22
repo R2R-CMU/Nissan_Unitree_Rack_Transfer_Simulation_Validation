@@ -303,3 +303,25 @@ Step interpolation check (interp_run, 20 steps, hand-over knot k):
 - x -0.42, y -0.03, yaw 20: chain fails at knot 52 (last step into B's own solutions); knots 20 and 36 empty.
 Part clearance at the hand-over knot (A forward posture, A base x -0.50, y 0, yaw 20; tol_core sample_minima with the recorded in-hand): part to shelf 8.9 to 9.1 mm and part to dividers (side walls) 16.8 to 17.4 mm, essentially constant for knots 16 to 52 (every 4th). The part's leading end relative to the mouth was not defined and is not reported.
 Not done: the wrist error tolerance per knot against the measured step error (z 6 to 10 mm, y 7 to 10 mm, yaw 1.1 to 1.35 deg); item 3 (real pelvis motion, SONIC step trajectories, 12d-1 relative shift); item 4 (joint speed lists for the best hand-over knots; the 2 rad/s bound applies).
+
+## Addendum 15 (pre-registration, written 2026-12-22 before evaluation; development; diagnostic; gate NOT met; geometric; no statement on balance)
+
+Criteria, fixed before evaluation:
+1. Hand-over tolerance at knots 17, 18, 20, 24 (and 6 to 16 if a solution exists): wrist target perturbed one axis at a time by y, z, yaw, pitch, roll in steps of 2, 4, 6, 8, 10, 12 mm or deg; arm re-solved from the knot's A-forward solution; tolerance = largest step where the part and the hand keep at least 0 mm clearance (touch = fail) to the rack (shelf, dividers, header; all rack geoms). Comparison values: y 10 mm, z 10 mm, yaw 1.35 deg (step study) and the fused estimate of agent a72218aeede025943 (to be read from its report).
+2. Raised part: part path raised by 5, 10, 20, 30 mm at the hand-over, z tolerance both ways from item 1; only the knot-level test is run in this pass.
+3. Earlier hand-over: B with the waist free per knot within yaw -0.20 to +0.20, roll -0.06 to -0.20, no pitch change; earliest connected knot of B. Only a bounded test is run in this pass (fixed-ramp connectivity and the waist-free test at knots 6 to 16).
+4. Whole-robot rack rule: legs, pelvis, torso, elbow, forearm at least 30 mm from the rack at every knot from hand-over to REL and on the way out, for B at x -0.38 and -0.40 (y 0, yaw 20) and for A. Wrist, hand and forearm inside the opening: reported separately.
+Decision rule: item 3 is the preferred solution only if an earlier connected knot (6 or lower) exists with criteria of addendum 14; item 4 can end the plan if a configuration fails the 30 mm rule everywhere from hand-over to REL.
+
+### Addendum 15 results (geometric; no statement on balance)
+Item 1, hand-over tolerance (A posture; single-axis wrist target steps in the rack frame; touch = any clearance below 0 mm for hand, wrist or part to rack; combined errors not run):
+- Knots 0 to 8: nominal clearance 39 to 27 mm; no touch within the tested range (12 mm or 12 deg).
+- Knot 10: nominal 15 mm; yaw+ touches at 12 deg (tol 10).
+- Knots 12 to 24: nominal 8.8 to 9.0 mm; z- touches at 10 mm (tol 8); yaw+ touches at 6 to 8 deg (tol 4 to 6); yaw- touches at 2 deg (tol 1.35); pitch+ touches at 1.0 deg (tol 0.5); y and z+ and pitch- and roll tolerances at least 12 mm or deg.
+- Pitch+ at 0.5 deg is the narrowest single limit in knots 12 to 24. Step-study values (y 10, z 10, yaw 1.35) are inside the limits for yaw; z- (tol 8) is inside the step study only up to 8 mm.
+- Touching pair for the pitch and yaw limits was not named in this pass (only the clearance value).
+
+Item 3, earlier hand-over with the waist free per knot (B = x -0.40, y 0, yaw 20; waist yaw in -0.20 to +0.20 on a 0.10 grid, roll -0.06 or -0.20, pitch -0.08 fixed; backward graph from REL with waist steps of at most 0.10 rad yaw and 0.14 rad roll per knot; arm step 0.15 rad; 5 mm, margin 0.03, sv 0.045):
+- Earliest connected knot of B: 14 (fixed-ramp B connects from 16 or 17 depending on the base). Not 10 or lower.
+
+Not done in this pass: item 3 option (c) (a collision-free pre-insertion pose for B alone at x -0.36 to -0.42, continuous to knot 14); item 2 raised part (5 to 30 mm) and the pairs touching at each limit; the combined-error test; the 30 mm whole-robot rule for B at x -0.38 and -0.40 (open, can end the plan); pelvis trajectories, base error 10 mm, joint speeds.
