@@ -5861,3 +5861,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Two positions 10 cm apart** (reference -0.50 and -0.40 m) both allow the same hand position at 37 consecutive points of the path. Whether the arm can move continuously from one solution to the other while the hand stays still has not been calculated yet; it is the next step. A first evaluation of this question used an unsuitable rule and is not used.
 - No statement on balance.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:54 — First complete release with the hand coming out freely: part stays placed (fixture, development, one case)
+
+- Contact simulation as before (recorded state, body of the robot held, rack brought to the part, height above the shelf 3 mm), with a new opening order: the thumb swings aside first, then its other joints open; then the hand moves out along the path found by the search.
+
+| | Old way | New way |
+|---|---|---|
+| Force of the hand on the part while pulling out | 47 N | **0 N** |
+| Movement of the part while pulling out | dragged, 27 mm in total | **0.005 mm** |
+| Rotation of the part while pulling out | 14.5° in total with the tipping | **0.004°** |
+| Placement evaluation at the end, hand outside | rejected | **accepted** (inside, stable, space for the neighbour) |
+
+- Path 168 mm in 3.4 s, up to 30 mm distance to rack and neighbouring parts; highest arm joint speed 0.43 rad/s. The part settles into its lean within 0.26 s and moves by 13.8 mm and 12.3° while doing so (planned lean of this rack).
+- The registered criteria (at most 1 N, 5 mm, 2°) are met for this case.
+- **Limits:** one case; the robot's position relative to the rack is not the real one, so reach and distance of the arm to body and rack are not shown; contacts between hand and rack were not recorded in the simulation, only checked geometrically. Script not reviewed yet. Next: this gap, heights 2 and 5 mm, offsets of 2 mm and 2°.
+- **Step during the insertion:** at the first path point calculated, the arm can hold the hand still in the rack while the body moves 10 cm forward: a continuous arm motion exists (geometry only). More points follow.
+- **In-hand measurement:** the registered run so far 306 cases with three seeds: 85 accepted, 0 of them wrong, 221 refused as ambiguous.
+- Placed parts in the sense of the project: still 0. Full transfers: still 0.
