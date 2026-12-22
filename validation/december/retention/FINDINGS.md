@@ -4623,3 +4623,21 @@ Same method and code as for S08, no change per opening. Survey pre-registered on
 - **Holding the hand still at the destination:** offline, arm and waist together can cancel the recorded body motion over 6 s (up to 62 mm and 8.0°); the arm alone cannot within the present joint limit of the correction. One more diagnostic hold with wider bounds is being prepared.
 - **Camera tracking of the rack:** the first version sometimes locked onto the neighbouring plate column, 141 mm off. A plausibility gate was added after seeing this; accuracy is not reported yet.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 04:56 — Holding the hand still at the destination: 7 mm instead of 37 mm over the insertion time (seed 9312, one run; development; diagnostic; gate pending)
+
+Same start for all three runs. The correction uses joint encoders and IMU only (ideal simulated sensors) and moves arm and waist. Largest movement from the start of the hold, truth, scoring only:
+
+| Run | Hand, 1 s | Hand, 4.3 s | Hand, 10 s | Part, 4.3 s | Body, 4.3 s |
+|---|---|---|---|---|---|
+| No correction | 25.6 mm | 37.3 mm | 42.4 mm | 45.8 mm | 9.5 mm |
+| Correction, 30 mm bound | 4.5 mm | 26.6 mm | 44.3 mm | 26.6 mm | 23.2 mm |
+| Correction, 80 mm bound | 4.5 mm | 7.0 mm | 10.6 mm | 8.2 mm | 52.4 mm |
+
+- 4.3 s is the planned time from the end of the raise to setting the part down. The hand turned at most 1.1°. The part was held, without rack contact.
+- **Not good enough yet:** the target is a change of at most 1.0 mm over 4.3 s (95th percentile); measured 5.1 mm (hand), 6.0 mm (part).
+- **Side effect confirmed in a second run:** the body moves 52 mm with correction against 9.5 mm without. The correction reached its 80 mm bound 3.4 s into the hold.
+- **Correction of an interim statement:** the 7 to 10 cm error of the robot's own position estimate at the start of the hold is mostly not an estimation error; the bench plans the raise from a fixed nominal reference position. An insertion must still measure the rack first.
+- **Camera tracking of the rack** (offline, one recorded hold, development fit): head camera, change over 4.3 s in the first 5 s: 95th percentile 2.3 mm; later single-frame spikes up to 44 mm; 0.16–0.18 s delay. The wrist camera locks onto a neighbouring plate column (141 mm) and is not usable as built. Rack tags: none of 40 candidate positions on the front faces was visible during the hold.
+- Next: combine the slow camera with the fast leg-based estimate; remove the push on the body.
+- Placed parts: still 0. Full transfers: still 0.
