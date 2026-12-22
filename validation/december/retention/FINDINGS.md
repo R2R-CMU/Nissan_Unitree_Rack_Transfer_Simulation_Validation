@@ -4280,3 +4280,23 @@ Code: dev/integ-place 96e3ee9d. No insertion attempted. Success rule fixed befor
 - **Next.** Four more registered runs (two other starting holds) are queued. A closed-loop final approach is being built (dev/step-servo); the rack measurement continues on dev/dest-stance.
 - The operator station now shows executed stages, walk result and the right in-hand shift for these runs (build 6748f58b).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 23:55 — Raise away from the rack and step in: fixed arm reference 2 of 3, live 0 of 3 (development; bench; registered set complete; gates pending)
+
+Success rule fixed in advance: part held, at most 5 mm shift in the hand during the walk, no rack contact, no fall. No insertion attempted. The part was still in the hand at the end of all six runs, and no run fell. The earlier failed run with the older code is not in this table; it is reported above.
+
+| Start (seed) | Arm reference | Shift in hand, walk + 3 s | Rack contact | Closest part-rack | Walk | Final error x / y / heading | Result |
+|---|---|---|---|---|---|---|---|
+| 9312 | fixed | 4.9 mm | none | 103 mm | done | −19 / −91 mm / −15.0° | **pass** |
+| 7 | fixed | 11.5 mm | none | 25 mm | timed out | −21 / −6 mm / −10.9° | fail (shift) |
+| 9001 | fixed | 4.5 mm | none | 98 mm | done | −4 / −138 mm / −11.5° | **pass** |
+| 9312 | live | 18.9 mm | shelf, 9.55 s | contact | done | −23 / −70 mm / +12.7° | fail |
+| 7 | live | 18.0 mm | shelf, 9.12 s | contact | done | −64 / −106 mm / +21.4° | fail |
+| 9001 | live | 47.3 mm | divider, 8.98 s | contact | done | +18 / −152 mm / +7.0° | fail |
+
+- **Decision:** the fixed arm reference is used from here on. The live reference touched the rack in all three runs.
+- **None of the six ends where an insertion can be planned** (about ±30 mm sideways, ±8° heading).
+- **The raise moves the robot in a similar way each time** (fixed reference): 80–97 mm sideways and 13.5–17.6° over three starts. Part of it can be corrected in advance; one grasp only so far.
+- **The "stall" is an odometry fault.** At seed 7 the robot moved 107 mm forward and leg odometry reported 16 mm, so the walk waited until it timed out. The first failed run shows the same pattern.
+- **Next.** Advance correction plus a closed-loop final approach on a rack measurement (dev/step-servo, dev/dest-stance), then insertion.
+- Three starts are far too few for a rate. Placed parts: still 0. Full transfers: still 0.
