@@ -4976,3 +4976,22 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Planning time:** 25.1 s median (10 calls, load about 40); half of it in 5.2 million distance queries. A method with a prepared path is being built.
 - **Held-out long-trim test (ideal images):** 38 of 43 successful so far: S07 9/10, S08 10/10, S10 7/10, S11 9/10 complete; S12 3/3 running; 3 refusals, 2 lost grips.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 08:38 — Held-out long-trim test ended early: 40 of 46, a repeatable computation timeout stopped it (development; ideal images; gates pending)
+
+- **Result: 40 of 46 started seeds successful (87 %, exact 95 % interval 74 to 95 %).** Seed 721 is counted as a failure here. By the registered definition (only runs that finish with an audit) it is 40 of 45 (89 %, 76 to 96 %). Frozen code, seeds not used before, one grasp for all openings, simulation on this workstation only.
+
+| Opening | Successful | 95 % interval | Not successful |
+|---|---|---|---|
+| S07 | 9 of 10 | 55 to 100 % | 1 lost grip (703) |
+| S08 | 10 of 10 | 69 to 100 % | – |
+| S09 (incomplete) | 0 of 1 | 0 to 98 % | 1 computation timeout, twice (721) |
+| S10 | 7 of 10 | 35 to 93 % | 1 lost grip (736), 2 refusals (735, 737) |
+| S11 | 9 of 10 | 55 to 100 % | 1 refusal (747) |
+| S12 (incomplete) | 5 of 5 | 48 to 100 % | – |
+
+- **Why it ended:** in seed 721 the computation after the third look at the part took more than 70 s, in the run and in its single permitted rerun, at the same simulated time. The registered rule ends the batch in this case, so 14 seeds (9 of S09, 5 of S12) were not run. They stay reserved for the next held-out test. The label "infrastructure" of the script is not accepted: a fault that repeats at the same point is a fault of our software until shown otherwise. Whether it is a hang, a long search or the load of the machine is not yet known.
+- **Limits:** the images at the looks carry no noise, camera mounting and joint angles are exact. The two lost grips fit the known wrong first estimate; its correction (several images, majority) is not in this version.
+- Simulated time of the successful runs: median 57.6 s, longest 60.9 s, without the computation pauses, which are not yet counted.
+- Not a passed gate: the test is incomplete and two parts were lost.
+- Placed parts: still 0. Full transfers: still 0.
