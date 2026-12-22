@@ -107,3 +107,15 @@ Reason: timing of the noisy grid. One draw (3 frames, depth fit with 6 seeds, ma
 - Postures P2 and P3 at zero offset, all stand-offs, 10 draws each (as first pre-registered).
 - Estimators on the grid: depth_seed0 (as-is) and depth_sweep. The tags and both estimators are run on the zero-noise cells and on one noisy cell at the nominal pose, because no tag board is in view (see the tag visibility result, reported as found).
 - Calibration constant x_bias_m = +0.0019 m: measured once from the zero-noise nominal cell (truth x -0.4984 m, depth sweep x -0.5003 m). Fixed for all cells.
+
+### 39bm amendment 4 (bug fixes found by review before any valid grid result; written by `date` at commit time)
+
+The first grid run (amendment 3 schedule) used code with bugs found in review. Its numbers are void and are not reported. Fixes, none chosen by result:
+- Height frame: rack_front gates z relative to the pelvis, so the level pose now sets pelvis z = 0 (the pelvis height is not used by the fit). The first zero-noise check had used the real height, which admitted floor points.
+- Range: the nominal range is 0.50 m plus the commanded stand-off (policy-side plan), not the true x. Before, the fixed 0.50 m refused stand-offs for a reason unrelated to the estimator.
+- Depth mode now fuses x and yaw across frames (y never available); the tag/depth comparison uses x and yaw only (the old y comparison was a no-op).
+- Policy model loads its own copy from the XML (the caller's model groups are untouched).
+- Cell noise draws use the global cell index (shards no longer share draws); output file opened for write (no mixing of runs).
+- Calibration: x_bias_m is re-measured from the fixed zero-noise nominal cell: the depth sweep gives x 0.42 mm above truth, so x_bias_m = -0.00042 m. The same cell gives yaw -0.39 deg; a constant yaw offset is reported, not calibrated (the sign check stands at +1).
+- Tags: 0 of the zero-noise frames see a tag (the header board is outside the camera view). Tags and both are reported as not seen, not as results.
+- Lateral y: not observable from depth in this geometry (the earlier explanation in amendments 1-2 about the lattice was made with the wrong height frame and is withdrawn; y remains refused).

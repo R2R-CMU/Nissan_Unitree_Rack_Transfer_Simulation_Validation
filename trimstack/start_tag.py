@@ -37,6 +37,9 @@ LAYOUTS = {
     'pair80': dict(tags=[(0, .45), (1, .80)], side=.080, z=BOARD_Z),
     'pair120': dict(tags=[(0, .45), (1, .80)], side=.120, z=BOARD_Z),
     'pair160': dict(tags=[(0, .45), (1, .80)], side=.160, z=BOARD_Z),
+    # 39bm study only (hypothetical destination board, render model only; no such tag exists in the committed scene):
+    # two 80 mm tags on the header front (rack front plane x = 0, header z 1.31 to 1.40 m).
+    'dest_pair80': dict(tags=[(2, -.27), (3, -.50)], side=.080, z=1.355, plane_x=0.),
 }
 # Corner order of the canonical marker (TL, TR, BR, BL) in the tag frame: x right, y up, z out of the face.
 TAG_CORNERS = np.array([[-.5, .5, 0.], [.5, .5, 0.], [.5, -.5, 0.], [-.5, -.5, 0.]])
@@ -46,13 +49,14 @@ R_BOARD = np.array([[0., 0., -1.], [-1., 0., 0.], [0., 1., 0.]])
 
 def board_origin(layout):
     ys = [y for _, y in LAYOUTS[layout]['tags']]
-    return np.array([PLANE_X, float(np.mean(ys)), LAYOUTS[layout]['z']])
+    return np.array([LAYOUTS[layout].get('plane_x', PLANE_X), float(np.mean(ys)), LAYOUTS[layout]['z']])
 
 
 def tag_centres(layout):
     """Nominal world centre of each tag on the layout."""
     o = board_origin(layout)
-    return {tid: np.array([PLANE_X, y, LAYOUTS[layout]['z']]) for tid, y in LAYOUTS[layout]['tags']}
+    px = LAYOUTS[layout].get('plane_x', PLANE_X)
+    return {tid: np.array([px, y, LAYOUTS[layout]['z']]) for tid, y in LAYOUTS[layout]['tags']}
 
 
 def board_object_points(layout):
