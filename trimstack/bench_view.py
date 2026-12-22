@@ -15,7 +15,22 @@ HEAD = 256 * 1024         # bytes read to rule out files that cannot be bench re
 HEAD_KEYS = ('"placed"', '"plan_failed"', '"oracle_diagnostic"')
 SMALL = 64 * 1024        # files this small are parsed in full
 ID = re.compile('[a-zA-Z0-9_-]{1,65}')
-LIMIT = 80            # newest bench files listed
+LIMIT = 80            # newest bench files listed by default; the full history is listed with all=1
+# Part loss rule. Fixed in code before the 9 outcomes were reviewed. Correction (after the first review of the
+# outcomes): the first draft judged only stages before a fixed list, which mislabelled push and limp runs. The rule
+# now judges only the listed JUDGED_STAGES, and stops judging once a release stage has been seen (latch).
+# The hand-frame offset of the part (part position minus hand position, rotated into the hand frame by the hand
+# quaternion, [w,x,y,z]) is compared with its first recorded value; a deviation above LOST_MM is a loss.
+# The final part height below FLOOR_Z_MM is 'ended on the floor'.
+LOST_MM = 50.0
+FLOOR_Z_MM = 60.0
+JUDGED_STAGES = ('stand', 'settle', 'squeeze', 'raise trim', 'align at mouth', 'insert', 'lower', 'set-down',
+                 'stall hold', 'stall backout', 'hold', 'engage dwell', 'reestimate hold', 'reestimate transition',
+                 'replan refused hold')
+JUDGED_PREFIXES = ('static hold',)      # closed-grip static holds, judged like the stages above
+RELEASE_STAGES = ('release', 'limp', 'open out')
+CHECK_TAG = 'xchk'    # runs whose id contains this are harness or cross-check runs
+CHECK_LABEL = 'check run, not counted'
 TEXT = 200            # longest text field passed through
 MAX_ITEMS = 8         # list items passed through (failed list, stages)
 MAX_BYTES = 100 * 2**20   # larger files are skipped rather than parsed (real milestone files are about 47 MB)
@@ -130,6 +145,98 @@ def head_says_bench(path):
     return any(k in head for k in HEAD_KEYS)
 
 
+def _hand_offset(e):
+    """Part position in the hand frame (mm) from one rack_log sample, or None when the fields are missing."""
+    try:
+        p, h, q = e['part_pos_mm'], e['hand_pos_mm'], e['hand_quat']
+        if len(p) != 3 or len(h) != 3 or len(q) != 4:
+            return None
+        w, x, y, z = [float(v) for v in q]
+        n = math.sqrt(w * w + x * x + y * y + z * z)
+        if not n or not math.isfinite(n):
+            return None
+        w, x, y, z = w / n, x / n, y / n, z / n
+        dv = [float(p[i]) - float(h[i]) for i in range(3)]
+        R = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+             [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+             [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+        off = [sum(R[j][i] * dv[j] for j in range(3)) for i in range(3)]
+        return off if all(math.isfinite(v) for v in off) else None
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError):
+        return None
+
+
+def part_loss(d):
+    """Derived part-loss outcome from rack_log (evaluation data), with an explicit part_lost field taking precedence.
+    Explicit forms: {lost: True, t_lost, first_rack_contact, ...} (producer part_loss.py), {t, stage} (older form),
+    or a bare bool. An explicit loss wins; an explicit no-loss only scopes its window, so a derived loss still shows."""
+    explicit = d.get('part_lost')
+    exp_lost, exp_t, exp_stage, exp_false = False, None, None, False
+    exp_contact = None
+    if isinstance(explicit, dict):
+        exp_contact = number(explicit.get('first_rack_contact'))
+        if explicit.get('lost') is True:
+            exp_lost, exp_t = True, number(explicit.get('t_lost'))
+        elif explicit.get('lost') is False:
+            exp_false = True
+        elif number(explicit.get('t')) is not None and isinstance(explicit.get('stage'), str):
+            exp_lost, exp_t, exp_stage = True, number(explicit['t']), text(explicit['stage'])
+    elif explicit is True:
+        exp_lost = True
+    elif explicit is False:
+        exp_false = True
+    rl = d.get('rack_log')
+    ref, lost, contact, final, released = None, None, None, None, False
+    if isinstance(rl, list):
+        for e in rl:
+            if not isinstance(e, dict):
+                continue
+            stage = e.get('stage')
+            if stage in RELEASE_STAGES:
+                released = True                    # latch: an intended release separates part and hand
+            pr = e.get('part_rack')
+            if contact is None and isinstance(pr, list) and pr and isinstance(pr[0], dict):
+                geoms = pr[0].get('geoms') if isinstance(pr[0].get('geoms'), list) else []
+                contact = dict(t=number(e.get('t')), geoms=[text(g) for g in geoms[:2] if isinstance(g, str)],
+                               body=text(pr[0].get('body_part_side')))
+            pz = e.get('part_pos_mm')
+            final = number(pz[2]) if isinstance(pz, list) and len(pz) == 3 else final
+            off = _hand_offset(e)
+            if off is None:
+                continue
+            if ref is None:
+                ref = off
+            judged = stage in JUDGED_STAGES or (isinstance(stage, str) and stage.startswith(JUDGED_PREFIXES))
+            if lost is None and not released and judged and math.dist(off, ref) > LOST_MM:
+                lost = (number(e.get('t')), text(stage))
+    if contact is None and exp_contact is not None:
+        contact = dict(t=exp_contact, geoms=[], body=None)     # explicit record without rack_log
+    if exp_lost:
+        if exp_t is not None:
+            label = 'Part lost at t = %s s' % exp_t + (' during %s' % exp_stage if exp_stage else '')
+        else:
+            label = 'Part lost (time not recorded)'
+        return dict(state='lost', t=exp_t, stage=exp_stage, source='explicit field', contact=contact, label=label)
+    if lost is not None:
+        when = 'at t = %s s ' % lost[0] if lost[0] is not None else ''
+        return dict(state='lost', t=lost[0], stage=lost[1], source='derived from rack_log', contact=contact,
+                    label='Part lost %sduring %s' % (when, lost[1]))
+    if ref is None:
+        if exp_false:
+            return dict(state='none_explicit', t=None, stage=None, source='explicit field', contact=contact,
+                        label='explicit field reports no loss in its window')
+        return dict(state='not_recorded', t=None, stage=None, source='rack_log absent or unusable', contact=contact,
+                    label='not recorded')
+    if final is not None and final < FLOOR_Z_MM:
+        return dict(state='on_floor', t=None, stage=None, source='derived from rack_log', contact=contact,
+                    label='ended on the floor')
+    if exp_false:
+        return dict(state='none_explicit', t=None, stage=None, source='explicit field', contact=contact,
+                    label='explicit field reports no loss in its window; derived rule: no loss')
+    return dict(state='none', t=None, stage=None, source='derived from rack_log', contact=contact,
+                label='no loss detected by the rule')
+
+
 def summarize(path, stem, mtime):
     """One summary row, or None when the file is unreadable, partial, or not a bench result."""
     p = Path(path)
@@ -179,6 +286,8 @@ def summarize(path, stem, mtime):
             raise_s=number((d.get('raise_path') or {}).get('seconds')) if isinstance(d.get('raise_path'), dict) else None,
             creep_mm=creep_mm(d),
             base_error=base_error(d),
+            part_loss=part_loss(d),
+            check_run=CHECK_LABEL if CHECK_TAG in stem else None,
         )
     except Exception:
         return None
@@ -195,35 +304,40 @@ class Scanner:
         self.ttl = ttl
         self.clock = clock
 
-    def rows(self, roots):
+    def rows(self, roots, everything=False):
+        """Listing: the newest LIMIT rows, or every row with everything=True. The scan is cached for ttl seconds."""
         with self.lock:
-            if self.listing is not None and self.clock() - self.at < self.ttl:
-                return self.listing
-            rows, seen, live = [], set(), set()
-            for root in roots:
+            if self.listing is None or self.clock() - self.at >= self.ttl:
+                self.listing = self._scan(roots)
+                self.at = self.clock()
+            rows = self.listing['all']
+            return dict(label=LABEL, oracle_label=ORACLE_LABEL, total=len(rows),
+                        runs=rows if everything else rows[:LIMIT])
+
+    def _scan(self, roots):
+        rows, seen, live = [], set(), set()
+        for root in roots:
+            try:
+                paths = sorted(q for q in Path(root).glob('*.json') if q.is_file())
+            except OSError:
+                continue
+            for p in paths:
+                if not is_bench_name(p.name) or p.name[:-5] in seen:
+                    continue
                 try:
-                    paths = sorted(q for q in Path(root).glob('*.json') if q.is_file())
+                    st = p.stat()
                 except OSError:
                     continue
-                for p in paths:
-                    if not is_bench_name(p.name) or p.name[:-5] in seen:
-                        continue
-                    try:
-                        st = p.stat()
-                    except OSError:
-                        continue
-                    key = str(p)
-                    live.add(key)
-                    hit = self.files.get(key)
-                    if hit is None or hit[0] != (st.st_mtime_ns, st.st_size):
-                        hit = ((st.st_mtime_ns, st.st_size), summarize(p, p.name[:-5], st.st_mtime))
-                        self.files[key] = hit
-                    if hit[1] is not None and ID.fullmatch(hit[1]['id']):
-                        seen.add(p.name[:-5])     # first store holding a valid file wins
-                        rows.append(hit[1])
-            for key in [k for k in self.files if k not in live]:
-                del self.files[key]
-            rows.sort(key=lambda r: r['start'], reverse=True)
-            self.listing = dict(label=LABEL, oracle_label=ORACLE_LABEL, runs=rows[:LIMIT])
-            self.at = self.clock()
-            return self.listing
+                key = str(p)
+                live.add(key)
+                hit = self.files.get(key)
+                if hit is None or hit[0] != (st.st_mtime_ns, st.st_size):
+                    hit = ((st.st_mtime_ns, st.st_size), summarize(p, p.name[:-5], st.st_mtime))
+                    self.files[key] = hit
+                if hit[1] is not None and ID.fullmatch(hit[1]['id']):
+                    seen.add(p.name[:-5])     # first store holding a valid file wins
+                    rows.append(hit[1])
+        for key in [k for k in self.files if k not in live]:
+            del self.files[key]
+        rows.sort(key=lambda r: r['start'], reverse=True)
+        return dict(all=rows)

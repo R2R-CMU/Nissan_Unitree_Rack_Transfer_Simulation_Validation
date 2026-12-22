@@ -194,12 +194,15 @@ $('close').onclick=()=>panel.close()
 $('history').onclick=async()=>{
  if(active&&chosen!==active){chosen=active;trial=null;clearMedia('Joining run');refresh();return}
  modal('Recorded trials');const q=el('input');q.placeholder='Search by date, time, slot, run ID or reason';q.type='search'
- const area=el('div'), benchArea=el('div'), benchDetailArea=el('div');$('details').append(q,area,benchArea,benchDetailArea)
- const cat=await get('/catalog'), items=cat.runs, benchItems=cat.bench?.runs||[]
+ const note=el('p','','note'), area=el('div'), benchArea=el('div'), benchDetailArea=el('div');$('details').append(q,note,area,benchArea,benchDetailArea)
+ const cat=await get('/catalog?all=1'), items=cat.runs, benchItems=cat.bench?.runs||[]
  const benchLabel=cat.bench?.label||'placement bench (development; not a transfer; gate pending)'
  const oracleLabel=cat.bench?.oracle_label||'oracle diagnostic, not policy (uses true part pose)'
  const benchShow=x=>{benchDetailArea.replaceChildren(el('b',x.label||benchLabel,x.kind==='oracle'?'oracle':''))
   const field=(name,value)=>benchDetailArea.append(el('p',name+': '+value,'note'))
+  if(x.check_run)benchDetailArea.append(el('b',x.check_run))
+  field('Part loss',x.part_loss?.label||'not recorded')
+  field('First part-rack contact',x.part_loss?.contact?'t = '+(x.part_loss.contact.t??'?')+' s'+(x.part_loss.contact.body?', body '+x.part_loss.contact.body:'')+((x.part_loss.contact.geoms||[]).length?', geoms '+x.part_loss.contact.geoms.join(' / '):''):(!x.part_loss||x.part_loss.state==='not_recorded'?'not recorded':'none in the recorded window'))
   field('Run',x.id+' / slot '+x.slot+' / seed '+(x.seed??'not recorded'))
   field('Status',x.status)
   field('Plan',x.plan_source+(x.plan_refused?' / refused: '+x.plan_refused:''))
@@ -215,12 +218,13 @@ $('history').onclick=async()=>{
   field('First over-bound base correction (sensor estimate)',!x.base_error?'not recorded':x.base_error.none?'none over the bound logged':'wrist needed '+(x.base_error.mm??'?')+' mm / '+(x.base_error.deg??'?')+' deg at t = '+(x.base_error.t??'?')+' s'+(x.base_error.capped?'; applied at the bound':'')+(x.base_error.note?' ('+x.base_error.note+')':''))
   field('Part trace',x.part_trace?'written':'not written')
   benchDetailArea.append(el('p',x.kind==='oracle'?'Oracle diagnostic: reads the true part pose by design. Not a policy result, not a transfer. Gate pending.':'Development store, read only. Not a transfer. Gate pending. Not a scored result.','note'))}
+ note.textContent=cat.runs.length+' runs listed (full history)'+(cat.bench?.total!=null?'; '+cat.bench.total+' bench results':'')
  const fill=()=>{area.replaceChildren();benchArea.replaceChildren();benchDetailArea.replaceChildren()
  for(const x of items){
   const name=x.slot+' / '+stamp(x.start)
   if(![name,x.id,x.reason,x.backend].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
   const row=el('button','','row');row.title=x.reason||x.status
-  row.append(el('b',name),el('span',x.id),el('span',(x.store==='development'?'Development store, gate pending / ':'')+({transfer:'Loaded transfer / ',shelf_regrasp:'Shelf regrasp / '}[x.mode]||'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
+  row.append(el('b',name),el('span',(x.check_run?x.check_run+' / ':'')+x.id),el('span',(x.store==='development'?'Development store, gate pending / ':'')+({transfer:'Loaded transfer / ',shelf_regrasp:'Shelf regrasp / '}[x.mode]||'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
   row.onclick=()=>{chosen=x.id;clearMedia('Loading trial');trial=null;panel.close();refresh()}
   area.append(row)
  }
@@ -232,7 +236,7 @@ $('history').onclick=async()=>{
   benchArea.append(el('b',heading,kind==='oracle'?'oracle':''))
   for(const x of group){
    const row=el('button','',kind==='oracle'?'row oracle':'row');row.title=(x.plan_refused||x.status)
-   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+x.slot+' / '+stamp(x.start)),el('span',x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
+   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+'Part loss: '+(x.part_loss?.label||'not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
    row.onclick=()=>benchShow(x)
    benchArea.append(row)
   }

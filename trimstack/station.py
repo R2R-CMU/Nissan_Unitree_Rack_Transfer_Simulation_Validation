@@ -22,6 +22,7 @@ TRANSFER_DIR=Path(__file__).resolve().parents[1]  # working directory of the tra
 EXTRA=[Path(p).resolve() for p in os.environ.get('TRIM_EXTRA_RUNS','').split(os.pathsep) if p.strip()]
 DEV_LIMIT=80                                  # newest development runs listed per mode (transfer, shelf regrasp, pickup, ...)
 DEV_CACHE={'t':-1e9,'items':[]}
+DEV_ALL_CACHE={'t':-1e9,'items':[]}          # every development run (full history, all=1), same 30 s cache
 SUMMARY_CACHE={'t':-1e9,'value':None}
 BENCH=bv.Scanner()                          # placement bench milestone files in the development stores (read only)
 REV=revision()[:8]
@@ -53,13 +54,15 @@ def row(f,store):
     return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
         status=s['state'],backend=cfg.get('backend','native'),videos=(f/'movies.json').exists(),
         stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
-        store=store,mode=run_mode(cfg))
+        store=store,mode=run_mode(cfg),**({'check_run':bv.CHECK_LABEL} if bv.CHECK_TAG in f.name else {}))
 
-def development_runs():
+def development_runs(full=False):
     """Newest runs of every mode in the development stores, cached for 30 s. Read only.
-    Each mode keeps its own DEV_LIMIT newest runs (by state file time), so one mode cannot push out another.
+    Each mode keeps its own DEV_LIMIT newest runs (by state file time), so one mode cannot push out another;
+    full=True keeps every run (full history, requested with all=1).
     Unreadable folders are skipped; a run ID already seen in an earlier store is listed once."""
-    if EXTRA and time.monotonic()-DEV_CACHE['t']>30:
+    cache=DEV_ALL_CACHE if full else DEV_CACHE
+    if EXTRA and time.monotonic()-cache['t']>30:
         groups={}
         seen=set()
         for root in EXTRA:
@@ -76,11 +79,11 @@ def development_runs():
         for found in groups.values():
             kept=0
             for _,folder in sorted(found,key=lambda t:t[0],reverse=True):
-                if kept>=DEV_LIMIT:break
+                if not full and kept>=DEV_LIMIT:break
                 try:items.append(row(folder,'development'));kept+=1
                 except Exception:continue
-        DEV_CACHE.update(t=time.monotonic(),items=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True))
-    return DEV_CACHE['items']
+        cache.update(t=time.monotonic(),items=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True))
+    return cache['items']
 
 def development_summary():
     if SUMMARY_CACHE['value'] is None or time.monotonic()-SUMMARY_CACHE['t']>60:
@@ -88,8 +91,7 @@ def development_summary():
         SUMMARY_CACHE.update(t=time.monotonic(),value=tv.summary(folders))
     return SUMMARY_CACHE['value']
 
-def index():
-    global CATALOG
+def catalog_rows(full=False):
     items=[]
     for p in STORE.glob('*/state.json'):
         if not ID.fullmatch(p.parent.name):continue
@@ -97,10 +99,14 @@ def index():
         except Exception:continue
     listed={r['id'] for r in items}
     # Primary runs first so the landing run is always a station run; development runs follow, tagged.
-    CATALOG=sorted(items,key=lambda r:str(r['start'] or ''),reverse=True)+[r for r in development_runs() if r['id'] not in listed]
+    return sorted(items,key=lambda r:str(r['start'] or ''),reverse=True)+[r for r in development_runs(full) if r['id'] not in listed]
 
-def bench_listing():
-    try:return BENCH.rows(EXTRA)
+def index():
+    global CATALOG
+    CATALOG=catalog_rows()
+
+def bench_listing(full=False):
+    try:return BENCH.rows(EXTRA,everything=full)
     except Exception:return dict(label=bv.LABEL,runs=[])
 
 def write_control(f,value,filename='command'):
@@ -345,10 +351,14 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/results':
             return self.json(optional(STORE/'public_report.json'))
         if path=='/catalog':
-            index()
-            return self.json(dict(runs=CATALOG,active=ACTIVE,cameras=CAMERAS,revision=REV,
+            full=parse_qs(url.query).get('all',['0'])[0]=='1'
+            if full:runs=catalog_rows(True)
+            else:
+                index();runs=CATALOG
+            extra=dict(total=len(runs)) if full else {}
+            return self.json(dict(runs=runs,active=ACTIVE,cameras=CAMERAS,revision=REV,
                 orders=[ORDER.next(x) for x in sorted(ORDER.available)],archive='/whole-body-old',review=self.server.review,
-                transfer=transfer_info(),bench=bench_listing()))
+                transfer=transfer_info(),bench=bench_listing(full),**extra))
         if path in ('/state','/api/whole-body'):
             primary=next((r['id'] for r in CATALOG if r.get('store')=='station'),'')
             name=parse_qs(url.query).get('id',[None])[0] or ACTIVE or primary

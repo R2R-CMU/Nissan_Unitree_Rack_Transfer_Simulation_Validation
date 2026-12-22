@@ -128,7 +128,7 @@ class ScannerTest(unittest.TestCase):
         first = self.scanner.rows([self.store_a, self.base / 'missing'])
         self.assertEqual(len(first['runs']), 1)
         self.put(self.store_a, 'milestone-d-2.json', full_result())
-        self.assertIs(self.scanner.rows([self.store_a]), first)          # within the TTL: cached listing
+        self.assertEqual(self.scanner.rows([self.store_a])['runs'], first['runs'])   # within the TTL: cached scan
         self.now[0] = 31.0
         self.assertEqual(len(self.scanner.rows([self.store_a])['runs']), 2)
 
@@ -252,6 +252,107 @@ class ContentDiscoveryTest(unittest.TestCase):
     def test_diagnostic_instruments_are_not_listed(self):
         (self.store / 'diag-rigid-9312.json').write_text(json.dumps(full_result(diag_label='diagnostic instrument; not a result', placed=None, scored=False)))
         self.assertEqual(bv.Scanner().rows([self.store])['runs'], [])
+
+
+def sample(t, stage, part, hand=(0.0, 0.0, 0.0), quat=(1.0, 0.0, 0.0, 0.0), rack=None):
+    return dict(t=t, stage=stage, part_pos_mm=list(part), hand_pos_mm=list(hand), hand_quat=list(quat),
+                part_rack=rack or [])
+
+
+class PartLossRuleTest(unittest.TestCase):
+    """Rule: offset from the first sample (hand frame), deviation > LOST_MM in a judged stage before any release stage."""
+
+    def rec(self, rl, **extra):
+        return dict(full_result(rack_log=rl), **extra)
+
+    def test_loss_during_pre_release_stage_with_contact(self):
+        rack = [dict(geoms=['target_divider_D07', 'part_S15_h5'], body_part_side='part_S15', pos_mm=[0, 0, 0])]
+        rl = [sample(0.0, 'stand', (300, 0, 900)),
+              sample(7.0, 'raise trim', (300, 0, 905)),
+              sample(7.35, 'raise trim', (300, 0, 905), rack=rack),
+              sample(7.5, 'raise trim', (600, 0, 800))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['state'], 'lost')
+        self.assertEqual(out['label'], 'Part lost at t = 7.5 s during raise trim')
+        self.assertEqual(out['contact'], dict(t=7.35, geoms=['target_divider_D07', 'part_S15_h5'], body='part_S15'))
+
+    def test_release_stage_separation_is_not_a_loss(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(5.0, 'release', (900, 0, 500)),
+              sample(6.0, 'free settle', (900, 0, 40))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['state'], 'on_floor')
+        self.assertEqual(out['label'], 'ended on the floor')
+
+    def test_hand_frame_rotation_keeps_held_part_stable(self):
+        import math
+        c, sn = math.cos(math.pi / 4), math.sin(math.pi / 4)
+        q = [c, 0.0, 0.0, sn]                       # hand yawed 90 degrees about z
+        hand = (0.0, 0.0, 900.0)
+        # the part is 300 mm along the hand x axis: world offset (0, 300, 0) after the yaw
+        held = [sample(0.0, 'stand', (0, 300, 900), hand=hand, quat=q),
+                sample(1.0, 'align at mouth', (0, 300, 900), hand=hand, quat=q)]
+        self.assertEqual(bv.part_loss(self.rec(held))['state'], 'none')
+        # a part that stays put in the world while the hand yaws is a loss (hand-frame offset changes by 424 mm)
+        slipped = [sample(0.0, 'stand', (0, 300, 900), hand=hand, quat=q),
+                   sample(1.0, 'align at mouth', (300, 0, 900), hand=hand, quat=q)]
+        self.assertEqual(bv.part_loss(self.rec(slipped))['state'], 'lost')
+
+    def test_release_latch_and_push_and_limp_are_not_losses(self):
+        push = [sample(0.0, 'stand', (300, 0, 900)), sample(5.0, 'align at mouth', (300, 0, 900)),
+                sample(6.0, 'release', (900, 0, 500)), sample(7.0, 'settle', (900, 0, 480)),
+                sample(8.0, 'push', (800, 0, 480))]
+        self.assertEqual(bv.part_loss(self.rec(push))['state'], 'none')
+        limp = [sample(0.0, 'stand', (300, 0, 900)), sample(5.0, 'limp', (900, 0, 500)),
+                sample(6.0, 'hold', (900, 0, 480))]
+        self.assertNotEqual(bv.part_loss(self.rec(limp))['state'], 'lost')
+
+    def test_loss_during_stall_backout_is_judged(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(3.0, 'stall backout', (600, 0, 900))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['label'], 'Part lost at t = 3.0 s during stall backout')
+
+    def test_lower_then_release_and_static_hold_are_judged(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'lower', (600, 0, 900)),
+              sample(2.0, 'release', (600, 0, 900))]
+        self.assertEqual(bv.part_loss(self.rec(rl))['label'], 'Part lost at t = 1.0 s during lower')
+        rl2 = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'static hold 45', (600, 0, 900))]
+        self.assertEqual(bv.part_loss(self.rec(rl2))['label'], 'Part lost at t = 1.0 s during static hold 45')
+
+    def test_explicit_contact_without_rack_log(self):
+        out = bv.part_loss(dict(full_result(), part_lost=dict(lost=True, t_lost=4.25, first_rack_contact=4.0)))
+        self.assertEqual(out['contact'], dict(t=4.0, geoms=[], body=None))
+        out2 = bv.part_loss(dict(full_result(), part_lost=dict(lost=False)))
+        self.assertEqual(out2['contact'], None)
+
+    def test_explicit_producer_format(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900))]
+        lost = dict(full_result(rack_log=rl), part_lost=dict(lost=True, t_lost=4.25, first_rack_contact=4.0, basis='x'))
+        self.assertEqual(bv.part_loss(lost)['label'], 'Part lost at t = 4.25 s')
+        kept = dict(full_result(rack_log=rl), part_lost=dict(lost=None, t_lost=None))
+        self.assertEqual(bv.part_loss(kept)['state'], 'none')
+        absent = dict(full_result(), part_lost=dict(lost=False, basis='raise trim, align at mouth'))
+        self.assertEqual(bv.part_loss(absent)['state'], 'none_explicit')
+
+    def test_not_recorded_when_rack_log_absent_and_explicit_field_wins(self):
+        d = full_result()
+        d.pop('rack_log', None)
+        self.assertEqual(bv.part_loss(d)['label'], 'not recorded')
+        e = dict(full_result(rack_log=[sample(0.0, 'stand', (0, 0, 0))]), part_lost=dict(t=3.2, stage='insert'))
+        self.assertEqual(bv.part_loss(e)['label'], 'Part lost at t = 3.2 s during insert')
+
+    def test_check_run_tag_is_marked(self):
+        p = Path(tempfile.mkdtemp()) / 'milestone-xchk-1.json'
+        p.write_text(json.dumps(full_result()))
+        self.assertEqual(bv.summarize(p, 'milestone-xchk-1', 0.0)['check_run'], bv.CHECK_LABEL)
+
+    def test_everything_and_total_are_reported(self):
+        store = Path(tempfile.mkdtemp())
+        for i in range(bv.LIMIT + 3):
+            (store / ('milestone-n-%d.json' % i)).write_text(json.dumps(full_result()))
+        sc = bv.Scanner()
+        capped = sc.rows([store])
+        self.assertEqual((len(capped['runs']), capped['total']), (bv.LIMIT, bv.LIMIT + 3))
+        self.assertEqual(len(sc.rows([store], everything=True)['runs']), bv.LIMIT + 3)
 
 
 if __name__ == '__main__':
