@@ -5293,3 +5293,14 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Creep of the part in the raised hold:** 0.39 to 0.47 mm/s, slightly speeding up, 0.1° per second; the finger joints do not give way. The cause is open (forces at each contact were not recorded).
 - **Fast insertion planner on the old path: rejected.** 200 random base errors per seed: 9312 **0 of 200**, 7 **6 of 200**, 9001 **103 of 200** (51.5 %, 95 % interval 44.3 to 58.6). Time limit of 3 s also missed on 9312 and 7 (median 3.5 and 3.4 s under load). On seed 9312, the failure without any base error comes from the small shift of the part in the hand (about 2 mm, 1°). No further tuning on this path.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:53 — Slow sliding of the part is larger than the clearances; other grasps not comparable yet; planning time (development; gates not met)
+
+- **Sliding in the hand decides the insertion budget.** In the raised hold the part moves 0.4 to 0.47 mm/s. Extrapolated to the end of the insertion in the present sequence: about 13 mm (not measured). The smallest clearances are 0.3 to 13 mm. All offline clearances published today assume a part that is fixed in the hand. Finding the cause of the sliding now comes first after the running waist tests.
+- **Drop release, one finger posture for all heights (offline, present grasp):** at least 1.3 mm for drops of 2 to 6 mm, 0.3 mm for 1 to 7 mm. For the reason above this is not a design basis yet.
+- **Component test of the drop: failed three times** at reproducing the recorded grip (for example 1433 N on the index finger against 3.9 N recorded). Cause: rebuilding the grip from logged positions. Stopped. The exact simulator state of a running test will be saved and continued instead.
+- **Other grasps with the quiet waist posture:** one grasp appeared to cover 496 of 496 mm (arm margin 0.012 rad). **Not valid yet:** the calculation does not reproduce the present grasp from the library either (37 mm and 12° off), so the frame conversion is wrong or incomplete.
+- **Pull-back along the insertion path (offline, strong-lean posture, fixed part):** the arm can follow it; the index finger overlaps the part by 2.0 mm with the present opening.
+- **Long trim, S10 583 with the camera mounting error:** repeated, same refusal at the shoulder rule.
+- **Cycle times:** the long-trim run times given so far are simulation time and **do not include planning**. Choosing the second grasp took up to 49 s of computing time in one step on this workstation under load.
+- Placed parts: still 0. Full transfers: still 0.
