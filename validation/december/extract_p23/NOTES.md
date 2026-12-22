@@ -2191,3 +2191,28 @@ This study runs at most 2 lanes. Gate waits are logged and nothing is launched w
 **Stop conditions (fixed).** Stop the queue and report, with no change to anything, if: the harness check fails; any run's `config.json` has a revision other than 6e6ccde2, `regrasp_recentre_again` other than true, or a sha mismatch; a memory kill that the rerun rule does not cover; or a permission or safety block.
 
 **Results go to §49a.**
+
+## 49a. Fresh-seed evaluation of the full config with `--regrasp-recentre-again`: results (development; fresh dev seeds; not held-out; no gate claim)
+
+Written 2026-12-21 20:25 EST. Runs 2026-12-21 18:33 to 20:24 EST under §49. Code 6e6ccde2 in every run. All 20 seeds ran once; no infrastructure kill, rerun or replacement. The harness check (503, not counted) matched the recorded bus bit for bit and its config check passed. The agent supervising the study ended in a session restart while the queue was running; the driver was unaffected, and the lead scored the batch with the scorer validated before the runs, after the queue had ended.
+
+**Primary: clear-and-held 20/20, Wilson 95% CI 83.9–100%.**
+
+**Decision under the §49 rules:** k = 20 falls in the band k ≥ 19: improvement over 15/20 established under the rule, and consistent with the dev 19/19. One-sided Fisher exact against 15/20, information only: p = 0.024.
+
+**The improvement is NOT attributable to `--regrasp-recentre-again`.** The again-move fired in 0 of 20 runs, and there is no `again` record of any kind. No run had the post-move plan refusal that triggers it. With no trigger the flag changes nothing (15/15 bit-identical in §48a), so the same configuration without the flag is expected to give the same 20 results; that was not run.
+- What differs from §47a is therefore the seeds, not the behaviour. The post-move refusal occurred in 4/20 runs there and 0/20 here.
+- The pre-registered rule compared against 75% as if it were a known value. It did not allow for the uncertainty of the 15/20 itself, and did not require the flag to fire. That is a weakness of the rule. It is recorded, and the rule is not changed after the fact.
+- Evidence for the flag itself is still only §48a: 4/4 rescues on dev seeds.
+
+**Secondary outcomes (n = 20).**
+- Failure classes: none.
+- Regrasp refusals ending a run: 0. The first support re-centre moved in 18 runs (final fraction 0.5 in 11, 0.75 in 1, 1.0 in 6) and was not used in 2 (548, 553).
+- Left-arm contact steps: 0 in all runs; right-only clean in all. Fixture hits: 0 runs. Lost parts: 0; the part ends in hand in all 20.
+- Grip drift: median 4.79 mm, range 4.00–5.27 mm; 4 runs above 5 mm (528, 529, 549, 551).
+- Longest free hold: median 9273 ms, minimum 9237 ms.
+- Release 2: passed in all 20; the relaxed retract was used in none.
+
+**Scope.** Part2, slot S07 only, stock pose variation, development seeds. It says nothing about other slots, Part3, or walking with the part. Next: a separately pre-registered held-out evaluation.
+
+Results JSON: `engine_fork/recentre_again_fresh_49.json`.
