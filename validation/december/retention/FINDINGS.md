@@ -5759,3 +5759,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Excluded or insufficient as the only cause so far: contact creep alone, load and shocks on the part with the hand held still. The sliding index link has only a small moment. Not tested: motion of the fingers under the walk's shocks in the original grip.
 - **Decision:** no further search for the cause. The robot will measure the part in the hand before the insertion and correct for it; this works for any cause, as long as the part stays within the range of the measurement.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:43 — Correction for the pillar cover: "cannot be carried, independent of friction" is withdrawn
+
+- The static calculation behind this statement also finds no equilibrium for a short-trim grasp that holds in the contact simulation. It is therefore not suitable as evidence, and **the statement is withdrawn.**
+- What remains: in the contact simulation of the grasp library the 6 present grasps failed (full pull failed, 0 of 18 load cases passed), and they are about 210 mm away from the centre of mass. A maximum possible distance has not been established.
+- Also not confirmed: the suspicion of a setup error in the automatic generation. In a sample of 300 attempts each, 195 (short trim), 289 (long trim) and 299 (pillar cover) are rejected because of contact between hand and rack. The pattern is the same for all three parts; it fits narrow openings. The comparison with the original seeds has not been run.
+- The two-stage plan stays, now for a practical reason: near the centre of mass the turning moment is small, and with the part pulled out there is more space for the hand. It is tested directly in the contact simulation: grip near the centre of mass, 10 s hold with full weight, with known good and known bad grasps as controls.
+- Open and possibly decisive: whether the part still lies stably on the shelf after the first pull while the hand grasps again.
+- Placed parts: still 0. Full transfers: still 0.
