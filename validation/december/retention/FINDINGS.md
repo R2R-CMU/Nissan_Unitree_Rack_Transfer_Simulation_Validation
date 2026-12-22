@@ -4770,3 +4770,20 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 
 **Combining head camera and leg estimate** (offline, development recording, assumed sensor errors): legs alone 1.3 to 1.4 mm median, 2.7 to 2.9 mm 95th percentile over 4.3 s. The combination does not improve on that so far; its error model gave the same joint different offsets in the two paths and is being corrected. The two test recordings are not scored yet.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 06:15 — S11 2 of 2 and S12 1 of 1 with the new wall fit; insertion plan from the settled position accepted with the left arm moved (development; gates pending)
+
+**Long trim (Part2) extraction, new wall fit, new seeds, no change between runs:**
+
+| Opening | Seed | Held clear of the rack | Pulled out | Slip in the hand |
+|---|---|---|---|---|
+| S11 | 577 | 13.4 s | 869 mm | 1.4 mm |
+| S11 | 578 | 13.5 s | 872 mm | 1.6 mm |
+| S12 | 580 | 13.4 s | 872 mm | 1.5 mm |
+
+- No left-arm contact and no recorded robot contact with the rack in any of them. With the old fit both openings were refused (0 of 1 each). S12 581 and S09 582 were running at the time of writing; S10 583 follows. Three runs show that the fault is fixed, not how reliable these openings are.
+
+**Insertion planned from the settled position** (offline, true body position as stand-in, three seeds at 4, 5 and 6 s): accepted in all nine cases once the left shoulder is turned by 0.15 rad (refused in all nine before). Smallest distance between left arm and body then 32 mm (before: overlap of 16 mm in the model). The simulation's own left-arm posture was not recorded, so the overlap is a property of the stand-in posture, not an observed contact.
+- Two choices were made after seeing the first scan and are not pre-registered: distances are counted only between bodies that can collide in the simulator, and among equally small arm movements the one with the largest distance was taken.
+- **Not shown yet:** whether the arm can follow this path while the body still moves, how much position error it tolerates, and whether the hold stays as good with the left arm moved.
+- Placed parts: still 0. Full transfers: still 0.
