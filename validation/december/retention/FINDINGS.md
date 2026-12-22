@@ -5786,3 +5786,17 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **One registered criterion is missed by the letter:** at least 10 mm was required also between the visible surfaces. Between the left shoulder housing and the torso it is 3.0 mm, the same in both runs. These two parts are next to each other by construction; the criterion was too broad. It is not changed afterwards.
 - One pair of runs shows that the posture can work, not that the success rate stays equal. Long trim and carry walk follow.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:44 — Step during the insertion: not excluded if the arm compensates (offline, preliminary)
+
+- Recorded pelvis motion of 4 steps at the end of a carry (seed 9312). Error of the hand relative to the rack, 95 % value, against the free space of the part in the opening:
+
+| | Vertical (6.8 mm free) | Sideways (12 mm) | Yaw (1.7°) |
+|---|---|---|---|
+| Arm held stiff, all 4 steps | 30 mm | 127 mm | 20° |
+| Arm compensates, all 4 steps (44 to 313 mm, up to 0.31 m/s) | **10.0 mm** | 9.7 mm | 1.1° |
+| Arm compensates, the 2 small steps (44 and 50 mm, below 0.2 m/s) | 6.0 mm | 7.4 mm | 1.4° |
+
+- With a stiff arm the step is not possible. With compensation the small steps are just inside the free space (vertical at 88 %), larger and faster ones are not, unless the part rests on the shelf.
+- **Too optimistic so far:** the error of the robot's own position estimate was taken from a standing robot, and the tracking error of the arm from the left arm. Both are being replaced by the values from the walk. No step of 8 to 10 cm has been recorded yet; two small steps are no basis for a rate.
+- Placed parts: still 0. Full transfers: still 0.
