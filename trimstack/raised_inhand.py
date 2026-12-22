@@ -123,3 +123,17 @@ def estimate(vroot, frames, prior, calibration, cad_file, now_s=None, max_frames
                 n_accepted=len(Ts), frame_reasons=reasons, spread=spread, covariance_single=cov_single,
                 covariance_fused=cov_fused, prior_offset_mm=round(pose_offset_mm, 4),
                 prior_offset_deg=round(pose_offset_deg, 4))
+
+
+SETTLE_OPTIONS = ('off', 'wrist')
+
+
+def settle_hook(option, vroot, frames, prior, calibration, cad_file, now_s=None):
+    """Entry for the settle hook (proposed option --settle-inhand, values off | wrist; default off). With option 'off' it
+    returns None without any call (the caller's default path is unchanged). With 'wrist' it returns estimate(...).
+    Same sensor-only inputs as estimate; nothing else is accepted."""
+    if option is None or option == 'off':
+        return None
+    if option != 'wrist':
+        raise ValueError('unknown settle in-hand option: %r' % (option,))
+    return estimate(vroot, frames, prior, calibration, cad_file, now_s=now_s)

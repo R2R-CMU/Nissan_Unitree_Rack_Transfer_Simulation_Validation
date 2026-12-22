@@ -225,5 +225,46 @@ class RaisedInhandTests(unittest.TestCase):
         self.assertIsInstance(call['age_s'], float)
 
 
+class SettleHookTests(unittest.TestCase):
+    def test_default_off_returns_none_without_estimator_call(self):
+        fake = FakeEstimator([])
+        with mock.patch('trimstack.inhand.estimate_in_hand', fake):
+            out = ri.settle_hook(None, '/x', [_frame(1.0)], np.eye(4), _calib(), '/c.stl')
+            out2 = ri.settle_hook('off', '/x', [_frame(1.0)], np.eye(4), _calib(), '/c.stl')
+        self.assertIsNone(out)
+        self.assertIsNone(out2)
+        self.assertEqual(fake.calls, [])
+
+    def test_wrist_option_calls_the_estimate_with_all_inputs(self):
+        fake = FakeEstimator([dict(ok=True, T=_pose())])
+        prior = _pose((10., 0., 0.))
+        calib = _calib()
+        with mock.patch('trimstack.inhand.estimate_in_hand', fake):
+            out = ri.settle_hook('wrist', '/x', [_frame(1.0)], prior, calib, '/c.stl', now_s=1.05)
+        self.assertTrue(out['ok'])
+        self.assertEqual(len(fake.calls), 1)
+        call = fake.calls[0]
+        self.assertEqual(call['selection'], '4l')
+        self.assertEqual(call['root'], '/x')
+        self.assertEqual(call['path'], '/c.stl')
+        self.assertAlmostEqual(call['age_s'], 0.05, places=9)     # now_s reaches the frame-age gate
+        np.testing.assert_allclose(call['prior'], prior)
+        self.assertIs(call['calibration'], calib)
+
+    def test_unknown_option_refused(self):
+        fake = FakeEstimator([])
+        with mock.patch('trimstack.inhand.estimate_in_hand', fake):
+            with self.assertRaisesRegex(ValueError, 'unknown settle'):
+                ri.settle_hook('sim', '/x', [_frame(1.0)], np.eye(4), _calib(), '/c.stl')
+        self.assertEqual(fake.calls, [])
+
+    def test_leakage_hook_signature_is_sensor_only(self):
+        names = list(inspect.signature(ri.settle_hook).parameters)
+        self.assertEqual(names, ['option', 'vroot', 'frames', 'prior', 'calibration', 'cad_file', 'now_s'])
+        for n in names:
+            for bad in FORBIDDEN_NAMES:
+                self.assertNotIn(bad, n)
+
+
 if __name__ == '__main__':
     unittest.main()

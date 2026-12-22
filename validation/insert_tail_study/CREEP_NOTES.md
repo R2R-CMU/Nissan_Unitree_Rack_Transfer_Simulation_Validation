@@ -214,3 +214,37 @@ Revision of the engine records: 9312 at d7b5273c, seed 7 at 0b859a60, seed 9001 
 - The stance agent's (aacc98b) statuses for extraction and insertion coverage are not available in the repository; the table above is partial.
 - The sign of the contact force vector is not verified against the model.
 - No runs.
+
+## Impratio diagnostic on the walk, seed 9312 (registered before any run)
+
+Question: does the walk's in-hand rotation scale with 1/impratio, as the standing fixture does (rate 0.138 deg/s at impratio 50, 0.065 at 100, 0.032 at 200, 0.015 at 500)? Reference walk rates from the record: 0.41 deg/s over 19.6–39.5 s (record combined-r3-s9312), 0.38 (seed 7), 0.19 (seed 9001).
+
+Engine change (default off): TRIM_DIAG_IMPRATIO sets model impratio after the solver profile. Any run with it set carries the label "diagnostic solver, not valid for any gate" in config (solver_diag), state and audit. TRIM_DIAG_FORCE_LOG=1 writes forces.json during the carry at 100 Hz (every 10th tick of the 1 kHz loop): per contact, world-frame normal and tangential force vectors (MuJoCo contact frame, geom1/geom2, part side), geom and body names, position, friction, and the right-hand finger qpos and bus ctrl. Finger targets are implied as tgt = q + ctrl/kp (kp = 10 Nm/rad). Evaluator-only; never sent to the policy.
+
+Runs (store from mktemp -d, library copied from the record store; record revision d7b5273c plus this patch only):
+  run A: --solver stick (impratio 50), TRIM_DIAG_IMPRATIO=50, force log on. Must reproduce 15.4 deg at 39.5 s.
+  run B: --solver stick, TRIM_DIAG_IMPRATIO=200, force log on.
+
+Prediction 1 (registered): if creep dominates, the 19.6–35 s rotation falls from about 0.4 to about 0.1 deg/s at impratio 200 (about 4x, as 1/impratio predicts).
+Prediction 2 (registered): if the rate stays above 0.25 deg/s at impratio 200, real slipping or finger yielding dominates the walk. Then the force vectors name the contact that carries the moment.
+Also compared: gait (pelvis and foot) and hand accelerations of runs A and B, since a changed solver can change the walk.
+
+Default-path check: a short transfer run (TRIM_TRANSFER_TICKS limited) on the HEAD baseline and the patched tree, both with default env; bus.npz and sensors must be bit-identical.
+
+### Result (22 Dec; diagnostic solver, not valid for any gate)
+
+Runs: diag4-imp50-9312 (TRIM_DIAG_IMPRATIO=50, solver stick) and diag4-imp200-9312 (TRIM_DIAG_IMPRATIO=200). Both with TRIM_DIAG_FORCE_LOG=1 and the recipe environment (five release flags, TRIM_BENCH_CONTACT_FORCE, TRIM_LEFT_HOME=0, TRIM_CARRY_QPLAN, TRIM_CARRY_REF=hold, TRIM_INHAND_DOCK_SELECTION=4l, TRIM_TRUTH_PHASES, TRIM_TICK_LOG, TRIM_CARRY_LOG). Metric: the in-hand rotation from the library reference (inh.py).
+
+Reproduction (impratio 50, the registered check): 15.4 deg at 39.3 s (record 15.4 at 39.5 s). Rates 19.6-35 s 0.39 deg/s (record 0.39). The control stream matches the record to 45.18 s, then diverges; the run reaches "docked with part" at 59.7 s (record: 62.6 s). The first attempt without the recipe environment diverged at 18.03 s and stopped at 24.6 s (vis_back timeout); not used.
+
+Impratio 200: rate 19.6-35 s 0.257 deg/s; 35-39.5 s 0.261 deg/s; 39.5-59 s 0.111 deg/s; 12.1 deg at 39.5 s. The control stream diverges from the impratio 50 run at 0.001 s (the solver change alters every contact step), and the run stops at 50.2 s ("Lost rack while settling").
+
+Prediction 1 (rate about 0.1 deg/s at impratio 200): NOT met (0.257).
+Prediction 2 (above 0.25 means slipping or yielding dominates): the value is just over the threshold, so the test is borderline. The pad cone check does not indicate slip: mean tangential / (mu x normal) on the thumb pad is about 0.18 (imp50) and 0.20 (imp200), and the middle pad about 0.2 to 0.3. Mean tangential loads are 3 to 6 N on the thumb and middle pads, the main carriers (imp50: thumb pad 10.7 N normal, middle pad 6.9 N normal).
+
+Force balance: the net contact force on the part is +1.325 N (imp50) and +1.323 N (imp200) in z, against the weight of 1.324 N. The sign convention is confirmed.
+Gait (19.6-35 s, rms): pelvis acceleration 0.76 m/s2 (imp50 and record, identical) and 0.70 (imp200); part acceleration 1.72 and 1.67 m/s2; joint acceleration 3.18 and 2.98 rad/s2.
+
+Reading: a 4x solver change moved the rate by only 0.66x and changed the walk itself (different stop and deg at 39.5 s). The result does not show clean 1/impratio creep in the walk. The walk is not comparable run-to-run, and one seed is not enough.
+
+Default path check: with TRIM_DIAG_IMPRATIO and TRIM_DIAG_FORCE_LOG unset, a short transfer run (3000 ticks) on the HEAD baseline and on the patched tree gives identical bus, trajectory, evaluation and sensor depth arrays. RGB frames are identical in this pair but differed between two unpatched baseline runs, so RGB is renderer-nondeterministic and was not used as a check.

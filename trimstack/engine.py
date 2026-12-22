@@ -28,6 +28,12 @@ def scene_for(slot,profile,stock,root=ROOT):
     return make(sc,[next(p for p in sc['placements'] if p['slot']==slot)],'free')
 
 NOSLIP_EXP=int(os.environ.get('TRIM_EXP_NOSLIP','0') or 0)     # solver experiment only (default off)
+# Diagnostic solver override (default off). A run with it set is labelled and is never valid for any gate.
+DIAG_IMPRATIO=float(os.environ.get('TRIM_DIAG_IMPRATIO','0') or 0)
+DIAG_LABEL='diagnostic solver, not valid for any gate'
+# Evaluator-only 100 Hz log of the contacts on the part, with force vectors, during the carry (default off).
+FORCE_LOG=os.environ.get('TRIM_DIAG_FORCE_LOG','0')=='1'
+if DIAG_IMPRATIO:print(f'WARNING diagnostic solver impratio={DIAG_IMPRATIO:g}: not valid for any gate',file=sys.stderr)
 SOLVER_ITER_EXP=int(os.environ.get('TRIM_EXP_ITER','0') or 0)   # solver experiment only (default off)
 if NOSLIP_EXP or SOLVER_ITER_EXP:print(f'WARNING solver experiment active: noslip_iterations={NOSLIP_EXP} iterations={SOLVER_ITER_EXP}',file=sys.stderr)
 
@@ -168,6 +174,32 @@ def check_forced_candidate(config,live,store):
         raise ValueError('forced candidate refused on the archive or station store')
     if not re.fullmatch(r'part[0-9]+-[0-9]+-[0-9]+-c[0-9]+',str(config['force_candidate'])):raise ValueError('bad candidate id')
 
+def force_rows(m,d,obj,k,fq,fa):
+    """One tick of the carry force log: finger qpos and bus command, and every contact that involves the part.
+
+    MuJoCo's contact frame is rotated into the world by ct.frame. The rotated vectors act on geom2, so the force on
+    geom1 is their negative. N_on_part_world and T_on_part_world are the normal and tangential force ON THE PART
+    (sign applied); their sum over all rows is the net contact force on the part (+m*g upward when resting).
+    Native backend: contacts and forces are read before the step's integration, while t and finger_q are after it (1 ms skew).
+    Finger order: right_hand thumb_0..2, middle_0..1, index_0..1 (joint order in the model).
+    Evaluator truth only; never sent to the policy.
+    """
+    fr=np.zeros(6); g=d.contact.geom; out=[]
+    for i in np.flatnonzero(obj[g[:,0]]|obj[g[:,1]]):
+        ct=d.contact[i]; mj.mj_contactForce(m,d,int(i),fr)
+        Nv=fr[0]*np.asarray(ct.frame[0:3])                          # normal force vector, acts on geom2
+        Tv=fr[1]*np.asarray(ct.frame[3:6])+fr[2]*np.asarray(ct.frame[6:9])   # tangential force vector, acts on geom2
+        part_is_geom2=bool(obj[g[i,1]])
+        sg=1.0 if part_is_geom2 else -1.0                         # force on the part = sg * (vector on geom2)
+        Np,Tp=sg*Nv,sg*Tv
+        out.append(dict(geom1=m.geom(int(g[i,0])).name,geom2=m.geom(int(g[i,1])).name,
+            body1=m.body(m.geom_bodyid[g[i,0]]).name,body2=m.body(m.geom_bodyid[g[i,1]]).name,part_is_geom2=part_is_geom2,
+            pos=[round(float(v),6) for v in ct.pos],normal_N_on_geom2=round(float(fr[0]),5),
+            N_on_part_world=[round(float(v),6) for v in Np],T_on_part_world=[round(float(v),6) for v in Tp],
+            friction=[float(v) for v in ct.friction]))
+    return dict(k=int(k),t=round(float(d.time),4),finger_q=[round(float(d.qpos[a]),5) for a in fq],
+        finger_ctrl=[round(float(d.ctrl[a]),5) for a in fa],contacts=out)
+
 def simulate(folder,config,live=False):
     check_forced_candidate(config,live,STORE)
     db=Inventory()
@@ -222,6 +254,10 @@ def simulate(folder,config,live=False):
     solver=config.get('solver','release')
     if solver=='stick':m.opt.impratio=50.
     elif solver!='release':raise ValueError('Unknown solver profile')
+    if DIAG_IMPRATIO:m.opt.impratio=DIAG_IMPRATIO   # diagnostic only (TRIM_DIAG_IMPRATIO); labelled in config, state and audit
+    if FORCE_LOG:   # right-hand finger joints and their actuators (evaluator log only)
+        FINGER_QADR=[int(m.joint(i).qposadr[0]) for i in range(m.njnt) if m.joint(i).name.startswith('right_hand_')]
+        FINGER_ACT=[int(np.where(m.actuator_trnid[:,0]==i)[0][0]) for i in range(m.njnt) if m.joint(i).name.startswith('right_hand_')]
     shaft='part_'+slot if config['stock'] else 'part'
     body=m.body(shaft).id
     pts=np.fromfile(ROOT/db.byid[pid]['visual'],offset=84,dtype=[('n','<f4',3),('v','<f4',(3,3)),('a','<u2')])['v']
@@ -290,7 +326,8 @@ def simulate(folder,config,live=False):
     # Evaluation only (TRIM_TICK_LOG=1, default off): base pose and velocity at 50 Hz (every 20 ticks), for the per-tick command study.
     tick_truth_on=os.environ.get('TRIM_TICK_LOG','0')=='1';tick_truth=[]
     stage='';effort=0;reason='';start=time.monotonic()
-    s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
+    s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc(),
+           **({'solver_label':DIAG_LABEL,'solver_impratio':DIAG_IMPRATIO} if DIAG_IMPRATIO else {}))
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
     pad_bodies=[m.body(n).id for n in TACTILE_PADS]
     tact_rng=np.random.default_rng(90002+seed)
@@ -298,6 +335,7 @@ def simulate(folder,config,live=False):
     tact_bias=np.zeros(2)
     wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
+    force_log=[] if (FORCE_LOG and transfer) else None
     ticks=[];captured=[]
     hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
     dock_rng=np.random.default_rng(90011+seed);dock_wrist_pending=False;dock_pending=None;dock_record=None
@@ -533,6 +571,7 @@ def simulate(folder,config,live=False):
                 if carry_eval is not None and carrying:
                     if not carry_eval.started:carry_eval.start(d,k)
                     carry_eval.tick(d,k)
+                if force_log is not None and carrying and k%10==0:force_log.append(force_rows(m,d,obj,k,FINGER_QADR,FINGER_ACT))
                 if live and (k%80==0 or reason):
                     for name in dict.fromkeys(['overview', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source']):
                         if name not in ('overview','g1_head_rgb','source','destination','aisle','follow','grip'):continue
@@ -567,6 +606,7 @@ def simulate(folder,config,live=False):
             if tick_truth_on:np.savez(folder/'tick_truth.npz',rows=np.asarray(tick_truth,dtype=float))
             np.savez_compressed(folder/'bus.npz',sensors=sensors,ctrl=ctrl,dt=.001)
             if contact_log:save(folder/'contacts.json',contact_rows)
+            if force_log is not None:save(folder/'forces.json',dict(label=DIAG_LABEL if DIAG_IMPRATIO else 'carry contact forces (evaluator only)',rate_hz=100,rows=force_log))
             np.savez_compressed(folder/'evaluation.npz',delta=poses,contact=gaps,rear_m=rear_history,wrist=np.asarray(wrist_xyz,dtype=float).reshape(-1,3),part=np.asarray(part_xyz,dtype=float).reshape(-1,3),stage=np.asarray(stages,dtype=str))
     outcome={'passed_transfer':False,'kpi_eligible':False,'stop':reason,'fixture_hits':sorted(contacts),'contact_links':sorted(fingers),
         'peak_lift_mm':round(1000*float(np.max(np.asarray(poses)[:,2])),2) if poses else 0.,
@@ -575,6 +615,7 @@ def simulate(folder,config,live=False):
         'solver_warnings':sum(int(x.number) for x in d.warning)}
     outcome.update(hands.report())
     from .motion import PRESHAPE_INDEX_FRAC
+    if DIAG_IMPRATIO:outcome.update(solver_label=DIAG_LABEL,solver_impratio=DIAG_IMPRATIO)
     outcome['preshape_index_frac']=PRESHAPE_INDEX_FRAC  # nonzero means a dev pre-flex run, never a gate run
     if walk:outcome.update(walk_fixture_contact_steps=walk_steps,walk_fixture_contacts=sorted(walk_names),walk_first_fixture_contact_s=walk_first)
     if config['backend']=='warp':outcome.update(peak_contacts=step.max_contacts,peak_constraints=step.max_constraints)
@@ -617,6 +658,7 @@ def simulate(folder,config,live=False):
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
     save(folder/'audit.json',outcome)
     s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
+    if DIAG_IMPRATIO:s.update(solver_label=DIAG_LABEL,solver_impratio=DIAG_IMPRATIO)
     save(folder/'state.json',s)
     shown = dict(outcome)
     if 'char' in shown:   # per-tick creep and contact series stay in char_result.json only
@@ -638,12 +680,13 @@ def run(folder,config,live=False):
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
+    if DIAG_IMPRATIO:config=dict(config,solver_diag=dict(label=DIAG_LABEL,impratio=DIAG_IMPRATIO))
     if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','1.8')))   # recorded only in characterisation runs
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:
         path=folder/'state.json';s=read(path) if path.exists() else {'id':folder.name}
-        s.update(state='error',reason=str(exc),end=utc());save(path,s)
+        s.update(state='error',reason=str(exc),end=utc(),**({'solver_label':DIAG_LABEL,'solver_impratio':DIAG_IMPRATIO} if DIAG_IMPRATIO else {}));save(path,s)
         raise
 
 if __name__=='__main__':

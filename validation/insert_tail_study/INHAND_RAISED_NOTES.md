@@ -219,3 +219,98 @@ points, so the independence assumption overstates the information).
   run. Seed 9001 and seed 7 are at four instants each.
 - The reviewer round was run once on the first version; the findings were fixed (window clip, dense creep, clamp, per-frame
   wrong counts, pairwise agreement, 4-frame age limit, tests). Module tests: 18 pass.
+
+## Follow-up pre-registration (2026-12-22 11:38 EST, before any run of this section; development; gate not met)
+
+Requested by the coordinator after the results above: (1) find the cause of the height bias (p50 1.3 mm at C0, all frame
+counts), (2) state the capture range of the registration (the prior can be 15 deg and 45 mm off, per the coordinator's
+pivot finding), (3) a default-off settle hook. The coordinator's note that the offset at the hold is a pivot about the
+grip (seed 9312: 1 mm at the grip, 18 mm at the part origin at 18 s) is taken as given; it is not re-tested here.
+
+### Bias cause tests (seed 9312, instants 11.54, 14.04, 17.04 s, one noise-free frame each, dense association)
+
+- T0 baseline: noise-free depth, run calibration C0 (as in the results table).
+- T1 true camera: noise-free depth, calibration X replaced by the render camera pose taken from the simulator model
+  (evaluation-only diagnostic; the policy never has this). If T1 removes the bias, the run calibration is the cause.
+- T2 true prior: as T1, prior replaced by the simulator truth (diagnostic only). If the bias disappears, the bias comes from
+  the convergence from the 34 mm / 12 deg prior, not from the sensor chain.
+- T3 principal point: as T1, with the intrinsics principal point shifted by +0.5 px in both axes (MuJoCo pixel-centre
+  convention against the (w-1)/2 convention in inhand.intrinsics), by monkeypatching the intrinsics call in the test
+  process only. Expected effect: lateral, not height; reported either way.
+- Decision rule: a cause is named if removing it (T1, T2 or T3) reduces the rack-z origin p50 by at least 1.0 mm while
+  leaving the wrong-cluster count at zero. No empirical constant is subtracted anywhere. Stereo clamp and sparse association
+  are not in these tests (noise-free, and sparse refuses).
+- Not tested here (stated in advance): CAD sheet thickness (outer against inner sheet) and asymmetric visibility; they are
+  reported as candidates only, unless T1-T3 are all negative.
+
+### Capture range (seed 9312, instant 14.04 s, noise-free frame, dense association, run calibration)
+
+- Perturb the prior about its origin (the prior translation, i.e. the part origin in the wrist frame; this is NOT a grip pivot, which was not tested) by rotations of 5, 10, 15, 20 and 25 deg about each wrist axis, and
+  by translations of 15, 30 and 45 mm along each wrist axis. 24 perturbations in total.
+- Capture range = the largest perturbation level (rotation deg, translation mm, per axis) for which the estimate is accepted
+  and within 5 mm origin and 3 deg of the truth. Reported per axis and in the combined sense.
+
+### Fast variant (cycle time)
+
+- estimate_in_hand(..., fast=True) (same decisions by its docstring): on the T1 frames, compare the decision and the pose with
+  the reference path, and the wall time per call. Report what a cheaper setting costs in accuracy, if any.
+
+### Settle hook
+
+- trimstack/raised_inhand.py: settle_hook(option, ...) returns None without any call when option is not 'wrist' (default off).
+  With option 'wrist' it calls estimate(). insert_bench.py is not edited here (it is shared; the wiring needs the coordinator's
+  go). Leakage test on the hook as on estimate().
+
+Results of this section are appended below, after the runs.
+
+### Results of the follow-up (2026-12-22, after the runs above; development; gate not met)
+
+Script: validation/insert_tail_study/inhand_raised_bias.py (noise-free depth, dense association, seed 9312 hold). Rack
+errors are estimate minus truth, mm, at the part origin.
+
+**Bias cause (1), noise-free, three instants**
+
+| arm | 11.54 s origin / rack z | 14.04 s origin / rack z | 17.04 s origin / rack z |
+|---|---|---|---|
+| T0 run calibration C0 | 2.22 / -1.88 | 2.13 / -1.83 | 1.88 / -1.70 |
+| T1 true camera (diagnostic) | 0.10 / +0.02 | 1.07 / -0.48 | 0.18 / -0.02 |
+| T2 true camera and true prior (diagnostic) | 0.10 / +0.02 | 1.07 / -0.48 | 0.18 / -0.02 |
+| T3 principal point +0.5 px (with C0; DEVIATION: pre-registered as with the true camera, run with the run calibration, so it compares the principal point alone against T0) | 3.65 / -2.85 | 1.86 / -1.63 | 2.39 / -2.07 |
+
+- Cause named: the run's wrist-to-camera calibration X. Replacing it with the render camera pose removes the rack-z bias at
+  all three instants (-1.8 to -1.9 mm becomes 0.0 to -0.5 mm), which passes the registered decision rule (at least 1.0 mm
+  reduction, zero wrong clusters).
+- Not the cause: the principal point (+0.5 px) makes the origin error larger at two of three instants and does not change
+  the height sign. The prior is not the cause: with the true camera, the true prior and the 34 mm prior give identical poses
+  (T1 and T2 agree to the digit), so the registration does not depend on the prior from 34 mm away here.
+- Not corrected: the calibration itself. Correcting it needs a new wrist-camera calibration with poses that cover the raised
+  posture (the QA median of 0.65 mm is over the calibration's own poses and does not show this posture's bias). That is a new
+  calibration run in simulation, not a constant subtraction, and it was not run. So step (2), the repeat of the table, is NOT
+  run; no corrected result is reported.
+- Residual with the true camera: origin 0.1 to 1.1 mm, not explained here (candidates: CAD sheet thickness, asymmetric
+  visibility; both untested).
+
+**Capture range (2), noise-free frame at 14.04 s, perturbed prior (24 cases; baseline origin 2.13 mm, prior 34.3 mm off)**
+
+- Translation along each wrist axis: 15, 30 and 45 mm all registered, origin 2.13 mm each (the prior then 27 to 72 mm from truth).
+- Rotation about wrist x: 5, 10, 15 deg fine (2.13 mm); 20 deg 4.46 mm (2.5 deg); 25 deg 7.37 mm (5.1 deg, outside 5 mm / 3 deg).
+- Rotation about wrist y: 5 deg 7.37 mm (outside); 10 deg refused (ambiguous fit); 15 and 20 deg 4.46 mm (in); 25 deg 2.13 mm (in). Non-monotonic.
+- Rotation about wrist z: 5 deg fine; 10 deg 7.37 mm (outside); 15 deg 4.46 mm (in); 20 and 25 deg refused (low explanation).
+- Capture range, as registered: translation 45 mm along each axis; rotation about x up to 20 deg (4.5 mm, 2.5 deg, inside the limit); about y 15 and 20 deg (25 deg also in, but 5 and 10 deg out or refused); about z only 5 deg is inside, 10 deg is out and 15 deg is inside at 4.5 mm, with 20 and 25 deg refused. No axis is reliable at 25 deg. The coordinator's 25 deg requirement is NOT met. The registration is not a monotone basin in rotation: the accept and error pattern changes with the axis and level.
+
+**Fast variant (cycle time)**
+
+- estimate_in_hand(..., fast=True) against the reference on the same three frames: same decision and identical pose on 3 of 3
+  (agreement to 1e-9 m), wall 1.6 to 3.6 s against 11.8 to 12.6 s for the reference path. This is a speed-up of about 3 to 7 times
+  at no measured accuracy cost on these frames (not tested on the 15-instant set).
+- Cycle time per call on the reference path is 9 to 12 s wall here (one process, machine load 20 to 35), which is the cost the
+  settle hook would pay per frame set of 4 or 5 frames (about 40 to 60 s on the reference path, about 6 to 15 s with fast=True).
+
+**Settle hook (3)**
+
+- FLAG COLLISION (coordinator decision needed): --settle-inhand off|wrist collides with the existing insert_bench flag with values standin|library (trimstack/insert_bench.py, around line 3987). Use another flag name or a merged choice list before wiring.
+- Hook uses the reference (slow) path. fast=True gives the same decisions and poses on the three frames tested, about 3 to 7 times faster; the choice is for the coordinator before wiring.
+- trimstack/raised_inhand.py: settle_hook(option, vroot, frames, prior, calibration, cad_file, now_s=None). Option 'off' or
+  None returns None without any call; 'wrist' runs estimate(); other values raise. insert_bench.py is not edited: wiring
+  --settle-inhand wrist into it needs the coordinator's go (the file is shared and was off limits in the original brief).
+- Tests: 22 pass (unit and leakage tests, default-off and no-call check, option refusal).
