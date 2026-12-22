@@ -4686,3 +4686,21 @@ Same start, ideal simulated sensors, 80 mm bound. Largest movement from the star
 - **Joint-lag fix:** hand change over any 4.3 s window in the first 9.3 s, 95th percentile 5.0 mm, target 1.0 mm: **not met**. The correction reaches its 80 mm bound after 3.5 s; it asks for up to 85 mm. The body is nearly settled after about 4 s, apart from a slow turn.
 - Next: the same version with a wider bound, after an offline reach and clearance check; then two further seeds if it reaches 2.5 mm.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:32 — Hand held within 3.5 mm for 10 s with a wider correction bound; the 2.5 mm bar is narrowly missed (seed 9312, one run; development; diagnostic; gate not met)
+
+Joint-lag fix with bounds 110 mm / 14° instead of 80 mm / 11°, chosen after an offline reach and clearance check. Ideal simulated sensors.
+
+| Largest movement | 1 s | 4.3 s | 10 s |
+|---|---|---|---|
+| Hand, no correction | 25.6 mm | 37.3 mm | 42.4 mm |
+| Hand, 80 mm bound | 2.1 mm | 3.5 mm | 8.5 mm |
+| Hand, 110 mm bound | 2.1 mm | 3.5 mm | 3.5 mm |
+| Part, 110 mm bound | 2.3 mm | 3.7 mm | 3.8 mm |
+
+- No bound, joint cap or guard was reached; no rack contact; the part was held. The body still moves 51 mm in 4.3 s.
+- Change of the hand over 4.3 s, 95th percentile: **2.65 mm** by the registered measure. The bar for going on to more seeds was 2.5 mm, so it is **not met**; the target is 1.0 mm. (With window starts limited to the first 5 s the value is 2.4 to 2.5 mm. Earlier entries used that narrower set; the registered values for those runs are 6.0 and 7.1 mm instead of 5.1 and 5.0.)
+- Seeds 7 and 9001 run next anyway, as a labelled diagnostic and not as a passed gate, because every setting was chosen on seed 9312.
+- With an assumed 0.2° encoder error the estimate alone is off by about 2 mm (median draw), so sensing is now at least as large a term as control.
+- **Before any insertion:** a measured hand-to-rack position, a guard that follows the planned path, and a reach check from the shifted body position. Then a rehearsal away from the rack.
+- Placed parts: still 0. Full transfers: still 0.
