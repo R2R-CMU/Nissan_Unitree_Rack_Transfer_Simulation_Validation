@@ -4420,3 +4420,29 @@ Known limits, stated not fixed: the control C0 (--char-at pre) has no live loss 
 6. The planner's own clearance and joint margin are reported for accepted poses. The 39bc origin hand-rack minimum (near 1 mm) and the part-rack minimum (-0.27 mm in the insert stages) show that accepted is not yet robust. The best pose is also run at plus or minus 10 mm and plus or minus 2 deg of execution error (plan at the estimate, evaluate at the true base). The 39bc tool has in-hand perturbations only; base perturbation is not in it, so this check is NOT done yet and is reported as not done unless the harness supports it.
 
 **Unchanged.** The selection rule of 39br (largest margin m(E), live first, fixed only offline, 15 mm limit, window edge measured on the extended grid), the x range, the yaw range, the rule that a pose needs all three seeds, and the hand-back conditions.
+
+## 39br selection and task C start (written 2026-12-22T07:23Z real clock, `date -u`, after the grid rows for all 17 all-seed accepted poses and before any task C run; development; diagnostic; gate pending; no pass claimed)
+
+**Cells run after amendment 1 (offline planner, branch trimstack, bench-ms profile).** Seed 9312 over the extended coarse grid (x -0.55, -0.525, -0.50; y -0.03, 0.0, 0.03, 0.0725, 0.1025; yaw -8, 0, 8): 25 accepted, 14 wrist IK, 3 discontinuous insert track, 3 walk posture (no reachable drop). Seeds 7 and 9001 at the 18 seed-9312 accepted poses with x of -0.525 or -0.50 (36 cells) and yaw -3 at (-0.525, +0.030) for all three seeds. Accepted by all three seeds: 17 poses. Note: the 9312 refusal set is the only refusal set used for the window margin; seeds 7 and 9001 were not run at the 9312 refused cells outside x -0.525 and -0.50.
+
+**Reading of the planner's own numbers.** Every accepted pose shows the planner's insert-stage part-rack minimum at -0.26 to -0.30 mm and hand-rack minimum about 2.4 to 2.5 mm (seed 9312); for seeds 7 and 9001 at (-0.525, +0.030, -3) the hand-rack minimum is 0.66 and 0.94 mm. Acceptance therefore does not separate poses by insert clearance; this is reported, not used for the choice (the rule does not use insert clearance).
+
+**Rule applied (the registered rule of 39br, not changed).** m(E) = min( min over seeds and the 8 corners of the start-error box of raise part-rack clearance minus 15 mm, window margin ), with the window margin the Euclidean distance in (mm, mm, deg) from E to the nearest refused grid pose (refused by seed 9312). Largest m(E) chosen; ties to the smaller distance from the grid centre (x -0.525, y 0.0725, yaw 0).
+
+| end pose (x, y, yaw deg) | start (x, y, yaw deg) | raise clearance nominal, 9312 / 7 / 9001 (mm) | worst corner (mm) | window margin | m(E) |
+|---|---|---|---|---|---|
+| (-0.525, +0.030, -8) | (-0.5154, +0.0901, -12.44) | 112 / 122 / 144 | 67 / 80 / 101 | 29.7 | **29.7** (chosen) |
+| (-0.525, 0.000, -8) | (-0.5154, +0.0601, -12.44) | 112 / 122 / 144 | 70 / 81 / 102 | 29.7 | 29.7 (tie, larger distance from centre) |
+| (-0.500, +0.030, -8) | (-0.4904, +0.0901, -12.44) | 87 / 97 / 119 | 42 / 56 / 76 | 34.0 | 27.3 |
+| (-0.525, +0.030, -3) (lead's proposal) | (-0.5207, +0.0907, -7.44) | 78 / 91 / 112 | 36 / 49 / 71 | 27.3 | 21.1 |
+| (-0.500, 0.0725, -8) | (-0.4904, +0.1326, -12.44) | 85 / 97 / 119 | 42 / 55 / 76 | 16.0 | 16.0 |
+| (-0.525, +0.0725, 0) | (-0.5239, +0.1333, -4.44) | 64 / 76 / 94 | 24 / 36 / 54 | 8.0 | 8.0 |
+| (-0.525, +0.030, 0) | (-0.5239, +0.0908, -4.44) | 58 / 70 / 94 | 19 / 30 / 53 | 26.2 | 4.2 |
+
+The start for each end pose is the one derived from the three seeds' drift as in check_grid.py (the start-error box is then ±20 mm, ±20 mm, ±3 deg around it). The lead's (-0.525, +0.030, -3) numbers are reproduced by the same method: start (-0.5207, +0.0907, -7.44), nominal 78/91/112, worst corner 36/49/71. Remaining 9 candidates (m(E) below 8 mm) are in the data file, not in this table.
+
+**Choice.** (-0.525, +0.030, -8 deg); start (-0.5154, +0.0901, -12.44 deg) as the start relative to DOCK_BASE: range offset dr = +0.0054 m, lateral +0.0176 m, yaw -12.44 deg. Caveats: (a) the chosen yaw is the edge of the registered yaw range (+/-8 deg in end pose) and the start yaw is 12.4 deg, far larger than the lead's start for -3 (7.4 deg); a 12 deg start yaw is a large start error and a risk to the stand; (b) the window margin is what limits this pose (29.7 mm), not the clearance; (c) the lead's -3 candidate scores lower under the rule and is not used.
+
+**Not done yet (stated).** The planner's clearance at the chosen pose with recorded base tilt and height per seed; the +/-10 mm and +/-2 deg base perturbation check (the 39bc tool has in-hand perturbations only; not run); the fine grid around the region; task D.
+
+**Task C (live, as if docked) runs are the next step**, in one lane, seeds 9312, 7, 9001, raise planned from the present stand and executed from the start above, 5 s hold, no walk, no insert. Results are appended separately.
