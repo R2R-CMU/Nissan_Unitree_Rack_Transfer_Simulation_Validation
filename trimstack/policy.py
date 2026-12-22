@@ -21,6 +21,12 @@ def cad_path(root,slot):
 # Each look is an executed waist move (50-vector indices: 19 waist yaw, 21 waist pitch), then a settle test.
 RELOOK=os.environ.get('TRIM_RELOOK','0')=='1'
 
+def drop_vote_leftover(obs):
+    """A sample with its camera images removed (NOTES 55.17, reviewer blocking item): used for vote frames that arrive
+    after the first look has been decided, so they never reach verify_exit."""
+    from dataclasses import replace
+    return replace(obs,rgb=None,depth=None)
+
 def settings_for(config):
     # Explicit per-trial settings. Keys absent from the config fall back to the dev env knobs,
     # so older recorded runs replay under the same conditions as before.
@@ -28,6 +34,15 @@ def settings_for(config):
     relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0
     if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
     out=dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+    # Dev flag observe_frames (NOTES 55.17), default 1 = off: multi-frame vote for the first head estimate. Recorded
+    # only when above 1, so flag-off configs produce the same settings as before.
+    if int(config.get('observe_frames',1))>1:
+        from .first_vote import vote_ticks
+        vote_ticks(0,config['observe_frames'])        # validates the range
+        if not config.get('depth',True):raise ValueError('observe_frames needs depth (not RGB-only)')
+        if relook:raise ValueError('observe_frames is not combined with the waist re-look')
+        if config.get('walk'):raise ValueError('observe_frames is for the docked observe, not --walk')
+        out['observe_frames']=int(config['observe_frames'])
     # Dev flag insert_pull (metres, default off): recorded only when set, so flag-off configs are unchanged.
     if config.get('insert_pull') is not None:out['insert_pull']=check_insert_pull(config['insert_pull'])
     return out
@@ -107,6 +122,8 @@ class Controller:
         self.t=0.
         self.lib=lib
         self.observed=False
+        self.observe_frames=int(settings.get('observe_frames',1))   # NOTES 55.17 (1 = off)
+        self._frames=[]
         self.hold=Pick(self.root,self.slot,None,[],start=self.nom)
         self.pick=None
         self.retries=0
@@ -132,12 +149,63 @@ class Controller:
         if issued is not None:
             issued=dict(t=issued['t'],T=issued['T'].tolist(),n=issued['n'],spread_mm=issued['spread_mm'])
         return result,issued
+    def _vote_step(self,obs,spec):
+        """Multi-frame vote for the first head estimate (dev flag observe_frames, NOTES 55.17 and 55.17a). Frames are
+        collected in order; each group of observe_frames frames is estimated by the committed vision.estimate and
+        decided by first_vote.decide. Group 2 is used only when group 1 has no majority. Returns (spec, result) when
+        decided, or refused after both groups; None while frames are still being collected."""
+        from .first_vote import decide
+        self._frames.append((obs,spec))
+        n=self.observe_frames
+        rec=self._vote_rec=getattr(self,'_vote_rec',[])
+        for g0 in (0,n):
+            if len(self._frames)<g0+n:
+                break
+            if len(rec)>g0//n:
+                # group already evaluated on an earlier call (group 1 without majority): not estimated again
+                if rec[g0//n]['decided']:
+                    return self._vote_done
+                continue
+            group=self._frames[g0:g0+n]
+            tic=perf_counter()
+            res=[estimate(o.rgb,o.depth,sp) for o,sp in group]
+            secs=perf_counter()-tic
+            poses=[(np.linalg.inv(np.asarray(sp['T_camera_rack']))@np.asarray(r['T_camera_part'])) if r['ok'] else None
+                   for (o,sp),r in zip(group,res)]
+            d=decide(poses,n)
+            rec.append(dict(group=g0//n+1,t=[round(o.t,4) for o,_ in group],ok=[bool(r['ok']) for r in res],
+                            reasons=[r['reason'] for r in res],size=d['size'],sizes=d['sizes'],decided=d['decided'],
+                            index=d['index'],spread_rot_deg=d['spread_rot_deg'],spread_trans_mm=d['spread_trans_mm'],
+                            spread_axis_mm=d['spread_axis_mm'],estimator_s=round(secs,3)))
+            if d['decided']:
+                ref=group[0][1]
+                r=dict(res[d['index']])
+                rec[-1].update(rot_lim_deg=FV.ROT_LIM_DEG,trans_lim_mm=1000*FV.TRANS_LIM_M,members=d['members'],
+                               poses=[None if P is None else np.round(P,6).tolist() for P in poses])
+                r['T_camera_part']=(np.asarray(ref['T_camera_rack'])@d['mean']).tolist()   # primary: mean of the clique
+                r['vote']=rec
+                self.info['vote']=rec
+                self._vote_done=(ref,r)
+                return ref,r
+        self.info['vote']=rec
+        if len(self._frames)<2*n:
+            return None
+        first=self._frames[0][1]
+        return first,dict(ok=False,T_camera_part=None,confidence=0.,frame_s=float(first['frame_s']),source='G1 head',
+                          method='vote',reason='vote: no majority',vote=rec)
+
     def observe(self,obs):
-        self.observed=True
-        self.recapture_pending=False
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
         spec=make_spec(self.root,self.slot,q,obs.t,obs.frame_s)
-        result=estimate(obs.rgb,obs.depth,spec)
+        result=None
+        if self.observe_frames>1 and not self.recapture_pending:
+            decided=self._vote_step(obs,spec)
+            if decided is None:
+                return          # frames still being collected; the first look is not yet taken
+            spec,result=decided
+        self.observed=True
+        self.recapture_pending=False
+        if result is None:result=estimate(obs.rgb,obs.depth,spec)
         self.info.update(confidence=result.get('confidence',0.),vision=result)
         if not result['ok']:
             if self.relook and result['reason']==REFUSAL_REASON and self.pick is None and self.relooks<self.relook_max:
@@ -226,6 +294,10 @@ class Controller:
     def tick(self,obs):
         if not isinstance(obs,Sample) or obs.t<self.t or obs.t-self.t>.01:
             raise ValueError('Invalid observation or sensor clock')
+        # Dev flag observe_frames (NOTES 55.17): vote frames that arrive after the first look has been taken are not
+        # images for the exit check (the vote is decided on the frames before it); they are dropped here.
+        if self.observe_frames>1 and self.observed and not self.recapture_pending:
+            obs=drop_vote_leftover(obs)
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
         if obs.rgb is not None and (not self.observed or self.recapture_pending):self.observe(obs)

@@ -1,0 +1,110 @@
+"""Tests of the multi-frame vote for the first head estimate (dev flag observe_frames, default 1 = off; NOTES 55.17,
+55.17a). They call the real first_vote functions and the real policy.settings_for."""
+import unittest
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from . import first_vote as FV
+from .policy import drop_vote_leftover, settings_for
+from .policy import Sample
+
+
+def pose(t=(0., 0., 0.), rot_deg=(0., 0., 0.)):
+    A = np.eye(4)
+    A[:3, :3] = Rotation.from_rotvec(np.radians(rot_deg)).as_matrix()
+    A[:3, 3] = t
+    return A
+
+
+class FirstVoteTest(unittest.TestCase):
+    def test_ticks_are_100_ms_apart_and_group_one_is_first(self):
+        self.assertEqual(FV.vote_ticks(650, 1), [650])
+        t = FV.vote_ticks(650, 5)
+        self.assertEqual(len(t), 10)
+        self.assertEqual(t[0], 650)
+        self.assertTrue(all(b - a == 100 for a, b in zip(t, t[1:])))
+        with self.assertRaises(ValueError):
+            FV.vote_ticks(650, 10)
+
+    def test_relative_rotation_is_the_angle_between_poses_not_a_difference_of_errors(self):
+        # Two rotations 1.4 deg about z from the identity, in opposite directions: their relative angle is 2.8 deg.
+        a = pose(rot_deg=(0, 0, 1.4))
+        b = pose(rot_deg=(0, 0, -1.4))
+        self.assertAlmostEqual(FV.rot_deg(a, b), 2.8, places=6)
+
+    def test_majority_of_good_frames_is_decided_and_wrong_frames_excluded(self):
+        good = [pose(t=(0.001 * k, 0, 0)) for k in range(3)]
+        wrong = [pose(rot_deg=(0, 0, 4.0)), pose(rot_deg=(0, 0, 4.1))]
+        d = FV.decide(good + wrong, 5)
+        self.assertTrue(d['decided'])
+        self.assertEqual(d['size'], 3)
+        self.assertEqual(sorted(d['members']), [0, 1, 2])
+        self.assertLess(d['index'], 3)
+        self.assertLessEqual(d['spread_rot_deg'], FV.ROT_LIM_DEG)
+
+    def test_two_of_five_is_not_a_strict_majority(self):
+        good = [pose(), pose(t=(0.001, 0, 0))]
+        d = FV.decide(good + [None, pose(rot_deg=(0, 0, 4.0)), pose(rot_deg=(0, 0, 4.0))], 5)
+        self.assertFalse(d['decided'])
+        self.assertEqual(d['reason'], 'vote: no majority')
+
+    def test_no_accepted_frame_is_refused(self):
+        d = FV.decide([None] * 5, 5)
+        self.assertFalse(d['decided'])
+        self.assertEqual(d['reason'], 'vote: no accepted frame')
+
+    def test_clique_does_not_chain(self):
+        # A and C are 1.5 * ROT limit apart; B is compatible with both. The clique must not contain all three.
+        A = pose()
+        B = pose(rot_deg=(0, 0, .9 * FV.ROT_LIM_DEG))
+        C = pose(rot_deg=(0, 0, 1.8 * FV.ROT_LIM_DEG))
+        d = FV.decide([A, B, C, C, C], 5)
+        for i in d['members']:
+            for j in d['members']:
+                self.assertTrue(FV.compatible([A, B, C, C, C][i], [A, B, C, C, C][j]))
+
+    def test_mean_is_primary_and_medoid_is_a_member(self):
+        frames = [pose(t=(0.002, 0.004, 0.0)), pose(t=(0.004, 0.002, 0.0)), pose(t=(0.003, 0.003, 0.0)),
+                  pose(t=(0.003, 0.003, 0.0)), pose(t=(0.003, 0.003, 0.0))]
+        d = FV.decide(frames, 5)
+        self.assertTrue(d['decided'])
+        np.testing.assert_allclose(d['mean'][:3, 3], [0.003, 0.003, 0.0], atol=1e-9)
+        self.assertIn(d['index'], d['members'])
+
+    def test_settings_for_records_the_flag_only_when_set(self):
+        off = settings_for({})
+        self.assertNotIn('observe_frames', off)
+        on = settings_for({'observe_frames': 5})
+        self.assertEqual(on['observe_frames'], 5)
+        with self.assertRaises(ValueError):
+            settings_for({'observe_frames': 12})
+
+
+    def test_spread_is_the_largest_pairwise_distance_not_per_axis_maxima(self):
+        # (0,0), (11,0), (5.5,9.5) mm: all pairs within 12 mm, but per-axis maxima would give a norm of about 14.5 mm.
+        P = [pose(t=(0, 0, 0)), pose(t=(.011, 0, 0)), pose(t=(.0055, .0095, 0))]
+        d = FV.decide(P, 3)
+        self.assertTrue(d['decided'])
+        self.assertAlmostEqual(d['spread_trans_mm'], 11.0, places=2)
+
+    def test_leftover_vote_frame_loses_its_images_and_nothing_else(self):
+        s = Sample(t=1.05, joints=np.zeros(43), rates=np.zeros(43), gyro=np.zeros(3), accel=np.zeros(3),
+                   rgb=np.zeros((4, 4, 3), np.uint8), depth=np.zeros((4, 4), np.float32), frame_s=1.05, tactile=np.zeros(2))
+        out = drop_vote_leftover(s)
+        self.assertIsNone(out.rgb)
+        self.assertIsNone(out.depth)
+        self.assertEqual(out.t, 1.05)
+        self.assertIsNotNone(s.rgb)            # the original sample is not changed
+
+    def test_refused_combinations_raise(self):
+        with self.assertRaises(ValueError):
+            settings_for({'observe_frames': 5, 'depth': False})
+        with self.assertRaises(ValueError):
+            settings_for({'observe_frames': 5, 'walk': True})
+        with self.assertRaises(ValueError):
+            settings_for({'observe_frames': 5, 'relook': True, 'relook_max': 1})
+
+
+if __name__ == '__main__':
+    unittest.main()
