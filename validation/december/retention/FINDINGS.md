@@ -5889,3 +5889,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Release:** the variant with 1 s rest before pulling out (same height, 3 mm) gives the same result: 0 N, 0.004 mm, placement accepted. Still one height and no offsets.
 - **Pillar cover:** no collision-free grasp was found around the centre of gravity while the part still rests stably on the shelf (pulled out 0.12, 0.16 and 0.20 m, 0 candidates). This region lies inside the rack at a stable pull, so the search was too narrow to judge regrasping; the section in front of the rack is searched next. In the carry test the two short-trim grasps hold; the two pillar pinch grasps and four long-trim candidates drop. A known good long-trim grasp is still missing as a control, so the drops are not yet conclusive.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:02 — Release and way out: reviewed and rerun with full contact recording (fixture, development, one height)
+
+- A review found that forces had been sampled only every 20 ms and that contacts between hand and rack were missing. Both were corrected and the two variants (without and with 1 s rest) were run again. They now replace the earlier figures:
+
+| Height 3 mm | Without rest | With 1 s rest |
+|---|---|---|
+| Hand on the part while pulling out | 0 N | 0 N |
+| Hand on rack or neighbouring part while pulling out | 0 N | 0 N |
+| Movement and rotation of the part while pulling out | 0.005 mm, 0.004° | 0.004 mm, 0.004° |
+| Largest error of the hand along the path | 1.8 mm | 1.9 mm |
+| Distance to rack and neighbouring parts at the end | 38.8 mm | 38.8 mm |
+| Placement evaluation | accepted | accepted |
+
+- **Course of the opening:** the last finger leaves the part after 0.043 s, at a tilt of 3.1°. The part then tips without hand contact to its planned lean of 12.35° after about 0.12 s. The largest single contact force of the hand during the opening is 6.2 N, at the start (existing grip).
+- **Still open:** heights 2 and 5 mm, offsets of the part in the hand, distance of the arm to the body from the real standing position. The robot's body is held in this test and the rack is brought to the part.
+- Housekeeping: a development snapshot pushed shortly before contained per-step contact logs of these two runs (forces and displacements, no part geometry, no robot trajectory). They are being replaced by summaries; the earlier version stays in the public history because history is not rewritten.
+- Placed parts: still 0. Full transfers: still 0.
