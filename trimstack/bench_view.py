@@ -28,11 +28,11 @@ LIMIT = 80            # newest bench files listed by default; the full history i
 # Correction after review: an earlier draft used a 50 mm threshold and called shifts during retract or insert losses.
 LOST_MM = 150.0
 FLOOR_Z_MM = 60.0
-JUDGED_STAGES = ('stand', 'settle', 'squeeze', 'raise trim', 'align at mouth', 'insert', 'lower', 'set-down',
-                 'stall hold', 'stall backout', 'hold', 'engage dwell', 'reestimate hold', 'reestimate transition',
-                 'replan refused hold', 'free settle')   # free settle counts after a refused replan (no release)
-JUDGED_PREFIXES = ('static hold',)      # closed-grip static holds, judged like the stages above
-RELEASE_STAGES = ('release', 'limp', 'open out')
+# Judging is by exclusion, not by a list of names: every stage before a release latch is judged. The latch is set by
+# a release stage (release, limp, open out) or by any later stage (retract..., walk posture). A new stage name
+# therefore cannot hide a loss. Stand-off stages (step-in, stop hold) and push stages are judged like the rest.
+RELEASE_STAGES = ('release', 'limp', 'open out', 'walk posture')
+RELEASE_PREFIXES = ('retract',)    # retract and retract-after-push come after the release latch
 CHECK_TAG = 'xchk'    # runs whose id contains this are harness or cross-check runs
 CHECK_LABEL = 'check run, not counted'
 TEXT = 200            # longest text field passed through
@@ -76,6 +76,36 @@ def estimator_error(d):
     return None
 
 
+def stage_record(d):
+    """Stages that actually ran (segments, in order), and planned stages (executed_plan) that did not run."""
+    segs = d.get('segments')
+    if not isinstance(segs, list):
+        return dict(executed=[], planned_not_run=[], recorded=False)
+    executed = []
+    for sg in segs[:5000]:
+        if isinstance(sg, dict) and sg.get('seconds') == 0:
+            continue                      # zero-length segments did not run
+        name = sg.get('stage') if isinstance(sg, dict) else None
+        if isinstance(name, str) and name not in executed and len(executed) < 40:
+            executed.append(text(name))
+    ex = d.get('executed_plan') if isinstance(d.get('executed_plan'), dict) else {}
+    planned = [text(x) for x in (ex.get('stages') or [])[:40] if isinstance(x, str)] if isinstance(ex.get('stages'), list) else []
+    return dict(executed=executed, planned_not_run=[x for x in planned if x not in executed], recorded=True)
+
+
+def standoff_record(d):
+    """Stand-off raise, no insertion attempted: walk result and fall time, from the recorded stand-off record."""
+    sd = d.get('standoff')
+    if not isinstance(sd, dict):
+        return None
+    walk = sd.get('walk') if isinstance(sd.get('walk'), dict) else {}
+    sr = walk.get('skill_result') if isinstance(walk.get('skill_result'), dict) else {}
+    stand = d.get('stand') if isinstance(d.get('stand'), dict) else {}
+    fall_t = number(stand.get('fall_t'))
+    return dict(label='stand-off raise, no insertion attempted', walk_status=text(walk.get('status')),
+                walk_reason=text(sr.get('reason')), fall_t=round(fall_t, 2) if fall_t is not None else None)
+
+
 def fall_record(stand):
     """Stand failure (time and reason when recorded) and the simulator-truth fall threshold time, kept apart."""
     if not isinstance(stand, dict):
@@ -84,14 +114,15 @@ def fall_record(stand):
     for key in ('failed', 'stand_fail'):
         f = stand.get(key)
         if isinstance(f, dict):
-            failure = dict(t=number(f.get('t')), reason=text(f.get('reason')))
+            ft = number(f.get('t'))
+            failure = dict(t=round(ft, 2) if ft is not None else None, reason=text(f.get('reason')))
             break
         if isinstance(f, str) and failure is None and f:
             failure = dict(t=None, reason=text(f))
     fall_t = number(stand.get('fall_t'))
     if failure is None and fall_t is None:
         return None
-    return dict(failure=failure, fall_t=fall_t)
+    return dict(failure=failure, fall_t=round(fall_t, 2) if fall_t is not None else None)
 
 
 def replan_record(d):
@@ -199,7 +230,7 @@ def _angle_deg(a, b):
     return math.degrees(2.0 * math.acos(dot))
 
 
-def part_loss(d):
+def _part_loss_raw(d):
     """Derived part outcome from rack_log (evaluation data). An explicit part_lost record takes precedence for the
     loss outcome. Returns the loss state and label, the shift (b), and the end state, each kept separate."""
     explicit = d.get('part_lost')
@@ -225,12 +256,13 @@ def part_loss(d):
             if not isinstance(e, dict):
                 continue
             stage = e.get('stage')
-            if stage in RELEASE_STAGES:
+            if stage in RELEASE_STAGES or (isinstance(stage, str) and stage.startswith(RELEASE_PREFIXES)):
                 released = True               # latch: an intended release separates part and hand
             pr = e.get('part_rack')
             if contact is None and isinstance(pr, list) and pr and isinstance(pr[0], dict):
                 geoms = pr[0].get('geoms') if isinstance(pr[0].get('geoms'), list) else []
-                contact = dict(t=number(e.get('t')), geoms=[text(g) for g in geoms[:2] if isinstance(g, str)],
+                ct = number(e.get('t'))
+                contact = dict(t=ct, geoms=[text(g) for g in geoms[:2] if isinstance(g, str)],
                                body=text(pr[0].get('body_part_side')))
             pz = e.get('part_pos_mm')
             final = number(pz[2]) if isinstance(pz, list) and len(pz) == 3 else final
@@ -240,15 +272,14 @@ def part_loss(d):
             rel = _rel_quat(e)
             if ref is None:
                 ref, ref_rel = off, rel
-            judged = stage in JUDGED_STAGES or (isinstance(stage, str) and stage.startswith(JUDGED_PREFIXES))
-            if judged and not released:
+            if not released and isinstance(stage, str):
                 pre.append((number(e.get('t')), text(stage), off, rel))
     if contact is None and exp_contact is not None:
         contact = dict(t=exp_contact, geoms=[], body=None)     # explicit record without rack_log
     end = 'ended on the floor' if final is not None and final < FLOOR_Z_MM else None
     if ref is None:
         if exp_lost:
-            state_label = ('Part lost at t = %s s' % exp_t) if exp_t is not None else 'Part lost (time not recorded)'
+            state_label = ('Part lost at t = %.2f s' % exp_t) if exp_t is not None else 'Part lost (time not recorded)'
             return dict(state='lost', t=exp_t, stage=exp_stage, source='explicit field', contact=contact,
                         label=state_label + (' during %s' % exp_stage if exp_stage else ''), shift=None,
                         shift_label=None, end=end)
@@ -263,7 +294,7 @@ def part_loss(d):
             break
     # Shift window: up to the first rack contact or the loss, whichever comes first (lost runs); else to release.
     loss_t = exp_t if exp_lost and exp_t is not None else (lost[0] if lost is not None else None)   # explicit time first
-    contact_t = contact.get('t') if contact is not None else None
+    contact_t = contact.get('t') if contact is not None else None   # raw time: rounding is for display only
     ends = [v for v in (contact_t, loss_t) if v is not None]
     if loss_t is not None or (exp_lost and ends):
         window_end = min(ends) if ends else None
@@ -282,12 +313,12 @@ def part_loss(d):
         shift_label = 'Part shifted in the hand: max %s mm / %s deg %s' % (
             shift['mm'], shift['deg'] if shift['deg'] is not None else '?', shift['scope'])
     if exp_lost:
-        label = ('Part lost at t = %s s' % exp_t) if exp_t is not None else 'Part lost (time not recorded)'
+        label = ('Part lost at t = %.2f s' % exp_t) if exp_t is not None else 'Part lost (time not recorded)'
         return dict(state='lost', t=exp_t, stage=exp_stage, source='explicit field', contact=contact,
                     label=label + (' during %s' % exp_stage if exp_stage else ''), shift=shift,
                     shift_label=shift_label, end=end)
     if lost is not None:
-        when = 'at t = %s s ' % lost[0]
+        when = 'at t = %.2f s ' % lost[0]
         return dict(state='lost', t=lost[0], stage=lost[1], source='derived from rack_log', contact=contact,
                     label='Part lost %sduring %s' % (when, lost[1]), shift=shift, shift_label=shift_label, end=end)
     if exp_false:
@@ -296,6 +327,15 @@ def part_loss(d):
                     shift_label=shift_label, end=end)
     return dict(state='none', t=None, stage=None, source='derived from rack_log', contact=contact,
                 label='no loss detected by the rule', shift=shift, shift_label=shift_label, end=end)
+
+
+def part_loss(d):
+    """Part outcome for display: the raw computation with the contact time rounded to 2 dp."""
+    out = _part_loss_raw(d)
+    c = out.get('contact')
+    if isinstance(c, dict) and isinstance(c.get('t'), float):
+        out = dict(out, contact=dict(c, t=round(c['t'], 2)))
+    return out
 
 
 def summarize(path, stem, mtime):
@@ -334,7 +374,9 @@ def summarize(path, stem, mtime):
             placed=placed,
             plan_source=plan_source,
             plan_refused=plan_failed,
-            stages=texts(ex.get('stages')),
+            stages=stage_record(d)['executed'],
+            planned_not_run=stage_record(d)['planned_not_run'],
+            standoff=standoff_record(d),
             execution_failure=text(ex.get('failure')),
             failed=texts(d.get('failed')),
             estimator_error=estimator_error(d),

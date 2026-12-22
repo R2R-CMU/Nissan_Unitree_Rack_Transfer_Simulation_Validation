@@ -208,7 +208,11 @@ $('history').onclick=async()=>{
   field('Run',x.id+' / slot '+x.slot+' / seed '+(x.seed??'not recorded'))
   field('Status',x.status)
   field('Plan',x.plan_source+(x.plan_refused?' / refused: '+x.plan_refused:''))
-  field('Stages in executed report',x.stages.length?x.stages.join(' > '):'none listed')
+  field('Stages run (from the recorded segments)',x.stages.length?x.stages.join(' > '):'not recorded')
+  if(x.planned_not_run?.length)field('Planned, not run',x.planned_not_run.join(', ')+' (not run)')
+  if(x.standoff){field('Stand-off raise','no insertion attempted')
+    field('Walk',(x.standoff.walk_status||'not recorded')+(x.standoff.walk_reason?' ('+x.standoff.walk_reason+')':''))
+    field('Robot fell',x.standoff.fall_t!=null?'at t = '+x.standoff.fall_t+' s (fall_t)':'not recorded')}
   field('Execution failure',x.execution_failure||'none recorded')
   field('Stand failure',x.fall?.failure?(x.fall.failure.t!=null?'t = '+x.fall.failure.t+' s':'time not recorded')+(x.fall.failure.reason?' / reason: '+x.fall.failure.reason:''):'none recorded')
   field('Fall threshold time (simulator truth)',x.fall?.fall_t!=null?x.fall.fall_t+' s':'not recorded')
@@ -238,7 +242,7 @@ $('history').onclick=async()=>{
   benchArea.append(el('b',heading,kind==='oracle'?'oracle':''))
   for(const x of group){
    const row=el('button','',kind==='oracle'?'row oracle':'row');row.title=(x.plan_refused||x.status)
-   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+'Part loss: '+(x.part_loss?.label||'not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status+(x.part_loss?.end?' / '+x.part_loss.end:'')+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
+   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+'Part loss: '+(x.part_loss?.label||'not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',(x.standoff?x.standoff.label:x.status)+(x.part_loss?.end?' / '+x.part_loss.end:'')+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
    row.onclick=()=>benchShow(x)
    benchArea.append(row)
   }

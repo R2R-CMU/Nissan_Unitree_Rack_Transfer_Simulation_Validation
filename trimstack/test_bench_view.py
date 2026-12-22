@@ -12,6 +12,7 @@ def full_result(**over):
     d = dict(label='milestone-x-1', slot='D01', seed=9312, placed=False, milestone=True,
              failed=['correct_opening', 'inside', "stand: {'t': 10.3, 'stage': 'failed', 'reason': 'fall'}"],
              executed_plan=dict(stages=['raise trim', 'align at mouth', 'insert'], failure=None),
+             segments=[dict(stage='raise trim'), dict(stage='align at mouth'), dict(stage='insert')],
              reestimate=dict(mode='fused', frames=[dict(t=8.2, truth_evaluation_only=dict(err_mm=1.5, err_deg=0.3)),
                                                    dict(t=8.4, truth_evaluation_only=dict(err_mm=3.25, err_deg=1.25))]),
              no_truth_plan=False)
@@ -77,7 +78,8 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(r['slot'], '?')
         self.assertIsNone(r['seed'])
         self.assertEqual(r['failed'], [])
-        self.assertEqual(r['stages'], [])
+        self.assertEqual(r['stages'], ['raise trim', 'align at mouth', 'insert'])   # from segments
+        self.assertEqual(r['planned_not_run'], [])
         self.assertEqual(r['status'], 'unknown')
         self.assertIsNone(r['estimator_error'])
 
@@ -166,7 +168,7 @@ class OracleTest(unittest.TestCase):
         self.assertEqual(r['label'], bv.ORACLE_LABEL)
         self.assertEqual(r['replan'], dict(refused=True, action='replan refused: remaining segments run as planned',
                                            reason='retract reversed: no common opening'))
-        self.assertEqual(r['fall'], dict(failure=dict(t=10.34, reason='fall (sensor tilt)'), fall_t=10.569))
+        self.assertEqual(r['fall'], dict(failure=dict(t=10.34, reason='fall (sensor tilt)'), fall_t=10.57))
 
     def test_marker_makes_any_file_an_oracle_row(self):
         p = self.root / 'milestone-orc.json'
@@ -273,7 +275,7 @@ class PartLossRuleTest(unittest.TestCase):
               sample(7.5, 'raise trim', (600, 0, 800))]
         out = bv.part_loss(self.rec(rl))
         self.assertEqual(out['state'], 'lost')
-        self.assertEqual(out['label'], 'Part lost at t = 7.5 s during raise trim')
+        self.assertEqual(out['label'], 'Part lost at t = 7.50 s during raise trim')
         self.assertEqual(out['contact'], dict(t=7.35, geoms=['target_divider_D07', 'part_S15_h5'], body='part_S15'))
 
     def test_release_stage_separation_is_not_a_loss(self):
@@ -310,14 +312,14 @@ class PartLossRuleTest(unittest.TestCase):
     def test_loss_during_stall_backout_is_judged(self):
         rl = [sample(0.0, 'stand', (300, 0, 900)), sample(3.0, 'stall backout', (600, 0, 900))]
         out = bv.part_loss(self.rec(rl))
-        self.assertEqual(out['label'], 'Part lost at t = 3.0 s during stall backout')
+        self.assertEqual(out['label'], 'Part lost at t = 3.00 s during stall backout')
 
     def test_lower_then_release_and_static_hold_are_judged(self):
         rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'lower', (600, 0, 900)),
               sample(2.0, 'release', (600, 0, 900))]
-        self.assertEqual(bv.part_loss(self.rec(rl))['label'], 'Part lost at t = 1.0 s during lower')
+        self.assertEqual(bv.part_loss(self.rec(rl))['label'], 'Part lost at t = 1.00 s during lower')
         rl2 = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'static hold 45', (600, 0, 900))]
-        self.assertEqual(bv.part_loss(self.rec(rl2))['label'], 'Part lost at t = 1.0 s during static hold 45')
+        self.assertEqual(bv.part_loss(self.rec(rl2))['label'], 'Part lost at t = 1.00 s during static hold 45')
 
     def test_shifted_but_held_is_not_lost(self):
         rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (300 + 75, 0, 900)),
@@ -334,7 +336,7 @@ class PartLossRuleTest(unittest.TestCase):
               sample(2.0, 'raise trim', (300, 0, 900), rack=rack), sample(3.0, 'insert', (300 + 200, 0, 900)),
               sample(4.0, 'insert', (300 + 200, 0, 40))]
         out = bv.part_loss(self.rec(rl))
-        self.assertEqual(out['label'], 'Part lost at t = 3.0 s during insert')
+        self.assertEqual(out['label'], 'Part lost at t = 3.00 s during insert')
         self.assertEqual(out['shift']['scope'], 'up to first rack contact')
         self.assertEqual(out['shift']['mm'], 40.0)
         self.assertEqual(out['end'], 'ended on the floor')
@@ -371,8 +373,34 @@ class PartLossRuleTest(unittest.TestCase):
         rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'insert', (320, 0, 900)),
               sample(2.0, 'insert', (420, 0, 900)), sample(3.0, 'insert', (500, 0, 900))]
         out = bv.part_loss(dict(self.rec(rl), part_lost=dict(lost=True, t_lost=1.0)))
-        self.assertEqual(out['label'], 'Part lost at t = 1.0 s')
+        self.assertEqual(out['label'], 'Part lost at t = 1.00 s')
         self.assertEqual((out['shift']['mm'], out['shift']['scope']), (20.0, 'up to the loss'))
+
+    def test_standoff_stages_are_judged_and_not_run_stages_marked(self):
+        rl = [sample(0.0, 'stand', (300, 0, 900)), sample(1.0, 'raise trim', (300, 0, 900)),
+              sample(2.0, 'step-in', (300 + 20, 0, 900)), sample(3.0, 'stop hold', (300 + 30, 0, 900))]
+        d = dict(full_result(rack_log=rl), segments=[dict(stage='stand'), dict(stage='raise trim'),
+                                                     dict(stage='step-in'), dict(stage='stop hold')],
+                 executed_plan=dict(stages=['raise trim', 'align at mouth', 'insert'], failure=None),
+                 standoff=dict(walk=dict(status='failed', skill_result=dict(reason='move timeout'))),
+                 stand=dict(fall_t=12.5791))
+        out = bv.part_loss(d)
+        self.assertEqual(out['shift']['mm'], 30.0)
+        p = Path(tempfile.mkdtemp()) / 'milestone-so-1.json'
+        p.write_text(json.dumps(d))
+        row = bv.summarize(p, 'milestone-so-1', 0.0)
+        self.assertEqual(row['stages'], ['stand', 'raise trim', 'step-in', 'stop hold'])
+        self.assertEqual(row['planned_not_run'], ['align at mouth', 'insert'])
+        self.assertEqual(row['standoff'], dict(label='stand-off raise, no insertion attempted', walk_status='failed',
+                                               walk_reason='move timeout', fall_t=12.58))
+
+    def test_contact_time_rounding_does_not_change_the_window(self):
+        rack = [dict(geoms=['a', 'b'], body_part_side='part_S15', pos_mm=[0, 0, 0])]
+        rl = [sample(0.0, 'insert', (300, 0, 900)), sample(1.004, 'insert', (340, 0, 900), rack=rack),
+              sample(1.104, 'insert', (600, 0, 900))]
+        out = bv.part_loss(self.rec(rl))
+        self.assertEqual(out['contact']['t'], 1.0)
+        self.assertEqual((out['shift']['mm'], out['shift']['scope']), (40.0, 'up to first rack contact'))
 
     def test_odd_quaternion_does_not_raise(self):
         rl = [dict(sample(0.0, 'stand', (300, 0, 900)), part_quat=[10 ** 400, 0, 0, 0])]
@@ -404,7 +432,7 @@ class PartLossRuleTest(unittest.TestCase):
         d.pop('rack_log', None)
         self.assertEqual(bv.part_loss(d)['label'], 'not recorded')
         e = dict(full_result(rack_log=[sample(0.0, 'stand', (0, 0, 0))]), part_lost=dict(t=3.2, stage='insert'))
-        self.assertEqual(bv.part_loss(e)['label'], 'Part lost at t = 3.2 s during insert')
+        self.assertEqual(bv.part_loss(e)['label'], 'Part lost at t = 3.20 s during insert')
 
     def test_check_run_tag_is_marked(self):
         p = Path(tempfile.mkdtemp()) / 'milestone-xchk-1.json'
