@@ -5807,3 +5807,22 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The runs with the new posture for the long trim and for the walk are in progress.
 - **Control of the new carrying test for grasps** (10 s hold with full weight, no rack): the two short-trim grasps tested last hold (4.0 and 4.7 mm slip, 1.3 and 1.7°); the pillar-cover grasps evaluated so far drop the part, as expected. The long-trim grasps from the first-pull library also drop it; a known good carrying grasp of the long trim is still missing as a control.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:47 — Second pilot (long trim) with the corrected left-arm posture: overlap gone, part extracted and held (one pair of runs, development)
+
+- S07, seed 702, original software version; unchanged run identical with the record.
+
+| | Old posture | New posture |
+|---|---|---|
+| Left arm to the legs, smallest distance | **33 mm overlap** (13.4 s long) | **36 mm free** |
+| Left arm to the torso (collision shapes) | 14.3 mm | 26.6 mm |
+| Right arm to the torso (collision shapes) | 15.6 mm | 15.5 mm |
+| Extracted and held | yes | yes |
+| Pulled out | 879.2 mm | 883.7 mm |
+| Movement of the part in the hand | 4.0 mm | 4.0 mm |
+| Contact of the left arm | none | none |
+
+- As in the first pilot, the distance between the visible surfaces of left shoulder housing and torso is 3.0 mm in both runs; the registered 10 mm are missed by the letter for this neighbouring pair.
+- Two of two extraction pilots succeed. This is not a success rate. The carry walk with the new posture is running.
+- **Step during the insertion:** with the recorded camera position fixes, the robot knows its position sideways and forward to about 1 mm while stepping, if the measuring delay of 20 ms is compensated. Its yaw angle and the tracking of the right arm cannot be judged from the record; a run with additional logging is approved.
+- Placed parts: still 0. Full transfers: still 0.
