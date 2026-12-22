@@ -159,7 +159,7 @@ class Convergence(unittest.TestCase):
 @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('MUJOCO_GL') == 'egl',
                      'needs TRIM_ROOT and an EGL renderer (head calibration round trip)')
 class HeadCalibrationRoundTrip(unittest.TestCase):
-    """Noise-free arm depth rendered at a known camera perturbation: the policy-side fit must recover it."""
+    """Arm depth rendered at a known camera perturbation (depth noise on): the policy-side fit must recover it."""
 
     def test_recovers_known_extrinsic(self):
         from trimstack import head_calibration as hc
@@ -170,7 +170,7 @@ class HeadCalibrationRoundTrip(unittest.TestCase):
         try:
             arm = hc.ArmModel(xml)
             stance = np.zeros(43)
-            poses = hc.sample_poses(arm, stance, 7, n_poses=12)   # 12 poses: 0.23 deg clean (30 poses: 0.12 deg)
+            poses = hc.sample_poses(arm, stance, 7)              # 30 poses (module default), depth noise on
             self.assertIsNotNone(poses)
             sens = hc.SensorSide(xml, 7, stance)
             caps = sens.capture_all(poses)
@@ -180,9 +180,46 @@ class HeadCalibrationRoundTrip(unittest.TestCase):
             e = hc.pose_error(hc._delta_X(arm.X_nom, delta), sens.X_true)
         finally:
             hc.ENC_ZERO_RAD, hc.LINK_POS_M, hc.LINK_ROT_RAD, hc.ENC_NOISE_RAD = saved
-        self.assertLess(e['rot_deg'], 0.30)
-        self.assertLess(e['trans_mm'], 1.5)     # 12 poses: 1.2 mm; 30 poses: 0.65 mm (clean case)
+        self.assertLess(e['rot_deg'], 0.05)     # 39bs clean case, 30 poses, depth noise on: 0.012 deg
+        self.assertLess(e['trans_mm'], 0.3)     # 39bs: 0.08 mm
 
+    def test_calibrate_time_accounting_on_failure(self):
+        """Blank depth frames: every attempt is refused by the pixel gate (no fit, no sensor). time_s must still be
+        the motion time of every sampled pose of every attempt, and every attempt log entry carries its own time_s."""
+        from trimstack import head_calibration as hc
+        xml = Path(os.environ['TRIM_ROOT']) / 'g1_free.xml'
+        arm = hc.ArmModel(xml)
+        stance = np.zeros(43)
+
+        def capture(poses):
+            return [(np.zeros(hc.IMG_HW, np.float32), np.asarray(p, float)) for p in poses]
+
+        res = hc.calibrate(arm, capture, stance, 7)
+        self.assertFalse(res['ok'])
+        self.assertEqual(len(res['log']), hc.MAX_ATTEMPTS)
+        self.assertTrue(all('time_s' in e and e['time_s'] > 0 for e in res['log']))
+        expect = sum(hc.motion_time_s(hc.sample_poses(arm, stance, 7 + 1000 * a)) for a in range(hc.MAX_ATTEMPTS))
+        self.assertAlmostEqual(res['time_s'], expect, places=6)
+
+    def test_analytic_jacobian_matches_finite_difference(self):
+        from trimstack import head_calibration as hc
+        root = Path(os.environ['TRIM_ROOT'])
+        xml = root / 'g1_free.xml'
+        arm = hc.ArmModel(xml)
+        stance = np.zeros(43)
+        poses = hc.sample_poses(arm, stance, 7, n_poses=4)
+        self.assertIsNotNone(poses)
+        sens = hc.SensorSide(xml, 7, stance)
+        caps = sens.capture_all(poses)
+        obs = [hc._pose_obs(arm, p, stance, enc, depth) for (depth, enc), p in zip(caps, poses)]
+        delta = np.array([0.004, -0.003, 0.002, 0.001, -0.002, 0.0015])
+        r, J = hc._eval(arm, obs, delta)
+        r0 = hc._residuals(arm, obs, delta)
+        self.assertTrue(np.allclose(np.nan_to_num(r0), np.nan_to_num(r)))
+        Jfd = hc._jacobian(arm, obs, delta, r0, np.full(6, 1e-5))
+        ok = np.isfinite(r) & (np.abs(r) < hc.TUKEY_M)
+        rel = np.abs(J[ok] - Jfd[ok]) / (np.abs(Jfd[ok]) + 1e-3)
+        self.assertLess(float(np.median(rel, axis=0).max()), 1e-3)   # every column agrees with the forward difference
 
 @unittest.skipUnless(os.environ.get('TRIM_ROOT') and os.environ.get('LEAK_BUNDLE') and os.environ.get('MUJOCO_GL') == 'egl',
                      'needs TRIM_ROOT, a dumped frame bundle (LEAK_BUNDLE) and an EGL renderer')

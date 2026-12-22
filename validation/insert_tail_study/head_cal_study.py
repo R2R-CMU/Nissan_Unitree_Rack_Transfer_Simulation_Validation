@@ -143,7 +143,7 @@ def run_calibrate(args):
         t0 = time.time()
         sens = hc.SensorSide(xml, shift, stance)
         res = hc.calibrate(arm, sens.capture_all, stance, shift)
-        ev = dict(shift=shift, ok=bool(res['ok']), attempts_used=res['attempts_used'], log=res['log'],
+        ev = dict(shift=shift, ok=bool(res['ok']), attempts_used=res['attempts_used'], log=res['log'], time_s=res['time_s'],
                   wall_s=time.time() - t0, mount_rot_deg=np.degrees(sens.rot).tolist(),
                   mount_trans_mm=(sens.trans * 1000.).tolist(), note='evaluator only; truth is not read by the policy')
         if res['ok']:

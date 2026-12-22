@@ -8,8 +8,9 @@ and the base cannot be separated with it (39bp, task B).
 
 Policy side (this module, the only part the policy may run): depth frames, encoder readings, the nominal robot
 model (XML), the stance joints. It takes arm pixels by a render of the arm group at the nominal camera, and
-fits X by Gauss-Newton on the depth residual along each ray against the first hit on the arm geometry
-(MuJoCo ray cast on the arm group), with Tukey weights. QA is leave-one-pose-out.
+fits X by trust-region least squares on the depth residual along each ray against the first hit on the arm's visual
+meshes (MuJoCo ray cast; XML group 1, the geometry a camera sees; the collision geoms of group 4 are not used), with the
+analytic point-to-plane Jacobian (39bs). QA is grouped leave-6-poses-out (5 folds).
 
 Sim side (evaluator and sensor only, never imported by the policy): the mount draw (navigation._head_extrinsic
 distribution), the encoder zero offsets and link tolerances (ASSUMED magnitudes, per shift), the encoder reading
@@ -45,8 +46,10 @@ N_POSES = 30
 MAX_ATTEMPTS = 3
 RAYS_PER_POSE = 500
 ITERS = 40
-FD_STEP = 1e-3               # finite-difference step (rad and m); a 1e-4 step crossed hit-geometry discontinuities
+FD_STEP = 1e-3               # finite-difference step of the HEAD solver (39bp amendment 3); unused since 39bs
 TUKEY_M = 0.006
+GRAZE_ND = 0.1               # 39bs: rays with |n.D| below this get no derivative (plane approximation weakest there)
+FIT_LOSS = 'soft_l1'           # scipy loss for the depth residuals (f_scale TUKEY_M)
 ARM_MASK_M = 0.02
 SIL_PX = 3
 STEP_T_M = 2e-4
@@ -116,16 +119,15 @@ def _R_to_quat(R):
 class ArmModel:
     """Policy-side model of the right arm, the head camera and the nominal extrinsic (torso_link <- camera)."""
 
-    def __init__(self, xml_path):
+    def __init__(self, xml_path, arm_groups=(1,)):
         m = _load(xml_path)
         arm_b = _arm_bodies(m)
-        arm_g = np.array([g for g in range(m.ngeom) if m.geom_bodyid[g] in arm_b], int)
+        arm_g = np.array([g for g in range(m.ngeom) if m.geom_bodyid[g] in arm_b and int(m.geom_group[g]) in arm_groups],
+                         int)
         m.geom_group[:] = 5
-        m.geom_group[arm_g] = 0
+        m.geom_group[arm_g] = 0      # XML group 1 (visual meshes) by default: what the head camera sees
         self.m = m
         self.d = mj.MjData(m)
-        self.arm_g = arm_g
-        self.arm_gset = set(arm_g.tolist())
         self.cam = m.camera(CAMERA).id
         self.torso = m.body(TORSO).id
         self.hand = m.body(HAND).id
@@ -224,7 +226,13 @@ class ArmModel:
 
     def predict(self, X, u, v, snap):
         """Parameter t (depth along the ray) to the first arm hit for each pixel; nan where no arm hit."""
+        return self.predict_full(X, u, v, snap)[0]
+
+    def predict_full(self, X, u, v, snap):
+        """As predict, and the hit information for the analytic Jacobian: world ray directions D, hit distance s,
+        hit normals n (world), |r| of the unnormalised pixel rays, the camera rotation and the torso rotation."""
         self.restore(snap)
+        Rt = self.T_torso()[:3, :3]
         T = self.T_torso() @ X
         r, nr = self._dirs(u, v)
         Dw = r @ T[:3, :3].T
@@ -232,11 +240,13 @@ class ArmModel:
         n = len(u)
         geomid = np.zeros(n, np.int32)
         dist = np.zeros(n)
+        normal = np.zeros(3 * n)
         mj.mj_multiRay(self.m, self.d, np.ascontiguousarray(T[:3, 3]), np.ascontiguousarray(Dw.ravel()),
-                       self.geomgroup, False, -1, geomid, dist, None, n, 3.0)
+                       self.geomgroup, False, -1, geomid, dist, normal, n, 3.0)
         hit = (geomid >= 0) & (dist >= 0)
         t = np.where(hit, dist / nr, np.nan)
-        return t
+        info = dict(D=Dw, s=dist, n=normal.reshape(n, 3), nr=nr, hit=hit, Rc=T[:3, :3], Rt=Rt, rhat=r / nr[:, None])
+        return t, info
 
 
 def _delta_X(X_nom, delta):
@@ -257,6 +267,44 @@ def _residuals(arm, obs, delta):
     return np.concatenate(rs)
 
 
+def _right_jacobian(w):
+    """Right Jacobian of SO(3) at the rotation vector w: Exp(w + e) = Exp(w) Exp(Jr(w) e) to first order."""
+    th = np.linalg.norm(w)
+    W = np.array([[0., -w[2], w[1]], [w[2], 0., -w[0]], [-w[1], w[0], 0.]])
+    if th < 1e-8:
+        return np.eye(3) - 0.5 * W
+    return np.eye(3) - (1. - np.cos(th)) / th ** 2 * W + (th - np.sin(th)) / th ** 3 * (W @ W)
+
+
+def _eval(arm, obs, delta):
+    """Residuals r = z - t and their analytic Jacobian dr/ddelta, from one ray cast per pose. Point-to-plane: the hit
+    point p = O + s D lies on the surface with normal n, so ds = -(n.dO + s n.dD) / (n.D), and dt = ds / |r|.
+    Rotation columns: D = Rc rhat, dD = Rc (e_k x rhat) (right perturbation, as _delta_X); translation columns: dO
+    is the torso rotation times the unit axis. Misses (no arm hit) give residual nan (zero in the fit) and a zero row;
+    grazing rays (|n.D| < GRAZE_ND) get a zero row. The rotation columns use the right Jacobian of SO(3) at delta, since
+    _delta_X adds the rotation vector (39bs). Replaces the seven-cast forward difference (39bs)."""
+    X = _delta_X(arm.X_nom, delta)
+    rs, Js = [], []
+    E = np.eye(3)
+    for pose in obs:
+        t, info = arm.predict_full(X, pose['u'], pose['v'], pose['snap'])
+        r = pose['z'] - t
+        D, s, nrm, nr, hit = info['D'], info['s'], info['n'], info['nr'], info['hit']
+        nD = np.einsum('ij,ij->i', nrm, D)
+        ok = hit & (np.abs(nD) > GRAZE_ND)
+        den = np.where(ok, nD * nr, 1.)
+        J = np.zeros((len(t), 6))
+        Jr = _right_jacobian(delta[:3])
+        for k in range(3):
+            dD = (info['Rc'] @ np.cross(Jr[:, k], info['rhat']).T).T
+            J[:, k] = (s * np.einsum('ij,ij->i', nrm, dD)) / den
+            J[:, 3 + k] = (nrm @ info['Rt'][:, k]) / den
+        J[~ok] = 0.
+        rs.append(r)
+        Js.append(J)
+    return np.concatenate(rs), np.vstack(Js)
+
+
 def _jacobian(arm, obs, delta, r0, scale):
     """Forward-difference Jacobian of the residuals r = z - t: dr/ddelta = -dt/ddelta = (r_k - r_0) / h.
     Rays whose hit appears or disappears under the step get a zero derivative for that column."""
@@ -271,24 +319,36 @@ def _jacobian(arm, obs, delta, r0, scale):
     return J
 
 
-def _fun(delta, arm, obs):
-    """Residual vector for scipy: non-hit pixels contribute zero (they carry no depth constraint)."""
-    return np.nan_to_num(_residuals(arm, obs, delta), nan=0.0)
-
-
 def _fit(arm, obs, delta0, iters=ITERS):
-    """Trust-region least squares (scipy, soft-L1 loss, f_scale TUKEY_M) on the depth residuals. A plain or damped
-    Gauss-Newton stopped 0.3 to 0.5 deg from the minimum (the hit geometry is piecewise); the trust-region solver
-    with a robust loss reached 0.03 deg in the clean case (39bp task B notes). Covariance: Gauss-Newton on the
-    Tukey inliers at the solution. Returns (delta, converged, cov, rms_m, n_in)."""
+    """Trust-region least squares (scipy, soft-L1 loss, f_scale TUKEY_M) on the depth residuals, with the analytic
+    point-to-plane Jacobian of _eval (one ray cast per pose per evaluation; the last evaluation is reused for the
+    Jacobian at the same point). A plain or damped Gauss-Newton stopped 0.3 to 0.5 deg from the minimum (the hit
+    geometry is piecewise); the trust-region solver with a robust loss reached 0.03 deg in the clean case (39bp task B
+    notes). Covariance: Gauss-Newton on the Tukey inliers at the solution. Returns (delta, converged, cov, rms_m, n_in)."""
     from scipy.optimize import least_squares
-    res = least_squares(_fun, np.asarray(delta0, float), args=(arm, obs), jac=_jac_abs, loss='soft_l1',
+    cache = {}
+
+    def ev(delta):
+        delta = np.asarray(delta, float)
+        key = delta.tobytes()
+        if cache.get('key') != key:
+            cache['r'], cache['J'] = _eval(arm, obs, delta)
+            cache['key'] = key
+        return cache['r'], cache['J']
+
+    def fun(delta):
+        return np.nan_to_num(ev(delta)[0], nan=0.0)      # non-hit pixels contribute zero (no depth constraint)
+
+    def jac(delta):
+        return ev(delta)[1].copy()                       # scipy scales the Jacobian in place for the robust loss
+
+    res = least_squares(fun, np.asarray(delta0, float), jac=jac, loss=FIT_LOSS,
                         f_scale=TUKEY_M, x_scale=np.array([1e-2] * 3 + [1e-3] * 3), max_nfev=iters * 10)
     delta = res.x
-    r = _residuals(arm, obs, delta)
+    r, J = ev(delta)
     ok = np.isfinite(r)
     r = r[ok]
-    J = _jac_fd(arm, obs, delta, ok)
+    J = J[ok]
     w = np.where(np.abs(r) < TUKEY_M, (1. - np.clip(r / TUKEY_M, -1., 1.) ** 2) ** 2, 0.)
     inl = w > 0
     if inl.sum() < 100:
@@ -297,19 +357,6 @@ def _fit(arm, obs, delta0, iters=ITERS):
     A = (J[inl] * w[inl, None]).T @ J[inl]
     cov = np.linalg.inv(A) * rms ** 2
     return delta, res.status > 0, cov, rms, int(inl.sum())
-
-
-def _jac_abs(delta, arm, obs):
-    """Jacobian for scipy with an absolute finite-difference step (FD_STEP rad or m; scipy's diff_step is relative
-    to x and gave 1.5e-8 at the zero start; 39bp amendment 3). Base residuals from _residuals (misses kept as NaN,
-    so no ray gains a spurious derivative)."""
-    r0 = _residuals(arm, obs, delta)
-    return _jacobian(arm, obs, delta, r0, np.full(6, FD_STEP))
-
-
-def _jac_fd(arm, obs, delta, ok):
-    r0 = _fun(delta, arm, obs)
-    return _jacobian(arm, obs, delta, r0, np.full(6, FD_STEP))[ok]
 
 
 def _pose_obs(arm, capture_pose, stance, arm7_enc, depth):
@@ -387,23 +434,26 @@ def calibrate(arm, capture, stance, seed, attempts=MAX_ATTEMPTS):
     """Run the calibration. capture(poses) is the sensor side: returns, per pose, (depth image, encoder reading of the
     right arm) for the true arm angles of that pose. Returns a dict with ok, X, cov, qa and the attempt log."""
     log = []
+    time_total = 0.                       # 39bs: every sampled pose of every attempt, dropped poses included
     for a in range(attempts):
         poses = sample_poses(arm, stance, seed + 1000 * a)
         if poses is None:
-            log.append(dict(attempt=a, ok=False, reason='pose_sampling'))
+            log.append(dict(attempt=a, ok=False, reason='pose_sampling', time_s=0.))
             continue
+        time_att = motion_time_s(poses)
+        time_total += time_att
         caps = capture(poses)
         obs = [_pose_obs(arm, p, stance, enc, depth) for (depth, enc), p in zip(caps, poses)]
         keep = [i for i, o in enumerate(obs) if o['n_arm'] >= MIN_POSE_PX]
         if len(keep) < MIN_KEPT_POSES:
             log.append(dict(attempt=a, ok=False, reason='too_few_arm_pixels', kept=len(keep),
-                            n=[o['n_arm'] for o in obs]))
+                            n=[o['n_arm'] for o in obs], time_s=time_att))
             continue
         obs = [obs[i] for i in keep]
         poses = [poses[i] for i in keep]
         delta, conv, cov, rms, n_in = _fit(arm, obs, np.zeros(6))
         if cov is None:
-            log.append(dict(attempt=a, ok=False, reason='fit_failed', n_in=n_in))
+            log.append(dict(attempt=a, ok=False, reason='fit_failed', n_in=n_in, time_s=time_att))
             continue
         # QA (39bp amendment 1): grouped leave-6-poses-out, 5 folds; each held-out pose is predicted with the fit of
         # the other folds, and its median absolute depth residual (mm) is the QA statistic.
@@ -428,14 +478,14 @@ def calibrate(arm, capture, stance, seed, attempts=MAX_ATTEMPTS):
         infl = max(1., 1.4826 * float(qa['median_mm']) / max(float(rms * 1000.), 1e-9))
         ok_attempt = bool(qa['passed'] and conv)
         log.append(dict(attempt=a, ok=ok_attempt, converged=bool(conv), rms_mm=float(rms * 1000.), n_in=n_in, qa=qa,
-                        inflation=infl, dropped_poses=len(caps) - len(keep)))
+                        inflation=infl, dropped_poses=len(caps) - len(keep), time_s=time_att))
         n_used = a + 1
         if ok_attempt:
             return dict(ok=True, X=_delta_X(arm.X_nom, delta), cov=cov * infl ** 2, qa=qa, inflation=infl,
                         attempts_used=n_used, log=log, poses=[list(map(float, p)) for p in poses],
-                        pose_arrays=[np.asarray(p, float) for p in poses], time_s=motion_time_s(poses),
+                        pose_arrays=[np.asarray(p, float) for p in poses], time_s=time_total,
                         obs_meta=[dict(u=o['u'], v=o['v'], z=o['z'], enc=o['arm']) for o in obs])
-    return dict(ok=False, X=None, cov=None, qa=None, attempts_used=attempts, log=log)
+    return dict(ok=False, X=None, cov=None, qa=None, attempts_used=attempts, log=log, time_s=time_total)
 
 
 def record(result, arm):
@@ -444,7 +494,7 @@ def record(result, arm):
         raise ValueError('no record for a failed calibration')
     X = np.asarray(result['X'], float)
     pose_sha = hashlib.sha256(json.dumps(result['poses']).encode()).hexdigest()
-    return dict(schema=SCHEMA, procedure='39bp task B (amendments 1 and 3): free-space right-arm poses with arm pixels '
+    return dict(schema=SCHEMA, procedure='39bp task B (amendments 1 and 3; 39bs: analytic point-to-plane Jacobian, visual meshes only): free-space right-arm poses with arm pixels '
                                          'gated per pose, trust-region fit on arm-depth residuals, grouped 5-fold QA '
                                          '1.5/3.0 mm median/max, up to 3 attempts, covariance inflation',
                 attempts_used=int(result['attempts_used']), qa=dict(median_mm=result['qa']['median_mm'],
@@ -492,7 +542,7 @@ def draw_mount(seed):
 class SensorSide:
     """Simulator copy of the robot: mount draw, link tolerances and encoder offsets for one shift; renders depth."""
 
-    def __init__(self, xml_path, shift_seed, stance43, f_px=None):
+    def __init__(self, xml_path, shift_seed, stance43, f_px=None, render_groups=(1,)):
         self.m = _load(xml_path)
         self.m.vis.quality.offsamples = 0     # sensor copy only: no antialiasing offset of the depth sample (39bn defect 6)
         self.d = mj.MjData(self.m)
@@ -517,9 +567,12 @@ class SensorSide:
         self.X_true[:3, 3] = self.nom_pos + self.trans
         self.zero = shift_zero43(shift_seed)[[int(self.m.jnt_qposadr[self.m.joint(n).id]) - 7 for n in ARM_JOINTS]]
         robot_b = _subtree_bodies(self.m, 'pelvis')
-        rg = np.array([g for g in range(self.m.ngeom) if self.m.geom_bodyid[g] in robot_b], int)
+        # render only the robot's visual meshes (XML group 1): the camera sees the visual meshes, not the collision
+        # geoms (XML group 4). The rack is not drawn (39bp amendment 3).
+        rg = np.array([g for g in range(self.m.ngeom) if self.m.geom_bodyid[g] in robot_b
+                       and int(self.m.geom_group[g]) in render_groups], int)
         self.m.geom_group[:] = 5
-        self.m.geom_group[rg] = 0          # render only the robot (39bp amendment 3: the rack must not be in view)
+        self.m.geom_group[rg] = 0
         for b in sorted(_arm_bodies(self.m)):
             self.m.body_pos[b] = self.m.body_pos[b] + rng.normal(0., LINK_POS_M, 3)
             dR = Rotation.from_rotvec(rng.normal(0., LINK_ROT_RAD, 3)).as_matrix()
