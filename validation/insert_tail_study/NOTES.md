@@ -4838,3 +4838,38 @@ Lead decision (39by). The seed gate of 39bw stays NOT MET (run (iii) hand 4.3 s 
 **5. One rehearsal run, seed 9312, only if item 3 shows a solvable path at the stand-off with no cap hit.** Score the hand path against plan (p95 and max per stage), part, pelvis, clearance, freeze or clip. No contact insertion.
 
 Rules: no truth in any policy path (truth is scoring only); no seed 569; no calibration batch; no push; commits by BillyChern with no trailer; no store names in NOTES.
+
+**39by. Results (development; diagnostic; gate not met; no pass claimed).**
+
+- Window definition (item 2). Our 4.3 s change: hand distance H(k + 4.3 s) - H(k) over starts k in 50 ms steps, starts 0 to 5.7 s (the last start with k + 4.3 s inside the 10 s hold); p95 and median over the starts. The lead's figures use starts 0 to 5 s. Both are tabulated below.
+- Table, hand 4.3 s change, median / p95 mm:
+
+| Run | starts 0 to 5.7 s | starts 0 to 5 s |
+|---|---|---|
+| U (uncorrected) | 11.46 / 25.63 | 12.02 / 26.15 |
+| 39bv (80/11, no lead) | 3.01 / 6.02 | 2.76 / 5.14 |
+| 39bw (i) lead, 80/11 | 2.70 / 7.10 | 2.06 / 4.97 |
+| 39bw (ii) lead + R | 76.46 / 90.30 | 78.68 / 90.46 |
+| 39bw (iii) lead, 110/14 | 1.36 / 2.65 | 1.30 / 2.36 |
+| 39by seed 7 (run (iii) config) | 1.79 / 3.34 | 1.83 / 3.46 |
+| 39by seed 9001 (run (iii) config) | 1.85 / 4.20 | 1.98 / 4.33 |
+
+Under the lead's 0 to 5 s definition run (iii) is 2.36 mm; under the registered 0 to 5.7 s definition it is 2.65 mm. The registered seed gate (39bw) stays not met.
+
+- Seed 7 (out-of-seed diagnostic, run (iii) configuration, shared start): exit 0, no freeze, no clip rows, no cap rows. Hand excursion 1/2/4.3/10 s 3.4/3.4/3.5/4.2 mm; part 3.4/3.4/3.4/3.8 mm; pelvis 4.3 s 41.9 mm, 10 s 53.4 mm.
+
+- Insertion reach (item 3, analysis only). The bench's planner (plan_variant, the milestone plan) was called without the insertion; the captured plan has seven stages (raise trim 3.3 s, align at mouth 0.6 s, insert 2.7 s, set-down 1.0 s, release 0.6 s, retract 3.7 s, walk posture 1.5 s). The base poses are the truth base of run (iii) at 0, 2, 4 and 8 s (a proxy for the estimate). Solve: arm and waist, from the planned posture, to the planned hand pose; cap 0.15 rad per joint; joint limits; the residual was 0 in every case.
+  - Plan made at the raise reference base (-0.45, 0.0725, 0.786): the measured base is 60 to 93 mm behind it in x. Stages insert, set-down, release and retract need offsets up to 0.43 rad, so the cap is hit in insert and retract at every base (up to 38 sampled ticks). Limiting stage: insert and retract (arm extension toward the rack).
+  - Plan made at the measured hold-start base: the moving path over 0 to 4.3 s needs at most 0.096 rad, with no cap hit. From 2 s on, the drift returns insert and retract to 0.17 to 0.29 rad with 4 to 40 capped ticks; the walk posture has 2 to 3 joint-limit samples at 4 and 8 s.
+  - Stand-off (item 3, 40 mm): the planned path of the hold-start plan translated 40 mm along -x (the rack normal assumed along x). The cap is hit in insert and retract at every base (0.26 rad at 0 s, up to 0.43 rad at 4 and 8 s). Not solvable within the cap as a translated path. The clearance of the translated path was not recomputed by the planner; it is 40 mm nominal by construction.
+  - Start shifts, same plan, +15 mm (toward the rack): 0 s insert 0.16 rad (1 capped tick), 4 s 0.19 rad (9 to 22 ticks), 8 s 0.20 rad (11 to 23 ticks). -15 mm (away): 2 s 0.26 rad (20 ticks), 4 s 0.33 rad, 8 s 0.34 rad (35 to 48 ticks). Neither shift removes the cap hit by 4 s.
+  - The planner's stop-short option (--insert-stop-m 0.04) did not change the insert stage in insert mode (hand-to-rack 2.47 mm) and was not used.
+  - Nominal stage clearances (planner, raise reference plan): raise trim part-rack 28.6 mm; align 41.8 mm; insert 8.0 mm (hand-rack 2.45 mm); set-down -0.28 mm; release -0.28 mm; retract 0.01 mm (hand-part -1.16 mm); walk posture 8.0 mm. The stages that touch the rack are insert, set-down, release and retract.
+- Reading: the 0.15 rad cap, not joint limits or the residual, limits the insertion path at the stand-off. The start offset is the largest term (60 to 93 mm at 0 s with the raise reference); planning from the hold-start base removes it, and the remaining drift from 2 s on drives the cap in insert and retract. A 15 mm start shift does not help. Item 5 (rehearsal run) is NOT run: the stand-off path is not solvable within the cap.
+- Item 4 code (default off, commit with this entry): --base-comp-rehearsal (guard re-referenced to the planned hand; reference captured once, not repeated at stage starts); --base-comp-standoff-mm (stand-off offset of the planned hand target along x, up to 100 mm). Unit tests: 46 pass (base_comp, planted_base) after review.
+- Seed 9001 (out-of-seed diagnostic, run (iii) configuration, shared start): exit 0, no freeze, no clip rows, no cap rows. Hand excursion 5.8 mm (reached by 1 s and flat after); part 5.5 mm; pelvis 4.3 s 49.9 mm, 10 s 50.4 mm. Hand 4.3 s change p95 4.20 mm (0 to 5.7 s), 4.33 mm (0 to 5 s), above the 2.5 mm line.
+- Out-of-seed result: the run (iii) configuration does not hold the 2.5 mm line on seeds 7 (p95 3.34) or 9001 (p95 4.20). The 2.65 mm on seed 9312 is therefore not general. Both diagnostic runs used the committed code (their records carry none of the defaults-off rehearsal keys).
+- Code review of the 39by code (reviewer, first pass; all findings fixed before commit): the capture-once check that I had added blocked the planted reference (the bench already captures at plan time), so it was reverted to the original capture at the first comp stage; the stand-off stepped in at once and could trip the guard at tick 0, so it now ramps in over STANDOFF_RAMP_S = 3 s (at most 33 mm/s for 100 mm, below the 50 mm/s freeze); the waist low-pass arm solver did not carry the stand-off, now it does; the stand-off is given in the plan frame and converted to the capture frame (v_cap = R_cap R_plan^T s), checked against the guard's frame mapping by a test; the CLI rejects a stand-off without --base-comp-rehearsal and checks it against the correction bound (|s| + 10 mm within the bound; the default bound is 15 mm, so a 40 mm stand-off needs --base-comp-bound-mm of at least 50).
+- Limits of the rehearsal code, stated: --base-comp-rehearsal needs --planted-base, and the planted path is run with --raise-hold-s, which cuts the plan to the raise and the hold, so the insertion stages are not reached in the bench as it stands. The rehearsal run (item 5) was not made: item 3 found no solvable stand-off path within the cap.
+- Speed freeze on the plan-relative error: a net-displacement speed over 0.5 s is hard to reach with a bounded tracking error; the departure limit is the operative freeze for the rehearsal.
+- Second review (reviewer): default path bit-identical to HEAD (checked over 600 ticks in four configurations). Fixed: the stand-off sign (--base-comp-standoff-mm is now a distance AWAY from the rack, applied as -x in the plan frame); a non-zero stand-off with no plan frame raises instead of being dropped. Correction to the item 4(b) claim above: the capture-once behaviour is the original code (comp_on is set once and capture_pose runs once, as at HEAD); it has no dedicated unit test. The bound margin: the CLI requires |stand-off| + 10 mm within the bound, which is a sanity check only; the base drift seen in the 39by seed runs (pelvis 42 to 53 mm) can add to a stand-off, so a bound of about 55 to 60 mm is advisable for a 40 mm stand-off.

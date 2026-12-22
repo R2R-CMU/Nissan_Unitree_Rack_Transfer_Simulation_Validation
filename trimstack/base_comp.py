@@ -27,6 +27,7 @@ ITERS = 30
 LAMBDA = 1e-3
 
 
+STANDOFF_RAMP_S = 3.0          # NOTES 39by: stand-off ramps in over 3 s (<= 100 mm / 3 s = 33 mm/s, below the 50 mm/s freeze)
 FREEZE_DEPART_MM = 15.0                                         # DEVELOPMENT (NOTES 39bv amend. 2, --base-comp-guard): hand departure from hold start
 FREEZE_SPEED_MM_S = 50.0                                        # DEVELOPMENT (NOTES 39bv): trailing 0.5 s mean of the predicted hand speed
 GUARD_WINDOW_S = 0.5
@@ -61,7 +62,7 @@ class BaseComp:
     `every` ticks and held in between)."""
 
     def __init__(self, m, every=20, pos_bound=POS_BOUND_M, rot_bound=ROT_BOUND_RAD, use_waist=True, lead_tau=0.0,
-                 waist_lp_tau=None):
+                 waist_lp_tau=None, standoff=None):
         """NOTES 39bw (default off): lead_tau > 0 adds a feed-forward lead of the offset rate (seconds) to the command (lag
         fix); waist_lp_tau > 0 takes the waist offset as a first-order low-pass of the full solve and re-solves the arm with
         the waist pinned (variant W; the arm takes the remainder)."""
@@ -78,7 +79,7 @@ class BaseComp:
         if self.waist_lp_tau is not None:
             if not use_waist:
                 raise ValueError('waist_lp_tau needs the waist in the correction')
-            self._arm = BaseComp(m, every=every, pos_bound=pos_bound, rot_bound=rot_bound, use_waist=False)
+            self._arm = BaseComp(m, every=every, pos_bound=pos_bound, rot_bound=rot_bound, use_waist=False, standoff=standoff)
         self.pos_bound, self.rot_bound = float(pos_bound), float(rot_bound)
         self.use_waist = bool(use_waist)
         # the clip reason is built from the bound in use (39bv: it was fixed at 15 mm and 2 deg for every bound)
@@ -87,6 +88,10 @@ class BaseComp:
         self.cap_log = []         # joint-cap hits, one row per second at most: [t, residual_mm, reason]
         self.freeze = None        # latched guard freeze: dict(t, reason, value); None while the correction runs
         self.guard_rows = []      # guard evaluations: [t, clear_mm (logged only), departure_mm, hand_speed_mm_s]
+        # DEVELOPMENT (NOTES 39by, default off): stand-off offset (m, plan frame) added to the planned hand target
+        self.standoff = np.zeros(3) if standoff is None else np.asarray(standoff, float).reshape(3).copy()
+        self.plan_frame = None     # plan-base pose (7) the stand-off is given in (set by the bench)
+        self._t_solve = None
         self._guard_hist = []     # (t, predicted hand position) for the trailing hand speed
         self._guard_ref = None    # predicted hand position at the first guard evaluation (hold start)
         self._last_cap_t = None
@@ -136,6 +141,8 @@ class BaseComp:
         for j, k in enumerate(wcols):
             q_pin[self.qidx[k]] += self._wlp[j]
         self._arm.plan = self.plan
+        self._arm.plan_frame = self.plan_frame
+        self._arm._t_solve = self._t_solve
         dqa, info = self._arm.solve(base_now, q43, q_start=q_pin)
         self._arm_info = info
         new = np.zeros(self.m.nu)
@@ -159,6 +166,7 @@ class BaseComp:
         (dq over correction joints relative to planned_qpos, info dict)."""
         base_plan = self.plan['base']
         p_tgt, R_tgt = self._fk(base_plan, planned_qpos)
+        p_tgt = p_tgt + self.standoff_cap(self._t_solve)
         q = np.array(planned_qpos, float)
         p_cur, R_cur = self._fk(base_now, q)
         e_pos = p_tgt - p_cur
@@ -220,7 +228,35 @@ class BaseComp:
             return self.delta_pose(t, i_tick, base_now, planned_qpos_actuator, order, _held=True)
         return self.delta_now
 
-    def guard_update(self, t, clear_mm, hand_pos):
+    def standoff_factor(self, t):
+        """DEVELOPMENT (NOTES 39by): ramp of the stand-off from the capture time (0 before, 1 after STANDOFF_RAMP_S)."""
+        if t is None or self.plan is None:
+            return 1.0
+        return float(np.clip((float(t) - float(self.plan['t'])) / STANDOFF_RAMP_S, 0.0, 1.0))
+
+    def standoff_plan(self, t):
+        """Stand-off at time t in the plan frame (metres)."""
+        return self.standoff * self.standoff_factor(t)
+
+    def standoff_cap(self, t):
+        """Stand-off at time t in the capture (estimator) frame: v_cap = R_cap R_plan^T s, so that a hand at H_plan + s in the
+        plan frame (guard mapping plan_T inv(cap)) is the hand at H_cap + v_cap in the capture frame."""
+        s = self.standoff_plan(t)
+        if not np.any(s):
+            return np.zeros(3)
+        if self.plan_frame is None or self.plan is None:
+            raise ValueError('a stand-off needs the plan frame (NOTES 39by)')
+        from scipy.spatial.transform import Rotation as _Rot
+        def rot(p7):
+            q = np.asarray(p7, float)[3:7]
+            return _Rot.from_quat([q[1], q[2], q[3], q[0]]).as_matrix()
+        return rot(self.plan['base']) @ rot(self.plan_frame).T @ s
+
+    def planned_hand(self, base_plan, planned_qpos, t=None):
+        """DEVELOPMENT (NOTES 39by): planned hand position in the plan frame, stand-off (ramped) included, for the guard."""
+        return self._fk(np.asarray(base_plan, float), np.asarray(planned_qpos, float))[0] + self.standoff_plan(t)
+
+    def guard_update(self, t, clear_mm, hand_pos, plan_hand_pos=None):
         """DEVELOPMENT (NOTES 39bv amendment 2, --base-comp-guard). One guard evaluation per call. clear_mm (predicted
         absolute part-rack clearance) is LOGGED ONLY: its base is 74 to 96 mm from truth in the 39bv records. The freeze uses
         the change: the policy-side hand estimate (hand_pos, FK of the predicted base and the sensed joints) departing from
@@ -228,9 +264,15 @@ class BaseComp:
         The freeze is latched; the last delta is held. Returns the trailing speed (mm/s), None until the window is filled."""
         t = float(t)
         hp = np.asarray(hand_pos, float).copy()
-        if self._guard_ref is None:
-            self._guard_ref = hp
-        depart_mm = 1e3 * float(np.linalg.norm(hp - self._guard_ref))
+        if plan_hand_pos is None:
+            if self._guard_ref is None:
+                self._guard_ref = hp
+            depart_mm = 1e3 * float(np.linalg.norm(hp - self._guard_ref))
+        else:
+            # DEVELOPMENT (NOTES 39by, rehearsal): re-referenced to the planned hand pose at this tick; the departure and the
+            # speed are those of the tracking error (hand minus planned hand)
+            hp = hp - np.asarray(plan_hand_pos, float)
+            depart_mm = 1e3 * float(np.linalg.norm(hp))
         self._guard_hist.append((t, hp))
         while self._guard_hist and t - self._guard_hist[0][0] > GUARD_WINDOW_S + 1e-9:
             self._guard_hist.pop(0)
@@ -275,6 +317,7 @@ class BaseComp:
             q43 = np.zeros(self.m.nq - 7)
             for a in range(self.m.nu):
                 q43[order[a]] = planned_qpos_actuator[a]
+            self._t_solve = float(t)
             dq, info = self.solve(base_now, q43)
             out = np.zeros(self.m.nu)
             for k, a in enumerate(self.acts):

@@ -502,6 +502,7 @@ class Bench:
         self.pin_pose = None
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
         self.ref_planned = False   # DEVELOPMENT (NOTES 39bw, --base-comp-ref-planned): reference without the correction
+        self.rehearsal = False     # DEVELOPMENT (NOTES 39by, --base-comp-rehearsal, default off)
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
@@ -1367,7 +1368,10 @@ class Bench:
                     self.comp_off_t = None
                     if self.planted is not None:
                         if self.guard_on and i_tick % GUARD_EVERY == 0:
-                            self.guard_eval(float(d.time))
+                            if self.rehearsal:
+                                self.guard_eval(float(d.time), planned, self.order)   # NOTES 39by: plan-relative
+                            else:
+                                self.guard_eval(float(d.time))
                         full = self.base_comp.delta_pose(float(d.time), i_tick, self.planted.pose7(self.stand.imu), planned, self.order)
                     else:
                         full = self.base_comp.delta(float(d.time), i_tick, self.stand.imu, _odo_xy(self.stand), planned, self.order)
@@ -1783,7 +1787,7 @@ def _pose7_from_T(T):
     return np.r_[T[:3, 3], q[3], q[0], q[1], q[2]]
 
 
-def _guard_eval(self, t):
+def _guard_eval(self, t, planned=None, order=None):
     """DEVELOPMENT (NOTES 39bv amend. 2): policy-side prediction. Base = the planner's plan base composed with the planted
     estimator's change since the capture (no truth). Hand = FK of that base and the SENSED joints; part = hand times the
     policy in-hand estimate. Clearance is logged only; the freeze uses the hand departure and the speed (base_comp)."""
@@ -1809,7 +1813,14 @@ def _guard_eval(self, t):
     pg, rg = self.guard_geoms
     dmin = min((float(mj.mj_geomDistance(self.m, gd, g1, g2, STANDOFF_DIST_MAX_M, np.zeros(6))) for g1 in pg for g2 in rg),
                default=STANDOFF_DIST_MAX_M)
-    self.base_comp.guard_update(t, 1e3 * dmin, Tw[:3, 3])
+    ph = None
+    if planned is not None:
+        # NOTES 39by (rehearsal): the planned hand pose in the guard's frame (plan base) with the planned posture
+        q43 = np.zeros(self.m.nq - 7)
+        for a_ in range(self.m.nu):
+            q43[order[a_]] = planned[a_]
+        ph = self.base_comp.planned_hand(self.plan_base, q43, t)
+    self.base_comp.guard_update(t, 1e3 * dmin, Tw[:3, 3], plan_hand_pos=ph)
 
 
 Bench.guard_eval = _guard_eval
@@ -1896,7 +1907,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                 trace_part=False, pad_log=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
                 stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
                 grip_off=None, comp_stages=None, reest_fn=None, standoff=None, bounds=None, use_waist=True, guard=False,
-                guard_in_hand=None, every=20, lead_tau=0.0, waist_lp_tau=None, ref_planned=False):
+                guard_in_hand=None, every=20, lead_tau=0.0, waist_lp_tau=None, ref_planned=False,
+                rehearsal=False, rehearsal_standoff_mm=0.0):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
     standoff (DEVELOPMENT, NOTES 39bl, --standoff-raise): dict(M=stand-off distance m) or None. The segments then end with
     'walk-in' (step in with the part held) and 'step hold'; the monitor, the stand auto-hold and the evaluation log are on.
@@ -1919,8 +1931,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         if bounds is not None:
             pb, rb = float(bounds[0]), float(bounds[1])     # DEVELOPMENT (NOTES 39bv, --base-comp-bound-mm/-deg): (m, rad)
         bench.base_comp = BaseComp(bench.m, every=every, pos_bound=pb, rot_bound=rb, use_waist=use_waist, lead_tau=lead_tau,
-                                   waist_lp_tau=waist_lp_tau)   # DEVELOPMENT: needs a stand; see run()
+                                   waist_lp_tau=waist_lp_tau,
+                                   standoff=[-1e-3 * float(rehearsal_standoff_mm), 0., 0.])   # positive = away from the rack (rack at +x)   # DEVELOPMENT: needs a stand; see run()
         bench.ref_planned = bool(ref_planned)
+        # DEVELOPMENT (NOTES 39by, default off): free-space rehearsal (guard re-referenced to the planned hand; reference once)
+        bench.rehearsal = bool(rehearsal)
         if PLANTED_BASE is not None:
             from .planted_base import PlantedBase, PLANTED_VARIANTS
             bench.planted = PlantedBase(bench.m, **PLANTED_VARIANTS[PLANTED_BASE])
@@ -2276,6 +2291,7 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                                 use_waist=bench.base_comp.use_waist, cap_log=bench.base_comp.cap_log,
                                 solve_every=bench.base_comp.every, lead_tau_s=bench.base_comp.lead_tau,
                                 waist_lp_tau_s=bench.base_comp.waist_lp_tau, ref_planned=bool(bench.ref_planned),
+                                rehearsal=bool(bench.rehearsal), standoff_mm=[float(v) * 1e3 for v in bench.base_comp.standoff],
                                 guard_on=bool(bench.guard_on), guard_freeze=bench.base_comp.freeze,
                                 guard_rows=bench.base_comp.guard_rows,
                                 guard_plan_base=None if not bench.guard_on else (None if bench.plan_base is None else
@@ -3079,6 +3095,8 @@ def main(argv=None):
     ap.add_argument('--base-comp-every', type=int, default=20, help='DEVELOPMENT (NOTES 39bw): correction solve period in ticks (default 20)')
     ap.add_argument('--base-comp-lead-tau', type=float, default=0.0, help='DEVELOPMENT (NOTES 39bw, LF, default off): feed-forward lead of the offset rate, seconds (0.037 registered)')
     ap.add_argument('--base-comp-waist-lp-tau', type=float, default=None, help='DEVELOPMENT (NOTES 39bw, W, default off): waist offset low-pass time constant, seconds; arm re-solved')
+    ap.add_argument('--base-comp-rehearsal', action='store_true', help='DEVELOPMENT (NOTES 39by, default off): free-space rehearsal; guard re-referenced to the planned hand, reference captured once; needs --base-comp-guard')
+    ap.add_argument('--base-comp-standoff-mm', type=float, default=0.0, help='DEVELOPMENT (NOTES 39by, default off): stand-off of the planned hand target AWAY from the rack (along -x in the plan frame), mm; needs --base-comp-rehearsal')
     ap.add_argument('--base-comp-ref-planned', action='store_true', help='DEVELOPMENT (NOTES 39bw, R, default off): balance reference without the correction')
     ap.add_argument('--base-comp-guard', action='store_true', help='DEVELOPMENT (NOTES 39bv amend. 2, default off): freeze the correction on predicted hand departure (15 mm) or hand speed (50 mm/s); needs --planted-base and --no-truth-plan')
     ap.add_argument('--sonic-ref', choices=['stand', 'live'], default='stand', help='DEVELOPMENT: stand = SONIC arm/waist reference fixed at the stand start (engine: carry target); live = follows the commanded posture')
@@ -3350,6 +3368,16 @@ def main(argv=None):
         ap.error('--base-comp-lead-tau must be finite')
     if a.base_comp_every < 1 or a.base_comp_lead_tau < 0 or (a.base_comp_waist_lp_tau is not None and not a.base_comp_waist_lp_tau > 0):
         ap.error('--base-comp-every >= 1, --base-comp-lead-tau >= 0, --base-comp-waist-lp-tau > 0')
+    if a.base_comp_rehearsal and not (a.base_comp and a.base_comp_guard and a.planted_base is not None):
+        ap.error('--base-comp-rehearsal needs --base-comp, --base-comp-guard and --planted-base')
+    if a.base_comp_standoff_mm and not a.base_comp:
+        ap.error('--base-comp-standoff-mm needs --base-comp')
+    if a.base_comp_standoff_mm and not a.base_comp_rehearsal:
+        ap.error('--base-comp-standoff-mm needs --base-comp-rehearsal (the guard must be re-referenced to the planned hand)')
+    if a.base_comp_standoff_mm and abs(a.base_comp_standoff_mm) + 10. > (a.base_comp_bound_mm or (30. if a.base_comp_wide else 15.)):
+        ap.error('--base-comp-standoff-mm plus 10 mm must stay within the correction bound (--base-comp-bound-mm or the default 15 mm; wide 30 mm)')
+    if not np.isfinite(a.base_comp_standoff_mm) or abs(a.base_comp_standoff_mm) > 100.:
+        ap.error('--base-comp-standoff-mm must be finite and within 100 mm')
     if a.base_comp_ref_planned and a.sonic_ref != 'live':
         ap.error('--base-comp-ref-planned needs --sonic-ref live (the reference is written only in live mode)')
     if a.planted_base is not None and a.base_comp_lead_tau > 0 and a.base_comp_every % 10 != 0:
@@ -3579,6 +3607,8 @@ def main(argv=None):
                         f0 = np.asarray(segs_ok[0][3], float)[:1]      # same feed-forward as the first posture (gravity and load)
                         segs_ok = [('engage dwell', DIAG_ENGAGE_S, np.repeat(a0, 2, axis=0), np.repeat(f0, 2, axis=0))] + list(segs_ok)
                     bench.plan_base = np.asarray(info['plan_base_used'], float)          # DEVELOPMENT (39ae amend. 7): evaluation reference, set only after the plan is complete
+                    if bench.base_comp is not None:
+                        bench.base_comp.plan_frame = bench.plan_base.copy()   # NOTES 39by: stand-off frame
                 except (Unreachable, ValueError) as exc:     # ValueError: the static-hold split refused (no crossing)
                     info['failed'] = 'gate plan: ' + str(exc)[:200]
                     if isinstance(info.get('gate'), dict):
@@ -3666,7 +3696,8 @@ def main(argv=None):
                       bounds=(None if a.base_comp_bound_mm is None else (1e-3 * a.base_comp_bound_mm, np.radians(a.base_comp_bound_deg))),
                       use_waist=not a.base_comp_no_waist, guard=a.base_comp_guard, guard_in_hand=policy_T,
                       every=a.base_comp_every, lead_tau=a.base_comp_lead_tau, waist_lp_tau=a.base_comp_waist_lp_tau,
-                      ref_planned=a.base_comp_ref_planned)
+                      ref_planned=a.base_comp_ref_planned, rehearsal=a.base_comp_rehearsal,
+                      rehearsal_standoff_mm=a.base_comp_standoff_mm)
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'

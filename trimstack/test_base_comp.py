@@ -444,5 +444,94 @@ class Review39bwTest(unittest.TestCase):
         np.testing.assert_array_equal(plain, raw)
 
 
+
+class Rehearsal39byTest(unittest.TestCase):
+    """NOTES 39by (default off): plan-relative guard reference, stand-off offset (ramped, frame-mapped, in the solve)."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = os.environ.get('TRIM_ROOT')
+        if not root or not (pathlib.Path(root) / 'approach.xml').exists():
+            raise unittest.SkipTest('needs TRIM_ROOT with approach.xml (design root)')
+        cls.m = mj.MjModel.from_xml_path(str(pathlib.Path(root) / 'approach.xml'))
+        cls.order = np.array([cls.m.jnt_qposadr[cls.m.actuator_trnid[a, 0]] - 7 for a in range(cls.m.nu)], int)
+        cls.base = np.array([-0.45, 0.0725, 0.78567367, 0.99954546, 0.00130672, -0.03011928, 0.00003938])
+
+    def _posture(self):
+        q = np.zeros(43)
+        for a in bc.correction_joints(self.m):
+            lo, hi = self.m.jnt_range[self.m.actuator_trnid[a, 0]]
+            q[self.order[a]] = 0.5 * (lo + hi) if np.isfinite(lo) and hi > lo else 0.
+        return q
+
+    def test_guard_relative_to_plan_freezes_on_tracking_error_only(self):
+        comp = bc.BaseComp(self.m, every=10)
+        plan = np.array([0.5, 0.1, 1.0])
+        for k in range(0, 60):
+            p = plan + np.array([0.001 * k, 0., 0.])
+            comp.guard_update(0.01 * k, None, p, plan_hand_pos=p)
+        self.assertIsNone(comp.freeze, 'a hand that follows the plan must not freeze')
+        comp.guard_update(1.0, None, plan + np.array([0.02, 0., 0.]), plan_hand_pos=plan)
+        self.assertIsNotNone(comp.freeze)
+        self.assertGreater(comp.freeze['value'], 15.0)
+
+    def test_guard_relative_slow_tracking_error_does_not_freeze(self):
+        comp = bc.BaseComp(self.m, every=10)
+        plan = np.array([0.5, 0.1, 1.0])
+        for k in range(0, 100):                 # tracking error drifts 0.1 mm per 10 ms (10 mm/s), 10 mm in total
+            comp.guard_update(0.01 * k, None, plan + np.array([0.0001 * k, 0., 0.]), plan_hand_pos=plan)
+        self.assertIsNone(comp.freeze)
+
+    def test_hold_start_reference_still_default(self):
+        comp = bc.BaseComp(self.m, every=10)
+        p = np.array([0.5, 0.1, 1.0])
+        comp.guard_update(0.0, None, p)
+        comp.guard_update(0.5, None, p + np.array([0.02, 0., 0.]))
+        self.assertIsNotNone(comp.freeze, 'the default guard still uses the hold-start reference')
+
+    def test_standoff_is_in_the_solve_target(self):
+        c = bc.BaseComp(self.m, every=10, standoff=[0.04, 0., 0.])
+        c.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        c.plan = dict(t=0.0, base=self.base.copy(), odo=np.zeros(2))
+        c.plan_frame = self.base.copy()
+        q = self._posture()
+        _, info = c.solve(self.base, q)          # the hand at the plan base; the target is 40 mm away along x
+        self.assertGreater(info['req_pos_mm'], 39.0)
+        self.assertLess(info['req_pos_mm'], 41.0)
+
+    def test_standoff_ramps_in_and_is_zero_before_the_capture(self):
+        c = bc.BaseComp(self.m, every=10, standoff=[0.04, 0., 0.])
+        c.plan = dict(t=2.0, base=self.base.copy(), odo=np.zeros(2))
+        self.assertAlmostEqual(c.standoff_factor(2.0), 0.0)
+        self.assertAlmostEqual(c.standoff_factor(2.0 + bc.STANDOFF_RAMP_S / 2), 0.5)
+        self.assertAlmostEqual(c.standoff_factor(9.0), 1.0)
+        self.assertLessEqual(0.1 / bc.STANDOFF_RAMP_S, bc.FREEZE_SPEED_MM_S / 1e3 + 1e-12)   # 100 mm ramp stays below 50 mm/s
+
+    def test_standoff_frame_mapping_matches_the_guard(self):
+        from scipy.spatial.transform import Rotation as Rot
+        def T(p7):
+            q = np.asarray(p7, float)
+            M = np.eye(4); M[:3, :3] = Rot.from_quat([q[4], q[5], q[6], q[3]]).as_matrix(); M[:3, 3] = q[:3]
+            return M
+        plan = self.base.copy()
+        cap = np.r_[0.2, -0.1, 0.5, np.cos(0.1), 0.0, 0.0, np.sin(0.1)]     # estimator frame yawed relative to the plan
+        c = bc.BaseComp(self.m, every=10, standoff=[0.04, 0., 0.])
+        c.plan = dict(t=0.0, base=cap, odo=np.zeros(2)); c.plan_frame = plan
+        s_cap = c.standoff_cap(10.0)
+        H_cap = np.array([0.3, 0.2, 1.0, 1.0])
+        plan_T, cap_T = T(plan), T(cap)
+        H_plan = (plan_T @ np.linalg.inv(cap_T) @ H_cap)[:3]
+        H_back = (cap_T @ np.linalg.inv(plan_T) @ np.r_[H_plan + np.array([0.04, 0., 0.]), 1.0])[:3]
+        np.testing.assert_allclose(H_back - H_cap[:3], s_cap, atol=1e-9)
+
+    def test_standoff_zero_is_the_default_target(self):
+        c0 = bc.BaseComp(self.m, every=10)
+        c2 = bc.BaseComp(self.m, every=10, standoff=[0., 0., 0.])
+        np.testing.assert_allclose(c0.planned_hand(self.base, np.zeros(43), 5.0), c2.planned_hand(self.base, np.zeros(43), 5.0))
+
+    def test_standoff_is_passed_to_the_waist_arm_solver(self):
+        c = bc.BaseComp(self.m, every=10, waist_lp_tau=0.5, standoff=[0.01, 0., 0.])
+        self.assertTrue(np.allclose(c._arm.standoff, c.standoff))
+
 if __name__ == '__main__':
     unittest.main()
