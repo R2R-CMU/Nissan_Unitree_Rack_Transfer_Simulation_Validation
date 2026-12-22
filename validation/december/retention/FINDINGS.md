@@ -6241,3 +6241,11 @@ Placed parts: still 0. Full transfers: still 0.
 **Balance test of the insertion movement:** not started; the test program is being completed after two reviews.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 16:54 — Correction: the turning back while standing was commanded by our own test program (development, not reviewed)
+
+- The previous entries describe that the robot springs back after a held turn and does not keep the turn of a curve walk. New logs of one curve and one 60 s stand show the reason: when its last segment ends, the test program (loco_study) steers the robot back to the heading it had at the start. The commanded facing jumps from 26° to 0° (curve) and from 22° to 1° (stand); the pelvis follows.
+- Withdrawn therefore: "returns to 9 to 10°" as a property of the robot, "the robot only twists its pelvis and springs back", and the conclusion that a heading command must stay on during the insertion. What the robot does without this command has not been measured yet; the runs are being repeated.
+- Also refuted: the suspicion that the motion planner holds on to an old heading.
+- Not affected: values measured while a stand segment was active (60 s stands; curve plus stand at 20°, failed).
+- This error is in the test program for walking alone. Whether the approach to the rack in the pipeline contains the same pattern is being checked.
