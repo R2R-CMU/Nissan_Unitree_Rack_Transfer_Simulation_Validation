@@ -5021,3 +5021,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - What remains supported (one seed): without the waist swing, the pelvis moved much less during the arm motion (about 13 against about 90 mm), with both feet in place.
 - Consequence unchanged: the plan must be computed for the held waist posture; simply freezing the waist in the present plan does not reach the opening.
 - The comparison of normal behaviour with new code: all 18600 recorded steps identical to the reference (for the code before the waist option, which is off by default).
+
+## 2026-12-22 09:04 — S09 seed 721 completes with a planning limit; no constant waist posture near the present stance (development; gates not met)
+
+- **Long trim, S09, seed 721 (development rerun):** in the held-out batch the planner needed more than 70 s at one step and the run stopped, twice. With a limit of 30 s for the planning at one step, the policy gave up that search, moved its body slightly, looked again and found a grasp. The part was pulled out (924 mm) and held 13.6 s without the rack, without left-arm contact.
+  - One run, ideal camera images. **The held-out result does not change:** 721 stays a failure (40 of 46).
+  - Open: the limit uses real time, so the decision can depend on the load of the computer. It is being replaced by a fixed number of planner calls.
+- **Insertion, waist (offline geometry):** at 27 standing positions near the present one, none of 160 constant waist postures lets the arm follow the insertion path. Direct planner calls for 10 postures at 3 positions agree. With a waist movement of up to 0.5 rad, the planner accepts 2 of 125 positions (present plan: 1.05 rad). Clearances and balance of these two are not checked yet.
+- **Next:** a limit on the waist speed during the insertion (first 0.10 rad/s), and a map of how far the arm alone can reach from any upper-body position.
+- Placed parts: still 0. Full transfers: still 0.
