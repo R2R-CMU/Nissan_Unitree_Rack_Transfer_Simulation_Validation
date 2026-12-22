@@ -5060,3 +5060,18 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Long trim, camera noise and vote over five images, first two runs:** S07 seeds 509 and 527 both pulled out and held (902 and 899 mm; 13.5 s without the rack; no left-arm contact). No error of the camera mounting in these runs. Two runs are no success rate.
 - **Fast insertion planner:** a review found four faults (jump at release, missing checks for the pull-back, arm speed in the first movement, a value not restored). In repair. The announced test with 200 errors has not started.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:26 — Vote over five images: about 1 in 100 wrong instead of about 1 in 10 to 16; third run refused for another reason (development; gates not met)
+
+- **First position estimate of the long trim, offline, independent noise per image, same scoring as before:**
+
+| Noise level | One image wrong (earlier draws) | Vote of 5 wrong | Vote of 7 wrong |
+|---|---|---|---|
+| Lower | 29 of 270 (10.7 %) | 2 of 174 (1.1 %, 95 % upper limit 4.1 %) | 0 of 116 (upper limit 3.1 %) |
+| Higher | 56 of 870 (6.4 %) | 1 of 174 (0.6 %, upper limit 3.2 %) | 1 of 116 (0.9 %, upper limit 4.7 %) |
+
+  No case was refused. The groups of 5 and 7 use the same images. The one-image rates come from other draws of the same model. **No camera mounting error included**; earlier tests show that the vote is much weaker with 0.5° / 3 mm. Five images are kept.
+- **Simulation runs with noise and vote so far:** S07 seeds 509 and 527 pulled out and held; **seed 473 stopped** (part pulled 516 mm, not cleared). There the vote was right: it left out the two images with 2.0° and 3.2° error. The stop came later: no second grasp keeps 10 mm between part and right shoulder (best 8.2 mm among the reasons listed). So 2 of 3.
+- **Next for the long trim:** more second grasps and body positions, with the 10 mm rule unchanged; then a camera mounting error in the runs.
+- **Correction of detail:** of the 126 hand clearance rows reported as equal to the planner's, 54 are at the 50 mm measuring limit in both and prove nothing. 72 rows are real comparisons; all 72 agree.
+- Placed parts: still 0. Full transfers: still 0.
