@@ -244,3 +244,22 @@ Validity of earlier results under the constraint:
 Posture file: posture_12e_v2.json (retimed to a 1 rad/s joint speed, 1.25 time stretch, 7.45 s path, 3 s approach, 1 s pause, return reversed) has peak joint speed 0.97 rad/s and peak acceleration 10.3 rad/s2 on the spline. It is NOT valid under the 5 mm rule (approach and path show shoulder roll to torso overlap of -2.6 to -17.8 mm). Do not run from it.
 
 Pelvis error at knots 55 to 68 (wrist target shifted 10 mm, one-step IK from the posture, no constraint): +10 mm in x makes knots 65 to 68 unreachable and gives a step of 0.32 rad at knot 62; -10 mm in x gives steps up to 0.18 rad; +10 and -10 mm in y give steps of 0.06 to 0.09 rad. The smallest singular value of the arm Jacobian in knots 55 to 68 is 0.030 to 0.058 (per m and rad), so the arm is near a singular region and joint speed is amplified about 30 times there.
+
+## Addendum 13 (written 2026-12-22; development; diagnostic; gate NOT met; no pass claimed; geometric; no statement on balance)
+
+Usable wrist corridor for the D01 insertion line (offline). Per knot, every distinct arm solution from 49 starts (40 random, 9 elbow sweep), each with the 5 mm distance to torso, pelvis, legs and left arm (collision geoms), the joint margin and the smallest singular value of the 6x7 Jacobian. Graph: a chain steps from one knot to the next when some pair of solutions differs by at most 0.15 rad in max joint. Grid: 54 bases (x -0.50, -0.45, -0.42; y 0.00, 0.10, 0.25; yaw 20, 30, 40 deg; roll ramp end -0.06 or -0.20; waist yaw -0.28 to +0.15). Extension: x -0.40, -0.38, -0.36 (y 0, yaw 20, roll -0.20) and x -0.45 y +0.05 yaw 25 roll -0.06 (the 458.9 mm base).
+
+Results (5 mm, margin >= 0.03 rad, singular value >= 0.045):
+- Full 495.8 mm: none in the grid.
+- From knot 0 (align): best 377.0 mm (x -0.50, y 0.00, yaw 20). Robust (targets shifted 10 mm in x and y, minimum over the four shifts): 360.6 mm; deficit 135.2 mm (x -0.50, y 0.00, yaw 20, roll -0.06).
+- Longest connected stretch anywhere: 409.7 mm (knots 9 to 59, x -0.45, y 0, yaw 20, roll -0.20); 417.9 mm at a shifted target (the nominal grid value is 409.7). Robust minimum over shifts for x -0.42, y 0, yaw 20: 401.5 mm, but its stretch from knot 0 is 0 mm.
+- Near end (knot 0 to 13): binding is the margin rule. Knot 0 has no solution with margin >= 0.03 rad for most bases (joint 6 limit, 0.012 rad); with the margin rule removed the align knot is reachable at 5 mm.
+- Far end: binding is near knot 52 to 65 for most bases; the x -0.40, -0.38, -0.36 bases reach knot 83 from knot 16 to 21 (longest 413.8, 397.4, 372.8 mm).
+- Consistency: the 458.9 mm base (x -0.45, y +0.05, yaw 25, roll -0.06) was evaluated with the tracker in cons10 with no margin rule (margin 0.012). With the grid's sampler and the margin rule removed it gives 450.7 mm from knot 0, so the grid misses about 8 mm of solutions (sampling) and the difference from 458.9 is the tracker's own multi-start. With the margin rule (0.03 rad) the same base gives 0 mm from knot 0 and 426.1 mm longest (sv floor 0.03).
+
+Two stances (hand-over at the same knot, wrist pose fixed in the rack frame):
+- 37 knots (16 to 52) where a valid solution exists in both bases x -0.50 and x -0.40 at the same wrist pose.
+- The arm solutions at those knots differ by 0.53 to 0.77 rad (minimum over solution pairs). No hand-over with a joint step of at most 0.15 rad exists in any of the 3,300 base pairs tested. So the arm would have to reconfigure by more than 0.5 rad at the hand-over; a hold of the part through a base step is not possible in this grid.
+- Smallest base shift covering all 495.8 mm with a joint-continuous hand-over: none found (no pair). If the joint step is not limited (not a valid hold), the pair x -0.50 to x -0.40 gives coverage from knot 0 to 83.
+
+Not done in this addendum: the 10-step base interpolation at constant wrist pose (the joint difference of 0.5 rad or more at the hand-over suggests it fails, not computed); part support at the hand-over (clearance to shelf and dividers at the hand-over knot; not computed for this track); robot-rack distance check for the x -0.40 to -0.36 bases (not computed; their 30 mm robot-rack limit is not verified); the 12d-1 pelvis motion of +45 mm sideways applied as a relative base shift (not run).

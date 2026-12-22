@@ -378,7 +378,7 @@ Not computed: the shelf contact force and the hand load that follow from the z e
 
 ## Step test, redo with the recorded estimate (9312 carry, 40-54 s)
 
-Registration (written after the evaluation below, so it is a record of the revised criterion, not a pre-registration): the estimate used is the policy's recorded camera-fix estimate from dest_log.json (range, y, skill yaw) while acquired; truth is tick_truth.npz (7 columns: t, x, y, z, roll, pitch, yaw; column layout checked against the truth-vs-range relation, not against the engine writer, which writes 14 columns in this worktree). Errors are estimate minus truth at the same ticks, with truth taken at t + 0.02 s for the delay case. Margins: z 6.8 mm, y 12 mm, yaw 1.7 deg.
+Registration (written after the evaluation below, so it is a record of the revised criterion, not a pre-registration): the estimate used is the policy's recorded camera-fix estimate from dest_log.json (range, y, skill yaw) while acquired; truth is tick_truth.npz (7 columns in this record: t, x, y, z, vx, vy, vz; checked by correlation of columns 4 and 5 with the numerical derivatives of x and y, 0.999 each; this record has NO truth yaw or roll/pitch, and the 14-column layout of the engine writer does not apply to it). Errors are estimate minus truth at the same ticks, with truth taken at t + 0.02 s for the delay case. Margins: z 6.8 mm, y 12 mm, yaw 1.7 deg.
 
 Delay (verified in code, not assumed): the policy tick is 20 ms (tick_log dt 0.020 s). The camera fix is used at its own tick with no latency frames unless --sensor-latency is set; the record config has no latency flag. planted_base.py (20 ms group delay from SMOOTH_N=5) is used only by insert_bench and test code, not by the carry path. So the sensor-to-command delay in this record is one policy tick (20 ms of zero-order hold), not a camera latency.
 
@@ -390,7 +390,7 @@ Results:
   - 44.8-46.76 s: 8.5 mm / 0.8 mm (20 fixes); y 5.0 / 1.3 mm
   - 46.88-49.12 s: 5.9 mm / 0.8 mm (23 fixes); y 5.2 / 1.3 mm
   Drift across each step under 1.1 mm in x.
-- Yaw: the recorded skill yaw (column 9) is frozen after approach start in several rows and differs from truth by 6.7 deg after the median offset, with p95 residual 7.7 deg. Not usable as an estimate. Yaw error of the policy is NOT established; the 1.7 deg margin cannot be tested from this record.
+- Yaw: NOT computable from this record (no truth yaw; an earlier yaw comparison in this note used the vz column and is withdrawn). The skill yaw column (dest_log column 9, yaw_u) is frozen at its approach-start value in all 97 consecutive rows, so it is not the docking yaw. The policy's docking yaw is gate_yaw (dest_log column 11) = IMU quaternion yaw + the depth heading bias (navigation._walk). Its error needs a truth yaw, i.e. a run with the 14-column tick_truth. The 1.7 deg yaw margin is therefore untested.
 - z: the policy records no z estimate. Truth z moves 0.762 to 0.799 m over 40-54 s.
 - Right-arm tracking: NOT computable from this record. The arm control law is cmd = ff + kp*(tgt - sensed) - kd*qd (carry.py _pick_law). The record stores the torque stream (bus ctrl) and sensed joints but not the target or ff; the carry folder holds depth frames only.
 

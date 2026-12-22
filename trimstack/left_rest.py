@@ -1,67 +1,98 @@
-"""DEVELOPMENT, default OFF: left-arm rest posture with a wider left shoulder roll.
+"""DEVELOPMENT, default OFF: hold the left shoulder roll at a start-posture value for the whole run.
 
-Why: in the self-clearance audit (validation/insert_tail_study/SELF_CLEARANCE_NOTES.md) the left thumb overlaps the
-left hip pitch link at the start-state roll (0.12 rad). Replaying the recorded samples with only the roll replaced,
-the smallest left-arm distance to legs/pelvis over all recorded phases is: 0.30 -8.3 mm (overlap), 0.35 +11.3 mm,
-0.40 +30.7 mm, 0.45 +44.4 mm, 0.50 > 50 mm; 0.12 baseline -48.1 mm. Source cart > 50 mm at every value.
-Nothing here is switched on: the helper is called only when a caller asks for it.
+Why: the recorded runs start with left shoulder roll 0.38 (clear of the hip). The orient-torso step interpolates the roll
+down to the ready value (about 0.12), and at that value the left thumb overlaps the left hip pitch link during the
+turn/orient phase and the carry walk (validation/insert_tail_study/SELF_CLEARANCE_NOTES.md). Replay with the roll replaced
+by a constant gives: 0.30 -8.3 mm (overlap), 0.35 +11.3 mm, 0.40 +30.7 mm, 0.45 +44.4 mm, 0.50 > 50 mm.
 
-Scope of the hook: the left-arm term of the bench composer is zero until the first tick of the bench 'stand' stage and
-then ramps in over --left-ramp-s, so an offset through --left-offset-joints changes the roll from the stand stage onward
-only. carry.py commands its own left-arm hold (left_hold) and is NOT covered: the turn/orient and carry-walk overlaps
-need a separate hook there.
-
-Offset limit: the composer (insert_bench.py, --left-offset-joints) refuses |offset| > 0.3 rad, so from the 0.12 start
-roll only targets up to 0.42 can be reached through it. Targets 0.45 and 0.50 are refused by roll_offset().
+The left shoulder roll actuator is a TORQUE motor (gain 1, bias 0, gear 1, force range +-25 Nm). The option therefore writes
+a torque, not an angle:
+    tau = qfrc_bias[dof] + KP * (target - q) - KD * qd,   clipped to the force range
+with KP = 255 and KD = 9 (the policy's shoulder gains, motion.py), and qfrc_bias = model gravity/Coriolis bias (a model-based
+feedforward for this joint; the policy's own feedforward for this joint is not exposed).
+Env TRIM_LEFT_REST_ROLL=<rad>, unset = off. From the first tick to the last: the initial roll is set to the target
+(no move after the start) and the torque of the roll actuator is replaced at every tick, whatever the phase.
+The other actuators and SONIC's choices for them are unchanged.
 """
+import json
 import math
+import os
 
 import numpy as np
 
-# index of the left shoulder roll in the 43-joint command vector (waist 12..14, left arm 15..21, right arm 29..35)
-LEFT_ROLL_K = 16
 LEFT_ROLL_JOINT = 'left_shoulder_roll_joint'
-ROLL_MIN_RAD = 0.30      # lower end of the requested range; 0.30 itself OVERLAPS (-8.3 mm), so the default is 0.35
+ROLL_MIN_RAD = 0.30      # lower end of the requested range; 0.30 itself OVERLAPS (-8.3 mm)
 ROLL_MAX_RAD = 0.50      # upper end of the requested range (clear, > 50 mm)
-DEFAULT_ROLL_RAD = 0.35  # smallest tested value with >= 10 mm to legs and pelvis in every recorded phase
-OFFSET_MAX_RAD = 0.30    # composer limit for --left-offset-joints (insert_bench.py)
-
-
-def _finite(x, what):
-    v = float(x)
-    if not math.isfinite(v):
-        raise ValueError('%s must be finite, got %r' % (what, x))
-    return v
+DEFAULT_ROLL_RAD = 0.40
+KP = 255.0               # policy shoulder gains (motion.py)
+KD = 9.0
+ENV = 'TRIM_LEFT_REST_ROLL'
+RECORD = 'left_rest.json'  # written to the run folder only when the option is on
 
 
 def checked_roll(value):
     """Validate a requested roll (rad). Raises ValueError outside [ROLL_MIN_RAD, ROLL_MAX_RAD] or if not finite."""
-    v = _finite(value, 'left shoulder roll')
-    if not (ROLL_MIN_RAD <= v <= ROLL_MAX_RAD):
+    v = float(value)
+    if not math.isfinite(v) or not (ROLL_MIN_RAD <= v <= ROLL_MAX_RAD):
         raise ValueError('left shoulder roll must be in [%.2f, %.2f] rad, got %r' % (ROLL_MIN_RAD, ROLL_MAX_RAD, value))
     return v
 
 
-def roll_offset(start_roll, target_roll):
-    """Offset for --left-offset-joints so that the roll goes from start_roll to target_roll.
-
-    Raises ValueError if the target is out of range or the offset exceeds the composer limit OFFSET_MAX_RAD."""
-    start = _finite(start_roll, 'start roll')
-    off = checked_roll(target_roll) - start
-    if abs(off) > OFFSET_MAX_RAD + 1e-12:
-        raise ValueError('offset %.3f rad from start %.3f to target %.3f exceeds the composer limit %.2f rad'
-                         % (off, start, float(target_roll), OFFSET_MAX_RAD))
-    return off
+def from_env(env=None):
+    """The target roll from TRIM_LEFT_REST_ROLL, or None when unset/empty (option off)."""
+    raw = (os.environ if env is None else env).get(ENV, '').strip()
+    if raw == '':
+        return None
+    return checked_roll(raw)
 
 
-def apply_left_rest(vec43, enabled=False, target_roll=DEFAULT_ROLL_RAD):
-    """Return the 43-joint vector with the left shoulder roll set to target_roll when enabled.
+def torque(q, qd, bias, target, lo, hi, kp=KP, kd=KD):
+    """The roll torque law (scalars). Clipped to [lo, hi]."""
+    return float(np.clip(bias + kp * (target - q) - kd * qd, lo, hi))
 
-    Off (default): returns the input object unchanged. On: returns a new float ndarray in which only index LEFT_ROLL_K differs."""
-    if not enabled:
-        return vec43
-    out = np.array(vec43, dtype=float)
-    if out.shape != (43,):
-        raise ValueError('expected a 43-joint command vector, got shape %s' % (out.shape,))
-    out[LEFT_ROLL_K] = checked_roll(target_roll)
-    return out
+
+class RollHold:
+    """Holds the left shoulder roll at target for model m (actuator and dof looked up by joint name)."""
+
+    def __init__(self, m, target):
+        import mujoco as mj
+        self.mj = mj
+        self.m = m
+        self.target = checked_roll(target)
+        joint = m.joint(LEFT_ROLL_JOINT)
+        self.adr = int(joint.qposadr[0])
+        self.dof = int(joint.dofadr[0])
+        self.lo, self.hi = float(m.jnt_actfrcrange[joint.id][0]), float(m.jnt_actfrcrange[joint.id][1])
+        acts = [a for a in range(m.nu) if m.joint(int(m.actuator_trnid[a, 0])).name == LEFT_ROLL_JOINT]
+        if len(acts) != 1:
+            raise ValueError('expected one actuator for %s, found %d' % (LEFT_ROLL_JOINT, len(acts)))
+        self.act = acts[0]
+        unit_motor = (m.actuator_gainprm[self.act][0] == 1.0 and not m.actuator_biasprm[self.act][:3].any()
+                      and m.actuator_gear[self.act][0] == 1.0 and m.actuator_trntype[self.act] == 0)
+        if not unit_motor:
+            raise ValueError('roll actuator is not the expected unit-gain torque motor')
+
+    def start(self, d):
+        """Set the initial roll to the target and zero its velocity (call once, after the initial state is set)."""
+        d.qpos[self.adr] = self.target
+        d.qvel[self.dof] = 0.0
+        self.mj.mj_forward(self.m, d)
+
+    def cmd(self, c, d):
+        """Command vector with the roll torque replaced (a copy; the input is not modified)."""
+        out = np.array(c, dtype=float)
+        out[self.act] = torque(d.qpos[self.adr], d.qvel[self.dof], d.qfrc_bias[self.dof], self.target, self.lo, self.hi)
+        return out
+
+
+def maybe_hold(m, d, folder=None, env=None):
+    """Option off: returns None and changes nothing. On: applies the start, writes RECORD into folder, returns the hold."""
+    target = from_env(env)
+    if target is None:
+        return None
+    h = RollHold(m, target)
+    h.start(d)
+    if folder is not None:
+        with open(os.path.join(str(folder), RECORD), 'w') as f:
+            json.dump(dict(option=ENV, target_rad=target, kp=KP, kd=KD, actuator=LEFT_ROLL_JOINT), f, indent=1)
+    return h
