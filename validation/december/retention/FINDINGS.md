@@ -4253,3 +4253,10 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **Cause of the fall:** the stop, not the walk. The legs' targets were constant from the stop onward while the robot was still moving.
 - **Next.** Step in with the controller the engine uses for docking (position and heading), keep balancing during any stop, then the registered runs (three starting holds, two arm-reference modes). The remaining runs with the old code are cancelled, recorded here and in the notes.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 23:38 — Correction: the stand-off walk did not stall because of a 0.20 m/s speed (development)
+
+- **Withdrawn.** The previous entry named a walking speed of 0.20 m/s as the likely cause of the stall. The run already used the mission speed, 0.28 m/s. The lead read the base class, not the class in use; the agent found the error and the lead confirmed it in the code. **The stall is not explained yet.** What is known: the walk had no heading correction and started 16–18° off after the raise.
+- The finding on the fall stands: the stop froze the legs in mid-stride. The new code keeps the balance controller active during a stop, and walks with heading correction (dev/integ-place 96e3ee9d).
+- **Launch rule changed for bench runs only:** load limit 50 instead of 40. The harness check ran at load 45, above the old limit, and matched the earlier recorded run exactly. Registered before the next runs.
+- Launched: seed 9312 with both arm-reference modes.
