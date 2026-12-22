@@ -4787,3 +4787,14 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 - Two choices were made after seeing the first scan and are not pre-registered: distances are counted only between bodies that can collide in the simulator, and among equally small arm movements the one with the largest distance was taken.
 - **Not shown yet:** whether the arm can follow this path while the body still moves, how much position error it tolerates, and whether the hold stays as good with the left arm moved.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 06:24 — New wall fit: 6 of 6 runs successful at S09 to S12; settled insertion plan stays within the correction limit (development; gates pending)
+
+**Long trim (Part2), all six registered runs with the new wall fit, new seeds, no change between runs:** S11 577 and 578, S12 580 and 581, S09 582, S10 583. All held clear for 13.4 to 13.6 s, 869 to 879 mm out, slip 0.2 to 1.6 mm, no left-arm contact, no recorded robot contact with the rack. 6 of 6 gives a 95 % interval of 54 to 100 %.
+- **Known weakness:** in a synthetic scene with false surfaces in front of the walls on one side, both the old and the new fit accept a position that is 15 mm wrong. Not seen on any recorded image. It is to be closed before a larger test: 60 runs on unused seeds, S07 to S12, frozen code, registered beforehand.
+
+**Insertion from the settled position** (offline, true body position as stand-in, three seeds): planned after 4 or 5 s, following the body motion of the next 4.3 s needs at most 0.046 rad of joint correction (limit 0.15). For 6 s there is not enough recording.
+
+**How much position error the insertion tolerates** (offline, one plan, seed 9312): **not settled yet.** Sideways, every 1 mm of error takes 1 mm of the hand's gap at the insert, which is 2.5 mm in the planner and 3.1 mm in this check. The gap seems to be uneven: moving the rack 3 mm in one direction doubles it, so a sideways offset of the path may give more room. Two items are open: this check shows the part overlapping the rack by 8 to 11 mm where the planner has 8 mm of free space, and the reason is not known; and the study's turning figure (0.1°) is withdrawn, because the rack was turned about a point more than 1 m away from the opening.
+- In work: settle, measure and plan as one step, with the left arm moved, followed by a rehearsal without contact.
+- Placed parts: still 0. Full transfers: still 0.
