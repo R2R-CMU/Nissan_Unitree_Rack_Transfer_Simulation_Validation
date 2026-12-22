@@ -6071,3 +6071,26 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The left shoulder stayed within 0.395 to 0.405 rad, no contact of the left hand. The left elbow, however, moved from 1.12 to 0.61 rad, so the arm is not constant as a whole.
 - Five more runs of this registered series are in progress. Three seeds can show a gross failure, no rate.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 14:25 — Series of six carry walks: 1 of 6 docked; the new left-arm posture did not help docking (development)
+
+Registered before the runs, frozen code, same settings except the left shoulder. D01, part 1. The evaluation script was reviewed twice; the final values were also calculated independently from the recordings.
+
+| Start (seed) | Left shoulder | Result | Distance error at the stop | Sideways error at the stop | Left arm against own leg |
+|---|---|---|---|---|---|
+| 9312 | held at 0.40 rad | not docked, retries used up | -143 mm | -56 mm | free |
+| 9312 | as before | **docked**, then placement refused (wrist not reachable) | -29 mm | -23 mm | thumb 45 mm inside the leg |
+| 7 | held | not docked, retries used up | -53 mm | -88 mm | free |
+| 7 | as before | not docked, time limit while still approaching | +60 mm | -28 mm | thumb 43 mm inside the leg |
+| 9001 | held | not docked, retries used up | -168 mm | -110 mm | free |
+| 9001 | as before | not docked, retries used up | -61 mm | -19 mm | thumb 43 mm inside the leg |
+
+Allowed: 50 mm distance, 30 mm sideways, 3° yaw. Negative distance = too close to the rack.
+
+- **Reading:** the held shoulder removes the overlap of left thumb and leg in all three pairs, but the sideways error is larger in all three. Three pairs show a direction, no rate. By the registered rule the pairs of seeds 7 and 9001 do not decide about the posture, because neither run of the pair docked. The docked run is identical to an earlier pilot run on all common rows, so it is not an additional success.
+- The docked run counts with a reservation: its left thumb overlaps the leg in the simulation, which is physically impossible.
+- **Under test:** whether the walking controller still gets the old arm posture as its reference, and whether moving only the left thumb is enough.
+- **Heading fault before the placement:** in the docked run the placement planner used a heading of 6.6°. The simulation shows 2.8°, and the robot's own running estimate was 2.8° as well. In an offline replay the wrist target is unreachable with 6.6° and reachable with 0°. The heading measurement before the placement is being examined.
+- **Way out of the shelf after release:** no valid path yet. Search paths exist, but they do not take the placed part into account and start with the index finger 0.7 mm inside the shelf.
+- Docked earlier without experimental settings: 5 of 38 recorded end positions lie inside the window; sideways error is involved in 29 of the 38, always to the same side.
+- Placed parts: still 0. Full transfers: still 0.
