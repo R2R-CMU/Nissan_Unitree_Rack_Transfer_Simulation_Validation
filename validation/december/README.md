@@ -2,6 +2,12 @@
 
 **No go for hardware.** The current program tests an approach and pickup from the source rack. It does not transfer a part to a kit rack. There are no human-reviewed Nissan KPI attempts. The data below are development experiments, including replays, partial pulls, aborted trials and repetitions. They must never be pooled to calculate a production success rate.
 
+## Status note, December 22
+
+- **Not solved:** no part has been placed and no full transfer has been completed. Loaded walks and docking are development runs.
+- **Caveat on the extraction results:** in recordings examined so far, the robot's left hand or wrist passes through its own hip. A real robot cannot take this posture. The extraction results, including the held-out ones (short trim 58 of 60, long trim 40 of 46), have to be measured again with a feasible left-arm posture. Details are in `retention/FINDINGS.md`, December 22.
+- The sections below were written earlier and name older station builds.
+
 ## What the station actually does
 
 The initial build was `2383cc96`. The [simulation station](http://100.122.29.80:8770/whole-body) now serves `6d4890a3`: the gate-1 retention settings of `9c7fd73c` for the short trim at S13–S24 (see below), plus an opt-in unloaded-loop profile with the source-rack AprilTag board and start-check v2 (pre-registered held-out test 60/80 full loops vs 49/80 with the board alone; FINDINGS). The standard unloaded loop is unchanged (seed 0 trace identical to `9c7fd73c`); the v2 profile reproduced held-out seed 3228 exactly on the staged build. The previous build `9c7fd73c`, `af40a30b` (round-13 navigation) and the earlier builds `3617e54c`, `82d07ad9`, `c532ecd0` and `7cd39a2d` are kept for rollback. The [previous station](http://100.122.29.80:8770/whole-body-old) redirects to port 8771. The operator selects one of 30 source openings on a fully populated rack. The destination label is the planned next opening, not a placement result. Docked mode initializes G1 at an observation stance. Only S13 has an optional walk from the aisle. The developer tab selects native MuJoCo or Warp, supplies a perturbation seed and shows the active stages and evidence. Each run has its own timestamp, control stream and recordings. The old station runs separately and its proxy results are excluded.

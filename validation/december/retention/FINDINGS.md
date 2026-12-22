@@ -6346,3 +6346,46 @@ Lateral position and heading are means over the last 5 s of the robot's own esti
 - **Pillar cover:** the first pull held 4 of 5 with each of two grasps (5 of 5 required), sliding on the shelf. Carried freely: 0 of 5. The first explanation, too little grip force, is withdrawn, because one of the two grasps held the same part freely in 14 of 15 cases of an earlier test.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 18:28 — Eight walks complete, four corrections, still-waist insertion needs two stances (development)
+
+**Corrections to earlier entries**
+
+- **"Nearly the same place each time" (18:05) is withdrawn.** With all four runs of the continuous controller, only the heading offset is systematic (+3.2° to +5.0°). The lateral position differs between runs by about 5 cm.
+- **Part rotation while standing:** 8.5° in 30 s on the standing test, not 5°. The first number was the difference of two magnitudes, not an angle.
+- **Collision check of the entry path:** 0 of 1021 points were flagged, but this does not count as verified. The second calculation used to confirm the checker shared its class lists and its distance function. A checker without shared code is being written.
+- **Weak grip plus controller jolt as the cause of dropped parts:** not supported by the first additional run (seed 9205, old controller). It lost the part at 19.3 s while the arm moved into the carry posture, 24 s before the controller change. Leg command steps of similar size also occur elsewhere in walks that kept the part.
+
+**Eight loaded walks, all on development seeds** (lateral window 0.0425 to 0.1025 m, heading limit 3°; means over the last 5 s of the robot's own estimate)
+
+| seed | controller | part | end of the approach | lateral | heading |
+|---|---|---|---|---|---|
+| 9312 | old | kept | docked, then arm planning failed | 0.094 m | 3.0° |
+| 9312 | continuous | kept | window missed | 0.029 m | 3.2° |
+| 9202 | old | lost | window missed | 0.128 m | 2.7° |
+| 9202 | continuous | kept | window missed | 0.038 m | 4.6° |
+| 7 | old | kept | approach timed out | 0.118 m | −4.7° |
+| 7 | continuous | kept | window missed | 0.021 m | 4.7° |
+| 9001 | old | kept | window missed | 0.092 m | 4.1° |
+| 9001 | continuous | kept | window missed | 0.074 m | 5.0° |
+
+- **Outcome:** old controller 1 of 4 docked and 1 of 4 parts lost; continuous controller 0 of 4 docked and 0 of 4 lost. No effect on docking or loss can be claimed from four pairs.
+- **Leg command step at the controller change:** 50 to 55 N m with the old controller, 1.0 to 1.4 N m with the continuous one, in all four pairs (preset limit 13.1 N m; first version of the evaluation was rejected in review, corrected version not yet reviewed again).
+- **Why the robot stops short of the window:** in three of the four continuous runs its last commands were below the size that triggers a step (turn at most 0.11 rad/s against 0.30 rad/s). The slow turn at rest, 0.2° to 2.1° in 10 s, is real and is measured correctly by the robot.
+- **After docking (seed 9312, old controller):** the base moved 63 mm in 1 s and 74 mm in 1.5 s, more than the window allows. The window was checked before the robot was at rest.
+- **The dock goal does not match the insertion.** The walk aims at heading 0°, the insertion studies assume 20° and another distance. The goal will be taken from the insertion plan before any further docking test.
+- **Part in the hand:** it turns by 9° to 13° up to about 40 s and then hardly at all (0.5° to 2.0° in the last 10 s, seven runs with the part held). The in-hand pose therefore has to be measured on arrival; waiting there costs little.
+
+**Standing test with heading hold (one run, not reviewed):** the pelvis turns by 7.2° and then stays within 0.1° (without the hold: 15°). It still fails the limits (2°, and 20 mm for the part, measured 23 mm).
+
+**Insertion with a still waist:** no single stance from 0.36 to 0.54 m works. At 0.54 m the arm has solutions from the mouth of the opening (path points 10 to 56), at 0.46 m to the end (points 20 to 83, connected from 32). A step of about 8 cm in between is geometrically conceivable; connection of the far part and clearances during the step are not checked. The path with a moving waist stays the first candidate; its balance is untested.
+
+**Head camera calibration (50 simulated cameras, not reviewed):** 24 accepted, 26 refused by the quality check. Accepted ones: median error 0.56° and 3.4 mm, which is 5.3 mm at 0.6 m and 10.7 mm at 1.2 m distance (worst 11.6 and 19.5 mm); relative to the hand 2.7 mm median, 3.4 mm worst. An acceptance rate of 48 % is not good enough.
+
+**Measuring the part in the raised hand:** taking a new image after a refusal gave an accepted result for 35 of 35 images, none wrong, worst 2.2 mm and 0.26°. They come from only 7 distinct grasps, so no rate is confirmed. Starting from the planned grasp instead failed its limits (37 of 39 accepted, two scored wrong; the scoring of one is being checked).
+
+**Pillar cover:** the grasp studied so far does not carry the part without the shelf (0 of 10 with slow and 0 of 10 with normal closing, 0 of 6 with full force). Whether any one-handed grasp can is now studied from first principles.
+
+**Left arm:** in three recordings examined the left hand or wrist passes through the robot's own hip, 7.8 to 23.5 mm deep in the exact meshes (one carrying walk, two held-out extraction runs). The cause is the posture of the left arm. The held-out extraction results (short trim 58 of 60, long trim 40 of 46) were obtained with this posture; how many runs are affected is being counted, and they have to be measured again with a feasible posture.
+
+Placed parts: still 0. Full transfers: still 0.
