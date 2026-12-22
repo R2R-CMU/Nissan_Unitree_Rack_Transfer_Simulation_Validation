@@ -3964,3 +3964,16 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Scope.** One slot of the twelve long-trim slots, development seeds. Not a gate 2 result, and it says nothing about Part3 or walking with the part.
 - **Running:** the opt-in bench placement profile for the engine path; the dock-offset grid under that profile; and a labelled oracle diagnostic of whether placement can physically succeed.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 20:28 — Oracle diagnostic: the release replan is refused even from the true in-hand pose after the raise; earlier bench falls followed a stale plan (oracle diagnostic, not policy; development; one seed; gates pending)
+
+- **Run** (dev/integ-place 3c7e563c, 39bd; seed 9312; bench milestone; replan at the end of the align hold from the true in-hand pose). Not placed.
+  - The replan was refused: index finger start-depth −4.84 mm against a −0.10 mm limit, at the reversed retract.
+  - The bench then ran the remaining segments of the earlier plan. The robot fell at 10.34 s (sensor tilt), 5.1 s into the insert window.
+- **What it does not show.** It did not test whether a placement planned from the true pose works, because no such plan was executed. The question is still open.
+- **Falls.** The amendment-12 run fell the same way: a refused replan, then the stale plan. Earlier analysis (amendment 7) found the part creeps 18.95 mm / 8.34° in the hand between the start of the raise and the end of the align hold, so the earlier plan drives the part into the rack. The falls are therefore not clean evidence of a balance limit; whether contact comes first in each run is being checked. The bench is being changed to stop and hold when a replan is refused.
+- **Corrections to the 19:4x entry ("placement is planner-feasible under the bench release profile").**
+  - Its truth 7/7 conflicts with this refusal on the same seed. The likely reason is that it used an in-hand pose from before the raise; a replay is being run to confirm. Until then, read truth 7/7, E 6/7 and F 5/7 as unconfirmed for the pose the robot actually has at insertion.
+  - It named in-hand estimate accuracy as a live blocker. On this seed the true pose was refused by more than the estimate was (4.74 mm against 1.29 mm beyond the limit), so a better estimate alone would not have rescued the run. The leading suspect is now part creep in the hand during the raise.
+  - The bench profile as the canonical engine profile is provisional.
+- Placed parts: still 0. Full transfers: still 0.
