@@ -4670,3 +4670,19 @@ Unchanged S08 method. All runs right arm only, no recorded robot contact with th
 - An earlier idea (wrong side of a single wall because of the measured offset) was tested first and was wrong.
 - Next: review, replay on all stored images, then new seeds at S11 and S12 and one repeat each at S09 and S10.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:24 — Hand held within 3.5 mm over the insertion time after a joint-lag fix; a change of the balance reference made it worse (seed 9312, one run each; development; diagnostic; gate pending)
+
+Same start, ideal simulated sensors, 80 mm bound. Largest movement from the start of the hold, truth, scoring only:
+
+| Run | Hand, 1 s | Hand, 4.3 s | Hand, 10 s | Part, 4.3 s | Body, 4.3 s |
+|---|---|---|---|---|---|
+| No correction | 25.6 mm | 37.3 mm | 42.4 mm | 45.8 mm | 9.5 mm |
+| Correction | 4.5 mm | 7.0 mm | 10.6 mm | 8.2 mm | 52.4 mm |
+| Correction + joint-lag fix | 2.1 mm | 3.5 mm | 8.5 mm | 3.7 mm | 51.3 mm |
+| Same + planned posture as balance reference | 2.3 mm | 59.9 mm | 125.0 mm | 54.2 mm | 94.7 mm |
+
+- **The balance reference change is rejected.** The protective guard froze the correction 1.9 s into the hold (hand estimated 19.9 mm from its start; limit 15 mm). The part stayed in the hand, without rack contact.
+- **Joint-lag fix:** hand change over any 4.3 s window in the first 9.3 s, 95th percentile 5.0 mm, target 1.0 mm: **not met**. The correction reaches its 80 mm bound after 3.5 s; it asks for up to 85 mm. The body is nearly settled after about 4 s, apart from a slow turn.
+- Next: the same version with a wider bound, after an offline reach and clearance check; then two further seeds if it reaches 2.5 mm.
+- Placed parts: still 0. Full transfers: still 0.
