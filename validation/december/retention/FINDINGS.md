@@ -4826,3 +4826,25 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 - **Two test recordings, scored once with frozen code:** over 4.3 s windows starting 4 to 5.5 s into the hold, legs alone 2.9 and 2.2 mm (95th percentile), legs and camera combined 2.8 and 2.5 mm, both with joint encoder errors. The combination brings no clear gain. The camera is needed for the position of the rack, not for tracking.
 - The camera gave no position in 3 to 31 % of the draws with sensor errors on the test recordings. That would stop a mission; repeated looks during the waiting time are being examined, as is measuring part and opening in the same image, where mounting errors largely cancel.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 06:44 — The part sits differently in the hand than the planner assumes; left-arm run failed; held-out extraction test started (development; gates pending)
+
+**Cause of the overlap between part and rack** (offline, three seeds, simulator state against the planner's assumption, 4 s into the hold):
+
+| Seed | Shift of the part in the hand (three axes) | Turn about the vertical wrist axis (yaw) |
+|---|---|---|
+| 9312 | 5.9 / -3.8 / 3.5 mm | -4.4° |
+| 7 | 1.1 / 1.0 / -0.7 mm | -1.8° |
+| 9001 | 1.5 / -0.1 / 0.8 mm | -2.2° |
+
+- With the true position in the hand (seed 9312) the planned insertion overlaps the rack by 8 to 11 mm; with the assumed position the check agrees with the planner within 0.7 mm. **The insertion must be planned from a measured position of the part in the hand.** Which sensor view can deliver it, without marks on the part, is being examined.
+- Turning the rack about the opening by 0.25° changes the smallest hand gap by about 0.3 mm (roll). The earlier 0.1° requirement is withdrawn.
+- The planner with a true sideways offset has not been computed yet; the first attempt was invalid.
+
+**Hold with the left arm moved outwards by 0.15 rad, seed 9312: FAILED its registered limits; the rehearsal was not run.** Hand 7.1 mm in 10 s (reference 3.5, limit 7.0); 4.3 s change 5.40 mm (95th percentile; reference 2.65, limit 5.3); body change after 4 s 28 mm (6 to 15 mm in the three reference runs; lead's scorer). No contact of the left arm, no fall, no limit reached, part held. One run does not show whether the arm is the cause; seeds 7 and 9001 follow.
+- Planning the insertion took 14 to 28 s per call, much longer than the 4.5 s waiting time. This has to be shortened or prepared before the raise.
+
+**Wall fit, visibility check against false locks: not adopted.** It refused all 848 correct images. The known weakness (15 mm error in a synthetic scene) stays open.
+
+**Held-out test of the long trim (Part2) extraction: started.** 60 runs, S07 to S12, ten unused seeds each, frozen code, registered before the first run; stop only for infrastructure faults or three lost parts; no replacement of failures.
+- Placed parts: still 0. Full transfers: still 0.
