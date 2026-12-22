@@ -5925,3 +5925,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - In the original record the sideways error was 51 mm after all retries; it hardly shrank although a sideways correction was commanded all the time.
 - The corrected posture has been rebuilt to use only values the robot can measure. It is tested in software only, not yet in simulation, and not yet the default.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:06 — Position accuracy with realistic camera delay: centimetres while walking, not millimetres (offline, development)
+
+- Recalculated from the recorded camera position fixes of the carry walk of seed 9312 (one fix every 100 ms, compared with the simulator state for evaluation only). 95th percentile of the error during the three recorded steps of the approach that have fixes, forward / sideways:
+
+| Camera delay | Last fix kept | Constant speed assumed since the last fix |
+|---|---|---|
+| 0 ms | 8 to 27 / 5 to 15 mm | 2 to 7 / 4 to 8 mm |
+| 50 ms | 13 to 48 / 8 to 28 mm | 4 to 16 / 8 to 19 mm |
+| 100 ms | 17 to 64 / 10 to 36 mm | 6 to 24 / 10 to 28 mm |
+| 200 ms | 26 to 101 / 10 to 56 mm | 10 to 45 / 15 to 58 mm |
+
+- This replaces the figure of about 1 mm, which was valid only at the moments of the fixes. The hand inside the shelf may be off by about 12 mm sideways and 7 mm in height. **With 100 ms delay, camera fixes alone are not enough.**
+- Limits of this calculation: it uses the approach walk (up to about 0.3 m/s), which is faster than a slow 10 cm step; a constant sideways offset was removed with the help of the simulator state, so the sideways figures are too favourable; the walking sensors of the legs, which have no camera delay, are not used yet.
+- Next: camera fixes combined with leg and inertial sensors, for slow steps, without removing the offset. If that is not enough, the shift must happen where an error of the hand is harmless, or with the feet planted.
+- Placed parts: still 0. Full transfers: still 0.
