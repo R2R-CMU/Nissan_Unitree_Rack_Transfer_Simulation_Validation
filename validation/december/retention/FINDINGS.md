@@ -6321,3 +6321,28 @@ Placed parts: still 0. Full transfers: still 0.
 - **Rack sensors:** AprilTag boards and cameras on the rack are now studied for the insertion. Until now only one small tag on the front face and one camera position for all openings had been examined.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 18:05 — Docking error is repeatable with the new controller, still-waist path starts too deep, corrections (development)
+
+Three of four pairs of loaded walks are finished (seeds 9312, 9202, 7; old controller against one continuous controller; numbers read from the run files, evaluation not reviewed).
+
+| seed | controller | part | end of the approach | lateral position (window 0.0425 to 0.1025 m) | heading (limit 3°) |
+|---|---|---|---|---|---|
+| 9312 | old | kept | docked, then arm planning failed | 0.094 m | 3.0° |
+| 9312 | continuous | kept | window missed | 0.029 m | 3.2° |
+| 9202 | old | lost | window missed | 0.128 m | 2.7° |
+| 9202 | continuous | kept | window missed | 0.038 m | 4.6° |
+| 7 | old | kept | approach timed out | 0.118 m | −4.7° |
+| 7 | continuous | kept | window missed | 0.021 m | 4.7° |
+
+Lateral position and heading are means over the last 5 s of the robot's own estimate.
+
+- **Docking:** five of six runs did not reach the dock window. With the continuous controller the robot comes to rest at nearly the same place each time, just outside the window, and in two of three runs it then stands still for about 10 s. A likely reason is that its correction commands are too small to cause a step. This is being checked in the logs before any new walk.
+- **Parts:** "kept" means not dropped. In every one of these walks the part turned by 10° to 13° in the hand (runs with a loss excluded), which is outside our own development limit.
+- **Lost parts:** old controller 1 of 3, continuous 0 of 3. No effect can be claimed from this number of runs.
+- **Insertion with a still waist:** the arm paths found for stances 0.36 to 0.42 m from the rack are not usable. Where they begin, the part is already 158 mm or more inside the opening. At the stance examined in detail (0.39 m), earlier positions have no arm solution or the arm overlaps the body, by up to 13 mm, and four times as many search starts did not change that at the position tested. Stances further back are being searched; otherwise the robot has to step in during the insertion.
+- **Correction on the part drift while standing:** the 22.7 mm given in the previous entry is the movement of the part's reference point. The distance between wrist and part changed by only 2.3 mm. The part mainly turns in the hand, by about 5° in 30 s; it does not slide out. The limit of 20 mm still counts as missed.
+- **Correction on the standing test:** it ran without the option that holds the robot's heading, which the transfer runs use. The 15° turn therefore describes a stand that the pipeline does not use. The test is repeated with the option.
+- **Pillar cover:** the first pull held 4 of 5 with each of two grasps (5 of 5 required), sliding on the shelf. Carried freely: 0 of 5. The first explanation, too little grip force, is withdrawn, because one of the two grasps held the same part freely in 14 of 15 cases of an earlier test.
+
+Placed parts: still 0. Full transfers: still 0.
