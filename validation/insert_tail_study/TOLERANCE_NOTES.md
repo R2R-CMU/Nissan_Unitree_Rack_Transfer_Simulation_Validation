@@ -642,3 +642,23 @@ Addendum before the re-run of steps 3 and 4 (2026-12-22T16:38Z). The first rows 
 - Rack placement: the plan-relative shift of the rack (rack moved by the difference between the planned release part pose and the current pose, then lowered for the clearance b) is checked with the corrected hold; results follow.
 
 Addendum before the full re-run of steps 3 and 4 (2026-12-22T16:41Z). Cause of the placement failure found: the rack group in the replay model (the set used for the rack pivot) includes the source cart, so the rack placement moved the source cart with the destination rack. The moved source cart then penetrated the other kit parts by up to 129 mm in the first step, and the held part was thrown up 26 mm within 50 ms. Corrected: only the destination rack bodies (the target* bodies, one body, target_cart) are moved for the clearance b; the source cart and the kit parts stay at their model positions. Checked on the corrected hold: with the destination rack moved (b = 2 mm), the part keeps 3 hand bodies at about 18.4 N and the in-hand drift over 0.3 s is 0.2 mm, the same as with no rack move. The first full run (rows not reported) is invalid for this reason and for the hold target in the previous addendum.
+
+Result of the drop-release steps 2 to 4 (run 2026-12-22T16:50Z, destination rack moved; scripts in the scratch folder, not committed).
+- Step 2 (orientation to the planned release orientation by slerp over 2 s, wrist position held, IK holds the arm at its commanded target): max gravity tilt against the hold 11.41 deg (limit 15 deg); arm solution continuous (largest joint change per 1 ms step 0.00044 rad); grip kept by 3 hand bodies (index_1, middle_1, thumb_2) at 17.9 to 18.8 N throughout; in-hand rotation 0.33 deg and grip-point shift 1.25 mm at the end of the move. Restored snapshot: 3 hand bodies, 18.1 N (the coordinator's expected 4 bodies is not reached; the hand touches the part with 3 bodies).
+- Hold 1 s: in-hand change 0.80 mm (grip point), rotation under 0.1 deg; in-hand drift over move plus hold 1.98 mm against the snapshot (below the 2 mm abort rule).
+- Steps 3 and 4, per clearance b (mm, lower-face clearance above the D01 shelf). No case aborted (3 hand bodies, drift 0.80 mm before the opening). Before the opening the part touches no shelf and no wall.
+
+| b (mm) | rest speed after opening | hand contacts at end | wall contacts at end | peak vertical speed in opening (mm/s) | max hand force in retreat (N) | final displacement vs pre-opening pose (mm) | final rotation vs pre-opening pose (deg) | criterion |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 0.001 mm/s, 0.001 deg/s | 0 | 1 (0.005 mm penetration) | 105 | 40 | 28.2 | 14.8 | fail (wall) |
+| 3 | 0.001 mm/s, 0.001 deg/s | 0 | 1 (0.005 mm) | 128 | 47 | 26.9 | 14.5 | fail (wall) |
+| 4 | 0.001 mm/s, 0.001 deg/s | 0 | 1 (0.002 mm) | 154 | 47 | 40.6 | 14.7 | fail (wall) |
+| 5 | 0.001 mm/s, 0.001 deg/s | 0 | 1 (0.004 mm) | 179 | 49 | 54.8 | 31.0 | fail (wall) |
+| 6 | 0.001 mm/s, 0.001 deg/s | 0 | 1 (0.004 mm) | 195 | 83 | 56.4 | 29.2 | fail (wall) |
+| 8 | 0.001 mm/s, 0.001 deg/s | 0 | 0 | 222 | 85 | 31.2 | 25.9 | pass |
+
+- Wall contacts during the retreat: 15 to 31 contacts at 2.0 to 5.6 mm penetration (the retreat is not the plan's own path, see the limitation in the addendum). The hand contacts the part during the retreat with 40 to 85 N, so the hand drags the part; this is the reason for the large final displacement, not the opening.
+- Shelf: the part lands on the shelf during the opening and rests there (3 shelf contacts before the retreat, 2 at the end).
+- Criterion as registered: pass only at b = 8 mm; b = 2 to 6 mm fail on a wall contact of 0.002 to 0.005 mm at the end (marginal). None of the cases gives a placement in the planned slot; the final displacement is 27 to 56 mm and the rotation 15 to 31 deg, which the KPI placement check does not set a figure for.
+- Step 5 (+2 and +4 deg in hand) not run: steps 2 to 4 do not all pass the registered criterion.
+- Earlier rows (before the two addenda above) are not results.
