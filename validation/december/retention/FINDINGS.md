@@ -5175,3 +5175,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The hold records of seeds 7 and 9001 also lean to the right, so this is not special to one seed.
 - **Next bench run:** can the robot, with the part in hand, stand for 10 s in the new posture with the still waist? Only then the arm path in free space, and the comparison of the body shift.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:14 — Fast planner test finished for two seeds; soft set-down numbers; long trim with a camera mounting error (development; gates not met)
+
+- **Fast insertion planner, 200 random base errors per seed (offline, labelled stand-ins): fails.** Seed 9312: **0 of 200** accepted (95 % interval 0 to 1.8 %). Seed 7: **6 of 200** (3.0 %, 1.1 to 6.4 %). Refusals 9312 / 7: pull-back check 122 / 101, arm reach 51 / 51, support limit 25 / 41, other 2 / 1. Seed 9001 is running: 23 of the first 47.
+- **Soft set-down (offline, seed 9312):** the arm pushes with 6.4 N per mm of extra commanded travel. While standing still, 1.4 N would be visible in the joint errors (3 sigma); during motion this is not known. A 6 mm band of rack height error (plus and minus 3 mm) would mean about 38 N if nothing stopped the arm. At one moment of a recorded hold, friction times grip force added up to only about 23 N. So the lowering has to stop on a detected force. The exact slip limit is being computed.
+- **Long trim, S07 473 with camera noise, vote and one simulated camera mounting error: pulled out and held** (54.3 s, 888 mm, no left-hand contact). The same seed failed twice without the mounting error because of too little shoulder space. One run; it shows how close this seed is to the limit, not that a mounting error helps.
+- S09 582 (noise and vote, no mounting error): pulled out and held. Both noise series, one result per seed: **8 of 10** (failures: 473 shoulder space, 583 our software error).
+- Placed parts: still 0. Full transfers: still 0.
