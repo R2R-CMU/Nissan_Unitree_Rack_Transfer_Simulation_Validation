@@ -5266,3 +5266,22 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Rest of the robot at least 60 mm from the rack; no contact of the robot with itself along this path. The release distance agrees with the earlier plan (1.9 against 1.6 mm), so the frame error is gone.
 - **Not solved:** pulling the hand back on the planner's path stops after 8 of 492 mm (jump to another arm posture). Next: the insertion path backwards, which the arm can follow; to be checked against the part. Also open: standing in this lean (a smaller waist change made the robot turn), the raise into the posture, standing errors. The planner needs a start posture to find this arm configuration.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:39 — The changed waist makes the robot turn; the part creeps in the hand while standing still (development; diagnostic; gates not met)
+
+- **Control run without a waist change** (seed 9312, part in hand, same 17 s; simulator truth, evaluation only), against the run with the waist moved to 0.20 / -0.10 / 0.20 rad:
+
+| Over 17 s | No waist change | Waist changed |
+|---|---|---|
+| Heading change | 5.7° | 64° |
+| Pelvis range, last 5 s | 6 x 5 mm | 59 x 59 mm |
+| Largest foot travel | 8 mm | 372 mm |
+| Movement of the part in the hand | 7.5 mm | 9.9 mm |
+
+- The registered limit for the control was 5° over the 17 s: **missed by 0.7°**. The difference between the runs is large all the same: the waist change causes the stepping and turning. One seed, one run each. Next: the changed waist with the balance controller's reference kept fixed.
+- **The part creeps about 0.4 mm per second in this raised posture, steadily, also when the robot stands still.** Long holds in this posture have to be avoided or the grip there improved. This is an open retention problem.
+- **Long trim, S10 583 (noise and vote, no mounting error) with the fixed software: pulled out and held** (57.8 s, 924 mm, no left-hand contact). The first run of this seed stays counted as a software failure. S07 473 is now the only seed of that series that failed on the task itself.
+- **Small lean plus a waist movement in the last 29 mm (offline):** no solution found for two small-lean postures.
+- **Drop release:** a component test with a really falling part was invalid, because the simulated grip did not hold the part before opening (finger control not the one used in the full runs). It is being set up again. No result yet.
+- The S12 runs used a grasp library built for S09; reported, being checked.
+- Placed parts: still 0. Full transfers: still 0.
