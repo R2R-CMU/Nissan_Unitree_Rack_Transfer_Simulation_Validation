@@ -4260,3 +4260,23 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - The finding on the fall stands: the stop froze the legs in mid-stride. The new code keeps the balance controller active during a stop, and walks with heading correction (dev/integ-place 96e3ee9d).
 - **Launch rule changed for bench runs only:** load limit 50 instead of 40. The harness check ran at load 45, above the old limit, and matched the earlier recorded run exactly. Registered before the next runs.
 - Launched: seed 9312 with both arm-reference modes.
+
+## 2026-12-21 23:45 — Raise away from the rack, then step in: one of two arm settings passes at seed 9312 (development; bench; one seed; gates pending)
+
+Code: dev/integ-place 96e3ee9d. No insertion attempted. Success rule fixed before the runs: part held, at most 5 mm shift in the hand during the walk, no rack contact, no fall. Read by the lead from the logs.
+
+| | Arm reference fixed | Arm reference live |
+|---|---|---|
+| Part in the hand at the end | yes | yes |
+| Shift in the hand, walk and final 3 s | **4.9 mm** / 2.1° | 18.9 mm / 6.0° |
+| Rack contact | **none** (closest 103 mm) | part touched a shelf at 9.55 s and stayed in contact |
+| Fall | no | no |
+| Result | **pass, just inside the 5 mm limit** | fail |
+| Final position error, forward / sideways / heading | −19 mm / −91 mm / −15° | −23 mm / −70 mm / +13° |
+
+- The first run's two problems, the stall and the fall, did not recur in these two runs.
+- **Not yet usable for insertion.** After the raise, the planner accepts about ±30 mm sideways and ±8° heading. Both runs end outside that. Heading also drifts back after the walk stops.
+- Leg odometry was wrong by about 39 mm sideways in one run and 47 mm forward in the other, so the last step needs a measurement against the rack.
+- **Next.** Four more registered runs (two other starting holds) are queued. A closed-loop final approach is being built (dev/step-servo); the rack measurement continues on dev/dest-stance.
+- The operator station now shows executed stages, walk result and the right in-hand shift for these runs (build 6748f58b).
+- Placed parts: still 0. Full transfers: still 0.
