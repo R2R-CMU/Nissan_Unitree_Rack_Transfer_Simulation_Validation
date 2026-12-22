@@ -6094,3 +6094,12 @@ Allowed: 50 mm distance, 30 mm sideways, 3° yaw. Negative distance = too close 
 - **Way out of the shelf after release:** no valid path yet. Search paths exist, but they do not take the placed part into account and start with the index finger 0.7 mm inside the shelf.
 - Docked earlier without experimental settings: 5 of 38 recorded end positions lie inside the window; sideways error is involved in 29 of the 38, always to the same side.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 14:34 — Correction on the heading before placement; walking controller works with a wrong arm posture
+
+- **Correction to 14:25:** the statement that the placement planner used a heading of 6.6° is **wrong**. The value came from another column of the log (heading of the navigation). Which heading the planner really had in that run was not recorded. The wrist failure of that run is therefore unexplained again; a repeat with this value logged is ordered.
+- **A real error was found on the way:** with the present settings the heading measured from the rack image comes out as 0° regardless of how the robot stands (checked while the robot turned between 0° and 7°). It is the direction of the rack, but it is used as the direction of the robot. At the dock this was an error of 2.8°. A correction exists as an option, off by default; its test in the complete chain is missing.
+- **Next obstacle after that:** with a correct heading (2.8°) the wrist reaches its target in the offline replay, and the planner then refuses the release, because the middle and index finger cannot leave the part within their joint limits.
+- **Left arm:** the walking controller always gets the reference 0.2 rad for the left shoulder while the arm is really held at 0.40 rad. This contradiction may explain the larger sideways error with the held arm; not tested yet. Three runs with a matching reference are being prepared.
+- **Raised insertion path (geometry, reviewed):** the path with the part raised by 10 to 20 mm and a change of standing position connects in all nine cases tested. Smallest distance to the rack until shortly before the end: 12.75 mm. The final centimetres and the way out of the hand remain open. With the present scatter when stopping, the closer standing position cannot be approached directly.
+- Placed parts: still 0. Full transfers: still 0.
