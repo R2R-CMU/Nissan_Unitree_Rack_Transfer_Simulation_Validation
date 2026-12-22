@@ -538,3 +538,62 @@ same base, roll ramp and DZ 20 raise. Results (dense check, hand = hand to rack)
    5 mm (part pairs included): E3 77 points, E4 66 points; hand-only minima are above.
 4. Base tolerance map: not run in this pass.
 Scratch: raise/dense_end3.json, raise/dense_end4.json, raise/fk_dz20.json, raise/dense_dz23.json; gs_end3.npz, gs_end4.npz.
+
+## Addendum 24 (2026-12-22): finger vector correction for the release hand clearance (corrects addendum 22 and 23)
+
+Finger joints are qpos 43 to 49 (right_hand_thumb_0..2, middle_0..1, index_0..1 in qpos order). My sample_minima calls
+(densify.py, cell_check.py, earlier notes) set them to the planner's command KN[k]['qa'][36:43], not to a measured grip.
+Loaded vector (a62531692, measured joint angles in drop_scn2_state.npy, the release state of the step-2 hold, under load),
+by joint name, qpos order: [-0.1352, -0.5175, -1.0495, 0.2412, 0.1225, 0.1333, 0.2724]. Names confirmed by that agent
+(index_0 0.1333, index_1 0.2724, middle_0 0.2412, middle_1 0.1225).
+Hand-to-rack minima at knot level (hand = min of hand_rack, target_row1_shelf is the binding pair), knots 66-83, base x -0.40
+y 0 yaw 20, waist ramp:
+   E0 (reference): planner fingers: knot 78 4.99, knot 82 2.45, knot 83 1.85; loaded: knot 78 3.49, knot 82 3.52, knot 83 3.52.
+   E4 (release +4 mm): planner: knot 78 8.99, knot 82 6.45, knot 83 5.85; loaded: knot 78 7.49, knot 82 7.51, knot 83 7.52.
+   Open (zero) fingers: knot 83 E4 hits target_divider_D01 at -0.25 mm (not a grip state).
+Explanation of the earlier numbers: 2.45 mm is E0 at knot 82 (planner fingers); 5.85 mm is E4 at knot 83 (planner fingers).
+They are not the same state. The loaded vector gives 3.5 mm (E0) and 7.5 mm (E4) at release.
+Consequence: the E4 release clearance with the loaded grip is 7.5 mm, not 6.45 mm; the E0 value is 3.5 mm, not 2.45 mm.
+The hand minimum in the 66-83 range with the loaded grip: E0 3.49 mm (knot 78), E4 7.49 mm (knot 78).
+Open point: the real fingers lie between command and measured angles; both vectors are given above.
+The release posture is not a rest pose; the free fall with 3.6 mm and the turning belongs to the bench test (open).
+
+## Addendum 25 (2026-12-22): finger order correction (corrects addenda 22, 23 and the planner row of addendum 24)
+
+Model check (names, this session): actuator order and qpos order agree for all 43 entries of the planner vector EXCEPT the
+four right-hand finger joints. Actuators: thumb_0, thumb_1, thumb_2, index_0, index_1, middle_0, middle_1 (actuators 36-42).
+qpos (joints 43-49): thumb_0, thumb_1, thumb_2, middle_0, middle_1, index_0, index_1. The planner vector KN[k]['qa'] is in
+actuator order, and q[7:50] = qa writes the index command into the middle joints (and the middle command into the index).
+Legs, waist and arms: identical in both orders (0 other mismatches).
+One mapping now used in densify.py and cell_check.py: fingermap.qa_to_qpos (finger block reordered by name, PERM = [0,1,2,5,6,3,4]).
+The measured grip under load (a62531692, drop_scn2_state.npy) is already in qpos order and is used unchanged (loaded rows stand).
+Pad test (part vs hand geoms, E4 state at knot 83): the part is 30 mm or more from every finger geom in both readings, so the
+test does not decide which reading touches; not conclusive. The decision rests on the name check.
+
+Corrected planner rows (dense check, mapped fingers; loaded rows unchanged):
+- E0 (reference), release hand minimum (78-83): 2.45 -> 2.08 mm (planner, mapped). Set-down (66-77): 5.06 -> 3.62 mm.
+  Insert (59-65): 13.2 -> 11.8 mm. Knots 41-58: 13.9 -> 17.4 mm.
+- E4 (release +4 mm), release hand minimum (78-83): 6.45 -> 6.07 mm (planner, mapped). Set-down (66-77): 9.05 -> 7.61 mm.
+  Insert (59-65): 13.2 -> 11.7 mm. Knots 41-58: 13.9 -> 17.4 mm.
+- Knot level, E4 knot 83: planner 5.85 -> 5.72 mm (mapped).
+Loaded vector (qpos order [-0.1352, -0.5175, -1.0495, 0.2412, 0.1225, 0.1333, 0.2724]) rows stand: E0 release 3.5 mm
+(knot 78 3.49 min), E4 release 7.5 mm (knot 78 7.49 min).
+The corrected planner rows are not the grip values; the grip under load is the loaded row. Both are kept.
+Open: the bench test (release posture, free fall with turning) remains open.
+
+## Addendum 26 (2026-12-22): withdrawal of the pad sentence; part-to-finger control fails in the planner model
+
+Withdrawn: the sentence in addendum 25 that 'the part is 30 mm or more from every finger geom in both readings'. That test
+(pads.py) is not valid evidence. The distance returned was the search cut-off (30 mm, then 300 mm with a wider cut-off), so
+no pair was found inside the cut-off; the test did not measure contact.
+Control (fixed): the loaded vector must give thumb_2, middle_1 and index_1 between -1.5 and +0.5 mm against the part (scene
+check tmp/lead/plan_grip_gap.py, same INH). In the planner model (tol_core, the model of the stance study) the control does
+NOT pass in this process: all part-to-finger distances are 300 mm or more, not -0.9, -0.2 and -0.1 mm. Status: FAILED.
+What is known: the planner model has 7 right-hand bodies with collision geoms (thumb_0 1, thumb_1 1, thumb_2 2, ...), and
+tol_core IDX['hand'] has 10 of them; IDX['part'] holds the held part (146 geoms of part_S15, the correct body); the part is
+placed at the INH target (checked: origin after set = target). The source of the difference (finger or pad geoms of the
+planner model against the scene model) is not identified. The hand-to-rack values (rack geoms) agree with the other scripts
+(3.5 and 7.5 mm with the loaded vector, verify2 3.51 and 7.46 mm).
+Consequence: no axis-cell result is accepted under the control rule until the part-to-finger control passes in the same process.
+The axis-cell run was stopped (PIDs of cells2.sh and cell_check.py/arc_end.py); cells already written are not accepted.
+Open: resolve the model difference (planner vs scene finger geoms), then rerun the control and the cells.
