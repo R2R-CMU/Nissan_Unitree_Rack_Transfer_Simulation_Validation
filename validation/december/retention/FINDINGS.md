@@ -6389,3 +6389,40 @@ Placed parts: still 0. Full transfers: still 0.
 **Left arm:** in three recordings examined the left hand or wrist passes through the robot's own hip, 7.8 to 23.5 mm deep in the exact meshes (one carrying walk, two held-out extraction runs). The cause is the posture of the left arm. The held-out extraction results (short trim 58 of 60, long trim 40 of 46) were obtained with this posture; how many runs are affected is being counted, and they have to be measured again with a feasible posture.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 18:54 — Weak grips are lost at the old controller change; causes of missed docking (development)
+
+**Weak grip and controller change.** A grip is called weak here when the pad of the middle finger touches the part first. Pairs of walks on development seeds, identical up to the start of the final approach:
+
+| seed | left arm | old controller | continuous controller |
+|---|---|---|---|
+| 9202 | normal | part on the floor 1.60 s after the change | kept, dock window missed |
+| 7 | folded | part on the floor 1.68 s after the change | kept, dock reached |
+| 9001 | folded | part on the floor 1.76 s after the change | kept, approach timed out |
+| 9205 | normal | lost at 19.3 s in the arm move before walking | not run (identical up to the change, so the pair cannot test it) |
+
+- Three usable pairs, all in the same direction: exact two-sided sign test p = 0.25. This is a reason for an engineering decision, not a proven effect. The 9202 pair was known before the test was registered. The six-run plan was written down before the launch, its full text only after it.
+- **Decision:** the continuous controller is the base for all further development walks.
+- The loss of 9205 shows that the grip itself has to become firmer.
+
+**Docking**
+
+- **First dock with the continuous controller** (seed 7, folded arm): lateral 0.070 m (goal 0.0725 m), heading 2.8°, 5.8 s after the start of the approach. One run; the four earlier runs of this controller missed the window. The run then stopped because the measurement of the part in the hand was ambiguous.
+- **Why the seed 9001 run timed out:** its forward commands were below the 0.20 m/s that make the robot step. It covered 0.13 m in 5.6 s and then met a fixed time limit.
+- **Why the arm found no path in the only earlier docked run (9312):** the dock goal (0.51 m, 0.07 m, 0°) belongs to an older insertion plan; the current one assumes 0.40 m, 0 m, 20°. In addition the planner used a base position measured before the robot moved another 6 to 7 cm.
+- **Turning in place is too coarse for corrections:** the smallest turn in 48 test cells was about 10°.
+- **Heading correction without a step:** in one bench run the pelvis followed a 15° shift of its heading reference by 11°, with the feet moving less than 1.5 mm. The response is uneven. Not reviewed.
+
+**Insertion (geometry only, not reviewed)**
+
+- **Two stances:** from 0.54 m the arm path is connected from the mouth to about 0.30 m inside, from 0.46 m from about 0.18 m inside to the end. How much body motion the 8 cm step in between allows is being computed.
+- **Raising the part:** a move from the carry posture to the start of the insertion was missing. A first version takes about 9 s and keeps 44 mm from the rack at the final stance. The arm passes the torso at 5.2 mm (project limit 5 mm). In the raised posture the static moment on the grip is 1.8 times that of the carry posture, so further rotation in the hand is expected.
+
+**Measuring the part in the hand**
+
+- Correction to the previous entry: one of the two results scored as wrong was a scoring error (the evaluation used the part of another opening). Its real error is 1.6 mm. The approach still fails its limits: 37 of 39 accepted, one of them 5.5 mm off.
+- The option of taking a new image needs an earlier accepted measurement. In 43 of 78 recorded cases the first measurement at the dock was refused (4 of them with the part lost), so it does not help there. Measuring from the first hold onwards and following the part during the walk is now being tested.
+
+**Rack cameras and tags:** no result yet. A calculation based on assumed errors was stopped; a test with rendered images replaces it.
+
+Placed parts: still 0. Full transfers: still 0.
