@@ -5630,3 +5630,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - This fits a part that turns about thumb and middle finger while the index finger slides. It is not proven yet: it is still open whether the index finger brakes or drives the turning, and whether it also slides when standing. The replay with identical motion is running.
 - **Protection of the gates:** the scoring scripts now refuse runs with the diagnostic mark; tested.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:02 — After opening, the part stands in the specified end position in 6 of 6 fixture cases (development); the way out of the hand remains open
+
+- The tipping by about 14° is the lean planned for this rack: after the last finger has left (0.25 to 0.35 s) the part falls against the divider of D01 and rests on shelf and divider. No finger pushes it.
+- Independent placement evaluation of the state **after opening and before pulling the hand out**, heights 2, 3, 4, 5, 6 and 8 mm: right opening, completely inside, no overhang, space for the neighbouring part free (33.9 to 34.3 mm, 29.9 needed), stable, released: **6 of 6 accepted.**
+- **Not a placement in the sense of the project:** the robot's body was held, the rack was brought to the part, and the hand still has to come out without moving the part. The orientation (14 to 15° from the nominal position) still needs a review by a person, as KPI v2 requires.
+- Pulling out remains the open point: after opening, the pad of the thumb is only 0.5 mm away from the part. The search for a free path with other finger openings is running.
+- Wording of the previous entry on finger links: "rubber" and "metal" are descriptions of the model's pad and bare link surfaces; the real materials were not checked.
+- Placed parts: still 0. Full transfers: still 0.
