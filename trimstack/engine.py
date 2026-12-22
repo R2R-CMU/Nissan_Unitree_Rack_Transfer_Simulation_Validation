@@ -206,6 +206,25 @@ def check_forced_candidate(config,live,store):
         raise ValueError('forced candidate refused on the archive or station store')
     if not re.fullmatch(r'part[0-9]+-[0-9]+-[0-9]+-c[0-9]+',str(config['force_candidate'])):raise ValueError('bad candidate id')
 
+def mount_error(m,seed,deg,mm,cam='g1_head_rgb'):
+    """Dev flag mount_error (NOTES 55.17d), default off. A constant mounting error of the SIMULATED head camera only:
+    a rotation of deg about an axis and an offset of mm, both drawn from the run seed. Applied to the model of the
+    engine, so the rendered images carry it; the policy process keeps its nominal camera model and does not know it.
+    The rotation is about the camera axes (Rcam @ Rerr) and the offset is in camera coordinates."""
+    from scipy.spatial.transform import Rotation as Rot
+    cid=mj.mj_name2id(m,mj.mjtObj.mjOBJ_CAMERA,cam)
+    if cid<0:raise ValueError('mount_error: no camera %s in the model'%cam)
+    rng=np.random.default_rng([91011,int(seed)])
+    ax=rng.normal(size=3);ax/=np.linalg.norm(ax)
+    t=rng.normal(size=3);t=t/np.linalg.norm(t)*(float(mm)/1000.)
+    w,x,y,z=m.cam_quat[cid]
+    Rc=Rot.from_quat([x,y,z,w]).as_matrix()
+    xyzw=Rot.from_matrix(Rc@Rot.from_rotvec(ax*np.radians(float(deg))).as_matrix()).as_quat()
+    m.cam_quat[cid]=[xyzw[3],xyzw[0],xyzw[1],xyzw[2]]
+    m.cam_pos[cid]=m.cam_pos[cid]+Rc@t
+    return dict(camera=cam,deg=float(deg),mm=float(mm),axis=[round(float(v),6) for v in ax],
+                offset_cam_mm=[round(float(v)*1000,4) for v in t])
+
 def simulate(folder,config,live=False):
     check_forced_candidate(config,live,STORE)
     db=Inventory()
@@ -306,6 +325,10 @@ def simulate(folder,config,live=False):
         raise ValueError('lateral_visible_face needs shelf_regrasp')
     xml=scene_for(slot,config['profile'],config['stock'],vroot)
     m=model(xml);d=mj.MjData(m)
+    if config.get('mount_error') is not None:
+        if len(config['mount_error'])!=2 or not all(np.isfinite(float(v)) and float(v)>=0 for v in config['mount_error']):
+            raise ValueError('mount_error needs [deg, mm], finite and >= 0')
+        save(folder/'mount_error.json',mount_error(m,config['seed'],*config['mount_error']))
     assert m.nu==43 and m.opt.timestep==.001
     # 'stick' (impratio 50) suppresses soft-contact creep inside the friction cone.
     # Friction, geometry and mass are unchanged. The station serves 'stick' for validated
@@ -710,6 +733,7 @@ if __name__=='__main__':
     p.add_argument('--regrasp-recentre',choices=['refused','always'],default=None,help='dev only, with --shelf-regrasp: re-centre before the body-clearing regrasp variants (NOTES 38; off by default)')
     p.add_argument('--lateral-walls',action='store_true',help='dev only, with --shelf-regrasp: rack-wall lateral correction of the base and guarded pulled-part registration, re-look on refusal (NOTES 54; off by default)')
     p.add_argument('--observe-frames',type=int,default=1,help='dev only: multi-frame vote for the first head estimate, N frames per group at 100 ms steps, 1 = off (NOTES 55.17)')
+    p.add_argument('--mount-error',nargs=2,type=float,default=None,metavar=('DEG','MM'),help='dev only: constant mounting error of the simulated head camera (rotation DEG, offset MM), drawn from the run seed, not known to the policy; off by default (NOTES 55.17d)')
     p.add_argument('--observation-noise',action='store_true',help='dev only: declared stereo sensor noise on the observation frames (head image, recaptures), seeded; off by default (NOTES 55.15b)')
     p.add_argument('--lateral-visible-face',action='store_true',help='dev only, with --lateral-walls: the wall fit predicts the visible face (wall + side * (t/2 + residual)) instead of the wall centre (NOTES 55; off by default)')
     p.add_argument('--regrasp-recentre-again',action='store_true',help='dev only, with --shelf-regrasp and --regrasp-recentre: one further re-centre to the first move goal after a refused plan (NOTES 48; off by default)')
@@ -749,4 +773,4 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'observation_noise':'stereo'} if a.observation_noise else {}),**({'observe_frames':a.observe_frames} if a.observe_frames>1 else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'observation_noise':'stereo'} if a.observation_noise else {}),**({'mount_error':[a.mount_error[0],a.mount_error[1]]} if a.mount_error else {}),**({'observe_frames':a.observe_frames} if a.observe_frames>1 else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
