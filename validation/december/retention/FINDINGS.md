@@ -3943,3 +3943,14 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Oracle hold-end replan:** not launched, because load was above the gate. No 9312-hold run has ever recorded placed: true. It is held until the canonical profile is chosen.
 - **Process:** an agent issued a command containing rm, which the brief forbids. It was denied; nothing ran and it was not retried.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 19:54 — Correction: the staged-search refusals at the E anchor are not a load artifact; bench profile chosen for the engine path (development; planner only; gates pending)
+
+- **Correction to the previous entry, point (5).** It suggested the engine-staged refusals were infrastructure outcomes of host load. A rerun with the planning budget counted in process CPU time (option default off, uncommitted at the time of writing) gives the same result at the E anchor: 4/7, the same three cases refused, each at about 55 s of CPU. So load does not explain them; 55 s is too little compute for that search there. Whether more compute would find a plan is unknown. The F and N anchors are still running.
+  - The wall-clock budget is still real, and applies only when the staged search is on. A second 20 s wall-clock limit covers clearance checks in every planner call.
+  - Across the development stores, only 2 place runs ended in "planning budget exceeded".
+- **Bench-milestone profile, repeated under the CPU option:** E 6/7, F 5/7, N 0/7, the same counts as before.
+- **Decision:** the bench-milestone profile is the canonical placement profile. It is being wired into the engine transfer path as an opt-in setting, after an audit that each of its inputs is available to the policy without truth. The engine default is unchanged, and no engine run has used it yet.
+- **Traced:** the 14 "release blocked: wrist IK" stops are shelf-regrasp runs from the extraction work, not placement runs.
+- **Part2 §49:** 11 of 20 fresh seeds finished, no infrastructure kills; not scored until all 20 are in.
+- Placed parts: still 0. Full transfers: still 0.
