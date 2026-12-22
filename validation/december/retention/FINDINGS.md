@@ -4077,3 +4077,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Sensing caveat.** The base sensing uses simulated IMU and leg odometry without a drift or noise model.
 - **Part2 S07 with rule-generated grasps** (dev/extract-p23 6dcc9896): the registered rule gives 8 regrasp candidates, all passing the reach check. The first-pull rule admits one candidate, the same one as before. A 3-seed pilot is pre-registered and under way.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 21:57 — Part2 at S07: 3/3 clear-and-held with a rule-built regrasp bank (development pilot; one slot; no rate claim; gates pending)
+
+- **Result** (dev/extract-p23 69d2d6d3, §51–51c; fresh development seeds 559, 560, 561). All three clear-and-held, no left-arm contact, no fixture hits. Grip drift 1.59, 0.50 and 1.41 mm. A separate check run with the earlier inputs reproduced its recorded run bit for bit and is not counted.
+- **What was automatic.**
+  - Only the bank for the final regrasp is newly built by a rule fixed in advance: 8 candidates, all passing the reach check. The runs used two different ones (rank 6 twice, rank 1 once).
+  - Stroke 1 still uses the single candidate from a recorded sampling programme. Stroke 2 uses the unchanged library.
+  - The rule's pull depth and region window are fixed constants chosen for S07.
+- **Margins are thin.** Accepted plans had 10.6, 14.5 and 10.7 mm of robot-part clearance against a 10.0 mm limit. In two runs the five higher-ranked candidates were refused at 9.0–9.7 mm, so grip quality alone did not predict which grasp was usable. The third run needed a re-centre and a different stance.
+- **Decision (lead, under the owner's delegation).** The registered rule cannot run literally, because the generator's source-pose design check refuses the pulled-out part. The reading that reproduces the registered control exactly is accepted. The bank path therefore does not run that design check.
+- **Not comparable** with the 20/20 batch: different seeds and a different bank.
+- **Next.** Slot S08 end to end with only the slot changed, reporting the first stage that comes back empty. The mismatch with an older stance screen (18 stances against 11 recorded) stays unresolved and is no longer used as the control.
+- **Process.** The agent disclosed that it had temporarily edited the design check to look past it, then reverted without committing; no result used the edit. One command containing rm was denied and nothing was removed.
+- Placed parts: still 0. Full transfers: still 0.
