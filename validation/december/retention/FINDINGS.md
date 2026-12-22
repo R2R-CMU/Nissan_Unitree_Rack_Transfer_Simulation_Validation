@@ -5200,3 +5200,9 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Feeling the contact while moving: in recorded phases with arm motion the joint-error signal had 6.9 N of noise (1 sigma), useless for a 4 to 6 N stop. Those phases include fast motion; a slow, steady lowering at 5 mm/s is not tested.
 - **Next idea, without contact sensing:** open the hand about 3 mm above the shelf and let the part drop 0 to 6 mm. The hand then stays at least 1.5 mm above the shelf. Open problem: the dropped part lies against a finger. A separate opening for each finger joint is being searched.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:17 — Collision check of the new top-shelf postures: no result yet (development)
+
+- The check stopped for both postures (waist pitch 0.20 and 0.30 rad) with "no arm solution" before any distance was measured. It goes through the present planner, which solves from one reference arm posture; the full coverage was found with many different start postures. Likely the planner looks at the wrong arm configuration; being confirmed. **Until then the new postures count as unchecked, not as passed or failed.**
+- The found arm path will be checked against the rack directly, and the pull-back of the hand separately.
+- Placed parts: still 0. Full transfers: still 0.
