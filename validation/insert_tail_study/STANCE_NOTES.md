@@ -174,3 +174,23 @@ Correction and corrected pelvis-form results at pelvis z 0.785 (D01, constant wa
 - Planner check (chk13 on the uncorrected frame) is INVALID and not repeated until the planner is given the start branch.
 
 Withdrawn: the roll-first ranking in Addendum 6 (see its note).
+
+## Addendum 10 (written 2026-12-22; development; diagnostic; gate NOT met; no pass claimed)
+
+Convention, corrected. The library in-hand (inverse of the candidate's hand-to-part transform, as the extraction and carry code use it) is correct. The 37.2 mm / 12.2 deg gap between the library pose and the recorded in-hand for candidate 83-66784-c80 is sliding of the part in the hand during the carry (about 45 mm / 15 deg by the end of the carry, per the engine run). The recorded in-hand is therefore the slid pose, and the library pose is the pose of a part that did not slide. The earlier statement that the gap is a fixed frame offset is withdrawn. The hint from the wrist-camera prior (34 to 35 mm vs truth at the raised hold) is a different quantity and is not compared here.
+
+Planner failure for the library pose (candidate 83-66784-c80). The planner's insert track check (insert_plan.py, joint step above 0.28 rad between consecutive knots) raises 'discontinuous insert track'. The present plan with the slid pose succeeds. A check on the library pose at which knot and joint is still to be recorded.
+
+Validity of earlier grasp-comparison runs (the same in-hand and part-path bug applies; see the correction below):
+- INVALID (grasp comparison, library poses): grasp_gen results (grasp_hold.json), grasp1 results (grasp1_137929.json), and the yaw ramp with library and 137929 poses from before the fix (yaw9_LIB.json, yaw9_137929.json). The bug: the part path was built after the grasp's in-hand was set, so the in-hand cancelled out of the wrist targets; all grasps then gave the same 495.8 mm, and the in-hand comparison was not real.
+- VALID (fixed): yaw9_LIB_fix.json and yaw9_137929_fix.json, with the part path built once from the recorded in-hand, then the grasp's in-hand applied; per-run assertions print the part path difference (0.000 mm) and the wrist target difference from the recorded in-hand (34.2 mm for the library pose, 54.2 mm for 137929).
+- VALID (recorded in-hand): yaw9_INH.json (coarse grid), yaw9r_INH.json (refinement), fk9 (FK check at the central point), and all runs of Addendum 9 on the recorded in-hand.
+
+Waist yaw moving during insertion, recorded in-hand (INH). Roll and pitch held at (-0.06, -0.08); waist yaw linear in time from the hold value -0.28 to -0.28 + d over the 4.9 s from align start to release end (align 0.6, insert 2.7, set-down 1.0, release 0.6), so the peak rate is |d| / 4.9 s; d = 0.43 gives 0.088 rad/s and d = 0.48 gives 0.098 rad/s, both within the 0.1 rad/s limit. Twelve starts, multi-start arm.
+- Coarse grid (270 points): 2 reach full coverage (495.8 mm), margin 0.012 rad.
+- Refinement (432 points; x -0.46 to -0.44, y -0.01 to 0.01, yaw 27.5 to 32.5 deg, pelvis z 0.770 to 0.785, d 0.30 to 0.48): 129 reach full coverage. Every full-coverage point has margin 0.012 rad; the best non-full point has 0.036 rad.
+- Binding joint: the align-at-mouth knot (knot 0), right wrist yaw (joint index 6, limit +-1.614 rad), at -1.602 rad, 0.012 rad from its limit (checked for starts 0 and 1 at knot 0; other starts at knot 0 gave -1.596 and -1.595 rad, unreachable or with more slack). The grid's margin floor is this knot, not the stance. The margin of 0.03 rad is not reached at full coverage in this grid; correction: a start with more slack at knot 0 (start 7, 0.085 rad) also reaches full coverage at the central point, with the same 0.012 rad margin, so its knot-0 slack does not raise the margin there; the margin-binding location for start 7 has not been identified. Knots within 0.02 rad of a limit: 25 of 84.
+- FK check, central point (x -0.45, y 0.0, yaw 30, z 0.775, d 0.43), real pelvis and moving waist at every knot: wrist error at most 0.17 mm and 0.09 deg; part error follows.
+- Stance window at full coverage (refinement grid): x about -0.46 to -0.44 (20 mm width), y -0.01 to 0.01 (20 mm), yaw 27.5 to 32.5 deg (5 deg), pelvis z 0.770 to 0.785 (all sampled values), d 0.30 to 0.48.
+
+Not done in this addendum: clearances over the ramped path (rack, self, legs, left arm, part to walls and shelf); the reversed pull-back with the waist turning back; the library-pose and 137929 ramp with the fix refined to the same grid; the planner failure knot for the library pose; the opened-finger posture of the other agent. The arm margin target (0.03 rad) is not met by any run in this addendum.
