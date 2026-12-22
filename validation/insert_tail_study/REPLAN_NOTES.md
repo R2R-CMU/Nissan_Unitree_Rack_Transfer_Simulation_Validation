@@ -577,3 +577,13 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 - The live reference (no frozen reference) plus the existing yaw hold (--yaw-hold: the policy-side heading held at the stand-start IMU yaw, environment TRIM_STAND_YAW_HOLD=1, read by StandLegs at construction).
 - Prediction (written before the run): yaw change over the 10 s hold below 5 deg; pelvis last-5 s range below 20 mm.
 - Reading rule: if the yaw hold keeps the heading, the turn is a heading error the policy corrects only with a hold; if not, the waist change itself makes the body unstable, and the next step is a different posture form (not a yaw hold).
+
+### 12c-2 STOPPED (not analysed)
+- Launched and stopped by me before its end (the yaw hold is only to be used after the cause is found; coordinator instruction). Its store holds an incomplete record; it is not a result and is not used.
+
+### Amendment 12d (registered before the runs; DIAGNOSTIC; seed 9312; live reference; same ramp speed (0.10 rad/s peak); 10 s hold; one axis at a time from the held waist (-0.277, -0.058, -0.083))
+- 12d-1: only yaw to +0.20 (roll and pitch held).
+- 12d-2: only pitch to +0.20 (yaw and roll held).
+- PREDICTION (written before the runs): one of the two turns by more than 20 deg in the 10 s hold; the other turns by less than 6 deg.
+- Then 12c-2 (yaw hold) only on the case that turns.
+- Offline alongside (no run): the time and the waist yaw value at which the first steps start in 12a and 12c-1 (about 17.5 to 18.7 s, waist yaw about -0.1 to 0), for the quiet-stance range asked by aacc98.
