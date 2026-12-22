@@ -369,3 +369,40 @@ Stores searched: held-out dev store (60 held-out runs with evaluation.npz) and r
 - Conclusion: no existing record has a clean rack contact at set-down or insert, so offline detection delay and false alarms cannot be measured from these records.
 
 Proposed bench run (design only, approved; not started; to be run with the new constant-waist stance, agent aacc98): lower at 5 mm/s from 5 mm above contact, with rack height error -3, 0 and +3 mm. Log joint encoders, commands and motor torque estimates only. Truth contact (evaluation contact flags, part-rack) is for scoring only. Report detection delay in ms and mm at 5, 10 and 20 mm/s, false alarms on hold records, and overtravel. Requirement: overtravel at most 1 mm (hand touches at about 1.5 mm).
+
+### Registration: contact detection on the bench insert records (2026-12-22T15:10Z, `date -u`)
+
+Scope: the bench JSON runs with rack_log part-rack ticks (14 files, 12 run ids; AiDPVUYc has three runs). These are collisions at insert speed, not gentle set-downs, so the result answers only whether the permitted signals show the first contact at all and how fast. Not set-down speeds.
+
+Signal classes (from insert_bench.py rack_log, around lines 1703 to 1714): permitted are arm_qerr (commanded minus measured joint), arm_qd (measured joint rate), arm_ctrl (commanded control), arm_pd (kp times the tracking error, computed from commands and encoders) and arm_ff (feedforward). Not permitted: arm_force (d.actuator_force, a plant value). The real torque estimate is not logged; arm_pd is used as the closest permitted torque proxy, and the model-based residual is the feedforward minus the PD output.
+
+Method (fixed before running): statistic s(t) = max over arm joints of |arm_qerr(t) - median of the same joint over no-contact ticks of that run|. Threshold = the maximum of s over the no-contact ticks of the same run (raise, hold, bridge stages before the first part-rack tick), with a 2 mm/rad-free margin of zero. Detection = first tick with s above the threshold after the first truth contact is measured, not before; delay = detection time minus first truth contact (ms); travel = commanded hand travel between those ticks (mm); direction = sign of the qerr deviation on the joint with the largest deviation. False alarms per minute are measured on the no-contact ticks of each run. Truth contact (part_rack) is used for scoring only.
+
+Distinct motions: identical part-trace file sizes or identical first-contact times are counted once.
+
+### Contact detection on the bench insert records: results (2026-12-22T15:11Z, `date -u`)
+
+NOT set-down speeds. These are collisions at insert or step-in speed (travel about 40 to 90 mm after contact in the detected runs), so they answer only whether the permitted signals show the first contact and how fast.
+
+Method as run (scratch detect_bench2.py; deviations from the registration noted): window [t0 - 1.0 s, t0 + 1.0 s] around the truth first part-rack tick. Statistic: max over the 7 arm joints of |arm_qerr - causal median of the previous 0.2 s|, which removes the motion-induced tracking error. Threshold T = 0.0188 rad, the maximum of the statistic over the pre-contact 1 s of all contact runs (pooled). Detection = first tick after t0 with the statistic above T. False alarms: three hold runs of about 0.24 min each, 0 alarms. The first version (whole-run median, threshold 0.166 rad) was discarded: its detections were seconds late. Its output is in detect_bench.json. Not used for detection: arm_force (plant actuator force) and normal_force_N (truth only). Signals used: arm_qerr and hand_pos_mm.
+
+Distinct motions. Same first-contact time and part-trace size: PWS6sVRf and DqWW7pON (one motion). ZhDm8vkk and stPSrNtg (one motion). SHlfHocp is at 9.582 s against 9.581 s, but its part-trace size differs, so it is counted as separate. Total distinct insert or step-in motions: 12 (joOXk3Zf is a raise-stage contact, counted once).
+
+| Run (distinct) | Truth first contact (s), stage | Detected | Delay (ms) | Travel (mm) | Direction (joint, sign) |
+|---|---|---|---|---|---|
+| harness-slowraise-9312 / slowraise-policy-9312 | 13.05 insert | no | - | - | - |
+| slowraise-oracle-9312 | 11.90 insert | yes | 600 | 41 | joint 5 - |
+| oracle-replan-9312 / milestone-fuse-9312 | 9.58 insert | yes | 911 | 78 | joint 5 - |
+| milestone-4l-9312 | 9.58 insert | yes | 918 | 71 | joint 5 - |
+| milestone-reestimate-9312 | 10.16 insert | no | - | - | - |
+| diag-rigid-9312 | 9.44 insert | yes | 598 | 92 | joint 1 - |
+| ae4-static-9312 | 14.46 insert | yes | 593 | 59 | joint 1 - |
+| ae4-base-9312 | 8.54 insert | no | - | - | - |
+| milestone-liveref-9312 | 7.35 raise trim | no | - | - | - |
+| standoff2-live-7 | 9.12 step-in | no | - | - | - |
+| standoff2-live-9001 | 8.98 step-in | yes | 55 | 18 | joint 4 + |
+| standoff2-live-9312 | 9.55 step-in | no | - | - | - |
+
+Summary: 6 of 12 distinct motions detected, 6 missed. The first-contact detections are 55 to 918 ms after truth, and the detections that fire occur after 40 to 90 mm of travel. Joint index is the arm index (0 to 6) in the record. The hold-run false-alarm count is based on 0.73 min in total, so it is a weak estimate.
+
+Reading: at this speed the qerr statistic fires within 1 s of the first contact in only 6 of 12 motions, so the permitted signals do not yet show the first contact in a useful time. The torque-residual and the real motor torque estimate are not in these logs; a residual model needs them. Not set-down speeds; no claim about gentle contact.
