@@ -4475,3 +4475,12 @@ New method (sideways position from the divider walls, guarded part registration;
 
 **First part estimate (S08):** the rest pose computed from CAD and physics only has a tilt of 1.97°; the true tilt in the S08 runs was 1.99°. Whether it removes the wrong second solution without refusing good estimates is being scored.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 02:27 — Three raise runs ended before any motion: command error (development; diagnostic; not counted)
+
+- The first three runs from the new start (seeds 9312, 7, 9001) are **planning refusals**; no physics was run. The estimate of the part in the hand was refused on every frame.
+- **Cause, confirmed for seed 9312:** the run command lacked the dense-association option that the earlier runs used. Same estimator call, same seed: without it 3 of 3 frames refused (about 550 inliers), with it 3 of 3 accepted (about 3,960 inliers). Seeds 7 and 9001 are still to be checked.
+- The refused records are kept. The runs are to be repeated under new names, with pose, start and criteria unchanged.
+- **Rest-pose check for the first part estimate:** not ready for the engine. An independent review found that it would stop with an error at the first image, and that the settling calculation is too slow to run during control. Offline scoring is partial (7 runs) and mixes conditions; no result is claimed.
+- **Calibration fit** (dev/dest-stance fbad42f5): committed; a second review of the final code is running. No accuracy study was run.
+- Placed parts: still 0. Full transfers: still 0.
