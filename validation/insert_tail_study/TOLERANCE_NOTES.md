@@ -53,4 +53,33 @@ No code change; no bench run; no truth in any policy path; no push; commit by Bi
 
 ## Results
 
-(one section per task, each with the commit it belongs to; filled in as each task is committed)
+### Task 1 (2026-12-22T12:36Z `date -u`; development; diagnostic; gate not met; no pass claimed)
+
+Replay of each planned path (planner segments, released fingers as stored), recorded in-hand pose, settled base at +4 s (truth proxy), left shoulder pitch +0.15 rad. Stride 1 (every sample, 376 per path), pairs within 60 mm. Target opening D01 (the planner's default `--dest`). Distances in mm, signed.
+
+Validation: at y_c = 0 the replay reproduces the planner's stage values (planner hand-to-rack 2.75, 1.96, 2.08 for seeds 9312, 7, 9001 equals our wrist-to-rack minimum; part-shelf at insert 7.95 to 7.96; part-shelf at release and retract -0.27 to -0.29). The planner's hand value appears to include the wrist geoms, so the wrist column is the matching one.
+
+Planner acceptance: all six candidates accepted for all three seeds (failure None).
+
+Realised shift: the part centre in the D01 frame equals y_c at set-down (0, -5, -10, -13.5 mm give 0.0, -5.0, -10.0, -13.5 mm); the wrapper is idempotent (one planner call per instance; no accumulation).
+
+Stage minima, seed 9312 (other seeds in the file `task1_result.pkl`, same pattern):
+
+| y_c (mm) | insert hand / wrist | set-down hand | release hand / wrist | retract hand / wrist | part-side insert / set-down | part-shelf insert / set-down | partner free width, set-down (mm) |
+|---|---|---|---|---|---|---|---|
+| 0 | 3.77 / 2.75 | 3.77 | 1.56 / 2.82 | 1.54 / 2.75 | 14.31 / 26.89 | 7.96 / -0.28 | 26.92 (fail, < 29.9) |
+| -3.5 | 7.27 / 6.25 | 5.03 | 1.56 / 6.32 | 1.56 / 6.25 | 14.31 / 23.42 | 7.96 / -0.27 | 30.42 |
+| -5 | 8.77 / 7.74 | 5.03 | 1.56 / 7.82 | 1.56 / 7.74 | 14.31 / 21.92 | 7.96 / -0.27 | 31.92 |
+| -7 | 10.76 / 9.74 | 5.03 | 1.56 / 9.82 | 1.56 / 9.74 | 14.31 / 19.92 | 7.96 / -0.27 | 33.92 |
+| -10 | 13.26 / 12.74 | 5.03 | 1.56 / 12.82 | 1.56 / 12.74 | 14.32 / 16.92 | 7.96 / -0.27 | 36.92 |
+| -13.5 | 13.26 / 16.23 | 5.03 | 1.56 / 16.32 | 1.56 / 16.23 | 13.41 / 13.42 | 7.96 / -0.27 | 40.42 |
+
+Other seeds (hand minimum at release and retract, which does not depend on y_c): seed 7, 2.88 (hand) at release and retract; seed 9001, 2.56. The insert wrist values for seeds 7 and 9001 at -10 mm are 11.96 and 12.08 mm (at -13.5: 15.45 and 15.58).
+
+Opening and side room (scene opening D01 frame, set-down pose, offline): correct opening and inside are true for all candidates and all seeds; no lean (no wall within 1 mm). Partner free width (the wider free side) is 26.9 (0), 30.4 (-3.5), 31.9 (-5), 33.9 (-7), 36.9 (-10), 40.4 (-13.5) mm; the 29.9 mm requirement is met from -3.5 mm. Stable and released are not evaluable without a settle and are not claimed.
+
+Registered best-value rule: M = min over seeds and stages of min(hand, wrist, part side). The release and retract hand minimum (1.5 to 2.9 mm) does not depend on y_c, so M is 1.54 to 1.56 mm for every candidate. Every candidate that meets the constraints ties, and the tie rule selects -3.5 mm (0 mm fails the partner constraint). So the registered rule as written does not discriminate; it is reported, not used as a basis for a claim.
+
+Post hoc (not registered; labelled): over the stages whose clearances depend on y_c (insert and set-down, hand, wrist and part side), the largest minimum is at -13.5 mm (13.26 mm insert hand, 13.41 part side) and -10 mm gives 12.74 mm (wrist) and 16.9 mm (part side). So -10 mm is within about 0.5 mm of the best hand value and gives 3.5 mm less partner room than -13.5 mm. The hand insert value saturates at 13.26 mm for -10 and -13.5 mm, so the wider shift does not improve the hand further.
+
+The worst hand clearance (1.5 to 2.9 mm, at release and retract) is set by the grasp and shelf geometry and is not changed by y_c. The shift therefore only helps the insert.
