@@ -94,6 +94,17 @@ Run S11 seed 576 (completed; counted failure; launched 04:55:51, finished 04:57:
 
 Observation across S09 to S12 so far (counted runs only): the same stage refusal (lateral walls) occurred at S11 and S12; S09 and S10 have a success (S10) and a vision refusal (S09). The lateral walls step is the common point of the two failures; it was calibrated on S07 and tested on S08 (NOTES 54.4 and 54.7), so its transfer to S11 and S12 is not established.
 
+Results added after the lead's 05:0x instruction (numbers in SLOTS_RESULTS.csv):
+- S09 572: counted success (clear and held, left-arm 0, right-only clean). Sim 54.1 s, withdraw 859.3 mm, lift 3.7 mm, drift 1.8 mm, first estimate error (+1.4, +3.6, +1.3) mm, 0.88 deg.
+- S10 574: counted success. Sim 54.1 s, withdraw 869.1 mm, lift 3.3 mm, drift 1.4 mm, first estimate error (+1.9, -1.3, +0.6) mm, 0.69 deg.
+- S10 575: launched in lane B after S09 572 (run in progress when this was written; pending in the table).
+
+Tally so far (counted, first 9 runs excluding S10 575): S09 3 runs (2 success, 1 failure at observation); S10 3 runs (3 success); S11 1 failure; S12 1 failure.
+
+S09 571, from the image (vision, observation at 0.65 s): the observability check refused with split_mm 9.89 against OBS_SPLIT_MM = 8.0 (the refusal is 1.9 mm over the limit). The other checks passed: confidence 0.861 (threshold 0.45), side and top errors 0, support error 0.04 mm, sigma_y 0.35 mm (threshold in the code). The successful S09 570 run has split 1.07 mm and S10 573 has 6.31 mm, so 571 is clearly above the other successes but not by a large margin. No pose was published (the refused fit writes no estimated pose), so there is no estimate-to-truth error for 571. The check was not changed.
+
+Wall-by-wall diagnosis of S11 576 and S12 579, and the control replays (S08, S09, S10): NOT DONE. Reason: the recapture files hold only RGB and depth. To replay the wall fit the policy's camera pose at each observe-2 frame must be rebuilt from its joint estimates (encoder layout in the bus file) and nominal state after the stance and IMU integration. That reconstruction is not written, and no fix was implemented or replayed. The per-wall offsets are not logged by the engine (only the median w, spread, walls, margin).
+
 ## 7. Scope and limits
 
 - Development; gate pending. No rate claim beyond the counts. Clopper-Pearson intervals only for pooled counts, and only if slots are pooled, which is stated when it is done.
