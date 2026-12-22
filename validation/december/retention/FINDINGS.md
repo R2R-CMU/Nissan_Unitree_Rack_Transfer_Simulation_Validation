@@ -6261,3 +6261,12 @@ Placed parts: still 0. Full transfers: still 0.
 - **Pillar cover (S25), bench, not reviewed:** first pull with one grip at 0.12 m: 4 of 5 draws held after a pull of about 0.28 m; the registered rule asked for 5 of 5, so it is not met. In the four good draws the part still rested on the shelf, so the hand has not carried the full weight. The control without shelf was void (the part fell before the grip was closed).
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 17:07 — Way out of the rack suspended; robot keeps its heading after a curve (development, not reviewed)
+
+- **Suspended:** the straight retreat of 160 mm with at least 9 mm to the rack, and the room while the hand opens. The calculation appears to have used index and middle finger in swapped order, so the shape of the hand was wrong. It is being recalculated, now also with a planted finger collision. The way in is a separate calculation; its finger order is being confirmed as well.
+- **Heading after a stop (walking alone, no part, no rack):** with the steering command of the test program removed, the robot kept its turn. Three curve walks (three starts) settled at 25° to 27° and stayed there until 29 s after the stop; one robot that had been held at about 21.7° kept that for another 20 s without a command. After about 10 s the base moved by a few millimetres.
+- Not precise enough yet: after the stop command the robot turned on by 0.3° to 7.1°. Next test: stop on the measured heading, six new starts.
+- **Stance, geometry only:** with the joint margin of 0.03 rad, x = -0.40, -0.39 and -0.38 m each have a continuous way in; further positions are being calculated.
+
+Placed parts: still 0. Full transfers: still 0.
