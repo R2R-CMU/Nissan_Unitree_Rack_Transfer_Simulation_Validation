@@ -587,3 +587,13 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 - PREDICTION (written before the runs): one of the two turns by more than 20 deg in the 10 s hold; the other turns by less than 6 deg.
 - Then 12c-2 (yaw hold) only on the case that turns.
 - Offline alongside (no run): the time and the waist yaw value at which the first steps start in 12a and 12c-1 (about 17.5 to 18.7 s, waist yaw about -0.1 to 0), for the quiet-stance range asked by aacc98.
+
+### 12d-1 RESULT (yaw only to +0.20; live reference; 10 s hold; seed 9312)
+- Heading change over the 10 s hold: 1.5 deg (coordinator reading: 0.6 to 6.3 deg over the 17 s, 5.7 deg including the ramp, the same as the control 12c-3). Last-5 s yaw range 0.8 deg. Pelvis xy change (-1.3, 1.8) mm; last-5 s range 4 x 4 mm; feet at most 1.2 mm. Quiet.
+- Pelvis y moved 5 to 51 mm during the ramp and stayed. COM relative to the foot midpoint -73 to -44 mm, so the stance became more even.
+- Part in hand: 7.3 mm, same creep as the control.
+
+### 12d-2 (pitch only to +0.20) : running. 12d-3 (roll only to -0.35; one ramp step, 0.10 rad/s; the insertion posture would need roll) : registered, prepared, to run after 12d-2.
+- Prediction (12d): one of pitch and yaw turns by more than 20 deg in the hold, the other by less than 6 deg. Yaw alone (12d-1): 1.5 deg, quiet. So the prediction holds if pitch alone turns by more than 20 deg.
+- If pitch is the trigger: 12d-4 (pitch only to +0.05) to find the limit.
+- Pad log (--pad-log with --trace-part) is on for each further diagnostic run.

@@ -20,6 +20,7 @@ from .insert_plan import InsertPlanner, _quat_wxyz, mj_quat_to_mat, LIMP_RAMP_S
 from .support_detect import SupportDetector
 from . import part_loss
 from . import stand_servo
+from . import bench_snapshot as _bench_snapshot   # evaluator-only snapshot (default off, env TRIM_SNAPSHOT_AT)
 # DEVELOPMENT flag (TRIM_SUPPORT_RESIDUAL=1): the support detector measures torque minus the planned feedforward
 SUPPORT_RESIDUAL = _os_bench.environ.get('TRIM_SUPPORT_RESIDUAL', '0') == '1'
 # DEVELOPMENT (NOTES 39w A): log the normal force of every hand-rack contact at every tick of every stage (evaluation only).
@@ -1448,6 +1449,7 @@ class Bench:
             target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
             f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
             d = self.d
+            _bench_snapshot.maybe_write(self)     # DEVELOPMENT, default off (TRIM_SNAPSHOT_AT)
             if self.pin_base:
                 self._pelvis_fixture(d)
             if self.diag is not None:
