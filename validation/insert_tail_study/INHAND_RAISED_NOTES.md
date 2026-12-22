@@ -133,3 +133,89 @@ pixel check, and world-to-rack alignment check are NOT done in this entry.
 ## Results
 
 (Results are appended below this line after the study has been run.)
+Results written 2026-12-22 (after the scored run; development; gate not met). Data: 3 seeds, 15 settled instants (seed 9312
+7 instants at 1 s; seeds 7 and 9001 4 instants each; the amended window starts at the first hold-phase sample), 5 frames
+per instant, 2 noise arms, 3 calibration arms, 2 association arms. Numbers are p50 / p95 / max over the 15 instants
+(fused over the first k frames unless stated). Errors are |mm| or |deg|. Positions are at the part origin; "end" points
+are the CAD extremes along the longest principal axis. "Rack" = world-aligned directions (x lengthways, y sideways,
+z height), an assumption that the world frame is aligned with the rack. Pitch = world y rotation, yaw = world z.
+
+### Acceptance and wrong clusters (wrong = accepted, > 5 mm at origin or > 3 deg)
+
+| arm | 5 frames: accepted | wrong (fused) | wrong frames / frames |
+|---|---|---|---|
+| sparse (A), N0 C0 | 4 / 15 | 0 | 0 / 6 |
+| sparse (A), N1 C0 | 7 / 15 | 0 | 0 / 18 |
+| sparse (A), N1 C2 | 7 / 15 | 1 | 3 / 17 |
+| dense (B), N0 C0 | 15 / 15 | 0 | 1 / 75 |
+| dense (B), N0 C1 | 15 / 15 | 0 | 1 / 75 |
+| dense (B), N0 C2 | 15 / 15 | 6 | 31 / 75 |
+| dense (B), N1 C0 | 15 / 15 | 0 | 1 / 75 |
+| dense (B), N1 C1 | 15 / 15 | 0 | 0 / 75 |
+| dense (B), N1 C2 | 15 / 15 | 7 | 32 / 75 |
+
+The sparse arm's refusal reason is "low explanation" for almost every frame (69 of 75 at N0 C0). Refusals of the dense arm: none.
+
+### Error, dense arm, 5 frames, stereo noise N1 (rack directions in mm; rotation in deg)
+
+| calibration | origin x (lengthways) | origin y (sideways) | origin z (height) | world pitch (y) | world yaw (z) |
+|---|---|---|---|---|---|
+| C0 (run calibration, median QA 0.65 mm) | 0.54 / 0.82 / 0.85 | 0.61 / 1.54 / 1.96 | 1.30 / 1.49 / 1.58 | 0.19 / 0.50 / 0.54 | 0.08 / 0.39 / 0.46 |
+| C1 (+0.1 deg / 1 mm) | 0.98 / 1.78 / 1.82 | 0.80 / 2.02 / 2.10 | 1.67 / 2.14 / 2.16 | 0.20 / 0.43 / 0.63 | 0.16 / 0.27 / 0.27 |
+| C2 (+0.5 deg / 3 mm) | 2.00 / 4.74 / 4.91 | 2.87 / 4.12 / 4.72 | 2.53 / 3.75 / 3.96 | 0.35 / 1.15 / 1.21 | 0.37 / 0.59 / 0.64 |
+
+The part-end points and the part-frame components are in the scratch analysis (analysis_all.json); the ends show the same
+pattern (end_hi rack z p95 1.42 at C0; end_hi part y p95 1.48). Rotation per part axis at C0 (p95): x 0.40, y 0.38, z 0.49 deg.
+
+### Frames 1 / 3 / 5 (dense, N1, origin, rack directions, p95 mm)
+
+| calibration | 1 frame x / y / z | 3 frames x / y / z | 5 frames x / y / z |
+|---|---|---|---|
+| C0 | 1.74 / 3.64 / 1.73 | 0.85 / 1.65 / 1.61 | 0.82 / 1.54 / 1.49 |
+| C1 | 1.97 / 3.17 / 2.60 | 1.85 / 2.08 / 2.19 | 1.78 / 2.02 / 2.14 |
+| C2 | 4.41 / 5.09 / 3.69 | 4.66 / 4.26 / 3.65 | 4.74 / 4.12 / 3.75 |
+
+Fusion of frames narrows the sideways and lengthways spread but not the height: the height error is a bias (p50 1.3 mm at C0
+at every frame count), not noise. The information-limited bound (below) confirms that the sensor noise alone is far smaller.
+
+### Pass rule (N1 and C2, 5 frames, origin and both ends): NOT MET
+
+Height p95 at C0 is 1.5 mm (limit 1.0); world pitch p95 is 0.5 deg (limit 0.2); sideways p95 is 1.5 mm (limit 12, met);
+yaw p95 is 0.4 deg (limit 1.7, met); acceptance is 15 / 15 (met); wrong clusters at C2 are 7 / 15 (limit 0, not met).
+The pitch and height limits fail at the run's own calibration, so the first remedy is needed: dense association is already
+on (arm B), so the next remedies (3 to 5 frames, which only narrows the sideways error; head-camera depth in the same fit;
+finger contact as a constraint) are not tested here.
+
+### Information-limited covariance (point-to-plane Jacobian, seed 9312, 11.5 / 14 / 17 s)
+
+About 53,700 of 110,000 CAD samples are visible at each instant. Treating them as independent 0.6 mm to stereo depth
+samples gives a single-frame 1 sigma of about 0.01 mm (position) and 0.003 deg (rotation) in world directions. The weakest
+translation direction is world z (height), (-0.20, 0.20, 0.96). The observed 1 to 2 mm errors are therefore not noise
+limited: they are systematic (calibration, model and association errors; the estimator also uses stride 2 and 4000
+points, so the independence assumption overstates the information).
+
+### Creep (seed 9312, 11.54 to 17.54 s, 0.5 s steps, 3 frames per step, dense arm)
+
+- Truth creep: 0.375 mm/s mean; 2.1 mm over the window; 0.19 mm per 0.5 s step.
+- Fixed grasp-time prior: track error RMS 1.06 mm (max 1.58 mm on y); rotation track error RMS 0.62 deg.
+- Causal prior (last accepted estimate): track error RMS 0.96 mm (max 1.78 mm on y); rotation RMS 0.71 deg.
+- The repeated estimates follow the displacement in the sense that the estimate's change over the window tracks the truth
+  change, but the per-step track error (about 1 mm) is larger than the per-step creep (0.19 mm). Per-step tracking is not
+  resolved at this error level; the causal prior does not improve on the fixed prior.
+
+### Prior and compute
+
+- Prior (grasp-time registration mean) to truth, origin: 29.6 mm p50 and 35.0 mm max over 15 instants (seed 9312 alone 34.3
+  mm p50). Rotation magnitude: 11.3 deg p50 and 12.1 deg max. The grasp-time prior is therefore far from the hold truth;
+  this is measured, not explained (see the stance-study exchange; the static-offset question is open).
+- Estimator compute per call, 900 calls in total: sparse arm 8.5 s wall (p95 10.6 s), 8.3 s CPU; dense arm 9.3 s wall (p95
+  11.5 s), 9.1 s CPU. One process, OMP_NUM_THREADS=1, machine load 20 to 35 on 32 cores.
+
+### Not done (stated)
+
+- Encoder zeros (finger and arm) are not in the error budget. The library-prior arm, the part and opening pixel check, and
+  the world-to-rack alignment check are not run. The 26 s record's truth fields were not used (no full state to render); the
+  creep track uses the 25 fps trajectory. The remedy arms (consistent_estimate, head-camera depth, finger contact) are not
+  run. Seed 9001 and seed 7 are at four instants each.
+- The reviewer round was run once on the first version; the findings were fixed (window clip, dense creep, clamp, per-frame
+  wrong counts, pairwise agreement, 4-frame age limit, tests). Module tests: 18 pass.

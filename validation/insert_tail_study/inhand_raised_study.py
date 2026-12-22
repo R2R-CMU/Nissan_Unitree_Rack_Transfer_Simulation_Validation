@@ -279,7 +279,8 @@ def pose_error(Te, Tt, Rw, pts):
     for name in ('origin', 'end_lo', 'end_hi'):
         r = np.append(pts[name], 1.)
         d_w = (Te @ r)[:3] - (Tt @ r)[:3]                  # wrist-frame difference of the same part point
-        out[name] = dict(part=(Tt[:3, :3].T @ d_w).tolist(), rack=(Rw @ d_w).tolist())
+        # AMENDMENT 1 (analysis only): reported in mm (the poses are in metres)
+        out[name] = dict(part=(Tt[:3, :3].T @ d_w * 1e3).tolist(), rack=(Rw @ d_w * 1e3).tolist())
     dR = Tt[:3, :3].T @ Te[:3, :3]
     rv_part = Rotation.from_matrix(dR).as_rotvec()
     rv_world = Rotation.from_matrix(Rwp @ dR @ Rwp.T).as_rotvec()
