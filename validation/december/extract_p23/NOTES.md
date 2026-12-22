@@ -2349,3 +2349,17 @@ Grid and inputs as registered in §50c: dx 0 to -0.45 m in 0.05 m steps; dy -0.1
 - Conclusion: identical counts across S07 to S12 are consistent with identical relative geometry, as the planner is run relative to each slot. The mirror of the end columns (S07 against S12) is the one difference that could matter, and it is not tested here. The scene check does not prove the counts; the S07 control (§50f) must match first.
 
 **Status.** Stage A per slot is not a result until the control matches. No pilot, no seeds used, no store created in this section.
+
+## 50f. S07 control rerun with the §11 settings (planner only; registered before the run; development; gate pending)
+
+Written 2026-12-21 20:50 EST (heading from `date`), before this control is run.
+
+**Settings, copied from the recorded §11 S07 sequence and the stance grid of §11 (dx 0 to -0.45 m, dy -0.15, 0, +0.15 m, yaw -15, 0, +15 deg; 90 stances).**
+- Dock stroke: pre-pull 0.00 m, pull 0.20 m.
+- Step back 0.20 m, then stroke: pre-pull 0.20 m, pull 0.30 m (to 0.50 m).
+- Regrasp: candidate 114009-c80 at the pre-pull of 0.50 m, withdraw 0.365 m. The candidate is taken from the bank with its d1 field set to 0.50 m. This is a derived control input (only that candidate, only that field changed), kept in the scratch area and not committed.
+- Tool and library: `stance_probe.py part2 S07`, same library as §50e.
+
+**Acceptance of the control (registered).** The control reproduces §11 if: (i) the dock stroke 0.00 to 0.20 m is accepted at the dock stance (0, 0, 0); (ii) the stroke 0.20 to 0.50 m is accepted at the stances §11 lists for it; (iii) the count of stances with a withdraw accepted is 11, as recorded in §11. If (i) to (iii) hold, the §50e stage A grid is a valid screen for S08 to S12, and §50e can be re-read. If any fails, the mismatch is reported first and S08 to S12 are not read as results.
+
+**Results** will be given in §50g.
