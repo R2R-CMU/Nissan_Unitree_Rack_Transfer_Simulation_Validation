@@ -667,3 +667,15 @@ Limits of this result: S26, S27, S29, S30 use a nominal pose (target plus the S2
 - Control support: in the control, the support fraction is untracked (support list empty by design), so the control's fraction 0.0 is not evidence of no support. The control's shelf support is S_cheek5_1 after lift.
 - Trace note: the lift trace of 55.23e recorded only the first 40 rows (to 4.0 s); the trial ran to 6.5 s. The lift conclusions rest on the 2.0 to 4.0 s window and the drop at 2.5 s.
 - Item 4 unchanged: re-observation after closing is a pipeline requirement.
+
+**55.23g Open item (append to 55.23e).** The verdict in 55.23e that the grasp has too little squeeze to carry the part alone is OPEN and is withdrawn for now. Evidence against it: 55.22g holds the same grasp (part3-83-22478-c42) free with the rack removed for 10 s, in 14 of 15 cases, slip 2.31 mm nominal, with mass x1.05. In the first-pull control the same grasp loses the part. The difference is being located offline (55.23h).
+
+**55.23h Snapshot at release and predictions (2026-12-22; simulation only; predictions written before the swap runs).**
+
+- Measured at the first step of lift (step 2390, 1.24 s after closing starts), seed 402 and zero offset: the part's pose relative to the hand changes by 0.3 to 0.6 deg and 0.2 mm since closing starts (so the turn during closing is small, not 3 to 17 deg). The shelf still carries 4.9 N (seed 402) of normal force; the fingers carry about 12 N total (thumb 6.6 N, middle 0.35 N, index about 5.5 N in four contacts). Gravity in the hand frame is about (2.8, -9.3, 1.2) m/s^2; solver impratio 50, timestep 1 ms, 50 iterations, pyramidal-off cone (cone 1 = elliptic).
+- Correction: the trial's "closure_max_rot" metric starts at confirm (last step of the confirm phase) and runs through the lift and withdraw. The 3 to 17 deg values in 55.23c to 55.23e are therefore post-confirm rotations, not turns during closing. The in-closing turn is below 1 deg in the snapshot.
+- Predictions (before any swap run):
+  - (a) Carry-bench hold from the release state (rack off, wrist held at the release pose): PREDICT hold (no loss in 4.1 s), because the carry bench holds this grasp with the rack off (55.22g). If it is lost, the release state itself is unstable.
+  - (c) Shelf lowered over 1 s instead of switched off: PREDICT loss, because the support is removed during the hold either way; a slow removal changes only the transient.
+  - (d) S_cheek5_1 removed with the shelf: PREDICT loss (same as control), since the cheek is not the carrier of the weight in the snapshot.
+  - If (a) holds and (c) and (d) lose, the cause is the transient of the shelf removal under the 4.9 N load, not the squeeze.
