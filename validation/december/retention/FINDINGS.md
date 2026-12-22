@@ -3987,3 +3987,14 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Other slots.** The engine refuses the shelf-regrasp path for the top row (S01–S06), whose stance sequence is not implemented. S08–S12 are allowed in code but have never been planned.
 - **Running:** a planner-only screen of S08–S12 with S07 as control; and a generator with all settings recorded for both inputs, then a small pilot at S07 using only generated grasps.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 20:35 — Correction: the Part2 regrasp grasp does have a recorded generator; its selection was manual. Station shows the oracle diagnostic (development; gate 2 pending)
+
+- **Correction to the previous entry.** It said the regrasp bank has no recorded generator in the repository. That is wrong: the audit searched only one branch, and the claim was not checked before it was written here. The recipe is on dev/gate2-lib (near-CoM pre-registration): the project's grasp sampler with one changed sampling window, recorded seeds, 8 accepted of 252,000 samples, giving 28 closure variants of 8 base grasps. The grasp used at S07 is one of those 8.
+- **What still holds.**
+  - The step from the generated set to the bank used at S07 was made from bench results on development seeds, not by an automatic rule.
+  - The first-stroke set has one candidate, and its exact sampling arguments have not been found.
+  - The 20/20 is still execution reliability with fixed grasps at one slot, not a test of automatic grasp selection.
+- **Next:** reproduce the recorded programme, define a selection rule before looking at slot results, then pilot S07 with generated and automatically selected grasps.
+- **Station 8770** now serves 6ec0c0d8. The oracle run is listed under its own heading, "oracle diagnostic, not policy (uses true part pose)", with the refused replan and the fall time. The bench section has 5 runs, none placed; the 427 trial rows are unchanged. The previous build is kept for rollback.
+- Placed parts: still 0. Full transfers: still 0.
