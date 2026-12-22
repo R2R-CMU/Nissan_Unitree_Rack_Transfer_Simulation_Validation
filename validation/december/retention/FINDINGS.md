@@ -5011,3 +5011,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Held-out long trim, addition:** 3 of the 40 successful runs, all S07, had 5.0 to 5.2 mm slip in the hand (median of all 1.6 mm). The registered rule has no slip limit.
 - **First estimate of the long trim:** the majority vote over several images is in the code, off by default; its error rate is being measured.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 08:55 — Correction to the previous entry: the waist-hold test FAILED its registered criteria
+
+- The previous entry gave the comparison without the verdict. **Verdict: failed.**
+  - Pelvis movement from the capture: up to 25.3 mm, reached during the simulated wait (limit 20 mm). The "about 13 mm" in the table counts only from the start of the arm motion.
+  - The "3.0 mm" for the hand is measured against a plan changed by the held waist. Against the planner's own path the hand was **54.6 mm off** at the end of "align", because the arm alone cannot reach that point with the waist held at this posture. The two columns of the table are therefore not the same measure for the hand.
+  - The safety freeze came at the first step of the insertion.
+- What remains supported (one seed): without the waist swing, the pelvis moved much less during the arm motion (about 13 against about 90 mm), with both feet in place.
+- Consequence unchanged: the plan must be computed for the held waist posture; simply freezing the waist in the present plan does not reach the opening.
+- The comparison of normal behaviour with new code: all 18600 recorded steps identical to the reference (for the code before the waist option, which is off by default).
