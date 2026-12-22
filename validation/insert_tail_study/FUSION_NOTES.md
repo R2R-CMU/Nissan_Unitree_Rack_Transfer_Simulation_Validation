@@ -82,3 +82,45 @@ This entry is renamed 39bx from now on: the ID 39bv is already used on another b
 - Key-frame refusals are reported per arm with reason (frames_disagree, too_few_frames, other), and a refused key counts as no estimate in the coverage, for the fused path and the camera-only path.
 - Key-frame remedy (task 4), development record only: several frames before the hold are averaged for the key. This is not a fused-path change until it is pre-registered as one.
 - Reproducibility of 39bq numbers after the edit of validation/insert_tail_study/rack_track_study.py: the new scenarios use a separate code path, and the old scenarios draw the same random numbers as before. Checked: the noise scenario, seed 1, re-run with the edited study, gives 200 of 200 identical per-frame errors (maximum difference 0.0 mm) and the same key result as the committed 39bq output. The mount scenarios were checked by reading the code only, not by a re-run.
+
+## 39bx-S1. Absolute hand-to-rack pose at hold start, from the stored development runs (written 2026-12-22 05:37 EST; development; offline; gate pending)
+
+No new rendering and no estimator change. Source: the 161 camera runs of the development record (ideal: 1 run; four scenarios with 40 seeds each). Only seeds 1 to 32 of the four scenarios are registered for scoring (FUSION_NOTES amendment 1), so the figures below use 129 registered runs: ideal seed 1 plus 32 seeds for each of noise, encn, mount05n and mount01n. Seeds 33 to 40 are not used. The stored record holds the camera estimate minus truth of the hand (rack frame) per frame at 10 Hz, 201 frames per 20 s run; a refused key has no stored pose, so the error statistics are conditional on an accepted key.
+
+Refused keys (of 32 registered seeds per arm; ideal has one run):
+
+| arm | runs | key accepted | refused | refusal reasons (count) |
+|---|---|---|---|---|
+| ideal | 1 | 0 | 1 | no_converge 1 |
+| noise | 32 | 27 | 5 | no_converge 2, no_match 1, frames_disagree 1, too_few_frames 1 |
+| encn | 32 | 26 | 6 | no_converge 1, no_match 2, frames_disagree 2, too_few_frames 1 |
+| mount05n | 32 | 24 | 8 | no_converge 1, no_match 3, frames_disagree 2, too_few_frames 2 |
+| mount01n | 32 | 24 | 8 | no_converge 2, no_match 5, frames_disagree 1 |
+
+Refusals in total: 28 of 129 (22 %). The ideal run (no sensor error) was refused with no_converge, so the ideal arm has no absolute number. This is a finding to be explained, not a sensor result.
+
+Hand-to-rack position error at hold start, one frame (the first 10 Hz frame, t = 0), accepted keys only. Per axis: median and p95 and max of |error| (mm); norm (mm) median, p95, max:
+
+| arm | n | |x| med / p95 / max | |y| med / p95 / max | |z| med / p95 / max | norm med / p95 / max |
+|---|---|---|---|---|---|
+| noise | 27 | 0.59 / 1.33 / 1.39 | 0.46 / 1.05 / 1.20 | 0.82 / 1.37 / 1.53 | 1.19 / 1.87 / 2.08 |
+| encn | 26 | 0.74 / 2.13 / 2.61 | 0.35 / 1.00 / 1.26 | 0.69 / 2.30 / 2.40 | 1.33 / 3.07 / 3.74 |
+| mount01n | 24 | 0.61 / 2.59 / 3.47 | 0.70 / 2.02 / 2.29 | 1.17 / 2.31 / 4.13 | 1.77 / 3.98 / 4.75 |
+| mount05n | 24 | 2.25 / 4.98 / 7.74 | 1.65 / 2.54 / 3.24 | 1.35 / 4.29 / 5.30 | 3.63 / 6.26 / 8.63 |
+
+Fraction of accepted keys within the absolute thresholds (one frame | mean of first three frames):
+
+| arm | norm <= 1.0 mm | norm <= 1.5 mm |
+|---|---|---|
+| noise | 0.37 | 0.74 (three frames: 0.67 and 0.93) |
+| encn | 0.38 | 0.54 (three frames: 0.35 and 0.65) |
+| mount01n | 0.04 | 0.38 (three frames: 0.21 and 0.42) |
+| mount05n | 0.04 | 0.08 (three frames: 0.00 and 0.04) |
+
+One frame against averaging (first three and first five 10 Hz frames, mean of the frames, norm, median | p95 | max, mm): noise 0.60 | 1.72 | 1.84 (three) and 0.66 | 1.26 | 1.92 (five); encn 1.24 | 2.49 | 2.86 and 1.37 | 2.32 | 2.69; mount01n 1.69 | 2.82 | 3.41 and 1.73 | 2.88 | 3.37; mount05n 3.40 | 5.91 | 7.52 and 3.53 | 5.75 | 7.79. The one-frame figure is the single frame at t = 0, not the mean.
+
+Averaging gain. The spread across frames of one run is the measure: the std of the three-frame mean over the std of one frame, per axis, is 0.65 to 0.73 for noise (0.58 would be fully independent frames), 0.74 to 0.95 for encn, 0.70 to 0.92 for mount01n and 0.84 to 0.99 for mount05n. So the frame-to-frame error is correlated: averaging three frames does not give sqrt(3). Under mount and zero errors (pose-correlated), averaging before the raise gives almost nothing; the stored frames do not allow a wrist-camera look or an averaged look after the raise to be tested.
+
+Wrong-plate (141 mm) cases. None among the accepted keys: no accepted hold-start frame (first three frames) has an axis within 15 mm of 141 mm, and none has any |error| above 100 mm. Eleven refused keys carry the reason no_match (noise 1, encn 2, mount05n 3, mount01n 5). A refused key stores no pose, so whether any of them was a 141 mm alias cannot be read from the record. Over all 10 Hz frames of the hold (seeds 1 to 40, reported only for the gate design, not registered), the largest single-frame |error| is 51 mm, so isolated outlier frames of 20 to 50 mm exist inside a hold: this is the reason for the gates of 39bx item 8, not an absolute-pose result.
+
+Reading for step 5 (not a conclusion yet): with these sensors the hold-start absolute error is about 1.2 to 1.8 mm median in the noise, encn and mount01n arms, and about 3.6 mm in the 0.5 deg mount arm; a 1.0 mm absolute target is met by fewer than half of the accepted keys even in the noise arm, and the 0.7 to 2.5 mm insertion gaps are not resolved by one absolute key in the encn and mount arms. The mount term dominates and is not reduced by averaging. Development figures only; gate pending.
