@@ -599,3 +599,16 @@ Hypothesis (coordinator): with --sonic-ref live the changed waist is given to th
 - Pad log (--pad-log with --trace-part) is on for each further diagnostic run.
 
 - Plan (coordinator): drop 12d-4 and 12c-2 for now. The insertion plan of aacc98b12cdf00d1b keeps roll and pitch at the hold and only turns the waist (yaw from -0.28 to +0.15 rad over about 5 to 8 s). 12e (that yaw motion together with the arm path in free space) is to be PREPARED after 12d-3, NOT started, and it needs the posture data from aacc98 after the coordinator confirms its clearances.
+
+### 12d-3 RESULT (roll only to -0.35; live reference; 10 s hold; seed 9312; snapshot at 14.70 s; pad log on)
+- Heading change over the 10 s hold: 2.3 deg (last-5 s yaw range 1.6 deg). Pelvis xy change (-6.8, 0.3) mm; last-5 s range 2.7 x 1.8 mm. Attitude max roll 3.6 deg, pitch 0.8 deg. No fall recorded. Arm error max 0.005 rad, legs error max 0.48 rad.
+- Roll alone does not turn the robot. Yaw alone (12d-1) is quiet, roll alone (12d-3) is quiet, pitch alone (12d-2) turns about 11 deg with steps. The full changed waist (12a, 12c-1) turns 45 to 57 deg.
+- Snapshot: the snapshot in the store of the 12d-3 run (sent to the snapshot agent). Check: the 14699 ticks before 14.70 s match the 12c-3 control exactly (zero difference in pelvis, torso, part, hand, arm_ctrl and finger fields).
+- Snapshot agent (report): restored into the replay model (state size 1453, t = 14.70 s); all four contacts present with forces close to the pitch-only reference. With non-finger joints pinned, the part loses grip support within 0.3 s, so the pinned fixture is not validated; no factors run. Result in TOLERANCE_NOTES.md (commit 06e7629f).
+
+### 12e (PREPARED, NOT RUN)
+- Yaw motion (waist yaw from -0.28 to +0.15 rad over about 5 to 8 s; roll and pitch at the hold) together with the arm path in free space. Needs the posture data from aacc98 after the coordinator confirms its clearances. Template JSON prepared (not a run): waist [0.15, -0.058, -0.083], arm entries pending.
+
+### Corrections to the 12d-3 and 12d-1 notes (coordinator reading, checked)
+- 12d-3 (roll only): no turning, one foot adjustment. The left ankle moved 41 mm between about 16 and 19.5 s, during the roll ramp, and then stayed (last 5 s: 1.4 mm at most; right ankle 0.8 mm over the run). The 40.6 mm figure is the whole-run range, not the last 5 s. Heading change over the 10 s hold 2.3 deg; over the full 17 s after the capture 5 deg (the control's figure).
+- The sentence "the quiet waist yaw range is at or below about -0.11" in the step-timing paragraph does NOT follow. 12d-1 held yaw +0.20 quietly for 10 s with yaw alone. The first foot movements at waist yaw -0.06 (12a) and -0.11 (12c-1) happened while pitch was changing at the same time, so they do not give a yaw limit.
