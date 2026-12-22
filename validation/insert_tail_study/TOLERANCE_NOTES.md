@@ -725,3 +725,14 @@ Stance B gate (release pose reachable, joint margins) (2026-12-22T18:25Z). Scrip
 - Stance B, pelvis x -0.40, y 0, yaw 20 deg: reached (0.0 mm, 0.05 deg), but right_wrist_yaw sits at its margin (-1.584 rad; limit -1.614 rad), i.e. the release orientation needs more wrist yaw than the 0.03 rad margin allows. The release itself is at a joint margin from stance B.
 - Stance B, pelvis x -0.38: reached (0.10 mm, 0.02 deg) after 127 iterations; the same wrist yaw margin.
 - Consequence: an exit from stance B cannot start from the registered release orientation without using the wrist yaw margin. The exit search (next step) must either accept a smaller margin on that joint, change the release orientation (the hand orientation is free as long as the part is at the planned pose in the rack frame), or use another stance. Not decided here; the exit search itself is not yet run.
+
+## Stance B release-knot branch table (knot 83, saved sets)
+
+Source: stance sets from the arc.py runs (49 starts per knot, deduplicated). Script: release_scripts/release_branches.py, output release_branches.json. A sampled solution counts as passing only if arm-to-body distance >= 5 mm, joint margin >= 0.03 rad and smallest Jacobian singular value >= 0.045. Wrist yaw limit is +/-1.614 rad.
+
+- Waist yaw at knot 83 is +0.15 rad (inside the +/-0.20 rule). Waist roll -0.20. Waist pitch -0.08 in the sets, against the held -0.082 (not yet regenerated; difference disclosed).
+- Best wrist yaw margin among passing sampled solutions, per stance: x -0.36 y -0.03 gives 1.611 rad (wrist yaw -0.003); x -0.38 y -0.03 gives 1.524; x -0.34 y 0 gives 1.491; x -0.40 y -0.03 gives 1.470. Stance x -0.42 y +0.03 has no passing solution at release.
+- The current single-solution gate (margin -1.584 rad) is therefore not the best available: a sampled branch at x -0.36 y -0.03 has about 1.6 rad margin.
+- Not yet shown: these sets cover the release knot only. Waist yaw at earlier knots runs from -0.27 to -0.20 rad, outside the +/-0.20 rule for knots 0-11; the path from start to release is not yet valid under the stance rule.
+- The 5 mm distance filter rejected no branch at release; the closest pair is shoulder-pitch link to torso at 7.4 mm. Distance to rack and part is not covered by this filter.
+- Exit search from release at stance B: not run in this pass.

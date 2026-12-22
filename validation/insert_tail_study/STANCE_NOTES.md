@@ -325,3 +325,13 @@ Item 3, earlier hand-over with the waist free per knot (B = x -0.40, y 0, yaw 20
 - Earliest connected knot of B: 14 (fixed-ramp B connects from 16 or 17 depending on the base). Not 10 or lower.
 
 Not done in this pass: item 3 option (c) (a collision-free pre-insertion pose for B alone at x -0.36 to -0.42, continuous to knot 14); item 2 raised part (5 to 30 mm) and the pairs touching at each limit; the combined-error test; the 30 mm whole-robot rule for B at x -0.38 and -0.40 (open, can end the plan); pelvis trajectories, base error 10 mm, joint speeds.
+
+## Addendum 16 (pre-registration, written 2026-12-22 before evaluation; development; diagnostic; gate NOT met; geometric; no statement on balance)
+
+Item B (30 mm whole-robot rack rule), evaluated first:
+- Bases: x -0.34, -0.36, -0.38, -0.40, -0.42 (y 0, yaw 20, roll ramp to -0.20, waist yaw ramp -0.28 to +0.15).
+- Knots: from the first connected knot of the base's backward chain (hand-over) to REL, every second knot; one arm solution per knot (the first valid one in the backward chain).
+- Criterion: distance from each robot category to all rack geoms (collision geoms) at least 30 mm. Categories reported separately: legs (hip, knee, ankle pitch), feet (ankle roll), pelvis, torso, head, left arm, right upper arm (shoulder links), right elbow, right wrist and hand (reported separately; the 30 mm rule is not applied to hand, wrist or forearm inside the opening).
+- Pass: all categories (other than hand and wrist inside the opening) at least 30 mm at every evaluated knot.
+
+Item A (part out of the rack by B alone): NOT evaluated in this pass; no sampling planner exists in this study for free part poses. Not reported as impossible; reported as not started.
