@@ -4468,3 +4468,45 @@ The start for each end pose is the one derived from the three seeds' drift as in
 **6. Surfaces behind the planner's near-zero minima (planner stage rows, seed 7, end (-0.525, +0.030, -10 deg)).** Part-rack -0.29 mm at the set-down and release stages: the part on the shelf in the set-down press, the intended shelf support contact (not the walls or the floor). Hand-rack 0.68 to 0.74 mm at the insert and retract stages: the hand close to the rack at the mouth, an intended close approach. The geom identity behind each minimum is not yet extracted; the stage rows give stage and value only. Accepted poses therefore are close to contact by design at the set-down; the planner does not report an unintended contact in these stages.
 
 **7. Not done.** The measured settled-base verdict (needs a settled run); the tilt and height repeat (needs the measured base); the +/-10 mm and +/-2 deg base perturbation (the 39bc tool has in-hand perturbations only); task D.
+
+## 39br task C results: dense rerun, three seeds, live reference, as if docked (written 2026-12-22T08:26Z real clock; development; diagnostic; bench, not a full mission; gate pending; no pass claimed)
+
+**Runs.** Labels milestone-offset-live-dock-dense-<seed> (9312, 7, 9001), start dr +0.0054 m, ey +0.0176 m, yaw -12.44 deg (relative to DOCK_BASE), planned from RAISE_PLAN_BASE_REF, raise then 5 s hold, no walk, no insert. All three completed the raise and hold with no part-rack or hand-rack contact (rack ticks 0), part not lost, no fall. The three earlier records (without the dense flag) stay as planning refusals (section above).
+
+**Per seed (truth, evaluation only; lead's score_raise.py and this entry's score_c.py).** Part-rack minimum from the logged part poses (every 10th tick). Heading rate: least-squares slope of pelvis yaw over the last 2 s of the hold.
+
+| seed | part-rack min raise / hold (mm) | in-hand raise / hold (mm, deg) | base raise start (mm, mm, deg) | base raise end | base hold end | heading rate last 2 s (deg/s) |
+|---|---|---|---|---|---|---|
+| 9312 | 105.4 / 73.2 | 8.7 / 3.9 ; 3.0 / 1.2 | (-547, +104, -10.1) | (-543, +44, -4.3) | (-539, +48, +2.3) | 0.21 |
+| 7 | 114.5 / 72.2 | 3.9 / 1.8 ; 2.9 / 1.2 | (-531, +98, -10.7) | (-542, +35, -5.3) | (-541, +40, +1.3) | 1.16 |
+| 9001 | 118.4 / 80.7 | 3.8 / 1.8 ; 2.7 / 1.0 | (-523, +100, -10.9) | (-543, +34, -5.9) | (-545, +42, +0.5) | 0.60 |
+
+Stand (start to raise start, same runs): the base moves back during the stand before the raise: 9312 from (-515, +90, -12.4) to (-550, +104, -10.5) then settles to (-547, +104, -10.1); seed 7 to (-534, +99, -11.0) then (-531, +98, -10.7); seed 9001 to (-521, +103, -10.8) then (-523, +100, -10.9). The target was (-525, +30, -8). Position is 14 to 20 mm further back and 6 to 13 mm lateral off the target at the hold end; heading is 6 to 9 deg off at the hold end.
+
+**Prediction against measurement.** The start was derived from the drift up to the raise end and did not include the stand settle, which is why the end pose missed the target by the amounts above. The heading rate over the last 2 s is small (0.2 to 1.2 deg/s); the hold turn is slowing, and its cause is not analysed here (the planner verdict below accepts the hold end, so the cause can wait).
+
+**Planner verdict at the measured poses (planner only, branch trimstack, bench-ms profile).** Pose: the rack-log pelvis at the end of the raise and at the end of the hold, with its measured roll, pitch, yaw and height (truth, labelled; the run records no policy-side pelvis estimate). Joints: the raise-end posture of the same-plan live run for each seed (the hold keeps the last raise sample; the run does not record its joints). In-hand: the policy's grasp-time mean (labelled). Each pose: nominal plus the eight corners of +/-10 mm in x and y and +/-2 deg yaw.
+
+- Nominal accepted at all six poses (raise end and hold end, three seeds). Insert-stage part-rack minima -0.27 to -0.29 mm; hand-rack minima 2.4 mm (9312) and 0.7 to 1.0 mm (7, 9001).
+- Corners: 47 of 54 accepted; 7 refused by wrist IK, all with x -10 mm (base further back): 9312 raise end (-10, +10, +2); 9312 hold end (-10, -10, +2), (-10, +10, -2), (-10, +10, +2); 7 hold end (-10, +10, +2); 9001 hold end (-10, +10, -2), (-10, +10, +2).
+- Reading: the reachable edge is on the -x side. Moving the start forward about 15 mm is the direction that keeps all corners accepted.
+
+**Clearance with the start moved 15 mm forward (rigid, measured raise, stand settle included in the measured start).** Part-rack minimum over the raise (mm), from the dense runs' logged part poses, whole raise moved as a rigid world transform. Start-error corners are +/-20 mm (x and y) and +/-3 deg applied around the moved start.
+
+| seed | measured (0 mm) nominal / worst corner | +15 mm forward nominal / worst corner |
+|---|---|---|
+| 9312 | 105.4 / 69.3 | 90.4 / 54.5 |
+| 7 | 114.5 / 73.9 | 99.8 / 59.2 |
+| 9001 | 118.4 / 80.5 | 103.4 / 65.5 |
+
+Limit 15 mm: every corner clears by at least 39 mm.
+
+**Proposal (not run; the lead has not answered; no insertion launched).**
+1. Start: the same start as the three runs with +15 mm in x (the start yaw as run, -12.44 deg, is not changed by this proposal).
+2. Timing: insert directly after the raise end, with a short settle (the free settle is 0 in this bench mode; the settle length is to be set). The hold is not needed if the insert starts right at the raise end.
+3. Pose source: the run has no policy-side base-to-rack measurement. The pelvis in the rack log is truth, and the stand's measured base is a draw stand-in (x -0.51, yaw 0). A first insertion therefore needs either a labelled diagnostic source (truth pelvis, evaluation label) or a policy estimate that is not yet built. The insertion plan must be made from the pose the policy measures; this proposal does not change that rule.
+4. Contact stop: the existing planner stop is hand-to-rack clearance 15 mm (PUSH_STOP_M), unchanged. No new threshold is chosen here.
+5. Time from raise end to set-down: not measured (no insert was planned in these runs). It must come from the planner's segment durations for the start above; not stated here.
+6. Pass criteria (proposed): no part-rack or hand-rack contact before the stop; part held through the insert; base-to-rack measured at the stop; the insert result judged by the existing insert gates.
+
+**Not done.** Task D (stance sensitivity); the measured-tilt verdict at the proposed +15 mm start (the start is not yet run); the feet-and-hip analysis of the hold turn (deferred by the lead).
