@@ -6061,3 +6061,13 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Distance of the robot to the rack** (closer standing position), now with a control test that detects a collision: legs and feet at least 221 mm, torso and pelvis 291 mm, elbow and forearm 88 mm; 30 mm required. The 1.9 mm at the hand occurs at the release point on the shelf.
 - **Part raised by 10 to 20 mm at the change of standing position** (geometry, not reviewed): allowed tilt in the tight direction 2° instead of 0.5°, height at least 12 mm; allowed yaw in the tight direction unchanged 1.35°. Whether the raised path connects to the rest of the insertion is open.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 14:06 — First run with the held left shoulder: docking failed, the robot stands too close to the rack; an earlier explanation is withdrawn
+
+- **Run (seed 9312, development, D01):** part extracted and carried to the destination rack, then stopped at 58.3 s: "Dock window not reached after retries". Second run with the same frozen code: identical in all 1459 rows, counted as one result. The code folder had been changed during the first run; the repetition shows that this had no effect.
+- **Main cause: distance.** The robot stood 10 to 14 cm too close to the rack from 49 s until the stop (tolerance 5 cm). Sideways it was 3 to 7 cm off (tolerance 3 cm). Its own position estimate agreed with the simulation within a few millimetres, so perception is not the cause.
+- **Known gap:** the correction after braking can only command forward motion. In 82 of 202 earlier runs the robot also moved more than 5 cm too close after braking. A backward step was programmed and unit-tested earlier but never run at the rack, and the present recipe leaves it off. It is the next experiment. The walking controller also hardly reacts to forward commands below 0.20 m/s and sideways commands below 0.25 m/s, so slow continuous corrections cannot work.
+- **Withdrawn:** the statement that the left-arm movement after braking is the root cause of the failed docking. In the original recording the robot was already 6.3 cm too close before this movement began; the movement made it worse. The comparison run without the movement docked only because of a rule that is not valid.
+- The left shoulder stayed within 0.395 to 0.405 rad, no contact of the left hand. The left elbow, however, moved from 1.12 to 0.61 rad, so the arm is not constant as a whole.
+- Five more runs of this registered series are in progress. Three seeds can show a gross failure, no rate.
+- Placed parts: still 0. Full transfers: still 0.
