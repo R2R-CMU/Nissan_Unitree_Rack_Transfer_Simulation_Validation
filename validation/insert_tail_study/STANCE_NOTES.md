@@ -344,3 +344,15 @@ Item B, 30 mm whole-robot rule (every second knot from the first connected knot 
 - Not verified: feet and head as separate lines (categories with no matched geoms are absent; feet may be inside the legs category), the other arm solutions per knot, the exit path after release.
 
 Item A (part out of the rack by B alone, with free part pose): NOT evaluated; no sampling planner exists for free part poses in this study. Not reported as impossible; reported as not started.
+
+### Addendum 16 correction (replaces the 50 mm statement above)
+The earlier "at least 50 mm" readings were the query cutoff (0.05 m), not distances. Corrected check: collision geoms per group (rack 168 geoms; feet 10; legs 8; pelvis 1; torso 3; left arm 15; right upper arm 3; right elbow (forearm) 1; right wrist and hand 14; no collision geoms for the head in this model, so no head line); query cutoff 0.6 m; every 4th knot from each base's first connected knot to REL, first valid arm solution per knot.
+Minimum distance per group (mm; base x; connected from knot):
+- x -0.34 (from 24): feet 262.5, legs 221.3, pelvis 294.6, torso 290.7, left arm 360.3, right upper arm 129.7, right elbow (forearm) 88.4, right wrist and hand 1.9.
+- x -0.36 (from 21): feet 282.5, legs 241.1, pelvis 313.2, torso 309.5, left arm 378.4, upper arm 142.3, elbow 95.8, wrist and hand 1.9.
+- x -0.38 (from 18): feet 302.5, legs 260.8, pelvis 332.0, torso 328.4, left arm 396.4, upper arm 154.9, elbow 103.6, wrist and hand 1.9.
+- x -0.40 (from 16): feet 322.5, legs 280.6, pelvis 350.9, torso 347.4, left arm 415.2, upper arm 167.3, elbow 111.9, wrist and hand 1.9.
+- x -0.42 (from 37): feet 342.5, legs 300.4, pelvis 370.0, torso 366.4, left arm 448.9, upper arm 181.6, elbow 122.4, wrist and hand 1.9.
+- The 1.9 mm wrist and hand minimum is at REL (knot 83): right_hand_index_1_link to the rack (release contact on the shelf); expected, not tracking error.
+- Control (x -0.40, knot 40, same arm): x -0.25, -0.15, -0.05 give legs 133, 42, -35 mm; torso 209, 125, 48 mm; right elbow 100, 4, -40 mm, so the distance falls and becomes negative, and the geometry check is not blind.
+- Result: the 30 mm whole-robot rule does not bind for x -0.34 to -0.42 on these chains (elbow and forearm the closest, 88 mm).
