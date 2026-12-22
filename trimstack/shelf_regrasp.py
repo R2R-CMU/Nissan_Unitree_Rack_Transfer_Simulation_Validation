@@ -1183,7 +1183,7 @@ class ShelfRegrasp(Controller):
         for variant in variants:
             if _over_plan_budget(self):
                 # defined refusal: the plan is not finished in the budget; the caller treats it as a failed plan
-                self._record(event='plan time budget', state=_over_plan_budget(self), calls=getattr(self, '_plan_calls', 0),
+                self._record(event='plan time budget', budget_state=_over_plan_budget(self), calls=getattr(self, '_plan_calls', 0),
                              variants_done=variants.index(variant), wall_s=round(perf_counter(), 3))
                 rejected.append({'id': None, 'reason': 'planning budget exceeded (%s)' % _over_plan_budget(self)})
                 break

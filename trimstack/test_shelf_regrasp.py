@@ -143,6 +143,19 @@ class TestForkVariant(unittest.TestCase):
             S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {'insert_pull_m': .3}, 'stroke 2')
             self.assertEqual(seen, [None])        # stroke 2 is never forced
 
+    def test_budget_event_goes_through_the_real_record(self):
+        # regression (55.17e): the budget record once passed state=, which collides with _record's own state key
+        import time
+        from types import SimpleNamespace
+        fake = SimpleNamespace(t=0., state='observe 3', log=[], info={}, fork_variant=None,
+                               _body_clear_variants=lambda T, q: [{'torso': (0.1, 0.), 'lat_m': 0.}],
+                               _plan_clear=lambda T, o, q, kw: (None, [], None), _plan_deadline=time.perf_counter() - 1.)
+        fake._record = lambda **kw: S.ShelfRegrasp._record(fake, **kw)
+        best, rej = S.ShelfRegrasp._plan_variants(fake, np.eye(4), [], None, {}, 'regrasp')
+        ev = [e for e in fake.log if e.get('event') == 'plan time budget']
+        self.assertEqual(len(ev), 1)
+        self.assertEqual(ev[0]['state'], 'observe 3')
+
     def test_plan_budget_refuses_without_searching(self):
         # Planning time budget (NOTES 55.17c): an expired tick deadline refuses the plan with a reason, and the planner
         # is not called at all; a deadline in the future searches as before.
