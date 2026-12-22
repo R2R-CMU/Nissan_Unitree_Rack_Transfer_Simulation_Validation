@@ -4091,3 +4091,17 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Next.** Slot S08 end to end with only the slot changed, reporting the first stage that comes back empty. The mismatch with an older stance screen (18 stances against 11 recorded) stays unresolved and is no longer used as the control.
 - **Process.** The agent disclosed that it had temporarily edited the design check to look past it, then reverted without committing; no result used the edit. One command containing rm was denied and nothing was removed.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:07 — LOST PART: with the live arm reference, the part hit the destination rack during the raise and fell (development; one seed; bench; gates pending)
+
+- **Run** (dev/integ-place 508b1e21, 39bi; seed 9312; 3.3 s raise; the only change is that the balance controller is given the commanded arm posture). **The part was dropped before insertion.** Read by the lead from the per-millisecond log:
+  - 7.35 s, still raising: the part touches a divider at the front of the destination rack. Until then it had moved about 3 mm or less in the hand.
+  - 7.6 s: 25 mm out of place in the hand. 7.8 s: 126 mm. By 8.4 s it is near the floor, where it stays.
+  - The arm went on raising after the contact. The robot did not fall.
+- **The run notes (39bi) and the agent's report do not mention the loss.** They describe the outcome as "stop and hold". The hand was empty. The estimator's refusal ("low explanation") was correct, not a fault. An erratum is being added.
+- **What the drift numbers mean.** Registered scores stand: drift not fixed (yaw +4.5°, sideways −57 mm, forward +13 mm; limits 4.4°, 24 mm, 8 mm). But most of the sideways motion came after the contact, so the run does not show whether the live reference prevents the drift.
+- **Why it hit, so far.** Just before contact the hand was about 69 mm closer to the rack than in the earlier run, with the pelvis pitched forward by about 6° more. The earlier runs may have cleared the rack only because the robot moved back. The planned clearance of the raise is being checked.
+- **Correction to the 21:46 entry.** It says "this is a step, not a slow drift". The record stores one box around all foot contacts, so a step cannot be told from a foot rolling on its edge. What is measured is an outward move of the outermost contact by about 6–7 cm within about 0.6 s.
+- **Also learned.** In the heading-hold run the planner accepted the base the robot sensed, but refused the true base 32 mm away (evaluation only). The leg odometry had drifted by then, so sensed base position needs a better source before it is used for planning.
+- **Next.** No more runs of this configuration. First: planned and executed rack clearance in every recorded raise, a raise with enough margin or at a stand-off, a stop on contact or part loss from the robot's own sensors, and an explicit lost-part field in the results.
+- Placed parts: still 0. Full transfers: still 0.
