@@ -6277,3 +6277,14 @@ Placed parts: still 0. Full transfers: still 0.
 - Geometry only: smallest distance to the rack 7.5 mm at the start of the opening and 9.3 mm during the straight retreat; hand to part at least 5.8 mm with the part dropped by 4 mm.
 - **Sensitive to direction:** eight directions 3° off give between 4.3 and 13.6 mm to the rack; of two directions 6° off, one fails the 3 mm limit (2.7 mm). A direction that tolerates an error of the robot's heading is being chosen. A planted finger collision has not been run yet.
 - The way in ends exactly where the way out begins. The joined route has not been checked as a whole.
+
+## 2026-12-22 17:18 — Balance bench, first physics run: failed (seed 9312, development, bench only)
+
+- Set-up: robot standing with the short trim in the right hand, no rack within 500 mm, walking controller standing without a heading command, then the planned arm and waist route of the insertion. The launcher was reviewed; the evaluation of the run was not.
+- **Settling failed** (limits 30 mm and 2° within 3 s): 70 mm and 5.8°, before the arm moved. By the registration the arm motion is therefore not evaluated.
+- **Heading failed** (limit 2° over the run): largest change 14.0°.
+- Passed: part held (15.8 mm movement relative to the wrist, limit 20 mm), no failure of the controller, no new solver warnings, planned duration of 48.5 s. There is no automatic fall check; the height of the torso stayed between 0.79 and 0.83 m.
+- Cause not separated. Four controls follow with the same start: standing only, arm only, waist only, both.
+- Consequence: a route with a few millimetres of room is no use while the base moves by centimetres. Until the controls are done, the insertion geometry is not refined further, except for the question whether a route with a still waist exists.
+
+Placed parts: still 0. Full transfers: still 0.
