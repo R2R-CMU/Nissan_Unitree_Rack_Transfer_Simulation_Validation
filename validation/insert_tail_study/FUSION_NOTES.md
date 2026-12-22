@@ -239,3 +239,64 @@ Averaging over one second helps only in the noise arm; in the mount and zero arm
 Reading (development only): fusion (with leg encoder zeros) does not beat the leg estimate alone in the 4 to 5.5 s windows: the leg-only L1 p95 is 2.7 mm norm over 0 to 5 s (39bx-L); the fused A2 late p95 is 2.6 mm; neither meets 1.0 mm. Fusion with the ideal leg (A1, noise camera) is the only arm that is clearly better than the leg alone (1.55 mm late norm p95 against 2.7 mm). Under the registered encoder errors the camera is needed for the absolute pose; for the change over a window it does not add the accuracy the target needs.
 
 Freeze status: amendment 3 is in this commit, before any test scoring. The test records are run after this commit with the amended code (shared zeros, windows 0 to 5 and 4 to 5.5).
+
+## 39bx-T. Test records, once, under the frozen amended code (written 2026-12-22 06:33 EST; test; offline; gate pending; one seed set per record is not a reliability figure)
+
+Code: amendment 3 commit f9a82a2b (study with the --role argument). Test A: planted-v2 hold 10 s; test B: planted-v3 bounds80 guard hold 10 s. Registered draws: leg 200 per leg arm; camera 32 per camera arm (seeds 1 to 32), ideal seed 1. Windows 0 to 5 s (scored) and 4 to 5.5 s (reported separately). Mahalanobis gate and latch as frozen. Results: test_a_result and test_b_result (scratch). Values are norm p95 and per-axis p95 in mm (x depth, y lateral, z height, rack frame); yaw p95 in deg; late = windows starting 4 to 5.5 s.
+
+Leg only (planted V3; key aligned to truth, labelled comparator):
+
+| record | arm | norm p95 | x / y / z p95 | yaw p95 | late norm p95 | late x / y / z p95 |
+|---|---|---|---|---|---|---|
+| A | L0 ideal (1 draw) | 1.09 | 0.60 / 1.08 / 0.31 | 0.01 | 1.21 | 0.81 / 1.17 / 0.32 |
+| A | L1 zeros, 200 draws | 2.71 | 1.90 / 2.26 / 0.94 | 0.35 | 2.89 | 2.02 / 2.43 / 1.00 |
+| A | L2 L1 plus gyro, 200 draws | 2.92 | 2.26 / 2.22 / 0.94 | 0.43 | 3.11 | 2.40 / 2.45 / 1.00 |
+| B | L0 ideal (1 draw) | 0.72 | 0.51 / 0.62 / 0.27 | 0.01 | 0.55 | 0.49 / 0.27 / 0.10 |
+| B | L1 zeros, 200 draws | 2.14 | 1.61 / 1.62 / 0.93 | 0.35 | 2.17 | 1.66 / 1.62 / 0.86 |
+| B | L2 L1 plus gyro, 200 draws | 2.43 | 1.98 / 1.73 / 0.93 | 0.43 | 2.57 | 2.13 / 1.78 / 0.86 |
+
+Fused and camera (coverage = fraction of windows with an estimate; refused = key refusals of 32 draws):
+
+| record | arm (camera, leg) | refused | coverage | norm p95 | x / y / z p95 | yaw p95 | late norm p95 | late x / y / z p95 | late coverage |
+|---|---|---|---|---|---|---|---|---|---|
+| A | A0 ideal, L0 | 0 | 0.93 | 1.50 | 0.70 / 0.91 / 1.24 | 0.02 | 1.24 | 0.84 / 1.15 / 0.39 | 1.00 |
+| A | A1 noise, L0 | 3 | 0.84 | 1.81 | 1.20 / 1.26 / 1.27 | 0.04 | 1.66 | 1.26 / 1.31 / 0.63 | 0.91 |
+| A | A2 encn, L1 | 10 | 0.55 | 2.94 | 2.05 / 2.10 / 1.90 | 0.40 | 2.75 | 2.06 / 2.01 / 1.24 | 0.59 |
+| A | A3 encn, L2 | 10 | 0.55 | 3.05 | 2.12 / 2.14 / 1.89 | 0.40 | 2.79 | 2.15 / 2.15 / 1.23 | 0.59 |
+| A | A4 mount05n, L2 | 8 | 0.61 | 3.11 | 2.27 / 2.11 / 1.70 | 0.44 | 2.84 | 2.25 / 2.12 / 1.21 | 0.66 |
+| A | A5 mount01n, L2 | 7 | 0.61 | 3.18 | 2.06 / 2.19 / 2.02 | 0.43 | 2.65 | 2.10 / 1.97 / 1.22 | 0.66 |
+| B | A0 ideal, L0 | 0 | 0.93 | 1.16 | 0.56 / 0.44 / 1.15 | 0.01 | 0.62 | 0.60 / 0.37 / 0.10 | 1.00 |
+| B | A1 noise, L0 | 1 | 0.90 | 1.60 | 1.05 / 1.00 / 1.18 | 0.05 | 1.19 | 0.95 / 0.85 / 0.41 | 0.95 |
+| B | A2 encn, L1 | 7 | 0.61 | 3.05 | 2.10 / 1.85 / 2.10 | 0.43 | 2.47 | 2.06 / 1.62 / 1.11 | 0.68 |
+| B | A3 encn, L2 | 7 | 0.64 | 3.10 | 2.15 / 1.93 / 2.06 | 0.42 | 2.55 | 2.06 / 1.73 / 1.13 | 0.70 |
+| B | A4 mount05n, L2 | 9 | 0.55 | 2.96 | 2.19 / 1.88 / 1.82 | 0.41 | 2.54 | 2.16 / 1.84 / 1.11 | 0.61 |
+| B | A5 mount01n, L2 | 5 | 0.70 | 3.01 | 2.14 / 1.94 / 2.03 | 0.42 | 2.59 | 2.12 / 1.80 / 1.16 | 0.75 |
+
+Camera only (zero-order hold, same draws): record A norm p95 11.3 (0 to 5 s) and 12.7 (late); record B norm p95 7.1 and 3.4 (late). Not a usable path alone.
+
+Key refusals (test; reasons in the study JSON): record A A1 3, A2 10, A4 8, A5 7; record B A1 1 (no_converge), A2 7 (no_match 3, no_converge 2, too_few_frames 2), A4 9 (no_match 4, no_converge 3), A5 5 (no_match 3, no_converge 2). Across both records the key is refused for 3 to 31 percent of draws, mostly as no_match (fit score below the floor) and no_converge. This is a mission-stopping rate for any insert plan that needs the key.
+
+Reading (test, under the registered arms):
+1. Fusion does not beat the leg estimate alone with the registered encoder errors. Record A late: fused A2 2.75 against leg L1 2.89 (a small gain); record B late: fused A2 2.47 against leg L1 2.17 (a loss). Over 0 to 5 s: A2 2.94 against L1 2.71 (loss); B A2 3.05 against L1 2.14 (loss). With the ideal leg (A1, noise camera) fusion is better than the leg alone (record B late 1.19 against 2.17; record A late 1.66 against 2.89), but no arm meets the 1.0 mm p95 norm target; the ideal leg alone (L0) meets it in record B only (0.72 and 0.55).
+2. Yaw meets 0.25 deg p95 in every fused arm (0.01 to 0.44 deg); the yaw target is not the binding one.
+3. The 4 to 5.5 s windows are not easier for the fused arms than the 0 to 5 s set (late norm p95 about the same or slightly lower).
+4. Gate counts: the Mahalanobis gate dominates the rejections in the zero arms; the latch sets invalid output (up to 2,762 ticks) in the same arms. The camera-side zeros and the leg zeros interact through the leg zeros, as shown in 39bx-A3 (diagnostic).
+
+Answers to the questions in the coordinator's note (39bx-S1 reference point, absolute error at the opening, rotation, +4 to +5 s look):
+
+- Clarification of 39bx-S1. The S1 position error is the camera's hand position estimate minus truth, at the hand reference point (the right wrist-yaw link origin, rack frame). It is not the rack origin, and it is not the rotation. The rotation error is NOT inside it: a rotation error of the hand estimate leaves the origin where it is and moves every point that is rigidly attached to the hand by the rotation error times its lever arm. S1 therefore understates the error at the part and at the opening by that lever arm term.
+- Part-point error (proxy for the opening point; the opening coordinates are not in the stored records). The point taken is the part in the hand: the truth lever from the hand origin to the part at hold start is (310, -38, -104) mm, norm 0.33 m (development record). The part-point error for a look is the hand origin error plus the rotation error (rotation vector, rack frame) crossed with the lever (truth lever of that instant). Per arm, development record, accepted keys (27, 26, 24, 24), norm median / p95 mm and axis p95 x, y, z mm:
+  - at hold start: noise 0.98 / 1.54 (x 1.18, y 0.81, z 1.08); encn 1.81 / 3.24 (1.92, 1.91, 2.86); mount01n 2.16 / 4.51 (3.00, 2.92, 3.00); mount05n 4.82 / 7.09 (4.90, 5.19, 4.77).
+  - averaged look over 4.0 to 4.95 s: noise 0.73 / 0.97 (0.59, 0.35, 0.71); encn 1.82 / 3.18 (1.64, 2.17, 2.59); mount01n 2.32 / 3.98 (2.24, 2.75, 3.04); mount05n 5.16 / 7.70 (4.93, 4.91, 5.75).
+- Rotation of the hand estimate against truth, p95 deg (per-look median / per-look p95 in brackets for start; averaged 4 to 5 s): start noise 0.14, encn 0.48, mount01n 0.56, mount05n 0.73; 4 to 5 s noise 0.06, encn 0.43, mount01n 0.49, mount05n 0.78. Axis p95 for start are 0.06 to 0.09 deg (noise) and 0.31 to 0.37 deg (encn).
+- Per axis against insertion need (coordinator: y clearance planned 2.45 to 3 mm): at hold start the y p95 of the part point is 0.81 (noise, pass), 1.91 (encn, pass against 2.45), 2.92 (mount01n, fails against 2.45, borderline at 3), 5.19 (mount05n, fails). Averaged 4 to 5 s: y p95 0.35 (noise), 2.17 (encn, marginal), 2.75 (mount01n, fails 2.45), 4.91 (mount05n, fails). The x and z values are above the 4.6 mm per-axis lateral budget only in mount05n at hold start (x 4.90) and about at it in mount05n late (z 5.75).
+- Constant versus per-look (development, from the stored frames, seeds 1 to 32): the 10-frame mean over 0 to 0.9 s per run is the constant part. Its rms per axis (x, y, z) is noise 0.45, 0.26, 0.51 mm; encn 0.94, 0.43, 1.06; mount01n 1.15, 0.73, 1.27; mount05n 3.06, 1.76, 2.10. The per-look residual sd is 0.53 to 0.67 mm in all arms. If the constant parts add as independent squares (ASSUMED, not tested), the encoder zeros add about 0.8, 0.4, 0.9 mm and the 0.5 deg / 3 mm mount adds about 2.9, 1.7, 1.8 mm, the 0.1 deg / 1 mm mount about 0.7, 0.6, 0.7 mm. Averaging removes the per-look part only; the constant part is what calibration has to remove.
+
+Recommendation (plain words, development and test, gate pending):
+- With these sensors insertion cannot be planned from the camera hold estimate under the registered arms: with the 0.5 deg / 3 mm mount the y clearance is lost (5 mm p95), and with the 0.1 deg / 1 mm mount the y clearance is at the limit (2.9 mm at hold start). In the noise-only arm the planning is feasible in y, and it is not with the leg-only estimate under zeros (2 to 3 mm p95 over 0 to 5 s).
+- The fused change estimate does not reach 1.0 mm p95 under any registered encoder error, and it is not better than the leg estimate with the same zeros. The camera is needed for the absolute pose only.
+- The smallest addition: calibrate the constant part once before the raise (the head mount and the waist and arm zeros) against a seen reference of known geometry, which is the constant term of 2.9 to 3 mm in the 0.5 deg arm. Averaged looks at 4 to 5 s do not reduce the constant term. Whether a self-view (hand and rack in one image) cancels the mount is not tested here; it requires a render with the hand and the rack in one look.
+- Lateral axis (coordinator point 2, not verified here): trimstack/rack_lateral.py exists on another branch (commit ac02a04e, not in this worktree). Its notes claim a wall-face lateral fit at 0.1 to 0.2 mm on real frames; I did not verify that. Fitting the visible faces of the destination opening is the same principle and could give the lateral axis better than whole-rack registration at the raised posture only if the opening faces are in view at that posture; that was not checked here.
+- Refusal cause (coordinator point 3): the dominant reason in the mount and zero arms is no_match, meaning the whole-frame fit score is below the floor, which is consistent with a mount or zero error that moves the fit; this is an inference from the reason labels, not tested. The ideal dev refusal (no_converge, seed 1) does not recur on the test records (ideal keys accepted on both), so it is a single-seed event whose cause is not identified from the stored data (per-frame refinement details are not stored).
+
+Not claimed: no pass, no gate decision, no engine or controller change. Development and test figures are offline; one seed set per record is not a reliability figure.
