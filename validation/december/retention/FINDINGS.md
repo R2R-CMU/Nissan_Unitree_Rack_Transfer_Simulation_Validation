@@ -5989,3 +5989,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The six old library grips use two fingers, which can hardly resist a rotation of the part about the line between them.
 - Not shown yet: reach with the whole robot, first pull, letting go and gripping again, walking.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:22 — Reproducing the original carry record: first attempt not identical, two missing settings identified (development)
+
+- The original walk of seed 9312 was repeated with the docking rule that had been missing. Predicted: identical over the full length. **Prediction failed.** The match now reaches 49.4 s instead of 45.2 s; then the original starts an arm movement during docking that the repetition does not have. The repetition docked, the original had not.
+- So the docking rule explains the first difference, and at least one more setting was missing. A second and last attempt with it is approved. If it fails, the original is marked "settings unknown".
+- **Consequence for the pilot pair old/new left-arm posture:** both runs had the same settings, so the comparison remains valid, but these settings lack the arm movement and the placement stage of the full pipeline. The planned comparison over three seeds will use one written, versioned set of settings.
+- From now on the development version of the carry software stores all settings with each run, and a tool compares two runs and refuses "same" when anything differs or is unknown. Older runs count as unknown.
+- Placed parts: still 0. Full transfers: still 0.
