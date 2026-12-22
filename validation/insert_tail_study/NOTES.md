@@ -4142,3 +4142,24 @@ Heading: written 2026-12-21 22:43 EST (`date`). Disclosure: the analyses in task
 **Task 8. Commit.** Code commit: trimstack/part_loss.py, trimstack/insert_bench.py, trimstack/test_part_loss.py (part_lost window and pre-insert field). Notes commit: this entry. MUJOCO_LOG.TXT not committed.
 
 **Not claimed:** no pass; no new simulation; the part_lost change alters placed flags for insert runs with a 50-tick hand-contact gap and has not been checked over all recorded runs; the stance yaw is not measured.
+
+## 39bk addendum 1. Open-risk check of the part_lost window; head-camera render probe; status of tasks 5 and 6 (development; diagnostic; gate pending; no pass claimed; no simulation run)
+
+Heading: written 2026-12-21 (`date` at the time of writing, EST). Disclosure: computed after the hand-back of 39bk, from the same recorded data.
+
+**Open risk (part_lost window to release).** All 157 recorded bench results with a rack log were listed; 44 of them also have a part trace (10 ms part-hand flags), which is what the record needs. For each of the 44 the old pre-insert record and the new release-window record were computed with the production 50-tick gap rule (1 ms rack rows, flags held from the 10 ms trace).
+- Runs whose lost verdict changes (new lost true, old not): 8. All 8 have placed = false already (the three 9312 runs milestone-4l, milestone-fuse, oracle-replan, and five diagnostic runs), so no placed verdict changes.
+- Placed = true runs among the 44: 10 (diagnostic 'nominal hold' runs). None changes: old and new are both not lost.
+- The other 113 rack-log results have no part trace and cannot be checked; their placed verdict could change only if the new record flags a 50-tick hand gap in them. Not checked.
+- End-of-run hand status, from the trace: for the 8 changed runs the hand flag at the last tick is 0 (not in hand). For the 10 placed runs the last-tick hand flag is recorded in the risk output.
+- No rule change was needed: no placed run is turned into lost by a 50-tick gap in the traced data.
+
+**Head-camera render probe (rendering check of task 4, partial).** The model has a head camera 'g1_head_rgb' on torso_link (scene.xml). Rendered with segmentation at the final posture of the staged run (a full qpos archive of a 9312 engine run, not the bench's raised posture). The destination rack geoms (prefix 'target', 42 geoms) fill 18 percent of the 480 by 270 view with the base at the final stand (x -0.591 m), and 14 percent with the base 0.15 m back (x -0.741 m). Limits: this is the staged run's posture and scene, not the bench insert stand, and the rack position in that scene differs from the bench's insert-time part position in the 9312 bench runs; the raised-part posture of the bench was not stored. So this shows only that the destination rack is in view at a 0.15 m stand-off in that scene. The rack range and edge estimator itself was not rerun on the render.
+
+**Status of tasks 5 and 6.** Not built and not run.
+- Stand legs run the transfer navigation (insert_stand.StandLegs, the LocoSkill of locomotion.py, stage 'stand_test'). The primitives step_back, walk_to and walk_hold exist. Wiring one into the bench segment loop with the arms on the raised posture is new code in insert_bench (not present).
+- The head-camera estimator in the bench is not built. The shelf path's rack-range and edge fit is on the extract branch, with its own camera calibration; the engine's noise and latency model was not imported into the bench.
+- The plan base change (task 2 of the lead's brief: rack-referenced base only, old fixed base default) is not implemented.
+- Runs: none. The hold store for seed 9312 exists (the bench's hold); other hold states were not searched.
+
+**Exact blockers for tasks 5 and 6.** (i) A walk-with-part segment in insert_bench driven by the stand's LocoSkill primitive, with the arms holding the raised posture. (ii) A head-camera rack-range and edge estimator in the bench, with the engine's noise and latency model, and a check that the raised part does not hide the required edges. (iii) A rack-referenced plan base path, default off. (iv) Unit tests and a reviewer pass for (i) to (iii), then the pre-registered runs. Items (i) to (iii) are each a multi-step change to the sim path; none is started.
