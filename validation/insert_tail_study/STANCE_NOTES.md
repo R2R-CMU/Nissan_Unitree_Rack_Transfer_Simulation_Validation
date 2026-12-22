@@ -356,3 +356,24 @@ Minimum distance per group (mm; base x; connected from knot):
 - The 1.9 mm wrist and hand minimum is at REL (knot 83): right_hand_index_1_link to the rack (release contact on the shelf); expected, not tracking error.
 - Control (x -0.40, knot 40, same arm): x -0.25, -0.15, -0.05 give legs 133, 42, -35 mm; torso 209, 125, 48 mm; right elbow 100, 4, -40 mm, so the distance falls and becomes negative, and the geometry check is not blind.
 - Result: the 30 mm whole-robot rule does not bind for x -0.34 to -0.42 on these chains (elbow and forearm the closest, 88 mm).
+
+## Addendum 17 (geometric; no statement on balance; results of the tasks of 2026-12-22)
+
+Item 1, raised part at the hand-over (A posture, the wrist target raised in the rack frame by dz; arm re-solved from the A-forward solution):
+- Reach: all raised poses (dz 5, 10, 20, 30 mm) at knots 12, 16, 20, 24 are reachable (no unreachable result).
+- Clearance (minimum over hand, wrist and part to the rack): unraised 8.9 mm at knots 12 to 24 (pair part_S15_h5 to target_row1_shelf, i.e. the shelf); dz 5 mm 14.0 mm (same pair); dz 10 mm and above about 17.0 mm (pair part_S15_h141 to target_divider_D01, i.e. the divider). The raise moves the limit from the shelf to the divider.
+- Tolerances on the raised baseline (dz 10 and 20 mm, knots 16 and 20; limit = last step with clearance >= 0):
+  - z- and z+: at least 12 mm (no touch within 12 mm).
+  - y- and y+: at least 12 mm.
+  - pitch-: at least 12 deg. pitch+: 2 deg (touch at 3 deg, part_S15_h5 to target_row1_shelf); unraised it was 0.5 deg.
+  - yaw-: 1.35 deg (touch at 2 deg, part_S15_h141 to target_divider_D01); unraised 1.35 deg (same).
+  - yaw+: 4 deg (touch at 6 deg, part_S15_h12 to target_post1_0 at knot 16; part_S15_h35 to target_cheek0_1 at knot 20).
+- Against the coordinator's threshold (pitch 1.5 deg, yaw 2 deg, z 12 mm): pitch 2 deg passes, z 12 mm passes, yaw- 1.35 deg does NOT reach 2 deg.
+- Not checked in this pass: whether the raised poses connect to the straight path before REL (requires the graph with raised targets).
+
+Item 2, combined hand-over error at knot 20 (1000 samples): y uniform +-7.4 mm; z uniform +-8.3 mm; yaw uniform +-0.1 deg; pitch and roll 0 (not given by the estimator figures); arm tracking uniform +-5.6 mrad on each of the 7 right-arm joints added to the solved posture.
+- Share without contact: 0.93 (930 of 1000). Unreachable: 0.
+- Touching pair in the 70 failures: part_rack to target_row1_shelf (the shelf).
+- The estimator's test on other recordings (commit 65e7eaa7) is pending; the figures above are the input distributions as given by the coordinator, not measured errors.
+
+Not done in this pass: item 3 (clearance of hand or wrist to the rack along knots 24 to 82 without REL, with the branch check); item 4 (10 mm and 1.4 deg base error for the whole chain at A and B).
