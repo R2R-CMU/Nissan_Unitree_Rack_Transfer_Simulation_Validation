@@ -4641,3 +4641,22 @@ Same start for all three runs. The correction uses joint encoders and IMU only (
 - **Camera tracking of the rack** (offline, one recorded hold, development fit): head camera, change over 4.3 s in the first 5 s: 95th percentile 2.3 mm; later single-frame spikes up to 44 mm; 0.16–0.18 s delay. The wrist camera locks onto a neighbouring plate column (141 mm) and is not usable as built. Rack tags: none of 40 candidate positions on the front faces was visible during the hold.
 - Next: combine the slow camera with the fast leg-based estimate; remove the push on the body.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:02 — Part2 survey S09 to S12, seven runs: S09 2 of 3, S10 2 of 2, S11 0 of 1, S12 0 of 1 (development; gate pending)
+
+Unchanged S08 method. All runs right arm only, no recorded robot contact with the rack.
+
+| Opening | Seed | Held clear | Result |
+|---|---|---|---|
+| S09 | 570 | yes | 868 mm out, slip 1.5 mm |
+| S09 | 571 | **no** | refused at 0.65 s, before any grasp: two halves of the visible part surface give different poses |
+| S09 | 572 | yes | 859 mm out, slip 1.8 mm |
+| S10 | 573 | yes | 877 mm out, slip 0.3 mm |
+| S10 | 574 | yes | 869 mm out, slip 1.4 mm |
+| S11 | 576 | **no** | part pulled 203 mm, then stopped: measured side walls disagree |
+| S12 | 579 | **no** | part pulled 205 mm, then stopped: measured side walls disagree (6.6 mm spread, limit 3 mm) |
+
+- In all three failures the robot refused to continue and the part stayed on the rack; none was dropped.
+- S11 and S12, the two openings nearest the outer side of the rack, stop at the same check. A systematic error in the wall model there is suspected, **not shown**. Further runs there are paused until the cause is known; the 3 mm limit stays.
+- Holding the hand at the destination: by decomposition of the last run, the estimate of the body is within 1 mm of truth (ideal sensors); the remaining error of up to 6 mm is mostly joints lagging behind their commands. The balance controller also receives the corrected posture as its reference, a candidate cause of the body being pushed. Fixes for both are being built.
+- Placed parts: still 0. Full transfers: still 0.
