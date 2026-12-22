@@ -4429,3 +4429,22 @@ New method (sideways position from the divider walls, guarded part registration;
 
 **Placement:** the offset-start clearances are confirmed (the 7 mm difference was a 300 mm cap in the recorder; below it both agree within 0.3 mm). The planner check at the new end pose is in progress.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 01:54 — S08 set complete: 4 of 5 fresh seeds; seed 569 lost the grip in the first pull after a wrong first estimate (development; gates pending)
+
+**Registered S08 set** (dev/extract-p23 ac02a04e, wall-based sideways fix on, no camera mounting error applied; extraction only):
+
+| Seed | Result |
+|---|---|
+| 563 | clear and held (uncounted, used for the diagnosis) |
+| 565, 566, 567, 568 | clear and held, 13.2–13.4 s without the rack, no fixture or left-arm contact |
+| **569** | **failed**: finger load lost in the first pull at 7.3 s; the part stayed on the rack |
+
+- **4 of 5** (95% interval, Clopper-Pearson: 28% to 99.5%). Small development set; no reliability claim.
+- **569, estimate against truth:** the first part estimate was off by 3.7° in roll and 4 mm in height. The other four were within 1.2° and 1.2 mm. The part was lifted 0.6 mm only (3.6–4.9 mm in the others). The wall-based fix acts later and is not involved.
+- **Two groups of errors:** in 30 recorded Part2 runs, 28 first estimates are within 1.3° and two are near 3.6° with the same sign: 569 (lost) and S07 seed 527 (still held). So the registration has a second solution. It is the likely cause of the loss, not yet shown by a replay.
+- **The robot cannot see it from its own quality figures:** inlier share, residual and predicted uncertainty are normal in both.
+- **Next:** the part rests on a known rack, so only certain tilts and heights are physically possible. Rest poses computed from the CAD are to choose between the solutions. A test needs fresh seeds.
+
+**Placement, planner check in progress** (real raised posture, live reference, seed 9312 only, level base): the pose chosen before (y +0.0725 m) is refused at x −0.55 m; around y 0 to +0.03 m, x −0.55 to −0.525 m, almost all cells are accepted for yaw −8 to +8°. Seeds 7 and 9001, the real base tilt and the clearances follow.
+- Placed parts: still 0. Full transfers: still 0.
