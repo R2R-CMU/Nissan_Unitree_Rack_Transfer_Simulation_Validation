@@ -4964,3 +4964,15 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 | S11 (running) | 8 of 9 | 1 | 0 |
 
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 08:36 — Second rehearsal (3 s wait) also stopped: the waist swing moves the body, not only the waiting time; height is the tight tolerance (development; diagnostic; gates not met)
+
+- **Diagnostic run, seed 9312, simulated wait set to 3 s (assumes a planning time that is not reached; real planning took 15 s in this run; counts toward no criterion):** the safety freeze came at 19.0 s, before the insertion, and stopped the motion as now coded. No insertion.
+- **Correction of the working diagnosis:** the wait of 26 s was not the only cause. From the start of the arm motion (17.7 s) to 18.9 s both feet stayed in place within a few mm, but the pelvis moved about 80 mm sideways. In the same time the waist rolled by about 0.28 rad: about half planned (held posture -0.13 rad, plan 0), half from the correction, which reached its limit of 0.15 rad. One run; the cause is tested next by keeping the waist still.
+- **The insertion plan itself** moves the waist by 1.05 rad in yaw, 0.3 in roll and 0.4 in pitch within 2.7 s. A stance study now asks whether another standing position allows the insertion with little waist motion.
+- **The hold after a stop is not safe near the rack:** the body went on moving, the hand drifted by 61 mm (median, one axis) and the part would have overlapped the real rack by about 13 mm (the rack could not be touched in this run). A retreat rule is needed before any run with contact.
+- **Freeze fault confirmed and fixed:** in the previous run nothing stopped the trajectory after the freeze. Now it stops; tested through the real run loop. The comparison of the default path has to be repeated on the new code.
+- **Tolerance of the plan against an error of the rack position** (seed 9312, shift -10 mm, one axis at a time, every sample): sideways +17.0 / -12.0 mm, heading +1.7 / -2.4°, lengthways more than 30 mm; but rack higher by only 1.0 mm (part on shelf) or 2.0 mm (hand at release), pitch +0.2 / +0.3°. The camera height error is about 2.6 to 3.0 mm (95 %), so a plan straight to the computed height is not sufficient; inserting higher and lowering to contact is being studied. (Exact steps of 0.5 mm and 0.1° after a coarse search; earlier printed distances of this script had a unit error and were not used.)
+- **Planning time:** 25.1 s median (10 calls, load about 40); half of it in 5.2 million distance queries. A method with a prepared path is being built.
+- **Held-out long-trim test (ideal images):** 38 of 43 successful so far: S07 9/10, S08 10/10, S10 7/10, S11 9/10 complete; S12 3/3 running; 3 refusals, 2 lost grips.
+- Placed parts: still 0. Full transfers: still 0.
