@@ -4236,3 +4236,20 @@ In-hand displacement is measured in the hand frame from the start of the record 
 **Raise away from the rack (dev/integ-place, 39bl).** Stand-off fixed at 75 mm from geometry before any run: planned part-rack clearance about 97 mm, against 22 mm today. The harness check run is in progress.
 
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 23:34 — First stand-off run: the raise worked, the step in stalled, and our own stop made the robot fall (development; one bench run, seed 9312; gates pending)
+
+**Harness check.** With the new options off, the new code reproduces an earlier recorded run: outcome, contacts, part and robot motion identical. The only log difference is one added field in an evaluation trace.
+
+**Run** (raise 75 mm further from the rack, then step in; no insertion attempted). **Result: failed, part lost, robot fell.** Read by the lead from the run logs.
+
+| Phase | What happened |
+|---|---|
+| Raise | No rack contact. Part moved at most 8.3 mm / 3.7° in the hand. Robot drifted 97 mm sideways and turned 17.6°. |
+| Step in | The robot stepped on the spot for 3.2 s and timed out: 11 mm backward by its own odometry. It turned further, to about 33°. Part moved up to 19.9 mm / 7.4° in the hand (limit for this stage 5 mm). |
+| Stop | The stop froze the leg joints in mid-stride. The robot toppled toward the rack, the part touched it at 12.62 s and was lost. |
+
+- **Cause of the stall, likely:** this walk uses 0.20 m/s. A comment beside the mission speed (0.28 m/s) in our own code says 0.20 stalled after the visual step back. The walk also has no heading correction. To be confirmed by the next run.
+- **Cause of the fall:** the stop, not the walk. The legs' targets were constant from the stop onward while the robot was still moving.
+- **Next.** Step in with the controller the engine uses for docking (position and heading), keep balancing during any stop, then the registered runs (three starting holds, two arm-reference modes). The remaining runs with the old code are cancelled, recorded here and in the notes.
+- Placed parts: still 0. Full transfers: still 0.
