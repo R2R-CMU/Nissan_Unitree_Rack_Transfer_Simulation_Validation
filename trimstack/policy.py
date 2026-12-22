@@ -8,6 +8,7 @@ import mujoco as mj
 from .job import read,sha
 from .motion import Pick,observe_qpos as dock_qpos,INDEX_CLEAR_M,_matrix,check_insert_pull,board_clearance
 from .vision import make_spec,estimate,mask_points,intrinsics,_inputs,_cad,_design
+from .rest_pose import estimate_rest
 from .grasps import rank
 from .sensor_contract import validate
 from .inhand import estimate_in_hand,refused
@@ -33,6 +34,7 @@ def settings_for(config):
     return out
 BOARD_RANK_WALL_S=20.    # board_rank (dev flag shelf_regrasp): no further plan is started after this (s)
 REFUSAL_REASON='observability refused: half-surface fits disagree'
+REST_LOOKS_MAX=2   # dev flag rest_select (NOTES 55.7): new looks after a rest refusal, then a clean refusal
 RELOOK_MAX=2
 RELOOK_MOVES=(((19,3.),),((21,-4.),))   # look 1: yaw +3 deg; look 2: pitch -4 deg (pre-declared)
 RELOOK_DURATION=.5        # s, smooth move
@@ -85,6 +87,9 @@ class Sample:
 class Controller:
     def __init__(self,root,order,lib,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
         self.root=Path(root)
+        self.rest_select=False
+        self.rest_classes=None
+        self.rest_looks=0
         settings=settings or settings_for({})
         self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
         self.insert_pull=settings.get('insert_pull')
@@ -137,7 +142,21 @@ class Controller:
         self.recapture_pending=False
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
         spec=make_spec(self.root,self.slot,q,obs.t,obs.frame_s)
-        result=estimate(obs.rgb,obs.depth,spec)
+        if self.rest_select:
+            # Dev flag rest_select (default off, NOTES 55): wide start grid and rest-pose rule R2. The rest classes
+            # come from the job (computed before the run from nominal design data).
+            result=estimate_rest(obs.rgb,obs.depth,spec,self.rest_classes)
+            self.info.update(confidence=result.get('confidence',0.),vision=result)
+            if (not result['ok'] and str(result['reason']).startswith('rest:') and self.pick is None
+                    and self.rest_looks<REST_LOOKS_MAX):
+                self.rest_looks+=1
+                self.looks.append(dict(look=self.rest_looks,t_refusal=round(obs.t,4),reason=result['reason'],
+                                       rest=result.get('rest'),t_move_start=round(obs.t,4)))
+                self.info['looks']=self.looks
+                self.look=WaistLook(self.hold.arm,q,RELOOK_MOVES[self.rest_looks-1])
+                return
+        else:
+            result=estimate(obs.rgb,obs.depth,spec)
         self.info.update(confidence=result.get('confidence',0.),vision=result)
         if not result['ok']:
             if self.relook and result['reason']==REFUSAL_REASON and self.pick is None and self.relooks<self.relook_max:
@@ -170,10 +189,10 @@ class Controller:
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
         if self.board_rank:
-            self.pick=self._board_ranked(T,options,dict(start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
+            self.pick=self._board_ranked(T,options,dict(start=(q if (self.retries or self.relooks or self.rest_looks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
                      **({'hand_rack_clear_m':self.hand_rack_clear} if self.hand_rack_clear is not None else {})))
         else:
-            self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
+            self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks or self.rest_looks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,insert_pull_m=self.insert_pull,
                      **({'hand_rack_clear_m':self.hand_rack_clear} if self.hand_rack_clear is not None else {}))
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
@@ -286,6 +305,7 @@ class Mission:
                                    **({'release2_relax':True} if shelf.get('release2_relax') else {}),
                                    **({'recentre_again':True} if shelf.get('regrasp_recentre_again') else {}),
                                    **({'lateral_walls':True} if shelf.get('lateral_walls') else {}),
+                                   **({'rest_select':True,'rest_classes':shelf['rest_classes']} if shelf.get('rest_select') else {}),
                                    **({'regrasp_squeeze':shelf['regrasp_squeeze']} if shelf.get('regrasp_squeeze') is not None else {}))
             return
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)

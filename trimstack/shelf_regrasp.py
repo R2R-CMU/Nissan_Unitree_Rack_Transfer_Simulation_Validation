@@ -410,7 +410,7 @@ def _fork_key(variant):
 
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
-                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, lateral_walls=False, **kw):
+                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, lateral_walls=False, rest_select=False, rest_classes=None, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -477,6 +477,15 @@ class ShelfRegrasp(Controller):
         if not isinstance(lateral_walls, bool):
             raise ValueError('lateral_walls must be a bool')
         self.lateral_walls = lateral_walls
+        # Dev flag rest_select (NOTES 55), default off: the first head estimate uses the wide start grid and rule R.
+        if not isinstance(rest_select, bool):
+            raise ValueError('rest_select must be a bool')
+        self.rest_select = rest_select
+        if rest_select:
+            if rest_classes is None:
+                raise ValueError('rest_select needs rest_classes from the job')
+            self.rest_classes = rest_classes
+            self.info['rest_select'] = True
         self.lat_walls = None              # rack wall model, read from the policy's rack geoms (set below)
         self.lat_applied = None            # nominal y correction applied at the first pulled image (metres; nominal only)
         self.lat_looks = 0                 # re-looks used in this run
