@@ -2,7 +2,8 @@
 Run with  <runtime python> -B -m unittest trimstack.test_bench_view
 Fixtures are synthetic and written to a temporary directory only.
 """
-import json, os, tempfile, unittest
+import json, os, tempfile, time, unittest
+from unittest import mock
 from pathlib import Path
 
 from . import bench_view as bv
@@ -114,7 +115,10 @@ class ScannerTest(unittest.TestCase):
         self.put(self.store_a, 'milestone bad.json', full_result())               # not a valid name
         out = self.scanner.rows([self.store_a])
         self.assertEqual(out['label'], bv.LABEL)
-        self.assertEqual([r['id'] for r in out['runs']], ['milestone-one-1'])
+        self.assertEqual(sorted(r['id'] for r in out['runs']), ['milestone-one-1', 'milestone-two-2'])
+        partial = [r for r in out['runs'] if r['id'] == 'milestone-two-2'][0]
+        self.assertEqual(partial['status'], 'summary unavailable')      # a failed or partial run is shown, not dropped
+        self.assertTrue(partial['reason'].startswith('unreadable or incomplete'))
 
     def test_first_store_wins_and_invalid_first_copy_falls_through(self):
         self.put(self.store_a, 'milestone-dup-1.json', full_result(seed=1))
@@ -447,6 +451,96 @@ class PartLossRuleTest(unittest.TestCase):
         capped = sc.rows([store])
         self.assertEqual((len(capped['runs']), capped['total']), (bv.LIMIT, bv.LIMIT + 3))
         self.assertEqual(len(sc.rows([store], everything=True)['runs']), bv.LIMIT + 3)
+
+
+class ServoAndLargeFileTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def servo_body(self):
+        walk = dict(mode='servo', source='oracle-noise-1x', privileged=True, status='done', corrections=6,
+                    moves=[dict(t=9.5, result='failed'), dict(t=14.6, result='failed'), dict(t=20.0, result=None)])
+        return full_result(standoff=dict(walk=walk, base_error_vs_present_stand_end=dict(dx_mm=-116.19, dy_mm=-79.64, dyaw_deg=-25.14)))
+
+    def test_servo_record_and_privileged_label(self):
+        p = self.store / 'milestone-servo2-oracle-noise-1x-9312.json'
+        p.write_text(json.dumps(self.servo_body()))
+        r = bv.summarize(p, 'milestone-servo2-oracle-noise-1x-9312', 0.0)
+        self.assertEqual(r['diagnostic'], bv.PRIVILEGED_LABEL)
+        self.assertEqual(r['servo']['corrections'], 6)
+        self.assertEqual((r['servo']['moves'], r['servo']['moves_failed']), (3, 2))
+        self.assertEqual(r['servo']['final_error'], dict(dx_mm=-116.19, dy_mm=-79.64, dyaw_deg=-25.14))
+
+    def test_unprivileged_servo_has_no_diagnostic_label(self):
+        body = self.servo_body()
+        body['standoff']['walk']['privileged'] = False
+        p = self.store / 'milestone-servo2-x-1.json'
+        p.write_text(json.dumps(body))
+        self.assertIsNone(bv.summarize(p, 'milestone-servo2-x-1', 0.0)['diagnostic'])
+
+    def test_large_file_is_pending_then_summarised_by_child_process(self):
+        p = self.store / 'milestone-big-1.json'
+        p.write_text(json.dumps(full_result()))
+        sc = bv.Scanner()
+        with mock.patch.object(bv, 'INLINE', 10):
+            first = [r for r in sc.rows([self.store])['runs'] if r['id'] == 'milestone-big-1'][0]
+            self.assertEqual(first['status'], 'summary pending')
+            for _ in range(300):
+                time.sleep(0.1)
+                row = [r for r in sc.rows([self.store])['runs'] if r['id'] == 'milestone-big-1']
+                if row and row[0]['status'] != 'summary pending':
+                    break
+            self.assertEqual(row[0]['status'], 'not placed')
+            self.assertEqual(row[0]['stages'], ['raise trim', 'align at mouth', 'insert'])
+
+    def test_too_large_file_is_listed_as_unavailable(self):
+        p = self.store / 'milestone-huge-1.json'
+        p.write_text(json.dumps(full_result()))
+        with mock.patch.object(bv, 'MAX_BYTES', 10):
+            found, reason = bv.inspect(p, 'milestone-huge-1', 0.0)
+        self.assertIsNone(found)
+        self.assertTrue(reason.startswith('file is'))
+        sc = bv.Scanner()
+        with mock.patch.object(bv, 'MAX_BYTES', 10):
+            row = [r for r in sc.rows([self.store])['runs'] if r['id'] == 'milestone-huge-1'][0]
+        self.assertEqual(row['status'], 'summary unavailable')
+        self.assertIn('above the', row['reason'])
+
+
+class RobustScanTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_deeply_nested_bench_file_is_listed_not_fatal(self):
+        (self.store / 'milestone-deep-1.json').write_text('{"placed": false, "milestone": true, "x": ' + '[' * 5000 + ']' * 5000 + '}')
+        (self.store / 'milestone-good-2.json').write_text(json.dumps(full_result()))
+        ids = {r['id']: r['status'] for r in bv.Scanner().rows([self.store])['runs']}
+        self.assertEqual(ids['milestone-good-2'], 'not placed')
+        self.assertIn('milestone-deep-1', ids)           # shown as unavailable, and the other rows are still listed
+
+    def test_unreadable_file_does_not_blank_the_listing(self):
+        bad = self.store / 'milestone-noread-1.json'
+        bad.write_text(json.dumps(full_result()))
+        (self.store / 'milestone-good-2.json').write_text(json.dumps(full_result()))
+        os.chmod(bad, 0)
+        try:
+            ids = {r['id'] for r in bv.Scanner().rows([self.store])['runs']}
+        finally:
+            os.chmod(bad, 0o644)
+        self.assertIn('milestone-good-2', ids)
+
+    def test_privileged_walk_without_mode_still_labelled(self):
+        d = full_result(standoff=dict(walk=dict(privileged=True)))
+        self.assertEqual(bv.privileged_servo(d), True)
+        self.assertEqual(bv.servo_record(d)['privileged'], True)
 
 
 if __name__ == '__main__':

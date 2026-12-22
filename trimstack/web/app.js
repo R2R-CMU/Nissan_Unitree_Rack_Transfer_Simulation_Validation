@@ -210,6 +210,12 @@ $('history').onclick=async()=>{
   field('Plan',x.plan_source+(x.plan_refused?' / refused: '+x.plan_refused:''))
   field('Stages run (from the recorded segments)',x.stages.length?x.stages.join(' > '):'not recorded')
   if(x.planned_not_run?.length)field('Planned, not run',x.planned_not_run.join(', ')+' (not run)')
+  if(x.servo){field('Approach',(x.servo.mode||'not recorded')+' / pose source '+(x.servo.source||'not recorded')+(x.servo.privileged?' / privileged':''))
+    field('Corrections',(x.servo.corrections??'not recorded')+'; moves failed: '+x.servo.moves_failed+' of '+x.servo.moves+' recorded')
+    field('Final base error (evaluation only, vs truth)',x.servo.final_error?.dx_mm==null?'not recorded':'x '+x.servo.final_error.dx_mm+' mm, y '+x.servo.final_error.dy_mm+' mm, yaw '+x.servo.final_error.dyaw_deg+' deg')}
+  if(x.diagnostic)benchDetailArea.append(el('b',x.diagnostic))
+  if(x.status&&x.status.startsWith('summary'))field('Summary',x.status+(x.reason?': '+x.reason:''))
+  if(x.kind==='unknown'){benchDetailArea.append(el('p','No summary yet: this file has not been classified. Nothing is inferred from it.','note'));return}
   if(x.standoff){field('Stand-off raise','no insertion attempted')
     field('Walk',(x.standoff.walk_status||'not recorded')+(x.standoff.walk_reason?' ('+x.standoff.walk_reason+')':''))
     field('Robot fell',x.standoff.fall_t!=null?'at t = '+x.standoff.fall_t+' s (fall_t)':'not recorded')}
@@ -236,13 +242,13 @@ $('history').onclick=async()=>{
  }
  if(!area.childElementCount)area.append(el('p','No matching trials.'))
  const matchingBench=benchItems.filter(x=>[x.id,x.slot,x.seed,stamp(x.start),x.status,x.plan_source,x.plan_refused||'',x.kind].join(' ').toLowerCase().includes(q.value.toLowerCase()))
- for(const kind of ['policy','oracle']){
-  const group=matchingBench.filter(x=>x.kind===kind), heading=kind==='oracle'?oracleLabel:benchLabel
+ for(const kind of ['policy','oracle','unknown']){
+  const group=matchingBench.filter(x=>x.kind===kind), heading=kind==='oracle'?oracleLabel:kind==='unknown'?'Bench results without a classified summary':benchLabel
   if(!benchItems.some(x=>x.kind===kind))continue
   benchArea.append(el('b',heading,kind==='oracle'?'oracle':''))
   for(const x of group){
    const row=el('button','',kind==='oracle'?'row oracle':'row');row.title=(x.plan_refused||x.status)
-   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+'Part loss: '+(x.part_loss?.label||'not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',(x.standoff?x.standoff.label:x.status)+(x.part_loss?.end?' / '+x.part_loss.end:'')+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
+   row.append(el('b',(x.diagnostic?x.diagnostic.toUpperCase()+' / ':'')+(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+(kind==='unknown'?x.status.toUpperCase()+' / ':'')+(x.part_loss?'Part loss: '+x.part_loss.label:x.status||'part loss not recorded')),el('span',(x.check_run?x.check_run+' / ':'')+x.slot+' / '+stamp(x.start)+' / '+x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',(x.standoff?x.standoff.label:x.status)+(x.part_loss?.end?' / '+x.part_loss.end:'')+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
    row.onclick=()=>benchShow(x)
    benchArea.append(row)
   }

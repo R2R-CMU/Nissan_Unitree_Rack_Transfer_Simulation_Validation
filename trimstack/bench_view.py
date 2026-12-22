@@ -4,7 +4,7 @@ insert_bench writes one JSON per variant at the store root (milestone-<label>.js
 <label>_part_trace.json). These are not run folders, so the run discovery never sees them. This module summarises
 only the fields the operator needs, caches one small summary per file, and never writes. Development; gate pending.
 """
-import json, math, re, threading, time
+import json, math, re, subprocess, sys, threading, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,7 +37,9 @@ CHECK_TAG = 'xchk'    # runs whose id contains this are harness or cross-check r
 CHECK_LABEL = 'check run, not counted'
 TEXT = 200            # longest text field passed through
 MAX_ITEMS = 8         # list items passed through (failed list, stages)
-MAX_BYTES = 100 * 2**20   # larger files are skipped rather than parsed (real milestone files are about 47 MB)
+INLINE = 16 * 2**20       # files above this are summarised in a child process, never on the request path
+MAX_BYTES = 512 * 2**20   # larger bench results show as "summary unavailable" (60 s runs are about 400 MB; ~6x that in peak memory)
+JOB_TIMEOUT_S = 900       # a child summary running longer is reported as unavailable
 
 
 PATH = re.compile(r'(?<![\w.])/(?:[\w.-]+/)+[\w.-]*|\b[\w.-]*-dev-[\w.-]*')   # absolute paths and development store names
@@ -339,17 +341,63 @@ def part_loss(d):
 
 
 def summarize(path, stem, mtime):
-    """One summary row, or None when the file is unreadable, partial, or not a bench result."""
+    """One summary row, or None when the file is not a bench result or cannot be summarised (see inspect)."""
+    return inspect(path, stem, mtime)[0]
+
+
+def inspect(path, stem, mtime):
+    """(row, None) for a bench result, (None, None) for a file that is not one, (None, reason) for a bench result
+    that cannot be summarised (too large, unreadable, incomplete). The large-file parse runs in a child process."""
     p = Path(path)
     try:
         size = p.stat().st_size
-        if size > MAX_BYTES or (size > SMALL and not head_says_bench(p)):
-            return None
+        bench_head = head_says_bench(p)
+    except OSError:
+        return None, None
+    if size > SMALL and not bench_head:
+        return None, None
+    if size > MAX_BYTES:
+        return None, 'file is %d MB, above the %d MB limit' % (size // 2**20, MAX_BYTES // 2**20)
+    try:
         d = json.loads(p.read_text())
-    except Exception:
-        return None
+    except FileNotFoundError:
+        return None, None
+    except Exception as exc:                  # any parse or read failure: a bench result is shown, not dropped
+        return (None, 'unreadable or incomplete (%s)' % type(exc).__name__) if bench_head else (None, None)
     if not bench_result(d):
+        return None, None
+    row = _record_row(d, p, stem, mtime)
+    return (row, None) if row is not None else (None, 'summary failed')
+
+
+PRIVILEGED_LABEL = 'privileged diagnostic, not counted'
+
+
+def servo_record(d):
+    """Servo approach from standoff.walk: approach mode, pose source, corrections, failures and the final base error
+    against the truth (evaluation only). None when the run has no servo walk record."""
+    sd = d.get('standoff') if isinstance(d.get('standoff'), dict) else {}
+    walk = sd.get('walk') if isinstance(sd.get('walk'), dict) else None
+    if walk is None or (walk.get('mode') is None and walk.get('source') is None and walk.get('privileged') is not True):
         return None
+    moves = walk.get('moves') if isinstance(walk.get('moves'), list) else []
+    corr = walk.get('corrections')
+    err = sd.get('base_error_vs_present_stand_end') if isinstance(sd.get('base_error_vs_present_stand_end'), dict) else {}
+    return dict(mode=text(walk.get('mode')), source=text(walk.get('source')), privileged=walk.get('privileged') is True,
+                corrections=corr if isinstance(corr, int) and not isinstance(corr, bool) else None,
+                moves=len(moves), moves_failed=sum(1 for m in moves if isinstance(m, dict) and m.get('result') == 'failed'),
+                final_error=dict(dx_mm=number(err.get('dx_mm')), dy_mm=number(err.get('dy_mm')),
+                                 dyaw_deg=number(err.get('dyaw_deg'))))
+
+
+def privileged_servo(d):
+    sd = d.get('standoff') if isinstance(d.get('standoff'), dict) else {}
+    walk = sd.get('walk') if isinstance(sd.get('walk'), dict) else {}
+    return walk.get('privileged') is True
+
+
+def _record_row(d, path, stem, mtime):
+    """Summary row of a bench record, or None when a field cannot be read."""
     oracle = stem.startswith('oracle-replan-') or 'oracle_diagnostic' in d
     try:
         ex = d.get('executed_plan') if isinstance(d.get('executed_plan'), dict) else {}
@@ -391,21 +439,72 @@ def summarize(path, stem, mtime):
             base_error=base_error(d),
             part_loss=part_loss(d),
             check_run=CHECK_LABEL if CHECK_TAG in stem else None,
+            servo=servo_record(d),
+            diagnostic=PRIVILEGED_LABEL if privileged_servo(d) else None,
         )
     except Exception:
         return None
 
 
+def placeholder(stem, mtime, status, reason=None):
+    """A listed row for a bench result whose summary is pending or unavailable. Every field the page reads is present."""
+    return dict(id=stem, start=datetime.fromtimestamp(mtime, timezone.utc).isoformat(timespec='milliseconds'),
+                slot='?', seed=None, status=status, placed=None, plan_source='not recorded', plan_refused=None,
+                stages=[], planned_not_run=[], execution_failure=None, failed=[], estimator_error=None,
+                part_trace=False, store='development', kind='unknown', label='bench result without a summary',
+                replan=None, fall=None, raise_s=None, creep_mm=None, base_error=None, part_loss=None,
+                check_run=CHECK_LABEL if CHECK_TAG in stem else None, servo=None, diagnostic=None,
+                standoff=None, reason=reason)
+
+
+def _mtime(p):
+    try:
+        return Path(p).stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _child_summary(path):
+    """Summarise one large file in a child process, so the parse never holds this process's memory or lock."""
+    package_parent = str(Path(__file__).resolve().parents[1])
+    try:
+        out = subprocess.run([sys.executable, '-B', '-m', 'trimstack.bench_view', str(path)], cwd=package_parent,
+                             capture_output=True, text=True, timeout=JOB_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        return None, 'summary timed out'
+    except OSError as exc:
+        return None, 'summary process could not start (%s)' % type(exc).__name__
+    try:
+        res = json.loads(out.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return None, 'summary process failed (exit %s)' % out.returncode
+    return res.get('row'), res.get('reason')
+
+
+_POOL = None
+
+
+def _pool():
+    global _POOL
+    if _POOL is None:
+        from concurrent.futures import ThreadPoolExecutor
+        _POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix='bench-summary')   # one large parse at a time
+    return _POOL
+
+
 class Scanner:
-    """Caches one summary per file (keyed by path, mtime and size) and the listing for a short time."""
+    """Caches one summary per file (keyed by path, mtime and size). Small files are summarised inline; large files are
+    summarised by a background child process, and their rows read 'summary pending' until it finishes."""
 
     def __init__(self, ttl=30.0, clock=time.monotonic):
         self.lock = threading.Lock()
-        self.files = {}
+        self.files = {}          # path -> (signature, row or None)
+        self.pending = set()     # paths with a child summary running
         self.listing = None
         self.at = -1e9
         self.ttl = ttl
         self.clock = clock
+        self.peak_mb = {}        # path -> peak memory of the child summary, MB (reported in tests and staged checks)
 
     def rows(self, roots, everything=False):
         """Listing: the newest LIMIT rows, or every row with everything=True. The scan is cached for ttl seconds."""
@@ -418,29 +517,83 @@ class Scanner:
                         runs=rows if everything else rows[:LIMIT])
 
     def _scan(self, roots):
-        rows, seen, live = [], set(), set()
+        by_id = {}               # id -> row; a real row replaces an unavailable placeholder of the same name
+        live = set()
         for root in roots:
             try:
                 paths = sorted(q for q in Path(root).glob('*.json') if q.is_file())
             except OSError:
                 continue
             for p in paths:
-                if not is_bench_name(p.name) or p.name[:-5] in seen:
+                if not is_bench_name(p.name):
                     continue
+                stem = p.name[:-5]
                 try:
-                    st = p.stat()
-                except OSError:
+                    row = self._row_for(p, stem)
+                except Exception as exc:          # one bad file must not blank the listing
+                    row = placeholder(stem, _mtime(p), 'summary unavailable', 'scan failed (%s)' % type(exc).__name__)
+                if row is None or not ID.fullmatch(stem):
                     continue
-                key = str(p)
-                live.add(key)
-                hit = self.files.get(key)
-                if hit is None or hit[0] != (st.st_mtime_ns, st.st_size):
-                    hit = ((st.st_mtime_ns, st.st_size), summarize(p, p.name[:-5], st.st_mtime))
-                    self.files[key] = hit
-                if hit[1] is not None and ID.fullmatch(hit[1]['id']):
-                    seen.add(p.name[:-5])     # first store holding a valid file wins
-                    rows.append(hit[1])
+                live.add(str(p))
+                old = by_id.get(stem)
+                if old is None or (old['status'] == 'summary unavailable' and row['status'] != 'summary unavailable'):
+                    by_id[stem] = row        # first store holding a usable file wins
         for key in [k for k in self.files if k not in live]:
             del self.files[key]
-        rows.sort(key=lambda r: r['start'], reverse=True)
+        rows = sorted(by_id.values(), key=lambda r: r['start'], reverse=True)
         return dict(all=rows)
+
+    def _row_for(self, p, stem):
+        """Row for one file, from the cache or a fresh summary. None when the file is not a bench result."""
+        key = str(p)
+        try:
+            st = p.stat()
+        except OSError:
+            return None
+        sig = (st.st_mtime_ns, st.st_size)
+        hit = self.files.get(key)
+        if key in self.pending:
+            return placeholder(stem, st.st_mtime, 'summary pending')
+        if hit is not None and hit[0] == sig:
+            return hit[1]
+        if st.st_size > INLINE and head_says_bench(p):
+            self.pending.add(key)
+            _pool().submit(self._job, key, p, sig)
+            return placeholder(stem, st.st_mtime, 'summary pending')
+        found, reason = inspect(p, stem, st.st_mtime)
+        row = found if found is not None else (placeholder(stem, st.st_mtime, 'summary unavailable', reason) if reason else None)
+        self.files[key] = (sig, row)
+        return row
+
+    def _job(self, key, path, sig):
+        """Background child summary; stores the result and invalidates the listing so the next request shows it."""
+        try:
+            row, reason = _child_summary(path)
+        except Exception as exc:
+            row, reason = None, 'summary failed (%s)' % type(exc).__name__
+        stem = Path(path).name[:-5]
+        try:
+            mtime = Path(path).stat().st_mtime
+        except OSError:
+            mtime = 0.0
+        if row is None and reason is not None:
+            row = placeholder(stem, mtime, 'summary unavailable', reason)
+        with self.lock:
+            try:
+                self.files[key] = (sig, row)
+            finally:
+                self.pending.discard(key)
+                self.at = -1e9
+
+
+if __name__ == '__main__':
+    # Child entry point: one file in, one JSON line out. Memory is released when this process exits.
+    import resource
+    target = sys.argv[1]
+    try:
+        st = Path(target).stat()
+        found, reason = inspect(target, Path(target).name[:-5], st.st_mtime)
+    except Exception as exc:
+        found, reason = None, 'summary failed (%s)' % type(exc).__name__
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+    print(json.dumps(dict(row=found, reason=reason, peak_mb=round(peak, 1)), allow_nan=False, default=str))
