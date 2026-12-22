@@ -4181,3 +4181,21 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **Not done yet:** the stand-off raise itself. It is being built now.
 - **Process:** the agent again ran rm on its own scratch marker file, against the rules. Nothing else was removed.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:54 — Correction: the S08 failure was not a search limit; the likely cause is an unmeasured sideways position (development; analysis; gates pending)
+
+- **Withdrawn.** The 22:40 entry on S08 says the planner stopped after six candidates and never tried two. That is wrong. The run record lists all eight, each refused by the check that the part has room to be turned. The mistake was the lead's: a limit in the code was read as the cause without checking the run's own refusal list.
+- **What happened in seed 563** (read by the lead from the run files).
+  - After the second pull the part was seen about 4 cm short of where it ended in the other 27 S07 and S08 runs checked (x −0.069 m against −0.107 to −0.113 m; two of the 27 are check runs). Its rear was then too close to the rack for any turn, so no choice of grasp could help.
+  - The robot's estimate of its own sideways position was off. At S07 it uses the end post of the rack. At S08 that post cannot be used, and the code silently falls back to leg odometry.
+
+| S08 seed | Sideways error, estimate minus truth (evaluation only) | Result |
+|---|---|---|
+| 562 | −7.6 mm | clear-and-held |
+| 564 | −10.5 mm | clear-and-held |
+| 563 | **+13.8 mm** | failed |
+
+  - That the sideways error caused the short pull is likely but **not proven**.
+- **Correction to the head-camera accuracy entry.** The error of about 2 mm holds at S07 only, an end slot. For slots away from the rack end, the sideways value is odometry and was 8–14 mm wrong in these three runs. The same problem can be expected at interior slots of both racks.
+- **Next.** A sideways measurement against the rack that works at every slot and refuses when it has none; a check after the second pull that repeats the pull when the part is short; then fresh S08 seeds. The destination estimate gets the same requirement.
+- Placed parts: still 0. Full transfers: still 0.
