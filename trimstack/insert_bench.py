@@ -99,6 +99,7 @@ STANDOFF_CHUNK_S = .1
 # milestone-standoff2-live-9312 (its plan_base_used), not from the measured base; the executed base is the start offset.
 RAISE_PLAN_BASE_REF = [-0.45, 0.0725, 0.78567367, 0.99954546, 0.00130672, -0.03011928, 0.00003938]
 RAISE_GUARD_LIMIT_MM = 15.0        # the raise part-rack limit (unchanged)
+PLANTED_BASE = None                # DEVELOPMENT (NOTES 39bu, --planted-base VARIANT, default off): planted-foot estimate feeds the base comp
 POLICY_LOG = False                 # DEVELOPMENT (NOTES 39bt step A, --policy-log, default off): the policy's own readings per rack tick
 STANDOFF_WALK_TIMEOUT_S = 12.0      # above the skill's own move timeout and its settle (6 s, navigation.py)
 STANDOFF_DIST_MAX_M = .5          # query range (39bq amendment 1: widened from .3 so a 0.30 m start reads true) of the truth part-rack minimum distance (m)
@@ -503,6 +504,7 @@ class Bench:
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
+        self.planted = None        # DEVELOPMENT (39bu): planted_base.PlantedBase, sensed encoders and IMU only
         self.base_comp = None      # DEVELOPMENT (--base-comp): base_comp.BaseComp; needs the stand's sensors (see run)
         self.comp_applied = 0.     # the offset actually added to the targets this tick (ramped), for the shift record
         self.comp_on, self.comp_t0, self.comp_off_t = False, None, None
@@ -1350,14 +1352,21 @@ class Bench:
                 ox, oy = _odo_xy(self.stand)
                 self.tilt_trace.append([round(float(self.d.time), 3), name, round(float(np.degrees(pitch_r)), 3),
                                         round(float(np.degrees(roll_r)), 3), round(yaw_d, 3), round(float(ox), 4), round(float(oy), 4)])
+            if self.planted is not None and self.stand is not None and i_tick % 10 == 0:
+                self.planted.step_joints(np.asarray(d.qpos[7:50], float), self.stand.imu)   # 10 ms estimator step, sensed only
             if self.base_comp is not None and self.stand is not None and (name in self.comp_stages or self.comp_on):
                 # sensor-only base compensation: the hand keeps its plan-time world pose (base_comp.py). One continuous
                 # ramp across insert, lower and release (no reset per segment); after release it ramps out over the same time.
                 if name in self.comp_stages:
                     if not self.comp_on:
                         self.comp_on, self.comp_t0 = True, float(d.time)
+                        if self.planted is not None:
+                            self.base_comp.capture_pose(float(d.time), self.planted.pose7(self.stand.imu))   # stage start reference
                     self.comp_off_t = None
-                    full = self.base_comp.delta(float(d.time), i_tick, self.stand.imu, _odo_xy(self.stand), planned, self.order)
+                    if self.planted is not None:
+                        full = self.base_comp.delta_pose(float(d.time), i_tick, self.planted.pose7(self.stand.imu), planned, self.order)
+                    else:
+                        full = self.base_comp.delta(float(d.time), i_tick, self.stand.imu, _odo_xy(self.stand), planned, self.order)
                     factor = min(1., (float(d.time) - self.comp_t0) / BASE_COMP_RAMP_S)
                 else:
                     if self.comp_off_t is None:
@@ -1851,6 +1860,10 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         from .base_comp import BaseComp, WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD, POS_BOUND_M, ROT_BOUND_RAD
         pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
         bench.base_comp = BaseComp(bench.m, pos_bound=pb, rot_bound=rb)     # DEVELOPMENT: needs a stand (sensor base); see run()
+        if PLANTED_BASE is not None:
+            from .planted_base import PlantedBase, PLANTED_VARIANTS
+            bench.planted = PlantedBase(bench.m, **PLANTED_VARIANTS[PLANTED_BASE])
+            bench.comp_stages = tuple(bench.comp_stages) + ('step hold',)   # DEVELOPMENT (39bu): the hold is corrected too
     bench.live_ref = bool(live_ref)
     if tilt_trace or base_comp:
         bench.tilt_trace = []      # DEVELOPMENT: sensor-only pelvis attitude and leg odometry, every 0.1 s, all stages
@@ -2185,7 +2198,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         res['stab_trace_evaluator_only'] = bench.stab_trace
     if bench.base_comp is not None:
         # the clipped corrections (bounded log) and the plan time, for the record
-        res['base_comp'] = dict(log=bench.base_comp.log,
+        res['base_comp'] = dict(planted_variant=PLANTED_BASE, planted_slips=None if bench.planted is None else bench.planted.slips,
+                                planted_steps=None if bench.planted is None else bench.planted.steps, log=bench.base_comp.log,
                                 plan_t_s=None if bench.base_comp.plan is None else round(bench.base_comp.plan['t'], 4))
     return res
 
@@ -2939,6 +2953,8 @@ def main(argv=None):
     ap.add_argument('--exec-base-yaw-deg', type=float, default=None, help='DEVELOPMENT: executed dock base yaw offset (deg)')
     ap.add_argument('--exec-base-dr', type=float, default=None, metavar='METRES',
                     help='DEVELOPMENT (NOTES 39br task B, default off): executed dock base range offset (m, +back); planner unchanged')
+    ap.add_argument('--planted-base', default=None, choices=('V0', 'V1', 'V2', 'V3'),
+                    help='DEVELOPMENT (NOTES 39bu, default off): base comp in the hold from the planted-foot estimate (needs --base-comp and a stand); variant as in 39bu')
     ap.add_argument('--policy-log', action='store_true',
                     help='DEVELOPMENT (NOTES 39bt step A, default off): add the policy-side readings to each rack-log tick (needs --log-rack and a stand)')
     ap.add_argument('--raise-plan-ref', action='store_true',
@@ -3218,6 +3234,8 @@ def main(argv=None):
         assert START_JOINTS.shape == (43,), START_JOINTS.shape
     global FREE_SETTLE_S, POLICY_LOG
     POLICY_LOG = bool(a.policy_log)
+    global PLANTED_BASE
+    PLANTED_BASE = a.planted_base
     if a.policy_log and (not a.log_rack or a.stand == 'none'):
         ap.error('--policy-log needs --log-rack and a stand')
     if a.free_settle_s is not None:
@@ -3232,6 +3250,8 @@ def main(argv=None):
     from .transfer_place import WAIST_SEARCH as _WS_ENV
     a.waist_search = bool(a.waist_search or _WS_ENV)   # TRIM_PLACE_WAIST_SEARCH=1 turns it on too (default off)
     a.base_comp = bool(a.base_comp or _BC_ENV)     # TRIM_PLACE_BASE_COMP=1 turns it on too (default off)
+    if a.planted_base is not None and (not a.base_comp or a.stand == 'none' or a.raise_hold_s is None):
+        ap.error('--planted-base needs --base-comp, a stand and --raise-hold-s (the hold is the only stage it is tested in)')
     if a.base_comp and a.stand == 'none':
         ap.error('--base-comp needs a stand (the base comes from the stand sensors)')
     if a.stand != 'none' and (a.mode != 'insert' or a.push == 'replan' or a.stall_detector or a.replan or a.correct or a.release == 'limp'):

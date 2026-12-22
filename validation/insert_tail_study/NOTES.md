@@ -4560,3 +4560,101 @@ Raise (3.3 s window): xy error 95th percentile 8.8 / 12.7 / 15.1 mm; yaw at most
 **The 2 mm target** is provisional. It is taken from the 39bc in-hand tolerance table (rows cited when the number is registered); the number is confirmed or changed here before step D.
 
 **Not changed:** no limit, bound or criterion; no truth in any policy path; truth fields are evaluator labels only.
+
+## 39bu. Sensor-only pelvis estimate from the planted feet, hand-equivalent error, stance and correction chain: pre-registration (written 2026-12-22T08:48Z real clock, `date -u`, before any estimator number, any code change or any run of this entry; development; diagnostic; bench, not a full mission; gate pending; no pass claimed)
+
+**Data (role labels; read only).** Hold run: the policy-log raise and 20 s hold, seed 9312, from the store role "dev store v4" (no truth in any policy input). Raise: `raise trim` 5.301 to 8.600 s; `step hold` 8.601 to 28.600 s (20000 ticks at 1 ms). Policy fields used: enc_legs (12), enc_waist (3), enc_arm (7), imu_q, skill_p, skill_height. Truth used for scoring only, labelled: pelvis_pos_mm, pelvis_rpy_deg, evaluator_truth_base7, hand_pos_mm, part_pos_mm. Seeds 7 and 9001 have no encoder log (dense runs), so task 1 uses 9312 only; this is stated, not hidden.
+
+**Method (task 1).** Model: the controller's kinematic model (approach.xml via the unloaded model loader), feet as the sphere geoms of the ankle-roll bodies (lowest sole point = centre z minus radius). Pelvis pose from policy inputs only: attitude from imu_q (gyro-integrated quantity in the real system; here the logged IMU quaternion); pelvis position from the lowest sole points of the planted feet, held fixed on the floor while the foot carries (contact set: feet within 2 mm of the lowest point; both fused by least squares over the carrying anchors; slip gate: a per-anchor residual above 3 mm re-anchors that foot). z from the lowest sole point of the carrying feet (floor at z = 0). Yaw from both feet when both carry, fused with the IMU. Output causal (filter lag reported, not removed). Old estimator: skill_p xy and skill_height with imu_q (the base_comp.base_pose form), rotated into the hold-start frame like the new one.
+
+**Alignment (both estimators).** Each estimate is rigidly aligned to truth at the hold start (position and yaw about world z), so only the change is scored. This removes the policy-frame offset (about 12.4 deg yaw).
+
+**Hand-equivalent error (scoring).** With b_pol(t) = the hand position in the base frame from FK of the sensed joints (policy input), err(t) = (p_est(t) - p_true(t)) + (R_est(t) - R_true(t)) b_pol(t). The change error over a window is err(t1) - err(t0), norm in mm. Windows: window start s in hold-relative [0, 5] s (group A) and [10, 15.7] s (group B), length 4.3 s, starts every 0.05 s; window end within the hold. For x, y, z (mm) and yaw (deg) the change error is the difference of the base-pose error over the same window.
+
+**Statistics.** Per group and measure: median, p95, max over all windows.
+
+**Assumed sensor errors (ASSUMED; sources: the project's encoder zero offset 0.2 deg and noise 0.05 deg per joint as given for this task; the gyro levels are not from a source in the repo and are swept).** (i) Encoders: each of the 43 joints gets a constant zero offset drawn N(0, 0.2 deg) and white noise N(0, 0.05 deg) per sample; 200 Monte Carlo draws. (ii) Gyro yaw bias, unknown: swept at 0, 0.05 and 0.2 deg/s, each with 200 draws; the bias enters the yaw estimate only through the integration over the window, roll and pitch from gravity assumed exact. Source for the sweep values: ASSUMED ranges for an uncalibrated sensor; not measured on this robot.
+
+**Target (task 3; registered before any hand-error number).** The 39bc in-hand perturbation set is 1.5 mm and 0.4 deg. Rows used (worktree dev/place-grid, 98ac6130, validation/insert_tail_study/NOTES.md 39bc): E origin 6/7, binding case ty +1.5 mm (rack or self collision); F post-raise 5/7 with start-depth margins -0.09 mm (rx, rotation +0.4 deg) and -0.29 mm (ty, +1.5 mm); lateral +1.5 mm one-direction refusal. So the planner refuses the 1.5 mm and 0.4 deg case already; the supported tolerance is below that. Registered target for the 4.3 s change of the hand: p95 at most 1.0 mm and yaw change p95 at most 0.25 deg. 2 mm and 0.5 deg (the provisional value from 39bt) are shown for continuity only and are not the gate. Gate judgment is against 1.0 mm and 0.25 deg. Loosening none.
+
+**Correction chain (task 2, reading and the log; no run).** Capture at hold start; the BaseComp bounds (15 mm / 2 deg, wide 30 mm / 6 deg, MAX_TOTAL_RAD 0.15, step 0.02) are checked against the window needed in the hold; the expected clip time is computed from the log. Arm tracking lag from the raise (arm_qerr against arm_qd_ref). The planned_rate feed-forward is read, not changed. Waist coupling and the balance observation of the arm: read.
+
+**Task 5 (stance).** Load share and body turn from the 'stab' contacts and the truth FK, reading only; at most two candidates, none run.
+
+**Launch gate.** Not used in this entry: no simulation run is planned before the offline steps are registered. If task 4 is reached, the gate is as in the task brief.
+
+**Stop rules.** If the new estimator's hand-equivalent p95 over the 4.3 s change (group A, seed 9312, nominal sensors) is above 1.0 mm, task 4 does not run its full seed set; one diagnostic run at 10 s with correction is still run if the correction is implemented (default off), and the result is reported as a diagnostic. Nothing here is a gate pass.
+
+**Not changed:** no limit, bound, criterion, weight or default; no truth in any policy path; the store is read only; no run of the bench in this pre-registration.
+
+## 39bu amendment 1: nominal result, the three variants (lead's order), and the registered choice rule (written 2026-12-22T08:56Z real clock, `date -u`, after the nominal numbers and before any variant number; development; diagnostic; gate pending; no pass claimed)
+
+**Nominal (no assumed sensor error; seed 9312; V0 = the estimator as pre-registered, yaw gain 0.02).** Hand-equivalent change error, 4.3 s windows: group A (0 to 5 s) median / p95 / max 0.87 / 1.64 / 1.77 mm; group B (10 to 20 s) 0.76 / 1.41 / 1.77 mm. Yaw change error p95 0.18 deg (A) with gain 0.02, 0.02 deg with gain 0. Old (reproduced odometry, same windows): A 0.97 / 3.19 / 3.55 mm; B 0.35 / 0.71 / 0.87 mm. Old reproduction check: z matches the logged skill_height to 0.44 mm max; xy differs from the logged skill_p by a constant (the logged odometry started earlier), so only changes are compared.
+
+**Rule for the three variants (registered now).** Gain and weighting are chosen by the rule: the variant with the lowest group-A hand p95 under BOTH assumed-error arms (C1 encoders only, and C2 encoders with gyro yaw bias uniform in plus or minus 0.05 deg/s) with 200 draws each, ties broken by the nominal group-A p95. Gyro 0.2 deg/s (C3) is reported but not used to choose. A variant is not chosen if its yaw p95 under C2 exceeds 0.25 deg.
+
+**Variants (at most three; development, default off; PlantedBase constructor arguments, V0 remains the default).**
+- V1: yaw gain 0 (no foot-pair yaw; the IMU yaw alone). Answers the lead's point 1.
+- V2: V1 plus a smooth contact weight w = exp(-(h - h_low) / 2 mm) on each sphere in place of the hard 2 mm switch; the anchor mean is weighted by w. Answers point 3.
+- V3: V2 plus load-share weights per foot: share_R = clip((y_L - y_com) / (y_L - y_R), 0, 1) from the base-frame lateral centre of mass, with the centre of mass from the kinematic model and the left-arm joints at zero (they are not in the log; the policy has them, so this is an approximation for the offline test, stated). Answers point 2.
+- Point 2 check (evaluation only): the true world motion of the lowest sphere of each sole, from truth FK, over the hold, to see whether the contact points really slip.
+
+**Not changed:** V0 stays the default; no tuning on any other seed. Every variant number is reported, including the ones not chosen.
+
+## 39bu amendment 1 correction (written 2026-12-22T09:04Z real clock, `date -u`, before any further variant number is read; development; diagnostic; gate pending; no pass claimed)
+
+**Mislabel in amendment 1 (nominal numbers).** The nominal line of amendment 1 attached the gain-0 numbers to V0. Corrected, matching the lead's rerun (nominal2_39bu.py): **V0 = yaw gain 0.02** (as pre-registered): group A hand median / p95 / max 0.70 / 1.38 / 1.65 mm; group B 0.78 / 1.55 / 2.05 mm; yaw change p95 0.18 deg (A). **V1 = yaw gain 0**: group A 0.87 / 1.64 / 1.77 mm; group B 0.76 / 1.41 / 1.77 mm; yaw p95 0.02 deg. The per-group figures quoted for the old estimator are unchanged (A 0.97 / 3.19 / 3.55 mm; B 0.35 / 0.71 / 0.87 mm).
+
+**Like for like, old against new (nominal).** The old estimator is better in group B (hand p95 0.71 mm against 1.38 to 1.64 mm) and worse in group A (3.19 mm against 1.38 to 1.64 mm). Explanation not yet verified: the old odometry pins the lower ankle-roll joint centre and swaps only at 1 cm, which in the raise and the first seconds of the hold may be the same foot throughout, so its frame is consistent; the sphere estimator changes contact sets at each knee cycle. The lead's proposal (anchor on the loaded right foot alone) is a fourth variant; it is NOT run here because the cap is three variants and V2 and V3 were registered before scoring. It is recorded as the next candidate, not as a result.
+
+**Variant runs.** V1 (gain 0) finished for nominal, C1 and C2 (200 draws each). Its C1 group-A hand p95 median over draws is 2.24 mm (p95 over draws 4.97 mm). V2 and V3 are running now; their numbers will be appended, all of them, whichever is chosen.
+
+**Measured floor, truth (evaluation only).** Per sphere of each sole, from truth FK over the hold, while the sphere is in contact (z within 3 mm of the foot's lowest point; all eight spheres are in contact through the hold): the left heel-side spheres 0 and 1 drift in the world by up to 7.4 and 7.6 mm (p95 7.2 and 7.4 mm), the other spheres by 2.9 to 3.8 mm. So the feet do move; the sole-anchor model assumes they do not. A slip-free estimate cannot reach 1.0 mm without a slip sensor. The 178 mm figure from the lowest-sphere switching is an artifact of the minimum over spheres, not a motion, and is not used.
+
+## 39bu amendment 2: variant results and the choice (written 2026-12-22T09:16Z real clock, `date -u`, after all three variant runs and before the diagnostic run; development; diagnostic; gate pending; no pass claimed)
+
+**All numbers (new estimator, 200 draws per arm, seeds 39001 plus draw index; group A = window starts 0 to 5 s; hand-equivalent change error, p95 of the 4.3 s change, 'median over draws / p95 over draws / max over draws', mm; yaw p95 in deg).**
+
+| variant | nominal A hand p95 / B hand p95 | C1 (encoders) A hand p95 median over draws | C2 (encoders + gyro yaw bias uniform in plus or minus 0.05 deg/s) A hand p95 median over draws | C2 A yaw p95 (median over draws) |
+|---|---|---|---|---|
+| V0 (gain 0.02, hard contact) | 1.38 / 1.55 | 2.96 | 2.94 | 0.295 (fails the 0.25 deg check) |
+| V1 (gain 0, hard) | 1.64 / 1.41 | 2.24 | 2.57 | 0.135 (median draw) |
+| V2 (gain 0, smooth weight 2 mm) | 0.81 / 2.33 | 2.13 | 2.45 | 0.135 |
+| V3 (V2 plus right-foot share) | 1.43 / 1.83 | 2.52 | 2.79 | 0.135 |
+
+Note on the yaw column: the C2 yaw p95 for V1, V2 and V3 is the same up to 3 decimals because the gain is zero in all three and the yaw error is the injected gyro drift only; the figure is the p95 over the draws, not the change error of a corrected yaw. Yaw p95 for V0 under C1 is 0.29 (not checked in V0 rows above, from the 200-draw Monte Carlo of amendment 1).
+
+Old estimator, same draws: C1 3.80, C2 3.98, C3 (gyro 0.2 deg/s) 5.80 mm (group A hand p95, median over draws). The new V0 under C3: 3.33. Gyro 0.2 deg/s is reported and not used to choose.
+
+**Choice (registered rule, amendment 1).** Lowest group A hand p95 under both C1 and C2, with the C2 yaw check at 0.25 deg: V2 (2.13 and 2.45 mm) beats V1, V3 and V0. V0 is excluded by the yaw check. **V2 is chosen** for the diagnostic run. It is not chosen for its nominal figure, which is good only in group A (its group B is the worst of the four, 2.33 mm).
+
+**Verdict against target.** The registered target (hand change p95 at most 1.0 mm, yaw change p95 at most 0.25 deg, group A) is NOT reached under either assumed-error arm: best 2.13 mm (C1) and 2.45 mm (C2). The stop rule of this entry applies: no full seed set; one diagnostic run at 9312, 10 s hold, with the correction, to see whether the loop is stable. That run is a diagnostic; it is not a gate result.
+
+**Error sources, in the order the data support.** (1) Encoder zero offsets and noise (C1 against the nominal: 1.4 mm to 2.1 mm added at the median). (2) The sole contacts slip in the world by 3 to 7 mm over the hold (39bu amendment 1, truth floor), which the model does not see. (3) Yaw from the gyro (C2 adds about 0.2 deg p95 of yaw change at 0.05 deg/s). The lead's proposed right-foot-only anchoring was not run (cap of three variants).
+
+## 39bu amendment 3: V3 validity, the choice re-checked, the first diagnostic (written 2026-12-22T09:30Z real clock, `date -u`; development; diagnostic; bench, not a full mission; gate pending; no pass claimed)
+
+**V3 validity.** The V3 numbers in amendment 2 (nominal 1.43 / 1.83 mm; C1 2.52; C2 2.79 mm) are INVALID. The share used the centre of mass of the whole scene (world body), not the robot; the symmetric-stance share was 0.27 instead of 0.5 (review finding). Fixed: the pelvis subtree is used. The corrected V3 (200 draws each, same seeds; file var39bu_V3_result.json, buggy file kept as var39bu_V3_result_buggy_com.json) gives group A hand p95, median over draws: **C1 1.87 mm, C2 2.10 mm** (p95 over draws 2.82 and 3.24 mm; C2 yaw p95 0.23 deg, within the 0.25 deg check). Nominal V3 group A hand p95 is re-run in the same file (not quoted here; see the JSON).
+
+**Choice re-checked.** Under the registered rule (amendment 1, lowest group A hand p95 under C1 and C2, yaw check at 0.25 deg), the corrected V3 (C1 1.87, C2 2.10) beats V2 (C1 2.13, C2 2.45). **The rule therefore selects V3, not V2.** The amendment 2 choice of V2 is withdrawn.
+
+**The diagnostic ran with V2, before the V3 fix.** The diagnostic run below used V2 (the choice of amendment 2, made before the review found the V3 bug). It is therefore not a V3 result. A V3 diagnostic is not run in this entry.
+
+**Diagnostic run (9312, 10 s hold, correction V2 with --base-comp-wide, policy log on, same start as the 39bt run; new store, label planted-v2-hold10-policylog-9312; development; diagnostic).** Result: exit 0, placed false, failed correct_opening, inside, stable, released; no rack contact; no part loss. Hold-start comparison (truth, evaluation only; baseline = the uncorrected 20 s hold, read over the same first 10 s):
+- Hand displacement from hold start, first second: 4.2 mm with correction; 20.9 mm without. At 2 s: 18.0 against 24.8 mm. (The lead's scoring gives 4.5 against 25.6 mm for the first second; the difference is in the definition of the excursion, not checked here.)
+- Pelvis displacement, first second: 16.8 mm with correction against 7.1 mm without. Yaw at 4 s: 6.3 against 5.5 deg. So the correction moved the pelvis more.
+- Correction clipping: the required correction exceeds 30 mm at 9.44 s (0.84 s into the hold), and the logged reason text is the default text ("15 mm or 2 deg"), which is wrong for the wide bounds (30 mm, 6 deg); the text is hard-coded and is recorded as a defect, not changed. Required correction then rises to 50 to 73 mm and 5 to 10 deg (lead's scoring).
+- Maximum hand excursion over 10 s with correction: 44.3 mm (the same measure without correction was not recomputed here).
+- Feedback: the arm and waist motion made by the correction feeds back into the balance (pelvis motion rises in the first second), which is the point the lead raised; it is not resolved here.
+
+**Not done in this entry (open, stated).** (a) The offline IK feasibility at the measured base poses (joint change, limit margin and speed, MAX_TOTAL_RAD cost, waist versus no-waist variant). (b) A second diagnostic with bounds set from (a), the default-off flags, and the clearance and hand-speed guard. (c) Task 5 (stance candidates). These are the next steps; nothing here claims them.
+
+**Corrections to earlier text.** (i) "A slip-free estimate cannot reach 1.0 mm without a slip sensor" holds only for the assumed sensor errors: the nominal V2 group A p95 is 0.81 mm; the limit is the Monte Carlo result under the assumed errors (C1 and C2 medians 1.9 to 2.5 mm), not a general limit. (ii) The bounds of BaseComp (15/2 deg, 30/6 deg) are anti-runaway limits of the development correction, not acceptance criteria; the 30 mm / 6 deg wide bound is not enough for the 4.3 s window (required 34 mm at 4.3 s in the truth calculation of amendment 1). (iii) The lead's ordering of the choice rule was applied as registered; the V2 choice was superseded as stated above.
+
+**Not changed:** the default is off; no bound, limit or criterion changed; no truth in any policy path (the estimator reads encoders and IMU only; test_planted_base checks the source).
+
+## 39bu amendment 3 correction (written after the re-review; editorial and one limit; development; gate pending; no pass claimed)
+
+(a) Yaw statistic, C2, same for V1, V2 and corrected V3: median over draws 0.135 deg; p95 over draws 0.228 deg (0.23 deg, as quoted above, is the p95 over draws, not the median). Under the 0.25 deg check in every case; the choice of V3 is unchanged.
+(b) V3 limit: the load share is computed in the pelvis frame and ignores pelvis roll (the gravity-aligned share would differ by about 0.09 for 1.7 deg of roll). V3 is kept as registered; a gravity-aligned share would be a new variant.
+(c) The argument check for --planted-base now runs after the TRIM_PLACE_BASE_COMP environment merge, so the env-only form is accepted.

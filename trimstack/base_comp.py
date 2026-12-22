@@ -135,6 +135,20 @@ class BaseComp:
             return np.zeros(self.m.nu)
         if i_tick % self.every == 0:
             base_now = base_pose(odo_now, self.plan['odo'], quat_now)
+            return self.delta_pose(t, i_tick, base_now, planned_qpos_actuator, order, _held=True)
+        return self.delta_now
+
+    def capture_pose(self, t, base7):
+        """DEVELOPMENT (39bu, --planted-base): reference base pose from an estimator (7 values: xyz, wxyz), taken at the
+        moment the stage starts. The position is the estimator's own frame, so only relative poses enter the solve."""
+        self.plan = dict(t=float(t), base=np.asarray(base7, float).copy(), odo=np.zeros(2))
+        self.delta_now = np.zeros(self.m.nu)
+
+    def delta_pose(self, t, i_tick, base_now, planned_qpos_actuator, order, _held=False):
+        """As delta(), with the current base pose given (7 values) instead of the IMU and leg odometry."""
+        if self.plan is None:
+            return np.zeros(self.m.nu)
+        if _held or i_tick % self.every == 0:
             # planned actuator-order targets -> joint order (actuator a sits at joint index order[a] = qpos index - 7)
             q43 = np.zeros(self.m.nq - 7)
             for a in range(self.m.nu):
