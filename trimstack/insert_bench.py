@@ -505,6 +505,7 @@ class Bench:
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
         self.planted = None        # DEVELOPMENT (39bu): planted_base.PlantedBase, sensed encoders and IMU only
+        self.guard_on = False      # DEVELOPMENT (NOTES 39bv amend. 2, --base-comp-guard): guard evaluation on in the hold
         self.base_comp = None      # DEVELOPMENT (--base-comp): base_comp.BaseComp; needs the stand's sensors (see run)
         self.comp_applied = 0.     # the offset actually added to the targets this tick (ramped), for the shift record
         self.comp_on, self.comp_t0, self.comp_off_t = False, None, None
@@ -1364,6 +1365,8 @@ class Bench:
                             self.base_comp.capture_pose(float(d.time), self.planted.pose7(self.stand.imu))   # stage start reference
                     self.comp_off_t = None
                     if self.planted is not None:
+                        if self.guard_on and i_tick % GUARD_EVERY == 0:
+                            self.guard_eval(float(d.time))
                         full = self.base_comp.delta_pose(float(d.time), i_tick, self.planted.pose7(self.stand.imu), planned, self.order)
                     else:
                         full = self.base_comp.delta(float(d.time), i_tick, self.stand.imu, _odo_xy(self.stand), planned, self.order)
@@ -1759,6 +1762,55 @@ def _stop_skill(sk):
     sk.mode = 'done'
 
 
+GUARD_EVERY = 100      # DEVELOPMENT (NOTES 39bv amend. 2): guard evaluation every 100 ticks (100 ms at 1 kHz)
+
+
+def _T_from_pose7(p):
+    """4x4 from (xyz, wxyz)."""
+    T = np.eye(4)
+    p = np.asarray(p, float)
+    T[:3, :3] = Rotation.from_quat([p[4], p[5], p[6], p[3]]).as_matrix()
+    T[:3, 3] = p[:3]
+    return T
+
+
+def _pose7_from_T(T):
+    q = Rotation.from_matrix(T[:3, :3]).as_quat()
+    return np.r_[T[:3, 3], q[3], q[0], q[1], q[2]]
+
+
+def _guard_eval(self, t):
+    """DEVELOPMENT (NOTES 39bv amend. 2): policy-side prediction. Base = the planner's plan base composed with the planted
+    estimator's change since the capture (no truth). Hand = FK of that base and the SENSED joints; part = hand times the
+    policy in-hand estimate. Clearance is logged only; the freeze uses the hand departure and the speed (base_comp)."""
+    cap = _T_from_pose7(self.base_comp.plan['base'])
+    now = _T_from_pose7(self.planted.pose7(self.stand.imu))
+    if self.plan_base is None:
+        raise ValueError('guard needs the plan base the raise was planned from (self.plan_base)')
+    plan_T = _T_from_pose7(self.plan_base)
+    base_pred = plan_T @ np.linalg.inv(cap) @ now
+    gd = self.guard_scratch
+    gd.qpos[:7] = _pose7_from_T(base_pred)
+    gd.qpos[7:50] = np.asarray(self.d.qpos[7:50], float)
+    mj.mj_kinematics(self.m, gd)
+    wrist = self.m.body('right_wrist_yaw_link').id
+    Tw = np.eye(4)
+    Tw[:3, 3] = gd.xpos[wrist]
+    Tw[:3, :3] = gd.xmat[wrist].reshape(3, 3)
+    Tpart = Tw @ self.guard_in_hand
+    adr = self.part_adr
+    gd.qpos[adr:adr + 3] = Tpart[:3, 3]
+    gd.qpos[adr + 3:adr + 7] = _pose7_from_T(Tpart)[3:]
+    mj.mj_kinematics(self.m, gd)
+    pg, rg = self.guard_geoms
+    dmin = min((float(mj.mj_geomDistance(self.m, gd, g1, g2, STANDOFF_DIST_MAX_M, np.zeros(6))) for g1 in pg for g2 in rg),
+               default=STANDOFF_DIST_MAX_M)
+    self.base_comp.guard_update(t, 1e3 * dmin, Tw[:3, 3])
+
+
+Bench.guard_eval = _guard_eval
+
+
 def raise_hold_segments(segs, hold_s):
     """DEVELOPMENT (NOTES 39br task B, --raise-hold-s): the plan cut after 'raise trim', then a hold of hold_s seconds at
     the raised posture. No walk and no insert. The hold is held at the last raise sample."""
@@ -1839,7 +1891,8 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                 limp=False, push_fn=None, post_fn=None, push_cap=PUSH_CAP_RAD, sep_fn=None, err_mm=(0., 0., 0.),
                 trace_part=False, pad_log=False, exec_base=None, trace_from=None, log_rack=False, stall_detect=False, stall_thresh=STALL_LEG_RAD, stall_ticks=STALL_TICKS,
                 stand_fn=None, warm=None, base_comp=False, wide_bounds=False, tilt_trace=False, live_ref=False, support=None,
-                grip_off=None, comp_stages=None, reest_fn=None, standoff=None):
+                grip_off=None, comp_stages=None, reest_fn=None, standoff=None, bounds=None, use_waist=True, guard=False,
+                guard_in_hand=None):
     """Warm start, settle and grip check, planned segments, free settle, placement score.
     standoff (DEVELOPMENT, NOTES 39bl, --standoff-raise): dict(M=stand-off distance m) or None. The segments then end with
     'walk-in' (step in with the part held) and 'step hold'; the monitor, the stand auto-hold and the evaluation log are on.
@@ -1859,11 +1912,22 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
     if base_comp:
         from .base_comp import BaseComp, WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD, POS_BOUND_M, ROT_BOUND_RAD
         pb, rb = (WIDE_POS_BOUND_M, WIDE_ROT_BOUND_RAD) if wide_bounds else (POS_BOUND_M, ROT_BOUND_RAD)
-        bench.base_comp = BaseComp(bench.m, pos_bound=pb, rot_bound=rb)     # DEVELOPMENT: needs a stand (sensor base); see run()
+        if bounds is not None:
+            pb, rb = float(bounds[0]), float(bounds[1])     # DEVELOPMENT (NOTES 39bv, --base-comp-bound-mm/-deg): (m, rad)
+        bench.base_comp = BaseComp(bench.m, pos_bound=pb, rot_bound=rb, use_waist=use_waist)   # DEVELOPMENT: needs a stand; see run()
         if PLANTED_BASE is not None:
             from .planted_base import PlantedBase, PLANTED_VARIANTS
             bench.planted = PlantedBase(bench.m, **PLANTED_VARIANTS[PLANTED_BASE])
             bench.comp_stages = tuple(bench.comp_stages) + ('step hold',)   # DEVELOPMENT (39bu): the hold is corrected too
+        if guard:
+            if PLANTED_BASE is None or guard_in_hand is None:
+                raise ValueError('--base-comp-guard needs --planted-base and the policy in-hand estimate (--no-truth-plan or a grasp estimate)')
+            coll_g = [g for g in range(bench.m.ngeom) if (bench.m.geom_contype[g] or bench.m.geom_conaffinity[g])]
+            bench.guard_geoms = ([g for g in coll_g if classify(bench.m, g) == 'part'],
+                                 [g for g in coll_g if classify(bench.m, g) == 'rack'])
+            bench.guard_in_hand = np.asarray(guard_in_hand, float).copy()
+            bench.guard_on = True
+            bench.guard_scratch = mj.MjData(bench.m)
     bench.live_ref = bool(live_ref)
     if tilt_trace or base_comp:
         bench.tilt_trace = []      # DEVELOPMENT: sensor-only pelvis attitude and leg odometry, every 0.1 s, all stages
@@ -2200,7 +2264,14 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
         # the clipped corrections (bounded log) and the plan time, for the record
         res['base_comp'] = dict(planted_variant=PLANTED_BASE, planted_slips=None if bench.planted is None else bench.planted.slips,
                                 planted_steps=None if bench.planted is None else bench.planted.steps, log=bench.base_comp.log,
-                                plan_t_s=None if bench.base_comp.plan is None else round(bench.base_comp.plan['t'], 4))
+                                plan_t_s=None if bench.base_comp.plan is None else round(bench.base_comp.plan['t'], 4),
+                                bound_pos_mm=round(1e3 * bench.base_comp.pos_bound, 3),
+                                bound_rot_deg=round(float(np.degrees(bench.base_comp.rot_bound)), 3),
+                                use_waist=bench.base_comp.use_waist, cap_log=bench.base_comp.cap_log,
+                                guard_on=bool(bench.guard_on), guard_freeze=bench.base_comp.freeze,
+                                guard_rows=bench.base_comp.guard_rows,
+                                guard_plan_base=None if not bench.guard_on else (None if bench.plan_base is None else
+                                                                                  np.round(np.asarray(bench.plan_base, float), 5).tolist()))
     return res
 
 
@@ -2994,6 +3065,10 @@ def main(argv=None):
     ap.add_argument('--base-comp', action='store_true', help='DEVELOPMENT: sensor-only base-motion compensation in insert/lower/release (needs --stand)')
     ap.add_argument('--only-s', type=float, default=15.0, help='DEVELOPMENT: sonic_only stand length, gate off')
     ap.add_argument('--base-comp-wide', action='store_true', help='DEVELOPMENT: base comp bounds 30 mm and 6 deg (for the arm-extension tilt)')
+    ap.add_argument('--base-comp-bound-mm', type=float, default=None, help='DEVELOPMENT (NOTES 39bv, default off): base comp position bound in mm (needs --base-comp-bound-deg)')
+    ap.add_argument('--base-comp-bound-deg', type=float, default=None, help='DEVELOPMENT (NOTES 39bv, default off): base comp rotation bound in deg (needs --base-comp-bound-mm)')
+    ap.add_argument('--base-comp-no-waist', action='store_true', help='DEVELOPMENT (NOTES 39bv): base comp on the right arm only (no waist joints)')
+    ap.add_argument('--base-comp-guard', action='store_true', help='DEVELOPMENT (NOTES 39bv amend. 2, default off): freeze the correction on predicted hand departure (15 mm) or hand speed (50 mm/s); needs --planted-base and --no-truth-plan')
     ap.add_argument('--sonic-ref', choices=['stand', 'live'], default='stand', help='DEVELOPMENT: stand = SONIC arm/waist reference fixed at the stand start (engine: carry target); live = follows the commanded posture')
     ap.add_argument('--tilt-trace', action='store_true', help='DEVELOPMENT: log IMU pitch/roll/yaw and odometry every 0.1 s (also on with --base-comp)')
     ap.add_argument('--dock-start', default=None, help='DEVELOPMENT: .npy 43-vector of the engine dock-ready joints; right arm, waist and hand start there, left arm stays at the hold')
@@ -3250,6 +3325,17 @@ def main(argv=None):
     from .transfer_place import WAIST_SEARCH as _WS_ENV
     a.waist_search = bool(a.waist_search or _WS_ENV)   # TRIM_PLACE_WAIST_SEARCH=1 turns it on too (default off)
     a.base_comp = bool(a.base_comp or _BC_ENV)     # TRIM_PLACE_BASE_COMP=1 turns it on too (default off)
+    if (a.base_comp_bound_mm is None) != (a.base_comp_bound_deg is None):
+        ap.error('--base-comp-bound-mm and --base-comp-bound-deg are given together')
+    if a.base_comp_bound_mm is not None and not (a.base_comp and np.isfinite(a.base_comp_bound_mm) and np.isfinite(a.base_comp_bound_deg)
+                                                  and a.base_comp_bound_mm > 0 and a.base_comp_bound_deg > 0):
+        ap.error('--base-comp-bound-mm/-deg need --base-comp and positive values')
+    if a.base_comp_bound_mm is not None and a.base_comp_wide:
+        ap.error('--base-comp-bound-mm is not combined with --base-comp-wide')
+    if a.base_comp_no_waist and not a.base_comp:
+        ap.error('--base-comp-no-waist needs --base-comp')
+    if a.base_comp_guard and (a.planted_base is None or not a.no_truth_plan):
+        ap.error('--base-comp-guard needs --planted-base and --no-truth-plan (the policy in-hand estimate)')
     if a.planted_base is not None and (not a.base_comp or a.stand == 'none' or a.raise_hold_s is None):
         ap.error('--planted-base needs --base-comp, a stand and --raise-hold-s (the hold is the only stage it is tested in)')
     if a.base_comp and a.stand == 'none':
@@ -3552,7 +3638,9 @@ def main(argv=None):
                       push_cap=a.push_cap_rad, sep_fn=sep_fn, err_mm=a.err_mm, trace_part=a.trace_part, pad_log=a.pad_log, exec_base=exec_base, trace_from=a.trace_from, log_rack=a.log_rack, stall_detect=a.stall_detector,
                    stall_thresh=a.stall_thresh_rad, stall_ticks=a.stall_ticks, stand_fn=stand_fn, warm=warm,
                       wide_bounds=a.base_comp_wide, tilt_trace=a.tilt_trace,
-                      live_ref=(a.sonic_ref == 'live'), standoff=standoff_cfg)
+                      live_ref=(a.sonic_ref == 'live'), standoff=standoff_cfg,
+                      bounds=(None if a.base_comp_bound_mm is None else (1e-3 * a.base_comp_bound_mm, np.radians(a.base_comp_bound_deg))),
+                      use_waist=not a.base_comp_no_waist, guard=a.base_comp_guard, guard_in_hand=policy_T)
     if isinstance(res.get('stand'), dict):
         from .insert_stand import summarise
         res['stand_arm'] = a.stand if not (a.stand == 'hold' and a.hold_at == 'lead_end') else 'hold_lead_end_diagnostic'

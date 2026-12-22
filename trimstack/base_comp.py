@@ -27,13 +27,20 @@ ITERS = 30
 LAMBDA = 1e-3
 
 
-def correction_joints(m):
-    """Actuator indices of the joints the correction may use: the right shoulder, elbow and wrist (no hand) and the waist."""
+FREEZE_DEPART_MM = 15.0                                         # DEVELOPMENT (NOTES 39bv amend. 2, --base-comp-guard): hand departure from hold start
+FREEZE_SPEED_MM_S = 50.0                                        # DEVELOPMENT (NOTES 39bv): trailing 0.5 s mean of the predicted hand speed
+GUARD_WINDOW_S = 0.5
+
+
+def correction_joints(m, use_waist=True):
+    """Actuator indices of the joints the correction may use: the right shoulder, elbow and wrist (no hand) and, if
+    use_waist, the waist (NOTES 39bv, --base-comp-no-waist removes it)."""
     out = []
     for a in range(m.nu):
         name = m.joint(m.actuator_trnid[a, 0]).name
         if 'waist' in name:
-            out.append(a)
+            if use_waist:
+                out.append(a)
         elif 'right' in name and any(w in name for w in ('shoulder', 'elbow', 'wrist')) and '_hand_' not in name:
             out.append(a)
     return np.array(out, int)
@@ -53,11 +60,21 @@ class BaseComp:
     """Per-run compensation state. Built once per bench; capture() at plan time; delta() every tick (recomputed every
     `every` ticks and held in between)."""
 
-    def __init__(self, m, every=20, pos_bound=POS_BOUND_M, rot_bound=ROT_BOUND_RAD):
+    def __init__(self, m, every=20, pos_bound=POS_BOUND_M, rot_bound=ROT_BOUND_RAD, use_waist=True):
         self.m = m
         self.every = int(every)
         self.pos_bound, self.rot_bound = float(pos_bound), float(rot_bound)
-        self.acts = correction_joints(m)
+        self.use_waist = bool(use_waist)
+        # the clip reason is built from the bound in use (39bv: it was fixed at 15 mm and 2 deg for every bound)
+        self.reason = 'required correction exceeds %g mm or %g deg; applied at the bound' % (1e3 * self.pos_bound,
+                                                                                            float(np.degrees(self.rot_bound)))
+        self.cap_log = []         # joint-cap hits, one row per second at most: [t, residual_mm, reason]
+        self.freeze = None        # latched guard freeze: dict(t, reason, value); None while the correction runs
+        self.guard_rows = []      # guard evaluations: [t, clear_mm (logged only), departure_mm, hand_speed_mm_s]
+        self._guard_hist = []     # (t, predicted hand position) for the trailing hand speed
+        self._guard_ref = None    # predicted hand position at the first guard evaluation (hold start)
+        self._last_cap_t = None
+        self.acts = correction_joints(m, use_waist)
         self.qidx = np.array([m.jnt_qposadr[m.actuator_trnid[a, 0]] - 7 for a in self.acts], int)   # index into the 43 joint vector
         self.dadr = np.array([m.jnt_dofadr[m.actuator_trnid[a, 0]] for a in self.acts], int)
         self.body = m.body(HAND_BODY).id
@@ -101,6 +118,7 @@ class BaseComp:
         R_goal = _rotmat(e_rot) @ R_cur
         d = self.scratch
         q0 = q.copy()
+        cap_hit = False
         for _ in range(ITERS):
             d.qpos[:7] = base_now
             d.qpos[7:] = q
@@ -121,11 +139,18 @@ class BaseComp:
             dq = np.clip(dq, -MAX_STEP_RAD, MAX_STEP_RAD)
             q[self.qidx] = q[self.qidx] + dq
             total = q[self.qidx] - q0[self.qidx]
+            cap_hit = cap_hit or bool(np.any(np.abs(total) > MAX_TOTAL_RAD))
             q[self.qidx] = q0[self.qidx] + np.clip(total, -MAX_TOTAL_RAD, MAX_TOTAL_RAD)
             q[self.qidx] = np.clip(q[self.qidx], self.jlo, self.jhi)     # joint limits
         dq_out = q[self.qidx] - q0[self.qidx]
+        # residual of the solved posture against the target (what the joint cap and the joint limits left over)
+        d.qpos[:7] = base_now
+        d.qpos[7:] = q
+        mj.mj_kinematics(self.m, d)
+        p_f = d.xpos[self.body].copy(); R_f = d.xmat[self.body].reshape(3, 3).copy()
+        resid_mm = 1e3 * float(np.linalg.norm(p_goal - p_f))
         info = dict(req_pos_mm=round(1e3 * req_pos, 3), req_rot_deg=round(float(np.degrees(req_rot)), 3), clipped=bool(clipped),
-                    reason=None if not clipped else 'required correction exceeds 15 mm or 2 deg; applied at the bound')
+                    reason=None if not clipped else self.reason, cap_hit=bool(cap_hit), resid_mm=round(resid_mm, 3))
         return dq_out, info
 
     def delta(self, t, i_tick, quat_now, odo_now, planned_qpos_actuator, order):
@@ -138,6 +163,35 @@ class BaseComp:
             return self.delta_pose(t, i_tick, base_now, planned_qpos_actuator, order, _held=True)
         return self.delta_now
 
+    def guard_update(self, t, clear_mm, hand_pos):
+        """DEVELOPMENT (NOTES 39bv amendment 2, --base-comp-guard). One guard evaluation per call. clear_mm (predicted
+        absolute part-rack clearance) is LOGGED ONLY: its base is 74 to 96 mm from truth in the 39bv records. The freeze uses
+        the change: the policy-side hand estimate (hand_pos, FK of the predicted base and the sensed joints) departing from
+        its first value (hold start) by more than FREEZE_DEPART_MM, or the trailing 0.5 s mean speed above FREEZE_SPEED_MM_S.
+        The freeze is latched; the last delta is held. Returns the trailing speed (mm/s), None until the window is filled."""
+        t = float(t)
+        hp = np.asarray(hand_pos, float).copy()
+        if self._guard_ref is None:
+            self._guard_ref = hp
+        depart_mm = 1e3 * float(np.linalg.norm(hp - self._guard_ref))
+        self._guard_hist.append((t, hp))
+        while self._guard_hist and t - self._guard_hist[0][0] > GUARD_WINDOW_S + 1e-9:
+            self._guard_hist.pop(0)
+        speed = None
+        if len(self._guard_hist) >= 2 and t - self._guard_hist[0][0] >= GUARD_WINDOW_S - 1e-9:
+            t0, p0 = self._guard_hist[0]
+            speed = 1e3 * float(np.linalg.norm(hp - p0)) / max(t - t0, 1e-9)
+        self.guard_rows.append([round(t, 3), None if clear_mm is None else round(float(clear_mm), 2), round(depart_mm, 2),
+                                None if speed is None else round(speed, 2)])
+        if self.freeze is None:
+            if depart_mm > FREEZE_DEPART_MM:
+                self.freeze = dict(t=round(t, 3), reason='predicted hand departure %.1f mm above %g mm' % (depart_mm, FREEZE_DEPART_MM),
+                                   value=round(depart_mm, 2))
+            elif speed is not None and speed > FREEZE_SPEED_MM_S:
+                self.freeze = dict(t=round(t, 3), reason='predicted hand speed %.1f mm/s above %g mm/s' % (speed, FREEZE_SPEED_MM_S),
+                                   value=round(float(speed), 2))
+        return speed
+
     def capture_pose(self, t, base7):
         """DEVELOPMENT (39bu, --planted-base): reference base pose from an estimator (7 values: xyz, wxyz), taken at the
         moment the stage starts. The position is the estimator's own frame, so only relative poses enter the solve."""
@@ -148,6 +202,8 @@ class BaseComp:
         """As delta(), with the current base pose given (7 values) instead of the IMU and leg odometry."""
         if self.plan is None:
             return np.zeros(self.m.nu)
+        if self.freeze is not None:
+            return self.delta_now          # latched: the last delta is held (NOTES 39bv)
         if _held or i_tick % self.every == 0:
             # planned actuator-order targets -> joint order (actuator a sits at joint index order[a] = qpos index - 7)
             q43 = np.zeros(self.m.nq - 7)
@@ -161,6 +217,10 @@ class BaseComp:
             if info['clipped'] and (self._last_log_t is None or float(t) - self._last_log_t >= 1.0):
                 self.log.append([round(float(t), 3), info['req_pos_mm'], info['req_rot_deg'], True, info['reason']])
                 self._last_log_t = float(t)
+            if info['cap_hit'] and (self._last_cap_t is None or float(t) - self._last_cap_t >= 1.0):
+                self.cap_log.append([round(float(t), 3), info['resid_mm'],
+                                     'joint cap %g rad binds; applied at the cap' % MAX_TOTAL_RAD])
+                self._last_cap_t = float(t)
         return self.delta_now
 
 

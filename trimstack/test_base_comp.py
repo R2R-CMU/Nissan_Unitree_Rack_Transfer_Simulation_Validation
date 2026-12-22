@@ -172,5 +172,129 @@ class TiltGateTest(unittest.TestCase):
         self.assertEqual(self._run(9.0, tilt=True), 'wait')
 
 
+
+class BoundsGuardTest(unittest.TestCase):
+    """NOTES 39bv: bound-dependent reason text, waist switch, joint-cap log, and the guard (latched freeze on departure
+    and speed; absolute clearance logged only). Model checks need TRIM_ROOT; the guard checks need no model."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = os.environ.get('TRIM_ROOT')
+        if not root or not (pathlib.Path(root) / 'approach.xml').exists():
+            raise unittest.SkipTest('needs TRIM_ROOT with approach.xml (design root)')
+        cls.m = mj.MjModel.from_xml_path(str(pathlib.Path(root) / 'approach.xml'))
+        cls.order = np.array([cls.m.jnt_qposadr[cls.m.actuator_trnid[a, 0]] - 7 for a in range(cls.m.nu)], int)
+
+    def _posture(self):
+        q = np.zeros(43)
+        for a in bc.correction_joints(self.m):
+            lo, hi = self.m.jnt_range[self.m.actuator_trnid[a, 0]]
+            q[self.order[a]] = 0.5 * (lo + hi) if np.isfinite(lo) and hi > lo else 0.
+        return q
+
+    def test_reason_text_follows_the_bound(self):
+        comp = bc.BaseComp(self.m, pos_bound=0.080, rot_bound=np.radians(11.0))
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        comp.delta(0.0, 0, _quat_z(20.0), [0.0, 0.0], self._posture()[self.order], self.order)
+        self.assertTrue(comp.log)
+        self.assertIn('80 mm or 11 deg', comp.log[-1][4])
+        self.assertNotIn('15 mm', comp.log[-1][4])
+
+    def test_default_bound_text_unchanged(self):
+        comp = bc.BaseComp(self.m)
+        self.assertIn('15 mm or 2 deg', comp.reason)
+
+    def test_no_waist_excludes_waist_joints(self):
+        with_w = bc.correction_joints(self.m, True)
+        no_w = bc.correction_joints(self.m, False)
+        names = [self.m.joint(self.m.actuator_trnid[a, 0]).name for a in no_w]
+        self.assertFalse(any('waist' in n for n in names))
+        self.assertEqual(len(with_w) - len(no_w), 3)
+        self.assertEqual(bc.BaseComp(self.m, use_waist=False).acts.tolist(), no_w.tolist())
+
+    def test_joint_cap_hit_is_logged(self):
+        comp = bc.BaseComp(self.m, pos_bound=0.5, rot_bound=np.radians(60.0))     # bounds do not clip; the cap may
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        for k in range(20):
+            comp.delta(0.02 * k, 20 * k, _quat_z(40.0), [0.0, 0.0], self._posture()[self.order], self.order)
+        self.assertTrue(comp.cap_log, 'a 40 deg base yaw needs more than the 0.15 rad cap: the cap hit must be recorded')
+        self.assertIn('joint cap', comp.cap_log[0][2])
+
+    def test_guard_clearance_is_logged_not_used(self):
+        comp = bc.BaseComp(self.m)
+        comp.guard_update(0.0, 5.0, [0., 0., 0.])          # 5 mm absolute clearance: logged only
+        comp.guard_update(0.1, 5.0, [0., 0., 0.])
+        self.assertIsNone(comp.freeze)
+        self.assertEqual(comp.guard_rows[0][1], 5.0)
+
+    def test_guard_freezes_on_departure_and_latches(self):
+        comp = bc.BaseComp(self.m)
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        comp.guard_update(0.0, 100.0, [0., 0., 0.])
+        comp.guard_update(0.1, 100.0, [0.02, 0., 0.])       # 20 mm departure from the hold-start hand
+        self.assertIsNotNone(comp.freeze)
+        self.assertIn('departure', comp.freeze['reason'])
+        self.assertLess(comp.freeze['t'], 0.2)
+        comp.guard_update(0.2, 100.0, [0., 0., 0.])          # back at the start: the freeze stays latched
+        self.assertIsNotNone(comp.freeze)
+
+    def test_guard_freezes_on_speed(self):
+        comp = bc.BaseComp(self.m)
+        comp.guard_update(0.0, 100.0, [0., 0., 0.])                  # reference
+        for k in range(1, 11):
+            t = 0.1 * k                                              # +14 / -14 mm alternating: departure 14 mm (under 15),
+            x = 0.014 if k % 2 else -0.014                           # but 28 mm per 0.5 s window = 56 mm/s
+            comp.guard_update(t, 100.0, [x, 0., 0.])
+        self.assertIsNotNone(comp.freeze)
+        self.assertIn('speed', comp.freeze['reason'])
+
+    def test_planted_path_capture_pose_then_freeze(self):
+        """The planted path calls capture_pose and delta_pose (restored after the 39bv review); freeze then holds the delta."""
+        comp = bc.BaseComp(self.m)
+        q_plan = self._posture()
+        base7 = np.array([0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0])
+        comp.capture_pose(0.0, base7)
+        d0 = comp.delta_pose(0.0, 0, base7.copy(), q_plan[self.order], self.order).copy()
+        comp.guard_update(0.0, 100.0, [0., 0., 0.])
+        comp.guard_update(0.1, 100.0, [0.05, 0., 0.])
+        d1 = comp.delta_pose(0.2, 200, base7 + np.r_[0.01, 0, 0, 0, 0, 0, 0], q_plan[self.order], self.order).copy()
+        self.assertIsNotNone(comp.freeze)
+        np.testing.assert_array_equal(d0, d1)
+
+    def test_frozen_delta_is_held(self):
+        comp = bc.BaseComp(self.m)
+        q_plan = self._posture()
+        comp.capture(0.0, np.array([1., 0, 0, 0]), [0.0, 0.0])
+        d0 = comp.delta(0.0, 0, _quat_z(1.0), [0.0, 0.0], q_plan[self.order], self.order).copy()
+        comp.guard_update(0.0, 100.0, [0., 0., 0.])
+        comp.guard_update(0.1, 100.0, [0.05, 0., 0.])          # freeze
+        d1 = comp.delta(0.2, 200, _quat_z(5.0), [0.0, 0.0], q_plan[self.order], self.order).copy()
+        np.testing.assert_array_equal(d0, d1)
+
+
+class BenchFlagTest(unittest.TestCase):
+    """NOTES 39bv: the new bench flags parse, and their combination checks refuse bad input before any run (no launch)."""
+
+    def _err(self, *args):
+        import subprocess, sys
+        r = subprocess.run([sys.executable, '-B', '-m', 'trimstack.insert_bench'] + list(args), capture_output=True, text=True,
+                           timeout=110, cwd=str(pathlib.Path(__file__).resolve().parent.parent))
+        return r.returncode, r.stderr
+
+    def test_bound_pair_is_required_together(self):
+        code, err = self._err('--base-comp', '--base-comp-bound-mm', '80', '--out', 'unused')
+        self.assertEqual(code, 2)
+        self.assertIn('given together', err)
+
+    def test_guard_needs_policy_in_hand_and_planted_base(self):
+        code, err = self._err('--base-comp', '--base-comp-guard', '--out', 'unused')
+        self.assertEqual(code, 2)
+        self.assertIn('--base-comp-guard needs', err)
+
+    def test_no_waist_needs_base_comp(self):
+        code, err = self._err('--base-comp-no-waist', '--out', 'unused')
+        self.assertEqual(code, 2)
+        self.assertIn('--base-comp-no-waist needs --base-comp', err)
+
 if __name__ == '__main__':
     unittest.main()
