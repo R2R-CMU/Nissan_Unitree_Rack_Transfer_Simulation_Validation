@@ -150,3 +150,67 @@ R1 (thumb closure) is withdrawn. The remedy should address rotation, not sliding
 - The pitch-only pad log (the coordinator's real log) was not used here; its index-pad loss at about 10 s is not in these records.
 - The walk-phase cause (arm or waist) remains unidentified.
 - No runs.
+
+## Finger command after the close: torque, constant target, no reduction in the code path
+
+Revision of the engine records: 9312 at d7b5273c, seed 7 at 0b859a60, seed 9001 at 720b6932. The code path below is from d7b5273c (trimstack/carry.py, policy.py, motion.py); the other two revisions have the same finger logic (checked by grep on the same names).
+
+### 1. The logged "command" is a torque, not a position (correction of the previous sign question)
+- All seven finger actuators are motors (gaintype 0, biastype 0, gain 1). The bus `ctrl` is the applied torque in Nm, not a position target. The earlier comparison of ctrl against measured position compared torque with position and is withdrawn.
+- The pick law sets the torque as `cmd = ff + kp*(tgt - sensed) - kd*qd`, clipped to the joint limit (motion.py, finger gains kp = 10 Nm/rad, kd = 0.12; limit from the joint actuator force range: 2.45 Nm for thumb_0, 1.4 Nm for the others).
+- Implied target `tgt = q + ctrl/kp` (feedforward and damping neglected):
+
+| Joint | Target (rad), constant from the close to the end | Library close value |
+|---|---|---|
+| thumb_0 | -0.120 | -0.120 |
+| thumb_1 | -0.572 | -0.575 |
+| thumb_2 | -1.070 | -1.071 |
+| index_0 | 0.149 | 0.148 |
+| index_1 | 0.276 | not separately recorded here |
+| middle_0 | 0.284 | not separately recorded here |
+| middle_1 | 0.145 | not separately recorded here |
+
+  The same constant targets appear in all three records (checked at close 5.4 s, check grip 6.0 s, hold 12 s, posture 19 s, walk 30 to 59 s).
+
+### 2. Sign: index_0 is not pulled open
+- Index_0 torque is positive (toward its target 0.149 rad, i.e. closing) at every logged time: +0.46 Nm at 6 s, +0.39 at 20 s, +0.26 at 30 s, +0.11 at 36 s, +0.08 at 45 s, +0.12 at 59 s (record 9312). Its position moves from 0.10 to 0.14 rad, toward the target, while the torque falls. The torque falls because the finger approaches its fixed target, not because the command changed.
+- The index link contact force on the part is 7 to 8 N normal during the close and the first walk (6 to 20 s), falling to 2 to 4 N from 30 s. Contacts on the index link stay, with 1 to 7 contacts per tick.
+- Torque peaks are well inside the limits: the largest index torque is 0.46 Nm against 1.4 Nm; the largest thumb_1 torque is 1.17 Nm against 1.4 Nm.
+- Caveat: the sign of the contact force vector is not verified against the model convention; only magnitudes are reported here.
+
+### 3. Where the target comes from, and whether the reduction was deliberate
+- The target is the library's closed posture: `candidate['close']` (motion.py, close phase, shut_q). In the carry, the walk holds the hand at `self.target[hand_idx]` (carry.py, `_posture_law`, the hand is not in the ramp); `self.target` is the pick target, set at the posture end as `self._squeeze(tgt)`.
+- Squeeze overdrive (TRIM_CARRY_SQUEEZE, TRIM_CARRY_INDEX_SQUEEZE), the grip-effort overlay (TRIM_CARRY_GRIP_EFFORT, with its rate limit), and the hold-hand flag (TRIM_CARRY_HOLD_HAND) all default to off (carry.py lines 377 to 398 at d7b5273c). The state logs contain no squeeze or effort events. So the carry did not reduce the finger command in this record: the target stayed at the library close.
+- Since when and why: the constant target is the library close, unchanged in the three records; the squeeze and effort options were added as experiments (FINDINGS on squeeze, Amendment 3) and are off by default. No deliberate reduction of the index command exists in this code path. The falling torque is a consequence of the finger moving toward its fixed target (index_0 0.10 to 0.14 rad) as the part rotated.
+- I did not find a stronger-index push-out in these records: the index torque never exceeds 0.46 Nm here, far below the limit, so the index is not being pressed hard in the walk.
+
+### 4. Stand-run balance (part_trace of the pitch-only stand run)
+- The pad log gives per contact the normal force, the tangential magnitude (no direction), the friction coefficient, the contact point in the part frame and the normal direction in the world frame.
+- Vertical check on the stand hold (18.9 to 27.7 s): the sum of normal forces along the file's stated direction is -1.35 to -1.95 N against a weight of 1.32 N. The magnitudes match the weight, but the sign reads as downward under the file's stated convention, so either the convention is the reaction, or the tangential forces carry part of the weight (their directions are not logged).
+- Moment balance on the stand records cannot be closed: tangential directions are not logged. So the stand records do not test the walk reconstruction; this is an open limitation, not a result.
+
+### 5. Grasp ranking by gravity moment about the contact centroid and by contact spread (R2')
+- Source: the library's 13 grasps (contact points in the part frame, closure variants c42, c80, c120). Gravity moment: 0.135 kg x 9.81 x |(COM - centroid) x g_part|, with the late-walk gravity direction in the part frame [0.85, 0.10, 0.50]. Spread: largest pairwise contact distance. Score: moment / max moment minus spread / max spread (lower is better).
+
+| Rank | Grasp (closure variants) | Moment (N m) | Spread (mm) | Contacts | Status in the library record |
+|---|---|---|---|---|---|
+| 1 | part1-83-35696 (c42, c80, c120) | 0.098 | 77.5 | thumb, index, middle | c120: bench_full true, adverse 10 of 18; c42 and c80: bench_full false, bench_short true |
+| 2 | part1-83-28098 (c42, c80) | 0.125 | 82.9 | thumb, middle, index | bench_short true; bench_full false; forced in the Amendment 3 trials, unplannable at the dock or lost opposition before the hold (FINDINGS, squeeze section) |
+| 3 | part1-83-66784-c42 | 0.095 | 65.0 | thumb, index, middle | bench_full true, adverse 16 of 18; forced in Amendment 3 (the only forced grasp that reached the hold was 66784, 6 of 24 trials) |
+| 4 | part1-83-66784-c80 (the present grasp, the trial reference) | 0.095 | 65.0 | thumb, index, middle | bench_full true, adverse 15 of 18; reached the hold in the development trials (6 of 24 in the Amendment 3 set) |
+| 5 | part1-123-100632-c42 | 0.090 | 61.1 | thumb, index (2 contacts) | bench_short true; picks only with IK restarts; lost the part during withdraw in 2 of 2 sim runs (FINDINGS, D01 grasp conflict) |
+
+- Status for extraction and insertion coverage: the library record does not hold those fields, and I did not find a register of them for each grasp. Where a status is quoted above, it comes from the FINDINGS notes; the others are the library's bench flags only. The stance agent's (aacc98b) own outputs were not found in the repository.
+- Note on the present grasp: 66784-c80 ranks 4 of 13 (score -0.129), within 0.003 of 66784-c42 (same contacts); it is not excluded.
+- The ranking uses the same COM and contact geometry for all grasps; it does not include torsion, the finger torque limits or the contact compliance.
+
+### 6. Proposal for one closure variant (for the fixture agent to test; not run here)
+- Name: IDX+0.05. Index_0 target raised from 0.149 to 0.199 rad at the close and held through the carry; all other targets unchanged; torque limit unchanged (1.4 Nm).
+- Within limits: at contact (q = 0.10) the torque is 10 x (0.199 - 0.10) = 0.99 Nm, under the 1.4 Nm limit; the joint range is 0 to 1.571 rad.
+- Registered pass rule (fixture, 3 s continuation, then the carry): (a) index_0 torque stays below 1.4 Nm and the joint does not reach its limit; (b) the in-hand slide rate over 20 to 40 s is at least 30 % lower than the reference (0.5 to 1.1 mm/s range in the records above); (c) the pad and link normal forces stay above 1 N; (d) no change in friction or solver profile. Failure rule: any torque at the limit, or the part leaves the hand, is reported as a failure of this variant, not tuned.
+
+### Still open
+- The tangential force directions are not logged on the stand runs, so the balance cannot be closed; the walk reconstruction error is therefore not named (earlier shares remain indicative).
+- The stance agent's (aacc98b) statuses for extraction and insertion coverage are not available in the repository; the table above is partial.
+- The sign of the contact force vector is not verified against the model.
+- No runs.

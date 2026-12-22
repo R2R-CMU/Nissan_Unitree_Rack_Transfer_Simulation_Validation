@@ -577,3 +577,10 @@ Fixture (scratch script lead/fixture_pd.py, second case): native masses; every n
 Validation (registered, 25 %): compare with control 12c-3 over 14.7 to 17.7 s, evaluated in the window 0.5 to 3 s: rotation rate and axis (part frame), origin rate, and pad normal forces. Pass if each within 25 % of the control; otherwise report which quantity differs.
 Factors (one at a time, after validation): time step 0.5 and 0.25 ms; impratio 100 and 200 (500 diagnostic); solver iterations and tolerance; noslip 10; finger closure +5, +10, +20 %. Finger PD evaluated at the 1 ms control rate when the step is smaller (and once per step, as a check). Baseline repeated last as drift check. 20 s baseline (evaluation only) to see whether the rate is constant and whether a contact reaches its limit.
 Outcomes as before (1 to 4). The gate profile is unchanged.
+
+Formal validation of the working creep fixture against control 12c-3 (2026-12-22T16:16Z, `date -u`; stated before the factor conclusion). Window 0.5 to 3 s (15.2 to 17.7 s), 25 % criterion. Measures are relative to the hand (the body moves in the control record, the pelvis is held in the fixture).
+- Rotation of the part relative to the hand: record 0.1375 deg/s, axis (part frame) (0.609, -0.461, -0.646); fixture 0.1377 deg/s, axis (0.585, -0.452, -0.674). Difference 0.2 % in rate and about 2.6 deg in axis. PASS.
+- Translation of the part relative to the hand: record 0.382 mm/s; fixture 0.386 mm/s (origin; pelvis moved 0.11 mm). PASS.
+- Hand-on-part force per body at 3 s (world, N): record thumb link (4.61, 6.08, -3.67), middle link (-4.76, -3.11, 5.58), index link (0.23, -2.95, -0.63); fixture thumb (4.36, 6.00, -3.85), middle (-5.03, -3.13, 5.51), index (0.67, -2.87, -0.34). Differences 4 %, 4 %, 18 % of the body force magnitude. PASS (all four contacts present, the index link the largest difference).
+- Note: the control record's world-frame origin rate is 7.2 mm/s (body motion, excluded by the fixture); it is not compared.
+Result: validated under the registered 25 % criterion for rotation rate and axis, relative translation and forces. The factor conclusions below rely on this.
