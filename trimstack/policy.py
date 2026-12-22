@@ -285,6 +285,7 @@ class Mission:
                                    **({'regrasp_recentre':shelf['regrasp_recentre']} if shelf.get('regrasp_recentre') else {}),
                                    **({'release2_relax':True} if shelf.get('release2_relax') else {}),
                                    **({'recentre_again':True} if shelf.get('regrasp_recentre_again') else {}),
+                                   **({'lateral_walls':True} if shelf.get('lateral_walls') else {}),
                                    **({'regrasp_squeeze':shelf['regrasp_squeeze']} if shelf.get('regrasp_squeeze') is not None else {}))
             return
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)

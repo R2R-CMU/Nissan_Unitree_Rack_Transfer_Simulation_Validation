@@ -86,8 +86,16 @@ def _icp(Q, A0, V, N, tree, iters=30):
     return A, dist
 
 
-def estimate_pulled(rgb, depth_m, spec, T_rack_part_prior):
-    """Return a camera-frame part pose (T_camera_part) only when the fit passes the gates."""
+GUARD_SPAN_M = .016        # dev guard (lateral_walls): span along the long axis of the fits tied with the best; normal max 10.6 mm + 5 mm (NOTES 54)
+GUARD_ALONG_M = .024        # dev guard: along-axis shift from the release prior (normal recaptures: -13.6 to +0.7 mm, NOTES 54)
+
+
+def estimate_pulled(rgb, depth_m, spec, T_rack_part_prior, guard=False):
+    """Return a camera-frame part pose (T_camera_part) only when the fit passes the gates.
+
+    guard=True (dev flag lateral_walls, default off): also refuse when a distinct fit scores about as well as the
+    chosen one, or when the fit moves the part along its long axis from the release prior by more than
+    GUARD_ALONG_M. A refusal means look again; the caller decides."""
     tic = perf_counter()
     base = dict(ok=False, T_camera_part=None, frame_s=float(spec['frame_s']), source='G1 head',
                 method='depth CAD registration, pulled part (prior-seeded 6-DOF)')
@@ -128,12 +136,20 @@ def estimate_pulled(rgb, depth_m, spec, T_rack_part_prior):
     _, A, dist = tied[int(np.argsort(along)[len(along) // 2])]
     med = float(np.median(dist) * 1000)
     inl = float((dist < .003).mean())
+    along_shift = float((A[:3, 3] - prior[:3, 3]) @ prior[:3, 0])
+    base.update(tied_span_mm=round(float(along.max() - along.min()) * 1000, 2), tied=len(tied),
+                along_shift_mm=round(along_shift * 1000, 2))
     base.update(median_mm=round(med, 3), inlier_fraction=round(inl, 4),
                 prior_shift_mm=round(float(np.linalg.norm(A[:3, 3] - prior[:3, 3]) * 1000), 2),
                 prior_rot_deg=round(float(np.degrees(np.linalg.norm(
                     Rotation.from_matrix(A[:3, :3] @ prior[:3, :3].T).as_rotvec()))), 3))
     if med > GATE_MEDIAN_MM or inl < GATE_INLIER:
         return done('weak CAD match')
+    if guard:
+        if GUARD_SPAN_M is None or float(along.max() - along.min()) > GUARD_SPAN_M:
+            return done('guard: fits tied with the best are spread along the long axis')
+        if abs(along_shift) > GUARD_ALONG_M:
+            return done('guard: along-axis shift from the release prior outside the envelope')
     base.update(ok=True, T_camera_part=(T @ A).tolist(), T_rack_part=A.tolist())
     return done('registered')
 

@@ -1,0 +1,174 @@
+"""Rack-referenced lateral position of the base from the head depth frame (dev flag lateral_walls, default off).
+
+Inputs to the wall fit: the rack model (wall plates read from the policy's own rack geoms, selected by a name
+prefix supplied by the caller, e.g. 'source'), the head depth image, and a camera pose guess (odometry pose through
+make_spec). Output: the lateral offset of the walls in the guessed camera frame, the wall count, the spread between
+walls, the pitch margin, and an optional yaw slope. No simulator pose, segmentation or part pose enters.
+
+Method. Depth points are kept when their surface normal (rack frame, from neighbouring depth pixels) is lateral,
+|n_y| > NY_MIN: this selects the wall faces and rejects shelf plates, the rack back and the front plane. For each
+offset w within one wall-to-wall spacing of the model, points within WALL_BAND_M of (wall + w) are counted, walls with
+enough points first. The best w is the lateral offset of the walls in the guessed camera frame. Each wall's own peak
+is then taken near w; the fit is refused unless MIN_WALLS walls agree within WALL_SPREAD_M and |w| is well inside
+half a spacing (AMBIG_MARGIN_M), so the odometry choice of period is unambiguous.
+
+Wall face term. The camera sees the face of each wall on its own side, so the measured face sits half a wall
+thickness from the wall centre. For a wall at y_k with camera y_c the expected face offset is +t/2 when y_c > y_k and
+-t/2 otherwise, with t from the model geom. The remaining offset (RESID_M) is an empirical residual, not derived here;
+it is calibrated on S07 recaptures and tested on S08 (NOTES 54). The base lateral error is
+e = w - face_term - RESID_M (guessed minus true, metres), so the corrected base y is nom_y - e.
+"""
+import numpy as np
+import mujoco as mj
+from scipy.ndimage import median_filter, uniform_filter
+
+NY_MIN = .8
+WALL_BAND_M = .0025
+DELTA_STEP_M = .0005
+MIN_WALL_POINTS = 60
+MIN_WALLS = 2
+WALL_SPREAD_M = .003
+AMBIG_MARGIN_M = .030
+MIN_POINTS = 800
+PEAK_WIN_M = .006
+EDGE_JUMP_M = .03
+X_PAD_M = (.03, .02)
+RESID_M = .00191       # wall-face residual, calibrated on the 70 S07 recaptures with the nominal depth noise draw (NOTES 54)
+MAX_THICK_M = .005
+WALL_MERGE_M = .005    # plates whose centres are closer than this are one wall
+LAT_AGREE_M = .003    # after the correction, the wall fit must agree with the corrected base within this (NOTES 54)
+
+
+def rack_walls(m, d, rack):
+    """Wall plates of a rack from the model: geoms named `rack`+'divider'/'cheek' that are thin in y.
+    Returns dict(y: sorted lateral centres, t: plate thickness per wall, x: usable depth range, z: height range)."""
+    mj.mj_kinematics(m, d)
+    rows = []
+    for g in range(m.ngeom):
+        name = m.geom(g).name or ''
+        if not name.startswith(rack) or not ('divider' in name or 'cheek' in name):
+            continue
+        R = d.geom_xmat[g].reshape(3, 3)
+        ext = np.abs(R) @ m.geom_size[g]
+        if 2 * ext[1] > 2 * MAX_THICK_M:
+            continue
+        c = d.geom_xpos[g]
+        rows.append((float(c[1]), float(2 * ext[1]), float(c[0] - ext[0]), float(c[0] + ext[0]),
+                     float(c[2] - ext[2]), float(c[2] + ext[2])))
+    if len(rows) < MIN_WALLS:
+        return None
+    rows = np.asarray(rows)
+    # one physical wall can appear as several plates (centres within a few mm): merge them into one wall
+    order = np.argsort(rows[:, 0])
+    rows = rows[order]
+    groups, cur = [], [0]
+    for i in range(1, len(rows)):
+        if rows[i, 0] - rows[cur[-1], 0] < WALL_MERGE_M:
+            cur.append(i)
+        else:
+            groups.append(cur)
+            cur = [i]
+    groups.append(cur)
+    ys = np.array([rows[g, 0].mean() for g in groups])
+    thick = np.array([rows[g, 1].max() for g in groups])
+    return dict(y=ys, t=thick,
+                x=(float(rows[:, 2].max() + X_PAD_M[0]), float(rows[:, 3].min() - X_PAD_M[1])),
+                z=(float(rows[:, 4].min()), float(rows[:, 5].max())))
+
+
+def spacing(ys):
+    return float(np.median(np.diff(ys))) if len(ys) > 1 else np.inf
+
+
+def wall_points(depth, K, T, walls):
+    h, w = depth.shape
+    v, u = np.mgrid[0:h, 0:w]
+    z = depth
+    with np.errstate(invalid='ignore'):
+        valid = np.isfinite(z) & (z > .15) & (z < 3.)
+        # normals from a 5x5 median of the depth (noise draws of the nominal sensor model; NOTES 54), kept only where
+        # the whole 5x5 neighbourhood is valid
+        z = median_filter(np.where(valid, z, 0.), size=5)
+        valid &= uniform_filter(valid.astype(float), size=5) > .999
+        C = np.dstack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z])
+        dzu = np.zeros_like(C)
+        dzv = np.zeros_like(C)
+        dzu[:, 3:-3] = C[:, 6:] - C[:, :-6]
+        dzv[3:-3, :] = C[6:, :] - C[:-6, :]
+        n = np.cross(dzu, dzv)
+        n = n / (np.linalg.norm(n, axis=2, keepdims=True) + 1e-12)
+        ok = valid.copy()
+        ok[:, :3] = ok[:, -3:] = False
+        ok[:3, :] = ok[-3:, :] = False
+        ok &= np.maximum(np.abs(dzu[..., 2]), np.abs(dzv[..., 2])) < EDGE_JUMP_M
+    P = (C[ok] - T[:3, 3]) @ T[:3, :3]
+    N = n[ok] @ T[:3, :3]
+    keep = np.abs(N[:, 1]) > NY_MIN
+    keep &= (P[:, 0] > walls['x'][0]) & (P[:, 0] < walls['x'][1])
+    keep &= (P[:, 2] > walls['z'][0]) & (P[:, 2] < walls['z'][1])
+    keep &= (P[:, 1] > walls['y'][0] - .03) & (P[:, 1] < walls['y'][-1] + .006)
+    return P[keep]
+
+
+def fit_walls(depth, K, T, walls):
+    """Wall fit. In: depth, intrinsics K, camera-to-rack guess T (4x4), rack walls (from rack_walls).
+    Out: dict with ok, reason, w_m (guessed-minus-true offset before face term), face_term_m, e_m (base lateral
+    error, guessed minus true, after the face term and RESID_M), spread_mm, walls, margin_mm, yaw_slope_rad, points."""
+    out = dict(ok=False, reason='', w_m=None, face_term_m=None, e_m=None, spread_mm=None, walls=0,
+               margin_mm=None, yaw_slope_rad=None, points=0)
+    if walls is None:
+        out['reason'] = 'no rack walls in the model'
+        return out
+    P = wall_points(depth, K, T, walls)
+    out['points'] = int(len(P))
+    if len(P) < MIN_POINTS:
+        out['reason'] = 'insufficient wall points'
+        return out
+    grid = walls['y']
+    pitch = spacing(grid)
+    deltas = np.arange(-pitch / 2, pitch / 2, DELTA_STEP_M)
+    score = np.empty(len(deltas))
+    for i, d in enumerate(deltas):
+        dist = np.abs(P[:, 1:2] - (grid + d)[None, :])
+        k = np.argmin(dist, axis=1)
+        hit = dist[np.arange(len(P)), k] < WALL_BAND_M
+        cnt = np.bincount(k[hit], minlength=len(grid))
+        score[i] = 1e6 * np.count_nonzero(cnt >= MIN_WALL_POINTS) + np.count_nonzero(hit)
+    w0 = float(deltas[int(np.argmax(score))])
+    cam_y = float(np.linalg.inv(T)[1, 3])     # camera centre, rack frame
+    offs, faces, xs = [], [], []
+    for j, g in enumerate(grid):
+        c = g + w0
+        sel = P[np.abs(P[:, 1] - c) < PEAK_WIN_M]
+        if len(sel) < MIN_WALL_POINTS:
+            continue
+        h, e = np.histogram(sel[:, 1], bins=np.arange(c - PEAK_WIN_M, c + PEAK_WIN_M + .0005, .0005))
+        centre = e[int(np.argmax(h))] + .00025
+        near = sel[np.abs(sel[:, 1] - centre) < WALL_BAND_M]
+        if len(near) < MIN_WALL_POINTS:
+            continue
+        face = 0.5 * walls['t'][j] * (1. if cam_y > g else -1.)
+        offs.append(float(np.median(near[:, 1]) - g))
+        faces.append(face)
+        xs.append(float(np.median(near[:, 0])))
+    out['walls'] = len(offs)
+    if len(offs) < MIN_WALLS:
+        out['reason'] = 'too few walls'
+        return out
+    offs, faces, xs = np.asarray(offs), np.asarray(faces), np.asarray(xs)
+    raw = offs - faces                    # the face term is removed per wall before comparing walls
+    spread = float(raw.max() - raw.min())
+    w = float(np.median(offs))
+    out.update(spread_mm=round(spread * 1000, 2), margin_mm=round((pitch / 2 - abs(w)) * 1000, 1),
+               w_m=float(np.median(raw)) + float(np.median(faces)), face_term_m=float(np.median(faces)))
+    if np.ptp(xs) > .02:
+        # depth leverage across the walls: slope of wall offset against depth gives the camera yaw
+        out['yaw_slope_rad'] = float(np.polyfit(xs, offs - faces, 1)[0])
+    if spread > WALL_SPREAD_M:
+        out['reason'] = 'walls disagree'
+        return out
+    if abs(w) > pitch / 2 - AMBIG_MARGIN_M:
+        out['reason'] = 'period ambiguous'
+        return out
+    out.update(ok=True, reason='walls', e_m=float(np.median(raw)) - RESID_M)
+    return out

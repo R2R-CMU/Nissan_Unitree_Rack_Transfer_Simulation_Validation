@@ -23,8 +23,11 @@ from .grasps import rank
 from .motion import Pick, Unreachable, dock_qpos, observe_qpos, _layout, _sample_surface, _sample_box, _sample_sphere, \
     support_margin
 from .policy import Controller, settings_for, cad_path
-from .vision import make_spec
+from .vision import make_spec, intrinsics
 from .vision_pulled import estimate_pulled, fit_front_end, end_in_view
+from .rack_lateral import rack_walls, fit_walls, LAT_AGREE_M
+
+LOOKS_MAX = 2   # dev flag lateral_walls: re-looks at the pulled part after a refusal, then stop (NOTES 54)
 
 STROKES = (0.20, 0.30)          # S07 sequence from the planner-only stance search (NOTES §11)
 STEP_BACK_M = 0.20
@@ -407,7 +410,7 @@ def _fork_key(variant):
 
 class ShelfRegrasp(Controller):
     def __init__(self, root, order, lib, settings, loco_weights, bank, stroke1=None, regrasp_recentre=None,
-                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, **kw):
+                 release2_relax=False, regrasp_squeeze=None, recentre_again=False, lateral_walls=False, **kw):
         settings = dict(settings or settings_for({}), insert_pull=STROKES[0], hand_rack_clear=HAND_RACK_CLEAR_M,
                         board_rank=BOARD_RANK)
         super().__init__(root, order, lib, settings, **kw)
@@ -469,6 +472,20 @@ class ShelfRegrasp(Controller):
         self.recentre_again_used = False   # the further re-centre is tried at most once per run
         if recentre_again:
             self.info['regrasp_recentre_again'] = True
+        # Dev flag lateral_walls (NOTES 54), default off: rack-wall lateral correction of the base at the first pulled
+        # image, carried to the prior and the camera; the guarded registration; refusals re-look (LOOKS_MAX) then stop.
+        if not isinstance(lateral_walls, bool):
+            raise ValueError('lateral_walls must be a bool')
+        self.lateral_walls = lateral_walls
+        self.lat_walls = None              # rack wall model, read from the policy's rack geoms (set below)
+        self.lat_applied = None            # nominal y correction applied at the first pulled image (metres; nominal only)
+        self.lat_looks = 0                 # re-looks used in this run
+        self._relook = False
+        if lateral_walls:
+            self.info['lateral_walls'] = True
+            self.lat_walls = rack_walls(self.hold.arm.m, self.hold.arm.d, 'source')
+            if self.lat_walls is None:
+                raise ValueError('lateral_walls: no rack walls in the model')
         self.state = 'stroke 1'
         self.script = None
         self.skill = None
@@ -866,6 +883,7 @@ class ShelfRegrasp(Controller):
 
     # ---- stance re-entry ---------------------------------------------------
     def _begin_stance(self, joints):
+        self.lat_applied = None             # a new stance is measured again (dev flag lateral_walls)
         skill = self.skill
         arm = self.hold.arm
         from .approach_align import _plan
@@ -902,14 +920,53 @@ class ShelfRegrasp(Controller):
         self._stop('stance transition blocked: ' + why)
 
     # ---- observe and plan ---------------------------------------------------
-    def _observe_pulled(self, obs):
+    def _lateral(self, obs):
+        """Wall lateral fit on this image. First image: correct the stance nominal y by the measured error.
+        Later images: the residual must agree within LAT_AGREE_M. Returns a refusal reason, or '' when usable."""
         q = self._q(obs.joints)
         spec = make_spec(self.root, self.slot, q, obs.t, obs.frame_s)
-        res = estimate_pulled(obs.rgb, obs.depth, spec, self.prior)
+        K = np.asarray(intrinsics(obs.depth.shape))
+        fit = fit_walls(obs.depth, K, np.asarray(spec['T_camera_rack']), self.lat_walls)
+        rec = {k: fit.get(k) for k in ('ok', 'reason', 'w_m', 'face_term_m', 'e_m', 'spread_mm', 'walls', 'margin_mm')}
+        self._record(event='lateral walls', frame_s=obs.frame_s, **{k: (round(v, 5) if isinstance(v, float) else v) for k, v in rec.items()})
+        if not fit['ok']:
+            return 'lateral: ' + fit['reason']
+        if self.lat_applied is None:
+            dy = -float(fit['e_m'])
+            self.nom[1] += dy                # the stance nominal only; the release-2 prior inherits it at release 2
+            self.lat_applied = dy
+            self._record(event='lateral correction', dy_m=round(dy, 5), y_source='rack walls')
+            return ''
+        if abs(float(fit['e_m'])) > LAT_AGREE_M:
+            return 'lateral: residual %.1f mm after the correction' % (1000 * float(fit['e_m']))
+        return ''
+
+    def _look_again(self, reason):
+        """A refusal means look again (LOOKS_MAX times), then stop. Returns True when a new image is requested."""
+        if self.lat_looks < LOOKS_MAX:
+            self.lat_looks += 1
+            self._record(event='pulled re-look', n=self.lat_looks, reason=reason)
+            self._relook = True
+            return True
+        self._stop('pulled-part estimate refused: ' + reason + ' (re-looks used)')
+        return False
+
+    def _observe_pulled(self, obs):
+        if self.lateral_walls:
+            why = self._lateral(obs)
+            if why:
+                self._look_again(why)
+                return
+        q = self._q(obs.joints)
+        spec = make_spec(self.root, self.slot, q, obs.t, obs.frame_s)
+        res = estimate_pulled(obs.rgb, obs.depth, spec, self.prior, guard=self.lateral_walls)
         rec = {k: res.get(k) for k in ('ok', 'reason', 'points', 'median_mm', 'inlier_fraction', 'prior_shift_mm',
-                                       'prior_rot_deg', 'elapsed_ms')}
+                                       'prior_rot_deg', 'elapsed_ms', 'tied_span_mm', 'along_shift_mm')}
         if not res['ok']:
             self._record(event='pulled estimate', **rec)
+            if self.lateral_walls:
+                self._look_again(res['reason'])
+                return
             self._stop('pulled-part estimate refused: ' + res['reason'])
             return
         T = np.linalg.inv(np.asarray(spec['T_camera_rack'])) @ np.asarray(res['T_camera_part'])
@@ -1379,6 +1436,9 @@ class ShelfRegrasp(Controller):
                 self._observe_pulled(obs)
                 if self.state == 'step back':
                     return cmd, 'register pulled part', 0., '', dict(self.info, want_depth=True)
+                if self._relook and not self.fail:
+                    self._relook = False
+                    return cmd, 'register pulled part (re-look)', 0., '', dict(self.info, recapture_request=True)
                 return cmd, 'register pulled part', 0., self.fail, self.info
             return cmd, 'wait for head image', 0., '', None
         if self.state in ('stroke 2', 'regrasp'):
