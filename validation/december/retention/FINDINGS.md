@@ -5158,3 +5158,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Set-down (offline, seed 9312, present grasp):** lifting the hand 2 or 4 mm inside the opened grip makes it overlap the part by 1.2 and 2.9 mm. Lifting hand and part together by 1, 2, 3 mm before opening also ends in overlap (0.4, 1.2, 2.1 mm). Opening all fingers together by 0.1 or 0.2 rad more is worse. This grasp has to release at contact, with about 1.5 mm between hand and shelf, or needs another opening order or grasp.
 - **Feeling the contact:** no gentle set-down has been recorded so far. 14 bench records contain hits of the part on the rack (some repeat the same motion); they are being used for a first check of whether joint and motor signals show a contact.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:12 — Feeling the contact from joint errors: not reliable (offline; development)
+
+- Existing bench records in which the part hit the rack during insertion, raise or step-in: 12 motions counted (two of them may be the same up to the contact). Signal: sudden change of the arm's joint error, encoders and commands only.
+- **Detected within 1 s: 6 of 12**, after 55 to 918 ms and 18 to 92 mm of travel. The threshold was taken from the same runs, so this is optimistic. No false alarm in 0.73 min of holding, which is a weak check.
+- These are collisions at insertion speed, not gentle set-downs. No motor torque estimate is logged, so that signal is untested.
+- Next, offline: a soft set-down in which the part on the shelf carries the hand, so that a few mm of extra commanded travel only builds up a limited force. To be computed: force per mm, the force at which the part slips in the grip, and the release.
+- Placed parts: still 0. Full transfers: still 0.
