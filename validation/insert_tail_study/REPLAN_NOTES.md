@@ -275,3 +275,22 @@ Retract finger check (planner stage rows, run 3 record, recorded with the plan):
 Gate status (item 3): proposed and replayed (addenda 1 and 2). The gate is NOT implemented in code. On run 3 the validity displacement (87.6 mm, 34.6 deg) and age (30.9 s) refuse before the bridge. On run 4 the validity test before the bridge would be borderline: odometry displacement since the 14.70 s capture was near the 15 mm limit at 17.7 s, and the base step was mostly after it.
 Open: the held command must also hold the base's effect on the hand (the hand left the plan by 61 mm with a closed grip); the stop rule needs a base-aware hold or a gate before any motion; neither is in the code. Seeds 7 and 9001 not run.
 Plan frames for the table use the plan base used (standin = truth at capture, error zero, so plan-base minus truth 0.0 mm).
+
+### Amendment 7 correction (from the lead, after the results section above)
+
+Run 4 is NOT a stepping event. Forward kinematics of the truth record: both feet stay within a few mm from 17.7 to 18.9 s; the right foot lifts only at 19.2 s, after the stop. The PELVIS moved y 6 to 87 mm in that time. The odometry y in the results above misled the report: it is not the foot step. Waist roll went -0.13 to +0.16 rad in that time: about half is the held value (-0.13 against a plan of 0) and half is the correction (the 0.15 rad joint cap binds at 18.62 s). Run 3 did the same bridge at 41 s with little pelvis motion (stance and yaw differed; waist roll ended at -0.08). The stored plan also swings the waist by (1.05, 0.3, 0.4) rad during the 2.7 s insert.
+
+### Amendment 8 (registered 2026-12-22 before its code; all runs DIAGNOSTIC; seed 9312; rack non-colliding; 3 s hold override; one run at a time)
+
+Order: (D0) default-path tick comparison on the head commit (run in progress at registration; reported when done); (A) waist held through bridge and align; (D) pre-bridge gate with per-tick planted-foot pose logging; (B) only if A holds; (C) text only.
+
+A. Waist held. A1: from the freeze, the waist joint targets of the 'bridge' and 'align at mouth' segments are held at their values at the freeze (T_hold waist), constant; correction stays on all joints as now. The planner's waist for insert is unchanged (the switch to it is recorded). A2 (only if A1 pelvis fails): the same, with the correction on the arm joints only in these two stages (the per-stage equivalent of --base-comp-no-waist). If the arm alone cannot reach the align posture within limits, that is reported, and the smallest waist change that reaches it is used and labelled.
+Criteria through align (truth, scoring only): pelvis displacement from the freeze instant below 20 mm at every tick; hand-vs-plan p95 below 5 mm per axis in bridge and align (the plan-frame measure of amendment 5); foot lift: truth foot z above the stand height by no more than 5 mm (FK of the truth record, not policy); no freeze. A passing A is a diagnostic result only; it counts toward no criterion of insert.
+
+B. Only if A holds: insert with the planned segment duration stretched by 2, then 4 (same plan, waist speed the variable). Same criteria, plus insert hand-vs-plan p95 below 5 mm per axis and insert foot lift.
+
+C. Retreat rule: design text only, no code. Stated in the next report.
+
+D. Gate (addenda 1 and 2, unchanged): settled test at 30 mm / 6 deg over 2.0 s (before the capture, may delay it, at most N = 3 re-measures); validity test immediately before the bridge: planted-foot change from the capture at most 15 mm and 3 deg, no detected foot step, in-hand age at most 5.0 s at bridge start; detection continues during bridge and insert (freeze). Planted-foot pose logged per tick. Test through the real loop; one reviewer round.
+
+Not in scope: contact insertion, seeds 7 and 9001, solver or friction change, the owner-decided contact profile.
