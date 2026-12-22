@@ -5376,3 +5376,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Friction checked:** 1.7 on all three finger pads and 1.0 on the bare links. The pad value is in the supplied robot models and is unchanged; the recorded contacts used the same values. Earlier calculations that used one friction value per finger are being re-examined.
 - Not yet known: whether the rotation is real slipping at the friction limit or creep of the simulated soft contacts. The registered experiments now measure rotation and motion at the grip.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:11 — Only bending forward makes the robot step; a short test reproduces the slow turning of the part (development; gates not met)
+
+- **Loaded stand, only the waist roll changed** (-0.06 to -0.35 rad, seed 9312, one run): no turning (heading 5° after 14 s, as in the control), pelvis within 3 x 2 mm in the last 5 s, no fall, part not lost. The left foot still moved by up to 41 mm in that window; being checked. With the earlier runs: yaw alone and roll alone do not turn the robot, pitch alone causes steps and about 14°, all three together 65°. The effects do not add up. Cause not known.
+- **Short test for the turning of the part in the hand.** Two versions of the test were wrong and gave no result: resetting the pinned joints after each step leaves the hand in free fall inside the solver, so the part drops; and very large artificial inertias make the solver chatter. The first error probably also explains the three failed component tests of the drop release; being checked.
+- The third version starts from the saved simulator state, keeps the real masses and controller gains and holds only the pelvis. It shows a steady 0.137°/s and 0.39 mm/s at the part origin (full simulation: 0.39 to 0.47 mm/s), with the same four contacts and similar forces. The formal comparison with the registered 25 % criterion follows.
+- In this test the part moves only 0.02 mm/s at the grip, and all contacts are below their friction limit (17 to 68 % of it). This **suggests** creep of the simulated soft contact rather than slipping. The registered variations (time step, solver settings, stronger closure) decide it. Solver settings for official results stay unchanged.
+- Placed parts: still 0. Full transfers: still 0.
