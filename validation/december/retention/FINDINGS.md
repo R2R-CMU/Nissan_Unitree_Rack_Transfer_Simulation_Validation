@@ -5341,3 +5341,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The passed parts of the retention tests cover shorter holds, not this carry.
 - Next: the same history for other seeds and grasps; whether the grip reaches its friction limit or the simulated contact creeps below it; then remedies. Friction and solver settings are not changed.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:02 — Bending the waist forward causes steps; turning it during the insertion reaches the whole path offline (development; gates not met)
+
+- **Loaded stand test, only the waist pitch changed** (-0.08 to +0.20 rad in 4.2 s, then 10 s hold; seed 9312, one run; simulator truth, evaluation only): the robot steps. No fall, part not lost.
+
+| | No change (17 s) | Yaw only (17 s) | Pitch only (14 s) | All three (17 s) |
+|---|---|---|---|---|
+| Heading at the end | 6° | 6° | about 14° | 65° |
+| Pelvis range, last 5 s | 6 x 5 mm | 4 x 4 mm | 25 x 22 mm | 59 x 59 mm |
+| Largest foot travel | 8 mm | not evaluated in full | 90 mm | 372 mm |
+
+- Registered prediction (one of yaw and pitch turns the robot by more than 20° in the hold, the other by less than 6°): **missed.** Pitch alone causes steps but a smaller turn; the strong turning needs the combination or the roll. Roll only follows.
+- **Insertion with a turning waist (offline, arm geometry only):** roll and pitch stay at the quiet hold values, the waist yaw moves from -0.28 to +0.15 rad during the insertion, pelvis at 0.775 m, robot turned by 30°. The present grasp, with the part in its shifted position, covers insertion, set-down and release (496 of 496 mm). The final yaw is inside the range in which the robot stood quietly.
+  - Weak points: arm joint margin only 0.012 rad; only 2 of 270 standing positions tried reach it. Collisions, pull-back and allowed standing error are being calculated. **Not usable yet.**
+- **Long trim, S07 473 with the full library, repeated on the version with the library check:** identical result (57.8 s, 919 mm). The simulation is deterministic, so this shows reproducibility, not reliability; it counts as one result. Further runs use other camera noise or other seeds.
+- **Sliding of the part:** the controlled experiments are registered and wait for a saved simulator state of a running test.
+- Placed parts: still 0. Full transfers: still 0.
