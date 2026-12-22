@@ -5845,3 +5845,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Before the posture becomes standard for new runs, its holding law must use only values that the robot can measure; in the pilot it used exact gravity torques from the simulation. The pilots are therefore marked as development.
 - One record of the second short-trim batch (S23, seed 645) shows only 2 s of overlap because the run was ended by a time-out of the sensor process; it was already counted as an error.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:52 — Top shelf: gap of one standing position 86 to 135 mm; two positions share 37 points of the path (offline, geometry only)
+
+- Final numbers for opening D01 (path 495.8 mm; at least 5 mm arm to body, 0.03 rad reserve to every joint limit, arm not nearly stretched):
+
+| | Covered | Missing |
+|---|---|---|
+| Best single position, from the start of the path | 377 mm | 119 mm |
+| The same with 10 mm position error (worst case) | 361 mm | 135 mm |
+| Best single position, any part of the path | 410 mm | 86 mm |
+
+- At the beginning the limit is a joint limit of the wrist, at the end the reach. Both ends are limited, so a different grip point alone will hardly help.
+- The sampling is slightly coarse: for one control position it finds 451 instead of the 459 mm known from another search. The conclusion "one position is not enough" is a search result, not a proof.
+- **Two positions 10 cm apart** (reference -0.50 and -0.40 m) both allow the same hand position at 37 consecutive points of the path. Whether the arm can move continuously from one solution to the other while the hand stays still has not been calculated yet; it is the next step. A first evaluation of this question used an unsuitable rule and is not used.
+- No statement on balance.
+- Placed parts: still 0. Full transfers: still 0.
