@@ -4744,3 +4744,18 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 - No accepted position was off by a whole plate column (141 mm).
 - Being studied: letting the robot calibrate itself on its own hand, using the visible faces of the opening for the sideways position, and why looks are refused.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:53 — Waiting about 4 s before inserting removes most of the body motion; planning at the start of the hold does not work (development; diagnostic; gates not met)
+
+- **Reach** (offline, seed 9312, body positions from the last run): an insertion planned from the bench's fixed reference position needs joint corrections of up to 0.43 rad, the limit is 0.15 rad. Planned from the measured position at the start of the hold it works at first, but from 2 s on the body has moved too far (0.17 to 0.29 rad). The arm extension towards the rack is the limiting part. A rehearsal path 40 mm away from the rack is not reachable within the limit either, so the **rehearsal was not run**.
+- **The body settles.** Largest change over a 4.3 s window (truth, scoring only; one run per seed):
+
+| Seed | Body, from the start | Body, after 4 s | Hand, from the start | Hand, after 4 s |
+|---|---|---|---|---|
+| 9312 | 51 mm | 6 mm | 3.5 mm | 1.5 mm |
+| 7 | 42 mm | 15 mm | 3.5 mm | 3.2 mm |
+| 9001 | 50 mm | 6 mm | 5.7 mm | 2.3 mm |
+
+- At 5 s the body stands within about 17 mm (forward), 15 mm (sideways) and 1.5° of turn across the three seeds.
+- **Next:** wait 4 to 5 s, measure, and plan the insertion from there; check reach and how much position error the path tolerates; then the rehearsal away from the rack. The waiting adds 4 to 5 s to the cycle.
+- Placed parts: still 0. Full transfers: still 0.
