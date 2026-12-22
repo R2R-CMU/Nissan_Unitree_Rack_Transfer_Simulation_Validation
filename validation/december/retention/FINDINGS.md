@@ -5217,3 +5217,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - A stand test with a changed waist (0.20, -0.10, 0.20 rad) is running. It only shows whether the robot stands with it, nothing about the insertion.
 - **Long trim, noise, vote and one camera mounting error:** S11 577 pulled out and held (58.0 s, 910 mm, no left-hand contact). So far 2 of 3 (473 and 577 held, 583 stopped for shoulder space); S12 581 running.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:27 — Letting the part drop a few mm looks possible (offline geometry only; development)
+
+- Short trim, seed 9312, part at a fixed pose, no falling simulated. All seven finger joints opened separately, over the whole pull-back, smallest distance of the hand to part, shelf and side walls: drop of 3 mm **2.3 mm**, drop of 6 mm **2.4 mm**. With the opening used so far the index finger would overlap the part by 2.1 and 4.3 mm.
+- Without a drop (release at contact) the best opening still touches the part (-0.1 mm).
+- Each drop height got its own finger posture. The robot does not know the drop height, so one posture has to work for all; not shown yet. Then a component test with a really falling part.
+- **Pressing on the shelf is ruled out with this grasp:** with the push at the lower face of the part, the recorded grip slips at only 1.8 N (simulator contact forces, one moment, evaluation only).
+- Placed parts: still 0. Full transfers: still 0.
