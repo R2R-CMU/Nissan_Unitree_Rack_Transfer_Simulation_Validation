@@ -5718,3 +5718,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The best position for the beginning is 50 cm in front of the reference, the best for the end 42 cm: **the two complement each other.** Next question: can the arm hold the part still in the opening while the robot moves about 8 cm forward, and does that cover the whole path?
 - No statement on balance or on real steps.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:35 — Way out of the hand: part cleared, rack now in the way; correction of the interim numbers (offline, development)
+
+- With the thumb moved out of the way, the distance to the part at the start is 5 mm and 19 to 28 directions lead away from the part. But **no straight way out is free: the wrist hits the rack**, sometimes the middle or index finger too.
+- **Correction:** the interim entry named 5 and 6 complete paths for one thumb position. In the newer, more complete search 4 remain for this position and 1 for the planned one, both starting only 0.2 to 0.5 mm from the part. They are not usable as a solution.
+- Straight lines are too simple a type of path here. Next: first a short way off the part, then out along the opening, as on the way in.
+- **Pilots:** the first complete unchanged walk (P3) departs from the record at 18.04 s because settings of the original run were missing. It counts as a setup error, not as a result, and is repeated with the complete settings.
+- Placed parts: still 0. Full transfers: still 0.
