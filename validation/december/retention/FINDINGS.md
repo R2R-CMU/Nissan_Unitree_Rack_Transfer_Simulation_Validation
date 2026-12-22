@@ -4995,3 +4995,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Simulated time of the successful runs: median 57.6 s, longest 60.9 s, without the computation pauses, which are not yet counted.
 - Not a passed gate: the test is incomplete and two parts were lost.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 08:54 — Waist held still: the body stays steady while the arm moves (one seed); rack found by camera with retries; vote code ready (development; diagnostic; gates not met)
+
+- **Waist test (seed 9312, 3 s wait, labelled stand-ins, rack cannot be touched):**
+
+| From the start of the arm motion to the end of "align" | Waist follows the plan | Waist held |
+|---|---|---|
+| Sideways pelvis movement | about 90 mm | about 13 mm |
+| Hand from its plan (95 %, worst axis) | 17.6 mm | 3.0 mm |
+
+  Both feet stayed in place in both runs. This supports the waist swing as the cause (one seed). The run stopped at the start of the insertion (safety freeze), because the plan there still returns to its own waist posture. The insertion itself is therefore **not tested**.
+- **Consequence:** the waist posture for the insertion shall be taken slowly before the measurement and then kept. A search over waist postures and standing positions is running. A first coarse map with a moving waist (limit 0.5 rad) found 2 of 125 positions that the planner accepts.
+- **Rack position from the head camera (offline, simulated errors, 32 draws per case):** with a new attempt every 0.5 s, an accepted result within 4.5 s in 30 to 32 of 32. Two agreeing results are reached in 27 to 32 of 32, in the development record after 1.5 s (median). With a camera mounting error of 0.5° / 3 mm, 15 of 27 agreed results were still more than 5 mm wrong: agreement does not remove an error that all images share. Calibration is needed.
+- **Held-out long trim, addition:** 3 of the 40 successful runs, all S07, had 5.0 to 5.2 mm slip in the hand (median of all 1.6 mm). The registered rule has no slip limit.
+- **First estimate of the long trim:** the majority vote over several images is in the code, off by default; its error rate is being measured.
+- Placed parts: still 0. Full transfers: still 0.
