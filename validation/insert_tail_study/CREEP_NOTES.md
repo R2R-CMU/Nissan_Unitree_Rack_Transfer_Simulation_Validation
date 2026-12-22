@@ -326,3 +326,52 @@ P-D (case 4 at most half of case 3): NOT MET (0.124 / 0.156 = 0.80). This is not
 Conclusion: under the fixed hand with the hand-frame inertial load, the walk's 0.39 deg/s is not reproduced. The posture effect is transient in this set-up; the shocks add a larger first-5-s rate but no sustained rotation. The fixture itself is not the record (different hold, instantaneous load step), so this is not a verdict on the carry; it reports that the fixed-hand inertial-load test does not reproduce the walk rate.
 
 Grasps (second question): the stored library (library.json) carries per-digit contacts (thumb, index, middle) with skin points and normals, but no geom or link names. The pad-versus-bare-link question cannot be answered from the stored library. The five ranked grasps are the same: 13 grasps, no per-geom labels. It needs a closing simulation with --contact-log (not run).
+
+### Closing (22 Dec): the turning study is closed as not explained
+
+Excluded: the turning is not reproduced by the fixed hand under the hand-frame inertial load (the walk rate 0.39 deg/s comes out 0.156 deg/s at impratio 50 and 0.124 at 200), so the walk's shocks through the hand are not the whole cause; the carry posture alone gives a transient (0.30 deg/s in the first 5 s, then about 0.06), not a sustained rate; the index link's slip at the posture change (cone ratio 0.99 from 18 s) and the finger torque law do not by themselves give the walk rate. Partly supported: creep at the friction limit of the index link, with the rate falling as impratio rises (0.39 to 0.26 at 200 in the walk, but the walk itself changes). Open: the cause of the walk's rotation rate, and the replay of the record's motion (the legs' support is not reproduced by our PD). The remedy is the same whatever the cause: measure the part before insertion, do not rely on the carry holding its orientation.
+
+## Step kill test: can the hand stay still in the rack frame while SONIC steps? (registered 22 Dec, before evaluation)
+
+Question: with the part held and the arm raised, does a pelvis step of the size of the two-stance plan (about 8 to 10 cm forward, with the part half in the opening) move the wrist in the rack frame by more than the free space of the partly inserted part? Free space in the plan: vertical 6.8 mm to the shelf, sideways 12 to 17 mm, yaw 1.7 to 2.4 deg. Margins used here: z 6.8 mm, y (sideways) 12 mm, yaw 1.7 deg (the smallest of each range, the conservative choice).
+
+Data (offline, no engine run):
+- Steps: the 9312 carry, truth pelvis from the trajectory (qpos 0:7, 25 Hz, wxyz quaternion), window 40 to 54 s (the docking approach; peak horizontal speed 0.31 m/s at 46 s). A step is a run of at least 0.3 s with horizontal pelvis speed above 0.05 m/s. Pelvis pose change: x, y, z, yaw, pitch, roll (peak and rate).
+- Wrist: right_wrist_yaw_link world position by forward kinematics on the same trajectory.
+- Stand records (sensor only, no truth): 12d-2 tilt_trace, columns [t, stage, pitch, roll, yaw (IMU, deg), odo x, odo y] at 10 ms, used for the sensed motion and the noise.
+
+Error models, at the wrist, in the rack frame (rack fixed to the world):
+(a) stiff arm: the wrist moves rigidly with the pelvis. e_a = pelvis rigid motion applied at the wrist point (translation components z, y; yaw of the wrist).
+(b) compensated: the arm is moved on the estimate of the pelvis pose, delayed by d = 0.02 s (causal 5-step moving average at 10 ms: group delay 20 ms, as in planted_base.py) and with noise sigma_xy, sigma_yaw from the high-frequency jitter of the stand records' odo and IMU yaw (second-difference std over sqrt(6)); plus the arm tracking error (proxy: the left-arm command-minus-sensed residual in 12d-2; this is the other arm, flagged as a proxy). e_b = e_a minus the compensation.
+
+Criterion (registered before evaluation):
+- Metric: 95th percentile over all steps and all samples inside steps, of |z|, |y|, |yaw| of e_a and e_b.
+- Margins: z 6.8 mm, y 12 mm, yaw 1.7 deg.
+- Verdict for each case (a) and (b):
+  F (feasible, free space): P95 of z, y and yaw all below their margins.
+  F-shelf (feasible only with the part resting on the shelf): z P95 at or above 6.8 mm, while y and yaw P95 are below margin (the shelf carries the vertical error; the force and wrist-load consequence is reported, not computed here).
+  NF (not feasible): y or yaw P95 at or above margin.
+- Binding quantity: the axis with the largest ratio P95 / margin; report the factor.
+- Stated limits, to be reported with the verdict: the right arm has no tracking record (proxy used); the estimate noise is taken from the stand records (no truth for the walk); the 9312 steps are the docking approach, not a stance-to-stance step at 8 to 10 cm.
+
+### Step kill test: result (22 Dec, offline; criterion as registered above)
+
+Inputs used: 9312 carry truth pelvis and wrist (forward kinematics), 40 to 54 s. Noise from the 12d-2 stand record (second-difference sd: odometry 0.12 and 0.10 mm, IMU yaw 0.005 deg); arm tracking proxy from the left arm (residual P95 0.0098 rad, about 2.5 mm sd at a 0.5 m lever). Delay 0.02 s. P95 over all samples in the steps and the 0.5 s after each.
+
+Two sets: (i) all four steps in the docking approach (pelvis displacement 44 to 313 mm, peak speed 0.31 m/s); (ii) the two small steps (44 and 50 mm, speed well under 0.2 m/s).
+
+| set | case | z P95 mm (margin 6.8) | y P95 mm (margin 12) | yaw P95 deg (margin 1.7) | binding |
+|---|---|---|---|---|---|
+| all | a stiff | 30.3 (4.5x) | 127 (10.6x) | 20.2 (11.9x) | y |
+| all | b compensated | 10.0 (1.47x) | 9.7 (0.81x) | 1.13 (0.66x) | z |
+| small | a stiff | 19.6 (2.9x) | 27.1 (2.3x) | 23.2 (13.7x) | yaw |
+| small | b compensated | 6.0 (0.88x) | 7.4 (0.61x) | 1.35 (0.79x) | z |
+
+Verdict under the criterion:
+- Stiff arm: not feasible at any tested step (2 to 14x the margins).
+- Compensated, small steps (the closest to the 8 to 10 cm step, only two steps, so weak evidence): feasible in free space, with z the binding axis at 0.88 of its margin.
+- Compensated, docking-speed steps (up to 0.31 m/s): feasible only with the part resting on the shelf (F-shelf): z at 1.47x its margin, y and yaw inside.
+
+Binding mechanism: the 20 ms estimate delay times the pelvis speed (about 6 mm at 0.3 m/s), so the error scales with the step speed. The estimate noise is negligible (sub-millimetre, 0.005 deg), and the arm residual is a 2.5 mm sd proxy.
+
+Not computed: the shelf contact force and the hand load that follow from the z error (the stiffness of the shelf contact and of the arm are needed); the right-arm tracking record (the left arm is a proxy); the 8 to 10 cm step itself (no record at that size, only 44 to 50 mm and 313 mm steps). Caveat: the 9312 steps are the docking approach of the carry, not a stance-to-stance step.
