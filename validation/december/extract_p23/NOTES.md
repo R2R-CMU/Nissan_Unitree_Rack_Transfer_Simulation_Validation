@@ -2363,3 +2363,26 @@ Written 2026-12-21 20:50 EST (heading from `date`), before this control is run.
 **Acceptance of the control (registered).** The control reproduces §11 if: (i) the dock stroke 0.00 to 0.20 m is accepted at the dock stance (0, 0, 0); (ii) the stroke 0.20 to 0.50 m is accepted at the stances §11 lists for it; (iii) the count of stances with a withdraw accepted is 11, as recorded in §11. If (i) to (iii) hold, the §50e stage A grid is a valid screen for S08 to S12, and §50e can be re-read. If any fails, the mismatch is reported first and S08 to S12 are not read as results.
 
 **Results** will be given in §50g.
+
+## 50g. S07 control, first run and the settings it exposed; corrected control registered before its rerun (planner only; development; gate pending)
+
+Written 2026-12-21 20:44 EST (heading from `date`). The heading of §50f reads 20:50; that is wrong (the clock read about 20:44 when §50f was committed). §50f is kept as committed; this is the correction.
+
+**Control run 1 (§50f settings), completed.** Result against the §50f acceptance rule:
+- (i) dock stroke 0 to 0.20 m accepted at the dock stance (0, 0, 0): yes.
+- (ii) stroke 0.20 to 0.50 m: accepted at 33 of 90 stances. The recorded stance list for this stroke is not in the stored results, so exact agreement cannot be checked.
+- (iii) withdraws accepted: 6 stances. The recorded count is 11. The rule fails.
+
+**Why the first control was not the §11 scan.** The stored §11 S07 rows (the stance results file, `slots`, `part2/S07`) show that the regrasp scan used several pre-pulls and finals, not one:
+- pre-pulls 0.36, 0.40, 0.46, 0.50 and 0.565 m;
+- finals 0.30, 0.365, 0.405 and 0.465 m;
+- candidates 114009-c42, -c80 and -c120 at 0.36 m (the near bank), and -c80 at 0.40, 0.46, 0.50 and 0.565 m (the near-and-far bank).
+The §50f run used one pre-pull (0.50 m) and one final (0.365 m), so it cannot reproduce the 11. The §50c stage-A grid (pre-pulls 0.20 and 0.36, final 0.30 and 0.365) is also a subset of that scan. So the mismatch is a settings difference, not a planner or generator difference. §50f's rule was written from the §11 sequence and missed this; the rule is kept, and the rerun below is the registered repair.
+
+**Control rerun 2 (registered now, before it runs).**
+- Bank: the union of the near bank (four variants, d1 0.36 m) and the near-and-far bank (114009-c80 at 0.40, 0.46, 0.50 and 0.565 m). The union is a derived input in the scratch area, not committed.
+- Grid: as §50c (dx 0 to -0.45 m, dy -0.15, 0, +0.15 m, yaw -15, 0, +15 deg).
+- Pre-pulls 0, 0.20, 0.36, 0.40, 0.46, 0.50, 0.565 m. Pulls 0.20 and 0.30 m. Finals 0.30, 0.365, 0.405 and 0.465 m.
+- Acceptance: the control reproduces §11 if the count of stances with any withdraw accepted is 11, and the same 11 stances are accepted (the stored list is the comparison). The stage-A grid of §50e is then valid for S08 to S12 only if this holds. If it does not, the mismatch is reported first and S08 to S12 are not read.
+
+**Generator control (in progress).** The region-window sampler (committed as 1373ef53, default off, with a default-equivalence test that passes) is being run with the search programme (seeds 37, 83, 123; 252,000 raw samples) and region (-0.028, 0.0) m, on the part2 bench at S07 with setback 0.006 - 0.36 m. Its acceptance check is §50h, to be registered before it is compared with the gate-2 record.
