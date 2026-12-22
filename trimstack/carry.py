@@ -981,6 +981,8 @@ class Carry:
             return reject('placement setup: %s: %s' % (type(exc).__name__, str(exc)[:200]))
         a = self.pick.arm
         self.place = tplace.SegmentTrack(segs, a.kp, a.kd, a.limit, insert_len_m=rep.get('insert_len_m'))
+        if rep.get('grip_off_motor') is not None:   # NOTES 39bg: the profile's grip command (absent when the profile is off)
+            self.place.grip_off = np.asarray(rep['grip_off_motor'], float)
         # Legs: navigation returns zero torque in its docked stage, so the insert runs under the same SONIC stand that the
         # stand experiment uses (navigation stage 'stand_test', one stand item for the whole insert plus a margin).
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).

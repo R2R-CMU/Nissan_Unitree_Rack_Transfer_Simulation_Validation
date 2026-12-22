@@ -202,14 +202,13 @@ IK_RESTART = _os.environ.get('TRIM_PLACE_IK_RESTART', '0') == '1'
 
 
 def _plan_profile(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot, part_id,
-                  waist_search, nudge_search, staged_search):
+                  waist_search, nudge_search, staged_search, ik_restart=None):
     """TRIM_PLACE_PROFILE path (NOTES 39bb). Refuses any explicit search request and any release flag not in effect."""
     from . import insert_plan as _ip
     from .insert_plan import InsertPlanner
-    if _os.environ.get('TRIM_PLACE_PROFILE_ACK') != 'planning-only':
-        # fail closed (NOTES 39bb): execution does not yet add the bench grip-command offset (SegmentTrack), so the profile is
-        # planning-equivalent only and must be acknowledged explicitly
-        raise ValueError('TRIM_PLACE_PROFILE=%s needs TRIM_PLACE_PROFILE_ACK=planning-only (grip offset not executed)' % PLACE_PROFILE)
+    if _os.environ.get('TRIM_PLACE_PROFILE_ACK') != 'grip-unverified-in-sim':
+        # fail closed (NOTES 39bb, 39bg): the grip offset is implemented in SegmentTrack but not yet exercised in a sim run
+        raise ValueError('TRIM_PLACE_PROFILE=%s needs TRIM_PLACE_PROFILE_ACK=grip-unverified-in-sim (grip offset implemented, not yet exercised in sim)' % PLACE_PROFILE)
     if any(x not in (None, False) for x in (waist_search, nudge_search, staged_search)):
         raise ValueError('TRIM_PLACE_PROFILE=%s is plain search only' % PLACE_PROFILE)
     if not (_ip.SUPPORTED_RELEASE and _ip.RELEASE_SWEPT and _ip.RELEASE_START_DEPTH and _ip.SETDOWN_PRELOAD_ON and _ip.RETRACT_REVERSED):
@@ -217,7 +216,8 @@ def _plan_profile(root, base, T_wrist_part, q_joints, candidate, arm_order, dest
     zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
                             torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id)
-    planner.arm.ik_restart = IK_RESTART
+    ik = IK_RESTART if ik_restart is None else bool(ik_restart)
+    planner.arm.ik_restart = ik
     if not np.array_equal(np.asarray(planner.arm.order), np.asarray(arm_order)):
         raise ValueError('planner actuator order differs from the carry arm')
     q_hold = np.zeros(50)
@@ -225,8 +225,13 @@ def _plan_profile(root, base, T_wrist_part, q_joints, candidate, arm_order, dest
     hold_fingers = np.asarray(q_joints, float)[-7:].copy()           # the finger encoders at plan time (policy-available)
     segments = planner.plan(q_hold, np.asarray(T_wrist_part, float), candidate, hold_fingers=hold_fingers, closed_from_hold=True,
                             **dict(PLACE_SETTINGS, squeeze=0.0))
+    # grip command (NOTES 39bg): the library closure minus the encoder hold, joint order, converted to motor order as the bench does
+    grip_joint = np.asarray(planner.closed_posture(candidate), float) - q_hold[43:50]
+    grip_motor = motor_grip_offset(grip_joint, arm_order)
     rep = dict(planner.report)
-    rep['place_profile'] = profile_record()
+    rep['place_profile'] = profile_record(ik_restart=ik)
+    rep['place_profile']['grip_offset_motor_rad'] = [round(float(v), 5) for v in grip_motor]
+    rep['grip_off_motor'] = grip_motor
     return segments, rep
 
 
@@ -237,7 +242,7 @@ def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_s
     from .insert_plan import InsertPlanner
     if PLACE_PROFILE:
         return _plan_profile(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot, part_id,
-                             waist_search, nudge_search, staged_search)
+                             waist_search, nudge_search, staged_search, ik_restart)
     # The measured height applies to part1 at D01 only; other destinations and parts keep the previous planner value.
     zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
@@ -279,7 +284,7 @@ PLACE_PROFILES = ('bench-ms',)
 PROFILE_RELEASE_FLAGS = ('TRIM_PLACE_SUPPORTED_RELEASE', 'TRIM_RELEASE_SWEPT', 'TRIM_RELEASE_START_DEPTH',
                          'TRIM_SETDOWN_PRELOAD', 'TRIM_RETRACT_REVERSED')
 PROFILE_CONFLICT_FLAGS = ('TRIM_PLACE_STAGED_SEARCH', 'TRIM_PLACE_NUDGE_SEARCH', 'TRIM_PLACE_WAIST_SEARCH',
-                          'TRIM_PLACE_MEASURED_FINGERS')
+                          'TRIM_PLACE_MEASURED_FINGERS', 'TRIM_RELEASE_ROBUST')
 if PLACE_PROFILE:
     if PLACE_PROFILE not in PLACE_PROFILES:
         raise ValueError('unknown TRIM_PLACE_PROFILE %r (known: %s)' % (PLACE_PROFILE, ', '.join(PLACE_PROFILES)))
@@ -292,18 +297,33 @@ if PLACE_PROFILE:
         _os.environ[_k] = '1'
 
 
-def profile_record():
-    """The resolved placement profile and every flag it depends on (NOTES 39bb). None when the profile is off."""
+def profile_record(ik_restart=None):
+    """The resolved placement profile and every flag it depends on (NOTES 39bb, 39bg). None when the profile is off."""
     if not PLACE_PROFILE:
         return None
     from . import insert_plan as _ip
+    reest = _os.environ.get('TRIM_PLACE_REESTIMATE', '0') == '1'
+    imu_yaw = _os.environ.get('TRIM_DEST_FIT_IMU_YAW', '0') == '1'
+    if reest:   # carry._place_begin tests the re-estimate path first
+        base_source = 'reestimate: navigation dock fit' + (' with IMU yaw (TRIM_DEST_FIT_IMU_YAW=1)' if imu_yaw else '')
+    elif MEASURED_BASE:
+        base_source = 'measured: IMU tilt and leg-encoder height (TRIM_PLACE_MEASURED_BASE)'
+    else:
+        base_source = 'rack-front head-depth fit at place-begin (carry._rack_heading); window yaw is a different measure'
     return dict(name=PLACE_PROFILE, squeeze=0.0, hold_fingers='plan_joints[-7:] (joint encoders)', closed_from_hold=True,
-                search='plain', squeeze_setting=0.0, SUPPORTED_RELEASE=bool(_ip.SUPPORTED_RELEASE),
+                search='plain', SUPPORTED_RELEASE=bool(_ip.SUPPORTED_RELEASE),
                 RELEASE_SWEPT=bool(_ip.RELEASE_SWEPT), RELEASE_START_DEPTH=bool(_ip.RELEASE_START_DEPTH),
                 SETDOWN_PRELOAD=bool(_ip.SETDOWN_PRELOAD_ON), RETRACT_REVERSED=bool(_ip.RETRACT_REVERSED),
                 STAGED_SEARCH=bool(STAGED_SEARCH), NUDGE_SEARCH=bool(NUDGE_SEARCH), WAIST_SEARCH=bool(WAIST_SEARCH),
-                MEASURED_FINGERS=bool(MEASURED_FINGERS), LEFT_HOLD=bool(LEFT_HOLD), IK_RESTART=bool(IK_RESTART),
-                base_source='engine base_estimate (destination fit)', in_hand_source='in-hand estimate (policy)')
+                MEASURED_FINGERS=bool(MEASURED_FINGERS), LEFT_HOLD=bool(LEFT_HOLD),
+                IK_RESTART=bool(IK_RESTART if ik_restart is None else ik_restart),
+                SETDOWN_MARGIN_GATE=bool(_ip.SETDOWN_MARGIN_GATE), REACH_PAIR_ORDER=bool(_ip.REACH_PAIR_ORDER),
+                RELEASE_ROBUST=bool(_ip.RELEASE_ROBUST), MEASURED_BASE=bool(MEASURED_BASE), REESTIMATE=reest,
+                base_source=base_source, in_hand_source='in-hand estimate (policy)',
+                grip_command='closed stages: library closure minus encoder hold (policy values), ramped out over release',
+                execution_differences=['stall response: engine holds 0.5 s and backs out 10 mm on arm lag; bench optional detector uses leg error, 0.3 s hold, returns over 2.0 s',
+                                       'base compensation (bench --base-comp) not implemented on the engine path',
+                                       'wrist correction (bench --correct) and milestone re-estimate not implemented on the profile path'])
 
 
 def planned_rate(angles, u, seconds):
@@ -326,6 +346,30 @@ def pd_damping(kd, qd, qd_ref):
     return -kd * np.asarray(qd, float)
 
 
+GRIP_CMD_STAGES = ('squeeze', 'raise trim', 'align at mouth', 'reestimate transition', 'insert', 'set-down', 'stall hold', 'stall backout',
+                   'stall_hold', 'backout', 'hold', 'reestimate hold')   # engine names (stall_hold, backout) as well as the bench names
+GRIP_RELEASE_RAMP_S = 0.3
+
+
+def grip_command_weight(name, t_in_stage):
+    """Weight of the grip-command offset in a stage (NOTES 39bg; same rule as insert_bench.grip_command_weight, parity tested):
+    1 in the closed stages, linear ramp to 0 over the release, 0 otherwise."""
+    if name in GRIP_CMD_STAGES or name.startswith('static hold') or name == 'engage dwell':
+        return 1.
+    if name == 'release':
+        return float(max(0., 1. - float(t_in_stage) / GRIP_RELEASE_RAMP_S))
+    return 0.
+
+
+def motor_grip_offset(grip_joint, order):
+    """Joint-order finger offset to motor order (same rule as insert_bench.motor_grip_offset, parity tested)."""
+    g = np.asarray(grip_joint, float).ravel()
+    idx = np.asarray(order, int)[-7:] - 36
+    if g.shape != (7,) or np.any(idx < 0) or np.any(idx > 6) or sorted(idx.tolist()) != list(range(7)):
+        raise ValueError('grip offset needs 7 joint values and finger order indices 36..42')
+    return g[idx]
+
+
 class SegmentTrack:
     """Runs planned segments on the actuator-order PD law. Proprioception only (encoders, rates, the plan).
 
@@ -339,6 +383,7 @@ class SegmentTrack:
         self.insert_len_m = None if not insert_len_m else float(insert_len_m)
         self.k = 0
         self.t = 0.
+        self.grip_off = None      # NOTES 39bg: 7-vector finger grip offset (motor order), set by carry under the profile only
         self.last_target = None   # the posture the tracker commands this tick (actuator order); TRIM_PLACE_SONIC_REF=live reads it
         self.stall_thresh, self.stall_ticks = float(stall_thresh), int(stall_ticks)
         self.stall_streak = 0
@@ -361,6 +406,11 @@ class SegmentTrack:
         k, s = _smooth_index(u, n)
         target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
         f = ff[k] + s * (ff[k + 1] - ff[k]) if n > 1 else ff[0]
+        pre_grip = np.array(target, float, copy=True)     # the planned target before the grip command (the stall response replays it)
+        if self.grip_off is not None:
+            # NOTES 39bg: the bench's grip command (insert_bench.py:945-948) on the finger command, weight by stage and time in it
+            target = np.array(target, float, copy=True)
+            target[-7:] += grip_command_weight(name, self.t) * np.asarray(self.grip_off, float)
         self.last_target = np.asarray(target, float).copy()
         sen = np.asarray(sensed, float)[order]
         qd = np.asarray(rates, float)[order]
@@ -378,7 +428,7 @@ class SegmentTrack:
             self.stall_streak = self.stall_streak + 1 if over > self.stall_thresh else 0
             if self.stall_streak >= self.stall_ticks:
                 self.stall = dict(segment=name, u=round(u, 4), arm_lag_rad=round(lag, 5), arm_base_rad=round(self.arm_base or 0., 5))
-                self._backout(k, s, target, angles, ff, seconds, f)
+                self._backout(k, s, pre_grip, angles, ff, seconds, f)
                 stalled = True
                 return cmd, stalled
         if not stalled and self.t >= seconds:

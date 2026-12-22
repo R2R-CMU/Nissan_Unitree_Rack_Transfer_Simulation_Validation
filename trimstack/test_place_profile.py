@@ -16,7 +16,8 @@ RELEASE = ('TRIM_PLACE_SUPPORTED_RELEASE', 'TRIM_RELEASE_SWEPT', 'TRIM_RELEASE_S
 
 def _run(code, env_extra):
     env = dict(os.environ)
-    for k in ('TRIM_PLACE_PROFILE',) + RELEASE + ('TRIM_PLACE_STAGED_SEARCH', 'TRIM_PLACE_NUDGE_SEARCH',
+    for k in ('TRIM_PLACE_PROFILE', 'TRIM_PLACE_PROFILE_ACK', 'TRIM_RELEASE_ROBUST', 'TRIM_PLACE_MEASURED_BASE',
+              'TRIM_PLACE_REESTIMATE', 'TRIM_DEST_FIT_IMU_YAW') + RELEASE + ('TRIM_PLACE_STAGED_SEARCH', 'TRIM_PLACE_NUDGE_SEARCH',
                                                   'TRIM_PLACE_WAIST_SEARCH', 'TRIM_PLACE_MEASURED_FINGERS'):
         env.pop(k, None)
     env.update(env_extra)
@@ -64,33 +65,42 @@ import numpy as np
 import trimstack.transfer_place as t
 from trimstack import insert_plan as ip
 calls = {}
+PERM = np.r_[np.arange(36), [36, 37, 38, 41, 42, 39, 40]]   # permuted finger order: the real last seven are not the identity
+
+
 class Arm:
-    order = np.arange(7)
+    order = PERM
     ik_restart = False
 class FakePlanner:
-    def __init__(self, *a, **k):
-        self.arm = Arm(); self.report = {'failure': None}; self.arm.order = np.arange(7)
     def plan(self, q_hold, T, cand, **kw):
         calls.update(kw); calls['q_hold'] = np.array(q_hold); return ['seg']
     def plan_staged_search(self, *a, **k):
         raise AssertionError('staged search must not run under bench-ms')
+    def closed_posture(self, cand):
+        return np.full(7, 0.5)
+    def __init__(self, *a, **k):
+        self.arm = Arm(); self.report = {'failure': None}
+        FakePlanner.last = self
 ip.InsertPlanner = FakePlanner
 q = np.arange(43, dtype=float) / 100.   # plan_joints: q_hold[7:50]
-segs, rep = t.plan_insert('/unused', np.zeros(7), np.eye(4), q, 'cand', np.arange(7), 'D01', 'part1')
+segs, rep = t.plan_insert('/unused', np.zeros(7), np.eye(4), q, 'cand', PERM, 'D01', 'part1')
 assert segs == ['seg']
 assert calls['closed_from_hold'] is True and calls['squeeze'] == 0.0
 assert np.array_equal(calls['hold_fingers'], q[-7:])
 assert set(calls) <= {'hold_fingers', 'closed_from_hold', 'squeeze', 'push', 'raise_order', 'stop_insert', 'place', 'open_order',
     'lean_wall', 'release_mode', 'open_frac', 'insert_depth_m', 'part_roll_deg', 'walk_back_m', 'stop_m', 'retract_reverse',
     'retract_nudge_m', 'retract_nudge_dir', 'hand_part_override_mm', 'finger_open', 'release_order', 'q_hold'}
+assert calls['closed_from_hold'] is True
 assert rep['place_profile']['name'] == 'bench-ms' and rep['place_profile']['SUPPORTED_RELEASE'] is True
+assert np.allclose(rep['grip_off_motor'], (0.5 - q[-7:])[[0, 1, 2, 5, 6, 3, 4]]) and len(rep['grip_off_motor']) == 7
+assert rep['place_profile']['base_source'].startswith('rack-front')
 print('OK')
 '''
 
 
 class ProfilePlanCall(unittest.TestCase):
     def test_profile_call_uses_encoder_fingers_and_no_search(self):
-        out = _run(PLAN_CHILD, {'TRIM_PLACE_PROFILE': 'bench-ms', 'TRIM_PLACE_PROFILE_ACK': 'planning-only'})
+        out = _run(PLAN_CHILD, {'TRIM_PLACE_PROFILE': 'bench-ms', 'TRIM_PLACE_PROFILE_ACK': 'grip-unverified-in-sim'})
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
         self.assertEqual(out.stdout.strip().split()[-1], 'OK')
 
@@ -108,6 +118,46 @@ class NoTruthInTheProfilePath(unittest.TestCase):
         carry = (ROOT / 'trimstack' / 'carry.py').read_text()
         i = carry.index("if rep.get('place_profile') is not None")
         self.assertNotIn('truth', carry[i:i + 300])
+
+class ProfileOpenItems(unittest.TestCase):
+    """NOTES 39bg: the remaining 39bb items."""
+
+    def test_release_robust_is_refused(self):
+        out = _run('import trimstack.transfer_place', {'TRIM_PLACE_PROFILE': 'bench-ms', 'TRIM_PLACE_PROFILE_ACK': 'grip-unverified-in-sim',
+                                                      'TRIM_RELEASE_ROBUST': '1'})
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn('conflicts with TRIM_RELEASE_ROBUST=1', out.stderr)
+
+    def test_ik_restart_is_passed_through_and_recorded(self):
+        code = PLAN_CHILD.replace("segs, rep = t.plan_insert('/unused', np.zeros(7), np.eye(4), q, 'cand', PERM, 'D01', 'part1')",
+                                  "segs, rep = t.plan_insert('/unused', np.zeros(7), np.eye(4), q, 'cand', PERM, 'D01', 'part1', ik_restart=True)")
+        code = code.replace("print('OK')", "assert rep['place_profile']['IK_RESTART'] is True and calls.get('closed_from_hold') is True and FakePlanner.last.arm.ik_restart is True\nprint('OK')")
+        out = _run(code, {'TRIM_PLACE_PROFILE': 'bench-ms', 'TRIM_PLACE_PROFILE_ACK': 'grip-unverified-in-sim'})
+        self.assertEqual(out.returncode, 0, out.stderr[-1200:])
+
+    def test_reestimate_takes_precedence_in_the_base_source(self):
+        out = _run("import trimstack.transfer_place as t\nprint(t.profile_record()['base_source'][:14])",
+                   {'TRIM_PLACE_PROFILE': 'bench-ms', 'TRIM_PLACE_PROFILE_ACK': 'grip-unverified-in-sim', 'TRIM_PLACE_MEASURED_BASE': '1',
+                    'TRIM_PLACE_REESTIMATE': '1'})
+        self.assertEqual(out.returncode, 0, out.stderr[-1200:])
+        self.assertEqual(out.stdout.strip(), 'reestimate: na')
+
+    def test_measured_base_path_is_named(self):
+        out = _run("import trimstack.transfer_place as t\nprint(t.profile_record()['base_source'][:12])",
+                   {'TRIM_PLACE_PROFILE': 'bench-ms', 'TRIM_PLACE_PROFILE_ACK': 'grip-unverified-in-sim', 'TRIM_PLACE_MEASURED_BASE': '1'})
+        self.assertEqual(out.returncode, 0, out.stderr[-1200:])
+        self.assertEqual(out.stdout.strip(), 'measured: IM')
+
+
+class CarryGripWiring(unittest.TestCase):
+    """NOTES 39bg: carry sets the grip offset on the track only from the profile's report (structural check)."""
+
+    def test_carry_sets_grip_off_only_from_the_report(self):
+        import inspect
+        from . import carry
+        src = inspect.getsource(carry)
+        self.assertIn("if rep.get('grip_off_motor') is not None:", src)
+        self.assertIn("self.place.grip_off = np.asarray(rep['grip_off_motor'], float)", src)
 
 
 class PlacementRefusalStops(unittest.TestCase):
