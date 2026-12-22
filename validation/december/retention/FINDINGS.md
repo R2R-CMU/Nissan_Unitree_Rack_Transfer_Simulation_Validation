@@ -6130,3 +6130,27 @@ Allowed: 50 mm distance, 30 mm sideways, 3° yaw. Negative distance = too close 
 - Release: with the hand fully opened the index finger overlaps the shelf by 0.7 mm in the model, so there is no valid way out yet. Earlier "no path" counts of the escape search are unusable (review found an error in the criterion).
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 15:24 — Left-arm explanation rejected; heading after docking still open; insertion halves meet at one stance (development)
+
+**Left arm held, walking controller given the same value (registered test).** Two of three planned runs, both not docked; the third was not run because the registered rejection rule was met twice.
+
+| Seed | Predicted sideways error (mm) | Measured sideways (mm) | Measured distance error (mm) | Earlier run, arm held (sideways / distance) |
+|---|---|---|---|---|
+| 9312 | -10 to -40 | -122 | -189 | -54 / -140 |
+| 7 | -15 to -55 | -132 | -159 | -88 / -53 |
+
+The new runs also contain another code change that acts whenever the arm is held, so they do not show why the result became worse. The held left shoulder is no longer pursued for the carry walk. One earlier launch of this series stopped before the simulation (missing setting).
+
+**Correction to 15:00, heading after the stop.** Starting the walk turned the other way is **not** a remedy. Observed for 15 s, all 15 cells of the 0.60 m walk end between +3.3° and +6.3°, with or without the turned start; the 0.35 m walk with the turned start, which ended at +0.3° to +1.7° when observed for about 5 s, ends at +3.7° to +4.7° after 15 s with active heading hold. Reason found in the code: while standing, the walking controller aims at its present heading plus a small term, so small corrections have no effect. A fixed target heading was tested once so far and ended at +4.9°, i.e. without effect. A turn with steps is the next option. After 8 s the position is constant to a few millimetres.
+
+**Placement planner in use.** It refuses all 212 standing positions tested (90 because the fingers cannot be freed, 74 wrist not reachable, 48 path not continuous) and also the closer stance. It will be replaced by a module that follows a precomputed path; not yet written.
+
+**Insertion at the top shelf (geometry only, no statement on balance).**
+- Entry path at x -0.40 m, 20°: part to robot at least 60 mm at all 170 points (missing value of 15:00). The reviewer asks for further pairs, for example part against the forearm; open.
+- Lowering to release: a connected chain now exists at the **same** stance, from path point 16 or 17 on (raised by 10 to 20 mm). The two parts are not joined yet; only one or two arm postures per point qualify.
+- Way out with the part at rest as an obstacle: not found in three searches at another stance (time limit, not a proof). The part turns by 13.7° when it settles after the release; whether this counts as correctly placed is being checked.
+
+**Left thumb.** With the left arm in its normal walking posture and the thumb folded, the smallest distance to the own body is 19 mm in the replay of the recorded walks (before: overlap up to 45 mm). Distance to the part and test runs are open.
+
+Placed parts: still 0. Full transfers: still 0.
