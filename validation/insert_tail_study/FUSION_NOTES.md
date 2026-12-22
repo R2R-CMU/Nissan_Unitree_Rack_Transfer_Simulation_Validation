@@ -162,3 +162,45 @@ Amendment 2 (appended before test scoring; the dev ladder ran on the frozen code
 Known limitations, not changed (disclosed): the gyro-bias rotation is about the rack origin, not the pelvis (a synthetic 0.05 deg/s test gave 0.24 mm peak at a 1 m lever; median key lever about 0.54 m); the sigma rule uses the standard deviation, which for the z axis is dominated by a few outlier frames (lag-1 autocorrelation 0.29; the z sd over the hold is 3.5 mm, the median per-time z sd about 0.6 mm), so the z sigma of 4.1 mm is a conservative choice of the pre-registered rule; the autocorrelation sum counts accepted rows, not time (11 of 27 draws have gaps); the fused path is not tested for the Mahalanobis, bound and invalid paths in unit tests (only in the study).
 
 Test records (not yet scored): record A = planted-v2 hold 10 s (test_a), record B = planted-v3 bounds80 guard hold 10 s (test_b). Same draw scheme as the development record (ideal seed 1; noise, encn, mount05n, mount01n seeds 1 to 32). Rendering started after this freeze.
+
+## 39bx-L. Development ladder (written 2026-12-22 05:59 EST; development record only; offline; gate pending; no pass claimed)
+
+Code: the frozen commit 988428dc (estimator and study as frozen at fc242caf). Output: 200 leg draws per leg arm, 32 camera draws per camera arm (seeds 1 to 32; ideal seed 1). Window change error over 4.3 s, starts 0 to 5 s every 0.05 s, 0.32 s causal start. Per cell: median | p95 | max, mm (yaw deg, p95). Coverage is the fraction of windows with an estimate.
+
+Leg only (planted V3; key aligned to truth, labelled comparator; change errors do not depend on the key):
+
+| arm | draws | x p95 | y p95 | z p95 | norm median / p95 / max | yaw p95 | coverage |
+|---|---|---|---|---|---|---|---|
+| L0 ideal | 1 | 0.72 | 0.65 | 0.35 | 0.49 / 0.84 / 1.03 | 0.02 | 1.00 |
+| L1 zeros 0.2 deg, enc noise | 200 | 2.01 | 2.06 | 0.98 | 1.27 / 2.66 / 7.63 | 0.35 | 1.00 |
+| L2 L1 plus gyro bias 0.05 deg/s | 200 | 2.43 | 2.06 | 0.98 | 1.40 / 2.92 / 5.87 | 0.43 | 1.00 |
+
+Camera only (zero-order hold of the released camera frame; no fusion):
+
+| arm | key refused (of 32) | coverage | norm median / p95 / max | x p95 | y p95 | z p95 | yaw p95 |
+|---|---|---|---|---|---|---|---|
+| A1 noise | 5 | 0.79 | 6.28 / 16.39 / 27.88 | 13.95 | 9.19 | 4.73 | 2.64 |
+| A2 encn | 6 | 0.76 | 6.40 / 16.34 / 26.33 | 13.91 | 9.05 | 5.09 | 2.64 |
+| A4 mount05n | 8 | 0.70 | 6.44 / 16.53 / 33.74 | 13.88 | 9.07 | 5.10 | 2.62 |
+| A5 mount01n | 8 | 0.70 | 6.43 / 16.92 / 34.49 | 14.01 | 9.02 | 5.14 | 2.61 |
+
+Fused (filter with gates, 32 paired draws):
+
+| arm | key refused | coverage | norm median / p95 / max | x p95 | y p95 | z p95 | yaw p95 | gate counts (accepted / pos / rot / maha) | invalid ticks |
+|---|---|---|---|---|---|---|---|---|---|
+| A0 ideal | 1 (no_converge) | 0 | none | none | none | none | none | none | 0 |
+| A1 noise, L0 | 5 | 0.79 | 0.91 / 1.78 / 3.25 | 1.36 | 1.15 | 1.14 | 0.05 | 5238 / 109 / 0 / 9 | 0 |
+| A2 encn, L1 | 6 | 0.47 | 1.53 / 3.50 / 8.38 | 2.57 | 1.97 | 2.28 | 0.47 | 2250 / 357 / 609 / 1938 | 18380 |
+| A3 encn, L2 | 6 | 0.44 | 1.54 / 3.31 / 8.52 | 2.44 | 1.94 | 2.02 | 0.44 | 2262 / 402 / 601 / 1889 | 20278 |
+| A4 mount05n, L2 | 8 | 0.51 | 1.61 / 3.56 / 10.31 | 2.48 | 2.16 | 2.56 | 0.45 | 2376 / 166 / 353 / 1862 | 12256 |
+| A5 mount01n, L2 | 8 | 0.44 | 1.70 / 4.18 / 10.21 | 2.44 | 2.19 | 3.73 | 0.51 | 2270 / 331 / 334 / 1818 | 16622 |
+
+Reading (development only):
+
+1. No arm meets the 1.0 mm p95 norm or per-axis target. The closest is A1 (noise camera with ideal leg): norm p95 1.78 mm, per axis 1.36, 1.15, 1.14 mm; yaw p95 0.05 deg meets 0.25 deg. Leg only with the registered encoder errors does not meet it either (norm p95 2.7 to 2.9 mm).
+2. The camera-only path is far off (p95 about 16 mm norm, outlier frames up to 34 mm and stale by 0.12 s). It is not a usable controller input on its own.
+3. Fusion with encoder zeros in the camera chain (A2 to A5) loses about half of the windows: the Mahalanobis gate rejects about 1,800 to 1,900 measurements per arm, and the consecutive-rejection latch sets 'invalid' in most draws (12,000 to 20,000 invalid ticks). A1, with no zeros, has no invalid tick. This points to a model defect, not a tuning issue: the arm and waist zeros are the same physical encoder offsets for the camera chain and the policy chain, but the pairing with independent draws gives the camera and the predictor different zeros. The offset state cannot absorb a persistent, non-random disagreement, so the innovations stay biased and are rejected. The A2 to A5 fused numbers are therefore an artefact of the independence stand-in, and must not be read as the fused capability under encoder zeros. The correct model has one shared zero per joint (the same draw in both chains), which is a change of the arm definition and is NOT made here, because it would be an amendment of the registered arms after the dev ladder. It is reported for the test records as registered, and the shared-zero version is the next step to be pre-registered.
+4. The latch behaves as written (no re-acceptance, invalid output excluded and counted). Its effect is the coverage loss in item 3.
+5. Gate counts: the Mahalanobis gate (chi2 22.46) dominates the rejections; the 10 mm position cap and the 1 deg rotation cap reject little; the offset bound never fires (0 in all arms).
+
+Correction to 39bx-F (appended in the same commit as this section): the test-record camera renders started at about 05:50 EST, before the freeze commit 988428dc was written. Rendering runs the camera study only and does not use the estimator; no test-record output has been scored, and none is scored before this section. The rendering start is therefore not a breach of the freeze, but the statement 'Rendering started after this freeze' in 39bx-F is wrong and is corrected here.
