@@ -3919,3 +3919,27 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Station 8770** now serves 1799d1ad (dev/station-transfer). It adds a read-only "placement bench (development; not a transfer; gate pending)" section listing the 4 bench runs; none placed. The 427 trial rows are unchanged. The build was staged on a separate port first; rollback is the previous build. Known gap: refused bench plans do not record whether they were truth-free.
 - **Part2 §49** is paused by the launch gate: load is about 43 from other users' jobs, which are left untouched. 9 of its runs have started.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 19:37 — Placement is planner-feasible under the bench release profile; earlier "blocked" claims were config artifacts; a wall-clock planning budget makes plan results load-dependent (development; planner only; gates pending)
+
+- **Study configuration audit** (dev/place-tolerance 9a28348d, 39az; planner only). There are three configurations, not one:
+  - the engine default: plain search, release flags off;
+  - engine-staged: a staged search, env only;
+  - the bench milestone: five release flags, squeeze 0, hold fingers.
+  None is set by any launcher, so the engine transfer path runs the plain default.
+- **Positive controls.**
+  - C1: the only accepted engine place plan (a staged-search run) is reproduced as accepted under staged search and refused under plain. Its inputs were reconstructed from logs; this is an outcome match only, and approximate.
+  - C2: the bench refusal is reproduced to within 0.1 mm.
+- **Origin gate, 7 cases each.**
+  - Bench-milestone profile: truth 7/7, E anchor 6/7, F anchor 5/7, N 0/7 (rack collision), amendment-12 estimate 3/7 (nominal −1.28 mm against a −1.22 mm limit).
+  - Engine default: E 0/7, F 0/7, N 0/7 (reproduces 39av).
+  - Engine-staged: E 4/7. Every refusal was "planning budget exceeded" at host load 42–48, so this is a floor, not a verdict.
+- **Corrections.**
+  - (1) The 18:55 entry said the study did not apply the bench's start-depth allowance. That is inverted: the limit belongs to the bench profile and is set per plan.
+  - (2) "Even the truth pose fails the 7-case rule" (18:55) was an artifact of the study's configuration; under the bench profile the truth pose passes 7/7.
+  - (3) The 18:14 "refused at the exact dock base" holds only for the plain default profile.
+  - (4) The 18:29 "single planning blocker" claim is withdrawn. Placement is planner-feasible from the truth pose and at the E anchor. In-hand estimate accuracy is again a live blocker (3/7, single seed), alongside configuration of the engine path.
+  - (5) The 15:00 launch-gate rationale ("timeouts are sim-time; the only wall-clock path is the sensor wait") is wrong for planning. insert_plan budgets planning in wall time, about 55 s, and an overrun appears as a refusal, not a kill. Planner refusals at high load may be infrastructure outcomes. An audit of all wall-clock budgets is running, along with an option that budgets planning in process CPU time.
+- **Oracle hold-end replan:** not launched, because load was above the gate. No 9312-hold run has ever recorded placed: true. It is held until the canonical profile is chosen.
+- **Process:** an agent issued a command containing rm, which the brief forbids. It was denied; nothing ran and it was not retried.
+- Placed parts: still 0. Full transfers: still 0.
