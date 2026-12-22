@@ -7,7 +7,7 @@ from scipy.spatial.transform import Rotation
 
 from . import first_vote as FV
 from .policy import drop_vote_leftover, settings_for
-from .policy import Sample
+from .policy import Sample, Controller
 
 
 def pose(t=(0., 0., 0.), rot_deg=(0., 0., 0.)):
@@ -96,6 +96,20 @@ class FirstVoteTest(unittest.TestCase):
         self.assertIsNone(out.depth)
         self.assertEqual(out.t, 1.05)
         self.assertIsNotNone(s.rgb)            # the original sample is not changed
+
+    def test_only_vote_tick_samples_after_the_decision_are_stripped(self):
+        from types import SimpleNamespace as NS
+        img = lambda t: Sample(t=t, joints=np.zeros(43), rates=np.zeros(43), gyro=np.zeros(3), accel=np.zeros(3),
+                               rgb=np.zeros((4, 4, 3), np.uint8), depth=np.zeros((4, 4), np.float32), frame_s=t, tactile=np.zeros(2))
+        c = NS(observe_frames=5, _frames=[(img(22.802), None)], _vote_done=None)
+        leftover = Controller._is_vote_leftover
+        self.assertFalse(leftover(c, img(23.202)))          # not decided yet
+        c._vote_done = ('ref', {})
+        self.assertTrue(leftover(c, img(23.202)))           # vote tick 4 of 10, after the decision
+        self.assertTrue(leftover(c, img(23.702)))           # vote tick 9
+        self.assertTrue(leftover(c, img(23.302)))           # tick 5
+        self.assertFalse(leftover(c, img(24.402)))          # the exit check or a later sample: not a vote tick
+        self.assertFalse(leftover(c, img(22.850)))          # off the tick grid
 
     def test_refused_combinations_raise(self):
         with self.assertRaises(ValueError):

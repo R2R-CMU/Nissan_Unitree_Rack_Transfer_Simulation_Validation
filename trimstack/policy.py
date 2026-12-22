@@ -124,6 +124,7 @@ class Controller:
         self.observed=False
         self.observe_frames=int(settings.get('observe_frames',1))   # NOTES 55.17 (1 = off)
         self._frames=[]
+        self._vote_done=None
         self.hold=Pick(self.root,self.slot,None,[],start=self.nom)
         self.pick=None
         self.retries=0
@@ -193,6 +194,12 @@ class Controller:
         first=self._frames[0][1]
         return first,dict(ok=False,T_camera_part=None,confidence=0.,frame_s=float(first['frame_s']),source='G1 head',
                           method='vote',reason='vote: no majority',vote=rec)
+
+    def _is_vote_leftover(self,obs):
+        """True for a sample at one of the 2N vote ticks (first look + 0.1 s steps) once the vote has been decided."""
+        if getattr(self,'_vote_done',None) is None or not self._frames:return False
+        j=round((obs.t-self._frames[0][0].t)/0.1)
+        return 0<=j<2*self.observe_frames and abs(obs.t-(self._frames[0][0].t+0.1*j))<5e-4
 
     def observe(self,obs):
         q=self.nom.copy();q[3:7]=self.imu;q[7:]=obs.joints
@@ -294,9 +301,10 @@ class Controller:
     def tick(self,obs):
         if not isinstance(obs,Sample) or obs.t<self.t or obs.t-self.t>.01:
             raise ValueError('Invalid observation or sensor clock')
-        # Dev flag observe_frames (NOTES 55.17): vote frames that arrive after the first look has been taken are not
-        # images for the exit check (the vote is decided on the frames before it); they are dropped here.
-        if self.observe_frames>1 and self.observed and not self.recapture_pending:
+        # Dev flag observe_frames (NOTES 55.17): a vote frame that arrives after the vote was decided (the engine
+        # captures all 2N frames before it sees the decision) is not an image for the exit check; only the frames at
+        # the vote ticks are stripped, every other sample is passed unchanged.
+        if self.observe_frames>1 and self._is_vote_leftover(obs):
             obs=drop_vote_leftover(obs)
         if obs.t>self.t:mj.mju_quatIntegrate(self.imu,obs.gyro,obs.t-self.t)
         self.t=obs.t
