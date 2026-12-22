@@ -6299,3 +6299,9 @@ Placed parts: still 0. Full transfers: still 0.
 - Next: a test of cause and effect with the same seed, in which only the position of the wrist at closing is shifted so that the first contact changes; and a margin for this contact computed from CAD for the grasp library.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 17:29 — Way out of the rack: distances between hand and part withdrawn (geometry, development)
+
+- **Withdrawn:** "hand to part at least 5.8 mm" from the entry of 17:13. A control of the fingertip contacts failed: in that calculation the thumb lies 2.5 mm inside the part and the other two fingertips 2 to 3 mm away from it, instead of all three touching. The position of the part in the hand was taken from a source that does not belong to this grip.
+- Not affected: distances between hand and rack (7.5 mm at the start of the opening, 9.3 mm in the retreat; 4.3 mm if the direction is 3° off).
+- The opening also contained a jump of 0.3 rad in one finger joint within two steps. The way out is being rebuilt with one common source for the position of the part, and with the contact control as a condition for any result.
