@@ -29,6 +29,8 @@ NOTES 39az additions: --profile selects the planner configuration BEFORE trimsta
   engine-staged  engine plus TRIM_PLACE_STAGED_SEARCH=1 (the search of the placed-d347 engine record; wall-clock budget);
   bench-ms     the bench milestone (insert_bench.py:1600-1611): five release flags on, squeeze 0, hold_fingers, closed_from_hold.
   Every profile sets every planner flag explicitly, so no flag leaks in from the shell. The flags line records them.
+NOTES 39ba: --cpu-budget sets TRIM_PLAN_CPU_BUDGET=1 before the import, so the staged search budget, the IK restart deadline
+  and the clearance wall budget count process CPU time instead of wall time (default off: the wall clocks, unchanged).
 
 Usage: place_tolerance_study.py OUT.jsonl [--profile P] [--stage gate|grid] [--anchor E|F|N] [--release-robust]
 Env: TRIM_ROOT (frozen release), TRIM_HOLD_RUN and TRIM_CANDIDATE_LIB are not needed (candidate and posture come from inputs).
@@ -67,7 +69,15 @@ def _profile_from_argv(argv):
 PROFILE = _profile_from_argv(sys.argv[1:])
 if PROFILE not in PROFILES:
     sys.exit('unknown --profile %r (choose %s)' % (PROFILE, ', '.join(sorted(PROFILES))))
+CPU_BUDGET = '--cpu-budget' in sys.argv[1:]   # NOTES 39ba: planner budgets in process CPU time (TRIM_PLAN_CPU_BUDGET), default off
 os.environ.update(PROFILES[PROFILE])      # read at import of trimstack (insert_plan, transfer_place)
+os.environ['TRIM_PLAN_CPU_BUDGET'] = '1' if CPU_BUDGET else '0'
+if CPU_BUDGET:
+    os.environ['TRIM_PLAN_CPU_BUDGET_ACK'] = 'planner-only'   # the study is planner-only (NOTES 39ba)
+    os.environ['TRIM_PLAN_CPU_WALL_BACKSTOP_S'] = '600'   # planner-only: no sensor guard applies; keeps the CPU budget the binding one
+    # process CPU time sums every thread: pin the BLAS and OpenMP pools to one thread so the budget is not spent by workers
+    for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+        os.environ[_v] = '1'
 import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 
@@ -252,6 +262,7 @@ def cells():
 def flags_record():
     """Every planner flag that reaches a plan (read from the modules, after the profile env is set), for the output flags line."""
     from trimstack import insert_plan as ip
+    from trimstack import motion as _motion
     return dict(MEASURED_FINGERS=tp.MEASURED_FINGERS, MEASURED_BASE=tp.MEASURED_BASE, LEFT_HOLD=tp.LEFT_HOLD,
                 IK_RESTART=tp.IK_RESTART, WAIST_SEARCH=tp.WAIST_SEARCH, NUDGE_SEARCH=tp.NUDGE_SEARCH,
                 STAGED_SEARCH=tp.STAGED_SEARCH, SUPPORTED_RELEASE=ip.SUPPORTED_RELEASE, RELEASE_SWEPT=ip.RELEASE_SWEPT,
@@ -260,6 +271,8 @@ def flags_record():
                 REACH_PAIR_ORDER=ip.REACH_PAIR_ORDER, SETDOWN_MARGIN_GATE=ip.SETDOWN_MARGIN_GATE,
                 squeeze=(0.0 if PROFILE == 'bench-ms' else float(SETTINGS.get('squeeze', 0.))), hold_fingers_used=PROFILE == 'bench-ms',
                 closed_from_hold=PROFILE == 'bench-ms', search=('staged' if tp.STAGED_SEARCH else 'plain'),
+                CPU_BUDGET=_motion.PLAN_CPU_BUDGET, budget_clock=('process_time' if _motion.PLAN_CPU_BUDGET else 'wall'),
+                threads_pinned=bool(CPU_BUDGET),
                 base_source='DOCK_BASE (origin) or the anchor case base')
 
 
@@ -273,7 +286,10 @@ def main(argv=None):
                     help='default: E, F and N; T = seed-9312 truth control (evaluation only, clause b); '
                          'A12 = amendment-12 fused policy estimate (primary case, NOTES 39ax)')
     ap.add_argument('--release-robust', action='store_true', help='NOTES 39aw: robust straight retract (default off)')
+    ap.add_argument('--cpu-budget', action='store_true', help='NOTES 39ba: planner budgets count process CPU time (default off)')
     a = ap.parse_args(argv)
+    if a.cpu_budget != CPU_BUDGET:
+        sys.exit('--cpu-budget is fixed at import (sys.argv)')
     if a.out.exists():
         sys.exit('choose a new output file')
     if a.profile != PROFILE:

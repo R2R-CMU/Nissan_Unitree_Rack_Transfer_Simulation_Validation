@@ -50,6 +50,11 @@ def _probe(env_value):
     return json.loads(res.stdout.strip().splitlines()[-1])
 
 
+def _motion_clock():
+    from trimstack.motion import DEADLINE_CLOCK
+    return DEADLINE_CLOCK
+
+
 @unittest.skipUnless(ROOT, 'needs TRIM_ROOT (model)')
 class IkRestartScope(unittest.TestCase):
     def test_flag_does_not_reach_carry_arm(self):
@@ -81,7 +86,7 @@ class RestartBudget(unittest.TestCase):
         seed = arm.d.qpos.copy()
         mj.mj_kinematics(arm.m, arm.d)
         R0 = arm.d.xmat[arm.hand].reshape(3, 3).copy()
-        return arm, seed, R0, perf_counter
+        return arm, seed, R0, _motion_clock()
 
     def test_expired_deadline_refuses_without_restarts(self):
         from trimstack.motion import Unreachable
@@ -93,6 +98,7 @@ class RestartBudget(unittest.TestCase):
         self.assertIn('restart budget', str(cm.exception))
         self.assertLess(perf_counter() - t0, 1.0)
 
+    @unittest.skipIf(os.environ.get('TRIM_PLAN_CPU_BUDGET') == '1', 'sleep uses no CPU; CPU-budget clock tested in test_plan_cpu_budget')
     def test_restart_loop_stops_at_deadline(self):
         # Each restart solve is stubbed to fail after 0.1 s, so the loop would take 2 s for 20 restarts.
         # With a 0.5 s deadline it must stop after a few restarts and raise the budget refusal.

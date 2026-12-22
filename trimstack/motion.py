@@ -9,6 +9,7 @@ import json
 import os
 from functools import lru_cache
 from time import perf_counter
+import time as _time
 from pathlib import Path
 
 import mujoco as mj
@@ -134,6 +135,15 @@ CLEAR_RADIUS_M = .008
 CLEAR_PRUNE_M = .02
 CLEAR_MAX_EVALS = 24  # reach evaluations per planner instance (bounds the policy tick time)
 CLEAR_WALL_S = 20.  # cumulative clearance wall time per planner instance (guards the 70 s sensor reply)
+# DEVELOPMENT, default off (TRIM_PLAN_CPU_BUDGET=1, NOTES 39ba): every planner budget counts process CPU time instead of
+# wall time, so a budget refusal no longer depends on host load. Off: the clocks are the current ones (identical objects).
+PLAN_CPU_BUDGET = os.environ.get('TRIM_PLAN_CPU_BUDGET', '0') == '1'
+if PLAN_CPU_BUDGET and os.environ.get('TRIM_PLAN_CPU_BUDGET_ACK') != 'planner-only':
+    # fail loudly: the CPU budget is planner-only (no hard wall bound against the 70 s sensor reply; the staged search has a
+    # best-effort wall backstop only), so it is refused in any run that has not declared itself planner-only
+    raise RuntimeError('TRIM_PLAN_CPU_BUDGET=1 is planner-only (NOTES 39ba); it needs TRIM_PLAN_CPU_BUDGET_ACK=planner-only')
+DEADLINE_CLOCK = _time.process_time if PLAN_CPU_BUDGET else perf_counter   # IK restart deadline and clearance wall budget
+SEARCH_CLOCK = _time.process_time if PLAN_CPU_BUDGET else _time.time        # staged search budget (insert_plan)
 CLEAR_TAPER_WAYPOINTS = 3  # the offset tapers to zero over the last 3 of 16 approach waypoints
 CLEAR_OTHER_TOL_M = .001
 OTHER_SAMPLES = 400  # per palm/thumb/middle mesh: enough for a 1 mm no-new-contact guard, 4x cheaper
@@ -207,7 +217,7 @@ class _Arm:
         self.last_clearance = None
         self.ik_restart = False   # DEVELOPMENT: perturbed restarts on wrist IK failure; set per instance by plan_insert only
         self.last_residual = None  # logging only: last failed wrist solve's residual (pos_mm, rot_deg)
-        self.deadline = None      # perf_counter() time after which no further IK restart starts (set by the staged search)
+        self.deadline = None      # DEADLINE_CLOCK() time after which no further IK restart starts (set by the staged search)
         self.clear_evals = 0
         self.clear_wall = 0.
         self.m = m = _model(root)
@@ -313,16 +323,16 @@ class _Arm:
         bound, the best trial is used when it improves on the nominal clearance, otherwise the nominal
         path. Every outcome is logged in last_clearance['mode'].
         """
-        self._call_started = perf_counter()
+        self._call_started = DEADLINE_CLOCK()
         try:
             return self._clear_search(init, open_q, p, R, approach, tree, reach)
         finally:
-            self.clear_wall += perf_counter() - self._call_started
+            self.clear_wall += DEADLINE_CLOCK() - self._call_started
 
     def _over_budget(self):
         """Evaluation budget, or cumulative wall time including the call in progress."""
         return (self.clear_evals >= CLEAR_MAX_EVALS or
-                self.clear_wall + (perf_counter() - self._call_started) > CLEAR_WALL_S)
+                self.clear_wall + (DEADLINE_CLOCK() - self._call_started) > CLEAR_WALL_S)
 
     def _clear_directions(self, near_index, near_part, R, raw):
         """Fixed order: contact normal, hand +y, hand -y, hand +z, hand -z (projected to the plane normal to the approach).
@@ -406,7 +416,7 @@ class _Arm:
         rng = np.random.default_rng(IK_RESTART_SEED)
         lo, hi = self.ranges
         for _ in range(IK_RESTARTS):
-            if self.deadline is not None and perf_counter() > self.deadline:
+            if self.deadline is not None and DEADLINE_CLOCK() > self.deadline:
                 raise Unreachable('wrist IK restart budget spent')
             s = np.array(seed, float)
             s[36:43] = np.clip(s[36:43] + rng.normal(0., IK_RESTART_SIGMA, 7), lo + .012, hi - .012)
