@@ -197,17 +197,21 @@ $('history').onclick=async()=>{
  const area=el('div'), benchArea=el('div'), benchDetailArea=el('div');$('details').append(q,area,benchArea,benchDetailArea)
  const cat=await get('/catalog'), items=cat.runs, benchItems=cat.bench?.runs||[]
  const benchLabel=cat.bench?.label||'placement bench (development; not a transfer; gate pending)'
- const benchShow=x=>{benchDetailArea.replaceChildren(el('b',benchLabel))
+ const oracleLabel=cat.bench?.oracle_label||'oracle diagnostic, not policy (uses true part pose)'
+ const benchShow=x=>{benchDetailArea.replaceChildren(el('b',x.label||benchLabel,x.kind==='oracle'?'oracle':''))
   const field=(name,value)=>benchDetailArea.append(el('p',name+': '+value,'note'))
   field('Run',x.id+' / slot '+x.slot+' / seed '+(x.seed??'not recorded'))
   field('Status',x.status)
   field('Plan',x.plan_source+(x.plan_refused?' / refused: '+x.plan_refused:''))
   field('Stages in executed report',x.stages.length?x.stages.join(' > '):'none listed')
   field('Execution failure',x.execution_failure||'none recorded')
+  field('Stand failure',x.fall?.failure?(x.fall.failure.t!=null?'t = '+x.fall.failure.t+' s':'time not recorded')+(x.fall.failure.reason?' / reason: '+x.fall.failure.reason:''):'none recorded')
+  field('Fall threshold time (simulator truth)',x.fall?.fall_t!=null?x.fall.fall_t+' s':'not recorded')
+  field('Replan',x.replan?(x.replan.refused?'refused, earlier plan ran on':'used')+(x.replan.reason?' / reason: '+x.replan.reason:''):'not recorded')
   field('Failed checks',x.failed.length?x.failed.join('; '):'none recorded')
   field('Estimator error (evaluation only, engine truth)',x.estimator_error?x.estimator_error.source+': '+(x.estimator_error.err_mm??'?')+' mm, '+(x.estimator_error.err_deg??'?')+' deg':'not recorded')
   field('Part trace',x.part_trace?'written':'not written')
-  benchDetailArea.append(el('p','Development store, read only. Not a transfer. Gate pending. Not a scored result.','note'))}
+  benchDetailArea.append(el('p',x.kind==='oracle'?'Oracle diagnostic: reads the true part pose by design. Not a policy result, not a transfer. Gate pending.':'Development store, read only. Not a transfer. Gate pending. Not a scored result.','note'))}
  const fill=()=>{area.replaceChildren();benchArea.replaceChildren();benchDetailArea.replaceChildren()
  for(const x of items){
   const name=x.slot+' / '+stamp(x.start)
@@ -218,17 +222,20 @@ $('history').onclick=async()=>{
   area.append(row)
  }
  if(!area.childElementCount)area.append(el('p','No matching trials.'))
- const matchingBench=benchItems.filter(x=>[x.id,x.slot,x.seed,stamp(x.start),x.status,x.plan_source,x.plan_refused||''].join(' ').toLowerCase().includes(q.value.toLowerCase()))
- if(benchItems.length){
-  benchArea.append(el('b',benchLabel))
-  for(const x of matchingBench){
-   const row=el('button','','row');row.title=x.plan_refused||x.status
-   row.append(el('b',x.slot+' / '+stamp(x.start)),el('span',x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status))
+ const matchingBench=benchItems.filter(x=>[x.id,x.slot,x.seed,stamp(x.start),x.status,x.plan_source,x.plan_refused||'',x.kind].join(' ').toLowerCase().includes(q.value.toLowerCase()))
+ for(const kind of ['policy','oracle']){
+  const group=matchingBench.filter(x=>x.kind===kind), heading=kind==='oracle'?oracleLabel:benchLabel
+  if(!benchItems.some(x=>x.kind===kind))continue
+  benchArea.append(el('b',heading,kind==='oracle'?'oracle':''))
+  for(const x of group){
+   const row=el('button','',kind==='oracle'?'row oracle':'row');row.title=(x.plan_refused||x.status)
+   row.append(el('b',(kind==='oracle'?'ORACLE DIAGNOSTIC, NOT POLICY / ':'')+x.slot+' / '+stamp(x.start)),el('span',x.id),el('span',x.plan_source+' / seed '+(x.seed??'not recorded')),el('span',x.status+(x.replan?.refused?' / replan refused, earlier plan ran on':'')))
    row.onclick=()=>benchShow(x)
    benchArea.append(row)
   }
-  if(!matchingBench.length)benchArea.append(el('p','No matching bench files.'))
- }}
+  if(!group.length)benchArea.append(el('p','No matching files.'))
+ }
+ }
  q.oninput=fill;fill();q.focus()
 }
 $('more').onclick=()=>{

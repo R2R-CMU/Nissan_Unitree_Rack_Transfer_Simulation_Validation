@@ -9,7 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 LABEL = 'placement bench (development; not a transfer; gate pending)'
-FILE = re.compile(r'milestone-[A-Za-z0-9_-]{1,50}\.json')
+ORACLE_LABEL = 'oracle diagnostic, not policy (uses true part pose)'
+FILE = re.compile(r'(milestone|oracle-replan)-[A-Za-z0-9_-]{1,50}\.json')
 ID = re.compile('[a-zA-Z0-9_-]{1,65}')
 LIMIT = 80            # newest bench files listed
 TEXT = 200            # longest text field passed through
@@ -17,8 +18,12 @@ MAX_ITEMS = 8         # list items passed through (failed list, stages)
 MAX_BYTES = 100 * 2**20   # larger files are skipped rather than parsed (real milestone files are about 47 MB)
 
 
+PATH = re.compile(r'(?<![\w.])/(?:[\w.-]+/)+[\w.-]*|\b[\w.-]*-dev-[\w.-]*')   # absolute paths and development store names
+
+
 def text(v):
-    return v[:TEXT] if isinstance(v, str) else None
+    """Free text, truncated, with absolute and store paths replaced so none reach the operator page."""
+    return PATH.sub('<path>', v)[:TEXT] if isinstance(v, str) else None
 
 
 def number(v):
@@ -46,6 +51,34 @@ def estimator_error(d):
     return None
 
 
+def fall_record(stand):
+    """Stand failure (time and reason when recorded) and the simulator-truth fall threshold time, kept apart."""
+    if not isinstance(stand, dict):
+        return None
+    failure = None
+    for key in ('failed', 'stand_fail'):
+        f = stand.get(key)
+        if isinstance(f, dict):
+            failure = dict(t=number(f.get('t')), reason=text(f.get('reason')))
+            break
+        if isinstance(f, str) and failure is None and f:
+            failure = dict(t=None, reason=text(f))
+    fall_t = number(stand.get('fall_t'))
+    if failure is None and fall_t is None:
+        return None
+    return dict(failure=failure, fall_t=fall_t)
+
+
+def replan_record(d):
+    """Oracle or policy replan outcome: refused (the earlier plan ran on) or used, with the refusal reason."""
+    re_ = d.get('reestimate')
+    if not isinstance(re_, dict) or not isinstance(re_.get('action'), str):
+        return None
+    action = re_['action']
+    refused = 'refused' in action
+    return dict(refused=refused, action=text(action), reason=text(re_.get('replan_reason') or re_.get('reason')) if refused else None)
+
+
 def summarize(path, stem, mtime):
     """One summary row, or None when the file is unreadable, partial, or not a milestone record."""
     p = Path(path)
@@ -57,6 +90,7 @@ def summarize(path, stem, mtime):
         return None
     if not isinstance(d, dict) or ('placed' not in d and 'plan_failed' not in d):
         return None
+    oracle = stem.startswith('oracle-replan-') or 'oracle_diagnostic' in d
     try:
         ex = d.get('executed_plan') if isinstance(d.get('executed_plan'), dict) else {}
         plan_failed = text(d.get('plan_failed'))
@@ -86,6 +120,10 @@ def summarize(path, stem, mtime):
             estimator_error=estimator_error(d),
             part_trace=Path(path).with_name(stem + '_part_trace.json').is_file(),
             store='development',
+            kind='oracle' if oracle else 'policy',
+            label=ORACLE_LABEL if oracle else LABEL,
+            replan=replan_record(d),
+            fall=fall_record(d.get('stand')),
         )
     except Exception:
         return None
@@ -109,11 +147,11 @@ class Scanner:
             rows, seen, live = [], set(), set()
             for root in roots:
                 try:
-                    paths = sorted(Path(root).glob('milestone-*.json'))
+                    paths = sorted(Path(root).glob('milestone-*.json')) + sorted(Path(root).glob('oracle-replan-*.json'))
                 except OSError:
                     continue
                 for p in paths:
-                    if not FILE.fullmatch(p.name) or p.name[:-5] in seen:
+                    if not FILE.fullmatch(p.name) or p.name.endswith('_part_trace.json') or p.name[:-5] in seen:
                         continue
                     try:
                         st = p.stat()
@@ -131,6 +169,6 @@ class Scanner:
             for key in [k for k in self.files if k not in live]:
                 del self.files[key]
             rows.sort(key=lambda r: r['start'], reverse=True)
-            self.listing = dict(label=LABEL, runs=rows[:LIMIT])
+            self.listing = dict(label=LABEL, oracle_label=ORACLE_LABEL, runs=rows[:LIMIT])
             self.at = self.clock()
             return self.listing

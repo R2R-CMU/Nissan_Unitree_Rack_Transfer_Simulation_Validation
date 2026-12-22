@@ -146,5 +146,60 @@ class ScannerTest(unittest.TestCase):
         self.assertEqual(self.scanner.files, {})
 
 
+class OracleTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_oracle_row_refused_replan_and_fall(self):
+        body = full_result(no_truth_plan=False, oracle_diagnostic='oracle diagnostic, not policy (uses true part pose)',
+                           reestimate=dict(action='replan refused: remaining segments run as planned',
+                                           replan_reason='retract reversed: no common opening'),
+                           stand=dict(fall_t=10.569, stand_fail=dict(t=10.34, stage='failed', reason='fall (sensor tilt)')))
+        p = self.root / 'oracle-replan-9312.json'
+        p.write_text(json.dumps(body))
+        r = bv.summarize(p, 'oracle-replan-9312', 0.0)
+        self.assertEqual(r['kind'], 'oracle')
+        self.assertEqual(r['label'], bv.ORACLE_LABEL)
+        self.assertEqual(r['replan'], dict(refused=True, action='replan refused: remaining segments run as planned',
+                                           reason='retract reversed: no common opening'))
+        self.assertEqual(r['fall'], dict(failure=dict(t=10.34, reason='fall (sensor tilt)'), fall_t=10.569))
+
+    def test_marker_makes_any_file_an_oracle_row(self):
+        p = self.root / 'milestone-orc.json'
+        p.write_text(json.dumps(full_result(oracle_diagnostic=bv.ORACLE_LABEL)))
+        r = bv.summarize(p, 'milestone-orc', 0.0)
+        self.assertEqual((r['kind'], r['label']), ('oracle', bv.ORACLE_LABEL))
+
+    def test_paths_in_free_text_are_redacted(self):
+        p = self.root / 'milestone-path-1.json'
+        p.write_text(json.dumps(dict(plan_failed='open /opt/stores/run-dev-x/y failed')))
+        r = bv.summarize(p, 'milestone-path-1', 0.0)
+        self.assertNotIn('/opt/', r['plan_refused'])
+        self.assertNotIn('run-dev-x', r['plan_refused'])
+
+    def test_policy_row_kind_and_no_fall_record(self):
+        p = self.root / 'milestone-p-1.json'
+        p.write_text(json.dumps(full_result()))
+        r = bv.summarize(p, 'milestone-p-1', 0.0)
+        self.assertEqual((r['kind'], r['label']), ('policy', bv.LABEL))
+        self.assertIsNone(r['replan'])
+        self.assertIsNone(r['fall'])
+
+    def test_scan_lists_oracle_and_skips_its_part_trace(self):
+        store = self.root / 's'
+        store.mkdir()
+        (store / 'oracle-replan-9312.json').write_text(json.dumps(full_result()))
+        (store / 'oracle-replan-9312_part_trace.json').write_text('[]')
+        (store / 'milestone-q-2.json').write_text(json.dumps(full_result()))
+        out = bv.Scanner().rows([store])
+        self.assertEqual(sorted((r['id'], r['kind']) for r in out['runs']),
+                         [('milestone-q-2', 'policy'), ('oracle-replan-9312', 'oracle')])
+        self.assertEqual(out['oracle_label'], bv.ORACLE_LABEL)
+
+
 if __name__ == '__main__':
     unittest.main()
