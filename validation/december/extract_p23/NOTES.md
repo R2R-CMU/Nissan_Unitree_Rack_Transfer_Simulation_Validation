@@ -2239,3 +2239,32 @@ Pre-registered 2026-12-21 20:31 EST, before any generator, planner or simulation
 **Seeds.** None used. Candidate seeds 559 onward are not checked here; the seed check is to be run before any use.
 
 **Results.** None. See §50a for the record of this decision.
+
+## 50a. Reuse audit: per-slot result and the decision not to screen or run (development; no runs; gate pending)
+
+Written 2026-12-21 20:40 EST, after the §50 commit (70df5c37). No planner, generator, bench or simulation run; no seeds used; no code change.
+
+**Layout (from the scene file, slot rows and modes checked; pitch 0.141 m in y across columns 1 to 6).**
+- Row 1, S01 to S06 (part2, insert, z 1.26): refused by `engine.py:227-231` (`row >= 2`). Group A.
+- Row 2, S07 to S12 (part2, insert, z 1.154): allowed by the row gate. S07 is the only one run. Group B. The stance-sequence constants come from the S07 search; no other slot has been planned.
+- Rows 3 and 4, S13 to S24 (part1, hang): refused (not insert mode). Out of scope.
+- Rows 5 and 6, S25 to S30 (part3, insert): allowed by the row gate, but part3 needs its own bank and stroke-1 set (§9, §13); not in this section.
+- Divider and post geometry: `scene.json` racks[].geoms was not inspected in this section, so no divider or post grouping is claimed beyond the row and column index.
+
+**Per-slot table (S01 to S12).**
+
+| Slot | Row | Stroke-1 set | Regrasp bank | Stance sequence | Blocker |
+|---|---|---|---|---|---|
+| S01 to S06 | 1 | regenerable (generic `grasp_slot`), not run | no generator | S01 sequence not implemented | `engine.py:227-231` refusal; S01 needs a 0.16 m first stroke, a third stroke with no base move and a 0.30 m withdraw (§16) |
+| S07 | 2 | one candidate (108590-c80); regeneration not reproducible from recorded settings | hand-picked 114009 variants, no generator | S07 constants | none for the run itself; reproducibility |
+| S08 to S12 | 2 | as S07 (generic path, not run) | no generator | S07 constants, not verified | same bank and set blockers as S07; geometry of S08 to S12 not compared with S07 |
+
+Reuse unchanged: the `grasp_slot` CLI and the engine row gate's logic. Regenerate with existing generators: the stroke-1 set (generic, needs a recorded programme first) and, if at all, the regrasp bank (`grasp_window`, untested for part2). Blocked: both inputs above, and the S07 literals in `motion_bench.py`, `regrasp_probe.py`, `vision_foundation.py` and `score49.py` (§50, items 4 and 5).
+
+**Code audit, spot-checked by the lead.** Items were checked at the cited lines: `engine.py:227-231` (row gate and its comment), `score49.py:5,49-50`, `stroke1_admitted_gr_s07.json` (one candidate). The Explore report's other file:line citations were not re-read individually; treat them as unverified until they are.
+
+**Why no screen and no pilot.** §50 made both conditional on a slot-parameterised bank generator and a reproducible stroke-1 programme, each with an S07 control. Neither exists in recorded form. Building a bank by hand, or choosing grasp IDs per slot, is excluded by the registration. A planner screen with a non-reproducible bank would not test reuse of the S07 pipeline, and a pilot on it would produce results that cannot be attributed to the pipeline. So neither was run, and the seed check for 559 onward was not run.
+
+**Scorer.** `score49.py` is usable for an S07 control. For another slot it needs per-slot revision and sha values; the criteria themselves are unchanged. Not changed here.
+
+**Not established.** Whether S08 to S12 plan any stage; whether any slot yields a regrasp bank; whether the S07 stroke-1 set can be reproduced; and what the divider and post geometry is per column. Next step, if the owner wants it: (1) record the exact `grasp_slot sample` and `build` commands for the S07 set and reproduce its one candidate ID; (2) define a slot-parameterised bank generator with recorded settings and run the S07 control first; only then §50 screen and pilot.
