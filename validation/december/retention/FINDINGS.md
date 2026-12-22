@@ -4058,3 +4058,22 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Limits.** F pairs a pose from after the raise with joints from before it. The 20° turn found in 39bf is outside the sampled yaw range.
 - Entry-time note: the 21:16 entry cites a "20:57" entry; its heading reads 20:56.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 21:46 — The robot takes a step during the raise; the heading hold alone does not fix it (development; one seed; bench; gates pending)
+
+- **Fix run** (dev/integ-place a214cfb8, 39bh; seed 9312; 3.3 s raise; heading hold plus a replan that uses the sensed base). It **failed its pre-registered drift test on all three axes**:
+
+| Change across the raise | Without the hold (run B) | With the hold | Limit set in advance |
+|---|---|---|---|
+| Yaw | −17.7° | −4.6° | 4.4° |
+| Sideways | −97 mm | −109 mm | 24 mm |
+| Forward/back | −31 mm | −36 mm | 8 mm |
+
+  - The heading hold is not usable for insertion as it stands: in the hold after the raise the yaw swung between about −0.5° and −4.5° and moved the hand by about 28 mm.
+  - The new check worked as intended: the robot sensed it was 43 mm / 88 mm / 3.8° from the planned base, stopped and kept hold of the part. No insertion, no rack contact, no fall recorded. The refusal came from a provisional distance limit; the planner was not asked, so whether a plan exists there is unknown.
+- **What moves the robot** (read by the lead from the foot-contact record). About 2 s into the raise the right side of the foot contacts unloads and then lands about 6–7 cm further right, within about 0.6 s; the pelvis moves about 10 cm with it. It happens in both runs at the same hand height. This is a step, not a slow drift. Per-foot confirmation is pending.
+- **Leading suspicion, not proven.** During the raise the balance controller is still told that the arm is in its carrying posture while the arm swings overhead. A switch that gives it the commanded arm posture exists and is being tested alone in one pre-registered run.
+- **Earlier bench runs are affected too.** In all 13 re-scored runs the robot was already 50–70 mm and 85–95 mm (x, y) and 12–22° from the planned base at insert start. None of them is a clean test of placement.
+- **Sensing caveat.** The base sensing uses simulated IMU and leg odometry without a drift or noise model.
+- **Part2 S07 with rule-generated grasps** (dev/extract-p23 6dcc9896): the registered rule gives 8 regrasp candidates, all passing the reach check. The first-pull rule admits one candidate, the same one as before. A 3-seed pilot is pre-registered and under way.
+- Placed parts: still 0. Full transfers: still 0.
