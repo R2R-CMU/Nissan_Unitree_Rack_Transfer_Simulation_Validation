@@ -6024,3 +6024,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Top shelf** (offline, geometry): with the waist free in its quiet range the second standing position takes over at path point 14 instead of 16. Tolerated error of the hand for single axes: up to point 8 at least 12 mm and 12°, from point 12 on 8 mm downwards, 1.35° yaw in one direction and only 0.5° pitch. Combined errors not calculated, script not reviewed yet. Next: can the second position bring the part into the rack alone, if the part may be tilted freely in front of the rack? Then no shift of the body would be needed.
 - **Pillar cover:** the two robust grips were first reported as unreachable. That was an error of the calculation (surfaces for display only were included); it is being repeated with a review.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:39 — New position estimate: sideways error down from 36 to 7 mm at 100 ms camera delay (offline, one recording, development)
+
+- New estimator from inertial sensors, leg joints and delayed camera fixes; only values the robot can measure; off by default and not connected to the control yet. Recorded approach walk of seed 9312, 100 ms camera delay, sensor noise added (assumed values), 95th percentile over three walking windows:
+
+| | Before | New | Allowed with the hand in the shelf |
+|---|---|---|---|
+| Sideways | up to 36 mm (without added noise) | **up to 7.4 mm** | 12 mm |
+| Yaw | up to 0.2° | 0.1° | 1.7° |
+| Height (calibrated once while standing) | 17.5 mm (calculated without body tilt, withdrawn) | **1.9 mm**, maximum 8.3 mm | 6.8 mm |
+| Forward (insertion direction) | up to 103 mm | up to 14.5 mm | not defined yet |
+
+- With 200 ms delay the sideways error reaches 15.9 mm and exceeds the limit.
+- **Not cleared for the shift of the body:** maximum height error above the limit, limit in the insertion direction missing, walking instead of a slow step, and only the one recording on which the estimator was developed. Test on other recordings with fixed parameters follows. The current version still needs a final review.
+- **Right arm while walking:** the joints follow their targets with at most 5.6 mrad (95th percentile).
+- **Distance of the robot to the rack** in the closer standing position: at least 50 mm for legs, torso and upper arm according to the calculation (30 mm required). A control test of this calculation is still pending. Hand or wrist inside the opening: 1.9 mm at the closest point, too little; another arm posture is being searched.
+- Placed parts: still 0. Full transfers: still 0.
