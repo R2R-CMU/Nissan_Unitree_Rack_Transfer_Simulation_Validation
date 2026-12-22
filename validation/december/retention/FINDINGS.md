@@ -5431,3 +5431,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - What remains for the part's rotation: grasps with a smaller gravity moment, and updating the estimate of the part in the hand before the insertion. The walk is tested separately (registered: seed 9312 once with the official profile and once with impratio 200 as a diagnostic).
 - **Long trim, S07 seed 527 with the full library, voting and camera noise:** held, 58.0 s, 909 mm, no contact with the left arm. With the full library, seeds 473, 484 and 527 were each run once with this noise setting and all three held (planning time not included).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:22 — The short test is validated against the full run; pushing the index finger harder makes the turning worse (component diagnostic; gates not met)
+
+- **Formal comparison (registered 25 % criterion): passed.** Standing control run against the short test, 2.5 s window: rotation 0.1375 against 0.1377°/s, axis within 2.6°, motion at the part origin relative to the hand 0.382 against 0.386 mm/s, contact forces within 18 %. This is the check that was still open in the earlier entries.
+- **Index finger target +0.05 rad (registered before the run):** rotation 0.163°/s (18 % faster), 0.055 instead of 0.020 mm/s at the grip, an extra shift of about 0.8° and 0.9 mm while closing. The index fingertip does not come back into contact. Not a remedy.
+- **20 s with the official profile:** 0.145°/s on average, roughly constant; no contact reaches its friction limit.
+- Reading by the registered outcomes: mixed. The rotation depends on the simulator's friction stiffness and not on the step size; the strict threshold for "creep only" was not reached.
+- Next on the way to a placed part: the release test in the opening, which failed three times on the faulty test set-up, is repeated with the validated one.
+- Placed parts: still 0. Full transfers: still 0.
