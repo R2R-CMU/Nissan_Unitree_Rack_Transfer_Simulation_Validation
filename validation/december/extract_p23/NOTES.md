@@ -2216,3 +2216,26 @@ Written 2026-12-21 20:25 EST. Runs 2026-12-21 18:33 to 20:24 EST under §49. Cod
 **Scope.** Part2, slot S07 only, stock pose variation, development seeds. It says nothing about other slots, Part3, or walking with the part. Next: a separately pre-registered held-out evaluation.
 
 Results JSON: `engine_fork/recentre_again_fresh_49.json`.
+
+## 50. Reuse of the S07 shelf-regrasp pipeline across source slots S01 to S12: audit and pre-registration (development; no runs; gate pending)
+
+Pre-registered 2026-12-21 20:31 EST, before any generator, planner or simulation run for this section. Base code 97385d4b (no code change in this section).
+
+**Terms.** "Regrasp bank" is the `--shelf-regrasp` file (`regrasp_bank.json`, read at `engine.py` around line 234), the near-CoM candidates used at the regrasp stage. "Stance sequence" is the S07 step sequence in `shelf_regrasp.py` (STROKES, STEP_BACK_M, FINAL_PULL_M). "Stroke-1 set" is the `--stroke1-set` file that replaces the library at stroke 1.
+
+**Audit (no computation; file:line checked by the lead).**
+1. *Regrasp bank has no slot-parameterised generator.* The S07 file `stance/p2_near.json` (store role: dev run store, outside the repository) holds four variants of one library ID in the part frame (`part2-123-114009` with variants c42, c80, c120 and the base), each with `validated: false`. No code in the repository writes this file. Its neighbouring logs (`p2_S01`, `p2_S07`, `p2far_*`) are planner stance-search records; they do not build a bank. The only near-CoM generator, `grasp_window.py` (§9), was run for part3 at S25 and gave no IK-feasible candidate. So the S07 bank cannot be regenerated from a recorded recipe, and a bank for another slot would be a different bank.
+2. *Stroke-1 set at S07 is one candidate.* `stroke1_admitted_gr_s07.json` (sha bbeef78f) contains exactly one candidate, `part2-s139-108590-k-c80`. The 29-candidate `stroke1_admitted_s07.json` is the pre-G+R set. The generator is `trimstack/grasp_slot.py` (`sample`, `build`, `admit`), and its CLI takes the slot as an argument, so this path is generic. The exact build programme is not recorded as a command: §29 gives 12 programme entries in prose, and `parts` in `stroke1_bank_s07.json` records seeds 500 and 501, rack_min 0.003 m and robust offset 0.004 m, but not the sample arguments. A regeneration at S07 therefore cannot be shown to use the recorded settings.
+3. *Row gate.* `engine.py:227-231` refuses `shelf_regrasp` unless the slot is in `insert` mode and `row >= 2`. Rows 1 (S01 to S06) and the hang rows (S13 to S24) are refused. Within the allowed slots, the stance sequence constants come from the S07 search (`shelf_regrasp.py:29-31`), and the S01 sequence is not implemented (§16).
+4. *S07-literal items.* `motion_bench.py:25,53-58` (SLOT and STANCES from S07 seeds 421 to 469); `regrasp_probe.py:41` (S07, part2); `vision_foundation.py:27` (dataset names); `engine.py:203` (walk path requires S13).
+5. *Scorer.* `score49.py` checks the revision 6e6ccde2 and the bank and stroke-1 sha prefixes (5191536e, bbeef78f) as literals (`score49.py:5,49-50`). Reuse at another slot would need per-slot sha values, with the criteria unchanged. `clear_and_held` is in `engine.py:589` and is not slot-specific in its formula.
+
+**Slot order (fixed).** Row 2 first, then the other slots in the rows that the row gate allows, in ascending slot number: S07, S08, S09, S10, S11, S12 (the S07 row members), then S25 to S30 (the pillar rows, part3, not part2). Tie-break: ascending number. Rows 1 and hang rows are not run (the row gate refuses them).
+
+**Decision.** The pipeline cannot be reused across slots yet, because two inputs are not reproducible from recorded settings: (1) the regrasp bank has no generator and the S07 bank is a hand-picked set of one library ID; (2) the S07 stroke-1 set cannot be regenerated exactly from a recorded recipe, and it holds one candidate. Under the rule for this section, no bank will be built by hand, and no per-slot grasp IDs will be chosen. Therefore this section registers **no planner screen and no simulation pilot**. The planner-only screen and the pilot are not run; no seeds are consumed; no rates are claimed.
+
+**Conditions to proceed (pre-registered).** A later section may run the screen only after both are met: (a) a slot-parameterised bank generator with recorded settings, and an S07 control that reproduces `p2_near.json` IDs; (b) a recorded `grasp_slot` programme that reproduces the IDs of `stroke1_admitted_gr_s07.json`. The S07 control must come first. If either control fails, report and stop.
+
+**Seeds.** None used. Candidate seeds 559 onward are not checked here; the seed check is to be run before any use.
+
+**Results.** None. See §50a for the record of this decision.
