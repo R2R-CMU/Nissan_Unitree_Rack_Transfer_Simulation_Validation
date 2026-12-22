@@ -2536,3 +2536,105 @@ Written 2026-12-21 21:54 EST (heading from `date` at writing, command run on its
 - The harness (seed 503, §49 inputs, uncounted) passed: a code-equivalence check at the frozen revision, not a fallback.
 
 **Status.** Checks complete. No new seeds, no new runs, no changes to the bank or the set. Commits from this work are local and unpushed.
+
+## 52. Extension of the rule-built S07 pipeline to row-2 slots: amendment to 50h, margin table, S08 end to end, rule for stroke 1, paired S07 driver (development; fresh dev seeds only; not held-out; no gate claim)
+
+Pre-registered 2026-12-21 22:04 EST (heading from `date` at writing), before any computation for this section. Code: 69d2d6d3 (`trimstack` is identical to 6392e0bb). No code is changed before this registration. Scratch files go to the job scratch folder; banks and stroke-1 sets go to the run store of this section.
+
+**52.0 Amendment to 50h (decisions of the lead under the owner's delegated authority; recorded here, not decided by this agent).**
+1. *Rule reading (accepted, from §51 item 1).* The regrasp bank uses the sampler call path that reproduces the registered control exactly (`grasps._sample_ensemble` with the region window, then `_geometry`), ranked by raw sampler quality. **This path does NOT run the generator's source-pose design check** (`_check_design`, including the source-support and settle gates). That check is not part of the bank rule. The bank is therefore not a `generate()` output.
+2. *Scope.* Only the regrasp bank is newly rule-built. Stroke 1 replays a recorded sampling programme (§51 item 4) and returns the same single candidate at S07, byte for byte. Stroke 2 uses the unchanged 14-candidate library. The builder's pull depth (d1 = 0.36 m) and region window (-0.028, 0.0) m are typed constants (`DEFAULT_D1`, `DEFAULT_REGION` in `grasp_bank.py`), not tuned.
+3. *Disclosure of an earlier edit.* The previous agent edited `_check_design` (a `pulled_source_ok` waiver for negative setback) to get past the design gate, hit a second gate ("Unstable source support", qvel 0.0107 against 0.01), and reverted the edit. Nothing was committed from it (§51c item 4). Recorded here as a fact about the history; it is not a route for this section.
+4. *Stance-count control: UNRESOLVED and no longer the control.* The §11 stance count (11 recorded, 18 now, §50i) stays on record as UNRESOLVED. It is not used as a control in this section. The new control is **same-revision**: a planner screen at any slot is usable only if the same screen, at the same code revision, accepts the sequence the engine actually executed in the 23 clear-and-held S07 runs (20 of §49, 3 of §51b). The executed sequence per run is read from that run's own `shelf_stages.json` and `exit.json`.
+5. *Disclosure of prior sight.* The S08 to S12 stage A raw counts and first refusing constraints of §50e (wrist IK dominant; torso and elbow collision; the neighbouring divider at S09 etc.) were already computed and read by the agent of §50e. They are not treated as results. This section does not use them to choose any input.
+
+**52.1 Margin table (task 1; reading of existing files only).** For each of the 23 clear-and-held S07 runs: (a) the accepted plan's `clearance_mm` (the `plan` event with `ok` true, `shelf_stages.json`); (b) candidates refused before acceptance and the stated reason (`part_clearance_rejects`, and the `tried` list of each support re-centre); (c) whether a re-centre or a stance change was needed (`support re-centre` events and the step-back `forward_m`, `lateral_m`, `yaw_rad`); (d) the final candidate (`exit.json` `candidate`); (e) `grip_drift_mm` (audit). Summary: distance of the accepted clearance from the 10.0 mm limit. Specifically for 559 and 561: whether the five refused candidates at 9.0 to 9.7 mm share a stance, entry direction or offset (`entry_offset_m`), and whether a rule on those could address them WITHOUT lowering the limit. The limit is not changed and no gate is edited.
+
+**52.2 S08 end to end (task 2).** Same frozen code, same commands, only the slot changed from S07 to S08.
+- Bank: `grasp_bank ROOT part2 S08 <run-store>/regrasp_bank_s08.json --d1 0.36 --region=-0.028,0.0`, with ROOT the read-only scene tree.
+- Stroke-1 programme: the four `grasp_slot sample` calls of the recorded S07 programme (samples A to D, the same programme strings, `--rack-min 0`), at S08, in the run store.
+- Build: two parity shards of the pooled candidates, as in §51 item 4. The parity rule is checked first at S07 by reproducing the stored S07 shard files (`shard0.json`, `shard1.json`) by candidate ID before any S08 use. Then `grasp_slot build ... --seed 500` and `--seed 501`, `--rack-min 0.003 --iters 1500 --restarts 2 --cap 40`.
+- Admission: `grasp_slot admit ROOT part2 S08 ... --source <library part2.json from the dev store libraries folder> --source shard0 --source shard1 --rack-min 0.003 --grip --release`.
+- Report the first stage that is empty, and its reason as the tool records it. No thresholds changed.
+
+**52.3 Stroke-1 replacement rule (task 3, contingent: only if the S08 stroke-1 set is empty).** Pre-registered now, before the S08 stroke-1 result is read.
+- Fixed sampler cells: the 12 distinct cells of the recorded programme, in this fixed order: (aligned, normal, 1.0, 1.0, 0.063), (aligned, uniform, 1.0, 1.0, 0.063), (aligned, uniform, 0.3, 0.8, 0.063), (aligned, normal, 0.3, 0.8, 0.063), (wide, normal, 1.0, 1.0, 0.063), (wide, uniform, 0.3, 0.8, 0.063), (tucked, uniform, 0.3, 0.8, 0.063), (aligned, uniform, 0.3, 0.8, 0.12), (aligned, uniform, 0.6, 1.0, 0.063), (wide, uniform, 0.6, 1.0, 0.063), (tucked, uniform, 0.6, 1.0, 0.063), (aligned, normal, 0.6, 1.0, 0.09).
+- Batch: one round = the 12 cells at 100,000 draws each, with seeds `1000 + 12k + j` for round k (from 0) and cell j (from 0). Each round is one `grasp_slot sample` call, then one `build` shard (seed `500 + k`) and the admission over the library plus all shards so far.
+- Stop: when at least one candidate is admitted under G and R with the unchanged thresholds, or after round 3 (four rounds in all), whichever comes first. The cap is fixed at four rounds (4.8 M draws, about three times the recorded total).
+- Check at S07 first: the rule must admit at least one candidate there. The admitted candidate need not be `part2-s139-108590-k-c80`; if it differs, that is reported as the rule's own result. Only after the S07 check passes is the rule applied once at S08.
+- If S08 is still empty at the cap, report that and stop. Do not tune the cells, the batch size, the seeds or the cap.
+
+**52.4 Development seeds at S08 (task 4, only if S08 has a bank and a stroke-1 set).** Three fresh dev seeds, 562, 563 and 564, with the §49 flags and the §49 scorer, criteria unchanged; only slot and digests change. The run store is new. Seeds 559 to 561 are used (§51). Seeds 611 to 615 and 641 to 645 are excluded. Before any run, a seed scan is made over the stores, worktrees and job folders for these three numbers, as in §51a. Every run is reported with its first failing stage. No rate claim.
+
+**52.5 Paired S07 comparison, prepared only (task 5; not launched).** The same 20 seeds of §49 (526, 527, 528, 529, 530, 543 to 554, 556 to 558), with exactly one change: the regrasp bank is the rule-built bank of §51 (sha256 `d328ee5e`, from the S07 build recorded in §51a). Stroke-1 set `bbeef78f`, flags, criteria and scorer as in §49. The driver is written and checked for arguments and sha wiring, but not launched, and no seed is used for it.
+
+**Launch gate (for every engine run in this section).** Two `free -g` readings of at least 20 GB available 5 s apart; 1-minute load in `/proc/loadavg` under 40; at most 2 `trimstack.engine`, `insert_bench` or `run_pinned` processes already running (counted with `ps`, not `pgrep -f`); at most one lane of this agent's; an `insert_bench` launch pending or running by another agent goes first. Sampling jobs: at most 4 worker processes, nice 10, one process per call.
+
+**Stop conditions.** Any engine run whose config revision or sha differs from its registration; a memory kill not covered by the §49 rerun rule; a permission or safety block (report the exact command; do not retry another way).
+
+**Rules restated.** No hard-coded winning identifiers in any policy; no change to clearance limits, design gates or criteria G and R; right arm only; no commit of store names or workstation paths.
+
+**Correction to the 52 heading.** The heading above reads 22:04 EST. `date` read 22:01:25 at the time the section was appended, so the registration time is 22:01 EST. The text of 52 and its amendment 52.0 are unchanged.
+
+## 52a. Margin table for the 23 clear-and-held S07 runs (task 1), and S08 end to end to the stroke-1 set (task 2) (development; no new seeds; no gate claim)
+
+Written 2026-12-21 22:35 EST (heading from `date` at writing; the clock read 22:27 at the last command, and the write was done after it). Reads only existing files for the margin table. Code 69d2d6d3; `trimstack` identical to 6392e0bb (checked with `git diff`, empty). The S08 bank and stroke-1 build used the frozen code, with the slot changed only.
+
+**52a.1 Margin table (23 runs: 20 of section 49, 3 of section 51b).** All 23 are clear-and-held (audit `clear_and_held`, `left_contact_steps` 0, `right_only_clean`). Values from each run's `shelf_stages.json` (`plan`, `support re-centre`, `step back end` events), `exit.json` and `audit.json`.
+- *Accepted regrasp plan clearance* (mm; the limit is 10.0 mm, not changed): minimum 10.1 (runs 527 and 553), median 11.1, maximum 14.5 (run 560). Six of 23 runs are at or below 10.5 mm. The stroke-2 plan clears by 77 to 94 mm in all runs (not limiting).
+- *Re-centre*: 20 of 23 runs have an executed support re-centre record (fractions 0.5 in 12 records, 0.75 in 2, 1.0 in 6). Runs 548, 553 and 559 have none. No `again` record exists in any of the 23 runs (no post-move refusal occurred).
+- *Stance*: the step back end (`forward_m`, `lateral_m`, `yaw_rad`) lies in forward -0.153 to -0.161 m, lateral -0.005 to +0.027 m, yaw -0.077 to -0.028 rad. The stance varies by about 0.03 rad in yaw across runs; nothing in the table shows the stance deciding a refusal.
+- *Refusals before acceptance*: 4 of 23 runs (558, 559, 560, 561). Every refusal names `right_shoulder_roll_link`, in the guarded approach, close or withdraw stage:
+  - 558: four candidates at 8.0 mm (the 114009 family).
+  - 559: five at 9.0 to 9.7 mm (46610-c42 9.3, 48660-c42 9.6, 133697 9.0, 28971-c42 9.6, 49440-c42 9.7). Accepted: 123262-c42 at 10.6 mm, with the default entry offset.
+  - 560: six at 7.4 to 9.9 mm (the same five bases at 7.4 to 9.2 mm, and 123262-c42 at 9.9 mm in close). Accepted: 46610-c42 at 14.5 mm, after a re-centre to 0.5 was refused at all three fractions, with the alternate entry offset (0, -0.07, 0).
+  - 561: five at 8.0 to 9.8 mm (46610-c42 9.4, 48660-c42 9.8, 133697 9.1, 28971-c42 9.1, 49440-c42 8.0). Accepted: 123262-c42 at 10.7 mm, default entry. (The 9.0 to 9.7 mm range in the brief is the 559 range; for 561 the range is 8.0 to 9.8 mm.)
+- *Grip drift* (mm): all 23 in the range 0.50 to 5.26. The 20 section-49 runs (114009-c42 as final) are 4.00 to 5.27 (median 4.74). The three pilot runs are 0.50, 1.41 and 1.59. The pilot final candidates differ from 114009 and carry a lower drift.
+- *Final candidate*: 114009-c42 in 20 runs, 123262-c42 in 2 (559, 561), 46610-c42 in 1 (560).
+
+**What the refusals show (the question in task 1).** The five refusing bases in 559 and 561 (and 560) are the top five ranks of the rule-built bank (46610, 48660, 133697, 28971, 49440). The section-49 bank had only the four 114009 variants, so the refusals could not occur there: the difference is the bank composition, not the stance. The link, the default entry offset and the refusal pattern are the same across 558, 559, 560 and 561, although the step-back stance differs in each run. Two things a rule could address without touching the limit are visible in the record: (a) the planner tries the entry offsets as options, and in 560 the alternate entry (0, -0.07, 0) was the one accepted; (b) the planner takes the first candidate in rank order that passes, so a bank ranked by clearance at the executed stance rather than by sampler quality would reach 123262 or 114009 without any refused candidate. Neither is implemented or tested here. The 10.0 mm limit, the gates and the criteria are unchanged. This is a suggestion for the owner, not a result.
+
+**52a.2 S08, end to end, frozen code and commands, slot changed only (task 2).** Every stage returns non-empty. No stage was empty, so task 3 is not triggered.
+1. *Regrasp bank* (`grasp_bank`, d1 0.36 m, region (-0.028, 0.0) m): 8 bases from 252,000 raw draws (fixture 206,676; open-contact 45,307; closing-on-rack 8; blocked-approach 1); 28 closure variants, 4 rejected as self-crossing; 8 of 8 pass the dock IK check; 8 admitted. The eight IDs and their `T_part_pregrasp` are identical to the S07 rule bank of section 51 (candidate IDs and transforms compared; same order and same variant choices).
+2. *Stroke-1 programme* (the four recorded `grasp_slot sample` calls at S08, `--rack-min 0`): 12, 5, 12 and 15 candidates. The candidate lists and reason counts are byte-for-byte identical to the recorded S07 sample outputs (compared by content, all four files).
+3. *Parity shards* (pool order A, B, C, D; even indices to shard 0, odd to shard 1). The rule reproduces the recorded S07 shard candidate IDs exactly (22 and 22), checked before the S08 build.
+4. *Build* (`--seed 500` and `501`, rack-min 0.003, iters 1500, restarts 2, cap 40): shard 0 gives 16 candidates (robust-rack-below-admission 10), shard 1 gives 12 (robust-rack-below-admission 13). Both counts match the recorded S07 builds.
+5. *Admission* (library part2 from the dev store, both shards, `--rack-min 0.003 --grip --release`): one candidate, `part2-s139-108590-k-c80`. The `admitted.json` file differs from the S07 file only in the `slot` field: candidates and measured values are identical.
+
+**Why the bench sees no slot difference (a disclosure that bears on tasks 2 and 4).** `grasp_bench.Bench` places the rack geometry at (rack position minus slot position), so the bench frame is centred on the slot. Sampling, bank build and robust-rack admission are therefore run in a slot-centred frame, and they return identical results for S07 and S08. Slot-specific geometry (for example the neighbouring divider in §50e at S09) enters only in the engine run. The S08 stroke-1 and bank results above are not evidence about the slot's real clearance; the engine runs (52b) are the test.
+
+**Status.** Task 1 done; task 2 done (non-empty at each stage). The S08 engine runs (task 4) are queued behind the launch gate; the gate was closed while the shared load was above 40, and the driver is waiting. Results go to §52b.
+
+## 52b. S08 development seeds 562 to 564: results, and the paired S07 driver (task 4 result; task 5 prepared, not launched) (development; fresh dev seeds; not held-out; no rate claim)
+
+Written 2026-12-21 22:40 EST (heading from `date` at writing, the command ran on its own). Code: 6392e0bb engine (`trimstack` identical to 69d2d6d3 and to 6392e0bb). Command and flags as §49 with `--slot S08`; regrasp bank `regrasp_bank_s08.json` (engine digest `249a00c5`); stroke-1 set `stroke1_admitted_s08.json` (one candidate, `part2-s139-108590-k-c80`, engine digest `f23d5709`). Both are kept in the S08 build store; the engine copies are in the run folders. The digests differ from the S07 values only because the engine digests the file with its own `slot` and provenance fields; the candidate content is identical (§52a.2).
+
+**Seed scan before any run (task 4).** Seeds 562, 563 and 564 were scanned in the dev stores, worktrees, job folders and loop backups (JSON, log, markdown, text, shell, Python, output and JSONL files up to 20 MB, depth up to 6). The scan found no `"seed": N`, `--seed N` or `seed=N` use and no run folder ending in those numbers. The hits from a looser pattern were numeric coincidences, read and rejected by hand. Seeds 611 to 615 and 641 to 645 were not used. Seeds 559 to 561 were used earlier (§51b).
+
+**Results (S08, one lane, sequential, gate passed before each launch; no infrastructure kill, no rerun).**
+
+| Seed | Run | Clear-and-held | Left-arm steps | Right-only clean | First failing stage | Final candidate; plan clearance | Grip drift (mm) |
+|---|---|---|---|---|---|---|---|
+| 562 | shelf-s08-xp52-562 | yes | 0 | yes | none | 123262-c42; 10.3 mm | 1.54 |
+| 563 | shelf-s08-xp52-563 | no | 0 | yes | regrasp (after stroke 2): no feasible grasp | none | none |
+| 564 | shelf-s08-xp52-564 | yes | 0 | yes | none | 123262-c42; 10.2 mm | 1.58 |
+
+- Result count: 2 of 3 clear-and-held. No rate claim. The Wilson interval for 2/3 is not reported, because three seeds carry no inference.
+- Seed 563, failing stage, from its `shelf_stages.json`: stroke 2 completed (candidate `part2-37-4782-c80`, plan clearance 92.8 mm). Then the post-move regrasp plan was refused for all six bank candidates tried, with reason "insufficient predicted clearance for turning trim". The support re-centre was tried at 0.5, 0.75 and 1.0 (twice, for each of two plan passes), and each was "no feasible grasp". The run stopped at "regrasp: no feasible grasp". No plan was accepted, so no `again` move occurred. This is a post-move refusal, the class that §48 rescued on S07 with the again flag; here the re-centre did not produce a feasible plan, and the flag is not claimed to rescue it.
+- Seeds 562 and 564 both accepted `part2-123-123262-c42` (bank rank 6) after the rank 1 to 5 candidates were refused with `right_shoulder_roll_link` in withdraw or close, at 8.9 to 9.9 mm. This is the same pattern as §52a.1 (runs 559 and 561). Their margins are 0.2 to 0.3 mm above the 10.0 mm limit.
+- Left-arm contact: 0 in all three runs. Right-only clean in all three. No fixture hits.
+
+**Interpretation limits.** Three seeds. Two of three is not evidence about the S08 rate. The seeds ran the rule-built bank, which at S07 gave 3 of 3 (§51b). Everything in this table is development evidence on fresh seeds, not held-out.
+
+**Task 3 (rule for stroke 1).** Not triggered. The S08 stroke-1 set is non-empty (§52a.2, item 5), so the replacement rule of §52.3 was not applied, and it was not checked at S07. Its pre-registration stands as written and is not used.
+
+**Task 5 (paired S07 comparison, prepared, not launched).** The driver is `validation/december/extract_p23/drive_paired_s07.py`. It runs the 20 §49 seeds with the §49 flags, changing only the regrasp bank to the rule-built one, with the stroke-1 set unchanged. Default is a dry run that prints the commands and checks engine digests (bank `d328ee5e`, set `bbeef78f`). `--launch` runs the seeds one at a time under the launch gate, with one `-r1` rerun only after an infrastructure kill. A dry run printed the 20 commands. Not launched; no seeds used by it.
+- The reviewer pass (Opus) found three bugs in the first version: the digest check compared a raw file hash, which rejected the correct set (fixed: the engine's re-serialised digest is used); the rerun condition was too broad (fixed: rerun only on return code below zero or the timeout text in stderr); relative paths were resolved from the caller's directory (fixed: absolute paths). A fourth issue was found while fixing the first, a seed-parse failure on rerun names (fixed by passing the seed explicitly). The second dry run is clean. The S08 driver (scratch, not committed) was launched before the review and uses an earlier rerun condition; no rerun happened in it.
+
+**Disclosures.**
+1. The §52 heading reads 22:04 EST, and `date` read 22:01 at the time of appending. The §52a heading reads 22:35, and `date` read 22:27 when it was written. The headings are not amended (append-only); the times in this section are from `date`.
+2. The bank and set at S08 differ from the S07 pilot files in the digest field only, with identical candidate content. The engine's digests are recorded per run, not as the §51 values.
+3. The S08 bench results (sampling, bank build, admission) are slot-invariant by construction (§52a). Only the engine runs are a test of slot geometry.
+4. Stage A of §50e and the §11 stance count remain as recorded. Nothing in §52 uses them.
+
+**Status.** Tasks 1, 2 and 4 are done; task 3 not triggered; task 5 prepared. The commit is local and not pushed.
