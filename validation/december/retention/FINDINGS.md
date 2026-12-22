@@ -5768,3 +5768,21 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The two-stage plan stays, now for a practical reason: near the centre of mass the turning moment is small, and with the part pulled out there is more space for the hand. It is tested directly in the contact simulation: grip near the centre of mass, 10 s hold with full weight, with known good and known bad grasps as controls.
 - Open and possibly decisive: whether the part still lies stably on the shelf after the first pull while the hand grasps again.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:43 — First pilot with the corrected left-arm posture: overlap gone, part still extracted and held (one pair of runs, development)
+
+- Short trim, S13, seed 611, original software version; only the left shoulder is different (0.40 rad for the whole run).
+
+| | Old posture | New posture |
+|---|---|---|
+| Left arm to the legs, smallest distance | **38 mm overlap** (9.4 s long) | **42 mm free** |
+| Left arm to the torso (collision shapes) | 14.6 mm | 26.8 mm |
+| Right arm to the torso (collision shapes) | 17.1 mm | 17.1 mm |
+| Extracted and held | yes | yes |
+| Pulled out | 510.4 mm | 509.4 mm |
+| Movement of the part in the hand | 2.9 mm | 3.9 mm |
+| Contact of the left arm | none | none |
+
+- **One registered criterion is missed by the letter:** at least 10 mm was required also between the visible surfaces. Between the left shoulder housing and the torso it is 3.0 mm, the same in both runs. These two parts are next to each other by construction; the criterion was too broad. It is not changed afterwards.
+- One pair of runs shows that the posture can work, not that the success rate stays equal. Long trim and carry walk follow.
+- Placed parts: still 0. Full transfers: still 0.
