@@ -5800,3 +5800,10 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - With a stiff arm the step is not possible. With compensation the small steps are just inside the free space (vertical at 88 %), larger and faster ones are not, unless the part rests on the shelf.
 - **Too optimistic so far:** the error of the robot's own position estimate was taken from a standing robot, and the tracking error of the arm from the left arm. Both are being replaced by the values from the walk. No step of 8 to 10 cm has been recorded yet; two small steps are no basis for a rate.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 12:47 — Pilots: unchanged walk docks with the part again, but matches the record only up to 45.2 s (development)
+
+- **P3, unchanged carry walk** (seed 9312, complete original settings): docks with the part like the record. All positions agree exactly up to 45.2 s, then the runs separate (end at 59.7 instead of 62.6 s). A diagnostic run had separated at the same moment. So the carry is **not fully repeatable** from there on; the cause is not known. The comparison with the new left-arm posture is therefore made up to 45 s and by the outcome. The project requires repeatable runs; finding this difference is an open task.
+- The runs with the new posture for the long trim and for the walk are in progress.
+- **Control of the new carrying test for grasps** (10 s hold with full weight, no rack): the two short-trim grasps tested last hold (4.0 and 4.7 mm slip, 1.3 and 1.7°); the pillar-cover grasps evaluated so far drop the part, as expected. The long-trim grasps from the first-pull library also drop it; a known good carrying grasp of the long trim is still missing as a control.
+- Placed parts: still 0. Full transfers: still 0.
