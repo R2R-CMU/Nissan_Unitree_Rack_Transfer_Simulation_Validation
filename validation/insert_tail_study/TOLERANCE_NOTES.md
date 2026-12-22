@@ -535,3 +535,25 @@ Snapshot option (2026-12-22T15:54Z, `date -u`): evaluator-only, default off. tri
 - Not stored: planted-base estimator, stand IMU and SONIC leg policy with its history, base_comp filters, guard buffers, the replan and reference history (ref, live_ref), records (rec, rack_log, tilt_trace, gate), and the planner (rebuild from the same inputs).
 - Restore: restore_into_bench(bench, path) loads the simulator state and attributes, then the Bench's own run() continues the segment. The stored-only part can match the source; the not-stored pieces keep construction values.
 - Proof (no Bench, no bench run): snap_proof on the pinned-joint fixture (non-finger joints pinned, finger PD on the recorded command, part free). Continuous 1.5 s against snapshot at 1.0 s, restored into a fresh data and continued 0.5 s: part position difference 0.000 mm, pad normal forces identical (thumb 17.74 N, middle 5.50 N, index 0.00 N). This proves the MuJoCo round trip only. A Bench-level continuation proof was not run (no bench run of my own); it needs a snapshot from the agent's own run at the settle capture (14.70 s) with --pad-log and a comparison of 1 s of continuation in hand and pads.
+
+### Registration: controlled creep experiments (fixture; not gate results) (2026-12-22T15:58Z, `date -u`)
+
+Status: registered before any run; waiting for the snapshot at the settle capture (14.70 s) with a pad log from the same run. No run has been made under this registration.
+
+Question: does the in-hand slide rate (0.40 to 0.47 mm/s in the raised hold; 45 mm / 15 deg during the 9312 carry is the history, see the history agent's CREEP_NOTES.md) go to zero with a finer time step or a stiffer friction treatment while the pads are clearly below the friction limit (then mainly soft-contact creep of the simulator), or does it stay (then the grip is too weak)? The gate profile stays unchanged whatever comes out; any change needs its own registered decision.
+
+Step 1, validation (fixture: non-finger joints pinned, the bench's finger command and gains from the snapshot, continue 3 s): compare with the source run after 14.70 s. Pass for use: slide rate within 25 % of the source, same direction; pad forces similar. If not, state which part comes from body motion (excluded by the fixture).
+
+Step 2, one factor at a time, 3 s each, labelled component diagnostics:
+(a) time step: half and quarter of the bench step;
+(b) impratio 50 against 100 and 200; solver iterations and tolerance; noslip iterations 0 and 10;
+(c) tangential to normal force ratio per pad against the friction limit;
+(d) finger command closure +5, +10, +20 % within motor limits.
+Decision rule: slide rate goes to about zero (below 0.05 mm/s) with the pads below the friction limit (ratio below 0.7) in (a) or (b) => soft-contact creep of the simulator. Slide rate unchanged with pads below the limit => the grip is too weak (test (d)). Gate profile unchanged in all cases.
+
+Addendum to the creep registration (2026-12-22T15:58Z, `date -u`; before any run). The rule "slide unchanged with pads below the limit means the grip is too weak" is withdrawn. Outcomes:
+(1) Slide drops below 0.05 mm/s with a finer time step or stiffer friction, pads below 0.7 of the limit: soft-contact creep of the simulator.
+(2) At least one pad at 0.95 or more of its limit and the slide unchanged by the numerics: real friction sliding, grip too weak; more closure should then reduce it.
+(3) Pads below the limit and the slide unchanged by the numerics: NOT explained; check rolling or pivoting about a pad (torsion and rolling friction, condim), finger joints giving way, and moving contact points.
+(4) Slide between 0.05 mm/s and unchanged: mixed; report the shares.
+The friction limit is the combined-pair limit as MuJoCo applies it (condim, both tangential directions, and torsion), not only |t|/n.
