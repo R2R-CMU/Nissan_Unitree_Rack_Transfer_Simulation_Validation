@@ -4889,3 +4889,17 @@ Coordinator idea (39bz). Do not correct a plan made at hold start. Wait until th
 **5. One rehearsal run.** Only if item 1 or 2 gives a path under the cap: one run, seed 9312, at a stand-off without possible contact, replanned from the settled base so that the cap is not needed for the start offset. Score the hand against plan per stage. No contact insertion.
 
 Rules: no truth in any policy path (truth only as the offline proxy and for scoring); no seed 569; no calibration batch; no push; commits by BillyChern with no trailer; no store names in NOTES; the launch gate before any run.
+
+**39bz. Results (development; diagnostic; gate not met; no pass claimed).**
+
+- Item 1, offline planner at the settled base (truth base as the labelled proxy; start from the policy-encoder posture at the same time; the left arm is not in the policy record, so it is kept at the hold posture). The bench planner (plan_variant) was used with the hold-run library of each seed.
+  - At hold start (t = 0) the planner ACCEPTS for all three seeds (7 stages).
+  - At +4, +5 and +6 s it REFUSES for all three seeds (self-collision check, no stages planned). Seed 9312: left hip roll vs left wrist yaw (+4, +6 s), left wrist pitch (variant). Seed 7: left hand thumb vs left hip roll (+4, +5 s), left hip roll vs left wrist yaw (+6 s). Seed 9001: left hip roll vs left wrist yaw (+4, +5, +6 s).
+  - Attribution (seed 9312, +4 s): legs only accepted; arm only accepted; waist only refused; legs and waist together refused. The corrected waist (about 0.08 to 0.09 rad per axis from hold) is the blocker.
+  - Waist margin (seed 9312, +4 s; the corrected waist scaled from hold): accepted at 0, 0.25 and 0.50 of the settled correction; refused at 0.75 and 1.0. So the planner accepts the settled pose only while the waist correction is below about half its settled value.
+- Item 2 (start-offset search, box +-10 mm x/y, +-3 deg yaw): NOT run. The acceptance is limited by the corrected waist, and the waist at the settled pose is set by the correction loop itself. A rigid start->settled map cannot show it offline; a closed-loop run would be needed. The box result is therefore not reported.
+- Item 3 (robustness to a wrong absolute pose): NOT run. There is no accepted settled plan to shift against the rack.
+- Item 4 (code, replan flag default off): NOT implemented in this pass. The planner's refusal above shows that a replan flag would not yield an accepted insertion in the present posture; the bench's existing replan path (make_reestimate and the milestone reestimate) is the place for it, and it needs the waist-limit answer first.
+- Item 5 (rehearsal run): NOT made; no accepted settled path under the cap.
+- Lead reading checked: the settled base at +4 to +6 s is in the same place for all three seeds (truth, labelled). The lead's 4.3 s window numbers were not re-derived here.
+- Next question for the lead: the planner's self-collision check is hit by the corrected waist with the left arm held at hold posture; a settled insertion needs either a smaller waist correction (the waist should take less of the base correction; W is off) or a planner change that moves the left arm out of the way during the insert (not in this assignment).
