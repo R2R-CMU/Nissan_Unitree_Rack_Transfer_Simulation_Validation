@@ -5304,3 +5304,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Long trim, S10 583 with the camera mounting error:** repeated, same refusal at the shoulder rule.
 - **Cycle times:** the long-trim run times given so far are simulation time and **do not include planning**. Choosing the second grasp took up to 49 s of computing time in one step on this workstation under load.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:55 — Turning the waist is harmless, so bending it is the likely trigger (development; diagnostic; gates not met)
+
+- Loaded stand test, seed 9312, only the waist yaw changed from -0.28 to +0.20 rad in 7 s, roll and pitch at the hold values, then 10 s hold (simulator truth, evaluation only). One run each:
+
+| Over 17 s | No change | Yaw only | Yaw, roll and pitch |
+|---|---|---|---|
+| Heading change | 5.7° | 5.7° | 64° |
+| Pelvis range, last 5 s | 6 x 5 mm | 4 x 4 mm | 59 x 59 mm |
+| Centre of mass, right of the foot middle, at the end | 77 mm | 44 mm | 16 mm |
+| Movement of the part in the hand | 7.5 mm | 7.3 mm | 9.9 mm |
+
+- During the yaw change the pelvis moved about 45 mm to the left and then stayed. The feet did not step. Pitch only and roll only follow.
+- **Use for the insertion:** a waist that turns slowly during the insertion carries the right shoulder forward and may replace the strong lean. To be calculated.
+- The part slides in the hand at the same rate in all quiet runs.
+- **Long trim:** the program now refuses to start with a grasp library that has no origin record, too few grasps or was built for another slot. Repeats of S07 473 are running.
+- Placed parts: still 0. Full transfers: still 0.
