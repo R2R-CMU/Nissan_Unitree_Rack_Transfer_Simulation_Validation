@@ -1039,6 +1039,20 @@ class GateLogOnly(unittest.TestCase):
         self.assertTrue('--settle-gate-log-only' in open(IB.__file__).read())
 
 
+class Amend11Flags(unittest.TestCase):
+    """REPLAN amendment 11 (R5 SONIC reference frozen, R6 legs hold, stop after align): plumbing and defaults only."""
+
+    def test_flags_plumbed_default_off(self):
+        import inspect
+        sig = inspect.signature(IB.make_settle_replan).parameters
+        for k in ('sonic_ref_frozen', 'legs_hold', 'stop_after_align'):
+            self.assertIs(sig[k].default, False)
+        src = open(IB.__file__).read()
+        for flag in ('--settle-sonic-ref-frozen', '--settle-legs-hold', '--settle-stop-after-align'):
+            self.assertIn(flag, src)
+        self.assertIn('live_ref_frozen', src)
+
+
 class SettleHoldOverride(unittest.TestCase):
     """REPLAN amendment 7 item 4 (DIAGNOSTIC): --settle-hold-override-s replaces the simulated planning hold only."""
 

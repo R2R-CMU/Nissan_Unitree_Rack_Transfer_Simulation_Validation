@@ -1619,7 +1619,7 @@ class Bench:
                                                       float(e - base)), 4)
             if self.stand is not None:
                 self.last_planned = np.asarray(planned, float).copy()
-                if self.live_ref:
+                if self.live_ref and not getattr(self, 'live_ref_frozen', False):
                     # DEVELOPMENT (--sonic-ref live): SONIC's arm/waist reference follows the commanded posture of the segment
                     # NOTES 39bw, R (default off): the balance reference may take the planned posture without the correction
                     ref_src = planned_pre_comp if (self.ref_planned and self.base_comp is not None and self.comp_on) else planned
@@ -2244,6 +2244,11 @@ def run_variant(planner, segments, q_hold, T_truth, dest, slots, label, candidat
                         thresh=(push_cap if push_trig else (1e3 if appr_log else TRIG_ARM_RAD)),
                         stall=(stall_cfg if (name == 'insert' and stall_cfg is not None) else None),
                         support=sup_det)
+        if settle_fn is not None and name == 'align at mouth' and getattr(bench, 'stop_after_align', False) and bench.freeze_stop is None:
+            # DEVELOPMENT (amend. 11, diagnostic): the run stops at the end of align (the rest of the plan is held, no insert)
+            bench.freeze_stop = dict(t=round(float(bench.d.time), 4), stage=name, u=1.0, reason='stop after align (amend. 11 diagnostic)', kind='stop_align')
+            if bench.stand is not None:
+                bench.settle_rec['sonic_ref_tq_at_stop'] = np.round(np.asarray(bench.stand.ref_tq, float), 5).tolist()
         if settle_fn is not None and bench.freeze_stop is not None and not getattr(bench, 'replan_stopped', False):
             # DEVELOPMENT (REPLAN_NOTES amend. 7): the freeze stopped the trajectory; the rest of the plan is dropped and the
             # last composed command is held (closed grip, correction latched) for the refused-hold stage
@@ -2784,8 +2789,8 @@ def freeze_stop_hold(bench, ff):
     bench.reest_prev_cmd = np.asarray(bench.last_traj, float).copy()
     bench.reest_prev_ff = np.asarray(bench.last_ff, float).copy()     # the feed-forward of the stop tick, not the segment end
     bench.keep_comp_free = True
-    rec['action'] = ('%s: trajectory stopped, hold, no further advance (no plan runs)'
-                     % ('validity gate' if bench.freeze_stop.get('kind') == 'validity' else 'guard freeze'))
+    kind_lbl = {'validity': 'validity gate', 'stop_align': 'stop after align (diagnostic)'}.get(bench.freeze_stop.get('kind'), 'guard freeze')
+    rec['action'] = '%s: trajectory stopped, hold, no further advance (no plan runs)' % kind_lbl
     bench.settle_rec.update(action=rec['action'], stopped=True)
     return refused_hold(bench, rec)
 
@@ -3053,7 +3058,8 @@ def stretch_factor(peak, limit):
 
 
 def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhand=None, base_mode=None, base_err=None, inhand_err=None,
-                       hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False, gate_enforce=True):
+                       hold_override_s=None, waist_hold=False, waist_speed_limit=None, arm_only_from_capture=False, gate_enforce=True,
+                       sonic_ref_frozen=False, legs_hold=False, stop_after_align=False):
     """DEVELOPMENT (REPLAN_NOTES items B and amend. 4, 5; --settle-replan; default off). Hook at the end of the 'settle hold'.
     One command composer (Bench.run): command = trajectory + left offset + grip term + correction, each term added once.
     At the freeze the last composed command q_last is held: the hold trajectory is q_last minus the left and grip terms (they
@@ -3125,6 +3131,20 @@ def make_settle_replan(root, cand, dest, q_hold, plan_base_ref, zc=1.1232, inhan
         base_now = bench.planted.pose7(bench.stand.imu)      # ONE base sample: the reference capture and the plan base both use it
         bench.base_comp.capture_pose(float(bench.d.time), base_now)
         bench.gate_enforce = bool(gate_enforce)     # DEVELOPMENT (amend. 10c): False = the validity gate is evaluated and logged, not enforced
+        bench.stop_after_align = bool(stop_after_align)   # DEVELOPMENT (amend. 11, diagnostic): the run stops at the end of align
+        if sonic_ref_frozen:
+            # DEVELOPMENT (amend. 11, R5): SONIC's arm/waist reference stays at the posture it has at the capture
+            if not bench.live_ref or bench.stand is None:
+                return _refuse(bench, rec, 'refused: --settle-sonic-ref-frozen needs --sonic-ref live')
+            bench.live_ref_frozen = True
+            rec['sonic_ref_frozen_t_s'] = round(float(bench.d.time), 4)
+            rec['sonic_ref_tq_at_capture'] = np.round(np.asarray(bench.stand.ref_tq, float), 5).tolist()
+        if legs_hold:
+            # DEVELOPMENT (amend. 11, R6): the legs switch to the static joint hold of the measured posture at the capture
+            if bench.stand is None:
+                return _refuse(bench, rec, 'refused: --settle-legs-hold needs the stand')
+            bench.stand.switch_to_hold(bench.d)
+            rec['legs_hold_t_s'] = round(float(bench.d.time), 4)
         if arm_only_from_capture:
             # DIAGNOSTIC (REPLAN_NOTES amend. 10, R3): the correction is arm-only from the capture on; the hold before it is unchanged
             bench.base_comp.set_arm_only()
@@ -3842,6 +3862,12 @@ def main(argv=None):
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 9, default off): stretch the bridge and all later planned segments so no waist joint exceeds this speed; needs --settle-replan; [0.01, 1.0]')
     ap.add_argument('--settle-arm-only-from-capture', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 10, R3, default off): the base-comp correction is arm-only from the settle capture on; needs --settle-replan')
+    ap.add_argument('--settle-sonic-ref-frozen', action='store_true',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 11, R5, default off): SONIC arm/waist reference frozen at the settle capture; needs --settle-replan and --sonic-ref live')
+    ap.add_argument('--settle-legs-hold', action='store_true',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 11, R6, default off): legs switch to the static joint hold of the measured posture at the settle capture; needs --settle-replan')
+    ap.add_argument('--settle-stop-after-align', action='store_true',
+                    help='DIAGNOSTIC (REPLAN_NOTES amend. 11, default off): the run stops at the end of align (held, no insert); needs --settle-replan')
     ap.add_argument('--settle-gate-log-only', action='store_true',
                     help='DIAGNOSTIC (REPLAN_NOTES amend. 10c, default off): the validity gate is evaluated and logged ("would have refused") but not enforced; needs --settle-replan')
     ap.add_argument('--settle-waist-hold', action='store_true',
@@ -4062,6 +4088,10 @@ def main(argv=None):
         ap.error('--settle-hold-override-s needs --settle-replan')
     if a.settle_waist_hold and a.settle_replan is None:
         ap.error('--settle-waist-hold needs --settle-replan')
+    if (a.settle_sonic_ref_frozen or a.settle_legs_hold or a.settle_stop_after_align) and a.settle_replan is None:
+        ap.error('--settle-sonic-ref-frozen, --settle-legs-hold and --settle-stop-after-align need --settle-replan')
+    if a.settle_sonic_ref_frozen and a.sonic_ref != 'live':
+        ap.error('--settle-sonic-ref-frozen needs --sonic-ref live')
     if a.settle_gate_log_only and a.settle_replan is None:
         ap.error('--settle-gate-log-only needs --settle-replan')
     if a.settle_arm_only_from_capture and a.settle_replan is None:
@@ -4497,7 +4527,8 @@ def main(argv=None):
                                        base_mode=a.settle_base, base_err=a.settle_base_err, inhand_err=a.settle_inhand_err,
                                        hold_override_s=a.settle_hold_override_s, waist_hold=a.settle_waist_hold,
                                        waist_speed_limit=a.settle_waist_speed_limit, arm_only_from_capture=a.settle_arm_only_from_capture,
-                                       gate_enforce=not a.settle_gate_log_only)
+                                       gate_enforce=not a.settle_gate_log_only, sonic_ref_frozen=a.settle_sonic_ref_frozen,
+                                       legs_hold=a.settle_legs_hold, stop_after_align=a.settle_stop_after_align)
     res = run_variant(planner, segs_arg, q_hold, T_truth, slots[a.dest], slots, a.label, cand, rest_fn=rest, settle_fn=settle_fn, base_comp=a.base_comp,
                       grip_off=(getattr(planner, 'milestone_grip_off', None) if a.milestone else None),
                       comp_stages=(BASE_COMP_STAGES_SUPPORTED if a.milestone else None), reest_fn=reest_fn,
