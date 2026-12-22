@@ -4211,3 +4211,18 @@ The walk-end ordering was also corrected (abort tests before 'done'); the run la
 
 
 **39bl amendment 4 (written 2026-12-22 04:38Z by the lead, before the runs it covers; development; diagnostic; gate pending).** The launch gate for bench runs changes from a 1-minute load below 40 to below 50. Reason: the harness check was launched at load 45 and reproduced run B exactly, and the bench has no sensor process with a wall-clock limit; the machine's load has stayed at 39 to 45 from other work. The memory rule and the process count are unchanged. Launched now with the code of 96e3ee9d, in this order: seed 9312 hold and live, labels milestone-standoff2-hold-9312 and milestone-standoff2-live-9312. Outcomes and the success rule are those of the registration, plus yaw during the step and balance in the final 3 s. Correction by the lead: the 0.20 m/s explanation of the first run's stall was wrong; that walk already used 0.28 m/s, so the stall is not explained yet.
+
+**39bl results of the registered set (written 2026-12-21 23:55 EST by the lead from the rack and stand-off logs; development; bench; code 96e3ee9d; no insertion; gate pending).** In-hand shift is counted from the start of the step-in, as registered. The part was in the hand at the end of all six runs, and no run fell.
+
+| Start (seed) | Arm reference | Shift in hand, walk + 3 s | Rack contact | Closest part-rack | Walk | Final error x / y / heading | Result |
+|---|---|---|---|---|---|---|---|
+| 9312 | fixed | 4.9 mm | none | 103 mm | done | −19 / −91 mm / −15.0° | **pass** |
+| 7 | fixed | 11.5 mm | none | 25 mm | timed out | −21 / −6 mm / −10.9° | fail (shift) |
+| 9001 | fixed | 4.5 mm | none | 98 mm | done | −4 / −138 mm / −11.5° | **pass** |
+| 9312 | live | 18.9 mm | shelf, 9.55 s | contact | done | −23 / −70 mm / +12.7° | fail |
+| 7 | live | 18.0 mm | shelf, 9.12 s | contact | done | −64 / −106 mm / +21.4° | fail |
+| 9001 | live | 47.3 mm | divider, 8.98 s | contact | done | +18 / −152 mm / +7.0° | fail |
+
+- Fixed reference 2 of 3, live reference 0 of 3. All six end outside the insert planner's window in at least one axis.
+- Base change during the raise (x / y / yaw): fixed −31/−97 mm/−17.6°, −36/−96 mm/−17.0°, −25/−80 mm/−13.5°; live +15/−58 mm/+4.5°, +4/−59 mm/+4.3°, −4/−65 mm/+4.5° (seeds 9312, 7, 9001). One grasp candidate only.
+- Seed 7 fixed: the walk timed out because leg odometry reported 16 mm forward for a true 107 mm.
