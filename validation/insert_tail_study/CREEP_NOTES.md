@@ -283,3 +283,46 @@ Conclusion: no replay of this record was validated, so no same-motion table (imp
 a. Direction of index_1 tangential force about the grip point, projected on the observed turning axis (world, from R(35) R(19.6)^T): mean +0.002 N m, rms 0.013 N m over 19.6 to 35 s. Thumb link mean +0.006 (rms 0.048), middle link mean -0.023 (rms 0.037). The index link's contribution is small and its sign is not consistent, so it neither clearly brakes nor drives the turn. Its normal moment is -0.014 N m (mean).
 b. Standing against walking, index_1 T/(mu N) (median, share above 0.9): 0-10 s 0.37, 5 %; 10-18 s 0.49, 5 %; carry posture 18.0-19.5 s 0.999, 71 %; walk 19.6-35 s 0.99, 75 %. The index link is NOT at the friction limit in the standing hold. It reaches the limit at the carry-posture change (about 18 s) and stays there through the walk. The standing snapshot fixture could not be run here; the record's standing contacts come from the all-run force log (diag5-imp50-all, reproduces 15.4 deg and 0.390 deg/s).
 c. Index pad vs bare link (imp50 record, all-run force log from 0 s): the bare index_1 link touches the part continuously from 5.53 s (hold) to the end, apart from brief gaps at 46 s. The index pad (pad_index) touches only for one frame at 4.94 s and then not until 37.75 s, after which it touches until about 46 s and again to the end. So the bare link carries the index contact through the hold, the carry posture and the walk; the pad is absent from 5.5 s to 37.75 s. A pad loss "at about 10 s in the raise" does not appear in this record: the pad is absent during the raise, not lost during it. The hand posture at the start of the link contact (5.5 s) is in the hold, before the carry posture change at 18 s.
+
+## Hand-fixed inertial-load test (registered 22 Dec, before any run)
+
+Question: does the carry posture alone, or the walk's shocks, drive the in-hand rotation? Method: the fixture (hand fixed at the raised-hold snapshot, snapshot 14.70 s; joints pinned; finger PD) with an added wrench on the part at its centre of mass, the inertial load of the record's hand motion mapped into the fixture hand frame:
+  M(t) = R_fix R_rec(t)^T, extra force F(t) = m [ M(t) (g - a(t)) - g ] - m M(t) (alpha x r + omega x (omega x r)), extra torque ~ 0 (checked: I alpha about 3e-4 N m, negligible).
+R_rec from forward kinematics of the record's wrist (right_wrist_yaw_link), a from its 25 Hz positions, r = part centre minus wrist. Fixture time t_f maps to record time 19.6 + t_f.
+Cases (15 s each, impratio 50 unless stated):
+  (1) no extra wrench (fixture gravity only; the 0.138 deg/s baseline).
+  (2) constant mean walk load: F = m [ R_fix fbar - g ], fbar = mean over 19.6-35 s of R_rec^T (g - a) (posture effect alone).
+  (3) full F(t) (posture plus shocks, translational and rotational terms).
+  (4) case 3 at impratio 200.
+Measured: angle of part rotation from the start, divided by time (deg/s), and the fixture's own rate.
+
+Measured inputs (record, 22 Dec): mean specific force in the hand frame: hold 10-14.7 s angle 80.6 deg from hand -z; carry posture 18-19.5 s 92.8 deg; walk 19.6-35 s 61.1 deg. Angle between the carry posture and hold mean directions: about 31 deg; walk mean and hold: about 53 deg. rms |omega| 0.32 rad/s, rms |alpha| 3.4 rad/s2 (25 Hz differences, noisy), so the rotational term at r = 0.18 m is about 7 % of g, above the 5 % threshold, so it is included.
+
+Predictions (registered):
+P-A. Case 1 reproduces the fixture baseline of 0.138 deg/s (within 20 %).
+P-B. Case 2 (posture alone) gives at least 0.25 deg/s, i.e. most of the walk's 0.39 deg/s comes from the carry posture (gravity in the hand rotated by about 30 to 50 deg).
+P-C. Case 3 is within 30 % of 0.39 deg/s. If not, the table is reported as not reproducing the record.
+P-D. Case 4 (case 3 at impratio 200) is below case 3 by at least a factor of 2, if the rate is creep-driven.
+
+### Result: hand-fixed inertial-load test (22 Dec; diagnosis only, label: inertial load, not an aid)
+
+Fixture: the copied fixture (zero initial velocities, as its 0.138 baseline), start at the raised-hold snapshot (14.70 s). The snapshot's hand orientation differs from the record's wrist at 14.70 s by 66 deg (different hold), so the load is mapped through the hand frame as registered. Rates: angle from the start over 15 s, divided by time (deg/s), and the same in 5 s windows.
+
+Measured inputs (record): mean specific force in hand frame: hold 80.6 deg from hand -z, carry posture 92.8 deg, walk 61.1 deg; gravity direction in the hand turns about 31 deg (hold to carry posture) and about 53 deg (hold to walk mean). Rotational term about 7 % of g (kept). Translational inertial load about 12 % of g.
+
+| case | impratio | 15 s rate | 0-5 s | 5-10 s | 10-15 s |
+|---|---|---|---|---|---|
+| 1 no extra wrench (baseline) | 50 | 0.144 | 0.145 | 0.143 | 0.145 |
+| 2 constant mean walk load (posture alone) | 50 | 0.148 | 0.302 | 0.086 | 0.057 |
+| 3 full f(t) (posture plus shocks) | 50 | 0.156 | 0.383 | -0.029 | 0.114 |
+| 4 full f(t) | 200 | 0.124 | 0.332 | -0.020 | 0.060 |
+
+Predictions:
+P-A (case 1 within 20 % of 0.138): MET (0.144).
+P-B (case 2 at least 0.25 deg/s): NOT MET over 15 s (0.148). The first 5 s is 0.30 deg/s, then it falls to 0.06. Posture alone gives a fast initial rotation that decays; it does not sustain the walk rate. Note that the load is applied as a step at t = 0 (no ramp), so the first 5 s may be a start-up transient.
+P-C (case 3 within 30 % of 0.39): NOT MET. 0.156 (-60 %). Per the coordinator's rule, the table does not reproduce the record.
+P-D (case 4 at most half of case 3): NOT MET (0.124 / 0.156 = 0.80). This is not the 1/impratio creep pattern.
+
+Conclusion: under the fixed hand with the hand-frame inertial load, the walk's 0.39 deg/s is not reproduced. The posture effect is transient in this set-up; the shocks add a larger first-5-s rate but no sustained rotation. The fixture itself is not the record (different hold, instantaneous load step), so this is not a verdict on the carry; it reports that the fixed-hand inertial-load test does not reproduce the walk rate.
+
+Grasps (second question): the stored library (library.json) carries per-digit contacts (thumb, index, middle) with skin points and normals, but no geom or link names. The pad-versus-bare-link question cannot be answered from the stored library. The five ranked grasps are the same: 13 grasps, no per-geom labels. It needs a closing simulation with --contact-log (not run).
