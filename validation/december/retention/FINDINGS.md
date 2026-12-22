@@ -5970,3 +5970,12 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 
 **Repeatability confirmed once more:** a walk with additional logging is bit-identical to the unchanged pilot run over its full length.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:19 — Top shelf: the second standing position is tolerant; the shift could happen at the entrance (offline, geometry only)
+
+- Second position, tested on a coarse grid of 14 positions: connected to the release point for x from -0.34 to -0.40 m with y within ±30 mm (at -0.34 m only y = 0 tested), and at -0.40 m for yaw from 15 to 25°. At -0.42 m it connects only from the middle of the path onwards, or not at all.
+- **Correction:** the earlier statement that the second position has little tolerance applies only in one direction (further from the rack). Towards the rack no limit was found inside the grid. The measured landing error of a step (7 to 10 mm sideways, about 1.4° yaw) lies inside this range.
+- The arm can take over from the second position at the earliest at point 17 of 83. Estimated from the part's dimensions, about 64 mm of the part are then inside the opening (273 mm at point 52). To be verified with the part's mesh.
+- Clearance of the part at the possible take-over points: 8.9 to 9.1 mm to the shelf, 16.8 to 17.4 mm to the sides.
+- **Not checked:** distance of the whole robot to the rack (30 mm rule), tolerated error of the hand during the shift, real body motion, balance. Next: raise the part during the shift (there is room above), take over even earlier, if possible before the part enters.
+- Placed parts: still 0. Full transfers: still 0.
