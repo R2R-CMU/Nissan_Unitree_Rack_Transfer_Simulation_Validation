@@ -508,3 +508,111 @@ Limits (registered): 0 accepted wrong answers is met; at least 95 percent accept
 (one run, seven of seven) is withdrawn as a single draw. Known limits: the state is the nearest 25 fps sample (up to 20 ms from the
 policy's dock time); the policy's frame used another noise draw; the starts surround an accepted estimate, so this does not test
 recovery from a bad prior. No run identifiers are recorded here.
+
+## Follow-up 3c pre-registration (2026-12-22, before any new scoring)
+
+Facts checked before registering (stored records, no new estimator run):
+- Follow-up 3b: 22 images had exactly one refused draw; 13 had none; none refused all three draws (verified).
+- The 35 selected runs come from 6 seeds, 1 slot, 2 distinct grasp poses: 7 distinct (seed, slot, grasp) groups. Results are
+  therefore reported over the 7 groups (and over the 35 images as a secondary count), never over draws.
+- Classification of the 78 dock records (43 refused by the policy): part lost per the audit (carry.lost_part) 4 (no consistent
+  registration 2, no visible surface 2); ambiguous consistent clusters 24; low explanation 15 (of which 2 have no dock frame
+  recorded: test configuration); no estimator error class appears.
+- Library in-hand pose (the carry event 'inhand' with source library): pos in metres, quat in xyzw. On one accepted run it lies
+  43 mm and 15.1 deg from the dock estimate, inside the drift range.
+
+Condition A (retry). For each of the 35 selected images, up to three new frames with noise seeds 1011, 1012, 1013 in that order;
+the start is the policy's stored dock estimate; R1 unchanged; the first accepted frame counts; an image with no accepted frame is
+refused. Pass: at least 95 percent of the 35 images accepted AND 0 accepted wrong (more than 5 mm or 3 deg from truth). The
+interval is reported over the 7 distinct groups.
+
+Condition B (fixed pattern, same size). As condition A, but every frame of an image carries a fixed depth bias of +0.6 mm on valid
+pixels (the per-frame noise sigma, constant across that image's frames), with noise seeds 1014, 1015, 1016. Pass as in A.
+
+Condition C (library start for part-held refusals). For the 39 part-held refusals (24 ambiguous, 15 low explanation), the frame is
+the same dock render as the policy's test (noise seed 1001); the start is the library in-hand pose (pos, quat xyzw) and the six
+perturbations of 15 deg about the grip pivot G, as in the remedy (7 starts). R1 unchanged. Pass: at least 95 percent accepted AND 0
+accepted wrong. Truth is used only for scoring. Reported over the distinct groups.
+
+Limits: the fallback is the two-view design (Follow-up 3, design only) if A and B both fail. Nothing here changes calibration.
+One process, 2 threads.
+
+## Follow-up 3c results (2026-12-22; development; R1 unchanged; registered above)
+
+Condition A (retry, noise seeds 1011 to 1013, first accepted frame counts): 35 of 35 images accepted (100 %); 29 on the first new
+frame, 6 on the second, none needed a third; accepted and wrong 0; worst 2.17 mm / 0.26 deg. Over the 7 distinct (seed, slot,
+grasp) groups: all 7 accepted. The exact 95 % lower bound for 7 of 7 groups is about 59 %, so 7 groups cannot establish the 95 %
+limit on their own; the result is reported as all images accepted in all groups, not as a confirmed rate.
+
+Condition B (fixed +0.6 mm depth bias on valid pixels, constant per image; noise seeds 1014 to 1016): 35 of 35 accepted on the
+first frame; accepted and wrong 0; worst 2.36 mm / 0.34 deg. The bias is only the per-frame noise scale, so this tests the
+constant-error direction weakly; a larger bias was not registered and is not tested.
+
+[WITHDRAWN: computed with the wrong quaternion order (xyzw); see the amendment and the corrected result below.] Condition C (library start for the 39 part-held refusals, one frame, noise seed 1001): 0 of 39 accepted; every case
+'no_accepted_start'. The recorded library in-hand pose is 42 to 48 mm from truth in 38 cases (inside the drift range) but its
+rotation is 135 to 139 deg from truth in 37 of 39 cases (one case 64 deg; one outlier 1.3 m). The estimator refuses all seven
+starts with 'weak CAD match' or 'low explanation'. Checked: the convention 'quat as xyzw' fits the accepted run (15 deg from its
+dock estimate); transposed rotations and wxyz do not fit the refusals (109 to 137 deg). So the library pose does not describe the
+in-hand pose of these refusals as recorded. The library start route is not usable for these cases; its cause is not established
+here (the part may have been re-grasped or the library frame differs). Not tested further in this entry.
+
+Refusal classes (78 dock records, 43 refused): part lost per audit 4; ambiguous consistent clusters 24; low explanation 15 (2 of
+them without a stored dock frame); estimator error class none.
+
+Run identifiers are not recorded here (see the local run index). No calibration run; the 50 head-camera calibrations untouched.
+
+## Follow-up 3c amendment (2026-12-22, before the condition C rerun)
+
+Error found by review (a7ac77ad): the library in-hand quaternion is wxyz (MuJoCo order, written by carry_plan.inhand_from_library
+with mju_mat2Quat), not xyzw. The earlier claim that xyzw fits the accepted run was a misreading (the 15 deg fit was a coincidence
+of that run's frame). With wxyz, 38 of 43 refused runs are 13.6 to 16.0 deg from truth, not 136 to 139 deg. Condition C is
+therefore re-run on the same 39 part-held refusals with the wxyz convention, same frame (seed 1001), same starts, same R1, same
+criteria. The earlier 0 of 39 is withdrawn as an invalid-convention result. Conditions A and B used the dock estimate and are not
+affected. The statement that wxyz does not fit is withdrawn.
+
+Lib mode now rejects a nonzero bias (it was recorded but ignored before).
+
+Condition C, corrected (quaternion wxyz, same 39 refusals, frame seed 1001, same starts and R1; scored after the amendment):
+37 of 39 accepted (94.9 %); 2 accepted and WRONG; 2 refused 'lone_start'. The pass rule (at least 95 % accepted AND 0 wrong) is
+NOT met: 94.9 % is below 95 % and there are 2 wrong accepted answers.
+- Wrong 1: the library pose 1.28 m from truth. The estimator accepted a pose 1.27 m from truth: the output lies within the
+  120 mm prior gate of the library start (the gate measures distance from the prior, not from truth), so the gate does not catch
+  it. The audit records this part as not lost; the library pose for this record is not a valid start. A library start more than
+  the gate away from truth can be silently accepted.
+- Wrong 2: a library pose 46 mm from truth; the accepted pose is 5.5 mm and 2.5 deg from truth (5 mm limit).
+- The other 35 accepted cases: origin within 2.27 mm and rotation within 0.38 deg of truth.
+Conclusion: the library start route (condition C) does not meet the registered limits. The gate alone is not a safeguard against
+a start far outside capture; a validity check on the start (for example, a library pose versus the policy's own grasp record) is
+needed before R1 is trusted on library starts.
+
+## Correction 2026-12-22 (slot error in the condition C scoring; supersedes the wrong-case statements of the amendment)
+
+What was wrong. The study scripts fix the part to slot S15 (inhand_raised_study: SLOT, PART_BODY). The one refusal from another
+slot (a run whose config slot is S13, not lost per audit, 'low explanation') was therefore scored, and its CAD was taken, from the
+S15 part that stayed in the rack, 1.27 m away. Condition C's first 'wrong' case (1.28 m, accepted) was this artifact. The statement
+"a library start 1.28 m off is silently accepted" is WITHDRAWN.
+
+What was done. inhand_raised_retry.py now takes the part slot from the run's config, uses its CAD and its part body (part_<slot>)
+for truth and scoring, and asserts that a part-held run (audit carry.lost_part false) has the wrist within 0.6 m of its part
+(otherwise it stops). The S13 run was re-scored: wrist-to-part 0.33 m (assert passed); library start 46.9 mm from truth; R1
+accepted 4 of 7 starts; origin 1.61 mm, rotation 0.25 deg; not wrong.
+
+Condition C after correction (39 part-held refusals, frame seed 1001, same starts and R1): 37 of 39 accepted (94.9 %); accepted and
+wrong 1 (the S15 case at 5.5 mm / 2.5 deg, correctly scored); 2 lone_start. The pass rule (at least 95 % AND 0 wrong) is NOT met.
+The remaining wrong case is 5.5 mm from a 5 mm limit with a 46 mm library start; this is weak evidence for a validity check on
+library starts, so no further claim is made.
+
+Other results and slots. Checked from the run records: all 36 accepted dock runs (the 35 of the Follow-up 3b selection plus one run
+recorded later, ctl-s9312-off, not in any test) have config slot S15 and order source S15; all 38 part-held refusals other than the
+S13 case are S15. The retry results (conditions A and B) and the Follow-up 3b selection therefore used only S15 runs. The S13 case
+was used only in condition C; its earlier 'wrong' score and the 136 to 139 deg rotation diagnostics that included it are withdrawn.
+The earlier 3c paragraph on rotation offsets is valid for the 38 S15 runs only. The 3b selection list was frozen at 35; the later
+36th run is recorded here and is not in the 3b or 3c result counts.
+
+Retry rule in policy code. Not present. The only in-hand hook is raised_inhand.settle_hook (options off and wrist), default off and
+not wired to insert_bench. Smallest proposal (not built): a third option 'retry' that takes frames in order, runs estimate_in_hand
+with the R1 rule per frame, and returns the first accepted frame, at most three frames, default off.
+
+Review fixes (same day). Reading audit.json no longer crashes runs without an audit (five accepted runs have none): a run is
+treated as part-held unless the audit says lost_part true, and the 0.6 m check then applies. The grip pivot G used for starts is the
+same for S13 and S15 (both part1); it is not checked for other parts and is a limit of the start construction.
