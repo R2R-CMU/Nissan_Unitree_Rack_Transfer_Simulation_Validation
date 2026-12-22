@@ -524,3 +524,19 @@ Purpose: test whether the robot can stand with a constant waist W and the start-
 - The constant-waist candidates, including W = (0.20, -0.10, 0.20) used in 12a, come from a calculation with a 44 mm frame error (torso offset added twice). They do NOT cover the insertion on the real robot.
 - Amendment 12a is therefore reported as what it is: a loaded stand test with a changed waist, NOT a test of an insertion posture.
 - No arm posture from the stance-study agent (aacc98) is used before the corrected study is confirmed by the coordinator. The full amendment 12 and 12b are NOT started.
+
+### Amendment 12a RESULT (waist-only loaded stand test; seed 9312; 3 s hold; DIAGNOSTIC; NOT a test of an insertion posture, see the correction above)
+- Run: raised hold to 14.70 s; ramp (waist only, 0.10 rad/s peak, 7.16 s) to W = (0.20, -0.10, 0.20) from (-0.277, -0.058, -0.083); hold 10 s from 21.86 s to 31.86 s. No bridge, no insert. Arm unchanged.
+- Fall: none recorded (stand fall_t None; stand_fail None). Pelvis z 774 to 792 mm through the run (stood, not down).
+- Prediction (written before the run): stands 10 s without a step; drift below 20 mm in the last 5 s.
+  - Stood 10 s: yes, no fall recorded.
+  - Drift in the last 5 s (26.86 to 31.86 s): truth xy range 58.7 by 59.1 mm; pelvis yaw range 24.3 deg; roll range 3.9 deg; pitch range 3.1 deg. The 20 mm criterion FAILS.
+  - Over the whole hold: xy drift (-88.7, -56.7) mm, yaw change +45.1 deg (yaw 0.6 deg at 14.7 s, 63.7 deg at 31.86 s). The body turned on the spot while the waist changed; the heading was not held.
+  - Foot steps: not in the record (no foot contact or foot position logged). The yaw turn suggests stepping or a turn; not established.
+- Attitude in the hold: max |roll| 3.1 deg, max |pitch| 4.8 deg (last 5 s roll max 3.1, pitch max 4.8).
+- Arm error (err_arm_max): max 0.0081 rad in the hold, 0.0046 at 19.99 s in the ramp. The stale-feed-forward effect on the arm is small here (well below the 0.15 rad cap); the stale term is not the cause of the drift.
+- Legs error (err_legs_max): up to 0.39 rad in the hold. Large; the legs track the SONIC reference with a large error while the waist moves.
+- Grip: part-to-hand distance 329.7 mm at 14.7 s, 333.5 mm at 31.86 s (max change 3.9 mm). No slip beyond 4 mm.
+- COM relative to both feet (start, after ramp, end): NOT computable here. The record has no evaluator_truth_qpos50 (rack_log at 14.69 s lacks it, in R3c, R5, R6 and 12a alike), so FK of the centre of mass is not possible from these records. The coordinator's R5 figures came from a log that is not in these records; it needs the source file named.
+- Stance comparison against R5 (63 to 75 mm to the right during the hold): not available for 12a from these records.
+- Reading: the waist change alone turns the whole body (yaw +45 deg, drift 59 mm in the last 5 s). The constant-waist candidate in 12a does not hold the heading or the position; this is a loaded stand result for a waist-only change, not an insertion posture.
