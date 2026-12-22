@@ -210,7 +210,7 @@ Central point, recorded in-hand (INH), pelvis x -0.45, y 0.00, yaw 30 deg, z 0.7
 | set-down, hand to rack | +5.4 mm |
 | release, hand to rack / part on shelf | +1.9 mm / -0.24 mm (intended contact) |
 | robot body to rack (all stages) | at least 60 mm |
-| robot self-contact (MuJoCo contacts) | none, 0 penetrations |
+| robot self-contact (MuJoCo contacts) | WITHDRAWN: the model does not collide robot links with each other (contype and conaffinity bits do not match), so an empty contact list says nothing; see the distance check below |
 | pull-back (reversed path, waist turning back, opened fingers -0.107, -0.468, -0.94, 0.0, 0.242, 0.174, 0.069) | hand to rack +1.57 mm; part to shelf -0.24 mm at release; hand to part -1.36 mm (index pad vs part_S15_h3, row 40): NOT collision-free |
 | standing window at full coverage | x -0.46 to -0.44 (20 mm); y -0.01 to +0.01; yaw 27.5 to 32.5 deg; z 0.770 to 0.785; waist-yaw rate 0.088 rad/s |
 
@@ -223,3 +223,24 @@ NOT covered:
 - forearm and upper arm (lumped as robot in the clearance classes; legs and left arm are inside that class too).
 
 Planner options (item 3 of the coordinator's list) and the D02 to D06 coverage are not done.
+
+## Addendum 12 (written 2026-12-22; development; diagnostic; gate NOT met; no pass claimed)
+
+Hard constraint from the coordinator, applied to every reach result from here on: the collision geoms of the right shoulder roll, shoulder yaw, elbow, forearm, wrist and hand must stay at least 5 mm from the torso, pelvis, legs and left arm at every knot, including approach and return. The shoulder pitch link is excluded (its +7.4 mm is constant, the joint itself).
+
+Distances (mj_geomDistance, collision geoms): right shoulder roll to torso, raised hold (roll -0.53) +24 mm; roll 0 +1.3 mm; knot 0 (roll +0.23) -8.3 mm; at 5 s (roll +0.26) -10.1 mm; shoulder yaw link -1.7 mm; arms-down neutral +9 mm. Visual meshes give -13 mm. Knots 0 to 18 of the central track violate the constraint (-8.3, -13.4, -9.4, -1.3 mm); from knot 24 the closest pair is the shoulder pitch link at +7.4 mm.
+
+Results with the constraint (INH, roll and pitch -0.06 and -0.08, waist yaw ramp from the start value w0 to w1 over the 4.9 s, 40 starts):
+- The 129 full-coverage points of the coarse-refinement grid (addendum 10): 0 of 129 reach full coverage under the constraint; every start fails at knot 0 with the shoulder roll 8 to 12 mm inside the torso.
+- Knot-0 scan (300 stances, base x -0.46 to -0.44, y -0.10 to +0.10, yaw 20 to 40, start waist -0.40 to +0.05): 87 pass the 5 mm test at knot 0 (best 7.5 mm at x -0.45, y +0.10, yaw 20, w0 -0.40).
+- Full track under the constraint for the 24 stances (x -0.46 to -0.44, y +0.05 and +0.10, yaw 20 and 25, w0 -0.40 and -0.28): best 458.9 mm of 495.8 mm (x -0.45, y +0.05, yaw 25, w0 -0.28, w1 +0.15), minimum distance 7.4 mm where the track runs; binding: knot 63 unreachable under the constraint. No stance covers the full path under the constraint in this search.
+- Not done: the elbow-swivel and waist-timing redundancy search for knots 55 to 68; the 10 mm pelvis error at those knots (the test was started; no result recorded); a wider search over base y beyond 0.10.
+
+Validity of earlier results under the constraint:
+- INVALID for reach claims: the 129 full points (addendum 10 refinement, yaw9r_INH), the central-point track and its clearance table (addendum 11), the pull-back table (addendum 11), the posture file posture_12e.json and its v2 retiming (approach minimum distance -13 mm), the start-waist grid (addendum 11), the coarse grid (yaw9_INH) and the strong, medium and small lean results of addenda 9 and 10 (all include the knot-0 shoulder-roll overlap; recheck pending).
+- INVALID for grasp comparison: grasp_gen (grasp_hold.json), grasp1 (grasp1_137929.json), and yaw9 LIB and 137929 runs before the part-path fix (addendum 10 list).
+- VALID as geometry for the constraint-free statement only: the in-hand convention (library inverse) and the slide/rotation note of addendum 10.
+
+Posture file: posture_12e_v2.json (retimed to a 1 rad/s joint speed, 1.25 time stretch, 7.45 s path, 3 s approach, 1 s pause, return reversed) has peak joint speed 0.97 rad/s and peak acceleration 10.3 rad/s2 on the spline. It is NOT valid under the 5 mm rule (approach and path show shoulder roll to torso overlap of -2.6 to -17.8 mm). Do not run from it.
+
+Pelvis error at knots 55 to 68 (wrist target shifted 10 mm, one-step IK from the posture, no constraint): +10 mm in x makes knots 65 to 68 unreachable and gives a step of 0.32 rad at knot 62; -10 mm in x gives steps up to 0.18 rad; +10 and -10 mm in y give steps of 0.06 to 0.09 rad. The smallest singular value of the arm Jacobian in knots 55 to 68 is 0.030 to 0.058 (per m and rad), so the arm is near a singular region and joint speed is amplified about 30 times there.
