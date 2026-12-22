@@ -6008,3 +6008,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Next:** arm motion with joint limits, from the standing position the robot would really have, orientation error and largest force recorded in every step, offsets in the frame of the hand, equal holding times, distance of the arm to the body. Then all 14 cases again.
 - Rule from now on: no result of a test series is published before its script has been reviewed.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 13:31 — Original carry record reproduced exactly; the late left-arm movement prevents docking (development)
+
+- With all settings found, the second reproduction of the original walk (seed 9312) is **bit-identical over all 1,566 stored states**, including the failed docking. The record's settings are now known, and the difference to the later runs is fully explained by settings.
+- The two reproductions form a clean pair; they differ only in the settings for the arm movement during docking and the placement stage:
+
+| Left arm moves to its placement posture after stopping | Outcome (seed 9312) |
+|---|---|
+| no | docked |
+| yes | not docked |
+
+- This agrees with the earlier probes of December 21: on two other seeds all runs without this movement docked, all runs with it failed, and the robot was shifted about 5 cm sideways. The batch with this setting had 0 of 40. **The movement is the main cause of the docking failures of that series.** Small number of seeds, no docking rate.
+- **Decision:** the left arm keeps one posture from the beginning to the end of the placement, clear of the body. Then this movement is no longer needed. To be shown: that one posture suits all stages, and that docking works with it. Three seeds with the old and the new posture follow, with one written set of settings.
+- **Top shelf** (offline, geometry): with the waist free in its quiet range the second standing position takes over at path point 14 instead of 16. Tolerated error of the hand for single axes: up to point 8 at least 12 mm and 12°, from point 12 on 8 mm downwards, 1.35° yaw in one direction and only 0.5° pitch. Combined errors not calculated, script not reviewed yet. Next: can the second position bring the part into the rack alone, if the part may be tilted freely in front of the rack? Then no shift of the body would be needed.
+- **Pillar cover:** the two robust grips were first reported as unreachable. That was an error of the calculation (surfaces for display only were included); it is being repeated with a review.
+- Placed parts: still 0. Full transfers: still 0.
