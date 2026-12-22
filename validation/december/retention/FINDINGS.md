@@ -4660,3 +4660,13 @@ Unchanged S08 method. All runs right arm only, no recorded robot contact with th
 - S11 and S12, the two openings nearest the outer side of the rack, stop at the same check. A systematic error in the wall model there is suspected, **not shown**. Further runs there are paused until the cause is known; the 3 mm limit stays.
 - Holding the hand at the destination: by decomposition of the last run, the estimate of the body is within 1 mm of truth (ideal sensors); the remaining error of up to 6 mm is mostly joints lagging behind their commands. The balance controller also receives the corrected posture as its reference, a candidate cause of the body being pushed. Fixes for both are being built.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 05:10 — S10 is 3 of 3; cause of the S11 and S12 refusals found, fix works offline (development; gate pending)
+
+- **S10 seed 575: held clear** for 13.4 s, 870 mm out, slip 1.5 mm, no left-arm contact. Survey so far: S09 2 of 3, S10 3 of 3, S11 0 of 1, S12 0 of 1.
+- **Cause at S11 and S12** (offline, on the stored images; truth for scoring only): the search for the rack walls locked onto another surface at the same distance (about 43 mm) from every wall, probably the sides of neighbouring parts (to be confirmed). It gave an offset of +62 and +33 mm where the true base error was +15.3 and −11.4 mm. The agreement check then refused, correctly.
+- A second fault: a fixed 1.9 mm residual was always applied in one direction, but it must follow the side of the wall that the camera sees. It was calibrated at S07, where only one side is visible.
+- **Fix, offline only:** the search now looks for the visible wall faces on the correct side. On 11 stored images (S08 to S12) all fits are accepted, within 0.1 mm of truth, with the 3 mm limit unchanged. S11 seed 576 and S12 seed 579 were used to find the fault and do not count as a test.
+- An earlier idea (wrong side of a single wall because of the measured offset) was tested first and was wrong.
+- Next: review, replay on all stored images, then new seeds at S11 and S12 and one repeat each at S09 and S10.
+- Placed parts: still 0. Full transfers: still 0.
