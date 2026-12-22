@@ -519,3 +519,8 @@ Purpose: test whether the robot can stand with a constant waist W and the start-
 - Report: fall, pelvis drift and attitude over 10 s, foot steps, COM relative to both feet at the start, after the ramp and at the end (truth, evaluation only, FK of evaluator_truth_qpos50), compared with R5 (63 to 75 mm to the right during the hold): more even or less even; grip slip; arm error (stale feed-forward effect visible here).
 - Feed-forward fix (recompute the arm gravity feed-forward along the ramp) is NOT in 12a; it is required before the full amendment 12 run (the coordinator's item 3).
 - The full amendment 12 run (with the arm posture from aacc98 as JSON) comes after 12a.
+
+### Correction (coordinator): the constant-waist candidates are not valid for the insertion
+- The constant-waist candidates, including W = (0.20, -0.10, 0.20) used in 12a, come from a calculation with a 44 mm frame error (torso offset added twice). They do NOT cover the insertion on the real robot.
+- Amendment 12a is therefore reported as what it is: a loaded stand test with a changed waist, NOT a test of an insertion posture.
+- No arm posture from the stance-study agent (aacc98) is used before the corrected study is confirmed by the coordinator. The full amendment 12 and 12b are NOT started.
