@@ -366,3 +366,17 @@ Reason (lead): the plan stays fixed in the rack frame and the correction carries
 The in-hand age limit stays at 5.0 s (it refuses runs at the present planner time, which is intended).
 Reported: the reserve per joint at bridge start and its minimum per stage.
 Replay before R1: runs 3, 4 and A1 with the new limits. Run 3 must still refuse (by age, 30.9 s). Replay gaps stated in the replay result.
+
+### Amendment 9 result: R1 (waist speed limit 0.10 rad/s; DIAGNOSTIC; seed 9312; 3 s hold; rack non-colliding; commit e120334a; store label DIAG-R-wv0.10-hold3s-...-9312r1)
+Gate (validity, revised limits): PASS at bridge start (3.0 s age; 18.2 mm / 4.0 deg since the capture; correction on the worst joint 0.055 rad, reserve 0.095 rad). Reserve minimum per stage: bridge 0.023 rad; align at mouth 0.000; insert 0.000 (the correction cap binds).
+Stages: bridge 17.70-18.94 s (k = 1.24, peak waist 0.124 rad/s before the stretch); align 18.94-19.54 s (k = 5.83, planned waist peak 0.58 rad/s); insert 19.54-22.94 s; FREEZE at 22.94 s during insert ("predicted hand departure 15.6 mm above 15 mm").
+Hand against the planner's own plan, offline (median / p95, mm; x, y, z):
+- bridge: 1.7 / 3.5, 2.2 / 3.9, 2.1 / 3.2 (within 5 mm)
+- align at mouth: 3.3 / 9.4, 2.5 / 12.7, 1.7 / 5.8 (FAIL)
+- insert: 1.9 / 4.7, 1.9 / 11.1, 2.8 / 5.8 (FAIL)
+Pelvis (truth, from 14.70 s): 74.8 mm at the freeze (reported; the registered limit is the pelvis path in amendment 8 A and the criteria here do not set one).
+Foot lift (truth FK, from 14.70 s): left 3.0 mm, right 5.4 mm (at the 5 mm criterion; right is above it).
+Clearances (offline, signed, scene unmodified): bridge part-side 38.4 mm; align part-shelf 39.0 mm, side 29.4 mm; insert part-shelf -11.0 mm, side -7.0 mm (the part overlaps the rack geometry in insert, unlike the non-freeze reference); refused hold after the stop part-shelf -12.0 mm, side -8.9 mm.
+Correction cap: the 0.15 rad cap binds at 19.05 s (align), 21.35 s and 22.35 s (insert). The joint is NOT recorded per binding; the correction on the worst joint reached 0.15 rad in align and insert. Per-joint size: not logged (gap; the reserve per joint is in the gate record only as the maximum).
+Result: R1 FAILS (freeze in insert; hand p95 above 5 mm in align and insert; right foot 5.4 mm; part overlaps the rack geometry by up to 11 mm in insert). The correction cap is the element that runs out: reserve zero from align on.
+R2 not run in this step: the rule says slower if R1 fails, that is 0.05 rad/s, but then the bridge waist stretch gives D = 2.49 s, which the 2.0 s bridge cap refuses (the planned hold is kept, no motion). The lead decides whether to change the cap or the rule before R2.
