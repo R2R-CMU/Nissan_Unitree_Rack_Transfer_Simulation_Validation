@@ -5225,3 +5225,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Each drop height got its own finger posture. The robot does not know the drop height, so one posture has to work for all; not shown yet. Then a component test with a really falling part.
 - **Pressing on the shelf is ruled out with this grasp:** with the push at the lower face of the part, the recorded grip slips at only 1.8 N (simulator contact forces, one moment, evaluation only).
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:28 — Loaded stand test with a changed waist: no fall, but the robot keeps turning (development; diagnostic; gates not met)
+
+- Seed 9312, part in hand, rack without collision, waist moved in 7 s to 0.20 / -0.10 / 0.20 rad (yaw, roll, pitch), arm unchanged, then 10 s hold.
+- **The registered prediction failed** (10 s without a step, less than 20 mm drift in the last 5 s). Measured with simulator truth, evaluation only:
+
+| | Start of the waist motion | End of the 10 s hold |
+|---|---|---|
+| Heading of the robot | 0.6° | 64.6° |
+| Pelvis range, last 5 s | | 59 mm x 59 mm |
+| Largest foot travel over the test | | left 372 mm, right 46 mm |
+| Centre of mass, right of the foot middle | 63 mm | 16 mm |
+
+- The robot did not fall and did not lose the part, but **the part crept about 10 mm in the hand** in 17 s and had not stopped.
+- Hypothesis: the balance controller takes the changed waist as its reference and answers with a turn. Next: the same time without any waist change (control), then the changed waist with the reference kept fixed.
+- **Reach at the top shelf, calculation repeated with the frame error fixed (first result, wrist target reproduced by the full robot model within 0.2 mm):** still waist, pelvis at 0.785 m, **467 of 496 mm**. So 29 mm are missing at the end of the path; the joint margin is small (0.02 rad). More start postures are running.
+- Placed parts: still 0. Full transfers: still 0.
