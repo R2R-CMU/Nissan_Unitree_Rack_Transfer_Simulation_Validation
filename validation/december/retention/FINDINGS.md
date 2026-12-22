@@ -4571,3 +4571,20 @@ No correction, no insertion, no rack contact, part held. Truth values, scoring o
 - Consequence: the insertion has to run in the first seconds with an arm correction that follows the body. The existing sensor-based position estimate has a 95th-percentile error of 4–6 mm in the hold (provisional need: 2 mm); an estimate from the sole contact points is being built (dev/step-servo 3407f0af logs the sensor readings).
 - **New survey:** Part2 extraction at S09–S12 with the unchanged S08 method; preflight running, no results.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 04:04 — Rest-pose check for the first part estimate: not adopted (30 development images; offline; gate pending)
+
+Depth noise only, 150 draws, no camera mounting error:
+
+| Method | Right | Wrong | Refused |
+|---|---|---|---|
+| Old | 113 | 35 | 2 |
+| Rest-pose check, one look | 88 | 14 | 48 |
+| Rest-pose check, second look after a rest refusal | 95 | 19 | 36 |
+
+- The registered condition (not fewer right estimates than the old method, with two looks) **fails**. The check stays off; no fresh seeds were run.
+- **Why it refuses:** in all 30 "two rest poses" refusals a correct floor-pose candidate was present. In 19 of them another candidate, 2.9–3.6° off, also passed the image checks, and its score is sometimes as good. The image checks do not detect a 3° roll error.
+- **Error against outcome** (30 recorded runs): the only loss (569) had +3.7° roll error; 527 had +3.6° and was held. Runs with sideways errors up to 7.1 mm were held. One loss is weak evidence.
+- The replay of seed 569 with a corrected estimate was **not run**: its launch was refused by the permission check and needs the user's approval.
+- **Foot-based tracking for the hand correction** (interim, one recording, ideal sensors): hand position error 1.6 mm (95th percentile, 4.3 s windows); registered target 1.0 mm.
+- Placed parts: still 0. Full transfers: still 0.
