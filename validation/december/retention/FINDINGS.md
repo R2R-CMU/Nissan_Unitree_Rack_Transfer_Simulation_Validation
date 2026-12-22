@@ -4511,3 +4511,19 @@ Live reference, 5 s hold, no walking, no insertion. Base values are truth, for s
 - Next: planner check at the measured end poses, cause of the turning, then a proposal for the insertion.
 - Rest-pose selection for the first part estimate: committed, default off (dev/extract-p23 4ceeb3bb); scoring in four separate conditions is running.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 03:04 — Insertion plan from the measured end poses: 26 of 27 at the raise end, 21 of 27 after the hold (offline; development; gate pending)
+
+Insert planner at the measured base pose of each raise run (tilt and height included; truth pose used, offline check only), nominal plus eight corners of ±10 mm, ±10 mm, ±2°:
+
+| Seed | Raise end | After 5 s hold |
+|---|---|---|
+| 9312 | 8 of 9 | 6 of 9 |
+| 7 | 9 of 9 | 8 of 9 |
+| 9001 | 9 of 9 | 7 of 9 |
+
+- All seven refusals are wrist reach, and all with the base 10 mm further from the rack. All six nominal poses are accepted.
+- Consequence proposed: insert directly after the raise and move the start about 15 mm towards the rack; raise clearance for that start is being recomputed from the measured drift. The planner uses the part-in-hand estimate from the grasp, not one made after the raise.
+- "Accepted" is a planning result. No insertion was run from here.
+- **Calibration code** (dev/dest-stance 2ee64fc9): review findings fixed (old records refused, failures counted, encoder readings for all joints). 36 tests run, one skipped (leakage test, needs a separate bundle). The last edits are under independent review. No accuracy study was run.
+- Placed parts: still 0. Full transfers: still 0.
