@@ -512,3 +512,29 @@ arm and waist interpolated between knots (waist = ramp at each knot).
 - Largest clearance threshold for which a chain to REL exists (raw corridor, w6 >= 0.2): 5 mm (earliest knot 15). 8 mm and 10 mm: no chain.
 - Not done: the wrist FK error of the interpolated points against the interpolated target; the hand-down variant (3 and 4 mm
   higher); the base tolerance map.
+
+## Addendum 23 (2026-12-22): limits defined separately; FK deviation; release-end offset 3 and 4 mm (x -0.40, y 0, yaw 20, DZ 20 mm)
+
+1. Which distance the 5 mm threshold uses. The corridor filter 'dist >= 5' is dist5.min_dist: the right arm (hand, wrist,
+forearm, upper arm, shoulder) against the OTHER robot bodies (torso, pelvis, legs, left arm). The rack and the part are NOT in
+it. So the 5 mm chain threshold is arm-to-body only. Hand or wrist to rack is NOT in the chain filter; it is only in the dense
+check (densify.py). Two limits, stated separately:
+   (a) arm-to-body >= 5 mm: chain to REL exists (largest threshold 5 mm; no chain at 8 or 10 mm).
+   (b) hand to rack >= 5 mm: NO chain so far. Dense minimum on the reference chain 2.45 mm (knots 78-83).
+2. FK deviation of the dense points (fkdev.py, 769 points, arm and waist interpolated in joint space, step 0.005 rad): wrist
+position up to 0.43 mm, rotation up to 0.09 deg; part (FK wrist times INH) up to 0.48 mm and 0.09 deg, against the linear
+interpolation of the knot poses (worst at knot 49.5). The part-to-rack distances in the dense check are from the actual FK pose
+at each dense point (tol_core.sample_minima places the part from the FK of the same joints), not from the reference.
+3. Hand-down variants. The 3 mm raise of the whole profile (DZ 23 mm, raise to knot 63 only) does not change the release,
+because the raise profile is zero from knot 64; the release clearances are identical to DZ 20 (hand 2.45 mm). The release-end
+variant is the one that matters: target z + E from knot 66 (ramp 64-66), corridors E3 and E4 (arc_end.py, END_M = 0.003/0.004),
+same base, roll ramp and DZ 20 raise. Results (dense check, hand = hand to rack):
+   reference (E0): release hand 2.45 mm; set-down hand 5.06 mm.
+   E3: release hand 5.45 mm; set-down hand 8.05 mm; release part-to-rack 2.63 mm.
+   E4: release hand 6.45 mm; set-down hand 9.05 mm; release part-to-rack 3.63 mm.
+   Free fall of the part from the release pose to the seat, estimated as the part-to-rack distance at release (the closest
+   pair, not a dynamic simulation): E3 2.6 mm, E4 3.6 mm. The insertion part (knots 59-65) is unchanged (hand 13.1 mm).
+   Chains: E3 and E4 are connected from knot 15 (goal sets gs_end3.npz, gs_end4.npz). The dense checks count any class below
+   5 mm (part pairs included): E3 77 points, E4 66 points; hand-only minima are above.
+4. Base tolerance map: not run in this pass.
+Scratch: raise/dense_end3.json, raise/dense_end4.json, raise/fk_dz20.json, raise/dense_dz23.json; gs_end3.npz, gs_end4.npz.
