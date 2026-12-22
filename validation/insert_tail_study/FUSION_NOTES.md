@@ -316,3 +316,37 @@ Wrist camera (2). The same visibility question at the stand-off with the right w
 Posture (3). If the opening or the part is not visible above the criterion, the posture change that would make it visible is named from the render (head pitch or waist yaw, or stand-off distance), and not tested here.
 
 Not allowed in this entry: head-camera calibration batch, seed 569, engine or bench runs. Processes at most 2, nice 10. Results are development or test, offline, gate pending; no pass claimed.
+
+## 39ca-R. Key retries in 0 to 4.5 s, development record (written 2026-12-22 07:04 EST; development; offline; gate pending; no change of the floor or any gate)
+
+Method, as pre-registered: rack_track_study.py --key-retry (opt-in; default runs unchanged). Attempts at 0, 0.5, ..., 4.0 s (the triplet of 10 Hz frames starting there), the same rack_register.register_base and gates, S_FLOOR 0.10 unchanged. Accepted-key error is the camera position error against the simulator truth at the triplet's first frame (scoring only; the estimator does not read it). A wrong accept is a camera position error above 5 mm. No accepted key was at a 141 mm alias (largest accepted error 8.2 mm). Seeds 1 to 32 per scenario; ideal seed 1.
+
+Per draw (32 draws per arm, development record):
+
+| arm | hold-start key accepted | key accepted within 0 to 4.5 s | first accepted key within 5 mm | first accepted key above 5 mm | attempts to first accept (median) | largest accepted error mm |
+|---|---|---|---|---|---|---|
+| noise | 27 | 32 | 31 | 1 | 1 | 5.6 |
+| encn | 26 | 32 | 31 | 1 | 1 | 6.0 |
+| mount01n | 24 | 32 | 30 | 2 | 1 | 5.2 |
+| mount05n | 24 | 30 | 21 | 9 | 1 | 8.2 |
+
+Refusal reasons over all attempts: frames_disagree dominates (noise 149, encn 110, mount01n 125, mount05n 105), then no_converge (34, 35, 36, 38) and no_match (27, 51, 44, 65). Frame-level reasons: residual 14, 27, 24 and 65 times in the four arms.
+
+Cause evidence (not a defect fix; the floor is unchanged):
+- no_match: the best pooled score is below the floor: median best S 0.044 (noise), 0.059 (encn), 0.061 (mount01n), 0.024 (mount05n), against S_FLOOR 0.10. The floor is not lowered: no wrong-accept test was run for a lower floor.
+- no_converge: the best candidate did not converge; best S spread (median 0.08 to 0.11, p95 0.21 to 0.27), so the failure is in the optimiser start on some frames.
+- frames_disagree: the per-frame poses differ by more than the registered agreement limit. It is the dominant refusal in every arm and grows with the mount and zero size: a sensor limit of the camera chain, not a bug found here.
+- The ideal dev seed 1 is refused at hold start (no_converge) and accepted at 1.5 s with 1.9 mm error. Single seed; cause not identified from the record.
+
+Answer to item 1 (dev): with retries in 0 to 4.5 s, 100 percent of noise, encn and mount01n draws and 94 percent of mount05n draws get an accepted key, at a median of one attempt. The first accepted key is above 5 mm in 1 to 2 draws of 32 in the three small arms and in 9 of 32 mount05n draws. Retry recovers the refusal and also accepts wrong keys, so a retry needs a wrong-accept check before it is used for an insert plan.
+
+Visibility (single image, item 2, development record, noise seed 1, simulated depth; head and wrist cameras). Pixel counts per dominant face class (camera axes; threshold 300 px, at most 50 percent occluded, pre-registered):
+- Head camera, hold start: part 1148 px, none occluded by the robot (x-lateral 263, y-vertical 515, z-depth 73, oblique 76); opening wall region 7904 px, none occluded (x-lateral 5244, z-depth 1753, y-vertical 197). At 4.5 s: part 1341 px (x 273, y 591, z 104); opening 8480 px (x 6498, z 1056).
+- Wrist camera, hold start: part 3246 px (z-depth 2299, y 121, x 45); opening region 41236 px, 153 px occluded (y-vertical 23871, z 7256, x 6259). At 4.5 s: part 3646 px (z 2610, y 132, x 82).
+- Criterion: head gives one part face class at 300 px or more (y, 515 to 591 px); wrist gives one (z). The second part face is 263 to 273 px (head) and 45 to 82 px (wrist). The pre-registered criterion (two part faces and two opening faces in the same image) is NOT met at the settled raised posture for either camera. Per the pre-registration no same-image estimator is built and no part-to-opening or part-to-hand accuracy is claimed.
+- The opening is well visible from both cameras; the limit is the part.
+- The classes are crude (dominant camera-axis normal component above 0.7); the result does not depend on a few hundred pixels.
+
+Posture change (item 3, not tested): the part shows one large face to the head camera at the settled posture, so the view direction must change relative to the part (a head or waist change of tens of degrees, or a stand-off or wrist move that views a second part side). Which change works needs renders at candidate postures.
+
+Mission timing (coordinator item): the stored records cover only stand, settle, raise and hold (no extraction, no carry stops), so the moments after extraction and during carry stops are not checked here. In the hold the part pixels rise slightly (head 1148 to 1341 px, wrist 3246 to 3646 px, 0 to 4.5 s).

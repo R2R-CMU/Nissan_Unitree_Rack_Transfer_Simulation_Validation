@@ -156,6 +156,47 @@ def euler_level(Rw):
     return roll, pitch, yaw
 
 
+def _face_classes(dep, K, mask):
+    """Pixel counts per dominant face normal (camera axes x, y, z) on a valid mask, from the depth map."""
+    from trimstack.rack_register import _edges
+    H_, W_ = dep.shape
+    v, u = np.mgrid[0:H_, 0:W_].astype(float)
+    P = np.dstack([dep * (u - K[0, 2]) / K[0, 0], dep * (v - K[1, 2]) / K[1, 1], dep])
+    gu = np.gradient(P, axis=1)
+    gv = np.gradient(P, axis=0)
+    n = np.cross(gu, gv)
+    nn = np.linalg.norm(n, axis=2) + 1e-12
+    n = n / nn[..., None]
+    good = mask & ~_edges(dep, mask)
+    out = {}
+    for k, name in enumerate(['x_lateral', 'y_vertical', 'z_depth']):
+        out[name] = int(np.sum(good & (np.abs(n[..., k]) > 0.7)))
+    out['oblique'] = int(np.sum(good)) - sum(out.values())
+    return out
+
+
+def vis_stats(dr, dro, dpart, K):
+    """Visibility of the part and of the rack wall region around it, in one image (39ca). Depth in metres; valid 0.15 to 3."""
+    def valid(d):
+        return (d > 0.15) & (d < 3.0)
+    pm = valid(dpart)
+    if not pm.any():
+        return dict(part_px=0)
+    occl_p = pm & valid(dro) & (dro < dpart - 0.005)
+    ys, xs = np.nonzero(pm)
+    y0, y1 = max(ys.min() - 30, 0), min(ys.max() + 30, dpart.shape[0] - 1)
+    x0, x1 = max(xs.min() - 30, 0), min(xs.max() + 30, dpart.shape[1] - 1)
+    box = np.zeros_like(pm)
+    box[y0:y1 + 1, x0:x1 + 1] = True
+    rk = valid(dr) & box
+    occl_r = rk & valid(dro) & (dro < dr - 0.005)
+    return dict(part_px=int(pm.sum()), part_occluded_by_robot_px=int(occl_p.sum()),
+                part_visible_px=int((pm & ~occl_p).sum()), part_faces_px=_face_classes(dpart, K, pm & ~occl_p),
+                rack_box_px=int(rk.sum()), rack_box_occluded_by_robot_px=int(occl_r.sum()),
+                rack_box_visible_px=int((rk & ~occl_r).sum()),
+                rack_faces_px=_face_classes(dr, K, rk & ~occl_r))
+
+
 def render(rend, m, d, cam, groups):
     opt = mj.MjvOption()
     opt.geomgroup[:] = 0
@@ -216,6 +257,8 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--out', required=True)
     ap.add_argument('--t-end', type=float, default=HOLD_T1)
+    ap.add_argument('--vis', action='store_true', help='39ca: single-image visibility of part and opening at hold start and 4.5 s (diagnostic)')
+    ap.add_argument('--key-retry', action='store_true', help='39ca: key attempts every 0.5 s in 0 to 4.5 s (diagnostic)')
     a = ap.parse_args()
     root = os.environ['TRIM_ROOT']
     sc = SCENARIOS[a.scenario]
@@ -284,6 +327,7 @@ def main():
         return j
     # ---- sensor side, per frame: truth render (full, rack only, robot only, part only) and noisy depth
     frames = []
+    vis_log = []
     t_start = time.perf_counter()
     depth_rng = np.random.default_rng([a.seed, 0x5E4, 3])
     for j, i in enumerate(idx):
@@ -294,12 +338,14 @@ def main():
         dep_rob = render(rend, ms, ds, cam_name, [3])
         dep_part = render(rend, ms, ds, cam_name, [1])
         Rc, pc = cam_truth(ms, ds, cam_name)
+        if a.vis and j in (0, min(45, len(idx) - 1)):
+            vis_log.append(dict(t_s=round(t - HOLD_T0, 3), cam=cam_name, **vis_stats(dep_rack, dep_rob, dep_part, K)))
         if sc['noise']:
             dep_obs = nav._sensor_depth(dep_full, depth_rng, F_PX)
         else:
             dep_obs = dep_full.astype(np.float32)
         head_obs = None
-        if j < 3:
+        if j < (46 if a.key_retry else 3):
             # the key frame always comes from the head camera (no truth; rack_register.register_base)
             if cam_name == 'g1_head_rgb':
                 head_obs = dep_obs
@@ -317,7 +363,8 @@ def main():
     # key frame from the head camera at hold start (rack_register.register_base; no truth)
     frames_key = []
     head_pol = pol
-    for j in range(min(3, n_frames)):
+    KEYN = min(46 if a.key_retry else 3, n_frames)
+    for j in range(KEYN):
         i = idx[j]
         joints = H['enc_legs'][i]
         joints_full = joints43(H, i)
@@ -336,9 +383,34 @@ def main():
     rob_head = rr.Robot(xml_path=str(Path(root) / 'g1_free.xml'), camera='g1_head_rgb', hand_body=HAND_BODY,
                         held_body=PART_BODY)
     t_key0 = time.perf_counter()
+    frames_all = list(frames_key)
+    frames_key = frames_key[:3]
+    retry_log = None
+    if a.key_retry:
+        # 39ca: fresh triplets every 0.5 s in 0 to 4.5 s; each attempt uses the same gates; truth only for scoring
+        retry_log = []
+        for j0 in range(0, min(46, len(frames_all) - 2), 5):
+            trip = frames_all[j0:j0 + 3]
+            kr = rr.register_base(trip, rack, rob_head, stand_m, y_cmd_m=y_cmd)
+            ent = dict(t_s=round(float(frames[j0]['t'] - HOLD_T0), 3), ok=bool(kr['ok']), reason=kr.get('reason', ''),
+                       best_S=(None if kr.get('best') is None else float(kr['best']['S'])),
+                       alias_S=[(None if al.get('S') is None else float(al['S'])) for al in kr.get('alias', [])],
+                       n_modes=len(kr.get('modes', [])), seed_S=[float(v) for v in kr.get('seed_S', [])],
+                       frame_reasons=[f.get('reason', '') for f in kr.get('frames', [])])
+            if kr['ok']:
+                # camera position and yaw error against truth (scoring only), same camera model as the key
+                b_ = np.array([kr['x_m'], kr['y_m'], float(np.median([fr.height_m for fr in trip]))])
+                Rz_ = rr._rz(kr['yaw_rad'])
+                Rl_, pl_ = rt.cam_pose_level(pol, trip[0].joints, trip[0].roll_rad, trip[0].pitch_rad, 'g1_head_rgb')
+                O_est = b_ + Rz_ @ pl_
+                Rc_t, pc_t = frames[j0]['Rc'], frames[j0]['pc']
+                ent['cam_pos_err_mm'] = float(1000 * np.linalg.norm(O_est - pc_t))
+                yaw_est_ = np.arctan2((Rz_ @ Rl_)[1, 0], (Rz_ @ Rl_)[0, 0])
+                ent['cam_yaw_err_deg'] = float(np.degrees(np.angle(np.exp(1j * (yaw_est_ - np.arctan2(Rc_t[1, 0], Rc_t[0, 0]))))))
+            retry_log.append(ent)
     key = rr.register_base(frames_key, rack, rob_head, stand_m, y_cmd_m=y_cmd)
     t_key = time.perf_counter() - t_key0
-    out = dict(cam=a.cam, scenario=a.scenario, seed=a.seed, n_frames=n_frames, key=dict(ok=key['ok'], reason=key['reason'],
+    out = dict(cam=a.cam, scenario=a.scenario, seed=a.seed, n_frames=n_frames, key_retry=retry_log, vis=vis_log, key=dict(ok=key['ok'], reason=key['reason'],
                x=key.get('x_m'), y=key.get('y_m'), yaw=key.get('yaw_rad'), seconds=t_key),
                mount_err=None if mount_err is None else {k: [np.degrees(Rot.from_matrix(v[0]).magnitude()).item(),
                                                                 float(np.linalg.norm(v[1]))] for k, v in mount_err.items()},
