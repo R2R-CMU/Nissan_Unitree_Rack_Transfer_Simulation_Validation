@@ -419,3 +419,40 @@ Distances via tol_core sample_minima with body-named pairs; values of 60.0 mm me
 - Reviewer (agent a8cca9eb28cefee32): no bug changes the connection result. Arrival limits corrected as above.
 - Not done: carry-phase (t = 18.5 s) cross-check of the arrival; item 2 (requirement map); item 3 branch check (knots 24-82);
   item 4 (10 mm / 1.4 deg base error across the chain).
+
+## Addendum 17 (pre-registration, written 2026-12-22T19:32Z before any stance B evaluation; development; diagnostic; gate NOT met; geometric; no statement on balance)
+
+Question: with base B fixed (x -0.34 to -0.42, y -0.03 to +0.03, yaw 20), can the right arm plus waist yaw move the held part from the reference insertion postures (knots 14 to 24) to a part pose completely in front of the mouth, with the part pose in front free? Sampling two-tree planner (RRT-Connect style) over 8 joint variables: 7 right-arm joints and waist yaw in [-0.20, 0.20]. Waist roll and pitch are fixed for the whole search (pitch -0.08; roll -0.20 for B, -0.06 for stance A, which is the roll of the saved A chain).
+
+Validity (fixed before evaluation):
+- Arm joints at least 0.03 rad inside their limits; waist yaw inside [-0.20, 0.20].
+- Clearance thresholds by pair class: part to rack 3 mm; hand, wrist, elbow (forearm) and right shoulder to rack 3 mm; torso, pelvis, legs and left arm to rack 3 mm; part to torso, pelvis, legs, left arm and right shoulder 5 mm; hand, wrist, elbow and right shoulder to torso, pelvis, legs and left arm 5 mm. Part to hand, wrist and elbow is the held region and is not checked; arm self-collision and body-to-body pairs are not checked (not in the rule list).
+- Only collision geoms of the original model (contype or conaffinity nonzero) are checked. Visual-only geoms are never checked.
+- Clearance is mj_geomDistance on pairs that pass a bounding-sphere prefilter (centre distance minus radii below 12 mm). Engine contacts (mj_collision) are NOT used: they missed a -4 mm penetration between right_shoulder_roll_link and torso_link (mesh-mesh) on the first attempt.
+- Edges: joint step at most 0.02 rad (waist included); part tip step at most 2 mm (origin displacement plus rotation times the largest part radius); every sub-state is checked.
+- Part pose: from the wrist yaw link and the in-hand pose INH, as in the helper model; the part origin matched the helper model to 0.000 mm.
+
+Goal: whole part in front of the mouth plane by at least 10 mm (every part vertex at x at most mouth minus 10 mm). Inside: leading edge depth at x above the mouth plane.
+
+Search (fixed): tree 0 rooted at valid postures at reference knots 14 to 24 (IK from the saved arm solutions and random seeds, waist yaw from the reference ramp clipped to [-0.20, 0.20]); tree 1 rooted at valid postures with the part in front (reference knots 0 to 5 in front, plus IK from random front part poses: x -0.10 to +0.05 m, y +-0.05 m, z +-0.15 m, yaw +-60, pitch +-45, roll +-60 deg). Extensions: 20 percent retraction steps (6-D task step: part pulled 2 mm along -x with orientation held, two spare degrees randomised), 20 percent goal bias toward the other tree, the rest uniform in the box. Stop at success or 20,000 valid nodes in total or 900 s. Every negative is reported as "not found in N valid nodes" with the most frequent blocking pair classes and the smallest leading-edge depth inside the mouth reached.
+
+Tests before B (not B results): (a) stance A (x -0.50, y 0, yaw 20, roll -0.06, roots from its saved chain at knots 14 to 24) must find a path; (b) the same with a planted mouth barrier (valid iff the leading edge is outside the band x in (mouth minus 5 mm, mouth plus 5 mm)) must NOT report success. Validation: fast checker against the helper reference (TC.sample_minima and dist5, both mj_geomDistance), 500 near-threshold states: 0 disagreements (171 valid both); planted search: 67 states with slow part-to-robot clearance below 5 mm, all 67 rejected by the fast check. The two checks share the mj_geomDistance primitive, so this validates the pair selection and thresholds, not the distance function.
+
+B order after the tests: x -0.40, -0.38, -0.36 (y 0), then the other bases, 3 seeds each, same budget. Any found path: slow re-check of every sub-state (helper model), shortcut, base offset +-10 mm and +-1.4 deg check. Not part of this addendum: carry-hold connection, joint speeds, pelvis motion.
+
+## Addendum 19 (2026-12-22): raised chain for the two reference releases (x -0.40/y -0.03 and x -0.38/y 0, yaw 20, roll -0.20)
+
+Criteria as in addendum 18 (steps <= 0.15 rad, joint margin 0.03, sv 0.045, body clearance >= 5 mm). Late registration:
+corridors for these two bases were sampled before this addendum was written.
+Same stance at both ends is not possible: knot 0 has no valid solution at either base (roll -0.06 at knot 0), so the
+insertion side stays at the A base x -0.50/y 0 (roll -0.06). The release side B uses the reference base; release branch end
+chosen by a forward walk from each hand-over node, keeping the start with the largest minimum wrist-yaw (joint 6) margin.
+- x -0.38/y 0 (Q): connected at h = 20 and 24 for DZ 10, 15, 20 mm. Wrist-yaw margin at REL 1.357 rad (large, not at limit);
+  minimum over knots 24-82 of 0.64-0.72 rad. Clearance knots 0-58: 12.62 mm (DZ10), 14.1 mm (DZ15/20).
+  Hand vs rack minimum over knots 24-82: 2.47 mm at knot 82 (below 5 mm; item 3 not met). Wrist minimum 12.73 mm (knot 66).
+  Part vs rack: -0.29 mm at knots 78-83 (seated, by design).
+- x -0.40/y -0.03 (P): NOT connected at h = 24 or 28 for DZ 10, 15 (DZ 20 at h 24/28 not finished). Forward chain from A
+  reaches h; the release side reaches h but the final interpolation match fails. Not found in the h values tested
+  (24, 28). Earlier unraised connection at knot 20 is not reproduced at DZ 10 or 15 for h 24/28; h = 20 not tested for P.
+- Base tolerance for these two: not run.
+- Reviewer finding carried over: interpolation clearance is not measured in these runs (see addendum 18).
