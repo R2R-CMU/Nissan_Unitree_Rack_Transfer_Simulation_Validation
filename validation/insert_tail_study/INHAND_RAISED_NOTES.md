@@ -314,3 +314,114 @@ errors are estimate minus truth, mm, at the part origin.
   None returns None without any call; 'wrist' runs estimate(); other values raise. insert_bench.py is not edited: wiring
   --settle-inhand wrist into it needs the coordinator's go (the file is shared and was off limits in the original brief).
 - Tests: 22 pass (unit and leakage tests, default-off and no-call check, option refusal).
+
+## Follow-up 2 pre-registration (2026-12-22, before the runs; development; gate not met)
+
+Confirmed first: three of the earlier capture cases were ACCEPTED (ok=True) and wrong (7.37 mm): rotation 25 deg about x,
+5 deg about y, 10 deg about z. The statement "0 of 15 wrong" held only for the unperturbed grasp-time prior. This is a
+silent wrong answer under a prior error of 25 deg and must be stated as such.
+
+(1) Robustness, remedy (pre-registered): multi-start about the grip pivot G = [-175, -30, -3] mm in the part frame (the
+policy's grasp-library grip point, a legitimate prior). Grip point in the wrist frame is prior @ G (grasp-time prior).
+Starts per case: the case prior, then the case prior rotated about the grip point by 0 and by plus/minus 15 deg about each
+wrist axis (7 starts). Each start is one estimator call (dense association, run calibration, frame N1, one frame).
+Selection: the accepted start with the most inliers ("explained surface"). Refuse ("pivot_ambiguous") if another accepted
+start with at least 90 percent of the best inliers differs from it by more than 2 mm or 1 deg.
+Capture cases: the 24 perturbations of the capture test, now rotations about G (5 to 25 deg about each wrist axis) and
+translations 15, 30, 45 mm along each axis; applied to the grasp-time prior of each of the 15 settled instants.
+Register: accepted AND wrong (more than 5 mm or 3 deg from truth) must be 0 of all accepted outcomes. Refusals are reported.
+Remedy compute: 15 instants x 24 cases x 7 starts = 2520 estimator calls.
+
+(1b) Fast path (coordinator's condition): the fast variant is used for the remedy only if it gives the same decision and a pose
+within 0.2 mm and 0.05 deg of the reference on all 15 instants (checked first on the grasp prior, frame N1).
+
+(2) Calibration (offline, no calibration run): compare the run's X with the simulator's true camera (evaluation only):
+translation and rotation error; the fraction of the 1.8 mm rack-z bias that this X error explains. Design: which poses the run
+used (procedure of inhand_calibration.produce: 30 greedy poses, perturbation 0.8 rad around the S13 observation posture) and
+their distance to the raised posture in joint space; then synthetic board observations (existing handeye_sim.simulate_board
+and noise) with 5, 10 and 20 extra poses near the raised posture: the X error at the raised posture (the calibration's
+truth error). Hand over the design with runs and duration; no calibration run is started.
+
+(3) Residual with the true camera: only if (1) and (2) are done. Not planned in this entry.
+
+## Follow-up 2b pre-registration (2026-12-22 13:40, before any new scoring)
+
+Result of the registered remedy (rule R0: refuse when another accepted start with at least 90 percent of the best inliers is
+more than 2 mm or 1 deg away), fast path, 360 cases (15 instants x 24): accepted 116 (32 percent), wrong accepted 1 (seed
+9001, rotz 20 deg about G, one start of seven accepted, 9.4 mm / 6.3 deg). Refused 244, all "pivot_ambiguous".
+Diagnosis on seed 9312 (stored solutions, evaluation only): the competing solutions of the refused cases lie 1 to 4 mm and
+1 to 2 deg from the chosen one, both with about 4000 inliers (the subsample cap), both 1 to 8.5 mm from truth. So R0 compares
+the end points of one flat minimum, not two solutions. The inlier count saturates at the 4000-point cap and cannot rank them.
+
+Rule R1 (to be scored once, with the limits): the estimator's truth-free refinement, refine_clusters (dense point-to-plane
+from each start to convergence, merge within 1 mm and 0.5 deg, choose by tight-band support with the margin of 80 points).
+It is applied to the 7 starts of each case. Accept only status 'single' (all starts merge to one solution) or 'picked';
+refuse otherwise. Requirement check: a single accepted start is NOT accepted (at least 2 of 7 starts must refine to the
+same solution, otherwise refuse 'lone_start').
+
+Limits: 0 accepted wrong answers (more than 5 mm or 3 deg from truth) across all three seeds; at least 95 percent of the
+capture cases accepted (of the 360). R1 is tuned on seed 9312 only (merge and margin constants fixed a priori as above, no
+tuning on seeds 7 and 9001). Seeds 7 and 9001 are scored once, after R1 is frozen. The result is reported in full whether
+it meets the limits or not.
+
+## Follow-up 2b results (2026-12-22, development; fast path; N1 noise; 15 settled instants x 24 capture cases)
+
+Registered remedy R0 (run unchanged, all 360 cases, fast path): accepted 116 of 360 (32 percent); accepted and wrong 1 (seed
+9001, rotz 20 deg about G, one of seven starts accepted, origin 9.36 mm, 6.32 deg); refused 244, all "pivot_ambiguous".
+Fast path versus reference on all 15 settled instants: same decision, pose within 0.2 mm and 0.05 deg (differences at 1e-13
+deg; 0.0 mm). Fast wall time 0.7 to 3.5 s versus 7.7 to 12.5 s reference.
+
+Diagnosis of the refusals (seed 9312, stored solutions, evaluation only): the competing solutions are 1 to 4 mm and 1 to 2 deg
+from the chosen one, each with about 4000 inliers (the 4000-point subsample cap), each 1 to 8.5 mm from truth. The rule compared
+end points of one flat minimum. Inliers saturate and cannot separate the solutions.
+
+Rule R1 (registered above; frozen before scoring): dense refinement of each accepted start to convergence, clustering of the
+refined solutions (merge 1 mm / 0.5 deg), accept only a cluster of at least two starts that beats any other two-start cluster by
+80 support points; otherwise refuse ('lone_start', 'ambiguous').
+
+| set | cases | accepted | wrong (>5 mm or >3 deg) | max origin mm | max deg | refused (lone_start) |
+|---|---|---|---|---|---|---|
+| seed 9312 (tuning) | 168 | 160 (95.2 %) | 0 | 2.08 | 0.25 | 8 |
+| seed 7 (scored once) | 96 | 92 (95.8 %) | 0 | 2.05 | 0.26 | 4 |
+| seed 9001 (scored once) | 96 | 93 (96.9 %) | 0 | 2.34 | 0.42 | 3 |
+| all | 360 | 345 (95.8 %) | 0 | 2.34 | 0.42 | 15 |
+
+Both registered limits are met on all seeds: 0 accepted wrong answers and at least 95 percent accepted. Caveats: the limits are
+on the 2 mm-class capture errors of the settled instants with N1 noise, one frame per start; the remaining error is the
+calibration bias of about 1.8 mm rack z (follow-up 1, not corrected here). The 360 cases use the grip pivot prior only (no
+stance or grasp-library variation). The rule R1 uses the estimator's dense refinement and its support margin; the tuning seed
+had no constant changes after registration.
+
+Calibration design (item 2): the script is written (inhand_raised_calib.py) but was not run in this entry. No calibration run was
+started and the 50 head-camera calibrations were not touched.
+
+## Follow-up 2c correction and result (2026-12-22, after review a84f6ffd)
+
+Review found two deviations in the first scored code (the table in 2b above is superseded for R1):
+(a) a start whose dense refinement fails was skipped; the registered rule refuses ('start_failed').
+(b) a lone cluster with equal or higher support was dropped before the margin test; the registered rule compares the winner with
+every other cluster (margin 80 points); a winner with fewer than two member starts is refused ('lone_start').
+Both are now corrected in inhand_raised_refine.py. The 2b figures (345 of 360 accepted) came from the uncorrected code and are
+withdrawn. Seeds 7 and 9001 are no longer clean held-out seeds: they were scored under R0 and under the uncorrected R1.
+
+Corrected R1 (registered rule), all 360 cases, fast path, N1:
+
+| set | cases | accepted | wrong | max origin mm | max deg | refused |
+|---|---|---|---|---|---|---|
+| seed 9312 (tuning) | 168 | 160 (95.2 %) | 0 | 2.08 | 0.25 | lone_start 8 |
+| seed 7 | 96 | 92 (95.8 %) | 0 | 2.05 | 0.26 | lone_start 4 |
+| seed 9001 | 96 | 89 (92.7 %) | 0 | 2.34 | 0.42 | start_failed 4, lone_start 3 |
+| all | 360 | 341 (94.7 %) | 0 | 2.34 | 0.42 | 19 |
+
+Limits: 0 accepted wrong answers is met (0 of 341). The at-least-95 percent acceptance limit is NOT met (94.7 percent overall;
+seed 9001 92.7 percent). The rule is not accepted as passing. No constant was changed after the correction.
+
+Start values: the starts are the grasp-time prior (policy estimate, never truth) and the case perturbations about the grip pivot
+G (synthetic, in the capture test). The grasp-time prior itself has a real 30 to 35 mm and about 11 deg error against truth (the
+baseline case): it produced 0 wrong. Real non-synthetic start errors beyond the grasp prior were not tested.
+
+Not done in this entry: images of the raised hold after the walk (no render of a post-walk frame was produced). Run time: the refine
+run takes about 2 s per case (7 dense refinements) on this machine, including the frame render per instant (192 cases in about 6
+minutes). Two known minor issues (review, non-blocking, not changed): the pivot start and the point crop use the grasp prior, not
+the case prior, for translation cases; R1 does not apply the estimate_in_hand gates. The 360 cases share 15 frames and are not
+independent (15 frame-level images).

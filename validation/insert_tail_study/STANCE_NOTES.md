@@ -489,3 +489,12 @@ be read as 'ramp to -0.20 at knot 83'. hand82.py had the same mistake (waist wri
 ramp (knot 82 waist yaw 0.141, roll -0.197, pitch -0.08). No constant-roll corridor has been computed.
 Not changed here: the stance B tree notes (commit 7ed008e0d, addendum 20 of another agent) use 'roll -0.20' for B; check
 them against the ramp.
+
+## Addendum 21 (correction to Addendum 20, written 2026-12-22T20:41Z; development; diagnostic; gate NOT met; geometric; no statement on balance)
+
+Correction (append only; Addendum 20 text is not edited):
+1. Roll. Addendum 20 used one constant roll per search. Stance A (roll -0.06) matches its saved chain, whose roll is constant (-0.06): its result stands. Base B (x -0.40 y 0 and x -0.38 y 0, roll -0.20 in Addendum 20) used a CONSTANT -0.20, which the reference chain does not use: its waist roll ramps from about -0.06 to -0.20 over the insertion (roll -0.094 at knot 18, -0.096 at knot 20, -0.102 at knot 24, -0.112 at knot 32, -0.20 only at knot 83; formula roll = -0.06 - 0.14 f, f = min(t/T_RAMP, 1)).
+2. Entry path B x -0.40 y 0 seed 1 (Addendum 20, "found", start 84.7 mm inside): WITHDRAWN as a route. Its inside end matches a chain node of knot 24 exactly in the arm, but at roll -0.20 the part origin is 59.2 mm from the reference knot-24 part pose raised by 20 mm (44.1 mm in z) and rotated 5.6 deg. At roll -0.102 (the chain's own roll at knot 24) the same arm gives 0.19 mm and 0.02 deg (forward kinematics; slot check in tmp/entry/slot_check.py). The collision verdict of Addendum 20 remains true as a collision check of that path, but the path is not at the reference slot and is not a route to REL.
+3. Raised-chain join (x -0.40 y 0 from R40_20, inside end at knot 24): WITHDRAWN for the same reason (constant roll -0.20 applied to a ramp-roll chain).
+4. Planner change: the search takes one roll per run and is run per hand-over knot at that knot's chain roll (knots 18, 20, 22, 24, 28, 32; seeds 1 to 3). A route is accepted only if its inside end matches the chain node and the part pose matches the reference at that knot within 0.5 mm, and the joined route is verified with the waist roll as a column per point.
+5. Not changed by this addendum: the Addendum 20 Stance A test and the blocked-mouth test (both at constant roll -0.06, which matches the stance A chain).
