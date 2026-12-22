@@ -6154,3 +6154,19 @@ The new runs also contain another code change that acts whenever the arm is held
 **Left thumb.** With the left arm in its normal walking posture and the thumb folded, the smallest distance to the own body is 19 mm in the replay of the recorded walks (before: overlap up to 45 mm). Distance to the part and test runs are open.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 15:45 — Corrections: entry path withdrawn, waist moves while lowering, three exit searches invalid; in-hand rule misses its limit (development)
+
+**Correction to 15:00 and 15:24, entry path at x -0.40 m, 20°: WITHDRAWN as a route.** The planner used a constant waist roll of -0.20 rad. The lowering chain uses a roll that changes from -0.06 to -0.20 rad while lowering. At the inner end the part was therefore 59 mm away from its reference position (44 mm from the raised position used later) and turned by 5.6°. The collision results stand only as a check of the computed motion. A path found this afternoon that seemed to join entry and lowering (289 points, smallest distance 3.5 mm) had the same error and is withdrawn too. The entry is being searched again with the roll of the chain at the joining point. So no complete path from the front to the release exists yet.
+
+**Lowering to release.** "Fixed roll" in the stance notes was wrong and is corrected there (addenda 21). The base stands still, the waist moves (yaw -0.28 to +0.15, roll -0.06 to -0.20 rad). With this waist all 239 distinct arm postures of the stored chains reproduce the wrist target: largest error 0.18 mm and 0.11°, at release 0.09 mm. Whether the robot stays balanced during this motion is untested; a balance test is being prepared.
+
+**Way out after release.** The three searches reported at 15:24 as "not found" are INVALID: an obstacle was in the wrong place. An overlap of 36 mm between arm and resting part, noted internally, came from the same error. Settled pose of the part (turned by 13.7°): the geometric checks of the evaluator accept it with a made-up 1 s history (angle to the nominal pose 14.4° to 14.6°, reported only). This is not a placement.
+
+**Left thumb folded (registered; first pair, seed 9312).** The control run without the option docked and stopped at the placement planner ("wrist not reachable"). The run with the folded thumb did not dock: legs still moving above the settle limit at 54.8 s. Evaluation by the registered metrics is open; seeds 7 and 9001 have not run.
+
+**Heading while standing (walking controller alone, preliminary, not reviewed).** With a correction proportional to the heading error, the final heading was +4.4° to +5.2° (gain 0, 3 starts), +2.3° to +3.7° (gain 1, 3 starts) and +1.3° to +2.8° (gain 2, 2 starts), without steps and with 2 to 8 mm of movement. A version with an integral term is in test. This corrects "no effect" of 15:24 for larger corrections.
+
+**Part pose in the hand from the wrist camera (reviewed).** Refusing ambiguous results: 341 of 360 cases accepted (94.7 %), none of them wrong, largest error 2.34 mm and 0.42°. The registered limit of 95 % accepted is **not met**. The 360 cases are 24 disturbed start values on each of only 15 images, so they are not independent. The previous rule accepted 116 of 360, one of them wrong (9.4 mm, 6.3°). No image after the walk is included yet.
+
+Placed parts: still 0. Full transfers: still 0.
