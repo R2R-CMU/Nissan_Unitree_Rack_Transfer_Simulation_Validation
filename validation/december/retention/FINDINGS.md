@@ -5440,3 +5440,20 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Reading by the registered outcomes: mixed. The rotation depends on the simulator's friction stiffness and not on the step size; the strict threshold for "creep only" was not reached.
 - Next on the way to a placed part: the release test in the opening, which failed three times on the faulty test set-up, is repeated with the validated one.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:24 — Top-shelf insertion with a turning waist: no collision on the planned path (offline; gates not met)
+
+- Standing 0.45 m in front of the rack reference, turned by 30°, waist yaw -0.28 to +0.15 rad during the insertion, roll and pitch unchanged; opening D01, part as it sits in the hand after the walk of seed 9312. All arm positions reachable (496 of 496 mm). Smallest distances on the ideal path, collision geometry only:
+
+| Stage | Hand to rack | Wrist to rack | Part to shelf | Part to side |
+|---|---|---|---|---|
+| Insertion | 12.1 mm | 12.7 mm | 6.8 mm | 14.3 mm |
+| Set-down | 5.4 mm | 12.7 mm | 0.1 mm | 16.9 mm |
+| Release | 1.9 mm | 12.8 mm | -0.2 mm (resting on the shelf) | 16.9 mm |
+| Pull-back, hand open | 1.6 mm | 12.7 mm | part stays | part stays |
+
+- The rest of the robot stays at least 60 mm from the rack (upper limit of the measurement); no contact of the robot with itself.
+- **Not covered:** movement of the standing robot, tracking errors, further turning of the part in the hand, other openings. The right wrist runs 0.012 rad from its limit; starting with the waist already turned did not improve this.
+- Next: the same motion on the standing robot without a colliding rack (registered before the run).
+- **Long trim, S07 seed 473 with a different camera-noise draw:** held, 57.8 s, 919 mm, no contact with the left arm (planning time not included).
+- Placed parts: still 0. Full transfers: still 0.
