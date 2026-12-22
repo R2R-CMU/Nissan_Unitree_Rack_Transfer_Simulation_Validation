@@ -405,3 +405,12 @@ Per seed (wrong accepted groups): L1 N = 5: seed 443 1 of 6, seed 583 1 of 6, al
 Translation error of the output (median, p95): N = 5 L1 mean 3.97 and 5.84 mm, medoid 3.81 and 6.68 mm, first frame 4.07 and 7.11 mm; N = 5 L2 mean 4.05 and 6.21 mm, medoid 4.19 and 7.16 mm, first frame 4.44 and 7.64 mm.
 Limits: the two wrong accepts on each level are clustered on seed 583 (and 443 at L1). The bootstrap over seeds is over 29 seeds, so its interval is wide. The 55.16 resampling intervals are not CIs (draws re-used) and are not quoted here.
 Decision (coordinator): N = 5. N = 7 is not better within these numbers and costs time. Result is recorded as partial against the 600-group criterion; more groups or seeds would be needed to claim the 0.6 % pooled bound.
+
+**55.17d Regrasp bank for S07 rebuilt by the same rule as the other slots (registered 2026-12-22 10:31 EST, before any result of this bank).**
+- Rule: trimstack/grasp_bank.py (NOTES 50h as written in its header), unchanged. Settings: part2, --d1 0.36, --region=-0.028,0.0, as the S08 to S12 banks (their provenance records these arguments).
+- Reason: the S07 bank used by the 473 and 484 runs (no provenance, 4 variants of one base 114009) was built before the rule; it holds one base. Reported before any change of the rule.
+- Finding (same registration): the S12 bank in the slot folder (S12x) has provenance argv slot S09: its candidate ids equal the S09 bank. The S12 runs therefore used a bank built for S09. Not changed in this entry; reported.
+- Result of the S07 build and the bases per slot: see the next entry, written after the build.
+- Result of the S07 build (rule as registered, 10:31 to 10:34 EST): 8 bases admitted of 8, 28 geometry variants; candidate ids equal the S09 bank ids (same 8 bases). The earlier S07 bank with one base was an artefact of the pre-rule file (no provenance). The 473 and 484 refusals of 55.17c-era runs were measured on that file.
+- Bases per slot, in the pf folder: S07 old file 1 (pre-rule, no provenance); S07 rebuilt 8; S08 8; S09 8; S10 8; S11 8; S12 bank 8 but its provenance says slot S09 (ids equal S09; the S12 runs used it). Slots S01 to S06 and S13 to S30 have no bank in this folder; not built, not checked.
+- Open: the S12 bank must be rebuilt with slot S12 to match the rule; not changed in this entry.
