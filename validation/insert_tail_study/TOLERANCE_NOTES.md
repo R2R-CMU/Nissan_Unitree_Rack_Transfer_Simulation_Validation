@@ -669,3 +669,16 @@ Drop-release: what the 14 deg is, and whether the rest pose is a D01 placement (
 - Time course (1 ms, b = 2, 5, 8 same pattern): the thumb_2 link and the thumb pad touch the part until about 0.15 s (tilt 0.1 to 1.8 deg); the middle pad is the last finger in contact, to about 0.25 s (tilt 2 to 3 deg); no hand contact from 0.25 to 0.35 s; the part then falls over (tilt 11 to 13 deg by 0.35 to 0.45 s) and settles at 13.6 to 14.0 deg by 0.75 s, with no further motion. So the 14 deg is a fall-over after the last finger has left, not a push by a finger.
 - place_eval.score (trimstack/place_eval.py, evaluator only) on the end-of-rest state, with the D01 opening and all openings shifted by the rack translation: placed = True for b = 2, 3, 4, 5, 6, 8; correct opening D01; inside (every vertex inside, mouth setback 5.7 to 6.6 mm, no overhang); lean right (-Y); partner-side clear 33.9 to 34.3 mm (need 29.9); stable (span under 0.001 mm over the last 0.5 s); released; no warnings. orientation_error_deg 14.4 to 14.9 (reported only: right_orientation is a human-review item, KPI.md).
 - 0b: the lean is the specified one for this evaluator (the lean-side check has no angle limit; the rest pose is placed). So the rest pose is a valid end state for this release, and the plan does not need to change the release orientation. Two caveats: right_orientation remains a human review item (the 14.5 deg from the roll-90 nominal is not a pass), and the escape path must start from this leaned state, which it does (the escape search below uses the end-of-rest states).
+
+Placement evaluator on the FINAL state, after the registered retreat and the 0.5 s hold (2026-12-22T17:05Z; trimstack/place_eval.score, D01, openings shifted with the rack; evaluator only, not a retreat criterion). It states how far the way out must improve.
+
+| b (mm) | final disp. vs pre-opening (mm) | final rot. (deg) | hand contacts at end | placed | inside | no overhang (mouth setback mm) | stable (span mm / angle deg, last 0.5 s) | partner side clear (mm, need 29.9) | failed items |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 28.2 | 14.8 | 0 | no | no | no (-20.2) | yes (1.6 / 0.6) | no (1.1) | inside, partner side |
+| 3 | 26.9 | 14.5 | 0 | no | no | no (-18.8) | no (7.8 / 4.6) | no (4.4) | inside, stable, partner side |
+| 4 | 40.6 | 14.7 | 0 | no | no | no (-20.4) | no (19.4 / 16.6) | no (8.8) | inside, stable, partner side |
+| 5 | 54.8 | 31.0 | 0 | no | no | no (-32.5) | no (20.5 / 19.6) | no (15.4) | inside, stable, partner side |
+| 6 | 56.4 | 29.2 | 0 | no | no | no (-34.2) | no (19.0 / 16.1) | no (19.2) | inside, stable, partner side |
+| 8 | 31.2 | 25.9 | 0 | no | no | no (-3.0) | no (49.5 / 20.4) | yes (29.9) | inside, stable |
+
+Reading: no case is a usable release. The part leaves the opening in the retreat (it sticks out by 3 to 34 mm), and it is still moving in the last 0.5 s in b = 3 to 8. Only b = 2 is stable at the end, and it is still outside the opening. The way out has to bring the part back inside the mouth (no overhang) and stop the motion before the hand leaves.
