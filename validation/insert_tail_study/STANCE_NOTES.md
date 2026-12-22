@@ -456,3 +456,20 @@ chosen by a forward walk from each hand-over node, keeping the start with the la
   (24, 28). Earlier unraised connection at knot 20 is not reproduced at DZ 10 or 15 for h 24/28; h = 20 not tested for P.
 - Base tolerance for these two: not run.
 - Reviewer finding carried over: interpolation clearance is not measured in these runs (see addendum 18).
+
+## Addendum 20 (results of the sampling planner, written 2026-12-22T20:04Z; development; diagnostic; gate NOT met; geometric; no statement on balance)
+
+Numbering note: the pre-registration of the planner is the block headed "Addendum 17 (pre-registration ...)" further up. Its number clashes with an earlier Addendum 17 (results of the tasks); the pre-registration text was swept into commit db6d338f by a shared-worktree commit, not by this study's commit. Results are in this addendum, which does not replace anything.
+
+Scripts (committed): insert_tree_plan.py (checker, edge check, two-tree search), insert_tree_drive.py (validate | test | run), insert_tree_verify.py (dense slow re-check). Paths come from environment variables (STANCE_TMP, TOL_TMP, HOLD2_TMP, REPO_DIR, WORK_DIR); no logs or npz are committed.
+
+Checker validation (500 near-threshold states, one base): 0 disagreements against the helper reference (171 valid by both). Engine contacts (mj_collision) were NOT used: they missed a -4 mm mesh-mesh penetration (right_shoulder_roll_link vs torso_link). Two earlier faults were fixed and are recorded here: the compile-time broadphase left out zero-bit part pieces; visual-only geoms had been given collision bits. Both checks use mj_geomDistance, so validation covers pair selection and thresholds, not the distance function. Speed about 260 states/s, about 6 ms per check.
+Planted control: 600 random states gave 67 with slow part-to-robot clearance below 5 mm (torso, left shoulder yaw link, pelvis, hips, knee); the fast check rejected all 67.
+Sentinel: the value 1e12 mm for part-to-robot means no candidate pair within the 60 mm prefilter; the value 60.0 means a pair beyond 60 mm. Both are above any threshold. Real values (e.g. -39.4 mm) are reported where contact exists (control above).
+
+Stance A (x -0.50, y 0, yaw 20, roll -0.06; roots at reference knots 14 to 24): free test FOUND in 2.2 s, 143 inside and 62 front nodes. Slow dense re-check (134 points at 0.005 rad): 0 invalid; lead from +76.5 mm (inside) to -30.1 mm (in front, goal met); minimum part-to-rack 8.9 mm, minimum arm-to-body 5.33 mm.
+Stance A, planted mouth barrier (valid iff leading edge outside band of +-5 mm around the mouth plane): NOT FOUND in 2422 valid nodes (926 inside, 1496 front), stopped by the 900 s time limit, not by exhaustion. Barrier hits 3694; leading edge stopped at 5.8 mm inside.
+
+Base x -0.40, y 0, yaw 20, roll -0.20, seed 1: FOUND in 0.9 s (43 inside, 20 front nodes, 533 calls); 10 path points; dense slow re-check 170 points: 0 invalid; start lead +84.7 mm inside, end -30.1 mm in front (goal met); minimum part-to-rack 8.9 mm (first point), minimum arm-to-body 7.45 mm; part-to-robot at least 60 mm at every point. Start state (arm7, waist yaw): [1.8943, -0.2533, -1.4781, -0.7782, -1.7048, -0.2217, -1.0041, -0.1681]; end state: [2.2333, -0.1686, -0.8557, -0.3446, -1.6887, 0.5502, -1.5692, -0.2000] (waist yaw at its limit).
+
+Not done for this result: link from the start pose (84.7 mm inside) to the reference chain (needs the same base and roll -0.20); tilt of the part from the hold over the path; wrist-yaw margin per point; reachability of the end pose from the carry posture with the stance; base offsets and replanning; seeds beyond 1; the 20,000-node budget (runs stopped by time, at about 2,000 to 3,000 nodes per 900 s). Known coverage gaps (reviewer): part to wrist-roll, wrist-pitch and elbow links, hand and wrist to right upper arm, other scene parts and the floor are not checked; the verifier's 0.005 rad steps do not bound part-tip motion (the planner's 2 mm cap does); "not found" means the time limit was reached, not that no path exists.
