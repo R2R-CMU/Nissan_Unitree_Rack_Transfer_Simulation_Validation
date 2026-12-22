@@ -3977,3 +3977,13 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
   - It named in-hand estimate accuracy as a live blocker. On this seed the true pose was refused by more than the estimate was (4.74 mm against 1.29 mm beyond the limit), so a better estimate alone would not have rescued the run. The leading suspect is now part creep in the hand during the raise.
   - The bench profile as the canonical engine profile is provisional.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 20:34 — Limit of the Part2 S07 20/20: its grasp inputs are not reproducible from recorded settings (audit; development; gate 2 pending)
+
+- **Audit** (dev/extract-p23 §50–50b; code and records only, no runs). The S07 configuration behind the 20/20 uses two frozen inputs that the recorded pipeline cannot regenerate:
+  - the regrasp bank: four closure variants of a single library grasp, with no recorded generator in the repository;
+  - the first-stroke set: one admitted candidate. Its generator exists, but the exact sampling arguments were not recorded.
+- **What this means.** The 20/20 measures execution reliability with fixed grasps at one slot. It is not evidence for the automatic grasp-generation requirement, and must not be quoted as such.
+- **Other slots.** The engine refuses the shelf-regrasp path for the top row (S01–S06), whose stance sequence is not implemented. S08–S12 are allowed in code but have never been planned.
+- **Running:** a planner-only screen of S08–S12 with S07 as control; and a generator with all settings recorded for both inputs, then a small pilot at S07 using only generated grasps.
+- Placed parts: still 0. Full transfers: still 0.
