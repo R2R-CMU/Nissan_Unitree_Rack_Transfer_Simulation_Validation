@@ -3954,3 +3954,13 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Traced:** the 14 "release blocked: wrist IK" stops are shelf-regrasp runs from the extraction work, not placement runs.
 - **Part2 §49:** 11 of 20 fresh seeds finished, no infrastructure kills; not scored until all 20 are in.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 20:25 — Part2 long trim, slot S07: 20/20 clear-and-held on fresh development seeds; the new recovery step was not what did it (development; not held-out; gate 2 pending)
+
+- **Result** (dev/extract-p23 97385d4b, §49a; code 6e6ccde2; pre-registered; read from each run's own files). Clear-and-held 20/20, Wilson 95% CI 83.9–100%. Seeds 526–530, 543–554, 556–558. No reruns, no infrastructure kills.
+  - Left-arm contact 0, fixture hits 0, lost parts 0. Grip drift: median 4.79 mm, range 4.00–5.27 mm.
+- **Reading.** The pre-registered rule (k ≥ 19) for improvement over the earlier 15/20 is met. The improvement is not attributable to the new flag (one further support re-centre after a refusal): it fired in 0 of 20 runs, because the refusal it repairs never occurred on these seeds. The difference from 15/20 is between seed sets. Evidence for the flag remains the 4/4 rescues on development seeds.
+  - The rule treated 75% as a known value and did not require the flag to fire. That is a weakness of the rule, recorded, not changed after the fact.
+- **Scope.** One slot of the twelve long-trim slots, development seeds. Not a gate 2 result, and it says nothing about Part3 or walking with the part.
+- **Running:** the opt-in bench placement profile for the engine path; the dock-offset grid under that profile; and a labelled oracle diagnostic of whether placement can physically succeed.
+- Placed parts: still 0. Full transfers: still 0.
