@@ -6426,3 +6426,10 @@ Placed parts: still 0. Full transfers: still 0.
 **Rack cameras and tags:** no result yet. A calculation based on assumed errors was stopped; a test with rendered images replaces it.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 18:55 — Correction on the timed-out approach; waist motion makes the robot walk (development)
+
+- **Correction:** the previous entry said that in the seed 9001 run (folded arm, continuous controller) the forward commands were below 0.20 m/s. The controller log shows 0.200 to 0.268 m/s, so they were at the threshold, not below it. The robot still stalled at 0.62 to 0.65 m from the rack for about 3 s and ran into the time limit. An older note in the code reports the same stall at 0.20 m/s and walking at 0.28 m/s. The creep speed is therefore raised for the next test; that this is the cause is not yet shown.
+- **Balance bench, waist motion only (one run, not reviewed):** after 40 s of standing the waist followed the profile of the planned insertion, at most 0.2 rad in yaw and roll and 0.08 rad in pitch. The feet stayed in place for 8 s while the pelvis swayed by about 5 cm. Then the robot began to step and walked about 1 m forward, without falling. If a control run without waist motion stays in place, the insertion path with a moving waist is not usable in this form.
+
+Placed parts: still 0. Full transfers: still 0.
