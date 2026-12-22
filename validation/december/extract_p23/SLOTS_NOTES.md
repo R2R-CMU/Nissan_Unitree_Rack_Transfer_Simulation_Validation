@@ -480,3 +480,26 @@ Item 3, pillar cover (status, no building). Exists: CAD (parts/part3/visual.stl)
   F4 free withdrawal path: the Pick plan includes the withdraw segment and the robot-part clearance of at least 10 mm over the whole path (PartClearance margin, the policy's check).
 - A grasp counts as usable only if it passes F1 to F4. Binding filter = the first filter after which the count is zero.
 - Two-stage pulling (as for the long trim): reported as needed or not from the F4 result, not assumed.
+
+**55.21b Pillar (part3) results: why the wrist fails, library attempts, filter counts (2026-12-22; offline; registration 55.21a precedes it).**
+Item 1, why the 6 library candidates fail at the dock (diagnostics in tmp/pillar; replica of motion._Arm._solve, 55 iterations, residuals reported):
+- Grasp family 113-1 (4 candidates: c80, c42, c120 and the 113 ids): at the S25 seated estimate (run ip-S25-s0-012) the hand misses the grasp pose by 61 mm and 8.3 deg; right wrist yaw (qpos index 42, joint 6 of the arm) at its limit. Far point 42 mm, 6.9 deg. Stance scan (hand target moved in the base frame, x and y -0.10 to 0.10 m, z -0.06 to 0.06 m, step 0.02 m, 847 points): 28 points solve, all with x at or below -0.04 m and z at or above +0.04 m. Waist scan (yaw and roll ±0.10 rad, pitch across the model range, 225 points): 0 solve. So the 113 family is a grasp problem (approach direction) that the stance can fix only with a 4 to 6 cm displacement of the hand, not reachable by the waist.
+- Grasp family 357-0 (c80, c42, c120): solves at the grasp and the far point from the S25 dock (8 iterations). Solves at 694 of 847 stance points, and 127 of 225 waist points.
+- Limits and sources: the dock is the layout posture (trimstack/motion.py dock_qpos, the layout qpos_at_target); the joint ranges are the workcell model ranges (mujoco jnt_range; right wrist yaw at its limit in the 113 solve). "What SONIC has held": no run folder holds a pillar crouch (waist pitch 0.23 at S25 to S27, 0.34 at S28 to S30); the present pillar runs stop at the planner. Not established from the records.
+- Stance diagnostic that decides the dock: the right arm at the registered dock itself is inside the torso in the audit model: right shoulder yaw link to torso_link -25.9 mm at S25 to S27 and -13.2 mm at S28 to S30 (S07, S01, S06: at least 50 mm; S13: 17 mm). Waist pitch does not change it (scan 0 to 0.34: unchanged). Right shoulder roll (qpos 37) does: -0.3 rad gives 13 mm; 18 of 63 scan points on yaw and roll reach 5 mm. So the crouched pillar docks violate the 5 mm right-arm rule before any grasp.
+
+Item 2, library attempts (new files; parts 1 and 2 untouched):
+- Standard generator (grasps.generate, count given): part3 with 2000 draws per source slot S25 to S30, and 15000 draws (aligned 3000, wide 6000, tucked 6000). Every draw is rejected as fixture (S28 to S30: 3 open-contact). Zero survivors. So the standard search gives no pillar grasp at any opening; "more samples" did not help.
+- Inverse-pinch fallback (grasp_pinch.generate_fallback, empty spec, run in tmp/pillar/lib_pinch): reproduces the registered part3 library exactly (count 32, screened 7, the same 6 ids). Copy with provenance: tmp/pillar/part3_pinch_repro.json. This is the only source of part3 grasps in the repository.
+- Count: 6 candidates in total. A broader search was not achieved in this step.
+
+Filters (registration 55.21a; counts after each; left shoulder roll 0.40 in the start posture; the measured estimate at S25 and S28, nominal target plus the S25 offset at S26, S27, S29, S30):
+- F1 rack clearance at least 3 mm: 3 of 6 pass (357 family 4.79 mm; 113 family 2.07 mm fails). Neighbour parts not checked.
+- F2 planner at the slot dock (Pick with the candidate alone): S25, S26, S27, S28: 3 of 3 F1 pass. S29, S30: 0 (rack or self collision at torso_link and right_elbow_link).
+- F2b right arm to torso, pelvis and legs at least 5 mm along the planned path (audit, cap 50 mm): 0 at every opening, because every path starts from the dock posture with the right shoulder yaw link inside the torso (-25.9 mm S25 to S27; -13.2 mm S28 to S30). Binding filter for S25 to S28, and for S29 and S30 the planner refusal precedes it.
+- F3 grip margin at 0.459 kg: library bench_robust is False for all 6, so 0 pass and 3 are NOT EVALUATED (not passes). Not evaluated by this step.
+- F4 free withdrawal: the plan has lift and withdraw (8 and 12 rows) with the default 85 mm pull; robot-part clearance 83.6 to 86.7 mm over the path (measured at the seated estimate for S25 and S28, nominal for S26, S27).
+- Best five: none passes F2b, so none passes all filters. The three 357 candidates are the planner-level passes (F1 to F2, F4), and are not usable until the right-arm rule is met.
+- Two-stage pulling (as for the long trim): NOT DETERMINED. The default single 85 mm withdraw was planned and cleared; the length needed to free the part from the rack was not computed.
+
+Limits of this result: S26, S27, S29, S30 use a nominal pose (target plus the S25 offset), not a vision estimate; the audit uses the standard scene S15 model; the planner has no robot self-collision model (coordinator note), so the torso penetration is found only by the audit tool.
