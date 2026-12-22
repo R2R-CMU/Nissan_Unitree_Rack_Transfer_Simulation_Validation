@@ -4886,3 +4886,18 @@ No bound, joint cap or guard reached; no rack contact; the part was held. Seed 9
 
 **Left arm moved outwards (0.15 rad), hold runs:** largest body change over 4.3 s after settling 28 / 21 / 10 mm (seeds 9312 / 7 / 9001) against 5.9 / 14.7 / 6.3 mm without; 4.3 s change of the hand 5.40 / 4.50 / 3.46 mm (95th percentile). Worse than 1.5 times the reference in 2 of 3; the registered rule for dropping it (3 of 3) is not met. Decision: it stays, because the insertion cannot be planned without it; the effect is a known cost. The first rehearsal run was not made: a review found a jump of the arm at the change of plans. That step is being rebuilt.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 07:24 — Cause of the lost grips found: the first position estimate sometimes falls into a second, wrong solution (development; gates pending)
+
+All stored shelf runs of the long trim (Part2) with a first estimate, seeds 5xx and 7xx, against the simulator state (scoring only), 103 runs:
+
+| Error in rotation of the first estimate | Runs | "Opposed finger load lost" in the first pull |
+|---|---|---|
+| above 1.5° (in fact 3.6 to 4.4°) | 6 (5 seeds: S07 509 twice, 527, 703; S08 569; S10 736) | 5 |
+| up to 1.5° | 97 | 0 |
+
+- The six wrong estimates are nearly the same: turned by about 4°, 2 to 3.5 mm too small in depth, 3.1 to 4.0 mm too high. That is a second solution of the fit, not random noise. There is nothing in between. Seed 527 survived it.
+- **Correction of the previous entry:** the shift pattern was withdrawn there because it did not separate failures in a mixed set. Restricted to this kind of failure it does, together with the rotation.
+- Next: reproduce it offline on development seeds, start the fit from both solutions, and look again when they cannot be told apart. The held-out test goes on unchanged as the baseline for the present version. A corrected version needs new held-out seeds.
+- **Held-out test, interim:** 14 of 18 (S07 7 of 8, S10 7 of 10: S10 complete). S11 has started.
+- Placed parts: still 0. Full transfers: still 0.
