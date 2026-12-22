@@ -247,7 +247,7 @@ Gait (19.6-35 s, rms): pelvis acceleration 0.76 m/s2 (imp50 and record, identica
 
 Reading: a 4x solver change moved the rate by only 0.66x and changed the walk itself (different stop and deg at 39.5 s). The result does not show clean 1/impratio creep in the walk. The walk is not comparable run-to-run, and one seed is not enough.
 
-Default path check: with TRIM_DIAG_IMPRATIO and TRIM_DIAG_FORCE_LOG unset, a short transfer run (3000 ticks) on the HEAD baseline and on the patched tree gives identical bus, trajectory, evaluation and sensor depth arrays. RGB frames are identical in this pair but differed between two unpatched baseline runs, so RGB is renderer-nondeterministic and was not used as a check.
+Default path check: with TRIM_DIAG_IMPRATIO and TRIM_DIAG_FORCE_LOG unset, a short transfer run (3000 ticks) on the HEAD baseline and on the patched tree gives identical bus, trajectory, evaluation and sensor depth arrays. RGB frames are identical in this pair but differed between two unpatched baseline runs. CORRECTION (Dec 22): the renderer explanation is withdrawn. The two baseline runs' stores were not recorded in these notes, and environment settings are not stored in config.json, so whether they ran with the same settings (for example TRIM_DEST_WINDOW_BAND) cannot be checked from the record. The cause of the RGB difference is unknown. The P3-off, diag4-imp50 and diag5-imp50 runs are bit-identical over all 1493 rows, so the simulation including camera fixes is repeatable under the recipe.
 
 ## Same-motion replay: impratio x motion scale (registered 22 Dec, before any replay run)
 
@@ -395,3 +395,62 @@ Results:
 - Right-arm tracking: NOT computable from this record. The arm control law is cmd = ff + kp*(tgt - sensed) - kd*qd (carry.py _pick_law). The record stores the torque stream (bus ctrl) and sensed joints but not the target or ff; the carry folder holds depth frames only.
 
 Conclusion: the camera-fix estimate is accurate to about 1 mm, and with a 20 ms constant-velocity prediction the x and y errors stay under 1.3 mm p95. The earlier kill-test result used a 20 ms delay, noise and a left-arm proxy; the estimate error here is much smaller than the assumed noise in that test, so the kill test's z result (10.0 mm) is driven by the assumed delay times speed, not by the estimate. Verdict F is not excluded for yaw (no valid estimate) or for the arm (no tracking record). Bench design is not written: two inputs are missing (yaw estimate and arm target).
+
+## Registration (before any logged run): repeatability and arm/estimate test, 9312 carry
+
+Logged run (Dec 22 revision): ONE run of the 9312 carry on the recipe tree (no window band, no left-shoulder hold, left arm as the baseline law). TRIM_DEV_ARM_LOG=1 and TRIM_TICK_LOG=1 (the 14-column truth writer is not used by this tree; truth yaw comes from trajectory.npz). Check: its control stream must be bit-identical to the reference runs. Store: a fresh directory under the project run-store prefix, created with mktemp -d. At most two of our simulations at once; the gate is checked before each launch.
+
+Prediction R1 (repeatability): the control streams (bus ctrl) of the two identical runs are bit-identical up to the first differing camera fix. The first differing camera fix is at or after 44.2 s (the start of the dest log) and is caused by renderer nondeterminism, not by the policy. Falsified if the control stream differs before the first differing fix, or if the camera fixes are identical in both runs.
+
+Prediction R2 (pixels): the head-camera depth images of the two runs differ at the same tick around 44 to 45.2 s, and the difference is in the pixels of the rack edge, not uniform.
+
+Prediction R3 (estimate): the policy's dock estimate (camera fix) minus truth, with a 20 ms constant-velocity prediction, has p95 at most 1.3 mm in x and y (as in b9150edc) and p95 at most 1.0 deg in the docking yaw (gate_yaw, IMU plus depth bias) against the 14-column truth yaw. Margins: z 6.8 mm, y 12 mm, yaw 1.7 deg. Criterion for the wrist error: p95 of the wrist target error against these margins, per step (rate, one-step drift, p95 z, y, yaw).
+
+Right-arm criterion: implied right-arm target from the logged tgt, ff, cmd and sensed (cmd = ff + kp*(tgt - sensed) - kd*qd, gains from dev_arm_meta.json). Tracking error p95 per joint, reported with no proxy.
+
+Frozen-value rule: a value counts as frozen when it equals its previous 20 ms row. The policy's use of yaw_u is recorded from the code (navigation.py lines 1169-1201 use yaw_u for turns only; the dock window gate uses gate_yaw).
+
+
+Record caveat (Dec 22): the 9312 record used for the step estimate, the latency recomputation and the yaw check (dest_log.json, tick_truth.npz) was produced with TRIM_DEST_WINDOW_BAND=1 (aim offset -0.06). The recipe does not set it. The estimate, error and latency numbers in this section therefore describe the window-band run, not the recipe run. The 'camera fix' values are the depth-fit values of that run.
+
+## Estimate error with latency, fused estimate and odometry (9312 record, Dec 22)
+
+Scope: these are the approach-walk windows (peak walk speed about 0.31 m/s, see the stance note), NOT a 10 cm stepping motion with the hand in the shelf. They give an upper case for a step only. Record caveat: the record was made with TRIM_DEST_WINDOW_BAND=1 (aim offset -0.06), which the recipe does not set. All numbers below describe that run.
+
+Corrections to the earlier latency table (Dec 22):
+- The fixes are fits to head depth points (n about 7,000 to 15,000 per fix), not truth. The earlier phrase "fix = truth by construction" was wrong. Against tick_truth at the fix instants, the range residual is p95 0.3 mm and the lateral residual is p95 1.1 mm, with the lateral bias removed.
+- The lateral bias cy (median of fix y minus tick_truth y) is -0.5 mm and was fitted WITH truth. The earlier y figures excluded it. The fused table below gives y both with and without it. The policy cannot remove this bias.
+- Yaw offset (policy gate yaw minus trajectory truth yaw, median): 0.00 deg, fitted WITH truth.
+
+Odometry: leg/IMU odometry replayed offline from the recorded sensed values only (bus.npz: joints 0:43, gyro 86:89; verified joint layout against trajectory qpos[7:50] to 3e-5 rad). The model is the policy's own approach.xml; the feet and soles are as in LocoSkill._feet_relative and _odometry. The yaw from the gyro matches the trajectory yaw change to within 0.01 rad over 40-54 s (valid). The position odometry drifts about 0.2 m over the approach walk (0.285 m vs 0.094 m at 54 s, against the start frame). Odometry alone is not usable. Its own docstring says the same.
+
+Slip burst: the replayed odometry moves about 77 mm in 80 ms around 45.90 to 45.98 s, an apparent speed near 1 m/s, while the truth speed there is 0.33 m/s. This burst (a planted-foot slide, no discrete jump) is the largest fused error source. A fused estimate inherits it over the latency age.
+
+Fused estimate: est(t) = fix(t_capture) + R(yaw0) (odo(t) - odo(t_capture)), with t_capture = t - L for the newest fix. Yaw: est = gate_yaw(t_capture) + (odo_yaw(t) - odo_yaw(t_capture)). Errors vs truth, 20 ms grid, p95 and max, in mm (x, y) and deg (yaw). Step 1 (42.84-43.64) has no fix. Windows: 2 = 44.20-44.68, 3 = 44.80-46.76, 4 = 46.88-49.12.
+
+| L (ms) | step | x p95/max | y p95/max (raw) | y p95/max (bias removed) | yaw p95/max |
+|---|---|---|---|---|---|
+| 0 | 2 | 0.3/0.3 | 0.8/0.8 | 1.3/1.3 | 0.1/0.1 |
+| 0 | 3 | 26.1/104.0 | 3.2/32.8 | 3.6/32.3 | 0.1/0.1 |
+| 0 | 4 | 5.3/77.2 | 1.4/37.9 | 1.5/38.4 | 0.1/0.1 |
+| 50 | 2 | 0.4/0.4 | 0.8/0.8 | 1.3/1.3 | 0.0/0.0 |
+| 50 | 3 | 101.2/104.2 | 32.4/47.2 | 31.9/46.7 | 0.1/0.2 |
+| 50 | 4 | 47.8/77.2 | 15.2/39.0 | 15.8/39.5 | 0.1/0.1 |
+| 100 | 2 | 0.4/0.4 | 0.7/0.7 | 1.2/1.2 | 0.0/0.0 |
+| 100 | 3 | 103.4/134.1 | 32.5/47.2 | 32.0/46.7 | 0.2/0.3 |
+| 100 | 4 | 74.6/94.5 | 36.2/42.8 | 36.7/43.3 | 0.1/0.1 |
+| 200 | 2 | 0.4/0.4 | 0.6/0.6 | 1.1/1.1 | 0.1/0.1 |
+| 200 | 3 | 133.2/139.2 | 46.9/48.0 | 46.4/47.5 | 0.2/0.3 |
+| 200 | 4 | 89.6/97.4 | 40.9/43.9 | 41.4/44.4 | 0.1/0.2 |
+
+Odometry alone over each window (from the last fix at or before the window start): step 2 x 0.5/0.5 mm, y 1.0/1.1 mm; step 3 x 143.7/144.9 mm, y 37.6/37.7 mm; step 4 x 101.7/102.1 mm, y 47.7/47.7 mm.
+
+Reading: the fused estimate's 100 mm-class errors come from the slip burst, not from latency. Latency alone, at 100 ms, adds the difference between x p95 26 and 103 mm on step 3. The window is an approach walk; these numbers are not a stepping result.
+
+Height z: the policy's height is from the kinematics (sole spheres from sensed joints; IMU attitude not applied in this check, which uses identity attitude). Against the truth z of the pelvis, the error is p95 17.5 mm, max 23.3 mm, with a median offset of +9.1 mm (constant). The registered z margin is 6.8 mm. A constant offset could be calibrated on the stand, but its residual over the window is not known from this record.
+
+Wrist lever: the right wrist sits 0.335 m horizontally from the pelvis at 45 s (approach.xml, sensed joints). A yaw error of 0.1 deg therefore moves the wrist by about 0.6 mm. The wrist budget is x, y errors plus yaw times 0.335 m.
+
+Verdict on the fused estimate against the registered margins (z 6.8 mm, y 12 mm, yaw 1.7 deg), approach-walk windows only: yaw passes (0.1 to 0.3 deg); y passes (p95 15 to 47 mm is over 12 mm at steps 3 and 4 with latency 50 ms or more, 1 mm at step 2); x is not a registered margin but is 26 to 133 mm at step 3; z fails by about 2x at the p95 (17.5 mm against 6.8 mm) before any calibration. So the fused estimate misses the margins for these windows, and a step with the hand in the shelf needs either feet planted or a position where the wrist error is harmless. A slow step with truth is not available in the existing recordings: the only truth-bearing pelvis records are the 9312 approach steps (0.11 to 0.34 m/s). The 12d records have tilt traces with IMU and odometry but no pelvis truth.
+
+Logged run item 4 (odometry per tick in the logged run): NOT added to the running check run, which was launched before this request and must not change. Odometry is reproduced offline from the sensed values above, so the run does not need it.

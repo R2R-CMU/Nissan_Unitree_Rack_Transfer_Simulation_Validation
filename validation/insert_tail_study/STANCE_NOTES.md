@@ -289,3 +289,17 @@ Criteria (fixed before evaluation):
 7. Joint speed lists for the best hand-over knots, from the retimed chain (not the 2 rad/s bound).
 
 Decision rule: the window is the set of B bases that keep criteria 1 to 3 true. The track counts as feasible only if the window contains a base whose near-limit rack distance is at least 30 mm (criterion 2) and whose hand-over tolerance covers the step error (criterion 5).
+
+### Addendum 14 results, items 1 and 2 (geometric; no statement on balance)
+Window of B (coarse, 14 bases; B backward connected to REL under the criteria of addendum 14):
+- Connected to REL: x -0.34 (y 0, yaw 20; from knot 24), x -0.36 (y -0.03, 0, +0.03; from 20 to 24), x -0.38 (y -0.03, 0, +0.03; from 17 to 22), x -0.40 (y -0.03, 0, +0.03; from 19 to 35 for +0.03), x -0.40 yaw 15 (from knot 45), x -0.40 yaw 25 (from 19), x -0.42 (y -0.03 from 41; y 0 from 37).
+- Not connected: x -0.42 y +0.03 (no backward chain).
+- Far limit: not reached inside the grid (x -0.34 still connects).
+- Near limit: x -0.42 (y 0 and -0.03), and y +0.03 at x -0.42 fails.
+- The 30 mm whole-robot rule at the near limit was NOT evaluated; the near limit above is the connectivity limit only.
+Step interpolation check (interp_run, 20 steps, hand-over knot k):
+- x -0.34, y 0, yaw 20: chain at knots 36 and 52 (not checked at 20: B backward empty there).
+- x -0.38, y +0.03, yaw 20: chain at knots 20 and 36.
+- x -0.42, y -0.03, yaw 20: chain fails at knot 52 (last step into B's own solutions); knots 20 and 36 empty.
+Part clearance at the hand-over knot (A forward posture, A base x -0.50, y 0, yaw 20; tol_core sample_minima with the recorded in-hand): part to shelf 8.9 to 9.1 mm and part to dividers (side walls) 16.8 to 17.4 mm, essentially constant for knots 16 to 52 (every 4th). The part's leading end relative to the mouth was not defined and is not reported.
+Not done: the wrist error tolerance per knot against the measured step error (z 6 to 10 mm, y 7 to 10 mm, yaw 1.1 to 1.35 deg); item 3 (real pelvis motion, SONIC step trajectories, 12d-1 relative shift); item 4 (joint speed lists for the best hand-over knots; the 2 rad/s bound applies).
