@@ -292,3 +292,35 @@ Partial rows (names): shelf-s11-v3-cov-577, shelf-s11-v3-cov-578, shelf-s12-v3-c
    Total 30 seeds: 8 wrong-solution seeds + 494 + 571 + 20 good seeds.
 5. Baseline for every comparison: the DEFAULT path (the committed `vision.estimate`) on the same draws, at least 30 noise draws per seed (hold_noise seeds 1 to 30).
 6. Scoring: truth is used only for the error of each accepted estimate (translation mm, rotation deg against the k=650 truth phase row) and for the criteria; never in a policy path.
+
+**55.16 Results: step 1 (reproduction, landscape), step 2 (contact check), the noise levels and the multi-frame vote (development; gate pending; no fix committed; time from `date` at writing, 2026-12-22 08:01 EST).**
+Scratch: /home/r2r/.claude/jobs/8bea872a/tmp/firstfit (not committed). Truth is used only for scoring.
+1. Reproduction (committed `vision.estimate` on the stored k=650 render, poses recovered from the record). Exact (pose difference 0.0 mm, 0.0 deg) for all 26 design seeds that have a recorded estimate (8 wrong-solution seeds, 494, 18 good seeds including 446). The stored render is the clean `engine.capture` frame; the policy receives no noise at this tick (55.15b item 2).
+2. Cost landscape. A copy of `_fit` that returns every start reproduces the committed result exactly once the starts are chained as the committed code chains them: `R` is carried from one start to the next within a roll group (not reset). Finding: the committed fit is ORDER-DEPENDENT. A wide grid (roll -8..+8 deg, dz -6..+6 mm, 4 lateral starts) finds 4 to 9 distinct solutions per seed with scores within about 1e-4 of each other. The lowest-score solution is not the truth-like one in general (it is off by 2 to 5 mm in x or y, with rotation error 0.3 to 1.1 deg). The score therefore does not select the truth on these frames; a cost-only fix cannot be validated on them.
+3. Step 2 (physical check, the rest/penetration test). Penetration and clearance of the CAD surface against the scene's contact boxes (scene.json, nominal) for the recorded estimate, truth as a reference. Truth clearance +0.004 mm (touching). Estimates penetrate the S_shelf2 box by 0.02 to 0.94 mm; the wrong-solution seeds (421 0.94, 427 0.10, 450 0.62, 483 0.69, 484 0.30, 509 0.81, 527 0.23 mm; 473 0 mm) overlap with good seeds (0 to 0.53 mm). Result: a penetration threshold does not separate the classes at this resolution. The rest test is a weak second vote only (as the coordinator said); it is not a decision.
+4. Noise levels (coordinator's 55.15b item 1). L1 = `engine.hold_noise` (0.6 mm, 5 % dropout), 30 draws for each of 9 seeds (wrong and labelled). L2 = `stereo_depth_noise` (per-pixel sigma sqrt(0.6^2 + (z^2 0.08 px / (f 0.07 m))^2) mm, dropout of half the edge pixels (depth step above 2 cm) and 5 %), 30 draws for each of 29 seeds. Single-frame accepted wrong (rotation error above 1.5 deg, truth-scored):
+   - L1: 29 of 270 frames wrong (10.7 %, 95 % CP 7.3 to 15.1 %); refusals 7.
+   - L2: 56 of 870 frames wrong (6.4 %, 95 % CP 4.9 to 8.3 %); refusals 18.
+   - Per seed (L2) the wrong share is spread across seeds with no seed-level pattern (good seeds 426 and 437 are wrong in 4 and 3 of 30 draws); the clean stored frame is wrong for the 8 wrong-solution seeds and right for the good ones, so the clean render is a degenerate case, not the typical noisy one.
+5. Multi-frame vote, RESAMPLING PROXY (frames resampled with replacement from each seed's own draws, 2000 trials per seed; majority over the accepted frames; this assumes independent frames and is an estimate, not a joint fit):
+   - L2: 1 frame 6.5 % (CP95 upper 6.7 %); 3 frames 1.8 % (upper 1.9 %); 5 frames 0.69 % (upper 0.76 %); 7 frames 0.26 % (upper 0.30 %). Refusals (no accepted frame): 1166 of 58 000 at 1 frame, 4 at 3 frames, 0 at 5 and 7.
+   - L1: 1 frame 11.1 %; 3 frames 4.2 %; 5 frames 1.7 %; 7 frames 0.74 %.
+   The bound for rates below 0.5 % needs at least about 200 independent frames per seed and real joint draws; the resampling proxy does not give that (it reuses 30 draws per seed). Joint draws are the 5-frame mounting groups below.
+6. Systematic errors (coordinator's caution). Five frames per group with ONE common camera-mounting error per group (rotation about each camera axis uniform in +-A deg, translation uniform in +-A mm per axis) and independent L2 noise per frame; 3 groups per seed; 13 seeds (9 wrong and labelled, 4 good: 426, 437, 443, 444). Amplitudes 0.1 deg / 1 mm and 0.5 deg / 3 mm are ASSUMED (sensitivity, not criteria). Results: see 55.16b.
+   Base sway is NOT modelled in this section (not run); the recorded base pose has no sway term in the policy path (nominal dock plus integrated IMU).
+7. Ideal sensors and other ideal inputs in the extraction (coordinator's list; checked in the code):
+   | input | status in the engine | source |
+   |---|---|---|
+   | joint encoders | exact (`d.qpos`, no noise, no quantisation) | engine.py Sample(joints=d.qpos[7:50]) |
+   | IMU (pelvis/torso gyro, accelerometer) | MuJoCo sensor noise 5e-4 and 1e-2; the policy integrates the gyro for the head pose | g1_free.xml sensors; engine.py IMU sample |
+   | head camera mounting | exact kinematics, no mounting error | make_spec (mj_kinematics) |
+   | head camera intrinsics and field | exact, 42 deg vertical, 960x540 | vision.intrinsics |
+   | depth at the observation tick | clean render (no noise, no dropout) | engine.capture at observe_at and recapture |
+   | depth on walking and in-hand frames | 0.6 mm and 5 % dropout (hold_noise) | engine.py |
+   | latency | zero: frame_s is the sim time of the render | engine.py capture |
+   | tactile | modelled noise 0.10 N per pad | engine.py TACTILE_NOISE_N |
+   | rack geometry | exact (scene.json boxes) | scene.json |
+   | part CAD | visual STL repaired by hand, assumed 2.3 mm wall; not the sim collision mesh | scene.json part 'repair' |
+   | base pose | nominal dock pose, no odometry error in this path | policy.py self.nom |
+   Changed in this pass: the dev flag `observation_noise` (default off) applies `stereo_depth_noise` (L2 model) to the observation head image and the recapture images, seeded by the list [90003, seed, tick] (a separate stream from the noise of the scratch analysis), no-return pixels kept at 0 and never negative (reviewer F1, F2), and records `observation_noise` in the config. Tests: trimstack/test_observation_noise.py (4 tests, unittest, pass).
+8. Not done in this pass (stated): the fix itself (starts, cost margin, multi-frame joint fit, rest vote, refusal logic) is not implemented; the criteria of 55.15 item 5 are not evaluated on a fix; no development engine run with the flag (step 6) and no held-out proposal (step 7) yet. The batch was not touched.

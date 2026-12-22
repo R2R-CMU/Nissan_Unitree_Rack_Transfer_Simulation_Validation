@@ -42,6 +42,24 @@ def hold_noise(depth,rng):
     depth[rng.random(depth.shape)<.05]=0.
     return depth
 
+def stereo_depth_noise(depth,seed,baseline=.07,disp_px=.08,floor=.0006,edge_drop=.5):
+    """Declared sensor noise for observation frames (dev flag observation_noise, default off; NOTES 55.15b).
+    Per-pixel sigma_z = sqrt(floor^2 + (z^2 * disp_px / (f * baseline))^2), f from the head camera (42 deg vertical
+    field, image height of the frame); half of the pixels on depth edges (neighbour jump above 2 cm) and 5 % of all
+    pixels are dropped to zero. Seeded, so the stored frame is the frame the policy received."""
+    rng=np.random.default_rng(seed)
+    h=depth.shape[0]; f=h*.5/np.tan(np.deg2rad(.5*42))
+    z=np.where(np.isfinite(depth)&(depth>0),depth,0.)
+    sig=np.sqrt(floor**2+(z**2*disp_px/(f*baseline))**2)
+    d=z+rng.normal(0,1,z.shape)*sig
+    gx=np.zeros_like(z);gy=np.zeros_like(z)
+    gx[:,1:]=np.abs(z[:,1:]-z[:,:-1]);gy[1:,:]=np.abs(z[1:,:]-z[:-1,:])
+    edge=np.maximum(gx,gy)>.02
+    d[edge&(rng.random(z.shape)<edge_drop)]=0.
+    d[rng.random(z.shape)<.05]=0.
+    d[~(z>0)]=0.       # no return stays no return (noise must not make a negative depth)
+    return np.maximum(d,0.).astype(np.float32)
+
 def capture(renderer,d):
     frame_s=round(float(d.time),6)
     renderer.update_scene(d,camera='g1_head_rgb')
@@ -194,6 +212,10 @@ def simulate(folder,config,live=False):
     order=db.next(config['slot'])
     slot=order['source']; pid=order['part']; seed=config['seed']
     walk=config.get('walk',False)
+    # Dev flag observation_noise (NOTES 55.15b), default off: declared sensor noise on the observation frames only
+    # (head image at observe 2 and recapture images). Absent or None keeps the committed, noise-free path.
+    obs_noise=config.get('observation_noise')
+    if obs_noise not in (None,'stereo'):raise ValueError('observation_noise must be stereo or absent')
     cam=config.get('in_hand_cam','g1_head_rgb')
     # In-hand hold frames (Amendment 4) are opt-in: only a config that names an in-hand camera (--in-hand-cam, or
     # --inhand-wrist) captures depth-only hold frames. Without it the run is main's gate-1 run, unchanged: no hold
@@ -420,6 +442,7 @@ def simulate(folder,config,live=False):
                     event('Register second head image')
                     rgb,depth,frame_s=capture(renderer,d)
                     if not config['depth']:depth=None
+                    if obs_noise and depth is not None:depth=stereo_depth_noise(depth,[90003,seed,k])
                     np.savez_compressed(folder/f'recapture-{k:05d}.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
                     if shelf:
                         shelf_snapshot(k,'capture',frame_s=frame_s)
@@ -441,6 +464,7 @@ def simulate(folder,config,live=False):
                     event('Register head image')
                     rgb,depth,frame_s=capture(renderer,d)
                     if not config['depth']:depth=None
+                    if obs_noise and depth is not None:depth=stereo_depth_noise(depth,[90003,seed,k])
                     np.savez_compressed(folder/'sensors.npz',rgb=rgb,**({'depth':depth} if depth is not None else {}))
                     encode_jpeg(folder/'head.jpg',rgb)
                     pose0=d.xpos[body].copy()
@@ -673,6 +697,7 @@ if __name__=='__main__':
     p.add_argument('--stroke1-set',default=None,help='dev only, with --shelf-regrasp: stroke-1 candidate set json (grasp_slot admit; off by default)')
     p.add_argument('--regrasp-recentre',choices=['refused','always'],default=None,help='dev only, with --shelf-regrasp: re-centre before the body-clearing regrasp variants (NOTES 38; off by default)')
     p.add_argument('--lateral-walls',action='store_true',help='dev only, with --shelf-regrasp: rack-wall lateral correction of the base and guarded pulled-part registration, re-look on refusal (NOTES 54; off by default)')
+    p.add_argument('--observation-noise',action='store_true',help='dev only: declared stereo sensor noise on the observation frames (head image, recaptures), seeded; off by default (NOTES 55.15b)')
     p.add_argument('--lateral-visible-face',action='store_true',help='dev only, with --lateral-walls: the wall fit predicts the visible face (wall + side * (t/2 + residual)) instead of the wall centre (NOTES 55; off by default)')
     p.add_argument('--regrasp-recentre-again',action='store_true',help='dev only, with --shelf-regrasp and --regrasp-recentre: one further re-centre to the first move goal after a refused plan (NOTES 48; off by default)')
     p.add_argument('--release2-relax',action='store_true',help='dev only, with --shelf-regrasp: refusal-based release-2 retract alternatives (NOTES 40; off by default)')
@@ -709,4 +734,4 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),
         **({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {}),
-        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
+        **({'insert_pull':a.insert_pull} if a.insert_pull is not None else {}),**({'shelf_regrasp':True} if a.shelf_regrasp else {}),**({'stroke1_set':True} if a.stroke1_set else {}),**({'regrasp_recentre':a.regrasp_recentre} if a.regrasp_recentre else {}),**({'regrasp_recentre_again':True} if a.regrasp_recentre_again else {}),**({'lateral_walls':True} if a.lateral_walls else {}),**({'lateral_visible_face':True} if a.lateral_visible_face else {}),**({'observation_noise':'stereo'} if a.observation_noise else {}),**({'release2_relax':True} if a.release2_relax else {}),**({'regrasp_squeeze':a.regrasp_squeeze} if a.regrasp_squeeze is not None else {})),a.live)
