@@ -498,3 +498,17 @@ Correction (append only; Addendum 20 text is not edited):
 3. Raised-chain join (x -0.40 y 0 from R40_20, inside end at knot 24): WITHDRAWN for the same reason (constant roll -0.20 applied to a ramp-roll chain).
 4. Planner change: the search takes one roll per run and is run per hand-over knot at that knot's chain roll (knots 18, 20, 22, 24, 28, 32; seeds 1 to 3). A route is accepted only if its inside end matches the chain node and the part pose matches the reference at that knot within 0.5 mm, and the joined route is verified with the waist roll as a column per point.
 5. Not changed by this addendum: the Addendum 20 Stance A test and the blocked-mouth test (both at constant roll -0.06, which matches the stance A chain).
+
+## Addendum 22 (2026-12-22): dense check of the x -0.40, y 0, yaw 20, DZ 20 mm chain from knot 18 to REL (item 3, part)
+
+Array layout (goal sets raise/gs_*.npz): row i of path_arm is finite from knot[i] to REL (83) and NaN before knot[i]. Not empty.
+Criteria as in addenda 18 and 19; roll is the ramp (addendum 21); steps 0.005 rad in joint space (verify.py convention),
+arm and waist interpolated between knots (waist = ramp at each knot).
+- Dense points 770 (knot 18 to REL). Joint-margin minimum 0.069 rad (criterion 0.03, met).
+- Per-section minimum clearance (mm): knots 18-40: hand 60+ (no pair within 60), part vs rack 16.3; knots 41-58: hand 13.9,
+  wrist 31.7, part 15.2; knots 59-65 (insert): hand 13.2, wrist 12.7, part 7.9; knots 66-77 (set-down): hand 5.06, wrist 12.7,
+  part -0.25 (seated in the rack by design); knots 78-83 (release): hand 2.45, wrist 12.8, part -0.31 (seated by design).
+- Dense points with hand below 5 mm: 121, all between knots 70 and 83 (first at knot 70.12, 4.98 mm).
+- Largest clearance threshold for which a chain to REL exists (raw corridor, w6 >= 0.2): 5 mm (earliest knot 15). 8 mm and 10 mm: no chain.
+- Not done: the wrist FK error of the interpolated points against the interpolated target; the hand-down variant (3 and 4 mm
+  higher); the base tolerance map.
