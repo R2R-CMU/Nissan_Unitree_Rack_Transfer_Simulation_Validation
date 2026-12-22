@@ -1046,7 +1046,7 @@ class ShelfRegrasp(Controller):
             self.info['plan_variant'], self.info['plan_clearance_m'] = best[1], _finite(best[2], 1., 4)
         self.info['rejected'] = rejected
         if self.pick is None or self.pick.candidate is None:
-            self._record(event='plan', ok=False,
+            self._record(event='plan', ok=False, plan_calls=getattr(self, '_plan_calls', 0),
                          rejected=[(r.get('variant'), r.get('id'), r['reason'][:70]) for r in rejected][:20])
             if nxt == 'stroke 2' and self._step_again(joints):
                 return
@@ -1063,7 +1063,7 @@ class ShelfRegrasp(Controller):
             return
         self.info['candidate'] = self.pick.candidate['id']
         entry = self.pick.arm.entry_offset
-        self._record(event='plan', ok=True, candidate=self.pick.candidate['id'], variant=best[1],
+        self._record(event='plan', ok=True, plan_calls=getattr(self, '_plan_calls', 0), candidate=self.pick.candidate['id'], variant=best[1],
                      entry_offset_m=None if entry is None else np.round(entry, 4).tolist(),
                      clearance_mm=_finite(best[2], 1000., 1),
                      part_clearance_rejects=[(r.get('id'), r['reason'][:70]) for r in rejected if 'part clearance' in r['reason']])
