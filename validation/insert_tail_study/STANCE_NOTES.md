@@ -597,3 +597,37 @@ planner model against the scene model) is not identified. The hand-to-rack value
 Consequence: no axis-cell result is accepted under the control rule until the part-to-finger control passes in the same process.
 The axis-cell run was stopped (PIDs of cells2.sh and cell_check.py/arc_end.py); cells already written are not accepted.
 Open: resolve the model difference (planner vs scene finger geoms), then rerun the control and the cells.
+
+## Addendum 27 (2026-12-22): the part-to-finger control passes; the fault was in pads.py (addendum 26 control FAILED withdrawn)
+
+Withdrawn: the addendum 26 statement that the control fails in the planner model. The model is fine (checked: tol_core M, D, IDX,
+PART_ADR and stance_core INH are the same as the coordinator's control).
+Fault: pads.py compared a distance in metres (mj_geomDistance) with a stored value in millimetres (round(d*1e3, 2)): a
+search cut-off of 0.3 m (a 'no pair' return) overwrote the real minima. The 30 mm and 300 mm values were the cut-off, so the
+pad test was wrong; not the model.
+Check of the part pose (before the distance loop, as the coordinator asked): part body relative to the wrist = (303.9, 90.7,
+-89.4) mm, identical to tol/tolcore_dbg.py.
+Control (shared function pads_ctrl.control, called inside cell_check.py before every cell; a FAIL stops the run): loaded
+grip vector (qpos order -0.1352, -0.5175, -1.0495, 0.2412, 0.1225, 0.1333, 0.2724), knot-83 arm of the E4 goal set, waist
++0.15/-0.20/-0.08, base x -0.40 y 0 yaw 20: thumb_2 -0.87 mm, middle_1 -0.19 mm, index_1 -0.12 mm. PASS (window -1.5..+0.5).
+Same state with the planner command mapped by name: thumb_2 4.42, middle_1 5.32, index_1 3.51 mm (not in contact).
+cell_check.py did not copy the fault: its hand-rack values come from tol_core.sample_minima (no unit comparison).
+Caveat, not yet resolved: the corridor arrays (arc.py, arc_raise.py, arc_end.py) build q = zeros(50) with q[7:50] = KN[k]['qa'],
+so the arm-to-body distances in those corridors used the planner finger command in actuator order (index and middle swapped).
+Effect on the arm-to-body threshold not measured; corridors to be recomputed with fingermap if it matters.
+
+## Addendum 27 (2026-12-22T21:41Z; x -0.40, y 0, yaw 20, DZ 20 mm; geometry only; no balance, no part motion in the hand; NOT verified)
+
+Scope: tree planner (validation/insert_tail_study/tree_planner/) and the joined route from the knot-18 root to REL 83 with the E4 release goal set. Corrections and findings, all stated as reviewed:
+
+1. Waist roll is a planner variable (9 states: 7 arm, waist yaw, waist roll in [-0.20, -0.06]); the chain uses roll_ramp(k) = -0.06 - 0.14 min(t/T_RAMP, 1). The constant -0.20 of Addendum 20 is withdrawn (see Addendum 21).
+2. Right-hand fingers: qpos order thumb0, thumb1, thumb2, middle0, middle1, index0, index1 (by joint name). The actuator order (thumb, index, middle) was copied into qpos before; fixed by GRIP_QPOS in plan_tree.py and drive.py. Knot 78 hand to shelf: 3.51 mm (E0, ref 3.49) and 7.51 mm (E4, ref 7.49).
+3. Why E0 and E4 differ in the release: E0 touches the shelf before release (part vs target_row1_shelf, -0.31 mm at knot 78 and later), which is the intended set-down contact, but it is NOT permitted under the release rule used here (threshold 0, penetration not allowed). The earlier "86 invalid points" counted the full checker's first failure per point; the repaired verifier (verify2.py) gives 40 invalid points on E0 and 0 on E4.
+4. E4 is E0 raised by 4.0 mm at the release: the part origin is 3.99 mm higher at REL 83 and at knots 66 to 83 by FK; at knots 40 to 64 the absolute heights of E0 and E4 agree. E4 never reaches the shelf: the part is 3.63 mm above target_row1_shelf at its lowest point (release minimum +3.63 mm, mj_geomDistance; independent vertex-to-box check by reviewer 3.71 mm). The route therefore does not set the part on the shelf.
+5. The largest joint step in E4 is 0.1485 rad (right_shoulder_pitch, knot 49 to 50); the largest E0 to E4 difference is 0.144 rad on right_shoulder_yaw (knot 64 to 65). Chain steps are not planner edges; they are validated by the dense check only.
+6. Reviewer (independent, Opus) findings on verify2.py and the route, recorded as open: (a) the planted-collision self-test does NOT go through Checker.check (check resets the state), so it is informational only; a 5 mm down or 10 mm down shift of the end pose was rejected in the reviewer's check, a 20 mm shift in +y was accepted; (b) finger opening during release (knots 78 to 83) is not modelled, applying it lowers the release hand clearance from 7.53 to 5.67 mm, still above 3 mm; (c) implied joint speeds along the chain reach 3.30 rad/s (shoulder pitch, knot 49 to 50), while the reference chain peaks at 1.53 rad/s, so the route is NOT executable at the knot timing as is; (d) 'shelf' matches all 11 shelf geoms, not only the part's own shelf (no effect on E4); (e) group_of labels elbow/rack and shoulder/rack pairs as arm_arm (reporting only); (f) TH_ARM_BODY is an experiment knob and must be recorded in any output (default unset).
+7. Front improvement (arm to body): search with arm-body threshold 5 gives front starts with minimum 5.08 to 5.41 mm (seeds 1 to 4; best 5.41 at seed 4); threshold 8 and 10 give no roots at knot 18. The 10 mm goal is not reachable at this stance with the current root set. The chain arm-to-body minimum is 7.46 mm (torso_link vs right_shoulder_pitch_link).
+8. The route file route_E4_a0fd.npz (wrist poses in the target_cart frame, arm, waist yaw, roll, pitch, section, knot) is a geometry-only export of the E4 route; it is NOT set down on the shelf, NOT speed-checked, and wrist poses are only verified under joint-linear interpolation.
+9. Knots 28 and 32 seed 1 found no path in 300 s; not pursued (per coordinator).
+
+No other claim is made: no balance, no tracking, no hardware speed limit, no part slip in the hand.
