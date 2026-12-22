@@ -679,3 +679,31 @@ Limits of this result: S26, S27, S29, S30 use a nominal pose (target plus the S2
   - (c) Shelf lowered over 1 s instead of switched off: PREDICT loss, because the support is removed during the hold either way; a slow removal changes only the transient.
   - (d) S_cheek5_1 removed with the shelf: PREDICT loss (same as control), since the cheek is not the carrier of the weight in the snapshot.
   - If (a) holds and (c) and (d) lose, the cause is the transient of the shelf removal under the 4.9 N load, not the squeeze.
+
+**55.23i Swap results (seed 402 and zero offset) and settle test (2026-12-22; simulation only).**
+
+- Results, seed 402, release at step 2390 (1.24 s after closing starts), 4.1 s after release:
+  - (base) shelf switched off at lift: lost at 2.53 s; part drops 64 mm; relative to the hand it moves 35 mm and turns 15.6 deg.
+  - (a) rack off at release and wrist held at the release pose (carry-like, no lift): lost at 2.53 s; drops 107 mm; moves 57 mm and turns 29 deg. PREDICTION FAILED: the release state does not hold even with the rack gone and the wrist held. The carry bench (55.22g) holds this grasp; so the difference is the state, not the lift.
+  - (c) shelf lowered over 1 s by 0.5 m (checked: the shelf does move, z 0.043 to -0.457 m): identical to base within 0.01 mm. PREDICTION HELD: a slow removal changes nothing; the part falls once it is out from under the support.
+  - (d) shelf and S_cheek5_1 off at lift: lost at 2.53 s; drops 70 mm. PREDICTION HELD (cheek is not the carrier).
+- Consequence: the carry bench and the first-pull bench differ in state, not in the lift. Candidate difference: time since closing (carry bench 3 s settle before release; this release at 1.24 s).
+- Prediction for the settle test (mode e: rack and shelf kept for 3 s after release with the wrist held, then rack and shelf removed, wrist still held): PREDICT the part holds (no loss in 4.1 s after removal), because the carry bench that holds this grasp settles 3 s before it is released. If it is lost, the settle is not the cause and the grasp state at release is the problem.
+- Closure-metric correction (also in 55.23h): the trial's closure_max_rot starts at confirm and includes lift and withdraw, so the 3 to 17 deg values are post-confirm rotations. The in-closing change is below 1 deg.
+
+**55.23j Settle test result and the squeeze difference (2026-12-22; simulation only).**
+
+- Settle test (mode e: rack and shelf kept 3 s after release with the wrist held, then removed): PREDICTION FAILED. Seed 402 and zero offset are lost 0.13 s after the removal (lost at 5.52 s; removal at 5.39 s). Settling does not make the grip hold; the carry-bench settle is not the difference.
+- Finger state at release (seed 402 and zero): each digit is short of its library close pose by 0.00 to 0.04 rad, so the position servo (10 Nm/rad) gives only 0.0 to 0.4 Nm, against actuator limits of 1.4 Nm (2.45 Nm thumb_0). The arm L command (library close, no over-squeeze) stops where the part blocks the fingers. So the squeeze at release is weak.
+- Carry bench (55.22g): the part is pinned during closing, so the fingers reach their targets with large errors and large torques before the release. That is the difference in state, not the settle or the lift.
+- PREDICTION (before the run): arm S (squeeze to the actuator limit, window_screen CB.targets) holds the part after the shelf is removed, with no loss over 4.1 s, for seed 402 and zero offset. If it is lost, the squeeze is not the difference either and the grasp state is open.
+- Registration of the test: base shelf switch-off at lift (as 55.23c); arm S instead of arm L; seeds 402 and zero first, then seeds 401 and 403 to 405. Held = formed, not lost, and the drop of the lowest vertex at 4.1 s below 5 mm. The hold is measured against a reference taken before the shelf leaves.
+
+**55.23k Arm S result, carry-bench contact comparison, and the registered closing test (2026-12-22; simulation only).**
+
+- Arm S (squeeze to the actuator limit), shelf switched off at lift: 0 of 6 held under the registered rule (drop below 5 mm at 4.1 s). Seed 402 lost at 4.84 s, zero offset at 5.56 s, seed 401 at 5.65 s; seeds 403 to 405 do not trip the lost flag but drop 25 to 33 mm. The lost flag is not a reliable hold test (it did not fire for those draws); the drop and relative slip are used from here. PREDICTION FAILED (arm S held), though it holds longer than arm L.
+- Carry bench (55.22g) contacts after its 3 s settle (nominal): thumb 11.4 N, middle 11.4 N, wrist body (group 1) 4.9 N; total 27.7 N. The part's pose relative to the hand has changed: 127 deg and (326, 12, -163) mm, against 99 deg and (338, 60, -140) mm at the release state of the trial. So in the carry bench the part pivots about 28 deg in the hand during the settle and rests on the wrist.
+- Trial release state (seed 402): thumb 6.6 N, middle 0.35 N, index about 5.5 N, no wrist contact. The middle finger is barely in contact and the part does not pivot onto the palm.
+- Gravity in the hand frame is the same in both (carry (2.5, -9.4, 1.0), trial (2.8, -9.3, 1.2) m/s^2), so the hand orientation is not the difference.
+- Diagnosis: the difference is the closing, which leaves the middle finger without a full contact and the part without palm support. The carry bench closes with the part pinned, which the robot cannot do. Not a squeeze magnitude problem (arm S does not fix it).
+- Registered closing test (one change): close duration 1,500 steps instead of 520 (slow close; approach, squeeze and confirm unchanged; arm L). Free-hold stress test: mode c (shelf lowered 0.5 m over 1 s, not switched off), 4.1 s after release. Seeds: 402, 403, 404, 405, 401 and 902 to 906 (902 to 906 are new development seeds, not reserved). Held per draw: lowest-vertex drop above -5 mm and relative slip below 5 mm at 4.1 s. PREDICTION: at least 8 of 10 held. Baseline (520 steps, same stress test) is run alongside for the same seeds.
