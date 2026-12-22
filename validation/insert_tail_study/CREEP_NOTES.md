@@ -248,3 +248,38 @@ Gait (19.6-35 s, rms): pelvis acceleration 0.76 m/s2 (imp50 and record, identica
 Reading: a 4x solver change moved the rate by only 0.66x and changed the walk itself (different stop and deg at 39.5 s). The result does not show clean 1/impratio creep in the walk. The walk is not comparable run-to-run, and one seed is not enough.
 
 Default path check: with TRIM_DIAG_IMPRATIO and TRIM_DIAG_FORCE_LOG unset, a short transfer run (3000 ticks) on the HEAD baseline and on the patched tree gives identical bus, trajectory, evaluation and sensor depth arrays. RGB frames are identical in this pair but differed between two unpatched baseline runs, so RGB is renderer-nondeterministic and was not used as a check.
+
+## Same-motion replay: impratio x motion scale (registered 22 Dec, before any replay run)
+
+Question: is the walk's rotation creep (scales with 1/impratio, present when the hand is still) or motion shocks (present only when the hand moves)? The earlier impratio pair changed the walk itself, so it cannot separate the two.
+
+Method. Model: the record's scene (combined-r3-s9312, nq 260, nu 43). Start state at 19.6 s from the record trajectory (qpos; qvel by differentiating the 25 Hz trajectory). Joints (arm, waist, legs): computed torque u = qfrc_bias + kp (q_ref - q) + kd (qd_ref - qd), kp 150 Nm/rad, kd 5, clipped to the model's actuator force range. Fingers: constant implied targets (q + ctrl/kp at 19.6 s), kp 10, kd 0.12, same clip. Pelvis (free joint): wrench PD, kp 2000 N/m, kd 100, rotation PD by the same ratio. Part: free, no control. Motion scale s: q_ref(t) = q(19.6) + s (q_rec(t) - q(19.6)) for joints and pelvis. Window 19.6 to 35.0 s, 1 kHz.
+
+Metrics: wrist (right_wrist_yaw_link) acceleration rms from 25 Hz positions; rotation rate of the part relative to the wrist, angle change from 19.6 s divided by time, over 19.6 to 35 s; the same metric is computed on the record.
+
+Validation (gate for the table): at s = 1, impratio 50: wrist acceleration rms within 10 % of the record, and rate within 20 % of 0.39 deg/s. If either fails, the table is not reported as a replay of the record.
+
+Table: impratio 50, 200, 500 against s = 0, 0.5, 1 (nine runs).
+
+Predictions (registered):
+P1. At s = 0 (standing, same posture), the rate falls as 1/impratio: about 0.14 at 50 (the standing-fixture value), about 0.03 at 200. If so, creep is present with the hand still.
+P2. At impratio 200, the rate increase from s = 0 to s = 1 is the motion contribution. If it is above 0.1 deg/s, motion shocks matter in the walk. If it is below 0.03 deg/s, the walk rate is creep only.
+P3. If the s = 0 rate at impratio 50 is near zero, the standing creep seen in the fixture does not appear in this model, and the fixture result does not transfer.
+
+Item 4 (the five grasps under the same motion) waits for the table.
+
+### Replay validation: result (22 Dec). Validation FAILED; the table was not run.
+
+Record metric (library-referenced in-hand deg, as inh.py, from 19.6 s): 7.16 deg at 19.6 s, 13.15 at 35 s, rate 0.389 deg/s (reference 0.39 reproduced). Record wrist acceleration rms (19.6 to 35 s): 1.165 m/s2.
+
+1. Computed-torque replay, s = 1, impratio 50 (kp 150 / kd 5 for arms, legs and waist; fingers as registered): wrist acceleration rms 1.647 (+41 %, gate 10 %); rate 0.471 deg/s (+21 %, gate 20 %). FAIL. The wrist position error grows from 9 mm at 0.5 s to 194 mm at 15 s. The drift is in the leg joints (about 0.2 rad by 4 s): the legs carry the body weight, which this PD does not reproduce.
+2. Stiffer legs and waist (kp 600 / kd 20): wrist acceleration 2.18 m/s2 (worse). FAIL. Not pursued.
+3. Kinematic playback (all robot joints and the pelvis prescribed to the record; fingers keep the torque law): wrist acceleration 0.94 m/s2 (-19 %), and the part leaves the hand (in-hand angle 68 deg by 35 s). FAIL. The fingers under the torque law do not hold the part when the arm is prescribed, so the hand posture and the grip differ from the record.
+
+Conclusion: no replay of this record was validated, so no same-motion table (impratio x motion scale) is reported and the predictions P1 to P3 are untested. The fixture route (fixture_pd.py) is not runnable here (missing drop_hold3 / fixmap chain).
+
+### Index link analysis (22 Dec, imp50 record, forces from the carry logs)
+
+a. Direction of index_1 tangential force about the grip point, projected on the observed turning axis (world, from R(35) R(19.6)^T): mean +0.002 N m, rms 0.013 N m over 19.6 to 35 s. Thumb link mean +0.006 (rms 0.048), middle link mean -0.023 (rms 0.037). The index link's contribution is small and its sign is not consistent, so it neither clearly brakes nor drives the turn. Its normal moment is -0.014 N m (mean).
+b. Standing against walking, index_1 T/(mu N) (median, share above 0.9): 0-10 s 0.37, 5 %; 10-18 s 0.49, 5 %; carry posture 18.0-19.5 s 0.999, 71 %; walk 19.6-35 s 0.99, 75 %. The index link is NOT at the friction limit in the standing hold. It reaches the limit at the carry-posture change (about 18 s) and stays there through the walk. The standing snapshot fixture could not be run here; the record's standing contacts come from the all-run force log (diag5-imp50-all, reproduces 15.4 deg and 0.390 deg/s).
+c. Index pad vs bare link (imp50 record, all-run force log from 0 s): the bare index_1 link touches the part continuously from 5.53 s (hold) to the end, apart from brief gaps at 46 s. The index pad (pad_index) touches only for one frame at 4.94 s and then not until 37.75 s, after which it touches until about 46 s and again to the end. So the bare link carries the index contact through the hold, the carry posture and the walk; the pad is absent from 5.5 s to 37.75 s. A pad loss "at about 10 s in the raise" does not appear in this record: the pad is absent during the raise, not lost during it. The hand posture at the start of the link contact (5.5 s) is in the hold, before the carry posture change at 18 s.

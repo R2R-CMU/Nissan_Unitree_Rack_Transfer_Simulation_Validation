@@ -33,6 +33,7 @@ DIAG_IMPRATIO=float(os.environ.get('TRIM_DIAG_IMPRATIO','0') or 0)
 DIAG_LABEL='diagnostic solver, not valid for any gate'
 # Evaluator-only 100 Hz log of the contacts on the part, with force vectors, during the carry (default off).
 FORCE_LOG=os.environ.get('TRIM_DIAG_FORCE_LOG','0')=='1'
+FORCE_ALL=os.environ.get('TRIM_DIAG_FORCE_ALL','0')=='1'   # evaluator log from the start of the run, not only the carry
 if DIAG_IMPRATIO:print(f'WARNING diagnostic solver impratio={DIAG_IMPRATIO:g}: not valid for any gate',file=sys.stderr)
 SOLVER_ITER_EXP=int(os.environ.get('TRIM_EXP_ITER','0') or 0)   # solver experiment only (default off)
 if NOSLIP_EXP or SOLVER_ITER_EXP:print(f'WARNING solver experiment active: noslip_iterations={NOSLIP_EXP} iterations={SOLVER_ITER_EXP}',file=sys.stderr)
@@ -335,7 +336,7 @@ def simulate(folder,config,live=False):
     tact_bias=np.zeros(2)
     wrist_xyz=[];part_xyz=[];stages=[]  # evaluator-only per-tick positions for diagnosis
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
-    force_log=[] if (FORCE_LOG and transfer) else None
+    force_log=[] if (FORCE_LOG and (transfer or FORCE_ALL)) else None
     ticks=[];captured=[]
     hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
     dock_rng=np.random.default_rng(90011+seed);dock_wrist_pending=False;dock_pending=None;dock_record=None
@@ -571,7 +572,7 @@ def simulate(folder,config,live=False):
                 if carry_eval is not None and carrying:
                     if not carry_eval.started:carry_eval.start(d,k)
                     carry_eval.tick(d,k)
-                if force_log is not None and carrying and k%10==0:force_log.append(force_rows(m,d,obj,k,FINGER_QADR,FINGER_ACT))
+                if force_log is not None and (carrying or FORCE_ALL) and k%10==0:force_log.append(force_rows(m,d,obj,k,FINGER_QADR,FINGER_ACT))
                 if live and (k%80==0 or reason):
                     for name in dict.fromkeys(['overview', (folder/'camera').read_text().strip() if (folder/'camera').exists() else 'source']):
                         if name not in ('overview','g1_head_rgb','source','destination','aisle','follow','grip'):continue
