@@ -71,3 +71,7 @@ Reuse of fits across the encoder and gyro arms is NOT done: every camera draw is
 ### Not claimed (this heading)
 
 No pass and no gate decision. No engine change. No controller change. The verdict against the 1.0 mm and 0.25 deg target is reported per arm and per record, with coverage. Hand-eye or hand-to-camera calibration beyond the registered mounts is not in the arms.
+
+### Renaming note (appended 2026-12-22 05:04 EST; no committed text edited)
+
+This entry is renamed 39bx from now on: the ID 39bv is already used on another branch (hand-correction bounds run). The pre-registration above is unchanged in text and is the same entry under its new ID. Priority from the coordinator (no change of plan): with ideal sensors the planted estimate stayed within 0.94 mm of truth over 0 to 4.3 s on the corrected 80 mm record, so the camera's value lies in the sensor-error arms, foot slip and the absolute pose at hold start. If time is short, tasks 2 (encoder-zero arm) and 4 (absolute pose) take priority over the ideal arm.
