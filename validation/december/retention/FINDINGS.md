@@ -5251,3 +5251,18 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - S10 583 without the mounting error is being repeated with the fixed software.
 - **Top shelf, corrected calculation:** full coverage (496 mm, checked with the full robot model) needs a strong lean: waist 0.31 / -0.35 / 0.47 rad, arm joint margin 0.04 rad. With a small lean 467 mm. Collisions not yet assessed.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:33 — Top shelf with a still waist: rack collision check passed offline for one strong-lean posture (development; gates not met)
+
+- Seed 9312, present grasp, exact standing position, corrected calculation. Pelvis at 0.785 m, robot turned by 22.5°, waist 0.31 / -0.35 / 0.47 rad, arm joint margin 0.04 rad. Smallest distances from the start of the insertion to the release:
+
+| | Insertion | Set-down | Release |
+|---|---|---|---|
+| Hand to rack | 13.2 mm | 5.4 mm | 1.9 mm |
+| Wrist to rack | 12.5 mm | 12.7 mm | 12.9 mm |
+| Part to shelf | 7.9 mm | 0.1 mm | -0.3 mm (intended contact) |
+| Part to side walls | 14.3 mm | 16.8 mm | |
+
+- Rest of the robot at least 60 mm from the rack; no contact of the robot with itself along this path. The release distance agrees with the earlier plan (1.9 against 1.6 mm), so the frame error is gone.
+- **Not solved:** pulling the hand back on the planner's path stops after 8 of 492 mm (jump to another arm posture). Next: the insertion path backwards, which the arm can follow; to be checked against the part. Also open: standing in this lean (a smaller waist change made the robot turn), the raise into the posture, standing errors. The planner needs a start posture to find this arm configuration.
+- Placed parts: still 0. Full transfers: still 0.
