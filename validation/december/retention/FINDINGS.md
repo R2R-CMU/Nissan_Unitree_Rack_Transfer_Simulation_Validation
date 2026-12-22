@@ -5568,3 +5568,19 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Computing time:** a faster setting gave the same results on 3 of 3 images in 1.6 to 3.6 s instead of about 12 s; to be checked on all 15 instants.
 - The measurement is not connected to the insertion yet.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:54 — Turning of the part during the walk is not explained by the contact creep alone (diagnostic, one seed; prediction not met)
+
+- Same carry of seed 9312 with two solver settings. Setting 50 is the owner-approved profile of all gates, 200 is a diagnosis only; both runs are marked "diagnostic solver, not valid for any gate".
+
+| Setting | Turning rate 19.6 to 35 s | Turning at 39.5 s |
+|---|---|---|
+| 50 (repeats the recorded run) | 0.39 °/s | 15.4° |
+| 200 | 0.26 °/s | 12.1° |
+
+- **Prediction before the runs:** if it is the same creep as when standing, the rate falls to about 0.1 °/s. **Not met.** More than 0.25 °/s would speak for real slipping or yielding: just reached. When standing, the same change had halved the rate twice (to about a quarter).
+- The pads do not slip as a whole: the sideways force is at 18 to 30 % of the friction limit. The bare finger links, which also carry the part, have not been evaluated yet.
+- The two walks are not equal: the robot steps slightly differently from the first moment. So the comparison is not clean, and one seed is not proof. The run with setting 200 also lost sight of the rack while settling and ended at 50.2 s.
+- Next: replay exactly the same recorded hand motion with both settings and with the hand standing still, to separate walking shocks from creep. The same replay can compare grasps under identical motion.
+- Consequence for the robot unchanged: measure the part in the hand again before the insertion.
+- Placed parts: still 0. Full transfers: still 0.
