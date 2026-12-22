@@ -5192,3 +5192,11 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Long trim with camera noise, vote and one simulated camera mounting error:** S07 473 pulled out and held; **S10 583 stopped (40.4 s): no second grasp with enough shoulder space.** S11 577 running. So far 1 of 2.
 - The same limit stopped S07 473 twice without the mounting error. Shoulder space at the second grasp is now the main open problem of the long trim. The 10 mm rule stays.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:17 — How hard the part may touch the shelf (offline; simulator contact forces, evaluation only; development)
+
+- Short trim, seed 9312, grip forces of one recorded moment, part weight 1.32 N: an upward push of about **6.0 to 7.7 N** makes the part slip in the hand (push applied at the finger positions). The shelf would push at the part's lower edge, where the limit may be lower; being computed. This replaces the rough 23 N from the last entry, which ignored the moments.
+- At 6.4 N per mm this is only about **1 mm** of extra travel. Blindly lowering through a 6 mm band of rack height error is ruled out with this grasp.
+- Feeling the contact while moving: in recorded phases with arm motion the joint-error signal had 6.9 N of noise (1 sigma), useless for a 4 to 6 N stop. Those phases include fast motion; a slow, steady lowering at 5 mm/s is not tested.
+- **Next idea, without contact sensing:** open the hand about 3 mm above the shelf and let the part drop 0 to 6 mm. The hand then stays at least 1.5 mm above the shelf. Open problem: the dropped part lies against a finger. A separate opening for each finger joint is being searched.
+- Placed parts: still 0. Full transfers: still 0.
