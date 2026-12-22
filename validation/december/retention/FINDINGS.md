@@ -5394,3 +5394,23 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Turning of the part in the hand, three seeds** (recorded runs, simulator truth, evaluation only): during the walk 0.41, 0.38 and 0.19°/s for seeds 9312, 7 and 9001; at the grip about 0.1 mm/s in all three.
 - **Long trim, S07 seed 484 with the full library, voting and camera noise:** held, 57.8 s, 918 mm, no contact with the left arm. One run; the planning time is not included in the 57.8 s.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:15 — The slow turning of the part while standing is creep of the simulated contact (component diagnostic; gates not met)
+
+- Short test from a saved simulator state (robot standing, part raised, seed 9312), one setting changed at a time, 2.5 s window:
+
+| Setting | Turning rate |
+|---|---|
+| As in the official profile (friction stiffness ratio impratio 50, step 1 ms) | 0.138°/s |
+| Step 0.5 ms / 0.25 ms | 0.138 / 0.138°/s |
+| impratio 100 | 0.065°/s |
+| impratio 200 | 0.032°/s |
+| impratio 500 (diagnostic) | 0.015°/s |
+
+- The rate is close to inversely proportional to impratio over a factor of ten, while all contacts stay below their friction limit. Real slipping at the friction limit would not behave like this. The step size plays no role, as expected for the regularised friction of the simulator.
+- The registered threshold for "creep only" (0.012°/s) is not reached at impratio 500; the statement rests on the scaling. The formal comparison of the short test with the full run (25 % criterion) is still open.
+- **Limits:** this covers standing only. During the walk the part turned up to three times faster (0.41°/s), and that is not explained yet. The loss of the index fingertip contact during the raise is a separate effect.
+- The rows for solver iterations, tolerance, extra friction iterations and stronger closure are **invalid** (settings carried over from the previous case) and are being repeated.
+- **No change of the official solver profile.** All retention results so far were obtained with impratio 50 and stay as they are.
+- Reach with a turning waist: the limiting joint is the right wrist yaw at the start of the insertion (0.012 rad from its limit). Collision checks follow.
+- Placed parts: still 0. Full transfers: still 0.
