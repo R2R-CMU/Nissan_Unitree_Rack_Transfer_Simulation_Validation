@@ -3293,7 +3293,8 @@ def main(argv=None):
                 policy_T, grasp_rec = grasp_time_estimate(root, cand_g, hold_g, seed_g, dense_assoc=a.milestone_dense_assoc)
                 grasp_rec['source'] = 'grasp-time estimate (policy sensors)'
                 if policy_T is None:
-                    raise Unreachable('no grasp-time estimate (policy estimator refused every frame)')
+                    frame_reasons = [(f.get('ok'), f.get('reason'), f.get('inliers')) for f in (grasp_rec or {}).get('frames', [])]
+                    raise Unreachable('no grasp-time estimate (policy estimator refused every frame): %s' % frame_reasons)
         planner, segs, rep, grid, q_hold, T_truth, slots = plan_variant(root, a.candidate, a.dest, a.err_mm, a.dy, a.dz,
                                                                         a.squeeze, a.raise_order, a.mode, a.zc, a.place,
                                                                         a.open_order, a.lean, a.release,

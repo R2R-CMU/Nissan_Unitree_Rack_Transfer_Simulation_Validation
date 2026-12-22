@@ -4446,3 +4446,25 @@ The start for each end pose is the one derived from the three seeds' drift as in
 **Not done yet (stated).** The planner's clearance at the chosen pose with recorded base tilt and height per seed; the +/-10 mm and +/-2 deg base perturbation check (the 39bc tool has in-hand perturbations only; not run); the fine grid around the region; task D.
 
 **Task C (live, as if docked) runs are the next step**, in one lane, seeds 9312, 7, 9001, raise planned from the present stand and executed from the start above, 5 s hold, no walk, no insert. Results are appended separately.
+
+## 39br task C: three planning refusals from a command error, then the dense rerun (written 2026-12-22T07:31Z real clock; development; diagnostic; gate pending; no pass claimed; no raise result yet)
+
+**1. The first C attempt did not run physics.** The lane command (runC.sh, first pass) omitted `--milestone-dense-assoc`. Without it the policy's grasp-time estimator refuses every frame (lead's check, and this entry's check for seeds 7 and 9001 on the same hold runs: flag off, all three frames "low explanation" at about 520 to 560 inliers; flag on, all three registered at about 4000 inliers). Each run ended at plan time with plan_failed "no grasp-time estimate (policy estimator refused every frame)". Records: milestone-offset-live-dock-9312.json, -7.json and -9001.json in the task C store. They are kept unchanged. They are planning refusals from a command error, not raise results, not counted as C outcomes, and not hidden. Seeds are not rerun under the same label.
+
+**2. Flag-by-flag comparison (standoff2.sh and the 39bq commands against the first runC.sh).** Same in all: the bench-ms release environment, TRIM_ROOT, TRIM_MODELS, MUJOCO_GL, OMP_NUM_THREADS, --milestone, --milestone-tilt, --milestone-slow-raise, --mode insert, --stand gate, --warm-json, --base-comp, --base-comp-wide, --log-rack, --trace-part, --trace-from "raise trim", --no-truth-plan, --no-truth-source estimate, --seed, --hold-run.
+- --milestone-dense-assoc: in standoff2.sh and 39bq; MISSING in the first runC.sh. An error, fixed.
+- --milestone-reestimate, --milestone-reestimate-fuse 3: in standoff2.sh and 39bq; absent in runC.sh. INTENDED: the re-estimate is the align-stage replan of the insert, which is not run (task C stops after the 5 s hold). The bench refuses --milestone-reestimate with --raise-hold-s.
+- --standoff-raise 0.075 (or 0.12) and --stop-after step-in: in standoff2.sh and 39bq; absent in runC.sh. INTENDED: the stand-off is replaced by the executed start offset (--exec-base-dr, --exec-base-ey, --exec-base-yaw-deg) with the plan from the present stand (--raise-plan-ref), and the run ends after a 5 s hold (--raise-hold-s 5), not after the step in.
+- --sonic-ref live (standoff2 and runC) versus hold (39bq): INTENDED, the task asks for the live reference.
+- TRIM_CANDIDATE_LIB: standoff2.sh takes it as an argument; runC.sh sets it to each hold run's library.json (the 39bq convention).
+- Label and output name: milestone-offset-live-dock-dense-<seed> (new, same store). The refused records are not overwritten.
+
+**3. The rerun.** Same end pose, start and criteria as the choice above (end (-0.525, +0.030, -8 deg); start dr +0.0054 m, ey +0.0176 m, yaw -12.44 deg relative to DOCK_BASE). Lane runC.sh with --milestone-dense-assoc, labels milestone-offset-live-dock-dense-<seed>, log files runC_dense_<seed>.log. Seeds 9312, 7, 9001, one lane, gate as registered.
+
+**4. Code.** When planning fails at the grasp-time estimate, the refusal text now carries each frame's reason and inlier count (insert_bench.py, the "no grasp-time estimate" raise). Before this change only "refused every frame" was saved.
+
+**5. Amended-yaw check (planner only; one process).** At (-0.525, +0.030) yaw -10, -12, -15, and at yaw -10 for y 0.000 and +0.045: all 15 seed cells accepted (seeds 9312, 7, 9001). No refusal lies within 3 deg of the -8 edge at this y; the planner accepts to -15 deg here. So the rule's edge is not a refusal, and the choice (-0.525, +0.030, -8) stands; no amended rule is needed for it. Yaw -10, -12, -15 at y +0.030 are reported in the planner data file, not as a choice.
+
+**6. Surfaces behind the planner's near-zero minima (planner stage rows, seed 7, end (-0.525, +0.030, -10 deg)).** Part-rack -0.29 mm at the set-down and release stages: the part on the shelf in the set-down press, the intended shelf support contact (not the walls or the floor). Hand-rack 0.68 to 0.74 mm at the insert and retract stages: the hand close to the rack at the mouth, an intended close approach. The geom identity behind each minimum is not yet extracted; the stage rows give stage and value only. Accepted poses therefore are close to contact by design at the set-down; the planner does not report an unintended contact in these stages.
+
+**7. Not done.** The measured settled-base verdict (needs a settled run); the tilt and height repeat (needs the measured base); the +/-10 mm and +/-2 deg base perturbation (the 39bc tool has in-hand perturbations only); task D.
