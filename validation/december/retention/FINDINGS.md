@@ -4149,3 +4149,18 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **First test has no insertion.** It checks whether the part stays in the hand, whether anything touches the rack, and how well the robot knows its position after the step.
 - **Also being checked:** in at least one run about 32 mm of the position error was already there before the raise began, which points to the bench's assumed starting position rather than to the robot's motion.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:40 — Part2 at a second slot, S08: 2 of 3 clear-and-held; the failure exposes a search limit (development; no rate claim; gates pending)
+
+| Seed | Result | Final-plan clearance (limit 10.0 mm) | Grip drift |
+|---|---|---|---|
+| 562 | clear-and-held | 10.3 mm | 1.54 mm |
+| 563 | **failed**: no feasible grasp for the final regrasp | none | — |
+| 564 | clear-and-held | 10.2 mm | 1.58 mm |
+
+- dev/extract-p23 876737fa, §52–52b; only the slot was changed from S07. No left-arm contact in any run.
+- **The failure.** After the second pull, all six candidates that were tried were refused and moving the part did not help. The planner stops after six tries, but the rule-built bank has eight candidates. The two not tried include the grasp family that made up the whole bank of the 20/20 batch at S07. Whether either would have worked is not known yet; it is being replayed offline.
+- **Margins at S07** (23 successful runs): accepted clearance 10.1 to 14.5 mm, median 11.1 mm; six runs at or below 10.5 mm; 20 of 23 needed the part to be re-centred first. The procedure works close to its limit. The limit will not be lowered.
+- **Limit of the selection step.** Grasp sampling and admission use a slot-centred model, so S08 gets the same candidates as S07 by construction. The 22:30 entry's S08 selection result is therefore not evidence of transfer to a new slot. Only the simulation runs test the slot.
+- **Next.** Try every candidate in the bank and choose by predicted clearance rather than by sampler score, with all limits unchanged; then fresh seeds at S08. The paired S07 batch waits for that rule.
+- Placed parts: still 0. Full transfers: still 0.
