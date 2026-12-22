@@ -4138,3 +4138,14 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **Station** build 997f1f1c shows these outcomes per run and makes all 1,625 development runs reachable (previously the newest 80 per type).
 - **Part2 at S08** (selection only, no simulation run yet): the regrasp rule and the first-pull sampling both return candidates at S08, with the same identifiers as at S07.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 22:34 — The planner sets no safety margin for the raise; decision: raise away from the rack, then step in (development; analysis only; gates pending)
+
+- **Raise clearance** (dev/integ-place b25b8817, 39bj; checked in the code by the lead). The planner refuses a raise only if the part would overlap the rack. The 2–3 mm margins apply to set-down and release, not to the raise. The planned minimum in the raise was 22 mm at the sampled points.
+- **Why the hand was 69 mm closer to the rack in the run that lost its part:** forward pitch of the pelvis (33 mm) and pelvis turn (32 mm) explain almost all of it. The arm and waist moved as commanded. Why the attitude differed is not resolved, because leg joints are not logged.
+- **Among 707 recorded results with a raise, one** has part-rack contact during it. Most of these are bench variants of a few cases, so this is not a failure rate. How close the others came was not computed.
+- **Loss detection from the fingers:** replayed offline on the lost-part run, the finger position error signals the loss 0.35 s after first contact and 25 ms after the part left the hand. No false alarm in 23 no-contact raises. It detects a loss but could not have prevented this one, and it is not connected yet. A stop at first contact still has to be built.
+- **Decision (lead, under the owner's delegation).** Raise the part about one step away from the rack, step in while holding it, measure the robot's position against the rack, and only then plan the insertion. A bigger raise margin alone cannot fix the six insertions that touched the rack with the base 5–10 cm off.
+- **First test has no insertion.** It checks whether the part stays in the hand, whether anything touches the rack, and how well the robot knows its position after the step.
+- **Also being checked:** in at least one run about 32 mm of the position error was already there before the raise began, which points to the bench's assumed starting position rather than to the robot's motion.
+- Placed parts: still 0. Full transfers: still 0.
