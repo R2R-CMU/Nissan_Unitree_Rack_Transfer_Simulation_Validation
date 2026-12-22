@@ -5584,3 +5584,17 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - Next: replay exactly the same recorded hand motion with both settings and with the hand standing still, to separate walking shocks from creep. The same replay can compare grasps under identical motion.
 - Consequence for the robot unchanged: measure the part in the hand again before the insertion.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 11:55 — Correction to the release test: the part already tips by about 14° when the hand opens (fixture, development); audit of all held-out batches complete
+
+- **Correction.** The entry 'First valid release test' said that opening works at all six heights and that pulling out does the damage. The part does lie still after opening and is free of the hand, but it has already moved by then:
+
+| | From the opening alone | Total after pulling out |
+|---|---|---|
+| Rotation, 2 to 8 mm height | 13.6 to 14.0° (values available for 3 to 8 mm) | 14.5 to 31.0° |
+| Displacement | 12.9 to 16.0 mm (3 to 8 mm) | 26.9 to 56.4 mm |
+
+- So at the small heights nearly all of the rotation comes from the opening, not from pulling out. After opening the part touches the shelf and one wall. Parts lean against a divider in the destination rack by design; whether this 14° is that permitted lean or a wrong end position has not been decided yet and is checked next against the planned end position.
+- Pulling out: in the cases evaluated (3 to 8 mm) the **pad of the index finger** is the first to hit the part, at step 46 to 48 of the path, with 44 to 53 N. Before that the part moves by less than 0.5 mm. An offline check had found an overlap of the same finger near the same place. The planned path does not take into account that the part has tipped.
+- **Audit complete:** also in the second held-out batch of the short trim (seeds 641 to 645) the left hand is inside the hip in 60 of 60 runs, 8 or 38 mm deep. Together 163 of 163 held-out runs in which the robot moved are affected; the right arm stays at least 11.7 mm from the torso (collision shapes).
+- Placed parts: still 0. Full transfers: still 0.
