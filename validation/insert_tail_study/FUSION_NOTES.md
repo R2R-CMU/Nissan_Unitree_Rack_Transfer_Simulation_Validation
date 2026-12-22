@@ -124,3 +124,41 @@ Averaging gain. The spread across frames of one run is the measure: the std of t
 Wrong-plate (141 mm) cases. None among the accepted keys: no accepted hold-start frame (first three frames) has an axis within 15 mm of 141 mm, and none has any |error| above 100 mm. Eleven refused keys carry the reason no_match (noise 1, encn 2, mount05n 3, mount01n 5). A refused key stores no pose, so whether any of them was a 141 mm alias cannot be read from the record. Over all 10 Hz frames of the hold (seeds 1 to 40, reported only for the gate design, not registered), the largest single-frame |error| is 51 mm, so isolated outlier frames of 20 to 50 mm exist inside a hold: this is the reason for the gates of 39bx item 8, not an absolute-pose result.
 
 Reading for step 5 (not a conclusion yet): with these sensors the hold-start absolute error is about 1.2 to 1.8 mm median in the noise, encn and mount01n arms, and about 3.6 mm in the 0.5 deg mount arm; a 1.0 mm absolute target is met by fewer than half of the accepted keys even in the noise arm, and the 0.7 to 2.5 mm insertion gaps are not resolved by one absolute key in the encn and mount arms. The mount term dominates and is not reduced by averaging. Development figures only; gate pending.
+
+## 39bx-F. Freeze and amendment 2 before any test record (written 2026-12-22 05:47 EST; development; offline; gate pending)
+
+Freeze commit: fc242caf (estimator trimstack/hold_fusion.py, unit checks, study validation/insert_tail_study/hold_fusion_study.py). No test record has been rendered or scored at or before this commit. The dev record was used for the sigma rule (item 7) and the rank check (item 11) only, as registered.
+
+Parameter table (as in the frozen code):
+
+| parameter | value | source |
+|---|---|---|
+| chi2 gate (6 dof, 99.9 %) | 22.46 | item 8c |
+| position innovation cap | 10 mm | item 8b |
+| rotation innovation cap | 1 deg | item 8b |
+| offset bound | pitch/2 = 70.5 mm, pitch 141 mm read as a parameter | item 8d |
+| invalid after | 10 consecutive rejections, latched | item 8e, amendment 2 |
+| invalid covariance inflation | offset block x100 (ASSUMED; no factor in 39bx) | amendment 2 |
+| delay / compute | 0.10 s / 0.02 s (ASSUMED) | item 5 |
+| process, offset translation | 2.5e-6 m^2/s per axis | item 6 |
+| process, offset rotation | (0.01 deg)^2/s | item 6 |
+| process, yaw-rate bias | (0.002 deg/s)^2/s | item 6 |
+| initial sigmas | 3 mm, 0.3 deg, 0.1 deg/s | not in 39bx; set here |
+| measurement sigma, position per axis | 0.531, 0.521, 4.141 mm | item 7 rule, noise arm seeds 1 to 32, inflated |
+| measurement sigma, rotation per axis | 0.047, 0.058, 0.040 deg | item 7 rule, noise arm seeds 1 to 32, inflated |
+| score windows | start 0 to 5 s every 0.05 s; length 4.3 s | amendment 2 (0.05 s, not 0.1 s) |
+| causal start | no fused or camera-only output before 0.32 s of the hold | amendment 2 |
+
+Amendment 2 (appended before test scoring; the dev ladder ran on the frozen code, the test records have not been run):
+
+1. Policy-side encoders of the fused path (the waist and arm used in the hand-to-base chain and in the leg estimate) are the leg draw's own values. The camera chain's zeros are not added to the predictor, because the camera and leg draws are independent by design. Earlier the camera zeros overwrote the leg draw; that was a defect and is removed.
+2. Output starts at 0.32 s of the hold (key frames at 0 to 0.2 s, plus 0.10 s delay and 0.02 s compute). Windows starting earlier have no estimate and are excluded and counted in coverage. The camera-only path has the same rule.
+3. 'invalid' latches: a later accept does not clear it; the offset covariance is inflated once, and output ticks while invalid are excluded and counted (fused_invalid_ticks).
+4. Window starts every 0.05 s (39bx item 9 says 0.05 s; the first study draft used 0.1 s and is not used).
+5. Draws per camera arm: 32 (seeds 1 to 32), as amendment 1. Leg draws: 200 per leg arm.
+6. Refusals are counted by reason per arm (key_refusal_reasons), and missing camera files are counted (draws_missing_files), not skipped silently.
+7. A buffer miss is counted once (late_lookup), not also as a bound rejection.
+
+Known limitations, not changed (disclosed): the gyro-bias rotation is about the rack origin, not the pelvis (a synthetic 0.05 deg/s test gave 0.24 mm peak at a 1 m lever; median key lever about 0.54 m); the sigma rule uses the standard deviation, which for the z axis is dominated by a few outlier frames (lag-1 autocorrelation 0.29; the z sd over the hold is 3.5 mm, the median per-time z sd about 0.6 mm), so the z sigma of 4.1 mm is a conservative choice of the pre-registered rule; the autocorrelation sum counts accepted rows, not time (11 of 27 draws have gaps); the fused path is not tested for the Mahalanobis, bound and invalid paths in unit tests (only in the study).
+
+Test records (not yet scored): record A = planted-v2 hold 10 s (test_a), record B = planted-v3 bounds80 guard hold 10 s (test_b). Same draw scheme as the development record (ideal seed 1; noise, encn, mount05n, mount01n seeds 1 to 32). Rendering started after this freeze.
