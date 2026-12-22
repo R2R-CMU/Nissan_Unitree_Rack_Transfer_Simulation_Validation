@@ -4041,3 +4041,20 @@ The harness is dev/carry TRIM_CHAR: the real pick in c80 under the carry dev con
 - **Next:** find why the robot turns and whether the engine path does it too; make the replan use the base estimated at that moment, and refuse if it is out of tolerance; then one pre-registered run.
 - **Process:** an agent reported running one rm on its own scratch file, against the rules, and a second that was denied. No evidence or committed file depends on either.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 21:17 — Map of standing positions with a placement plan: the current dock target sits on its corner (development; planner only; gates pending)
+
+- **Study** (dev/place-grid 98ac6130, 39bc; bench release profile; 7 perturbation cases per cell; offsets relative to the bench's nominal dock position).
+
+| In-hand pose used | Lateral (m) | Forward (m) | Yaw (deg) | Cases passing inside |
+|---|---|---|---|---|
+| E, before the raise | −0.09 to 0.00 | 0.00 to +0.08 | −8 to +2 | 6/7 |
+| F, estimated after the raise | −0.03 to +0.03 | −0.04 to +0.08 | −8 to +8 | 5/7 |
+| T, recorded hold-end truth (evaluation only) | −0.03 to +0.03 | not sampled | −8 to +8 | 7/7 |
+
+  - Ranges are the sampled one-axis cells that pass. E fails at the next cells sampled: lateral +0.03, forward −0.02; at yaw +4 it drops to 3/7. F and T fail at lateral ±0.09; ±0.06 was not sampled. The E region is not a full box: one combined cell inside it fails.
+- **Reading.** For the plan made before the raise, the nominal dock position is on the corner of the plannable region: small errors in the wrong lateral or forward direction, or a few degrees of yaw, lose the plan. Recorded dock ends (71, evaluation data) have median lateral error +0.062 m, and none falls inside the E region on all three axes. Reach (wrist IK) is the dominant cause outside.
+- **No wider dock window is supported,** and none is proposed. Moving the dock target to the interior of the region is a separate option, being worked out from the planner map only.
+- **Limits.** F pairs a pose from after the raise with joints from before it. The 20° turn found in 39bf is outside the sampled yaw range.
+- Entry-time note: the 21:16 entry cites a "20:57" entry; its heading reads 20:56.
+- Placed parts: still 0. Full transfers: still 0.
