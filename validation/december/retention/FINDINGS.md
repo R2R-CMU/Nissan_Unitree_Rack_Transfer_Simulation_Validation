@@ -6249,3 +6249,15 @@ Placed parts: still 0. Full transfers: still 0.
 - Also refuted: the suspicion that the motion planner holds on to an old heading.
 - Not affected: values measured while a stand segment was active (60 s stands; curve plus stand at 20°, failed).
 - This error is in the test program for walking alone. Whether the approach to the rack in the pipeline contains the same pattern is being checked.
+
+## 2026-12-22 16:57 — Correction: insertion stance is not shown to be at an edge; reviewed table of part losses; first pull of the pillar cover (development)
+
+- **Insertion stance: withdrawn.** The statement of 16:49 that no way in is found 10 mm further from the rack was caused by our own calculation: the arm solver cuts every solution off 0.012 rad before the joint limit, while our rule demands 0.03 rad, so valid postures were discarded. With the cut-off at 0.03 rad the present stance has a continuous path with at least 0.03 rad at every checked posture. The workable area is being recomputed from x = -0.45 to -0.35 m.
+- **Part loss while walking (independently reviewed table, development runs):** 16 distinct walks, 5 lost, 11 kept; agrees with the evaluation stored with every run. This replaces "6 of 17". The 16 walks come from 6 seeds and several settings and are no sample for a rate.
+  - All 16 use the same grasp from the library.
+  - At the start of the rack approach the contact of the middle finger lies closer to the edge of its pad in the lost walks: contact angle 93° to 103°, against 114° to 126° in the kept ones (edge assumed at 90°). Found afterwards on the same data; not tested on new runs, and not measurable with the present sensors.
+  - The four losses on the way to the rack come 1.3 to 1.4 s after the change of the controller. Kept walks have the same change, so it is not sufficient by itself.
+  - Finger encoders and torques give no usable warning (mostly about 0.1 s).
+- **Pillar cover (S25), bench, not reviewed:** first pull with one grip at 0.12 m: 4 of 5 draws held after a pull of about 0.28 m; the registered rule asked for 5 of 5, so it is not met. In the four good draws the part still rested on the shelf, so the hand has not carried the full weight. The control without shelf was void (the part fell before the grip was closed).
+
+Placed parts: still 0. Full transfers: still 0.
