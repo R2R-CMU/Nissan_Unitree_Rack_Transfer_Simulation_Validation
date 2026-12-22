@@ -5047,3 +5047,16 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - **Fast insertion planner:** with the path in the rack computed once, adapting it to the robot's position takes 1.0 to 1.8 s (full planning: about 25 s). One seed, prepared with the final robot position, which is not known in advance. In the realistic order it refused (waist 0.091 rad from the start of the path, provisional limit 0.05). A test with 200 random errors is next.
 - **Arm alone:** with the present grasp and a fixed upper body, the best of 6525 upper-body positions covers 26 % of the 988 mm hand and part path before an arm joint reaches its limit. Only one starting arm posture was tried, so this is not proof of a limit.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 09:24 — Slower waist does not help; the body follows the waist roll; two long-trim runs with camera noise and voting (development; diagnostic; gates not met)
+
+- **Insertion with a waist speed limit of 0.10 rad/s (seed 9312, 3 s wait, rack cannot be touched, labelled stand-ins): FAILED.** Safety stop 3.4 s into the insertion (predicted hand error 15.6 mm). Hand error against the plan (95 %, worst axis): bridge 3.9 mm, align 12.7 mm, insert 11.1 mm. Pelvis 75 mm away at the stop. Against the real rack the part would have overlapped it by up to 11 mm. The correction was at its limit (0.15 rad) from "align" on.
+  - The run passed the check before moving only with a limit that we widened before the run, after seeing earlier runs (now 30 mm / 6° with a reserve rule; 18.2 mm / 4.0° measured; the old limit was 15 mm / 3°).
+  - The speed limit acts on the plan only. The balance correction moved the waist in addition: roll changed by 0.27 rad, the plan asked for about 0.13.
+- **Cause, from three runs:** during the arm motion the pelvis moves sideways together with the waist roll, 251 to 336 mm per rad, correlation 0.99, no visible delay, at different speeds. A slower motion does not remove this. The direction of cause is not proven. Suspected: the correction itself strengthens the shift.
+- **Next runs:** correction with the arm only; and settling with the waist already in the start posture of the plan. If the relation holds, the plan can include the expected body movement.
+- **The proposed standing positions** with 0.47 rad waist roll are worse by this measure than the present plan (0.30 rad).
+- **Offline clearance check:** the corrected finger order is confirmed. The smaller of our hand and wrist values equals the planner's in 126 of 126 rows (41 differed with the old order).
+- **Long trim, camera noise and vote over five images, first two runs:** S07 seeds 509 and 527 both pulled out and held (902 and 899 mm; 13.5 s without the rack; no left-arm contact). No error of the camera mounting in these runs. Two runs are no success rate.
+- **Fast insertion planner:** a review found four faults (jump at release, missing checks for the pull-back, arm speed in the first movement, a value not restored). In repair. The announced test with 200 errors has not started.
+- Placed parts: still 0. Full transfers: still 0.
