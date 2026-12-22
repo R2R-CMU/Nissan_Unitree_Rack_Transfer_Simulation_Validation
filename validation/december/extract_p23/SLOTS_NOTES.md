@@ -278,3 +278,4 @@ Reason. The held-out batch (55.11) has two grip failures at stroke 1 ("opposed f
 6. Not done in this commit: the cost mapping over the rotation axis, x and z, the two-start fit, the joint multi-frame fit, and the flag. These follow in a separate commit after the reproduction check. The held-out batch is the baseline and is not changed.
 
 **55.15a Correction to 55.15 (time from `date`).** Item 1: the four partial rows of the stopped 22.7 s test are the runs listed in remedy_out.jsonl (names as recorded there); they are not used. Item 2: the counted successes above 1.5 deg are THREE, not two: S07 450 (3.91), S07 494 (1.78) and S07 527 (3.60). The design set in item 3 is unchanged.
+Partial rows (names): shelf-s11-v3-cov-577, shelf-s11-v3-cov-578, shelf-s12-v3-cov-581, shelf-s09-v3-cov-582.
