@@ -5206,3 +5206,14 @@ The previous table covered seeds from 500 on. Over all 308 stored shelf runs of 
 - The check stopped for both postures (waist pitch 0.20 and 0.30 rad) with "no arm solution" before any distance was measured. It goes through the present planner, which solves from one reference arm posture; the full coverage was found with many different start postures. Likely the planner looks at the wrong arm configuration; being confirmed. **Until then the new postures count as unchecked, not as passed or failed.**
 - The found arm path will be checked against the rack directly, and the pull-back of the hand separately.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 10:25 — WITHDRAWN: "the arm alone covers the top-shelf insertion with a still waist at normal standing height" (development)
+
+- **Error:** the reach calculation in the pelvis form added the distance from pelvis to torso (44 mm) twice. The arm solver worked with a torso 43.7 mm higher than the real robot's. Confirmed by forward kinematics: with the found arm path the real wrist is 43.7 mm too low at the first, a middle and the last point.
+- **Invalid:** every result of 2026-12-22 for a still waist with the pelvis at 0.785 m: 496 of 496 mm, the waist pitch values 0.47, 0.45, 0.30 and 0.20 rad, and their arm margins. The stated pelvis height corresponds to about 0.83 m; the robot can reach at most 0.79 m.
+- The entry that corrected "about 3 cm of height are missing for the top shelf" is withdrawn as well. The earlier statement stands until the repeated calculation: about 3 cm missing. The heights of the other reach studies are being re-checked for the same error.
+- How it was found: the direct collision check put hand and part about 27 mm into the shelf, although both follow a path that clears it. The planner's "no arm solution" was probably correct.
+- Measure against repetition: every reach result must now reproduce the wrist target through the full robot model within 0.5 mm.
+- A stand test with a changed waist (0.20, -0.10, 0.20 rad) is running. It only shows whether the robot stands with it, nothing about the insertion.
+- **Long trim, noise, vote and one camera mounting error:** S11 577 pulled out and held (58.0 s, 910 mm, no left-hand contact). So far 2 of 3 (473 and 577 held, 583 stopped for shoulder space); S12 581 running.
+- Placed parts: still 0. Full transfers: still 0.
