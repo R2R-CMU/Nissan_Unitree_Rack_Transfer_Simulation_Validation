@@ -350,3 +350,37 @@ Visibility (single image, item 2, development record, noise seed 1, simulated de
 Posture change (item 3, not tested): the part shows one large face to the head camera at the settled posture, so the view direction must change relative to the part (a head or waist change of tens of degrees, or a stand-off or wrist move that views a second part side). Which change works needs renders at candidate postures.
 
 Mission timing (coordinator item): the stored records cover only stand, settle, raise and hold (no extraction, no carry stops), so the moments after extraction and during carry stops are not checked here. In the hold the part pixels rise slightly (head 1148 to 1341 px, wrist 3246 to 3646 px, 0 to 4.5 s).
+
+## 39ca-C. Causal lock rule for retried keys, and status of the in-hand fit (written 2026-12-22 08:49 EST; development and test; offline; gate pending)
+
+Scope of this entry: item 1 (wrong keys, causal check) done on the development record (mount05n, 32 draws) and on the two test records (all four arms; test A noise re-run with key values logged). Item 2 (part CAD fit to head and wrist depth for the in-hand pose) and item 3 (which motion makes a direction visible) are NOT done in this entry: no fit was written and no in-hand error is reported. The part mesh and the fit are the next work item, and no number for part-to-hand or part-to-opening is claimed here.
+
+Rule (pre-registered here as the causal lock, scored with truth only as a label): an accepted key is LOCKED when a later accepted key (retry at a later 0.5 s step in 0 to 4.5 s) agrees with it after the policy-side leg odometry is applied (PlantedBase V3 between the two attempt times): translation within 5 mm and yaw within 0.5 deg. The first pair that agrees locks; the wait is the time of the later key of that pair. No truth enters the rule.
+
+Scoring: a locked key is a WRONG LOCK if its camera position error (truth, scoring only) is above 5 mm (raw). Because a constant mounting error puts every key 5 to 8 mm off, the raw count mixes wrong locks with ordinary mounting offset. Secondary metric (amendment, disclosed): WRONG LOCK by excess, if the locked key's error exceeds the draw's median accepted error by more than 3 mm. The secondary metric uses truth and the draw median (which includes wrong keys), so it is a weak test and is reported as such.
+
+Results (locked share over 32 draws; wait = time of the agreeing later key, s; raw wrong and excess wrong counts):
+
+| record | arm | locked | wait median / p95 (s) | raw wrong | excess wrong | draw median camera error mm |
+|---|---|---|---|---|---|---|
+| dev | mount05n | 27 | 1.5 / 2.0 | 9 (of the first accepted key list; 15 on the locking key, see note) | 0 | 4.4 |
+| test A | noise | 32 | not logged here | 1 | 0 | 2.7 |
+| test A | encn | 32 | not logged here | 3 | 0 | 2.9 |
+| test A | mount05n | 29 | not logged here | 8 | 0 | 4.4 |
+| test A | mount01n | 30 | not logged here | 0 | 0 | 2.8 |
+| test B | noise | 32 | not logged here | 0 | 0 | 2.6 |
+| test B | encn | 32 | not logged here | 2 | 0 | 2.7 |
+| test B | mount05n | 31 | not logged here | 8 | 0 | 3.9 |
+| test B | mount01n | 32 | not logged here | 2 | 0 | 3.0 |
+
+Note on the dev row: the dev mount05n re-run was scored with the locking key counted (15 raw wrong by the later key) and with the first accepted key counted (9); the table gives the first-key figure, the locking-key figure is 15.
+
+Accepted-key share and wrong-key share (no lock rule; first accepted key over 4.5 s, development): noise 32 of 32 accepted, first key above 5 mm in 1 draw; encn 32 of 32, 1 draw; mount01n 32 of 32, 2 draws; mount05n 30 of 32, 9 draws (see 39ca-R). Test A: 32, 32, 32, 31 accepted with first key above 5 mm in 0, 0, 11 and 1 draws (noise, encn, mount05n, mount01n). Test B: 32 of 32 in all four arms; the wrong accepts (above 5 mm) per attempt are 1, 5, 42 and 4 (noise, encn, mount05n, mount01n).
+
+Reading (development and test, one seed set per record, not a reliability figure):
+1. The lock rule with leg odometry locks in 27 to 32 of 32 draws per arm, median wait 1.5 s (dev mount05n, p95 2.0 s). The lock gives no wrong lock by the excess criterion in any arm or record. The raw counts (up to 8 per arm) are the ordinary mounting offset of the arm, not wrong keys.
+2. The mount05n arm is the one where a first accepted key is wrong (9 to 11 draws), and the lock rule removes that: the first key is replaced by the locked pair (median wait 1.5 s). The rule does not separate a wrong lock from a right one with a 0.5 deg mount, so a lock is not a proof of the right key; the excess test is weak.
+3. The rule is causal (no truth in it) but its wrong-lock test is not validated; a wrong lock from two agreeing wrong keys would pass. The agreement limits (5 mm, 0.5 deg) are ASSUMED and were not tuned here.
+4. Waiting time: a lock is available by 1.5 s in the median draw, within the 4.5 s retry window. Draws without a lock (1 to 5 per arm) have no agreeing pair in 0 to 4.5 s; those draws stop the mission under this rule.
+
+Item 3 (visibility motion) and item 2 (in-hand fit): not done in this entry (see the 39ca-R visibility result: the head camera shows one part face at 590 px and the wrist camera one at about 2600 px; the second part faces are below 300 px at the settled posture, so the fit has less information than assumed, and the in-hand accuracy must be measured, not inferred).

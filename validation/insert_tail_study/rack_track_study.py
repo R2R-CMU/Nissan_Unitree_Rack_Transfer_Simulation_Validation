@@ -397,6 +397,10 @@ def main():
                        alias_S=[(None if al.get('S') is None else float(al['S'])) for al in kr.get('alias', [])],
                        n_modes=len(kr.get('modes', [])), seed_S=[float(v) for v in kr.get('seed_S', [])],
                        frame_reasons=[f.get('reason', '') for f in kr.get('frames', [])])
+            ent['x_m'] = None if not kr['ok'] else float(kr['x_m'])
+            ent['y_m'] = None if not kr['ok'] else float(kr['y_m'])
+            ent['yaw_rad'] = None if not kr['ok'] else float(kr['yaw_rad'])
+            ent['sig'] = None if not kr['ok'] else [float(v) for v in kr.get('sigma', [])]
             if kr['ok']:
                 # camera position and yaw error against truth (scoring only), same camera model as the key
                 b_ = np.array([kr['x_m'], kr['y_m'], float(np.median([fr.height_m for fr in trip]))])
