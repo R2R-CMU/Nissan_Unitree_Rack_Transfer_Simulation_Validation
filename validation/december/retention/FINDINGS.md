@@ -4217,3 +4217,22 @@ In-hand displacement is measured in the hand frame from the start of the record 
 - **Next.** Measure the sideways position against the rack at every slot, make the registration refuse doubtful solutions and look again, score both offline on all recorded images, then run fresh S08 seeds. The repeat-the-pull idea is dropped. No clearance limit changes.
 - **Lesson for these notes:** two readings of this failure were published before the true part position was compared with the estimate. That comparison now comes first.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-21 23:22 — Position at the destination rack: first estimator misses the need; cause of the S08 wrong estimate confirmed offline (development; gates pending)
+
+**Destination rack, head camera, part raised (dev/dest-stance c07a9952; rendered images, no full simulation).** Partial grid, 484 of 2430 planned cases, insert stand only.
+
+| Axis | Median error | p95 | Max | Need (agent's derivation, not yet checked by the lead) |
+|---|---|---|---|---|
+| Distance x | 2.8 mm | 6.9 mm | 9.5 mm | — |
+| Heading | 0.29° | 0.80° | 1.56° | about 0.53° |
+| Sideways y | not measured | | | about 4.6 mm |
+
+- 32% of cases refused; 11 wrong headings (over 1°) accepted. **Not good enough to plan an insertion.** The planned rack tags were outside the camera's view.
+- The sideways refusal is a limit of the method, which fits only the front plane. The rendered image shows both front posts, the lower beam and about five dividers with the part raised. The next version fits the whole rack model to the depth image.
+
+**Part2, S08 seed 563 (dev/extract-p23, §54.0, in progress, offline).** Correcting the sideways base error (with the true value, as a diagnosis only) moves the part estimate from +39 / +18 / +9 mm wrong to within about 1 mm. So the sideways error caused the wrong estimate, and through it the refused grasps. A sideways measurement from the divider walls is being built; its accuracy with sensor noise is not known yet.
+
+**Raise away from the rack (dev/integ-place, 39bl).** Stand-off fixed at 75 mm from geometry before any run: planned part-rack clearance about 97 mm, against 22 mm today. The harness check run is in progress.
+
+- Placed parts: still 0. Full transfers: still 0.
