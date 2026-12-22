@@ -4415,3 +4415,17 @@ New method (sideways position from the divider walls, guarded part registration;
 **S08** (dev/extract-p23 ac02a04e, no camera mounting error applied): fresh seeds 565 and 566 both clear and held 13.4 s; no fixture or left-arm contact. In both the part touched the right upper arm at some time; under examination. Seed 567 is running, 2 more to come (563 not counted).
 - The 1-minute load limit for starting engine runs was raised from 40 to 50 (scheduling only). It applies from seed 567 on at the latest; the exact start is in the branch notes.
 - Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 01:35 — Unexplained 1.87 mm in the sideways measurement is rack geometry; S08 3 of 3 fresh seeds; calibration not ready (development; interim; gates pending)
+
+**The 1.87 mm constant is explained.** The rack has 2 mm strips directly beside the dividers of the lower rows. Their face lies 5 mm from the divider centre, the bare divider face 3 mm. The wall model reads only dividers, and merging plates with slightly different centres adds 0.17 mm. Predicted 1.83 mm; measured 1.87 mm.
+- Checked on two recorded images (S08 seed 566, S07 seed 503): the same wall reads 2.0 mm further out where the strips are.
+- **Limit of the present code:** the constant is right only where the strips dominate the view. Elsewhere the sideways position can be wrong by about 2 mm without a refusal. To be replaced by the real face geometry after the running set.
+- Ruled out as cause: the pixel convention of the camera model (exact in a synthetic wall test). Render multisampling adds only about 0.2 mm.
+
+**S08** (ac02a04e, no camera mounting error applied): seeds 565, 566, 567 all clear and held 13.4 s, no fixture or left-arm contact. Seeds 568 and 569 wait for the machine load. The part touched the right upper arm in all three; under examination.
+
+**Head-camera calibration** (dev/dest-stance ec202d4c): fixes committed; no valid accuracy number yet. Even without arm errors one fit is off by 0.12° and 0.65 mm and takes 314 s on the loaded machine. The cause and the speed are being worked on. The batch of 50 is not run; the request to the owner is withdrawn until then.
+
+**Placement:** the offset-start clearances are confirmed (the 7 mm difference was a 300 mm cap in the recorder; below it both agree within 0.3 mm). The planner check at the new end pose is in progress.
+- Placed parts: still 0. Full transfers: still 0.
