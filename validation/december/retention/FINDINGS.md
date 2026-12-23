@@ -7211,3 +7211,18 @@ In the KPI sense still 0 placed parts and 0 full transfers.
 
   The turn grows with the fade time, so the fade is a cause. The full run S0-16a showed 3.8 deg with 0.5 s, 2.7 times the short test; the rest is not explained. The full run is repeated with only the fade changed. The verdicts of 7-24 and 7-26 (not passed) stay.
 - **Pillar cover, second grip:** a grip with holding factor 3.5 at 170 mm pull is an isolated point. Of 300 grips within 15 mm and 10 deg around it 2 close, with factors 1.0 and 1.2 (wanted 1.5). No plan can be built on it; the search is changed. The first step, the pull along the shelf, has a factor of 4.7 against friction and is prepared as a simulation.
+
+## 2026-12-23 06:44: second correction on the wrist camera; the part turns in the hand mainly because of the contact solver value
+In the KPI sense still 0 placed parts and 0 full transfers.
+
+- **Correction to the entry before.** It says that the errors with the exact and with the calibrated camera position are of the same size and that the mounting is therefore not the cause. That is wrong. From the stored results of the same 12 images (error of the part's edge at the slot, accepted images only):
+
+| Camera position | Accepted | Median | Largest | Above 3 mm |
+|---|---|---|---|---|
+| exact (not available to a robot) | 11 | 3.3 mm | 11.3 mm | 6 |
+| calibrated | 11 | 6.2 mm | 14.2 mm | 9 |
+
+  The numbers in the entry before (0.6 to 11.3 mm, 6 of 11) are those with the exact position. What counts for the robot is the second line. So both the calibration and the estimate itself contribute. Started at the true pose, the estimate moves away by 1.0 mm (median) without image noise and 2.2 mm with it, so model and noise both contribute as well. Conclusion unchanged: not good enough for a run.
+- **Turning of the part in the hand, one pair of runs, diagnostic only.** The path of run 7-21c was repeated with the contact solver value impratio 200 instead of the official 50. The friction coefficients are the same. Motion of the edge towards the wall by turning in the hand: 22.5 mm with 50 and 3.4 mm with 200 (at the end of the stop); the part never touched the slot wall with 200 (2.8 N with 50). My prediction (slower growth, 1.5 to 3 mm during the stop) was too cautious: there was no growth. With 200 the run is also NOT PASSED (body, 1.3 deg).
+- **What this does not show:** how much a real hand lets the part creep; that has not been measured. The official value stays 50 and no gate result changes. Runs with 100, 400 and 800 follow, to see whether the result settles.
+- **Body turn with real start velocities:** walks 24 and 26, slow fade 1.6 and 1.8 deg, short fade (0.1 s) 0.6 and 0.4 deg. At rest the same starts gave 0.5 / 0.8 and 0.1 / 0.06 deg. All series with a placed start so far (including the six releases of series 8) began at rest and were therefore easier at the take-over than the end of a real walk.
