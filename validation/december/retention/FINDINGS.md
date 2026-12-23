@@ -7759,3 +7759,35 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Live flow, replay of a recorded walk:** the insertion path would have been refused before the arm moves (part 8.5 mm from a divider, limit 10), because its file combined the stand of one moment with the part position of a later one. New path for one common moment: at least 11.6 mm over the assumed spread (calculation).
 - **Placement check (calculation, not reviewed):** with one extra look and the free pictures the free width beside the part is known to about 0.6 to 0.7 mm; about nine of ten good placements would be recognised, the others end as "cannot tell". An average error of 0.55 mm in the first estimator is not explained yet.
 - **Pillar cover:** three stored contact sets carry pull, step back and walk by calculation without turning the part, but no reachable hand pose exists for them yet. The search continues from reachable hand attitudes.
+
+## 2026-12-23 17:29 First release from the end of a real walk passes every registered rule (development); correction to the cause of the fall
+
+Placed parts (KPI sense): 0. Full transfers: 0.
+
+- **Insertion, lowering, release and withdrawal on the robot's own legs, starting exactly where the recorded walk 25 ended: PASSED, every registered rule true** (registered run, scoring program and changed bench reviewed before the result was opened).
+
+  | Quantity | Result | Limit |
+  |---|---|---|
+  | free width beside the part | 33.7 mm | at least 29.9 |
+  | shelf contact, opening, start of the withdrawal | 23.505 / 24.005 / 24.805 s | opening by 24.16 |
+  | largest touch of the hand on the part after the opening | 2.46 N (thumb, within 0.4 s) | rules B and C of the registration |
+  | hand to rack | 7.52 mm | 5 |
+  | hand to the resting part during the withdrawal | 8.66 mm | 2 |
+  | robot touching the rack | never | never |
+  | part touching anything except the shelf, the divider D01 it leans on, and the hand | never | never |
+  | part to the other rack parts until the hand force is zero | 11.1 mm | 3 |
+  | slip of the part in the hand before the opening, in total | 9.2 mm | 25 |
+  | body turn / shift | 0.43 deg / 0.81 mm | 0.5 / 3 |
+  | pressure point inside the soles | at least 18.7 mm | 10 |
+  | motion of the part in the last 0.5 s | 0.000 mm | |
+
+- **Two runs, one result.** The first was started by mistake without approval; the criteria were already fixed. The approved repeat is bit-identical in all 66 physical quantities (only the wall clock differs). It is one deterministic result, not two successes.
+- **Predictions:** opening 24.03 to 24.07 s (came at 24.005, slightly outside), free width 34.35 mm (33.7), thumb touch below 3 N before +0.65 s (right), withdrawal 0.80 s after the opening (right).
+- **Why this is not a KPI placement:** the walk and the insertion are separate simulations joined at the recorded state; the pose of the part in the hand and of the robot came from the simulator; exact sensors without delay; the walk was at 0.40 m/s with overlapping feet in the model; one stand. The bench's own table says NOT PASSED only because it contains the rule "part held", which a release cannot meet.
+- A release on the robot's own legs had already worked this morning from a prepared stand; new is the start from the end of a real walk with the part as it was carried there.
+- **Correction to the 17:08 entry.** I wrote that a push, for example the arm movement, sets off the oscillation with 1 ms delay. The record contradicts this: with the delay the robot picked for 17 s with the arm moving and stayed quiet in torque; the oscillation grew only when the legs moved faster than about 0.03 rad/s at 18.0 s. A small ripple at 163 Hz is there from the start and is missing in the run without delay. Hypothesis: the dry friction of the simulated leg joints (0.1 Nm) holds the instability at small speeds. A first calculation of the threshold was withdrawn after review (numerical artefact), a second one is not converged. Not established. The consequence stays: a stand that needs joint friction to be stable is not robust.
+- **Pick refusal under noise:** caused by the assumed joint zero errors (0.005 rad) between feet and camera: with them removed the side error is 0.00 mm instead of 4.04. Limits stay; the camera pose will be measured from the rack itself.
+- **Wrist camera, fit of the held part:** in a rehearsal it accepted poses up to 28 mm wrong when the robot's own shoulder covered part of the picture (3 of 163 pictures of one unusual arm posture). Correction (whole robot masked, second guard for hidden area) is being repeated on all development pictures. At the waiting point of walks 22 to 26 the shoulder is not in the picture.
+- **Slip of the part in the hand at rest:** its tip still moves by about 3 mm/s for 4 to 5 s after the walk and then below 1 mm/s; the drop coincides with new contact points of the index finger. The insertion allows 2 mm/s. The next run measures it at the waiting pose for 8.5 s.
+- **Release on the measured stand 25 with the present planner:** refused by 0.25 mm at the wall, equal to 0.13 s; ways out are being calculated (less computing time, faster lowering, grip offset).
+- **Live flow:** the driver behind the development switch is published as a snapshot (stub planner only, live start still refused by name).
