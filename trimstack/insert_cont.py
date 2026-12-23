@@ -24,7 +24,9 @@ from .tablelaw import TakeoverSupervisor
 PATH_JOINTS = ('right_shoulder_pitch_joint', 'right_shoulder_roll_joint', 'right_shoulder_yaw_joint', 'right_elbow_joint',
                'right_wrist_roll_joint', 'right_wrist_pitch_joint', 'right_wrist_yaw_joint', 'waist_yaw_joint')   # planner order
 BLEND_S = 0.5          # blend from the applied torque at take-over to the balance torque (s)
+ARM_START_SMOOTH_S = 1.0    # insert mode: arm-start torque offset decays to zero over this time (smoothstep)
 ARM_START_TOL_RAD = 0.15   # insert mode: measured arm vs path row 0 at the arm start; beyond this the run fails
+INSERT_LABEL = 'truth fed, diagnostic'   # W and pelvis from the harness; never counted as a placed part
 NONFINITE_TICKS = 20   # non-finite sensors: last finite value for this many ticks, then the run ends (S0-15 point 4)
 # Lag rules (A and B) are OFF (coordinator 2026-12-23): the linear expected-lag curve is not usable early in the move. Only the
 # foot monitor trips until a measured curve exists from the short test.
@@ -153,7 +155,7 @@ class Continuation:
         self.insert = insert
         self.ins_state = 'hold' if insert is not None else None      # hold | arm
         self.ins_t_arm = None; self.ins_t_seat = None; self.ins_req = False; self.ins_last_arm = None
-        self.ins_prev_arm = None; self.ins_next_t = None; self.ins_cmd = None; self.ins_log_i = 0; self.ins_state_now = None
+        self.ins_next_t = None; self.ins_offset = None; self.ins_cmd = None; self.ins_log_i = 0; self.ins_state_now = None
         self.m = m
         self.move_state = 'hold' if move is not None else None     # hold | table | switched | refused
         self.move_reason = ''
@@ -188,7 +190,8 @@ class Continuation:
             self.t_path, self.q_path = load_path(path_file)
         self.path_file = path_file
         self.arm_ids = np.array([int(m.actuator(n).id) for n in PATH_JOINTS])
-        self.arm_q = np.array([int(m.joint(n).qposadr[0]) - 7 for n in PATH_JOINTS])   # index into obs.joints (43)
+        self.arm_q = np.array([int(m.joint(n).qposadr[0]) - 7 for n in PATH_JOINTS])
+        self.arm_act = np.array([int(m.actuator(n).id) for n in PATH_JOINTS])   # index into the 43-command vector   # index into obs.joints (43)
         self.leg_ids = np.asarray(leg_ids, int)
         self.make_balance = make_balance       # (t, joints, imu_quat) -> BalanceHold-like object (not yet switched in)
         self.arm_kp, self.arm_kd = arm_gain
@@ -279,7 +282,7 @@ class Continuation:
         # the feedback stays intact: the difference at take-over decays, it is not a scaled torque
         legs = np.clip(tau_bal + (1 - w) * (self.prev0 - self.bal0), -self.leg_lim, self.leg_lim)
         if self.insert is not None:
-            return self._insert_step(t, joints, rates, gyro, imu_quat, legs)
+            return self._insert_step(t, joints, rates, gyro, imu_quat, legs, applied_arm)
         if self.move is not None:
             legs, arm = self._move_step(t, joints, rates, gyro, imu_quat, applied_legs, applied_arm, legs)
             qr = self.arm_q_ref
@@ -303,11 +306,12 @@ class Continuation:
                          ('; ' + self.move_reason if self.move_reason else ''))
         return legs, arm, self.reason if self.state == 'done' else ''
 
-    def _insert_step(self, t, joints, rates, gyro, imu_quat, legs):
+    def _insert_step(self, t, joints, rates, gyro, imu_quat, legs, applied_arm=None):
         """Insert mode (S0-15 run 3): legs from the hold law throughout; the arm module plays its path from the arm start.
         The module is called at its own 100 Hz (its per-call limits assume DT 0.01); between calls its last command is held.
         W and the pelvis pose come from insert['truth'](t) (DIAGNOSTIC ONLY, labelled in the log and the end reason).
-        The arm torque blends from the hold torque over blend_weight time. Ends seated_hold_s after 'seated'."""
+        No blend: the module starts from the measured arm (its own position control holds it) with gravity and part feedforward
+        active from the first tick. Ends seated_hold_s after 'seated'."""
         ins = self.insert; mod = ins['module']; t = float(t)
         s = t - self.t0
         if self.ins_state == 'hold':
@@ -323,12 +327,11 @@ class Continuation:
             if gap > ARM_START_TOL_RAD:
                 self._finish('FAILED: insert arm: path start differs from the measured arm by %.3f rad at %.3f s' % (gap, t))
                 return None, None, self.reason
-            # Blend from zero: before the arm start the arm has no command (no gravity hold in insert mode; known gap).
-            self.ins_prev_arm = np.zeros(len(PATH_JOINTS))
             mod.start(t)
+            mod.q_prev = q0.copy()     # the first command starts from the measured arm; no blend (S0-15 point 3)
             self.ins_t_arm = t; self.ins_next_t = t; self.ins_state = 'arm'
             self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); DIAGNOSTIC: pelvis and W from engine truth')
-        if t - self.ins_t_arm > ins['cap_s']:
+        if self.ins_t_seat is None and t - self.ins_t_arm > ins['cap_s']:
             self._finish('FAILED: insert arm: no seated state within %.1f s of the arm start (module state %s)' % (ins['cap_s'], mod.state))
             return None, None, self.reason
         truth = ins['truth'](t) if ins.get('truth') is not None else None
@@ -360,13 +363,19 @@ class Continuation:
             return legs, None, ''
         q_cmd, tau_ff = self.ins_cmd
         arm_new = tau_ff + self.arm_kp * (q_cmd - q) - self.arm_kd * qd
-        w = blend_weight(t - self.ins_t_arm)
-        arm = np.clip((1 - w) * self.ins_prev_arm + w * arm_new, -self.arm_lim, self.arm_lim)
-        self.rows.append(dict(t=round(t, 4), s=round(s, 4), w=round(w, 4), legs=[round(float(x), 3) for x in legs],
+        if self.ins_offset is None:
+            # S0-15 point 1: the first module torque is offset to the torque applied one tick before (the carry's hold), and the
+            # offset goes to zero over ARM_START_SMOOTH_S on a smoothstep (zero speed at both ends). Continuous by construction.
+            prev = np.zeros(len(PATH_JOINTS)) if applied_arm is None else np.asarray(applied_arm, float)[self.arm_act]
+            self.ins_offset = prev - arm_new
+            self.log(f'insert arm start offset (N m): {np.round(self.ins_offset, 3).tolist()}')
+        u = min(max((t - self.ins_t_arm) / ARM_START_SMOOTH_S, 0.0), 1.0)
+        arm = np.clip(arm_new + (1.0 - (3 * u * u - 2 * u ** 3)) * self.ins_offset, -self.arm_lim, self.arm_lim)
+        self.rows.append(dict(t=round(t, 4), s=round(s, 4), legs=[round(float(x), 3) for x in legs],
                               arm_ref=[round(float(x), 4) for x in q_cmd], arm_tau=[round(float(x), 3) for x in arm],
                               module_state=self.ins_state_now))
         if self.ins_t_seat is not None and t - self.ins_t_seat >= ins['seated_hold_s'] - 1e-9:
-            self._finish('insert: seated, %.1f s hold complete (W and pelvis from engine truth, diagnostic)' % ins['seated_hold_s'])
+            self._finish('insert: seated, %.1f s hold complete (truth fed, diagnostic)' % ins['seated_hold_s'])
             return legs, arm, self.reason
         if self.ins_state_now == 'retreated':
             self._finish('insert: arm retreated without seating at %.3f s (%s)' % (t, mod.stop_reason))
@@ -557,5 +566,7 @@ class Continuation:
             with open(self.log_file, 'w') as f:
                 json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
                                first_step=self.first_step, rows=self.rows, balance=SH.summary(self.bal),
-                               move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log)),
+                               move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
+                               insert=None if self.insert is None else dict(label=INSERT_LABEL, path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
+                                                                             cap_s=self.insert['cap_s'], seated_hold_s=self.insert['seated_hold_s'])),
                           f, default=float)
