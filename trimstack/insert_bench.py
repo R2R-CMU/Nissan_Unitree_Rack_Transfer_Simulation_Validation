@@ -172,6 +172,8 @@ class Bench:
         self.pin_base = _os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1'   # '1' = soft pelvis fixture
         self.pin_pose = None
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
+        self.ref_freeze_t = None   # DEVELOPMENT (--ref-freeze-at T, S0-12, default off): from sim time T SONIC's arm/waist reference holds the posture commanded at T (live_ref only)
+        self.ref_frozen = None     # the held posture (actuator order), set at the first tick at or after ref_freeze_t
         self.monitor = None        # S0-9 evaluation hook: called after each physics step, returns True to stop the segment
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
@@ -591,7 +593,15 @@ class Bench:
                 self.last_planned = np.asarray(planned, float).copy()
                 if self.live_ref:
                     # DEVELOPMENT (--sonic-ref live): SONIC's arm/waist reference follows the commanded posture of the segment
-                    self.stand.ref_tq = np.asarray(planned, float).copy()
+                    if self.ref_freeze_t is not None and float(d.time) >= self.ref_freeze_t - 1e-9:
+                        # DEVELOPMENT (--ref-freeze-at, S0-12): from here on the reference is the posture commanded at the first tick
+                        # at or after ref_freeze_t. Only SONIC's reference is frozen; the arm PD target below stays on the route.
+                        if self.ref_frozen is None:
+                            self.ref_frozen = np.asarray(planned, float).copy()
+                            self.ref_freeze_log = dict(t=round(float(d.time), 4), stage=name)
+                        self.stand.ref_tq = self.ref_frozen
+                    else:
+                        self.stand.ref_tq = np.asarray(planned, float).copy()
                 # Legs from the transfer's own navigation stand (one tick of SONIC, sensor inputs only). Actuators 0..11 = legs.
                 raw[:12] = self.stand.legs(d)
                 if self.tilt_trace is not None and i_tick % 10 == 0:

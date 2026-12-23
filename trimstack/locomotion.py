@@ -248,6 +248,7 @@ class LocoSkill:
         self.heading = float(np.arctan2(sonic.rotation(self.quat)[1, 0], sonic.rotation(self.quat)[0, 0]))
         self.yaw_u += wrap(self.heading - prev)
         self.t = t_end
+        self.data.time = float(t_end)     # S0-12: sim time for the SONIC leg-reference offset (read by sonic_rack.command)
         self.data.qpos[3:7] = self.quat
         self.data.qpos[7:] = joints
         self.data.qvel[6:] = rates

@@ -113,6 +113,11 @@ class SonicRackLocomotion:
         # targets to the whole-body model so its leg targets condition on the arm posture.
         ref[:, 12:] = job.targetq[state.act[12:]][None, :]
         vel[:, 12:] = 0.0
+        # DEVELOPMENT (S0-12 --leg-ref-offset, default off): constant-in-horizon offset on the leg part of SONIC's reference
+        # (NAMES order, legs 0-11), a function of the sim time d.time. None = unchanged.
+        leg_offset = getattr(job, "leg_ref_offset", None)
+        if leg_offset is not None:
+            ref[:, :12] = ref[:, :12] + np.asarray(leg_offset(float(d.time)), float)[None, :]
         state.update(d, ref, vel, quat)
         job.targetq[job.leg_a] = state.targets[:12]
         self.age += 0.02

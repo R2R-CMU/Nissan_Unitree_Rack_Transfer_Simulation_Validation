@@ -70,6 +70,7 @@ class StandLegs:
         held = set(int(i) for i in held_indices(m).tolist())
         self.ref_ids = set(int(m.actuator(n).id) for n in sonic.NAMES[12:] if int(m.actuator(n).id) in held)
         self.ref_tq = np.asarray(joints, float)[self.order] if ref == 'hold' else None   # actuator order
+        self.balance = None                                  # DEVELOPMENT (Plan C): standhold.BalanceHold, set by s0_run --standhold-at
         self.ids = np.array([int(m.actuator(n).id) for n in sonic.NAMES[:12]])
         self.imu = np.asarray(seed_quat, float).copy()      # policy-side IMU attitude (integrated from the gyro sensor)
         self.t0 = float(t0)
@@ -86,11 +87,29 @@ class StandLegs:
 
     def legs(self, d):
         t = float(d.time)
+        push_n = float(os.environ.get('PUSH_N', '0') or 0)              # DEVELOPMENT (S0-12 Plan C push test): default off
+        if push_n != 0.0:
+            t_push = float(os.environ.get('PUSH_T', '15'))
+            d.xfrc_applied[:] = 0.0
+            if t_push <= t < t_push + 0.2:
+                d.xfrc_applied[d.model.body('pelvis').id, :3] = [push_n, 0.0, 0.0]
         joints = d.qpos[7:50].copy()
         rates = d.qvel[6:49].copy()
         gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
         accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
         mj.mju_quatIntegrate(self.imu, gyro, DT)
+        bal = getattr(self, 'balance', None)               # DEVELOPMENT (--standhold-at, S0-12 Plan C): balance hold, default off
+        if bal is not None and not bal.active and t >= bal.request_t:
+            if bal.at_rest(t, rates, gyro):
+                bal.switch_in(t, joints, self.imu)
+        if bal is not None and bal.deadline_failed(t):
+            raise RuntimeError('standhold: no switch-in within %.1f s of the request (rest gate never met)' % 3.0)
+        if bal is not None and bal.active:
+            full_tau = np.zeros(43)
+            bal.gyro = gyro
+            full_tau[self.ids] = bal.torque(t, joints, rates, self.imu, self.ids)
+            self.k += 1
+            return full_tau[self.ids]
         if self.hold_tq is None:
             if self.ref_tq is not None:
                 tq = self.nav.skill.job.targetq

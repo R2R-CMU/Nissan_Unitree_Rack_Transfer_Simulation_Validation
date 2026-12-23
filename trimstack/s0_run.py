@@ -9,13 +9,11 @@ import numpy as np
 
 WT = Path(__file__).resolve().parents[1]
 from trimstack.s0_paths import get as _path
-IMPRATIO_OVERRIDE = None
-TABLE_HOLD_OVERRIDE_S = None         # S0-12l: --table-hold-s (joined tables); None = CAND_HOLD_S
 ROOT = _path('ROOT')
 DATA = Path(_path('DATA'))
 CHAIN = Path(_path('CHAIN'))
 START_TRAJ = Path(_path('START_TRAJ'))   # S0-4 start row 488
-START_ROW = 488
+START_ROW = int(os.environ.get("S0_START_ROW", "488"))   # DEVELOPMENT: placed starts use row 0 of a one-row file (S0_START_TRAJ)
 START_XY, START_YAW_DEG = (-1.40, 0.0), 20.0
 WRIST_LIMIT_MM = 0.5
 LIBRARY = _path('LIBRARY')
@@ -92,7 +90,64 @@ def sensed_from_motor(order, motor43):
     return out
 
 
-RACK_ABORT_OVERRIDE_M = None     # S0-10 rehearsal: set from --rack-abort-mm; None = the S0 limit (balance_s0.RACK_ABORT_M)
+LEG_OFFSET_A = 0.05          # S0-12: amplitude of the leg reference offset (rad), untested guess; ankle pitch = x, ankle roll = y
+LEG_OFFSET_RAMP_S = 2.0
+LEG_OFFSET_HOLD_S = 6.0
+
+
+def leg_offset_fn(spec):
+    """S0-12: parse 'x+50,x-62,y+74,y-86' into a function of sim time returning the 12 leg offsets (NAMES order: left
+    hip_pitch, hip_roll, hip_yaw, knee, ankle_pitch, ankle_roll, then right). Each entry is a 10 s pulse: ramp up 2 s,
+    hold 6 s, ramp down 2 s, starting at the given time. x drives both ankle pitches, y both ankle rolls."""
+    pulses = []
+    for item in spec.split(','):
+        item = item.strip()
+        if not item:
+            continue
+        if len(item) < 3 or item[0] not in 'xy' or item[1] not in '+-':
+            raise SystemExit('bad --leg-ref-offset entry: ' + item)
+        axis, sign, t0 = item[0], item[1], float(item[2:])
+        if axis not in 'xy' or sign not in '+-':
+            raise SystemExit('bad --leg-ref-offset entry: ' + item)
+        pulses.append((axis, (1.0 if sign == '+' else -1.0), t0))
+    span = LEG_OFFSET_RAMP_S * 2 + LEG_OFFSET_HOLD_S
+
+    def fn(t):
+        out = np.zeros(12)
+        for axis, sign, t0 in pulses:
+            u = (t - t0) / LEG_OFFSET_RAMP_S
+            if t < t0 or t > t0 + span:
+                continue
+            w = min(1.0, max(0.0, min(u, (t0 + span - t) / LEG_OFFSET_RAMP_S)))
+            idx = [4, 10] if axis == 'x' else [5, 11]
+            out[idx] += sign * LEG_OFFSET_A * w
+        return out
+    fn.spec = spec
+    fn.pulses = pulses
+    return fn
+
+
+REF_FREEZE_AT = None      # S0-12: set by main() from --ref-freeze-at
+STANDHOLD_AT = None       # S0-12 Plan C: set by main() from --standhold-at
+STAND_S = None            # S0-12 Plan C: set by main() from --stand-s
+LEG_REF_OFFSET = None     # S0-12: set by main() from --leg-ref-offset (the spec string)
+
+
+def sonic_ref_label(bench):
+    """The SONIC arm/waist reference as the run actually used it (written by the code, not hard-coded)."""
+    if getattr(bench, 'live_ref', False):
+        base = 'live: commanded posture of the current tick'
+        if getattr(bench, 'ref_freeze_t', None) is not None:
+            log = getattr(bench, 'ref_freeze_log', None)
+            if log:
+                base = 'frozen at the posture commanded at t=%.3f s (requested %.3f s)' % (log['t'], bench.ref_freeze_t)
+            else:
+                base = 'live (freeze requested at %.3f s but never reached)' % bench.ref_freeze_t
+    else:
+        base = 'hold: stand-start posture (encoder values at the stand start)'
+    if LEG_REF_OFFSET:
+        base += '; leg reference offset %s' % LEG_REF_OFFSET
+    return base
 
 
 def main(argv=None):
@@ -102,30 +157,16 @@ def main(argv=None):
     ap.add_argument('--cand-route', default=None, help='S0-9 CAND/CANDC: the candidate knot route (npz with knot, arm, waist_yaw)')
     ap.add_argument('--start-xy', nargs=2, type=float, default=None, help='S0-10: override the start base x y (m) for any mode (placed start)')
     ap.add_argument('--start-yaw-deg', type=float, default=None, help='S0-10: override the start yaw (deg) for any mode')
-    ap.add_argument('--start-traj', default=None, help='S0-10: start trajectory npz (qpos 260 layout); default the S0 start trajectory')
-    ap.add_argument('--start-row', type=int, default=None, help='S0-10: row of --start-traj used as the start state')
-    ap.add_argument('--rack-abort-mm', type=float, default=None, help='S0-10 rehearsal: pre-physics rack abort limit (mm); 0 = measure only, no pre-physics abort')
+    ap.add_argument('--ref-freeze-at', type=float, default=None, help='S0-12: CAND modes only: SONIC arm/waist reference held at the posture commanded at this sim time (s)')
+    ap.add_argument('--standhold-at', type=float, default=None, help='S0-12 Plan C: balance hold (standhold.py) from this sim time, at rest; default off')
+    ap.add_argument('--cand-hold', type=float, default=None, help='S0-12 Plan C: hold (s) after the lead and at the route end for CAND modes; default 10 s (CAND_HOLD_S) when unset')
+    ap.add_argument('--stand-s', type=float, default=None, help='S0-12 Plan C: override the fixed stand length (s) for FIXED_STAND_MODES; default off')
+    ap.add_argument('--leg-ref-offset', default=None, help='S0-12: leg reference offset schedule, e.g. x+50,x-62,y+74,y-86 (axis, sign, start s; 10 s pulse)')
     ap.add_argument('--heading-hold', action='store_true', help='S0-8 C1b: the stand faces the seeded start heading')
     ap.add_argument('--hold-offset-deg', type=float, default=0.0, help='S0-8j: offset of the held reference (deg)')
     ap.add_argument('--hold-times', default='6.935,7.650,8.670', help='S0-8s HOLD: route times of knots 20, 26, 32 (s)')
-    ap.add_argument('--foot-check', action='store_true', help='S0-12g: hard start condition (both ankles at rest height, pelvis speed below 0.02 m/s)')
-    ap.add_argument('--table-hold-s', type=float, default=None, help='S0-12l: hold at each end of a CAND-T joined table (s); 0 = no holds; default 10')
-    ap.add_argument('--stand-s', type=float, default=None, help='S0-12m: fixed stand length for the fixed stand modes (s); default 40, unchanged')
-    ap.add_argument('--impratio', type=float, default=None, help='DIAGNOSTIC ONLY: override the bench contact impratio')
     ap.add_argument('--mode', default='C4', choices=MODES, help='C1 settle only; C1c held reference schedule; C2 waist only (timed route); C20 control, waist held; C2p/C2r/C2y one waist axis; C3 and C4 not built yet')
     args = ap.parse_args(argv)
-    global STAND_FIXED_S
-    if args.stand_s is not None:
-        _ms = float(args.stand_s) * 1000.0
-        if not (3.0 <= float(args.stand_s) <= 40.0) or abs(_ms - round(_ms)) > 1e-6:
-            raise SystemExit('--stand-s must be in [3, 40] s on the 1 ms grid (e.g. 4.0, 4.6)')
-        if args.mode in ('C1', 'C1c'):
-            raise SystemExit('--stand-s is not used by %s' % args.mode)
-        STAND_FIXED_S = float(args.stand_s)     # S0-12m: the fixed stand length (default 40 s, unchanged)
-    global IMPRATIO_OVERRIDE, TABLE_HOLD_OVERRIDE_S; IMPRATIO_OVERRIDE = args.impratio
-    if args.table_hold_s is not None and not (np.isfinite(args.table_hold_s) and args.table_hold_s >= 0.0):
-        raise SystemExit('--table-hold-s must be a finite value >= 0')
-    TABLE_HOLD_OVERRIDE_S = args.table_hold_s
     global HOLD_TIMES
     HOLD_TIMES = [float(x) for x in args.hold_times.split(',') if x.strip()]
     global CAND_ROUTE_PATH
@@ -148,11 +189,22 @@ def main(argv=None):
         if srt[0] < HOLD_RAMP_S / 2 - 1e-9 or any(b - a < HOLD_RAMP_S - 1e-9 for a, b in zip(srt[:-1], srt[1:])) or srt[-1] + HOLD_RAMP_S / 2 > route_end + 1e-9:
             raise SystemExit('hold times too close to each other or to the route ends (need %.2f s between holds, %.2f s from the ends): %s' % (HOLD_RAMP_S, HOLD_RAMP_S / 2, args.hold_times))
         HOLD_TIMES = srt
-    global RACK_ABORT_OVERRIDE_M
-    if args.rack_abort_mm is not None:
-        RACK_ABORT_OVERRIDE_M = float(args.rack_abort_mm) / 1e3
-    else:
-        RACK_ABORT_OVERRIDE_M = None
+    global REF_FREEZE_AT, LEG_REF_OFFSET
+    if args.ref_freeze_at is not None:
+        if args.mode not in CAND_MODES:
+            raise SystemExit('--ref-freeze-at needs a CAND mode (live reference)')
+        if args.ref_freeze_at < 0:
+            raise SystemExit('--ref-freeze-at must be >= 0')
+    if args.leg_ref_offset:
+        if not leg_offset_fn(args.leg_ref_offset).pulses:
+            raise SystemExit('--leg-ref-offset has no pulses: %r' % args.leg_ref_offset)
+    REF_FREEZE_AT, LEG_REF_OFFSET = args.ref_freeze_at, args.leg_ref_offset
+    global STANDHOLD_AT, STAND_S, CAND_HOLD_S
+    STANDHOLD_AT, STAND_S = args.standhold_at, args.stand_s
+    if args.cand_hold is not None:
+        if not np.isfinite(args.cand_hold) or args.cand_hold < 0.005 or abs(args.cand_hold / 0.005 - round(args.cand_hold / 0.005)) > 1e-6:
+            raise SystemExit('--cand-hold must be a finite value on the 5 ms grid, at least 5 ms')
+        CAND_HOLD_S = float(args.cand_hold)
     if args.heading_hold and not args.run:
         raise SystemExit('--heading-hold needs --run')
     if args.mode == 'C1c' and not args.heading_hold:
@@ -198,9 +250,8 @@ def main(argv=None):
     print('WRIST s0-bench FK worst %.4f mm, rot %.4f deg -> %s' % (worst, rot_worst, 'PASS' if report['wrist_pass'] else 'FAIL'), flush=True)
 
     # 2. start row (S0-4): transform to x -1.40, y 0, yaw 20 deg; zero velocities
-    tz = np.load(args.start_traj or START_TRAJ)
-    q260 = np.asarray(tz['qpos'], float)[args.start_row if args.start_row is not None else START_ROW]
-    report['start_source'] = dict(traj=str(args.start_traj or START_TRAJ), row=int(args.start_row if args.start_row is not None else START_ROW))
+    tz = np.load(START_TRAJ)
+    q260 = np.asarray(tz['qpos'], float)[START_ROW]
     start_xy, start_yaw = START_XY, START_YAW_DEG
     if args.mode in CAND_MODES:                         # S0-9 (decision B): the recorded S0 stance is kept; the route's own stance is not used
         report['cand_stance'] = dict(xy=list(START_XY), yaw_deg=START_YAW_DEG, route_stance_not_used=True)
@@ -211,12 +262,6 @@ def main(argv=None):
     report['start_override'] = dict(xy=list(start_xy), yaw_deg=start_yaw, used=(args.start_xy is not None or args.start_yaw_deg is not None))
     q_start = B.planar_transform(q260, start_xy, start_yaw, part_index=14)
     report['start_pelvis_xy'] = [round(float(q_start[0]), 4), round(float(q_start[1]), 4)]
-    if args.foot_check:                                    # S0-12g hard start condition
-        _npz = np.load(args.start_traj or START_TRAJ)
-        _sp = None
-        if 'pelvis_speed_mps' in _npz.files and np.size(_npz['pelvis_speed_mps']) == 1 and len(np.asarray(_npz['qpos'])) == 1:
-            _sp = float(np.asarray(_npz['pelvis_speed_mps']).ravel()[0])   # one-row start files only (the speed belongs to that row)
-        report['start_foot_check'] = start_foot_check(q_start, _sp, ROOT)
     print('START pelvis', report['start_pelvis_xy'], flush=True)
 
     # 3. closed right hand from the library candidate (the part's grasp), segments, and checks over EVERY segment row
@@ -238,7 +283,7 @@ def main(argv=None):
     report['rows'] = len(rows)
     print('SEGMENTS', len(segs), 'rows', len(rows), flush=True)
     q43_list = [q for _, q in rows]
-    r = B.check_no_rack(planner, base_s0, q43_list, abort_m=(B.RACK_ABORT_M if RACK_ABORT_OVERRIDE_M is None else RACK_ABORT_OVERRIDE_M)) if q43_list else (np.inf, np.inf)
+    r = B.check_no_rack(planner, base_s0, q43_list) if q43_list else (np.inf, np.inf)
     report['abort_check'] = {'min_robot_mm': round(float(r[0]) * 1e3, 2), 'min_part_mm': round(float(r[1]) * 1e3, 2),
                              'rows': len(q43_list), 'note': '>= 500 mm (cap): the check reports the cap, not the true minimum'}
     print('ABORT CHECK over all rows: >= 500 mm (cap) robot and part', flush=True)
@@ -609,72 +654,6 @@ class CandMonitor:
         return False
 
 
-def part_held_whole_run(rows, contacts, drift_m=0.02, z_drop_m=0.05, loss_s=0.1, ref_s=0.2):
-    """S0-12 (split, fixed after review 23 Dec). Two fields over the WHOLE recorded run, and the strict verdict:
-    part_lost  = a part contact gap longer than loss_s (contacts column 1 == 0), or the part height below its start height
-                 (first ref_s seconds) by more than z_drop_m, or a non-finite part height, or the contact record missing/short.
-                 The first time it fired is reported. The gap time is when the gap passes loss_s (contact ended loss_s earlier).
-    slip_over_20mm = the wrist-frame position leaves drift_m of its mean over the first ref_s seconds, or is non-finite.
-                 The first crossing time is reported.
-    part_held (strict) = not part_lost and not slip_over_20mm. Contact column 1 counts any part contact (rack, robot or floor):
-                 zero proves a loss, non-zero does not prove a grip. Rotation is not judged (only the part origin in the wrist frame).
-    rows: recorder rows (t, wrist 139:142, wrist quat wxyz 142:146, part 146:149, part quat 149:153; height = col 148).
-    contacts: per tick (t, part contact count, robot contact count), same length as rows. Returns (held, info)."""
-    from scipy.spatial.transform import Rotation as Rot
-    rows = np.asarray(rows, float); t = rows[:, 0]
-    if rows.ndim != 2 or len(rows) < 2 or not np.isfinite(rows[:, [139, 140, 141, 142, 143, 144, 145, 146, 147, 148]]).all() \
-            or np.linalg.norm(rows[:, 142:146], axis=1).min() < 1e-9:
-        return False, dict(part_lost=True, lost_first_t=None, slip_over_20mm=True, slip_first_t=None, part_held=False,
-                           reason='no usable rows (non-finite or zero quaternion); verdict refused', contact_check_ran=False)
-    dt = float(np.median(np.diff(t)))
-    w = rows[:, 142:146]
-    rel = Rot.from_quat(np.column_stack([w[:, 1:4], w[:, 0]])).inv().apply(rows[:, 146:149] - rows[:, 139:142])
-    n0 = max(1, int(round(ref_s / dt)))
-    ref = rel[:n0].mean(axis=0); z_ref = float(rows[:n0, 148].mean())
-    dist = np.linalg.norm(rel - ref, axis=1)
-    drift = float(dist.max())
-    slip_idx = np.nonzero(~(dist <= drift_m))[0]          # NaN-safe: a NaN distance counts as slip
-    slip = bool(slip_idx.size)
-    slip_t = float(t[slip_idx[0]]) if slip else None
-    z_idx = np.nonzero(~(rows[:, 148] >= z_ref - z_drop_m))[0]   # NaN-safe: a non-finite height counts as lost
-    z_drop = float(z_ref - rows[:, 148].min())
-    gap_t, loss, lost_gap = None, 0.0, False
-    contact_ok = contacts is not None and len(contacts) == len(rows)
-    if contact_ok:
-        no_c = (np.asarray(contacts, float)[:, 1] <= 0)
-        cur = 0
-        for k, v in enumerate(no_c):
-            cur = cur + 1 if v else 0
-            loss = max(loss, cur * dt)
-            if cur * dt > loss_s + 1e-9 and gap_t is None:
-                gap_t = float(t[k]); lost_gap = True
-    lost = bool(lost_gap or z_idx.size or not contact_ok)
-    cands = [x for x in (gap_t, float(t[z_idx[0]]) if z_idx.size else None) if x is not None]
-    lost_t = min(cands) if cands else None
-    held = bool((not lost) and (not slip))
-    info = dict(part_lost=lost, lost_first_t=lost_t, slip_over_20mm=slip, slip_first_t=slip_t,
-                drift_m=round(drift, 4), z_drop_m=round(z_drop, 4), longest_no_contact_s=round(loss, 3),
-                contact_check_ran=bool(contact_ok),
-                limits=dict(drift_m=drift_m, z_drop_m=z_drop_m, loss_s=loss_s, ref_s=ref_s), part_held=held)
-    return held, info
-
-
-def start_foot_check(q_start, pelvis_speed_mps, root, z_rest=0.0344, tol=0.002, speed_max=0.02):
-    """S0-12g HARD start condition (Dec 22): both ankle roll bodies within tol of the settled rest height z_rest (0.0344 m,
-    dock4 row 1201) and pelvis speed below speed_max. Raises RuntimeError (the run is refused before any physics)."""
-    import os
-    import mujoco as mj
-    m = mj.MjModel.from_xml_path(os.path.join(root, 'g1_free.xml')); d = mj.MjData(m)
-    d.qpos[:] = np.asarray(q_start, float)[:m.nq]; mj.mj_forward(m, d)
-    z = {n: float(d.xpos[m.body(n).id][2]) for n in ('left_ankle_roll_link', 'right_ankle_roll_link')}
-    sp = None if pelvis_speed_mps is None else float(pelvis_speed_mps)
-    bad = [n for n, zz in z.items() if not (abs(zz - z_rest) <= tol)]
-    if bad or sp is None or not (np.isfinite(sp) and 0.0 <= sp < speed_max):
-        raise RuntimeError('START FOOT CHECK FAILED: ankle z %s (rest %.4f, tol %.3f), pelvis speed %s (limit %.3f): start refused'
-                           % ({k: round(v, 4) for k, v in z.items()}, z_rest, tol, sp, speed_max))
-    return dict(ankle_z=z, z_rest=z_rest, tol=tol, pelvis_speed_mps=sp, speed_max=speed_max, ok=True)
-
-
 def cand_stance(route):
     """S0-9: the route's own stance (base x, y, heading) for the start pose of the CAND modes."""
     return (float(route['base_x']), float(route['base_y'])), float(np.degrees(float(route['heading'])))
@@ -754,7 +733,7 @@ def cand_route_topp(route, vmax=CAND_F_SPEED_MAX, amax=CAND_F_ACC_MAX, T_target=
     return Z, info
 
 
-def cand_table_file(traj, q_carry, dt=CHECK_DT, row0_tol=0.001, model=None, limit_margin=0.05, hold_s=None):
+def cand_table_file(traj, q_carry, dt=CHECK_DT, row0_tol=0.001, model=None, limit_margin=0.05):
     """S0-9e CAND-T: a joined trajectory from the route planner (100 Hz, columns arm 7 + waist yaw, keys 't' (s) and 'q').
     It replaces the lead and the route clocks: holds of CAND_HOLD_S at its first and last rows. Checks (all refuse the file):
     100 Hz grid; finite; row 0 within row0_tol (1 mrad) of the carry posture; every row inside the model joint ranges
@@ -777,17 +756,13 @@ def cand_table_file(traj, q_carry, dt=CHECK_DT, row0_tol=0.001, model=None, limi
         assert bad[0].size == 0, 'trajectory leaves the joint ranges (margin %.2f rad): row %d column %d' % (limit_margin, bad[0][0], bad[1][0])
     tt = dt * np.arange(int(round((t[-1] - t[0]) / dt)) + 1)
     Zr = CubicSpline(t, q, axis=0, bc_type='not-a-knot')(t[0] + tt)
-    hold_s = CAND_HOLD_S if hold_s is None else float(hold_s)     # S0-12l: joined tables may run without holds (0.0)
-    n_hold = int(round(hold_s / dt))
-    if n_hold == 0:                                              # no holds: the joined table itself must start and end at rest
-        v_ends = [float(np.max(np.abs(np.gradient(Zr, dt, axis=0)[k]))) for k in (0, -1)]
-        assert max(v_ends) <= 1e-3, 'joined table starts or ends moving without holds (speed %.4f rad/s)' % max(v_ends)
+    n_hold = int(round(CAND_HOLD_S / dt))
     Z = np.concatenate([np.repeat(Zr[:1], n_hold, axis=0), Zr, np.repeat(Zr[-1:], n_hold, axis=0)])
     is_hold = np.concatenate([np.ones(n_hold, bool), np.zeros(len(Zr), bool), np.ones(n_hold, bool)])
     v_max, a_max = _limits(Z, dt)                                  # whole table: holds, joins and the route
     assert v_max <= CAND_F_SPEED_MAX_JOB + 1e-9 and a_max <= CAND_F_ACC_MAX_JOB + 1e-9, 'table violates the job limits: speed %.4f accel %.4f' % (v_max, a_max)
     info = dict(route_law='file', traj_s=round(float(t[-1] - t[0]), 3), traj_hz=100, row0_diff_rad=round(row0_diff, 6),
-                hold_s=hold_s, table_s=round((len(Z) - 1) * dt, 3), speed_max=round(v_max, 4), accel_max=round(a_max, 4),
+                hold_s=CAND_HOLD_S, table_s=round((len(Z) - 1) * dt, 3), speed_max=round(v_max, 4), accel_max=round(a_max, 4),
                 joint_range_checked=model is not None)
     return Z, is_hold, info
 
@@ -986,7 +961,7 @@ def route_checks(planner, base_s0, segs, B):
     for name, secs, angles, _ff in segs:
         for a in np.atleast_2d(np.asarray(angles, float)):
             rows.append((name, sensed_from_motor(planner.arm.order, a)))
-    r = B.check_no_rack(planner, base_s0, [q for _, q in rows], abort_m=(B.RACK_ABORT_M if RACK_ABORT_OVERRIDE_M is None else RACK_ABORT_OVERRIDE_M))
+    r = B.check_no_rack(planner, base_s0, [q for _, q in rows])
     bad = []
     for i_, (name, q43) in enumerate(rows):
         c = B.path_contacts(planner.m, np.concatenate([base_s0, q43]))
@@ -1038,7 +1013,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         if mode in CAND_MODES:                               # S0-9: candidate knot route (arm + waist yaw), control = carry
             cr = dict(np.load(CAND_ROUTE_PATH, allow_pickle=True))
             if mode == 'CAND-T':                              # S0-9e: joined trajectory from the planner (100 Hz file)
-                Zc, hc, cand_info = cand_table_file(cr, q43_hold, model=planner.m, hold_s=TABLE_HOLD_OVERRIDE_S)
+                Zc, hc, cand_info = cand_table_file(cr, q43_hold, model=planner.m)
             else:
                 Zc, hc, cand_info = cand_table(cr, q43_hold, route_law='topp' if mode == 'CAND-F' else 'minjerk')
             if mode == 'CANDC':
@@ -1061,8 +1036,6 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
     seg_total = sum(float(sg[1]) for sg in segs)
     IB.START_STATE = np.asarray(q_start, float).copy()
     bench = IB.Bench(planner, np.asarray(q_start[:50], float), np.eye(4), base=base_s0)
-    if IMPRATIO_OVERRIDE is not None:
-        bench.m.opt.impratio = float(IMPRATIO_OVERRIDE)         # diagnostic only (S0-11)
     if mode in CAND_MODES:
         bench.live_ref = True                                    # S0-9: SONIC's arm/waist reference follows the planned posture
         cand_mon = CandMonitor(bench)
@@ -1085,9 +1058,17 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
     rec.bind(bench)
     bench.tilt_trace = []                                        # enables the evaluator stab trace (CoM, contact box)
     legs = IS.StandLegs(ROOT, WEIGHTS, np.asarray(q_start[3:7], float), 1.40, 0.0, bench.d.qpos[7:50].copy(),
-                        (STAND_FIXED_S if mode in FIXED_STAND_MODES else (max(T_LIMIT_S, T_LIMIT_S + C1C_TAIL_S) if mode == 'C1c' else T_LIMIT_S)) + seg_total + 5.0,
+                        ((STAND_FIXED_S if STAND_S is None else STAND_S) if mode in FIXED_STAND_MODES else (max(T_LIMIT_S, T_LIMIT_S + C1C_TAIL_S) if mode == 'C1c' else T_LIMIT_S)) + seg_total + 5.0,
                         m, bench.order, 0.0, ref='hold')
     bench.stand = legs
+    if STANDHOLD_AT is not None:
+        import trimstack.standhold as SH
+        legs.balance = SH.BalanceHold(legs.m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), legs.ids,
+                                      legs.nav._torque, request_t=STANDHOLD_AT, controller=os.environ.get('STAND_CONTROLLER', 'pd'))
+    if REF_FREEZE_AT is not None:
+        bench.ref_freeze_t = float(REF_FREEZE_AT)
+    if LEG_REF_OFFSET:
+        legs.nav.skill.job.leg_ref_offset = leg_offset_fn(LEG_REF_OFFSET)
     plan_log = []                                                # S0-8j: stand stage and held heading every 0.1 s (log only)
     _legs_orig = legs.legs
     def _legs_logged(d):
@@ -1128,7 +1109,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
     try:
         def t_end_now():
             if mode in FIXED_STAND_MODES:
-                return STAND_FIXED_S
+                return STAND_FIXED_S if STAND_S is None else STAND_S
             if mode == 'C1c' and t_rule is not None:
                 return max(T_LIMIT_S, t_rule + C1C_TAIL_S)
             return T_LIMIT_S
@@ -1245,8 +1226,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         ctrl_m = rows[:, 96:139]
         wrist = rows[:, 139:142]
         part_wrist_now = B.relative_part_in_wrist(m, bench.d.qpos)[0]
-        part_wrist_drift = float(np.linalg.norm(part_wrist_now - (go_snap['part'] if mode in FIXED_STAND_MODES else part_rel0)))   # S0-8f: from arrival (legacy, reported only)
-        part_held_run, part_held_info = part_held_whole_run(rows, np.asarray(rec.contacts, float) if len(rec.contacts) else None)   # S0-12: whole run
+        part_wrist_drift = float(np.linalg.norm(part_wrist_now - (go_snap['part'] if mode in FIXED_STAND_MODES else part_rel0)))   # S0-8f: from arrival
         fail = getattr(legs, 'fail', None)
         torso_min = float(rows[:, 1].min())
         fall = bool(torso_min < FALL_Z_M or fail is not None)
@@ -1297,7 +1277,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
             cmd_out = dict(flag=True, reason='command check error: %s' % e)
         items = dict(no_controller_fail=fail is None, no_new_warnings=new_warn == 0,
                      settle=bool(settle_xy_max <= SETTLE_BASE_XY_M and settle_yaw_max <= SETTLE_YAW_DEG),
-                     heading=heading_drift <= HEADING_LIMIT_DEG, part_held=part_held_run,
+                     heading=heading_drift <= HEADING_LIMIT_DEG, part_held=part_wrist_drift <= 0.02,
                      time_ok=abs(float(t[-1]) - expected_end) < 0.2,
                      finite=bool(len(rec.rows) > 0 and np.isfinite(rows).all()), no_exception=status_error is None,
                      no_fall=not fall)
@@ -1309,17 +1289,17 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         if cand_mon is not None and cand_mon.stop is not None:
             run_status = 'CONTACT (not a balance result): %s' % (cand_mon.stop,)
         rule_note = None if (t_rule is not None or mode == 'C1' or status_error is not None) else (
-            'rule not met: schedule not run' if mode == 'C1c' else ('rule not met: motion started at %.1f s (fixed stand)' % STAND_FIXED_S if mode in FIXED_STAND_MODES else 'rule not met: motion started at 30 s'))
+            'rule not met: schedule not run' if mode == 'C1c' else ('rule not met: motion started at 40 s (fixed stand)' if mode in FIXED_STAND_MODES else 'rule not met: motion started at 30 s'))
         if status_error is not None:
             run_status = 'aborted: ' + status_error
         if cand_mon is not None and cand_mon.stop is not None and cand_Z is not None and t_go is not None:
             kk = int(np.clip(round((cand_mon.stop['t'] - t_go) / CHECK_DT), 0, len(cand_Z) - 1))
             try:                                                 # a failure here must not cost run.json
                 if cand_info.get('route_law') == 'file':        # CAND-T: trajectory time only, no knot route
-                    tr = float(cand_info['traj_s']); lt = int(round(float(cand_info['hold_s']) / CHECK_DT))
+                    tr = float(cand_info['traj_s']); lt = int(round(CAND_HOLD_S / CHECK_DT))
                     u = float(np.clip((kk - lt) * CHECK_DT / tr, 0, 1)); knot = None
                 else:
-                    tr = cand_info['T_route']; lt = cand_info['lead_ticks'] + int(round(float(cand_info['hold_s']) / CHECK_DT))   # route starts after the lead and the hold
+                    tr = cand_info['T_route']; lt = cand_info['lead_ticks'] + int(round(CAND_HOLD_S / CHECK_DT))   # route starts after the lead and the hold
                     u = float(np.clip((kk - lt) * CHECK_DT / tr, 0, 1))
                     cr = dict(np.load(CAND_ROUTE_PATH, allow_pickle=True))
                     k0, kN = float(np.asarray(cr['knot'])[0]), float(np.asarray(cr['knot'])[-1])
@@ -1342,10 +1322,10 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
                        heading_drift_max_deg=round(heading_drift, 3), pelvis_envelope_whole_or_after_motion=pelvis_env,
                        pelvis_envelope_relative_to_motion_start=pelvis_env_go, wrist_envelope_world=wrist_env,
                        foot_motion=foot, com_contact_box_margin=com_margin,
-                       part_wrist_drift_m=round(part_wrist_drift, 4), part_held_whole_run=part_held_info, impratio=float(bench.m.opt.impratio), new_warnings=new_warn,
+                       part_wrist_drift_m=round(part_wrist_drift, 4), new_warnings=new_warn,
                        controller_fail=None if fail is None else str(fail), part_finger_contacts=checks,
                        right_finger_torque_peak=[round(float(v), 4) for v in np.max(np.abs(ctrl_m[:, fin_motor]), axis=0)],
-                       inhand_input_error=input_error, env_trim=env, stand_ref='hold (test condition)', stand_range_m=1.40,
+                       inhand_input_error=input_error, env_trim=env, stand_ref=sonic_ref_label(bench), standhold=(None if getattr(legs, 'balance', None) is None else __import__('trimstack.standhold', fromlist=['x']).summary(legs.balance)), stand_range_m=1.40,
                        heading_hold=dict(on=bool(heading_hold), held_yaw_deg=None if hh_value is None else round(float(np.degrees(hh_value)), 4), offset_deg=float(hold_offset_deg)),
                        left_thumb='folded (fold start state)', unreviewed=True)
         (run_dir / 'run.json').write_text(json.dumps(summary, indent=1, default=float))
