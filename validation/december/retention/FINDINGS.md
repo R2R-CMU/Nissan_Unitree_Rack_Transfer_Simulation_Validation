@@ -6475,3 +6475,33 @@ The previous entry said that 8 of 600 sampled grips can balance the weight of th
 **Grip:** small shifts of the hand of 0.5 to 1 degree change the first finger contact in some cases; one of two changes was not reproduced with the second seed. The study ends if the other is not reproduced either.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 20:05 — The robot also steps with a still waist; second docking attempts lost the part; correction on the cause of the walking (development, not reviewed unless stated)
+
+**Balance with a still waist (one run, one start state).** The arm carried the part along the still-waist path in free air while the robot stood.
+- Raise (40 to 44 s): the feet stood still, but the base moved up to about 35 mm sideways and turned by about 3 degrees. The limits fixed before the run were 10 mm and 2 degrees: **not met.**
+- While the hand then reached about 14 cm forward, the pelvis moved about 40 mm back. The first foot lifted at 48.7 s and the robot walked about 0.5 m.
+- The part fell at about 51.7 s, 3 s after the walking began. It says nothing about the grip at rest, and the run is not counted among the losses while carrying.
+- The path file broke our acceleration limit (3.2 instead of 2 rad/s²) in its first or last samples only. It differs from the corrected file by at most 0.00007 rad, so this does not explain a step 8.7 s after the start.
+
+**Correction to 19:14.** That entry named the waist motion as the cause of the walking. This is too narrow: the robot also walks with a still waist when the arm reaches forward. In both runs the pelvis had moved 40 to 50 mm over still feet before the first step. Whether the position itself or the speed of the motion triggers the step is tested next, by stopping and holding at three path points.
+
+**Docking, two more loaded debug runs (seeds 7 and 9001, seen; heading held after braking, retry by walking back).**
+
+| Run | First attempt at rest | Second attempt |
+|---|---|---|
+| seed 7 | 5 cm too close, about 7 cm off sideways, part held | part lost at about 58.4 s, 0.7 s after a direct change from backward to forward walking |
+| seed 9001 | outside the window sideways, part held | part lost at about 57.1 s, about 0.7 s after braking |
+
+- Neither run docked. In both the robot did not notice the loss and went on trying without the part.
+- Consequences: the first attempt has to be right, at most one retry with a rest before any change of direction, and a check for a lost part from finger sensors only. Its limits are fixed before the test: detection within 0.3 s, no false alarm in any run that kept the part.
+
+**Insertion path (offline, provisional, coarse search).**
+- Far stance (0.54 m): with a denser search the path from the opening now reaches point 51 of 83 instead of 46. Beyond that the arm would need a different posture, and the last third is out of reach.
+- Near stance (0.46 m, 20 degrees): the end is reachable, but at the opening the arm is too close to the body in every solution found.
+- Near stance with less turn (10 degrees) and 7 cm further left: points 10 to 55 connect in a coarse search. Whether the rest connects is being computed. Such a path would be a geometric candidate only, until a balance run has passed.
+- The still-waist path was checked with a separately written collision program on a subset of its rows: no contact, arm to body 5.49 mm, part to rack 15.6 mm, equal to the planner's values. Review of that program is pending. Without arm compensation, no standing position leaves room for errors of 20 mm sideways together with 3 degrees of heading.
+
+**Grip study closed, negative result.** Shifts of the hand of up to 1 degree before closing do not control the first finger contact reproducibly: the two changes seen with seed 7 did not occur with seed 9202. The turning of the part during the hold (0.18 to 0.29 degrees per second) does not separate walks that kept the part from walks that lost it. Next: a firmer hold from the start of the carry, on the known loss cases. The continuous torque limit of the hand motors is not known to us, so finger torques are reported as a share of the peak limit.
+
+Placed parts: still 0. Full transfers: still 0.
