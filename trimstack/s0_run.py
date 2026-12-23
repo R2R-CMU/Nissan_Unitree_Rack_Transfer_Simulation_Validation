@@ -10,6 +10,7 @@ import numpy as np
 WT = Path(__file__).resolve().parents[1]
 from trimstack.s0_paths import get as _path
 IMPRATIO_OVERRIDE = None
+TABLE_HOLD_OVERRIDE_S = None         # S0-12l: --table-hold-s (joined tables); None = CAND_HOLD_S
 ROOT = _path('ROOT')
 DATA = Path(_path('DATA'))
 CHAIN = Path(_path('CHAIN'))
@@ -107,10 +108,24 @@ def main(argv=None):
     ap.add_argument('--heading-hold', action='store_true', help='S0-8 C1b: the stand faces the seeded start heading')
     ap.add_argument('--hold-offset-deg', type=float, default=0.0, help='S0-8j: offset of the held reference (deg)')
     ap.add_argument('--hold-times', default='6.935,7.650,8.670', help='S0-8s HOLD: route times of knots 20, 26, 32 (s)')
+    ap.add_argument('--foot-check', action='store_true', help='S0-12g: hard start condition (both ankles at rest height, pelvis speed below 0.02 m/s)')
+    ap.add_argument('--table-hold-s', type=float, default=None, help='S0-12l: hold at each end of a CAND-T joined table (s); 0 = no holds; default 10')
+    ap.add_argument('--stand-s', type=float, default=None, help='S0-12m: fixed stand length for the fixed stand modes (s); default 40, unchanged')
     ap.add_argument('--impratio', type=float, default=None, help='DIAGNOSTIC ONLY: override the bench contact impratio')
     ap.add_argument('--mode', default='C4', choices=MODES, help='C1 settle only; C1c held reference schedule; C2 waist only (timed route); C20 control, waist held; C2p/C2r/C2y one waist axis; C3 and C4 not built yet')
     args = ap.parse_args(argv)
-    global IMPRATIO_OVERRIDE; IMPRATIO_OVERRIDE = args.impratio
+    global STAND_FIXED_S
+    if args.stand_s is not None:
+        _ms = float(args.stand_s) * 1000.0
+        if not (3.0 <= float(args.stand_s) <= 40.0) or abs(_ms - round(_ms)) > 1e-6:
+            raise SystemExit('--stand-s must be in [3, 40] s on the 1 ms grid (e.g. 4.0, 4.6)')
+        if args.mode in ('C1', 'C1c'):
+            raise SystemExit('--stand-s is not used by %s' % args.mode)
+        STAND_FIXED_S = float(args.stand_s)     # S0-12m: the fixed stand length (default 40 s, unchanged)
+    global IMPRATIO_OVERRIDE, TABLE_HOLD_OVERRIDE_S; IMPRATIO_OVERRIDE = args.impratio
+    if args.table_hold_s is not None and not (np.isfinite(args.table_hold_s) and args.table_hold_s >= 0.0):
+        raise SystemExit('--table-hold-s must be a finite value >= 0')
+    TABLE_HOLD_OVERRIDE_S = args.table_hold_s
     global HOLD_TIMES
     HOLD_TIMES = [float(x) for x in args.hold_times.split(',') if x.strip()]
     global CAND_ROUTE_PATH
@@ -196,6 +211,12 @@ def main(argv=None):
     report['start_override'] = dict(xy=list(start_xy), yaw_deg=start_yaw, used=(args.start_xy is not None or args.start_yaw_deg is not None))
     q_start = B.planar_transform(q260, start_xy, start_yaw, part_index=14)
     report['start_pelvis_xy'] = [round(float(q_start[0]), 4), round(float(q_start[1]), 4)]
+    if args.foot_check:                                    # S0-12g hard start condition
+        _npz = np.load(args.start_traj or START_TRAJ)
+        _sp = None
+        if 'pelvis_speed_mps' in _npz.files and np.size(_npz['pelvis_speed_mps']) == 1 and len(np.asarray(_npz['qpos'])) == 1:
+            _sp = float(np.asarray(_npz['pelvis_speed_mps']).ravel()[0])   # one-row start files only (the speed belongs to that row)
+        report['start_foot_check'] = start_foot_check(q_start, _sp, ROOT)
     print('START pelvis', report['start_pelvis_xy'], flush=True)
 
     # 3. closed right hand from the library candidate (the part's grasp), segments, and checks over EVERY segment row
@@ -638,6 +659,22 @@ def part_held_whole_run(rows, contacts, drift_m=0.02, z_drop_m=0.05, loss_s=0.1,
     return held, info
 
 
+def start_foot_check(q_start, pelvis_speed_mps, root, z_rest=0.0344, tol=0.002, speed_max=0.02):
+    """S0-12g HARD start condition (Dec 22): both ankle roll bodies within tol of the settled rest height z_rest (0.0344 m,
+    dock4 row 1201) and pelvis speed below speed_max. Raises RuntimeError (the run is refused before any physics)."""
+    import os
+    import mujoco as mj
+    m = mj.MjModel.from_xml_path(os.path.join(root, 'g1_free.xml')); d = mj.MjData(m)
+    d.qpos[:] = np.asarray(q_start, float)[:m.nq]; mj.mj_forward(m, d)
+    z = {n: float(d.xpos[m.body(n).id][2]) for n in ('left_ankle_roll_link', 'right_ankle_roll_link')}
+    sp = None if pelvis_speed_mps is None else float(pelvis_speed_mps)
+    bad = [n for n, zz in z.items() if not (abs(zz - z_rest) <= tol)]
+    if bad or sp is None or not (np.isfinite(sp) and 0.0 <= sp < speed_max):
+        raise RuntimeError('START FOOT CHECK FAILED: ankle z %s (rest %.4f, tol %.3f), pelvis speed %s (limit %.3f): start refused'
+                           % ({k: round(v, 4) for k, v in z.items()}, z_rest, tol, sp, speed_max))
+    return dict(ankle_z=z, z_rest=z_rest, tol=tol, pelvis_speed_mps=sp, speed_max=speed_max, ok=True)
+
+
 def cand_stance(route):
     """S0-9: the route's own stance (base x, y, heading) for the start pose of the CAND modes."""
     return (float(route['base_x']), float(route['base_y'])), float(np.degrees(float(route['heading'])))
@@ -717,7 +754,7 @@ def cand_route_topp(route, vmax=CAND_F_SPEED_MAX, amax=CAND_F_ACC_MAX, T_target=
     return Z, info
 
 
-def cand_table_file(traj, q_carry, dt=CHECK_DT, row0_tol=0.001, model=None, limit_margin=0.05):
+def cand_table_file(traj, q_carry, dt=CHECK_DT, row0_tol=0.001, model=None, limit_margin=0.05, hold_s=None):
     """S0-9e CAND-T: a joined trajectory from the route planner (100 Hz, columns arm 7 + waist yaw, keys 't' (s) and 'q').
     It replaces the lead and the route clocks: holds of CAND_HOLD_S at its first and last rows. Checks (all refuse the file):
     100 Hz grid; finite; row 0 within row0_tol (1 mrad) of the carry posture; every row inside the model joint ranges
@@ -740,13 +777,17 @@ def cand_table_file(traj, q_carry, dt=CHECK_DT, row0_tol=0.001, model=None, limi
         assert bad[0].size == 0, 'trajectory leaves the joint ranges (margin %.2f rad): row %d column %d' % (limit_margin, bad[0][0], bad[1][0])
     tt = dt * np.arange(int(round((t[-1] - t[0]) / dt)) + 1)
     Zr = CubicSpline(t, q, axis=0, bc_type='not-a-knot')(t[0] + tt)
-    n_hold = int(round(CAND_HOLD_S / dt))
+    hold_s = CAND_HOLD_S if hold_s is None else float(hold_s)     # S0-12l: joined tables may run without holds (0.0)
+    n_hold = int(round(hold_s / dt))
+    if n_hold == 0:                                              # no holds: the joined table itself must start and end at rest
+        v_ends = [float(np.max(np.abs(np.gradient(Zr, dt, axis=0)[k]))) for k in (0, -1)]
+        assert max(v_ends) <= 1e-3, 'joined table starts or ends moving without holds (speed %.4f rad/s)' % max(v_ends)
     Z = np.concatenate([np.repeat(Zr[:1], n_hold, axis=0), Zr, np.repeat(Zr[-1:], n_hold, axis=0)])
     is_hold = np.concatenate([np.ones(n_hold, bool), np.zeros(len(Zr), bool), np.ones(n_hold, bool)])
     v_max, a_max = _limits(Z, dt)                                  # whole table: holds, joins and the route
     assert v_max <= CAND_F_SPEED_MAX_JOB + 1e-9 and a_max <= CAND_F_ACC_MAX_JOB + 1e-9, 'table violates the job limits: speed %.4f accel %.4f' % (v_max, a_max)
     info = dict(route_law='file', traj_s=round(float(t[-1] - t[0]), 3), traj_hz=100, row0_diff_rad=round(row0_diff, 6),
-                hold_s=CAND_HOLD_S, table_s=round((len(Z) - 1) * dt, 3), speed_max=round(v_max, 4), accel_max=round(a_max, 4),
+                hold_s=hold_s, table_s=round((len(Z) - 1) * dt, 3), speed_max=round(v_max, 4), accel_max=round(a_max, 4),
                 joint_range_checked=model is not None)
     return Z, is_hold, info
 
@@ -997,7 +1038,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         if mode in CAND_MODES:                               # S0-9: candidate knot route (arm + waist yaw), control = carry
             cr = dict(np.load(CAND_ROUTE_PATH, allow_pickle=True))
             if mode == 'CAND-T':                              # S0-9e: joined trajectory from the planner (100 Hz file)
-                Zc, hc, cand_info = cand_table_file(cr, q43_hold, model=planner.m)
+                Zc, hc, cand_info = cand_table_file(cr, q43_hold, model=planner.m, hold_s=TABLE_HOLD_OVERRIDE_S)
             else:
                 Zc, hc, cand_info = cand_table(cr, q43_hold, route_law='topp' if mode == 'CAND-F' else 'minjerk')
             if mode == 'CANDC':
@@ -1268,17 +1309,17 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         if cand_mon is not None and cand_mon.stop is not None:
             run_status = 'CONTACT (not a balance result): %s' % (cand_mon.stop,)
         rule_note = None if (t_rule is not None or mode == 'C1' or status_error is not None) else (
-            'rule not met: schedule not run' if mode == 'C1c' else ('rule not met: motion started at 40 s (fixed stand)' if mode in FIXED_STAND_MODES else 'rule not met: motion started at 30 s'))
+            'rule not met: schedule not run' if mode == 'C1c' else ('rule not met: motion started at %.1f s (fixed stand)' % STAND_FIXED_S if mode in FIXED_STAND_MODES else 'rule not met: motion started at 30 s'))
         if status_error is not None:
             run_status = 'aborted: ' + status_error
         if cand_mon is not None and cand_mon.stop is not None and cand_Z is not None and t_go is not None:
             kk = int(np.clip(round((cand_mon.stop['t'] - t_go) / CHECK_DT), 0, len(cand_Z) - 1))
             try:                                                 # a failure here must not cost run.json
                 if cand_info.get('route_law') == 'file':        # CAND-T: trajectory time only, no knot route
-                    tr = float(cand_info['traj_s']); lt = int(round(CAND_HOLD_S / CHECK_DT))
+                    tr = float(cand_info['traj_s']); lt = int(round(float(cand_info['hold_s']) / CHECK_DT))
                     u = float(np.clip((kk - lt) * CHECK_DT / tr, 0, 1)); knot = None
                 else:
-                    tr = cand_info['T_route']; lt = cand_info['lead_ticks'] + int(round(CAND_HOLD_S / CHECK_DT))   # route starts after the lead and the hold
+                    tr = cand_info['T_route']; lt = cand_info['lead_ticks'] + int(round(float(cand_info['hold_s']) / CHECK_DT))   # route starts after the lead and the hold
                     u = float(np.clip((kk - lt) * CHECK_DT / tr, 0, 1))
                     cr = dict(np.load(CAND_ROUTE_PATH, allow_pickle=True))
                     k0, kN = float(np.asarray(cr['knot'])[0]), float(np.asarray(cr['knot'])[-1])
