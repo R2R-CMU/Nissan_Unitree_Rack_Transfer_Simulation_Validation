@@ -42,8 +42,8 @@ class _PathArmProvided(_PathArm):
         self.path_ready = True
 
 
-def _run_lockstep(root, arm, traj):
-    """Returns (boundary_time, [(t, leg_diff, arm_diff_or_None)], c_on) for the 'on' and 'off' continuations."""
+def _run_lockstep(root, arm, traj, t_end=7.6, run_past_boundary=False):
+    """Returns (boundary_time, [(t, leg_diff, arm_diff_or_None)], c_on, [(t, legs_on, legs_off)]) for 'on' and 'off'."""
     import mujoco as mj
     from trimstack import armhold_law as AH, arm_fk
     from trimstack import return_phase as RP
@@ -84,12 +84,13 @@ def _run_lockstep(root, arm, traj):
         base_j[np.asarray(c_on.arm_q)] = row0
         r = np.zeros(43); g = np.zeros(3); qz = np.asarray(q0[3:7], float)
         boundary = None; cmp_rows = []
-        for kk in range(7600):
+        on_off = []
+        for kk in range(int(round(t_end / 0.001))):
             t = kk * 0.001
             w = 10.0                                             # 20 mrad at 0.2 rad/s: a moving, identical input for both continuations
             j = base_j + 0.02 * np.sin(w * t)
             jr = 0.2 * np.cos(w * t) * np.ones(43)
-            if boundary is not None and t > boundary + 0.5 + 1e-9:     # 0.5 s after the hand-back: a slowly growing error is seen too
+            if not run_past_boundary and boundary is not None and t > boundary + 0.5 + 1e-9:     # 0.5 s after the hand-back: a slowly growing error is seen too
                 break
             lo, ao, _ = c_on.update(t, j, jr, g, qz, True, np.zeros(12), None)
             lf, af, _ = c_off.update(t, j, jr, g, qz, True, np.zeros(12), None)
@@ -98,13 +99,53 @@ def _run_lockstep(root, arm, traj):
             if boundary is not None:
                 da = None if (ao is None or af is None) else np.asarray(ao, float) - np.asarray(af, float)
                 cmp_rows.append((t, np.asarray(lo, float) - np.asarray(lf, float), da))
+                on_off.append((t, np.asarray(lo, float).copy(), np.asarray(lf, float).copy()))
     finally:
         FF.FootFlat = FF_old
         if old is None:
             os.environ.pop('TRIM_RETURN_STAND', None)
         else:
             os.environ['TRIM_RETURN_STAND'] = old
-    return boundary, cmp_rows, c_on
+    return boundary, cmp_rows, c_on, on_off
+
+
+class PlantedExitFade(unittest.TestCase):
+    """S0-17: an exception at weight 1 (the stand) ends the run FAILED after a fade of FADE_EXIT_S: the first tick equals the last
+    applied torque (to 1e-6), and after the fade the legs equal the live hold (the hold continuing, 'off', to 1e-6)."""
+
+    def test_exception_at_weight_one_fades_from_last_applied_to_the_live_hold(self):
+        root = os.environ.get('TRIM_ROOT'); arm = os.environ.get('TRIM_ARM_PATH'); traj = os.environ.get('TRIM_RUN1_TRAJ')
+        wdir = os.environ.get('S0_WEIGHTS')
+        if not (root and arm and traj and wdir and os.path.isdir(wdir) and os.path.exists(arm) and os.path.exists(traj)):
+            print('SKIP test_exception_at_weight_one_fades_from_last_applied_to_the_live_hold (env unset)')
+            self.skipTest('env unset')
+        from trimstack import return_phase as RP
+        from trimstack import insert_cont as IC2
+        orig = RP.ReturnPhase.step
+        def boom(self, t, *a, **k):
+            if self.state == 'stand':                  # weight 1
+                raise ValueError('planted exception at weight 1')
+            return orig(self, t, *a, **k)
+        RP.ReturnPhase.step = boom
+        try:
+            boundary, _, c_on, on_off = _run_lockstep(root, arm, traj, t_end=8.6, run_past_boundary=True)
+        finally:
+            RP.ReturnPhase.step = orig
+        self.assertIn('planted exception at weight 1', c_on.reason)
+        t_f, last_applied, _ = c_on._fade
+        rows = {round(t, 4): (lo, lf) for t, lo, lf in on_off}
+        self.assertEqual(c_on.state, 'done')
+        self.assertTrue(c_on.reason.startswith('FAILED'), c_on.reason)
+        prev_on, _ = rows[round(t_f - 0.001, 4)]          # the last applied torque: the 'on' legs of the tick before the exception
+        lo_first, lf_first = rows[round(t_f, 4)]
+        self.assertLess(float(np.max(np.abs(lo_first - prev_on))), 1e-6, 'first tick is not the last applied torque')
+        self.assertLess(float(np.max(np.abs(last_applied - prev_on))), 1e-6, 'the fade start is not the last applied torque')
+        self.assertGreater(float(np.max(np.abs(prev_on - lf_first))), 0.5, 'the test needs a gap between the last applied torque and the hold')
+        steps = [float(np.max(np.abs(rows[round(t_f + k * 0.001, 4)][0] - rows[round(t_f + (k - 1) * 0.001, 4)][0])))
+                 for k in range(1, 51) if round(t_f + k * 0.001, 4) in rows]
+        self.assertLess(max(steps), 5.0, 'the fade steps more than 5 Nm in one tick')
+        lo_end, lf_end = rows[round(t_f + IC2.FADE_EXIT_S, 4)]
+        self.assertLess(float(np.max(np.abs(lo_end - lf_end))), 1e-6, 'after the fade the legs are not the live hold')
 
 
 class CarryLogOrder(unittest.TestCase):
@@ -125,7 +166,7 @@ class Continuity(unittest.TestCase):
         if not (root and arm and traj and wdir and os.path.isdir(wdir) and os.path.exists(arm) and os.path.exists(traj)):
             print('SKIP test_hand_back_is_continuous_with_the_hold (TRIM_ROOT / TRIM_ARM_PATH / TRIM_RUN1_TRAJ / S0_WEIGHTS unset)')
             self.skipTest('env unset')
-        boundary, cmp_rows, c_on = _run_lockstep(root, arm, traj)
+        boundary, cmp_rows, c_on, _ = _run_lockstep(root, arm, traj)
         self.assertIsNotNone(boundary, 'the hand-back never started (state %s, reason %s)' % (c_on.state, c_on.reason))
         self.assertTrue(cmp_rows, 'no ticks after the boundary were compared')
         for t, dl, da in cmp_rows:

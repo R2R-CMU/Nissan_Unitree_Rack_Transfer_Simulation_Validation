@@ -21,6 +21,7 @@ from . import standlqr as LQ
 from .standlqr import ankle_rel, pelvis_estimate
 from .tablelaw import TakeoverSupervisor
 from . import pressure_point as PP
+from . import return_phase as RP
 
 PATH_JOINTS = ('right_shoulder_pitch_joint', 'right_shoulder_roll_joint', 'right_shoulder_yaw_joint', 'right_elbow_joint',
                'right_wrist_roll_joint', 'right_wrist_pitch_joint', 'right_wrist_yaw_joint', 'waist_yaw_joint')   # planner order
@@ -60,6 +61,9 @@ def arm_law(q_cmd, tau_ff, q, qd, kp, kd, lim, offset=None, factor=0.0):
     if offset is not None:
         tau = tau + factor * offset
     return np.clip(tau, -lim, lim)
+
+
+FADE_EXIT_S = 0.05     # S0-17: the legs fade from the last applied torque to the live hold after a return-phase exception (as at the take-over)
 
 
 def _ret_summary(ret):
@@ -243,6 +247,7 @@ class Continuation:
         self.arm_lim = np.asarray(arm_lim, float)
         self.leg_lim = np.asarray(leg_lim, float)
         self.feet = feet
+        self._fade = None                     # S0-17 exit fade: (t_start, last applied legs, reason) after a return-phase exception
         self._last_legs = None; self._last_arm = None   # last applied legs and arm (the return-phase exit fallback)
         self._arm_q_cmd = None; self._arm_tau_ff = None   # insertion arm target and feed-forward, kept for the hand-back
         self.return_factory = None     # S0-17 (TRIM_RETURN_STAND=1, carry sets it): builds the return phase at the end tick
@@ -827,7 +832,7 @@ class Continuation:
         try:
             if self.ins_law is None:
                 self._finish('FAILED: return phase: no insert table law at the hand-back (%.3f s)' % t)
-                return self._fallback()
+                return (*self._fallback(), self.reason)
             if self.ret is None:
                 self.ret = self.return_factory()
                 self.ret.begin_shadow(float(t), joints, imu_quat)
@@ -840,7 +845,7 @@ class Continuation:
                 return legs, arm, self.reason
         except Exception as exc:
             self._finish('FAILED: return phase hand-back raised at %.3f s: %s' % (t, exc))
-            return self._fallback()
+            return (*self._fallback(), self.reason)
         self.state = 'return'
         self.log(f'insert hold complete at {t:.3f} s: return phase (SONIC hand-back); first tick: table law and live insertion arm law')
         return legs, arm, ''
@@ -857,15 +862,40 @@ class Continuation:
 
     def _return_step(self, t, joints, rates, gyro, imu_quat):
         """S0-17: the live hold is the phase's hold input; the arm command is the live insertion law. Exits give the live values
-        where they exist, else the last applied ones (never zero)."""
+        where they exist, else the last applied ones (never zero). Every return is a 3-tuple (legs, arm, reason)."""
+        if self._fade is not None:
+            # exception exit (S0-17): the legs go from the last applied torque to the live hold over FADE_EXIT_S, then the run ends FAILED
+            t_f, last, reason = self._fade
+            w = RP.smooth_weight(float(t) - t_f, FADE_EXIT_S)
+            try:
+                hold = self._hold_now(t, joints, rates, gyro, imu_quat)
+            except Exception as exc:
+                self._finish('%s; FAILED: insert hold law raised during the exit fade at %.3f s: %s' % (reason, t, exc))
+                return self._fallback()[0], self._fallback()[1], self.reason
+            try:
+                arm = self._arm_live(t, joints, rates)
+            except Exception as exc:
+                arm = self._fallback()[1]
+                reason = '%s; FAILED: insert arm law raised during the exit fade at %.3f s: %s' % (reason, t, exc)
+                self._fade = (t_f, last, reason)
+            legs = (1.0 - w) * last + w * hold
+            if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
+                self._finish('%s; FAILED: pelvis tilt above %.2f rad during the exit fade at %.3f s' % (reason, TILT_FAIL_RAD, t))
+                return legs, arm, self.reason
+            self.rows.append(dict(t=round(float(t), 4), s=round(float(t) - self.t0, 4), legs=[round(float(x), 3) for x in legs],
+                                  ret_state='fade', w=round(float(w), 4), arm_tau=None if arm is None else [round(float(x), 3) for x in arm]))
+            if float(t) - t_f >= FADE_EXIT_S - 1e-9:
+                self._finish(reason)
+                return hold, arm, self.reason
+            return legs, arm, ''
         try:
             if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
                 self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall, return phase)' % (TILT_FAIL_RAD, t))
-                return self._fallback()
+                return (*self._fallback(), self.reason)
             hold = self._hold_now(t, joints, rates, gyro, imu_quat)
         except Exception as exc:
             self._finish('FAILED: insert hold law raised in the return phase at %.3f s: %s' % (t, exc))
-            return self._fallback()
+            return (*self._fallback(), self.reason)
         try:
             arm = self._arm_live(t, joints, rates)
         except Exception as exc:
@@ -874,9 +904,12 @@ class Continuation:
         try:
             slip = float(np.linalg.norm(np.asarray(self.feet(joints, imu_quat), float) - self.feet0))
             legs, why = self.ret.step(t, joints, rates, gyro, imu_quat, hold, slip)
-        except Exception as exc:                          # LawInputError, non-finite SONIC action, ...: FAILED with the text; legs = live hold
-            self._finish('FAILED: return phase raised at %.3f s: %s' % (t, exc))
-            return hold, arm, self.reason
+        except Exception as exc:                          # LawInputError, non-finite SONIC action, ...: FAILED with the text
+            # the legs start from the last applied torque and fade to the live hold over FADE_EXIT_S (no step in torque)
+            reason = 'FAILED: return phase raised at %.3f s: %s' % (t, exc)
+            last = self._last_legs if self._last_legs is not None else hold
+            self._fade = (float(t), np.asarray(last, float).copy(), reason)
+            return last.copy(), arm, ''
         self.rows.append(dict(t=round(float(t), 4), s=round(float(t) - self.t0, 4), legs=[round(float(x), 3) for x in legs],
                               ret_state=self.ret.state, w=self.ret.rows[-1].get('w') if self.ret.rows else None,
                               arm_tau=None if arm is None else [round(float(x), 3) for x in arm]))
