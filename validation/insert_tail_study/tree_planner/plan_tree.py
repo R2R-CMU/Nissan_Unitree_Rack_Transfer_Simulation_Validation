@@ -165,14 +165,6 @@ for (ka, kb), thr in TH.items():
             ARM_ARM.append((np.array([a for a, _ in ok]), np.array([b for _, b in ok]), thr, ka, kb))
         continue
     PAIRS.append((A, B, thr, ka, kb))
-# frozen-part pairs (opening/retreat rows, Checker.hand_part_check): part vs the hand-side classes, mm thresholds
-FROZEN_THR = {'hand': 3, 'wrist': 5, 'wristyaw': 3, 'elbow': 5, 'rsh': 5}
-FROZEN_PAIRS = []
-_pA = np.array([g for g in range(M2.ngeom) if CLS[g] == 'part'], int)
-for _kx, _thr in FROZEN_THR.items():
-    _B = np.array([g for g in range(M2.ngeom) if CLS[g] == _kx], int)
-    if len(_B):
-        FROZEN_PAIRS.append((_pA, _B, _thr * 1e-3, 'part', _kx))
 FLOOR_G = [g for g in range(M2.ngeom) if CLS[g] in ARMSET]
 FLOOR_Z = 0.0      # world floor at z = 0 (the world plane geom)
 FLOOR_THR = 0.003
@@ -209,7 +201,7 @@ class Checker:
     def q50(self, q8):
         q = np.zeros(50)
         q[:7] = self.base
-        q[7:50] = BG; q[43:50] = GRIP_QPOS if getattr(self, 'finger', None) is None else self.finger
+        q[7:50] = BG; q[43:50] = GRIP_QPOS
         q[19], q[20], q[21] = q8[7], (q8[8] if len(q8) > 8 else self.roll), PITCH
         q[36:43] = q8[:7]
         return q
@@ -219,15 +211,10 @@ class Checker:
         mj.mj_kinematics(M2, D2)
         Th = np.eye(4); Th[:3, :3] = D2.xmat[WRIST_BODY].reshape(3, 3); Th[:3, 3] = D2.xpos[WRIST_BODY]
         Tp = Th @ INH
-        if getattr(self, 'frozen_pose', None) is not None:   # part released: pose frozen, not taken from the hand
-            fp, fq = self.frozen_pose
-            D2.qpos[PART_ADR:PART_ADR + 3] = fp
-            D2.qpos[PART_ADR + 3:PART_ADR + 7] = fq
-        else:
-            if getattr(self, 'part_offset', None) is not None:   # planted-collision test only (world-frame shift of the part)
-                Tp = Tp.copy(); Tp[:3, 3] = Tp[:3, 3] + self.part_offset
-            D2.qpos[PART_ADR:PART_ADR + 3] = Tp[:3, 3]
-            D2.qpos[PART_ADR + 3:PART_ADR + 7] = Rot.from_matrix(Tp[:3, :3]).as_quat()[[3, 0, 1, 2]]
+        if getattr(self, 'part_offset', None) is not None:   # planted-collision test only (world-frame shift of the part)
+            Tp = Tp.copy(); Tp[:3, 3] = Tp[:3, 3] + self.part_offset
+        D2.qpos[PART_ADR:PART_ADR + 3] = Tp[:3, 3]
+        D2.qpos[PART_ADR + 3:PART_ADR + 7] = Rot.from_matrix(Tp[:3, :3]).as_quat()[[3, 0, 1, 2]]
         mj.mj_kinematics(M2, D2)
 
     def part_pose(self, q8):
@@ -266,15 +253,6 @@ class Checker:
                     g1, g2 = int(A[i]), int(B[j])
                     names = (M2.body(M2.geom_bodyid[g1]).name, M2.body(M2.geom_bodyid[g2]).name)
                     return self._fail(('contact', '%s|%s' % (ka, kb), '%s|%s' % names, round(float(d) * 1e3, 2)))
-        if getattr(self, 'hand_part_check', False):
-            for A, B, thr, ka, kb in FROZEN_PAIRS:
-                dc = np.linalg.norm(cen[A][:, None, :] - cen[B][None, :, :], axis=2) - rb[A][:, None] - rb[B][None, :]
-                for i, j in zip(*np.nonzero(dc < 0.012)):
-                    d = mj.mj_geomDistance(M2, D2, int(A[i]), int(B[j]), 0.012, FROMTO)
-                    if d < thr:
-                        g1, g2 = int(A[i]), int(B[j])
-                        names = (M2.body(M2.geom_bodyid[g1]).name, M2.body(M2.geom_bodyid[g2]).name)
-                        return self._fail(('contact', '%s|%s' % (ka, kb), '%s|%s' % names, round(float(d) * 1e3, 2)))
         for A, B, thr, ka, kb in ARM_ARM:
             dc = np.linalg.norm(cen[A] - cen[B], axis=1) - rb[A] - rb[B]
             for i in np.nonzero(dc < 0.012)[0]:
