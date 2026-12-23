@@ -7864,3 +7864,28 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **What it does not affect:** reach and collision calculations, the free settling of the part after the hand has gone, all pick and walk runs (they use the live control).
 - **Consequence:** the next contact run (first part of the insertion from the measured stand) was stopped before its approval and is changed to the live gains, with a check that reads them from the live code. Before a first live release, one bench release with the live gains has to pass.
 - Placed parts 0, full transfers 0.
+
+## 2026-12-23 18:55: insertion and release repeated with the live finger gains; ten recorded walks measured from the rest pose (development; gates not met)
+
+- **Insertion and release from walk 25 repeated in the bench with the finger gains of the live control (10 / 0.12 instead of 5 / 0.5), everything else unchanged. Registered as a comparison, one run, reviewed before the start.** Two separate answers, both fixed before the run:
+  1. *Part in the hand: does NOT carry over.* At the start of the lowering the part sits 1.48 deg and 2.86 mm differently in the hand (limits 0.5 deg, 1.0 mm); median speed of its fastest point differs by 0.62 mm/s (limit 0.5). Earlier in-hand numbers of the soft-finger bench are not used for the live flow.
+  2. *Release: carries over.* Placed, at rest, free width beside the part 34.1 mm (at least 29.9), no contact of robot and rack, no touch of the hand after the opening.
+
+  | Quantity | fingers 5 / 0.5 | fingers 10 / 0.12 | limit |
+  |---|---|---|---|
+  | speed of the fastest point of the part, median (12 to 15.9 s / 18 to 21.9 s) | 1.34 / 0.58 mm/s | 0.72 / 0.72 mm/s | planning value 2.0 |
+  | the same, largest 0.5 s window | 2.18 mm/s | 1.48 mm/s | planning value 2.0 |
+  | contact with the shelf recognised at | 23.215 s | 23.330 s | none |
+  | largest force on the shelf before the hand opens | 1.53 N | 2.52 N | 3.0 N |
+  | movement of the part from the opening to the loss of contact | 0.62 mm | 1.79 mm | 2.0 mm |
+  | smallest distance hand to rack | 7.5 mm | 7.0 mm | 5 mm |
+
+  Limits: one run, one stand; the path was planned with the old part pose, so the part came down 1.9 mm higher than planned; start state after 3 s of standing with the soft gains; simulator part pose in the path; exact sensors, no delay. The scorer of the release series was used for information only; its rule "identical to the reference recording" is false, as it must be with other gains. A registered release with the live gains from a live-gain start is still required.
+- **Reserve in the shelf detection, new:** in the first release run the contact was recognised 5 ms before the end of the lowering path. A part that sits 1 to 2 mm higher in the hand than measured would not be recognised (named stop, part still held). The planner has to end the lowering later; being worked on.
+- **Rest pose of the robot from the head camera, recorded walks 51 to 60, scored once, limits written before the files were opened:** 9 of 10 measured within 2.0 mm sideways, 1.7 mm in range and 0.11 deg; walk 51 refused by name (sideways odometry error 67.9 mm, guard 58 mm); 0 wrong. Limits: still picture at the end of each walk with added noise, synthetic heading start of 0.7 deg, camera mount 1 mm / 0.1 deg, not a live run. The sideways odometry error is positive in all ten walks (20 to 68 mm): a systematic error, cause being looked for. With a larger mount error (2 mm / 0.5 deg) one of seven development walks cannot be measured and three miss the 5 mm limits (up to 8.3 mm): the camera mount must be calibrated; the needed accuracy is being calculated.
+- **Waiting pose for the hand camera (calculation, not reviewed):** at the planned pose 10 of 84 stands lose the picture because the part hides the divider. With 10 mm distance from the divider (instead of 8) and a turn of 1 deg none is lost. In walk 51 the robot's own shoulder hides the part in every pose tried; reported separately.
+- **Side window for the slower walks (planning, not reviewed; corrects the 18:26 entry in part):** on stand 76 insertion and release exist from about -0.08 to -0.03 m; then a gap follows up to about +0.01 m, and a small part above it. The slower walks stop in or above the gap. The target of the next walks stays open until all 11 ends are calculated. The comparison of the start settings for these walks found only the intended differences, but three reviews found gaps in the comparison itself; it is not counted as passed.
+- **Long trim (calculation, not reviewed; corrects the 18:26 entry):** that entry used the grip of the wrong part. With three grips recorded for the trim the first push brings its middle 4 cm inside the opening with 11 to 14.6 mm reserve at the hand. A second push with the stretched index finger reaches the end position within all distance rules. Weak point: between the two pushes 0.27 N downward at the rear end tip the trim off the edge.
+- **Pillar cover (calculation, not reviewed):** a new grip carries 1.42 times the recorded walk loads in the worst corner, but only if the finger torque follows the load. With one fixed command it moves 4.6 mm at the recorded loads and slips at 1.4 times. No walk test with the cover before this is solved. The first contact test of the old grip stays failed (index finger touches with its link).
+- **Rack camera and placement check (not reviewed):** the review of the counted rack-camera test said NO GO (missing scoring script, one wrong formula, wrong sentences in the text); being corrected, the test has not run. The placement check from the wrist camera is exact below 0.005 mm with perfect data when it accepts, but it refuses 14 of 30 such cases; cause being looked for.
+- Placed parts 0, full transfers 0.
