@@ -7856,3 +7856,11 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Long trim (calculation, not reviewed):** with the grip of a recorded extraction the trim can be pushed in only until its middle is 3 cm in front of the rack; then the hand meets the opening. For setting it down it must be 3 cm inside. Next: a grip about 7 cm closer to the rear end, and the push on the rear end with the closed hand.
 - **Standing controller with 1 ms delay (calculation, not reviewed):** today's damping has an unstable pitch oscillation near 170 Hz of hips and waist; the recorded fall shows growing 155 to 165 Hz in the same joints. Not explained yet: the same run stood quietly for 18 s first. A short push test is prepared to decide it.
 - Placed parts 0, full transfers 0.
+
+## 2026-12-23 18:32: the insertion bench held the part with softer fingers than the live control (correction; development)
+
+- **Found while checking another test, confirmed in the source files:** the test bench of all insertion and release runs from settled stands (series S14, the insertion recordings from walk 25 and both release runs of today) commands the fingers with gains 5 / 0.5 (stiffness / damping). The live control uses 10 / 0.12 for picking, walking and insertion. It also freezes the gravity part of the finger torque after the turn downward; the bench follows the measured angles. Arm, wrist and waist gains are the same in both.
+- **What this affects:** every value about the part moving inside the hand in these runs: creep while standing, speed of the part's tip, the waiting time before a picture, and the pose of the part at the second picture. It also affects how the fingers open. **The two release runs passed their registered rules with this bench; they do not show the release with the live finger gains.** The table of 18:26 needs this limit in addition to those written there.
+- **What it does not affect:** reach and collision calculations, the free settling of the part after the hand has gone, all pick and walk runs (they use the live control).
+- **Consequence:** the next contact run (first part of the insertion from the measured stand) was stopped before its approval and is changed to the live gains, with a check that reads them from the live code. Before a first live release, one bench release with the live gains has to pass.
+- Placed parts 0, full transfers 0.
