@@ -6974,3 +6974,9 @@ Placed parts: 0. Full transfers: 0. Development runs, right arm only, simulator 
   - Two earlier runs in the insertion posture are invalid: the part lay on the shelf of the destination rack for 10.2 of 12 s.
 - **Release, bench with a fixed pelvis, part already inside opening D01 at the start:** the hand opens and withdraws, the part comes to rest inside D01, leaning by 14 deg, and does not move for the last 3 s. The placement check passes; the orientation needs a human review. **This is not a placed part in the sense of the KPI.** Contacts of the hand with the rack were not recorded in this run, and the bench script is not reviewed yet.
 - **Insertion path:** leg angles in the path file were wrong (the left foot would have been 36 mm below the floor). Corrected; the feet now stay within 0.02 mm. Smallest distance arm to body 7.5 mm, part to body 84 mm.
+
+## 2026-12-23 03:37: correction to the previous entry (fall during the pelvis move)
+
+- The previous entry says that the body rotation lagged more than predicted and that this prediction had failed. **That comparison was wrong:** the measured lag at 2 s was compared with the prediction for 4 s. The same linear calculation gives a lag of 3.2 deg at 1.0 s, 2.8 at 1.5 s, 1.9 at 2.0 s and 0.5 deg at 4.0 s. Measured were 1.7 deg at 1.0 s, 2.7 at 1.5 s and 3.0 deg at 2.0 s. A lag of about 3 deg during the move is therefore a normal property of this controller.
+- The registered values for the end of the move could not be reached because the robot had already fallen. Failed predictions: no fall, position and rotation at the end of the move, position after 8 s.
+- **Unchanged:** the cause of the fall. The planned torque moved the pressure point under the right foot outside the sole after about 2 s. A new calculation with limits per foot finds a load split for every point of the same move with the pressure points well inside both soles. It has not been tested in a simulation yet.
