@@ -146,19 +146,19 @@ class RecordedSway(unittest.TestCase):
         r = self._run(0.048, 'REPRO_SWAY_STAND')
         self.assertTrue(r['dock_rest'], r)
         self.assertTrue(0.38 <= r['truth_range'] <= 0.48, r)
-        self.assertLessEqual(r['settle']['decision']['t'] - r['brake_t'], 2.5, r)
+        self.assertLessEqual(r['t_end'] - r['brake_t'], 2.5, r)
 
     def test_stand_mid_coast_ends_done_in_band_within_2_5_s(self):
         r = self._run(0.084, 'REPRO_SWAY_STAND')
         self.assertTrue(r['dock_rest'], r)
         self.assertTrue(0.38 <= r['truth_range'] <= 0.48, r)
-        self.assertLessEqual(r['settle']['decision']['t'] - r['brake_t'], 2.5, r)
+        self.assertLessEqual(r['t_end'] - r['brake_t'], 2.5, r)
 
     def test_stand_long_coast_ends_done_in_band_within_2_5_s(self):
         r = self._run(0.132, 'REPRO_SWAY_STAND')
         self.assertTrue(r['dock_rest'], r)
         self.assertTrue(0.38 <= r['truth_range'] <= 0.48, r)
-        self.assertLessEqual(r['settle']['decision']['t'] - r['brake_t'], 2.5, r)
+        self.assertLessEqual(r['t_end'] - r['brake_t'], 2.5, r)
 
     def test_recorded_walk_does_not_decide(self):
         r = self._run(0.084, 'REPRO_SWAY_WALK')

@@ -1291,8 +1291,7 @@ class Carry:
                                   round(float(dest.bias), 5),   # 11th field: rack-front fit heading (evaluation log; the accepted fit's bias)
                                   None if getattr(dest, 'gate_yaw', None) is None else round(float(dest.gate_yaw), 5),   # 12th: window-gate yaw (None before the first walk tick)
                                   round(float(getattr(self.nav.skill, 'heading', 0.)), 5),  # 13th: skill heading (frozen at approach start if not updated)
-                                  None if getattr(dest, 'steer_target', None) is None else round(float(dest.steer_target), 5),  # 14th: steering target heading (STEER only)
-                                  None if getattr(dest, '_co_fit', None) is None else dict(raw=getattr(dest, '_co_raw', None), reason=dest._co_fit.get('reason'), age=dest._co_fit.get('age'), frame=dest._co_fit.get('frame'), ok=dest._co_fit.get('ok'))])  # 15th: raw fit (distance, edge, heading), refusal reason, age of the accepted value (s), close-out only
+                                  None if getattr(dest, 'steer_target', None) is None else round(float(dest.steer_target), 5)])  # 14th: steering target heading (STEER only)
             if int(round(obs.t * 1000)) % 5000 == 0 and os.environ.get('TRIM_DEST_LOG'):
                 # Periodic flush (logging only, TRIM_DEST_LOG set): a run cut by the trial clock still leaves its approach log.
                 with open(os.environ['TRIM_DEST_LOG'], 'w') as f:

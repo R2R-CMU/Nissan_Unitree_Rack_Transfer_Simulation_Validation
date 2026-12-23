@@ -40,7 +40,7 @@ class FlagOn(unittest.TestCase):
         new, closeout, lead = _probe({'TRIM_ONE_NEW': '1', 'TRIM_ONE_CLOSEOUT': '1'})
         self.assertTrue(new)
         self.assertTrue(closeout)
-        self.assertAlmostEqual(lead, 0.141, places=6)   # 0.091 + (live aim 0.43 - goal 0.38), 2026-12-23
+        self.assertAlmostEqual(lead, 0.131, places=6)
 
 
 class SpecIsValid(unittest.TestCase):

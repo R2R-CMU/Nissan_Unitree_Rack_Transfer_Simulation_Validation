@@ -75,11 +75,9 @@ with mock.patch.object(nav, 'rack_front_gap', fake_gap):
             print('REST', round(t, 2), len(_st.rest_frames), _st.rest_t0, 'range0', _st.rest_range0, 'truth', round(truth['r'], 4), 'coast_left', round(truth['coast_left'], 4))
         if _cs != truth.get('_last_stage'):
             truth.setdefault('stages', []).append([round(t, 3), _cs]); truth['_last_stage'] = _cs
-        if getattr(d, 'dock_rest', False) and 'done_t' not in truth:
-            truth['done_t'] = t
-        if (getattr(d, 'dock_rest', False) and t - truth['done_t'] >= 2.2) or reason or t >= t_end:
+        if getattr(d, 'dock_rest', False) or reason or t >= t_end:
             break
-res = dict(settle=(getattr(d, 'info', None) or {}).get('settle'), stages=truth.get('stages'), coast=COAST, lateral_true=LAT_TRUE, brake_r=truth['brake_r'], brake_t=(truth.get('brake_k', 0) * 0.001) if truth.get('brake_k') else None, truth_range=round(truth['r'], 4),
+res = dict(stages=truth.get('stages'), coast=COAST, lateral_true=LAT_TRUE, brake_r=truth['brake_r'], brake_t=(truth.get('brake_k', 0) * 0.001) if truth.get('brake_k') else None, truth_range=round(truth['r'], 4),
            dock_rest=bool(getattr(d, 'dock_rest', False)), reason=reason or getattr(d, 'reason', ''), t_end=round(t, 3),
            closeout_stage=getattr(getattr(d, '_co_st', None), 'stage', None), stage=d.stage,
            stance_reached_t=(d.info or {}).get('stance_reached_t') if isinstance(getattr(d, 'info', None), dict) else None)
