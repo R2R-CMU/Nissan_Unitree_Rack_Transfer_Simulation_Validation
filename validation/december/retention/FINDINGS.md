@@ -6900,3 +6900,33 @@ Status: 0 parts placed, 0 full transfers. Development runs and offline calculati
 - **The path is not centred in the free space.** Shifting the part path by 4 mm sideways and 8 mm up raises the smallest distance from 3.7 to about 11 mm (own calculation, to be confirmed).
 - **Interface fault found before use:** path planner and standing controller read roll, pitch and yaw in different orders of rotation. Equal at the target, up to 0.25 deg apart during the pelvis move. Attitudes are now exchanged as quaternions only.
 - **Pillar cover, second grip after a partial pull:** earlier counts of usable grips are withdrawn (hands overlapping the part had been accepted). After the correction one grip each at 0.20 and 0.22 m pull is marginal and not validated. The calculation is no strict bound, so no physical limit is claimed.
+
+## 2026-12-23 02:57: the robot stands still for 22 s after the loaded walk; second walk series 3 of 6; walking on after a safety stop
+
+Placed parts: 0. Full transfers: 0. All runs below are development runs in MuJoCo with the right arm only. Unless stated otherwise, values are simulator truth used for evaluation only. The offline calculations have not been reviewed.
+
+- **Take-over by the standing controller after the loaded walk (seed 7, one run, criteria registered before the launch): all met.** Inputs of the controller: joint encoders and pelvis IMU. No arm motion and no body motion yet.
+  - Take-over 0.29 s after the end of the walk. Pelvis moves 5.4 mm in the first seconds, then stays within 0.21 mm from 33 s to 49.6 s. No fall. The run is identical to the earlier walk in all 692 stored states up to the take-over.
+  - The part is held to the end. It keeps creeping in the hand, but ever more slowly: 21.0 mm at 27 s, 26.5 mm at 36 s, 31.0 mm and 10.4 deg at 48 s (measured from 16 s on).
+  - Next: move the pelvis to the insertion pose with the part in the hand, then the arm path. The linear prediction for the pelvis move is registered (peak lag 5.7 mm, 1.4 mm and 0.29 deg at its end).
+- **Second registered series of the direct sideways walk, unchanged software, seeds 8 to 13.** Window A as before (range 0.38 to 0.48 m), window B new (0.38 to 0.52 m), lateral -0.24 to +0.04 m, read 1.5 s after the stop and at the end of the run (3.2 to 3.8 s after the stop):
+
+| Seed | Lateral (m) | Range (m) | Window A | Window B | Reason |
+|---|---|---|---|---|---|
+| 8 | -0.19 | 0.422 / 0.425 | yes | yes | |
+| 9 | +0.70 | 0.339 / 0.344 | no | no | safety stop in the first stride |
+| 10 | -0.15 | 0.465 / 0.472 | yes | yes | |
+| 11 | -0.17 | 0.367 / 0.366 | no | no | too close to the rack |
+| 12 | -0.19 | 0.399 / 0.405 | yes | yes | |
+| 13 | +0.73 | 0.313 / 0.313 | no | no | safety stop in the first stride, **part touches the rack** |
+
+  - Window A 3 of 6 (predicted 2 to 4: met). Window B 3 of 6 (predicted 4 to 6: **failed**). Safety stops 2 (predicted at most 1: **failed**). Part held in 6 of 6, no fall.
+  - Both series together, window A: 7 of 14.
+  - **Cause of the safety stops:** in 3 of 14 walks (9339, 9, 13) the robot lurches 0.08 to 0.17 m towards the rack in the first 1.3 s. In the other 11 the first stride costs at most 0.05 m. After the stop is triggered at 0.40 m, another 0.04 to 0.09 m are lost, so the limit does not protect the part. Next: start farther from the rack, correct the distance at rest.
+  - The robot's own distance estimate is good: 6 to 14 mm error over the walk. Sideways it is 30 to 63 mm too short.
+- **Walking on after a safety stop: lateral position reached in 2 of 2 runs, distance in 1 of 2.** The robot stands for 1 s, steps back and continues. Seed 9339 rests at lateral 0.00 m, range 0.51 m; seed 9 at lateral -0.07 m, range 0.59 m (too far). Part held in both, no second stop. Predictions partly failed: the rest range was predicted as 0.58 to 0.66 m and 0.48 to 0.56 m. The restart costs about 10 s. A correction of the distance at rest, in both directions, is being built.
+- **From which rest positions is the insertion possible?** Complete arm paths into slot D01 were found offline for arrivals with range 0.36, 0.47, 0.485, 0.51 and 0.52 m; none for 0.55 to 0.57 m.
+- **Insertion path.** A second, independently written collision check gives the same smallest distances at the 14 points compared, within 0.1 mm (part to rack 3.7 mm, hand to rack 6.9 mm, arm to body 7.5 mm). Shifting the path to the middle of the free space raises part to rack to 10.7 mm on the whole path (confirmed by the planner). Two earlier versions with an intermediate stop are withdrawn: their stop point lay inside the slot opening instead of in front of it.
+- **The arm needs its weight compensated.** With position control alone the leading end of the part would sag by 5 to 13 mm, more than the clearance. While moving, the arm follows its command with an error of 2.4 mm on average and 4.5 mm at most (about 30 ms delay). Compensation is a condition for the insertion run.
+- **Body shift of 40 mm by the standing controller (one bench run with the part in the hand):** pelvis error 7.1 mm at most while moving and 1.3 mm at rest (limits 10 and 5 mm, met). The run still counts as failed: the part had been lost 21 s before the move, while the pelvis stood still.
+- **Stored wrist camera calibration:** its error comes from the calibration procedure, which scatters from draw to draw (30 board poses: mean 1.1 mm, 95th percentile 2.0 mm, 20 draws). An earlier assumption about an unstable fit is withdrawn. The wrist estimate may not steer an insertion before this is improved.
