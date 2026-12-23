@@ -43,7 +43,9 @@ class SyntheticTruthIsNotRead(unittest.TestCase):
                 truth(t)                                      # PLANTED: the policy reads the harness channel
             return np.eye(4), np.zeros(3), np.array([1.0, 0.0, 0.0, 0.0])
 
-        cont, m, leg_ids = RI.build_continuation(ROOT, TEMPLATE, own_state, truth)
+        consts = dict(ki_att=0.5, hold_s=6.0, arm_t=2.0, blend_s=0.05)     # the run constants (as recorded in the v2 run)
+        sha = RI._sha256(TEMPLATE)
+        cont, m, leg_ids = RI.build_continuation(ROOT, TEMPLATE, own_state, truth, consts, sha)
         joints = np.zeros(43); imu = np.array([1.0, 0.0, 0.0, 0.0])
         for k in range(20):
             cont._state(0.001 * k, joints, imu)

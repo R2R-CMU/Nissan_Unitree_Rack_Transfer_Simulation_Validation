@@ -31,26 +31,44 @@ import numpy as np
 
 TOL = 1e-9
 MODES = ('A', 'R', 'N', 'P')
-ENV_DEFAULTS = dict(TRIM_INSERT_CONT='insert', TRIM_INSERT_STATE='own', TRIM_INSERT_TAKEOVER_H='1', TRIM_INSERT_KI_ATT='0.5',
-                    TRIM_INSERT_BLEND_S='0.05', TRIM_INSERT_HOLD_S='6', TRIM_INSERT_ARM_T='2.0', TRIM_INSERT_ARM_PATH='constant',
-                    TRIM_INSERT_NO_RETARGET='1', PART_KG='0.135')
 
 
-def _set_env():
-    for k, v in ENV_DEFAULTS.items():
-        os.environ.setdefault(k, v)
-
-
-def _check_recorded_constants(D):
-    """The recorded constants must match the environment the replay runs with (refuse otherwise)."""
+def recorded_constants(D):
+    """The run constants as recorded (insert_inputs.npz 'constants'). Refuses a recording that lacks one of them or
+    takes takeover_h other than 1 (the H law this replay builds is the one the run used only for takeover_h = 1)."""
     rec = json.loads(str(D['constants']))
-    pairs = dict(ki_att=('TRIM_INSERT_KI_ATT', float), takeover_h=('TRIM_INSERT_TAKEOVER_H', float),
-                 hold_s=('TRIM_INSERT_HOLD_S', float), arm_t=('TRIM_INSERT_ARM_T', float), blend_s=('TRIM_INSERT_BLEND_S', float))
-    for key, (env, conv) in pairs.items():
-        if key not in rec:
-            raise ValueError('recorded constants have no %s' % key)
-        if abs(conv(rec[key]) - conv(os.environ[env])) > 1e-12:
-            raise ValueError('constant %s: recording %s, replay environment %s (%s)' % (key, rec[key], os.environ[env], env))
+    need = ('ki_att', 'takeover_h', 'hold_s', 'arm_t', 'blend_s')
+    missing = [k for k in need if rec.get(k) is None]           # null is an unset value in the recorder, not a constant
+    if missing:
+        raise ValueError('recorded constants lack %s (null or absent: the run did not set them)' % missing)
+    if float(rec['takeover_h']) != 1.0:
+        raise ValueError('recording has takeover_h=%s; this replay builds the takeover_h=1 law only' % rec['takeover_h'])
+    return dict(ki_att=float(rec['ki_att']), hold_s=float(rec['hold_s']), arm_t=float(rec['arm_t']), blend_s=float(rec['blend_s']))
+
+
+def read_insert_log(inputs_path):
+    """insert_log.json next to the inputs: the recorded insert block (path_sha, cap_s, seated_hold_s, state_mode)."""
+    log = os.path.join(os.path.dirname(os.path.abspath(inputs_path)), 'insert_log.json')
+    if not os.path.exists(log):
+        raise ValueError('no insert_log.json next to the inputs: the recorded values cannot be checked')
+    with open(log) as f:
+        doc = json.load(f)
+    ins = doc.get('insert') or {}
+    if ins.get('state_mode') not in (None, 'own'):
+        raise ValueError('recording state_mode %r: this replay is the own-state replay only' % ins.get('state_mode'))
+    return ins
+
+
+def check_template_hash(inputs_path, template, ins=None):
+    """The template's sha256 must equal the path_sha recorded in insert_log.json (insert.path_sha); refuse otherwise."""
+    ins = read_insert_log(inputs_path) if ins is None else ins
+    rec_sha = ins.get('path_sha')
+    if not rec_sha:
+        raise ValueError('insert_log.json has no insert.path_sha')
+    got = _sha256(template)
+    if got != rec_sha:
+        raise ValueError('template sha256 %s does not match the recorded path_sha %s' % (got[:16], rec_sha[:16]))
+    return got
 
 
 def _sha256(path):
@@ -58,9 +76,8 @@ def _sha256(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def build_continuation(root, template, state_fn, truth_fn):
-    """The continuation as carry builds it in own mode (TRIM_INSERT_STATE=own, constant arm path, H law from the stand pose)."""
-    _set_env()
+def build_continuation(root, template, state_fn, truth_fn, consts, path_sha, cap_s=60.0, seated_hold_s=3.0):
+    """The continuation as carry builds it in own mode (constant arm path, H law from the stand pose), with the run constants."""
     from . import motion, insert_cont as IC, insert_arm as IA, arm_fk, armhold_law as AH, standhold as SH
     from .insert_cont import PATH_JOINTS
     from .unloaded import sonic
@@ -72,12 +89,13 @@ def build_continuation(root, template, state_fn, truth_fn):
     part_kg, part_com = arm_fk.part_scene_json(root)
     wrist_id = m.body('right_wrist_yaw_link').id
     module = IA.ArmInsertion(None, fk, part_kg, part_com, retarget_fn=None, planned=True, part_geom_model=fk)
+    IC.BLEND_S = float(consts['blend_s'])                    # read at call time by the smoothstep (insert_cont.py:135)
 
     def make_balance(t, joints, imu_quat):
         return SH.BalanceHold(m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), leg_ids, None,
                               request_t=float(t), controller='lqr')
-    insert = dict(module=module, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0,
-                  path_sha=_sha256(template),
+    insert = dict(module=module, arm_delay_s=consts['arm_t'], cap_s=cap_s, seated_hold_s=seated_hold_s,
+                  path_sha=path_sha,
                   path_provider=IA.constant_provider(template), require_retarget=False,
                   correction='constant path at the present pose (S0-16a)', state_mode='own',
                   truth=truth_fn, state=state_fn, state_src=lambda: 'own: replay (recorded W and pelvis)',
@@ -85,9 +103,9 @@ def build_continuation(root, template, state_fn, truth_fn):
                                                                            part_kg, W, part_com),
                   h_build=lambda joints, imu, pxyz, W: AH.build_hold_law(
                       m, np.tile(np.asarray(joints, float)[[m.joint(n).qposadr[0] - 7 for n in PATH_JOINTS]], (2, 1)),
-                      PATH_JOINTS, joints, imu, pxyz, wrist_id, part_kg, W, part_com, split_prep=True, ki_att=0.5))
+                      PATH_JOINTS, joints, imu, pxyz, wrist_id, part_kg, W, part_com, split_prep=True, ki_att=consts['ki_att']))
     cont = IC.Continuation(None, m, leg_ids, make_balance, (kp, kd), lim, IC.leg_limits(m, leg_ids), IC.feet_fn(m),
-                           hold_s=6.0, log_file=None, move=None, insert=insert)
+                           hold_s=consts['hold_s'], log_file=None, move=None, insert=insert)
     return cont, m, leg_ids
 
 
@@ -96,17 +114,21 @@ def replay(inputs_path, mode, root, template):
     if mode not in MODES:
         raise ValueError('mode must be one of %s (got %r)' % (MODES, mode))
     saved_env = dict(os.environ)
+    from . import insert_cont as IC
+    saved_blend = IC.BLEND_S
     try:
         return _replay(inputs_path, mode, root, template)
     finally:
         os.environ.clear(); os.environ.update(saved_env)
+        IC.BLEND_S = saved_blend
 
 
 def _replay(inputs_path, mode, root, template):
-    _set_env()
     rng = np.random.default_rng(12345)
     D = np.load(inputs_path, allow_pickle=False)
-    _check_recorded_constants(D)
+    consts = recorded_constants(D)
+    ins = read_insert_log(inputs_path)
+    path_sha = check_template_hash(inputs_path, template, ins)
     N = D['t'].shape[0]
     T = D['t'][:, 0]
     T0 = float(T[0])
@@ -135,7 +157,8 @@ def _replay(inputs_path, mode, root, template):
             return np.full((4, 4), np.nan), np.full(3, np.nan), np.full(4, np.nan)
         return None
 
-    cont, m, leg_ids = build_continuation(root, template, state, truth if mode in ('R', 'N') else None)
+    cont, m, leg_ids = build_continuation(root, template, state, truth if mode in ('R', 'N') else None, consts, path_sha,
+                                          cap_s=float(ins.get('cap_s') or 60.0), seated_hold_s=float(ins.get('seated_hold_s') or 3.0))
     h_rec = D['h_ready'][:, 0]
     k_h = int(np.argmax(h_rec > 0.5)) if np.any(h_rec > 0.5) else N
     legs_rep = np.full((N, 12), np.nan); arm_rep = np.full((N, 8), np.nan); h_rep = np.zeros(N)
