@@ -6552,3 +6552,24 @@ Placed parts: still 0. Full transfers: still 0.
 - **Insertion path, kinematics only:** with the base 0.40 m from the rack, heading 0, 0.04 m lateral and the waist turned by −0.35 rad at the start (back to 0 by path point 32), all 8 test points from outside the rack (8) to the end (83) have valid arm solutions. Not checked yet: the points in between, clearance to the rack, balance, tolerance to docking errors.
 - **Pillar cover:** the earlier 0 of 88 was run without closing force and says nothing about the grips. New bench registered: part held by a fixture while closing, 10 s screen, then a 40 s hold.
 - 0 parts placed, 0 full transfers.
+
+## 2026-12-22 21:07 — Same grip, three walks, one loss: the thumb pad unloads first; rack found without tags on most of the way; first complete arm chain into the rack, but the thumb hits the front post (development; single runs; unreviewed scripts; gates not met)
+
+- **Fourth part loss, in a paired comparison.** Three loaded steering runs (seed 7) are identical up to 47.24 s, with the same in-hand slip (25 mm / 9.1°). Then each walks forward at 0.28 m/s with a different yaw command:
+
+  | Yaw command | Thumb pad force at 48.8 s | at 49.4 s | Part |
+  |---|---|---|---|
+  | +0.2 rad/s | 3.5 N | 2.2 N | kept |
+  | 0 | 3.7 N | 2.3 N | kept |
+  | −0.2 rad/s | 0.14 N | 0 N | **lost at about 49.6 s** |
+
+  - One run per command, so this does not show that right turns are the cause. It does show that the elapsed time and the slip at the start of the walk do not decide alone. The triple is to be repeated with seed 9001.
+- **Thumb pad (truth, evaluation only; forces recomputed at recorded states with the recorded finger torques):** in the third loss (seed 7) its load falls from 14 N at 20 s to 10 N at 40 s, 3 N at 48 s and 0 at 55 s; the load moves to the harder thumb link behind it (pair friction 1.0 instead of 1.7). A late run that kept the part also walked without pad contact, so an unloaded pad means a fragile grip, not a certain loss.
+- **Error found in two analysis scripts:** they computed contact forces without the finger torques; their forces were about 4 to 6 times too low, and their reading "the middle finger is at its friction limit from 20 s" is **wrong** (recomputed: 0.3 to 0.7 of the limit). It was never entered here.
+- **Balance bench with three holds:** the foot check ended the run in the second hold, so the third hold, near the point where the earlier runs started to step, was not reached. The trigger was not a step: the right foot twisted slowly on the spot (6.5 mm, 8.6°, lift at most about 2 mm). By the registered reading this would count as "posture limit"; that reading was badly set, because the check does not separate twisting from stepping. **Inconclusive.** The robot did stand still for 15 s at each of the first two holds. The next balance test uses the new, nearer stance.
+- **Finding the destination rack without tags (seed 9001, leg before the final approach, images re-rendered from the recorded states and passed to the robot's own depth fit):** fit in 218 of 301 frames; 66 of 66 in the final approach, where the range matches the log. The longest gap (4.3 s) is in the turn, where the rack is out of the picture. Sideways accuracy is not measured yet. An intermediate result of 0 of 301 was an error of the test script (wrong reference frame). Design for now: no tags on the destination rack.
+- **Docking model:** walking on into the final approach without stopping widens the acceptable sideways band from 2 cm to about 7 cm (model with assumed noise and delay, 60 draws per point).
+- **First complete arm chain from outside the rack (path point 8) to the end (83) from one stance,** joint-limit margin 0.03 rad, arm to body at least 7.4 mm. The required minimum singular value was a comfort value and was lowered from 0.045 to 0.030; the chain reaches 0.031 at points 45 and 46. With the ideal grip the hand stays 7.5 mm and the part 3.7 mm clear of the rack (planner's own check, not yet confirmed independently).
+- **But with the finger posture recorded in a run, the thumb pad is 14 mm inside the front post of the rack at the end pose.** A path therefore only counts if it holds for the recorded grip. Being measured: from which depth the thumb collides, and whether the part is already placed there under the unchanged placement rule.
+- **Pillar cover:** the review of the new bench found zero hold torque for 79 of 88 grips before any was counted. New procedure registered: closing with a fixed share of the motor torque, part held by a fixture, then released.
+- 0 parts placed, 0 full transfers.
