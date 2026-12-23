@@ -6,14 +6,15 @@ same window is R_gyro = prod exp(w dt). With no bias the two agree; the bias is 
 Encoder positions enter as 50-sample means at each end of the window, so position noise is averaged; constant encoder
 offsets cancel to first order.
 
-Gates, all from the robot's own signals (encoders and gyro), per window of 2 s (1 kHz samples). Three gates:
+Gates, all from the robot's own signals (encoders and gyro), per window of 2 s (1 kHz samples). Two gates:
 - joint slope: the least-squares slope of each of the 12 leg joints must be at most SLOPE_MAX (0.01 deg/s). A moving leg
   is refused. This is the additional gate approved on top of the two limits below.
 - left against right: the two stance chains must give biases that agree within LR_MAX (0.02 deg/s) on each axis. A rocking
   sole that rotates on its own gives a difference and is refused.
-- standard error: the spread of the gyro samples over the window, divided by sqrt(N), must be at most SE_MAX (0.01 deg/s).
-A window that passes all gates gives the bias. The last valid window before the walk is used; the bias is frozen when the
-walk starts. Without a valid window the module reports 'no bias' by name and nothing is subtracted (no silent zero).
+- standard error: the spread of the gyro samples over the window, divided by sqrt(N), is passed on to the filter (BiasFilter)
+  as the window's noise; it is not gated here (the single-window comparator gates it at SE_MAX, filter_limits.txt F12).
+A window that passes all gates gives the bias. With the filter (filter_state), the bias in use is the filter over the
+non-overlapping windows, anchored on the newest; it is frozen when the walk starts. Without a valid window the module reports 'no bias' by name and nothing is subtracted (no silent zero).
 
 Known gap (stated, not gated): a common-mode sole rotation of both soles, with the joints still, is not seen. Both chains then
 agree, the left-right check passes, and the bias error equals the sole rotation: 0.03 deg/s gives about 0.035 deg/s, i.e.
@@ -31,7 +32,14 @@ N = int(round(WINDOW_S / DT))
 AVG = 50
 SLOPE_MAX = np.radians(0.01)     # joint slope, rad/s (0.01 deg/s)
 LR_MAX = np.radians(0.02)        # left against right chain bias, rad/s
-SE_MAX = np.radians(0.01)        # standard error of the window mean, rad/s
+SE_MAX = np.radians(0.01)        # per-window standard error gate of the single-window comparator only (filter_limits.txt F12)
+# Filter (filter_limits.txt, fixed before the run)
+SYS_RAD = SLOPE_MAX * np.sqrt(6.0)     # systematic per window: one chain's six joints at the slope gate, common mode (no averaging)
+WALK_RAD = np.radians(1e-6)            # bias random walk, rad/s per sqrt(s): the profile's walk value (ASSUMED in the noise profile)
+INNOV_MAX = 10.828                     # chi-square 1 dof at 99.9 %: normalised innovation limit
+T_DESIGN_S = 18.0                      # planned walk time after the stop (design value)
+HEAD_DEMAND_RAD = np.radians(0.5)      # heading error demand at the stop, 2 sigma
+SIGMA_GATE = HEAD_DEMAND_RAD / (2.0 * T_DESIGN_S)   # 0.0139 deg/s
 LEG_NAMES = ['left_hip_pitch_joint', 'left_hip_roll_joint', 'left_hip_yaw_joint', 'left_knee_joint',
              'left_ankle_pitch_joint', 'left_ankle_roll_joint', 'right_hip_pitch_joint', 'right_hip_roll_joint',
              'right_hip_yaw_joint', 'right_knee_joint', 'right_ankle_pitch_joint', 'right_ankle_roll_joint']
@@ -109,9 +117,79 @@ class LegChainBias:
         out = dict(bias=0.5 * (bl + br), lr=lr, se=se, slope=slope)
         if np.any(lr > LR_MAX):
             return dict(out, ok=False, reason='left and right chains differ (%.4f deg/s)' % np.degrees(lr.max()))
-        if np.any(se > SE_MAX):
-            return dict(out, ok=False, reason='gyro standard error %.4f deg/s' % np.degrees(se.max()))
         return dict(out, ok=True, reason='')
+
+
+class BiasFilter:
+    """Scalar Kalman filter per axis, state = gyro bias (filter_limits.txt F4-F9). Accepted (non-overlapping) windows
+    are fed in time order. Variance per window R = SE^2 + SYS^2; process noise WALK^2 per second between windows. A window
+    whose normalised innovation exceeds INNOV_MAX on any axis is dropped by name (state unchanged)."""
+
+    def __init__(self):
+        self.x = None; self.P = None; self.t_last = None; self.t_newest = None; self.n = 0
+        self.last_end = None
+
+    def update(self, t_end, result):
+        """Returns (accepted, reason). The first call sets the state; later calls are tested against it."""
+        if not result.get('ok'):
+            return False, 'window refused'
+        if self.last_end is not None and abs(t_end - self.last_end) < WINDOW_S - 1e-9:
+            return False, 'overlaps the previous window'
+        z = np.asarray(result['bias'], float)
+        R = np.asarray(result['se'], float) ** 2 + SYS_RAD ** 2
+        if self.n == 0:
+            self.x = z.copy(); self.P = R.copy()
+        else:
+            P = self.P + WALK_RAD ** 2 * abs(t_end - self.t_last)
+            nu = z - self.x
+            chi = nu ** 2 / (P + R)
+            if np.any(chi > INNOV_MAX):
+                ax = int(np.argmax(chi))
+                return False, 'inconsistent window (normalised innovation %.1f on axis %d)' % (chi[ax], ax)
+            K = P / (P + R)
+            self.x = self.x + K * nu
+            self.P = (1.0 - K) * P
+        self.t_last = float(t_end); self.last_end = float(t_end); self.n += 1
+        self.t_newest = float(t_end) if self.t_newest is None else max(self.t_newest, float(t_end))
+        return True, ''
+
+    def sigma(self):
+        return None if self.P is None else np.sqrt(self.P)
+
+    def state(self):
+        """dict(status, bias, sigma, expected_heading_err_deg): status 'usable' (sigma within the gate on every axis),
+        'reduced accuracy' (corrected, above the gate: docking decides), or 'no window' (raw gyro, not corrected)."""
+        if self.n == 0:
+            return dict(status='no window', bias=None, sigma=None, expected_heading_err_deg=None, t_newest=None)
+        sg = self.sigma()
+        status = 'usable' if float(sg.max()) <= SIGMA_GATE + 1e-15 else 'reduced accuracy'
+        return dict(status=status, bias=self.x.copy(), sigma=sg,
+                    expected_heading_err_deg=float(np.degrees(2.0 * sg.max() * T_DESIGN_S)), t_newest=self.t_newest)
+
+
+def select_backward(wins, n=None):
+    """wins: list of (t_end, bias, se) in time order. Keeps the newest window and then the newest earlier windows that end
+    at least WINDOW_S before the one kept (non-overlapping). n: at most this many (the newest ones). Returns time order."""
+    sel = []
+    for w in reversed(wins):
+        if not sel or sel[-1][0] - w[0] >= WINDOW_S - 1e-9:
+            sel.append(w)
+            if n is not None and len(sel) == n:
+                break
+    return list(reversed(sel))
+
+
+def filter_state(wins, n=None):
+    """The filter over the backward selection, processed NEWEST FIRST so the state is anchored on the newest window
+    (filter_limits.txt A1). Returns (state dict, used window times, dropped reasons)."""
+    f = BiasFilter(); dropped = []; used = []
+    for t, b, se in reversed(select_backward(wins, n)):
+        ok, why = f.update(t, dict(ok=True, bias=b, se=se))
+        if ok:
+            used.append(float(t))
+        else:
+            dropped.append('t=%.3f s: %s' % (t, why))
+    return f.state(), sorted(used), dropped
 
 
 def corrected_obs(obs, bias):

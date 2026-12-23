@@ -41,6 +41,7 @@ def _mission(glb=None):
     m.pick = _Pick()
     m._glb = glb; m._glb_bias = None; m._glb_n = 0; m._glb_frozen = False; m.glb_events = []
     m._glb_last_ok = None; m._glb_q0 = None; m._glb_raw = []
+    m._glb_wins = []; m._glb_status = None; m._glb_dropped = []; m._glb_state = None
     return m
 
 
@@ -84,7 +85,7 @@ class TransferTests(unittest.TestCase):
 
     def test_carry_creation_freezes_seeds_routes_events_and_feeds_the_carry(self):
         bias = np.array([0.0, 0.0, 0.01])
-        m = _mission(_Est([dict(ok=True, reason='', bias=bias)]))
+        m = _mission(_Est([dict(ok=True, reason='', bias=bias, se=np.full(3, 1e-4))]))
         m.transfer = True
         m.pick.pick = _Done()
         m.pick.tick = lambda obs: ('cmd', 'hold', 0.0, P.HOLD_REASON_TRANSFER, None)
@@ -103,10 +104,10 @@ class TransferTests(unittest.TestCase):
         packet = out[4]
         self.assertIn('carry', packet)
         sent = packet['carry']['gyro_bias_events']
-        self.assertTrue(any('window valid' in e[1] for e in sent))
+        self.assertTrue(any('reduced accuracy' in e[1] for e in sent))
         self.assertTrue(any('frozen at carry start' in e[1] for e in sent))
         # Carry events are re-based to its hold time (t_hold = 1.0 here)
-        self.assertTrue(any(e[0] == 0.0 and 'window valid' in e[1] for e in carry.events))
+        self.assertTrue(any(e[0] == 0.0 and 'reduced accuracy' in e[1] for e in carry.events))
         # the seed: the pick attitude integrated from raw samples over 1 s with (gyro - frozen bias), one source
         expected_rate = 0.2 - 0.01
         # the gyro the Carry receives on its first tick is the corrected one (the hook runs before the carry)
@@ -117,11 +118,11 @@ class TransferTests(unittest.TestCase):
 class FlagOnTests(unittest.TestCase):
     def test_valid_window_is_applied_and_named(self):
         bias = np.array([0.001, -0.002, 0.0005])
-        m = _mission(_Est([dict(ok=True, reason='', bias=bias)]))
+        m = _mission(_Est([dict(ok=True, reason='', bias=bias, se=np.full(3, 1e-4))]))
         m._glb_n = 99                                   # the next push makes the estimate tick
         out = m._glb_step(_obs(2.0, gyro=(0.1, 0.1, 0.1)))
         np.testing.assert_allclose(out.gyro, np.array([0.1, 0.1, 0.1]) - bias)
-        self.assertTrue(any('window valid' in e[1] for e in m.glb_events))
+        self.assertTrue(any('reduced accuracy' in e[1] for e in m.glb_events))
 
     def test_refusal_is_named_and_raw_gyro_passes(self):
         m = _mission(_Est([dict(ok=False, reason='leg joints moving (slope 0.1 deg/s)', bias=None)]))
@@ -143,7 +144,7 @@ class FlagOnTests(unittest.TestCase):
 
     def test_freeze_stops_estimation_and_fixes_the_single_source(self):
         bias = np.array([0.002, 0.0, 0.0])
-        est = _Est([dict(ok=True, reason='', bias=bias), dict(ok=True, reason='', bias=bias * 9)])
+        est = _Est([dict(ok=True, reason='', bias=bias, se=np.full(3, 1e-4)), dict(ok=True, reason='', bias=bias * 9, se=np.full(3, 1e-4))])
         m = _mission(est)
         m._glb_n = 99
         m._glb_step(_obs(2.0))                          # first valid window: bias

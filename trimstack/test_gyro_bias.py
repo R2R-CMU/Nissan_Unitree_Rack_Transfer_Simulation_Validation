@@ -120,14 +120,15 @@ class ChainTests(unittest.TestCase):
         self.assertFalse(r['ok'])
         self.assertIn('differ', r['reason'])
 
-    def test_large_gyro_spread_is_refused(self):
+    def test_large_gyro_spread_is_not_a_window_refusal(self):
+        """the per-window standard error is not gated; the filter gates the spread through its window variance (see BiasFilter tests)"""
         rng = np.random.default_rng(2)
         est = GB.LegChainBias(self.m)
         self._feed(est, lambda k: np.r_[self.q_still, np.zeros(31)],
-                   lambda k: rng.normal(0, 1.0 * DEG, 3))           # 1 deg/s per sample: SE about 0.022 deg/s
+                   lambda k: rng.normal(0, 1.0 * DEG, 3))
         r = est.estimate()
-        self.assertFalse(r['ok'])
-        self.assertIn('standard error', r['reason'])
+        self.assertTrue(r['ok'], r['reason'])
+        self.assertGreater(np.degrees(r['se']).max(), 0.01)
 
     def test_kinematic_rotation_matches_the_gyro_for_a_fixed_foot(self):
         """A stance foot that does not move: the gyro rotation over the window equals the encoder-implied rotation.
@@ -169,6 +170,90 @@ class ChainTests(unittest.TestCase):
         r = est.estimate()
         self.assertFalse(r['ok'])
         self.assertEqual(r['reason'], 'window not full')
+
+
+def _res(bias_deg, se_deg):
+    return dict(ok=True, reason='', bias=np.radians(np.asarray(bias_deg, float)), se=np.radians(np.full(3, se_deg)))
+
+
+class BiasFilterTests(unittest.TestCase):
+    def test_contaminated_oldest_window_is_dropped_when_anchored_on_newest(self):
+        wins = [(2.0, np.radians([0.15, 0.0, 0.0]), np.full(3, np.radians(0.007)))]          # transient, 0.15 deg/s off
+        for t in (4.0, 6.0, 8.0):
+            wins.append((t, np.radians([0.0, 0.0, 0.0]), np.full(3, np.radians(0.007))))
+        st, used, dropped = GB.filter_state(wins)
+        self.assertEqual(used, [4.0, 6.0, 8.0])
+        self.assertEqual(len(dropped), 1)
+        self.assertIn('t=2.000 s', dropped[0])
+        self.assertLess(np.degrees(abs(st['bias'][0])), 0.01)
+        self.assertEqual(st['t_newest'], 8.0)
+
+    def test_outlier_newest_window_drops_agreeing_older_windows(self):
+        # documented failure mode A7: the newest anchor is an outlier; the agreeing windows are dropped and the outlier applied
+        wins = [(t, np.radians([0.0, 0.0, 0.0]), np.full(3, np.radians(0.007))) for t in (2.0, 4.0, 6.0)]
+        wins.append((8.0, np.radians([0.2, 0.0, 0.0]), np.full(3, np.radians(0.007))))
+        st, used, dropped = GB.filter_state(wins)
+        self.assertEqual(used, [8.0])
+        self.assertEqual(len(dropped), 3)
+        self.assertAlmostEqual(np.degrees(st['bias'][0]), 0.2, places=6)
+
+    def test_constants_are_pinned(self):
+        self.assertAlmostEqual(np.degrees(GB.SYS_RAD), 0.01 * np.sqrt(6), places=9)
+        self.assertAlmostEqual(np.degrees(GB.SIGMA_GATE), 0.5 / (2 * 18.0), places=9)
+        self.assertEqual(GB.INNOV_MAX, 10.828)
+        self.assertAlmostEqual(np.degrees(GB.WALK_RAD), 1e-6, places=12)
+
+
+    def _res(self, b, se=0.007):
+        return dict(ok=True, bias=np.radians(np.array(b, float)), se=np.full(3, np.radians(se)))
+
+    def test_first_window_sets_state_and_sigma_is_white_plus_systematic(self):
+        f = GB.BiasFilter()
+        self.assertTrue(f.update(2.0, self._res([0.1, 0.2, 0.3]))[0])
+        self.assertTrue(np.allclose(f.x, np.radians([0.1, 0.2, 0.3])))
+        self.assertAlmostEqual(np.sqrt(f.P[0]), np.hypot(np.radians(0.007), GB.SYS_RAD), places=9)
+
+    def test_consistent_windows_average_with_equal_weight(self):
+        f = GB.BiasFilter()
+        for t, b in ((2.0, 0.10), (4.0, 0.12), (6.0, 0.14)):
+            self.assertTrue(f.update(t, self._res([b, b, b]))[0])
+        self.assertAlmostEqual(np.degrees(f.x[0]), 0.12, places=3)
+
+    def test_inconsistent_window_is_dropped_by_name_and_state_unchanged(self):
+        f = GB.BiasFilter()
+        f.update(2.0, self._res([0.0, 0.0, 0.0]))
+        x0 = f.x.copy(); P0 = f.P.copy()
+        ok, why = f.update(4.0, self._res([0.0, 0.0, 1.0]))     # 1 deg/s off: far beyond 99.9 %
+        self.assertFalse(ok)
+        self.assertIn('inconsistent window', why)
+        self.assertTrue(np.array_equal(f.x, x0)); self.assertTrue(np.array_equal(f.P, P0))
+
+    def test_overlapping_window_is_not_used(self):
+        f = GB.BiasFilter()
+        f.update(2.0, self._res([0.0, 0.0, 0.0]))
+        ok, why = f.update(3.5, self._res([0.0, 0.0, 0.0]))
+        self.assertFalse(ok); self.assertIn('overlaps', why)
+
+    def test_gate_usable_versus_reduced_accuracy(self):
+        f = GB.BiasFilter()
+        for t in (2.0, 4.0, 6.0, 8.0):                            # 4 windows: sigma ~ 0.0128 deg/s, inside 0.0139
+            f.update(t, self._res([0.1, 0.1, 0.1]))
+        self.assertEqual(f.state()['status'], 'usable')
+        g = GB.BiasFilter()
+        g.update(2.0, self._res([0.1, 0.1, 0.1]))                 # one window: sigma ~ 0.025 deg/s, above the gate
+        st = g.state()
+        self.assertEqual(st['status'], 'reduced accuracy')
+        self.assertAlmostEqual(st['expected_heading_err_deg'], 2 * np.degrees(g.sigma()[0]) * GB.T_DESIGN_S, places=6)
+
+    def test_no_window_is_named(self):
+        self.assertEqual(GB.BiasFilter().state()['status'], 'no window')
+
+    def test_backward_selection_keeps_newest_and_non_overlapping(self):
+        wins = [(t, np.zeros(3), np.zeros(3)) for t in (2.0, 4.5, 6.6, 9.0)]
+        self.assertEqual([w[0] for w in GB.select_backward(wins)], [2.0, 4.5, 6.6, 9.0])
+        self.assertEqual([w[0] for w in GB.select_backward(wins, 2)], [6.6, 9.0])
+        close = [(t, np.zeros(3), np.zeros(3)) for t in (5.0, 5.1, 6.0, 7.2, 8.1, 9.0)]
+        self.assertEqual([w[0] for w in GB.select_backward(close)], [6.0, 9.0])
 
 
 if __name__ == '__main__':
