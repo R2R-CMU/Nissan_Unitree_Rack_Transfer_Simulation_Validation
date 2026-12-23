@@ -199,7 +199,7 @@ class TableLaw:
         if self.blend_off is None and self.u_prev is not None:
             self.blend_off = self.u_prev - raw            # take-over step: the law starts at the previous torque
         if self.blend_off is not None:
-            raw = raw + self.blend_off * max(0.0, 1.0 - tau / self.blend_s)   # offset decays to zero over blend_s
+            raw = raw + self.blend_off * min(1.0, max(0.0, 1.0 - tau / self.blend_s))   # offset decays to zero over blend_s
         if not np.all(np.isfinite(raw)):
             self.status.update(guard_ok=False, guard='non-finite output')
             raise LawInputError('non-finite torque output at t=%.3f' % float(t))
