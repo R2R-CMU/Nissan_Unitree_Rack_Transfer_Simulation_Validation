@@ -617,6 +617,7 @@ class Carry:
                 from .insert_cont import PATH_JOINTS
                 wrist_id = self.m.body('right_wrist_yaw_link').id
                 insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=stop_path,
+                              require_retarget=True,
                               truth=lambda _t: self._fresh_truth(_t),
                               # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
                               law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,
