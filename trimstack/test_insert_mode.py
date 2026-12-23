@@ -27,6 +27,7 @@ class ScriptedArm:
         self.stop_reason = ''; self.q_cmd = np.zeros(8) if q_cmd is None else q_cmd; self.tau_ff = np.zeros(8) if tau_ff is None else tau_ff
         self.path_idx = 0.0     # path time x100 (S0-16 law t_ref); the stub's own path time is not modelled
         self.q = np.zeros((2, 8)) if q0 is None else np.asarray(q0, float)   # path rows; row 0 is the arm-start reference
+        self.base_pos = np.tile([0.0, 0.0, 0.8], (len(self.q), 1)); self.base_quat = np.tile([1.0, 0.0, 0.0, 0.0], (len(self.q), 1))   # the truth pelvis of _truth()
         self.log = []
     def start(self, t):
         self.t0 = float(t); self.calls.append(('start', float(t)))
@@ -237,6 +238,9 @@ def test_arm_start_continuity_on_run1_recorded_state():
     assert np.max(np.abs(S[k, :43] - qp[j, 7:50])) < 0.05, 'bus row and trajectory time do not line up'
     kp, kd = _arm_gain_table(m, IC.PATH_JOINTS)
     mod = ArmInsertion(path, m, 0.135, m.body('part_S15').ipos.copy(), retarget_fn=None)
+    # the stop6 path starts at another pelvis than the run 1 state: the rest check (S0-16) would refuse it. This test is about the
+    # torque continuity only, so the path's first pelvis row is set to the recorded pelvis; the rest check has its own run.
+    mod.base_pos[0] = qp[j, 0:3]; mod.base_quat[0] = qp[j, 3:7]
     class _A: pass
     arm = _A(); arm.kp = np.zeros(43); arm.kd = np.zeros(43); arm.limit = np.full(43, 1e3)
     arm_kp = np.zeros(43); arm_kd = np.zeros(43)
@@ -314,6 +318,7 @@ class _PathArm:
     def __init__(self, t, q):
         self.t = np.asarray(t, float); self.q = np.asarray(q, float); self.path_idx = 0.0; self.t0 = None
         self.state = 'lead'; self.log = []; self.q_prev = None; self.stop_reason = ''; self.stop_status = 'none'
+        self.base_pos = np.tile([0.0, 0.0, 0.8], (len(self.q), 1)); self.base_quat = np.tile([1.0, 0.0, 0.0, 0.0], (len(self.q), 1))   # the truth pelvis of the test
 
     def start(self, t0):
         self.t0 = float(t0); self.path_idx = 0.0; self.state = 'lead'

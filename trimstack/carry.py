@@ -601,22 +601,37 @@ class Carry:
                 run_hold = arm_t + cap_s + seated_hold
                 if float(os.environ.get('TRIM_INSERT_HOLD_S', '1')) < run_hold - 1e-9:
                     raise ValueError('TRIM_INSERT_HOLD_S must be at least %.1f s (arm start + cap + seated hold)' % run_hold)
+                planned = os.environ.get('TRIM_INSERT_NO_RETARGET') == '1'
                 retarget = os.environ.get('TRIM_INSERT_RETARGET_FN')   # no retarget function is in the tree yet
-                if not retarget:
-                    raise ValueError('TRIM_INSERT_CONT=insert: no retarget function available (insert_arm retarget_fn); nothing to run')
+                if not retarget and not planned:
+                    raise ValueError('TRIM_INSERT_CONT=insert: no retarget function (TRIM_INSERT_RETARGET_FN) and no TRIM_INSERT_NO_RETARGET=1: refused at start')
+                import hashlib as _h
+                _sha = _h.sha256(open(stop_path, 'rb').read()).hexdigest()
+                if not _sha.startswith('6f5960ef7a07889e') and os.environ.get('TRIM_TEST_PATH') != '1':
+                    raise ValueError('insert path refused: only lead_OUT2_stop8_slow14 (sha256 6f5960ef7a07889e...) is allowed (TRIM_TEST_PATH=1 for tests only)')
                 from . import arm_fk
                 import hashlib
                 fk = arm_fk.build_arm_model_from_design(str(self.pick.arm.root))   # design export: approach.xml + part body from scene.json; not the policy model
                 part_kg, part_com = arm_fk.part_scene_json(str(self.pick.arm.root))
                 import importlib
-                mod_name, _, fn_name = retarget.partition(':')
-                module = ArmInsertion(stop_path, fk, part_kg, part_com,
-                                      retarget_fn=getattr(importlib.import_module(mod_name), fn_name))   # module:function, outside this tree
+                retarget_fn = None
+                if retarget:                     # module:factory; the factory takes the path (or nothing) and returns the function
+                    mod_name, _, fn_name = retarget.partition(':')
+                    factory = getattr(importlib.import_module(mod_name), fn_name)
+                    try:
+                        retarget_fn = factory(stop_path)
+                    except TypeError:
+                        retarget_fn = factory()
+                    if not callable(retarget_fn):
+                        raise ValueError('TRIM_INSERT_RETARGET_FN factory did not return a callable for the path')
+                module = ArmInsertion(stop_path, fk, part_kg, part_com, retarget_fn=retarget_fn,
+                                      planned=planned, part_geom_model=fk)
                 path_sha = hashlib.sha256(open(stop_path, 'rb').read()).hexdigest()
                 from . import armhold_law as AH
                 from .insert_cont import PATH_JOINTS
                 wrist_id = self.m.body('right_wrist_yaw_link').id
                 insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=stop_path,
+                              require_retarget=not planned, correction=('path as planned, no correction' if planned else 'retarget'),
                               truth=lambda _t: self._fresh_truth(_t),
                               # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
                               law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,

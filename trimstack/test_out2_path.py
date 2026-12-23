@@ -74,8 +74,8 @@ def test_out2_path_real_call_path_take_over_build_switch_and_end():
                         IC.feet_fn(m), log=lambda *x: None, hold_s=1.0, insert=ins)
     joints = np.asarray(qp[row, 7:50], float).copy()
     arm_idx = np.asarray(c.arm_q)
-    joints[arm_idx - 7 if arm_idx.min() >= 7 else arm_idx] = mod.q[0]
-    r = np.zeros(43); g = np.zeros(3); qz = np.array([1.0, 0, 0, 0])
+    joints[arm_idx] = mod.q[0]                                # arm_q indexes the 43-vector already
+    r = np.zeros(43); g = np.zeros(3); qz = pel_quat
     marks = {}
     for k in range(16000):                                    # 16 s of continuation time (1 kHz): past the path end (4.31 + 8.96 s)
         tk = k * 0.001
@@ -98,10 +98,155 @@ def test_out2_path_real_call_path_take_over_build_switch_and_end():
     assert abs((marks['switch'] - marks['arm']) - IC.INS_LAW_SWITCH_S) < 0.02, marks
     assert mod.path_idx / 100.0 > 0.0 or c.state == 'done', 'the module must advance along the path'
     assert c.ins_law is not None
+    assert 'hold law' not in str(marks.get('reason', '')), marks           # the law itself did not fail (the retreat is the no-retarget end)
+
+
+
+def test_out2_path_refused_at_take_over_without_retarget_function():
+    """S0-16: insert mode with require_retarget and no retarget function ends at take-over with an explicit reason (no silent
+    retreat after part of the path)."""
+    root, path, traj, design = _env()
+    fk, kg, com, mod, m, t, qp, row = _load(root, path, traj, design)
+    wrist = m.body('right_wrist_yaw_link').id
+    W = np.asarray(mod.W_plan, float); pel_xyz = np.asarray(qp[row, 0:3], float); pel_quat = np.asarray(qp[row, 3:7], float)
+    class _A: pass
+    a = _A(); a.kp = np.ones(m.nu); a.kd = np.ones(m.nu); a.limit = np.full(m.nu, 1e3)
+    kp, kd, lim = IC.arm_gains(m, a)
+    ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, require_retarget=True,
+               truth=lambda _t: (W, pel_xyz, pel_quat),
+               law_build=lambda j, imu, pxyz, Wt: AH.build_hold_law(m, mod.q, PATH_JOINTS, j, imu, pxyz, wrist, kg, Wt, com))
+    c = IC.Continuation(None, m, np.zeros(12, int), lambda tt, j, q: StubBal(np.full(12, 2.0)), (kp, kd), lim, np.full(12, 1e3),
+                        IC.feet_fn(m), log=lambda *x: None, hold_s=1.0, insert=ins)
+    joints = np.asarray(qp[row, 7:50], float).copy()
+    arm_idx = np.asarray(c.arm_q)
+    joints[arm_idx] = mod.q[0]
+    r = np.zeros(43); g = np.zeros(3); qz = pel_quat
+    t_end = None
+    for k in range(6000):
+        tk = k * 0.001
+        c.update(tk, joints, r, g, qz, True, np.zeros(12), None)
+        if c.state == 'done':
+            t_end = tk; break
+    print('OUT2 refusal: ends at %s s with: %s' % (t_end, c.reason))
+    assert t_end is not None and 'no retarget function' in c.reason, (t_end, c.reason)
+    assert c.ins_t_arm is None, 'the arm must not start'
+
+
+
+SLOW14 = os.environ.get('TRIM_OUT2_SLOW14', '')     # the slow14 path (sha256 6f5960ef7a07889e...)
+
+
+def _planned_drive(root, path, traj, design, n_ticks):
+    fk = arm_fk.build_arm_model_from_design(design); kg, com = arm_fk.part_scene_json(design)
+    mod = IA.ArmInsertion(path, fk, kg, com, part_geom_model=fk, planned=True)
+    m = mujoco.MjModel.from_xml_path(os.path.join(root, 'approach.xml'))
+    z = np.load(traj, allow_pickle=True); t = z['time']; qp = z['qpos']
+    row = int(np.argmin(np.abs(t - ROW_T)))
+    wrist = m.body('right_wrist_yaw_link').id
+    W = np.asarray(mod.W_plan, float); pel_xyz = np.asarray(qp[row, 0:3], float); pel_quat = np.asarray(qp[row, 3:7], float)
+    class _A: pass
+    a = _A(); a.kp = np.ones(m.nu); a.kd = np.ones(m.nu); a.limit = np.full(m.nu, 1e3)
+    kp, kd, lim = IC.arm_gains(m, a)
+    ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, require_retarget=False, correction='path as planned, no correction',
+               truth=lambda _t: (W, pel_xyz, pel_quat),
+               law_build=lambda j, imu, pxyz, Wt: AH.build_hold_law(m, mod.q, PATH_JOINTS, j, imu, pxyz, wrist, kg, Wt, com))
+    logs = []
+    c = IC.Continuation(None, m, np.zeros(12, int), lambda tt, j, q: StubBal(np.full(12, 2.0)), (kp, kd), lim, np.full(12, 1e3),
+                        IC.feet_fn(m), log=lambda *x: logs.append(' '.join(str(y) for y in x)), hold_s=1.0, insert=ins)
+    joints = np.asarray(qp[row, 7:50], float).copy()
+    arm_idx = np.asarray(c.arm_q)
+    joints[arm_idx] = mod.q[0]
+    r = np.zeros(43); g = np.zeros(3); qz = pel_quat
+    marks = {}
+    for k in range(n_ticks):
+        tk = k * 0.001
+        if c.ins_state == 'arm' and 'arm' not in marks:
+            marks['arm'] = tk
+        if c.ins_build is not None and c.ins_state == 'arm' and c.ins_law is None and tk - c.ins_t_arm >= IC.INS_LAW_SWITCH_S - 1e-9:
+            c.ins_build.result()
+        if c.ins_t_seat is not None and 'seated' not in marks:
+            marks['seated'] = tk
+        legs, arm_out, reason = c.update(tk, joints, r, g, qz, True, np.zeros(12), None)
+        if c.state == 'done':
+            marks['end'] = tk; marks['reason'] = c.reason
+            break
+    return mod, c, marks, logs
+
+
+def test_planned_path_plays_to_the_end_then_holds_3_s_and_ends():
+    """S0-16 (TRIM_INSERT_NO_RETARGET=1, 'path as planned, no correction'): the slow14 path plays to its end (no retarget), the run
+    holds 3 s at the end and ends with the seated reason. No lowering or release in S0-16."""
+    root, path, traj, design = _env()
+    if not SLOW14 or not os.path.exists(SLOW14):
+        raise Skip('TRIM_OUT2_SLOW14 unset')
+    mod, c, marks, logs = _planned_drive(root, SLOW14, traj, design, 26000)
+    print('OUT2 slow14 planned marks (s):', {k: (round(v, 3) if isinstance(v, float) else v) for k, v in marks.items()})
+    assert 'seated' in marks and 'end' in marks, marks
+    assert 'seated, 3.0 s hold complete' in marks['reason'], marks['reason']
+    assert abs((marks['end'] - marks['seated']) - 3.0) < 0.02, marks
+    assert any('correction: path as planned, no correction' in x for x in logs), 'the correction label must be logged'
+    assert c.ins_t_seat is not None
+
+
+def test_nonzero_pel_shift_is_refused_without_the_test_flag():
+    root, path, traj, design = _env()
+    os.environ.pop('TRIM_TEST_PEL_SHIFT', None)
+    fk = arm_fk.build_arm_model_from_design(design); kg, com = arm_fk.part_scene_json(design)
+    m = mujoco.MjModel.from_xml_path(os.path.join(root, 'approach.xml'))
+    z = np.load(SLOW14, allow_pickle=True)
+    scratch = os.environ.get('TRIM_TEST_SCRATCH')
+    if not scratch or not SLOW14:
+        raise Skip('TRIM_TEST_SCRATCH / TRIM_OUT2_SLOW14 unset')
+    tmp = os.path.join(scratch, 'shift_test_slow14.npz')
+    d = {k: z[k] for k in z.files}; d['shift_m'] = np.array([0.01, 0.0])
+    np.savez(tmp, **d)
+    try:
+        IA.ArmInsertion(tmp, fk, kg, com, part_geom_model=fk)
+    except ValueError as exc:
+        assert 'refused' in str(exc), exc
+    else:
+        raise AssertionError('a nonzero shift in the path must be refused')
+    try:
+        AH.build_hold_law(m, z['q'], PATH_JOINTS, np.zeros(43), np.array([1.0, 0, 0, 0]), np.zeros(3), m.body('right_wrist_yaw_link').id,
+                          kg, np.eye(4), com, pel_shift=(0.01, 0.0, 0.0))
+    except ValueError as exc:
+        assert 'refused' in str(exc), exc
+    else:
+        raise AssertionError('a nonzero pel_shift must be refused')
+    print('PASS checks: nonzero shift refused in the path and in the law builder')
+
+
+
+def test_failing_law_build_ends_the_run_with_a_reason():
+    """S0-16: a law build that raises ends the run FAILED at the switch (no silent continuation on the hold law)."""
+    root, path, traj, design = _env()
+    fk, kg, com, mod, m, t, qp, row = _load(root, path, traj, design)
+    wrist = m.body('right_wrist_yaw_link').id
+    W = np.asarray(mod.W_plan, float); pel_xyz = np.asarray(qp[row, 0:3], float); pel_quat = np.asarray(qp[row, 3:7], float)
+    class _A: pass
+    a = _A(); a.kp = np.ones(m.nu); a.kd = np.ones(m.nu); a.limit = np.full(m.nu, 1e3)
+    kp, kd, lim = IC.arm_gains(m, a)
+    def bad_build(j, imu, pxyz, Wt):
+        raise ValueError('planted build failure')
+    ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, truth=lambda _t: (W, pel_xyz, pel_quat), law_build=bad_build)
+    c = IC.Continuation(None, m, np.zeros(12, int), lambda tt, j, q: StubBal(np.full(12, 2.0)), (kp, kd), lim, np.full(12, 1e3),
+                        IC.feet_fn(m), log=lambda *x: None, hold_s=1.0, insert=ins)
+    joints = np.asarray(qp[row, 7:50], float).copy()
+    arm_idx = np.asarray(c.arm_q); joints[arm_idx] = mod.q[0]
+    r = np.zeros(43); g = np.zeros(3)
+    for k in range(6000):
+        c.update(k * 0.001, joints, r, g, pel_quat, True, np.zeros(12), None)
+        if c.state == 'done':
+            break
+    print('OUT2 failing build ends with: %s' % c.reason)
+    assert c.state == 'done' and c.reason.startswith('FAILED') and 'hold law' in c.reason, c.reason
 
 
 if __name__ == '__main__':
-    for fn in (test_out2_path_loads_and_matches_row_674, test_out2_path_real_call_path_take_over_build_switch_and_end):
+    for fn in (test_out2_path_loads_and_matches_row_674, test_out2_path_real_call_path_take_over_build_switch_and_end,
+               test_out2_path_refused_at_take_over_without_retarget_function, test_nonzero_pel_shift_is_refused_without_the_test_flag,
+               test_failing_law_build_ends_the_run_with_a_reason,
+               test_planned_path_plays_to_the_end_then_holds_3_s_and_ends):
         try:
             fn(); print('PASS', fn.__name__)
         except Skip as s:

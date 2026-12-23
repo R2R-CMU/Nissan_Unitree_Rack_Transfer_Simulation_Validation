@@ -113,10 +113,13 @@ def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_
     """Arm hold law built at the take-over of the insert continuation (S0-16). m: the policy model (robot only, nq 50). path_q: the arm
     module's rows (100 Hz, dt). q0 from the encoders, the IMU attitude (wxyz) and the pelvis position (diagnostic truth, labelled by the
     caller). The held part's CAD centre of mass is passed in the wrist frame as W applied to part_com_cad."""
+    import os
+    if np.any(np.abs(np.asarray(pel_shift, float)) > 0.0) and os.environ.get('TRIM_TEST_PEL_SHIFT') != '1':
+        raise ValueError('nonzero pel_shift refused: a shifted case must pass on the bench first (TRIM_TEST_PEL_SHIFT=1 for tests only)')
     path_q = np.asarray(path_q, float); path_t = np.arange(len(path_q)) * float(dt)
     q0 = np.zeros(m.nq); q0[0:3] = np.asarray(pelvis_xyz, float); q0[3:7] = np.asarray(imu_quat, float)
     q0[7:50] = np.asarray(joints43, float)
     W = np.asarray(W, float); com_w = W[:3, :3] @ np.asarray(part_com_cad, float) + W[:3, 3]
     table = build_arm_table(m, q0, path_t, path_q, [str(n) for n in path_names], 0.0, path_t[-1] + 1.0, wrist_id, part_kg,
-                            att_weight=1e4, react=True, ki_att=0.5, part_com=com_w, pel_shift=pel_shift, shift_t=shift_t)
+                            att_weight=1e4, react=True, ki_att=0.0, part_com=com_w, pel_shift=pel_shift, shift_t=shift_t)
     return ArmTableLaw(m, table, wrist_id, part_kg)

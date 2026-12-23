@@ -18,7 +18,7 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent
 _TRIM_ROOT_ENV = os.environ.get('TRIM_ROOT')
 TRIM_ROOT = pathlib.Path(_TRIM_ROOT_ENV) if _TRIM_ROOT_ENV else None
-PART_KEYS = {'id', 'visual', 'collision', 'size_m', 'com_m', 'mass_kg'}
+PART_KEYS = {'id', 'visual', 'collision', 'size_m', 'com_m', 'mass_kg', 'inertia_kg_m2'}   # inertia: CAD design data, no placement (S0-16)
 FORBIDDEN_NAMES = ('placements', 'placement', 'randomis', 'randomiz', 'offset', 'reset')
 POLICY_MODULES = ('insert_plan.py', 'transfer_place.py', 'carry.py', 'carry_plan.py', 'sensor_contract.py')
 
