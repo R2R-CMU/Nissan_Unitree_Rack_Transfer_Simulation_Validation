@@ -7126,3 +7126,27 @@ In the KPI sense still 0 placed parts and 0 full transfers: the run below starts
   - A camera mounting error of 0.3 deg shifts the range by 4.4 mm. There is no calibrated value for the head camera mounting yet.
 - **Correction, hand-only test stand (entry 05:16):** the part did not fall because finger torques were missing. The stand set positions of arm and body without forces, so robot and part fell together within each step. Shown by adding the changes one at a time to the working test script. The stand is closed; grips of the pillar cover are tested with the whole robot.
 - **Correction, plan for the walk back:** an attempt to reproduce the walking controller offline from recorded sensors failed (leg torques off by up to 96 Nm), so no statement rests on it. The hand-over back to the walking controller is tested in the full run instead.
+
+## 2026-12-23 05:53: insertion from new stopping poses, one fall explained, release with a displaced rack (diagnostic, placed start, true poses)
+In the KPI sense still 0 placed parts and 0 full transfers. All runs below start in the recorded rest pose of a walk, velocities zero, planned with true poses.
+
+- **Insertion on the robot's own legs from the rest poses of the sideways walk (5 of 6 done, limits unchanged): 2 passed, 3 not passed, one of these a fall.**
+
+| Walk seed | Result | Body turn, limit 0.5 deg | Slip end | Contact part to rack |
+|---|---|---|---|---|
+| 21 | **robot fell** at 16.3 s | 1.3 deg before the contact | - | front edge of the slot wall at 10.75 s, 21.7 N |
+| 22 | passed | 0.05 deg | 7.0 mm, 2.9 deg | slid along the wall with 0.3 N |
+| 23 | passed | 0.29 deg | 7.6 mm, 4.1 deg | none |
+| 24 | not passed, body turn 0.5004 deg | at take-over (0.86 s), 0.39 deg later | 5.5 mm, 3.1 deg | none |
+| 26 | not passed, body turn 0.83 deg | at take-over (0.58 s), 0.48 deg later | 5.5 mm, 3.1 deg | none |
+
+  - In 24 and 26 the insertion itself was clean and the part ended inside the slot. The limit was broken while the hold law took over the body, before the arm moved.
+- **Cause of the fall (seed 21): the part had turned in the hand.** Split of the position of the part's edge next to the slot wall, just before the contact: motion in the hand 16.5 mm towards the wall, body turn 1.4 mm, arm tracking and body position below 1 mm. Planned distance to the wall was 11 mm. The part hit the front edge of the wall and the arm kept pushing until the robot fell. In the other runs the same edge moved 0 to 14 mm.
+  - My first explanation (start on one foot) was wrong. The low force under the left foot was an artefact of the first stored row. The left sole was tilted by 1.5 deg at the start, which a start check will refuse in future.
+- **Remedies in work:**
+  - Second measurement of the part in the hand in front of the slot and correction of the entry. Offline on seed 21: smallest distance to the wall 8.7 mm instead of a collision by 6.3 mm; with a measuring error of 2 mm or 1 deg at least 5.6 mm.
+  - Wrist camera at that point (four rendered frames, development): accepted in 3, refused in 1; edge next to the wall right within 1.5 mm, the opposite edge up to 6 mm off, 5 to 8 s per estimate.
+  - Contact guard: the arm stops and backs off at a few newtons.
+  - Moving the whole route 8 mm away from the wall is not possible from any of seven poses with the present planner; reason not known yet.
+- **Release with the rack displaced against the plan (= error of the measured robot pose), 2 of 6 done:** rack 3 mm sideways and rack 4 mm further away, part placed in D01 in both (independent placement check). Wall contact at most 0.34 N. The test script was reviewed; the placement check in the displaced frame agrees with independent code within 0.005 mm.
+- Under the hold law the accelerometer tilt equals the true tilt within 0.001 deg (recorded 16 s standstill, no sensor bias in the model). After a walk the body never stands still enough for that. The robot pose will therefore be measured after the take-over.
