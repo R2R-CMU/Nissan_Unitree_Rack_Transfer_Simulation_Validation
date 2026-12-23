@@ -19,7 +19,15 @@ P = G.P; M, D = P.M, P.D; P.PEN_MAX = 0.0026; P.JMARGIN = 0.05
 sys.path.insert(0, HERE)
 import stepa_common
 ST = stepa_common.load_state()          # refuses without STEPA_STATE
-SQUEEZE_DEPTH = 2.0e-3                 # squeeze each digit to 2.0 mm penetration after first contact (declared)
+SQUEEZE_DEPTH = 2.0e-3                 # v1: squeeze each digit to 2.0 mm penetration after first contact (declared)
+V2 = os.environ.get('STEPA_V2') == '1'  # v2: close to TORQUE: command = first-contact posture + offset (torque = kp * offset)
+SHORT = os.environ.get('STEPA_SHORT') == '1'   # v2 short test: closing, check, 10 mm pull, hold, open
+OFFS = {}
+if V2:
+    _raw = os.environ['STEPA_TORQUE_OFFSETS']   # required, e.g. thumb_1:0.20,thumb_2:0.07,index_0:0.10,index_1:0.05 (rad)
+    OFFS = {k.strip(): float(v) for k, v in (x.split(':') for x in _raw.split(','))}
+    if set(OFFS) != {'thumb_1', 'thumb_2', 'index_0', 'index_1'}: raise SystemExit('refused: STEPA_TORQUE_OFFSETS must give thumb_1, thumb_2, index_0, index_1')
+PULL_DUR = float(os.environ.get('STEPA_PULL_S', '4.0'))
 S = P.SETTLED['S25']
 Rp = Rot.from_quat([S['quat_wxyz'][1], S['quat_wxyz'][2], S['quat_wxyz'][3], S['quat_wxyz'][0]]).as_matrix()
 neigh = {g['label']: g for g in json.load(open(os.environ['STEPA_NEIGH']))}   # c80 neighbour grips file (required env var)
@@ -50,7 +58,7 @@ if not _ok: raise SystemExit('closing failed on the settled part: %s' % _why)
 TOUCH_FIRST = dict(TOUCHED)
 # squeeze: each digit (in order) continues past its first contact until its own penetration reaches SQUEEZE_DEPTH
 DEPTH_OUT = {}; _qs = _qa.copy()
-for _g in P.PATTERNS['TI']:
+for _g in ([] if V2 else P.PATTERNS['TI']):
     _f = TOUCHED[_g]
     while True:
         _f = round(_f + 0.01, 4)
@@ -72,6 +80,10 @@ def fingers(q, s_t=1.0, s_i=1.0, f=0.0):
         if grp is not None:
             frac = TOUCHED.get(grp, 1.0)
             close_q[P.JQ[n]] = base[P.JQ[n]] + frac * (close_q[P.JQ[n]] - base[P.JQ[n]])
+            if V2:   # command beyond first contact by the torque offset, in the closing direction
+                _short = n.replace('right_hand_', '').replace('_joint', '')
+                _dir = np.sign(close_q[P.JQ[n]] - base[P.JQ[n]]) or 1.0
+                if _short in OFFS: close_q[P.JQ[n]] += _dir * OFFS[_short]
     full_q = base.copy()
     for n, v in P.finger_target('TI', 1.0).items(): full_q[P.JQ[n]] = v
     for n in P.FINGER:
@@ -98,7 +110,8 @@ phases = []
 phases.append(('rest', 1.0, 0.0, 0.0, (1.0, 1.0, 0.0)))       # wide open, wrist at 0
 phases.append(('close', 1.0, 0.0, 0.0, None))                   # f 0 -> 1
 PULL_END = float(os.environ.get('STEPA_PULL', '0.17')); BACK_MM = float(os.environ.get('STEPA_BACK_MM', '60')); BACK_OUT15 = os.environ.get('STEPA_BACK_OUT15', '0') == '1'
-phases.append(('pull', 4.0, 0.0, PULL_END, (1.0, 1.0, 1.0)))         # pull 0 -> PULL_END, closed
+if SHORT: phases.append(('check', 0.2, 0.0, 0.0, (1.0, 1.0, 1.0)))   # v2: closed at first-contact + offset, torque check window
+phases.append(('pull', PULL_DUR, 0.0, PULL_END, (1.0, 1.0, 1.0)))         # pull 0 -> PULL_END, closed
 phases.append(('rest2', 1.0, PULL_END, PULL_END, (1.0, 1.0, 1.0)))       # rest closed at PULL_END
 phases.append(('open', 1.0, PULL_END, PULL_END, None))                  # f 1 -> 0 (open wide)
 phases.append(('back', 2.0, PULL_END, PULL_END, (1.0, 1.0, 0.0)))        # back out BACK_MM along -x (or 15 deg out) with wide open
@@ -113,6 +126,8 @@ for name, dur, p0, p1, fing in phases:
             p, back, f = 0.0, 0.0, 0.0; s_t, s_i = 1.0, 1.0
         elif name == 'close':
             p, back, f = 0.0, 0.0, u; s_t, s_i = 1.0, 1.0
+        elif name == 'check':
+            p, back, f = 0.0, 0.0, 1.0; s_t, s_i = 1.0, 1.0
         elif name == 'pull':
             p, back, f = p0 + u * (p1 - p0), 0.0, 1.0; s_t, s_i = 1.0, 1.0
         elif name == 'rest2':

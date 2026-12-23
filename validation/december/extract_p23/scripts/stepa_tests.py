@@ -87,5 +87,15 @@ sh6 = dict(base); q = base['part_pos'].copy(); q[(tt >= T_P0 + 11.0) & (tt < T_P
 check('L16 fails on a 20 mm lift and return at 12.5 s', not run(sh6)['L16_part_drag_max_mm'][2])
 sh5 = dict(base); ro = np.zeros(nn); ro[50] = 1; sh5['robot_other'] = ro
 check('L15 robot-other fails on one contact', not run(sh5)['L15_robot_other_count'][2])
+# (7) torque gate: closing direction passes, opening direction (all digits or one digit) fails
+T_GATE = [1.0, 0.35, 0.48, 0.24]; S_GATE = [-1, -1, 1, 1]
+check('torque gate passes torques in the closing direction', SC.gate_pass(SC.gate_ratio([-0.88, -0.42, 0.62, 0.27], S_GATE, T_GATE)))
+check('torque gate fails torques in the opening direction (all digits)', not SC.gate_pass(SC.gate_ratio([0.88, 0.42, -0.62, -0.27], S_GATE, T_GATE)))
+check('torque gate fails when one digit pushes in the opening direction', not SC.gate_pass(SC.gate_ratio([-0.88, -0.42, -0.62, 0.27], S_GATE, T_GATE)))
+# (8) short-test penetration limit: passes at 2.0 mm, fails at 3.0 mm (synthetic on the v2 window)
+_pm = np.zeros(nn); _pm[tt > T_P0 + 2.0] = 2.0
+check('short test: penetration 2.0 mm passes', SC.criteria_short(dict(base, pen_mm=_pm, slip_win_mm=np.zeros(nn), slip_win_deg=np.zeros(nn), wq=np.tile([1.0, 0, 0, 0], (nn, 1)), pw=np.zeros((nn, 3))), T_P0, TE)['L_penetration_max_mm'][2])
+_pm[tt > T_P0 + 2.0] = 3.0
+check('short test: penetration 3.0 mm fails', not SC.criteria_short(dict(base, pen_mm=_pm, slip_win_mm=np.zeros(nn), slip_win_deg=np.zeros(nn), wq=np.tile([1.0, 0, 0, 0], (nn, 1)), pw=np.zeros((nn, 3))), T_P0, TE)['L_penetration_max_mm'][2])
 print('ALL PASS' if not fails else 'FAILED: %s' % fails)
 sys.exit(1 if fails else 0)

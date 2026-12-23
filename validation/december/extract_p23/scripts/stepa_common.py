@@ -73,5 +73,44 @@ def criteria(o, t_close=None, t_open=None, t_pull0=None, t_pull1=None, t_end=Non
         res['L11_part_last_1s_mm'] = (mv, '< 2 mm (largest shift within the last 1 s)', bool(mv < 2.0))
     return res
 
+def criteria_short(o, T_P0, T_END):
+    """v2 short test: closing (to torque), torque check at path 2.2 s (bench T_P0 + 2.2), 10 mm pull over path 2.2 to 3.2 s,
+    hold to 4.2 s, opening at 4.2 s, rest. Path times converted with T_P0. Returns {name: (value, limit, passed)}."""
+    t = np.asarray(o['t'], float)
+    res = criteria(o, t_open=T_P0 + 4.2, t_end=T_END)
+    pp = np.asarray(o['part_pos'], float); pq = np.asarray(o['part_quat'], float)
+    if 'pen_mm' in o:
+        pm = float(np.max(np.asarray(o['pen_mm'], float)))
+        res['L_penetration_max_mm'] = (pm, '<= 2.6 mm (actual finger penetration into the part)', bool(pm <= 2.6))
+    else:
+        res['L_penetration_max_mm'] = (None, '<= 2.6 mm', False)
+    a = _at(t, T_P0 + 1.0); c = _at(t, T_P0 + 2.2)
+    if t[-1] >= T_P0 + 2.2 - 1e-9:
+        w = (t >= T_P0 + 1.0 - 1e-9) & (t <= T_P0 + 2.2 + 1e-9)
+        sh = float(np.max(np.linalg.norm(pp[w] - pp[a], axis=1))) * 1e3
+        res['L_shift_closing_mm'] = (sh, '<= 5 mm (part during closing, path 1.0 to 2.2 s)', bool(sh <= 5.0))
+    if t[-1] >= T_P0 + 3.2 - 1e-9:
+        b = _at(t, T_P0 + 3.2); trav = float(np.linalg.norm(pp[b] - pp[c])) * 1e3
+        dvec = pp[b] - pp[c]; along = -float(dvec[0]) * 1e3
+        res['L_follow10_mm'] = (trav, '10 mm within 2 mm, along -x (pull direction)', bool(abs(trav - 10.0) <= 2.0 and along > 0.8 * trav))
+    if t[-1] >= T_P0 + 4.2 - 1e-9:
+        w = (t >= T_P0 + 2.2 - 1e-9) & (t <= T_P0 + 4.2 + 1e-9)
+        Rw = Rot.from_quat(np.asarray(o['wq'], float)[:, [1, 2, 3, 0]]); Rp = Rot.from_quat(pq[:, [1, 2, 3, 0]])
+        rel = Rw.inv() * Rp; pw = np.asarray(o['pw'], float)
+        sl = 1e3 * np.linalg.norm(pw[w] - pw[c], axis=1); sd = np.degrees((rel[c].inv() * rel[w]).magnitude())
+        res['L_slip_hold_mm'] = (float(sl.max()), '<= 5 mm (wrist frame, pull and hold)', bool(sl.max() <= 5.0))
+        res['L_slip_hold_deg'] = (float(sd.max()), '<= 3 deg (wrist frame)', bool(sd.max() <= 3.0))
+    return res
+
+def gate_ratio(torque, closing_sign, target):
+    """Torque check per digit: the torque counted along the closing direction of that joint, divided by the target
+    magnitude. closing_sign is +1 or -1 (the sign of closed minus open in the path). A torque in the opening
+    direction gives a negative ratio and fails."""
+    t = np.asarray(torque, float); c = np.asarray(closing_sign, float); g = np.asarray(target, float)
+    return c * t / g
+
+def gate_pass(ratio, thr=0.8):
+    return bool(np.all(np.asarray(ratio) >= thr))
+
 def verdict(res):
     return all(v[2] for v in res.values())
