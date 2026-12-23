@@ -130,25 +130,69 @@ class LoadDetector:
 
 
 class ReleasePhases:
-    """Phase machine. tick() returns the status dict; phase in lowering, load_change, opening, withdrawal, standing, placement,
-    done, failed. failure is the named reason (None unless failed); hand is 'closed' or 'open'."""
+    """Phase machine. tick() returns the status dict: phase, hand ('closed' or 'open'), w, part_factor, failure, trigger, arm,
+    arm_q (the arm command from the plan, or None without a plan).
 
-    def __init__(self, t_lowering_end, baseline_samples, dt, withdraw_s, noise_N, placement_check=None):
+    Phases: lowering, load_change, opening, withdrawal, standing, placement, done, failed, stopped_in_opening, raise,
+    not_confirmed. Terminal: done, failed, stopped_in_opening, not_confirmed.
+
+    The arm command is taken from the plan inside this module: the opening starts at the first tick of the opening phase and the
+    withdrawal starts at the withdrawal entry (fingers open), never on a clock of the caller.
+    plan: dict with q_lower (N x 8, the lowering path), q_open (M x 8, opening, from the lowering end to the lift),
+    q_out (K x 8, the withdrawal from the lift), dt_plan (s). None: no arm command.
+
+    Confirm failure: the weight is ramped back to 0 over RAMP_S while the arm raises along the reversed lowering path; the state is
+    'not_confirmed' (hand closed). retries_left tells the caller whether it may try once more with a new measurement."""
+
+    def __init__(self, t_lowering_end, baseline_samples, dt, withdraw_s, noise_N, placement_check=None, plan=None,
+                 retries_left=1):
         self.t_low_end = None if t_lowering_end is None else float(t_lowering_end)   # None: no deadline and no opening gate
         self.det = LoadDetector(dt, noise_N)
         self.det.set_baseline(baseline_samples)
         self.dt = float(dt)
         self.withdraw_s = float(withdraw_s)
         self.placement_check = placement_check
+        self.plan = None if plan is None else {k: np.asarray(v, float) for k, v in plan.items() if k != 'dt_plan'}
+        self.dt_plan = None if plan is None else float(plan['dt_plan'])
+        self.retries_left = int(retries_left)
         self.phase = 'lowering'
+        self.t0 = None
         self.t_trigger = None
         self.t_open0 = None
         self.t_w0 = None
         self.t_stand0 = None
+        self.t_raise0 = None
+        self.raise_why = None
         self.failure = None
         self.hand = 'closed'
         self.arm = 'follow'
         self.w = 0.0
+        self.arm_q = None
+        self._now = None
+
+    def _sample(self, path, s):
+        i = int(round(max(0.0, s) / self.dt_plan))
+        return path[min(i, len(path) - 1)]
+
+    def _arm_for_phase(self, t):
+        if self.plan is None:
+            return None
+        ph = self.phase
+        if ph == 'lowering':
+            return self._sample(self.plan['q_lower'], t - self.t0)
+        if ph == 'load_change':
+            return self.plan['q_lower'][-1]
+        if ph == 'raise':
+            n = len(self.plan['q_lower']) - 1
+            i = n - int(round(max(0.0, t - self.t_raise0) / self.dt_plan))
+            return self.plan['q_lower'][max(i, 0)]
+        if ph == 'opening':
+            return self._sample(self.plan['q_open'], t - self.t_open0)
+        if ph == 'withdrawal':
+            return self._sample(self.plan['q_out'], t - self.t_w0)
+        if ph in ('standing', 'placement', 'done'):
+            return self.plan['q_out'][-1]
+        return self.arm_q                       # failure states: hold the last command
 
     def _fail(self, why):
         """Named failure. Before the opening the hand closes (it is not holding anything yet). From the start of the opening on,
@@ -165,18 +209,37 @@ class ReleasePhases:
 
     def _status(self, w):
         self.w = float(w)                         # the last weight is kept: a failure never steps u back
-        return dict(phase=self.phase, hand=self.hand, w=self.w, part_factor=part_factor(self.w), failure=self.failure,
-                    trigger=self.t_trigger, arm=self.arm)
+        if self.phase in ('lowering', 'load_change', 'opening', 'withdrawal', 'standing', 'placement', 'done', 'raise'):
+            self.arm_q = self._arm_for_phase(self._now) if self._now is not None else None
+        out = dict(phase=self.phase, hand=self.hand, w=self.w, part_factor=part_factor(self.w), failure=self.failure,
+                   trigger=self.t_trigger, arm=self.arm, arm_q=self.arm_q)
+        if self.phase == 'not_confirmed':
+            out['retry_allowed'] = self.retries_left > 0
+        return out
 
     def tick(self, t, residual_N, fingers_open=False, withdraw_ok=None):   # residual_N: the measured shelf signal (N)
         """withdraw_ok is required in the withdrawal phase (True when the arm follows the path, False otherwise)."""
         t = float(t)
-        if self.phase in ('done', 'failed', 'stopped_in_opening'):
+        if not np.isfinite(t):
+            if self.phase in ('done', 'failed', 'stopped_in_opening', 'not_confirmed'):
+                return self._status(self.w)
+            return self._fail('signal: time not finite; hand stays closed, arm holds')   # A4: never move on a bad clock
+        self._now = t
+        if self.t0 is None:
+            self.t0 = t
+        if self.phase in ('done', 'failed', 'stopped_in_opening', 'not_confirmed'):
             return self._status(self.w)
+        if self.phase == 'raise':
+            w = max(0.0, 1.0 - (t - self.t_raise0) / RAMP_S)
+            if t - self.t_raise0 >= max(RAMP_S, (len(self.plan['q_lower']) - 1) * self.dt_plan if self.plan is not None else RAMP_S):
+                self.phase, self.hand, self.arm = 'not_confirmed', 'closed', 'hold'
+                self.failure = self.raise_why
+                return self._status(0.0)
+            return self._status(w)
         if self.phase in ('lowering', 'load_change') and not np.isfinite(residual_N):
             return self._fail('signal: residual not finite at %.3f s; hand stays closed' % t)
         if self.phase == 'lowering':
-            if self.t_low_end is not None and t > self.t_low_end and self.t_trigger is None:          # the deadline first: a trigger after it is not accepted
+            if self.t_low_end is not None and t > self.t_low_end and self.t_trigger is None:    # the deadline first
                 return self._fail('lowering: no load change by the end of the lowering path (%.3f s)' % self.t_low_end)
             if self.det.update(residual_N):
                 self.t_trigger = t
@@ -188,11 +251,14 @@ class ReleasePhases:
             if w >= 1.0 and self.t_low_end is not None and t < self.t_low_end:
                 return self._status(w)                        # the opening waits for the end of the lowering path
             if w >= 1.0:
-                # CONFIRM after the part weight has faded: the drop must exceed CONFIRM_DROP_N, else the hand stays closed
+                # CONFIRM after the part weight has faded: the drop must exceed CONFIRM_DROP_N, else raise and not_confirmed
                 drop = self.det.drop()
                 if drop is None or not (np.isfinite(drop) and drop > CONFIRM_DROP_N):
-                    return self._fail('confirm: drop %s N not above %.2f N; hand stays closed'
-                                      % ('n/a' if drop is None else '%.3f' % drop, CONFIRM_DROP_N))
+                    self.raise_why = ('confirm: drop %s N not above %.2f N' % ('n/a' if drop is None else '%.3f' % drop,
+                                                                              CONFIRM_DROP_N))
+                    self.phase, self.t_raise0, self.arm = 'raise', t, 'raise'
+                    self.failure = None
+                    return self._status(1.0)
                 self.phase, self.t_open0 = 'opening', t
             return self._status(w)
         if self.phase == 'opening':

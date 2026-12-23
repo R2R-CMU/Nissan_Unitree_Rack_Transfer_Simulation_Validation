@@ -23,11 +23,13 @@ ALARM_N = 2.0                   # norm of the force deviation that raises the al
 PERSIST = 2                     # consecutive samples above ALARM_N (sample rate of the caller)
 BASE_S = 0.2                    # baseline window after activation (s)
 BASE_MIN = 10                   # minimum baseline samples; the baseline is not set before this
+ZERO_MAX_N = 2.0               # norm limit (N) of any baseline or zero sample, raw (before the zero): above it a contact is assumed (alarm)
 STOP_LIMIT_S = 0.05             # the path must be stopped within this time of the alarm (s)
 HOLD_LIMIT_S = 0.2              # the force must stay above the limit this long to back off (s)
 BACK_MM = 30.0                  # back-off along the path (mm)
 BACK_SPEED_SCALE = 0.5          # back-off speed relative to the path speed
 MAX_RETRIES = 2                 # planner retries after a contact (the third contact is a failure)
+REG_LAMBDA = 0.05               # Tikhonov weight of the force solve (N-scale): limits noise amplification in weak directions
 
 
 def gain(name):
@@ -62,20 +64,23 @@ class ContactGuard:
         self.base = None
         self.base_acc = []
         self.count = 0
+        self.zero = np.zeros(len(joints))      # per-joint torque offset (Nm), from zero_finish()
+        self.raw = np.zeros(3)                 # the last force without the zero (N), for the baseline and zero limits
+        self.zero_buf = []
+        self.zero_ok = True
 
-    def force(self, qpos, qvel, qacc, tq, tv):
-        """Force at the wrist point (world, N). tq, tv: commanded arm/waist positions and velocities (guard joint order).
-        Raises ValueError on non-finite or mis-shaped input."""
+    def _residual(self, qpos, qvel, qacc, tau_cmd):
+        """Per-joint torque residual (Nm) and the wrist Jacobian (3 x guard joints). tau_cmd: the PD torque the law
+        actually applies on the guard joints, kp*(tq+off-q)+kd*(tv-qd) (the full commanded torque, off included)."""
         qpos = np.asarray(qpos, float)
         qvel = np.asarray(qvel, float)
         qacc = np.asarray(qacc, float)
-        tq = np.asarray(tq, float)
-        tv = np.asarray(tv, float)
+        tau_cmd = np.asarray(tau_cmd, float)
         if qpos.shape != (self.m.nq,) or qvel.shape != (self.m.nv,) or qacc.shape != (self.m.nv,):
             raise ValueError('contact guard: state shape mismatch')
-        if tq.shape != self.kp.shape or tv.shape != self.kp.shape:
-            raise ValueError('contact guard: target shape mismatch')
-        for x in (qpos, qvel, qacc, tq, tv):
+        if tau_cmd.shape != self.kp.shape:
+            raise ValueError('contact guard: torque shape mismatch')
+        for x in (qpos, qvel, qacc, tau_cmd):
             if not np.all(np.isfinite(x)):
                 raise ValueError('contact guard: non-finite input')
         m, d = self.m, self.d
@@ -85,11 +90,35 @@ class ContactGuard:
         mj.mj_fullM(m, d, self.M)
         jp = np.zeros((3, m.nv))
         mj.mj_jacBody(m, d, jp, None, self.wrist)
-        q = qpos[self.qadr]
-        qd = qvel[self.dof]
-        pd = self.kp * (tq - q) + self.kd * (tv - qd)
-        r = (self.M @ qacc)[self.dof] - pd - d.qfrc_passive[self.dof]
-        return np.linalg.lstsq(jp[:, self.dof].T, r, rcond=None)[0]
+        r = (self.M @ qacc)[self.dof] - tau_cmd - d.qfrc_passive[self.dof]
+        return r, jp[:, self.dof].T
+
+    def force(self, qpos, qvel, qacc, tau_cmd):
+        """Force at the wrist point (world, N), regularized least squares, after the per-joint zero."""
+        r, A = self._residual(qpos, qvel, qacc, tau_cmd)
+        self.raw = np.linalg.solve(A.T @ A + REG_LAMBDA ** 2 * np.eye(3), A.T @ r)     # the signal without the zero
+        return np.linalg.solve(A.T @ A + REG_LAMBDA ** 2 * np.eye(3), A.T @ (r - self.zero))
+
+    def zero_collect(self, qpos, qvel, qacc, tau_cmd):
+        """Waiting point: one sample of the per-joint torque residual (arm still, no contact)."""
+        r, A = self._residual(qpos, qvel, qacc, tau_cmd)
+        F_raw = np.linalg.solve(A.T @ A + REG_LAMBDA ** 2 * np.eye(3), A.T @ r)     # the signal without any zero (no ratchet)
+        if not np.linalg.norm(F_raw) < ZERO_MAX_N:
+            self.zero_ok = False                     # a contact (or a large force) at the waiting point: no zero
+        self.zero_buf.append(r)
+
+    def zero_finish(self):
+        """Per-joint zero = median of the collected residuals (joint space, so the constant torque errors of the law,
+        offset included, are removed without a posture-dependent force term). Needs at least one sample."""
+        if not self.zero_buf:
+            raise ValueError('zero_finish: no samples')
+        if not self.zero_ok:
+            self.zero_buf = []
+            self.zero_ok = True
+            raise ValueError('zero_finish: raw residual force above %.1f N (norm) at the waiting point (contact)' % ZERO_MAX_N)
+        self.zero = np.median(np.array(self.zero_buf), axis=0)
+        self.zero_buf = []
+        return self.zero
 
     def activate(self, t):
         """Start watching (100 mm before the rack, and again in the withdrawal). Raw alarm and baseline run from here."""
@@ -104,7 +133,7 @@ class ContactGuard:
     def deactivate(self):
         self.active = False
 
-    def step(self, t, qpos, qvel, qacc, tq, tv):
+    def step(self, t, qpos, qvel, qacc, tau_cmd):
         """One causal sample. Returns dict(F, dev, norm, alarm, reason). Before the baseline the alarm uses the raw force
         norm; after it, the deviation from the baseline. A non-finite signal or time alarms at once (fail safe)."""
         if not self.active:
@@ -112,20 +141,25 @@ class ContactGuard:
         if not np.isfinite(float(t)):
             return dict(F=None, dev=None, norm=None, alarm=True, reason='signal')
         try:
-            F = self.force(qpos, qvel, qacc, tq, tv)
+            F = self.force(qpos, qvel, qacc, tau_cmd)
         except ValueError:
             return dict(F=None, dev=None, norm=None, alarm=True, reason='signal')
         t = float(t)
         if self.base is None:
-            self.base_acc.append(F)
-            n_raw = float(np.linalg.norm(F))
-            self.count = self.count + 1 if n_raw > self.alarm_N else 0
+            # before the baseline: a jump away from the running median alarms (a constant offset is not a contact)
+            ref = np.median(np.array(self.base_acc), axis=0) if len(self.base_acc) >= 4 else None
+            n_jump = float(np.linalg.norm(F - ref)) if ref is not None else 0.0
+            self.count = self.count + 1 if n_jump > self.alarm_N else 0
             if self.count >= self.persist:
-                return dict(F=F, dev=None, norm=n_raw, alarm=True, reason='force')
+                return dict(F=F, dev=F - ref, norm=n_jump, alarm=True, reason='force')   # jump samples are not kept
+            if not np.linalg.norm(self.raw) < ZERO_MAX_N:
+                return dict(F=F, dev=None, norm=float(np.linalg.norm(self.raw)), alarm=True, reason='baseline')   # contact at activation
+            if n_jump <= self.alarm_N:
+                self.base_acc.append(F)          # a sample that jumps is never part of the baseline
             if t - self.t_on >= self.base_s and len(self.base_acc) >= BASE_MIN:
-                self.base = np.mean(self.base_acc, axis=0)
+                self.base = np.median(np.array(self.base_acc), axis=0)   # median: robust to the start transient
                 self.count = 0
-            return dict(F=F, dev=None, norm=n_raw, alarm=False, reason=None)
+            return dict(F=F, dev=None, norm=n_jump, alarm=False, reason=None)
         dev = F - self.base
         n = float(np.linalg.norm(dev))
         self.count = self.count + 1 if n > self.alarm_N else 0

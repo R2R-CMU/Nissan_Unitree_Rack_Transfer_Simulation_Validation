@@ -256,5 +256,9 @@ def plan_release(*, base_ik, joints_ik, base_est, joints_est, posture, part_in_h
             note('body-rack mm', 1e3 * float(c['body_rack'][0]), LIM_BODY_RACK_MM, 'body-rack', where)
             note('joint margin rad', float(np.minimum(qq[i][:7] - LO, HI - qq[i][:7]).min()), LIM_JOINT_MARGIN_RAD, 'joint margin', where)
 
-    return {'t_lower': t1, 'q_lower': q1, 't_withdraw': t2, 'q_withdraw': q2, 'joint_names': names,
+    # the arm commands the phase machine uses (sampled every DT_S): opening from the lowering end to the lift, withdrawal from the lift
+    q_open = np.array([S2(smoothstep(min(t / T_OPEN_S, 1.0))) for t in np.arange(0, T_OPEN_S + 1e-9, DT_S)])
+    q_out = np.array([S3(smoothstep(min(s_ / T_WD_S, 1.0))) for s_ in np.arange(0, T_WD_S + 1e-9, DT_S)])
+    return {'t_lower': t1, 'q_lower': q1, 't_withdraw': t2, 'q_withdraw': q2, 'q_open': q_open, 'q_out': q_out,
+            'dt_plan': DT_S, 'joint_names': names,
             'H_m': H, 'DOWN_m': DOWN, 'L_m': L, 'slot': slot, 'open_s': T_OPEN_S, 'hold_s': T_HOLD_S, 'margins': margins}

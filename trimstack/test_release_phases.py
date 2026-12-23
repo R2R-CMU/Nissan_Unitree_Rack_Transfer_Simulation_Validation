@@ -131,10 +131,12 @@ class Exits(unittest.TestCase):
     def test_a_contact_below_the_confirm_threshold_stays_closed(self):
         ph = make()
         drive(ph, 0.0, 1.0, residual=NORMAL)
-        st = drive(ph, 1.0, 2.0, residual=SHELF_WEAK)
-        self.assertEqual(st['phase'], 'failed')
+        drive(ph, 1.0, 1.5, residual=SHELF_WEAK)
+        st = drive(ph, 1.5, 2.5, residual=SHELF_WEAK)
+        self.assertEqual(st['phase'], 'not_confirmed')
         self.assertIn('confirm', st['failure'])
         self.assertEqual(st['hand'], 'closed')
+        self.assertTrue(st['retry_allowed'])
 
     def test_confirm_uses_the_drop_during_the_fade_not_the_trigger_value(self):
         # trigger at the 0.42 N peak, then the signal drops further to -1.3 N during the fade: must confirm
@@ -147,8 +149,8 @@ class Exits(unittest.TestCase):
         ph = make()
         drive(ph, 0.0, 1.0, residual=NORMAL)
         drive(ph, 1.0, 1.15, residual=SHELF_OK)
-        st = drive(ph, 1.15, 2.0, residual=NORMAL)
-        self.assertEqual(st['phase'], 'failed')
+        st = drive(ph, 1.15, 2.5, residual=NORMAL)
+        self.assertEqual(st['phase'], 'not_confirmed')
         self.assertIn('confirm', st['failure'])
         self.assertEqual(st['hand'], 'closed')
 
@@ -247,3 +249,46 @@ class BackgroundBuild(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Raise(unittest.TestCase):
+    def _plan(self):
+        n = 201
+        q_lower = np.linspace(np.zeros(8), np.ones(8), n)
+        return dict(q_lower=q_lower, q_open=np.zeros((51, 8)), q_out=np.zeros((681, 8)), dt_plan=0.01)
+
+    def test_a_failed_confirm_raises_along_the_reversed_path_and_ramps_the_weight_back(self):
+        ph = RPH.ReleasePhases(None, BASE, DT, 1.0, NOISE, plan=self._plan(), retries_left=1)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        st = drive(ph, 1.0, 1.7, residual=SHELF_WEAK)          # trigger at 1.115 s; the weight is full at 1.615 s
+        self.assertEqual(st['phase'], 'raise')
+        st = ph.tick(1.7, SHELF_WEAK)
+        self.assertLess(st['w'], 1.0)
+        st = ph.tick(2.2, SHELF_WEAK)
+        self.assertEqual(st['w'], 0.0)
+        self.assertLess(float(st['arm_q'].mean()), 1.0)          # moving back along the reversed path
+        st = drive(ph, 2.2, 4.5, residual=SHELF_WEAK)
+        self.assertEqual(st['phase'], 'not_confirmed')
+        self.assertTrue(st['retry_allowed'])
+
+    def test_no_retry_left_is_reported(self):
+        ph = RPH.ReleasePhases(None, BASE, DT, 1.0, NOISE, plan=self._plan(), retries_left=0)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.5, residual=SHELF_WEAK)
+        st = drive(ph, 1.5, 4.5, residual=SHELF_WEAK)
+        self.assertEqual(st['phase'], 'not_confirmed')
+        self.assertFalse(st['retry_allowed'])
+
+    def test_the_withdrawal_arm_command_starts_at_the_phase_entry(self):
+        plan = self._plan()
+        plan['q_out'] = np.array([np.full(8, 0.1 * k) for k in range(681)])
+        ph = RPH.ReleasePhases(None, BASE, DT, 6.0, NOISE, plan=plan)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.6, residual=SHELF_OK)
+        st = drive(ph, 1.6, 2.0, residual=SHELF_OK, fingers=False)            # the arm is still at the lift: no entry yet
+        self.assertEqual(st['phase'], 'opening')
+        st = ph.tick(3.0, SHELF_OK, fingers_open=True)                       # entry at 3.0 s: the withdrawal command is q_out[0]
+        self.assertEqual(st['phase'], 'withdrawal')
+        np.testing.assert_allclose(st['arm_q'], plan['q_out'][0])
+        st = ph.tick(3.5, SHELF_OK, fingers_open=True, withdraw_ok=True)
+        np.testing.assert_allclose(st['arm_q'], plan['q_out'][50])
