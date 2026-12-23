@@ -79,7 +79,7 @@ ONE_LEG2_SHIFT_M = float(os.environ.get('TRIM_ONE_LEG2_SHIFT', '0.10')) if ONE_N
 ONE_AIM_OFFSET_M = 0.                                 # TRIM_ONE_NEW (1): aim offset of the goal line (m, + = left) against the start shift; from the a50 table, 0 until then
 ONE_REF_GAIN, ONE_REF_MAX_STEPS, ONE_REF_MAX_DEG = .74, 2, 12.   # TRIM_ONE_NEW (1b): bench C1c: pelvis turns about 0.74 deg per deg of held reference (one seed, unreviewed); at most two shifts, only for a heading error up to 12 deg
 ONE_START_S = .5                                      # TRIM_ONE_NEW (1): the aim offset acts only in the first 0.5 s of the walk (the start shift), then the true goal line
-ONE_GOAL_HEADING_RAD = 0.                             # TRIM_ONE_NEW (1): heading the walk blends to at the brake point (parameter; 0 in this version, item 5 not built)
+ONE_GOAL_HEADING_RAD = float(os.environ.get('TRIM_ONE_GOAL_HEADING_RAD', '0') or 0) if ONE_NEW else 0.   # TRIM_ONE_NEW (1): heading aim (rad) of the held reference at the brake; parameter, 0 by default (candidate -0.033 from the first approaches, not set)
 
 
 def one_stop_lead(lead_at_ref, speed, ref_speed=None):
