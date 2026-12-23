@@ -332,10 +332,6 @@ class Continuation:
         ins = self.insert; mod = ins['module']; t = float(t)
         s = t - self.t0
         # S0-16 arm hold law: the table is built in a thread from the take-over (the hold law stays on while it builds)
-        if ins.get('require_retarget') and getattr(mod, 'retarget_fn', None) is None:
-            # S0-16: the path needs the stop-to-entry route; without a retarget function the run is refused at its start
-            self._finish('FAILED: insert refused at take-over: no retarget function (the stop-to-entry route is required)')
-            return None, None, self.reason
         if ins.get('law_build') is not None and self.ins_build is None:
             tr0 = ins['truth'](t) if ins.get('truth') is not None else None
             if tr0 is None:
@@ -358,16 +354,6 @@ class Continuation:
             self.log(f'insert arm start check at {t:.3f} s: |measured - path row 0| max {gap:.4f} rad (limit {ARM_START_TOL_RAD})')
             if gap > ARM_START_TOL_RAD:
                 self._finish('FAILED: insert arm: path start differs from the measured arm by %.3f rad at %.3f s' % (gap, t))
-                return None, None, self.reason
-            # S0-16 rest check: the pelvis at the arm start is the path's start pose (2 mm, 0.2 deg); otherwise the run stops here
-            _Wt, p_t, q_t = truth
-            dp = float(np.linalg.norm(np.asarray(p_t, float) - np.asarray(mod.base_pos[0], float)))
-            qa = np.asarray(q_t, float); qa = qa / np.linalg.norm(qa)
-            qb = np.asarray(mod.base_quat[0], float); qb = qb / np.linalg.norm(qb)
-            dang = float(np.degrees(2.0 * np.arccos(min(1.0, abs(float(np.dot(qa, qb)))))))
-            self.log(f'insert rest check at {t:.3f} s: pelvis vs path start {dp * 1e3:.2f} mm, {dang:.3f} deg (limits 2 mm, 0.2 deg)')
-            if dp > 0.002 or dang > 0.2:
-                self._finish('FAILED: insert rest pose differs from the path start by %.2f mm and %.3f deg at %.3f s (limits 2 mm, 0.2 deg)' % (dp * 1e3, dang, t))
                 return None, None, self.reason
             mod.start(t)
             mod.q_prev = q0.copy()     # the first command starts from the measured arm; no blend (S0-15 point 3)

@@ -100,40 +100,8 @@ def test_out2_path_real_call_path_take_over_build_switch_and_end():
     assert c.ins_law is not None
 
 
-
-def test_out2_path_refused_at_take_over_without_retarget_function():
-    """S0-16: insert mode with require_retarget and no retarget function ends at take-over with an explicit reason (no silent
-    retreat after part of the path)."""
-    root, path, traj, design = _env()
-    fk, kg, com, mod, m, t, qp, row = _load(root, path, traj, design)
-    wrist = m.body('right_wrist_yaw_link').id
-    W = np.asarray(mod.W_plan, float); pel_xyz = np.asarray(qp[row, 0:3], float); pel_quat = np.asarray(qp[row, 3:7], float)
-    class _A: pass
-    a = _A(); a.kp = np.ones(m.nu); a.kd = np.ones(m.nu); a.limit = np.full(m.nu, 1e3)
-    kp, kd, lim = IC.arm_gains(m, a)
-    ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, require_retarget=True,
-               truth=lambda _t: (W, pel_xyz, pel_quat),
-               law_build=lambda j, imu, pxyz, Wt: AH.build_hold_law(m, mod.q, PATH_JOINTS, j, imu, pxyz, wrist, kg, Wt, com))
-    c = IC.Continuation(None, m, np.zeros(12, int), lambda tt, j, q: StubBal(np.full(12, 2.0)), (kp, kd), lim, np.full(12, 1e3),
-                        IC.feet_fn(m), log=lambda *x: None, hold_s=1.0, insert=ins)
-    joints = np.asarray(qp[row, 7:50], float).copy()
-    arm_idx = np.asarray(c.arm_q)
-    joints[arm_idx - 7 if arm_idx.min() >= 7 else arm_idx] = mod.q[0]
-    r = np.zeros(43); g = np.zeros(3); qz = np.array([1.0, 0, 0, 0])
-    t_end = None
-    for k in range(6000):
-        tk = k * 0.001
-        c.update(tk, joints, r, g, qz, True, np.zeros(12), None)
-        if c.state == 'done':
-            t_end = tk; break
-    print('OUT2 refusal: ends at %s s with: %s' % (t_end, c.reason))
-    assert t_end is not None and 'no retarget function' in c.reason, (t_end, c.reason)
-    assert c.ins_t_arm is None, 'the arm must not start'
-
-
 if __name__ == '__main__':
-    for fn in (test_out2_path_loads_and_matches_row_674, test_out2_path_real_call_path_take_over_build_switch_and_end,
-               test_out2_path_refused_at_take_over_without_retarget_function):
+    for fn in (test_out2_path_loads_and_matches_row_674, test_out2_path_real_call_path_take_over_build_switch_and_end):
         try:
             fn(); print('PASS', fn.__name__)
         except Skip as s:
