@@ -295,3 +295,62 @@ class RestFromFeetGate:
             self.reason = '%s; fit refusals: %s; last fit: %s' % (self.rp.record.get('gate_reason'), counts, self.last_refusal)
             return 'not measured'
         return None
+
+
+DEPTH_MAX_AGE_S = 0.15     # a carry frame older than this at its tick is not passed to the gate (carry frames are 100 ms)
+
+
+def carry_to_full(depth):
+    """Carry frames are 270 x 480: repeat each pixel 2 x 2 to the 540 x 960 convention of transit_rest_fit (as the recorded tests do)."""
+    return np.repeat(np.repeat(np.asarray(depth), 2, 0), 2, 1)
+
+
+class GateFeeder:
+    """Per-tick adapter for the live policy around RestFromFeetGate.
+
+    tick(t, row, depth=None, t_depth=None): call every 1 ms from the feet gate on.
+      t        time in s (the sample clock, 1 ms steps)
+      row      the joint/IMU bus row, shape (94,): joints row[0:43], joint rates row[43:86], gyro row[86:89] (rad/s),
+               accelerometer row[89:92] (m/s2), tactile row[92:94] (layout: trimstack/sensor_replay.py sample())
+      depth    the carry depth frame, shape (270, 480), when a new frame arrives, else None
+      t_depth  its capture time (s). A frame is passed on only if 0 <= t - t_depth <= DEPTH_MAX_AGE_S (+1e-9) and
+               t_depth is later than the last frame passed (a held frame is not fitted twice).
+    Returns None while pending; the accepted record (a dict), at every tick from acceptance on; or 'not measured'.
+    self.reason gives the text, including the count of dropped frames by cause.
+    Construction raises when TRIM_DEST_FIT_IMU_YAW is not 1 or b_range is not finite: the caller checks at start-up.
+    """
+
+    def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z):
+        def fit(depth, joints, q, b):
+            return transit_rest_fit(carry_to_full(depth), joints, q, b, root, flag_yaw=True)
+        self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy)
+        self.t_gate = float(t_gate)
+        self.last_t_depth = None
+        self.dropped = {'stale': 0, 'repeat': 0, 'no_time': 0, 'shape': 0}
+
+    @property
+    def reason(self):
+        r = self.gate.reason
+        drops = ', '.join('%s x%d' % (k, v) for k, v in self.dropped.items() if v)
+        return (r or '') + ('; dropped frames: ' + drops if drops else '') or None
+
+    def tick(self, t, row, depth=None, t_depth=None):
+        row = np.asarray(row, float)
+        if row.shape != (94,):
+            raise ValueError('GateFeeder.tick needs the 94-value bus row, got shape %s' % (row.shape,))
+        if depth is not None:
+            if t_depth is None:
+                self.dropped['no_time'] += 1
+                depth = None
+            elif not (0.0 - 1e-9 <= float(t) - float(t_depth) <= DEPTH_MAX_AGE_S + 1e-9):
+                self.dropped['stale'] += 1
+                depth = None
+            elif self.last_t_depth is not None and float(t_depth) <= self.last_t_depth:
+                self.dropped['repeat'] += 1
+                depth = None
+            elif np.shape(depth) != (270, 480):
+                self.dropped['shape'] += 1
+                depth = None
+            else:
+                self.last_t_depth = float(t_depth)
+        return self.gate.step(float(t), row[86:89], row[89:92], row[0:43], depth=depth)
