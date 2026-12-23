@@ -49,7 +49,7 @@ def main(argv=None):
     tl = RP.timeline(stand_s=S.STAND_FIXED_S, table_s=float(tinfo['table_s']), settle_s=RP.SETTLE_MAX_S, open_s=RP.OPEN_S,
                      withdraw_s=info['withdraw_s'], end_s=RP.END_STAND_S)
     order = planner.arm.order
-    open_seg = rel['segs'][0]
+    open_seg = next(sg for sg in rel['segs'] if sg[0] == S.REL_OPEN)
     sens = np.array([S.sensed_from_motor(order, row) for row in np.asarray(open_seg[2], float)])
     fing_speed = float(np.max(np.abs(np.diff(sens[:, 36:43], axis=0))) / 0.01)
     fing_acc = float(np.max(np.abs(np.diff(sens[:, 36:43], 2, axis=0))) / 0.01 ** 2)

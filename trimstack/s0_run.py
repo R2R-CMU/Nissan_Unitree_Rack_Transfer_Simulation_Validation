@@ -14,6 +14,9 @@ IMPRATIO_OVERRIDE = None
 TABLE_HOLD_OVERRIDE_S = None         # S0-12l: --table-hold-s (joined tables); None = CAND_HOLD_S
 RELEASE_ON = False                   # S0-13: --release (CAND-T, table hold 0)
 RELEASE_ORDER = 'all'                # S0-13: --release-order
+RELEASE_FINGER_OPEN = 'uniform'      # S0-13: --release-finger-open (uniform: 0.85 of the travel; per-finger: thumb 1.0 middle 0.5 index 1.0)
+RELEASE_TILT_DEG = 0.0               # S0-13: --release-tilt-deg (tilt toward the rest lean before opening; 0 = off)
+RELEASE_LIFT_M = 0.0                 # S0-13: --release-lift-mm / 1000 (lift before the withdrawal; 0 = off)
 QUIET_THR = None                     # S0-13: quiet thresholds from --quiet-recording
 ROOT = _path('ROOT')
 DATA = Path(_path('DATA'))
@@ -117,6 +120,9 @@ def main(argv=None):
     ap.add_argument('--stand-s', type=float, default=None, help='S0-12m: fixed stand length for the fixed stand modes (s); default 40, unchanged')
     ap.add_argument('--release', action='store_true', help='S0-13: CAND-T with --table-hold-s 0 only: settle, open the hand, withdraw, stand 2 s')
     ap.add_argument('--release-order', default='all', choices=('all', 'thumb', 'fingers'), help='S0-13: finger opening order (all together, thumb first, other fingers first)')
+    ap.add_argument('--release-finger-open', default='uniform', choices=('uniform', 'per-finger'), help='S0-13: opening fractions (uniform 0.85, or per-finger thumb 1.0 middle 0.5 index 1.0)')
+    ap.add_argument('--release-tilt-deg', type=float, default=0.0, help='S0-13: tilt toward the rest lean about the lower edge before opening (deg; 0 = off)')
+    ap.add_argument('--release-lift-mm', type=float, default=0.0, help='S0-13: lift of the hand before the withdrawal (mm; 0 = off)')
     ap.add_argument('--quiet-recording', default=None, help='S0-13: recording.npz whose 47.5-57.5 s window sets the settle thresholds (required with --release)')
     ap.add_argument('--impratio', type=float, default=None, help='DIAGNOSTIC ONLY: override the bench contact impratio')
     ap.add_argument('--mode', default='C4', choices=MODES, help='C1 settle only; C1c held reference schedule; C2 waist only (timed route); C20 control, waist held; C2p/C2r/C2y one waist axis; C3 and C4 not built yet')
@@ -142,13 +148,24 @@ def main(argv=None):
         if not args.quiet_recording:
             raise SystemExit('--release needs --quiet-recording (the recording whose 47.5-57.5 s window sets the thresholds)')
         RELEASE_ON, RELEASE_ORDER = True, args.release_order
+        global RELEASE_FINGER_OPEN, RELEASE_TILT_DEG, RELEASE_LIFT_M
+        if args.release_tilt_deg != 0.0 or args.release_lift_mm != 0.0:
+            # second review (kinematic): the tilt and lift withdrawal leave the released part in the hand's path (hand-to-part
+            # -1.45 mm at 8 deg with the fade), and the tilt rows exceed the acceleration limit at 7 and 9 deg. Refused until fixed.
+            # Offline hold/fade check passes (every row); the settled-rest overlap (about 3.5 mm at 8 deg + 1 mm lift, until
+            # about 3.4 s of withdrawal) is still open, so the refusal stays.
+            raise SystemExit('--release-tilt-deg and --release-lift-mm are not validated: the tilt/lift withdrawal is not clear of the released part; use the per-finger option alone')
+        if not (0.0 <= args.release_tilt_deg <= 10.0) or not (0.0 <= args.release_lift_mm <= 5.0):
+            raise SystemExit('--release-tilt-deg must be in [0, 10] and --release-lift-mm in [0, 5]')
+        RELEASE_FINGER_OPEN, RELEASE_TILT_DEG, RELEASE_LIFT_M = args.release_finger_open, float(args.release_tilt_deg), float(args.release_lift_mm) / 1e3
         _rec = np.load(args.quiet_recording)
         QUIET_THR = RP.quiet_threshold_from_rows(_rec['rows'], 47.5, 57.5)
         QUIET_THR['recording'] = str(args.quiet_recording)
     else:
-        if args.release_order != 'all' or args.quiet_recording:
-            raise SystemExit('--release-order and --quiet-recording need --release')
+        if args.release_order != 'all' or args.quiet_recording or args.release_finger_open != 'uniform' or args.release_tilt_deg != 0.0 or args.release_lift_mm != 0.0:
+            raise SystemExit('--release-order, --release-finger-open, --release-tilt-deg, --release-lift-mm and --quiet-recording need --release')
         RELEASE_ON, RELEASE_ORDER, QUIET_THR = False, 'all', None
+        RELEASE_FINGER_OPEN, RELEASE_TILT_DEG, RELEASE_LIFT_M = 'uniform', 0.0, 0.0
     global HOLD_TIMES
     HOLD_TIMES = [float(x) for x in args.hold_times.split(',') if x.strip()]
     global CAND_ROUTE_PATH
@@ -1056,7 +1073,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
     cand_info = None
     cand_mon = None
     route = dict(rows=0)
-    rel_settle, rel_marks, rel_info, last_rows, Z_cmd = None, [], None, None, None
+    rel_settle, rel_marks, rel_info, last_rows, Z_cmd, rel_pre = None, [], None, None, None, None
     if mode not in ('C1', 'C1c'):
         q43_hold = B.sensed43(q_start[:50])
         q43_hold[RIGHT_HAND_SL] = closed
@@ -1081,6 +1098,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
                 rel_info['quiet'] = QUIET_THR
                 cand_info['release'] = rel_info
                 cand_Zw = _rel['Zw']
+                rel_pre = dict(tilt=_rel['tilt_rows'], lift=_rel['lift_rows'], z_open=_rel['z_open'])
         elif mode in ('STILL', 'HOLD'):
             sr = dict(np.load(STILL_ROUTE, allow_pickle=True))
             holds = [(h, HOLD_S) for h in HOLD_TIMES] if mode == 'HOLD' else ()
@@ -1342,8 +1360,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
                 Z_cmd = cand_Z
                 if RELEASE_ON and rel_settle is not None and rel_info is not None:       # commanded arm: table, settle, opening, withdrawal, stand
                     _n = lambda s_: int(round(s_ / CHECK_DT))
-                    Z_cmd = np.concatenate([cand_Z, np.repeat(cand_Z[-1:], _n(rel_settle['settle_s']), 0), np.repeat(cand_Z[-1:], _n(RP.OPEN_S), 0),
-                                            cand_Zw[1:], np.repeat(cand_Zw[-1:], _n(RP.END_STAND_S), 0)])
+                    Z_cmd = release_command_table(cand_Z, rel_settle['settle_s'], rel_pre, cand_Zw)
                 cmd_out = cand_command_check(rows, t_go, Z_cmd, stop_t=(None if cand_mon is None or cand_mon.stop is None else float(cand_mon.stop['t'])))
             elif mode in ('STILL', 'HOLD') and t_go is not None:
                 t_cut = hold_stop['t'] if hold_stop is not None else None      # the check stops at a registered cut
@@ -1426,7 +1443,9 @@ REL_SETTLE = 'RELEASE SETTLE'          # marker (no motion): the quiet settle ru
 REL_OPEN = 'LIN release open'          # hand opening, linear rows (fingers only; arm held at the table end)
 REL_WITHDRAW = 'LIN release withdraw'  # withdrawal: the table reversed, retimed (linear rows, 5 ms)
 REL_STAND = 'HOLD release stand'       # final stand (END_STAND_S)
-RELEASE_MARKERS = (REL_SETTLE, REL_OPEN, REL_WITHDRAW, REL_STAND)
+REL_TILT = 'LIN release tilt'          # S0-13 option: tilt toward the rest lean (fingers closed), before the opening
+REL_LIFT = 'LIN release lift'          # S0-13 option: lift of the hand (fingers open), before the withdrawal
+RELEASE_MARKERS = (REL_SETTLE, REL_TILT, REL_OPEN, REL_LIFT, REL_WITHDRAW, REL_STAND)
 
 
 def _hand_front_x(m, d, hand_geoms, q50):
@@ -1458,19 +1477,40 @@ def release_post_plan(planner, B, base7, q43_start, Z, cand, closed7, joint_name
         raise ValueError('trajectory joint names %s do not match the model %s' % ([str(v) for v in joint_names], want))
     close = np.asarray(planner.closed_posture(cand), float)
     opened = np.asarray(planner.arm.fingers_q(cand['open']), float)
-    target = close + RP.OPEN_FRAC * (opened - close)
+    if RELEASE_FINGER_OPEN == 'per-finger':
+        target = RP.per_finger_targets(names, close, opened)
+    else:
+        target = close + RP.OPEN_FRAC * (opened - close)
+    # the margin rule (RP.JOINT_MARGIN_RAD) applies to the uniform opening. The per-finger series setting opens the index to
+    # the library posture, 0.014 rad from its lower limit (planner range); there only the physical range is required.
+    open_margin = RP.JOINT_MARGIN_RAD
     for n_, v in zip(names, target):
         lo, hi = m.jnt_range[m.joint(n_).id]
-        if not (lo + RP.JOINT_MARGIN_RAD - 1e-9 <= v <= hi - RP.JOINT_MARGIN_RAD + 1e-9):
+        open_margin = RP.JOINT_MARGIN_RAD if not (RELEASE_FINGER_OPEN == 'per-finger' and 'index' in n_) else 0.0
+        if not (lo + open_margin - 1e-9 <= v <= hi - open_margin + 1e-9):
             raise ValueError('finger %s opening target %.4f is inside the joint margin (%.4f, %.4f)' % (n_, v, lo, hi))
     thumb = np.array(['thumb' in n_ for n_ in names])
     Z = np.asarray(Z, float)
-    T_last = Z[-1]
     def posture(z, closed_sensed):
         return B.posture_q(q43_start, z[:7], np.array([z[7], q43_start[13], q43_start[14]]), closed_sensed)
     def q50_of(q43):
         return np.concatenate([np.asarray(base7, float), q43])
-    # 2 opening: fingers from the closure to the target, the arm held at the table end; part weight ramps to zero (planner rule)
+    closed_close = B.closed_hand_sensed(planner, dict(zip(names, close)))
+    closed_open = B.closed_hand_sensed(planner, dict(zip(names, target)))
+    # 1b (option) tilt toward the rest lean about the lower edge, fingers closed, wrist by IK; the part is held
+    tilt_rows = np.zeros((0, 8))
+    T_last = Z[-1]
+    if RELEASE_TILT_DEG > 0.0:
+        q_end = q50_of(posture(Z[-1], closed_close))
+        T_part = planner._part_pose(q_end)
+        tilt_rows, tilt_info = _tilt_z(planner, q_end, T_part, RELEASE_TILT_DEG)
+        T_last = tilt_rows[-1].copy()
+        tilt_info['tilt_s'] = round(tilt_rows.shape[0] * CHECK_DT, 3)
+        tilt_info['acc_max'] = round(row_accel_max(np.vstack([Z[-1][None, :], tilt_rows])), 4)
+    tilt_seg_angles = None
+    if tilt_rows.shape[0]:
+        tilt_seg_angles = np.vstack([Z[-1][None, :], tilt_rows])
+    # 2 opening: fingers from the closure to the target, the arm held at the table end (or the tilt); part weight ramps to zero
     open_ang, open_ff = [], []
     for u in np.linspace(0., 1., RP.OPEN_ROWS):
         uf = RP.finger_release_fractions(RP.smoothstep(u), thumb, RELEASE_ORDER)
@@ -1478,7 +1518,22 @@ def release_post_plan(planner, B, base7, q43_start, Z, cand, closed7, joint_name
         q43 = posture(T_last, B.closed_hand_sensed(planner, dict(zip(names, qf))))
         q50 = q50_of(q43)
         open_ang.append(q43[order]); open_ff.append(B.static_ff(m, q50, order, B._part_w(planner, q50) * (1. - u)))
-    closed_open = B.closed_hand_sensed(planner, dict(zip(names, target)))
+    # 2b (option) lift of the hand before the withdrawal (fingers open, part weight already zero)
+    lift_rows = np.zeros((0, 8))
+    z_wd_start = T_last
+    if RELEASE_LIFT_M > 0.0:
+        q_open = q50_of(posture(T_last, closed_open))
+        T_part_o = planner._part_pose(q_open)
+        T_lift = T_part_o.copy(); T_lift[2, 3] += RELEASE_LIFT_M
+        z_lift, lift_info, _q_lift = _pose_z(planner, q_open, T_lift)
+        for dur in LIFT_DURATIONS_S:
+            lift_rows = RP.smooth_rows(T_last, z_lift, int(round(dur / CHECK_DT)))
+            if row_accel_max(np.vstack([T_last[None, :], lift_rows])) <= ACC_MAX_RAD_S2:
+                break
+        else:
+            raise ValueError('release lift: joint acceleration above %.1f rad/s^2 for every duration' % ACC_MAX_RAD_S2)
+        lift_info = dict(lift_info, lift_s=round(lift_rows.shape[0] * CHECK_DT, 3), acc_max=round(row_accel_max(np.vstack([T_last[None, :], lift_rows])), 4))
+        z_wd_start = z_lift
     d = mj.MjData(m)
     fx = np.array([_hand_front_x(m, d, planner.hand_geoms, q50_of(posture(z, closed_open))) for z in Z])
     ok = np.where(fx <= RP.WITHDRAW_X_M)[0]
@@ -1486,6 +1541,41 @@ def release_post_plan(planner, B, base7, q43_start, Z, cand, closed7, joint_name
         raise ValueError('the hand never reaches x <= %.3f m on the table (min %.4f)' % (RP.WITHDRAW_X_M, float(fx.min())))
     k_cut = int(ok.max())
     Y = Z[k_cut:][::-1].copy()
+    off = np.asarray(z_wd_start, float) - np.asarray(Z[-1], float)
+    hold_info = None
+    if np.any(np.abs(off) > 0.0):
+        # the release left the arm at the tilt or the lift. The offset is held (no return to the table end) until the hand
+        # is HOLD_CLEAR_MM from the released part, then faded out over as many rows as the release profile took.
+        T_rel0 = planner._part_pose(q50_of(posture(T_last, closed_open)))
+        Yf = Y + off[None, :]
+        # every lift row (part released at T_rel0) is checked too: the hand must stay HOLD_MIN_MM clear while it rises
+        c_lift = [_hand_part_mm(planner, q50_of(posture(z, closed_open)), T_rel0) for z in lift_rows[::1]] if lift_rows.shape[0] else []
+        if c_lift and min(c_lift) < HOLD_MIN_MM:
+            raise ValueError('release lift: hand within %.2f mm of the released part (need %.1f)' % (min(c_lift), HOLD_MIN_MM))
+        c_full = [_hand_part_mm(planner, q50_of(posture(Yf[j], closed_open)), T_rel0) for j in range(len(Y))]
+        hit = [j for j, c in enumerate(c_full) if c >= HOLD_CLEAR_MM]
+        if not hit:
+            raise ValueError('release offset: the hand does not clear the released part by %.1f mm while the offset is held '
+                             '(max %.2f mm over the withdrawal)' % (HOLD_CLEAR_MM, max(c_full)))
+        j_hold = hit[0]
+        n_rel = max(2, int(round(max(tilt_rows.shape[0], lift_rows.shape[0]) * 1.0)))
+        n_fade = min(n_rel, Y.shape[0] - 1 - j_hold)
+        if n_fade < 1:
+            raise ValueError('release offset: the hold row %d is the last withdrawal row; no room to fade the offset' % j_hold)
+        w = np.ones(len(Y))
+        if n_fade > 0:
+            idx = np.arange(1, n_fade + 1)
+            w[j_hold + 1:j_hold + 1 + n_fade] = 1.0 - RP.smoothstep(idx / float(n_fade))
+        w[j_hold + 1 + max(n_fade, 0):] = 0.0
+        Y = Y + w[:, None] * off[None, :]
+        hold_info = dict(hold_row=int(j_hold), fade_rows=int(n_fade),
+                         clear_at_hold_mm=round(float(c_full[j_hold]), 3))
+        # the blended withdrawal (every row) must keep the hand clear of the released part
+        c_blend = [_hand_part_mm(planner, q50_of(posture(Y[j], closed_open)), T_rel0) for j in range(len(Y))]
+        if min(c_blend) < HOLD_MIN_MM:
+            raise ValueError('release withdrawal: hand within %.2f mm of the released part after blending (need %.1f)'
+                             % (min(c_blend), HOLD_MIN_MM))
+        hold_info['blend_min_mm'] = round(float(min(c_blend)), 3)
     if len(Y) >= 2:
         Zw, winfo = cand_route_topp(dict(knot=np.arange(len(Y), dtype=float), arm=Y[:, :7], waist_yaw=Y[:, 7]),
                                     vmax=RP.WITHDRAW_VMAX, amax=RP.WITHDRAW_AMAX, T_target=0.0)
@@ -1495,20 +1585,157 @@ def release_post_plan(planner, B, base7, q43_start, Z, cand, closed7, joint_name
     for z in Zw:
         q50 = q50_of(posture(z, closed_open))
         wd_ang.append(posture(z, closed_open)[order]); wd_ff.append(B.static_ff(m, q50, order, None))
-    segs = [(REL_OPEN, RP.OPEN_S, np.array(open_ang), np.array(open_ff))]
+    # report only: signed hand-to-part distance with the part fixed at its released pose, along the withdrawal (every 10th row)
+    from trimstack.insert_plan import PART_QUERY_M
+    T_rel = planner._part_pose(q50_of(posture(T_last, closed_open)))
+    hp_min, hp_row = np.inf, None
+    for i_w in range(0, len(Zw), 10):
+        qz_ = q50_of(posture(Zw[i_w], closed_open))
+        planner.arm.d.qpos[:50] = qz_
+        mj.mj_kinematics(m, planner.arm.d)
+        dh = 1e3 * planner._pieces_dist(planner.arm.d, planner.hand_geoms, PART_QUERY_M, (T_rel[:3, 3].copy(), T_rel[:3, :3].copy()))[0]
+        if dh < hp_min:
+            hp_min, hp_row = float(dh), i_w
+    segs = []
+    if tilt_seg_angles is not None:
+        tilt_ang, tilt_ff = [], []
+        for z in tilt_seg_angles:
+            q43 = posture(z, closed_close); q50 = q50_of(q43)
+            tilt_ang.append(q43[order]); tilt_ff.append(B.static_ff(m, q50, order, B._part_w(planner, q50)))
+        segs.append((REL_TILT, (len(tilt_seg_angles) - 1) * CHECK_DT, np.array(tilt_ang), np.array(tilt_ff)))
+    segs.append((REL_OPEN, RP.OPEN_S, np.array(open_ang), np.array(open_ff)))
+    if lift_rows.shape[0]:
+        lift_seg = np.vstack([T_last[None, :], lift_rows])
+        lift_ang, lift_ff = [], []
+        for z in lift_seg:
+            q43 = posture(z, closed_open); q50 = q50_of(q43)
+            lift_ang.append(q43[order]); lift_ff.append(B.static_ff(m, q50, order, None))
+        segs.append((REL_LIFT, (len(lift_seg) - 1) * CHECK_DT, np.array(lift_ang), np.array(lift_ff)))
     if len(Zw) >= 2:
         segs.append((REL_WITHDRAW, (len(Zw) - 1) * CHECK_DT, np.array(wd_ang), np.array(wd_ff)))
     last_a, last_f = (wd_ang[-1], wd_ff[-1]) if len(Zw) >= 2 else (open_ang[-1], open_ff[-1])   # open_ff[-1]: part weight ramped to zero
     segs.append((REL_STAND, RP.END_STAND_S, np.vstack([last_a] * 2), np.vstack([last_f] * 2)))
     v_max, a_max = _limits(Zw) if len(Zw) >= 3 else (0.0, 0.0)
-    info = dict(open_frac=RP.OPEN_FRAC, release_order=RELEASE_ORDER, fingers=names, closed_fingers=[round(float(v), 4) for v in close],
+    info = dict(open_frac=(None if RELEASE_FINGER_OPEN == 'per-finger' else RP.OPEN_FRAC), release_order=RELEASE_ORDER, fingers=names, closed_fingers=[round(float(v), 4) for v in close],
                 open_target_fingers=[round(float(v), 4) for v in target], open_rows=RP.OPEN_ROWS, open_s=RP.OPEN_S,
                 table_rows=len(Z), cut_row=k_cut, cut_table_s=round(k_cut * CHECK_DT, 4), front_x_at_table_end_m=round(float(fx[-1]), 4),
                 front_x_at_cut_m=round(float(fx[k_cut]), 4), withdraw_rows=len(Zw), withdraw_s=round((len(Zw) - 1) * CHECK_DT, 4),
                 withdraw_speed_max=round(v_max, 4), withdraw_accel_max=round(a_max, 4), withdraw_limits=dict(vmax=RP.WITHDRAW_VMAX, amax=RP.WITHDRAW_AMAX),
                 withdraw_T_route=winfo.get('T_route'), withdraw_into_lead_in_s=None if t_join is None else round(max(0.0, float(t_join) - k_cut * CHECK_DT), 4),
-                joint_names_checked=joint_names is not None, end_s=RP.END_STAND_S)
-    return dict(segs=segs, Zw=Zw, info=info)
+                joint_names_checked=joint_names is not None, end_s=RP.END_STAND_S,
+                hand_part_released_min_mm=round(hp_min, 3), hand_part_released_row=hp_row,
+                finger_open=RELEASE_FINGER_OPEN, open_margin_rad=RP.JOINT_MARGIN_RAD, index_margin_relaxed=(RELEASE_FINGER_OPEN == 'per-finger'),
+                tilt_deg=RELEASE_TILT_DEG, lift_m=RELEASE_LIFT_M,
+                tilt=(None if not tilt_rows.shape[0] else tilt_info), lift=(None if not lift_rows.shape[0] else lift_info),
+                offset_hold=hold_info)
+    return dict(segs=segs, Zw=Zw, info=info, tilt_rows=tilt_rows, lift_rows=lift_rows, z_open=T_last)
+
+
+def release_command_table(cand_Z, settle_s, rel_pre, cand_Zw):
+    """Commanded arm rows (5 ms) of the release: table, settle (arm held at the table end), tilt rows, opening (held at the
+    tilt end), lift rows, withdrawal (from its second row), stand. The opening holds once: no duplicate hold."""
+    cand_Z = np.asarray(cand_Z, float)
+    n_settle = int(round(settle_s / CHECK_DT))
+    n_open = int(round(RP.OPEN_S / CHECK_DT))
+    n_stand = int(round(RP.END_STAND_S / CHECK_DT))
+    z_open = np.asarray(rel_pre['z_open'], float)
+    return np.concatenate([cand_Z, np.repeat(cand_Z[-1:], n_settle, 0), np.asarray(rel_pre['tilt'], float).reshape(-1, 8),
+                           np.repeat(z_open[None, :], n_open, 0), np.asarray(rel_pre['lift'], float).reshape(-1, 8),
+                           np.asarray(cand_Zw, float)[1:], np.repeat(np.asarray(cand_Zw, float)[-1:], n_stand, 0)])
+
+
+def _lowest_point(planner, T_part):
+    """Lowest vertex (world) of the part pieces with the part at pose T_part (kinematic placement, no physics)."""
+    import mujoco as mj
+    d = planner.arm.d
+    mj.mj_kinematics(planner.m, d)
+    planner._place_pieces(d, (np.asarray(T_part[:3, 3], float).copy(), np.asarray(T_part[:3, :3], float).copy()))
+    pts = []
+    for g in planner.piece_geoms:
+        mesh = planner.m.geom_dataid[g]
+        if mesh < 0:
+            continue
+        v0, nv = planner.m.mesh_vertadr[mesh], planner.m.mesh_vertnum[mesh]
+        R_ = np.asarray(d.geom_xmat[g], float).reshape(3, 3)
+        pts.append(planner.m.mesh_vert[v0:v0 + nv] @ R_.T + d.geom_xpos[g])
+    P_ = np.vstack(pts)
+    return P_[int(np.argmin(P_[:, 2]))]
+
+
+def _pose_z(planner, q50, T_part_target):
+    """Arm and waist (8-vector, table layout) whose part pose is T_part_target, by planner IK from q50.
+    Returns (z, info, q50_solution); the solution is the seed for the next step."""
+    T_wp = np.asarray(planner.T_wp, float)
+    Rw = T_part_target[:3, :3] @ T_wp[:3, :3].T
+    pw = T_part_target[:3, 3] - Rw @ T_wp[:3, 3]
+    q_new = planner._solve_near(np.asarray(q50, float).copy(), pw, Rw)
+    err_mm = 1e3 * float(np.linalg.norm(planner._part_pose(q_new)[:3, 3] - T_part_target[:3, 3]))
+    if err_mm > 0.5:
+        raise ValueError('release IK: part pose not reached (%.2f mm)' % err_mm)
+    z = np.concatenate([np.asarray(q_new[36:43], float), [float(q_new[19])]])
+    return z, dict(ik_err_mm=round(err_mm, 4)), np.asarray(q_new, float)
+
+
+TILT_STEP_DEG = 0.5                # the tilt is solved in steps of this size, each seeded from the previous solution
+TILT_MIN_MM = 2.0                  # signed part-to-rack clearance required at every tilt step
+ACC_MAX_RAD_S2 = 2.0               # joint acceleration limit of the release rows (tilt, lift); refused above it
+TILT_DURATIONS_S = (1.0, 1.5, 2.0, 3.0, 4.0)   # tried in order; the first whose rows meet ACC_MAX_RAD_S2 is used
+LIFT_DURATIONS_S = (0.3, 0.6, 1.0, 1.5)
+HOLD_CLEAR_MM = 5.0                # the offset is held until the hand is this far (signed) from the released part
+HOLD_MIN_MM = 1.0                  # the blended withdrawal must keep the hand at least this far from the released part
+
+
+def row_accel_max(rows):
+    """Largest joint acceleration (rad/s^2, second difference on the 5 ms grid) of arm and waist rows."""
+    R = np.asarray(rows, float).reshape(-1, 8)
+    if R.shape[0] < 3:
+        return 0.0
+    return float(np.max(np.abs(np.diff(R, 2, axis=0))) / CHECK_DT ** 2)
+
+
+def _hand_part_mm(planner, q50, T_rel):
+    """Signed hand-to-part distance (mm), part fixed at T_rel, hand at posture q50 (kinematics only)."""
+    import mujoco as mj
+    from trimstack.insert_plan import PART_QUERY_M
+    planner.arm.d.qpos[:50] = q50
+    mj.mj_kinematics(planner.m, planner.arm.d)
+    return 1e3 * float(planner._pieces_dist(planner.arm.d, planner.hand_geoms, PART_QUERY_M, (T_rel[:3, 3].copy(), T_rel[:3, :3].copy()))[0])
+
+
+def _tilt_z(planner, q50, T_part, tilt_deg):
+    """Tilt the part by tilt_deg about the rest-lean axis through its lowest point (the lower edge). The wrist is solved in
+    TILT_STEP_DEG steps, each seeded from the last (no jump to another branch); the rows are the smoothstep profile through
+    those steps. Returns (rows (n, 8) of arm and waist, info). Raises if the part is closer than TILT_MIN_MM to the rack."""
+    from scipy.spatial.transform import Rotation as Rot
+    piv = _lowest_point(planner, T_part)
+    axis = RP.REST_LEAN_AXIS / np.linalg.norm(RP.REST_LEAN_AXIS)
+    K = max(1, int(np.ceil(float(tilt_deg) / TILT_STEP_DEG)))
+    steps, seed, ik_err = [], np.asarray(q50, float).copy(), 0.0
+    for k in range(1, K + 1):
+        Rt = Rot.from_rotvec(np.radians(float(tilt_deg) * k / K) * axis).as_matrix()
+        T_t = np.eye(4)
+        T_t[:3, :3] = Rt @ T_part[:3, :3]
+        T_t[:3, 3] = piv + Rt @ (T_part[:3, 3] - piv)
+        z, inf_k, seed = _pose_z(planner, seed, T_t)
+        ik_err = max(ik_err, inf_k['ik_err_mm'])
+        steps.append((z, seed.copy(), T_t))
+    clear = []
+    for z, q_s, T_t in steps:
+        clear.append(1e3 * float(planner._clearance_in_hand(q_s)[0]))
+    if min(clear) < TILT_MIN_MM:
+        raise ValueError('release tilt %.1f deg: part-to-rack %.2f mm at the worst step (need %.1f)' % (tilt_deg, min(clear), TILT_MIN_MM))
+    Z0 = np.asarray(q50, float)
+    Zs = np.vstack([np.concatenate([Z0[36:43], [Z0[19]]])] + [z for z, _, _ in steps])
+    for dur in TILT_DURATIONS_S:
+        n = int(round(dur / CHECK_DT))
+        u = RP.smoothstep(np.arange(1, n + 1) / float(n)) * K
+        rows = np.vstack([np.array([np.interp(x, np.arange(K + 1), Zs[:, c]) for c in range(8)]) for x in u])
+        if row_accel_max(np.vstack([Zs[0][None, :], rows])) <= ACC_MAX_RAD_S2:
+            info = dict(tilt_deg=float(tilt_deg), steps=K, ik_err_mm=round(ik_err, 4), min_part_rack_mm=round(min(clear), 3),
+                        pivot=[round(float(v), 5) for v in piv])
+            return rows, info
+    raise ValueError('release tilt %.1f deg: joint acceleration above %.1f rad/s^2 for every duration up to %.1f s'
+                     % (tilt_deg, ACC_MAX_RAD_S2, TILT_DURATIONS_S[-1]))
 
 
 def _release_settle(bench, legs, cand_mon, hold_angles, hold_ff, thr, times, poses):

@@ -28,6 +28,34 @@ QUAT_COLS = slice(5, 9)         # recording columns of the pelvis quaternion (wx
 RECORD_T_COL = 0
 
 
+# S0-13 options (default off; the default path is unchanged). Per-finger opening: fractions of the closure-to-open travel
+# per finger, the setting of the Dec 19-20 series (thumb 1.0, middle 0.5, index 1.0; NOTES, per-finger release).
+FINGER_OPEN_PER_FINGER = {'thumb': 1.0, 'middle': 0.5, 'index': 1.0}
+# Rest lean of the part (settle study, D01 stick median: final pose against release pose): unit rotation axis in the
+# planner world frame and the angle (15.6 deg). Used by the pre-opening tilt about the lower edge.
+REST_LEAN_AXIS = np.array([0.9980595336, 0.0622543890, 0.0012483730])
+REST_LEAN_DEG = 15.613
+
+
+def per_finger_targets(names, close, opened):
+    """Opening targets with the per-finger fractions (thumb 1.0, middle 0.5, index 1.0) of the closure-to-open travel."""
+    frac = []
+    for n_ in names:
+        key = [k for k in FINGER_OPEN_PER_FINGER if k in n_]
+        if len(key) != 1:
+            raise ValueError('finger %s is not thumb, middle or index' % n_)
+        frac.append(FINGER_OPEN_PER_FINGER[key[0]])
+    frac = np.asarray(frac, float)
+    return np.asarray(close, float) + frac * (np.asarray(opened, float) - np.asarray(close, float))
+
+
+def smooth_rows(a, b, n):
+    """n rows from a to b (smoothstep), excluding a and including b. a, b: 1-D arrays of equal length."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    u = smoothstep(np.arange(1, n + 1) / float(n))
+    return a[None, :] + (b - a)[None, :] * u[:, None]
+
+
 def smoothstep(u):
     u = np.clip(np.asarray(u, float), 0.0, 1.0)
     return u * u * (3.0 - 2.0 * u)
