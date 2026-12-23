@@ -127,7 +127,7 @@ def action(data):
             if camera not in CAMERAS:raise ValueError('Unknown camera')
             walk=data.get('walk') is True
             if walk and slot!='S13':raise ValueError('Walking approach available on S13 only')
-            args=dict(slot=slot,backend=backend,seed=seed,depth=True,profile='standard',stock=True,walk=walk)
+            args=dict(slot=slot,backend=backend,seed=seed,depth=True,profile='standard',stock=True,walk=walk,left_rest=None)  # station runs stay OFF until the hold is validated
             # Validated part1 settings (gate 1, native, S13-S24). Explicit config, not env knobs.
             # Loaded carry is not enabled here; walk and other slots keep their previous defaults.
             if not walk and backend=='native' and slot in VALIDATED_SLOTS:
@@ -278,7 +278,7 @@ def main():
     print('Simulation only',server.authority,REV,flush=True)
     server.serve_forever()
 if __name__=='__main__':
-    for knob in ('TRIM_PRESHAPE_DEV','TRIM_PAD_STOP_DEV','TRIM_PAD_MODE','TRIM_OBS_ONLY','TRIM_RELOOK','TRIM_INDEX_CLEAR_DEV'):
+    for knob in ('TRIM_PRESHAPE_DEV','TRIM_PAD_STOP_DEV','TRIM_PAD_MODE','TRIM_OBS_ONLY','TRIM_RELOOK','TRIM_INDEX_CLEAR_DEV','TRIM_LEFT_REST_ROLL','TRIM_LEFT_REF_HOLD','TRIM_LEFT_FOLD'):
         if os.environ.get(knob,'0') not in ('','0'):
             raise SystemExit('Refusing to serve: '+knob+' is a dev-only knob and must be unset on the station')
     main()

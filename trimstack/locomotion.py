@@ -57,8 +57,11 @@ class LocoSkill:
     turn_wmax = None      # per-instance yaw-rate cap (experiment); None = module TURN_WMAX
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
 
-    def __init__(self, root, weights):
+    left_roll = None      # the held left shoulder roll (None = off); written to SONIC's reference when TRIM_LEFT_REF_HOLD=1
+
+    def __init__(self, root, weights, left_roll=None):
         self.root = Path(root)
+        self.left_roll = left_roll
         self.m = _model(self.root)
         self.d = mj.MjData(self.m)
         self.limbs = np.array([self.m.actuator(n).id for n in sonic.NAMES])
@@ -68,6 +71,8 @@ class LocoSkill:
         self.job = SimpleNamespace(model=self.m, data=self.data, targetq=np.zeros(43),
                                    kp=np.zeros(43), kd=np.zeros(43), leg_a=self.limbs[:12])
         self.job.targetq[self.limbs] = sonic.HOME
+        from .left_rest import write_ref_roll
+        write_ref_roll(self.job, self.m, left_roll)
         for i in range(43):
             n = self.m.actuator(i).name
             if i in self.job.leg_a:
@@ -166,6 +171,8 @@ class LocoSkill:
         """Hold the arms at their latest encoder readings (sensor-based, no plant pose)."""
         for i in self.arm_idx:
             self.job.targetq[i] = self.last_joints[i]
+        from .left_rest import write_ref_roll     # TRIM_LEFT_REF_HOLD: the held roll is the reference, not the encoder value
+        write_ref_roll(self.job, self.m, self.left_roll)
 
     def walk_to(self, x, y):
         """Walk to a point given in the body frame at the time of the call."""

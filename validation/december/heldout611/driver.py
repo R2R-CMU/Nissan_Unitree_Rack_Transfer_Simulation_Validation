@@ -590,7 +590,7 @@ class Driver:
                    calibration_sha=sha(cal_json))
         if accepted['palm']['calibration_sha'] != rec['calibration_sha']:
             raise SystemExit(f'{cal_json} changed after the palm screen')
-        cmd = [PY, '-B', '-m', 'trimstack.engine', '--slot', slot, '--seed', str(seed), '--stock', '--solver', 'stick',
+        cmd = [PY, '-B', '-m', 'trimstack.engine', '--left-rest', 'off', '--slot', slot, '--seed', str(seed), '--stock', '--solver', 'stick',
                '--inhand-wrist', '--inhand-calibration', str(cal_json), '--inhand-select', '4l', '--id', rid]
         rec['engine_cmd'] = cmd
         rec['engine_env'] = {k: self.env.get(k) for k in STRIPPED_ENV}     # null = removed from the caller's environment

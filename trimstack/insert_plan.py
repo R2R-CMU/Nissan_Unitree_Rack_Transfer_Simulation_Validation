@@ -358,6 +358,7 @@ def _copy_plan_state(st):
     return out
 
 class InsertPlanner:
+    left_roll = None   # class default: a copy built without __init__ plans with the roll off
     """Plan one insertion from an estimated dock base and an estimated in-hand transform.
 
     base:       7-vector pelvis pose (x, y, z, quat wxyz) of the dock estimate.
@@ -366,8 +367,9 @@ class InsertPlanner:
     """
 
     def __init__(self, root, dest_slot, base, *, torso_align=None, torso_end=None, mouth_x=0., y_c=None,
-                 z_c=None, part_id='part1'):
+                 z_c=None, part_id='part1', left_roll=None):
         self.root = Path(root)
+        self.left_roll = left_roll   # the constant left shoulder roll the planner plans with (None = off)
         _, slots, _ = _layout(self.root)
         op = slots[dest_slot]
         # The policy's design tree (sensor_contract.design_tree) does not export 'compatible'; there the work order,
@@ -422,7 +424,7 @@ class InsertPlanner:
 
     def _bind_arm(self):
         """The _Arm bookkeeping (gains, limits, motor order, finger names) on the augmented model."""
-        arm = _Arm(self.root)           # cached approach model, used only for its tables
+        arm = _Arm(self.root, left_roll=self.left_roll)   # cached approach model; the roll is the posture the planner plans with
         m = self.m
         arm.m, arm.d = m, mj.MjData(m)
         arm.J = np.empty((6, m.nv))

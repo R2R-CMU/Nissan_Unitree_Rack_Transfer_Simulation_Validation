@@ -41,7 +41,7 @@ def _weight(name):
     return 1.0
 
 
-def _planning_copy(root):
+def _planning_copy(root, left_roll=None):
     """insert_plan's planning copy (approach.xml + part1 welded to the wrist) and its geom sets, built without
     InsertPlanner.__init__ (no slot, opening or CAD patch setup; part1 only)."""
     obj = InsertPlanner.__new__(InsertPlanner)
@@ -52,6 +52,7 @@ def _planning_copy(root):
     obj.part_body = obj.m.body(PART_BODY).id
     # the part is one geom per convex piece (insert_plan); distances are the minimum over the pieces
     obj.part_geoms = [obj.m.geom('%s_%d' % (PART_GEOM, i)).id for i in range(len(_part_pieces(obj.root, 'part1')))]
+    obj.left_roll = left_roll
     obj.arm = InsertPlanner._bind_arm(obj)
     obj.rack_geoms, obj.robot_geoms, obj.hand_geoms = [], [], []
     for g in range(obj.m.ngeom):
@@ -69,8 +70,8 @@ def _planning_copy(root):
 
 
 class CarryPlanner:
-    def __init__(self, root, dest_slot, base_qpos):
-        self.ip = _planning_copy(root)
+    def __init__(self, root, dest_slot, base_qpos, left_roll=None):
+        self.ip = _planning_copy(root, left_roll)
         self.m = self.ip.m
         self.d = self.ip.arm.d
         self.act = [self.m.actuator(n).id for n in _names()]

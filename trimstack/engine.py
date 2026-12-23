@@ -12,6 +12,7 @@ from .inhand import CAMERAS,GATE
 from .inhand_calibration import load_calibration,check_calibration
 from .inhand_study import build_wrist_root
 from .motion import TURN_PROFILES
+from .left_rest import maybe_hold, from_env as _left_rest_env  # left shoulder roll hold; the run config records it
 from .carry_eval import CarryEval
 from .char_schedule import parse as parse_char
 from .char_eval import CharEval
@@ -255,6 +256,10 @@ def simulate(folder,config,live=False):
             yaw=np.empty(4);mj.mju_axisAngle2Quat(yaw,np.array([0.,0.,1.]),rng.uniform(-.00872,.00872))
             mj.mju_mulQuat(d.qpos[offset+3:offset+7],yaw,d.qpos[offset+3:offset+7].copy())
     mj.mj_forward(m,d)
+    from .left_fold import fold_on,maybe_fold,check_config     # TRIM_LEFT_FOLD (default off): left arm HOME and folded thumb, held from the start
+    check_config(config.get('left_rest'))
+    roll_hold=maybe_hold(m,lambda:model(xml),d,folder=folder,target=config.get('left_rest'))   # left shoulder roll hold (config key)
+    if fold_on():roll_hold=maybe_fold(m,lambda:model(xml),d,folder=folder)
     step=mj.mj_step
     if config['backend']=='warp':
         from sim_kitting.fullstack.warp_backend import WarpStepper
@@ -458,6 +463,8 @@ def simulate(folder,config,live=False):
                     save(folder/'observation.json',info)
                 if stage!=phase:event(phase)
                 if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output')
+                if roll_hold is not None:cmd=roll_hold.cmd(cmd,sample.joints,sample.rates,sample.accel)
+                if not np.isfinite(cmd).all():raise FloatingPointError('Non-finite motor output after the roll hold')
                 ctrl.append(cmd);d.ctrl[:]=cmd
                 step(m,d)
                 tact_buf.append(pad_normal_forces(m,d,pad_bodies))
@@ -627,7 +634,9 @@ def run(folder,config,live=False):
     folder.mkdir(parents=True,exist_ok=True)
     # Always record the effective policy settings, so a replay never depends on the replayer's env.
     config=dict(config,**({'relook':True,'relook_max':2} if RELOOK and 'relook' not in config else {}))
-    config=dict(config,revision=revision(),**settings_for(config),
+    from .run_record import environment as _env_record
+    if 'left_rest' not in config:config=dict(config,left_rest=_left_rest_env())   # development default ON at 0.40 (env override)
+    config=dict(config,environment=_env_record(),revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
@@ -638,6 +647,16 @@ def run(folder,config,live=False):
         path=folder/'state.json';s=read(path) if path.exists() else {'id':folder.name}
         s.update(state='error',reason=str(exc),end=utc());save(path,s)
         raise
+    finally:
+        # Module record at the END of the run (main process): every loaded trimstack module, its file and sha256.
+        # The policy worker is a separate process and is not covered here.
+        import sys as _sys, hashlib as _hl
+        _mods={}
+        for _name,_mod in list(_sys.modules.items()):
+            _f=getattr(_mod,'__file__',None)
+            if _name.startswith('trimstack') and _f:
+                _mods[_name]=dict(file=Path(_f).name,sha256=_hl.sha256(Path(_f).read_bytes()).hexdigest())
+        save(folder/'modules.json',dict(main_process=True,modules=dict(sorted(_mods.items()))))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
@@ -659,9 +678,16 @@ if __name__=='__main__':
     p.add_argument('--inhand-wrist',action='store_true',help='Amendment 4 wrist configuration (off by default)')
     p.add_argument('--inhand-calibration',default=None,help='per-shift calibration.json from trimstack.inhand_calibration')
     p.add_argument('--transfer',choices=['D01'],default=None,help='after a verified hold, carry the part to this destination dock (development, off by default)')
+    p.add_argument('--left-rest',default=None,help='left shoulder roll hold: a value in [0.30, 0.50] (0.40 for the posture pairs) or off; unset = the run default (env, ON at 0.40)')
     p.add_argument('--inhand-dock',action='store_true',help='transfer only: one dock wrist-camera in-hand estimate (opt-in, needs --transfer and --inhand-calibration)')
     p.add_argument('--inhand-select',choices=['4l'],default=None,help='Amendment 4l refined-fit selection (wrist path only; default is the current estimator)')
     a=p.parse_args()
+    if a.left_rest is not None and a.left_rest.lower()!='off':
+        try:
+            from .left_rest import checked_roll
+            checked_roll(a.left_rest)
+        except ValueError as exc:
+            p.error(str(exc))
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
         p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
     if a.inhand_wrist:a.in_hand_cam='wrist_cam'
@@ -677,4 +703,5 @@ if __name__=='__main__':
     run(folder,dict(slot=a.slot,backend=a.backend,seed=a.seed,depth=not a.rgb,profile=a.profile,stock=a.stock,walk=a.walk,**({'solver':a.solver} if a.solver!='release' else {}),**({'contact_log':True} if a.contact_log else {}),**({'turn':a.turn} if a.turn else {}),
         **({'force_candidate':a.force_candidate,'dev_diagnostic':a.dev_diagnostic} if a.force_candidate else {}),**({'inhand_dock':True} if a.inhand_dock else {}),
         **({'log_visual_inhand':True} if (a.inhand_dock and os.environ.get('TRIM_LOG_VISUAL_INHAND')=='1') else {}),
+        **({'left_rest':None if a.left_rest.lower()=='off' else float(a.left_rest)} if a.left_rest is not None else {}),
         **({'transfer':a.transfer} if a.transfer else {}),**({'in_hand_cam':a.in_hand_cam} if a.in_hand_cam is not None else {}),**({'inhand_wrist':True} if a.inhand_wrist else {}),**({'inhand_select':a.inhand_select} if a.inhand_select else {})),a.live)

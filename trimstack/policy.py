@@ -26,7 +26,10 @@ def settings_for(config):
     relook=bool(config.get('relook',RELOOK))
     relook_max=int(config.get('relook_max',RELOOK_MAX)) if relook else 0
     if not 0<=relook_max<=len(RELOOK_MOVES):raise ValueError('relook_max must be 0 to %d'%len(RELOOK_MOVES))
-    return dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)))
+    lr=config.get('left_rest')   # recorded in the run config; a config without the key (older runs) means OFF
+    from .left_rest import checked_roll
+    return dict(relook=relook,relook_max=relook_max,index_clear=float(config.get('index_clear',INDEX_CLEAR_M)),
+                left_rest=None if lr is None else checked_roll(lr))
 HOLD_REASON_TRANSFER='visual lift confirmation required'   # Pick's end-of-hold reason (motion.Pick._finish)
 REFUSAL_REASON='observability refused: half-surface fits disagree'
 RELOOK_MAX=2
@@ -85,7 +88,7 @@ class Controller:
     def __init__(self,root,order,lib,settings=None,turn=None,force=None,cam='g1_head_rgb',calibration=None,issue=False,selection=None):
         self.root=Path(root)
         settings=settings or settings_for({})
-        self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear']
+        self.relook=settings['relook'];self.relook_max=settings['relook_max'];self.index_clear=settings['index_clear'];self.left_rest=settings['left_rest']
         # Amendment 4l selection ('4l' or None). None is the default estimator; the policy never reads truth.
         self.selection=selection
         self.cam=cam  # in-hand camera (Amendment 4); the head is the default
@@ -101,7 +104,7 @@ class Controller:
         self.t=0.
         self.lib=lib
         self.observed=False
-        self.hold=Pick(self.root,self.slot,None,[],start=self.nom)
+        self.hold=Pick(self.root,self.slot,None,[],start=self.nom,left_roll=self.left_rest)
         self.pick=None
         self.retries=0
         self.recapture_pending=False
@@ -163,7 +166,7 @@ class Controller:
                                  else 'No collision-free grasp in this library')
             return
         # A retry re-plans from the measured configuration, so the approach starts where the hand is.
-        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile)
+        self.pick=Pick(self.root,self.slot,T,options,start=(q if (self.retries or self.relooks) else self.nom),index_clear=self.index_clear,turn=self.turn_profile,left_roll=self.left_rest)
         self.pick.retry_enabled=(self.retries==0)
         self.info['rejected']=self.pick.rejected
         if self.index_clear>0:self.info['index_clearance']=dict(self.pick.clearance or {},plan_s=round(self.pick.plan_s,3),rejected=[r['reason'] for r in self.pick.rejected][:3])
@@ -246,6 +249,7 @@ class Mission:
         self.last_tick=self.last_image=None
         self.dock_inhand=dock_inhand   # opt-in: dict(calibration=...) for the dock wrist estimate; None otherwise
         self.pick=Controller(root,order,lib,settings,turn,force,cam,calibration,issue,selection)
+        self.left_rest=self.pick.left_rest   # the walk approach plans the same held roll
         self.approach=None
         # Transfer (opt-in, trimstack.carry): after the hold, the navigation skill carries the part to the destination.
         # The navigation object is built here, before 'ready'. Its skill networks load when the carry starts.
@@ -260,7 +264,7 @@ class Mission:
             self.nav=TransferMission(root,weights,dest_slot=transfer)
         elif weights:
             from .approach_align import AlignedApproach as Approach
-            self.approach=Approach(root,order['source'],Path(weights))
+            self.approach=Approach(root,order['source'],Path(weights),left_roll=self.left_rest)
     def _carry_out(self,out):
         """Attach the one-shot dock wrist estimate (if any) to the packet the engine reads."""
         pend=self.carry.dock_pending
@@ -292,7 +296,7 @@ class Mission:
                 p=self.pick
                 p.nom=dock.nom.copy()
                 p.imu=dock.imu.copy()
-                p.hold=Pick(p.root,p.slot,None,[],start=p.nom)
+                p.hold=Pick(p.root,p.slot,None,[],start=p.nom,left_roll=p.left_rest)
                 p.t=obs.t
                 self.approach=None
             return cmd,phase,effort,reason,({'dock':data} if data else None)

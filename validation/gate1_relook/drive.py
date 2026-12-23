@@ -19,7 +19,7 @@ def run_one(plan, t, store, study):
                TRIM_MODELS='/home/r2r/nissan-8770-backup-20261213/weights', MUJOCO_GL='egl',
                OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', PYTHONDONTWRITEBYTECODE='1')
     env.update({k: str(v) for k, v in plan.get('env', {}).items()})
-    cmd = [PY, '-B', '-m', 'trimstack.engine', '--id', t['id'], '--slot', t['slot'], '--seed', str(t['seed']),
+    cmd = [PY, '-B', '-m', 'trimstack.engine', '--id', t['id'], '--left-rest', 'off', '--slot', t['slot'], '--seed', str(t['seed']),
            '--stock', '--backend', 'native', '--profile', 'standard', '--solver', plan.get('solver', 'stick')]
     with (study / (t['id'] + '.log')).open('x') as log:
         rc = subprocess.call(cmd, cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)

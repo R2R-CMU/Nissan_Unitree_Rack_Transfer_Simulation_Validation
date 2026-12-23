@@ -1,0 +1,83 @@
+{
+  "recipe": "posture_pair",
+  "version": 2,
+  "status": "development; not held-out; six runs registered by the lead before launch",
+  "supersedes": "draft v1 (ramp group included: dock-ready 0 of 6 predicted; NOTES 39ak, 39ag)",
+  "launch": {
+    "command": "trimstack.engine",
+    "args": [
+      "--slot",
+      "S15",
+      "--stock",
+      "--solver",
+      "stick",
+      "--transfer",
+      "D01",
+      "--inhand-dock"
+    ],
+    "seeds": [
+      9312,
+      7,
+      9001
+    ],
+    "arms": {
+      "hold_on": {
+        "left_rest": 0.4
+      },
+      "hold_off": {
+        "left_rest": null
+      }
+    },
+    "args_by_arm": {
+      "hold_on": [
+        "--left-rest",
+        "0.4"
+      ],
+      "hold_off": [
+        "--left-rest",
+        "off"
+      ]
+    },
+    "calibration": {
+      "rule": "one shared file for all seeds (sha256 prefix d58ccf142ba8cf0c1b6e, verified identical across seeds); passed by the launcher",
+      "sha256_prefix": "d58ccf142ba8cf0c1b6e"
+    }
+  },
+  "env": {
+    "MUJOCO_GL": "egl",
+    "OMP_NUM_THREADS": "1",
+    "TRIM_PLACE_SUPPORTED_RELEASE": "1",
+    "TRIM_ARM_VEL_REF": "1",
+    "TRIM_LEFT_HOME": "0",
+    "TRIM_CARRY_QPLAN": "1",
+    "TRIM_CARRY_REF": "hold",
+    "TRIM_INHAND_DOCK_SELECTION": "4l",
+    "TRIM_TRUTH_PHASES": "1",
+    "TRIM_TICK_LOG": "1",
+    "TRIM_CARRY_LOG": "1",
+    "TRIM_TRANSFER_PLACE": "1",
+    "TRIM_PLACE_REESTIMATE": "1",
+    "TRIM_PLACE_LEFT_HOLD": "0",
+    "TRIM_DEST_RAMP_IN_HOLD": "0",
+    "TRIM_STAND_HEADING_HOLD": "1",
+    "TRIM_DEST_FIT_IMU_YAW": "1",
+    "TRIM_PLACE_MEASURED_FINGERS": "1",
+    "TRIM_DEST_WINDOW_BAND": "0"
+  },
+  "dock_x": {
+    "env": "TRIM_INSERT_X",
+    "value": -0.51,
+    "note": "the standing place. A parameter of the recipe: NOTES, window proposal of the aacc98 analysis, may move it to about -0.38. Do not tune the docking to today value."
+  },
+  "left_posture": {
+    "roll": 0.4,
+    "note": "one constant left posture from the first tick to the end of placement. Left hold ramp off (the ramp is an identity when the posture is constant). Clearance (arm to body, 5 mm start check) verified offline for dock and carry poses; extraction and insertion poses NOT verified offline."
+  },
+  "not_set": {
+    "TRIM_DEST_RAMP_IN_HOLD": "off: ramp removed (39ak arm rmRAMP, dock-ready 2 of 2)",
+    "TRIM_DEST_LAT_HOLD_WINDOW": "off: dock-ready 0 of 20 in both arms (39ag)",
+    "TRIM_DEST_WINDOW_BAND": "off: invalid (39u, 39p); reproduction only",
+    "TRIM_RELEASE_SWEPT": "removed: no reader at d7b5273c or in this tree (the batch recipe carried it as a no-op)",
+    "TRIM_BENCH_CONTACT_FORCE": "removed: no reader at d7b5273c or in this tree (no-op)"
+  }
+}

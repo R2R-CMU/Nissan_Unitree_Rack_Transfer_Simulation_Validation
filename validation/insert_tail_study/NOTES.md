@@ -2253,3 +2253,10 @@ dx\dy   -5  -4  -3  -2  -1   0   1   2   3   4   5
 - Not logged: insert start and release (not added in this step).
 - Data existing today (item 3, checked): no run store has an insert-start or place-begin record with truth. phase_truth.json labels (269 files) are carry_start, nav_start, walk_*, dock_ready only. in_hand_truth.json is the grasp hold. dest_truth.json is 240 dock-end records (dock error, not place-begin). Place-begin n = 0 with truth. The first n = 1 record comes from the next combined run (docking agent) with this logging.
 - Pre-existing, not from this change: test_measured_base.test_nominal_posture_maps_to_planner_base_height fails (0.5 mm tolerance on PLACE_BASE_Z); the test imports transfer_place only, which is unchanged here.
+
+## Posture pairs, ramp correction and the range-back question (22 Dec; development; gate pending)
+
+- Ramp correction. The earlier reading "the ramp shifts the base, therefore docking fails" is withdrawn as the root cause. In combined-r3-s9312 the truth ex is -0.063 at 49.4 s, before the ramp, already outside the 0.05 tolerance, and it then reaches -0.10. The repro-band run docked only through the invalid band rule (ex -0.06 to -0.09). Script: tmp/lead/ramp_check.py.
+- Range-back status. TRIM_DEST_RANGE_BACK (sections 2058 to 2091) was built with 7 tests and has never been run on a dock seed. Its table was measured from standing, not from the brake. It is not in recipe v2. No recorded reason for leaving it out was found in these notes; the section says "gate pending".
+- Experiment classes for the list: refuted (tested in a valid regime), run in an invalid regime (for example NOTES 1174), and built but never run (RANGE_BACK).
+- Posture pairs, first results (frozen 289151bb): reg-9312-off reached the dock window at 52 to 56 s (ex about 0, ey about -0.02) and stopped in placement setup on "Unreachable: wrist IK". reg-7-off stopped on approach timeout at range 0.56 to 0.92 m.

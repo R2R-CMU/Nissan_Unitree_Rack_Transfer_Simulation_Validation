@@ -412,11 +412,11 @@ def _settle_timeout_due(app):
 class DestApproach(Approach):
     """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
 
-    def __init__(self, root, slot, weights, range0, y0):
+    def __init__(self, root, slot, weights, range0, y0, left_roll=None):
         if not dest_dock_qualifies(root, slot):
             raise ValueError('Destination dock not qualified: ' + slot)
         # Approach's constructor accepts only S13; the S13 geometry it builds is overwritten here.
-        super().__init__(root, 'S13', weights)
+        super().__init__(root, 'S13', weights, left_roll=left_roll)
         self.slot = slot
         self.goal = observe_qpos(self.root, slot)
         post = self.m.geom(DEST_POST)
@@ -1172,8 +1172,9 @@ class Mission:
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
                  turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
-                 start_tag=False, start_check_v2=False):
+                 start_tag=False, start_check_v2=False, left_roll=None):
         self.root = Path(root)
+        self.left_roll = left_roll   # the held left shoulder roll the approach plans with (None = off)
         # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
         # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
         self.turn_timeout_accept = bool(turn_timeout_accept)
@@ -1212,7 +1213,7 @@ class Mission:
         self.goal_dest = observe_qpos(self.root, dest_slot)
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
-        self.app = S13Approach(self.root, 'S13', weights)
+        self.app = S13Approach(self.root, 'S13', weights, left_roll=self.left_roll)
         self.app.noise_spec = self.noise_spec
         self.dest = None
         self.dest_t0 = 0.
@@ -1249,7 +1250,7 @@ class Mission:
 
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
-        skill = MissionSkill(self.root, self.weights)
+        skill = MissionSkill(self.root, self.weights, left_roll=getattr(self, 'left_roll', None))
         skill.noise_spec = self.noise_spec
         skill.quat = np.asarray(quat, float).copy()
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
@@ -1280,7 +1281,7 @@ class Mission:
         else:
             Dest = DestApproach
         self.dest = Dest(self.root, self.dest_slot, self.weights,
-                         range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+                         range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]), left_roll=self.left_roll)
         self.dest.noise_spec = self.noise_spec
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
@@ -1596,6 +1597,8 @@ class Mission:
                 q0, t0 = self.act[1], self.act[2]
                 frac = float(np.clip((self.ms * .001 - t0) / ARM_RAMP_S, 0., 1.))
                 skill.job.targetq[skill.arm_idx] = q0[skill.arm_idx] * (1. - frac)
+                from .left_rest import write_ref_roll
+                write_ref_roll(skill.job, skill.m, getattr(skill, 'left_roll', None))
                 if frac >= 1.:
                     self.act = None
             elif kind == 'check':
@@ -1896,8 +1899,8 @@ class Mission:
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
             noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False,
-            start_check_v2=False):
-    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
+            start_check_v2=False, left_roll=None):
+    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover, left_roll=left_roll,
                       turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
                       turn_timeout_accept=turn_timeout_accept, start_tag=start_tag, start_check_v2=start_check_v2)
     pipe.send('ready')
@@ -2000,7 +2003,7 @@ def start_tag_eval(tag_log, truth, placement, layout):
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
         sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
-        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False):
+        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False, left_roll=None):
     out = Path(out)
     if start_check_v2 and not tag_board:
         raise ValueError('--start-check-v2 requires --tag-board')
@@ -2029,6 +2032,9 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
     d.qpos[:50] = start_qpos(root)
+    # Left shoulder roll hold (the same law as the engine; None = off). Fed from the sensed packet the mission receives.
+    from .left_rest import maybe_hold
+    roll_hold = maybe_hold(m, lambda: _model(root), d, target=left_roll)
     rng = np.random.default_rng(seed)
     if seed:      # the engine's seed-perturbed walk start
         d.qpos[:2] += rng.uniform([-.075, -.03], [.075, .03])
@@ -2042,7 +2048,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
                                                           depth_average, point_pool, turn_timeout_accept, start_tag,
-                                                          start_check_v2))
+                                                          start_check_v2, left_roll))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -2122,6 +2128,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             parent.send((t, joints, rates, gyro, accel, depth, frame, rgb))
             resp = parent.recv()
             tau, status = resp
+            if roll_hold is not None:
+                tau = roll_hold.cmd(tau, joints, rates, accel)
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
                 leg_now = 2
             if status['stage'] in ('leg3_skill', 'stand_up') and leg_now == 2:

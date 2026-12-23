@@ -35,7 +35,7 @@ class Approach:
 
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
 
-    def __init__(self, root, slot, weights):
+    def __init__(self, root, slot, weights, left_roll=None):
         if slot != 'S13':
             raise ValueError('Outer-edge localization qualified only for S13')
         self.slot = slot
@@ -44,12 +44,14 @@ class Approach:
         self.m = _model(self.root)
         self.d = mj.MjData(self.m)
         self.d.qpos[:7] = [0.,0.,0.,1.,0.,0.,0.]
-        self.arm = _Arm(self.root)
+        self.arm = _Arm(self.root, left_roll=left_roll)
         self.qa, self.va, self.limits = _joint_set(self.m)
         limbs = np.array([self.m.actuator(n).id for n in sonic.NAMES])
         job = SimpleNamespace(model=self.m,data=self.d,targetq=np.zeros(43),
                               kp=np.zeros(43),kd=np.zeros(43),leg_a=limbs[:12])
         job.targetq[limbs] = sonic.HOME
+        from .left_rest import write_ref_roll
+        write_ref_roll(job, self.m, left_roll)
         self.network = SonicRackLocomotion(job,weights)
         for i in range(12,43):
             n = self.m.actuator(i).name
@@ -124,10 +126,16 @@ class Approach:
         # Keep the feet in their measured stance; never replace the leg angles
         # with a different prerecorded stance.
         self.nom[19:]=self.goal[19:]
-        path=np.linspace(q,self.nom,45)
-        # Lead the elbow swing by abducting the unloaded shoulder.
-        path[:,23]=np.interp(np.linspace(0,1,len(path)),[0.,.30,.7,1.],
-                             [q[23],max(.45,self.nom[23]),max(.45,self.nom[23]),self.nom[23]])
+        if self.arm.left_roll is not None:
+            # Posture-aware: the held left roll is the target (no elbow-swing abduction; the arm holds one posture).
+            self.nom[23]=self.arm.left_roll
+            path=np.linspace(q,self.nom,45)
+            path[:,23]=self.arm.left_roll
+        else:
+            path=np.linspace(q,self.nom,45)
+            # Lead the elbow swing by abducting the unloaded shoulder.
+            path[:,23]=np.interp(np.linspace(0,1,len(path)),[0.,.30,.7,1.],
+                                 [q[23],max(.45,self.nom[23]),max(.45,self.nom[23]),self.nom[23]])
         try:
             self.bank=self.arm.bank(path)
         except Unreachable as exc:

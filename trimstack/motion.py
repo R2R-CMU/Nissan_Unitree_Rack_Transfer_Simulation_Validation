@@ -14,6 +14,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 from scipy.spatial import cKDTree
+from .left_rest import checked_roll as _checked_roll, ROLL_K as _ROLL_K  # left shoulder roll posture (planner side)
 
 
 @lru_cache(maxsize=3)
@@ -200,7 +201,8 @@ def part_tree(T_world_part, visual_path):
 
 
 class _Arm:
-    def __init__(self, root, index_clear=None):
+    def __init__(self, root, index_clear=None, left_roll=None):
+        self.left_roll = None if left_roll is None else _checked_roll(left_roll)   # None = off (no env read)
         self.root = Path(root)
         # Planning-side index clearance (metres). Explicit per trial; the env default is for dev scripts only.
         self.index_clear = INDEX_CLEAR_M if index_clear is None else float(index_clear)
@@ -456,9 +458,17 @@ class _Arm:
             raise Unreachable('wrist IK')
         return None
 
+    def _roll(self, pose):
+        """The planned pose with the left shoulder roll set to the held value (copy); unchanged when off."""
+        if self.left_roll is None:
+            return pose
+        out = np.array(pose, float); out[7+_ROLL_K] = self.left_roll
+        return out
+
     def ff(self, pose, weight=0., point=None):
         """Motor torque for a stationary pose with a planned load at its nominal COM."""
         d, m = self.d, self.m
+        pose = self._roll(pose)
         d.qpos[:] = pose
         mj.mj_forward(m, d)
         for c in d.contact:
@@ -486,6 +496,7 @@ class _Arm:
         return torque
 
     def bank(self, poses, masses=None, points=None):
+        poses = [self._roll(q) for q in poses]
         if masses is None:
             masses = [0.] * len(poses)
             points = [None] * len(poses)
@@ -724,13 +735,13 @@ class _Arm:
 
 class Pick:
     """Motor policy for a single observed part. No simulator data handle is accepted."""
-    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None):
+    def __init__(self, root, slot, T_world_part, candidates, *, start=None, lift_m=None, pull_m=None, index_clear=None, turn=None, left_roll=None):
         started = perf_counter()
         root = Path(root)
         self.slot = slot
         recs, slots, parts = _layout(root)
         rec = recs[slot]
-        self.arm = arm = _Arm(root, index_clear)
+        self.arm = arm = _Arm(root, index_clear, left_roll)
         self.initial_qpos = dock_qpos(root, slot) if start is None else np.asarray(start).copy()
         self.phase = 'settle'
         self.reason = ''

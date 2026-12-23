@@ -48,7 +48,7 @@ def run_one(profile, t, study):
     if folder.exists():
         return t['id'], 'exists-not-rerun'
     wait_for_capacity()
-    cmd = [PY, '-B', '-m', 'trimstack.engine', '--id', t['id'], '--slot', t['slot'], '--seed', str(t['seed']),
+    cmd = [PY, '-B', '-m', 'trimstack.engine', '--id', t['id'], '--left-rest', 'off', '--slot', t['slot'], '--seed', str(t['seed']),
            '--stock', '--backend', 'native', '--profile', 'standard', '--solver', profile]
     with (study / (t['id'] + '.log')).open('x') as log:
         rc = subprocess.call(cmd, cwd=REPO, env=env(), stdout=log, stderr=subprocess.STDOUT)

@@ -14,6 +14,7 @@ navigation resolution), and the design data. Never simulator truth.
 import json
 import math
 import os
+from . import run_record as _run_record
 
 import mujoco as mj
 import numpy as np
@@ -166,9 +167,14 @@ class TransferMission(NavMission):
         super().__init__(root, weights, dest_slot=dest_slot)
         self.stage = 'idle'
 
+    def _held_roll(self):
+        """The held left shoulder roll of this transfer (the carry's pick arm; None when the hold is off)."""
+        pick = getattr(getattr(self, 'carry', None), 'pick', None)
+        return getattr(getattr(pick, 'arm', None), 'left_roll', None)
+
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Navigation's _new_skill with the carry skill class (same seeding)."""
-        skill = CarryStepSkill(self.root, self.weights)
+        skill = CarryStepSkill(self.root, self.weights, left_roll=self._held_roll())
         skill.noise_spec = self.noise_spec
         skill.quat = np.asarray(quat, float).copy()
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
@@ -207,6 +213,9 @@ class TransferMission(NavMission):
         """Destination approach aimed at the insertion base: stop at the rack-front range for x = INSERT_X
         (visual range, as navigation's approach), lateral target INSERT_Y."""
         ev = super()._start_dest()
+        from .left_rest import ref_hold_on, write_ref_roll     # TRIM_LEFT_REF_HOLD: the destination approach's own SONIC job (built with HOME)
+        if ref_hold_on():
+            write_ref_roll(self.dest.job, self.dest.m, self._held_roll())
         self.dest.goal = np.asarray(self.dest.goal, float).copy()
         self.dest.goal[0], self.dest.goal[1] = INSERT_X, INSERT_Y
         if _nav.DEST_WINDOW_BAND:
@@ -269,6 +278,8 @@ class TransferMission(NavMission):
             self.dest.MAX_RETRIES = 2
         if DOCK_STEER:
             self.dest.STEER = True   # policy estimates only; the target heading blends to 0 over the last 0.3 m
+        # Record only: the effective destination settings as a retry-log event (no value is changed).
+        self.dest.retry_log.append(dict(t=round(float(self.dest.t), 3), event='settings', effective=_run_record.dest_effective(self.dest, _nav)))
         return ev
 
     def _dest_done(self, joints):
@@ -550,7 +561,7 @@ class Carry:
             from .carry_plan import CarryPlanner, inhand_from_library, set_inhand
             qh = q.copy(); qh[7:] = full
             if self.__dict__.get('_planner') is None:
-                self._planner = CarryPlanner(self.root, 'D01', qh)
+                self._planner = CarryPlanner(self.root, 'D01', qh, left_roll=getattr(getattr(getattr(self, 'pick', None), 'arm', None), 'left_roll', None))
                 # Policy path: the selected grasp library candidate (design info). Experiment only: an override
                 # 'x,y,z,qw,qx,qy,qz' (TRIM_QPLAN_INHAND, e.g. measured values for a cross-check).
                 if os.environ.get('TRIM_QPLAN_INHAND'):
@@ -789,18 +800,25 @@ class Carry:
             return None
         return float(hit[0]), float(hit[1]), float(dest.edge_y - hit[2])
 
+    def _held_roll(self):
+        """The held left shoulder roll of this carry's pick arm (None when the hold is off)."""
+        return getattr(getattr(getattr(self, 'pick', None), 'arm', None), 'left_roll', None)
+
     def _left_ref(self, t):
         """DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): SONIC's left-arm reference follows the ramp, then holds the hold posture."""
         skill = getattr(self.nav, 'skill', None)
         if self._left is None or skill is None:
             return
-        job = skill.job
+        job, owner = skill.job, skill
         dest = getattr(self.nav, 'dest', None)
         if getattr(self.nav, 'stage', None) == 'dest_approach' and dest is not None and getattr(dest, 'job', None) is not None:
-            job = dest.job          # the approach's own SONIC job (the walk skill is not running there; TRIM_PLACE_LEFT_EARLY)
+            job, owner = dest.job, dest     # the approach's own SONIC job (the walk skill is not running there; TRIM_PLACE_LEFT_EARLY)
         vals = tplace.left_hold_ramp(self._left['a0'], self._left['a1'], t, self._left['t0'])
         for aid, v in zip(self.left_ids, vals):
             job.targetq[aid] = float(v)
+        from .left_rest import ref_hold_on, write_ref_roll     # TRIM_LEFT_REF_HOLD: the ramp must not replace the held roll reference
+        if ref_hold_on():
+            write_ref_roll(job, owner.m, self._held_roll())
 
     def install_ramp_hook(self, dest):
         """TRIM_DEST_RAMP_IN_HOLD: the left-arm ramp runs from the destination brake hold (no-op when the flag is off)."""
@@ -933,7 +951,8 @@ class Carry:
                                      dest_range=float(dest.range), dest_y=float(dest.y), fit0=self._place_fit0,
                                      heading_dock=float(heading), reestimate=bool(pbg.REESTIMATE)), fh)
             segs, rep = tplace.plan_insert(self.root, base, est['T_wrist_part'], plan_joints, self.pick.candidate,
-                                           self.pick.arm.order, dest_slot=dest_slot, part_id=part_id)
+                                           self.pick.arm.order, dest_slot=dest_slot, part_id=part_id,
+                                           left_roll=getattr(self.pick.arm, 'left_roll', None))
             _pb_log = os.environ.get('TRIM_PLACE_BEGIN_LOG', '')
             if _pb_log:
                 # Policy-side place-begin record (the planner's inputs as the policy holds them; no evaluator-side values). The engine

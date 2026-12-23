@@ -18,8 +18,13 @@ def _plan(arm,start,goal):
     feet=d.xpos[arm.feet].copy()
     rot=d.xmat[arm.feet].reshape(2,3,3).copy()
     path=np.linspace(start,goal,45)
-    path[:,23]=np.interp(np.linspace(0,1,len(path)),[0.,.30,.7,1.],
-                         [start[23],max(.45,goal[23]),max(.45,goal[23]),goal[23]])
+    if arm.left_roll is not None:
+        # Posture-aware: the held roll is the target throughout (no elbow-swing abduction).
+        goal=np.array(goal,float); goal[23]=arm.left_roll
+        path=np.linspace(start,goal,45); path[:,23]=arm.left_roll
+    else:
+        path[:,23]=np.interp(np.linspace(0,1,len(path)),[0.,.30,.7,1.],
+                             [start[23],max(.45,goal[23]),max(.45,goal[23]),goal[23]])
     path[:,3:7]/=np.linalg.norm(path[:,3:7],axis=1)[:,None]
     leg=path[0,7:19].copy()
     low,high=m.jnt_range[1:13].T
