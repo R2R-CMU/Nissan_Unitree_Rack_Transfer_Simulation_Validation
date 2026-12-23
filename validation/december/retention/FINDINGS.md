@@ -7226,3 +7226,22 @@ In the KPI sense still 0 placed parts and 0 full transfers.
 - **Turning of the part in the hand, one pair of runs, diagnostic only.** The path of run 7-21c was repeated with the contact solver value impratio 200 instead of the official 50. The friction coefficients are the same. Motion of the edge towards the wall by turning in the hand: 22.5 mm with 50 and 3.4 mm with 200 (at the end of the stop); the part never touched the slot wall with 200 (2.8 N with 50). My prediction (slower growth, 1.5 to 3 mm during the stop) was too cautious: there was no growth. With 200 the run is also NOT PASSED (body, 1.3 deg).
 - **What this does not show:** how much a real hand lets the part creep; that has not been measured. The official value stays 50 and no gate result changes. Runs with 100, 400 and 800 follow, to see whether the result settles.
 - **Body turn with real start velocities:** walks 24 and 26, slow fade 1.6 and 1.8 deg, short fade (0.1 s) 0.6 and 0.4 deg. At rest the same starts gave 0.5 / 0.8 and 0.1 / 0.06 deg. All series with a placed start so far (including the six releases of series 8) began at rest and were therefore easier at the take-over than the end of a real walk.
+
+## 2026-12-23 07:03: swing at the take-over solved in the full run; solver value settles from 400; entry without contact at the slot opening
+In the KPI sense still 0 placed parts and 0 full transfers.
+
+- **Full run S0-16a2** (real walk, stop, take-over, 20 s hold; only the fade of the last walking torque changed from 0.5 to 0.05 s; identical to S0-16a up to the take-over). NOT PASSED.
+
+| | S0-16a (0.5 s) | S0-16a2 (0.05 s) | Limit |
+|---|---|---|---|
+| Largest body turn after the take-over | 3.8 deg | 0.73 deg | none for this phase |
+| Body from 3 s after the take-over | 0.44 mm / 0.26 deg | 0.32 mm / 0.06 deg | 3 mm / 0.5 deg |
+| Smallest margin of the pressure point, right sole | 1.5 mm | 2.9 mm | 10 mm (not met) |
+| Part in the hand after 20 s | 11.3 mm / 3.9 deg | 11.1 mm / 3.8 deg | 5 mm / 2 deg (not met) |
+
+  The margin is below 10 mm only from about 0.4 to 4.4 s after the take-over, while the older balance law is in control. It is replaced by the newer law from the first moment (its solution for a constant pose takes 0.24 s).
+- **Turning in the hand against the solver value (diagnostic).** Edge motion at the end of the 6 s stop: impratio 50: 22.5 mm, 100: 8.7, 200: 3.4, 400: 0.9, 800: 0.7. My registered criterion (400 and 800 within 2 mm of 200) was narrowly missed (2.5 and 2.7 mm); the value settles only from about 400. One path, one start, no statement about a real hand. The official value stays 50: it is the harder case, and all gate results were measured with it.
+- **New entry path (12a, 12b):** stop of 2.5 s instead of 6 s, 12 mm more distance to the wall at the slot opening. Both runs: no contact at the opening, part inside D01, robot stands; light contact 77 and 88 mm before the end position, at most 3.1 and 1.7 N in total. Both NOT PASSED by the body limit (1.5 deg; limit 0.5), as in every run from this start. I had predicted no wall contact at all (65 and 55 %): wrong. 12b started with the real speeds at the end of the walk and the fast fade.
+- **Contact guard, forced alarm in free space (G0r): PASSED.** The arm stops and moves back 30 mm; body turn after the alarm 0.33 deg (limit 0.5), largest torque step of the legs 1.9 Nm (limit 5). In seven recordings the force against the insertion direction separates two hits (at least 7.4 N) from five harmless slides (at most 0.63 N); the rule in the code is unchanged so far.
+- **Position fits during the walk (offline, six walks):** 18 to 24 % of the images give a position that is wrong by about 1.2 m sideways, all at the start of the side walk, probably from the neighbouring bay of the rack; 35 to 41 % give none. The six walks were not affected, but the gate for the full chain would accept the wrong ones. A check against the walked distance is being prepared.
+- **Pillar cover:** with one fixed open hand posture none of 1282 reachable second grips keeps 3 mm distance to the part. The rule stays; the search now varies the opening. With wider fingers the first grip has 8.6 mm.
