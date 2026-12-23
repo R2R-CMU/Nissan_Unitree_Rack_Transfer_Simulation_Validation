@@ -11,6 +11,7 @@ Starts when the Pick reaches 'visual lift confirmation required' and keeps the p
 Inputs: joint encoders, joint rates, pelvis gyro and accelerometer, head depth (540x960, decimated 2x to the
 navigation resolution), and the design data. Never simulator truth.
 """
+import copy
 import json
 import math
 import os
@@ -61,6 +62,8 @@ PI_KW = float(os.environ.get('TRIM_PI_KW', '0.5'))
 PI_KIW = float(os.environ.get('TRIM_PI_KIW', '0.2'))
 PI_WMAX = float(os.environ.get('TRIM_PI_WMAX', '0.20'))
 
+
+NONFINITE_TICKS = 20   # carry: non-finite sensor ticks substituted with the last finite value before the run stops
 
 class CarryStepSkill(MissionSkill):
     """Skill for the carry: the visual step back uses CARRY_STEP_SPEED, or the PI velocity loop when enabled."""
@@ -586,6 +589,29 @@ class Carry:
             move_mode = path == 'move'          # S0-15 run 2: hold law, then the table law at TRIM_INSERT_SWITCH_T, arm held
             kp, kd, lim = IC.arm_gains(self.m, self.pick.arm)
             move = None
+            insert = None
+            insert_mode = path == 'insert'      # S0-15 run 3: hold law for the legs, the arm module plays its path after the take-over
+            if insert_mode:
+                from .insert_arm import ArmInsertion
+                stop_path = os.environ.get('TRIM_INSERT_ARM_PATH')
+                if not stop_path:
+                    raise ValueError('TRIM_INSERT_CONT=insert needs TRIM_INSERT_ARM_PATH (the stop path file, e.g. lead_R1_stop6.npz)')
+                arm_t = float(os.environ.get('TRIM_INSERT_ARM_T', '2.0'))
+                cap_s = float(os.environ.get('TRIM_INSERT_ARM_CAP_S', '60'))
+                seated_hold = float(os.environ.get('TRIM_INSERT_SEATED_HOLD_S', '3.0'))
+                run_hold = arm_t + cap_s + seated_hold
+                if float(os.environ.get('TRIM_INSERT_HOLD_S', '1')) < run_hold - 1e-9:
+                    raise ValueError('TRIM_INSERT_HOLD_S must be at least %.1f s (arm start + cap + seated hold)' % run_hold)
+                retarget = os.environ.get('TRIM_INSERT_RETARGET_FN')   # no retarget function is in the tree yet
+                if not retarget:
+                    raise ValueError('TRIM_INSERT_CONT=insert: no retarget function available (insert_arm retarget_fn); nothing to run')
+                part_com = self.m.body('part_S15').ipos.copy()
+                import importlib
+                mod_name, _, fn_name = retarget.partition(':')
+                module = ArmInsertion(stop_path, self.m, float(os.environ.get('PART_KG', '0.135')), part_com,
+                                      retarget_fn=getattr(importlib.import_module(mod_name), fn_name))   # module:function, outside this tree
+                insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold,
+                              truth=lambda _t: getattr(self, '_truth_now', None))
             if move_mode:
                 from . import tablelaw as TL
                 table = os.environ.get('TRIM_INSERT_TABLE')
@@ -597,19 +623,23 @@ class Carry:
                 table_sha = hashlib.sha256(open(table, 'rb').read()).hexdigest()
                 # loaded here, at start: a bad table file fails the run before the control loop (not at the switch)
                 law = TL.TableLaw(self.m, table, self.m.body('right_wrist_yaw_link').id, part_kg)
+                lag_t, lag_deg = np.array([0.0, 1.0]), np.zeros(2)     # placeholder: lag rules are off (IC.MONITOR_RULE_A/B)
                 with np.load(table, allow_pickle=True) as tz:
-                    if 'lag_t' not in tz.files or 'lag_deg' not in tz.files:
-                        raise ValueError('TRIM_INSERT_CONT=move: the table file has no expected attitude-lag curve (lag_t, lag_deg)')
-                    lag_t, lag_deg = np.asarray(tz['lag_t'], float), np.asarray(tz['lag_deg'], float)
+                    if IC.MONITOR_RULE_A or IC.MONITOR_RULE_B:
+                        if 'lag_t' not in tz.files or 'lag_deg' not in tz.files:
+                            raise ValueError('TRIM_INSERT_CONT=move: the table file has no expected attitude-lag curve (lag_t, lag_deg)')
+                        lag_t, lag_deg = np.asarray(tz['lag_t'], float), np.asarray(tz['lag_deg'], float)
+                        if lag_t.shape != lag_deg.shape or lag_t.size < 2 or not (np.all(np.isfinite(lag_t)) and np.all(np.isfinite(lag_deg))):
+                            raise ValueError('TRIM_INSERT_CONT=move: the expected attitude-lag curve in the table is not finite or not paired')
                 move = dict(table_law=law, table_sha256=table_sha, lag_t=lag_t, lag_deg=lag_deg,
                             switch_t=float(os.environ.get('TRIM_INSERT_SWITCH_T', '35.0')),
                             expect_disp=np.asarray(json.load(open(disp)), float), part_kg=part_kg,
                             wrist_id=self.m.body('right_wrist_yaw_link').id,
                             arm_dofs=np.array([self.m.joint(n).dofadr[0] for n in IC.PATH_JOINTS]))
-            self._cont = IC.Continuation(None if (hold_only or move_mode) else path, self.m, self._leg_ids, self._make_balance,
+            self._cont = IC.Continuation(None if (hold_only or move_mode or insert_mode) else path, self.m, self._leg_ids, self._make_balance,
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
-                                         log_file=os.environ.get('TRIM_INSERT_LOG'), move=move)
+                                         log_file=os.environ.get('TRIM_INSERT_LOG'), move=move, insert=insert)
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -1243,8 +1273,44 @@ class Carry:
         return SH.BalanceHold(self.m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), self._leg_ids,
                               None, request_t=float(t), controller='lqr')
 
+    def _finite_guard(self, obs):
+        """Non-finite sensor guard (coordinator 2026-12-23). Finite input is returned as the same object (normal path unchanged).
+        A non-finite joints, rates or gyro reuses the last finite value for at most NONFINITE_TICKS ticks; after that the run stops
+        with a reason. Returns (obs, None) to continue, or (None, reason) to stop."""
+        vals = {k: np.asarray(getattr(obs, k), float) for k in ('joints', 'rates', 'gyro')}
+        if all(np.all(np.isfinite(v)) for v in vals.values()):
+            self._nf_last = {k: v.copy() for k, v in vals.items()}
+            self._nf_count = 0
+            return obs, None
+        self._nf_count = getattr(self, '_nf_count', 0) + 1
+        bad = [k for k, v in vals.items() if not np.all(np.isfinite(v))]
+        last = getattr(self, '_nf_last', None)
+        if last is None or self._nf_count > NONFINITE_TICKS:
+            return None, ('carry stopped: non-finite sensor values (' + ', '.join(bad) + ') for more than '
+                          + str(NONFINITE_TICKS) + ' ticks' + ('' if last is not None else ' with no finite value before'))
+        import dataclasses
+        changes = {k: last[k].copy() for k in bad}
+        if dataclasses.is_dataclass(obs):          # policy.Sample is a frozen dataclass: replace, never setattr
+            return dataclasses.replace(obs, **changes), None
+        sub = copy.copy(obs)
+        for k, v in changes.items():
+            setattr(sub, k, v)
+        return sub, None
+
     def tick(self, obs):
         self.ticks += 1
+        # Insert mode only: diagnostic engine truth (W, pelvis pos, pelvis quat) supplied with the observation, never read otherwise.
+        self._truth_now = getattr(obs, 'truth', None)
+        obs, nf_stop = self._finite_guard(obs)
+        if nf_stop is not None:
+            # Same exit as the other failures: the continuation writes its log and reason; the last finite torque is held once.
+            if self._cont is not None:
+                self._cont.fail('carry stopped: ' + nf_stop)
+            self.done = True
+            self.reason = nf_stop
+            last = getattr(self, '_last_tau', None)
+            tau = np.asarray(last, float).copy() if last is not None and np.all(np.isfinite(last)) else np.zeros(43)
+            return tau, 'Carry stopped', 0., nf_stop, dict(carry=dict(t=None, event='non-finite sensors'))
         if os.environ.get('TRIM_SONIC_LOG'):
             self._log_sonic(obs)     # logging only: reads the request state, changes no command
         if self.dock_inhand is not None and not self.dock_done and dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None):

@@ -367,7 +367,7 @@ def test_nan_after_switch_uses_last_finite_then_ends_run_with_reason():
     assert np.allclose(out_legs, legs) and np.allclose(arm, arm), 'the last torques are kept at the end'
 
 
-def test_monitor_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degree():
+def test_foot_monitor_alone_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degree():
     m = _real_model()
     traj = os.environ.get('TRIM_RUN2_TRAJ'); table = os.environ.get('TRIM_RUN2_TABLE'); expect = os.environ.get('TRIM_RUN2_EXPECT_DISP')
     if m is None or not traj or not os.path.exists(traj) or not table or not expect:
@@ -387,6 +387,7 @@ def test_monitor_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degre
     elapsed = trips[0]['t'] - 35.0
     # rule B (expected lag fell 0.5 s, measured lag still grows) trips at 1.56 s on the recorded run 2 sensors; the foot
     # monitor (sole turn above 0.5 deg) reaches 0.5 deg at 1.56 s and 1.0 deg at 1.96 s
+    assert 'foot sole' in trips[0]['reason'], trips[0]['reason']       # lag rules are off: only the foot monitor trips
     assert 1.4 <= elapsed <= 1.7, ('trip time after switch', elapsed, trips[0]['reason'])
 
 
@@ -442,6 +443,6 @@ if __name__ == '__main__':
               test_arm_part_weight_enters_feedforward_through_wrist_jacobian, test_refused_switch_keeps_hold_law_and_logs_reason,
               test_pelvis_gap_refuses_planted_five_mm_error, test_recorded_run1_state_at_switch_accepted_and_planted_error_refused,
               test_real_table_law_steps_on_recorded_state_at_switch,
-              test_nan_after_switch_uses_last_finite_then_ends_run_with_reason, test_monitor_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degree,
+              test_nan_after_switch_uses_last_finite_then_ends_run_with_reason, test_foot_monitor_alone_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degree,
               test_nonfinite_before_switch_uses_last_finite_then_ends_with_reason, test_blend_runs_on_real_time_while_the_reference_is_frozen]:
         f(); print('PASS', f.__name__)

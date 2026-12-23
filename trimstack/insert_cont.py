@@ -24,8 +24,13 @@ from .tablelaw import TakeoverSupervisor
 PATH_JOINTS = ('right_shoulder_pitch_joint', 'right_shoulder_roll_joint', 'right_shoulder_yaw_joint', 'right_elbow_joint',
                'right_wrist_roll_joint', 'right_wrist_pitch_joint', 'right_wrist_yaw_joint', 'waist_yaw_joint')   # planner order
 BLEND_S = 0.5          # blend from the applied torque at take-over to the balance torque (s)
+ARM_START_TOL_RAD = 0.15   # insert mode: measured arm vs path row 0 at the arm start; beyond this the run fails
 NONFINITE_TICKS = 20   # non-finite sensors: last finite value for this many ticks, then the run ends (S0-15 point 4)
-MONITOR_LAG_DEG = 1.5   # monitor: measured attitude lag more than this above the table's expected lag (coordinator 2026-12-23)
+# Lag rules (A and B) are OFF (coordinator 2026-12-23): the linear expected-lag curve is not usable early in the move. Only the
+# foot monitor trips until a measured curve exists from the short test.
+MONITOR_RULE_A = False
+MONITOR_RULE_B = False
+MONITOR_LAG_DEG = 1.5   # rule A threshold (used only when MONITOR_RULE_A)
 MONITOR_LAG_FALL_S = 0.5   # ... or the lag still grows after the expected lag has been falling this long
 MONITOR_FOOT_DEG = 0.5  # foot-pose difference (ankle-to-ankle vector, IMU frame) against its switch value
 MONITOR_FOOT_S = 0.05   # ... sustained for this long
@@ -130,14 +135,25 @@ class Continuation:
     """State machine: 'wait' -> 'cont' -> 'done'. Call update() once per control tick."""
 
     def __init__(self, path_file, m, leg_ids, make_balance, arm_gain, arm_lim, leg_lim, feet, log=print,
-                 hold_s=HOLD_S, log_file=None, move=None):
+                 hold_s=HOLD_S, log_file=None, move=None, insert=None):
         # path_file None: hold-only run (legs only; the arm stays with the carry's own hold). Ends hold_s after take-over.
-        self.hold_only = path_file is None and move is None
+        self.hold_only = path_file is None and move is None and insert is None
         self.hold_s = float(hold_s)
         # move (S0-15 run 2, TRIM_INSERT_CONT=move): hold law first, then the table law from move['switch_t'] (once), arm held
         # at the take-over joints with gravity and part-weight feedforward. dict keys: table_factory, switch_t, expect_disp,
         # part_kg, wrist_id, arm_dofs, model. Without it the class is exactly the run 1 class.
         self.move = move
+        # insert (S0-15 run 3, TRIM_INSERT_CONT=insert): hold law for the legs (pelvis reference constant, no table law); the
+        # arm module plays after the take-over at insert['arm_delay_s'] (>= 2 s). insert dict: module (ArmInsertion), arm_delay_s,
+        # cap_s, seated_hold_s, truth (callable t -> (W, pelvis_pos, pelvis_quat) or None; DIAGNOSTIC truth, labelled).
+        if insert is not None and (move is not None or path_file is not None):
+            raise ValueError('insert mode is exclusive with move and with a path file')
+        if insert is not None and float(insert.get('arm_delay_s', 0.0)) < 2.0 - 1e-9:
+            raise ValueError('insert mode: the arm starts at least 2 s after the take-over')
+        self.insert = insert
+        self.ins_state = 'hold' if insert is not None else None      # hold | arm
+        self.ins_t_arm = None; self.ins_t_seat = None; self.ins_req = False; self.ins_last_arm = None
+        self.ins_prev_arm = None; self.ins_next_t = None; self.ins_cmd = None; self.ins_log_i = 0; self.ins_state_now = None
         self.m = m
         self.move_state = 'hold' if move is not None else None     # hold | table | switched | refused
         self.move_reason = ''
@@ -159,6 +175,7 @@ class Continuation:
         self.foot_ids = [m.body(b).id for b in ('left_ankle_roll_link', 'right_ankle_roll_link')] if move is not None else None
         self.lag_curve = None
         self.frozen_at = None         # table time at which the reference was frozen by the monitor
+        self.freeze_reason = ''
         self.last_finite = None       # (t, joints, rates, gyro, imu) at the last tick with finite inputs
         self.fb_bal = None
         self.fb_frozen = None
@@ -219,7 +236,8 @@ class Continuation:
             self.nf += 1
             if self.last_in is None or self.nf > NONFINITE_TICKS:
                 self._finish('FAILED: non-finite sensor values (joints, rates, gyro or IMU) for more than %d ticks at %.3f s' % (NONFINITE_TICKS, t))
-                return applied_legs, applied_arm, self.reason
+                keep = None if applied_legs is None or not np.all(np.isfinite(np.asarray(applied_legs, float))) else applied_legs
+                return keep, (None if applied_arm is None or not np.all(np.isfinite(np.asarray(applied_arm, float))) else applied_arm), self.reason
             joints, rates, gyro, imu_quat = self.last_in      # at most NONFINITE_TICKS ticks: the last finite values
         if self.state == 'wait':
             if not leg_done:
@@ -260,6 +278,8 @@ class Continuation:
         w = blend_weight(s)
         # the feedback stays intact: the difference at take-over decays, it is not a scaled torque
         legs = np.clip(tau_bal + (1 - w) * (self.prev0 - self.bal0), -self.leg_lim, self.leg_lim)
+        if self.insert is not None:
+            return self._insert_step(t, joints, rates, gyro, imu_quat, legs)
         if self.move is not None:
             legs, arm = self._move_step(t, joints, rates, gyro, imu_quat, applied_legs, applied_arm, legs)
             qr = self.arm_q_ref
@@ -279,8 +299,79 @@ class Continuation:
         end = self.hold_s if (self.hold_only or self.move is not None) else self.t_path[-1] + self.hold_s
         if s >= end:
             self._finish('insert continuation complete (hold %.1f s)' % self.hold_s +
+                         ('; reference frozen: %s' % self.freeze_reason if self.freeze_reason else '') +
                          ('; ' + self.move_reason if self.move_reason else ''))
         return legs, arm, self.reason if self.state == 'done' else ''
+
+    def _insert_step(self, t, joints, rates, gyro, imu_quat, legs):
+        """Insert mode (S0-15 run 3): legs from the hold law throughout; the arm module plays its path from the arm start.
+        The module is called at its own 100 Hz (its per-call limits assume DT 0.01); between calls its last command is held.
+        W and the pelvis pose come from insert['truth'](t) (DIAGNOSTIC ONLY, labelled in the log and the end reason).
+        The arm torque blends from the hold torque over blend_weight time. Ends seated_hold_s after 'seated'."""
+        ins = self.insert; mod = ins['module']; t = float(t)
+        s = t - self.t0
+        if self.ins_state == 'hold':
+            if s < ins['arm_delay_s'] - 1e-9:
+                return legs, None, ''
+            truth = ins['truth'](t) if ins.get('truth') is not None else None
+            if truth is None:
+                self._finish('FAILED: insert mode needs the engine-truth pose at %.3f s (diagnostic channel not supplied)' % t)
+                return None, None, self.reason
+            q0 = np.asarray(joints, float)[self.arm_q]
+            gap = float(np.max(np.abs(q0 - np.asarray(mod.q[0], float))))
+            self.log(f'insert arm start check at {t:.3f} s: |measured - path row 0| max {gap:.4f} rad (limit {ARM_START_TOL_RAD})')
+            if gap > ARM_START_TOL_RAD:
+                self._finish('FAILED: insert arm: path start differs from the measured arm by %.3f rad at %.3f s' % (gap, t))
+                return None, None, self.reason
+            # Blend from zero: before the arm start the arm has no command (no gravity hold in insert mode; known gap).
+            self.ins_prev_arm = np.zeros(len(PATH_JOINTS))
+            mod.start(t)
+            self.ins_t_arm = t; self.ins_next_t = t; self.ins_state = 'arm'
+            self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); DIAGNOSTIC: pelvis and W from engine truth')
+        if t - self.ins_t_arm > ins['cap_s']:
+            self._finish('FAILED: insert arm: no seated state within %.1f s of the arm start (module state %s)' % (ins['cap_s'], mod.state))
+            return None, None, self.reason
+        truth = ins['truth'](t) if ins.get('truth') is not None else None
+        if truth is None:
+            self._finish('FAILED: insert mode: engine-truth pose missing at %.3f s' % t)
+            return None, None, self.reason
+        W, p, qu = truth
+        q = np.asarray(joints, float)[self.arm_q]
+        qd = np.asarray(rates, float)[self.arm_q]
+        if t >= self.ins_next_t - 1e-9:
+            out = mod.step(t, q, qd, imu_quat, (p, qu))
+            self.ins_next_t += 0.01
+            for entry in mod.log[self.ins_log_i:]:
+                self.log(f'insert arm {entry}')
+            self.ins_log_i = len(mod.log)
+            if 'q_cmd' in out:
+                self.ins_cmd = (np.asarray(out['q_cmd'], float), np.asarray(out['tau_ff'], float))
+                st = out.get('state')
+                if st == 'stop' and not self.ins_req:
+                    self.ins_req = True
+                    self.log(f'insert at_stop at {t:.3f} s (engine-truth W and pelvis, diagnostic): {mod.at_stop(W, (p, qu))}')
+                if st == 'seated' and self.ins_t_seat is None:
+                    self.ins_t_seat = t
+                    self.log(f'insert seated at {t:.3f} s')
+                self.ins_state_now = st
+            elif self.ins_cmd is None:
+                return legs, None, ''
+        if self.ins_cmd is None:
+            return legs, None, ''
+        q_cmd, tau_ff = self.ins_cmd
+        arm_new = tau_ff + self.arm_kp * (q_cmd - q) - self.arm_kd * qd
+        w = blend_weight(t - self.ins_t_arm)
+        arm = np.clip((1 - w) * self.ins_prev_arm + w * arm_new, -self.arm_lim, self.arm_lim)
+        self.rows.append(dict(t=round(t, 4), s=round(s, 4), w=round(w, 4), legs=[round(float(x), 3) for x in legs],
+                              arm_ref=[round(float(x), 4) for x in q_cmd], arm_tau=[round(float(x), 3) for x in arm],
+                              module_state=self.ins_state_now))
+        if self.ins_t_seat is not None and t - self.ins_t_seat >= ins['seated_hold_s'] - 1e-9:
+            self._finish('insert: seated, %.1f s hold complete (W and pelvis from engine truth, diagnostic)' % ins['seated_hold_s'])
+            return legs, arm, self.reason
+        if self.ins_state_now == 'retreated':
+            self._finish('insert: arm retreated without seating at %.3f s (%s)' % (t, mod.stop_reason))
+            return None, None, self.reason
+        return legs, arm, ''
 
     def pelvis_gap(self, t, joints, imu_quat, extra_disp=None):
         """Estimated pelvis displacement from the take-over tick (anchor, encoders and IMU) against expect_disp, metres.
@@ -324,7 +415,7 @@ class Continuation:
         ref = [h for h in self.lag_hist if float(t) - h[0] >= 0.1]
         grows = bool(ref) and lag > ref[-1][1] + 0.05
         excess = lag - expected
-        if excess > MONITOR_LAG_DEG:
+        if MONITOR_RULE_A and excess > MONITOR_LAG_DEG:
             if self.excess_t0 is None:
                 self.excess_t0 = float(t)
         else:
@@ -340,12 +431,13 @@ class Continuation:
         trip = None
         if self.excess_t0 is not None and float(t) - self.excess_t0 >= 0.05 - 1e-9:
             trip = 'attitude lag %.2f deg is %.2f above the expected %.2f deg for 50 ms' % (lag, excess, expected)
-        elif self.exp_fall_t0 is not None and float(t) - self.exp_fall_t0 >= MONITOR_LAG_FALL_S - 1e-9 and grows:
+        elif MONITOR_RULE_B and self.exp_fall_t0 is not None and float(t) - self.exp_fall_t0 >= MONITOR_LAG_FALL_S - 1e-9 and grows:
             trip = 'attitude lag %.2f deg still growing after the expected lag fell for %.1f s (expected %.2f)' % (lag, MONITOR_LAG_FALL_S, expected)
         elif self.foot_t0 is not None and float(t) - self.foot_t0 >= MONITOR_FOOT_S - 1e-9:
             trip = 'foot sole turned %.2f deg from the switch direction for 50 ms' % turn
         if trip is not None and self.frozen_at is None:
             self.frozen_at = float(t)
+            self.freeze_reason = trip
             self.move_log.append(dict(t=round(float(t), 4), event='freeze_reference', reason=trip, lag_deg=round(lag, 3),
                                       expected_deg=round(expected, 3), foot_turn_deg=round(turn, 3)))
             self.log('insert-move: reference frozen at %.3f s: %s' % (float(t), trip))
