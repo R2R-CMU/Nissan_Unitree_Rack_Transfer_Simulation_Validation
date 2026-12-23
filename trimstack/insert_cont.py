@@ -150,6 +150,21 @@ def balance_record(cont):
     return SH.summary(cont.bal)
 
 
+def own_pelvis(ff, joints, imu_quat):
+    """Pelvis pose from the leg encoders, the policy's IMU attitude and the planted soles (no simulator truth).
+    Origin: the ankle midpoint at the gate, held fixed by the planted feet (the pelvis moves opposite to the ankle midpoint seen
+    from the pelvis); floor at z = 0 under the lowest sole point. Returns (position, quaternion wxyz)."""
+    d = ff.d
+    q = np.asarray(imu_quat, float); q = q / np.linalg.norm(q)
+    d.qpos[:] = 0.0
+    d.qpos[3:7] = q
+    d.qpos[7:50] = np.asarray(joints, float)
+    mj.mj_kinematics(ff.m, d)
+    mid = 0.5 * (d.xpos[ff.m.body('left_ankle_roll_link').id] + d.xpos[ff.m.body('right_ankle_roll_link').id])
+    zlow = min(float(ff._foot_points(b)[:, 2].min()) for b in ff.bids)
+    return np.array([-float(mid[0]), -float(mid[1]), -zlow]), q
+
+
 class _HoldTorque:
     """S0-16 take-over with the H law (two equal rows): replaces the balance law object (switch_in, torque, gyro)."""
     def __init__(self, law):
@@ -293,12 +308,22 @@ class Continuation:
             return True
         return float(np.linalg.norm(self._h_mid(J, q) - hmid)) > H_MOVE_MM * 1e-3
 
+    def _state(self, t, joints, imu_quat):
+        """The only reader of the insert state (W, pelvis position, pelvis quaternion) in this module. 'own': the policy side
+        (insert['state'], labelled by insert['state_src']); 'truth': the harness channel (DIAGNOSTIC, labelled)."""
+        ins = self.insert
+        if ins.get('state_mode') == 'own':
+            self.state_src = ins['state_src']()
+            return ins['state'](t, joints, imu_quat)
+        self.state_src = 'engine truth (DIAGNOSTIC)'
+        return ins['truth'](t) if ins.get('truth') is not None else None
+
     def _h_request(self, t, J, q, n):
         """Build H from the stand pose sampled at t (synchronous in one thread; the robot uses it from t + H_BUILD_S, simulated)."""
         import time as _time
-        tr = self.insert['truth'](t) if self.insert.get('truth') is not None else None
+        tr = self._state(t, J, q)
         if tr is None:
-            raise RuntimeError('no pelvis and in-hand truth (diagnostic) for the H law')
+            raise RuntimeError('no pelvis and in-hand state for the H law')
         w0 = _time.perf_counter()
         self.h_law = self.insert['h_build'](J, q, np.array(tr[1], float), np.array(tr[0], float))
         wall = _time.perf_counter() - w0
@@ -308,7 +333,7 @@ class Continuation:
         mark = f'; COMPUTING TIME EXCEEDED (wall {wall:.3f} s > {H_BUILD_S} s: this run does not count for timing)' if wall > H_BUILD_S else ''
         self.log(f'insert H law built from the stand pose sampled at {t:.3f} s ({n} samples over {H_AVG_S} s, two equal rows); '
                  f'build wall time {wall:.3f} s; usable from {self.h_pending:.3f} s (H_BUILD_S {H_BUILD_S} s fixed){mark}; '
-                 f'pelvis and W from engine truth (DIAGNOSTIC)')
+                 f'pelvis and W from {self.state_src}')
         if mark:
             self.h_timing_mark = mark.strip('; ')
 
@@ -424,9 +449,9 @@ class Continuation:
                     if not ready:
                         return None, None, ''
                     # H6b: free-body correction for the current pose, at this tick (no delay); refused: wait for the next tick
-                    tr = self.insert['truth'](t) if self.insert.get('truth') is not None else None
+                    tr = self._state(t, joints, imu_quat)
                     if tr is None:
-                        self._finish('FAILED: insert H retake: no truth (diagnostic) for the pelvis and W')
+                        self._finish('FAILED: insert H retake: no pelvis and W state')
                         return None, None, self.reason
                     w0 = time.perf_counter()
                     try:
@@ -515,7 +540,7 @@ class Continuation:
                 return None, None, self.reason
         """Insert mode (S0-15 run 3): legs from the hold law until the arm hold law is switched in (S0-16); the arm module plays its path from the arm start.
         The module is called at its own 100 Hz (its per-call limits assume DT 0.01); between calls its last command is held.
-        W and the pelvis pose come from insert['truth'](t) (DIAGNOSTIC ONLY, labelled in the log and the end reason).
+        W and the pelvis pose come from self._state (TRIM_INSERT_STATE own or truth; truth is DIAGNOSTIC, labelled in the log and the end reason).
         No blend: the module starts from the measured arm (its own position control holds it) with gravity and part feedforward
         active from the first tick. Ends seated_hold_s after 'seated'."""
         ins = self.insert; mod = ins['module']; t = float(t)
@@ -526,21 +551,21 @@ class Continuation:
             self._finish('FAILED: insert refused at take-over: no retarget function (the stop-to-entry route is required)')
             return None, None, self.reason
         if ins.get('law_build') is not None and self.ins_build is None and ins.get('path_provider') is None:
-            tr0 = ins['truth'](t) if ins.get('truth') is not None else None
+            tr0 = self._state(t, joints, imu_quat)
             if tr0 is None:
-                self._finish('FAILED: insert arm hold law needs the pelvis pose at %.3f s (diagnostic truth not supplied)' % t)
+                self._finish('FAILED: insert arm hold law needs the pelvis pose at %.3f s (state not supplied)' % t)
                 return None, None, self.reason
             import concurrent.futures
             self.ins_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
             self.ins_build = self.ins_pool.submit(ins['law_build'], np.array(joints, float, copy=True), np.array(imu_quat, float, copy=True),
                                                   np.array(tr0[1], float, copy=True), np.array(tr0[0], float, copy=True))
-            self.log(f'insert arm hold law: table build started at take-over {t:.3f} s (hold law active; pelvis xyz from engine truth, DIAGNOSTIC)')
+            self.log(f'insert arm hold law: table build started at take-over {t:.3f} s (hold law active; pelvis xyz from {self.state_src})')
         if self.ins_state == 'hold':
             if s < ins['arm_delay_s'] - 1e-9:
                 return legs, None, ''
-            truth = ins['truth'](t) if ins.get('truth') is not None else None
+            truth = self._state(t, joints, imu_quat)
             if truth is None:
-                self._finish('FAILED: insert mode needs the engine-truth pose at %.3f s (diagnostic channel not supplied)' % t)
+                self._finish('FAILED: insert mode needs the pelvis and W state at %.3f s (engine-truth pose in truth mode, policy state in own mode)' % t)
                 return None, None, self.reason
             q0 = np.asarray(joints, float)[self.arm_q]
             # S0-16 path provider (e.g. 'constant'): the path is built from the present pose at the arm start; a refusal ends FAILED before the arm moves
@@ -573,7 +598,8 @@ class Continuation:
             qa = np.asarray(q_t, float); qa = qa / np.linalg.norm(qa)
             qb = np.asarray(mod.base_quat[0], float); qb = qb / np.linalg.norm(qb)
             dang = float(np.degrees(2.0 * np.arccos(min(1.0, abs(float(np.dot(qa, qb)))))))
-            self.log(f'insert rest check at {t:.3f} s: pelvis vs path start {dp * 1e3:.2f} mm, {dang:.3f} deg (limits 2 mm, 0.2 deg)')
+            self.log(f'insert rest check at {t:.3f} s: pelvis vs path start {dp * 1e3:.2f} mm, {dang:.3f} deg (limits 2 mm, 0.2 deg)'
+                     + (' [own state: the constant path is built from the same estimate at this tick, so this check is not independent]' if ins.get('state_mode') == 'own' else ''))
             if dp > 0.002 or dang > 0.2:
                 self._finish('FAILED: insert rest pose differs from the path start by %.2f mm and %.3f deg at %.3f s (limits 2 mm, 0.2 deg)' % (dp * 1e3, dang, t))
                 return None, None, self.reason
@@ -585,7 +611,7 @@ class Continuation:
             mod.q_prev = q0.copy()     # the first command starts from the measured arm; no blend (S0-15 point 3)
             self.ins_t_arm = t; self.ins_next_t = t; self.ins_state = 'arm'
             self.ins_mod_t = t; self.ins_mod_pt = 0.0      # path time at the last module call (for the continuous t_ref)
-            self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); correction: {ins.get("correction", "retarget")}; DIAGNOSTIC: pelvis and W from engine truth')
+            self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); correction: {ins.get("correction", "retarget")}; pelvis and W from {self.state_src}')
         # S0-16: the law is switched in INS_LAW_SWITCH_S after the arm start (simulated time). The switch waits for the build at most
         # INS_LAW_BUILD_TIMEOUT_S (wall clock); a build that is not ready or fails ends the run with FAILED.
         if self.ins_build is not None and self.ins_law is None and self.ins_state == 'arm' and t - self.ins_t_arm >= INS_LAW_SWITCH_S - 1e-9:
@@ -615,9 +641,9 @@ class Continuation:
         if self.ins_t_seat is None and t - self.ins_t_arm > ins['cap_s']:
             self._finish('FAILED: insert arm: no seated state within %.1f s of the arm start (module state %s)' % (ins['cap_s'], mod.state))
             return None, None, self.reason
-        truth = ins['truth'](t) if ins.get('truth') is not None else None
+        truth = self._state(t, joints, imu_quat)
         if truth is None:
-            self._finish('FAILED: insert mode: engine-truth pose missing at %.3f s' % t)
+            self._finish('FAILED: insert mode: pelvis and W state missing at %.3f s' % t)
             return None, None, self.reason
         W, p, qu = truth
         q = np.asarray(joints, float)[self.arm_q]
@@ -638,12 +664,15 @@ class Continuation:
                 st = out.get('state')
                 if st == 'stop' and not self.ins_req:
                     self.ins_req = True
+                    if ins.get('state_mode') == 'own':
+                        self._finish('FAILED: insert at_stop: not available in own mode (the seat decision comes with run B)')
+                        return None, None, self.reason
                     try:
                         res = mod.at_stop(W, (p, qu))
                     except Exception as exc:
                         self._finish('FAILED: insert arm at_stop raised at %.3f s: %s' % (t, exc))
                         return None, None, self.reason
-                    self.log(f'insert at_stop at {t:.3f} s (engine-truth W and pelvis, diagnostic): {res}')
+                    self.log(f'insert at_stop at {t:.3f} s (W and pelvis from {self.state_src}): {res}')
                 if st == 'seated' and self.ins_t_seat is None:
                     self.ins_t_seat = t
                     self.log(f'insert seated at {t:.3f} s')

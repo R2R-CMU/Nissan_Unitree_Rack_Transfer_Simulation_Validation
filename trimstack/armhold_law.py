@@ -203,10 +203,11 @@ class ArmTableLaw(TableLaw):
         return r, p_rel, a_rel - self.Ia
 
 
-def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_id, part_kg, W, part_com_cad, dt=0.01, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0), split_prep=False):
+def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_id, part_kg, W, part_com_cad, dt=0.01, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0), split_prep=False, ki_att=0.0):
     """Arm hold law built at the take-over of the insert continuation (S0-16). m: the policy model (robot only, nq 50). path_q: the arm
     module's rows (100 Hz, dt). q0 from the encoders, the IMU attitude (wxyz) and the pelvis position (diagnostic truth, labelled by the
-    caller). The held part's CAD centre of mass is passed in the wrist frame as W applied to part_com_cad."""
+    caller). The held part's CAD centre of mass is passed in the wrist frame as W applied to part_com_cad.
+    ki_att: attitude integral (1/s, default 0.0 = off; S0-16a4 sensitivity runs pass 0.5)."""
     import os
     if np.any(np.abs(np.asarray(pel_shift, float)) > 0.0) and os.environ.get('TRIM_TEST_PEL_SHIFT') != '1':
         raise ValueError('nonzero pel_shift refused: a shifted case must pass on the bench first (TRIM_TEST_PEL_SHIFT=1 for tests only)')
@@ -215,7 +216,7 @@ def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_
     q0[7:50] = np.asarray(joints43, float)
     W = np.asarray(W, float); com_w = W[:3, :3] @ np.asarray(part_com_cad, float) + W[:3, 3]
     table = build_arm_table(m, q0, path_t, path_q, [str(n) for n in path_names], 0.0, path_t[-1] + 1.0, wrist_id, part_kg,
-                            att_weight=1e4, react=True, ki_att=0.0, part_com=com_w, pel_shift=pel_shift, shift_t=shift_t)
+                            att_weight=1e4, react=True, ki_att=float(ki_att), part_com=com_w, pel_shift=pel_shift, shift_t=shift_t)
     law = ArmTableLaw(m, table, wrist_id, part_kg)
     law.retake_ctx = (wrist_id, part_kg, np.asarray(part_com_cad, float), [str(n) for n in path_names])
     law.linear = build_split_linear(m, q0, wrist_id, part_kg, com_w) if split_prep else None   # H6b: only for the H take-over

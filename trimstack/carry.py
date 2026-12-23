@@ -639,10 +639,17 @@ class Carry:
                 from . import armhold_law as AH
                 from .insert_cont import PATH_JOINTS
                 wrist_id = self.m.body('right_wrist_yaw_link').id
+                insert_state_mode = os.environ.get('TRIM_INSERT_STATE', 'truth')
+                if insert_state_mode not in ('own', 'truth'):
+                    raise ValueError('TRIM_INSERT_STATE must be own or truth (got %r)' % insert_state_mode)
                 insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=(None if constant else stop_path),
                               path_provider=(IA_constant_provider(_pf) if constant else None),
                               require_retarget=not planned, correction=('constant path at the present pose (S0-16a)' if constant else ('path as planned, no correction' if planned else 'retarget')),
-                              truth=lambda _t: self._fresh_truth(_t),
+                              # TRIM_INSERT_STATE: 'own' (policy side only, default off) or 'truth' (harness channel, DIAGNOSTIC)
+                              state_mode=insert_state_mode,
+                              truth=(None if insert_state_mode == 'own' else (lambda _t: self._fresh_truth(_t))),
+                              state=(self._own_state if insert_state_mode == 'own' else None),
+                              state_src=(self._own_src if insert_state_mode == 'own' else (lambda: 'engine truth (DIAGNOSTIC)')),
                               # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
                               law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,
                                                                                        wrist_id, part_kg, W, part_com),
@@ -1312,8 +1319,29 @@ class Carry:
         return SH.BalanceHold(self.m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), self._leg_ids,
                               None, request_t=float(t), controller='lqr')
 
+    def _own_state(self, t, joints, imu_quat):
+        """Policy-side state (TRIM_INSERT_STATE=own): attitude = the policy's IMU attitude; pelvis from the encoders, that attitude and
+        the planted soles (insert_cont.own_pelvis); W = the dock in-hand estimate if ok, else the library prior inv(T_part_hand).
+        Never reads the harness channel."""
+        from . import insert_cont as IC
+        from .foot_flat import FootFlat
+        if getattr(self, '_own_ff', None) is None:
+            self._own_ff = FootFlat(self.m)
+        p, q = IC.own_pelvis(self._own_ff, joints, imu_quat)
+        est = self.inhand_est
+        if est and est.get('ok') and est.get('T_wrist_part') is not None:
+            W = np.asarray(est['T_wrist_part'], float); self._own_w_src = 'dock in-hand estimate'
+        else:
+            W = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float)); self._own_w_src = 'library prior'
+        return W, p, q
+
+    def _own_src(self):
+        return ('own: attitude policy IMU, pelvis encoders + planted soles, W ' + getattr(self, '_own_w_src', 'not yet set'))
+
     def feed_truth(self, truth):
         """Harness-only (S0-15 insert mode): stores the diagnostic truth for the insert arm (see policy.Mission.feed_truth)."""
+        if os.environ.get('TRIM_INSERT_STATE', 'truth') == 'own':
+            raise ValueError('harness truth refused: TRIM_INSERT_STATE=own')
         if not self._insert_mode:
             raise ValueError('harness truth refused: not TRIM_INSERT_CONT=insert')
         if truth is None:

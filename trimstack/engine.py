@@ -321,7 +321,7 @@ def simulate(folder,config,live=False):
     # S0-16 harness truth (insert mode only): W = part pose in the wrist frame (module convention: T_part = T_wrist @ W), and the
     # pelvis pose. Sent to the policy worker as a message of its own, never inside the sensor sample. Diagnostic, labelled.
     insert_feed=None
-    if os.environ.get('TRIM_INSERT_CONT')=='insert':
+    if os.environ.get('TRIM_INSERT_CONT')=='insert' and os.environ.get('TRIM_INSERT_STATE','truth')!='own':
         part_body=m.body('part_S15').id
         def insert_feed(d):
             Tw=np.eye(4); Tw[:3,:3]=d.xmat[hand].reshape(3,3); Tw[:3,3]=d.xpos[hand]
