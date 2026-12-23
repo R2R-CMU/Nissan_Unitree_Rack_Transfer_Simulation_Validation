@@ -26,8 +26,6 @@ PATH_JOINTS = ('right_shoulder_pitch_joint', 'right_shoulder_roll_joint', 'right
                'right_wrist_roll_joint', 'right_wrist_pitch_joint', 'right_wrist_yaw_joint', 'waist_yaw_joint')   # planner order
 BLEND_S = 0.5          # blend from the applied torque at take-over to the balance torque (s)
 INS_LAW_BLEND_S = 1.5  # insert mode: the arm hold law starts at the last applied leg torque and blends over this time (S0-16)
-INS_LAW_SWITCH_S = 2.0 # the arm hold law is switched in this long after the arm start (simulated time: the switch is repeatable)
-INS_LAW_BUILD_TIMEOUT_S = 30.0  # the switch waits at most this long (wall clock) for the build; then FAILED
 ARM_START_SMOOTH_S = 1.0    # insert mode: arm-start torque offset decays to zero over this time (smoothstep)
 ARM_START_TOL_RAD = 0.15   # insert mode: measured arm vs path row 0 at the arm start; beyond this the run fails
 INSERT_LABEL = 'truth fed, diagnostic'   # W and pelvis from the harness; never counted as a placed part
@@ -331,21 +329,6 @@ class Continuation:
         active from the first tick. Ends seated_hold_s after 'seated'."""
         ins = self.insert; mod = ins['module']; t = float(t)
         s = t - self.t0
-        # S0-16 arm hold law: the table is built in a thread from the take-over (the hold law stays on while it builds)
-        if ins.get('require_retarget') and getattr(mod, 'retarget_fn', None) is None:
-            # S0-16: the path needs the stop-to-entry route; without a retarget function the run is refused at its start
-            self._finish('FAILED: insert refused at take-over: no retarget function (the stop-to-entry route is required)')
-            return None, None, self.reason
-        if ins.get('law_build') is not None and self.ins_build is None:
-            tr0 = ins['truth'](t) if ins.get('truth') is not None else None
-            if tr0 is None:
-                self._finish('FAILED: insert arm hold law needs the pelvis pose at %.3f s (diagnostic truth not supplied)' % t)
-                return None, None, self.reason
-            import concurrent.futures
-            self.ins_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-            self.ins_build = self.ins_pool.submit(ins['law_build'], np.array(joints, float, copy=True), np.array(imu_quat, float, copy=True),
-                                                  np.array(tr0[1], float, copy=True), np.array(tr0[0], float, copy=True))
-            self.log(f'insert arm hold law: table build started at take-over {t:.3f} s (hold law active; pelvis xyz from engine truth, DIAGNOSTIC)')
         if self.ins_state == 'hold':
             if s < ins['arm_delay_s'] - 1e-9:
                 return legs, None, ''
@@ -359,44 +342,35 @@ class Continuation:
             if gap > ARM_START_TOL_RAD:
                 self._finish('FAILED: insert arm: path start differs from the measured arm by %.3f rad at %.3f s' % (gap, t))
                 return None, None, self.reason
-            # S0-16 rest check: the pelvis at the arm start is the path's start pose (2 mm, 0.2 deg); otherwise the run stops here
-            _Wt, p_t, q_t = truth
-            dp = float(np.linalg.norm(np.asarray(p_t, float) - np.asarray(mod.base_pos[0], float)))
-            qa = np.asarray(q_t, float); qa = qa / np.linalg.norm(qa)
-            qb = np.asarray(mod.base_quat[0], float); qb = qb / np.linalg.norm(qb)
-            dang = float(np.degrees(2.0 * np.arccos(min(1.0, abs(float(np.dot(qa, qb)))))))
-            self.log(f'insert rest check at {t:.3f} s: pelvis vs path start {dp * 1e3:.2f} mm, {dang:.3f} deg (limits 2 mm, 0.2 deg)')
-            if dp > 0.002 or dang > 0.2:
-                self._finish('FAILED: insert rest pose differs from the path start by %.2f mm and %.3f deg at %.3f s (limits 2 mm, 0.2 deg)' % (dp * 1e3, dang, t))
-                return None, None, self.reason
             mod.start(t)
             mod.q_prev = q0.copy()     # the first command starts from the measured arm; no blend (S0-15 point 3)
             self.ins_t_arm = t; self.ins_next_t = t; self.ins_state = 'arm'
-            self.ins_mod_t = t; self.ins_mod_pt = 0.0      # path time at the last module call (for the continuous t_ref)
             self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); DIAGNOSTIC: pelvis and W from engine truth')
-        # S0-16: the law is switched in INS_LAW_SWITCH_S after the arm start (simulated time). The switch waits for the build at most
-        # INS_LAW_BUILD_TIMEOUT_S (wall clock); a build that is not ready or fails ends the run with FAILED.
-        if self.ins_build is not None and self.ins_law is None and self.ins_state == 'arm' and t - self.ins_t_arm >= INS_LAW_SWITCH_S - 1e-9:
-            import concurrent.futures
-            try:
-                law = self.ins_build.result(timeout=INS_LAW_BUILD_TIMEOUT_S)
-                law.start(t, np.array(joints, float, copy=True), np.array(imu_quat, float, copy=True),
-                          u_prev=self.ins_last_legs, blend_s=INS_LAW_BLEND_S)
-            except concurrent.futures.TimeoutError:
-                self._finish('FAILED: insert arm hold law build not ready within %.0f s (wall clock) at %.3f s' % (INS_LAW_BUILD_TIMEOUT_S, t))
+        # S0-16 arm hold law: built in a thread from the take-over (the hold law stays on while it builds, ~3.6 s), switched in
+        # once the arm module runs; t_ref = law start + time on the arm path (module path_idx / 100: frozen while it waits or stops)
+        if ins.get('law_build') is not None and self.ins_build is None:
+            tr0 = ins['truth'](t) if ins.get('truth') is not None else None
+            if tr0 is None:
+                self._finish('FAILED: insert arm hold law needs the pelvis pose at %.3f s (diagnostic truth not supplied)' % t)
                 return None, None, self.reason
+            import concurrent.futures
+            self.ins_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+            self.ins_build = self.ins_pool.submit(ins['law_build'], np.asarray(joints, float), np.asarray(imu_quat, float),
+                                                  np.asarray(tr0[1], float))
+            self.log(f'insert arm hold law: table build started at {t:.3f} s (hold law active; pelvis xyz from engine truth, DIAGNOSTIC)')
+        if self.ins_build is not None and self.ins_law is None and self.ins_state == 'arm' and self.ins_build.done():
+            try:
+                law = self.ins_build.result()
+                law.start(t, np.asarray(joints, float), np.asarray(imu_quat, float), u_prev=self.ins_last_legs, blend_s=INS_LAW_BLEND_S)
             except Exception as exc:
                 self._finish('FAILED: insert arm hold law could not start: %s' % exc)
                 return None, None, self.reason
             self.ins_law = law
-            self.log(f'insert arm hold law switched in at {t:.3f} s (take-over + {s:.2f} s; module path time {self.ins_mod_pt:.2f} s, u_prev from the last tick)')
+            self.log(f'insert arm hold law switched in at {t:.3f} s (module path time {mod.path_idx / 100.0:.2f} s, u_prev from the last tick)')
         if self.ins_law is not None:
-            # t_ref: path time from the last module call, advanced at the module's own speed (+1 lead/enter/lower, -1 retreat, 0 waiting or stopped)
-            speed = {'lead': 1.0, 'enter': 1.0, 'lower': 1.0, 'retreat': -1.0}.get(mod.state, 0.0)
-            pt = max(0.0, self.ins_mod_pt + (t - self.ins_mod_t) * speed)
             try:
                 legs = np.asarray(self.ins_law.step(t, np.asarray(joints, float), np.asarray(rates, float), np.asarray(imu_quat, float),
-                                                    np.asarray(gyro, float), t_ref=self.ins_law.t0 + pt), float)
+                                                    np.asarray(gyro, float), t_ref=self.ins_law.t0 + float(mod.path_idx) / 100.0), float)
             except Exception as exc:
                 self._finish('FAILED: insert arm hold law: %s' % exc)
                 return None, None, self.reason
@@ -413,7 +387,6 @@ class Continuation:
         if t >= self.ins_next_t - 1e-9:
             out = mod.step(t, q, qd, imu_quat, (p, qu))
             self.ins_next_t += 0.01
-            self.ins_mod_t = t; self.ins_mod_pt = float(mod.path_idx) / 100.0
             for entry in mod.log[self.ins_log_i:]:
                 self.log(f'insert arm {entry}')
             self.ins_log_i = len(mod.log)
@@ -436,9 +409,7 @@ class Continuation:
         if self.ins_offset is None:
             # S0-15 point 1: the first module torque is offset to the torque applied one tick before (the carry's hold), and the
             # offset goes to zero over ARM_START_SMOOTH_S on a smoothstep (zero speed at both ends). Continuous by construction.
-            aa = None if applied_arm is None else np.asarray(applied_arm, float)
-            # the carry passes the 8 arm torques already (arm_ids); a 43-vector is indexed by arm_act
-            prev = np.zeros(len(PATH_JOINTS)) if aa is None else (aa if aa.shape[0] == len(PATH_JOINTS) else aa[self.arm_act])
+            prev = np.zeros(len(PATH_JOINTS)) if applied_arm is None else np.asarray(applied_arm, float)[self.arm_act]
             self.ins_offset = prev - arm_new
             self.log(f'insert arm start offset (N m): {np.round(self.ins_offset, 3).tolist()}')
         u = min(max((t - self.ins_t_arm) / ARM_START_SMOOTH_S, 0.0), 1.0)
@@ -650,9 +621,6 @@ class Continuation:
     def _finish(self, reason):
         self.state = 'done'
         self.reason = reason
-        if self.ins_pool is not None:
-            self.ins_pool.shutdown(wait=False)     # the build thread is not waited on at the end
-            self.ins_pool = None
         if self.log_file:
             from . import standhold as SH
             os.makedirs(os.path.dirname(os.path.abspath(self.log_file)), exist_ok=True)

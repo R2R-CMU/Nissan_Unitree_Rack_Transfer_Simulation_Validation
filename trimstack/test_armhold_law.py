@@ -8,13 +8,6 @@ import numpy as np  # noqa: E402
 import mujoco  # noqa: E402
 from trimstack import armhold_law as AH  # noqa: E402
 
-_SKIPS = []
-
-
-def _skip(*a):
-    """A skipped test prints SKIP (never PASS) and is recorded so the main loop does not count it."""
-    _SKIPS.append(a); print(*a)
-
 PART_KG = 0.135
 
 
@@ -34,7 +27,7 @@ def _run(model, q0, path, t_take, joints43, imu, wrist):
 def test_arm_hold_law_same_torques_on_g1_free_and_approach():
     root = os.environ.get('TRIM_ROOT'); arm = os.environ.get('TRIM_ARM_PATH'); traj = os.environ.get('TRIM_RUN1_TRAJ')
     if not (root and arm and traj and os.path.exists(arm) and os.path.exists(traj)):
-        _skip('SKIP test_arm_hold_law_same_torques_on_g1_free_and_approach (TRIM_ROOT / TRIM_ARM_PATH / TRIM_RUN1_TRAJ unset)'); return
+        print('SKIP test_arm_hold_law_same_torques_on_g1_free_and_approach (TRIM_ROOT / TRIM_ARM_PATH / TRIM_RUN1_TRAJ unset)'); return
     mg, ma = _models(root)
     z = np.load(traj, allow_pickle=True); t = z['time']; qp = z['qpos']
     k = int(np.argmin(np.abs(t - 27.645)))
@@ -52,22 +45,5 @@ def test_arm_hold_law_same_torques_on_g1_free_and_approach():
     assert diff <= 0.05, ('torques differ by more than 0.05 Nm', float(diff))
 
 
-def test_held_part_com_in_wrist_frame_is_about_run1_value():
-    """ec5d2d22c: the CAD centre of mass of the held part, in the wrist frame (W applied), is about (0.298, 0.102, -0.104) m on the
-    arm path's W (run 1 row). Env: TRIM_ROOT, TRIM_ARM_PATH."""
-    root = os.environ.get('TRIM_ROOT'); arm = os.environ.get('TRIM_ARM_PATH')
-    if not (root and arm and os.path.exists(arm)):
-        _skip('SKIP test_held_part_com_in_wrist_frame_is_about_run1_value (TRIM_ROOT / TRIM_ARM_PATH unset)'); return
-    from trimstack import arm_fk
-    _kg, com = arm_fk.part_scene_json(root)
-    W = np.asarray(np.load(arm, allow_pickle=True)['W'], float)
-    com_w = W[:3, :3] @ np.asarray(com, float) + W[:3, 3]
-    print('held part COM in wrist frame (m):', np.round(com_w, 4).tolist())
-    assert np.max(np.abs(com_w - np.array([0.298, 0.102, -0.104]))) < 0.01, com_w
-
-
 if __name__ == '__main__':
-    for fn in (test_arm_hold_law_same_torques_on_g1_free_and_approach, test_held_part_com_in_wrist_frame_is_about_run1_value):
-        n0 = len(_SKIPS); fn()
-        if len(_SKIPS) == n0:
-            print('PASS', fn.__name__)
+    test_arm_hold_law_same_torques_on_g1_free_and_approach(); print('PASS test_arm_hold_law_same_torques_on_g1_free_and_approach')

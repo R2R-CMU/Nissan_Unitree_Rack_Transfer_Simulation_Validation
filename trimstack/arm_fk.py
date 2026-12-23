@@ -55,35 +55,3 @@ def part_scene_json(root):
         parts = json.load(f)['parts']
     p = [x for x in parts if x.get('id') == 'part1'][0]
     return float(p['mass_kg']), [float(v) for v in p['com_m']]
-
-
-def build_arm_model_from_design(root):
-    """MjModel of approach.xml plus the part body, built from an exported design tree (design_tree in sensor_contract): scene.json
-    (mass, COM, inertia, visual and collision mesh file names), parts/ and approach.xml. No scene.xml (not in the export).
-    The geoms match build_arm_model (skin visual, collision meshes with the scene's contact settings), identity placement."""
-    with open(os.path.join(root, 'approach.xml')) as f:
-        approach = f.read()
-    if PART_BODY in approach:
-        raise ValueError('approach.xml must not contain the part body (sensor contract)')
-    with open(os.path.join(root, 'scene.json')) as f:
-        p = [x for x in json.load(f)['parts'] if x.get('id') == 'part1'][0]
-    I = p['inertia_kg_m2']
-    full = '%r %r %r %r %r %r' % (I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2])
-    com = ' '.join('%r' % float(v) for v in p['com_m'])
-    assets, geoms = [], []
-    assets.append('<mesh name="%svisual" file="%s" inertia="shell" />' % (PART_PREFIX, p['visual']))
-    geoms.append('<geom name="%sskin" type="mesh" mesh="%svisual" group="1" rgba="0.125 0.14 0.16 1" contype="0" conaffinity="0" density="0" />'
-                 % (PART_PREFIX, PART_PREFIX))
-    for i, fn in enumerate(p['collision']):
-        assets.append('<mesh name="%sh%d" file="%s" inertia="shell" />' % (PART_PREFIX, i, fn))
-        geoms.append('<geom name="%s_h%d" type="mesh" mesh="%sh%d" group="4" rgba="0 0 0 0" contype="2" conaffinity="11" condim="4" '
-                     'density="0" friction=".65 .002 .0001" solref=".006 1" solimp=".95 .99 .0005" />' % (PART_BODY, i, PART_PREFIX, i))
-    block = ('<body name="%s">\n      <inertial pos="%s" mass="%r" fullinertia="%s" />\n      ' % (PART_BODY, com, float(p['mass_kg']), full)
-             + '\n      '.join(geoms) + '\n    </body>')
-    xml = approach.replace('<asset>', '<asset>\n    ' + '\n    '.join(assets), 1)
-    xml = xml.replace('</worldbody>', '    ' + block + '\n  </worldbody>', 1)
-    files = {}
-    for fn in set(re.findall(r'file="([^"]+)"', xml)):
-        with open(os.path.join(root, fn), 'rb') as f:
-            files[fn] = f.read()
-    return mujoco.MjModel.from_xml_string(xml, assets=files)

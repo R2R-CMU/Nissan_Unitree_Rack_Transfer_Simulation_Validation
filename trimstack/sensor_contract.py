@@ -38,7 +38,7 @@ def design_tree(root, target, all_racks=False):
     scene = read(root/'scene.json')
     racks = [{'slots': [fields(s, 'id pos size row floor_m mode part')
                         for s in rack['slots']]} for rack in scene['racks'][:(None if all_racks else 1)]]
-    parts = [dict(fields(p, 'id visual size_m com_m mass_kg inertia_kg_m2'), collision=list(p.get('collision', [])))   # CAD inertia (S0-16)
+    parts = [dict(fields(p, 'id visual size_m com_m mass_kg'), collision=list(p.get('collision', [])))
              for p in scene['parts']]      # CAD design info only: no placements, poses or randomisation
     save(target/'scene.json', dict(racks=racks, parts=parts))
     slots = [fields(s, 'id qpos_at_target arm_rad') for s in read(root/'reach.json')['slots']]

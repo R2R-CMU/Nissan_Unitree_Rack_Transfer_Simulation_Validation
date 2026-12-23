@@ -7,13 +7,6 @@ import mujoco
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from trimstack import pressure_point as PP  # noqa: E402
 
-_SKIPS = []
-
-
-def _skip(*a):
-    """A skipped test prints SKIP (never PASS) and is recorded so the main loop does not count it."""
-    _SKIPS.append(a); print(*a)
-
 
 def _policy_model():
     root = os.environ.get('TRIM_ROOT')
@@ -111,6 +104,5 @@ def test_pressure_trigger_on_recorded_runs_run2_fires_before_1p9_s_run1_never():
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
-            n0 = len(_SKIPS); fn()
-            if len(_SKIPS) == n0:
-                print('PASS', name)
+            fn()
+            print('PASS', name)

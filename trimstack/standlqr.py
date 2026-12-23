@@ -178,21 +178,16 @@ def margin_fraction(p, hp):
     return float(np.min(r))
 
 
-def part_generalized(model, qpos, dofs, wrist_body, part_kg, g=9.81, part_com=None):
+def part_generalized(model, qpos, dofs, wrist_body, part_kg, g=9.81):
     """Generalised force of the held part's weight (the part is a point mass at the wrist body, CAD mass and CoM from the work
-    order) on the 18 free dofs: J_wrist' f with f = (0, 0, -m g). Enters the balance as an added load (the part is held).
-    part_com: centre of mass of the part in the wrist frame (grasp pose and CAD); None = at the wrist origin (older tables)."""
+    order) on the 18 free dofs: J_wrist' f with f = (0, 0, -m g). Enters the balance as an added load (the part is held)."""
     if part_kg <= 0.0:
         return np.zeros(len(dofs))
     d = mj.MjData(model)
     d.qpos[:] = qpos
     mj.mj_kinematics(model, d); mj.mj_comPos(model, d)
     jp = np.zeros((3, model.nv))
-    if part_com is None:
-        mj.mj_jacBody(model, d, jp, None, wrist_body)
-    else:
-        point = d.xpos[wrist_body] + d.xmat[wrist_body].reshape(3, 3) @ np.asarray(part_com, float)
-        mj.mj_jac(model, d, jp, None, point, wrist_body)
+    mj.mj_jacBody(model, d, jp, None, wrist_body)
     return jp[:, dofs].T @ np.array([0.0, 0.0, -part_kg * g])
 
 
@@ -216,8 +211,7 @@ SPLIT_MARGIN_M = 0.020      # each pressure point at least 20 mm inside its own 
 SPLIT_CENTRE_W = 0.0        # weight of the foot-moment penalty (0: least leg torque only; the bound is then active, see notes)
 
 
-def feedforward_split(design, part_kg=0.0, wrist_body=None, mu=SPLIT_MU, margin=SPLIT_MARGIN_M, centre_weight=SPLIT_CENTRE_W,
-                      part_com=None):
+def feedforward_split(design, part_kg=0.0, wrist_body=None, mu=SPLIT_MU, margin=SPLIT_MARGIN_M, centre_weight=SPLIT_CENTRE_W):
     """Leg feedforward with the per-foot wrench split chosen under per-foot limits (replaces the least-norm split of feedforward()).
     The base equations (exact, as feedforward) fix only the sum of the foot wrenches; the split is free and is chosen to minimise
     the leg torques squared subject to, per foot: Fz >= 1 N; pressure point (cop = foot origin + (-My/Fz, Mx/Fz)) at least `margin`
@@ -227,7 +221,7 @@ def feedforward_split(design, part_kg=0.0, wrist_body=None, mu=SPLIT_MU, margin=
     b, _ = _bias(design.m, design.qnom, None)
     b18 = b[design.dofs]
     if part_kg > 0.0 and wrist_body is not None:
-        b18 = b18 - part_generalized(design.m, design.qnom, design.dofs, wrist_body, part_kg, part_com=part_com)
+        b18 = b18 - part_generalized(design.m, design.qnom, design.dofs, wrist_body, part_kg)
     Jt = design.J.T                                    # 18 x 12
     A_eq, b_eq = Jt[:6, :], b18[:6]
     Bu, bu = Jt[6:, :], b18[6:]

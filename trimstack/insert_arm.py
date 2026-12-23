@@ -65,14 +65,6 @@ class ArmInsertion:
             raise ValueError('joint_names do not match the module order')
         self.t = np.asarray(z['t'], float); self.q = np.asarray(z['q'], float)
         self.base_pos = np.asarray(z['base_ref_pos'], float); self.base_quat = np.asarray(z['base_ref_quat'], float)
-        # body shift of the planned path (m): optional in the file; a missing shift is zero (the reference is base_ref_pos per row anyway)
-        if 'shift_m' in z.files:
-            sh = np.asarray(z['shift_m'], float).ravel()
-            if sh.size not in (2, 3):
-                raise ValueError('shift_m must have 2 or 3 entries')
-            self.shift_m = np.concatenate([sh, np.zeros(3 - sh.size)])
-        else:
-            self.shift_m = np.zeros(3)
         self.W_plan = np.asarray(z['W'], float)
         self.d1 = float(z['piece1_duration_s']); self.d2 = float(z['piece2_duration_s'])
         self.posture = {str(k): float(v) for k, v in zip(z['posture_names'], z['posture_values'])}

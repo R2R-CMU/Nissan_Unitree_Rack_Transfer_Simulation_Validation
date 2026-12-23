@@ -606,7 +606,7 @@ class Carry:
                     raise ValueError('TRIM_INSERT_CONT=insert: no retarget function available (insert_arm retarget_fn); nothing to run')
                 from . import arm_fk
                 import hashlib
-                fk = arm_fk.build_arm_model_from_design(str(self.pick.arm.root))   # design export: approach.xml + part body from scene.json; not the policy model
+                fk = arm_fk.build_arm_model(str(self.pick.arm.root))     # approach.xml + part body (design data); not the policy model
                 part_kg, part_com = arm_fk.part_scene_json(str(self.pick.arm.root))
                 import importlib
                 mod_name, _, fn_name = retarget.partition(':')
@@ -617,11 +617,10 @@ class Carry:
                 from .insert_cont import PATH_JOINTS
                 wrist_id = self.m.body('right_wrist_yaw_link').id
                 insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=stop_path,
-                              require_retarget=True,
-                              truth=lambda _t: self._fresh_truth(_t),
+                              truth=lambda _t: getattr(self, '_truth_now', None),
                               # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
-                              law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,
-                                                                                       wrist_id, part_kg, W, part_com))
+                              law_build=lambda joints, imu, pxyz: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,
+                                                                                    wrist_id, part_kg))
             if move_mode:
                 from . import tablelaw as TL
                 table = os.environ.get('TRIM_INSERT_TABLE')
@@ -1288,19 +1287,7 @@ class Carry:
         """Harness-only (S0-15 insert mode): stores the diagnostic truth for the insert arm (see policy.Mission.feed_truth)."""
         if not self._insert_mode:
             raise ValueError('harness truth refused: not TRIM_INSERT_CONT=insert')
-        if truth is None:
-            self._truth_now = None; self._truth_t = None
-            return
-        if len(truth) != 4:
-            raise ValueError('harness truth must carry its time (W, pelvis pos, pelvis quat, t)')
-        self._truth_now = (np.asarray(truth[0], float), np.asarray(truth[1], float), np.asarray(truth[2], float))
-        self._truth_t = float(truth[3])
-
-    def _fresh_truth(self, t):
-        """The harness truth at time t, or None when it is missing or older than one tick (N4): a stale value is never used."""
-        if getattr(self, '_truth_now', None) is None or getattr(self, '_truth_t', None) is None:
-            return None
-        return self._truth_now if abs(float(t) - self._truth_t) <= 1.5e-3 else None
+        self._truth_now = None if truth is None else (np.asarray(truth[0], float), np.asarray(truth[1], float), np.asarray(truth[2], float))
 
     def tick(self, obs):
         self.ticks += 1

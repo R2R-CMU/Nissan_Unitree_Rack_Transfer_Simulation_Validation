@@ -415,8 +415,8 @@ def simulate(folder,config,live=False):
                           d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile,**wrist_kw)
                 validate(sample)
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
-                if insert_feed is not None and carrying:      # the carry exists from its first 'Carry' tick (carrying is last tick's flag)
-                    ft=insert_feed(d); a.send(dict(harness_truth=(ft['W'],ft['pelvis_pos'],ft['pelvis_quat'],round(k*.001,6))))   # with its time (N4)
+                if insert_feed is not None:
+                    ft=insert_feed(d); a.send(dict(harness_truth=(ft['W'],ft['pelvis_pos'],ft['pelvis_quat'])))
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
                 if place_begin_on and place_begin_rows==[] and (folder/'place_begin_policy.json').exists():

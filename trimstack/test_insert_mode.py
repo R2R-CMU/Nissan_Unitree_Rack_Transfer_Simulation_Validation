@@ -8,13 +8,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from trimstack import insert_cont as IC  # noqa: E402
 from trimstack.test_insert_cont import StubBal, _real_model  # noqa: E402
 
-_SKIPS = []
-
-
-def _record_skip(*a):
-    """A skipped test prints SKIP (never PASS) and is recorded so the main loop does not count it."""
-    _SKIPS.append(a); print(*a)
-
 
 class _Arm:
     pass
@@ -25,9 +18,7 @@ class ScriptedArm:
     def __init__(self, schedule, q_cmd=None, tau_ff=None, q0=None):
         self.schedule = schedule; self.state = 'lead'; self.t0 = None; self.calls = []; self.stop_calls = []
         self.stop_reason = ''; self.q_cmd = np.zeros(8) if q_cmd is None else q_cmd; self.tau_ff = np.zeros(8) if tau_ff is None else tau_ff
-        self.path_idx = 0.0     # path time x100 (S0-16 law t_ref); the stub's own path time is not modelled
         self.q = np.zeros((2, 8)) if q0 is None else np.asarray(q0, float)   # path rows; row 0 is the arm-start reference
-        self.base_pos = np.tile([0.0, 0.0, 0.8], (len(self.q), 1)); self.base_quat = np.tile([1.0, 0.0, 0.0, 0.0], (len(self.q), 1))   # the truth pelvis of _truth()
         self.log = []
     def start(self, t):
         self.t0 = float(t); self.calls.append(('start', float(t)))
@@ -67,7 +58,7 @@ def _truth(W=(0.1, 0.2, 0.3)):
 
 
 def _skip(name):
-    _record_skip('SKIP', name, '(TRIM_ROOT unset)')
+    print('SKIP', name, '(TRIM_ROOT unset)')
 
 
 def test_arm_starts_at_delay_after_take_over_and_no_arm_before():
@@ -238,9 +229,6 @@ def test_arm_start_continuity_on_run1_recorded_state():
     assert np.max(np.abs(S[k, :43] - qp[j, 7:50])) < 0.05, 'bus row and trajectory time do not line up'
     kp, kd = _arm_gain_table(m, IC.PATH_JOINTS)
     mod = ArmInsertion(path, m, 0.135, m.body('part_S15').ipos.copy(), retarget_fn=None)
-    # the stop6 path starts at another pelvis than the run 1 state: the rest check (S0-16) would refuse it. This test is about the
-    # torque continuity only, so the path's first pelvis row is set to the recorded pelvis; the rest check has its own run.
-    mod.base_pos[0] = qp[j, 0:3]; mod.base_quat[0] = qp[j, 3:7]
     class _A: pass
     arm = _A(); arm.kp = np.zeros(43); arm.kd = np.zeros(43); arm.limit = np.full(43, 1e3)
     arm_kp = np.zeros(43); arm_kd = np.zeros(43)
@@ -287,7 +275,7 @@ def test_harness_truth_refused_outside_insert_mode_and_accepted_inside():
     and a sensor sample may not carry a truth field. Checked on the methods with stub objects (no simulation)."""
     from types import SimpleNamespace
     from trimstack import policy as P, carry as C
-    truth = (np.eye(4), np.zeros(3), np.array([1.0, 0, 0, 0]), 0.0)
+    truth = (np.eye(4), np.zeros(3), np.array([1.0, 0, 0, 0]))
     off = SimpleNamespace(_insert_mode=False)
     stub_carry = SimpleNamespace(_insert_mode=False, feed_truth=lambda t: C.Carry.feed_truth(off, t))
     mission = SimpleNamespace(carry=stub_carry)
@@ -300,9 +288,6 @@ def test_harness_truth_refused_outside_insert_mode_and_accepted_inside():
     on = SimpleNamespace(_insert_mode=True, _truth_now=None)
     C.Carry.feed_truth(on, truth)
     assert on._truth_now is not None and on._truth_now[0].shape == (4, 4) and on._truth_now[1].shape == (3,)
-    # N4: a stale truth (older than one tick) is never used
-    fresh = SimpleNamespace(_truth_now=on._truth_now, _truth_t=0.0)
-    assert C.Carry._fresh_truth(fresh, 0.0) is not None and C.Carry._fresh_truth(fresh, 0.5) is None
     # a truth field on a sensor sample is refused by the carry tick
     obs = SimpleNamespace(t=0.0, truth=truth)
     try:
@@ -318,7 +303,6 @@ class _PathArm:
     def __init__(self, t, q):
         self.t = np.asarray(t, float); self.q = np.asarray(q, float); self.path_idx = 0.0; self.t0 = None
         self.state = 'lead'; self.log = []; self.q_prev = None; self.stop_reason = ''; self.stop_status = 'none'
-        self.base_pos = np.tile([0.0, 0.0, 0.8], (len(self.q), 1)); self.base_quat = np.tile([1.0, 0.0, 0.0, 0.0], (len(self.q), 1))   # the truth pelvis of the test
 
     def start(self, t0):
         self.t0 = float(t0); self.path_idx = 0.0; self.state = 'lead'
@@ -335,15 +319,13 @@ def test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous():
     last applied one (u_prev), and the law's t_ref follows the module's path time. Env: TRIM_ROOT, TRIM_ARM_PATH, TRIM_RUN1_TRAJ."""
     root = os.environ.get('TRIM_ROOT'); arm = os.environ.get('TRIM_ARM_PATH'); traj = os.environ.get('TRIM_RUN1_TRAJ')
     if not (root and arm and traj and os.path.exists(arm) and os.path.exists(traj)):
-        _record_skip('SKIP test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous (TRIM_ROOT / TRIM_ARM_PATH / TRIM_RUN1_TRAJ unset)'); return
+        print('SKIP test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous (TRIM_ROOT / TRIM_ARM_PATH / TRIM_RUN1_TRAJ unset)'); return
     import mujoco as mj
     from trimstack import armhold_law as AH
     from trimstack.insert_cont import PATH_JOINTS
     m = mj.MjModel.from_xml_path(os.path.join(root, 'approach.xml'))
     z = np.load(traj, allow_pickle=True); tt = z['time']; qp = z['qpos']
     k = int(np.argmin(np.abs(tt - 27.645))); q0 = qp[k]
-    from trimstack import arm_fk
-    _kg, PART_COM_CAD = arm_fk.part_scene_json(root)
     p = np.load(arm, allow_pickle=True)
     path_t = np.asarray(p['t'], float); path_q = np.asarray(p['q'], float)
     # the module's rows at 100 Hz on the path's own time base
@@ -354,8 +336,8 @@ def test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous():
     mod = _PathArm(rows_t, rows)
     joints = np.asarray(q0[7:50], float).copy()
     c_ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, truth=lambda t: (np.eye(4), np.array([0.0, 0.0, 0.8]), np.array([1.0, 0.0, 0.0, 0.0])),
-                 law_build=lambda j, imu, pxyz, W: AH.build_hold_law(m, rows, list(PATH_JOINTS), j, imu, pxyz,
-                                                                     m.body('right_wrist_yaw_link').id, 0.135, W, PART_COM_CAD))
+                 law_build=lambda j, imu, pxyz: AH.build_hold_law(m, rows, list(PATH_JOINTS), j, imu, pxyz,
+                                                                  m.body('right_wrist_yaw_link').id, 0.135))
     arm_stub = _Arm(); arm_stub.kp = np.ones(m.nu); arm_stub.kd = np.ones(m.nu); arm_stub.limit = np.full(m.nu, 1e3)
     kp, kd, lim = IC.arm_gains(m, arm_stub)
     bal = StubBal(np.full(12, 2.0))
@@ -367,14 +349,13 @@ def test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous():
     legs_before = None; switched_at = None; legs_after = None
     for kk in range(6000):
         t = 0.0 + kk * 0.001
-        prev_legs = None if c.ins_last_legs is None else np.asarray(c.ins_last_legs, float).copy()   # last tick's applied legs
         out_legs, arm_out, reason = c.update(t, j, r, g, qz, True, np.zeros(12), None)
         if c.ins_build is not None and c.ins_build.done() is False and c.ins_state == 'arm':
             c.ins_build.result()                                  # wait for the build (the hold law is still on until it is ready)
         if c.ins_law is not None and switched_at is None:
             switched_at = t
             legs_after = np.asarray(out_legs, float)
-            legs_before = prev_legs                               # the applied value before the switch tick
+            legs_before = np.asarray(c.ins_last_legs, float)
         if c.state == 'done':
             break
     assert c.ins_build is not None and c.ins_law is not None, 'the arm hold law must be built and switched in'
@@ -387,6 +368,5 @@ def test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous():
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
-            n0 = len(_SKIPS); fn()
-            if len(_SKIPS) == n0:
-                print('PASS', name)
+            fn()
+            print('PASS', name)

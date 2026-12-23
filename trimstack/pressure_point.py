@@ -18,33 +18,11 @@ FOOT = ('left_ankle_roll_link', 'right_ankle_roll_link')
 LEG = (('left_hip_pitch_joint', 'left_hip_roll_joint', 'left_hip_yaw_joint', 'left_knee_joint', 'left_ankle_pitch_joint', 'left_ankle_roll_joint'),
        ('right_hip_pitch_joint', 'right_hip_roll_joint', 'right_hip_yaw_joint', 'right_knee_joint', 'right_ankle_pitch_joint', 'right_ankle_roll_joint'))
 LEG_ACT = ((0, 1, 2, 3, 4, 5), (6, 7, 8, 9, 10, 11))      # leg actuators in the 43-command vector (g1 order)
-PZ = 0.03                       # nominal ankle height above the sole (m); the estimator uses the model's sole height (N1)
+PZ = 0.03                       # ankle roll origin height above the sole (m)
 MARGIN_M = 0.005                # trigger: pressure point closer than this to the edge
 TRIGGER_S = 0.030
 STOP_S = 0.300
 LOAD_MIN_N = 20.0             # a foot with less load has no pressure point (margin NaN, ignored by the trigger)
-
-
-def _sole_height(m, bid):
-    """Height of the sole below the ankle origin (m, positive): the lowest contact point of the foot's collision geoms (sphere
-    bottom or mesh vertex) in the ankle frame. The sphere centres in the support hull ignore the radius; this height does not."""
-    low = np.inf
-    for g in range(m.ngeom):
-        if m.geom_bodyid[g] != bid or m.geom_contype[g] == 0:
-            continue
-        q = m.geom_quat[g]
-        R = Rot.from_quat([q[1], q[2], q[3], q[0]]).as_matrix()
-        if m.geom_type[g] == 7:
-            a = m.mesh_vertadr[m.geom_dataid[g]]; n = m.mesh_vertnum[m.geom_dataid[g]]
-            z = (m.mesh_vert[a:a + n] @ R.T + m.geom_pos[g])[:, 2]
-            low = min(low, float(z.min()))
-        elif m.geom_type[g] == 2:                  # sphere
-            low = min(low, float(m.geom_pos[g][2] - m.geom_size[g][0]))
-        else:
-            raise ValueError('foot geom type %d not handled for the sole height' % m.geom_type[g])
-    if not np.isfinite(low):
-        raise ValueError('no contact geoms on the foot body')
-    return -low
 
 
 def _foot_support_points(m, bid):
@@ -70,10 +48,8 @@ class PressureEstimator:
         self.dofs = [np.array([model.joint(n).dofadr[0] for n in LEG[f]]) for f in (0, 1)]
         self.qadr = [np.array([model.joint(n).qposadr[0] for n in LEG[f]]) for f in (0, 1)]
         self.hull = []
-        self.pz = []
         for f in (0, 1):
             self.hull.append(ConvexHull(_foot_support_points(model, self.bid[f])).equations)
-            self.pz.append(_sole_height(model, self.bid[f]))
 
     def estimate(self, joints43, imu_quat, tau43):
         """Per foot: dict(Fz, px, py, margin) in the foot frame relative to the ankle origin, margin in metres."""
@@ -99,9 +75,8 @@ class PressureEstimator:
             if Fz < LOAD_MIN_N:
                 out.append(dict(Fz=float(Fz), px=np.nan, py=np.nan, margin=np.nan))   # unloaded foot: no pressure point
                 continue
-            pz = self.pz[f]
-            px = -(M[1] + pz * F[0]) / Fz
-            py = (M[0] - pz * F[1]) / Fz
+            px = -(M[1] + PZ * F[0]) / Fz
+            py = (M[0] - PZ * F[1]) / Fz
             eq = self.hull[f]
             margin = float(np.min(-(eq[:, 0] * px + eq[:, 1] * py + eq[:, 2])))
             out.append(dict(Fz=float(Fz), px=float(px), py=float(py), margin=margin))
@@ -109,30 +84,21 @@ class PressureEstimator:
 
 
 class EdgeTrigger:
-    """Two-stage trigger on the per-foot margin. Before the freeze: below MARGIN_M (or both feet unloaded, N3) continuously for
-    TRIGGER_S freezes. After the freeze: the time below accumulates (a clear sample does not restart it, N2) and STOP_S of it stops."""
+    """Two-stage trigger on the per-foot margin: freeze after TRIGGER_S below MARGIN_M; stop after STOP_S more below it."""
     def __init__(self):
-        self.t_in = None; self.frozen_at = None; self.stop = False
-        self.t_prev = None; self.acc = 0.0
+        self.t_in = None; self.t_stop = None; self.frozen_at = None; self.stop = False
 
     def update(self, t, feet):
-        loaded = [f for f in feet if np.isfinite(f['margin'])]
-        below = (any(f['margin'] < MARGIN_M for f in loaded) if loaded else True)   # no foot loaded: below (N3)
-        dt = 0.0 if self.t_prev is None else float(t) - self.t_prev
-        self.t_prev = float(t)
-        if self.frozen_at is None:
-            if not below:
-                self.t_in = None
-                return 'ok'
-            if self.t_in is None:
-                self.t_in = t
-            if t - self.t_in >= TRIGGER_S - 1e-12:
-                self.frozen_at = t
-                return 'freeze'
+        below = any(np.isfinite(f['margin']) and f['margin'] < MARGIN_M for f in feet)
+        if not below:
+            self.t_in = None
             return 'ok'
-        if below:
-            self.acc += dt
-        if self.acc >= STOP_S - 1e-12:
+        if self.t_in is None:
+            self.t_in = t
+        if self.frozen_at is None and t - self.t_in >= TRIGGER_S - 1e-12:
+            self.frozen_at = t
+            return 'freeze'
+        if self.frozen_at is not None and t - self.t_in >= TRIGGER_S + STOP_S - 1e-12:
             self.stop = True
             return 'stop'
         return 'ok'
