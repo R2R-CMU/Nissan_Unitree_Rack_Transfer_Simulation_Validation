@@ -7509,3 +7509,31 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out
   - While walking, the range is held within 7 mm (standard deviation); the spread of 30 mm arises in the last half second, in the stop. The moment of the stop command in the gait explains this only weakly (six walks).
 - **More reach by leaning (planning data, unreviewed):** the insertion to full depth had no path for four of the six recorded stands (three at 0.51 to 0.53 m from the rack; one where the solver did not settle). With the waist leaning 0.025 to 0.05 rad to the right there is an arm posture at full depth for every stand. The narrow point is then the pressure point in the right sole. A path does not exist yet.
 - **Rack post as natural landmark (evaluation with the true camera pose):** in 6 of 6 walks the head camera sees both edges of the post beside the target slot at the stand, over about 400 image rows, within 2 mm of the design position. The visible face is 30 mm wide at the upper openings and 52 mm at the lower ones. No marker is needed for this.
+
+## 2026-12-23 11:02: part 20 cm inside the target slot on own legs; walk series closer to the rack rejected; second grip for the pillar cover
+
+Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out evidence.
+
+- **First insertion step from a walked stand (walk 25): all registered criteria passed (one run).** One continuous simulation from the end of the recorded walk: arm to the slot entrance, one correction, part 203 mm into slot D01, 2.5 s standstill.
+
+  | Quantity | Measured | Limit |
+  |---|---|---|
+  | Contact of part or robot with a rack | none | none |
+  | Body turn / shift | 0.061 deg / 0.44 mm | 0.5 deg / 3 mm |
+  | Least distance of the part to wall D01 / opposite wall / shelf | 25.7 / 26.9 / 19.6 mm | 3 mm |
+  | Least distance hand or forearm to own other links (two wrist link pairs exempt, they reach 1.8 mm) | 15.5 mm | 5 mm |
+  | Pressure point inside the sole, left / right | 19.6 / 18.7 mm | 10 mm |
+  | Slip in the hand from the measurement on | 2.7 mm | 10 mm |
+  | Joints and pelvis against the planned path | at most 0.8 mm | 3 mm |
+
+  - Bit-identical to the recorded approach up to the time of the measurement (and 0.9 s beyond it).
+  - Limits: the part and robot poses for the correction came from the simulator, not from a camera; no full depth, no release; one stand. One prediction was wrong (right sole: 14.5 mm predicted, 18.7 mm measured).
+  - The part sinks in the hand: 1.4 mm/s towards the shelf while the arm moves, 0.6 mm/s at rest. Almost all of it is a turn of the part of about 1 deg in the hand; arm and pelvis add less than 1 mm. A stiffer body hold would not reduce it, a shorter time between measurement and release would.
+- **Walking 35 mm closer to the rack: series complete, rejected.** Seeds 35 and 36 stopped at 0.401 m / -0.105 m / 11.1 deg and 0.418 m / -0.066 m / 12.1 deg. All six: mean range 0.427 m (standard deviation 0.031, predicted mean 0.464), 2 of 6 inside the wanted window, contact of the part with both racks in 1 of 6, no fall, no lost part. The older target stays.
+- **CORRECTION to the wrist camera table of 10:30.** With an additional mount error of 2 mm / 0.5 deg the table showed 25 of 25 accepted and a largest error of 6.0 mm. Over all scored moments 60 of 60 are accepted and **26 of 60 are more than 5 mm wrong** at the part front. The picture itself is consistent in this case, so no check can refuse it. With 1 mm / 0.1 deg: 0 of 60 (largest 3.4 mm); with the calibration as it is: 0 of 90 (largest 2.1 mm). Condition for this estimator alone: the mount must be known to 1 mm and 0.1 deg. 80 planted cases, not 78.
+  - The mount rows use only five different draws. The old estimator, scored at the part front with camera error, was wrong in 8 of 19 accepted poses.
+- **CORRECTION to 10:30:** the visible face of the rack post is 30 mm wide (52 mm at the lower rows), not 24 mm.
+- **Post face measurement (head camera, committed after review):** with the true camera pose the lateral error is 0.03 to 0.12 mm in seven walks. With a camera mount error of 2 mm / 0.5 deg: 135 of 140 draws accepted, median 0.55 mm, largest 8.0 mm. A missing or half hidden edge is refused. It does not give the heading.
+- **Pillar cover, first pull with a wrongly estimated part (+-3 mm along and across, 1 deg):** 2 of 2 finished corners passed (slip 2.0 and 2.7 mm, travel 158 mm); the shift was verified in the saved start states. Two corners are still running.
+- **Pillar cover, second grip near the front edge (hand-only test, reading not reviewed yet):** the exact grip holds the whole part alone with 1.1 mm slip; the old grip drops it in the same test. With the hand placed wrong by 3 mm and 3 deg on all axes at once, 5 of 8 tested corners passed, 3 did not (a finger link carries instead of its pad), the part was dropped in none. These are 8 of 64 sign combinations. Next: closing by touch instead of fixed finger angles.
+- **Overlaps the approved contact model does not report (audit of the recordings, unreviewed):** the feet overlap by up to 5.6 mm for a few frames in 1 of 6 walks of the present version and in 3 of 6 of the rejected one; the closed left thumb lies 16.6 mm inside the left wrist link in every run. On a real robot both would be contact. The contact filter was not changed.
