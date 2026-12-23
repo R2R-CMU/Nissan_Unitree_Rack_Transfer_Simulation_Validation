@@ -111,3 +111,12 @@ Repository hygiene (found while writing this): MUJOCO_LOG.TXT and NEXT_AGENT.md 
 - Walk-back and retries: the walk-back runs, re-approaches, and stops at the cap (60 s total, 3 attempts). Retries cannot fix a range miss, since each attempt reuses the same unvalidated lead.
 - Open, from review: a retry has only about 0.33 m of run and the heading blend reaches 0 only at the brake, so y0 -0.15 cases fail after three retries; stop lead 0.11 is not measured at zero command for other speeds (linear in speed is an assumption); heading hold from the brake is not built (item 4 yaw reference not wired); the approach has no lateral authority beyond the heading.
 - Seeds: none used. No counted run.
+
+## 2026-12-22, debug runs of the flagged walk (frozen 2fa77794c; seeds 7 and 9001; debug, no pass claim)
+
+- dock2-s7-new-r1: carry failed, "Dock window not reached after retries". Three walk backs, each re-approached (walk back done at range 0.95 to 0.97). Base at rest x -0.47, y 0.002 (goal 0.0725: lateral 70 mm short), yaw 5.5 to 5.9 deg. No reference shift fired (the lateral miss blocks it). Part lost (fault part_floor 211912 frames).
+- dock2-s9001-new-r1: carry failed, "Dock window not reached after retries"; the same three walk backs. Part lost (part_floor 121035 frames). Base at rest near y 0.04 to 0.10 across the attempts.
+- Model against recording (seed 7): coast after the brake about 0.11 m, rest at about 0.47 m range: the model's lead matches. Lateral: a start shift of about -0.10 m within 1 s of the walk start, then no lateral correction (the model also gives little lateral correction). Yaw at rest 5.7 deg, not in the model's drift range (the hold was active).
+- Part loss before or during the approach was not diagnosed. It must be checked before any further run counts.
+- The unloaded a50 table (unreviewed): start shift about +20 mm at 0.5 s, then -70 to -90 mm at 1 s, right foot first in all runs; the two recordings agree (right knee moved about four times the left in the first 0.5 s).
+- Lateral command: TRIM_ONE_LAT (default off) allows 0.25 m/s and above; not in the frozen runs (commit 87a70a6af is after 2fa77794c).
