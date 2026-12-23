@@ -4,7 +4,7 @@ Rack CAD (front faces at x = 0, nominal design; rack frame lateral y):
   target post, visible front face from E1 at y -0.150 toward -y:
     upper band z 0.744 to 1.310 (and z 1.035 to 1.300 top rows): ends at E2 y -0.180, width 30 mm
     lower band z 0.552 to 0.738: ends at E2 y -0.202, width 52 mm
-Per image row the face is the longest contiguous run of depth points with |x| < FACE_XTOL (on the plane x = 0) and the row's band
+Per image row the face is the longest run (dropped pixels bridged) of depth points with |x| < FACE_XTOL (on the plane x = 0) and the row's band
 z range. E1 is the run end at the larger y. The lateral is lat_fit + (E1_design - E1_observed), so a fit pose that is off by a
 pelvis shift is corrected by the picture itself.
 
@@ -72,16 +72,21 @@ def face_points(m, depth, range_fit, lat_fit, yaw_fit, q_joints, imu_wxyz):
     return P, ok
 
 
+MAX_DROPPED_PX = 2      # runs separated by at most this many dropped pixels are one face (depth dropout)
+
+
 def band_rows(P, ok, zlo, zhi, ylo=Y_WINDOW[0], yhi=Y_WINDOW[1]):
-    """Per row (step ROW_STEP): (y at E1 side, y at E2 side) of the longest face run inside the band."""
+    """Per row (step ROW_STEP): (y at E1 side, y at E2 side) of the longest face run inside the band. A run is a set of face
+    points (|x| < FACE_XTOL_M, band z, inside the y window) with at most MAX_DROPPED_PX missing columns between them, so
+    depth dropout does not split the face."""
     out = []
     for r in range(0, P.shape[0], ROW_STEP):
         x, y, z = P[r, :, 0], P[r, :, 1], P[r, :, 2]
         g = ok[r] & (np.abs(x) < FACE_XTOL_M) & (z > zlo) & (z < zhi) & (y > ylo) & (y < yhi)
-        if g.sum() < MIN_RUN:
-            continue
         idx = np.flatnonzero(g)
-        runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1)
+        if idx.size < MIN_RUN:
+            continue
+        runs = np.split(idx, np.flatnonzero(np.diff(idx) > MAX_DROPPED_PX + 1) + 1)
         best = max(runs, key=len)
         if len(best) < MIN_RUN:
             continue

@@ -115,5 +115,29 @@ class RecordedFace(unittest.TestCase):
         self.assertIn('rows', r)
 
 
+class HoleSize(unittest.TestCase):
+    """Synthetic row: face points at x = 0, y from -0.150 to -0.180; holes of k dropped columns in the middle."""
+    def _row(self, hole):
+        cols = 60
+        P = np.zeros((1, cols, 3)); ok = np.ones((1, cols), bool)
+        P[0, :, 0] = 0.0; P[0, :, 1] = np.linspace(-0.150, -0.180, cols); P[0, :, 2] = 0.9
+        if hole:
+            ok[0, 20:20 + hole] = False
+        return P, ok
+
+    def test_one_and_two_pixel_holes_keep_the_full_width(self):
+        for hole in (1, 2):
+            P, ok = self._row(hole)
+            rows = PE.band_rows(P, ok, 0.75, 1.02, ylo=-0.30, yhi=-0.02)
+            self.assertEqual(len(rows), 1)
+            self.assertAlmostEqual(rows[0][0] - rows[0][1], 0.030 * 59 / 59, delta=0.002, msg='hole %d' % hole)
+
+    def test_three_pixel_hole_splits_the_face(self):
+        P, ok = self._row(3)
+        rows = PE.band_rows(P, ok, 0.75, 1.02, ylo=-0.30, yhi=-0.02)
+        self.assertEqual(len(rows), 1)
+        self.assertLess(rows[0][0] - rows[0][1], 0.030 - 0.005)
+
+
 if __name__ == '__main__':
     unittest.main()
