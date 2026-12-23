@@ -421,5 +421,28 @@ class RunBFlowCases(unittest.TestCase):
         self.assertEqual(RB.W_ESTIMATE_TICKS, 500)
 
 
+class NominalPathForBothLegs(unittest.TestCase):
+    """The stop correction is made from the nominal path, with the base shift applied once (not from the corrected leg 1)."""
+
+    def test_stop_correction_gets_the_nominal_dict_and_the_shift_once(self):
+        import numpy as np
+        calls = []
+
+        def rec(paths, shift, W, t, leg=1, q_now=None):
+            calls.append((paths, list(shift), leg))
+            return corr_ok(paths, shift, W, t, leg, q_now)
+        f = fresh(corr=rec)
+        nom = {'planning_ticks': 5000, 'nominal': 'N', 'pelvis_pos': [0.0, 0.0, 0.0], 'pelvis_quat': [1.0, 0.0, 0.0, 0.0]}
+        f.paths = nom
+        f.corrected = {'path': 'corrected-leg-1'}
+        f.state = 'correct_stop'; f.q_stop = [0.0] * 8; f.W_stop = np.eye(4); f.t_stop_image = 31.0
+        f.base_shift = [0.003, 0.0, 0.0, 0.0, 0.0, 0.0]
+        f.correct_stop(31.0)
+        self.assertEqual(len(calls), 1)
+        self.assertIs(calls[0][0], nom)                    # the nominal dict, never the corrected leg 1
+        self.assertEqual(calls[0][1][0], 0.003)            # the shift as given, once
+        self.assertEqual(calls[0][2], 2)
+
+
 if __name__ == '__main__':
     unittest.main()

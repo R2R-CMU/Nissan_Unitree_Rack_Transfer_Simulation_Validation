@@ -541,6 +541,32 @@ def dock_wrist_allowed(stage, has_depth):
     return bool(has_depth and stage == 'docked')
 
 
+REST_S_MIN, REST_S_MAX = 6.0, 20.0
+
+
+def insert_timing_rules(env, constant):
+    """Start-time rules of the insert continuation, from the environment only (no simulation); raises ValueError by name.
+    Returns dict(arm_t, hold_s, rest_s). TRIM_RUN_B=rest is its own mode: the arm is never started (arm_t is set after the run
+    end), the run ends at takeover + TRIM_RUN_B_REST_S (6 to 20 s), and the constant-path length rule does not apply.
+    Every other mode: hold at least arm start + the law switch and blend for the constant path, else arm start + cap + seated hold."""
+    if env.get('TRIM_RUN_B') == 'rest':
+        if not constant:
+            raise ValueError('TRIM_RUN_B=rest needs TRIM_INSERT_ARM_PATH=constant (the run end is the constant-path hold)')
+        rest_s = float(env.get('TRIM_RUN_B_REST_S', '8'))
+        if not (REST_S_MIN - 1e-9 <= rest_s <= REST_S_MAX + 1e-9):
+            raise ValueError('TRIM_RUN_B_REST_S must be %.0f to %.0f s (got %s)' % (REST_S_MIN, REST_S_MAX, rest_s))
+        return dict(arm_t=rest_s + 1.0, hold_s=rest_s, rest_s=rest_s)
+    from .insert_cont import INS_LAW_SWITCH_S, INS_LAW_BLEND_S
+    arm_t = float(env.get('TRIM_INSERT_ARM_T', '2.0'))
+    cap_s = float(env.get('TRIM_INSERT_ARM_CAP_S', '60'))
+    seated_hold = float(env.get('TRIM_INSERT_SEATED_HOLD_S', '3.0'))
+    run_hold = (arm_t + INS_LAW_SWITCH_S + INS_LAW_BLEND_S) if constant else arm_t + cap_s + seated_hold
+    hold = float(env.get('TRIM_INSERT_HOLD_S', '1'))
+    if hold < run_hold - 1e-9:
+        raise ValueError('TRIM_INSERT_HOLD_S must be at least %.1f s (arm start + cap + seated hold)' % run_hold)
+    return dict(arm_t=arm_t, hold_s=hold, rest_s=None)
+
+
 class Carry:
     """Owns the post-hold ticks. The Pick object is finished and supplies its final targets, gains and arm model.
 
@@ -602,7 +628,7 @@ class Carry:
             if os.environ.get('TRIM_TRANSIT_TEST') != '1' or os.environ.get('TRIM_TRANSIT_NOBACK') != '1' or os.environ.get('TRIM_LEFT_FOLD') != '1':
                 raise ValueError('TRIM_INSERT_CONT needs TRIM_TRANSIT_TEST=1, TRIM_TRANSIT_NOBACK=1 and TRIM_LEFT_FOLD=1')
             _stand = float(os.environ.get('TRIM_INSERT_STAND_S', '30'))
-            _hold = float(os.environ.get('TRIM_INSERT_HOLD_S', '1'))
+            _hold = float(os.environ.get('TRIM_RUN_B_REST_S', '8')) if os.environ.get('TRIM_RUN_B') == 'rest' else float(os.environ.get('TRIM_INSERT_HOLD_S', '1'))
             if _stand <= 3.0 + _hold:
                 raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus TRIM_INSERT_HOLD_S (%.1f)' % (_stand, _hold))
             from . import insert_cont as IC
@@ -619,14 +645,10 @@ class Carry:
                 if not stop_path:
                     raise ValueError('TRIM_INSERT_CONT=insert needs TRIM_INSERT_ARM_PATH (the stop path file, e.g. lead_R1_stop6.npz)')
                 constant = stop_path == 'constant'     # S0-16a: the path is built at the arm start from the present pose (provider 'constant')
-                arm_t = float(os.environ.get('TRIM_INSERT_ARM_T', '2.0'))
+                timing = insert_timing_rules(os.environ, constant)     # start-time rules from the environment (also run by the dry launch check)
+                arm_t = timing['arm_t']
                 cap_s = float(os.environ.get('TRIM_INSERT_ARM_CAP_S', '60'))
                 seated_hold = float(os.environ.get('TRIM_INSERT_SEATED_HOLD_S', '3.0'))
-                from .insert_cont import INS_LAW_SWITCH_S, INS_LAW_BLEND_S
-                # constant: the hold must reach past the arm start, the law switch and its blend (review, 23 Dec)
-                run_hold = (arm_t + INS_LAW_SWITCH_S + INS_LAW_BLEND_S) if constant else arm_t + cap_s + seated_hold
-                if float(os.environ.get('TRIM_INSERT_HOLD_S', '1')) < run_hold - 1e-9:
-                    raise ValueError('TRIM_INSERT_HOLD_S must be at least %.1f s (arm start + cap + seated hold)' % run_hold)
                 planned = os.environ.get('TRIM_INSERT_NO_RETARGET') == '1'
                 if constant and not planned:
                     raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_NO_RETARGET=1 (no retarget with a constant path)')
@@ -710,8 +732,10 @@ class Carry:
             self._insert_mode = insert_mode
             self._cont = IC.Continuation(None if (hold_only or move_mode or insert_mode) else path, self.m, self._leg_ids, self._make_balance,
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
-                                         hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
+                                         hold_s=(timing['hold_s'] if insert_mode else float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1'))),
                                          log_file=os.environ.get('TRIM_INSERT_LOG'), move=move, insert=insert)
+            if os.environ.get('TRIM_RUN_B') not in (None, '', 'rest') and insert_mode:
+                raise ValueError('TRIM_RUN_B must be unset or rest (got %r)' % os.environ.get('TRIM_RUN_B'))
             if insert_mode and os.environ.get('TRIM_RUN_B') == 'rest':
                 # DEVELOPMENT (TRIM_RUN_B=rest): the rest pose only, from the live continuation (run_b_rest.py); no plan steps
                 from . import run_b_rest as _rbr
@@ -1561,7 +1585,7 @@ class Carry:
                                               joints=np.array(obs.joints, float, copy=True),
                                               imu=np.array(self.imu, float, copy=True),
                                               odometry_xy=None if odo is None else [float(odo[0]), float(odo[1])],
-                                              depth=np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32) if new_depth else None,
+                                              depth=(np.array(obs.depth, np.float32) if (os.environ.get('TRIM_RUN_B') == 'rest' and os.environ.get('TRIM_RUN_B_DEPTH', 'full') != 'half') else np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)) if new_depth else None,
                                               depth_t=float(obs.t) if new_depth else None,
                                               depth_joints=np.array(obs.joints, float, copy=True) if new_depth else None)
             legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,

@@ -320,13 +320,14 @@ class GateFeeder:
     Construction raises when TRIM_DEST_FIT_IMU_YAW is not 1 or b_range is not finite: the caller checks at start-up.
     """
 
-    def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z):
+    def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z, full_res=False):
         def fit(depth, joints, q, b):
-            return transit_rest_fit(carry_to_full(depth), joints, q, b, root, flag_yaw=True)
+            return transit_rest_fit(depth if full_res else carry_to_full(depth), joints, q, b, root, flag_yaw=True)
         self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy)
         self.t_gate = float(t_gate)
         self.last_t_depth = None
         self.dropped = {'stale': 0, 'repeat': 0, 'no_time': 0, 'shape': 0}
+        self.full_res = bool(full_res)     # True: the head camera frame 540 x 960 as delivered (no 2 x 2 repeat)
 
     @property
     def reason(self):
@@ -348,7 +349,7 @@ class GateFeeder:
             elif self.last_t_depth is not None and float(t_depth) <= self.last_t_depth:
                 self.dropped['repeat'] += 1
                 depth = None
-            elif np.shape(depth) != (270, 480):
+            elif np.shape(depth) != ((540, 960) if self.full_res else (270, 480)):
                 self.dropped['shape'] += 1
                 depth = None
             else:
