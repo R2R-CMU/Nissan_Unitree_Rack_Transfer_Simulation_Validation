@@ -617,6 +617,9 @@ def simulate(folder,config,live=False):
         outcome['pose_error_mm']=round(1000*float(np.linalg.norm(np.asarray(info['estimated_pose'])[:3,3]-pose0)),3)
     save(folder/'audit.json',outcome)
     s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
+    if os.environ.get('TRIM_INSERT_CONT'):
+        s.update(diagnostic='DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.')
+        save(folder/'state.json',s)
     save(folder/'state.json',s)
     shown = dict(outcome)
     if 'char' in shown:   # per-tick creep and contact series stay in char_result.json only
@@ -638,6 +641,8 @@ def run(folder,config,live=False):
     if 'left_rest' not in config:config=dict(config,left_rest=_left_rest_env())   # development default ON at 0.40 (env override)
     config=dict(config,environment=_env_record(),revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
+    if os.environ.get('TRIM_INSERT_CONT'):   # DEVELOPMENT (S0-15): continuation run, always labelled
+        config=dict(config,diagnostic='DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.')
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
     if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','1.8')))   # recorded only in characterisation runs

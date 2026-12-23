@@ -159,6 +159,15 @@ INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
 ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
 
 
+def nobackup_legs(speeds, secs, insert_y, lead, floor, last_stand=2.0):
+    """TRIM_TRANSIT_NOBACK plan after the first 2 s stand: per speed a timed lat_hold, then a 2 s stand; the final stand is
+    last_stand (30 s by default with TRIM_INSERT_CONT, so it outlasts the take-over, the hold and the deadline). Pure: used by TransferMission.start."""
+    legs = [('stand', 2.0)]
+    for k, v in enumerate(speeds):
+        legs += [('lat_hold', v, secs, insert_y + lead, floor), ('stand', last_stand if k == len(speeds) - 1 else 2.0)]
+    return legs
+
+
 class TransferMission(NavMission):
     """Navigation mission that starts at leg 2 from a supplied dock state and stops at the destination dock."""
 
@@ -226,8 +235,10 @@ class TransferMission(NavMission):
             floor = float(os.environ.get('TRIM_TRANSIT_NOBACK_FLOOR', '0.40'))
             lead = float(os.environ.get('TRIM_TRANSIT_NOBACK_LEAD', '0.20'))   # coast after the zero command (S15 transit runs: 0.05 to 0.20 m)
             legs = [('stand', 2.0)]
-            for v in speeds:
-                legs += [('lat_hold', v, secs, INSERT_Y + lead, floor), ('stand', 2.0)]
+            # TRIM_INSERT_CONT (S0-15): the LAST stand is TRIM_INSERT_STAND_S (30 s), longer than the take-over, the hold and the deadline, so navigation cannot reach
+            # 'done' before the take-over or the FAILED end. Without the flag the plan is unchanged.
+            legs = nobackup_legs(speeds, secs, INSERT_Y, lead, floor,
+                                 last_stand=float(os.environ.get('TRIM_INSERT_STAND_S', '30')) if os.environ.get('TRIM_INSERT_CONT') else 2.0)
             self.plan = legs
             self.transit_test = True
         elif os.environ.get('TRIM_TRANSIT_TEST') == '1':
@@ -558,6 +569,47 @@ class Carry:
         # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the hold left arm (joints 15..21 of the hold posture) and its SONIC slots.
         self.left_hold = None if hold_joints is None else np.asarray(hold_joints, float)[15:22].copy()
         self.left_ids = [int(self.m.actuator(n).id) for n in sonic.NAMES[15:22]]
+        # DEVELOPMENT (TRIM_INSERT_CONT, S0-15): continuation after the transit test; default off, nothing changes when unset.
+        self._cont = None
+        self._last_legs = None
+        self._last_tau = None
+        if os.environ.get('TRIM_INSERT_CONT'):
+            if os.environ.get('TRIM_TRANSIT_TEST') != '1' or os.environ.get('TRIM_TRANSIT_NOBACK') != '1' or os.environ.get('TRIM_LEFT_FOLD') != '1':
+                raise ValueError('TRIM_INSERT_CONT needs TRIM_TRANSIT_TEST=1, TRIM_TRANSIT_NOBACK=1 and TRIM_LEFT_FOLD=1')
+            _stand = float(os.environ.get('TRIM_INSERT_STAND_S', '30'))
+            _hold = float(os.environ.get('TRIM_INSERT_HOLD_S', '1'))
+            if _stand <= 3.0 + _hold:
+                raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus TRIM_INSERT_HOLD_S (%.1f)' % (_stand, _hold))
+            from . import insert_cont as IC
+            path = os.environ['TRIM_INSERT_CONT']
+            hold_only = path == 'hold'          # intermediate run: take-over and hold only, no path, no arm command
+            move_mode = path == 'move'          # S0-15 run 2: hold law, then the table law at TRIM_INSERT_SWITCH_T, arm held
+            kp, kd, lim = IC.arm_gains(self.m, self.pick.arm)
+            move = None
+            if move_mode:
+                from . import tablelaw as TL
+                table = os.environ.get('TRIM_INSERT_TABLE')
+                disp = os.environ.get('TRIM_INSERT_EXPECT_DISP')
+                if not table or not disp:
+                    raise ValueError('TRIM_INSERT_CONT=move needs TRIM_INSERT_TABLE and TRIM_INSERT_EXPECT_DISP (json, m)')
+                part_kg = float(os.environ.get('PART_KG', '0.135'))
+                import hashlib
+                table_sha = hashlib.sha256(open(table, 'rb').read()).hexdigest()
+                # loaded here, at start: a bad table file fails the run before the control loop (not at the switch)
+                law = TL.TableLaw(self.m, table, self.m.body('right_wrist_yaw_link').id, part_kg)
+                with np.load(table, allow_pickle=True) as tz:
+                    if 'lag_t' not in tz.files or 'lag_deg' not in tz.files:
+                        raise ValueError('TRIM_INSERT_CONT=move: the table file has no expected attitude-lag curve (lag_t, lag_deg)')
+                    lag_t, lag_deg = np.asarray(tz['lag_t'], float), np.asarray(tz['lag_deg'], float)
+                move = dict(table_law=law, table_sha256=table_sha, lag_t=lag_t, lag_deg=lag_deg,
+                            switch_t=float(os.environ.get('TRIM_INSERT_SWITCH_T', '35.0')),
+                            expect_disp=np.asarray(json.load(open(disp)), float), part_kg=part_kg,
+                            wrist_id=self.m.body('right_wrist_yaw_link').id,
+                            arm_dofs=np.array([self.m.joint(n).dofadr[0] for n in IC.PATH_JOINTS]))
+            self._cont = IC.Continuation(None if (hold_only or move_mode) else path, self.m, self._leg_ids, self._make_balance,
+                                         (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
+                                         hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
+                                         log_file=os.environ.get('TRIM_INSERT_LOG'), move=move)
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -1185,6 +1237,12 @@ class Carry:
             rec[name] = None if req is None else dict(req)
         self._sonic_fh.write(json.dumps(rec, default=float) + '\n')
 
+    def _make_balance(self, t, joints, imu_quat):
+        """DEVELOPMENT (TRIM_INSERT_CONT): balance hold for the legs, LQR, switched in later by the continuation."""
+        import trimstack.standhold as SH
+        return SH.BalanceHold(self.m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), self._leg_ids,
+                              None, request_t=float(t), controller='lqr')
+
     def tick(self, obs):
         self.ticks += 1
         if os.environ.get('TRIM_SONIC_LOG'):
@@ -1252,6 +1310,11 @@ class Carry:
                     self.nav.skill.job.targetq[jid] = self.target[j]
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
+        if self._cont is not None and self.nav.stage == 'done' and self._cont.state == 'wait':
+            # navigation finished with no take-over (S0-15): end FAILED; this tick applies the previous command, not zero
+            self._cont.fail('FAILED: transit stand ended with no take-over (navigation done)')
+            if self._last_tau is not None:
+                tau = self._last_tau.copy()
         dest = getattr(self.nav, 'dest', None)
         if dest is not None and TICK_LOG and int(round(obs.t * 1000)) % 20 == 0:
             # Per-tick command study (TRIM_TICK_LOG, logging only, default off, 50 Hz): navigation's output twist, the request
@@ -1308,6 +1371,24 @@ class Carry:
             tau[self.idx] = self._place_law(obs)[self.idx]
         else:
             tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
+        cont_reason = ''
+        if self._cont is not None:
+            if self.nav.stage == 'done' and self._last_tau is not None:
+                # navigation is finished: the actuators outside the carry's arm/hand/waist and the legs hold their last applied command
+                # the legs are NOT held here (coordinator 2026-12-23): they keep navigation's output
+                other = np.setdiff1d(np.arange(len(tau)), np.concatenate([self.idx, self._leg_ids]))
+                tau[other] = self._last_tau[other]
+            res = self.nav.results
+            leg_done = (bool(res) and res[-1].get('kind') == 'lat_hold' and bool(res[-1].get('ok'))
+                        and not any(a[0] == 'lat_hold' for a in self.nav.plan) and self.nav.stage != 'failed'
+                        and self.nav.act is not None and self.nav.act[0] == 'stand')
+            legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,
+                                                         self._last_legs if self._last_legs is not None else tau[self._leg_ids].copy(),
+                                                         None if self._last_tau is None else self._last_tau[self._cont.arm_ids])
+            if legs is not None:
+                tau[self._leg_ids] = legs
+                if arm_t is not None:
+                    tau[self._cont.arm_ids] = arm_t
         packet = None
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])
@@ -1326,7 +1407,7 @@ class Carry:
                 with open(os.environ['TRIM_TRANSIT_LOG'], 'w') as _f:
                     json.dump(list(self.nav.results), _f, indent=1, default=float)
                 self._tlog_n = len(self.nav.results)
-            if self.nav.stage == 'done':
+            if self.nav.stage == 'done' and self._cont is None:
                 reason = 'transit test complete'
         if self._place_active():
             reason = self._place_reason(obs, status)      # '' while the insert runs
@@ -1335,6 +1416,11 @@ class Carry:
             reason = 'docked with part'
         elif status.get('fail'):
             reason = 'carry failed: ' + str(status.get('reason', ''))
+        if self._cont is not None and cont_reason:
+            reason = cont_reason
+        elif self._cont is not None and reason and self._cont.state != 'done':
+            self._cont.fail('carry ended: ' + str(reason))        # every other exit still writes TRIM_INSERT_LOG
+            reason = self._cont.reason
         if not reason and getattr(self.nav, 'char_done', False):   # TRIM_CHAR only: segment and hold finished
             reason = 'char segment complete'
         if reason:
@@ -1376,4 +1462,6 @@ class Carry:
                                              cap_hit_ticks=[int(v) for v in g['hits']], max_offset_rad=[round(float(v), 4) for v in g['max_off']])
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
+        self._last_legs = tau[self._leg_ids].copy()
+        self._last_tau = tau.copy()
         return tau, phase, float(self.pick.grip_effort), reason, packet

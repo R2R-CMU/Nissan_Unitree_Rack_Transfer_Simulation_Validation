@@ -236,9 +236,6 @@ class LocoSkill:
                            forward_m=float(d @ fwd), lateral_m=float(d @ np.array([-fwd[1], fwd[0]])),
                            yaw_rad=float(self.yaw_u - p['yaw_u0']),
                            duration_s=float(self.t - p['t0']))
-        if 'cause' in p:
-            self.result['cause'] = p['cause']         # floor cause of the continuation rule (TRIM_TRANSIT_CONTINUE); absent otherwise
-            self.result['cause_t'] = p['cause_t']     # seconds from the start of the leg to the floor stop (before the settle)
         if p['kind'] == 'vis_back':
             self.result['visual_travel_m'] = float(p['travel'])
             self.result['visible_fraction_moving'] = float(self.visible_blocks / max(1, self.moving_blocks))

@@ -1,0 +1,469 @@
+"""DEVELOPMENT, default off (TRIM_INSERT_CONT=<path npz> or 'hold'): continuation after the transit test (S0-15).
+
+Take-over: the first tick at which legs_quiet holds (see below) after the transit leg has ended with ok; the foot
+distance is checked from the leg encoders. From that tick the legs are the BalanceHold torques (standhold.py,
+controller 'lqr'), with the difference between the applied torque at take-over and the balance torque at take-over
+decaying with (1 - w), so the first output equals the torque applied on the previous tick and the feedback is kept.
+The waist and right arm follow the joint path file (PD about the path, with its derivative), unless the run is
+hold-only. The run ends after the hold. Falls (IMU tilt above TILT_FAIL_RAD) and a missed rest gate end the run
+with a FAILED reason.
+Path file (npz): t (N,), q (N, 8), joint_names: the 8 names of PATH_JOINTS in any order (mapped by name).
+"""
+import hashlib
+import json
+import os
+
+import numpy as np
+import mujoco as mj
+from scipy.spatial.transform import Rotation as Rot
+
+from . import standlqr as LQ
+from .standlqr import ankle_rel, pelvis_estimate
+from .tablelaw import TakeoverSupervisor
+
+PATH_JOINTS = ('right_shoulder_pitch_joint', 'right_shoulder_roll_joint', 'right_shoulder_yaw_joint', 'right_elbow_joint',
+               'right_wrist_roll_joint', 'right_wrist_pitch_joint', 'right_wrist_yaw_joint', 'waist_yaw_joint')   # planner order
+BLEND_S = 0.5          # blend from the applied torque at take-over to the balance torque (s)
+NONFINITE_TICKS = 20   # non-finite sensors: last finite value for this many ticks, then the run ends (S0-15 point 4)
+MONITOR_LAG_DEG = 1.5   # monitor: measured attitude lag more than this above the table's expected lag (coordinator 2026-12-23)
+MONITOR_LAG_FALL_S = 0.5   # ... or the lag still grows after the expected lag has been falling this long
+MONITOR_FOOT_DEG = 0.5  # foot-pose difference (ankle-to-ankle vector, IMU frame) against its switch value
+MONITOR_FOOT_S = 0.05   # ... sustained for this long
+HOLD_S = 1.0           # hold of the last path posture before the end (path runs, s)
+# legs_quiet: closeout.windowed_quiet (dev/dock-one-controller bff4ac62d) without its camera term, by coordinator decision
+# (2026-12-23): same 0.3 s window, same leg-rate and gyro limits; the foot test is the encoder foot-distance check.
+REST_WIN_S = 0.3
+REST_LEG_MEAN = 0.25   # mean L2 norm of the 12 leg joint rates over the window (rad/s)
+REST_GYRO_MEAN = 0.15  # mean L2 norm of the pelvis gyro over the window (rad/s)
+FOOT_DRIFT_M = 0.003   # the two ankle bodies move less than 3 mm relative to each other over the window
+DEADLINE_S = 3.0       # no legs_quiet within this time after the transit leg ended: FAILED
+TILT_FAIL_RAD = 0.26   # tilt of the pelvis z axis away from its reference attitude above this ends the run (15 deg; coordinator)
+
+
+def load_path(fn):
+    """Read and check the path file. Columns are mapped by joint name to PATH_JOINTS. Raises ValueError on a missing,
+    extra or repeated name, a wrong shape, non-increasing time or non-finite values."""
+    z = np.load(fn)
+    names = [str(x) for x in z['joint_names']]
+    if sorted(names) != sorted(PATH_JOINTS) or len(set(names)) != len(names):
+        raise ValueError('path joint_names must be the 8 path joints (each once), got %s' % (names,))
+    t = np.asarray(z['t'], float)
+    q_file = np.asarray(z['q'], float)
+    if q_file.ndim != 2 or q_file.shape != (len(t), len(names)) or len(t) < 2:
+        raise ValueError('path q must be (N, 8) with N = len(t) >= 2')
+    q = q_file[:, [names.index(n) for n in PATH_JOINTS]]
+    if np.any(np.diff(t) <= 0):
+        raise ValueError('path t must be strictly increasing')
+    if not (np.all(np.isfinite(t)) and np.all(np.isfinite(q))):
+        raise ValueError('path contains non-finite values')
+    return t, q
+
+
+def arm_gains(m, arm, names=PATH_JOINTS):
+    """kp, kd, force limit of the path joints. The carry's arm arrays are indexed by ACTUATOR id (motion._Arm: kp (nu),
+    limit = jnt_actfrcrange of each actuator's joint); mapping is by actuator name."""
+    act = np.array([int(m.actuator(n).id) for n in names])
+    return np.asarray(arm.kp, float)[act], np.asarray(arm.kd, float)[act], np.asarray(arm.limit, float)[act]
+
+
+def leg_limits(m, leg_ids):
+    """Torque limit of each leg actuator: the range of its joint (the actuator forcerange is zero in this model)."""
+    return np.array([m.jnt_actfrcrange[int(m.actuator_trnid[int(i), 0]), 1] for i in leg_ids], float)
+
+
+def feet_fn(m, ankle_bodies=('left_ankle_roll_link', 'right_ankle_roll_link')):
+    """Foot distance from the leg encoders and the IMU attitude: the ankle body positions with the pelvis at the IMU
+    attitude (so a sway of the pelvis does not count as foot motion). Returns f(joints43, imu_quat) -> 3-vector."""
+    d = mj.MjData(m)
+    lid, rid = m.body(ankle_bodies[0]).id, m.body(ankle_bodies[1]).id
+
+    def f(joints, quat):
+        d.qpos[:] = 0.0
+        d.qpos[3:7] = np.asarray(quat, float) / np.linalg.norm(quat)
+        d.qpos[7:50] = np.asarray(joints, float)
+        mj.mj_kinematics(m, d)
+        return d.xpos[lid] - d.xpos[rid]
+    return f
+
+
+def _z_axis(quat):
+    w, x, y, z = np.asarray(quat, float) / np.linalg.norm(quat)
+    return np.array([2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)])
+
+
+def tilt_rad(imu_quat, ref_quat):
+    """Angle between the pelvis z axis now and at the reference attitude (MuJoCo wxyz). The reference is the attitude at
+    the end of the transit's last lat_hold, so the 6 deg roll of the later target does not count as a fall."""
+    c = float(np.dot(_z_axis(imu_quat), _z_axis(ref_quat)))
+    return float(np.arccos(np.clip(c, -1.0, 1.0)))
+
+
+def legs_quiet(leg_mean, gyro_mean, foot_drift):
+    """True when the window means are under their limits and the foot distance moved less than FOOT_DRIFT_M.
+    None (window not full) is not quiet."""
+    return (leg_mean is not None and gyro_mean is not None and foot_drift is not None
+            and leg_mean < REST_LEG_MEAN and gyro_mean < REST_GYRO_MEAN and foot_drift < FOOT_DRIFT_M)
+
+
+def path_ref(t, q, s):
+    """Reference posture and rate at s seconds after take-over. Holds the last posture after the path end."""
+    qd_all = np.gradient(q, t, axis=0)
+    if s >= t[-1]:
+        return q[-1].copy(), np.zeros(q.shape[1])
+    s = max(s, t[0])
+    qr = np.array([np.interp(s, t, q[:, j]) for j in range(q.shape[1])])
+    qd = np.array([np.interp(s, t, qd_all[:, j]) for j in range(q.shape[1])])
+    return qr, qd
+
+
+def blend_weight(s):
+    """Smoothstep from 0 to 1 over BLEND_S (zero slope at both ends)."""
+    u = min(max(s / BLEND_S, 0.0), 1.0)
+    return 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
+
+
+def _sha(fn):
+    return hashlib.sha256(open(fn, 'rb').read()).hexdigest()
+
+
+class Continuation:
+    """State machine: 'wait' -> 'cont' -> 'done'. Call update() once per control tick."""
+
+    def __init__(self, path_file, m, leg_ids, make_balance, arm_gain, arm_lim, leg_lim, feet, log=print,
+                 hold_s=HOLD_S, log_file=None, move=None):
+        # path_file None: hold-only run (legs only; the arm stays with the carry's own hold). Ends hold_s after take-over.
+        self.hold_only = path_file is None and move is None
+        self.hold_s = float(hold_s)
+        # move (S0-15 run 2, TRIM_INSERT_CONT=move): hold law first, then the table law from move['switch_t'] (once), arm held
+        # at the take-over joints with gravity and part-weight feedforward. dict keys: table_factory, switch_t, expect_disp,
+        # part_kg, wrist_id, arm_dofs, model. Without it the class is exactly the run 1 class.
+        self.move = move
+        self.m = m
+        self.move_state = 'hold' if move is not None else None     # hold | table | switched | refused
+        self.move_reason = ''
+        self.move_log = []
+        self.sup = None
+        self.arm_q_ref = None
+        self.arm_off = None
+        self.prev_arm = None
+        self.arm_t_sw = None
+        self.arm_last = None
+        self.feet_sw = None           # sole directions (world) at the switch, monitor reference
+        self.foot_t0 = None
+        self.excess_t0 = None
+        self.exp_prev = None
+        self.exp_fall_t0 = None
+        self.lag_hist = []
+        self.monitor_last = None
+        self._d2 = mj.MjData(m) if move is not None else None
+        self.foot_ids = [m.body(b).id for b in ('left_ankle_roll_link', 'right_ankle_roll_link')] if move is not None else None
+        self.lag_curve = None
+        self.frozen_at = None         # table time at which the reference was frozen by the monitor
+        self.last_finite = None       # (t, joints, rates, gyro, imu) at the last tick with finite inputs
+        self.fb_bal = None
+        self.fb_frozen = None
+        self.anchor = None            # (ankles, attitude) at the take-over tick: the reference of the pelvis check
+        self._d = mj.MjData(m) if move is not None else None
+        self.qadr_legs = np.array([m.joint(n).qposadr[0] for n in LQ.LEG_NAMES]) if move is not None else None
+        if path_file is None:
+            self.t_path, self.q_path = np.array([0.0, 1.0]), np.zeros((2, len(PATH_JOINTS)))
+        else:
+            self.t_path, self.q_path = load_path(path_file)
+        self.path_file = path_file
+        self.arm_ids = np.array([int(m.actuator(n).id) for n in PATH_JOINTS])
+        self.arm_q = np.array([int(m.joint(n).qposadr[0]) - 7 for n in PATH_JOINTS])   # index into obs.joints (43)
+        self.leg_ids = np.asarray(leg_ids, int)
+        self.make_balance = make_balance       # (t, joints, imu_quat) -> BalanceHold-like object (not yet switched in)
+        self.arm_kp, self.arm_kd = arm_gain
+        self.arm_lim = np.asarray(arm_lim, float)
+        self.leg_lim = np.asarray(leg_lim, float)
+        self.feet = feet
+        self.log = log
+        self.log_file = log_file
+        self.state = 'wait'
+        self.t_leg = None
+        self.t0 = None
+        self.bal = None
+        self.prev0 = None            # applied leg torque at take-over (fixed)
+        self.bal0 = None             # balance torque at take-over (fixed)
+        self.first_step = None
+        self.hist = []              # (t, leg L2, gyro L2, foot vector) over the window
+        self.imu_ref = None         # pelvis attitude at the end of the last lat_hold (tilt reference)
+        self.rows = []
+        self.reason = ''
+        self.last_in = None         # last tick with finite sensor values
+        self.nf = 0                 # consecutive ticks with non-finite values
+
+    def _quiet(self, t, joints, rates, gyro, imu_quat):
+        leg = float(np.linalg.norm(np.asarray(rates, float)[:12]))
+        g = float(np.linalg.norm(np.asarray(gyro, float)))
+        self.hist.append((float(t), leg, g, np.asarray(self.feet(joints, imu_quat), float)))
+        self.hist = [h for h in self.hist if t - h[0] <= REST_WIN_S + 1e-9]
+        if t - self.hist[0][0] < REST_WIN_S * 0.95:
+            return False
+        leg_mean = float(np.mean([h[1] for h in self.hist]))
+        gyro_mean = float(np.mean([h[2] for h in self.hist]))
+        drift = float(max(np.linalg.norm(h[3] - self.hist[-1][3]) for h in self.hist))
+        return legs_quiet(leg_mean, gyro_mean, drift)
+
+    def update(self, t, joints, rates, gyro, imu_quat, leg_done, applied_legs, applied_arm=None):
+        """Return (leg torques (12) or None, arm torques (8) or None, reason) for this tick. None = unchanged.
+        leg_done: the final transit leg has ended with ok (set by the caller)."""
+        if self.state == 'done':
+            return None, None, self.reason
+        finite = all(np.all(np.isfinite(np.asarray(v, float))) for v in (joints, rates, gyro, imu_quat))
+        if finite:
+            self.last_in = tuple(np.asarray(v, float).copy() for v in (joints, rates, gyro, imu_quat))
+            self.nf = 0
+        else:
+            self.nf += 1
+            if self.last_in is None or self.nf > NONFINITE_TICKS:
+                self._finish('FAILED: non-finite sensor values (joints, rates, gyro or IMU) for more than %d ticks at %.3f s' % (NONFINITE_TICKS, t))
+                return applied_legs, applied_arm, self.reason
+            joints, rates, gyro, imu_quat = self.last_in      # at most NONFINITE_TICKS ticks: the last finite values
+        if self.state == 'wait':
+            if not leg_done:
+                return None, None, ''
+            if self.t_leg is None:
+                self.t_leg = float(t)
+                self.imu_ref = np.asarray(imu_quat, float).copy()
+                self.bal = self.make_balance(t, joints, imu_quat)
+                self.bal.gyro = np.asarray(gyro, float)
+            if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
+                self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall)' % (TILT_FAIL_RAD, t))
+                return None, None, self.reason
+            if not self._quiet(t, joints, rates, gyro, imu_quat):
+                if float(t) - self.t_leg > DEADLINE_S:
+                    self._finish('FAILED: legs_quiet not met within %.1f s of the transit leg end' % DEADLINE_S)
+                    return None, None, self.reason
+                return None, None, ''
+            self.bal.switch_in(t, joints, imu_quat)
+            self.state = 'cont'
+            self.t0 = float(t)
+            self.prev0 = np.asarray(applied_legs, float).copy()
+            if self.move is not None:
+                q = np.asarray(joints, float)
+                R0 = Rot.from_quat([imu_quat[1], imu_quat[2], imu_quat[3], imu_quat[0]])
+                self.anchor = (ankle_rel(self.m, self.qadr_legs, q[self.qadr_legs - 7]), R0)
+            self.bal.gyro = np.asarray(gyro, float)
+            self.log(f'insert-cont take-over at {t:.3f} s; first leg torque equals applied previous tick')
+            self.first_step = dict(t=round(float(t), 4), applied=[round(float(x), 3) for x in self.prev0])
+        s = float(t) - self.t0
+        if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
+            self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall)' % (TILT_FAIL_RAD, t))
+            return None, None, self.reason
+        self.bal.gyro = np.asarray(gyro, float)
+        tau_bal = np.asarray(self.bal.torque(t, joints, rates, imu_quat, self.leg_ids), float)   # called once per tick
+        if self.bal0 is None:            # the balance torque of the first continuation tick (w = 0): legs equal prev0 there
+            self.bal0 = tau_bal.copy()
+            self.first_step['balance'] = [round(float(x), 3) for x in self.bal0]
+        w = blend_weight(s)
+        # the feedback stays intact: the difference at take-over decays, it is not a scaled torque
+        legs = np.clip(tau_bal + (1 - w) * (self.prev0 - self.bal0), -self.leg_lim, self.leg_lim)
+        if self.move is not None:
+            legs, arm = self._move_step(t, joints, rates, gyro, imu_quat, applied_legs, applied_arm, legs)
+            qr = self.arm_q_ref
+            if self.move_state == 'failed':
+                self._finish(self.move_reason)
+                return None, None, self.reason
+        elif self.hold_only:
+            arm = None
+            qr = np.zeros(len(PATH_JOINTS))
+        else:
+            qr, qd = path_ref(self.t_path, self.q_path, s)
+            q = np.asarray(joints, float)[self.arm_q]
+            qdot = np.asarray(rates, float)[self.arm_q]
+            arm = np.clip(self.arm_kp * (qr - q) + self.arm_kd * (qd - qdot), -self.arm_lim, self.arm_lim)
+        self.rows.append(dict(t=round(float(t), 4), s=round(s, 4), w=round(w, 4), legs=[round(float(x), 3) for x in legs],
+                              arm_ref=None if qr is None else [round(float(x), 4) for x in qr], arm_tau=None if arm is None else [round(float(x), 3) for x in arm]))
+        end = self.hold_s if (self.hold_only or self.move is not None) else self.t_path[-1] + self.hold_s
+        if s >= end:
+            self._finish('insert continuation complete (hold %.1f s)' % self.hold_s +
+                         ('; ' + self.move_reason if self.move_reason else ''))
+        return legs, arm, self.reason if self.state == 'done' else ''
+
+    def pelvis_gap(self, t, joints, imu_quat, extra_disp=None):
+        """Estimated pelvis displacement from the take-over tick (anchor, encoders and IMU) against expect_disp, metres.
+        Computed BEFORE the table law's start() (which re-anchors). extra_disp: planted error for tests."""
+        ank0, R0 = self.anchor
+        q = np.asarray(joints, float)
+        R_now = Rot.from_quat([imu_quat[1], imu_quat[2], imu_quat[3], imu_quat[0]])
+        r_now = ankle_rel(self.m, self.qadr_legs, q[self.qadr_legs - 7])
+        pos, _ = pelvis_estimate(ank0, R0, R_now, r_now)
+        pos = np.asarray(pos, float) + (0.0 if extra_disp is None else np.asarray(extra_disp, float))
+        return float(np.linalg.norm(pos - np.asarray(self.move['expect_disp'], float))), pos
+
+    def foot_axes_world(self, joints, imu_quat):
+        """World direction of each sole (the z axis of the two ankle-roll bodies): forward kinematics on the leg encoders with
+        the pelvis at the identity, rotated by the IMU attitude. Encoders and IMU only; no flat-foot assumption."""
+        d = self._d2
+        d.qpos[:] = self.m.qpos0
+        d.qpos[0:3] = 0.0
+        d.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
+        d.qpos[7:50] = np.asarray(joints, float)
+        mj.mj_kinematics(self.m, d)
+        R = Rot.from_quat([imu_quat[1], imu_quat[2], imu_quat[3], imu_quat[0]])
+        return [R.apply(d.xmat[bid].reshape(3, 3)[:, 2]) for bid in self.foot_ids]
+
+    def _monitor(self, t, joints, imu_quat):
+        """Sensors-only monitor. Trips (and freezes the table reference at its present time) when
+        (A) the measured attitude lag exceeds the table's expected lag by more than MONITOR_LAG_DEG for 50 ms, or
+        (B) the measured lag still grows after the expected lag has been falling for MONITOR_LAG_FALL_S, or
+        (C) either foot's sole has turned more than MONITOR_FOOT_DEG from its switch direction for MONITOR_FOOT_S.
+        Returns the table time to use from now on."""
+        tl = self.sup.law
+        lag = float(np.degrees(np.linalg.norm(tl.lastz[3:6]))) if tl.lastz is not None else 0.0
+        tau = (float(t) if self.frozen_at is None else self.frozen_at) - self.arm_t_sw
+        expected = float(np.interp(tau, self.lag_curve[0], self.lag_curve[1]))
+        self.lag_hist.append((float(t), lag))
+        self.lag_hist = [h for h in self.lag_hist if float(t) - h[0] <= 0.5]
+        prev_exp = self.exp_prev if self.exp_prev is not None else expected
+        self.exp_prev = expected
+        self.exp_fall_t0 = (self.exp_fall_t0 if expected < prev_exp - 1e-12 and self.exp_fall_t0 is not None else
+                            (float(t) if expected < prev_exp - 1e-12 else None))
+        ref = [h for h in self.lag_hist if float(t) - h[0] >= 0.1]
+        grows = bool(ref) and lag > ref[-1][1] + 0.05
+        excess = lag - expected
+        if excess > MONITOR_LAG_DEG:
+            if self.excess_t0 is None:
+                self.excess_t0 = float(t)
+        else:
+            self.excess_t0 = None
+        feet = self.foot_axes_world(joints, imu_quat)
+        turn = max(float(np.degrees(np.arccos(np.clip(float(np.dot(f, s0)) / (np.linalg.norm(f) * np.linalg.norm(s0) + 1e-12), -1, 1))))
+                   for f, s0 in zip(feet, self.feet_sw))
+        if turn > MONITOR_FOOT_DEG:
+            if self.foot_t0 is None:
+                self.foot_t0 = float(t)
+        else:
+            self.foot_t0 = None
+        trip = None
+        if self.excess_t0 is not None and float(t) - self.excess_t0 >= 0.05 - 1e-9:
+            trip = 'attitude lag %.2f deg is %.2f above the expected %.2f deg for 50 ms' % (lag, excess, expected)
+        elif self.exp_fall_t0 is not None and float(t) - self.exp_fall_t0 >= MONITOR_LAG_FALL_S - 1e-9 and grows:
+            trip = 'attitude lag %.2f deg still growing after the expected lag fell for %.1f s (expected %.2f)' % (lag, MONITOR_LAG_FALL_S, expected)
+        elif self.foot_t0 is not None and float(t) - self.foot_t0 >= MONITOR_FOOT_S - 1e-9:
+            trip = 'foot sole turned %.2f deg from the switch direction for 50 ms' % turn
+        if trip is not None and self.frozen_at is None:
+            self.frozen_at = float(t)
+            self.move_log.append(dict(t=round(float(t), 4), event='freeze_reference', reason=trip, lag_deg=round(lag, 3),
+                                      expected_deg=round(expected, 3), foot_turn_deg=round(turn, 3)))
+            self.log('insert-move: reference frozen at %.3f s: %s' % (float(t), trip))
+        self.monitor_last = dict(t=round(float(t), 4), lag_deg=round(lag, 3), expected_deg=round(expected, 3), foot_turn_deg=round(turn, 3))
+        return self.frozen_at if self.frozen_at is not None else float(t)
+
+    def _move_step(self, t, joints, rates, gyro, imu_quat, applied_legs, applied_arm, legs_hold):
+        """Run 2 and later: hold law until switch_t; the switch to the table law is tried once (gap check before start, then
+        start(expect=True)). The table runs under TakeoverSupervisor (law / hold_last / switch). On 'switch' the legs come from a
+        hold law rebuilt at the last finite state (inputs frozen there) and the arm is held at its last finite torque. If no
+        finite state was ever seen, the move ends FAILED. Monitor (sensors only): see _monitor. Returns (legs, arm)."""
+        mv = self.move
+        q = np.asarray(joints, float); qd = np.asarray(rates, float); g = np.asarray(gyro, float); qi = np.asarray(imu_quat, float)
+        finite = bool(np.all(np.isfinite(q)) and np.all(np.isfinite(qd)) and np.all(np.isfinite(g)) and np.all(np.isfinite(qi)))
+        if self.move_state == 'hold' and float(t) >= mv['switch_t'] - 1e-9 and finite:
+            gap, _ = self.pelvis_gap(t, joints, imu_quat)
+            if gap > 0.002:
+                self.move_state = 'refused'
+                self.move_reason = 'switch refused: estimated pelvis displacement from take-over differs from the table start by %.2f mm (limit 2 mm)' % (gap * 1000)
+            else:
+                law = mv['table_law']
+                try:
+                    law.start(float(t), joints, imu_quat, u_prev=applied_legs, blend_s=0.5, expect=True)
+                except RuntimeError as e:
+                    self.move_state = 'refused'
+                    self.move_reason = 'switch refused: ' + str(e)
+                else:
+                    self.sup = TakeoverSupervisor(law)
+                    self.move_state = 'table'
+                    self.arm_q_ref = q[self.arm_q].copy()                      # measured joints at the switch
+                    self.prev_arm = None if applied_arm is None else np.asarray(applied_arm, float).copy()
+                    self.arm_t_sw = float(t)
+                    self.feet_sw = self.foot_axes_world(q, qi)
+                    self.lag_curve = (np.asarray(mv['lag_t'], float), np.asarray(mv['lag_deg'], float))
+                    self.move_log.append(dict(t=round(float(t), 4), event='switch', gap_mm=round(gap * 1000, 3), table_sha256=mv['table_sha256']))
+                    self.log(f'insert-move: switched to the table law at {t:.3f} s (pelvis gap {gap * 1000:.2f} mm)')
+            if self.move_reason:
+                self.move_log.append(dict(t=round(float(t), 4), event='refused', reason=self.move_reason))
+                self.log('insert-move: ' + self.move_reason)
+        if finite and self.move_state in ('table', 'switched'):
+            self.last_finite = (float(t), q.copy(), qd.copy(), g.copy(), qi.copy())
+        if self.move_state == 'table':
+            t_law = float(t) if self.frozen_at is None else self.frozen_at
+            if finite and self.feet_sw is not None:
+                t_law = self._monitor(t, q, qi)
+            mode, tau, reason = self.sup.tick(t, joints, rates, imu_quat, gyro, t_ref=t_law)
+            if mode in ('law', 'hold_last'):
+                legs = np.clip(np.asarray(tau, float), -self.leg_lim, self.leg_lim)
+                if mode == 'hold_last':
+                    self.move_log.append(dict(t=round(float(t), 4), event='hold_last', reason=reason))
+            elif mode == 'switch':
+                if self.last_finite is None:
+                    self.move_state = 'failed'
+                    self.move_reason = 'FAILED: table law inputs not finite before any finite state: ' + str(reason)
+                    self.move_log.append(dict(t=round(float(t), 4), event='failed', reason=reason))
+                    return legs_hold, self.arm_last
+                t_lf, q_lf, qd_lf, g_lf, qi_lf = self.last_finite
+                self.fb_bal = self.make_balance(t_lf, q_lf, qi_lf)
+                self.fb_bal.switch_in(t_lf, q_lf, qi_lf)
+                self.fb_bal.gyro = g_lf
+                self.fb_frozen = (t_lf, q_lf, qd_lf, qi_lf)
+                self.move_state = 'switched'
+                self.move_reason = 'table law switched to the hold law (rebuilt at %.3f s, the last finite state): %s' % (t_lf, reason)
+                self.move_log.append(dict(t=round(float(t), 4), event='switch_to_hold', reason=reason, rebuilt_at=round(t_lf, 4)))
+                self.log('insert-move: ' + self.move_reason)
+                legs = np.asarray(self.fb_bal.torque(t_lf, q_lf, qd_lf, qi_lf, self.leg_ids), float)
+                legs = np.clip(legs, -self.leg_lim, self.leg_lim)
+            else:
+                legs = legs_hold
+            if self.move_state == 'table' and finite and self.sup.law.lastz is not None:
+                self.move_log.append(dict(t=round(float(t), 4), pelvis_err_mm=[round(float(x) * 1000, 3) for x in self.sup.law.lastz[0:3]],
+                                          att_err_deg=[round(float(np.degrees(x)), 4) for x in self.sup.law.lastz[3:6]]))
+        elif self.move_state == 'switched':
+            t_lf, q_lf, qd_lf, qi_lf = self.fb_frozen
+            legs = np.clip(np.asarray(self.fb_bal.torque(t_lf, q_lf, qd_lf, qi_lf, self.leg_ids), float), -self.leg_lim, self.leg_lim)
+        else:
+            legs = legs_hold
+        if self.move_state == 'table' and finite:
+            arm_raw = self._arm_hold(joints, rates, imu_quat)
+            if self.arm_off is None and self.prev_arm is not None:
+                self.arm_off = self.prev_arm - arm_raw              # the arm starts at the previous torque, decays from the switch
+            off = 0.0 if self.arm_off is None else self.arm_off * max(0.0, 1.0 - (float(t) - self.arm_t_sw) / 0.5)
+            arm = np.clip(arm_raw + off, -self.arm_lim, self.arm_lim)
+            self.arm_last = arm
+        elif self.move_state in ('table', 'switched'):
+            arm = self.arm_last                              # no finite inputs: the arm holds its last finite torque
+        else:
+            arm = None
+        return legs, arm
+
+    def _arm_hold(self, joints, rates, imu_quat):
+        """Arm torque: gravity and Coriolis bias at the measured joints and IMU attitude, the part weight as the table's u0
+        uses it (point mass at the wrist body, standlqr.part_generalized), plus PD to the switch joints. Encoders and IMU only."""
+        mv, m, d = self.move, self.m, self._d
+        q = np.asarray(joints, float)
+        qpos = np.zeros(m.nq)
+        qpos[3:7] = np.asarray(imu_quat, float) / np.linalg.norm(imu_quat)
+        qpos[7:50] = q
+        bias = np.asarray(LQ._bias(m, qpos, None)[0], float).ravel()
+        dofs = mv['arm_dofs']
+        part = LQ.part_generalized(m, qpos, np.arange(m.nv), mv['wrist_id'], mv['part_kg'])
+        ff = bias[dofs] - part[dofs]          # holding: tau = bias - Q_ext, Q_ext = part weight (as standlqr.feedforward)
+        qdot = np.asarray(rates, float)[self.arm_q]
+        return ff + self.arm_kp * (self.arm_q_ref - q[self.arm_q]) - self.arm_kd * qdot
+
+    def fail(self, reason):
+        """End the continuation with a FAILED reason (navigation done, carry failure, any other exit). No-op after the end."""
+        if self.state != 'done':
+            self._finish(reason)
+
+    def _finish(self, reason):
+        self.state = 'done'
+        self.reason = reason
+        if self.log_file:
+            from . import standhold as SH
+            os.makedirs(os.path.dirname(os.path.abspath(self.log_file)), exist_ok=True)
+            with open(self.log_file, 'w') as f:
+                json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
+                               first_step=self.first_step, rows=self.rows, balance=SH.summary(self.bal),
+                               move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log)),
+                          f, default=float)
