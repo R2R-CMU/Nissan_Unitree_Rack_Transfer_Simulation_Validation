@@ -81,12 +81,14 @@ def _within(base, thresholds):
 def _place_record(carry):
     end = _dict(carry.get('carry_end'))
     if not end:
-        for item in carry.get('policy_events') or []:
+        policy = carry.get('policy_events')
+        for item in policy if isinstance(policy, list) else []:
             if isinstance(item, dict) and isinstance(item.get('carry_end'), dict):
                 end = item['carry_end']
     place = _dict(end.get('place')) or None
-    lines = [e for e in end.get('events') or [] if isinstance(e, list) and len(e) == 2 and str(e[1]).startswith('place')]
-    walk_started = any(isinstance(e, list) and len(e) == 2 and str(e[1]) == 'carry walk start' for e in end.get('events') or [])
+    events = end.get('events') if isinstance(end.get('events'), list) else []
+    lines = [e for e in events if isinstance(e, list) and len(e) == 2 and str(e[1]).startswith('place')]
+    walk_started = any(isinstance(e, list) and len(e) == 2 and str(e[1]) == 'carry walk start' for e in events)
     return place, lines, walk_started
 
 
@@ -95,7 +97,7 @@ _LOSS_CACHE = {}          # (audit path, mtime, size) -> part-loss record; the a
 
 
 def _int_ms(x):
-    return isinstance(x, int) and not isinstance(x, bool)
+    return isinstance(x, int) and not isinstance(x, bool) and abs(x) < 10**12
 
 
 def _finite(x):
@@ -141,7 +143,8 @@ def _audit_loss(path):
     place, _, _ = _place_record(carry)
     segments = (place or {}).get('segments') or []
     if not isinstance(segments, list):
-        segments = []
+        # A malformed placement record cannot rule out a deliberate release: the loss is not timed.
+        return _loss(True, None, 'audit.carry.lost_part is true; placement record is malformed, time not recorded')
     if 'release' in segments:
         return _loss('unknown', None, 'controller released the part in this window (set down on purpose); loss not counted')
     ff = carry.get('first_fault_tick')

@@ -653,6 +653,34 @@ class LossRulesTest(unittest.TestCase):
         f = loss_run(self.root, 'false-neg', lost=False, ff=None, faults=dict(part_rack=0, part_floor=-1))
         self.assertEqual(tv.part_loss(f, dict(state='review'))['lost_part'], 'unknown')
 
+    def test_store_not_passed_on_the_command_line_is_still_protected(self):
+        from . import replay_offline as ro
+        other = self.root / 'other-store'
+        other.mkdir()
+        with mock.patch.dict(os.environ, {'TRIM_EXTRA_RUNS': str(other)}):
+            with self.assertRaises(ValueError):
+                ro.check_root(other / 'replays', ro.known_stores([]))
+
+    def test_render_will_not_replace_a_run_folder_or_foreign_directory(self):
+        from . import replay_offline as ro
+        run = self.root / 'store3' / 'r3'
+        run.mkdir(parents=True)
+        (run / 'state.json').write_text('{}')
+        (run / 'trajectory.npz').write_bytes(b'x')
+        (run / 'movies.json').write_text(json.dumps(dict(label=ro.LABEL, source_folder='/x')))
+        self.assertFalse(ro._is_our_replay(run))          # run files present: never ours
+        foreign = self.root / 'rep3' / 'r3'
+        foreign.mkdir(parents=True)
+        (foreign / 'notes.txt').write_text('mine')
+        self.assertFalse(ro._is_our_replay(foreign))
+        self.assertFalse(ro._is_our_partial(foreign))
+
+    def test_malformed_placement_record_keeps_true_without_time(self):
+        for bad in (5, 'release'):
+            f = loss_run(self.root, 'seg-%s' % bad, segments=bad)
+            out = tv.part_loss(f, dict(state='review'))
+            self.assertEqual((out['lost_part'], out['lost_at_s']), (True, None), bad)
+
     def test_search_matcher_in_node(self):
         import shutil, subprocess
         if shutil.which('node') is None:

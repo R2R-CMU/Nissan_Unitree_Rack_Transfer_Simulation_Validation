@@ -181,8 +181,9 @@ function updateTransfer(data){
  const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
  put('pull',mm(a.withdraw_mm??a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
  put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
- $('storenote').hidden=data.store!=='development'&&!data.movies?.label
- put('storenote',data.movies?.label?data.movies.label+'. Development store, read only. Not a scored result.':data.store==='development'?'Development store, read only. Still frames only: this run has no recording.':'')
+ const dev=data.store==='development'
+ $('storenote').hidden=!dev&&!data.movies?.label
+ put('storenote',[data.movies?.label?data.movies.label+'.':'',dev?'Development store, read only.':'',dev&&!data.movies?.views?'Still frames only: this run has no recording.':'',dev?'Not a scored result.':''].filter(Boolean).join(' '))
  renderPhases(tf)
  if(running)notice('Simulation','Loaded transfer running',cat.transfer.banner,true)
  else if(tf.state==='error')notice('Run error',s.reason||'Unknown error','Not a transfer outcome. Development; gates pending.')
