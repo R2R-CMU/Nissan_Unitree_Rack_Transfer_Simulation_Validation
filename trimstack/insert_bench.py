@@ -172,7 +172,6 @@ class Bench:
         self.pin_base = _os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1'   # '1' = soft pelvis fixture
         self.pin_pose = None
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
-        self.monitor = None        # S0-9 evaluation hook: called after each physics step, returns True to stop the segment
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
@@ -483,9 +482,8 @@ class Bench:
         return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box,
                 [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2)]
 
-    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, linear=False):
-        """Run one planned segment; the Pick smoothstep law between postures (default), or linear time when linear=True
-        (S0-8u: the rows are taken at their own time step, so a smooth route file is executed as written). Logs contacts per tick."""
+    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None):
+        """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
         n = len(angles)
         angles, ff = np.asarray(angles, float), np.asarray(ff, float)
         t = 0.
@@ -506,8 +504,7 @@ class Bench:
         for i_tick in range(steps):
             t += DT
             u = min(1., t / seconds)
-            eased = u if linear else (3. - 2. * u) * u * u          # linear: rows at their own time step; default: smoothstep
-            frac = eased * (n - 1)
+            frac = (3. - 2. * u) * u * u * (n - 1)
             k = min(int(frac), n - 2) if n > 1 else 0
             s = frac - k
             target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
@@ -549,8 +546,7 @@ class Bench:
                 planned = planned + self.comp_applied
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             qd = d.qvel[6:49][self.order]
-            # S0-8v: the damping reference follows the same time law as the target (linear: the segment's own rate)
-            qd_ref = (angles[k + 1] - angles[k]) * (n - 1) / seconds if (linear and n > 1) else planned_rate(angles, u, seconds)
+            qd_ref = planned_rate(angles, u, seconds)
             raw = f + self.kp * (target_cmd - sensed) + pd_damping(self.kd, qd, qd_ref)
             if self.limp:      # limp release: finger PD gains ramp to zero over the limp stage, then stay passive
                 g = (max(0., 1. - t / LIMP_RAMP_S) if name == 'limp' else 0.) if self.limp_seen else 1.
@@ -602,9 +598,6 @@ class Bench:
             rec['finger_tau_peak'] = round(max(rec.get('finger_tau_peak', 0.), float(fr.max())), 4)
             rec['finger_sat_ticks'] = rec.get('finger_sat_ticks', 0) + int(np.any(fr > self.limit[-7:]))
             mj.mj_step(self.m, d)
-            if self.monitor is not None and self.monitor(self, d, rec):
-                rec['monitor_stop'] = True
-                break
             grips.append(self.grip_effort(target))
             c = self.contacts()
             for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),

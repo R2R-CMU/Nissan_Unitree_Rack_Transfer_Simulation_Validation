@@ -59,33 +59,40 @@ class LocoSkill:
 
     left_roll = None      # the held left shoulder roll (None = off); written to SONIC's reference when TRIM_LEFT_REF_HOLD=1
 
-    def __init__(self, root, weights, left_roll=None):
+    def __init__(self, root, weights, left_roll=None, shared=None):
         self.root = Path(root)
         self.left_roll = left_roll
         self.m = _model(self.root)
         self.d = mj.MjData(self.m)
         self.limbs = np.array([self.m.actuator(n).id for n in sonic.NAMES])
-        # Data view for the tracker; only joint and IMU state are written.
-        self.data = SimpleNamespace(qpos=np.zeros(50), qvel=np.zeros(49))
-        self.data.qpos[3] = 1.
-        self.job = SimpleNamespace(model=self.m, data=self.data, targetq=np.zeros(43),
-                                   kp=np.zeros(43), kd=np.zeros(43), leg_a=self.limbs[:12])
-        self.job.targetq[self.limbs] = sonic.HOME
-        from .left_rest import write_ref_roll
-        write_ref_roll(self.job, self.m, left_roll)
-        for i in range(43):
-            n = self.m.actuator(i).name
-            if i in self.job.leg_a:
-                continue
-            if '_hand_' in n:
-                self.job.kp[i], self.job.kd[i] = 4.2, .052
-            elif 'wrist' in n:
-                self.job.kp[i], self.job.kd[i] = 140, 3.5
-            elif 'waist' in n:
-                self.job.kp[i], self.job.kd[i] = 420, 13
-            else:
-                self.job.kp[i], self.job.kd[i] = 330, 9
-        self.network = SonicRackLocomotion(self.job, weights)
+        if shared is not None:
+            # TRIM_ONE_CONTROLLER: borrow the walker's SONIC job and network (one instance across stages).
+            self.job = shared
+            self.data = shared.data
+            self.network = shared.network
+        else:
+            # Data view for the tracker; only joint and IMU state are written.
+            self.data = SimpleNamespace(qpos=np.zeros(50), qvel=np.zeros(49))
+            self.data.qpos[3] = 1.
+            self.job = SimpleNamespace(model=self.m, data=self.data, targetq=np.zeros(43),
+                                       kp=np.zeros(43), kd=np.zeros(43), leg_a=self.limbs[:12])
+            self.job.targetq[self.limbs] = sonic.HOME
+            from .left_rest import write_ref_roll
+            write_ref_roll(self.job, self.m, left_roll)
+            for i in range(43):
+                n = self.m.actuator(i).name
+                if i in self.job.leg_a:
+                    continue
+                if '_hand_' in n:
+                    self.job.kp[i], self.job.kd[i] = 4.2, .052
+                elif 'wrist' in n:
+                    self.job.kp[i], self.job.kd[i] = 140, 3.5
+                elif 'waist' in n:
+                    self.job.kp[i], self.job.kd[i] = 420, 13
+                else:
+                    self.job.kp[i], self.job.kd[i] = 330, 9
+            self.network = SonicRackLocomotion(self.job, weights)
+            self.job.network = self.network
         self.feet = [self.m.body(s + '_ankle_roll_link').id for s in ('left', 'right')]
         self.soles = np.isin(self.m.geom_bodyid, self.feet) & (self.m.geom_type == mj.mjtGeom.mjGEOM_SPHERE)
         self.kin = mj.MjData(self.m)

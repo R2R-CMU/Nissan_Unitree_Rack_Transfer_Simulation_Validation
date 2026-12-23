@@ -5,13 +5,28 @@ BACK_RANGE_M, settles, runs one scripted segment from the schedule, holds, and e
 the schedule and the policy's own odometry, IMU heading and head depth. This module reads only sensor packets and
 design data; the evaluation side is a separate module that the policy never loads.
 """
+import itertools
+
 import numpy as np
 
 from .carry import TransferMission
 from .char_schedule import parse, BACK_RANGE_M, SETTLE_S, HOLD_S, BACK_TIMEOUT_S, TURN_TOL_RAD, TURN_HOLD_S
+import os as _os
+ODO_BACK_M = float(_os.environ.get('TRIM_CHAR_ODO_M', '2.0'))   # odometry back-out distance for TRIM_CHAR_START=odo (development)
+if not (0.5 <= ODO_BACK_M <= 4.0):
+    raise ValueError('TRIM_CHAR_ODO_M must be 0.5..4.0 m (odometry back-out)')
+if _os.environ.get('TRIM_CHAR_START', '') not in ('', 'odo'):
+    raise ValueError('TRIM_CHAR_START must be unset or odo')
 from .locomotion import wrap, BACK_SPEED
 from .navigation import STAND_S, rack_front_gap, AISLE_HI, AISLE_MIN_GROUP_M
 from .unloaded_dock import rack_front
+
+
+def _step_name(step):
+    if step[0] == 'st': return 'stand %.2f s' % step[2]
+    if step[0] == 'lt': return 'sideways %+.2f m/s for %.2f s' % (step[1], step[2])
+    if step[0] == 'bk': return 'reverse %.2f m/s for %.2f s' % (-step[1], step[2])
+    return 'forward %.2f m/s for %.2f s' % (step[1], step[2])
 
 
 class CharMission(TransferMission):
@@ -46,6 +61,13 @@ class CharMission(TransferMission):
             self.stage = 'char_settle'
             self._emit_bo = True            # queued in _char_step (its pending reset would drop it here)
             return self._event('Char back-out start')
+        import os
+        if os.environ.get('TRIM_CHAR_START', '') == 'odo':
+            # Steering-study start (development, default off): back out by policy odometry, no rack fit needed.
+            self.cs = dict(t0=self.ms * .001, settle_t=None, seg_t=None, target=None, ok_t=None, hold_t=None,
+                           yaw_hold=float(sk.yaw_u), odo_p0=None, odo_fwd=None)
+            self.stage = 'char_back_odo'
+            return self._event('Char back-out start')     # same name as the visual back-out: the evaluator keys on it
         sk._begin('vis_back', distance=99., r0=None, r=None, last_hit=None, travel=0.)
         sk.prim['yaw_hold'] = float(sk.yaw_u)
         self.cs = dict(t0=self.ms * .001, settle_t=None, seg_t=None, target=None, ok_t=None, hold_t=None)
@@ -93,6 +115,21 @@ class CharMission(TransferMission):
     def _char_twist(self, heading, t):
         """Body twist for the current characterisation stage. Called by the skill block at 20 ms."""
         sk, cs, zero = self.skill, self.cs, np.zeros(3)
+        if self.stage == 'char_back_odo':
+            if cs['odo_p0'] is None:
+                cs['odo_p0'] = np.array(sk.p[:2], float)
+                cs['odo_fwd'] = np.array(sk._fwd(), float)
+            travelled = -float((np.array(sk.p[:2], float) - cs['odo_p0']) @ cs['odo_fwd'])
+            if travelled >= ODO_BACK_M:
+                cs['settle_t'] = t
+                self.stage = 'char_settle'
+                self.pending.append('Char back-out complete')
+                return zero
+            if t - cs['t0'] > BACK_TIMEOUT_S:
+                self.cfail = 'back-out odometry timeout'
+                return zero
+            err = wrap(cs['yaw_hold'] - sk.yaw_u)
+            return np.array([-BACK_SPEED, 0., np.clip(1.2 * err, -.3, .3)])
         if self.stage == 'char_back':
             p = sk.prim
             if p is None or p.get('kind') != 'vis_back':
@@ -148,12 +185,42 @@ class CharMission(TransferMission):
 
     def _seg_twist(self, t):
         sk, cs, spec = self.skill, self.cs, self.char
-        if spec['kind'] in ('walk', 'hold'):
+        if spec['kind'] == 'seq':
+            steps = spec['steps']
+            if cs.get('seq_t0') is None:
+                # Integer-millisecond step ends from the segment start. The step-1 event is queued for the next
+                # block: this block already carries 'Char segment start' and only one event is emitted per block.
+                cs.update(seq_t0=t, seq_i=0, seq_ends=list(itertools.accumulate(round(x[2] * 1000) for x in steps)),
+                          seq_queue='Char seq step 1 start: %s' % _step_name(steps[0]))
+            elif cs.get('seq_queue'):
+                self.pending.append(cs.pop('seq_queue'))
+            el = round((t - cs['seq_t0']) * 1000)
+            i = next((k for k, e in enumerate(cs['seq_ends']) if el < e), None)
+            if i is None:
+                self._end_segment(t, True)               # no extra event: 'Char segment complete' is the end
+                return np.zeros(3)
+            if i != cs['seq_i']:
+                cs['seq_i'] = i
+                self.pending.append('Char seq step %d start: %s' % (i + 1, _step_name(steps[i])))
+            if steps[i][0] == 'st': return np.zeros(3)
+            if steps[i][0] == 'lt': return np.array([0., steps[i][1], 0.])
+            return np.array([steps[i][1], 0., 0.])                        # fw (positive) or bk (negative)
+        if spec['kind'] == 'pre':
+            el = t - cs['seg_t']
+            if el >= spec['budget']:
+                self._end_segment(t, True)
+                return np.zeros(3)
+            if el < spec['pre']:
+                return np.array([0., spec['vy'], 0.])    # lateral lead-in, zero forward
+            return np.array([spec['vx'], 0., spec['wz']])
+        if spec['kind'] in ('walk', 'walkl', 'hold'):
             if t - cs['seg_t'] >= spec['sec']:
                 self._end_segment(t, True)
                 return np.zeros(3)
             if spec['kind'] == 'hold':
                 return np.zeros(3)                  # control: stationary for the same time as a segment
+            if spec['kind'] == 'walkl':
+                return np.array([spec['vx'], spec['vy'], spec['wz']])
             return np.array([spec['vx'], 0., spec['wz']])
         err = cs['target'] - sk.yaw_u          # unwrapped heading: a turn beyond pi keeps its sign
         if abs(err) < TURN_TOL_RAD:

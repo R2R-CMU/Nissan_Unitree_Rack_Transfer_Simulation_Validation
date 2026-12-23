@@ -156,6 +156,7 @@ class CarryStepSkill(MissionSkill):
 # arm reaches in. The unloaded navigation dock (x -0.347, y -0.058) is too close with a part held forward.
 INSERT_X = float(os.environ.get('TRIM_INSERT_X', '-0.51'))
 INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
+ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
 
 
 class TransferMission(NavMission):
@@ -174,9 +175,14 @@ class TransferMission(NavMission):
 
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Navigation's _new_skill with the carry skill class (same seeding)."""
-        skill = CarryStepSkill(self.root, self.weights, left_roll=self._held_roll())
+        shared = self.ctrl if _nav.ONE_CONTROLLER else None
+        skill = CarryStepSkill(self.root, self.weights, left_roll=self._held_roll(), shared=shared)
+        if _nav.ONE_CONTROLLER:
+            self.ctrl = skill.job      # TRIM_ONE_CONTROLLER: the carry's walk, dock hold and stands share one SONIC instance
         skill.noise_spec = self.noise_spec
-        skill.quat = np.asarray(quat, float).copy()
+        # Shared: attitude continuous with the walk (the estimate's bias is not a SONIC frame change); bias in last_bias.
+        skill.quat = (np.asarray(shared.data.qpos[3:7], float).copy() if shared is not None
+                      else np.asarray(quat, float).copy())
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
         skill.yaw_u = skill.heading
         skill.p = np.array([x_rack, y_rack], float)
@@ -185,7 +191,8 @@ class TransferMission(NavMission):
         skill.last_range = float(range_m)
         skill.last_bias = float(bias)
         skill.last_joints = np.asarray(joints, float).copy()
-        skill.hold_arms()
+        if shared is None:
+            skill.hold_arms()
         self.gyro_buf, self.accel_buf = [], []
         if TURN_WMAX_CARRY is not None:
             skill.turn_wmax = TURN_WMAX_CARRY          # this run's locomotion only (set once the skill exists)
@@ -196,17 +203,52 @@ class TransferMission(NavMission):
         """range_true seeds the odometry x (-range). range_gate seeds the head-depth fit. The fit is acquired from
         about 0.5 m (ACQUIRE_RANGES), and the pick dock sits at 0.35 m, so the robot first steps back on odometry to
         the observe range (design data), where the visual step back starts. The S13 leg 2 starts there too."""
+        if os.environ.get('TRIM_TRANSIT_NOBACK') == '1' and os.environ.get('TRIM_TRANSIT_TEST') == '1':
+            floor = float(os.environ.get('TRIM_TRANSIT_NOBACK_FLOOR', '0.40'))
+            if float(range_true) < floor + 0.05:
+                raise ValueError('TRIM_TRANSIT_NOBACK: start range %.3f m is within 0.05 m of the floor %.2f m' % (float(range_true), floor))
         self._new_skill(quat, -float(range_true), float(y), float(range_gate), 0., joints)
         back = float(range_gate) - float(range_true)
         # Leg 2 without the S13 arm ramp: the arm and hand are held by the carry controller, not by ('arms',).
         self.plan = [('stand', STAND_S)] + ([('step_back_odo', back)] if back > .05 else []) + \
                     [('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
                      ('walk_to_y', INSERT_Y, -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the insertion y (navigation's default stops EARLY_STOP_M short)
+        if os.environ.get('TRIM_TRANSIT_NOBACK') == '1' and os.environ.get('TRIM_TRANSIT_TEST') != '1':
+            raise ValueError('TRIM_TRANSIT_NOBACK needs TRIM_TRANSIT_TEST=1')
+        if os.environ.get('TRIM_TRANSIT_TEST') == '1' and os.environ.get('TRIM_TRANSIT_NOBACK') == '1':
+            # TRIM_TRANSIT_NOBACK (default off): no odometry or visual step back. The sideways leg starts after a 2 s stand
+            # from the carry; each leg is timed (TRIM_TRANSIT_NOBACK_S) and stops at the insertion y or at the range floor
+            # (TRIM_TRANSIT_NOBACK_FLOOR, metres of odometry range) whichever comes first.
+            speeds = [float(v) for v in os.environ.get('TRIM_TRANSIT_SPEEDS', '-0.40').split(',') if v.strip()]
+            if not speeds or any(not (-0.60 <= v < 0.) for v in speeds): raise ValueError('TRIM_TRANSIT_SPEEDS: each speed in [-0.60, 0)')
+            if STAND_TEST_S > 0: raise ValueError('transit no-back cannot combine with TRIM_CARRY_STAND_TEST')
+            secs = float(os.environ.get('TRIM_TRANSIT_NOBACK_S', '10'))
+            floor = float(os.environ.get('TRIM_TRANSIT_NOBACK_FLOOR', '0.40'))
+            lead = float(os.environ.get('TRIM_TRANSIT_NOBACK_LEAD', '0.20'))   # coast after the zero command (S15 transit runs: 0.05 to 0.20 m)
+            legs = [('stand', 2.0)]
+            for v in speeds:
+                legs += [('lat_hold', v, secs, INSERT_Y + lead, floor), ('stand', 2.0)]
+            self.plan = legs
+            self.transit_test = True
+        elif os.environ.get('TRIM_TRANSIT_TEST') == '1':
+            # Sideways transit test (default off): from the vis_back step, two sideways legs toward the destination
+            # (body right = -y), 3 s each, 2 s stands; each leg stops at the insertion y (never passes it).
+            i = next(k for k, a in enumerate(self.plan) if a[0] == 'vis_back')     # prefix by content: no turn survives
+            speeds = [float(v) for v in os.environ.get('TRIM_TRANSIT_SPEEDS', '-0.40,-0.60').split(',') if v.strip()]
+            if not speeds: raise ValueError('TRIM_TRANSIT_SPEEDS is empty')
+            if STAND_TEST_S > 0:
+                raise ValueError('transit test cannot combine with TRIM_CARRY_STAND_TEST')
+            legs = []
+            for v in speeds:
+                if not (-0.60 <= v < 0.): raise ValueError('TRIM_TRANSIT_SPEEDS: each speed in [-0.60, 0)')
+                legs += [('lat_hold', v, 3.0, INSERT_Y), ('stand', 2.0)]
+            self.plan = self.plan[:i + 1] + legs
+            self.transit_test = True
         if STAND_TEST_S > 0:
             # Drift isolation (TRIM_CARRY_STAND_TEST=s, experiment, default off): SONIC stands in the carry posture for s
             # seconds with a zero velocity command, then the mission ends and the carry reports 'stand test complete'.
             self.plan = [('stand', STAND_TEST_S)]
-        self.stage = 'stand_test' if STAND_TEST_S > 0 else 'leg2_skill'   # 'stand_test' ends at the plan's end (no dest approach)
+        self.stage = 'stand_test' if (STAND_TEST_S > 0 or getattr(self, 'transit_test', False)) else 'leg2_skill'   # transit test ends after its plan (no destination approach)   # 'stand_test' ends at the plan's end (no dest approach)
         return self._event('Carry leg 2 start')
 
     def _start_dest(self):
@@ -268,8 +310,23 @@ class TransferMission(NavMission):
             # Tight policy acceptance (experiment, default off): lateral 2 cm, yaw 1.5 deg, range 2 cm (same bounds as the placement gate).
             self.dest.window = (TIGHT_LAT_M, math.radians(TIGHT_YAW_DEG))
             self.dest.range_tol = TIGHT_RANGE_M
+        if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_CREEP_VX'):
+            self.dest.CREEP_VX = _nav.ONE_CREEP_VX      # item 1 creep speed on the instance (the run record reads it)
+        if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_BRAKE_LEAD'):
+            self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the stopping distance (start value 0.11 m)
+        if ONE_SPEC_PATH:
+            # TRIM_ONE_SPEC (item 2, opt-in on its own so both arms can share one goal file): goal and window from the JSON spec (strict schema; defaults equal the values above).
+            if DEST_WINDOW_BAND:
+                raise ValueError('TRIM_ONE_SPEC does not combine with TRIM_DEST_WINDOW_BAND')
+            spec = _nav.read_one_spec(ONE_SPEC_PATH)
+            self.dest.goal[0], self.dest.goal[1] = -spec['range_m'], spec['lateral_m']
+            self.dest.window = (spec['tol_lat_m'], math.radians(spec['tol_yaw_deg']))
+            self.dest.range_tol = spec['tol_range_m']
+            self.dest.retry_log.append(dict(t=0., event='one spec', spec=spec))
             self.dest.retry_ex_m, self.dest.retry_yaw_rad = 0.015, 0.02   # retry servo follows the tight window
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
+        if _nav.ONE_NEW:
+            self.dest.MAX_RETRIES = _nav.ONE_MAX_RETRIES     # TRIM_ONE_NEW (3): three retries, the walk-back attempts
         if DOCK_REAPPROACH:
             # Lateral re-approach (TRIM_DOCK_REAPPROACH, experiment, default off): the measured miss is lateral walk drift that
             # the close-range servo does not realise (NOTES, dock error source). Use the turn-walk-turn lateral correction on
@@ -894,13 +951,40 @@ class Carry:
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
             self.place_wait += 1
-            if self.place_wait > (5000 if pbg.REESTIMATE else 150):   # flag on: the base gate's own timeout governs once it runs
-                return reject('no head depth at dock (waited 150 ticks)' if not pbg.REESTIMATE else 'no head depth at dock (waited %d ticks)' % self.place_wait)
+            if self.place_wait > (5000 if (pbg.REESTIMATE or _nav.ONE_NEW) else 150):   # flag on: the base gate's own timeout governs once it runs
+                return reject('no head depth at dock (waited 150 ticks)' if not (pbg.REESTIMATE or _nav.ONE_NEW) else 'no head depth at dock (waited %d ticks)' % self.place_wait)
             return False
         part_id = self.order.get('part', 'part1')
         dest_slot = order_dest or getattr(self.nav, 'dest_slot', 'D01')
         try:
-            if pbg.REESTIMATE:
+            if _nav.ONE_NEW:
+                # TRIM_ONE_NEW item 3: rest is judged IN this stand. The stand holds for at least pbg.HOLD_MIN_S; the window is
+                # scored at the END of the hold (place_base_gate.hold_judge); the plan base is the fit at the end of the hold
+                # (fresh: the fit is taken on the tick the plan is made, no odometry drift is allowed since then).
+                if getattr(self, '_one_hold', None) is None:
+                    self._one_hold = []
+                    self._one_hold_t0 = float(obs.t)
+                    if self.level_gate is None and (self._left is None or self._left_early) and not getattr(self, '_hook_stand', False):
+                        self._start_stand(dest, obs.joints, pbg.HOLD_MIN_S + 3.0, self.imu)
+                fit = self._dest_fit(obs, dest.range)
+                if fit is None:
+                    if float(obs.t) - self._one_hold_t0 > pbg.HOLD_MIN_S + pbg.WAIT_MAX_S:
+                        return reject('no fit during the %.0f s hold' % pbg.HOLD_MIN_S)
+                    return False
+                self._one_hold.append((float(obs.t), float(fit[0]) + float(dest.goal[0]), float(dest.goal[1]) - float(fit[2]), float(fit[1])))
+                judged = pbg.hold_judge(self._one_hold, dest.range_tol, dest.window[0], dest.window[1])
+                if not judged['ok'] and judged['reason'].startswith(('hold ', 'fewer')):
+                    return False                      # still holding
+                judged['dock_rest'] = bool(getattr(self.nav.dest, 'dock_rest', False))   # approach: at rest at the settle or timeout
+                judged['accepted_at_rest'] = bool(judged['ok'] and judged['dock_rest'])  # TRIM_ONE_NEW (a)
+                self.events.append([round(obs.t - self.t_hold, 3), 'hold judged: ' + json.dumps(judged)])
+                if not judged['ok']:
+                    return reject('window failed at the end of the %.0f s hold: %s' % (pbg.HOLD_MIN_S, judged['reason']))
+                self._place_fit0 = fit
+                base = tplace.base_estimate(fit[0], fit[2], fit[1])
+                heading = fit[1]
+                self.hold_record = judged
+            elif pbg.REESTIMATE:
                 # DEVELOPMENT, default off: the plan base uses a fresh range and heading from the head depth, after the base
                 # estimate has been steady for pbg.STABLE_S. The lateral y stays the dock fit (not refit here).
                 if self._base_gate is None:
@@ -978,6 +1062,8 @@ class Carry:
             skill = self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
             if STAND_HEADING_HOLD:
                 skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(dest.imu))
+            if _nav.ONE_NEW and getattr(dest, 'brake_hold_set', False) and dest.network.heading_hold is not None:
+                skill.network.heading_hold = float(dest.network.heading_hold)   # TRIM_ONE_NEW (1b): the held reference (with any shift) carries into the placement stand
         elif self.nav.act is not None and self.nav.act[0] == 'stand':
             # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
             # item so the insert's stand item starts on the next block.
@@ -986,7 +1072,7 @@ class Carry:
         insert_s = max((float(sg[1]) for sg in segs if sg[0] == 'insert'), default=0.)
         self.nav.plan = [('stand', sum(float(sg[1]) for sg in segs) + 1.0 + tplace.STALL_HOLD_S + insert_s)]
         self.nav.stage = 'stand_test'
-        self.place_report = dict(base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
+        self.place_report = dict(hold=getattr(self, 'hold_record', None), base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
                                  lateral_m=round(float(dest.y), 4), heading_rad=round(heading, 5),
                                  part=part_id, dest_slot=dest_slot, level_gate_rule=(self.level_gate.rule if self.level_gate is not None else None),
                                  segments=[[n, round(float(s), 3)] for n, s, _, _ in segs],
@@ -1204,7 +1290,11 @@ class Carry:
                     # Periodic flush of the tick log too: a trial-clock timeout skips the end-of-phase write.
                     with open(os.path.join(os.path.dirname(os.environ['TRIM_DEST_LOG']), 'tick_log.json'), 'w') as f:
                         json.dump(dict(rows=self.tick_log, reason='periodic'), f, default=str)
-        if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
+        if _nav.ONE_CONTROLLER:
+            # TRIM_ONE_CONTROLLER: the legs are the shared SONIC output in every stage; no constant hold.
+            if self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
+                self.dock_wait += 1
+        elif self.dock_inhand is not None and not self.dock_done and self.nav.stage == 'docked':
             # Waiting for the dock frame: keep the last walking leg command, not zero torque. Capped at 0.5 s.
             self.dock_wait += 1
             if self._legs is not None:
@@ -1228,6 +1318,16 @@ class Carry:
         reason = ''
         if STAND_TEST_S > 0 and self.nav.stage == 'done':
             reason = 'stand test complete'
+        if getattr(self.nav, 'transit_test', False):
+            # Transit test: leg records go to TRIM_TRANSIT_LOG as each leg finishes (survives a timeout or fall);
+            # the carry ends when its plan is done (no destination approach, no zero-torque tail).
+            if os.environ.get('TRIM_TRANSIT_LOG') and len(self.nav.results) != getattr(self, '_tlog_n', -1):
+                os.makedirs(os.path.dirname(os.path.abspath(os.environ['TRIM_TRANSIT_LOG'])), exist_ok=True)
+                with open(os.environ['TRIM_TRANSIT_LOG'], 'w') as _f:
+                    json.dump(list(self.nav.results), _f, indent=1, default=float)
+                self._tlog_n = len(self.nav.results)
+            if self.nav.stage == 'done':
+                reason = 'transit test complete'
         if self._place_active():
             reason = self._place_reason(obs, status)      # '' while the insert runs
         elif self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
