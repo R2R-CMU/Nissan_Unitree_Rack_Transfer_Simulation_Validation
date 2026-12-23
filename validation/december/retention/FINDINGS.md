@@ -6505,3 +6505,13 @@ Placed parts: still 0. Full transfers: still 0.
 **Grip study closed, negative result.** Shifts of the hand of up to 1 degree before closing do not control the first finger contact reproducibly: the two changes seen with seed 7 did not occur with seed 9202. The turning of the part during the hold (0.18 to 0.29 degrees per second) does not separate walks that kept the part from walks that lost it. Next: a firmer hold from the start of the carry, on the known loss cases. The continuous torque limit of the hand motors is not known to us, so finger torques are reported as a share of the peak limit.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 20:13 — Correction: both balance runs with motion were commanded in a jerky way; no statement on the cause of the walking (development)
+
+- The test bench eases in and out within every motion segment. The still-waist path was handed over in pieces of 0.1 s, so the arm was commanded to stop and start ten times per second. A review calculated peaks of about 38 rad/s² in the command, against 1.3 rad/s² in the path file. The recording agrees: 85 to 94 % of the speed fluctuation of the three fastest arm joints lies at 9 to 11 Hz.
+- By its code, the earlier run with the moving waist was also commanded from rest to rest at every path row after its first 4 s.
+- **Suspended:** "the waist motion causes the walk" (19:14) and "the robot also walks with a still waist when the arm reaches forward" (previous entry). Both runs did step, but neither tested the planned smooth motion. The control run without motion is not affected.
+- The decision to drop the moving-waist path rested partly on that run. The sideways movement of the pelvis in earlier runs with a moving waist remains as a reason; whether the path stays dropped is decided after the smooth repeat.
+- Next: the bench gets an option to follow the path at its own timing, every run is checked for the speed and acceleration of the actual command, and the still-waist run is repeated. Then follows the test with stops at three path points.
+
+Placed parts: still 0. Full transfers: still 0.
