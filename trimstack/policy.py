@@ -11,6 +11,10 @@ from .grasps import rank
 from .sensor_contract import validate
 from .inhand import estimate_in_hand,refused
 from .inhand_filter import WindowFilter
+from . import gyro_bias as _gyro_bias
+from .motion import _model as _motion_model
+# S0-GB: TRIM_GYRO_BIAS=legchain turns on the leg-chain gyro bias; unset is off; any other value stops the import (fail fast).
+_GLB_MODE=_gyro_bias.mode_from_env(os.environ.get('TRIM_GYRO_BIAS'))
 
 def cad_path(root,slot):
     slots,parts=_design(str(Path(root).resolve()))
@@ -256,6 +260,11 @@ class Mission:
         self.transfer=transfer
         self.carry=None
         self.source=order['source']
+        # S0-GB: the estimator sees every sample from the first tick, before pick, approach or carry exist.
+        self._glb=_gyro_bias.LegChainBias(_motion_model(Path(root))) if _GLB_MODE=='legchain' else None
+        self._glb_bias=None; self._glb_n=0; self._glb_frozen=False; self.glb_events=[]
+        self._glb_q0=None; self._glb_raw=[]   # raw samples kept until Carry starts, to re-integrate the attitude seed
+        self._glb_last_ok=None
         self.order_public=order
         if transfer:
             from .carry import TransferMission
@@ -265,6 +274,13 @@ class Mission:
         elif weights:
             from .approach_align import AlignedApproach as Approach
             self.approach=Approach(root,order['source'],Path(weights),left_roll=self.left_rest)
+    @staticmethod
+    def _add_packet(out,extra):
+        cmd,phase,effort,reason,packet=out
+        merged=dict(packet or {})
+        for k,v in extra.items():
+            merged[k]=dict(merged[k],**v) if isinstance(v,dict) and isinstance(merged.get(k),dict) else v
+        return cmd,phase,effort,reason,merged
     def _carry_out(self,out):
         """Attach the one-shot dock wrist estimate (if any) to the packet the engine reads."""
         pend=self.carry.dock_pending
@@ -284,8 +300,54 @@ class Mission:
             raise ValueError('harness truth refused: the carry does not run in TRIM_INSERT_CONT=insert')
         self.carry.feed_truth(truth)
 
+    def _glb_step(self,obs):
+        """S0-GB: leg-chain gyro bias, one source. The estimator runs from the first sample until the Carry starts; the bias
+        in effect then is frozen (_glb_freeze) and is the only bias used, both for the carry's attitude seed and for every
+        later sample. Each valid window, each refusal and the freeze are named events in glb_events (run record).
+        Approach mode (a walk from construction) is refused on the first sample."""
+        if self._glb_q0 is None:
+            if self.approach is not None:
+                raise ValueError('TRIM_GYRO_BIAS=legchain is not supported in approach mode (the walk starts at construction)')
+            self._glb_q0=np.array(self.pick.imu,float)
+        if self.carry is None:
+            self._glb_raw.append((float(obs.t),np.array(obs.gyro,float)))
+        self._glb.push(obs.joints,obs.gyro)
+        self._glb_n+=1
+        if not self._glb_frozen and self._glb_n%100==0:
+            est=self._glb.estimate()
+            if est['ok']:
+                self._glb_bias=np.asarray(est['bias'],float); self._glb_last_ok=round(float(obs.t),3)
+                self.glb_events.append([round(obs.t,3),'gyro bias window valid: applied value (rad/s) %s'%np.round(self._glb_bias,6).tolist()])
+            elif est['reason']!='window not full':
+                self.glb_events.append([round(obs.t,3),'gyro bias window refused: %s'%est['reason']])
+        return _gyro_bias.corrected_obs(obs,self._glb_bias)
+
+    def _glb_freeze(self,t):
+        """Called when the Carry is created: the bias in effect becomes the only bias. No valid window: a named event, and no
+        correction is applied from then on (the run is not reported as corrected)."""
+        if self._glb is None or self._glb_frozen:
+            return
+        self._glb_frozen=True
+        if self._glb_bias is None:
+            self.glb_events.append([round(t,3),'gyro bias: NO VALID WINDOW - raw gyro used, not corrected'])
+        else:
+            self.glb_events.append([round(t,3),'gyro bias frozen at carry start (last valid window at %s s): %s'%(self._glb_last_ok,np.round(self._glb_bias,6).tolist())])
+
+    def _glb_seed(self):
+        """The carry's attitude seed: the pick's own integration re-run from its start with the frozen bias removed (one source).
+        No bias: the pick's own attitude, unchanged."""
+        if self._glb is None or self._glb_bias is None or self._glb_q0 is None:
+            return self.pick.imu
+        q=self._glb_q0.copy()
+        for (t0,_),(t1,g1) in zip(self._glb_raw[:-1],self._glb_raw[1:]):
+            if t1>t0:
+                mj.mju_quatIntegrate(q,g1-self._glb_bias,t1-t0)
+        return q
+
     def tick(self,obs):
         validate(obs,self.last_tick)
+        if self._glb is not None:
+            obs=self._glb_step(obs)     # the one place the gyro is corrected: every consumer below reads this sample
         if obs.frame_s is not None:
             if self.last_image is not None and obs.frame_s <= self.last_image:
                 raise ValueError('Repeated or reordered image')
@@ -298,7 +360,14 @@ class Mission:
             p=self.pick.pick
             if p is not None and p.done and reason==HOLD_REASON_TRANSFER:
                 from .carry import Carry
-                self.carry=Carry(self.nav,p,self.pick.imu,self.pick.root,self.source,obs.t,dock_inhand=self.dock_inhand,order=self.order_public,hold_joints=obs.joints)
+                self._glb_freeze(obs.t)
+                self.carry=Carry(self.nav,p,self._glb_seed(),self.pick.root,self.source,obs.t,dock_inhand=self.dock_inhand,order=self.order_public,hold_joints=obs.joints)
+                if self._glb is not None:
+                    # Carry events are relative to its hold time: the pre-carry bias events are re-based onto it
+                    self.carry.events.extend([[round(e[0]-self.carry.t_hold,3),e[1]] for e in self.glb_events])
+                    # the 'carry' key routes the packet to the carry log (engine); without it the engine would take it as the observation record
+                    gb_packet=dict(carry=dict(gyro_bias_events=[[round(e[0],3),e[1]] for e in self.glb_events]))
+                    return self._carry_out(self._add_packet(self.carry.tick(obs),gb_packet))
                 return self._carry_out(self.carry.tick(obs))
             return cmd,phase,effort,reason,data
         if self.approach:

@@ -100,7 +100,8 @@ def replay_design(folder,design):
     # so the env fallback is kept for that key only; any mismatch shows up as a command divergence, not a silent pass.
     settings=_policy.settings_for(dict(config,relook=bool(config.get('relook',False))))
     walk=not meta['robot_docked']
-    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py','left_rest.py']
+    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py','left_rest.py','gyro_bias.py']
+    # gyro_bias.py is checked for every replay: recordings made before it existed have no digest and are refused by name.
     wrist=bool(config.get('inhand_wrist'))
     if wrist:
         files+=['inhand_filter.py','inhand_calibration.py']
