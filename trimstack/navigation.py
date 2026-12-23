@@ -24,6 +24,7 @@ import mujoco as mj
 import numpy as np
 
 from . import dock_seq
+from . import part_monitor as _pmon
 from .approach import Approach, start_qpos
 from .locomotion import LocoSkill, nav3_trace, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
 from .motion import observe_qpos
@@ -67,11 +68,13 @@ def one_walk_limit(t_now, ex_rem):
 ONE_THR_VX, ONE_THR_VY, ONE_THR_WZ = .20, .25, .30     # measured SONIC thresholds (forward, lateral, turn)
 ONE_LAT_ON = os.environ.get('TRIM_ONE_LAT', '0') == '1'   # TRIM_ONE_NEW lateral parameter (default off): unloaded a50 table shows 70-90 mm in 1 s at 0.25 m/s; loaded cells pending
 ONE_LAT_GAIN, ONE_LAT_CAP = 1.35, .30                     # when on: lateral command = gain * error, capped, dead band below ONE_LAT_MIN
-ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 3, 60.          # TRIM_ONE_NEW (c): retries, and the whole approach
+ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 1, 60.          # TRIM_ONE_NEW (c): retries (one, until a retry is shown to keep the grip), and the whole approach
 ONE_SETTLE_S = 4.5                                    # TRIM_ONE_NEW (a): settle timeout after the brake (rest needs a 3 s heading window)
-ONE_STOP_DIST_M = .11                                 # UNVALIDATED start value: from one walking-mode settle (brake first logged at 0.543, rest plateau 0.46), not a zero-twist stop; measure before any counted run
+ONE_STOP_DIST_M = .096                                # logged-range drop from brake tick to rest at 0.28 m/s, mean of 7 held stops (seed 7: 3, seed 9001: 4; sd 0.02); development only, single runs. True base displacement is shorter (mean 0.057 m, sd 0.015): the gap is the range latency. Flag-gated.
 ONE_WALKBACK_MARGIN_M, ONE_WALKBACK_VX, ONE_WALKBACK_MAX_S = .44, .25, 12.   # TRIM_ONE_NEW (3): walk back to goal range + margin (0.95 m at the 0.51 m goal, rack in view), backward speed (admitted by the sanitizer), clock
+ONE_BACK_REST_S, ONE_BACK_REST_MAX_S = 2., 6.        # TRIM_ONE_NEW (2): after a walk back, zero command until quiet (rates and gyro) for 2 s, at most 6 s, before forward (no direct reversal)
 ONE_GAIT_AVG_S = .8                                   # TRIM_ONE_NEW (1): lateral estimate averaged over this window before steering on it (gait period not yet read from the policy)
+ONE_LEG2_SHIFT_M = float(os.environ.get('TRIM_ONE_LEG2_SHIFT', '0.10')) if ONE_NEW else 0.   # TRIM_ONE_NEW (1a): lateral target of the leg-2 stand (m, + = left), so the right-ward start shift (about -0.08 m) lands the walk on the goal line; parameter, default 0.10 under the flag, 0 with it off
 ONE_AIM_OFFSET_M = 0.                                 # TRIM_ONE_NEW (1): aim offset of the goal line (m, + = left) against the start shift; from the a50 table, 0 until then
 ONE_REF_GAIN, ONE_REF_MAX_STEPS, ONE_REF_MAX_DEG = .74, 2, 12.   # TRIM_ONE_NEW (1b): bench C1c: pelvis turns about 0.74 deg per deg of held reference (one seed, unreviewed); at most two shifts, only for a heading error up to 12 deg
 ONE_START_S = .5                                      # TRIM_ONE_NEW (1): the aim offset acts only in the first 0.5 s of the walk (the start shift), then the true goal line
@@ -695,6 +698,8 @@ class DestApproach(Approach):
     _rest_ok_t = None          # TRIM_ONE_NEW (a): set by _rest_done; None = not at rest
     dock_rest = False          # TRIM_ONE_NEW (a): at rest when the approach transferred (recorded on both paths)
     walkback = None            # TRIM_ONE_NEW (3): dict(t0=...) while walking back out of the window
+    rest_gate = None          # TRIM_ONE_NEW (2): time the walk back ended; forward waits for the quiet gate (_back_rest_ok)
+    _quiet_t0 = None          # TRIM_ONE_NEW (2): start of the current unbroken quiet run inside the gate
     _one_ey_hist = None        # TRIM_ONE_NEW (1): lateral estimate history for the gait average
     aim = 0.                   # TRIM_ONE_NEW (1): lateral aim offset (m), set by carry or the harness
     ref_shift = 0.             # TRIM_ONE_NEW (1b): held-reference shift applied at the brake (rad)
@@ -844,7 +849,7 @@ class DestApproach(Approach):
 
     def _can_retry(self):
         if ONE_NEW:
-            return self.retries < min(self.MAX_RETRIES, ONE_MAX_RETRIES)     # TRIM_ONE_NEW (c): at most 3 retries
+            return self.retries < min(self.MAX_RETRIES, ONE_MAX_RETRIES)     # TRIM_ONE_NEW (c): at most ONE_MAX_RETRIES (1) under the flag
         if ABOVE_ON:
             return self.retries < 1
         if self.PULSE:   # both bounds: a settle retry that spends no pulse still counts as an attempt
@@ -971,6 +976,26 @@ class DestApproach(Approach):
                                    shift_deg=round(float(np.degrees(self.ref_shift)), 3), n=self.ref_shifts))
         return True
 
+    def _back_rest_ok(self, obs):
+        """TRIM_ONE_NEW (2): True once the zero command after a walk back has been quiet for ONE_BACK_REST_S (policy-side rates
+        and gyro, not the full rest rule), or ONE_BACK_REST_MAX_S has passed. Clears the gate when it returns True."""
+        t = float(self.t)
+        el = t - float(self.rest_gate)
+        quiet = bool(np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1)
+        if quiet:
+            if self._quiet_t0 is None:
+                self._quiet_t0 = t                 # start of the current unbroken quiet run
+        else:
+            self._quiet_t0 = None
+        held = 0. if self._quiet_t0 is None else t - self._quiet_t0
+        if el >= ONE_BACK_REST_MAX_S or held >= ONE_BACK_REST_S:
+            self.rest_gate = None
+            self._quiet_t0 = None
+            self.network.heading_hold = None       # the walk resumes without the walk-back hold (set again at the next brake)
+            self.retry_log.append(dict(t=round(t, 3), event='walk back rest over', elapsed=round(el, 3), quiet_s=round(held, 3)))
+            return True
+        return False
+
     def _one_walkback_twist(self, yaw):
         """TRIM_ONE_NEW (3): straight back at ONE_WALKBACK_VX with heading held; ends at ONE_WALKBACK_RANGE_M (rack in view)."""
         t = float(self.t)
@@ -981,6 +1006,8 @@ class DestApproach(Approach):
         if float(self.range) >= -float(self.goal[0]) + ONE_WALKBACK_MARGIN_M:
             self.walkback = None
             self.stage = 'SONIC visual approach'
+            self.rest_gate = t
+            self.network.heading_hold = self._one_hold_value()   # TRIM_ONE_NEW (2): hold the heading through the rest gate
             self.retry_log.append(dict(t=round(t, 3), event='walk back done', range=round(float(self.range), 4)))
             return np.zeros(3)
         if t - self.walkback['t0'] > ONE_WALKBACK_MAX_S:
@@ -1173,11 +1200,12 @@ class DestApproach(Approach):
             self.last_twist = sent
             self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), retry=self.retries)
             return
+        gated = bool(ONE_NEW and self.rest_gate is not None and not self._back_rest_ok(obs))
         if ONE_NEW and getattr(self, '_one_t0', None) is None:
             self._one_t0 = float(self.t)
         if ONE_NEW and float(self.t) - getattr(self, '_one_t0', float(self.t)) > ONE_APPROACH_MAX_S:
             self.reason = self.reason or 'Approach over %.0f s in total' % ONE_APPROACH_MAX_S
-        if self.t >= .5 and self.halt is None:
+        if self.t >= .5 and self.halt is None and not gated:
             if self.t - self.last_seen > .3:
                 self.reason = 'Rack lost'
             elif self.range < -self.goal[0] + (self._one_lead() if ONE_NEW else self.brake_lead):
@@ -1216,6 +1244,8 @@ class DestApproach(Approach):
                     twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
                 if ONE_NEW:
                     twist = self._one_approach_twist(yaw)   # TRIM_ONE_NEW (1): steering approach at the creep speed (lateral only if ONE_LAT_ON)
+        elif gated:
+            twist = np.zeros(3)                 # TRIM_ONE_NEW (2): zero after a walk back until quiet
         elif self.halt is not None:
             # TRIM_ONE_NEW: exactly zero after the brake (no brake hold, no servo), so the base can come to rest on its own
             twist = np.zeros(3) if ONE_NEW else self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
@@ -1643,7 +1673,7 @@ class Mission:
         y_rack = float(self.app.y)
         self._new_skill(self.app.imu, -float(self.app.range), y_rack, self.app.range, 0., joints)
         self.plan = [('stand', STAND_S), ('arms', ), ('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
-                     ('walk_to_y', self.goal_dest[1], -HALF_PI), ('turn', HALF_PI)]
+                     ('walk_to_y', self.goal_dest[1] + ONE_LEG2_SHIFT_M, -HALF_PI), ('turn', HALF_PI)]
         self.stage = 'leg2_skill'
         return self._event('S13 dock ready')
 
@@ -1734,6 +1764,49 @@ class Mission:
                 pass                       # diagnostic only: a failed write never stops the control step
 
     # ---- per-millisecond step -------------------------------------------
+    # TRIM_PART_MONITOR (default off): policy-side part-loss monitor (trimstack/part_monitor.py), called by carry.tick
+    # after the FINAL hand command of the tick is set (the carry overwrites the hand slots). Armed at the first carry tick;
+    # the reference is the first REF_S seconds, taken in every stage (the carry posture holds the part); the monitor acts
+    # only in the walk stages. The reference is the carry posture, so it is not used during the insertion (re-reference first).
+    _pm_t0 = None
+    _pm = None
+    _pm_q = None
+    _pm_tau = None
+    _pm_no_grip = False
+    part_reason = None
+    PM_STAGES = ('approach_s13', 'leg2_skill', 'dest_approach')
+
+    def part_watch(self, t, joints, tau):
+        """TRIM_PART_MONITOR: arm at the first call, alarm on the frozen rule, stop the mission with reason 'part lost'."""
+        if not _pmon.enabled():
+            return
+        if self._pm_t0 is None:
+            self._pm_t0 = float(t)
+            self._pm_q, self._pm_tau = [], []
+        q = np.asarray(joints, float)[list(_pmon.ENCODER_COLS)]
+        tc = np.asarray(tau, float)[list(_pmon.TORQUE_COLS)]
+        if self._pm is None and not self._pm_no_grip:
+            if float(t) - self._pm_t0 < _pmon.REF_S:
+                self._pm_q.append(q)
+                self._pm_tau.append(tc)
+                return
+            self._pm = _pmon.from_window(np.array(self._pm_q), np.array(self._pm_tau)) if self._pm_q else None
+            self._pm_q = self._pm_tau = None
+            if self._pm is None:
+                self._pm_no_grip = True
+                self._event('part monitor: no grip in the reference window')
+            else:
+                self._event('part monitor armed')
+            return
+        if self._pm is None or self.stage not in self.PM_STAGES:
+            return
+        st = self._pm.update(t, q, tc)
+        if st == 'alarm':
+            self.part_alarm = dict(self._pm.alarm)
+            self.part_reason = 'part lost at %.3f s (part monitor: %s)' % (self._pm.alarm['t'], self._pm.alarm['reason'])
+            self.stage = 'failed'          # carry._place_reason stops the run with part_reason
+            self._event('part lost (monitor alarm)')
+
     def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
         self.ms = int(round(t * 1000))
         if ONE_LOG_PATH is not None and self.ms % 20 == 0:

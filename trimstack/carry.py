@@ -208,7 +208,7 @@ class TransferMission(NavMission):
         # Leg 2 without the S13 arm ramp: the arm and hand are held by the carry controller, not by ('arms',).
         self.plan = [('stand', STAND_S)] + ([('step_back_odo', back)] if back > .05 else []) + \
                     [('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
-                     ('walk_to_y', INSERT_Y, -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the insertion y (navigation's default stops EARLY_STOP_M short)
+                     ('walk_to_y', INSERT_Y + _nav.ONE_LEG2_SHIFT_M, -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the insertion y (navigation's default stops EARLY_STOP_M short); TRIM_ONE_NEW (1a): + the leg-2 shift (0 with the flag off)
         if STAND_TEST_S > 0:
             # Drift isolation (TRIM_CARRY_STAND_TEST=s, experiment, default off): SONIC stands in the carry posture for s
             # seconds with a zero velocity command, then the mission ends and the carry reports 'stand test complete'.
@@ -278,7 +278,7 @@ class TransferMission(NavMission):
         if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_CREEP_VX'):
             self.dest.CREEP_VX = _nav.ONE_CREEP_VX      # item 1 creep speed on the instance (the run record reads it)
         if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_BRAKE_LEAD'):
-            self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the stopping distance (start value 0.11 m)
+            self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the logged-range stop distance (0.096 m, mean of 7 held stops)
         if ONE_SPEC_PATH:
             # TRIM_ONE_SPEC (item 2, opt-in on its own so both arms can share one goal file): goal and window from the JSON spec (strict schema; defaults equal the values above).
             if DEST_WINDOW_BAND:
@@ -291,7 +291,7 @@ class TransferMission(NavMission):
             self.dest.retry_ex_m, self.dest.retry_yaw_rad = 0.015, 0.02   # retry servo follows the tight window
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
         if _nav.ONE_NEW:
-            self.dest.MAX_RETRIES = _nav.ONE_MAX_RETRIES     # TRIM_ONE_NEW (3): three retries, the walk-back attempts
+            self.dest.MAX_RETRIES = _nav.ONE_MAX_RETRIES     # TRIM_ONE_NEW (3): ONE_MAX_RETRIES (1), the walk-back attempts
         if DOCK_REAPPROACH:
             # Lateral re-approach (TRIM_DOCK_REAPPROACH, experiment, default off): the measured miss is lateral walk drift that
             # the close-range servo does not realise (NOTES, dock error source). Use the turn-walk-turn lateral correction on
@@ -1025,7 +1025,7 @@ class Carry:
         # A fresh skill from the dock, as navigation's own leg-3 handover does (the walking skill is stale here).
         if self.level_gate is None and self._left is None and not (pbg.REESTIMATE and self._base_gate is not None):
             skill = self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
-            if STAND_HEADING_HOLD:
+            if STAND_HEADING_HOLD and not (_nav.ONE_NEW and getattr(dest, 'brake_hold_set', False)):
                 skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(dest.imu))
             if _nav.ONE_NEW and getattr(dest, 'brake_hold_set', False) and dest.network.heading_hold is not None:
                 skill.network.heading_hold = float(dest.network.heading_hold)   # TRIM_ONE_NEW (1b): the held reference (with any shift) carries into the placement stand
@@ -1061,8 +1061,8 @@ class Carry:
     def _start_stand(self, dest, joints, seconds, quat):
         """Fresh SONIC stand for `seconds` at the dock (navigation's stand_test stage), seeded from `quat`."""
         skill = self.nav._new_skill(quat, -float(dest.range), float(dest.y), float(dest.range), 0., joints)
-        if STAND_HEADING_HOLD:
-            # the stand faces the dock-ready heading for its whole life (no xy re-anchor: heading only)
+        if STAND_HEADING_HOLD and not (_nav.ONE_NEW and getattr(dest, 'brake_hold_set', False)):
+            # the stand faces the dock-ready heading for its whole life (no xy re-anchor: heading only); under TRIM_ONE_NEW the held reference from the brake is kept (no overwrite)
             skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(quat))
         self.nav.plan = [('stand', float(seconds))]
         self.nav.stage = 'stand_test'
@@ -1070,7 +1070,8 @@ class Carry:
     def _place_reason(self, obs, status):
         """Stop reason for the placement stage ('' while the insert runs). Navigation failures stop the run first."""
         if status.get('fail') or self.nav.stage == 'failed':
-            return 'carry failed: ' + str(status.get('reason', 'navigation failed'))
+            why = getattr(self.nav, 'part_reason', None) or status.get('reason', 'navigation failed')   # TRIM_PART_MONITOR stop reason
+            return 'carry failed: ' + str(why)
         if self.place is None and self.place_status is None:
             if self.nav.stage != 'docked' and self._left is None and self.level_gate is None and self._base_gate is None:
                 # the plan uses the dock estimates only: no planning while the carry walks. Once _place_begin has started a
@@ -1273,6 +1274,7 @@ class Carry:
             tau[self.idx] = self._place_law(obs)[self.idx]
         else:
             tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
+        self.nav.part_watch(obs.t, obs.joints, tau)     # TRIM_PART_MONITOR (default off): on the final hand command of this tick
         packet = None
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])

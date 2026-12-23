@@ -182,13 +182,15 @@ class RetryClockAndCap(unittest.TestCase):
         self.assertAlmostEqual(d._one_lim, nav.one_walk_limit(10.0, 0.09))   # no floor after a retry
         self.assertFalse(d._one_lim_check(10.5))
 
-    def test_retry_count_capped_at_three(self):
+    def test_retry_count_capped_at_one(self):
+        # One retry under the flag until a retry is shown to keep the grip (brief item 2).
         from unittest import mock
         d = self._dest()
         with mock.patch.object(nav, 'ONE_NEW', True):
-            d.retries = 2
+            self.assertEqual(nav.ONE_MAX_RETRIES, 1)
+            d.retries = 0
             self.assertTrue(d._can_retry())
-            d.retries = 3
+            d.retries = 1
             self.assertFalse(d._can_retry())
 
     def test_whole_approach_capped_at_sixty_seconds(self):
@@ -200,7 +202,7 @@ class RetryClockAndCap(unittest.TestCase):
 
 class SettleAndBrake(unittest.TestCase):
     def test_brake_lead_is_the_measured_stop_start_value(self):
-        self.assertAlmostEqual(nav.ONE_STOP_DIST_M, 0.11)
+        self.assertAlmostEqual(nav.ONE_STOP_DIST_M, 0.096)
         self.assertGreater(nav.ONE_STOP_DIST_M, 0.06)   # the old lead (0.06) stopped 0.11 m short of the goal-plus-lead point
 
 

@@ -120,3 +120,47 @@ Repository hygiene (found while writing this): MUJOCO_LOG.TXT and NEXT_AGENT.md 
 - Part loss before or during the approach was not diagnosed. It must be checked before any further run counts.
 - The unloaded a50 table (unreviewed): start shift about +20 mm at 0.5 s, then -70 to -90 mm at 1 s, right foot first in all runs; the two recordings agree (right knee moved about four times the left in the first 0.5 s).
 - Lateral command: TRIM_ONE_LAT (default off) allows 0.25 m/s and above; not in the frozen runs (commit 87a70a6af is after 2fa77794c).
+
+## 2026-12-22, build status for the carry agent (flag TRIM_ONE_NEW; development seeds; single runs; NO counted run; registration v3 NOT updated)
+
+Brake lead (measured, coordinator request). Seven held stops at 0.28 m/s from the dbg-* runs and the two dock2 runs, cut at the part loss (stops2.py in the job scratch):
+- True base displacement from the brake tick to rest (along the approach): seed 7, n=3, mean 0.064 m (sd 0.016); seed 9001, n=4, mean 0.052 m (sd 0.015). Pooled mean 0.057 m, sd 0.015.
+- Logged range drop from the brake tick to rest: seed 7 mean 0.114 m (sd 0.023); seed 9001 mean 0.082 m (sd 0.012). Pooled 0.096 m.
+- The logged drop is larger than the true displacement by about 0.03 to 0.05 m, which fits a range latency of about 0.2 s at 0.28 m/s (stale range at the brake). The lead acts on the logged range, so ONE_STOP_DIST_M is set to 0.096 (was 0.11), flag-gated. Test updated.
+
+Leg-2 stand (item 1a). The stand before the approach walks to goal_dest[1] + ONE_LEG2_SHIFT_M. Default 0.10 under the flag (coordinator: six 0.28 m/s starts give a sideways change of -0.106 m mean, sd 0.03, before the brake), 0 with the flag off. The shift is a parameter (TRIM_ONE_LEG2_SHIFT). Not yet tested in a run.
+- Turn commands in the first 1 s add up to 0 to 4 deg (coordinator, six starts), so steering cannot remove about 0.1 m. The shift must come from the start point.
+- The second approach of dock2-s9001 started from a walk back had no shift (+2 mm after 1 s, +42 mm at the end). The shift looks like a start-from-standing effect. The gentle retry (below) restarts from rest, so the shift will apply to the retry too; the retry aim is not yet corrected for it.
+- Turn point at 1.2 to 1.4 m (item 1b): NOT decided. Geometry from the layout: slot rows at x = 0 (rack front), y 0.2475 to 0.9525 in six columns, pitch 0.1416 m, part length 0.824 m. A turn at 1.2 to 1.4 m is 0.25 to 0.45 m beyond the walk-back end (0.95 m). Clearance of the held part and the left arm while turning, and the head camera view of the rack at that range, are NOT checked (no contact model run). No parameter added for the turn point.
+
+Gentle retry (item 2). After a walk back (done at range 0.95 m), the forward command waits: rest_gate holds zero until the policy-side quiet check (rates under 0.2 and gyro under 0.1) has held for 2 s, at most 6 s (ONE_BACK_REST_S, ONE_BACK_REST_MAX_S). This is NOT the full rest rule of _rest_done; it is a quiet check on the policy side. Retries under the flag capped at ONE (ONE_MAX_RETRIES = 1). Unit tests pass (63 tests, flag-off pins included).
+
+Loss runs (item 3): grip analysis by a separate read-only agent, pending. The loss is sudden in the data at 0.24 s sampling: seed 7 part-to-pelvis distance 0.493 to 0.580 m within 0.24 s at the turn command (0.28 forward, wz 0.16); seed 9001 part z drops from -0.127 to -0.346 m within 0.24 s, about 0.6 s after the brake at 56.4 s. Finer analysis is with the agent.
+
+Loco reference (offline, not the loaded gain): validation/insert_tail_study/yaw_step_curve_20261220.json in the dock-steps worktree (frozen harness 61ddb948, seeds 9401 and 9402, n=2, proxy 1.32 N wrist load and unloaded): realised yaw fraction 0.64 to 0.70 at wz 0.1, 0.55 to 0.59 at 0.2, 0.54 at 0.3, 0.77 at 0.4 rad/s. Not the part-loaded gain. The aa0f2643a8036e43f rough gain of +0.5 (blocks at 0.01 to 0.03 m/s) is NOT used.
+
+Yaw gain for the model: still the 0.3, 0.5 and 0.8 cases until aa0f2643a8036e43f sends a valid 0.28 m/s loaded gain (its control run was invalid, INVALID by the 1.5 m clearance rule).
+
+Open: the launcher copy (run_dock3.sh, frozen path dock3/frozen3) is prepared but no run has started. The reviewer on the uncommitted diff and the grip analysis are running; results to be applied before any commit or run.
+
+## 2026-12-22, part-loss monitor wiring (TRIM_PART_MONITOR, default off; development runs only)
+
+- Merged dev/loss-monitor (1ec81a6fe) into this branch as a merge commit (no rewrite).
+- navigation.py: Mission.step is now a flag-gated wrapper around _step_core. With the flag off the wrapper returns the core result unchanged (the walk and command pins still pass, 84 tests with the monitor tests). With the flag on: the reference is the first 1.0 s of the mission (only walk stages count: approach_s13, leg2_skill, dest_approach); the monitor acts only in those stages; on alarm the mission fails with the stop reason 'part lost at <t> s (part monitor: ...)' and an event 'part lost (monitor alarm)'. The whole-body action is NOT zeroed (zero torque would drop the arms); the failed stage ends the run, so the walk stops with the run.
+- Not done: the station does not show the alarm yet (the alarm is in the mission events and in part_alarm; the run record does not read it). No re-reference after the raise; the monitor is silent during the insertion by design.
+- Offline scorer (validation/insert_tail_study/loss_monitor_score.py, the same frozen rule) on the existing runs: loss dock2-s7-new-r1 alarm at 58.24 s, 0.20 s before the 15 cm drop (drop at 58.44 s); loss dock2-s9001-new-r1 alarm at 56.90 s, 0.22 s before the drop (57.12 s). Kept dbg-s7-new-r1, dbg-s9001-new-r1, dbg-s7-new-r2, dbg-s9001-new-r2: no alarm.
+- Caveat: these are development seeds (7 and 9001), the seeds the rule was picked on (LOSS_NOTES section 3 and 4). They do not test the rule. The unseen-run figures in the monitor notes are the independent part.
+
+## 2026-12-22, grip analysis of the two loss runs (read-only, single runs, development)
+
+- The loss is one event: about 0.3 to 0.4 s from the first part rotation to the 15 cm drop; the part pose before the collapse matches the four kept runs within about 1 deg and 1 cm; the walk-stop shifts are 1 to 11 mm.
+- Finger command sum (right hand, 7 motors): the declines start 0.5 to 0.7 s (seed 7) and about 1.6 s (seed 9001) before the collapse; the kept runs stay at 1.25 to 1.30 N m. These are COMMANDED torques (the actuator gain is 1, force equals the clipped command, no clipping in the windows), not measured grip force.
+- Both loss runs had one back walk (-0.25 m/s), with the forward command following after one zero sample (0.04 s). The kept runs had no back walk. The back walk is a difference between the loss and kept runs, one case each, so not a cause.
+- Keeper stops: "Rest not reached within 10 s" (two) and "Dock window not reached after retries" (two). The keeper end drifts were 11 to 12 deg and 33 to 36 mm, above the 3 deg and 5 mm dev gate; "kept" means the part was held, not within gate.
+
+## 2026-12-22, part-monitor wiring fix (review of d86902a78)
+
+- Blocking bug in d86902a78: the monitor read navigation's own hand torques, but carry.tick overwrites the hand slots after nav.step, so the monitor did not see the command that is sent. Fixed: Mission.part_watch is called by carry.tick on the FINAL tau (after the placement or pick law). The reference starts at the first carry tick and is taken in every stage.
+- On alarm the navigation stage becomes 'failed' and the stop reason is 'carry failed: part lost at <t> s (part monitor: ...)' (carry._place_reason reads nav.part_reason).
+- Offline alarm times above were computed from the sent command in the bus file (the policy-side torques that were sent), not from the wiring; the wiring itself has not been run in a simulation.
+- Test: trimstack/test_part_watch.py (synthetic reference and collapse; flag-off no-op; no action outside the walk stages).
