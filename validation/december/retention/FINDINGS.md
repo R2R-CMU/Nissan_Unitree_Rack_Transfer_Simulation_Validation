@@ -6951,3 +6951,26 @@ Placed parts: 0. Full transfers: 0. Development runs, right arm only, simulator 
   - The independent collision check of this path is still running. It found that the bent knees after the pelvis move had been missing in both calculations; they are now included.
 - **Sliding in the hand, test bench with a fixed pelvis:** a first release test was stopped before the hand opened, because the part had slid 3.8 mm within 1 s. Two follow-up runs are invalid (numerically unstable; motor torques read as joint angles). The third, in the carrying posture, slides 10.4 mm in 12 s, about 35 percent more than the walking recording along the critical direction. The bench is therefore used only to compare postures. The insertion posture has not been measured yet.
 - **Position of the standing robot from its own sensors (offline, two recordings of 22 s):** pelvis orientation from the IMU plus standing feet from the joint encoders stays within about 1.1 mm and 0.01 deg of the truth. Encoders alone are 2 to 6 mm off. Simulated sensors with a constant IMU error; the drift of a real IMU is not in the model and has to be measured on the hardware.
+
+## 2026-12-23 03:33: the robot falls during the pelvis move; distance correction fails; first release on the bench
+
+Placed parts: 0. Full transfers: 0. Development runs, right arm only, simulator truth used for evaluation only, evaluation scripts not reviewed.
+
+- **Insertion rehearsal, run 2 (seed 7, pelvis move of 48 mm to the side and front, 23 mm down and 11 deg in 4 s, part in the hand): FAILED, the robot falls.** Switch to the new standing controller at 35.0 s without a jump, stop at 38.19 s because of body tilt. The part stays in the hand (26.4 mm slip at 36 s), no contact with the rack.
+  - Three registered predictions failed: body rotation lags by 3.0 deg after 2 s (predicted 0.5 deg at the end of the move, tolerance 1.1), no fall.
+  - Cause: the plan distributes the ankle torques without a limit per foot. Static calculation of the pressure point under the right foot: 10 mm to the side at the start, 31 mm after 2 s, 57 mm at the end. The sole ends at 25 to 30 mm. The right foot starts to tip between 1.75 and 2.0 s.
+  - The balance margin that had been calculated before (2.79 with a limit of 1.25) did not see this. All statements based on it are withdrawn until there is a check per foot.
+- **Distance correction after the walk (seed 9340, rest at 0.55 m): FAILED.** Two forward commands of about 1 s at 0.20 m/s moved the robot by less than 0.01 m; range at the end 0.54 m. Its own distance estimate was right to 0.01 m. Predicted was 0.45 m.
+- **Outward command only during the first 0.20 m of the sideways walk (seed 13):** smallest range 0.50 m, rest range 0.51 m, lateral -0.10 m, no contact, part held. As predicted (about 0.10 m farther out). With the same push, the walks that were already well placed would end too far away, so the remaining runs of this series were cancelled before they started.
+  - Next: control the range continuously during the walk with the robot's own estimate.
+- **Rotation after the stop:** in four runs the yaw grows from 12 to 14 deg at the end of the leg to 17 to 20 deg while standing. The walking controller takes the present heading as its target when it stands, so slow turning is never corrected. A heading target of 0 while standing is being built.
+- **Sliding in the hand, bench with a fixed pelvis, one run per posture:**
+
+| Posture | Slip after 1 s | after 6 s | after 12 s | Contact with a rack |
+|---|---|---|---|---|
+| Carrying | 2.1 mm | 5.3 mm | 10.4 mm | none |
+| Insertion, 0.75 m in front of the rack | 2.4 mm | 3.4 mm | 5.7 mm | none |
+
+  - Two earlier runs in the insertion posture are invalid: the part lay on the shelf of the destination rack for 10.2 of 12 s.
+- **Release, bench with a fixed pelvis, part already inside opening D01 at the start:** the hand opens and withdraws, the part comes to rest inside D01, leaning by 14 deg, and does not move for the last 3 s. The placement check passes; the orientation needs a human review. **This is not a placed part in the sense of the KPI.** Contacts of the hand with the rack were not recorded in this run, and the bench script is not reviewed yet.
+- **Insertion path:** leg angles in the path file were wrong (the left foot would have been 36 mm below the floor). Corrected; the feet now stay within 0.02 mm. Smallest distance arm to body 7.5 mm, part to body 84 mm.
