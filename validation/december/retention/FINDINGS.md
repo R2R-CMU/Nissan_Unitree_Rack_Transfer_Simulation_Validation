@@ -7813,3 +7813,23 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Pillar cover:** the best grip by calculation passes pull, step back and a walk with 1.39 times the recorded accelerations at 20 N per finger; the goal is 1.5 times. Not tested in contact.
 - **Long trim:** a study has begun on whether it can be carried, walked and inserted with one arm. Only its extraction has been tested so far.
 - Next contact run: first part of the insertion path from the measured stand 25, with 5.5 s of standing at the waiting pose. Placed parts 0, full transfers 0.
+
+## 2026-12-23 17:56: softer standing controller failed its first test; correction of the release table of 17:44 (development; gates not met)
+
+- **Test R5, softer standing controller (leg and waist stiffness 0.4 and damping 0.2 times today's), no sensor noise, no delay: FAILED by the rules registered before the run.** Compared with the recorded run of today's controller (same seed, same commands):
+
+  | Quantity | today's controller | softer | limit |
+  |---|---|---|---|
+  | hand error at the grasp | 1.74 mm, 0.99 deg | 12.92 mm, 4.89 deg | 3.74 mm |
+  | slip in the hand after the grasp | 2.74 mm | 1.99 mm | 3.74 mm |
+  | largest tilt in the carry posture | 1.1 deg | 20.2 deg | no fall |
+  | end | walk completed (31.9 s) | robot tipped, stopped at 19.8 s | |
+
+  While holding, the centre of mass stood 63 mm in front of the ankles (today's controller: 43 mm); it ran forward when the arm moved to the carry posture. The two follow-up tests with these settings (delay only; noise and delay) are cancelled. The comparison script reports "fall: false" for this run although the stop reason is a fall; it is being corrected in a new version, and the verdict above does not use that field.
+- **Next candidate for the delay problem (calculation, not reviewed):** stiffness unchanged, only the damping of legs, ankles and waist at 0.25 to 0.35 times today's. In a linear model with fixed feet, today's damping is unstable with 1 ms delay; the reduced damping is stable with 1 and 2 ms. The same model also calls the failed setting stable, so it misses something that matters. It is being checked against the failed run before any new test.
+- **Correction of the 17:44 entry, table with 40 varied poses:** the picture error was counted twice there (once in the recorded pose, once added). The table and the "about 15 % refusals" are withdrawn. With the error counted once, measured stand 25 (planning only, not reviewed): insertion 40 of 40; release 0 of 40 with the 2.0 s lowering and 40 of 40 with 1.60 s, hand rule 7 mm, today's grip. The 40 cases are nearly the same case, so this is no success rate. The smallest reserves with 1.60 s are 0.05 mm at the slot wall and 0.14 mm of free width. In 90 recorded pictures the measured part never lay more than 3 mm inside a finger (largest 1.9 mm). The other stands are being recalculated.
+- **Lowering in 1.60 s:** contact run prepared, scorer tests and review not finished, not run. It decides whether the measured stand 25 can release at all with today's grip.
+- **Constant 1.8 mm error of the part pose from the wrist camera:** nearly all of it (1.75 mm) comes from the camera calibration in use, not from the fit (0.18 mm). A calibration from the robot's own palm, visible in every wrist picture, is planned; an earlier study reached 0.63 mm with this idea.
+- **Walk back after a release:** the code for handing the legs back to the walking controller exists but has never run; no program can start from the end of a release, so a small one is being written. Two separate runs are planned: hand back and stand for 5 s, then the walk.
+- **Long trim (calculation, not reviewed):** one push into the slot is not possible with one arm. Candidate: insert partway, set down, let go, push the rear end with the closed hand.
+- Placed parts 0, full transfers 0.
