@@ -7889,3 +7889,17 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Pillar cover (calculation, not reviewed):** a new grip carries 1.42 times the recorded walk loads in the worst corner, but only if the finger torque follows the load. With one fixed command it moves 4.6 mm at the recorded loads and slips at 1.4 times. No walk test with the cover before this is solved. The first contact test of the old grip stays failed (index finger touches with its link).
 - **Rack camera and placement check (not reviewed):** the review of the counted rack-camera test said NO GO (missing scoring script, one wrong formula, wrong sentences in the text); being corrected, the test has not run. The placement check from the wrist camera is exact below 0.005 mm with perfect data when it accepts, but it refuses 14 of 30 such cases; cause being looked for.
 - Placed parts 0, full transfers 0.
+
+## 2026-12-23 18:59: correction, reserve in the shelf detection (development)
+
+- **Wrong in the 18:55 entry:** "in the first release run the contact was recognised 5 ms before the end of the lowering path". The end time used there (23.51 s) belongs to the faster lowering. Checked in the logs of all three runs:
+
+  | Run | contact recognised | end of the lowering | reserve |
+  |---|---|---|---|
+  | first release (2.0 s lowering) | 23.505 s | 23.91 s | 0.405 s |
+  | second release (1.60 s) | 23.215 s | 23.51 s | 0.295 s |
+  | live finger gains (1.60 s) | 23.330 s | 23.51 s | 0.180 s |
+
+- **What remains (calculation, not reviewed):** the contact is recognised as long as the part sits at most about 1.8 to 2.3 mm higher in the hand than the path assumes. With a height error of the camera of 2 mm (value of our rule, not measured) this leaves no reserve for a live release. Intended remedy: a longer way down that stops as soon as the contact is recognised; it needs its own test.
+- **Hand and shelf:** the lowering runs to a height fixed beforehand and does not stop at the contact. So an error in the measured shelf height does reduce the distance of the fingers to the shelf (planned 6.3 mm, 4.3 mm with 2 mm of error).
+- Placed parts 0, full transfers 0.
