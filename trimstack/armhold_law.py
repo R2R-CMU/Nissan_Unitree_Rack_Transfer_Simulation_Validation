@@ -119,7 +119,7 @@ class ArmTableLaw(TableLaw):
     def retake(self, joints43, imu_quat, pelvis_xyz, W):
         """S0-16a3 H6b (free-body correction, one 6 x 6 solve; about 2 ms per call, measured 23 Dec, warm). The pressure-point edge
         check (from W, foot origins and ankle heights, H hulls) ASSUMES A NEAR-FLAT FOOT and refuses a foot tilted more than 1 deg.
-        Refused when: a pressure point is less than 10 mm from its sole edge, Fz < 1 N, |F_t|/Fz above 0.8 x SPLIT_MU, or a tilt above 1 deg.
+        Refused when: a pressure point is less than 10 mm from its sole edge, Fz < 1 N, (|Fx|+|Fy|)/Fz above 0.8 x SPLIT_MU, or a tilt above 1 deg.
         At the take-over tick the H split W_H (foot wrenches, world axes at
         the foot origins, the frame of the design Jacobian) is corrected so that the six free-body equations hold at the CURRENT
         pose: r = b_base - G W_H with G = the 6 x 12 map of both foot wrenches, dW = S G^T (G S G^T)^-1 r, S = diag(1 for forces,
@@ -205,7 +205,7 @@ class ArmTableLaw(TableLaw):
 
 def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_id, part_kg, W, part_com_cad, dt=0.01, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0), split_prep=False, ki_att=0.0):
     """Arm hold law built at the take-over of the insert continuation (S0-16). m: the policy model (robot only, nq 50). path_q: the arm
-    module's rows (100 Hz, dt). q0 from the encoders, the IMU attitude (wxyz) and the pelvis position (diagnostic truth, labelled by the
+    module's rows (100 Hz, dt). q0 from the encoders, the IMU attitude (wxyz) and the pelvis position (labelled by the
     caller). The held part's CAD centre of mass is passed in the wrist frame as W applied to part_com_cad.
     ki_att: attitude integral (1/s, default 0.0 = off; S0-16a4 sensitivity runs pass 0.5)."""
     import os

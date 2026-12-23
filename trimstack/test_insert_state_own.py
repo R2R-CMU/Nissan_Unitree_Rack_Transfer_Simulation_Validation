@@ -62,7 +62,8 @@ def test_only_one_reader_of_the_truth_channel():
     src = open(IC.__file__).read().splitlines()
     readers = [i for i, l in enumerate(src) if "['truth']" in l or "get('truth')" in l]
     assert len(readers) == 1, readers
-    assert 'def _state' in '\n'.join(src[max(0, readers[0] - 8):readers[0] + 1])
+    defs = [i for i in range(readers[0]) if src[i].lstrip().startswith('def ')]
+    assert defs and src[defs[-1]].lstrip().startswith('def _state'), 'the reader must sit inside _state'
 
 
 if __name__ == '__main__':

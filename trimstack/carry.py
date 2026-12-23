@@ -642,6 +642,8 @@ class Carry:
                 insert_state_mode = os.environ.get('TRIM_INSERT_STATE', 'truth')
                 if insert_state_mode not in ('own', 'truth'):
                     raise ValueError('TRIM_INSERT_STATE must be own or truth (got %r)' % insert_state_mode)
+                if insert_state_mode == 'own' and not constant:
+                    raise ValueError('TRIM_INSERT_STATE=own needs TRIM_INSERT_ARM_PATH=constant (a stored path is built in the reference frame, not the policy frame)')
                 insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=(None if constant else stop_path),
                               path_provider=(IA_constant_provider(_pf) if constant else None),
                               require_retarget=not planned, correction=('constant path at the present pose (S0-16a)' if constant else ('path as planned, no correction' if planned else 'retarget')),
@@ -656,7 +658,8 @@ class Carry:
                               # S0-16a3: H law for the take-over, a constant two-row table at the stand pose (only with TRIM_INSERT_TAKEOVER_H=1)
                               h_build=((lambda joints, imu, pxyz, W: AH.build_hold_law(
                                   self.m, np.tile(np.asarray(joints, float)[[self.m.joint(n).qposadr[0] - 7 for n in PATH_JOINTS]], (2, 1)),
-                                  PATH_JOINTS, joints, imu, pxyz, wrist_id, part_kg, W, part_com, split_prep=True)) if os.environ.get('TRIM_INSERT_TAKEOVER_H') == '1' else None))
+                                  PATH_JOINTS, joints, imu, pxyz, wrist_id, part_kg, W, part_com, split_prep=True,
+                                  ki_att=float(os.environ.get('TRIM_INSERT_KI_ATT', '0')))) if os.environ.get('TRIM_INSERT_TAKEOVER_H') == '1' else None))
             if move_mode:
                 from . import tablelaw as TL
                 table = os.environ.get('TRIM_INSERT_TABLE')
@@ -1332,7 +1335,10 @@ class Carry:
         if est and est.get('ok') and est.get('T_wrist_part') is not None:
             W = np.asarray(est['T_wrist_part'], float); self._own_w_src = 'dock in-hand estimate'
         else:
-            W = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float)); self._own_w_src = 'library prior'
+            # the library value is a labelled fallback only (run.json 'W source: library prior' through the insert log state_src)
+            W = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float))
+            why = 'no dock estimate yet' if est is None else ('dock estimate refused: %s' % est.get('reason'))
+            self._own_w_src = 'library prior (W source: library prior; ' + why + ')'
         return W, p, q
 
     def _own_src(self):

@@ -629,7 +629,7 @@ def simulate(folder,config,live=False):
     save(folder/'audit.json',outcome)
     s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
     if os.environ.get('TRIM_INSERT_CONT'):
-        s.update(diagnostic=('DIAGNOSTIC, truth fed: W and pelvis from engine truth in insert mode; not a placed part, not a policy result' if os.environ.get('TRIM_INSERT_CONT')=='insert' else 'DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.'))
+        s.update(diagnostic=(('DIAGNOSTIC, own state: W and pelvis from the policy side (TRIM_INSERT_STATE=own); not a placed part, not a policy result' if os.environ.get('TRIM_INSERT_STATE','truth')=='own' else 'DIAGNOSTIC, truth fed: W and pelvis from engine truth in insert mode; not a placed part, not a policy result') if os.environ.get('TRIM_INSERT_CONT')=='insert' else 'DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.'))
         save(folder/'state.json',s)
     save(folder/'state.json',s)
     shown = dict(outcome)
@@ -653,7 +653,7 @@ def run(folder,config,live=False):
     config=dict(config,environment=_env_record(),revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     if os.environ.get('TRIM_INSERT_CONT'):   # DEVELOPMENT (S0-15): continuation run, always labelled
-        config=dict(config,diagnostic=('DIAGNOSTIC, truth fed: W and pelvis from engine truth in insert mode; not a placed part, not a policy result' if os.environ.get('TRIM_INSERT_CONT')=='insert' else 'DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.'))
+        config=dict(config,diagnostic=(('DIAGNOSTIC, own state: W and pelvis from the policy side (TRIM_INSERT_STATE=own); not a placed part, not a policy result' if os.environ.get('TRIM_INSERT_STATE','truth')=='own' else 'DIAGNOSTIC, truth fed: W and pelvis from engine truth in insert mode; not a placed part, not a policy result') if os.environ.get('TRIM_INSERT_CONT')=='insert' else 'DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.'))
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
     if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','1.8')))   # recorded only in characterisation runs

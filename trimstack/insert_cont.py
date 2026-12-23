@@ -313,8 +313,9 @@ class Continuation:
         (insert['state'], labelled by insert['state_src']); 'truth': the harness channel (DIAGNOSTIC, labelled)."""
         ins = self.insert
         if ins.get('state_mode') == 'own':
+            out = ins['state'](t, joints, imu_quat)     # first: the source label is read after the W source is set
             self.state_src = ins['state_src']()
-            return ins['state'](t, joints, imu_quat)
+            return out
         self.state_src = 'engine truth (DIAGNOSTIC)'
         return ins['truth'](t) if ins.get('truth') is not None else None
 
@@ -324,6 +325,11 @@ class Continuation:
         tr = self._state(t, J, q)
         if tr is None:
             raise RuntimeError('no pelvis and in-hand state for the H law')
+        if self.insert.get('state_mode') == 'own':      # evaluation record: the values the policy used at the H sample
+            _W, _p, _q = tr
+            self.log(f'own state at the H sample {t:.3f} s (source: {self.state_src}): pelvis xyz {np.round(np.asarray(_p, float), 4).tolist()} m, '
+                     f'W xyz {np.round(1e3 * np.asarray(_W, float)[:3, 3], 2).tolist()} mm, W rotation '
+                     f'{float(np.degrees(Rot.from_matrix(np.asarray(_W, float)[:3, :3]).magnitude())):.2f} deg, attitude quat {np.round(np.asarray(_q, float), 5).tolist()}')
         w0 = _time.perf_counter()
         self.h_law = self.insert['h_build'](J, q, np.array(tr[1], float), np.array(tr[0], float))
         wall = _time.perf_counter() - w0
@@ -599,7 +605,7 @@ class Continuation:
             qb = np.asarray(mod.base_quat[0], float); qb = qb / np.linalg.norm(qb)
             dang = float(np.degrees(2.0 * np.arccos(min(1.0, abs(float(np.dot(qa, qb)))))))
             self.log(f'insert rest check at {t:.3f} s: pelvis vs path start {dp * 1e3:.2f} mm, {dang:.3f} deg (limits 2 mm, 0.2 deg)'
-                     + (' [own state: the constant path is built from the same estimate at this tick, so this check is not independent]' if ins.get('state_mode') == 'own' else ''))
+                     + (' [own state: the constant path is built from the same estimate at this tick, so this check is not independent]' if (ins.get('state_mode') == 'own' and prov is not None) else ''))
             if dp > 0.002 or dang > 0.2:
                 self._finish('FAILED: insert rest pose differs from the path start by %.2f mm and %.3f deg at %.3f s (limits 2 mm, 0.2 deg)' % (dp * 1e3, dang, t))
                 return None, None, self.reason
@@ -700,7 +706,7 @@ class Continuation:
             if ins.get('path_provider') is not None:
                 self._finish('insert: constant path (present pose), %.1f s hold complete: NO insertion (DIAGNOSTIC)' % ins['seated_hold_s'])
             else:
-                self._finish('insert: seated, %.1f s hold complete (truth fed, diagnostic)' % ins['seated_hold_s'])
+                self._finish('insert: seated, %.1f s hold complete (%s)' % (ins['seated_hold_s'], 'own state, diagnostic' if ins.get('state_mode') == 'own' else 'truth fed, diagnostic'))
             return legs, arm, self.reason
         if self.ins_state_now == 'retreated':
             self._finish('FAILED: insert arm retreated without seating at %.3f s (%s)' % (t, mod.stop_reason))
@@ -913,6 +919,6 @@ class Continuation:
                 json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
                                first_step=self.first_step, rows=self.rows, balance=balance_record(self),
                                move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
-                               insert=None if self.insert is None else dict(label=INSERT_LABEL, path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
+                               insert=None if self.insert is None else dict(label=INSERT_LABEL, state_mode=self.insert.get('state_mode'), state_src=(self.state_src if hasattr(self, 'state_src') else None), path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
                                                                              cap_s=self.insert['cap_s'], seated_hold_s=self.insert['seated_hold_s'])),
                           f, default=float)
