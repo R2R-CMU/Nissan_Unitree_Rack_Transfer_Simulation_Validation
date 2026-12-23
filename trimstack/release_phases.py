@@ -14,10 +14,11 @@ import numpy as np
 
 from . import release_phase as RP
 
-LOAD_WINDOW_S = 0.050           # residual mean window (s)
-LOAD_HOLD_S = 0.100             # the mean must stay below the threshold this long (s)
-NOISE_K = 4.0                   # threshold = carried reading - NOISE_K x measured noise (sigma of the residual, N). Placeholder k;
-                                # the noise sigma itself must be measured (bench9 reviewer), not assumed. No default noise.
+LOAD_WINDOW_S = 0.050           # signal mean window (s)
+LOAD_HOLD_S = 0.100             # the drop must hold this long (s)
+DROP_MIN_N = 0.2                # trigger: 50 ms mean this far below the pre-lowering baseline (N), or 4 x noise if larger
+CONFIRM_DROP_N = 0.66           # CONFIRM after the part weight has faded: the drop must exceed this (N), else the hand stays closed
+NOISE_K = 4.0                   # threshold = max(DROP_MIN_N, NOISE_K x measured noise sd)
 RAMP_S = 0.5                    # blend between the two leg tables (s)
 OPEN_TIMEOUT_S = 2.0            # the fingers must reach the open posture within this after the opening starts (s)
 WITHDRAW_TIMEOUT_S = 2.0        # extra time allowed for the withdrawal before it fails (s)
@@ -79,39 +80,52 @@ def part_factor(w):
 
 
 class LoadDetector:
-    """On-shelf detector from the arm torque residual. It arms only after the part has been seen carried (the 50 ms mean above
-    CARRIED_FRACTION of the carried reading for 100 ms); then the 50 ms mean below half the carried reading for 100 ms fires."""
+    """Shelf contact from the measured signal: the vertical hand force from the applied arm torques minus arm gravity (least
+    squares on the vertical Jacobian). Baseline = the mean before the lowering. Trigger: the 50 ms mean is more than the
+    threshold below the baseline for 100 ms. The threshold is max(DROP_MIN_N, NOISE_K x noise sd); the noise sd is a required
+    measured input, refused when missing.
 
-    def __init__(self, carried_N, dt, noise_N):
+    Known limit (bench): joint friction of 0.1 Nm per joint could shift the signal by up to 0.29 N; the friction is not in the
+    model, so the threshold must be re-checked on the robot."""
+
+    def __init__(self, dt, noise_N):
         if noise_N is None or not np.isfinite(float(noise_N)) or float(noise_N) <= 0.0:
-            raise ValueError('LoadDetector needs the measured residual noise (N, > 0); no default is assumed')
-        self.carried = float(carried_N)
+            raise ValueError('LoadDetector needs the measured signal noise sd (N, > 0); no default is assumed')
         self.noise = float(noise_N)
-        self.thr = self.carried - NOISE_K * self.noise          # the part is off the arm when the residual drops below this
-        self.thr_carried = self.carried - NOISE_K * self.noise  # armed when the residual reads carried (same level)
+        self.thr = max(DROP_MIN_N, NOISE_K * self.noise)
         self.dt = float(dt)
         self.n_win = max(1, int(round(LOAD_WINDOW_S / dt)))
         self.n_hold = max(1, int(round(LOAD_HOLD_S / dt)))
         self.buf = []
         self.below = 0
-        self.above = 0
-        self.armed = False
+        self.baseline = None
         self.last_mean = None
 
-    def update(self, residual_N):
-        self.buf.append(float(residual_N))
+    def set_baseline(self, samples):
+        """Baseline = mean of the samples taken before the lowering (at least one window)."""
+        x = np.asarray(samples, float)
+        if x.size < self.n_win:
+            raise ValueError('baseline needs at least %d samples' % self.n_win)
+        if not np.all(np.isfinite(x)):
+            raise ValueError('baseline samples must be finite')
+        self.baseline = float(np.mean(x))
+
+    def drop(self):
+        """Current drop below the baseline (N), from the last 50 ms mean."""
+        if self.baseline is None or self.last_mean is None:
+            return None
+        return self.baseline - self.last_mean
+
+    def update(self, signal_N):
+        if self.baseline is None:
+            raise RuntimeError('LoadDetector: set_baseline first')
+        self.buf.append(float(signal_N))
         if len(self.buf) > self.n_win:
             self.buf.pop(0)
         if len(self.buf) < self.n_win:
             return False
-        mean = float(np.mean(self.buf))
-        self.last_mean = mean
-        if not self.armed:
-            self.above = self.above + 1 if mean > self.thr_carried else 0
-            if self.above >= self.n_hold:
-                self.armed = True
-            return False
-        self.below = self.below + 1 if mean < self.thr else 0
+        self.last_mean = float(np.mean(self.buf))
+        self.below = self.below + 1 if self.drop() > self.thr else 0
         return self.below >= self.n_hold
 
 
@@ -119,9 +133,10 @@ class ReleasePhases:
     """Phase machine. tick() returns the status dict; phase in lowering, load_change, opening, withdrawal, standing, placement,
     done, failed. failure is the named reason (None unless failed); hand is 'closed' or 'open'."""
 
-    def __init__(self, t_lowering_end, carried_N, dt, withdraw_s, noise_N, placement_check=None):
-        self.t_low_end = float(t_lowering_end)
-        self.det = LoadDetector(carried_N, dt, noise_N)
+    def __init__(self, t_lowering_end, baseline_samples, dt, withdraw_s, noise_N, placement_check=None):
+        self.t_low_end = None if t_lowering_end is None else float(t_lowering_end)   # None: no deadline and no opening gate
+        self.det = LoadDetector(dt, noise_N)
+        self.det.set_baseline(baseline_samples)
         self.dt = float(dt)
         self.withdraw_s = float(withdraw_s)
         self.placement_check = placement_check
@@ -153,20 +168,31 @@ class ReleasePhases:
         return dict(phase=self.phase, hand=self.hand, w=self.w, part_factor=part_factor(self.w), failure=self.failure,
                     trigger=self.t_trigger, arm=self.arm)
 
-    def tick(self, t, residual_N, fingers_open=False, withdraw_ok=None):
+    def tick(self, t, residual_N, fingers_open=False, withdraw_ok=None):   # residual_N: the measured shelf signal (N)
         """withdraw_ok is required in the withdrawal phase (True when the arm follows the path, False otherwise)."""
         t = float(t)
         if self.phase in ('done', 'failed', 'stopped_in_opening'):
             return self._status(self.w)
+        if self.phase in ('lowering', 'load_change') and not np.isfinite(residual_N):
+            return self._fail('signal: residual not finite at %.3f s; hand stays closed' % t)
         if self.phase == 'lowering':
-            if t > self.t_low_end and self.t_trigger is None:          # the deadline first: a trigger after it is not accepted
+            if self.t_low_end is not None and t > self.t_low_end and self.t_trigger is None:          # the deadline first: a trigger after it is not accepted
                 return self._fail('lowering: no load change by the end of the lowering path (%.3f s)' % self.t_low_end)
-            if self.det.update(residual_N) and self.t_trigger is None:
+            if self.det.update(residual_N):
                 self.t_trigger = t
                 self.phase = 'load_change'
+        elif self.phase == 'load_change' and t > self.t_trigger:   # the trigger tick already updated the detector
+            self.det.update(residual_N)                       # keep the drop current through the fade (confirm uses it)
         if self.phase == 'load_change':
             w = blend_weight(t, self.t_trigger)
+            if w >= 1.0 and self.t_low_end is not None and t < self.t_low_end:
+                return self._status(w)                        # the opening waits for the end of the lowering path
             if w >= 1.0:
+                # CONFIRM after the part weight has faded: the drop must exceed CONFIRM_DROP_N, else the hand stays closed
+                drop = self.det.drop()
+                if drop is None or not (np.isfinite(drop) and drop > CONFIRM_DROP_N):
+                    return self._fail('confirm: drop %s N not above %.2f N; hand stays closed'
+                                      % ('n/a' if drop is None else '%.3f' % drop, CONFIRM_DROP_N))
                 self.phase, self.t_open0 = 'opening', t
             return self._status(w)
         if self.phase == 'opening':

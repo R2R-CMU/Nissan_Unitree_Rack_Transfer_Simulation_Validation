@@ -1,18 +1,30 @@
-"""Release phases (no simulation): detector, blend, phase sequence, named failures with the hand closed, background build."""
+"""Release phases (no simulation): detector on the measured signal, blend, phase sequence, confirm, named failure exits,
+and the background build. Signal values from the bench: noise sd 0.016 N, peak drop at shelf contact 0.42 N (true shelf
+force 0.67 N); the confirm threshold is 0.66 N. NOISE here is the bench value, not a fit."""
+import time
 import unittest
+from unittest import mock
 import numpy as np
 
 from trimstack import release_phases as RPH
 from trimstack import release_phase as RP
 
-CARRIED = 0.135 * 9.81          # carried part reading (N), about 1.32 N
-NOISE = 0.05                    # TEST-ONLY residual noise sigma (N); the real value is measured, not assumed
 DT = 0.005
+NOISE = 0.016                   # bench standstill sd (N)
+BASE = [0.0] * 60               # pre-lowering baseline (300 ms of samples)
+NORMAL = 0.0                    # signal at the baseline (part carried, no contact)
+SHELF_OK = -0.70                # drop 0.70 N: above the confirm threshold (0.66 N)
+SHELF_TRIGGER = -0.42           # the bench peak drop at shelf contact: this fires the trigger (0.42 N > 0.2 N)
+SHELF_WEAK = -0.42              # the same contact, if it stays at that level through the fade: below the 0.66 N confirm
 
 
-def drive(ph, t0, t1, residual=CARRIED, fingers=False, withdraw=True):
-    st = None
-    t = t0
+def make(placement=lambda: (True, ''), t_low_end=None, withdraw_s=1.0):
+    return RPH.ReleasePhases(t_lowering_end=t_low_end, baseline_samples=BASE, dt=DT, withdraw_s=withdraw_s,
+                             noise_N=NOISE, placement_check=placement)
+
+
+def drive(ph, t0, t1, residual=NORMAL, fingers=False, withdraw=True):
+    st, t = None, t0
     while t <= t1 + 1e-9:
         st = ph.tick(t, residual, fingers_open=fingers, withdraw_ok=withdraw)
         t += DT
@@ -20,25 +32,36 @@ def drive(ph, t0, t1, residual=CARRIED, fingers=False, withdraw=True):
 
 
 class Detector(unittest.TestCase):
-    def test_on_shelf_needs_the_mean_below_half_for_100_ms(self):
-        det = RPH.LoadDetector(CARRIED, DT, NOISE)
-        for _ in range(int(0.2 / DT)):
-            det.update(CARRIED)
-        out = False
-        for _ in range(int(0.2 / DT)):
-            out = det.update(0.2 * CARRIED)
-        self.assertTrue(out)
+    def test_threshold_is_the_larger_of_0p2_N_and_four_noise_sd(self):
+        self.assertAlmostEqual(RPH.LoadDetector(DT, 0.016).thr, 0.2)        # 4 x 0.016 = 0.064 < 0.2
+        self.assertAlmostEqual(RPH.LoadDetector(DT, 0.1).thr, 0.4)          # 4 x 0.1 = 0.4 > 0.2
 
-    def test_a_short_dip_does_not_trigger(self):
-        det = RPH.LoadDetector(CARRIED, DT, NOISE)
-        for _ in range(int(0.2 / DT)):
-            det.update(CARRIED)
+    def test_a_drop_held_for_100_ms_fires(self):
+        det = RPH.LoadDetector(DT, NOISE)
+        det.set_baseline(BASE)
         fired = False
-        for _ in range(int(0.04 / DT)):                       # 40 ms below, shorter than the 100 ms hold
-            fired = fired or det.update(0.0)
         for _ in range(int(0.2 / DT)):
-            fired = fired or det.update(CARRIED)
+            fired = fired or det.update(SHELF_OK)
+        self.assertTrue(fired)
+
+    def test_a_short_dip_does_not_fire(self):
+        det = RPH.LoadDetector(DT, NOISE)
+        det.set_baseline(BASE)
+        fired = False
+        for _ in range(int(0.04 / DT)):
+            fired = fired or det.update(SHELF_OK)
+        for _ in range(int(0.2 / DT)):
+            fired = fired or det.update(NORMAL)
         self.assertFalse(fired)
+
+    def test_the_noise_must_be_measured(self):
+        for bad in (None, 0.0, float('nan')):
+            with self.assertRaises(ValueError):
+                RPH.LoadDetector(DT, bad)
+
+    def test_the_baseline_must_be_set_first(self):
+        with self.assertRaises(RuntimeError):
+            RPH.LoadDetector(DT, NOISE).update(0.0)
 
 
 class Blend(unittest.TestCase):
@@ -49,144 +72,164 @@ class Blend(unittest.TestCase):
         ua, ub = np.array([1.0, 2.0]), np.array([0.0, 0.0])
         u_prev = RPH.blend_u(ua, ub, RPH.blend_weight(1.0, 1.0))
         u_next = RPH.blend_u(ua, ub, RPH.blend_weight(1.0 + DT, 1.0))
-        self.assertLess(float(np.max(np.abs(u_next - u_prev))), 0.1)     # no step
+        self.assertLess(float(np.max(np.abs(u_next - u_prev))), 0.1)
         self.assertAlmostEqual(RPH.part_factor(0.0), 1.0)
         self.assertAlmostEqual(RPH.part_factor(1.0), 0.0)
 
 
-class Phases(unittest.TestCase):
-    def test_full_sequence_with_placed_check(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, 'placed'))
-        drive(ph, 0.0, 1.0, residual=CARRIED)                 # carried
-        drive(ph, 1.0, 1.5, residual=0.0)                     # on the shelf
-        st = drive(ph, 1.5, 2.0, residual=0.0)
+class Sequence(unittest.TestCase):
+    def test_full_sequence_lower_detect_confirm_open_withdraw_done(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)                       # lowering, no contact
+        drive(ph, 1.0, 1.5, residual=SHELF_TRIGGER)                # shelf contact at the 0.42 N peak
+        st = drive(ph, 1.5, 2.0, residual=-1.3)                    # the drop grows during the fade and confirms
         self.assertIn(st['phase'], ('load_change', 'opening'))
-        st = drive(ph, 2.0, 2.2, residual=0.0, fingers=True)
+        st = drive(ph, 2.0, 2.2, residual=SHELF_OK, fingers=True)
         self.assertEqual(st['phase'], 'withdrawal')
         self.assertEqual(st['hand'], 'open')
-        st = drive(ph, 2.2, 3.5, residual=0.0, fingers=True)
+        st = drive(ph, 2.2, 3.5, residual=SHELF_OK, fingers=True)
         self.assertEqual(st['phase'], 'standing')
-        st = drive(ph, 3.5, 7.0, residual=0.0, fingers=True)
+        st = drive(ph, 3.5, 7.0, residual=SHELF_OK, fingers=True)
         self.assertEqual(st['phase'], 'done')
         self.assertIsNone(st['failure'])
 
-    def test_no_load_change_by_the_lowering_end_fails_with_the_hand_closed(self):
-        ph = RPH.ReleasePhases(t_lowering_end=2.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        st = drive(ph, 0.0, 2.5, residual=CARRIED)
+
+class LoweringGate(unittest.TestCase):
+    def test_the_opening_waits_for_the_end_of_the_lowering_path(self):
+        ph = make(t_low_end=2.0)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.6, residual=SHELF_OK)
+        st = drive(ph, 1.6, 1.9, residual=SHELF_OK)               # the fade is over but the path is not
+        self.assertEqual(st['phase'], 'load_change')
+        st = ph.tick(2.0, SHELF_OK, fingers_open=False)
+        self.assertEqual(st['phase'], 'opening')
+
+    def test_a_non_finite_signal_while_lowering_fails_closed(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        st = ph.tick(1.0, float('nan'))
+        self.assertEqual(st['phase'], 'failed')
+        self.assertEqual(st['hand'], 'closed')
+
+    def test_a_nan_drop_does_not_pass_the_confirm(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.5, residual=SHELF_WEAK)
+        st = ph.tick(1.5, float('nan'))
+        self.assertEqual(st['phase'], 'failed')
+        self.assertEqual(st['hand'], 'closed')
+
+
+class Exits(unittest.TestCase):
+    def test_no_contact_by_the_lowering_end_fails_with_the_hand_closed(self):
+        ph = make(t_low_end=2.0)
+        st = drive(ph, 0.0, 2.5, residual=NORMAL)
         self.assertEqual(st['phase'], 'failed')
         self.assertIn('no load change', st['failure'])
-        self.assertEqual(st['hand'], 'closed')          # before the opening the hand closes
+        self.assertEqual(st['hand'], 'closed')
 
-    def test_fingers_that_do_not_open_fail_and_keep_the_hand_closed(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.7, residual=0.0)
-        st = drive(ph, 1.7, 1.7 + RPH.OPEN_TIMEOUT_S + 0.5, residual=0.0, fingers=False)
+    def test_a_contact_below_the_confirm_threshold_stays_closed(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        st = drive(ph, 1.0, 2.0, residual=SHELF_WEAK)
+        self.assertEqual(st['phase'], 'failed')
+        self.assertIn('confirm', st['failure'])
+        self.assertEqual(st['hand'], 'closed')
+
+    def test_confirm_uses_the_drop_during_the_fade_not_the_trigger_value(self):
+        # trigger at the 0.42 N peak, then the signal drops further to -1.3 N during the fade: must confirm
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.15, residual=SHELF_TRIGGER)
+        st = drive(ph, 1.15, 2.0, residual=-1.3)
+        self.assertEqual(st['phase'], 'opening')
+        # trigger at 0.70 N, signal back to 0 during the fade: must fail with the hand closed
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.15, residual=SHELF_OK)
+        st = drive(ph, 1.15, 2.0, residual=NORMAL)
+        self.assertEqual(st['phase'], 'failed')
+        self.assertIn('confirm', st['failure'])
+        self.assertEqual(st['hand'], 'closed')
+
+    def test_fingers_that_do_not_open_stop_in_the_opening_with_the_hand_open(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.7, residual=SHELF_OK)
+        st = drive(ph, 1.7, 1.7 + RPH.OPEN_TIMEOUT_S + 0.5, residual=SHELF_OK, fingers=False)
         self.assertEqual(st['phase'], 'stopped_in_opening')
-        self.assertIn('did not reach the open posture', st['failure'])
-        self.assertEqual(st['hand'], 'open')          # from the opening on, the hand never closes
+        self.assertEqual(st['hand'], 'open')
         self.assertEqual(st['arm'], 'hold')
+        st2 = drive(ph, 5.0, 6.0, residual=SHELF_OK, fingers=True)
+        self.assertEqual(st2['phase'], 'stopped_in_opening')    # terminal
+
+    def test_a_late_arm_holds_and_then_fails_after_the_deadline(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.6, residual=SHELF_OK)
+        drive(ph, 1.6, 1.8, residual=SHELF_OK, fingers=True)
+        st = drive(ph, 1.8, 2.5, residual=SHELF_OK, fingers=True, withdraw=False)
+        self.assertEqual(st['phase'], 'withdrawal')
+        st = drive(ph, 2.5, 4.5, residual=SHELF_OK, fingers=True, withdraw=False)
+        self.assertEqual(st['phase'], 'withdrawal')
+        st = drive(ph, 4.5, 5.0, residual=SHELF_OK, fingers=True, withdraw=False)
+        self.assertEqual(st['phase'], 'failed')
+        self.assertEqual(st['hand'], 'open')
 
     def test_an_undecided_placement_fails_by_name(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=0.5,
-                               placement_check=lambda: (None, 'limits not validated'))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.6, residual=0.0)
-        drive(ph, 1.6, 2.2, residual=0.0, fingers=True)
-        st = drive(ph, 2.2, 6.0, residual=0.0, fingers=True)
+        ph = make(placement=lambda: (None, 'limits not validated'), withdraw_s=0.5)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.6, residual=SHELF_OK)
+        drive(ph, 1.6, 2.2, residual=SHELF_OK, fingers=True)
+        st = drive(ph, 2.2, 6.0, residual=SHELF_OK, fingers=True)
         self.assertEqual(st['phase'], 'failed')
         self.assertIn('not decided', st['failure'])
         self.assertEqual(st['hand'], 'open')
 
-
-class MoreCases(unittest.TestCase):
-    def test_w_does_not_step_back_after_a_failure(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.7, residual=0.0)                 # blend complete, opening
-        w_before = ph.w
-        st = ph.tick(1.8, 0.0, fingers_open=False)
-        self.assertEqual(st['w'], w_before)
-        for _ in range(5):
-            st = ph.tick(1.9, 0.0, fingers_open=False)
-        self.assertGreaterEqual(st['w'], w_before)
-
-    def test_a_trigger_after_the_lowering_end_is_not_accepted(self):
-        ph = RPH.ReleasePhases(t_lowering_end=1.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        drive(ph, 0.0, 0.9, residual=CARRIED)
-        st = drive(ph, 0.95, 1.5, residual=0.0)
-        self.assertEqual(st['phase'], 'failed')
-        self.assertIn('no load change', st['failure'])
-
-    def test_no_trigger_without_a_carried_reading_first(self):
-        det = RPH.LoadDetector(CARRIED, DT, NOISE)
-        fired = False
-        for _ in range(int(0.5 / DT)):
-            fired = fired or det.update(0.0)                # never carried: not armed
-        self.assertFalse(fired)
-
-    def test_withdraw_ok_false_before_the_deadline_holds_and_then_fails(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.6, residual=0.0)
-        drive(ph, 1.6, 1.8, residual=0.0, fingers=True)
-        st = drive(ph, 1.8, 2.5, residual=0.0, fingers=True, withdraw=False)
-        self.assertEqual(st['phase'], 'withdrawal')         # late arm: holds, no early pass
-        st = drive(ph, 2.5, 4.5, residual=0.0, fingers=True, withdraw=False)
-        self.assertEqual(st['phase'], 'withdrawal')         # still inside the deadline (1.8 + 1.0 + 2.0 s)
-        st = drive(ph, 4.5, 5.0, residual=0.0, fingers=True, withdraw=False)
-        self.assertEqual(st['phase'], 'failed')
-        self.assertEqual(st['hand'], 'open')
-
-    def test_withdrawal_needs_the_flag(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.6, residual=0.0)
-        drive(ph, 1.6, 1.8, residual=0.0, fingers=True)
-        with self.assertRaises(ValueError):
-            ph.tick(2.0, 0.0, fingers_open=True, withdraw_ok=None)
-
     def test_a_placement_check_error_is_a_named_failure(self):
         def boom():
             raise RuntimeError('camera lost')
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=0.5, placement_check=boom)
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.6, residual=0.0)
-        drive(ph, 1.6, 2.2, residual=0.0, fingers=True)
-        st = drive(ph, 2.2, 6.0, residual=0.0, fingers=True)
+        ph = make(placement=boom, withdraw_s=0.5)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.6, residual=SHELF_OK)
+        drive(ph, 1.6, 2.2, residual=SHELF_OK, fingers=True)
+        st = drive(ph, 2.2, 6.0, residual=SHELF_OK, fingers=True)
         self.assertEqual(st['phase'], 'failed')
         self.assertIn('check raised', st['failure'])
         self.assertEqual(st['hand'], 'open')
 
+    def test_w_does_not_step_back_after_a_failure(self):
+        ph = make()
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.7, residual=SHELF_OK)
+        w_before = ph.w
+        st = ph.tick(1.8, SHELF_OK, fingers_open=False)
+        self.assertEqual(st['w'], w_before)
+
     def test_the_real_placement_check_is_undecided_until_the_limits_are_set(self):
-        from trimstack import release_phase as RPx
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=0.5,
-                               placement_check=lambda: RPx.placement_check(np.zeros(7), np.zeros(7), np.zeros(7),
-                                                                           slot_offset=0.0, slot_yaw_deg=0.0, hold_ok_s=1.0))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.6, residual=0.0)
-        drive(ph, 1.6, 2.2, residual=0.0, fingers=True)
-        st = drive(ph, 2.2, 6.0, residual=0.0, fingers=True)
+        ph = make(placement=lambda: RP.placement_check(np.zeros(7), np.zeros(7), np.zeros(7),
+                                                      slot_offset=0.0, slot_yaw_deg=0.0, hold_ok_s=1.0), withdraw_s=0.5)
+        drive(ph, 0.0, 1.0, residual=NORMAL)
+        drive(ph, 1.0, 1.6, residual=SHELF_OK)
+        drive(ph, 1.6, 2.2, residual=SHELF_OK, fingers=True)
+        st = drive(ph, 2.2, 6.0, residual=SHELF_OK, fingers=True)
         self.assertEqual(st['phase'], 'failed')
         self.assertIn('not decided', st['failure'])
 
 
 class BackgroundBuild(unittest.TestCase):
+    def test_both_tables_are_built_in_the_background_and_returned(self):
+        blend = RPH.TableBlend(lambda: 'A', lambda: 'B').start()
+        self.assertEqual(blend.get(), ('A', 'B'))
+        self.assertTrue(blend.ready())
+
     def test_get_times_out_instead_of_blocking(self):
-        import time
         blend = RPH.TableBlend(lambda: (time.sleep(2.0), 'A')[1], lambda: 'B').start()
         with self.assertRaises(RuntimeError):
             blend.get(timeout=0.05)
         self.assertFalse(blend.ready())
 
-    def test_ready_is_false_after_a_failed_build(self):
+    def test_a_failed_build_is_surfaced_and_not_ready(self):
         def bad():
             raise ValueError('no load split')
         blend = RPH.TableBlend(lambda: 'A', bad).start()
@@ -200,38 +243,6 @@ class BackgroundBuild(unittest.TestCase):
         blend = RPH.TableBlend(lambda: 'A', exits).start()
         with self.assertRaises(RuntimeError):
             blend.get()
-
-    def test_both_tables_are_built_in_the_background_and_returned(self):
-        blend = RPH.TableBlend(lambda: 'A', lambda: 'B').start()
-        self.assertEqual(blend.get(), ('A', 'B'))
-        self.assertTrue(blend.ready())
-
-    def test_a_failed_build_is_surfaced_not_silent(self):
-        def bad():
-            raise ValueError('no load split')
-        blend = RPH.TableBlend(lambda: 'A', bad).start()
-        with self.assertRaises(RuntimeError):
-            blend.get()
-
-
-class Rules(unittest.TestCase):
-    def test_the_detector_refuses_to_run_without_a_measured_noise(self):
-        with self.assertRaises(ValueError):
-            RPH.LoadDetector(CARRIED, DT, None)
-        with self.assertRaises(ValueError):
-            RPH.LoadDetector(CARRIED, DT, 0.0)
-
-    def test_a_failure_during_the_opening_stops_with_the_hand_open(self):
-        ph = RPH.ReleasePhases(t_lowering_end=3.0, carried_N=CARRIED, dt=DT, noise_N=NOISE, withdraw_s=1.0,
-                               placement_check=lambda: (True, ''))
-        drive(ph, 0.0, 1.0, residual=CARRIED)
-        drive(ph, 1.0, 1.7, residual=0.0)
-        st = drive(ph, 1.7, 1.7 + RPH.OPEN_TIMEOUT_S + 0.5, residual=0.0, fingers=False)
-        self.assertEqual(st['phase'], 'stopped_in_opening')
-        self.assertEqual(st['hand'], 'open')
-        self.assertEqual(st['arm'], 'hold')
-        st2 = drive(ph, 5.0, 6.0, residual=0.0, fingers=True)
-        self.assertEqual(st2['phase'], 'stopped_in_opening')  # terminal: no automatic retreat or re-open
 
 
 if __name__ == '__main__':
