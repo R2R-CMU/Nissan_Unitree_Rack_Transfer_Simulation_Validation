@@ -136,9 +136,9 @@ function update(){
  const running=['starting','running','paused'].includes(s.state)
  put('title',[order.source,labels[order.part],stamp(s.start)].filter(Boolean).join(' / ')||chosen)
  const dev=trial.store==='development', noRecording=!trial.movies?.views
- put('mode',[cfg.shelf_regrasp?'Shelf regrasp':'',running?'Simulation in progress':trial.movies?.fps?'Recording':'Trial',cfg.stock?'Full rack':'Isolated part',dev?'development; gate pending':''].filter(Boolean).join('   /   '))
- $('storenote').hidden=!dev
- put('storenote',dev?['Development store, read only.',noRecording?'Still frames only: this run has no recording.':'','Not a scored result.'].filter(Boolean).join(' '):'')
+ put('mode',[cfg.shelf_regrasp?'Shelf regrasp':'',running?'Simulation in progress':trial.movies?.label?'Replay':trial.movies?.fps?'Recording':'Trial',cfg.stock?'Full rack':'Isolated part',dev?'development; gate pending':''].filter(Boolean).join('   /   '))
+ $('storenote').hidden=!dev&&!trial.movies?.label
+ put('storenote',[trial.movies?.label||'',dev?'Development store, read only.':'',dev&&noRecording?'Still frames only: this run has no recording.':'',dev?'Not a scored result.':''].filter(Boolean).join(' '))
  // Development runs without a recording open on a camera they actually have (head camera for these runs).
  if(dev&&noRecording&&trial.stills?.length&&!trial.stills.includes(cam)&&stillFallback!==trial.trial.id){if(savedCam===null)savedCam=cam;cam=trial.stills[0];stillFallback=trial.trial.id;highlight()}
  put('phase',nice(s.phase));put('sim',Number(s.seconds||0).toFixed(2)+' s')
@@ -181,8 +181,8 @@ function updateTransfer(data){
  const mm=n=>Number.isFinite(n)?Number(n).toFixed(1)+' mm':'Pending'
  put('pull',mm(a.withdraw_mm??a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
  put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
- $('storenote').hidden=data.store!=='development'
- put('storenote',data.movies?.views?(data.movies.label||'Replay')+'. Development store, read only. Not a scored result.':'Development store, read only. Still frames only: this run has no recording.')
+ $('storenote').hidden=data.store!=='development'&&!data.movies?.label
+ put('storenote',data.movies?.label?data.movies.label+'. Development store, read only. Not a scored result.':data.store==='development'?'Development store, read only. Still frames only: this run has no recording.':'')
  renderPhases(tf)
  if(running)notice('Simulation','Loaded transfer running',cat.transfer.banner,true)
  else if(tf.state==='error')notice('Run error',s.reason||'Unknown error','Not a transfer outcome. Development; gates pending.')

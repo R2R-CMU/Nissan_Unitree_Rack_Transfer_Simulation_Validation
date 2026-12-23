@@ -41,10 +41,14 @@ def locate(name):
     return None,None
 
 def replay_folder(name,folder):
-    """Where the player media of a run is: the run folder if it has its own movies, else the offline replay store
-    (rendered from the recorded states, read only here). Development runs without a recording use the replay store."""
-    if (folder/'movies.json').is_file():return folder
-    if REPLAY_ROOT.is_dir() and ID.fullmatch(name) and (REPLAY_ROOT/name/'movies.json').is_file():return REPLAY_ROOT/name
+    """Where the player media of a run is: the run folder if it has its own movies, else the offline replay store,
+    but only a replay rendered from this exact run folder (movies.json source_folder). Read only; never raises."""
+    try:
+        if (folder/'movies.json').is_file():return folder
+        if REPLAY_ROOT.is_dir() and ID.fullmatch(name):
+            p=REPLAY_ROOT/name/'movies.json'
+            if p.is_file() and read(p).get('source_folder')==str(folder.resolve()):return REPLAY_ROOT/name
+    except (OSError,ValueError,TypeError,AttributeError):pass
     return folder
 
 def optional(path):

@@ -584,7 +584,7 @@ class LossRulesTest(unittest.TestCase):
         run.mkdir()
         replay = self.root / 'replays'
         (replay / 'run-x' / 'movies').mkdir(parents=True)
-        (replay / 'run-x' / 'movies.json').write_text(json.dumps(dict(views={'overview': 'x'}, label=ro.LABEL)))
+        (replay / 'run-x' / 'movies.json').write_text(json.dumps(dict(views={'overview': 'x'}, label=ro.LABEL, source_folder=str(run.resolve()))))
         with mock.patch.object(station, 'REPLAY_ROOT', replay):
             self.assertEqual(station.replay_folder('run-x', run), replay / 'run-x')
             own = self.root / 'own'
@@ -594,18 +594,64 @@ class LossRulesTest(unittest.TestCase):
 
     def test_render_skips_finished_replays_and_writes_nothing_into_the_run(self):
         from . import replay_offline as ro
-        run = self.root / 'run-y'
+        store = self.root / 'dev-y'
+        store.mkdir()
+        run = store / 'run-y'
         run.mkdir()
         (run / 'state.json').write_text(json.dumps(dict(state='review')))
         (run / 'trajectory.npz').write_bytes(b'')
         replay = self.root / 'rep'
         (replay / 'run-y').mkdir(parents=True)
-        (replay / 'run-y' / 'movies.json').write_text(json.dumps(dict(views={}, label=ro.LABEL)))
+        (replay / 'run-y' / 'movies.json').write_text(json.dumps(dict(views={}, label=ro.LABEL, source_folder=str(run.resolve()))))
         before = sorted(p.name for p in run.iterdir())
         with mock.patch.object(ro, 'REPLAY_ROOT', replay):
-            self.assertTrue(ro.done('run-y'))
-            ro.main(['--store', str(self.root), '--run', 'run-y'])
+            self.assertTrue(ro.done(run))
+            ro.main(['--store', str(store), '--run', 'run-y'])
         self.assertEqual(sorted(p.name for p in run.iterdir()), before)
+
+    def test_replay_for_another_copy_of_the_run_is_not_used(self):
+        from . import replay_offline as ro
+        run = self.root / 'copy-a'
+        run.mkdir()
+        other = self.root / 'copy-b'
+        other.mkdir()
+        replay = self.root / 'rep2'
+        (replay / 'copy-a').mkdir(parents=True)
+        (replay / 'copy-a' / 'movies.json').write_text(json.dumps(dict(views={'overview': 'x'}, label=ro.LABEL, source_folder=str(other.resolve()))))
+        with mock.patch.object(station, 'REPLAY_ROOT', replay):
+            self.assertEqual(station.replay_folder('copy-a', run), run)
+
+    def test_replay_root_must_not_be_or_overlap_a_run_store(self):
+        from . import replay_offline as ro
+        store = self.root / 'store'
+        store.mkdir()
+        run = store / 'r1'
+        run.mkdir()
+        for root in (store, store / 'inside', self.root):
+            with self.assertRaises(ValueError):
+                ro.check_root(root, [store])
+        ro.check_root(self.root / 'elsewhere', [store])
+
+    def test_render_refuses_a_replay_target_that_is_the_run(self):
+        from . import replay_offline as ro
+        run = self.root / 'store2' / 'r2'
+        run.mkdir(parents=True)
+        (run / 'movies.json').write_text('{}')
+        with self.assertRaises(ValueError):
+            ro.render_run(run, root=self.root / 'store2')   # root inside the run store: refused before any work
+
+    def test_malformed_floor_and_ticks_keep_true_without_time(self):
+        for name, kw in [('floor-null', dict(faults=dict(part_rack=0, part_floor=None))), ('floor-str', dict(faults=dict(part_rack=0, part_floor='9'))),
+                         ('ticks-zero', dict(ticks=0)), ('floor-neg', dict(faults=dict(part_rack=0, part_floor=-1)))]:
+            f = loss_run(self.root, name, **kw)
+            out = tv.part_loss(f, dict(state='review'))
+            self.assertEqual((out['lost_part'], out['lost_at_s']), (True, None), name)
+        f = loss_run(self.root, 'segments-str', segments='release')
+        self.assertEqual(tv.part_loss(f, dict(state='review'))['lost_part'], True)
+
+    def test_false_with_negative_floor_is_unknown(self):
+        f = loss_run(self.root, 'false-neg', lost=False, ff=None, faults=dict(part_rack=0, part_floor=-1))
+        self.assertEqual(tv.part_loss(f, dict(state='review'))['lost_part'], 'unknown')
 
     def test_search_matcher_in_node(self):
         import shutil, subprocess

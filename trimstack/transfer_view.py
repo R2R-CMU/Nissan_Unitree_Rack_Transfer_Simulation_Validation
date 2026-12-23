@@ -133,13 +133,15 @@ def _audit_loss(path):
             return _loss('unknown', None, 'the carry never started, so nothing was measured', 'Carry did not start')
         if _int_ms(floor) and floor > 0:
             return _loss('unknown', None, 'lost_part is false, but the part touched the floor', 'Part touched the floor, loss not flagged')
-        if not (_int_ms(carry.get('ticks')) and carry['ticks'] > 0 and _int_ms(floor)):
+        if not (_int_ms(carry.get('ticks')) and carry['ticks'] > 0 and _int_ms(floor) and floor == 0):
             return _loss('unknown', None, 'lost_part is false, but ticks or part_floor are not usable integers')
         return _loss(False, None, 'audit.carry.lost_part is false, with a measured carry window and no floor contact')
     if lost is not True:
         return _loss('unknown', None, 'audit.carry has no boolean lost_part')
     place, _, _ = _place_record(carry)
     segments = (place or {}).get('segments') or []
+    if not isinstance(segments, list):
+        segments = []
     if 'release' in segments:
         return _loss('unknown', None, 'controller released the part in this window (set down on purpose); loss not counted')
     ff = carry.get('first_fault_tick')
@@ -147,12 +149,13 @@ def _audit_loss(path):
     sim, ticks = a.get('sim_seconds'), carry.get('ticks')
     # first_fault_tick is the first contact fault of ANY kind (rack, floor, other body, left arm), not the loss tick.
     # A time is shown only when floor contact was the only fault, which is the drop; otherwise it is not recorded.
-    floor_only = isinstance(faults, dict) and all(v == 0 for k, v in faults.items() if k != 'part_floor') and faults.get('part_floor', 0) > 0
+    floor_only = (isinstance(faults, dict) and all(v == 0 for k, v in faults.items() if k != 'part_floor')
+                  and _int_ms(faults.get('part_floor')) and faults['part_floor'] > 0)
     if not floor_only:
         return _loss(True, None, 'audit.carry.lost_part is true; time not recorded (first contact fault was not floor-only, so it is not the loss time)')
     if not _int_ms(ff) or ff < 0:
         return _loss(True, None, 'audit.carry.lost_part is true; no usable first_fault_tick')
-    if not (_finite(sim) and _int_ms(ticks) and ticks >= 0):
+    if not (_finite(sim) and _int_ms(ticks) and ticks > 0):
         return _loss(True, None, 'audit.carry.lost_part is true; carry window cannot be checked, time not recorded')
     start_ms, end_ms = float(sim) * 1000 - ticks, float(sim) * 1000
     if ff < start_ms - LOSS_TOL_MS or ff > end_ms + LOSS_TOL_MS:
