@@ -74,7 +74,7 @@ ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 0, 60.          # TRIM_ONE_NEW (c): retrie
 ONE_PRE_STAND_S = float(os.environ.get('TRIM_ONE_PRE_STAND_S', '0') or 0) if ONE_NEW else 0.   # TRIM_ONE_NEW: standing time (s) before the first approach (grip test); default 0 = no stand
 ONE_SETTLE_S = 4.5                                    # TRIM_ONE_NEW (a): settle timeout after the brake (rest needs a 3 s heading window)
 ONE_CLOSEOUT = os.environ.get('TRIM_ONE_CLOSEOUT', '0') == '1' and ONE_NEW   # TRIM_ONE_CLOSEOUT (default off): one-stop close-out, see trimstack/closeout.py
-ONE_STOP_DIST_M = _closeout.brake_lead_m() if ONE_CLOSEOUT else .096   # close-out: brake lead = run-out 0.091 (closeout.RUNOUT_LOGGED_COMP_M) + (aim 0.42 - goal 0.38) = 0.131 m; flag off: unchanged
+ONE_STOP_DIST_M = _closeout.brake_lead_m() if ONE_CLOSEOUT else .096   # close-out: brake lead = run-out 0.091 (closeout.RUNOUT_LOGGED_COMP_M) + (aim 0.43 - goal 0.38) = 0.141 m at the live aim 0.43 (first_aim at lateral 0.02); flag off: unchanged
 #   flag off: ONE_STOP_DIST_M = .096 is the logged-range drop from brake tick to rest at 0.28 m/s, mean of 7 held stops (seed 7: 3, seed 9001: 4; sd 0.02); development only, single runs. True base displacement is shorter (mean 0.057 m, sd 0.015): the gap is the range latency. Flag-gated.
 ONE_WALKBACK_MARGIN_M, ONE_WALKBACK_VX, ONE_WALKBACK_MAX_S = .44, .25, 12.   # TRIM_ONE_NEW (3): walk back to goal range + margin (0.95 m at the 0.51 m goal, rack in view), backward speed (admitted by the sanitizer), clock
 ONE_BACK_REST_S, ONE_BACK_REST_MAX_S = 2., 6.        # TRIM_ONE_NEW (2): after a walk back, zero command until quiet (rates and gyro) for 2 s, at most 6 s, before forward (no direct reversal)
@@ -614,6 +614,8 @@ def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
     walking = float(getattr(app, '_co_speed', 0.)) > _closeout.WALK_MIN_MPS
     ok_strict = app._co_res.push(float(app.t), r, y, walking, app._co_hist, yaw=float(getattr(app, '_co_yaw', 0.)))
     ok = ok_strict
+    why = 'ok' if ok_strict else 'strict_lock'        # refusal reason for the dest log (audit fields, 2026-12-23)
+    prev_acc = getattr(app, '_co_last_acc', None)     # the accepted value before this fit (age for the dest log)
     if getattr(app, '_co_rest_cons', None) is None:
         app._co_rest_cons = _closeout.RestConsistency()
     # gyro rule (review follow-up 2026-12-22): the reference is the median of the accepted fit biases of the approach
@@ -636,6 +638,7 @@ def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
         and not app._co_rest_cons.ok()
     if not np.isfinite(float(bias)):
         ok = False                        # non-finite heading never enters the gyro reference (review 2026-12-22)
+        why = 'nonfinite'
     if walking:
         # walking (decided 2026-12-22, reviewed): the fit passed the previous acceptance (the caller), and it must be finite,
         # not jump in heading, and be plausible against the last accepted fit (range, lateral, gyro reference). With no
@@ -644,15 +647,33 @@ def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
         fresh = last_acc is not None and float(app.t) - last_acc[0] <= _closeout.WALK_REF_EXPIRE_S
         if not np.isfinite([r, y, bias]).all():
             ok = False
+            why = 'nonfinite'
         elif not fresh:
             ok = bool(ok_strict) and not jump and refusal is None     # the strict lock and the heading rules (limit, gyro)
+            why = 'ok' if ok else ('jump' if jump else ('rest_heading' if refusal is not None else 'strict_lock'))
         else:
             strict_ref = getattr(app, '_co_strict_ref', None)
             drift_ok = strict_ref is None or _closeout.walk_drift_ok(strict_ref, float(app.t), r, float(getattr(app, '_co_speed', 0.)))
             ok = (not jump) and drift_ok and _closeout.walk_plausible(
                 last_acc, float(app.t), r, y, float(getattr(app, '_co_speed', 0.)), bias=float(bias), gyro_ref=gyro_ref)
+            if ok:
+                why = 'ok'
+            elif jump:
+                why = 'jump'
+            elif not drift_ok:
+                why = 'drift'
+            else:
+                if abs(r - (last_acc[1] - float(getattr(app, '_co_speed', 0.)) * (float(app.t) - last_acc[0]))) > _closeout.WALK_PLAUS_RANGE_M:
+                    why = 'plausible_range'
+                elif abs(y - last_acc[2]) > _closeout.WALK_PLAUS_LAT_M:
+                    why = 'plausible_lat'
+                else:
+                    why = 'plausible_gyro'            # the gyro-reference refusal inside walk_plausible
     elif ok and refusal is not None:
         ok = False                        # review: a rest fit refused on heading (limit or gyro) is not a stance fit
+        why = 'rest_heading'
+    if not walking and not np.isfinite([r, y]).all():
+        why = 'nonfinite'                 # non-finite range or lateral at rest (review finding 3)
     if ok:
         app._co_last_acc = (float(app.t), float(r), float(y))
     if ok and ok_strict and walking:
@@ -664,7 +685,8 @@ def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
         app._co_last_bias = float(bias)
     waist = tuple(float(v) for v in np.asarray(obs.joints, float)[12:15])
     app._co_fit = dict(ok=bool(ok), rng=float(r), lat=float(y), frame=obs.frame_s, waist=waist, bias=float(bias),
-                       refusal=refusal, gyro_ref=gyro_ref)
+                       refusal=refusal, gyro_ref=gyro_ref, reason=why, raw=getattr(app, '_co_raw', None),
+                       age=None if prev_acc is None else round(float(app.t) - float(prev_acc[0]), 3))
     app._co_fit_now = True
 
 
@@ -899,12 +921,42 @@ class DestApproach(Approach):
             self._co_st = _closeout.CloseoutState(goal_range=-float(self.goal[0]), goal_lat=float(self.goal[1]),
                                                   runout_first=_closeout.RUNOUT_LOGGED_COMP_M)
         st = self._co_st
+        sl = self.__dict__.setdefault('_co_settle', {})      # settle log (review 2026-12-23): first quiet, decision, +2 s
+        last_fit = getattr(self, '_co_fit', None)
+        if 'decision' in sl and 'after_2s' not in sl and t_now >= sl['decision']['t'] + 2.0:   # not reached when the approach stops calling this tick after 'done'
+            sl['after_2s'] = dict(t=round(t_now, 3), rng=round(float(last_fit['rng']), 4) if last_fit and last_fit.get('ok') else None,
+                                  lat=round(float(last_fit['lat']), 4) if last_fit and last_fit.get('ok') else None)
+            if isinstance(getattr(self, 'info', None), dict):
+                self.info['settle'] = dict(sl)
         if self.reason or st.stage in ('done', 'hold'):      # reason starts as '' in Approach: test truthiness
             return zero
         fit = getattr(self, '_co_fit', None) if getattr(self, '_co_fit_now', False) else None
         self._co_fit_now = False
         ok = bool(fit is not None and fit['ok'])
-        quiet = bool(np.max(np.abs(obs.rates[:12])) < REST_RATE and np.linalg.norm(obs.gyro) < REST_GYRO)
+        # windowed rest test (closeout.windowed_quiet; replaced the instantaneous quiet of 2026-12-23): 0.3 s means of leg rate
+        # and gyro, and the accepted range changed less than 5 mm over 0.5 s
+        t_obs = t_now
+        rh = self.__dict__.setdefault('_co_rate_hist', [])
+        rh.append((t_obs, float(np.linalg.norm(obs.rates[:12])), float(np.linalg.norm(obs.gyro))))
+        rh[:] = [e for e in rh if t_obs - e[0] <= _closeout.REST_WIN_S + 1e-9]
+        full = bool(rh) and t_obs - rh[0][0] >= _closeout.REST_WIN_S * 0.95
+        leg_mean = float(np.mean([e[1] for e in rh])) if full else None
+        gyro_mean = float(np.mean([e[2] for e in rh])) if full else None
+        cam_hist = self.__dict__.setdefault('_co_rng_hist', [])
+        if ok:
+            cam_hist.append((t_obs, float(fit['rng'])))
+        cam_hist[:] = [e for e in cam_hist if t_obs - e[0] <= 2.0 * _closeout.REST_CAM_WIN_S]
+        # range change over the last 0.5 s: max minus min of the accepted fits in that window (a sway turning point is not quiet)
+        win = [e[1] for e in cam_hist if t_obs - e[0] <= _closeout.REST_CAM_WIN_S]
+        anchor = [e for e in cam_hist if e[0] <= t_obs - _closeout.REST_CAM_WIN_S]
+        if anchor:                                  # the newest fit at or before the window start bounds the change too
+            win = [anchor[-1][1]] + win
+        covered = bool(anchor) and t_obs - anchor[-1][0] <= _closeout.REST_CAM_WIN_S + 0.15
+        cam_change = (max(win) - min(win)) if (covered and win and t_obs - cam_hist[-1][0] <= 0.15) else None
+        quiet = bool(_closeout.windowed_quiet(leg_mean, gyro_mean, cam_change))
+        if quiet and 'first_quiet' not in sl and st.stage in ('braking', 'rest'):
+            sl['first_quiet'] = dict(t=round(t_now, 3), rng=None if st.last_valid_range is None else round(float(st.last_valid_range), 4),
+                                     lat=None if st.last_lat is None else round(float(st.last_lat), 4), yaw_est=round(float(yaw), 5))
         speed = 0. if quiet else float(getattr(self, '_co_speed', 0.))
         confirmed = bool(ok and _closeout.stance_confirmed(fit['rng'], fit['bias'], self._co_rest_cons))
         if ok and not getattr(self, '_co_lat_checked', False) and LAT_CHECK_LO_M <= fit['rng'] <= LAT_CHECK_HI_M:
@@ -923,7 +975,13 @@ class DestApproach(Approach):
         act = _closeout.decide(st, float(self.t), fit['rng'] if ok else None, fit['lat'] if ok else None, float(yaw),
                                speed, quiet, ok, walking_speed=float(self.CREEP_VX),
                                frame_id=fit['frame'] if ok else None, waist=fit['waist'] if ok else None,
-                               confirmed=confirmed)
+                               confirmed=confirmed,
+                               motion_reset=bool((leg_mean is not None and (leg_mean > _closeout.RESTART_RATE_X * _closeout.REST_LEG_MEAN
+                                                 or gyro_mean > _closeout.RESTART_RATE_X * _closeout.REST_GYRO_MEAN))
+                                                 or (ok and st.rest_range0 is not None and abs(float(fit['rng']) - st.rest_range0) > _closeout.RESTART_RANGE_M)))
+        if act[0] == 'hold' and isinstance(getattr(self, 'info', None), dict):
+            sl['hold'] = dict(t=round(float(self.t), 3), reason=str(act[1]))     # hold decisions also write the settle record
+            self.info['settle'] = dict(sl)
         kind = act[0]
         if kind in ('walk', 'step'):
             v = float(act[1]) if kind == 'walk' else float(self._co_st.step_speed)
@@ -945,7 +1003,10 @@ class DestApproach(Approach):
             return zero
         if kind == 'done':
             self.dock_rest = True
+            sl['decision'] = dict(t=round(t_now, 3), rng=None if getattr(st, 'done_range', None) is None else round(float(st.done_range), 4),
+                                  lat=None if getattr(st, 'done_lat', None) is None else round(float(st.done_lat), 4), yaw_est=round(float(yaw), 5))
             if isinstance(getattr(self, 'info', None), dict):
+                self.info['settle'] = dict(sl)
                 self.info['stance_reached_t'] = round(float(self.t), 3)     # time from 'stance reached' (audit)
             if getattr(st, 'done_range', None) is not None:
                 self.range = float(st.done_range)   # the corridor judges the same range as the done decision
@@ -953,7 +1014,10 @@ class DestApproach(Approach):
                 self.y = float(st.done_lat)         # and the same lateral (the band is lateral-dependent)
             self._begin_transition()
             return zero
-        self.reason = 'Close-out hold: %s' % (act[1],)
+        self._co_speed = 0.                  # a hold commands no walk: the speed used by the predictors is zero
+        refusal = getattr(self, '_co_fit', None) or {}
+        why = (' (fit refused: %s)' % refusal['refusal']) if refusal.get('refusal') else ''
+        self.reason = 'Close-out hold: %s%s' % (act[1], why)
         return zero
 
     def _window_ok(self, yaw):
@@ -1602,6 +1666,7 @@ class DestApproach(Approach):
             self.info['dest_fit'] = 'none'
             return
         distance, bias, edge, n, info = hit
+        self._co_raw = (round(float(distance), 4), round(float(edge), 4), round(float(bias), 4))   # raw fit before the gate (dest log)
         if rec is not None:
             rec['hit'] = dict(distance=round(distance, 4), heading=round(bias, 4), edge_pelvis=round(edge, 4),
                               y_est=round(self.edge_y - edge, 4), n_front=n, **info)

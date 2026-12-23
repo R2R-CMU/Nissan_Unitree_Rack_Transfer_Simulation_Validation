@@ -20,10 +20,17 @@ from collections import namedtuple
 from dataclasses import dataclass, field
 
 RUNOUT_MEAN_M = 0.084                 # true stop displacement, 7 recorded stops at 0.28 m/s (simulation basis)
-RUNOUT_LOGGED_COMP_M = 0.091          # age-compensated logged-range drop, same 7 stops (re-derived from dest and control logs; navigation basis)
+# Run-out (coast) basis, documentation only (2026-12-23): the logged-range coast after the brake, measured as the brake range
+# minus the median logged range 2 to 4 s after the brake, on the twelve named runs closeout-s9001-r1 (AhwShRj5),
+# dock4-s7-stand12-r1, hold15-s7-first-r1, hold15-s9001-first-r1, dbg-s9001-new-r1, dock4-s7-stand12-gripfloor-r1,
+# dbg-s7-base-r1, dock3-s7-new-r1, dock2-s9001-new-r1, dbg-s9001-new-r2, dbg-s7-new-r2, dock2-s7-new-r1:
+# n = 12, mean 0.0905, SD about 0.035, range 0.032 to 0.143. The earlier 'seven stops' list (mean 0.084, SD 0.031,
+# worst 0.132) could not be traced on disk and is not used. Excluded: ctl-s9205-off and ctl-s9001-fold-off (the base was
+# commanded to walk again after the brake, 0.135 m/s), not stops.
+RUNOUT_LOGGED_COMP_M = 0.091          # logged-range run-out used by the trigger (the mean of the twelve, 0.0905)
 RUNOUT_SD_M = 0.031
 RUNOUT_WORST_M = 0.132
-AIM_FIRST_M = 0.42            # first stop aim (visual range), preliminary 2026-12-22 (coordinator): 0.42; a step-in can correct a short stop, a too-close stop cannot
+AIM_FIRST_M = 0.42            # fallback constant only (the first-stop aim is first_aim(lateral), 2026-12-23); the trigger is aim + logged run-out (0.091)
 GOAL_RANGE_M = 0.38           # goal range (m), spec range_m
 WINDOW_LO_M = 0.38            # accepted range window (m), preliminary 2026-12-22
 WINDOW_HI_M = 0.44
@@ -32,6 +39,34 @@ STEP_MAX_M = 0.15             # largest single step-in error handled
 MAX_STEP_INS = 2              # at most two step-ins, then hold (coordinator: 2)
 FIT_MIN_FRAMES = 5            # distinct fit frames averaged at rest before deciding
 MIN_REST_S = 1.0              # at least this long at rest before deciding
+# Windowed rest test (2026-12-23, replayed on the recorded stands dock4-s7-stand12-r1, hold15-s7-first-r1, hold15-s9001-first-r1):
+# the old instantaneous quiet (every leg rate and the gyro under 0.05 for the tick) was true for 6 to 18 % of a stand and
+# never for 0.3 s after a brake. The windowed test: mean leg rate L2 over 0.3 s under REST_LEG_MEAN, mean gyro norm over
+# 0.3 s under REST_GYRO_MEAN, and the accepted range changed less than REST_CAM_M over 0.5 s. It first fired 0.88 to 1.15 s
+# after the brake (the camera had settled at 0.78 to 0.88 s) and not during the coast. Thresholds chosen on those runs.
+REST_WIN_S = 0.3
+REST_LEG_MEAN = 0.25
+REST_GYRO_MEAN = 0.15
+REST_CAM_WIN_S = 0.5
+REST_CAM_M = 0.005
+# First-stop aim (2026-12-23, coordinator): the centre of the close-out band at the lateral measured at the trigger
+# (median of the accepted fits of the last 0.3 s), limited to 0.40 to 0.48. Missing lateral: the goal lateral's centre.
+AIM_LO_M = 0.40
+AIM_HI_M = 0.48
+AIM_LAT_WIN_S = 0.3
+# Rest timer hysteresis: the timer started at the first rest entry survives flickers; it restarts only when the base walks
+# or is pushed: the 0.3 s mean leg rate or gyro over twice the rest threshold, or the range over 10 mm from the rest entry.
+RESTART_RATE_X = 2.0
+RESTART_RANGE_M = 0.010
+
+
+def windowed_quiet(leg_mean, gyro_mean, cam_change):
+    """True when the base is at rest by the windowed test (None means not known yet: not quiet)."""
+    return (leg_mean is not None and gyro_mean is not None and cam_change is not None
+            and leg_mean < REST_LEG_MEAN and gyro_mean < REST_GYRO_MEAN and cam_change < REST_CAM_M)
+
+
+REST_TIMEOUT_S = 6.0          # rest entry to decision, flickers included: a sway that keeps resetting the rest timer holds (2026-12-23)
 LAT_JUMP_M = 0.030            # a lateral change between consecutive frames at rest larger than this is not believed
 NO_FIT_HOLD_S = 2.0           # blind walk allowed this long without a fit (approach); dead reckoning brakes within it
 REST_GAP_S = 0.3              # a fit gap longer than this restarts the rest average (depth arrives at 10 Hz)
@@ -72,6 +107,16 @@ def window_band(lat):
 NEAR_RACK_M = 0.60            # 'near the rack' for the stale-measurement rule (coordinator, 2026-12-22)
 NO_FIT_NEAR_S = 0.6           # gap (s) allowed near the trigger before the no-fit hold; shorter gaps are dead-reckoned
 BRAKE_TIMEOUT_S = 3.0         # braking longer than this without rest holds
+# Upper bound for walking without an accepted fit (coordinator decision 2026-12-23, option a): after BLIND_UPPER_S the
+# walk brakes and the rest measurement takes over, instead of the 'no_fit' hold. Set to NO_FIT_HOLD_S (2.0 s): the
+# dead-reckoning brake (within NO_FIT_HOLD_S) keeps every stop it made before, so only the old hold is replaced.
+# Recorded gaps (closeout-s7-r1, hold15-s7-first-r1, hold15-s9001-first-r1, dock4-s7-stand12-r1): accepted fits at
+# 0.1 s cadence; the only gap above 0.25 s is the 1.8 s failure of closeout-s7-r1 (45.5 to 47.3 s), below 2.0 s, so
+# the recorded walks show 0 interruptions by this bound.
+BLIND_UPPER_S = NO_FIT_HOLD_S
+COAST_MEAN_M = 0.091          # recorded coast after the brake (mean 0.0905 of 12 runs, SD 0.035)
+COAST_SD_M = 0.035
+COAST_MAX_M = COAST_MEAN_M + 2 * COAST_SD_M      # 0.161 m: the coast used to keep the stop at or beyond GOAL_RANGE_M
 WALK_MIN_MPS = 0.05           # speed above which the base counts as walking (a step-in brakes only after this)
 RUNOUT_MIN_BRAKE_MPS = 0.20   # run-out learned only from brakes at or above this speed
 RUNOUT_MAX_M = 0.30           # learned run-out above this is discarded (not a stop)
@@ -124,6 +169,9 @@ class CloseoutState:
     brake_speed: float = None
     rest_frames: list = field(default_factory=list)
     rest_t0: float = None
+    rest_entry_t: float = None
+    rest_range0: float = None
+    lat_hist: list = field(default_factory=list)
     last_frame_id: object = None
     last_lat: float = None
     last_fit_t: float = None
@@ -142,6 +190,12 @@ class CloseoutState:
         self.log.append(row)
 
 
+def first_aim(lat=None):
+    """Centre of the close-out band at a lateral (m), limited to AIM_LO_M..AIM_HI_M. lat None: the goal lateral 0.02."""
+    lo, hi = window_band(0.02 if lat is None else float(lat))
+    return min(max((lo + hi) / 2.0, AIM_LO_M), AIM_HI_M)
+
+
 def brake_trigger_range(aim=AIM_FIRST_M, runout=None):
     """Brake when the visual range reaches aim + run-out. With the first-stop aim of 0.42 m (preliminary) and the
     mean run-out (0.084 m) the trigger is 0.504 m; the worst recorded run-out (0.132 m) ends at 0.42 - 0.048 = 0.372 m."""
@@ -157,7 +211,7 @@ def waist_nominal(waist, nominal=WAIST_NOMINAL_RAD, tol=WAIST_TOL_RAD):
     return all(abs(float(w) - float(n)) <= tol for w, n in zip(waist, nominal))
 
 
-def decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed=0.28, frame_id=None, waist=None, confirmed=True):
+def decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed=0.28, frame_id=None, waist=None, confirmed=True, motion_reset=False):
     """One decision. rng, lat, yaw are the measurement (ignored unless fit_ok). Non-finite values count as no fit.
     waist (optional, rad yaw/roll/pitch): a valid fit taken with the waist off its nominal posture holds with
     reason 'waist_not_nominal' (the head camera moves with the waist, so the fit is not in the nominal frame)."""
@@ -170,7 +224,7 @@ def decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed=0.28, fra
         st.hold_reason = 'waist_not_nominal'
         st.note(t, 'hold', reason='waist_not_nominal', waist=[round(float(w), 4) for w in waist])
         return ('hold', 'waist_not_nominal')
-    act = _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_id, confirmed)
+    act = _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_id, confirmed, motion_reset)
     if act[0] == 'hold':
         st.stage = 'hold'
         st.hold_reason = act[1]
@@ -178,13 +232,16 @@ def decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed=0.28, fra
     return act
 
 
-def _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_id, confirmed=True):
+def _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_id, confirmed=True, motion_reset=False):
     fit_ok = bool(fit_ok) and _finite(rng, lat, yaw)
+    if st.stage == 'rest' and st.rest_entry_t is not None and t - st.rest_entry_t > REST_TIMEOUT_S:
+        return ('hold', 'rest_timeout')        # checked before the fit split: refused fits or flickers cannot delay it
     if fit_ok and st.stage in ('rest',) and st.last_lat is not None and abs(lat - st.last_lat) > LAT_JUMP_M:
         st.note(t, 'lateral_jump', lat=lat, prev=st.last_lat)
         fit_ok = False                       # wrong edge at rest: not believed
     if fit_ok:
         st.last_lat = lat
+        st.lat_hist.append((t, float(lat)))
         st.no_fit_since = None
         st.last_valid_range = rng
         st.last_fit_t = t
@@ -209,8 +266,23 @@ def _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_i
                 and st.last_valid_range <= NEAR_RACK_M \
                 and st.last_fit_t is not None and t - st.last_fit_t > NO_FIT_NEAR_S:
             return ('hold', 'no_fit_near')
+        if st.stage == 'approach' and st.last_valid_range is not None and st.last_fit_t is not None \
+                and t - st.last_fit_t > BLIND_UPPER_S:
+            r_up = st.last_valid_range - walking_speed * (t - st.last_fit_t)     # dead-reckoned range (commanded speed)
+            # upper bound (2026-12-23): walking blind this long brakes now; the coast (mean + 2 SD) must not take the
+            # stop below GOAL_RANGE_M, so a predicted range inside that margin is logged, not hidden
+            margin_ok = r_up - COAST_MAX_M >= GOAL_RANGE_M
+            st.stage = 'braking'
+            st.brake_range = r_up
+            st.brake_t = t
+            st.brake_speed = speed
+            st.no_fit_since = t              # the 'no_fit' hold counts from this brake, not from the walk
+            st.note(t, 'brake_blind_upper', range=r_up, last_fit_age=t - st.last_fit_t, margin_ok=margin_ok)
+            return ('brake', None)
         if t - st.no_fit_since > NO_FIT_HOLD_S:
             return ('hold', 'no_fit')
+        if st.stage == 'approach' and st.last_valid_range is None:
+            return ('stand', None)             # no accepted fit yet: never walk blind (review 2026-12-23, scripted refusal run)
         if st.stage == 'approach':
             return ('walk', st.step_speed if st.step_ins > 0 else walking_speed)
         if st.stage == 'stepwalk':
@@ -227,12 +299,22 @@ def _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_i
             # a real gap in the fits (not one missed tick) restarts the rest average
             if st.last_fit_t is not None and t - st.last_fit_t > REST_GAP_S:
                 st.rest_frames = []
+            if motion_reset:                 # a push or walk with refused fits restarts the timer too (review 2026-12-23)
+                st.rest_frames = []
+                st.rest_t0 = None
             return ('stand', None)
 
     if st.stage in ('approach', 'stepwalk'):
         vx = st.step_speed if st.step_ins > 0 else walking_speed
         if not fit_ok:
             return ('walk', vx)
+        if not st.first_done:
+            # the first-stop aim follows the lateral measured now (median of the accepted fits of the last 0.3 s)
+            st.lat_hist[:] = [e for e in st.lat_hist if t - e[0] <= AIM_LAT_WIN_S]
+            lats = sorted(e[1] for e in st.lat_hist)
+            med = None if not lats else lats[len(lats) // 2] if len(lats) % 2 else 0.5 * (lats[len(lats) // 2 - 1] + lats[len(lats) // 2])
+            st.aim = first_aim(med)
+            st.note(t, 'aim', aim=round(st.aim, 4), lat=None if med is None else round(med, 4))
         if st.first_done:
             trig = brake_trigger_range(aim=st.aim, runout=st.runout_est)
         else:
@@ -257,14 +339,21 @@ def _decide(st, t, rng, lat, yaw, speed, at_rest, fit_ok, walking_speed, frame_i
         st.stage = 'rest'
         st.rest_frames = []
         st.rest_t0 = t
+        st.rest_entry_t = t
+        st.rest_range0 = float(rng) if fit_ok else None
         st.last_frame_id = None
         st.last_lat = None                   # re-baseline the wrong-edge guard on rest entry
         st.note(t, 'rest', range_at_brake=st.brake_range)
 
     if st.stage == 'rest':
-        if not at_rest:
+        if motion_reset:
             st.rest_frames = []
-            st.rest_t0 = None
+            st.rest_t0 = None                # the base walks or is pushed: the rest timer restarts at the next quiet tick
+            if fit_ok:
+                st.rest_range0 = float(rng)  # re-anchor: a settle that stays moved must not reset every tick (review 2026-12-23)
+            return ('stand', None)
+        if not at_rest:
+            st.rest_frames = []              # a flicker drops its frames; the rest timer keeps running from the entry
             return ('stand', None)
         if st.rest_t0 is None:
             st.rest_t0 = t                   # a flicker in rest restarts the timer (no None arithmetic)
@@ -444,7 +533,7 @@ def closeout_spec():
 def brake_lead_m():
     """Navigation brake lead under the close-out: the trigger is aim + run-out (brake_trigger_range) in visual range,
     i.e. goal + lead with lead = run-out (logged, compensated) + (aim - goal)."""
-    return RUNOUT_LOGGED_COMP_M + (AIM_FIRST_M - GOAL_RANGE_M)
+    return RUNOUT_LOGGED_COMP_M + (first_aim(0.02) - GOAL_RANGE_M)     # the live first-stop aim at the goal lateral (0.43)
 
 
 def compensate(hist, t_frame, t_now, rng, y, yaw_now=0.0):

@@ -159,7 +159,7 @@ class ReviewFindings(unittest.TestCase):
     def test_no_brake_without_fit(self):
         st = C.CloseoutState()
         act = C.decide(st, 0.0, float('nan'), 0.02, 0.0, 0.28, False, True)
-        self.assertEqual(act[0], 'walk')
+        self.assertEqual(act[0], 'stand')          # no accepted fit yet: no walk (review 2026-12-23), and no brake
         self.assertIsNone(st.brake_t)
 
     def test_no_fit_near_trigger_holds_after_long_gap(self):

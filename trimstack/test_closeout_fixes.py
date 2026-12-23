@@ -178,3 +178,170 @@ class WalkingFallbackReview(unittest.TestCase):
 
     def test_drift_bound_expires_after_the_anchor_is_old(self):
         self.assertTrue(C.walk_drift_ok((10.0, 0.50), 12.0, 0.10, 0.28))
+
+
+class NoBlindWalk(unittest.TestCase):
+    """Scripted refusal run (2026-12-23): with no accepted fit the approach must not walk; it stands until no_fit."""
+
+    def test_no_accepted_fit_means_stand_then_no_fit_hold(self):
+        st = C.CloseoutState(aim=0.43)
+        st.stage = 'approach'
+        first = C.decide(st, 0.5, None, None, 0.0, 0.0, True, False)
+        self.assertEqual(first, ('stand', None))
+        later = C.decide(st, 0.5 + C.NO_FIT_HOLD_S + 0.1, None, None, 0.0, 0.0, True, False)
+        self.assertEqual(later, ('hold', 'no_fit'))
+
+
+class RestTimeout(unittest.TestCase):
+    """A rest that keeps flickering (sway) restarts the rest timer on every quiet-to-moving change: it must still end."""
+
+    def test_flickering_rest_holds_after_the_timeout(self):
+        st = C.CloseoutState(aim=0.43)
+        st.stage = 'rest'
+        st.rest_entry_t = 0.0
+        t, outcome = 0.0, None
+        while t < C.REST_TIMEOUT_S + 1.0 and outcome is None:
+            t += 0.01
+            quiet = int(t / 0.15) % 2 == 0          # 150 ms quiet, 150 ms moving
+            act = C.decide(st, t, 0.459, 0.02, 0.05, 0.0, quiet, True, confirmed=True)
+            if act[0] in ('hold', 'done'):
+                outcome = act
+        # the flickers only drop frames now (2026-12-23): a constant stance inside the band decides 'done' on the first
+        # quiet run after the 1 s average; a stance that never gets its frames ends at the rest timeout
+        self.assertIsNotNone(outcome)
+        self.assertLess(t, C.REST_TIMEOUT_S + 0.1)
+
+
+class WindowedRest(unittest.TestCase):
+    """Windowed rest test (2026-12-23): the instantaneous quiet was never true for 0.3 s after a brake on recorded stands."""
+
+    def test_truth_table(self):
+        self.assertTrue(C.windowed_quiet(0.10, 0.05, 0.001))
+        self.assertFalse(C.windowed_quiet(0.30, 0.05, 0.001))     # legs still moving
+        self.assertFalse(C.windowed_quiet(0.10, 0.20, 0.001))     # gyro still turning
+        self.assertFalse(C.windowed_quiet(0.10, 0.05, 0.010))     # range still changing
+        self.assertFalse(C.windowed_quiet(None, 0.05, 0.001))     # no full window yet
+        self.assertFalse(C.windowed_quiet(0.10, 0.05, None))      # no range 0.5 s ago
+
+
+class CoastWindow(unittest.TestCase):
+    """Brake trigger aim 0.42 and the logged run-out (0.091) over the twelve named coasts (explicit runs, 2026-12-23):
+    mean 0.0905, SD 0.035, worst 0.143, best 0.032. The seven-stop list quoted earlier could not be traced on disk.
+    The two re-walk runs (ctl-s9205-off, ctl-s9001-fold-off) are not stops and are not in the list."""
+    COASTS = [0.0475, 0.1396, 0.0905, 0.0827, 0.065, 0.1215, 0.0322, 0.0935, 0.0633, 0.0921, 0.116, 0.1426]
+
+    def test_ten_of_twelve_end_in_the_band_at_the_goal_lateral(self):
+        trig = C.brake_trigger_range(aim=C.first_aim(0.02), runout=C.RUNOUT_LOGGED_COMP_M)   # live aim at the goal lateral (0.43)
+        lo, hi = C.window_band(0.02)
+        ends = [trig - c for c in self.COASTS]
+        inside = [e for e in ends if lo - 1e-9 <= e <= hi + 1e-9]
+        self.assertEqual(len(inside), 10, ends)
+        outside = sorted(e for e in ends if not (lo - 1e-9 <= e <= hi + 1e-9))
+        # the longest coast (0.143 m) ends below the band; the shortest (0.032 m) ends above it (2026-12-23 live aim 0.43)
+        self.assertEqual([round(e, 3) for e in outside], [round(trig - 0.1426, 3), round(trig - 0.0322, 3)])
+
+    def test_worst_coast_is_outside_and_must_hold(self):
+        # the worst recorded coast ends below the band: it must end as a clear hold (test_mission_path.RecordedSway checks it)
+        trig = C.brake_trigger_range(aim=C.first_aim(0.02), runout=C.RUNOUT_LOGGED_COMP_M)   # live aim at the goal lateral (0.43)
+        self.assertLess(trig - 0.1426, C.window_band(0.02)[0])
+
+
+class FirstAim(unittest.TestCase):
+    """The first-stop aim is the centre of the close-out band at the measured lateral, limited to 0.40 to 0.48 (2026-12-23)."""
+
+    def test_centre_at_each_lateral(self):
+        self.assertAlmostEqual(C.first_aim(-0.03), 0.48, places=6)    # band 0.46-0.50, centre 0.48
+        self.assertAlmostEqual(C.first_aim(-0.008), 0.458, places=3)  # band 0.425-0.491
+        self.assertAlmostEqual(C.first_aim(0.02), 0.43, places=6)     # band 0.38-0.48
+        self.assertAlmostEqual(C.first_aim(0.07), 0.40, places=6)     # band 0.38-0.42, centre 0.40
+
+    def test_missing_lateral_uses_the_goal_lateral(self):
+        self.assertAlmostEqual(C.first_aim(None), 0.43, places=6)
+
+    def test_aim_is_limited(self):
+        self.assertLessEqual(C.first_aim(-0.5), C.AIM_HI_M)
+        self.assertGreaterEqual(C.first_aim(0.5), C.AIM_LO_M)
+
+
+class RestTimer(unittest.TestCase):
+    """Rest timer from the first rest entry (2026-12-23): flickers drop frames only; a motion reset restarts it."""
+
+    def _rest_state(self):
+        st = C.CloseoutState(aim=0.43)
+        st.stage = 'rest'
+        st.rest_t0 = 0.0
+        st.rest_entry_t = 0.0
+        st.rest_range0 = 0.459
+        return st
+
+    def test_flicker_keeps_the_timer_from_entry(self):
+        st = self._rest_state()
+        for k in range(1, 60):                         # 0.6 s of 10 ms ticks, a flicker on every third tick
+            t = k * 0.01
+            C.decide(st, t, 0.459, 0.02, 0.05, 0.0, k % 3 != 0, True, confirmed=True)
+        self.assertEqual(st.rest_t0, 0.0)              # never reset by a flicker
+        for k in range(60, 104):                       # then quiet: five frames and 1 s from the entry
+            t = k * 0.01
+            act = C.decide(st, t, 0.459, 0.02, 0.05, 0.0, True, True, confirmed=True)
+        self.assertEqual(act[0], 'done')
+
+    def test_motion_reset_restarts_the_timer_at_the_next_quiet_tick(self):
+        st = self._rest_state()
+        C.decide(st, 0.5, 0.459, 0.02, 0.05, 0.0, True, True, confirmed=True, motion_reset=True)
+        self.assertIsNone(st.rest_t0)
+        C.decide(st, 0.6, 0.459, 0.02, 0.05, 0.0, True, True, confirmed=True)
+        self.assertEqual(st.rest_t0, 0.6)
+
+
+class RefusedFitMotion(unittest.TestCase):
+    """A push or walk on a rest tick with no accepted fit restarts the rest timer (review 2026-12-23: the no-fit branch
+    returned before the motion reset was read)."""
+
+    def test_refused_fit_with_motion_restarts_the_timer(self):
+        st = C.CloseoutState(aim=0.43)
+        st.stage = 'rest'
+        st.rest_t0 = 0.0
+        st.rest_entry_t = 0.0
+        st.rest_range0 = 0.46
+        st.rest_frames = [(0.46, 0.02, 0.05)] * 3          # seeded: the reset must clear them
+        C.decide(st, 0.5, None, None, None, 0.0, True, False, confirmed=True, motion_reset=True)
+        self.assertIsNone(st.rest_t0)
+        self.assertEqual(st.rest_frames, [])
+
+    def test_refused_fit_without_motion_keeps_the_timer(self):
+        st = C.CloseoutState(aim=0.43)
+        st.stage = 'rest'
+        st.rest_t0 = 0.0
+        st.rest_entry_t = 0.0
+        st.rest_range0 = 0.46
+        st.rest_frames = [(0.46, 0.02, 0.05)] * 3
+        C.decide(st, 0.5, None, None, None, 0.0, True, False, confirmed=True, motion_reset=False)
+        self.assertEqual(st.rest_t0, 0.0)
+        self.assertEqual(len(st.rest_frames), 3)
+
+
+class BlindUpperBound(unittest.TestCase):
+    """Walking blind longer than BLIND_UPPER_S brakes (coordinator decision 2026-12-23); shorter gaps still walk."""
+
+    def _state(self, rng=0.90):
+        st = C.CloseoutState(aim=0.43)
+        st.stage = 'approach'
+        st.last_valid_range = rng
+        st.last_fit_t = 0.0
+        return st
+
+    def test_gap_under_bound_keeps_walking(self):
+        st = self._state(1.2)
+        self.assertEqual(C.decide(st, 1.5, None, None, None, 0.28, False, False, walking_speed=0.28)[0], 'walk')
+
+    def test_gap_over_bound_brakes_and_logs_margin(self):
+        st = self._state(1.2)
+        act = C.decide(st, 2.2, None, None, None, 0.28, False, False, walking_speed=0.28)
+        self.assertEqual(act, ('brake', None))
+        self.assertEqual(st.stage, 'braking')
+        self.assertTrue(any(r['kind'] == 'brake_blind_upper' and r.get('margin_ok') for r in st.log))
+
+    def test_margin_flag_false_inside_coast_margin(self):
+        st = self._state(0.9)                      # 0.9 - 0.28*2.2 = 0.284 m: inside the coast margin
+        C.decide(st, 2.2, None, None, None, 0.28, False, False, walking_speed=0.28)
+        self.assertTrue(any(r['kind'] == 'brake_blind_upper' and r.get('margin_ok') is False for r in st.log))
