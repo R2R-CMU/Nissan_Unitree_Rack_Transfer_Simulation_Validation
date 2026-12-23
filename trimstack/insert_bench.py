@@ -172,6 +172,7 @@ class Bench:
         self.pin_base = _os_bench.environ.get('TRIM_BENCH_PIN_BASE', '0') == '1'   # '1' = soft pelvis fixture
         self.pin_pose = None
         self.live_ref = False      # DEVELOPMENT (--sonic-ref live): SONIC arm/waist reference follows the commanded posture
+        self.monitor = None        # S0-9 evaluation hook: called after each physics step, returns True to stop the segment
         self.last_planned = None   # DEVELOPMENT diagnostic: commanded posture of the current tick (actuator order)
         self.stab_trace = []       # evaluator only: CoM and foot-contact support box every 0.1 s (truth)
         self.tilt_trace = None     # DEVELOPMENT: [t, stage, pitch, roll, yaw (IMU), odo x, odo y] rows (--tilt-trace)
@@ -601,6 +602,9 @@ class Bench:
             rec['finger_tau_peak'] = round(max(rec.get('finger_tau_peak', 0.), float(fr.max())), 4)
             rec['finger_sat_ticks'] = rec.get('finger_sat_ticks', 0) + int(np.any(fr > self.limit[-7:]))
             mj.mj_step(self.m, d)
+            if self.monitor is not None and self.monitor(self, d, rec):
+                rec['monitor_stop'] = True
+                break
             grips.append(self.grip_effort(target))
             c = self.contacts()
             for key, dst in (('part_rack', 'part_rack_ticks'), ('hand_rack', 'hand_rack_ticks'),
