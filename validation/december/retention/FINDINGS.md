@@ -7020,3 +7020,28 @@ Placed parts: 0. Full transfers: 0. Development runs and bench tests, right arm 
 - **Insertion path, map of 120 body positions (offline):** 52 allow the whole path into the slot. The nearest one needs about 36 mm and 4 deg of body movement from the pose in which the robot stood in run 1, without lowering or tilting the body. A finer map around that pose is being calculated, to see whether the insertion works without any body movement. Smallest distances on the previous path from an independent check of 180 rows: part to shelf 3.7 mm, arm to body 7.5 mm, wrist to rack 10.5 mm.
 - **Pillar cover (part 3), offline:** the best sampled grip reaches 0.82 of the needed holding moment at the allowed overlap of 2.6 mm. No grip found; no claim of a physical limit.
 - **Calibration of the wrist camera, simulated, preliminary (review running):** a least-squares fit with 30 board poses gives a mean error of 0.37 mm and at worst 0.93 mm and 0.12 deg in 20 draws (method before: mean 1.23 mm, worst 2.41 mm). Camera and board model match perfectly in this test. A reliable sign for a wrong estimate of the part is still missing, therefore the estimate does not drive an insertion.
+
+## 2026-12-23 04:25: robot stands on its legs during the whole arm path, arm inserts and releases with a fixed body, new walk stops too far out
+
+Still 0 placed parts and 0 full transfers. All runs below are diagnostics; the scripts of the standing test are still in review.
+
+- **Standing test with moving arm (placed start, no rack in the scene, legs carry the robot, arm plays the 15 s insertion path, 20 s in total).** Registered limits: pressure point of each foot at least 10 mm inside the sole, body within 3 mm and 0.5 deg of its reference, part held.
+
+| Case | Attitude weight | Arm reaction fed forward | Slow attitude integral | Smallest distance to sole edge | Body position | Body rotation | Result |
+|---|---|---|---|---|---|---|---|
+| 4c (control) | as before | no | no | 12.3 mm | 0.98 mm | 1.13 deg | not passed |
+| 4a | 25 times higher | yes | no | 12.3 mm | 0.65 mm | 0.71 deg | not passed |
+| 4d | 25 times higher | yes | 0.5 per second | 12.3 mm | 0.77 mm | 0.22 deg | **passed** |
+
+  - Prediction for 4a was below 0.2 deg and was wrong. The linear model does not contain a constant pitch error of about 0.6 deg. Rotation about the vertical axis, which led to the fall of the insertion run, stays below 0.13 deg in 4a.
+  - One run per case, noise-free attitude signal. No noise, no rack contact, no walking before.
+- **Insertion and release with a fixed body (placed start 44 mm in front of opening D01).** Two runs, both met the four rules registered before the launch: no contact of hand or arm with the rack, largest force of the part on the rack 1.9 and 2.1 N before the release, part in D01, released and stable. This is not a placed part in the sense of the KPI, because the body is held by a fixture.
+  - With a velocity reference for the arm joints the largest joint error drops from 0.043 to 0.002 rad. The leading end of the part is 18 mm off its path in both runs. The cause is therefore the part moving in the hand, not the arm.
+- **The part creeps in the hand by about 0.7 mm per second**, also while nothing moves: 5.3 mm in 7 s with a fixed body, 11.8 mm and 4.0 deg in 20 s on the legs. The pose of the part in the hand has to be measured directly before the insertion.
+- **Sideways walk, next version (seed 13): FAILED.** Rest range 0.54 to 0.55 m (wanted 0.45 to 0.53), heading 21 to 24 deg (wanted 0 to 16), lateral -0.076 m (inside -0.13 to -0.07). No contact with the rack (version before: 60 ticks), part held.
+  - Heading: the program sends no heading correction for 2.1 s after the stop, and the heading grows from 12 to 22 deg in this time.
+  - Range: about 3.5 cm of the outward movement come from the rotation of the command into the rack direction, about 4 cm from the momentum of the body after the stop.
+  - Four seeds of the next version are run whatever the first result is, to measure the spread.
+- **Map of body positions from which the insertion works without body movement (offline, 165 further poses):** nothing works at range 0.54 m. A second area exists at lateral -0.06 to -0.04 m and range 0.42 to 0.46 m.
+- **Load on each foot from the leg torques:** estimated from motor torques, joint angles and attitude, the pressure point is right within 0.6 mm (median) and 2.3 mm (95 %) in one standing test. Checks on the recorded insertion runs are being repeated, because the first comparison used a wrong reference (contact forces calculated without the motor torques).
+- **Wrist camera calibration (simulated, 20 draws, 30 poses):** worst error 0.93 mm nominal and 0.69 mm with an unknown mounting error of 2 mm and 0.5 deg. A focal length that is 0.5 % wrong gives up to 2.5 mm. About half of the simulated board poses exceed the joint limits of the arm, so these numbers are optimistic; they are being repeated with reachable poses.
