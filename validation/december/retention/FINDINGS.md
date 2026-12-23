@@ -7307,3 +7307,36 @@ All development data from simulation; placed parts 0, full transfers 0. Two cont
 - **Correction to 07:41, new end of path:** the prediction paired old and new rows by the wrist position, which stands still during the last 11 mm. Corrected: smallest distance part to rack 3.9 mm (limit 3), wrist to cheek 5.1 to 5.4 mm (limit 5). One pessimistic case (late pose in the hand, used early) gives 1.6 mm and breaks the planning rule. The course followed is up to 1 mm off the intended one because of coarse sampling. The path is run unchanged; the tools are corrected before the next one.
 - **KPI wording:** the placement is judged by the final state; a light contact with the slot is not excluded by it. The contact force limits in our tests are our own.
 - **Process:** the registration of the pull test was saved about 5 s after its launch, before the run had produced data; its limits, except one added later, had been committed before the launch. The status messages of one helper were stopped twice by the automatic permission check; their content was read from its work log instead, and it reported normally afterwards.
+
+## 2026-12-23 08:26: insertion path without any contact, but 0.7 mm from the wall; first pull on the pillar cover slips; all sensors so far were free of noise
+
+All development data from simulation; placed parts 0, full transfers 0. Evaluation scripts not reviewed unless stated.
+
+- **Insertion on the robot's own legs, new end of the path (one run, placed start from a recorded walk, no release): NOT PASSED.**
+
+| Quantity | Measured | Limit or prediction |
+|---|---|---|
+| Force between part and rack, robot and rack | 0 N in every record | no contact predicted with 50 % |
+| Long axis of the part at the end | -5.47 deg | -4 to -7 deg, met |
+| Rear and front underside above the shelf | 7.6 and 8.6 mm | above 0 |
+| Smallest distance of the part to divider D01 | 0.68 mm (path time 21.71 s) | 3 mm; predicted 3.86 mm, wrong by 3.1 mm |
+| Smallest distance of the hand to the opposite cheek | 5.95 mm | 5 mm |
+| Body turn | 1.351 deg | 0.5 deg, **not met** |
+| Left sole, first rows | 5.0 mm margin, 14 N load | 10 mm and 50 N, **not met** |
+| Movement of the part in the hand | 16.95 mm, 5.57 deg | reported |
+
+  - The first evaluation compared the prediction (path time) with the recording (path time + 1.5 s) without the offset. The numbers above are on one clock and over all rows.
+  - The release planner refuses to plan from this end pose: part to wall 1.43 mm, rule 3 mm. The rule stays.
+- **More room by turning the hand (geometry of the recorded end pose, exact pose from the simulator, reach of the arm not checked):** the part ended turned by about -1.4 deg about the vertical axis. Turning hand and part together about the wrist raises the free sideways play from 7.4 mm to 11.1 (+0.5 deg), 14.9 (+1.0), 18.7 (+1.5), 22.5 (+2.0) and 30.0 mm (+3.0). The next path uses 1 to 2 deg and a small shift; its prediction starts from the recording of this run and must first reproduce the measured 0.68 mm.
+- **Pillar cover, first pull over 90 mm (one run, robot on its legs): NOT PASSED.** The wrist moved 90 mm, the part 0.64 mm; slip 89.9 mm (limit 5). All other limits were met: body 1.02 mm and 0.14 deg, load at least 162 N, no contact with the rack.
+  - Cause: the hand closed to a position and not to a torque. Largest hand force 5.2 N, and only for about 0.3 s. The grip that works on the A-pillar trim closes until the finger joints carry 0.2 to 1.0 Nm.
+  - Closing to torque now gives about 20 N and all four finger joints reach at least 80 % of the target; the part moves by 0.7 mm or less while the hand closes (start checks over 4.2 s, no result of a pull yet).
+  - An earlier internal estimate that this grip cannot pull 6 N is void: it used the wrong friction value and the direction of the total force as surface normal.
+- **Correction: all sensors were free of noise.** The model file gives noise values for gyroscope and accelerometer, but this MuJoCo version does not apply them: the measured difference between gyroscope and exact rate is 0.0 in 200 random states. The joint encoders are exact as well. This holds for all runs so far, the held-out batches included. The earlier remark that the gyroscope has "white noise only" was wrong. An error model for gyroscope, accelerometer and encoders is being added as an option.
+- **Effect of a wrong attitude on the take-over law (bench, 10 cases registered, first 3 finished, preliminary):** 0.5 deg pitch error gives 0.975 and 1.111 deg body turn (limit 0.5, **not passed**), 0.5 deg roll error 0.297 deg (passed). 0.5 deg is an assumed size, not a measured value. Cause: the starting torque contains the direction of gravity, and the law has no integral on the attitude. The integral exists and was left out at 04:59 because all sensors were exact; the same cases are repeated with it.
+- **Full walk with insertion on hold:** the insertion mode still reads the exact pelvis pose, attitude and pose of the part in the hand from the simulator. It was labelled as diagnostic, but a full run with it would not count. The mode is being changed to the robot's own estimates, with a test that feeds nonsense into the simulator channel and expects identical commands.
+- **Take-over law, repeat from committed code:** walk 26 on the commits before and after the review changes gives the same arrays bit by bit, apart from the computing time.
+- **Series from six measured stands (in preparation):** the six walks end with a body yaw of 12.5 to 15.1 deg, the known path was planned for 8.6 deg, and the arm cannot follow it from there. The paths are planned again for each stand. A first version stopped 42 cm beside the opening, because the front edge passes the wanted distance to the rack twice; found before any run, now covered by a test.
+- **Faster insertion path:** 7.7 and 9.2 s instead of 11.2 s are not usable, the acceleration limit of 0.8 rad/s2 is exceeded (0.90 to 1.01).
+- **Correction to 08:00:** all limits of the first pull test had been committed before its launch, the last one included.
+- **Process:** two helpers used the delete command (one on its own marker file; one inside a command that was refused). The rule was repeated.
