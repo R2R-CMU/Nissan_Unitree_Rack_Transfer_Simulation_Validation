@@ -105,9 +105,10 @@ def test_clearance_max_selected():
     s_bc, _ = sc.clearance(m, q, [(min(gb, gc), max(gb, gc))], cutoff=0.5)
     s_ab, _ = sc.clearance(m, q, [(min(ga, gb), max(ga, gb))], cutoff=0.5)
     far, near = (min(ga, gb), max(ga, gb)), (min(gb, gc), max(gb, gc))
-    s_both, p_both = sc.clearance(m, q, [far, near], cutoff=0.5)
-    assert abs(s_both - min(s_bc, s_ab)) < 1e-9
-    assert p_both == (near if s_bc < s_ab else far), (p_both, s_bc, s_ab)
+    for order in ([far, near], [near, far]):
+        s_both, p_both = sc.clearance(m, q, order, cutoff=0.5)
+        assert abs(s_both - min(s_bc, s_ab)) < 1e-9
+        assert p_both == (near if s_bc < s_ab else far), (p_both, s_bc, s_ab)
 
 
 def test_bad_qpos_raises_and_caller_data_untouched():

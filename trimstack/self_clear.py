@@ -156,6 +156,8 @@ def clearance(m, qpos, pairs, cutoff=DEFAULT_CUTOFF):
 
 def violations(m, qpos, pairs, margin=0.0, cutoff=DEFAULT_CUTOFF):
     """Pairs whose signed distance at qpos is below margin (m): sorted list of (distance_m, (geom_a, geom_b), (body_a, body_b))."""
+    if margin is None:
+        raise ValueError('margin must be a number')
     _check_limits(cutoff, margin)
     out = []
     for s, (a, b) in _distances(m, qpos, pairs, cutoff):
