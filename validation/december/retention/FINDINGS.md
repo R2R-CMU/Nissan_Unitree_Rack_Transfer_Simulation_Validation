@@ -7097,3 +7097,32 @@ Still 0 placed parts and 0 full transfers. Development seeds only, evaluated by 
 - **Lowering, release and withdrawal on the robot's own legs:** planned, not run yet. When the hand opens, the index finger moves 5 mm down towards the shelf. The hand therefore rises 5.7 mm while it opens and is then pulled straight out. Smallest computed distances: hand to shelf 5.0 mm (limit 5), hand to the rest of the rack 9.9 mm (limit 5), part to side wall 3.2 mm (limit 3), open hand to part 5.6 mm (limit 1). The plan uses the true end pose of the earlier insertion, so the test is a diagnostic.
   - The new test script reproduces the passed insertion (case 5c) bit for bit up to the end of the insertion.
 - **Hand-only test stand (negative):** without the finger torques of the recorded grip the part falls out of the hand within 10 s. The slow creep of 0.7 mm/s from the whole-robot runs is not reproduced yet; the stand is repeated with the recorded finger torques.
+
+## 2026-12-23 05:34: first release on the robot's own legs, part placed in the opening (diagnostic with true poses), head camera measures the rest position, two corrections
+In the KPI sense still 0 placed parts and 0 full transfers: the run below starts in front of the rack and is planned with true poses.
+
+- **Case 6a, insertion, lowering, release and withdrawal on the robot's own legs: passed, one run.** Start is the recorded rest pose of a walk. The test script was reviewed before the launch; the four recommendations of the review were built in.
+
+| Quantity | Result | Limit | Prediction |
+|---|---|---|---|
+| Independent placement check (KPI rule set) | placed in D01, stable, released | placed | placed with 60 % |
+| Contact robot to rack | none in 30390 steps | none | none |
+| Body | 1.9 mm, 0.30 deg | 3 mm, 0.5 deg | at most 0.35 deg |
+| Smallest distance of the pressure point to the sole edge | 18.4 mm | 10 mm | - |
+| Slip in the hand before the opening | 7.8 mm | 25 mm | - |
+| Shelf noticed from arm torques | force estimate 0.35 N lower, true shelf force 0.59 N | - | about 0.4 N |
+| Load handed over before the hand opens | 1.50 N | above 0.66 N | 1.2 to 1.8 N |
+| Largest single contact of the part with shelf, wall | 2.5 N, 1.7 N | 20 N summed (4.7 N reached) | wall at most 3 N |
+| Free width for the second part of the pair | 49.9 mm | 29.9 mm | 42 to 55 mm |
+| Orientation error of the part | 3.1 deg | - | tilt 2 to 5 deg |
+
+  - Privileged input: true start pose for the insertion path, true end pose of an earlier identical run for lowering and withdrawal. The decision to open the hand uses arm torques only.
+  - Control test: with a lowering that ends 2 mm above the shelf the force estimate stays within 0.014 N (threshold 0.2 N) and the hand stays closed.
+  - The model has no joint friction and no torque noise. Friction of 0.1 Nm per joint could shift the estimate by up to 0.29 N, more than the threshold.
+- **Arm paths from the rest poses of the sideways walk:** for all six rest poses of the last series a direct arm path with all distance rules exists; for the four of the series before only one, and only with a small body shift. The band used so far was too narrow. Six insertions on the legs from these six poses are registered and running.
+- **Rest position from the head depth camera (offline, the policy's own stored frames of ten walks, existing fit unchanged):** accepted in 9 of 10 walks 1.5 to 2.9 s after the stop, none wrong by more than 5 mm or 1 deg.
+  - Range error +3.9 mm with 0.25 mm standard deviation, lateral 0.1 mm with 0.9 mm (one outlier of 11 mm), heading 0.1 deg.
+  - The +3.9 mm come from the test itself: it started with a level body, the true attitude was 0.5 to 0.7 deg off. With the true start attitude the range error is 0.01 mm (standard deviation 0.22 mm). Which attitude error the policy itself has is being measured now.
+  - A camera mounting error of 0.3 deg shifts the range by 4.4 mm. There is no calibrated value for the head camera mounting yet.
+- **Correction, hand-only test stand (entry 05:16):** the part did not fall because finger torques were missing. The stand set positions of arm and body without forces, so robot and part fell together within each step. Shown by adding the changes one at a time to the working test script. The stand is closed; grips of the pillar cover are tested with the whole robot.
+- **Correction, plan for the walk back:** an attempt to reproduce the walking controller offline from recorded sensors failed (leg torques off by up to 96 Nm), so no statement rests on it. The hand-over back to the walking controller is tested in the full run instead.
