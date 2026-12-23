@@ -274,7 +274,7 @@ class Approach:
                                                  frame_s=float(self.last_seen), est=est[:7].tolist())
                     self.stage='Ready for head registration'
                     self.info['estimated_base']=est[:7].tolist()
-                    if self.shared and DOCK_HOLD:
+                    if self.shared and DOCK_HOLD and not getattr(self, 'brake_hold_set', False):
                         # TRIM_ONE_DOCK_HOLD (default off): hold the heading the gyro attitude reports at ready (the SONIC frame)
                         Rg=sonic.rotation(d.qpos[3:7])
                         self.network.heading_hold=float(np.arctan2(Rg[1,0],Rg[0,0]))

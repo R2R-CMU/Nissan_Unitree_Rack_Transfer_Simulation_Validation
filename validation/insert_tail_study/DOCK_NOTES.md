@@ -101,3 +101,13 @@ Repository hygiene (found while writing this): MUJOCO_LOG.TXT and NEXT_AGENT.md 
 - Open: twist_raw is not saved in any log (Mission.step drops info); _hold_command in approach.py sends zeros without updating twist_raw.
 - Open: the sanitizer uses abs(vx), so a backward request of 0.20 or more is admitted. The brief said forward; confirm whether backward is intended.
 - Refused under the flag (commit with this note): creep below 0.22 m/s (a 0.20 command is zeroed after yaw rotation), TRIM_DEST_LAT_FLOOR and TRIM_DEST_BRAKE_LAT_FLOOR above 0, TRIM_DEST_TWF and TRIM_DOCK_REAPPROACH. The creep check reads only the env variable, so a plain Mission at its class default of 0.20 is not caught.
+
+## 2026-12-22, closed-loop test of the flagged walk (kinematic plant; NOT robot evidence; no counted run)
+
+- Harness: trimstack/test_dock_loop.py runs the real DestApproach._walk against a stub network and a first-order plant (stopping distance from the commanded speed, yaw realisation 0.6, optional standing drift, gait swing on the lateral measurement, optional lateral bias per metre and start shift). Truth is used only in the outcome record.
+- Flag off: command sequences pinned to hashes recorded before the flag-on walk (test_flag_off_sequences_are_pinned). Flag-off output identical to 8e62e0507 on the nine scenarios.
+- Flag on, nominal plant (9 scenarios, y0 -0.15/0/0.15, yaw0 -5/0/5 deg): 6/9 in window and transitioned; yaw gain 0.3: 2/9; yaw gain 0.8: 7/9; standing drift 0.026 rad/s: 0/9 (the rest rule cannot be met without the heading hold).
+- Start shift (recording: -77 mm seed 7, -96 mm seed 9001, both in the first steps): flag on, -0.08 and -0.10 m: 3/9; with an aim offset of 0.09 m (acts only in the first 0.5 s): still 3/9. Steering authority in the model is too low to remove a 0.08 m start shift, so the aim value does not fix it here. Its value (from the a50 table) is not in yet: ONE_AIM_OFFSET_M = 0.
+- Walk-back and retries: the walk-back runs, re-approaches, and stops at the cap (60 s total, 3 attempts). Retries cannot fix a range miss, since each attempt reuses the same unvalidated lead.
+- Open, from review: a retry has only about 0.33 m of run and the heading blend reaches 0 only at the brake, so y0 -0.15 cases fail after three retries; stop lead 0.11 is not measured at zero command for other speeds (linear in speed is an assumption); heading hold from the brake is not built (item 4 yaw reference not wired); the approach has no lateral authority beyond the heading.
+- Seeds: none used. No counted run.

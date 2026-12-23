@@ -290,6 +290,8 @@ class TransferMission(NavMission):
             self.dest.retry_log.append(dict(t=0., event='one spec', spec=spec))
             self.dest.retry_ex_m, self.dest.retry_yaw_rad = 0.015, 0.02   # retry servo follows the tight window
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
+        if _nav.ONE_NEW:
+            self.dest.MAX_RETRIES = _nav.ONE_MAX_RETRIES     # TRIM_ONE_NEW (3): three retries, the walk-back attempts
         if DOCK_REAPPROACH:
             # Lateral re-approach (TRIM_DOCK_REAPPROACH, experiment, default off): the measured miss is lateral walk drift that
             # the close-range servo does not realise (NOTES, dock error source). Use the turn-walk-turn lateral correction on
@@ -1025,6 +1027,8 @@ class Carry:
             skill = self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
             if STAND_HEADING_HOLD:
                 skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(dest.imu))
+            if _nav.ONE_NEW and getattr(dest, 'brake_hold_set', False) and dest.network.heading_hold is not None:
+                skill.network.heading_hold = float(dest.network.heading_hold)   # TRIM_ONE_NEW (1b): the held reference (with any shift) carries into the placement stand
         elif self.nav.act is not None and self.nav.act[0] == 'stand':
             # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
             # item so the insert's stand item starts on the next block.
