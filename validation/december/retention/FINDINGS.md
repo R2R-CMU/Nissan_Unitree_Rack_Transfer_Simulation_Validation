@@ -7537,3 +7537,40 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out
 - **Pillar cover, first pull with a wrongly estimated part (+-3 mm along and across, 1 deg):** 2 of 2 finished corners passed (slip 2.0 and 2.7 mm, travel 158 mm); the shift was verified in the saved start states. Two corners are still running.
 - **Pillar cover, second grip near the front edge (hand-only test, reading not reviewed yet):** the exact grip holds the whole part alone with 1.1 mm slip; the old grip drops it in the same test. With the hand placed wrong by 3 mm and 3 deg on all axes at once, 5 of 8 tested corners passed, 3 did not (a finger link carries instead of its pad), the part was dropped in none. These are 8 of 64 sign combinations. Next: closing by touch instead of fixed finger angles.
 - **Overlaps the approved contact model does not report (audit of the recordings, unreviewed):** the feet overlap by up to 5.6 mm for a few frames in 1 of 6 walks of the present version and in 3 of 6 of the rejected one; the closed left thumb lies 16.6 mm inside the left wrist link in every run. On a real robot both would be contact. The contact filter was not changed.
+
+## 2026-12-23 11:28: part at full depth in the target slot on own legs, without contact; corrections on the pillar cover and on the shift at release
+
+Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out evidence.
+
+- **Insertion to full depth from a walked stand (walk 25): all six registered criteria passed (one run, one stand).** Continuation of the run of 11:02: second correction at 0.20 m depth, then full depth, 2.5 s standstill, no release. Two evaluations with separate scripts agree.
+
+  | Quantity | Measured | Limit |
+  |---|---|---|
+  | Contact of part or robot with a rack, guard alarm | none | none |
+  | Least distance of the part to a rack from the second correction on (shelf) | 19.7 mm | 3 mm |
+  | Part to wall D01 / opposite wall at the end | 21.3 / 21.8 mm | 3 mm |
+  | Least distance of the hand to the rack | 8.8 mm | 5 mm |
+  | Joints and pelvis against the planned path | at most 1.0 mm | 3 mm |
+  | Body turn / shift over the whole run | 0.08 deg / 0.44 mm | 0.5 deg / 3 mm |
+  | Pressure point inside the sole, least | 18.7 mm | 10 mm |
+  | Slip in the hand, whole run / since the second measurement | 9.2 / 1.2 mm | 25 / 10 mm |
+
+  - Limits: the part and robot poses for both corrections came from the simulator as a stand-in for the camera. This is a test of path, balance and sinking, not of perception, and not a placed part.
+  - One prediction was wrong: shelf distance at the end 16.6 mm predicted, 19.7 mm measured. The part sinks more slowly at full depth (0.4 mm/s) than in the shallower posture (0.6 mm/s at rest, up to 1.4 mm/s with a moving arm).
+- **CORRECTION, shift of 7.8 mm at the release (entries of 10:29 and 10:48):** I described the tipping of the part against the side wall after the fingers opened as a fault. The registered placement rule (study plan, Amendment 10, item 4 and the revised criterion) asks for exactly this: release centred, let the part lean, at least 29.9 mm free on the other side. In both runs the hand force was zero before the tipping began, and 42 mm stayed free. Both runs stay NOT PASSED under the limits they were registered with; the next release run uses the rule of Amendment 10 with limits set beforehand.
+- **Pillar cover, first pull with a wrongly estimated part: final result 2 of 4 corners** (11:02 said 2 of 2 finished). Passed: slip 2.0 and 2.7 mm. Not passed: one with 6.5 mm slip (limit 5 mm; cause not explained), one stopped by the torque check before the pull (thumb joint at 0.78 of its planned torque, at least 0.8 wanted). The offsets were verified in the saved start states. The logs of a first attempt were deleted by the helper that ran it before they were archived; no number from it is used.
+- **Pillar cover, second grip: closing by touch instead of fixed finger angles (hand-only test, 9 runs, reading reviewed).** Each finger closes slowly until it feels the part, then builds up the planned torque.
+
+  | | Fixed angles | By touch |
+  |---|---|---|
+  | Corners passed (hand wrong by 3 mm and 3 deg on all axes) | 5 of 8 | 5 of 8 |
+  | Movement of the part while closing | 0.2 to 4.8 mm | 0.04 to 0.7 mm |
+  | Largest movement over the whole run, exact grip | 1.2 mm | 1.2 mm |
+  | Largest movement over the whole run, eight corners | 2.0 to 6.6 mm | 0.9 to 4.4 mm |
+
+  - The number of passed corners did not rise: in the failed ones a finger link still carries instead of its pad. Closing by touch cures the push while closing, not the finger shape. A grip whose pads lead the links by a larger margin is being planned.
+  - Wrong prediction: creep in corner 1 was expected above 0.1 mm/s and was 0.05 mm/s.
+- **Feet too close in the side step (recomputed at 1 kHz from the twelve recorded walks of two versions, unreviewed):** in 8 of 12 walks the feet come closer than 5 mm, in 4 of 12 they overlap by 0.9 to 5.6 mm for 0.19 to 0.27 s. The approved contact filter ignores this pair, so the simulation shows no contact there. On a real robot it would be a contact. The count of 11:02 (25 Hz) was too low in duration. A paired series with a slower side step is registered (seeds 71 to 76, two arms, 12 runs).
+- **Leakage test of the insertion part of the policy (deterministic replay):** the recorded truth channel was replaced by random numbers and by NaN; all outputs stayed bit-identical (6000 rows for the legs, 4000 rows for the arm). A planted leak was found. Not covered yet: the tick of the walking part.
+- **Gyro error budget (calculation from recordings):** a constant gyro bias of 0.1 deg/s turns the attitude estimate by 1.6 deg in 16 s; the 0.5 deg limit for taking over the balance would already be missed at about 0.03 deg/s. The start therefore needs a bias measurement at standstill and the tilt from gravity. Not built in yet.
+- **A run that did not count:** a dry run of the walk with live perception was started before its registration was approved and stopped after 11 s with a configuration error, before the walk began. It is kept and labelled as not registered. The launcher now has to pass all start checks without simulation first.
