@@ -7194,3 +7194,20 @@ In the KPI sense still 0 placed parts and 0 full transfers.
 - **Correction, contact guard:** the largest false signal is 3.7 N (run 7-26), not 1.0 N as written before. Reason: the guard left out a constant start torque of the arm controller. With it the signal without contact stays below 0.4 N in all seven recordings, and both real contacts are seen within about 10 ms at 2 N. No sensor noise and no joint friction in the model.
 - **Robot pose at the rack from the head camera:** accepted in 6 of 6 recorded walks, distance within 0.4 mm, but 1.2 mm to the side in all six. Cause: after halving the depth image, the image centre was computed from the small size, a quarter pixel off. Corrected from geometry: 0.0 mm with an ideal image at 11 positions, on the six walks 0.3 to 0.7 mm to the side and within 0.7 mm in distance. The same error is in the fits used during the walk (about 1 mm there); not changed yet.
 - **Wrist camera, part in the hand:** not good enough. With a calibrated mounting 9 of 11 accepted images are wrong by 3.5 to 11 mm at the slot edge, all to the same side. Part against slot by fitting the rack: 4 of 13 accepted images wrong by more than 3 mm. Neither goes into a run.
+
+## 2026-12-23 06:38: correction on the wrist camera numbers; the run that fell, repeated with a new measurement; swing at the take-over
+In the KPI sense still 0 placed parts and 0 full transfers.
+
+- **Correction to the entry before (wrist camera).** "9 of 11 accepted images are wrong by 3.5 to 11 mm at the slot edge, all to the same side" is withdrawn. The evaluation used the pose of the wrist at the start of the path instead of at the moment of the image. The numbers for part against slot (4 of 13) may have the same error and are withdrawn until recomputed. Recomputed with the exact camera position, 11 accepted images: edge error 0.6 to 11.3 mm, above 3 mm in 6 of 11; leading end 1.1 to 4.3 mm; one image refused. Errors with the exact and with the calibrated camera position are of the same size, so the camera mounting is not the cause; the estimate itself is. Conclusion unchanged: not good enough for a run.
+- **Run 7-21 (fall) repeated with the same start, a stop 33 mm before the rack, a new pose of the part in the hand and a new entry path.** Two runs: exact pose in the hand (7-21c) and wrist camera estimate (7-21d). In both the robot stands to the end and the part is inside D01. Both NOT PASSED by the registered limits (body 1.6 deg, limit 0.5; this start row has one foot tilted by 1.5 deg). The part still touched the slot wall, at most 2.2 N, and slid along it; I had predicted no contact with 65 %. Reason: during the 6 s stop the part turned on in the hand, 7.4 mm at the edge, so the measurement was out of date. The estimate used in 7-21d is one of the better ones; the run does not show that the camera is good enough.
+- **Predicting the creep does not help:** with a constant rate from two measurements the error at the slot end is larger than without prediction in 4 of 5 recordings. Next: measure at the end of a short stop, and more distance to the wall at the slot mouth.
+- **Body turn at the take-over (short tests from recorded states, 3 s each):**
+
+| Start state | Fade of the last torque | Largest body turn |
+|---|---|---|
+| walk 26, zero velocity | 1.5 s / 0.1 s | 0.83 / 0.06 deg |
+| walk 24, zero velocity | 1.5 s / 0.1 s | 0.50 / 0.10 deg |
+| walk S0-16a, recorded velocity | 0.5 / 0.1 / 0.05 s | 1.42 / 0.32 / 0.16 deg |
+
+  The turn grows with the fade time, so the fade is a cause. The full run S0-16a showed 3.8 deg with 0.5 s, 2.7 times the short test; the rest is not explained. The full run is repeated with only the fade changed. The verdicts of 7-24 and 7-26 (not passed) stay.
+- **Pillar cover, second grip:** a grip with holding factor 3.5 at 170 mm pull is an isolated point. Of 300 grips within 15 mm and 10 deg around it 2 close, with factors 1.0 and 1.2 (wanted 1.5). No plan can be built on it; the search is changed. The first step, the pull along the shelf, has a factor of 4.7 against friction and is prepared as a simulation.
