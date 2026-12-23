@@ -60,7 +60,7 @@ for run, tg in WALKS:
         if lw.W_last[1] is None: fails.append('%s %s: no candidate' % (tag, name)); continue
         Wc = np.array(lw.W_last[1], float)
         rn, rm = resid(qq, Wc)
-        if (rn > TOL_N or rm > TOL_NM) and st['refused'] is None: fails.append('%s %s residual %.3e N %.3e Nm' % (tag, name, rn, rm))
+        if rn > TOL_N or rm > TOL_NM: fails.append('%s %s residual %.3e N %.3e Nm' % (tag, name, rn, rm))   # asserted also for refused cases
         report.append('%s %s: edge %s mm, friction %s (limit %.2f), tilt %s deg, Mz %s Nm, residual %.1e N %.1e Nm%s' % (
             tag, name, ['%.1f' % e for e in st['edge_mm']], ['%.3f' % f for f in st['friction']], st['friction_limit'],
             ['%.2f' % x for x in st['tilt_deg']], ['%.3f' % x for x in st['mz_Nm']], rn, rm, '' if st['refused'] is None else ' REFUSED: ' + st['refused']))

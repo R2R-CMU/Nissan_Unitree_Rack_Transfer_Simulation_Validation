@@ -139,7 +139,7 @@ class ArmTableLaw(TableLaw):
         dW = s * (G.T @ np.linalg.solve((G * s) @ G.T, r))
         W_new = W_H + dW
         u0 = bu - Bu @ W_new
-        fr = [float(np.hypot(W_new[6*f], W_new[6*f+1]) / max(W_new[6*f+2], 1e-9)) for f in range(2)]
+        fr = [float((abs(W_new[6*f]) + abs(W_new[6*f+1])) / max(W_new[6*f+2], 1e-9)) for f in range(2)]   # design cone |Fx|+|Fy| <= mu Fz
         mz = [float(W_new[6*f+5]) for f in range(2)]; tilt = list(self._tilt)
         cop_d = []
         for f in range(2):
@@ -153,7 +153,10 @@ class ArmTableLaw(TableLaw):
         self.linear_status = dict(residual_N=float(np.abs(resid[:3]).max()), residual_Nm=float(np.abs(resid[3:]).max()), edge_mm=[1e3 * c for c in cop_d],
                                   friction=fr, friction_limit=LQ.SPLIT_MU * FRICTION_FRAC, mz_Nm=mz, tilt_deg=tilt,
                                   dW_max=float(np.abs(dW).max()), clipped=bool(np.any(np.abs(u0) > lim)), refused=None)
-        if min(cop_d) < REFUSE_MM * 1e-3 or np.any(W_new[[2, 8]] < 1.0):
+        if np.any(W_new[[2, 8]] < 1.0):
+            self.linear_status['refused'] = 'normal force below 1 N (Fz %.1f / %.1f N)' % (W_new[2], W_new[8])
+            return None
+        if min(cop_d) < REFUSE_MM * 1e-3:
             self.linear_status['refused'] = 'pressure point %.1f mm from the sole edge (limit %.0f mm)' % (1e3 * min(cop_d), REFUSE_MM)
             return None
         if max(fr) > LQ.SPLIT_MU * FRICTION_FRAC:
