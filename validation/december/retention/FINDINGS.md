@@ -6980,3 +6980,43 @@ Placed parts: 0. Full transfers: 0. Development runs, right arm only, simulator 
 - The previous entry says that the body rotation lagged more than predicted and that this prediction had failed. **That comparison was wrong:** the measured lag at 2 s was compared with the prediction for 4 s. The same linear calculation gives a lag of 3.2 deg at 1.0 s, 2.8 at 1.5 s, 1.9 at 2.0 s and 0.5 deg at 4.0 s. Measured were 1.7 deg at 1.0 s, 2.7 at 1.5 s and 3.0 deg at 2.0 s. A lag of about 3 deg during the move is therefore a normal property of this controller.
 - The registered values for the end of the move could not be reached because the robot had already fallen. Failed predictions: no fall, position and rotation at the end of the move, position after 8 s.
 - **Unchanged:** the cause of the fall. The planned torque moved the pressure point under the right foot outside the sole after about 2 s. A new calculation with limits per foot finds a load split for every point of the same move with the pressure points well inside both soles. It has not been tested in a simulation yet.
+
+## 2026-12-23 04:00: cause of the fall confirmed, new load split stands but misses its limits, walk with distance control failed, release with start errors
+
+Placed parts: 0. Full transfers: 0. Development runs and bench tests, right arm only, simulator truth used for evaluation only, evaluation scripts not reviewed unless stated.
+
+- **Short standing test, control case (old plan, same robot state and pelvis move as run 2 of the insertion rehearsal): valid.** It reproduces the fall: right foot 1.0 deg at 1.95 s and 10 deg at 2.38 s (run 2: 2.40 s); body rotation lag 1.72, 2.61, 3.03 deg at 1.0, 1.5, 2.0 s (run 2: 1.70, 2.65, 3.02).
+  - **The cause of the fall is confirmed by measurement.** Pressure point under the right foot, lateral, in the axes of the sole: 11 mm at the start, 18 mm at 1.0 s, 24 mm at 1.5 s, 28.2 mm at 1.95 s. The sole ends there at 28.1 mm, and at that moment the foot starts to tip.
+  - Deviation: the held joints moved by up to 6.9 mrad before the tip (planned limit 3 mrad).
+- **Same test with the new load split per foot (one run, 12 s): the robot does not fall, but the test is NOT passed.** Three of the registered limits are missed:
+
+| Quantity | Result | Limit |
+|---|---|---|
+| Foot tilt, left / right | 0.81 / 0.12 deg | 0.3 deg |
+| Rotation lag at 4 s | 1.80 deg | 1.1 deg |
+| Error at 8 s | 1.08 mm, 0.47 deg | 1 mm, 0.1 deg |
+| Contact with a rack | none | none |
+
+  - The pressure points stay at least 17 mm inside both soles. The tilt of the left foot appears at the take-over together with a shift of its load; probably contact compliance, not checked yet.
+  - The remaining rotation error is mostly about the vertical axis. The controller has no integral action on rotation.
+  - A limit for the lag during the move (5.3 deg, from the linear model) had been withdrawn shortly before the launch. It would have been met (peak 3.52 deg).
+- **Correction to the entry of 03:37:** it said that a lag of about 3 deg is a normal property of this controller, based on the linear model. That is not supported. The model predicts 3.1 deg at 0.75 s and 3.2 deg at 1.0 s; measured were 1.15 and 1.72 deg. The later agreement at 1.5 s falls in a time when the right foot was already lifting. The linear lag curve is not used as a limit any more.
+- **Sideways walk with continuous distance control and heading control while standing (seed 13): FAILED.** Smallest range 0.33 m, rest range 0.33 m (wanted 0.40 to 0.50), lateral -0.20 m (wanted -0.17 to -0.08), part touches the rack for 60 recorded ticks, part held. The remaining seeds of this version were not run.
+  - What works: the heading goes from 14 to 3 deg within 1.2 s after the stop (then drifts back to 7 deg in 6 s), and the correction backwards moves the robot from 0.33 to 0.40 m.
+  - Movement towards the rack, six walks, truth: first step -0.06 to +0.12 m; last 0.25 m of the walk until rest -0.06 to +0.15 m. The turned body explains only 0.01 to 0.04 m per phase, nearly the same in all walks. The spread comes from where the feet are placed and how far the body leans over them. At rest the pelvis is always 0.05 to 0.07 m in front of the ankles.
+- **Release on the bench with start errors (pelvis held by a fixture, part starts inside opening D01; this is not a placed part in the sense of the KPI):**
+
+| Start | Placement check | Lean of the part | Hand touches rack | Largest force part to rack |
+|---|---|---|---|---|
+| nominal | passed | 12.6 deg | no | 1.5 N |
+| 3 mm left | passed | 15.8 deg | no | 2.6 N |
+| 3 mm right | passed | 10.5 deg | no | 1.4 N |
+| 5 mm higher | passed | 13.6 deg | no | 2.5 N |
+| 5 mm less deep | passed | 12.6 deg | no | 1.4 N |
+| rolled by +2 deg | not run, start would be inside the rack | | | |
+| rolled by -2 deg | not run, no path found | | | |
+
+  - An earlier run with 3 mm and 2 deg yaw is invalid (start in penetration). Two other ways of opening the hand also pass from the nominal start and from 8 mm higher. The limit of the tolerance has not been found.
+- **Insertion path, map of 120 body positions (offline):** 52 allow the whole path into the slot. The nearest one needs about 36 mm and 4 deg of body movement from the pose in which the robot stood in run 1, without lowering or tilting the body. A finer map around that pose is being calculated, to see whether the insertion works without any body movement. Smallest distances on the previous path from an independent check of 180 rows: part to shelf 3.7 mm, arm to body 7.5 mm, wrist to rack 10.5 mm.
+- **Pillar cover (part 3), offline:** the best sampled grip reaches 0.82 of the needed holding moment at the allowed overlap of 2.6 mm. No grip found; no claim of a physical limit.
+- **Calibration of the wrist camera, simulated, preliminary (review running):** a least-squares fit with 30 board poses gives a mean error of 0.37 mm and at worst 0.93 mm and 0.12 deg in 20 draws (method before: mean 1.23 mm, worst 2.41 mm). Camera and board model match perfectly in this test. A reliable sign for a wrong estimate of the part is still missing, therefore the estimate does not drive an insertion.
