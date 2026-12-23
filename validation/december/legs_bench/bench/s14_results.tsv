@@ -1,0 +1,8 @@
+walk	run	stage	planned_end_s	stop_reached_s	slip_stop_mm	slip_max_mm	digits_end_N	body_turn_max_deg	body_shift_max_mm	arm_err_max_mrad	soles_min_mm	load_min_N	part_rack_max_N	alarm	total	part_front_minus_plan_mm_xyz_at_stop	part_rot_minus_plan_deg
+21	r2	1	12.19	9.69	7.73	9.38	8.4/8.1/2.9	0.105	0.27	1.57	24.3/17.8	130	0.00	none	PASS	0.7/-7.2/-2.9	2.65
+22	addition	1	10.71	8.21	3.79	9.15	9.3/8.5/3.8	0.108	0.22	0.94	19.8/18.8	130	0.00	none	PASS	0.6/-1.1/3.6	1.44
+23	addition	1	10.81	8.31	1.56	7.38	8.5/8.2/3.4	0.038	0.16	1.03	19.8/19.4	129	0.00	none	PASS	0.9/0.2/1.2	1.38
+24	addition	1	12.10	9.60	1.70	6.47	8.4/8.3/3.4	0.052	0.16	0.94	19.6/16.6	130	0.00	none	PASS	0.7/0.1/1.5	1.55
+25	addition	1	12.06	9.56	3.08	9.21	8.6/8.1/3.7	0.030	0.12	0.98	19.8/18.7	131	0.00	none	PASS	0.7/-0.6/3.0	1.39
+26	addition	1	10.78	8.28	1.48	7.35	8.5/8.4/3.4	0.177	0.32	0.93	22.0/18.5	131	0.00	none	PASS	0.9/0.4/1.1	1.64
+note	r1 of walk 21 (first run) NOT PASSED: no-release tail bug (fixed in v11/v12); slip max 9.60 mm; body turn 0.686 deg at 12.19 s after the tail join; part front difference at 12.0 s not in the table
