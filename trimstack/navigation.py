@@ -280,6 +280,9 @@ EXTRINSIC_TRANS_M = .003
 MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
+# Walk-time K for the decimated carry depth (set by Mission.step and CharMission.step for one tick when TRIM_WALK_FIT_K=1; None = unchanged).
+WALK_K = None
+
 def _body_points(d, depth, last_range, pooled=None, K=None):
     """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front."""
     K = intrinsics(depth.shape) if K is None else K
@@ -1341,7 +1344,7 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
-        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
+        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec, K=WALK_K)
         if self.reacquire:
             # dev/nav3: sweep when the seed gives no fit before acquisition, or when the rack has been lost after it.
             lost = self.acquired and (obs.frame_s - self.last_seen) > REACQ_LOST_S and self.halt is None
@@ -1356,7 +1359,7 @@ class DestApproach(Approach):
             # Sweep only when the seed range gives no fit (round-5c order; the sweep-on-rejected variant lost
             # seeds 1 and 2 in round 5d).
             for cand in ACQUIRE_RANGES:
-                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
+                hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec, K=WALK_K)
                 if hit is not None:
                     break
         rec = None
@@ -1397,7 +1400,7 @@ class DestApproach(Approach):
         for cand in ACQUIRE_RANGES:
             if near is not None and not (near[0] <= cand <= near[1]):
                 continue
-            h = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
+            h = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec, K=WALK_K)
             if h is not None and passes(h) and (best is None or h[3] > best[3]):
                 best = h
         return best
@@ -1446,12 +1449,13 @@ class MissionSkill(LocoSkill):
 
     def _visual(self, joints, depth):
         """LocoSkill range fit, plus (round 11) the gap-edge lateral fit for a target-range back-walk."""
+        self.fit_K = WALK_K                                # the LocoSkill range fit uses this tick's K
         super()._visual(joints, depth)
         p = self.prim
         if p is None or p['kind'] != 'vis_back' or 'target_range' not in p or depth is None:
             return
         hit = rack_front_gap(self.m, self.vd, depth, self.last_range, self.last_bias, hi=AISLE_HI, min_group_m=AISLE_MIN_GROUP_M,
-                              noise_spec=self.noise_spec)
+                              noise_spec=self.noise_spec, K=WALK_K)
         if hit is not None:
             y_new = float(p['src_edge'] - hit[2])          # world y of the robot (estimate frame, heading near 0)
             fresh = 'y_vis' in p and self.t - p['y_t'] < .3
@@ -1762,7 +1766,18 @@ class Mission:
                 pass                       # diagnostic only: a failed write never stops the control step
 
     # ---- per-millisecond step -------------------------------------------
-    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
+    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None, walk_K=None):
+        """One tick. walk_K (TRIM_WALK_FIT_K, from the caller): the intrinsics for the decimated depth of this tick, given to
+        every fit made during this tick (including the pooled fit, whose frames keep their own K). None = unchanged."""
+        global WALK_K
+        prev = WALK_K
+        WALK_K = walk_K
+        try:
+            return self._step_body(t, joints, rates, gyro, accel, depth, frame_s, rgb)
+        finally:
+            WALK_K = prev
+
+    def _step_body(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
         self.ms = int(round(t * 1000))
         if ONE_LOG_PATH is not None and self.ms % 20 == 0:
             self._ctrl_log_row(t)
@@ -1829,10 +1844,10 @@ class Mission:
                 n_depth_valid=int(np.count_nonzero((depth > .15) & (depth < 3.))), attempts=[])
             if self.check.get('mode') == 'aisle':
                 # Aisle: range and plane heading from rack_front (yaw correction); the gap edge only when it exists.
-                raw = self._sc_try(frame, rack_front, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
+                raw = self._sc_try(frame, rack_front, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec, K=WALK_K)
                 if raw is None:
                     for cand in ACQUIRE_RANGES:
-                        raw = self._sc_try(frame, rack_front, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
+                        raw = self._sc_try(frame, rack_front, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec, K=WALK_K)
                         if raw is not None:
                             break
                 if raw is None:
@@ -1840,14 +1855,14 @@ class Mission:
                 else:
                     skill.last_range = float(raw[0])
                     gap = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(raw[0]), float(raw[1]), hi=AISLE_HI,
-                                       min_group_m=AISLE_MIN_GROUP_M, noise_spec=skill.noise_spec)
+                                       min_group_m=AISLE_MIN_GROUP_M, noise_spec=skill.noise_spec, K=WALK_K)
                     self.check['fits'].append((float(raw[0]), float(raw[1]), None if gap is None else float(gap[2])))
             else:
-                hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec)
+                hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, skill.last_range, skill.last_bias, noise_spec=skill.noise_spec, K=WALK_K)
                 if hit is None:
                     # Round 11: acquisition sweep over candidate ranges when the odometry seed misses (sensor-only, as DestApproach).
                     for cand in ACQUIRE_RANGES:
-                        hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec)
+                        hit = self._sc_try(frame, rack_front_gap, self.m, view, depth, float(cand), skill.last_bias, noise_spec=skill.noise_spec, K=WALK_K)
                         if hit is not None:
                             break
                 if hit is not None:
@@ -1924,13 +1939,15 @@ class Mission:
         mj.mj_camlight(self.m, self.cam_mj)      # camera poses are set by mj_camlight, as in unloaded_dock.rack_front
         cam = self.cam_mj.cam('g1_head_rgb')
         return dict(depth=np.array(depth, copy=True), q_pelvis=np.array(view.qpos, float),
-                    cam_xpos=np.array(cam.xpos, float), cam_xmat=np.array(cam.xmat, float).reshape(3, 3))
+                    cam_xpos=np.array(cam.xpos, float), cam_xmat=np.array(cam.xmat, float).reshape(3, 3),
+                    K=None if WALK_K is None else np.array(WALK_K, float))   # the K of this frame, kept with the frame
 
     def _pool_frame(self, depth, joints, skill):
         """--point-pool: one start-check frame. Keeps the depth, the pelvis-frame qpos used by rack_front (attitude from
         skill.quat, height, encoders) and the odometry xy skill.p at the same time. Policy-visible state only."""
         view = self._pelvis_view(joints)
-        return dict(depth=np.array(depth, copy=True), q=np.array(view.qpos, float), p=np.array(skill.p, float))
+        return dict(depth=np.array(depth, copy=True), q=np.array(view.qpos, float), p=np.array(skill.p, float),
+                    K=None if WALK_K is None else np.array(WALK_K, float))   # the K of this frame, kept with the frame
 
     def _pooled_fit(self, frames):
         """--point-pool: one start-check fit on all window points, moved into the last frame's pelvis frame.
@@ -1954,7 +1971,7 @@ class Mission:
             mj.mj_kinematics(self.m, self.vd)
             mj.mj_camlight(self.m, self.vd)
             camera = self.vd.cam('g1_head_rgb')
-            K = intrinsics(f['depth'].shape)
+            K = intrinsics(f['depth'].shape) if f.get('K') is None else f['K']   # pool frame's own K (None: recomputed)
             v, u = np.nonzero((f['depth'] > .15) & (f['depth'] < 3.))
             z = f['depth'][v, u]
             P = np.column_stack(((u - K[0, 2]) * z / K[0, 0], (K[1, 2] - v) * z / K[1, 1], -z))
@@ -1969,7 +1986,7 @@ class Mission:
         seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
         for seed in seeds:
             hit = rack_front_gap(self.m, self.vd, ref['depth'], float(seed), self.skill.last_bias,
-                                 noise_spec=self.skill.noise_spec, pooled=(P_all, z_all))
+                                 noise_spec=self.skill.noise_spec, pooled=(P_all, z_all), K=ref.get('K'))   # the reference frame's own K
             if hit is not None:
                 log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
                            bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))
@@ -2004,9 +2021,10 @@ class Mission:
         avg = np.where(cnt >= need, mean, 0.).astype(np.float32)
         log['valid_px'] = int(np.count_nonzero(cnt >= need))
         self.vd.qpos[:] = frames[-1]['q_pelvis']
+        K = frames[-1].get('K')                            # the K the window frames were taken with, not the finishing tick's
         seeds = [self.skill.last_range] + [float(c) for c in ACQUIRE_RANGES]
         for seed in seeds:
-            hit = rack_front_gap(self.m, self.vd, avg, float(seed), self.skill.last_bias, noise_spec=self.skill.noise_spec)
+            hit = rack_front_gap(self.m, self.vd, avg, float(seed), self.skill.last_bias, noise_spec=self.skill.noise_spec, K=K)
             if hit is not None:
                 log.update(gate='ok', seed_range=round(float(seed), 3), range=round(float(hit[0]), 4),
                            bias=round(float(hit[1]), 5), edge=round(float(hit[2]), 4))

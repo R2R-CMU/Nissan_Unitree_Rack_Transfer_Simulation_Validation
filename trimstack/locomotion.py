@@ -56,6 +56,7 @@ def nav3_trace(rec):
 class LocoSkill:
     turn_wmax = None      # per-instance yaw-rate cap (experiment); None = module TURN_WMAX
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
+    fit_K = None           # camera K for the range fit (None = full-image K); MissionSkill sets it from navigation.WALK_K
 
     left_roll = None      # the held left shoulder roll (None = off); written to SONIC's reference when TRIM_LEFT_REF_HOLD=1
 
@@ -323,7 +324,8 @@ class LocoSkill:
         self.vd.qpos[3:7] = self.quat
         self.vd.qpos[7:] = joints
         tr = {} if os.environ.get('NAV3_TRACE') else None      # dev/nav3 diagnostic only: no effect on the fit
-        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias, noise_spec=self.noise_spec, trace=tr)
+        hit = rack_front(self.m, self.vd, depth, self.last_range, self.last_bias, noise_spec=self.noise_spec, trace=tr,
+                         K=self.fit_K)
         if tr is not None:
             nav3_trace(dict(src='vis_back', t=round(float(self.t), 3), mode=self.mode, kind=p['kind'],
                             distance_target=p.get('distance'), travel=p.get('travel'), r0=p.get('r0'), r=p.get('r'),

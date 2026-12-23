@@ -39,6 +39,7 @@ ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 
 
 PLAN_DUMP = os.environ.get('TRIM_PLACE_PLAN_DUMP', '')   # DIAGNOSTIC, default off: planner inputs pickled once per plan
+WALK_FIT_K = os.environ.get('TRIM_WALK_FIT_K', '0') == '1'   # DEVELOPMENT, default off: fits on the decimated carry depth (walk, start checks, placement and dock fits) use the full-image K / step
 REST_POSE = os.environ.get('TRIM_REST_POSE', '0') == '1'   # DEVELOPMENT, default off: v14 rest pose (a) after the stop, (b) under the hold; logging only
 DEST_FIT_IMU_YAW = os.environ.get('TRIM_DEST_FIT_IMU_YAW', '0') == '1'   # DEVELOPMENT, default off: placement dest fit uses the policy's own attitude (yaw included)
 STAND_HEADING_HOLD = os.environ.get('TRIM_STAND_HEADING_HOLD', '0') == '1'   # DEVELOPMENT, default off: placement stand faces the dock-ready heading
@@ -947,6 +948,15 @@ class Carry:
         fit = self._rack_fit(obs, b)
         return None if fit is None else fit[1]
 
+    @staticmethod
+    def _walk_fit_K(dshape):
+        """Full-image intrinsics divided by the step for a decimated walk frame (None when TRIM_WALK_FIT_K is off)."""
+        if not WALK_FIT_K:
+            return None
+        K = intrinsics((2 * dshape[0], 2 * dshape[1])).astype(float)
+        K[:2, :] *= 0.5
+        return K
+
     def _rack_fit(self, obs, b):
         """Rack-front fit from the head depth frame (policy sensors only): (range, heading), or None if no fit."""
         if self._rack_model is None:
@@ -958,7 +968,7 @@ class Carry:
         d0.qpos[3:7] = tplace.level_quat(roll, pitch)
         d0.qpos[7:] = np.asarray(obs.joints, float)
         depth = np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)
-        hit = _rack_front(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
+        hit = _rack_front(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None), K=self._walk_fit_K(depth.shape))
         return None if hit is None else (float(hit[0]), float(hit[1]))
 
     def _dest_fit(self, obs, b):
@@ -976,7 +986,7 @@ class Carry:
         d0.qpos[3:7] = dest_fit_attitude(self.imu, roll, pitch, imu_yaw=DEST_FIT_IMU_YAW)
         d0.qpos[7:] = np.asarray(obs.joints, float)
         depth = np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)
-        hit = rack_front_gap(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None))
+        hit = rack_front_gap(m, d0, depth, float(b), 0.0, noise_spec=getattr(self.nav, 'noise_spec', None), K=self._walk_fit_K(depth.shape))
         if hit is None:
             return None
         return float(hit[0]), float(hit[1]), float(dest.edge_y - hit[2])
@@ -1535,7 +1545,8 @@ class Carry:
             for j, jid in enumerate(self.pick.arm.order):
                 if jid in self._ref_ids:
                     self.nav.skill.job.targetq[jid] = self.target[j]
-        tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
+        walk_K = self._walk_fit_K(depth.shape) if depth is not None else None   # the walk's fits (switch off: None)
+        tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None, walk_K=walk_K)
         tau = np.array(tau, float)
         if self._cont is not None and self.nav.stage == 'done' and self._cont.state == 'wait':
             # navigation finished with no take-over (S0-15): end FAILED; this tick applies the previous command, not zero

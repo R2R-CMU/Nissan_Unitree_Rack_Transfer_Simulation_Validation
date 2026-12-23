@@ -315,5 +315,149 @@ class RestFitIntrinsics(unittest.TestCase):
         self.assertAlmostEqual(K[0, 0], 540 * 0.5 / np.tan(np.radians(21)) / 2, places=3)
 
 
+class WalkFitK(unittest.TestCase):
+    """TRIM_WALK_FIT_K: off = bit-identical (K None everywhere); on = the full-image K divided by the step for the walk fits."""
+    def setUp(self):
+        self._saved = (C.WALK_FIT_K, C.DEST_FIT_IMU_YAW)
+        C.DEST_FIT_IMU_YAW = True
+
+    def tearDown(self):
+        C.WALK_FIT_K, C.DEST_FIT_IMU_YAW = self._saved
+
+    def test_helper_off_is_none_and_on_is_full_image_over_step(self):
+        C.WALK_FIT_K = False
+        self.assertIsNone(C.Carry._walk_fit_K((270, 480)))
+        C.WALK_FIT_K = True
+        K = C.Carry._walk_fit_K((270, 480))
+        self.assertAlmostEqual(K[0, 2], 239.75)
+        self.assertAlmostEqual(K[1, 2], 134.75)
+        self.assertAlmostEqual(K[0, 0], 540 * 0.5 / np.tan(np.radians(21)) / 2, places=3)
+
+    def test_dest_fit_passes_K_only_when_on(self):
+        import trimstack.navigation as NAV
+        seen = []
+        real = C.rack_front_gap
+        def spy(*a, **k):
+            seen.append(k.get('K'))
+            return None
+        C.rack_front_gap = spy
+        try:
+            for on in (False, True):
+                C.WALK_FIT_K = on
+                c = make_carry([1., 0, 0, 0], 'stand')
+                obs = SimpleNamespace(depth=np.full((540, 960), 0.5, np.float32), joints=np.zeros(43))
+                c._dest_fit(obs, 0.5)
+        finally:
+            C.rack_front_gap = real
+        self.assertIsNone(seen[0])
+        self.assertIsNotNone(seen[1])
+        self.assertAlmostEqual(seen[1][0, 2], 239.75)
+
+    def test_navigation_switch_default_is_none(self):
+        import trimstack.navigation as NAV
+        self.assertIsNone(NAV.WALK_K)
+
+
+class WalkPool(unittest.TestCase):
+    """Walk switch through the start-check pool: Mission.step passes walk_K for its tick only; each pool frame keeps its own K;
+    the real _pooled_fit uses the frame's K (not a stub of the fit), on recorded decimated carry frames."""
+    def setUp(self):
+        import trimstack.navigation as NAV
+        self.NAV = NAV
+        self._saved = (C.WALK_FIT_K, NAV.WALK_K)
+
+    def tearDown(self):
+        C.WALK_FIT_K, self.NAV.WALK_K = self._saved
+
+    def test_step_sets_walk_K_for_its_tick_only(self):
+        NAV = self.NAV
+        m = NAV.Mission.__new__(NAV.Mission)
+        seen = []
+        m._step_body = lambda *a: seen.append(NAV.WALK_K) or 'ok'
+        NAV.WALK_K = None
+        self.assertEqual(m.step(0., None, None, None, None, None, None, None, walk_K=0.25), 'ok')
+        self.assertEqual(seen, [0.25])
+        self.assertIsNone(NAV.WALK_K)
+        m.step(0., None, None, None, None, None, None, None)
+        self.assertEqual(seen, [0.25, None])
+
+    def test_pool_of_recorded_frames_uses_each_frames_K(self):
+        import trimstack.navigation as NAV
+        R = pathlib.Path(_required_env('REST_POSE_RUN'))
+        z = np.load(R / 'trajectory.npz'); times, qpos = z['time'], z['qpos']
+        model = C.mj.MjModel.from_xml_path(str(pathlib.Path(_required_env('TRIM_ROOT')) / 'approach.xml'))
+        m = NAV.Mission.__new__(NAV.Mission)
+        m.m = model; m.vd = C.mj.MjData(model); m.pool_log = []
+        m.skill = SimpleNamespace(last_bias=0.0, last_range=0.5, noise_spec=None, p=np.zeros(2))
+        ks = sorted(int(p.name[:5]) for p in (R / 'carry').glob('*.npz') if 33000 <= int(p.name[:5]) <= 34000)[:NAV.POOL_FRAMES_MIN]
+        frames_K = {}
+        for mode in ('K', 'none'):
+            C.WALK_FIT_K = mode == 'K'
+            K = C.Carry._walk_fit_K((270, 480))
+            if mode == 'K':
+                K_on = K
+            pool = []
+            for k in ks:
+                i = int(np.argmin(abs(times - k * 1e-3))); q = qpos[i][:50]
+                D = np.load(R / 'carry' / ('%05d.npz' % k))['depth']          # decimated, as nav.step receives it
+                m._pelvis_view = lambda joints, q=q: SimpleNamespace(qpos=q.copy())
+                NAV.WALK_K = K                                                 # set by Mission.step for its tick
+                pool.append(m._pool_frame(D, q[7:], m.skill))
+                NAV.WALK_K = None
+            frames_K[mode] = pool
+        seen = {'K': [], 'none': []}
+        real = NAV.rack_front_gap
+        for mode in ('K', 'none'):
+            def spy(*a, **kw):
+                seen[mode].append(kw.get('K'))
+                return None
+            NAV.rack_front_gap = spy
+            try:
+                m._pooled_fit(frames_K[mode])
+            finally:
+                NAV.rack_front_gap = real
+        self.assertTrue(seen['K'] and all(k is not None for k in seen['K']))
+        np.testing.assert_allclose(seen['K'][0], K_on)
+        self.assertTrue(seen['none'] and all(k is None for k in seen['none']))
+
+
+class WalkKCallSites(unittest.TestCase):
+    """Regression for the reviewer blockers: every walk entry point accepts walk_K, and the locomotion range fit gets K."""
+    def test_char_mission_step_accepts_walk_K(self):
+        import inspect
+        from .char_mission import CharMission
+        self.assertIn('walk_K', inspect.signature(CharMission.step).parameters)
+
+    def test_loco_fit_K_defaults_to_full_image(self):
+        from .locomotion import LocoSkill
+        self.assertIsNone(LocoSkill.fit_K)
+
+    def test_loco_visual_passes_fit_K(self):
+        import trimstack.locomotion as L
+        seen = {}
+        real = L.rack_front
+        def spy(*a, **k):
+            seen['K'] = k.get('K', 'missing')
+            return None
+        sk = SimpleNamespace(fit_K=np.eye(3), m=None, vd=SimpleNamespace(qpos=np.zeros(36)), height=0.8,
+                             quat=np.array([1., 0, 0, 0]), last_range=0.5, last_bias=0., noise_spec=None, prim={"kind": "walk", "last_hit": None}, t=0.,
+                             mode="walk", turn_wmax=None)
+        L.rack_front = spy
+        try:
+            L.LocoSkill._visual(sk, np.zeros(29), np.zeros((4, 4), np.float32))
+        finally:
+            L.rack_front = real
+        self.assertIn('K', seen)
+        self.assertIs(seen['K'], sk.fit_K)
+
+
+    def test_carry_tick_passes_walk_K_to_nav_step(self):
+        # Source-level guard (the tick is not driven here): the carry hands its walk K to the navigation step,
+        # so the switch cannot silently do nothing on the walk. Removing the keyword fails this test.
+        import inspect
+        src = inspect.getsource(C.Carry._tick_body)
+        self.assertIn('walk_K=walk_K', src)
+        self.assertIn('self._walk_fit_K(depth.shape)', src)
+
 if __name__ == '__main__':
     unittest.main()

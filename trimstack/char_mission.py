@@ -19,6 +19,7 @@ if _os.environ.get('TRIM_CHAR_START', '') not in ('', 'odo'):
     raise ValueError('TRIM_CHAR_START must be unset or odo')
 from .locomotion import wrap, BACK_SPEED
 from .navigation import STAND_S, rack_front_gap, AISLE_HI, AISLE_MIN_GROUP_M
+from . import navigation as _NAV
 from .unloaded_dock import rack_front
 
 
@@ -78,10 +79,16 @@ class CharMission(TransferMission):
         v, self.char_vis = self.char_vis, None
         return v
 
-    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
+    def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None, walk_K=None):
         if self.stage.startswith('char'):
-            return self._char_step(t, joints, rates, gyro, accel, depth)
-        return super().step(t, joints, rates, gyro, accel, depth, frame_s, rgb)
+            # the characterisation fits read navigation.WALK_K for this tick only (same contract as Mission.step)
+            prev = _NAV.WALK_K
+            _NAV.WALK_K = walk_K
+            try:
+                return self._char_step(t, joints, rates, gyro, accel, depth)
+            finally:
+                _NAV.WALK_K = prev
+        return super().step(t, joints, rates, gyro, accel, depth, frame_s, rgb, walk_K=walk_K)
 
     # ---- characterisation stage -------------------------------------------
     def _char_step(self, t, joints, rates, gyro, accel, depth):
@@ -246,11 +253,11 @@ class CharMission(TransferMission):
         vd.qpos[2] = sk.height
         vd.qpos[3:7] = sk.quat
         vd.qpos[7:] = joints
-        hit = rack_front(self.m, vd, depth, sk.last_range, sk.last_bias, noise_spec=sk.noise_spec)
+        hit = rack_front(self.m, vd, depth, sk.last_range, sk.last_bias, noise_spec=sk.noise_spec, K=_NAV.WALK_K)
         y = None
         if hit is not None:
             gap = rack_front_gap(self.m, vd, depth, float(hit[0]), float(hit[1]), hi=AISLE_HI,
-                                 min_group_m=AISLE_MIN_GROUP_M, noise_spec=sk.noise_spec)
+                                 min_group_m=AISLE_MIN_GROUP_M, noise_spec=sk.noise_spec, K=_NAV.WALK_K)
             if gap is not None:
                 y = float(self.src_edge - gap[2])
         self.char_vis = dict(t=round(float(self.ms * .001), 3), in_view=hit is not None,
