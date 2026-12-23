@@ -6873,3 +6873,30 @@ Status: 0 parts placed, 0 full transfers. Development runs and offline calculati
 - **Arm movement under our own standing controller (bench, 1.4 m from the rack, hand empty at the time of the movement):** no fall. Pelvis error against the plan 26.8 mm at most and 13 mm at rest; registered limit 10 mm: **failed**. The part was lost at 25.7 s, 24 s before the movement began. The sideways part of the error came from a fault in the position estimate of the controller; joint angles and attitude give the position to within 0.2 mm with true attitude (0.2 deg attitude error adds 2.6 mm). Corrected, second review running.
 - **Blind braking in the first docking (entry 01:37), cause:** the gait slid 86 mm sideways within 0.5 s, more than the 40 mm the software accepts between two measurements. It refused all later measurements and braked by dead reckoning. The good result of that docking was therefore partly luck. New rule: after 2 s without an accepted measurement it brakes and measures at rest.
 - **Contact solver, third comparison (diagnostic, NOT valid for any gate):** whole run with extraction and sideways walk, seed 9001, value 200 against 50, friction unchanged. Slip in the hand from 10 to 31.4 s: 16.8 mm and 5.2 deg against 29.1 mm and 10.2 deg. The walk itself also changed by about 6 cm; four of six predictions failed. A control run with the changed program and the variable not set reproduces the reference run exactly. 50 stays the official value.
+
+## 2026-12-23 02:26: direct sideways walk, series of six seeds fails its prediction (2 of 6 inside); first pelvis target for the insertion that legs, balance and arm can all reach
+
+Status: 0 parts placed, 0 full transfers. Development runs and offline calculations; the evaluation scripts have not been reviewed.
+
+- **Sideways walk (0.4 m/s, stop set 0.04 m before the goal, loaded), registered series.** Window fixed before the launch: lateral -0.24 to +0.04 m, range 0.38 to 0.48 m, read 1.5 s and 4 s after the stop. Truth values:
+
+| Seed | Lateral +1.5 s (m) | Range +1.5 s (m) | Range +4 s (m) | Inside | Reason |
+|---|---|---|---|---|---|
+| 9312 | -0.14 | 0.462 | 0.463 | yes | |
+| 9311 | -0.19 | 0.465 | 0.467 | yes | |
+| 9314 | -0.14 | 0.518 | 0.520 | no | too far from the rack |
+| 9332 | -0.14 | 0.483 | 0.485 | no | too far by 3 to 5 mm |
+| 9339 | +0.63 | 0.362 | 0.364 | no | stopped early by the 0.40 m safety limit |
+| 9340 | -0.11 | 0.551 | 0.568 | no | too far from the rack |
+
+  - **Result 2 of 6; about 70 percent had been predicted: prediction failed.** With the two earlier seeds (9001, 7) it is 4 of 8. An interim reading taken 1 s after the stop had counted 9332 as inside; the registered times count.
+  - Part held in 6 of 6, no fall, no forbidden contact.
+  - **All four misses are errors in the distance to the rack, in both directions.** The walk command is purely sideways and contains no distance control. The range swings by 4 to 8 cm per stride; in seed 9339 the safety limit fired inside such a swing. Next: distance control during the walk, a safety limit on the stride average, and continuing after a stop. To be checked first: whether the policy's own range estimate shows these errors at all.
+  - The heading keeps turning while the robot stands (7 to 17 deg after 4 s), as reported earlier.
+- **Pelvis target for the insertion (arrival of seed 7, offline).** The target used internally until now (0.03 m forward, 0.05 m sideways, height 0.782 m) is withdrawn: the ankle roll limit is exceeded and the centre of mass is only 9 mm inside the support edge. New target: range 0.48 m, lateral -0.10 m, height 0.76 m, **pelvis rolled by 6 deg with the right shoulder up**, heading 0.
+  - Legs reach it; joint margin at least 0.10 rad; centre of mass about 33 mm inside the support edge with arm and part at the end of the path.
+  - Arm path into slot D01 with a time law of 15.1 s: hand to rack 6.8 mm, part to rack 3.7 mm, arm to body 7.5 mm, joint margin 0.117 rad, no rule broken. The independent collision check is still running.
+- **Tolerance inside the slot is small.** If the arm only plays the path, 1 deg of pelvis roll, pitch or yaw, or 10 mm of sinking, breaks a clearance rule (single steps, one axis at a time). The part also creeps in the hand by 0.7 to 0.9 mm per second. The insertion therefore stops in front of the slot, recalculates the path for the measured position, and compensates the pelvis motion continuously with the arm. The recalculation exists (13 of 13 offline cases, 1.2 to 2.6 s, in-hand position taken from the simulator); the compensation is being built.
+- **The path is not centred in the free space.** Shifting the part path by 4 mm sideways and 8 mm up raises the smallest distance from 3.7 to about 11 mm (own calculation, to be confirmed).
+- **Interface fault found before use:** path planner and standing controller read roll, pitch and yaw in different orders of rotation. Equal at the target, up to 0.25 deg apart during the pelvis move. Attitudes are now exchanged as quaternions only.
+- **Pillar cover, second grip after a partial pull:** earlier counts of usable grips are withdrawn (hands overlapping the part had been accepted). After the correction one grip each at 0.20 and 0.22 m pull is marginal and not validated. The calculation is no strict bound, so no physical limit is claimed.
