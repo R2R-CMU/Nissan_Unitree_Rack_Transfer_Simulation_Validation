@@ -7488,3 +7488,24 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out
 - **Insertion from the measured pose:** each run will be one continuous simulation from the end of the walk; the path is corrected from the recording at the time of the image. The balance law looks up to 0.55 s ahead in the path; a run counts only if it is bit-identical to the recording up to the time of the image. The new bench reproduces the stage 1 run of walk 21 bit for bit (1220 rows).
 - **Correction to the entry of 10:08:** the balance table for a corrected path cannot be rebuilt in part (0.8 to 21 s for a full build), so "only the correction runs during the job" is not yet true for the balance law. A test with the table of the nominal path is planned.
 - **Pillar cover:** start check at the new stand passed after the arm posture was solved for that stand (body 1.1 mm, 0.23 deg, hand grips the part). A check of the closing motion was changed from joint travel to hand motion relative to the part before any run; the first form had refused the path at its limit of 9.5 mrad.
+
+## 2026-12-23 10:48: pillar cover pulled 158 mm on own legs; one of six approach paths withdrawn; why the part shifts at the release; walking closer to the rack fails
+
+Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out evidence.
+
+- **Pillar cover (S25), first pull on the robot's own legs: all registered criteria passed (one run).** Part 158.3 mm out of the opening (planned 160), slip in the hand 3.5 mm and 1.5 deg, body turn 0.24 deg, no contact of the robot with the rack; after the hand opened the part lay still on the shelf. Limits: placed start, simulator poses, one run, first of several pulls. The check of the closing motion was changed before the run (entry of 10:30).
+- **WITHDRAWN: approach to the slot entrance for walk 21.** The palm lies 7.1 mm inside the robot's own right shoulder. The simulator does not report it, because the contact filter of the approved model has no hand-to-shoulder pair. The reviewer of the next step found it; confirmed with a separate script. The series of 10:08 is therefore **5 valid of 6, not 6 of 6**. New rule for all arm paths: hand, wrist, forearm and part at least 5 mm from every own link; two pairs inside the wrist are exempt by name, because their shapes overlap by design. An audit of all earlier recordings for hidden pairs is running.
+- **CORRECTION to 10:30, sideways shift of 8 mm at the release: the fingers do not push.** A run in which the fingers relaxed to about 0.6 N each before opening gave the same shift (7.8 mm, predicted 1 to 3 mm). In both runs the part moves only after the hand force is zero: it tips by 7.5 deg about its long axis against the side wall. The finger model of 10:30 is refuted. The run counts as not passed (shift and body turn); the placement scorer rates it as placed.
+- **Walking 35 mm closer to the rack (six new seeds, four finished):**
+
+  | Seed | Range at rest | Lateral | Heading | Contact of the part with a rack |
+  |---|---|---|---|---|
+  | 31 | 0.410 m | -0.098 m | 10.3 deg | **yes, both racks; part slipped 56 mm** |
+  | 32 | 0.435 m | -0.088 m | 15.4 deg | no |
+  | 33 | 0.487 m | -0.075 m | 16.1 deg | no |
+  | 34 | 0.413 m | -0.118 m | 10.6 deg | no |
+
+  - Predicted was no contact in 6 of 6. The carried part reaches about 0.39 m in front of the pelvis. The older target stays.
+  - While walking, the range is held within 7 mm (standard deviation); the spread of 30 mm arises in the last half second, in the stop. The moment of the stop command in the gait explains this only weakly (six walks).
+- **More reach by leaning (planning data, unreviewed):** the insertion to full depth had no path for four of the six recorded stands (three at 0.51 to 0.53 m from the rack; one where the solver did not settle). With the waist leaning 0.025 to 0.05 rad to the right there is an arm posture at full depth for every stand. The narrow point is then the pressure point in the right sole. A path does not exist yet.
+- **Rack post as natural landmark (evaluation with the true camera pose):** in 6 of 6 walks the head camera sees both edges of the post beside the target slot at the stand, over about 400 image rows, within 2 mm of the design position. The visible face is 30 mm wide at the upper openings and 52 mm at the lower ones. No marker is needed for this.
