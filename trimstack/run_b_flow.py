@@ -4,7 +4,7 @@ Order: feet gate -> take-over -> rest record (head camera, accepted) -> nominal 
 (offline design data, PLAN_TICKS) -> stage 1 -> image at the waiting point -> correction (correct, fixed CORRECT_TICKS slot) ->
 entry to the 0.20 m stop -> image at the stop -> correction (leg 2) -> rest.
 
-Injected stage 2 interface: correct(path, base_shift, W_measured, t_image, leg=1) -> dict, or raises PathRefusal(rule, body_pair)
+Injected stage 2 interface: correct(path, base_shift, W_measured, t_image, leg=1, q_now=None) -> dict, or raises PathRefusal(rule, body_pair)
 (agreed with a9c448eef63d96086, see CORRECT_SIGNATURE). Its planning_ticks is measured wall ms without a factor; it is logged,
 never decided on (the correction always costs CORRECT_TICKS of simulated time).
 
@@ -108,15 +108,41 @@ class PathRefusal(Exception):
         self.body_pair = body_pair
 
 
-CORRECT_SIGNATURE = """correct(path, base_shift, W_measured, t_image, leg=1) -> dict on success:
+CORRECT_SIGNATURE = """correct(path, base_shift, W_measured, t_image, leg=1, q_now=None) -> dict on success:
   {'path': ..., 'planning_ticks': measured wall ms of the call (logged only, no factor),
    't_to_x0_s': float (leg 1: time from t_image to the front at x = 0; None on leg 2),
    't_to_stop_s': float (time from t_image, or from the stop image on leg 2, to the 0.20 m stop / full depth),
    't_to_stop_end_s': float (the same to the end of the 2.5 s stop; the drift rule uses this one),
    'margins_mm': {'part_y+', 'part_y-', 'part_z-', 'hand'}: raw smallest distances in mm (no offset), each over the whole path}
-  or raises PathRefusal(rule, body_pair). path: nominal path from plan_nominal (leg 2: result['path'] of leg 1);
-  base_shift: 6-vector, measured base minus the planned stand; W_measured: 4x4 wrist-to-part; t_image: simulated seconds.
+  or raises PathRefusal(rule, body_pair). path: the nominal dict from plan_nominal (the same dict for both legs);
+  base_shift: 6-vector, measured pelvis pose minus path['pelvis_pos'] / path['pelvis_quat'] (the pose the path was planned for),
+  applied ONCE to the path given in; W_measured: 4x4 wrist-to-part; t_image: simulated seconds; q_now: commanded joints
+  (8 values) at the start of the leg; for leg 2 the last commanded row of the corrected leg 1, mandatory.
+  The same nominal dict is passed for both legs with leg=1 and leg=2. Leg 2 passes q_now = the last commanded row of leg 1.
   No search online."""
+
+
+def feed_rest(flow, gate, t_now, gyro, accel, joints, depth=None):
+    """Drive the flow's rest state from a RestFromFeetGate (rest_feet.py), one call per control tick. Before take-over the gate
+    is stepped (it integrates the gyro) but the flow is not called. Once the flow is in 'rest' the gate's result goes to it;
+    'not measured' refuses by name with the gate's reason and refusal counts. Returns the flow result or None."""
+    out = gate.step(t_now, gyro, accel, joints, depth=depth)
+    if flow.state != 'rest':
+        return None
+    if out is None:
+        return flow.rest(flow.t_takeover, t_now, None)
+    if out == 'not measured' or (isinstance(out, dict) and out.get('status') == 'not measured'):
+        return flow._refuse('rest pose not measured (gate reason: %s; refusals %s)' % (
+            getattr(gate, 'reason', None), getattr(gate, 'refusals', None)))
+    return flow.rest(flow.t_takeover, t_now, out)
+
+
+def _n_finite(v, n):
+    try:
+        vals = [float(x) for x in v]
+    except (TypeError, ValueError):
+        return False
+    return len(vals) == n and all(math.isfinite(x) for x in vals)
 
 
 def _six_finite(v):
@@ -127,7 +153,7 @@ def _six_finite(v):
     return len(vals) == 6 and all(math.isfinite(x) for x in vals)
 
 
-def stage2_stub_correct(path, base_shift, W_measured, t_image, leg=1):
+def stage2_stub_correct(path, base_shift, W_measured, t_image, leg=1, q_now=None):
     """STUB with the agreed signature (see CORRECT_SIGNATURE). Labelled: it returns fixed values, it does not plan.
     It refuses a missing W (rule 'W missing'), so the driver can exercise the refusal path."""
     if W_measured is None:
@@ -146,6 +172,7 @@ class RunBFlow:
         self.plan_nominal = plan_nominal
         self.correct = correct
         self.base_shift = None
+        self.q_stop = None
         self.correct_result = None
         self.state = 'wait_gate'
         self.reason = None
@@ -213,14 +240,32 @@ class RunBFlow:
         if W is None:
             return self._retry_or_refuse('image', 'W refused at the image (no accepted wrist estimate)')
         self.correct_result = None                       # a back-out or retry must not reuse an old correction
+        self.q_stop = None                               # the stop joints belong to the correction just made
         self.W_measured = W; self.t_image = t_now; self.state = 'correct'; self.log.append(('image', t_now)); return True
+
+    def nominal_leg(self, n):
+        """plan_nominal returns ONE dict for both legs; leg 1 and leg 2 are both corrected from it (leg=1, leg=2). The base shift
+        is applied once per call, to the pelvis pose stored in the path, so the nominal path is never the corrected one."""
+        if self.paths is None:
+            return None
+        return self.paths
 
     def correct_now(self, t_now):
         if self.state != 'correct':
             return self._refuse('correction asked in state %s' % self.state)
-        return self._correct_common(t_now, 'correct', self.paths, self.W_measured, self.t_image, 'entry', 'corrected')
+        nom = self.nominal_leg(1)
+        if nom is None:
+            return self._refuse('correct: nominal path missing from plan_nominal')
+        return self._correct_common(t_now, 'correct', nom, self.W_measured, self.t_image, 'entry', 'corrected')
 
-    def _correct_common(self, t_now, key, path_in, W, t_img, next_state, label, leg=1):
+    def set_stop_joints(self, q_now):
+        """Commanded joints at the end of the corrected leg 1 (8 values, the last commanded row). Required for leg 2.
+        Accepted only in the states after the entry starts; checked by name in correct_stop."""
+        if self.state not in ('entry', 'stop_image', 'correct_stop'):
+            return self._refuse('stop joints given in state %s (only after the entry starts)' % self.state)
+        self.q_stop = list(q_now) if isinstance(q_now, (list, tuple)) else q_now     # a copy: the caller may reuse its buffer
+
+    def _correct_common(self, t_now, key, path_in, W, t_img, next_state, label, leg=1, q_now=None):
         if self.base_shift is None or not _six_finite(self.base_shift):
             return self._refuse('%s: base shift missing or not six finite numbers (the measured base minus the planned stand)' % key)
         if path_in is None:
@@ -229,7 +274,7 @@ class RunBFlow:
             if leg == 1:
                 res = self.correct(path_in, self.base_shift, W, t_img)
             else:
-                res = self.correct(path_in, self.base_shift, W, t_img, leg=leg)
+                res = self.correct(path_in, self.base_shift, W, t_img, leg=leg, q_now=q_now)
         except PathRefusal as e:
             return self._refuse('rule broken after the correction: %s' % e)
         except Exception as e:
@@ -312,8 +357,13 @@ class RunBFlow:
     def correct_stop(self, t_now):
         if self.state != 'correct_stop':
             return self._refuse('stop correction asked in state %s' % self.state)
-        return self._correct_common(t_now, 'correct_stop', self.corrected['path'], self.W_stop, self.t_stop_image, 'done',
-                                    'stop_corrected', leg=2)
+        nom = self.nominal_leg(2)
+        if nom is None:
+            return self._refuse('correct_stop: nominal path missing from plan_nominal')
+        if self.q_stop is None or not _n_finite(self.q_stop, 8):   # raw value checked here, by name
+            return self._refuse('correct_stop: commanded joints at the stop (q_now, 8 finite values) missing')
+        return self._correct_common(t_now, 'correct_stop', nom, self.W_stop, self.t_stop_image, 'done',
+                                    'stop_corrected', leg=2, q_now=self.q_stop)
 
     def guard(self, t_now, alarm):
         """Guard alarm: active from the plan on, before and after the 0.20 m stop. Entry alarm: back out to the waiting
