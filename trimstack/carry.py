@@ -712,6 +712,11 @@ class Carry:
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
                                          log_file=os.environ.get('TRIM_INSERT_LOG'), move=move, insert=insert)
+            if insert_mode and os.environ.get('TRIM_RUN_B') == 'rest':
+                # DEVELOPMENT (TRIM_RUN_B=rest): the rest pose only, from the live continuation (run_b_rest.py); no plan steps
+                from . import run_b_rest as _rbr
+                self._cont.tick_hook = _rbr.make_rest_hook(self._cont, self.root)
+                self._cont.log('run B rest switch active (TRIM_RUN_B=rest): rest pose only, plan not entered')
             if insert_mode:
                 # DEVELOPMENT (TRIM_RUN_B, default off): run B refuses at start with the name of the missing piece; the sequence
                 # itself is not yet driven from the continuation, so the flag-on run ends as a refusal with no motion.
@@ -1549,10 +1554,14 @@ class Carry:
             prev_arm = None if self._last_tau is None else self._last_tau[self._cont.arm_ids]
             if getattr(self._cont, 'tick_hook', None) is not None:   # run B hook only (flag on): copies, never read back
                 new_depth = getattr(obs, 'depth', None) is not None     # a depth frame exists on its own tick only
+                odo = getattr(getattr(self.nav, 'skill', None), 'p', None)
                 self._cont.sensor_feed = dict(t=float(obs.t), gyro=np.array(obs.gyro, float, copy=True),
                                               accel=np.array(obs.accel, float, copy=True),
+                                              rates=np.array(obs.rates, float, copy=True),
                                               joints=np.array(obs.joints, float, copy=True),
-                                              depth=np.array(obs.depth, copy=True) if new_depth else None,
+                                              imu=np.array(self.imu, float, copy=True),
+                                              odometry_xy=None if odo is None else [float(odo[0]), float(odo[1])],
+                                              depth=np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32) if new_depth else None,
                                               depth_t=float(obs.t) if new_depth else None,
                                               depth_joints=np.array(obs.joints, float, copy=True) if new_depth else None)
             legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,

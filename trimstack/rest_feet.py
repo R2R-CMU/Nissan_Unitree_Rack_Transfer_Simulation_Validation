@@ -173,11 +173,11 @@ ERR_BOUND = dict(x=0.0103, y=0.0108, yaw_deg=0.51, front=0.0135,
 # Odometry at the walk end (seven named walks; study output not in this repository). Lateral error odo - truth: 11.4, 13.8, 38.6, 27.8,
 # 21.9, 19.5, 27.3 mm: mean 22.9, sample sd 9.3, n = 7; no walk negative. Upper prediction bound (t 0.975, 6 df, times
 # sqrt(1 + 1/n)) = 47.2 mm. Range error odo - truth: 6.0, 2.0, -14.5, -6.0, 1.5, 1.0, -6.6 mm: mean -2.4, sd 7.0; bound 20.6 mm.
-# The guard uses fit minus odometry: lateral in [-(ODO_LAT_UP + ERR_Y), +ERR_Y] (odometry error taken in [0, ODO_LAT_UP]),
+# The guard uses fit minus odometry: lateral within +-(ODO_LAT_UP + ERR_Y) (symmetric; the sign of the seven errors is not proof),
 # range within +-(ODO_RANGE_BAND + ERR_X). Seven walks cannot prove these bounds; a walk outside them is refused, not accepted.
 ODO_LAT_UP_M = 0.0472
 ODO_RANGE_BAND_M = 0.0206
-ODO_LAT_WINDOW = (-(ODO_LAT_UP_M + ERR_BOUND['y']), ERR_BOUND['y'])
+ODO_LAT_WINDOW = (-(ODO_LAT_UP_M + ERR_BOUND['y']), ODO_LAT_UP_M + ERR_BOUND['y'])   # symmetric: the sign of the seven walks is not proof
 ODO_RANGE_WINDOW_M = ODO_RANGE_BAND_M + ERR_BOUND['x']
 
 
@@ -225,8 +225,10 @@ class RestFromFeetGate:
     Accepted record: {x, y, z, yaw, attitude, sigma, t, err_bound}; err_bound: ERR_BOUND (largest of 10 draws, see its basis)
     odo_xy: policy odometry (pelvis x, y in the rack-post frame) at the walk end; required, without it every fit is refused.
     The 'front' bound is for a point 0.45 m ahead of the pelvis.
-    Known limit: the lateral guard catches the +-141 mm slot-pitch errors on all seven walks. For a 24 mm post-width error,
-    the seven matched pairs give 1 refusal in 14 cases (+24 mm on v2 only; -24 mm on s22 only): the guard does not separate it.
+    Known limit: the lateral guard catches the +-141 mm slot-pitch errors on all seven walks. For a 24 mm post-width error the
+    seven matched pairs give 1 refusal in 14 cases (-24 mm on s22 only; +24 mm is accepted on all seven): not separated.
+    The window is symmetric (+-58 mm) although the odometry error has one sign on the seven walks, so positive fit errors up to
+    about 70 to 97 mm pass on those walks (negative ones up to 19 to 47 mm).
       x, y   pelvis x (= -range) and pelvis y (= lateral), metres
       z      the pelvis height passed by the caller (PLACE_BASE_Z by default); NOT estimated by the rest fit
       yaw    degrees, from the fused attitude's yaw plus the depth fit heading
@@ -293,3 +295,62 @@ class RestFromFeetGate:
             self.reason = '%s; fit refusals: %s; last fit: %s' % (self.rp.record.get('gate_reason'), counts, self.last_refusal)
             return 'not measured'
         return None
+
+
+DEPTH_MAX_AGE_S = 0.15     # a carry frame older than this at its tick is not passed to the gate (carry frames are 100 ms)
+
+
+def carry_to_full(depth):
+    """Carry frames are 270 x 480: repeat each pixel 2 x 2 to the 540 x 960 convention of transit_rest_fit (as the recorded tests do)."""
+    return np.repeat(np.repeat(np.asarray(depth), 2, 0), 2, 1)
+
+
+class GateFeeder:
+    """Per-tick adapter for the live policy around RestFromFeetGate.
+
+    tick(t, row, depth=None, t_depth=None): call every 1 ms from the feet gate on.
+      t        time in s (the sample clock, 1 ms steps)
+      row      the joint/IMU bus row, shape (94,): joints row[0:43], joint rates row[43:86], gyro row[86:89] (rad/s),
+               accelerometer row[89:92] (m/s2), tactile row[92:94] (layout: trimstack/sensor_replay.py sample())
+      depth    the carry depth frame, shape (270, 480), when a new frame arrives, else None
+      t_depth  its capture time (s). A frame is passed on only if 0 <= t - t_depth <= DEPTH_MAX_AGE_S (+1e-9) and
+               t_depth is later than the last frame passed (a held frame is not fitted twice).
+    Returns None while pending; the accepted record (a dict), at every tick from acceptance on; or 'not measured'.
+    self.reason gives the text, including the count of dropped frames by cause.
+    Construction raises when TRIM_DEST_FIT_IMU_YAW is not 1 or b_range is not finite: the caller checks at start-up.
+    """
+
+    def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z):
+        def fit(depth, joints, q, b):
+            return transit_rest_fit(carry_to_full(depth), joints, q, b, root, flag_yaw=True)
+        self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy)
+        self.t_gate = float(t_gate)
+        self.last_t_depth = None
+        self.dropped = {'stale': 0, 'repeat': 0, 'no_time': 0, 'shape': 0}
+
+    @property
+    def reason(self):
+        r = self.gate.reason
+        drops = ', '.join('%s x%d' % (k, v) for k, v in self.dropped.items() if v)
+        return (r or '') + ('; dropped frames: ' + drops if drops else '') or None
+
+    def tick(self, t, row, depth=None, t_depth=None):
+        row = np.asarray(row, float)
+        if row.shape != (94,):
+            raise ValueError('GateFeeder.tick needs the 94-value bus row, got shape %s' % (row.shape,))
+        if depth is not None:
+            if t_depth is None:
+                self.dropped['no_time'] += 1
+                depth = None
+            elif not (0.0 - 1e-9 <= float(t) - float(t_depth) <= DEPTH_MAX_AGE_S + 1e-9):
+                self.dropped['stale'] += 1
+                depth = None
+            elif self.last_t_depth is not None and float(t_depth) <= self.last_t_depth:
+                self.dropped['repeat'] += 1
+                depth = None
+            elif np.shape(depth) != (270, 480):
+                self.dropped['shape'] += 1
+                depth = None
+            else:
+                self.last_t_depth = float(t_depth)
+        return self.gate.step(float(t), row[86:89], row[89:92], row[0:43], depth=depth)
