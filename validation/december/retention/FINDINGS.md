@@ -7340,3 +7340,32 @@ All development data from simulation; placed parts 0, full transfers 0. Evaluati
 - **Faster insertion path:** 7.7 and 9.2 s instead of 11.2 s are not usable, the acceleration limit of 0.8 rad/s2 is exceeded (0.90 to 1.01).
 - **Correction to 08:00:** all limits of the first pull test had been committed before its launch, the last one included.
 - **Process:** two helpers used the delete command (one on its own marker file; one inside a command that was refused). The rule was repeated.
+
+## 2026-12-23 08:56: first passed pull on the pillar cover (10 mm), insertion path moved to six measured stands, effect of a wrong attitude mostly removed
+
+All development data from simulation; placed parts 0, full transfers 0. One run per case; scripts and results not reviewed unless stated.
+
+- **Pillar cover, short pull of 10 mm, robot on its legs:**
+
+| Quantity | Without force in the balance law | With force in the balance law | Limit |
+|---|---|---|---|
+| Part along the pull | 2.86 mm | 9.11 mm | 10 +/- 2 mm |
+| Body shift | 3.95 mm | 0.78 mm | 3 mm |
+| Body turn | 0.649 deg | 0.180 deg | 0.5 deg |
+| Slip in the hand, pull and hold | 1.20 mm, 0.41 deg | 2.58 mm, 0.86 deg | 5 mm, 3 deg |
+| Force between hand and part | about 20 N | about 20 N | reported |
+| Result | **not passed** | **passed** | |
+
+  - Cause of the first failure: the hand closes to torque and holds the part, but the friction of the part pulls the robot towards the rack. Of 6.3 mm missing at the wrist, 3.6 came from the shift of the body, 1.2 from its turn, 1.5 from the arm.
+  - The second run adds the expected pull force to the balance calculation. **The force uses the friction value 0.65 of the simulation model, which a robot does not know. The run is therefore a diagnosis and does not count as sensor based.** An estimate from the joint torques is in preparation. The arm torques are not limited in this bench; the check against the joint limits is open.
+- **Wrong attitude signal and take-over law (bench, walks 21 and 26, error of 0.5 deg assumed):** registered prediction for the first series was 6 of 8 attitude cases below 0.5 deg; **result 4 of 8.** Sideways errors passed (0.28 to 0.41 deg), pitch errors failed (0.975 to 1.111 deg, still growing at 6 s). Wrong pose of the part in the hand (17 mm, 5.5 deg): 2 of 2 passed.
+  - Second series with the slow attitude integral (0.5 per second), 8 of 8 attitude cases finished: turn in the last second 0.04 to 0.09 deg in every case. Largest value in the first 1.2 s: 0.27 to 0.39 deg for sideways errors, **0.53 to 0.65 deg for pitch errors, above the limit in 4 of 4**.
+  - Next: measuring the error before the take-over from the flat feet or from the leg torques in the quiet stand.
+- **Insertion path for a measured stand (geometry only):** a new search from the measured stand found no path in 15 minutes. Moving the known path from the planned to the measured body pose in 12 small steps, each point solved from its own previous solution, works for all six stands in 2 to 4 s of computing time (223 of 223 points, error at most 0.2 mm). Smallest distances over the six: part to side wall 11.3 mm, part to shelf 5.6 mm, hand to rack 10.2 mm, arm to body 24.5 mm (without the shoulder link).
+  - With the stand 10 mm further left or closer, the arm runs out of reach only at the waiting point in front of the opening (up to 2.9 mm error). A waiting point 20 mm further to the left solves the four critical cases (0.1 mm). Moving it away from the rack makes it worse.
+  - **Area for the stand** (yaw 13 deg, grid 2 cm, waiting point still unchanged): body x -0.54 to -0.46 m and y -0.12 to -0.06 m works everywhere, best near (-0.51, -0.08). The six walks ended at x -0.526 to -0.445 and y -0.088 to -0.044, two of them at the edge. Yaw errors of 2 deg have no effect.
+  - Limits: the part is assumed fixed in the hand, the body still, and the poses come from the simulator.
+- **Insertion with the hand turned (not run yet):** prediction from the recording of the last run, control exact (0.68 and 5.95 mm reproduced, confirmed by a second script). Turn 1.5 deg and shift 5.5 mm: side wall 9.2 mm, hand 8.7 mm. Turn 2.0 deg and shift 8 mm: 11.4 and 10.3 mm. A review found that the first version would also have changed the start of the path; it is rebuilt.
+- **Body turn of the last insertion run, correction:** of the 1.35 deg, 0.8 to 0.9 deg exist right after the take-over, another 0.5 deg grows while the arm swings and stays. A better start alone will not bring the turn below 0.5 deg.
+- **Test bench for the series, mistake found before use:** in the first hold test the grip was not commanded, the part fell out of the hand (648 mm), and every limit line still said passed, because only body and feet were checked. A reviewer found it. The bench now has the limits part held, end reached and finite values; three planted faults were detected. The six take-over runs were checked again: the part was held in all of them (slip 2.3 to 3.8 mm).
+- **Software published, off by default:** the insertion mode can run on the robot's own estimates (dev/insert-s16), with a test that feeds nonsense into the simulator channel; not reviewed, not simulated.
