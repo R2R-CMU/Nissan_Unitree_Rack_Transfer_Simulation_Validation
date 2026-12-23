@@ -7045,3 +7045,34 @@ Still 0 placed parts and 0 full transfers. All runs below are diagnostics; the s
 - **Map of body positions from which the insertion works without body movement (offline, 165 further poses):** nothing works at range 0.54 m. A second area exists at lateral -0.06 to -0.04 m and range 0.42 to 0.46 m.
 - **Load on each foot from the leg torques:** estimated from motor torques, joint angles and attitude, the pressure point is right within 0.6 mm (median) and 2.3 mm (95 %) in one standing test. Checks on the recorded insertion runs are being repeated, because the first comparison used a wrong reference (contact forces calculated without the motor torques).
 - **Wrist camera calibration (simulated, 20 draws, 30 poses):** worst error 0.93 mm nominal and 0.69 mm with an unknown mounting error of 2 mm and 0.5 deg. A focal length that is 0.5 % wrong gives up to 2.5 mm. About half of the simulated board poses exceed the joint limits of the arm, so these numbers are optimistic; they are being repeated with reachable poses.
+
+## 2026-12-23 04:59: first insertion on the robot's own legs without rack contact (placed start), cause of the body tilt found, one offset insertion corrected to not placed
+
+Still 0 placed parts and 0 full transfers. All runs below are diagnostics with one run per case. The last changes of the test script are not reviewed yet.
+
+- **Correction of the entry before:** of six insertions with a fixed body, five are placed and one is not. With the body turned by +1 deg the part is inside opening D01, but it leans over and leaves only 28.1 mm of free width, too little for the second part of the pair (free width in the other offset cases 37.3 mm at y +5 mm, 45.7 mm at y -5 mm, 50.8 mm at yaw -1 deg; 41.5 mm without offset). An agent had reported all as placed; the evaluation file says otherwise. A repeat with the hand withdrawn straight out of the opening did not help (28.2 mm). Likely cause: the part is released in the middle of the opening and falls against the side wall. To be tested.
+- **Cause of the constant body tilt of 0.6 to 0.7 deg with a moving arm:** the balance program applied the weight of the held part at the wrist instead of at the centre of mass of the part, 0.33 m further out. With the correction and without the slow integral the standing test passes: 0.09 deg, 0.61 mm, 20 s (before: 0.71 deg).
+- **Insertion on the legs (placed start = recorded rest pose of a walk, path planned with the true start pose, racks in place, no release).** Registered limits: body within 3 mm and 0.5 deg, pressure points at least 10 mm inside the soles, feet planted, part held, no robot-rack contact, part-rack force at most 20 N.
+
+| Case | Change | Body rotation | Body position | Smallest distance to sole edge | Contact with rack | Slip in the hand at the end | Result |
+|---|---|---|---|---|---|---|---|
+| 5a | integral 0.5 per second, arm swing up to 1.2 rad/s | 0.52 deg | 2.3 mm | 17.4 mm | none | 4.7 mm, 2.6 deg | not passed |
+| 5b | no integral | 0.57 deg | 2.1 mm | 17.4 mm | none | 4.7 mm, 2.6 deg | not passed |
+| 5c | no integral, swing in front of the rack 1.4 times slower | 0.30 deg | 1.9 mm | 18.4 mm | none | 5.2 mm, 2.8 deg | **passed** |
+
+  - In all three runs the part ends inside opening D01, about 9 mm above the shelf and 4 mm from the side wall. Lowering, release and withdrawal are the next step.
+  - The predictions for 5a (rotation below 0.2 deg, slip 10 to 13 mm, shelf contact) were wrong; the one for 5b was slightly exceeded; the one for 5c was right.
+  - Not covered: walking directly before the insertion, sensor noise, pose from cameras.
+- **Sideways walk, four seeds of the next version (heading control after the stop):** no fall, no contact with the rack, part held in 4 of 4. None of the four rest poses is inside the full band (range 0.45 to 0.53 m, lateral -0.13 to -0.07 m, heading 0 to 16 deg).
+
+| Seed | Range | Lateral | Heading |
+|---|---|---|---|
+| 13 | 0.550 m | -0.071 m | 14.9 deg |
+| 9340 | 0.531 m | -0.068 m | 13.6 deg |
+| 11 | 0.484 m | -0.148 m | 13.0 deg |
+| 9 | 0.568 m | -0.143 m | 14.7 deg |
+
+  - Heading is now inside the band in 4 of 4. Range has a mean of 0.533 m and a standard deviation of 0.036 m, lateral -0.108 m and 0.044 m. The range target is moved by 0.035 m and tested with six new seeds.
+  - The band can be made wider: with a small shift of the body over the planted feet (1 to 2 cm, knees bent by a few mm of height) arm paths exist for rest poses outside the band. The legs reach 40 mm forward with 6 mm less height.
+- **Pillar cover (offline only):** three grips that keep a joint margin of 0.05 rad reach 1.9 to 2.4 times the needed holding moment, but only 2 % of variations with 3 mm and 3 deg placement error work, and the wrist is at its limit along the pull. No contact simulation yet; a hold test with a weak grip as control is being built.
+- **Rack camera (development data only):** the estimate of the part relative to the opening was never wrong in 104 accepted frames, median error 0.22 mm, 95 % 0.65 mm. A counted test is not registered yet.
