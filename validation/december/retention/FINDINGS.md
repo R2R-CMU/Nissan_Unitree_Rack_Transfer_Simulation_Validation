@@ -7173,3 +7173,24 @@ In the KPI sense still 0 placed parts and 0 full transfers. Placed start, true p
 - **Contact guard:** code with 11 tests. On the recording of the fall it raises the alarm about 10 ms after the contact (threshold 2 N, largest false signal 1.0 N in two contact-free recordings, no sensor noise or joint friction in the model). Not yet run in simulation.
 - **Pillar cover:** strong grips are out of reach while the part is fully in the rack. New plan: pull it out along the shelf, let go, grip again. Simulated without a hand the part rests at 170 mm pull (0.03 deg) and tilts by 3 deg at 190 mm.
 - Test scripts, registration with wrong predictions, and a results table of the standing tests are published on branch dev/legs-bench. A repeat of one case with the published script gave bit-identical arrays.
+
+## 2026-12-23 06:30: first real walk into the leg hold (not passed), release against six rack positions, two measuring errors found
+In the KPI sense still 0 placed parts and 0 full transfers.
+
+- **S0-16a: pick, sideways walk with the part, stop at the destination rack, legs taken over by the hold law, 20 s hold, in one run.** No insertion in this run. True poses are used from the take-over on (diagnostic). Verdict against the registered limits: NOT PASSED.
+
+| Limit | Result |
+|---|---|
+| Feet flat at take-over (0.5 deg, 1 mm) | met: 0.17 and 0.12 deg, 0.14 mm |
+| Body within 3 mm and 0.5 deg of its settled pose from 3 s on | met: 0.44 mm, 0.26 deg |
+| Feet slip below 2 mm | met: 0.95 mm |
+| Pressure points at least 10 mm inside the sole | NOT met on the right foot: 1.5 mm for a short time, 0.6 s after take-over (approximate, from the applied leg torque) |
+| Part within 5 mm and 2 deg in the hand | NOT met: 5 mm after 3.5 s, 11.3 mm and 3.9 deg after 20 s |
+| No contact robot to rack | met |
+
+  - The robot kept standing. In the first half second after the take-over the body swung 3.8 deg to the side. Before that it stood still. The recording shows a new correction step of the walking controller 20 ms before the take-over (about 2.4 Nm in both hips); the take-over keeps this push and fades it over 0.5 s. A test with a shorter fade is registered and queued. Not proven yet.
+  - The creep of the part is the known one (1.4 mm/s in the first 3 s, 0.3 mm/s later). The part has to be measured again in front of the slot, and the wait must be short.
+- **Release with the destination rack displaced: 6 of 6 cases placed in D01** (up to 4 mm, or 0.3 deg). In two cases the part slid along the slot wall during the insertion (0.34 and 2.8 N). It is one motion against six rack positions, not six independent successes. Placed start, true poses.
+- **Correction, contact guard:** the largest false signal is 3.7 N (run 7-26), not 1.0 N as written before. Reason: the guard left out a constant start torque of the arm controller. With it the signal without contact stays below 0.4 N in all seven recordings, and both real contacts are seen within about 10 ms at 2 N. No sensor noise and no joint friction in the model.
+- **Robot pose at the rack from the head camera:** accepted in 6 of 6 recorded walks, distance within 0.4 mm, but 1.2 mm to the side in all six. Cause: after halving the depth image, the image centre was computed from the small size, a quarter pixel off. Corrected from geometry: 0.0 mm with an ideal image at 11 positions, on the six walks 0.3 to 0.7 mm to the side and within 0.7 mm in distance. The same error is in the fits used during the walk (about 1 mm there); not changed yet.
+- **Wrist camera, part in the hand:** not good enough. With a calibrated mounting 9 of 11 accepted images are wrong by 3.5 to 11 mm at the slot edge, all to the same side. Part against slot by fitting the rack: 4 of 13 accepted images wrong by more than 3 mm. Neither goes into a run.
