@@ -90,7 +90,7 @@ def fresh_fit(age_s, odo_mm, odo_deg):
 HOLD_MIN_S = 10.0
 
 
-def hold_judge(samples, tol_range_m, tol_lat_m, tol_yaw_rad):
+def hold_judge(samples, tol_range_m, tol_lat_m, tol_yaw_rad, band=None):
     """samples: [(t, ex_m, ey_m, yaw_rad)] over the stand hold (policy estimates only). Returns a dict: ok (window at the END
     of a hold of at least HOLD_MIN_S), dur_s, end (the end sample's values), motion (max-min of each over the hold, mm and deg).
     Fewer than two samples or a short hold gives ok False with a reason."""
@@ -106,6 +106,11 @@ def hold_judge(samples, tol_range_m, tol_lat_m, tol_yaw_rad):
     end = dict(ex_m=ex[-1], ey_m=ey[-1], yaw_rad=yw[-1])
     if dur < HOLD_MIN_S - 1e-9:
         return dict(ok=False, reason='hold %.2f s < %.1f s' % (dur, HOLD_MIN_S), dur_s=round(dur, 3), end=end, motion=motion)
-    end_ok = abs(ex[-1]) <= tol_range_m and abs(ey[-1]) <= tol_lat_m and abs(yw[-1]) <= tol_yaw_rad
+    if band is None:
+        range_ok = abs(ex[-1]) <= tol_range_m
+    else:                                  # flag on: the close-out window at the end lateral (ex coordinates)
+        lo, hi = band(ey[-1])
+        range_ok = lo - 1e-9 <= ex[-1] <= hi + 1e-9
+    end_ok = range_ok and abs(ey[-1]) <= tol_lat_m and abs(yw[-1]) <= tol_yaw_rad
     return dict(ok=bool(end_ok), reason='window at end' if end_ok else 'window failed at end', dur_s=round(dur, 3),
                 end=end, motion=motion)

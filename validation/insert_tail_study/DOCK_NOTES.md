@@ -251,3 +251,31 @@ Target before 40 s run time: the turns and the stand after the leg-1 step back a
 - Source-rack edge (1.050 m world y) and inner source fronts (0.3 to 0.7 m) appear before the walk along the racks.
 - Therefore the "218 of 301 frames" in the earlier entry is NOT coverage of the destination rack; it counts any fit, including wrong ones. Coverage of the destination post is only from yaw -70 deg on.
 - Open caveats: the harness sets the vd attitude from truth including yaw; repeat with IMU roll/pitch and gyro-integrated yaw, camera calibration error, and policy seeds instead of truth.
+
+## 2026-12-22, close-out item 1: age compensation and one brake basis
+
+- Fits are brought to the current time from the sent command history (navigation co_record_command / co_apply_fit; closeout.compensate). The travel is the integral of sent vx and vy with the heading, over (frame time, now]. Tested with known poses (forward, lateral, yawed, samples before the frame).
+- Brake lead on ONE basis, the age-compensated logged range: stop drop re-derived from the dest and control logs for the seven recorded stops (scratch: tmp/dock3/redrive_drop.py): uncompensated mean 0.0965 m (sd 0.027); compensated mean 0.0912 m (sd 0.027). The control-log age field reads 0.020 s on every stop, so the compensation moves the mean by 5 mm only. Truth stop displacement for the same stops: 0.084 m (sd 0.031).
+- Flag-on lead: 0.111 m = 0.091 m (compensated logged drop) + 0.02 m aim offset, i.e. a direct stop centred at 0.40 m with the spec goal 0.38 m. Flag off: 0.096 m, unchanged.
+- The 0.084 m used in the closed-loop study is the true displacement basis (simulation), and is kept there; the navigation brake uses the logged basis.
+
+## 2026-12-22, close-out item 2: residual gate (replaces the raw-spread gate)
+
+- Lock: 3 consecutive fits agree after dead reckoning to the newest time (5 mm lateral, 20 mm range), within 0.35 m of the goal lateral (policy-side plausibility; the 0.15 m band of the first try excluded the real approach lateral of dock4-s9001, which ends at about 0.29 m), and only at gyro yaw above -70 deg (coordinator's rule). Gap over 0.6 s drops the lock.
+- Residual: each fit against the prediction from the last accepted fit (range 20 mm; lateral 5 mm standing, 10 mm walking).
+- Check on the recorded harness frames (policy attitude; scratch tmp/dock3/render/check_resgate.py; truth only labels wrong fits, |pelvis y + edge + 0.150| >= 0.03 m):
+  - dock4-s9001, 19.5 to 49.5 s: 240 fits (138 of them wrong by truth); accepted 51; wrong accepted 0. Walking: 3 of 24 fits accepted (12 %). Standing (no forward command): 48 of 216 (22 %).
+  - dock4-s7 stand, 52 to 63.3 s: 114 fits; accepted 94 (96 % of the 98 standing fits); wrong accepted 0; walking 0 of 16.
+- Coverage while walking is LOW. The walking residual limit (10 mm) and the yaw guard together leave too few frames for the one-stop arm during the approach. Not solved here.
+
+## 2026-12-22, close-out items 2 and 4 (correction of the coverage reading)
+
+- Coordinator check on fit_imu_s9001: of 200 post-turn fits, 84 are the source rack at the start of the leg (edge at 1.05 m), 96 the right destination edge, 20 truly wrong (17 at 36 to 41 s in the turn, 6 at 41 to 46 s). In 46 to 49.5 s (range 0.52 to 0.54 m, yaw -4 to 0 deg) all 36 fits are the right edge, range error at most 7 mm. The earlier 52 % wrong figure counted the source-rack fits as wrong; that figure is withdrawn.
+- Residual gate, braking yaw guard -30 deg (YAW_GATE_DEG). Window 46 to 49.5 s: 36 of 36 fits accepted, 0 wrong accepted. Whole-run coverage numbers in the previous entry stand, with the same target-aware reading.
+- Item 4: the approach under the close-out starts on the spec lateral 0.02 m after the mean measured start shift -0.106 m: target 0.126 m absolute, which is INSERT_Y (0.0725) + 0.0535 (navigation CLOSEOUT_LEG2_SHIFT_M). Flag off: ONE_LEG2_SHIFT_M stays 0.10. Open: the leg-2 stand target is INSERT_Y + shift, while the approach lateral goal is goal[1]; whether these two frames coincide was not checked.
+
+## 2026-12-22, close-out item 5: speed error, jittered delay, stale-measurement rule
+
+- Loop (tmp/dock3/closeout_loop5.py, 400 stops, run-out 84 +- 31 mm true displacement): speed +10 % (true speed above the commanded speed), delay 50 to 250 ms per frame (age known from the timestamp; compensated with the commanded speed), bias 10 mm, noise 5 mm, 50 % dropout: one-stop 89.0 %, in window with step-ins 89.0 %. Without dropout: 89.2 %. Speed 0 %, same delay and dropout: 95.2 %. Clean: 94.2 %.
+- Stale-measurement rule: a gap longer than 0.6 s with the last accepted range within 0.60 m of the rack holds (no_fit_near), not walks. A gap farther away walks, then holds with no_fit after 2 s. Tests added.
+- The speed error costs about 5 points of one-stop; it is the dominant term after the run-out.

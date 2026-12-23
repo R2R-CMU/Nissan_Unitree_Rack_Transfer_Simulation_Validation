@@ -222,7 +222,7 @@ class HeadingHold(unittest.TestCase):
             self.assertIsNone(app.network.heading_hold)
             self.assertFalse(app.brake_hold_set)
         finally:
-            nav.ONE_NEW = saved
+            nav.ONE_NEW, nav.ONE_MAX_RETRIES = saved, saved_r
 
 
 class FlagOnWalk(unittest.TestCase):

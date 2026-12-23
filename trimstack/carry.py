@@ -62,6 +62,27 @@ PI_KIW = float(os.environ.get('TRIM_PI_KIW', '0.2'))
 PI_WMAX = float(os.environ.get('TRIM_PI_WMAX', '0.20'))
 
 
+
+def _co_hold_band(goal):
+    """Flag on: the close-out window band as a function of the hold judge's lateral (ey = goal lateral - edge), returned
+    in the hold judge's range coordinate (ex = range - GOAL_RANGE_M). One source of truth: closeout.window_band."""
+    from . import closeout as _c
+
+    def band(ey):
+        lat = float(goal[1]) - float(ey)      # ey = goal lateral - navigation lateral (self.y), so y = goal - ey
+        lo, hi = _c.window_band(lat)
+        return lo - _c.GOAL_RANGE_M, hi - _c.GOAL_RANGE_M
+    return band
+
+def posture_guard_action(status, tries):
+    """Posture guard (TRIM_ONE_CLOSEOUT) for a carry posture plan that failed. status: the plan status ('failed', None
+    while a plan is pending, or other). tries: retries already made. Returns 'retry' (plan again once), 'hold' (stop the
+    run with the reason; the walk never starts silently) or 'pending' (no plan and not failed: hold the pick law)."""
+    if status == 'failed':
+        return 'hold' if tries >= 1 else 'retry'
+    return 'pending'
+
+
 class CarryStepSkill(MissionSkill):
     """Skill for the carry: the visual step back uses CARRY_STEP_SPEED, or the PI velocity loop when enabled."""
 
@@ -289,6 +310,16 @@ class TransferMission(NavMission):
             self.dest.range_tol = spec['tol_range_m']
             self.dest.retry_log.append(dict(t=0., event='one spec', spec=spec))
             self.dest.retry_ex_m, self.dest.retry_yaw_rad = 0.015, 0.02   # retry servo follows the tight window
+        if _nav.ONE_CLOSEOUT:
+            # TRIM_ONE_CLOSEOUT: the close-out window and goal come only from the spec (closeout.closeout_spec()); no silent default.
+            from . import closeout as _closeout
+            if not ONE_SPEC_PATH:
+                raise ValueError('TRIM_ONE_CLOSEOUT needs TRIM_ONE_SPEC with closeout.closeout_spec() values')
+            want = _closeout.closeout_spec()
+            got = _nav.read_one_spec(ONE_SPEC_PATH)
+            for k in ('range_m', 'lateral_m', 'tol_range_m', 'tol_lat_m', 'tol_yaw_deg'):
+                if abs(got[k] - want[k]) > 1e-9:
+                    raise ValueError('TRIM_ONE_CLOSEOUT: spec %s=%s differs from closeout_spec %s' % (k, got[k], want[k]))
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
         if _nav.ONE_NEW:
             self.dest.MAX_RETRIES = _nav.ONE_MAX_RETRIES     # TRIM_ONE_NEW (3): ONE_MAX_RETRIES (1), the walk-back attempts
@@ -937,7 +968,8 @@ class Carry:
                         return reject('no fit during the %.0f s hold' % pbg.HOLD_MIN_S)
                     return False
                 self._one_hold.append((float(obs.t), float(fit[0]) + float(dest.goal[0]), float(dest.goal[1]) - float(fit[2]), float(fit[1])))
-                judged = pbg.hold_judge(self._one_hold, dest.range_tol, dest.window[0], dest.window[1])
+                judged = pbg.hold_judge(self._one_hold, dest.range_tol, dest.window[0], dest.window[1],
+                                        band=_co_hold_band(dest.goal) if _nav.ONE_CLOSEOUT else None)
                 if not judged['ok'] and judged['reason'].startswith(('hold ', 'fewer')):
                     return False                      # still holding
                 judged['dock_rest'] = bool(getattr(self.nav.dest, 'dock_rest', False))   # approach: at rest at the settle or timeout
@@ -1170,7 +1202,22 @@ class Carry:
         if self.phase == 'posture' and self.t_posture is not None and self.plan is None and self.posture.get('status') is None:
             self.plan = self._plan_posture(np.asarray(obs.joints, float)[self.pick.arm.order])
             self.events.append([round(obs.t - self.t_hold, 3), 'posture plan: ' + str(self.posture)])
+            if self.plan is None and _nav.ONE_CLOSEOUT and posture_guard_action(self.posture.get('status'), getattr(self, '_posture_tries', 0)) == 'retry':
+                # posture guard (TRIM_ONE_CLOSEOUT): a failed plan gets one new attempt before the walk may start
+                self._posture_tries = getattr(self, '_posture_tries', 0) + 1
+                self.events.append([round(obs.t - self.t_hold, 3), 'posture retry: ' + str(self.posture.get('reason'))])
+                self.posture = dict(status=None)
         if self.phase == 'posture':
+            if self.plan is None and _nav.ONE_CLOSEOUT:
+                tau = np.zeros(43)
+                tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
+                if posture_guard_action(self.posture.get('status'), getattr(self, '_posture_tries', 0)) == 'hold':
+                    # the walk never starts silently after a failed plan: hold with the reason (state and audit)
+                    self.done = True
+                    self.reason = 'carry posture not reached: %s (%s)' % (self.posture.get('reason'), self.posture.get('stage'))
+                    self.events.append([round(obs.t - self.t_hold, 3), 'posture hold: ' + str(self.reason)])
+                    return tau, 'Carry posture', 0., self.reason, dict(carry=dict(t=round(obs.t, 4), event=None))
+                return tau, 'Carry posture', 0., '', None      # retry pending: hold the pick law this tick
             if self.plan is None and os.environ.get('TRIM_CHAR'):
                 # Characterisation (TRIM_CHAR only): the segment must start from the carry posture, so a failed plan ends the run.
                 self.done = True

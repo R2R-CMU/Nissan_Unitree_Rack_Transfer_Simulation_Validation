@@ -40,7 +40,7 @@ def plane_band(z, f_px, spec, legacy):
     return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
 
 
-def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None):
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None, search_rad=.105, search_n=29):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
@@ -78,7 +78,7 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=Non
     zS = zQ[::step]
     best = (-1,None,None)
     # The heading vote uses the legacy 3.3 mm bins for both paths: noise-aware bands apply to the plane fits only.
-    for a in np.linspace(heading_bias-.105,heading_bias+.105,29):
+    for a in np.linspace(heading_bias-search_rad,heading_bias+search_rad,search_n):   # default +/-6 deg, 29 steps (sim sweep may widen)
         x = S[:,0]*np.cos(a)-S[:,1]*np.sin(a)
         votes = np.bincount(np.clip(np.rint(300*x).astype(int),0,750),minlength=751)
         k = int(np.argmax(votes))

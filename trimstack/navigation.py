@@ -24,8 +24,10 @@ import mujoco as mj
 import numpy as np
 
 from . import dock_seq
+from . import leg_odometry as _legodo
 from . import part_monitor as _pmon
-from .approach import Approach, start_qpos
+from . import closeout as _closeout
+from .approach import Approach, start_qpos, _one_closeout_on, _one_closeout_window_ok
 from .locomotion import LocoSkill, nav3_trace, wrap, WALK_SPEED, FORWARD_LEAD, MOVE_TIMEOUT, BACK_SPEED, VIS_LEAD, SETTLE_GYRO, SETTLE_RATE, YAW_TOL
 from .motion import observe_qpos
 from .policy import Sample
@@ -71,11 +73,15 @@ ONE_LAT_GAIN, ONE_LAT_CAP = 1.35, .30                     # when on: lateral com
 ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 0, 60.          # TRIM_ONE_NEW (c): retries: 0 for loaded docking (walk-back retry off, coordinator decision 2026-12-22; code kept), and the whole approach
 ONE_PRE_STAND_S = float(os.environ.get('TRIM_ONE_PRE_STAND_S', '0') or 0) if ONE_NEW else 0.   # TRIM_ONE_NEW: standing time (s) before the first approach (grip test); default 0 = no stand
 ONE_SETTLE_S = 4.5                                    # TRIM_ONE_NEW (a): settle timeout after the brake (rest needs a 3 s heading window)
-ONE_STOP_DIST_M = .096                                # logged-range drop from brake tick to rest at 0.28 m/s, mean of 7 held stops (seed 7: 3, seed 9001: 4; sd 0.02); development only, single runs. True base displacement is shorter (mean 0.057 m, sd 0.015): the gap is the range latency. Flag-gated.
+ONE_CLOSEOUT = os.environ.get('TRIM_ONE_CLOSEOUT', '0') == '1' and ONE_NEW   # TRIM_ONE_CLOSEOUT (default off): one-stop close-out, see trimstack/closeout.py
+ONE_STOP_DIST_M = _closeout.brake_lead_m() if ONE_CLOSEOUT else .096   # close-out: brake lead = run-out 0.091 (closeout.RUNOUT_LOGGED_COMP_M) + (aim 0.42 - goal 0.38) = 0.131 m; flag off: unchanged
+#   flag off: ONE_STOP_DIST_M = .096 is the logged-range drop from brake tick to rest at 0.28 m/s, mean of 7 held stops (seed 7: 3, seed 9001: 4; sd 0.02); development only, single runs. True base displacement is shorter (mean 0.057 m, sd 0.015): the gap is the range latency. Flag-gated.
 ONE_WALKBACK_MARGIN_M, ONE_WALKBACK_VX, ONE_WALKBACK_MAX_S = .44, .25, 12.   # TRIM_ONE_NEW (3): walk back to goal range + margin (0.95 m at the 0.51 m goal, rack in view), backward speed (admitted by the sanitizer), clock
 ONE_BACK_REST_S, ONE_BACK_REST_MAX_S = 2., 6.        # TRIM_ONE_NEW (2): after a walk back, zero command until quiet (rates and gyro) for 2 s, at most 6 s, before forward (no direct reversal)
 ONE_GAIT_AVG_S = .8                                   # TRIM_ONE_NEW (1): lateral estimate averaged over this window before steering on it (gait period not yet read from the policy)
-ONE_LEG2_SHIFT_M = float(os.environ.get('TRIM_ONE_LEG2_SHIFT', '0.10')) if ONE_NEW else 0.   # TRIM_ONE_NEW (1a): lateral target of the leg-2 stand (m, + = left), so the right-ward start shift (about -0.08 m) lands the walk on the goal line; parameter, default 0.10 under the flag, 0 with it off
+# TRIM_ONE_CLOSEOUT (item 4): the approach starts centred on the spec lateral 0.02 m after the mean measured start shift (-0.106 m, DOCK_NOTES): target = 0.02 + 0.106 = 0.126 m absolute = INSERT_Y (0.0725) + 0.0535.
+CLOSEOUT_LEG2_SHIFT_M = 0.02 + 0.106 - 0.0725
+ONE_LEG2_SHIFT_M = (float(os.environ.get('TRIM_ONE_LEG2_SHIFT', CLOSEOUT_LEG2_SHIFT_M if ONE_CLOSEOUT else 0.10)) if ONE_NEW else 0.)   # TRIM_ONE_NEW (1a): lateral target of the leg-2 stand (m, + = left), so the right-ward start shift (about -0.08 m) lands the walk on the goal line; parameter, default 0.10 under the flag, 0 with it off
 ONE_AIM_OFFSET_M = 0.                                 # TRIM_ONE_NEW (1): aim offset of the goal line (m, + = left) against the start shift; from the a50 table, 0 until then
 ONE_REF_GAIN, ONE_REF_MAX_STEPS, ONE_REF_MAX_DEG = .74, 2, 12.   # TRIM_ONE_NEW (1b): bench C1c: pelvis turns about 0.74 deg per deg of held reference (one seed, unreviewed); at most two shifts, only for a heading error up to 12 deg
 ONE_START_S = .5                                      # TRIM_ONE_NEW (1): the aim offset acts only in the first 0.5 s of the walk (the start shift), then the true goal line
@@ -222,6 +228,10 @@ ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised ra
 ABOVE_PULSE_CAP_S, ABOVE_WAIT_S, ABOVE_TIMEOUT_S, ABOVE_MAX_PULSES = 1.0, .6, 20., 3
 ABOVE_LAT_TRIG_M = .035     # lateral error that starts a lateral pulse (the acceptance bound)
 ABOVE_EX_M = (-.060, .030)  # acceptance range error ex = range + goal_x (m); positive = pelvis short of the goal
+# LATERAL_HOLD_ON (review 2026-12-22): the first-fit lateral check is logged; the hold is off until the start shift is
+# accounted for (the leg-2 stand target is 0.106 m off the aim by design, so the hold fires at the start pose)
+LATERAL_HOLD_ON = os.environ.get('TRIM_LATERAL_HOLD', '0') == '1'
+LAT_CHECK_LO_M, LAT_CHECK_HI_M = 0.80, 0.90   # close-out: range window of the first lateral check (lateral safety net)
 ABOVE_YAW_DEG = (-5., 3.)   # acceptance yaw window (deg); the in-place turn aims at ABOVE_YAW_AIM_DEG
 ABOVE_YAW_AIM_DEG = -1.0
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
@@ -351,7 +361,7 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0., trace=None):
     return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
 
 
-def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None):
+def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None, search_rad=.105, search_n=29):
     """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
@@ -359,7 +369,7 @@ def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m
     (distance, heading, edge, n, info) or None.
     """
     rf = None if trace is None else {}
-    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled)
+    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled, search_rad=search_rad, search_n=search_n)
     if trace is not None:
         trace['rf'] = rf
     if hit is None:
@@ -384,6 +394,20 @@ def dest_dock_qualifies(root, slot):
     m = _model(Path(root))
     post = m.geom(DEST_POST)
     return bool(observe_qpos(Path(root), slot)[1] > post.pos[1] + post.size[1])
+
+
+def dock_corridor_ok(q, goal, lat):
+    """Stance check at the transition. Flag off: |x| and |y| within 0.075 m of the goal, yaw within 0.16 rad.
+    Flag on (TRIM_ONE_CLOSEOUT): the range (-x of the pelvis) must lie in the close-out window at the measured lateral
+    (closeout.window_band, the same source as the close-out), lateral within 0.075 m, yaw as before."""
+    err = np.asarray(q[:2], float) - np.asarray(goal[:2], float)
+    yaw = sonic.rotation(q[3:7])
+    if not ONE_CLOSEOUT:
+        return not (abs(err[0]) > .075 or abs(err[1]) > .075 or abs(np.arctan2(yaw[1, 0], yaw[0, 0])) > .16)
+    yaw_ok = abs(np.arctan2(yaw[1, 0], yaw[0, 0])) <= .16
+    lo, hi = _closeout.window_band(lat)
+    rng = -float(q[0])
+    return lo - 1e-9 <= rng <= hi + 1e-9 and abs(err[1]) <= .075 and yaw_ok
 
 
 def _trace_corridor(app, src):
@@ -555,8 +579,88 @@ def _settle_timeout_due(app):
     return app.t - max(app.halt, app.ramp_t_end) > (ONE_SETTLE_S if ONE_NEW else 2.5)
 
 
+def co_flush(app):
+    """TRIM_ONE_CLOSEOUT: append the travel of the active command up to now, (t_start, now] as (now, dt, vx, vy, psi),
+    so compensate() sees every interval up to the current time. The active command continues from now."""
+    t = float(app.t)
+    cur = getattr(app, '_co_cur', None)
+    if cur is not None and t > cur[0]:
+        app._co_hist.append((t, t - cur[0], cur[1], cur[2], cur[3]))
+        app._co_cur = (t,) + tuple(cur[1:])
+    app._co_hist = _closeout.prune(app._co_hist, t)
+
+
+def co_record_command(app, sent):
+    """TRIM_ONE_CLOSEOUT: the command sent now acts from now on. The travel of the previous command is flushed first."""
+    co_flush(app)
+    app._co_cur = (float(app.t), float(sent[0]), float(sent[1]), float(getattr(app, '_co_yaw', 0.)))
+
+
+def co_apply_fit(app, distance, y_world, frame_s):
+    """TRIM_ONE_CLOSEOUT: a fit taken at frame_s is brought to the current time by the travel since then. y_world is
+    the navigation's own lateral (edge_y - edge), the same frame as goal[1]. One conversion point (item 3)."""
+    r, y = _closeout.compensate(app._co_hist, float(frame_s), float(app.t), float(distance), float(y_world))
+    app.range, app.y = r, y
+
+
+def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
+    """TRIM_ONE_CLOSEOUT: an accepted fit goes to the close-out. Range and lateral are age compensated (co_apply_fit),
+    the residual gate (dead-reckoned, closeout.ResidualGate) decides whether the fit counts, and the encoder waist
+    (joints 12-14 of the 43-joint order: waist yaw, roll, pitch) goes with it for the waist guard."""
+    if getattr(app, '_co_res', None) is None:
+        app._co_res = _closeout.ResidualGate(goal_lat=float(app.goal[1]))
+    co_flush(app)                         # the travel up to now is in the history before the fit is brought to now
+    r, y = _closeout.compensate(app._co_hist, float(obs.frame_s), float(app.t), float(distance), float(y_world))
+    walking = float(getattr(app, '_co_speed', 0.)) > _closeout.WALK_MIN_MPS
+    ok_strict = app._co_res.push(float(app.t), r, y, walking, app._co_hist, yaw=float(getattr(app, '_co_yaw', 0.)))
+    ok = ok_strict
+    if getattr(app, '_co_rest_cons', None) is None:
+        app._co_rest_cons = _closeout.RestConsistency()
+    # gyro rule (review follow-up 2026-12-22): the reference is the median of the accepted fit biases of the approach
+    # before the last leg (bias is already fit minus gyro attitude). A walk start closes the segment into the reference.
+    seg = getattr(app, '_co_bias_seg', None)
+    if seg is None:
+        seg = app._co_bias_seg = []
+    if walking and not getattr(app, '_co_was_walking', False):
+        app._co_bias_ref = float(np.median(seg)) if seg else None
+        app._co_bias_seg = []
+    app._co_was_walking = walking
+    gyro_ref = getattr(app, '_co_bias_ref', None) if not walking else None
+    refusal = _closeout.rest_refusal(float(bias), gyro_ref) if gyro_ref is not None else _closeout.rest_refusal(float(bias))
+    if edge is not None:
+        app._co_rest_cons.push(float(distance), float(edge), float(bias), gyro_ref)
+    if ok and not walking and refusal is None:
+        seg.append(float(bias))           # a refused fit does not enter the reference
+    last_bias = getattr(app, '_co_last_bias', None)
+    jump = walking and last_bias is not None and abs(float(bias) - last_bias) > _closeout.WALK_JUMP_YAW_RAD \
+        and not app._co_rest_cons.ok()
+    if walking:
+        # walking and braking (decided 2026-12-22): the fit is one that passed the previous acceptance (the caller), it is
+        # plausible against the last accepted fit (range, lateral, gyro heading when a reference exists), and it does not
+        # jump in heading. The strict residual gate is used for 'stance reached' at rest only.
+        last_acc = getattr(app, '_co_last_acc', None)
+        ok = (not jump) and (last_acc is None or _closeout.walk_plausible(
+            last_acc, float(app.t), r, y, float(getattr(app, '_co_speed', 0.)), bias=float(bias), gyro_ref=gyro_ref))
+    elif ok and refusal is not None:
+        ok = False                        # review: a rest fit refused on heading (limit or gyro) is not a stance fit
+    if ok:
+        app._co_last_acc = (float(app.t), float(r), float(y))
+    if ok:                                # a rejected fit does not move the navigation state (range, lateral)
+        app.range, app.y = r, y
+        app._co_last_bias = float(bias)
+    waist = tuple(float(v) for v in np.asarray(obs.joints, float)[12:15])
+    app._co_fit = dict(ok=bool(ok), rng=float(r), lat=float(y), frame=obs.frame_s, waist=waist, bias=float(bias),
+                       refusal=refusal, gyro_ref=gyro_ref)
+    app._co_fit_now = True
+
+
 class DestApproach(Approach):
     """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
+    def _stance_outside(self, est):
+        if _one_closeout_on():
+            return not _one_closeout_window_ok(est, self.goal, float(self.y))
+        return super()._stance_outside(est)
+
 
     def __init__(self, root, slot, weights, range0, y0, left_roll=None, shared=None):
         if not dest_dock_qualifies(root, slot):
@@ -568,9 +672,11 @@ class DestApproach(Approach):
         post = self.m.geom(DEST_POST)
         self.edge_y = float(post.pos[1] + post.size[1])
         self.range = float(range0)
+        self._fit_seed = float(range0)   # TRIM_ONE_CLOSEOUT: the rack-fit seed, separate from the gated navigation range
         self.bias = 0.
         self.acquired = False
         self.y = float(y0)
+        self._co_hist, self._co_last_t, self._co_yaw = [], None, 0.   # TRIM_ONE_CLOSEOUT: command history for age compensation
         self.info.update(slot=slot, dest_edge_y=self.edge_y)
         self.debug = None
         # dev/nav3 (opt-in, env NAV3_DEST_REACQUIRE=1, default off): best-supported sweep and re-acquisition on loss.
@@ -713,6 +819,8 @@ class DestApproach(Approach):
         command that was sent (the caller logs it; the raw request stays in the caller under its own name)."""
         sent = one_sanitize(twist) if ONE_NEW else twist
         self.network.command(sent)
+        if ONE_CLOSEOUT:
+            co_record_command(self, sent)
         return sent
 
     def _one_lim_check(self, t):
@@ -762,6 +870,77 @@ class DestApproach(Approach):
             self.retry_log.append(dict(t=round(t, 3), event='rest reached', after_s=round(t - self._rest_t0, 3)))
             return True
         return False                       # no reason here: the settle timeout (2.5 s after the brake) decides, TRIM_ONE_NEW (a)
+
+    def _co_tick(self, obs, yaw):
+        """TRIM_ONE_CLOSEOUT: one tick of the close-out policy (closeout.decide). Returns the body twist.
+        Policy-side inputs only: the accepted fit (age compensated, residual gated, with the encoder waist), the
+        quiet test from rates and gyro, and the last commanded walk speed. A hold sets reason and stops the base."""
+        zero = np.zeros(3)
+        t_now = float(self.t)
+        dt = t_now - float(getattr(self, '_fit_seed_t', t_now))
+        self._fit_seed_t = t_now
+        seed0 = float(getattr(self, '_fit_seed', self.range))
+        self._fit_seed = max(seed0 - float(getattr(self, '_co_speed', 0.)) * dt, 0.05)   # dead reckoning of the seed
+        if getattr(self, '_co_st', None) is None:
+            self._co_st = _closeout.CloseoutState(goal_range=-float(self.goal[0]), goal_lat=float(self.goal[1]),
+                                                  runout_first=_closeout.RUNOUT_LOGGED_COMP_M)
+        st = self._co_st
+        if self.reason or st.stage in ('done', 'hold'):      # reason starts as '' in Approach: test truthiness
+            return zero
+        fit = getattr(self, '_co_fit', None) if getattr(self, '_co_fit_now', False) else None
+        self._co_fit_now = False
+        ok = bool(fit is not None and fit['ok'])
+        quiet = bool(np.max(np.abs(obs.rates[:12])) < REST_RATE and np.linalg.norm(obs.gyro) < REST_GYRO)
+        speed = 0. if quiet else float(getattr(self, '_co_speed', 0.))
+        confirmed = bool(ok and _closeout.stance_confirmed(fit['rng'], fit['bias'], self._co_rest_cons))
+        if ok and not getattr(self, '_co_lat_checked', False) and LAT_CHECK_LO_M <= fit['rng'] <= LAT_CHECK_HI_M:
+            # lateral safety net (decision wired, action not yet): the first accepted fit at 0.80 to 0.90 m is logged and
+            # held when its lateral is outside what the final leg corrects (closeout.lateral_plan; no turn-walk yet)
+            self._co_lat_checked = True
+            lat_err = float(fit['lat']) - float(self.goal[1])
+            action, _ = _closeout.lateral_plan(lat_err, 0)
+            self._co_lat_log = dict(range=round(float(fit['rng']), 4), lat=round(float(fit['lat']), 4),
+                                    err=round(lat_err, 4), action=action)
+            if isinstance(getattr(self, 'info', None), dict):
+                self.info['lateral_check'] = dict(self._co_lat_log, t=round(float(self.t), 3), hold_on=bool(LATERAL_HOLD_ON))
+            if action != 'none' and LATERAL_HOLD_ON:
+                self.reason = 'Close-out hold: lateral_uncorrectable (lateral %.3f m, error %+.3f m)' % (fit['lat'], lat_err)
+                return zero
+        act = _closeout.decide(st, float(self.t), fit['rng'] if ok else None, fit['lat'] if ok else None, float(yaw),
+                               speed, quiet, ok, walking_speed=float(self.CREEP_VX),
+                               frame_id=fit['frame'] if ok else None, waist=fit['waist'] if ok else None,
+                               confirmed=confirmed)
+        kind = act[0]
+        if kind in ('walk', 'step'):
+            v = float(act[1]) if kind == 'walk' else float(self._co_st.step_speed)
+            self._co_speed = v
+            self.halt, self.brake_hold_set = None, False
+            self.network.heading_hold = None          # the walk is not held (the brake hold is set at the brake only)
+            twist = np.array(self._one_approach_twist(yaw), float)
+            twist[0] = v
+            return twist
+        if kind == 'brake':
+            self._co_speed = 0.                   # the brake decision used the walk speed; the base decelerates from here
+            if self.halt is None:
+                self.stage = 'SONIC brake and settle'
+                self.halt = float(self.t)
+                self.network.heading_hold = self._one_hold_value()
+                self.brake_hold_set = True
+            return zero
+        if kind == 'stand':
+            return zero
+        if kind == 'done':
+            self.dock_rest = True
+            if isinstance(getattr(self, 'info', None), dict):
+                self.info['stance_reached_t'] = round(float(self.t), 3)     # time from 'stance reached' (audit)
+            if getattr(st, 'done_range', None) is not None:
+                self.range = float(st.done_range)   # the corridor judges the same range as the done decision
+            if getattr(st, 'done_lat', None) is not None:
+                self.y = float(st.done_lat)         # and the same lateral (the band is lateral-dependent)
+            self._begin_transition()
+            return zero
+        self.reason = 'Close-out hold: %s' % (act[1],)
+        return zero
 
     def _window_ok(self, yaw):
         if self.window is None:
@@ -1201,11 +1380,20 @@ class DestApproach(Approach):
             self.last_twist = sent
             self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), retry=self.retries)
             return
+        self._co_yaw = float(yaw)           # TRIM_ONE_CLOSEOUT: heading for the command history
         gated = bool(ONE_NEW and self.rest_gate is not None and not self._back_rest_ok(obs))
         if ONE_NEW and getattr(self, '_one_t0', None) is None:
             self._one_t0 = float(self.t)
         if ONE_NEW and float(self.t) - getattr(self, '_one_t0', float(self.t)) > ONE_APPROACH_MAX_S:
             self.reason = self.reason or 'Approach over %.0f s in total' % ONE_APPROACH_MAX_S
+        if ONE_CLOSEOUT and self.t >= .5 and not gated:
+            # TRIM_ONE_CLOSEOUT: the close-out policy owns the approach, the brake, the settle and the window.
+            twist = self._co_tick(obs, yaw)
+            sent = self._cmd(twist)
+            self.last_twist = sent
+            self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), heading_rad=float(yaw),
+                             closeout=self._co_st.stage, closeout_steps=self._co_st.step_ins)
+            return
         if self.t >= .5 and self.halt is None and not gated:
             if self.t - self.last_seen > .3:
                 self.reason = 'Rack lost'
@@ -1350,9 +1538,7 @@ class DestApproach(Approach):
         0.075 m), heading, height within 0.04 m and a recent rack estimate, with gyro and rates settled.
         """
         q = self._estimated_pose()
-        err = q[:2] - self.goal[:2]
-        yaw = sonic.rotation(q[3:7])
-        if (abs(err[0]) > .075 or abs(err[1]) > .075 or abs(np.arctan2(yaw[1, 0], yaw[0, 0])) > .16):
+        if not dock_corridor_ok(q, self.goal, float(self.y)):
             self.reason = 'Stopped outside the approach corridor'
             return
         self.nom = q.copy()
@@ -1366,7 +1552,8 @@ class DestApproach(Approach):
 
         # Seed range first; while not yet acquired, sweep candidate ranges over the same depth frame when the seed
         # fails or is rejected by the gates. Sensor-only; no motion is commanded for this.
-        hit = rack_front_gap(self.m, self.d, obs.depth, self.range, self.bias, noise_spec=self.noise_spec)
+        seed = float(self._fit_seed) if ONE_CLOSEOUT else self.range   # the close-out seed follows raw fits and dead reckoning
+        hit = rack_front_gap(self.m, self.d, obs.depth, seed, self.bias, noise_spec=self.noise_spec)
         if self.reacquire:
             # dev/nav3: sweep when the seed gives no fit before acquisition, or when the rack has been lost after it.
             lost = self.acquired and (obs.frame_s - self.last_seen) > REACQ_LOST_S and self.halt is None
@@ -1384,6 +1571,9 @@ class DestApproach(Approach):
                 hit = rack_front_gap(self.m, self.d, obs.depth, float(cand), self.bias, noise_spec=self.noise_spec)
                 if hit is not None:
                     break
+        if ONE_CLOSEOUT and hit is None and self.acquired:
+            # flag on: the rack was seen and is now missing from the seed window: one fit at the gated range (re-seed)
+            hit = rack_front_gap(self.m, self.d, obs.depth, float(self.range), self.bias, noise_spec=self.noise_spec)
         rec = None
         if self.debug is not None:
             valid = int(np.count_nonzero((obs.depth > .15) & (obs.depth < 3.)))
@@ -1404,10 +1594,25 @@ class DestApproach(Approach):
         self.info['dest_fit'] = dict(info, edge_pelvis=round(edge, 4), n_front=n)
         if not passes((distance, bias, edge)):
             return
-        self.acquired = True
         if rec is not None:
             rec['accepted'] = True
-        self.range, self.bias, self.y = distance, bias, self.edge_y - edge
+        if ONE_CLOSEOUT:
+            was_acquired = self.acquired
+            co_fit_accept(self, obs, distance, self.edge_y - edge, bias=bias, edge=edge)      # TRIM_ONE_CLOSEOUT: compensated, residual-gated, waist attached
+            ok = bool(self._co_fit['ok'])
+            if ok:
+                self.acquired = True            # acquisition is the gate's decision under the flag
+            if ok or not was_acquired:
+                # before acquisition the seed follows raw passing fits (the rack may be far from the seed); after, accepted fits only
+                self._fit_seed = float(distance)
+        else:
+            self.acquired = True
+            self.range, self.bias, self.y = distance, bias, self.edge_y - edge
+        if ONE_CLOSEOUT:
+            self.rack_seen = obs.frame_s     # the rack is seen (stance check) even when the fit is not used
+        if ONE_CLOSEOUT and not self._co_fit['ok']:
+            return                          # review finding 8: a gate-rejected fit moves neither the heading nor last_seen
+        self.bias = bias
         self.last_seen = obs.frame_s
         self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
 
@@ -1435,6 +1640,13 @@ class MissionSkill(LocoSkill):
     TURN_FIX_BAND = None   # phase 4 (opt-in --turn-fix): rad. None = unchanged. Turn heading error in [YAW_TOL, band) uses the minimum step.
     TURN_HANDOVER = None   # phase 4 variant B (opt-in --turn-handover): rad. Move phase hands a turn to settle inside this band.
     TURN_OFFSET = None     # phase 4 candidate (opt-in --turn-offset): rad, aim turns this far beyond the requested angle.
+
+    def _odometry(self, joints):
+        # TRIM_LEG_ODOMETRY=1 (default off): lowest-ankle stance with the pelvis motion carried at each switch (leg_odometry).
+        if _legodo.enabled():
+            _legodo.update(self, joints)
+            return
+        super()._odometry(joints)
 
     def turn_in_place(self, angle):
         if self.TURN_OFFSET is not None and angle:

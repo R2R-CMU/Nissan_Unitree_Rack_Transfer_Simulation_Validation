@@ -5,6 +5,8 @@ from tempfile import TemporaryDirectory
 from .sensor_contract import design_tree, public_job, validate
 from .hand_audit import HandAudit
 import cv2, numpy as np, mujoco as mj
+# TRIM_SENSOR_WAIT_S (operational, default 70 s = unchanged): wall-clock wait for the sensor process per reply. Changes no measurement.
+SENSOR_WAIT_S=float(os.environ.get('TRIM_SENSOR_WAIT_S') or '70')
 from scipy.spatial.transform import Rotation
 from .job import ROOT,STORE,read,save,utc,sha,Inventory,revision
 from .policy import Sample,run_policy,dock_qpos,RELOOK,settings_for
@@ -289,7 +291,7 @@ def simulate(folder,config,live=False):
     # Evaluation only (TRIM_TICK_LOG=1, default off): base pose and velocity at 50 Hz (every 20 ticks), for the per-tick command study.
     tick_truth_on=os.environ.get('TRIM_TICK_LOG','0')=='1';tick_truth=[]
     stage='';effort=0;reason='';start=time.monotonic()
-    s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc())
+    s=dict(id=folder.name,order=order,state='running',phase='Starting',seconds=0.,evidence='Engineering trial',backend=config['backend'],start=utc(),sensor_wait_s=SENSOR_WAIT_S)
     contacts=set();gaps=[];touch=False;support=True;poses=[];fingers=set()
     pad_bodies=[m.body(n).id for n in TACTILE_PADS]
     tact_rng=np.random.default_rng(90002+seed)
@@ -327,7 +329,7 @@ def simulate(folder,config,live=False):
         s.update(phase=phase,events=events,seconds=round(d.time,3))
         save(folder/'state.json',s)
     def reply():
-        if not a.poll(70):raise TimeoutError('Sensor process timed out')
+        if not a.poll(SENSOR_WAIT_S):raise TimeoutError('Sensor process timed out after %.0f s wall clock' % SENSOR_WAIT_S)   # operational: wall-clock wait, sim time stands still
         resp=a.recv()
         if isinstance(resp,dict):raise RuntimeError(resp['error'])
         return resp

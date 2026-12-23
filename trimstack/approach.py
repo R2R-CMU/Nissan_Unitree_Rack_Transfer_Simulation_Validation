@@ -17,6 +17,18 @@ import os
 DOCK_HOLD = os.environ.get('TRIM_ONE_DOCK_HOLD', '0') == '1' or os.environ.get('TRIM_ONE_NEW', '0') == '1'   # TRIM_ONE_NEW turns the hold on
 
 
+def _one_closeout_on():
+    """TRIM_ONE_CLOSEOUT (default off): the observation stance uses the close-out window band."""
+    return os.environ.get('TRIM_ONE_CLOSEOUT', '0') == '1' and os.environ.get('TRIM_ONE_NEW', '0') == '1'   # same predicate as navigation.ONE_CLOSEOUT
+
+
+def _one_closeout_window_ok(est, goal, lat):
+    """Flag on: range (-x) inside closeout.window_band at the measured lateral; lateral within 0.075 m of the goal."""
+    from . import closeout as _c
+    lo, hi = _c.window_band(float(lat))
+    return lo - 1e-9 <= -float(est[0]) <= hi + 1e-9 and abs(float(est[1]) - float(goal[1])) <= .075
+
+
 def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
     """Simulator initialization only. Never apply after the first physics step."""
     m = _model(Path(root))
@@ -27,6 +39,11 @@ def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
 
 
 class Approach:
+    def _stance_outside(self, est):
+        """Observation stance outside the approach tolerance: the 0.075 m box about the goal. Destination approaches
+        override this with the close-out window band under TRIM_ONE_CLOSEOUT (the source approach keeps the box)."""
+        return np.max(abs(est[:2]-self.goal[:2]))>.075
+
     brake_lead=.065
     # Opt-in closed-loop re-approach (default off, so the pick path and DestApproach are unchanged).
     # Before the observation transition, a stance that is inside the corridor but outside
@@ -257,9 +274,9 @@ class Approach:
                 self.reason='Excess pelvis tilt during transition'
             if ell>=2.2 and obs.depth is not None and not (self.shared and self.ready):
                 est=self._estimated_pose()
-                if self.t-self.last_seen>.15:
+                if self.t-(getattr(self,'rack_seen',self.last_seen) if _one_closeout_on() else self.last_seen)>.15:
                     self.reason='No recent rack estimate at observation stance'
-                elif np.max(abs(est[:2]-self.goal[:2]))>.075:
+                elif self._stance_outside(est):
                     self.reason='Observation stance outside approach tolerance'
                 elif abs(est[2]-self.goal[2])>.04:
                     self.reason='Unexpected stance height'

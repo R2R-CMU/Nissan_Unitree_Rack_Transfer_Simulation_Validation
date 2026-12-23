@@ -19,6 +19,7 @@ import numpy as np
 
 from .unloaded import _model, sonic, SonicRackLocomotion
 from .unloaded_dock import rack_front
+from . import stall as _stall
 
 SPEED = .10              # SONIC clips requested walking speed to at least 0.10 m/s.
 WALK_SPEED = .20         # Characterized: 0.15 m/s forward did not progress in simulation; 0.20 walks.
@@ -192,13 +193,13 @@ class LocoSkill:
             travelled = -float((self.p - p['p0']) @ self._fwd())
             if travelled >= p['distance'] - FORWARD_LEAD:
                 return np.zeros(3)
-            return np.array([-BACK_SPEED, 0., 0.])
+            return np.array([-p.get('speed', BACK_SPEED), 0., 0.])
         if p['kind'] == 'vis_back':
             if p['r0'] is None:
                 return np.zeros(3)          # waiting for the first rack-front fit; block() keeps moving
             if p['travel'] >= p['distance'] - VIS_LEAD:
                 return np.zeros(3)
-            return np.array([-BACK_SPEED, 0., 0.])
+            return np.array([-p.get('speed', BACK_SPEED), 0., 0.])
         if p['kind'] == 'turn':
             # PI heading control on the IMU-integrated heading. The integral removes the steady-state shortfall.
             err = p['target'] - self.yaw_u
@@ -281,13 +282,30 @@ class LocoSkill:
             self._finish(False, 'move timeout')
         elif self.mode == 'moving':
             twist = self._twist()
-            if os.environ.get('NAV3_TRACE') and self.prim['kind'] in ('turn', 'walk_to', 'step_back', 'walk_hold'):
+            if _stall.enabled() and self.prim['kind'] in ('step_back', 'vis_back') and np.any(twist):
+                # Stall rule (flag on): measured travel since the start, not the command. Raise once, else fail now.
+                # the stall clock starts at the first nonzero command (not at the primitive start, which may wait for a fit)
+                if 'stall_t0' not in self.prim:
+                    self.prim['stall_t0'], self.prim['stall_p0'] = float(self.t), np.array(self.p, float)
+                travel = float(np.linalg.norm(self.p - self.prim['stall_p0']))
+                verdict, speed = _stall.check(self.t - self.prim['stall_t0'], travel, float(self.prim.get('speed', BACK_SPEED)))
+                log = self.__dict__.setdefault('stall_log', [])
+                if verdict == 'raise':
+                    self.prim['speed'] = speed
+                    self.prim['stall_t0'], self.prim['stall_p0'] = float(self.t), np.array(self.p, float)   # raise once: restart the window
+                    log.append(dict(t=round(float(self.t), 3), kind=self.prim['kind'], event='raised', speed=speed, travel=round(travel, 4)))
+                    twist = self._twist()
+                elif verdict == 'fail':
+                    log.append(dict(t=round(float(self.t), 3), kind=self.prim['kind'], event='stall', travel=round(travel, 4)))
+                    self._finish(False, 'stall')
+                    twist = np.zeros(3)
+            if os.environ.get('NAV3_TRACE') and self.prim is not None and self.prim['kind'] in ('turn', 'walk_to', 'step_back', 'walk_hold'):
                 nav3_trace(dict(src='move', t=round(float(self.t), 3), kind=self.prim['kind'], elapsed=round(float(self.t - self.prim['t0']), 3),
                                 timeout=float(self._timeout()), yaw_u=float(self.yaw_u),
                                 target=self.prim.get('target'), err=None if self.prim.get('target') is None else float(self.prim['target'] - self.yaw_u),
                                 twist=twist, gyro_z=float(self.gyro_buf[-1][2]) if getattr(self, 'gyro_buf', None) else None))
-            waiting = self.prim['kind'] == 'vis_back' and self.prim['r0'] is None
-            if not np.any(twist) and not waiting:
+            waiting = self.prim is not None and self.prim['kind'] == 'vis_back' and self.prim['r0'] is None
+            if self.prim is not None and not np.any(twist) and not waiting:
                 self.mode = 'settling'
                 self.prim.update(settle_t=self.t, hold=0., I=0.)   # reset integral: no windup into settle
         elif self.mode == 'settling':
