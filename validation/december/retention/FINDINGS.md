@@ -6515,3 +6515,21 @@ Placed parts: still 0. Full transfers: still 0.
 - Next: the bench gets an option to follow the path at its own timing, every run is checked for the speed and acceleration of the actual command, and the still-waist run is repeated. Then follows the test with stops at three path points.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 20:32 — Third loss in a docking retry; the grip loses half its effort within 40 s (development; numbers from unreviewed scripts; gates not met)
+
+- **dock3, seed 7** (gentle return, 5 s rest, shifted second leg): first approach kept the part; it was **lost in the retry**, 60.8 s, 1.5 s after the robot started forward again (15 cm drop at 60.92 s, floor at 61.02 s). The run ended as "dock window not reached after retries". The robot did not notice the loss; this run did not have the loss monitor.
+- That makes 3 losses in 3 first retries (seed 7 twice, seed 9001 once) and none in the three first approaches.
+- **The retry gained nothing in dock3:** rest pose by the robot's own estimate, range / lateral / heading: 0.476 m / 0.065 m / 0.070 rad after the first approach, 0.492 / 0.063 / 0.067 after the retry.
+- **Decision:** walk-back retries are switched off for loaded docking. The first approach has to be right.
+- **Standing offset:** in 9 of the 10 rests of these three runs the estimated heading settled at 0.067 to 0.102 rad (3.8 to 5.8°), whatever it was on arrival; in the tenth it was still turning when the next walk began. Not yet compared with the true pose. If confirmed, it is a repeatable offset that the approach can aim for.
+- **Grip effort falls with time in all five runs read** (three with a loss, two kept): the summed finger effort is about 90 % of its value at 18.5 s after 20 s, 69 % at 30 s, 61 % at 40 s, 53 % at 50 s and 47 % at 60 s of run time. The fingers close by up to 38 mrad against a fixed position target, also while the robot only stands. First approaches begin at about 57 %, retries at about 46 to 48 %.
+- So "second approach" and "time since the grasp" cannot be told apart in these runs. The kept runs were at the same low effort while standing, so low effort alone does not lose the part.
+- Earlier result (Dec 19, 15:30) stands: maintaining the effort did not reduce slow drift and did not save seed 9205, which is lost at 19 s, when the effort is still high. It was not tested on late losses. Next: a first approach delayed to the same low effort, and the same run with the effort maintained; predictions are written down first.
+- **Loss alarm, replayed offline on dock3:** 60.76 s, about 0.16 s before the 15 cm drop. It can stop the robot from continuing with an empty hand; it does not save the part.
+- **Balance bench:** the smooth repeat (linear time, one commit, frozen worktree) is running. The earlier run with the moving waist was commanded with one stop per route row, but its commanded acceleration peaked at only 2.10 rad/s², against 32.6 rad/s² in the still-waist run.
+- **Balance recordings, reading at the first step (two runs, partly reviewed):** there is no common position of the centre of mass. 0.1 s before the first step its margin to the foot edge was 87 mm in one run and 5 mm in the other. No cause is claimed.
+- **Reach at the destination, waist fixed as in the current route:** none of the stances examined reaches the whole insertion path. A stance 0.46 m away (10° heading, 0.07 m lateral) connects path points 8 to 56 of 83; 63 to 83 have no arm solution. A coarse map over distance, lateral offset and heading is running.
+- **In-hand measurement, development only (two seeds):** one of the accepted estimates was close to the limit (4.8 mm, 1.9°), and a second random draw of the same look gave 5.4 mm / 2.5°, which is wrong. The acceptance rule is therefore not ready; the test set has not been touched. After a part loss, 12 of 12 looks were refused.
+- **Station:** build ac862044 is live. The run list and the run page now show whether and when the part was lost: 115 lost, 807 without a recorded loss, 6 where the carry never started, 1 with floor contact but no loss flag. The last seven are shown as unknown on purpose, although the audit flag says "not lost".
+- 0 parts placed, 0 full transfers.
