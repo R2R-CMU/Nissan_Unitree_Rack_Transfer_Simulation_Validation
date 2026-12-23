@@ -236,6 +236,7 @@ class SonicTracker:
             raise FloatingPointError("Nonfinite SONIC action")
         self.targets = HOME + self.action[FROM_CODE] * SCALE
         self.calls += 1
+        self.last_inputs = (reference_joints, reference_vel, reference_quats)   # S0-17: logged with the targets (TRIM_SONIC_LOG), no effect on the command
 
     def apply(self, data):
         torque = KP * (self.targets - data.qpos[self.qadr]) - KD * data.qvel[self.vadr]

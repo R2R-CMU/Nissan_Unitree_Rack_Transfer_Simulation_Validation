@@ -31,6 +31,7 @@ from . import place_base_gate as pbg
 from .motion import _model as _approach_model
 from .locomotion import VIS_LEAD
 from .unloaded import sonic
+from . import return_phase as _RP
 
 HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
@@ -573,6 +574,8 @@ class Carry:
         # DEVELOPMENT (TRIM_INSERT_CONT, S0-15): continuation after the transit test; default off, nothing changes when unset.
         self._cont = None
         self._insert_mode = False     # truth is read and stored only in mode insert (S0-15 point 3)
+        if _RP.enabled() and os.environ.get('TRIM_INSERT_CONT', '') != 'insert':
+            raise RuntimeError('TRIM_RETURN_STAND=1 is supported only with TRIM_INSERT_CONT=insert (constant path provider, S0-17); refused at start')
         self._last_legs = None
         self._last_tau = None
         if os.environ.get('TRIM_INSERT_CONT'):
@@ -582,6 +585,17 @@ class Carry:
             _hold = float(os.environ.get('TRIM_INSERT_HOLD_S', '1'))
             if _stand <= 3.0 + _hold:
                 raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus TRIM_INSERT_HOLD_S (%.1f)' % (_stand, _hold))
+            if _RP.enabled():
+                # S0-17: the stand must also cover the feet-flat gate (4 s) and the return phase (blend 1.5 s + stand 5 s), or navigation
+                # could reach 'done' during the return and leave the arm on its last torque
+                _need = 3.0 + _hold + 4.0 + _RP.BLEND_S + _RP.STAND_S
+                if _hold >= 22.0:
+                    # S0-17: with the constant path (arm start 2 s, path 20 s, seated hold 3 s) a hold this long can end at the seated
+                    # branch, which has no hand-back; refused at start
+                    raise ValueError('TRIM_INSERT_HOLD_S (%.1f) must stay below 22 s with TRIM_RETURN_STAND=1 (seated end has no hand-back)' % _hold)
+                if _stand <= _need:
+                    raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed %.1f s (deadline 3, hold %.1f, feet gate 4, return %.1f) with TRIM_RETURN_STAND=1'
+                                     % (_stand, _need, _hold, _RP.BLEND_S + _RP.STAND_S))
             from . import insert_cont as IC
             path = os.environ['TRIM_INSERT_CONT']
             hold_only = path == 'hold'          # intermediate run: take-over and hold only, no path, no arm command
@@ -675,6 +689,15 @@ class Carry:
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
                                          log_file=os.environ.get('TRIM_INSERT_LOG'), move=move, insert=insert)
+            if _RP.enabled():   # S0-17 (TRIM_RETURN_STAND=1): the hold hands the legs back to SONIC (default off)
+                if not (insert_mode and insert is not None and insert.get('path_provider') is not None):
+                    raise RuntimeError('TRIM_RETURN_STAND=1 is supported only in insert mode with the constant path provider (S0-17); refused at start')
+                wdir = getattr(self.nav, 'weights', None)
+                if not (isinstance(wdir, str) and os.path.isdir(wdir)):
+                    raise RuntimeError('TRIM_RETURN_STAND=1: the SONIC weights directory from the navigation is missing (%r); refused at start' % (wdir,))
+                from .unloaded import sonic as _sonic
+                self._return_tracker = _sonic.SonicTracker(self.m, wdir)    # built at start, not at the take-over
+                self._cont.return_factory = lambda: _RP.ReturnPhase(self.m, wdir, self._leg_ids, self._cont.leg_lim, tracker=self._return_tracker)
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -1300,6 +1323,33 @@ class Carry:
             net = getattr(obj, 'network', None) if obj is not None else None
             req = getattr(net, 'last_request', None) if net is not None else None
             rec[name] = None if req is None else dict(req)
+        # S0-17 (logging only): the SONIC inputs and targets of each network, so that the same input code can be checked against them
+        last = getattr(self, '_sonic_calls_logged', None)
+        if last is None:
+            last = self._sonic_calls_logged = {}
+        logged_any = False
+        for name in ('skill', 'dest'):
+            obj = getattr(self.nav, name, None)
+            net = getattr(obj, 'network', None) if obj is not None else None
+            trk = getattr(net, 'tracker', None) if net is not None else None
+            if trk is not None and getattr(trk, 'calls', 0) != last.get(name):
+                logged_any = True
+        if logged_any:
+            # the SONIC inputs are written only on ticks where a network call happened (its targets are the call's output)
+            rec['in'] = dict(joints=[round(float(x), 6) for x in obs.joints], rates=[round(float(x), 6) for x in obs.rates],
+                             gyro=[round(float(x), 6) for x in obs.gyro], quat=[round(float(x), 6) for x in self.imu])
+        for name in ('skill', 'dest'):
+            obj = getattr(self.nav, name, None)
+            net = getattr(obj, 'network', None) if obj is not None else None
+            trk = getattr(net, 'tracker', None) if net is not None else None
+            if trk is not None and getattr(trk, 'last_inputs', None) is not None and getattr(trk, 'calls', 0) > 0 and getattr(trk, 'calls', 0) != last.get(name):
+                last[name] = trk.calls
+                rec.setdefault('calls', {})[name] = int(trk.calls)
+                ref_j, ref_v, ref_q = trk.last_inputs
+                rec[name + '_sonic'] = dict(targets=[round(float(x), 6) for x in trk.targets],
+                                            ref_joints=[[round(float(x), 6) for x in row] for row in ref_j],
+                                            ref_vel=[[round(float(x), 6) for x in row] for row in ref_v],
+                                            ref_quats=[[round(float(x), 6) for x in row] for row in ref_q])
         self._sonic_fh.write(json.dumps(rec, default=float) + '\n')
 
     def _make_balance(self, t, joints, imu_quat):
@@ -1331,8 +1381,6 @@ class Carry:
         # Insert mode only: diagnostic engine truth (W, pelvis pos, pelvis quat) supplied with the observation, never read otherwise.
         if getattr(obs, 'truth', None) is not None:
             raise ValueError('a truth field on the sensor sample is refused: truth comes only from the harness message (feed_truth)')
-        if os.environ.get('TRIM_SONIC_LOG'):
-            self._log_sonic(obs)     # logging only: reads the request state, changes no command
         if self.dock_inhand is not None and not self.dock_done and dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None):
             self._dock_in_hand(obs)
         if obs.t > self.t_imu:
@@ -1396,6 +1444,9 @@ class Carry:
                     self.nav.skill.job.targetq[jid] = self.target[j]
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
+        if os.environ.get('TRIM_SONIC_LOG'):
+            # S0-17: after nav.step, so the targets logged are this tick's (not the previous tick's); logging only
+            self._log_sonic(obs)
         if self._cont is not None and self.nav.stage == 'done' and self._cont.state == 'wait':
             # navigation finished with no take-over (S0-15): end FAILED; this tick applies the previous command, not zero
             self._cont.fail('FAILED: transit stand ended with no take-over (navigation done)')

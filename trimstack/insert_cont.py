@@ -53,6 +53,36 @@ DEADLINE_S = 3.0       # no legs_quiet within this time after the transit leg en
 TILT_FAIL_RAD = 0.26   # tilt of the pelvis z axis away from its reference attitude above this ends the run (15 deg; coordinator)
 
 
+def arm_law(q_cmd, tau_ff, q, qd, kp, kd, lim, offset=None, factor=0.0):
+    """The insertion's arm torque law (insert mode): feed-forward plus PD on the joint target, with the start offset (scaled by
+    factor) and the torque limit. Used live by the hand-back with the last target and feed-forward."""
+    tau = tau_ff + kp * (q_cmd - q) - kd * qd
+    if offset is not None:
+        tau = tau + factor * offset
+    return np.clip(tau, -lim, lim)
+
+
+def _ret_summary(ret):
+    """S0-17: what the return phase did, written at every end (rows, shadow window, check values, the failure cause)."""
+    if ret is None:
+        return None
+    def arr(v):
+        return np.asarray(v, float).tolist()
+    chk = getattr(ret, 'check', None)
+    ms = list(getattr(ret, 'call_ms', []))
+    return dict(state=ret.state, failed=bool(ret.failed), reason=getattr(ret, 'reason', ''), fail_cause=getattr(ret, 'fail_cause', None),
+                shadow_ticks=int(getattr(ret, 'n_shadow', 0)), sonic_calls=len(ms),
+                sonic_call_ms_mean=float(np.mean(ms)) if ms else None, sonic_call_ms_max=float(np.max(ms)) if ms else None,
+                check=None if chk is None else dict(move=arr(chk['move']), mean_minus_hold=arr(chk['mean_minus_hold']), ticks=int(chk['ticks'])),
+                shadow=[[round(float(tt), 4), arr(a), arr(b)] for tt, a, b in list(getattr(ret, 'shadow_win', []))],
+                rows=list(getattr(ret, 'rows', [])))
+
+
+def _return_on():
+    import os as _os
+    return _os.environ.get('TRIM_RETURN_STAND', '0') == '1'
+
+
 def load_path(fn):
     """Read and check the path file. Columns are mapped by joint name to PATH_JOINTS. Raises ValueError on a missing,
     extra or repeated name, a wrong shape, non-increasing time or non-finite values."""
@@ -213,6 +243,12 @@ class Continuation:
         self.arm_lim = np.asarray(arm_lim, float)
         self.leg_lim = np.asarray(leg_lim, float)
         self.feet = feet
+        self._last_legs = None; self._last_arm = None   # last applied legs and arm (the return-phase exit fallback)
+        self._arm_q_cmd = None; self._arm_tau_ff = None   # insertion arm target and feed-forward, kept for the hand-back
+        self.return_factory = None     # S0-17 (TRIM_RETURN_STAND=1, carry sets it): builds the return phase at the end tick
+        self.ret = None
+        self.feet0 = None
+        self._hold_legs = None
         self.log = log
         self.log_file = log_file
         self.state = 'wait'
@@ -262,7 +298,7 @@ class Continuation:
         drift = float(max(np.linalg.norm(h[3] - self.hist[-1][3]) for h in self.hist))
         return legs_quiet(leg_mean, gyro_mean, drift)
 
-    def update(self, t, joints, rates, gyro, imu_quat, leg_done, applied_legs, applied_arm=None):
+    def _update_inner(self, t, joints, rates, gyro, imu_quat, leg_done, applied_legs, applied_arm=None):
         """Return (leg torques (12) or None, arm torques (8) or None, reason) for this tick. None = unchanged.
         leg_done: the final transit leg has ended with ok (set by the caller)."""
         if self.state == 'done':
@@ -318,6 +354,8 @@ class Continuation:
             self.log(f'insert-cont take-over at {t:.3f} s; first leg torque equals applied previous tick')
             self.first_step = dict(t=round(float(t), 4), applied=[round(float(x), 3) for x in self.prev0])
         s = float(t) - self.t0
+        if self.state == 'return':
+            return self._return_step(t, joints, rates, gyro, imu_quat)
         if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
             self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall)' % (TILT_FAIL_RAD, t))
             return None, None, self.reason
@@ -349,6 +387,19 @@ class Continuation:
                               arm_ref=None if qr is None else [round(float(x), 4) for x in qr], arm_tau=None if arm is None else [round(float(x), 3) for x in arm]))
         end = self.hold_s if (self.hold_only or self.move is not None) else self.t_path[-1] + self.hold_s
         if s >= end:
+            import os as _os
+            if self.return_factory is not None and _os.environ.get('TRIM_RETURN_STAND', '0') == '1':
+                if self.ret is None:
+                    self.ret = self.return_factory()
+                    self.ret.begin_shadow(float(t), joints, imu_quat)
+                self.feet0 = np.asarray(self.feet(joints, imu_quat), float).copy()
+                self._hold_legs = np.asarray(legs, float).copy()
+                if self.ret.handback_start(float(t), joints, imu_quat):
+                    self.state = 'return'
+                    self.log(f'insert-cont end at {t:.3f} s: return phase (SONIC hand-back) started')
+                    return legs, arm, ''
+                self._finish(self.ret.reason)
+                return legs, arm, self.reason
             self._finish('insert continuation complete (hold %.1f s)' % self.hold_s +
                          ('; reference frozen: %s' % self.freeze_reason if self.freeze_reason else '') +
                          ('; ' + self.move_reason if self.move_reason else ''))
@@ -364,6 +415,8 @@ class Continuation:
         # S0-16 contact guard place (coordinator item 2): a callable(t, joints, imu_quat) -> None | 'stop' | 'back_off' during the arm phase.
         # Until ContactGuard (a8c96bf12c08cc239) is merged, 'stop' and 'back_off' end the run FAILED; None changes nothing.
         if self.insert.get('path_provider') is not None and t - self.t0 >= self.hold_s - 1e-9:
+            if self.return_factory is not None and _return_on():
+                return self._begin_return(t, joints, rates, gyro, imu_quat)
             self._finish('insert: constant path (present pose), %.1f s hold complete: NO insertion (DIAGNOSTIC)' % self.hold_s)
             return legs, None, self.reason
         guard = self.insert.get('contact_guard') if self.insert is not None else None
@@ -512,6 +565,7 @@ class Continuation:
         if self.ins_cmd is None:
             return legs, None, ''
         q_cmd, tau_ff = self.ins_cmd
+        self._arm_q_cmd = np.asarray(q_cmd, float).copy(); self._arm_tau_ff = np.asarray(tau_ff, float).copy()   # for the hand-back
         arm_new = tau_ff + self.arm_kp * (q_cmd - q) - self.arm_kd * qd
         if self.ins_offset is None:
             # S0-15 point 1: the first module torque is offset to the torque applied one tick before (the carry's hold), and the
@@ -527,6 +581,10 @@ class Continuation:
                               arm_ref=[round(float(x), 4) for x in q_cmd], arm_tau=[round(float(x), 3) for x in arm],
                               module_state=self.ins_state_now))
         if self.ins_t_seat is not None and t - self.ins_t_seat >= ins['seated_hold_s'] - 1e-9:
+            if self.return_factory is not None and _return_on():
+                # S0-17: the hand-back is supported at the constant-path hold end only; the seated end would skip the return
+                self._finish('FAILED: return phase not supported at the seated end (%.3f s): the hand-back needs the constant path hold' % t)
+                return legs, arm, self.reason
             if ins.get('path_provider') is not None:
                 self._finish('insert: constant path (present pose), %.1f s hold complete: NO insertion (DIAGNOSTIC)' % ins['seated_hold_s'])
             else:
@@ -725,6 +783,108 @@ class Continuation:
         qdot = np.asarray(rates, float)[self.arm_q]
         return ff + self.arm_kp * (self.arm_q_ref - q[self.arm_q]) - self.arm_kd * qdot
 
+    def update(self, t, joints, rates, gyro, imu_quat, leg_done, applied_legs, applied_arm=None):
+        """S0-17 wrapper (TRIM_RETURN_STAND=1 with a return factory): SONIC shadow runs on every continuation tick with the real
+        inputs and the torque applied (the continuation's own output). Otherwise identical to _update_inner."""
+        out = self._update_inner(t, joints, rates, gyro, imu_quat, leg_done, applied_legs, applied_arm)
+        if out[0] is not None:
+            self._last_legs = np.asarray(out[0], float).copy()     # the last applied legs: the fallback of a return-phase exit
+        if out[1] is not None:
+            self._last_arm = np.asarray(out[1], float).copy()
+        if self.return_factory is None or self.state != 'cont' or out[0] is None:
+            return out
+        import os as _os
+        if _os.environ.get('TRIM_RETURN_STAND', '0') != '1':
+            return out
+        try:
+            if self.ret is None:
+                self.ret = self.return_factory()
+                self.ret.begin_shadow(float(t), joints, imu_quat)
+            self.ret.observe(float(t), joints, rates, gyro, imu_quat, out[0])
+        except Exception as exc:                          # the shadow is log-only: its failure ends the run FAILED, legs stay the live hold
+            self._finish('FAILED: return phase shadow raised at %.3f s: %s' % (t, exc))
+            return out[0], out[1], self.reason
+        return out
+
+    def _hold_now(self, t, joints, rates, gyro, imu_quat):
+        """The hold law's leg torque now, live with feedback: the insert's table law at its last row when it runs, else the balance law."""
+        if self.ins_law is not None:
+            law = self.ins_law
+            legs = law.step(t, np.asarray(joints, float), np.asarray(rates, float), np.asarray(imu_quat, float),
+                            np.asarray(gyro, float), t_ref=law.t0 + float(law.t[-1]))
+            return np.clip(np.asarray(legs, float), -self.leg_lim, self.leg_lim)
+        self.bal.gyro = np.asarray(gyro, float)
+        return np.clip(np.asarray(self.bal.torque(t, joints, rates, imu_quat, self.leg_ids), float), -self.leg_lim, self.leg_lim)
+
+    def _fallback(self):
+        """The last applied legs and arm command: what a return-phase exit gives when the live value cannot be computed."""
+        return (None if self._last_legs is None else self._last_legs.copy(), None if self._last_arm is None else self._last_arm.copy())
+
+    def _begin_return(self, t, joints, rates, gyro, imu_quat):
+        """S0-17: the hold is complete. The first return tick takes the insert's table law ONCE (_hold_now, with feedback), and the arm
+        torque from the live insertion law (arm_law). The hold check, then the blend. Any exception ends FAILED with its text; the
+        legs are then the live hold of this tick if it could be computed, else the last applied legs."""
+        try:
+            if self.ins_law is None:
+                self._finish('FAILED: return phase: no insert table law at the hand-back (%.3f s)' % t)
+                return self._fallback()
+            if self.ret is None:
+                self.ret = self.return_factory()
+                self.ret.begin_shadow(float(t), joints, imu_quat)
+            self.feet0 = np.asarray(self.feet(joints, imu_quat), float).copy()
+            legs = self._hold_now(t, joints, rates, gyro, imu_quat)      # the table law, stepped once in this tick
+            self._hold_legs = legs.copy()
+            arm = self._arm_live(t, joints, rates)
+            if not self.ret.handback_start(float(t), joints, imu_quat):
+                self._finish(self.ret.reason)
+                return legs, arm, self.reason
+        except Exception as exc:
+            self._finish('FAILED: return phase hand-back raised at %.3f s: %s' % (t, exc))
+            return self._fallback()
+        self.state = 'return'
+        self.log(f'insert hold complete at {t:.3f} s: return phase (SONIC hand-back); first tick: table law and live insertion arm law')
+        return legs, arm, ''
+
+    def _arm_live(self, t, joints, rates):
+        """The arm torque now: the insertion law with the last joint target and feed-forward, live feedback each tick."""
+        if getattr(self, '_arm_q_cmd', None) is None:
+            return None
+        u = min(max((float(t) - self.ins_t_arm) / ARM_START_SMOOTH_S, 0.0), 1.0) if self.ins_t_arm is not None else 1.0
+        factor = 1.0 - (3 * u * u - 2 * u ** 3)
+        q = np.asarray(joints, float)[self.arm_q]; qd = np.asarray(rates, float)[self.arm_q]
+        return arm_law(self._arm_q_cmd, self._arm_tau_ff, q, qd, self.arm_kp, self.arm_kd, self.arm_lim,
+                       offset=self.ins_offset, factor=factor)
+
+    def _return_step(self, t, joints, rates, gyro, imu_quat):
+        """S0-17: the live hold is the phase's hold input; the arm command is the live insertion law. Exits give the live values
+        where they exist, else the last applied ones (never zero)."""
+        try:
+            if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
+                self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall, return phase)' % (TILT_FAIL_RAD, t))
+                return self._fallback()
+            hold = self._hold_now(t, joints, rates, gyro, imu_quat)
+        except Exception as exc:
+            self._finish('FAILED: insert hold law raised in the return phase at %.3f s: %s' % (t, exc))
+            return self._fallback()
+        try:
+            arm = self._arm_live(t, joints, rates)
+        except Exception as exc:
+            self._finish('FAILED: insert arm law raised in the return phase at %.3f s: %s' % (t, exc))
+            return hold, self._fallback()[1], self.reason
+        try:
+            slip = float(np.linalg.norm(np.asarray(self.feet(joints, imu_quat), float) - self.feet0))
+            legs, why = self.ret.step(t, joints, rates, gyro, imu_quat, hold, slip)
+        except Exception as exc:                          # LawInputError, non-finite SONIC action, ...: FAILED with the text; legs = live hold
+            self._finish('FAILED: return phase raised at %.3f s: %s' % (t, exc))
+            return hold, arm, self.reason
+        self.rows.append(dict(t=round(float(t), 4), s=round(float(t) - self.t0, 4), legs=[round(float(x), 3) for x in legs],
+                              ret_state=self.ret.state, w=self.ret.rows[-1].get('w') if self.ret.rows else None,
+                              arm_tau=None if arm is None else [round(float(x), 3) for x in arm]))
+        if self.ret.state == 'done':
+            self._finish(self.ret.reason or why or 'return phase done')
+            return legs, arm, self.reason
+        return legs, arm, ''
+
     def fail(self, reason):
         """End the continuation with a FAILED reason (navigation done, carry failure, any other exit). No-op after the end."""
         if self.state != 'done':
@@ -740,7 +900,7 @@ class Continuation:
             from . import standhold as SH
             os.makedirs(os.path.dirname(os.path.abspath(self.log_file)), exist_ok=True)
             with open(self.log_file, 'w') as f:
-                json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
+                json.dump(dict(reason=reason, return_phase=_ret_summary(self.ret), path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
                                first_step=self.first_step, rows=self.rows, balance=SH.summary(self.bal),
                                move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
                                insert=None if self.insert is None else dict(label=INSERT_LABEL, path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
