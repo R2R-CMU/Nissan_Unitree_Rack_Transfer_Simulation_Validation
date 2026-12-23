@@ -497,3 +497,406 @@ class TableLawBlend(unittest.TestCase):
         after = law.step(0.6, joints, np.zeros(43), quat, np.zeros(3))
         ref = plain.step(0.6, joints, np.zeros(43), quat, np.zeros(3))
         self.assertLess(float(np.max(np.abs(after - ref))), 1e-9)
+
+
+class TableLawExpectedState(unittest.TestCase):
+    """The take-over check: the assumed state matches itself; a joint offset of 10 mrad is refused by start(expect=True)."""
+
+    def test_check(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        self.assertEqual(law.check_expected(q0[7:50], q0[3:7]), [])
+        bad = q0[7:50].copy(); bad[0] += 0.01
+        self.assertTrue(law.check_expected(bad, q0[3:7]))
+        with self.assertRaises(RuntimeError):
+            law.start(0.0, bad, q0[3:7], expect=True)
+
+
+class TableLawBuild(unittest.TestCase):
+    """The sensor-based builder: legs exact at every row against the stored table (warm-started IK vs least-squares reference),
+    and the pelvis rows exact. Gains and u0 are interpolated from five designs, so they are not compared for exactness here.
+    Skip-gated on S0_TABLE_LAW."""
+
+    def test_legs_exact(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        full = np.load(table, allow_pickle=True)
+        q0 = np.asarray(full['q0'], float)
+        quat = q0[3:7]
+        rpy = TL.prpy(Rot.from_quat([quat[1], quat[2], quat[3], quat[0]]))
+        tgt = np.asarray(full['pel'])[-1]
+        out = TL.build_table(m, q0[7:50], q0[0:3], rpy, tgt[:3], tgt[3:6], 4.0, m.body('right_wrist_yaw_link').id, 0.135)
+        self.assertLess(float(np.abs(out['legs'] - np.asarray(full['legs'])).max()), 1e-6)
+        self.assertLess(float(np.abs(out['pel'] - np.asarray(full['pel'])).max()), 1e-9)
+
+
+class TableLawBuildExact(unittest.TestCase):
+    """build_table at its exact rows must reproduce the stored table's gains and feedforward (same inputs), and an unreachable
+    target must raise instead of returning a table. Skip-gated on S0_TABLE_LAW."""
+
+    def _inputs(self):
+        import mujoco as mj
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        full = np.load(os.environ['S0_TABLE_LAW'], allow_pickle=True)
+        q0 = np.asarray(full['q0'], float); quat = q0[3:7]
+        rpy = TL.prpy(Rot.from_quat([quat[1], quat[2], quat[3], quat[0]]))
+        tgt = np.asarray(full['pel'])[-1]
+        return m, full, q0, rpy, tgt, TL
+
+    def test_exact_rows_match_stored(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        m, full, q0, rpy, tgt, TL = self._inputs()
+        out = TL.build_table(m, q0[7:50], q0[0:3], rpy, tgt[:3], tgt[3:6], 4.0, m.body('right_wrist_yaw_link').id, 0.135)
+        for k in (0, 10, 20, 30, 40):
+            for key in ('Kp', 'M', 'V'):
+                a = np.asarray(out[key])[k]; b = np.asarray(full[key])[k]
+                self.assertLess(float(np.abs(a - b).max()) / max(float(np.abs(b).max()), 1e-12), 1e-6, '%s row %d' % (key, k))
+        # u0 is now the per-foot constrained split (not the old least-norm split): every exact row keeps both pressure points
+        # inside their soles (margin ratio > 1.0 means inside; the design inner bound is 10 mm)
+        self.assertGreater(float(np.min(out['foot_margin_exact'])), 1.0)
+
+    def test_unreachable_target_raises(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        m, full, q0, rpy, tgt, TL = self._inputs()
+        bad = tgt[:3] + np.array([0.0, 0.0, 0.020])      # 20 mm: no solution at row 16 (3 and 10 mm are reachable, feet exact)
+        with self.assertRaises(RuntimeError):
+            TL.build_table(m, q0[7:50], q0[0:3], rpy, bad, tgt[3:6], 4.0, m.body('right_wrist_yaw_link').id, 0.135)
+
+    def test_no_extrapolation(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        m, full, q0, rpy, tgt, TL = self._inputs()
+        with self.assertRaises(ValueError):
+            TL.build_table(m, q0[7:50], q0[0:3], rpy, tgt[:3], tgt[3:6], 4.0, m.body('right_wrist_yaw_link').id, 0.135,
+                           n_rows=61, exact_rows=(0, 10, 20, 30, 40))
+
+
+class TableLawMonitor(unittest.TestCase):
+    """Guard and slip monitor (status only). At the assumed take-over state the CoM is inside the support region with margin
+    above 1.25, the feet agree, and allow_entry says yes. Skip-gated on S0_TABLE_LAW. (The refusal path of allow_entry is not
+    exercised by this test.)"""
+
+    def test_monitor(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        law.start(0.0, q0[7:50], q0[3:7])
+        law.step(0.0, q0[7:50], np.zeros(43), q0[3:7], np.zeros(3))
+        st = law.status
+        self.assertTrue(st['guard_ok'], st)
+        self.assertGreater(st['margin'], 1.25)
+        self.assertLess(st['slip_mm'], 0.5)
+        ok, why = law.allow_entry()
+        self.assertTrue(ok, why)
+
+
+class TableLawMonitorRefusals(unittest.TestCase):
+    """allow_entry refuses: right after start (no tick yet), after a non-finite arm encoder (never a pass), and a start after a
+    previous run does not carry its status over. Skip-gated on S0_TABLE_LAW."""
+
+    def test_refusals(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        law.start(0.0, q0[7:50], q0[3:7])
+        self.assertEqual(law.allow_entry()[0], False)                 # no tick yet
+        law.step(0.0, q0[7:50], np.zeros(43), q0[3:7], np.zeros(3))
+        self.assertTrue(law.allow_entry()[0])
+        bad = q0[7:50].copy(); bad[self.arm_index(m)] = np.nan
+        with self.assertRaises(TL.LawInputError):
+            law.step(0.001, bad, np.zeros(43), q0[3:7], np.zeros(3))
+        ok, why = law.allow_entry()
+        self.assertFalse(ok, why)
+        law.start(0.0, q0[7:50], q0[3:7])                             # a new start drops the old status
+        self.assertFalse(law.allow_entry()[0])
+
+    @staticmethod
+    def arm_index(m):
+        import mujoco as mj
+        from trimstack import standlqr as LQ
+        return m.joint(LQ.ARM_NAMES[0]).qposadr[0] - 7
+
+
+class TableLawBadTick(unittest.TestCase):
+    """One bad tick per input (NaN joints, rates, IMU quaternion, gyro): step raises LawInputError, the integral is unchanged, the
+    status says not OK; the next good tick returns finite torques and the integral stays finite. Skip-gated on S0_TABLE_LAW."""
+
+    def test_bad_then_good(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        j0, r0, qu0, g0 = q0[7:50], np.zeros(43), q0[3:7], np.zeros(3)
+        for which in ('joints', 'rates', 'quat', 'gyro'):
+            law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+            law.start(0.0, j0, qu0)
+            law.step(0.0, j0, r0, qu0, g0)
+            I_before = law.I.copy()
+            j, r, qu, g = j0.copy(), r0.copy(), qu0.copy(), g0.copy()
+            {'joints': j, 'rates': r, 'quat': qu, 'gyro': g}[which][0] = np.nan
+            with self.assertRaises(TL.LawInputError):
+                law.step(0.001, j, r, qu, g)
+            self.assertTrue(np.array_equal(law.I, I_before), which)
+            self.assertFalse(law.status['guard_ok'], which)
+            tau = law.step(0.002, j0, r0, qu0, g0)
+            self.assertTrue(np.all(np.isfinite(tau)), which)
+            self.assertTrue(np.all(np.isfinite(law.I)), which)
+
+
+class TableLawAllowEntryRefusals(unittest.TestCase):
+    """allow_entry refusal paths beyond the pass case: the CoM leaves the 80 % region (pelvis tilted 10 deg in the IMU), and the
+    feet disagree by more than 3 mm (left hip roll offset 10 mrad). Skip-gated on S0_TABLE_LAW."""
+
+    def _law(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        law.start(0.0, q0[7:50], q0[3:7])
+        return m, q0, law, TL, Rot
+
+    def test_com_outside_refused(self):
+        m, q0, law, TL, Rot = self._law()
+        R = Rot.from_quat([q0[4], q0[5], q0[6], q0[3]]) * Rot.from_euler('y', 10, degrees=True)
+        e = R.as_quat(); quat = np.array([e[3], e[0], e[1], e[2]])
+        law.step(0.0, q0[7:50], np.zeros(43), quat, np.zeros(3))
+        ok, why = law.allow_entry()
+        self.assertFalse(ok)
+        self.assertIn('CoP margin', why)
+
+    def test_slip_refused(self):
+        m, q0, law, TL, Rot = self._law()
+        j = q0[7:50].copy()
+        j[m.joint('left_hip_roll_joint').qposadr[0] - 7] += 0.010
+        law.step(0.0, j, np.zeros(43), q0[3:7], np.zeros(3))
+        ok, why = law.allow_entry()
+        self.assertFalse(ok)
+        self.assertIn('feet disagree', why)
+
+
+class TableBuildBackground(unittest.TestCase):
+    """start_build runs the table build in a child process. The control loop in this process must not wait for it: the longest
+    gap between control ticks (1 ms nominal) while the build runs is measured and reported. The result must equal build_table.
+    Skip-gated on S0_TABLE_LAW."""
+
+    def test_no_tick_waits(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import time
+        import mujoco as mj
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        full = np.load(table, allow_pickle=True)
+        q0 = np.asarray(full['q0'], float); quat = q0[3:7]
+        rpy = TL.prpy(Rot.from_quat([quat[1], quat[2], quat[3], quat[0]])); tgt = np.asarray(full['pel'])[-1]
+        h = TL.start_build(m, q0[7:50], q0[0:3], rpy, tgt[:3], tgt[3:6], 4.0, m.body('right_wrist_yaw_link').id, 0.135)
+        gaps = []
+        last = time.perf_counter()
+        t_end = time.perf_counter() + 60.0
+        while not h.ready() and time.perf_counter() < t_end:
+            time.sleep(0.001)
+            now = time.perf_counter(); gaps.append(now - last); last = now
+        out = h.result(timeout=30)
+        worst_ms = 1e3 * max(gaps) if gaps else float('nan')
+        print('\n[table build in background] longest control gap %.2f ms over %d ticks' % (worst_ms, len(gaps)))
+        self.assertLess(worst_ms, 50.0)
+        self.assertLess(float(np.abs(out['legs'] - np.asarray(full['legs'])).max()), 1e-6)
+
+
+class TakeoverSupervisorTests(unittest.TestCase):
+    """Runner contract: bad inputs hold the last finite torque for at most HOLD_LAST_TICKS ticks; finite inputs within that time
+    switch back to the law; a longer outage switches to the hold law (latched); a failed hold law ends the run. Skip-gated."""
+
+    def _sup(self, hold=20):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        law.start(0.0, q0[7:50], q0[3:7])
+        return TL.TakeoverSupervisor(law, hold_ticks=hold), q0, TL
+
+    def test_switch_back_within_hold(self):
+        sup, q0, TL = self._sup()
+        g = (q0[7:50], np.zeros(43), q0[3:7], np.zeros(3))
+        self.assertEqual(sup.tick(0.0, *g)[0], 'law')
+        bad = q0[7:50].copy(); bad[0] = np.nan
+        for k in range(5):
+            mode, tau, _ = sup.tick(0.001 * (k + 1), bad, np.zeros(43), q0[3:7], np.zeros(3))
+            self.assertEqual(mode, 'hold_last')
+            self.assertTrue(np.all(np.isfinite(tau)))
+        self.assertEqual(sup.tick(0.01, *g)[0], 'law')      # finite inputs back within the hold: the law goes on
+
+    def test_switch_after_hold_is_latched(self):
+        sup, q0, TL = self._sup(hold=20)
+        g = (q0[7:50], np.zeros(43), q0[3:7], np.zeros(3))
+        sup.tick(0.0, *g)
+        bad = q0[7:50].copy(); bad[0] = np.nan
+        modes = [sup.tick(0.001 * (k + 1), bad, np.zeros(43), q0[3:7], np.zeros(3))[0] for k in range(21)]
+        self.assertEqual(modes[19], 'hold_last')
+        self.assertEqual(modes[20], 'switch')
+        self.assertEqual(sup.tick(0.03, *g)[0], 'switch')   # latched
+        self.assertIn('not finite for 21 ticks', sup.reason)
+
+    def test_zero_quaternion_is_an_input_error(self):
+        sup, q0, TL = self._sup()
+        sup.tick(0.0, q0[7:50], np.zeros(43), q0[3:7], np.zeros(3))
+        mode, tau, reason = sup.tick(0.001, q0[7:50], np.zeros(43), np.zeros(4), np.zeros(3))
+        self.assertEqual(mode, 'hold_last')
+        self.assertIn('zero imu quaternion', reason)
+
+    def test_no_torque_yet_switches_at_once(self):
+        sup, q0, TL = self._sup()
+        bad = q0[7:50].copy(); bad[0] = np.nan
+        mode, tau, reason = sup.tick(0.0, bad, np.zeros(43), q0[3:7], np.zeros(3))
+        self.assertEqual(mode, 'switch')
+        self.assertIn('no finite torque yet', reason)
+
+    def test_failed_hold_ends_run(self):
+        sup, q0, TL = self._sup()
+        sup.tick(0.0, q0[7:50], np.zeros(43), q0[3:7], np.zeros(3))
+        mode, tau, reason = sup.hold_failed('hold law got no finite inputs')
+        self.assertEqual(mode, 'failed')
+        self.assertIn('no finite inputs', reason)
+
+    def test_nan_u_prev_refused(self):
+        sup, q0, TL = self._sup()
+        with self.assertRaises(ValueError):
+            sup.law.start(0.0, q0[7:50], q0[3:7], u_prev=np.full(12, np.nan))
+
+
+class LiveMoveTests(unittest.TestCase):
+    """live_move: refusals (move, up, attitude, moved since snapshot, build deadline, CoP margin) and the run-1 agreement.
+    Skip-gated: refusals need S0_TABLE_LAW (its q0 is the starting state); the run-1 agreement needs S0_RUN1_TRAJ and S0_RUN1_TABLE."""
+
+    def _state(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q0 = np.asarray(np.load(table, allow_pickle=True)['q0'], float)
+        return m, q0, TL
+
+    def test_refusals(self):
+        m, q0, TL = self._state()
+        wid = m.body('right_wrist_yaw_link').id
+        j, qu = q0[7:50], q0[3:7]
+        cases = {'move 90 mm': (0.09, 0.0, 0.0, 0, 0, 0), 'rise 3 mm': (0.0, 0.0, 0.003, 0, 0, 0),
+                 'attitude 16 deg': (0.0, 0.0, 0.0, 0, 0, np.radians(16))}
+        for name, tr in cases.items():
+            with self.assertRaises(TL.LiveMoveRefused, msg=name):
+                TL.live_move(m, j, qu, tr, 0.135, wid)
+        snap = {'joints': j.copy(), 'imu': qu.copy()}
+        j2 = j.copy(); j2[m.joint('left_hip_roll_joint').qposadr[0] - 7] += 0.010
+        with self.assertRaises(TL.LiveMoveRefused):
+            TL.live_move(m, j2, qu, (0, 0, 0, 0, 0, 0), 0.135, wid, snapshot=snap)
+
+    def test_build_deadline_and_margin(self):
+        m, q0, TL = self._state()
+        wid = m.body('right_wrist_yaw_link').id
+        live = TL.live_move(m, q0[7:50], q0[3:7], (0, 0, 0, 0, 0, 0), 0.135, wid)
+        old = TL.LIVE_MAX_BUILD_S
+        try:
+            TL.LIVE_MAX_BUILD_S = 1e-3
+            with self.assertRaises(TL.LiveMoveRefused) as c:
+                TL.finish_live_move(m, live, 0.135, wid)
+            self.assertIn('longer than 8 s', str(c.exception))
+        finally:
+            TL.LIVE_MAX_BUILD_S = old
+        live = TL.live_move(m, q0[7:50], q0[3:7], (0, 0, 0, 0, 0, 0), 0.135, wid)
+        orig = TL._row_margins
+        try:
+            TL._row_margins = lambda *a, **k: np.full(41, 1.0)
+            with self.assertRaises(TL.LiveMoveRefused) as c:
+                TL.finish_live_move(m, live, 0.135, wid)
+            self.assertIn('CoP margin', str(c.exception))
+        finally:
+            TL._row_margins = orig
+
+    def test_run1_agreement(self):
+        traj = os.environ.get('S0_RUN1_TRAJ', ''); ref_path = os.environ.get('S0_RUN1_TABLE', '')
+        if not traj or not ref_path or not os.path.exists(traj):
+            self.skipTest('S0_RUN1_TRAJ / S0_RUN1_TABLE not set')
+        import mujoco as mj
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        ref = np.load(ref_path, allow_pickle=True)
+        z = np.load(traj, allow_pickle=True)
+        t = np.asarray(z['time']); q = np.asarray(z['qpos'])[int(np.argmin(abs(t - 35.0)))][:50]
+        R0 = Rot.from_quat([q[4], q[5], q[6], q[3]])
+        p_ref0 = ref['pel'][0, :3]; d_world = ref['pel'][-1, :3] - p_ref0
+        yaw0 = float(R0.as_euler('zyx')[0])
+        d_h = Rot.from_euler('z', yaw0).inv().apply(np.array([d_world[0], d_world[1], 0.0]))
+        dR = R0.inv() * TL._prot(ref['pel'][-1, 3:6])
+        dyaw, dpitch, droll = dR.as_euler('zyx')
+        wid = m.body('right_wrist_yaw_link').id
+        live = TL.live_move(m, q[7:50], q[3:7], (d_h[0], d_h[1], d_world[2], droll, dpitch, dyaw), 0.135, wid)
+        tab = TL.finish_live_move(m, live, 0.135, wid)
+        self.assertLess(float(np.abs(tab['legs'] - ref['legs']).max()), 1e-6)
+        rel_t = tab['pel'][:, :3] - tab['pel'][0, :3]; rel_r = ref['pel'][:, :3] - ref['pel'][0, :3]   # live origin is local (z from ankles)
+        self.assertLess(float(np.abs(rel_t - rel_r).max()), 1e-6)   # pelvis position relative to row 0, every row
+        rel = lambda a, b: float(np.abs(a - b).max() / max(np.abs(b).max(), 1e-12))
+        self.assertGreater(float(np.min(tab['foot_margin_exact'])), 1.0)   # u0 from the per-foot split: pressure inside the soles
+        self.assertLess(rel(tab['Kp'], ref['Kp']), 0.05)
+
+
+class LiveMoveFixTests(unittest.TestCase):
+    """Reviewer fixes on aadc4c081: a drop above 80 mm is refused, and an attitude change above 0.2 deg since the snapshot is refused."""
+
+    def test_drop_and_snapshot_attitude_refused(self):
+        m, q0, TL = LiveMoveTests._state(self)
+        wid = m.body('right_wrist_yaw_link').id
+        with self.assertRaises(TL.LiveMoveRefused):
+            TL.live_move(m, q0[7:50], q0[3:7], (0, 0, -0.090, 0, 0, 0), 0.135, wid)
+        from scipy.spatial.transform import Rotation as Rot
+        q = q0[3:7]
+        Rn = Rot.from_quat([q[1], q[2], q[3], q[0]]) * Rot.from_euler('z', np.radians(1.0))   # 1 deg of yaw since the snapshot
+        qn = Rn.as_quat(); imu_now = np.array([qn[3], qn[0], qn[1], qn[2]])
+        snap = {'joints': q0[7:50].copy(), 'imu': q.copy()}
+        with self.assertRaises(TL.LiveMoveRefused) as c:
+            TL.live_move(m, q0[7:50], imu_now, (0, 0, 0, 0, 0, 0), 0.135, wid, snapshot=snap)
+        self.assertIn('attitude changed', str(c.exception))
