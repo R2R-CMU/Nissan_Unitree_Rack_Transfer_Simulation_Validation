@@ -7420,3 +7420,43 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, one run eac
 - **Release run (G6r), addition:** the independent placement scorer rates the final state as placed (in D01, inside, no overhang, stable, released; run twice separately). Orientation is pending a human review (7.6 deg reported) and the test with a moving rack has not been made. The run itself stays NOT PASSED. The cause of the alarm without contact is not established yet; the recording shows no contact of the hand or the robot with anything at that time.
 - **Corrections to the entry of 09:41:** the 16 s holds and the first run of the path were made with a bench version (v10) whose review was not finished at that time; this should have been stated there.
 - **Part against the slot walls in one wrist image:** paused. A review found that shelf points enter the wall fit, that the stated uncertainty is too small (15 of 75 images have a value beyond 3 sigma), and that the 75 images are not independent. At 0.05 to 0.10 m inside the slot the walls are not visible enough and every image was refused. The method is not used for the first insertion after a walk.
+
+## 2026-12-23 10:08: path to the slot entrance passed from six of six stands; cause of the false contact alarm; how exact the robot knows the slot
+
+Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out evidence.
+
+- **Path to the slot entrance on the robot's own legs (S14 stage 1), one setting for all stands: 6 of 6 stands passed all registered limits** (start states taken from six recorded walks, paths planned with simulator poses). In total 7 runs: the first run of walk 21 stays NOT PASSED (fault of the test bench, entry of 09:41).
+
+  | walk | body turn max (deg, limit 0.5) | shift max (mm) | slip at stop / max (mm) | soles inside, min (mm) | result |
+  |---|---|---|---|---|---|
+  | 21 (r2) | 0.105 | 0.27 | 7.7 / 9.4 | 17.8 | passed |
+  | 22 | 0.108 | 0.22 | 3.8 / 9.2 | 18.8 | passed |
+  | 23 | 0.038 | 0.16 | 1.6 / 7.4 | 19.4 | passed |
+  | 24 | 0.052 | 0.16 | 1.7 / 6.5 | 16.6 | passed |
+  | 25 | 0.030 | 0.12 | 3.1 / 9.2 | 18.7 | passed |
+  | 26 | 0.177 | 0.32 | 1.5 / 7.4 | 18.5 | passed |
+
+  - No contact of robot or part with the rack, no alarm, part held in all six. The part stays in front of the slot in these runs.
+  - Missed prediction: slip at the stop was announced as 3 to 14 mm; walks 23, 24 and 26 had 1.5 to 1.7 mm.
+  - Creep of the part front after the stop, first second: 0.1 to 1.4 mm/s sideways, 1.0 to 1.4 mm/s down, falling with time.
+  - Caveat to the 16 s holds reported at 09:41: they used another weight of the attitude term in the balance law (10000 instead of 0) and therefore do not test the setting of this series.
+- **Cause of the false alarm of the contact guard in the release run (G6r), from a repeat with stored guard values (bit-identical motion):** the residual torque of all eight joints grows with joint speed, and the ratio to the controller stiffness is the same time for all of them: 4.4 to 4.5 ms. During the withdrawal the arm target is a staircase with 10 ms steps, and the guard samples the torque always at the oldest moment of a step (10 ms, mean age 5.5 ms). This looks like a force that is not there. In the approach the target changes every millisecond, and the guard stays below 0.3 N. An earlier guess (start value of the guard) was wrong. Being confirmed in the code and by recalculation; the correction (interpolated target, mean torque over 10 ms) is in work. The alarm limit of 2 N stays.
+- **How exactly the robot knows its place at the rack (offline, recorded frames of one walk, 10 draws per case, error sizes are assumptions, not reviewed):** error at the front of the part, median / largest:
+
+  | error source | median (mm) | largest (mm) |
+  |---|---|---|
+  | none | 0.4 | 0.4 |
+  | head camera mounted 0.5 deg and 2 mm off | 6.7 | 10.1 |
+  | encoder zeros 0.002 rad | 1.3 | 3.2 |
+  | gyro 0.1 deg/s | 1.1 | 2.2 |
+  | depth noise | 0.6 | 1.7 |
+  | all together | 6.3 | 11.3 |
+
+  - The mount of the head camera dominates. Tags on the rack do not remove it, because the error lies between camera and arm. Remedies under test: calibrating the camera on the robot's own hand, or a camera that sees slot and part together.
+  - Open gap: a wrong but stable sideways position could be accepted. A check against the walk's own estimate is being added; no insertion with this measurement before that.
+- **Correcting the insertion path to the measured pose of the part:** 0.2 to 0.35 s of computing time on the loaded workstation (planning probes, no path checked independently yet). Nominal paths will be prepared before the job; only the correction runs during the job.
+- **Pillar cover:** the pull control with a force estimate from the leg torques passed a short run and a 90 mm pull on all limits (88.9 mm travel, slip 3.8 mm and 1.5 deg, body 1.1 mm and 0.22 deg, no contact). The estimate differs from the simulated friction by 0.26 N in the median, 0.77 N at 90 % and 2.29 N at the largest (break-away). Pose of the body still from the simulator.
+  - First start check for the 160 mm pull FAILED: the start posture of the arm was taken over from the old stand, so the hand stood 63.2 mm off (exactly the shift of the stand), the index finger hit the part and the thumb missed it. A preparation fault; it says nothing about grip or stand.
+  - Second grip: earlier planning values for an offset grip are withdrawn (hand rotation used the wrong way round, stale Jacobian, no torsion at the pads). With the closing torques in use, the known front grip carries only 0.12 to 0.20 of the load moment of the free part (planning value, not reviewed). A new search covers all directions of approach.
+- **Sensor error module:** published on its own branch, off by default.
+- **Incident:** a planning script wrote two files into the original workcell folder (relative path after a change of directory). Found, checked and moved out; no other file there changed today.
