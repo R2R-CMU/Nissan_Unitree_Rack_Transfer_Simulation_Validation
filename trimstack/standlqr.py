@@ -178,16 +178,21 @@ def margin_fraction(p, hp):
     return float(np.min(r))
 
 
-def part_generalized(model, qpos, dofs, wrist_body, part_kg, g=9.81):
+def part_generalized(model, qpos, dofs, wrist_body, part_kg, g=9.81, part_com=None):
     """Generalised force of the held part's weight (the part is a point mass at the wrist body, CAD mass and CoM from the work
-    order) on the 18 free dofs: J_wrist' f with f = (0, 0, -m g). Enters the balance as an added load (the part is held)."""
+    order) on the 18 free dofs: J_wrist' f with f = (0, 0, -m g). Enters the balance as an added load (the part is held).
+    part_com: centre of mass of the part in the wrist frame (grasp pose and CAD); None = at the wrist origin (older tables)."""
     if part_kg <= 0.0:
         return np.zeros(len(dofs))
     d = mj.MjData(model)
     d.qpos[:] = qpos
     mj.mj_kinematics(model, d); mj.mj_comPos(model, d)
     jp = np.zeros((3, model.nv))
-    mj.mj_jacBody(model, d, jp, None, wrist_body)
+    if part_com is None:
+        mj.mj_jacBody(model, d, jp, None, wrist_body)
+    else:
+        point = d.xpos[wrist_body] + d.xmat[wrist_body].reshape(3, 3) @ np.asarray(part_com, float)
+        mj.mj_jac(model, d, jp, None, point, wrist_body)
     return jp[:, dofs].T @ np.array([0.0, 0.0, -part_kg * g])
 
 
@@ -204,6 +209,96 @@ def feedforward(design, part_kg=0.0, wrist_body=None):
     u0 = b18[6:] - Jt[6:, :] @ W
     resid = b18[:6] - Jt[:6, :] @ W
     return u0, resid
+
+
+SPLIT_MU = 0.6              # friction used for the per-foot split (design value; the model has 1.0 sliding)
+SPLIT_MARGIN_M = 0.020      # each pressure point at least 20 mm inside its own sole (coordinator 2026-12-23; 27.5 mm feasible at all rows)
+SPLIT_CENTRE_W = 0.0        # weight of the foot-moment penalty (0: least leg torque only; the bound is then active, see notes)
+
+
+def feedforward_split(design, part_kg=0.0, wrist_body=None, mu=SPLIT_MU, margin=SPLIT_MARGIN_M, centre_weight=SPLIT_CENTRE_W,
+                      part_com=None):
+    """Leg feedforward with the per-foot wrench split chosen under per-foot limits (replaces the least-norm split of feedforward()).
+    The base equations (exact, as feedforward) fix only the sum of the foot wrenches; the split is free and is chosen to minimise
+    the leg torques squared subject to, per foot: Fz >= 1 N; pressure point (cop = foot origin + (-My/Fz, Mx/Fz)) at least `margin`
+    inside the foot's own contact hull; friction |Fx| + |Fy| <= mu Fz; and the leg torque limits LEG_TORQUE_LIMITS.
+    Returns (u0, W, info) with info = dict(ok, Fz, cop_mm, margin_m, msg). Raises ValueError if no split satisfies the limits."""
+    from scipy.optimize import minimize
+    b, _ = _bias(design.m, design.qnom, None)
+    b18 = b[design.dofs]
+    if part_kg > 0.0 and wrist_body is not None:
+        b18 = b18 - part_generalized(design.m, design.qnom, design.dofs, wrist_body, part_kg, part_com=part_com)
+    Jt = design.J.T                                    # 18 x 12
+    A_eq, b_eq = Jt[:6, :], b18[:6]
+    Bu, bu = Jt[6:, :], b18[6:]
+    d = mj.MjData(design.m); d.qpos[:] = design.qnom; mj.mj_kinematics(design.m, d)
+    hulls, origins, heights = [], [], []
+    for name in FOOT_BODIES:
+        hulls.append(hull_halfplanes(contact_points_xy(design.m, d, [name])))
+        origins.append(d.xpos[design.m.body(name).id][:2].copy())
+        heights.append(_ankle_height(design.m, d, name))
+    lim = np.array([leg_torque_limit(n) for n in LEG_NAMES])
+    def u_of(W): return bu - Bu @ W
+    def cons(W):
+        out = []
+        for f in range(2):
+            Fx, Fy, Fz, Mx, My = W[6*f], W[6*f+1], W[6*f+2], W[6*f+3], W[6*f+4]
+            out.append(Fz - 1.0)
+            for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                out.append(mu * Fz - (sx * Fx + sy * Fy))
+            n, dd, _ = hulls[f]
+            fx, fy = origins[f]; pz = heights[f]
+            Mxf, Myf = Mx - pz * Fy, My + pz * Fx                  # moment about the floor point under the ankle
+            for (nx, ny), di in zip(n, dd):                       # n.cop + d + margin |n| <= 0, scaled by Fz > 0
+                out.append(-(nx * (fx * Fz - Myf) + ny * (fy * Fz + Mxf) + (di + margin * np.hypot(nx, ny)) * Fz))
+        return np.r_[np.array(out), lim - np.abs(u_of(W))]
+    W0 = np.linalg.pinv(A_eq) @ b_eq
+    mom = [3, 4, 9, 10]                                     # foot moments: a penalty keeps the pressure points central
+    res = minimize(lambda W: float(np.sum(u_of(W) ** 2) + centre_weight * np.sum(W[mom] ** 2)), W0, method='SLSQP',
+                   constraints=[{'type': 'eq', 'fun': lambda W: A_eq @ W - b_eq}, {'type': 'ineq', 'fun': cons}],
+                   options={'maxiter': 500, 'ftol': 1e-10})
+    W = res.x
+    cop_mm, fz = [], []
+    for f in range(2):
+        Fz = W[6*f+2]; fz.append(float(Fz)); pz = heights[f]
+        cop_mm.append((1e3 * (-(W[6*f+4] + pz * W[6*f]) / Fz), 1e3 * ((W[6*f+3] - pz * W[6*f+1]) / Fz)))
+    ok = bool(res.success) and bool(np.all(cons(W) >= -1e-6)) and bool(np.max(np.abs(A_eq @ W - b_eq)) < 1e-6)
+    if not ok:
+        raise ValueError('no per-foot split meets the limits: %s' % res.message)
+    ratios = [margin_fraction(np.array([origins[f][0] + cop_mm[f][0] / 1e3, origins[f][1] + cop_mm[f][1] / 1e3]), hulls[f])
+              for f in range(2)]
+    info = dict(ok=ok, Fz=fz, cop_mm=cop_mm, foot_margin=ratios, msg=res.message)
+    return u_of(W), W, info
+
+
+LEG_TORQUE_LIMITS = {'ankle': 50.0, 'hip_pitch_yaw': 88.0, 'hip_roll_knee': 139.0}
+
+
+def _ankle_height(model, data, body_name):
+    """Height (m) of the foot body origin above the lowest point of its own collision geoms (the sole plane)."""
+    b = model.body(body_name).id; zmin = np.inf
+    for g in range(model.ngeom):
+        if model.geom_bodyid[g] != b or (model.geom_contype[g] == 0 and model.geom_conaffinity[g] == 0):
+            continue
+        R = data.geom_xmat[g].reshape(3, 3); size = model.geom_size[g]; typ = model.geom_type[g]
+        if typ == 2:
+            ext = size[0]
+        elif typ == 3:
+            ext = size[0] + size[1] * abs(R[2, 2])
+        elif typ == 6:
+            ext = float(np.abs(R[2, :]) @ size[:3])
+        else:
+            ext = float(size[0])
+        zmin = min(zmin, data.geom_xpos[g][2] - ext)
+    return float(data.xpos[b][2] - zmin)
+
+
+def leg_torque_limit(name):
+    if 'ankle' in name:
+        return LEG_TORQUE_LIMITS['ankle']
+    if 'hip_pitch' in name or 'hip_yaw' in name:
+        return LEG_TORQUE_LIMITS['hip_pitch_yaw']
+    return LEG_TORQUE_LIMITS['hip_roll_knee']
 
 
 def ankle_rel(model, qadr, leg_angles, feet_bodies=FOOT_BODIES):

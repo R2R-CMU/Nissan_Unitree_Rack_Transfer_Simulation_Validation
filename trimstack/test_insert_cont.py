@@ -8,6 +8,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.di
 from trimstack import insert_cont as IC  # noqa: E402
 from trimstack.standlqr import ankle_rel  # noqa: E402
 
+_SKIPS = []
+
+
+def _skip(*a):
+    """A skipped test prints SKIP (never PASS) and is recorded so the main loop does not count it."""
+    _SKIPS.append(a); print(*a)
+
 
 class _Named:
     def __init__(self, idx):
@@ -152,7 +159,7 @@ def test_hold_only_run_gives_legs_and_no_arm():
 def test_real_model_gains_and_limits():
     root = os.environ.get('TRIM_ROOT')
     if not root:
-        print('SKIP test_real_model_gains_and_limits (TRIM_ROOT unset)'); return
+        _skip('SKIP test_real_model_gains_and_limits (TRIM_ROOT unset)'); return
     import mujoco as mj
     m = mj.MjModel.from_xml_path(os.path.join(root, 'g1_free.xml'))
     class Arm: pass
@@ -236,7 +243,7 @@ def _move_cont(m, table_law, switch_t=0.0, disp=(0.0, 0.0, 0.0)):
 def test_arm_part_weight_enters_feedforward_through_wrist_jacobian():
     m = _real_model()
     if m is None:
-        print('SKIP test_arm_part_weight_enters_feedforward_through_wrist_jacobian (TRIM_ROOT unset)'); return
+        _skip('SKIP test_arm_part_weight_enters_feedforward_through_wrist_jacobian (TRIM_ROOT unset)'); return
     import mujoco as mj
     c, _ = _move_cont(m, lambda: None)
     q = np.zeros(43)
@@ -256,7 +263,7 @@ def test_arm_part_weight_enters_feedforward_through_wrist_jacobian():
 def test_refused_switch_keeps_hold_law_and_logs_reason():
     m = _real_model()
     if m is None:
-        print('SKIP test_refused_switch_keeps_hold_law_and_logs_reason (TRIM_ROOT unset)'); return
+        _skip('SKIP test_refused_switch_keeps_hold_law_and_logs_reason (TRIM_ROOT unset)'); return
     class Refuse:
         def start(self, *a, **k):
             raise RuntimeError('take-over check failed: joints differ by 0.0200 rad (limit 0.0050)')
@@ -281,7 +288,7 @@ def _anchor(c, joints, quat):
 def test_pelvis_gap_refuses_planted_five_mm_error():
     m = _real_model()
     if m is None:
-        print('SKIP test_pelvis_gap_refuses_planted_five_mm_error (TRIM_ROOT unset)'); return
+        _skip('SKIP test_pelvis_gap_refuses_planted_five_mm_error (TRIM_ROOT unset)'); return
     c, _ = _move_cont(m, None, disp=(0.0, 0.0, 0.0))
     j = np.zeros(43); qz = np.array([1.0, 0, 0, 0])
     c.anchor = _anchor(c, j, qz)                  # what the take-over tick stores (same formula as Continuation.update)
@@ -296,7 +303,7 @@ def test_recorded_run1_state_at_switch_accepted_and_planted_error_refused():
     traj = os.environ.get('TRIM_RUN1_TRAJ')
     expect = os.environ.get('TRIM_RUN1_EXPECT_DISP')
     if m is None or not traj or not os.path.exists(traj) or not expect:
-        print('SKIP test_recorded_run1_state_at_switch_accepted_and_planted_error_refused (TRIM_RUN1_TRAJ / TRIM_RUN1_EXPECT_DISP unset)'); return
+        _skip('SKIP test_recorded_run1_state_at_switch_accepted_and_planted_error_refused (TRIM_RUN1_TRAJ / TRIM_RUN1_EXPECT_DISP unset)'); return
     z = np.load(traj, allow_pickle=True)
     t, qp = z['time'], z['qpos']
     row = lambda ts: int(np.argmin(np.abs(t - ts)))
@@ -314,7 +321,7 @@ def test_real_table_law_steps_on_recorded_state_at_switch():
     traj = os.environ.get('TRIM_RUN1_TRAJ')
     table = os.environ.get('TRIM_RUN2_TABLE')
     if m is None or not traj or not os.path.exists(traj) or not table or not os.path.exists(table):
-        print('SKIP test_real_table_law_steps_on_recorded_state_at_switch (TRIM_RUN1_TRAJ / TRIM_RUN2_TABLE unset)'); return
+        _skip('SKIP test_real_table_law_steps_on_recorded_state_at_switch (TRIM_RUN1_TRAJ / TRIM_RUN2_TABLE unset)'); return
     import trimstack.tablelaw as TL
     z = np.load(traj, allow_pickle=True)
     t, qp = z['time'], z['qpos']
@@ -343,7 +350,7 @@ class _StubLaw:
 def test_nan_after_switch_uses_last_finite_then_ends_run_with_reason():
     m = _real_model()
     if m is None:
-        print('SKIP test_nan_after_switch_uses_last_finite_then_ends_run_with_reason (TRIM_ROOT unset)'); return
+        _skip('SKIP test_nan_after_switch_uses_last_finite_then_ends_run_with_reason (TRIM_ROOT unset)'); return
     c, bal = _move_cont(m, _StubLaw(), switch_t=1.0)
     j = np.zeros(43); r = np.zeros(43); g = np.zeros(3); qz = np.array([1.0, 0, 0, 0])
     legs = np.zeros(12); arm = None
@@ -367,34 +374,39 @@ def test_nan_after_switch_uses_last_finite_then_ends_run_with_reason():
     assert np.allclose(out_legs, legs) and np.allclose(arm, arm), 'the last torques are kept at the end'
 
 
-def test_foot_monitor_alone_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degree():
+def test_pressure_trigger_freezes_on_run2_recorded_sensors_before_1p9_s_after_switch():
+    """Move monitor (S0-15 point 1 and 2): on run 2's recorded 1 kHz sensors and applied commands (bus), the pressure-point trigger
+    freezes the reference before 1.9 s after the switch. IMU attitude from the trajectory truth (approximation)."""
     m = _real_model()
     traj = os.environ.get('TRIM_RUN2_TRAJ'); table = os.environ.get('TRIM_RUN2_TABLE'); expect = os.environ.get('TRIM_RUN2_EXPECT_DISP')
     if m is None or not traj or not os.path.exists(traj) or not table or not expect:
-        print('SKIP test_monitor_trips_on_run2_recorded_sensors_about_one_second_after_switch (TRIM_RUN2_TRAJ / TRIM_RUN2_TABLE / TRIM_RUN2_EXPECT_DISP unset)'); return
+        _skip('SKIP test_pressure_trigger_freezes_on_run2_recorded_sensors_before_1p9_s_after_switch (TRIM_RUN2_TRAJ / TRIM_RUN2_TABLE / TRIM_RUN2_EXPECT_DISP unset)'); return
+    bus = os.path.join(os.path.dirname(traj), 'bus.npz')
+    assert os.path.exists(bus), 'run 2 bus.npz is needed next to the trajectory'
     import trimstack.tablelaw as TL
     z = np.load(traj, allow_pickle=True); t, qp = z['time'], z['qpos']
+    zb = np.load(bus); S, C = zb['sensors'], zb['ctrl']
     law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
     c, _ = _move_cont(m, law, switch_t=35.0, disp=json.load(open(expect)))
     a = int(np.argmin(np.abs(t - 27.645)))
     c.anchor = _anchor(c, qp[a, 7:50], qp[a, 3:7])                  # the run's take-over tick (27.645 s)
-    for k in np.where(t >= 35.0)[0]:
-        if t[k] > 37.0:
+    for k in range(35000, 37000):
+        tk = k * 0.001
+        j = int(np.argmin(np.abs(t - tk)))
+        c._move_step(tk, S[k, :43], S[k, 43:86], S[k, 86:89], qp[j, 3:7], C[k - 1][:12], None, np.zeros(12))
+        if any(e.get('event') == 'freeze_reference' for e in c.move_log):
             break
-        c._move_step(float(t[k]), qp[k, 7:50], np.zeros(43), np.zeros(3), qp[k, 3:7], np.zeros(12), None, np.zeros(12))
     trips = [e for e in c.move_log if e.get('event') == 'freeze_reference']
-    assert trips, 'the monitor must trip on the run 2 sensors'
+    assert trips, 'the pressure trigger must freeze the reference on the run 2 sensors'
     elapsed = trips[0]['t'] - 35.0
-    # rule B (expected lag fell 0.5 s, measured lag still grows) trips at 1.56 s on the recorded run 2 sensors; the foot
-    # monitor (sole turn above 0.5 deg) reaches 0.5 deg at 1.56 s and 1.0 deg at 1.96 s
-    assert 'foot sole' in trips[0]['reason'], trips[0]['reason']       # lag rules are off: only the foot monitor trips
-    assert 1.4 <= elapsed <= 1.7, ('trip time after switch', elapsed, trips[0]['reason'])
+    assert 'pressure point' in trips[0]['reason'], trips[0]['reason']
+    assert elapsed < 1.9, ('freeze after the switch (s)', elapsed, trips[0]['reason'])
 
 
 def test_nonfinite_before_switch_uses_last_finite_then_ends_with_reason():
     m = _real_model()
     if m is None:
-        print('SKIP test_nonfinite_before_switch_uses_last_finite_then_ends_with_reason (TRIM_ROOT unset)'); return
+        _skip('SKIP test_nonfinite_before_switch_uses_last_finite_then_ends_with_reason (TRIM_ROOT unset)'); return
     c, bal = _move_cont(m, _StubLaw(), switch_t=1000.0)          # no switch in this test: the hold law only
     j = np.zeros(43); r = np.zeros(43); g = np.zeros(3); qz = np.array([1.0, 0, 0, 0])
     legs = np.zeros(12); arm = None
@@ -417,7 +429,7 @@ def test_nonfinite_before_switch_uses_last_finite_then_ends_with_reason():
 def test_blend_runs_on_real_time_while_the_reference_is_frozen():
     m = _real_model(); table = os.environ.get('TRIM_RUN2_TABLE'); traj = os.environ.get('TRIM_RUN1_TRAJ')
     if m is None or not table or not traj or not os.path.exists(traj):
-        print('SKIP test_blend_runs_on_real_time_while_the_reference_is_frozen (TRIM_RUN2_TABLE / TRIM_RUN1_TRAJ unset)'); return
+        _skip('SKIP test_blend_runs_on_real_time_while_the_reference_is_frozen (TRIM_RUN2_TABLE / TRIM_RUN1_TRAJ unset)'); return
     import trimstack.tablelaw as TL
     z = np.load(traj, allow_pickle=True); t, qp = z['time'], z['qpos']
     b = int(np.argmin(np.abs(t - 35.0)))
@@ -443,6 +455,8 @@ if __name__ == '__main__':
               test_arm_part_weight_enters_feedforward_through_wrist_jacobian, test_refused_switch_keeps_hold_law_and_logs_reason,
               test_pelvis_gap_refuses_planted_five_mm_error, test_recorded_run1_state_at_switch_accepted_and_planted_error_refused,
               test_real_table_law_steps_on_recorded_state_at_switch,
-              test_nan_after_switch_uses_last_finite_then_ends_run_with_reason, test_foot_monitor_alone_trips_on_run2_recorded_sensors_before_the_foot_passes_one_degree,
+              test_nan_after_switch_uses_last_finite_then_ends_run_with_reason, test_pressure_trigger_freezes_on_run2_recorded_sensors_before_1p9_s_after_switch,
               test_nonfinite_before_switch_uses_last_finite_then_ends_with_reason, test_blend_runs_on_real_time_while_the_reference_is_frozen]:
-        f(); print('PASS', f.__name__)
+        n0 = len(_SKIPS); f()
+        if len(_SKIPS) == n0:
+            print('PASS', f.__name__)

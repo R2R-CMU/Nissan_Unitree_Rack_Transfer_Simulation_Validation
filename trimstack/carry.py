@@ -11,7 +11,6 @@ Starts when the Pick reaches 'visual lift confirmation required' and keeps the p
 Inputs: joint encoders, joint rates, pelvis gyro and accelerometer, head depth (540x960, decimated 2x to the
 navigation resolution), and the design data. Never simulator truth.
 """
-import copy
 import json
 import math
 import os
@@ -63,7 +62,6 @@ PI_KIW = float(os.environ.get('TRIM_PI_KIW', '0.2'))
 PI_WMAX = float(os.environ.get('TRIM_PI_WMAX', '0.20'))
 
 
-NONFINITE_TICKS = 20   # carry: non-finite sensor ticks substituted with the last finite value before the run stops
 
 class CarryStepSkill(MissionSkill):
     """Skill for the carry: the visual step back uses CARRY_STEP_SPEED, or the PI velocity loop when enabled."""
@@ -574,6 +572,7 @@ class Carry:
         self.left_ids = [int(self.m.actuator(n).id) for n in sonic.NAMES[15:22]]
         # DEVELOPMENT (TRIM_INSERT_CONT, S0-15): continuation after the transit test; default off, nothing changes when unset.
         self._cont = None
+        self._insert_mode = False     # truth is read and stored only in mode insert (S0-15 point 3)
         self._last_legs = None
         self._last_tau = None
         if os.environ.get('TRIM_INSERT_CONT'):
@@ -605,13 +604,23 @@ class Carry:
                 retarget = os.environ.get('TRIM_INSERT_RETARGET_FN')   # no retarget function is in the tree yet
                 if not retarget:
                     raise ValueError('TRIM_INSERT_CONT=insert: no retarget function available (insert_arm retarget_fn); nothing to run')
-                part_com = self.m.body('part_S15').ipos.copy()
+                from . import arm_fk
+                import hashlib
+                fk = arm_fk.build_arm_model_from_design(str(self.pick.arm.root))   # design export: approach.xml + part body from scene.json; not the policy model
+                part_kg, part_com = arm_fk.part_scene_json(str(self.pick.arm.root))
                 import importlib
                 mod_name, _, fn_name = retarget.partition(':')
-                module = ArmInsertion(stop_path, self.m, float(os.environ.get('PART_KG', '0.135')), part_com,
+                module = ArmInsertion(stop_path, fk, part_kg, part_com,
                                       retarget_fn=getattr(importlib.import_module(mod_name), fn_name))   # module:function, outside this tree
-                insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold,
-                              truth=lambda _t: getattr(self, '_truth_now', None))
+                path_sha = hashlib.sha256(open(stop_path, 'rb').read()).hexdigest()
+                from . import armhold_law as AH
+                from .insert_cont import PATH_JOINTS
+                wrist_id = self.m.body('right_wrist_yaw_link').id
+                insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=stop_path,
+                              truth=lambda _t: self._fresh_truth(_t),
+                              # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
+                              law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,
+                                                                                       wrist_id, part_kg, W, part_com))
             if move_mode:
                 from . import tablelaw as TL
                 table = os.environ.get('TRIM_INSERT_TABLE')
@@ -636,6 +645,7 @@ class Carry:
                             expect_disp=np.asarray(json.load(open(disp)), float), part_kg=part_kg,
                             wrist_id=self.m.body('right_wrist_yaw_link').id,
                             arm_dofs=np.array([self.m.joint(n).dofadr[0] for n in IC.PATH_JOINTS]))
+            self._insert_mode = insert_mode
             self._cont = IC.Continuation(None if (hold_only or move_mode or insert_mode) else path, self.m, self._leg_ids, self._make_balance,
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
@@ -1273,44 +1283,29 @@ class Carry:
         return SH.BalanceHold(self.m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), self._leg_ids,
                               None, request_t=float(t), controller='lqr')
 
-    def _finite_guard(self, obs):
-        """Non-finite sensor guard (coordinator 2026-12-23). Finite input is returned as the same object (normal path unchanged).
-        A non-finite joints, rates or gyro reuses the last finite value for at most NONFINITE_TICKS ticks; after that the run stops
-        with a reason. Returns (obs, None) to continue, or (None, reason) to stop."""
-        vals = {k: np.asarray(getattr(obs, k), float) for k in ('joints', 'rates', 'gyro')}
-        if all(np.all(np.isfinite(v)) for v in vals.values()):
-            self._nf_last = {k: v.copy() for k, v in vals.items()}
-            self._nf_count = 0
-            return obs, None
-        self._nf_count = getattr(self, '_nf_count', 0) + 1
-        bad = [k for k, v in vals.items() if not np.all(np.isfinite(v))]
-        last = getattr(self, '_nf_last', None)
-        if last is None or self._nf_count > NONFINITE_TICKS:
-            return None, ('carry stopped: non-finite sensor values (' + ', '.join(bad) + ') for more than '
-                          + str(NONFINITE_TICKS) + ' ticks' + ('' if last is not None else ' with no finite value before'))
-        import dataclasses
-        changes = {k: last[k].copy() for k in bad}
-        if dataclasses.is_dataclass(obs):          # policy.Sample is a frozen dataclass: replace, never setattr
-            return dataclasses.replace(obs, **changes), None
-        sub = copy.copy(obs)
-        for k, v in changes.items():
-            setattr(sub, k, v)
-        return sub, None
+    def feed_truth(self, truth):
+        """Harness-only (S0-15 insert mode): stores the diagnostic truth for the insert arm (see policy.Mission.feed_truth)."""
+        if not self._insert_mode:
+            raise ValueError('harness truth refused: not TRIM_INSERT_CONT=insert')
+        if truth is None:
+            self._truth_now = None; self._truth_t = None
+            return
+        if len(truth) != 4:
+            raise ValueError('harness truth must carry its time (W, pelvis pos, pelvis quat, t)')
+        self._truth_now = (np.asarray(truth[0], float), np.asarray(truth[1], float), np.asarray(truth[2], float))
+        self._truth_t = float(truth[3])
+
+    def _fresh_truth(self, t):
+        """The harness truth at time t, or None when it is missing or older than one tick (N4): a stale value is never used."""
+        if getattr(self, '_truth_now', None) is None or getattr(self, '_truth_t', None) is None:
+            return None
+        return self._truth_now if abs(float(t) - self._truth_t) <= 1.5e-3 else None
 
     def tick(self, obs):
         self.ticks += 1
         # Insert mode only: diagnostic engine truth (W, pelvis pos, pelvis quat) supplied with the observation, never read otherwise.
-        self._truth_now = getattr(obs, 'truth', None)
-        obs, nf_stop = self._finite_guard(obs)
-        if nf_stop is not None:
-            # Same exit as the other failures: the continuation writes its log and reason; the last finite torque is held once.
-            if self._cont is not None:
-                self._cont.fail('carry stopped: ' + nf_stop)
-            self.done = True
-            self.reason = nf_stop
-            last = getattr(self, '_last_tau', None)
-            tau = np.asarray(last, float).copy() if last is not None and np.all(np.isfinite(last)) else np.zeros(43)
-            return tau, 'Carry stopped', 0., nf_stop, dict(carry=dict(t=None, event='non-finite sensors'))
+        if getattr(obs, 'truth', None) is not None:
+            raise ValueError('a truth field on the sensor sample is refused: truth comes only from the harness message (feed_truth)')
         if os.environ.get('TRIM_SONIC_LOG'):
             self._log_sonic(obs)     # logging only: reads the request state, changes no command
         if self.dock_inhand is not None and not self.dock_done and dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None):

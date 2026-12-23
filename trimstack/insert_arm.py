@@ -1,4 +1,3 @@
-# Copied from the dev/insert-arm worktree (uncommitted there, sha256 prefix e32ce8c1388222e5) for S0-15 insert mode. The arm author owns this file.
 """ArmInsertion: tick-rate controller for inserting the part into the rack along a stored path.
 
 States: 'lead' (piece 1: pelvis move and lead-in, ends at the stop), 'stop' (hold at the stop, retarget in the background),
@@ -51,8 +50,10 @@ def _quat_ok(quat):
 
 
 class ArmInsertion:
-    def __init__(self, path_file, model, part_mass, part_com, retarget_fn=None, allow_entry=None):
+    def __init__(self, path_file, model, part_mass, part_com, retarget_fn=None, allow_entry=None, part_geom_model=None):
         self.m = model
+        # the part mesh (for the leading end) comes from part_geom_model when the control model has no part body
+        self.gm = part_geom_model if part_geom_model is not None else model
         self.d = mujoco.MjData(model)
         self.part_mass = float(part_mass)
         self.part_com = np.asarray(part_com, float)
@@ -82,8 +83,8 @@ class ArmInsertion:
             except KeyError:
                 pass
         self.body_wrist = model.body(WRIST_BODY).id
-        self.body_part = model.body(PART_BODY).id
-        self.geoms = [g for g in range(model.ngeom) if model.geom_bodyid[g] == self.body_part and model.geom_contype[g]]
+        self.body_part = self.gm.body(PART_BODY).id
+        self.geoms = [g for g in range(self.gm.ngeom) if self.gm.geom_bodyid[g] == self.body_part and self.gm.geom_contype[g]]
         self.integral = np.zeros(8)
         self.q_prev = None
         self.state = 'lead'
@@ -121,15 +122,19 @@ class ArmInsertion:
         return T
 
     def part_verts(self, T_part):
-        out = []
-        for g in self.geoms:
-            if self.m.geom_type[g] != 7:
-                continue
-            mid = self.m.geom_dataid[g]; a = self.m.mesh_vertadr[mid]; n = self.m.mesh_vertnum[mid]
-            V = self.m.mesh_vert[a:a + n]
-            Rl = Rot.from_quat([self.m.geom_quat[g][1], self.m.geom_quat[g][2], self.m.geom_quat[g][3], self.m.geom_quat[g][0]]).as_matrix()
-            out.append((V @ Rl.T + self.m.geom_pos[g]) @ T_part[:3, :3].T + T_part[:3, 3])
-        return np.vstack(out)
+        # part mesh vertices in the part body frame, cached once (the geoms are fixed)
+        if getattr(self, '_pv_local', None) is None:
+            out = []
+            gm = self.gm
+            for g in self.geoms:
+                if gm.geom_type[g] != 7:
+                    continue
+                mid = gm.geom_dataid[g]; a = gm.mesh_vertadr[mid]; n = gm.mesh_vertnum[mid]
+                V = gm.mesh_vert[a:a + n]
+                Rl = np.empty((3, 3)); mujoco.mju_quat2Mat(Rl.reshape(-1), gm.geom_quat[g])
+                out.append(V @ Rl.T + gm.geom_pos[g])
+            self._pv_local = np.vstack(out)
+        return self._pv_local @ T_part[:3, :3].T + T_part[:3, 3]
 
     def leading_end_x(self, pos, quat, q8, W):
         Tp = self.wrist_T(pos, quat, q8) @ W
@@ -165,19 +170,17 @@ class ArmInsertion:
         Two steps, per-step limit, null-space pull to q_ref, leaky integral (limit 10 mrad), joint limits."""
         T_plan = self.wrist_T(base_ref_pos, base_ref_quat, q_ref)
         q = np.asarray(q_meas, float).copy(); total = np.zeros(8)
-        for _ in range(2):
-            Te = self.wrist_T(base_now_pos, base_now_quat, q)
-            f = np.r_[T_plan[:3, 3] - Te[:3, 3], Rot.from_matrix(T_plan[:3, :3] @ Te[:3, :3].T).as_rotvec()]
-            J = np.zeros((6, 8)); eps = 1e-5
-            for j in range(8):
-                dq = np.zeros(8); dq[j] = eps
-                Tn = self.wrist_T(base_now_pos, base_now_quat, q + dq)
-                f2 = np.r_[T_plan[:3, 3] - Tn[:3, 3], Rot.from_matrix(T_plan[:3, :3] @ Tn[:3, :3].T).as_rotvec()]
-                J[:, j] = (f2 - f) / eps
-            dq = -J.T @ np.linalg.solve(J @ J.T + LAM ** 2 * np.eye(6), f)
-            dq += (np.eye(8) - np.linalg.pinv(J) @ J) @ (KN * (q_ref - q))
-            dq = np.clip(dq, -V_LIM, V_LIM)
-            q = q + dq; total += dq
+        # one damped least-squares step per tick, Jacobian analytic (mj_jac) at the last configuration
+        Te = self.wrist_T(base_now_pos, base_now_quat, q)
+        mujoco.mj_comPos(self.m, self.d)
+        jp = np.zeros((3, self.m.nv)); jr = np.zeros((3, self.m.nv))
+        mujoco.mj_jac(self.m, self.d, jp, jr, Te[:3, 3], self.body_wrist)
+        J = np.vstack([jp[:, self.jdof], jr[:, self.jdof]])
+        f = np.r_[T_plan[:3, 3] - Te[:3, 3], Rot.from_matrix(T_plan[:3, :3] @ Te[:3, :3].T).as_rotvec()]
+        dq = J.T @ np.linalg.solve(J @ J.T + LAM ** 2 * np.eye(6), f)     # J = d(wrist pose)/dq, f = target - current
+        dq += (np.eye(8) - np.linalg.pinv(J) @ J) @ (KN * (q_ref - q))
+        dq = np.clip(dq, -V_LIM, V_LIM)
+        q = q + dq; total += dq
         self.integral = np.clip(0.99 * self.integral + KI * total, -I_LIM, I_LIM)   # leak 1% per tick
         cmd = np.clip(q + self.integral, np.r_[self.jlo[:7], self.jlo[7]], np.r_[self.jhi[:7], self.jhi[7]])
         return cmd, self.integral.copy()
@@ -224,7 +227,7 @@ class ArmInsertion:
 
     # ------------------------------------------------------------------ tick
     def start(self, t0):
-        self.t0 = float(t0); self.t_state0 = float(t0); self.state = 'lead'
+        self.t0 = float(t0); self.t_state0 = float(t0); self.state = 'lead'; self.path_idx = 0.0
         self.integral = np.zeros(8); self.q_prev = None; self.settle_t0 = None; self.hold_t0 = None
         self.stop_status, self.stop_reason = 'none', ''; self._W_meas = None; self._enter_rows = None; self._token = getattr(self, '_token', 0) + 1
 
@@ -287,6 +290,7 @@ class ArmInsertion:
         else:
             idx = float(len(self.t) - 1)
         q_ref, qd_ref, bp, bq = self._ref(idx)
+        self.path_idx = float(idx)            # time on the arm path = path_idx / 100 (read by the continuation's table law, S0-16)
         if self.state == 'enter' and getattr(self, '_override_q', None) is not None:
             q_ref = self._override_q                 # retargeted rows (when retarget_fn returns 'q')
         self._override_q = None

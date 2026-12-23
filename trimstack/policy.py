@@ -272,6 +272,13 @@ class Mission:
         self.carry.dock_pending=None
         cmd,phase,effort,reason,packet=out
         return cmd,phase,effort,reason,dict(packet or {},dock_in_hand=pend)
+    def feed_truth(self,truth):
+        """Harness-only (S0-15 insert mode): diagnostic truth (W, pelvis pos, pelvis quat) for the insert arm. Refused unless the
+        carry runs in insert mode. Not a sensor sample: the policy's sensor contract (validate) is unchanged."""
+        if self.carry is None or not getattr(self.carry,'_insert_mode',False):
+            raise ValueError('harness truth refused: the carry does not run in TRIM_INSERT_CONT=insert')
+        self.carry.feed_truth(truth)
+
     def tick(self,obs):
         validate(obs,self.last_tick)
         if obs.frame_s is not None:
@@ -309,6 +316,9 @@ def run_policy(pipe,root,order,lib,weights=None,settings=None,turn=None,force=No
         while True:
             data=pipe.recv()
             if data is None:return
+            if isinstance(data,dict) and 'harness_truth' in data:
+                worker.feed_truth(data['harness_truth'])     # no reply: the next message is the sample it belongs to
+                continue
             pipe.send(worker.tick(data))
     except EOFError:pass
     except Exception as e:

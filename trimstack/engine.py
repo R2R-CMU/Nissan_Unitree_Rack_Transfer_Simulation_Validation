@@ -318,6 +318,15 @@ def simulate(folder,config,live=False):
     if walk:(folder/'docking').mkdir()
     continuous=longest=0;rear=np.inf;rear_history=[]
     hand=m.body('right_wrist_yaw_link').id
+    # S0-16 harness truth (insert mode only): W = part pose in the wrist frame (module convention: T_part = T_wrist @ W), and the
+    # pelvis pose. Sent to the policy worker as a message of its own, never inside the sensor sample. Diagnostic, labelled.
+    insert_feed=None
+    if os.environ.get('TRIM_INSERT_CONT')=='insert':
+        part_body=m.body('part_S15').id
+        def insert_feed(d):
+            Tw=np.eye(4); Tw[:3,:3]=d.xmat[hand].reshape(3,3); Tw[:3,3]=d.xpos[hand]
+            Tp=np.eye(4); Tp[:3,:3]=d.xmat[part_body].reshape(3,3); Tp[:3,3]=d.xpos[part_body]
+            return dict(W=np.linalg.inv(Tw)@Tp, pelvis_pos=d.qpos[0:3].copy(), pelvis_quat=d.qpos[3:7].copy())
     ref=None;drift=angle=0.;lastdraw=None;turned=False;hold_reached=False
     refc=None;closure=None;closure_max=[0.,0.]
     held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
@@ -406,6 +415,8 @@ def simulate(folder,config,live=False):
                           d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile,**wrist_kw)
                 validate(sample)
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
+                if insert_feed is not None and carrying:      # the carry exists from its first 'Carry' tick (carrying is last tick's flag)
+                    ft=insert_feed(d); a.send(dict(harness_truth=(ft['W'],ft['pelvis_pos'],ft['pelvis_quat'],round(k*.001,6))))   # with its time (N4)
                 a.send(sample)
                 cmd,phase,effort,reason,packet=reply()
                 if place_begin_on and place_begin_rows==[] and (folder/'place_begin_policy.json').exists():
@@ -618,7 +629,7 @@ def simulate(folder,config,live=False):
     save(folder/'audit.json',outcome)
     s.update(seconds=outcome['sim_seconds'],reason=reason,audit=outcome,state='stopped' if 'Operator' in reason else 'review',end=utc())
     if os.environ.get('TRIM_INSERT_CONT'):
-        s.update(diagnostic='DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.')
+        s.update(diagnostic=('DIAGNOSTIC, truth fed: W and pelvis from engine truth in insert mode; not a placed part, not a policy result' if os.environ.get('TRIM_INSERT_CONT')=='insert' else 'DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.'))
         save(folder/'state.json',s)
     save(folder/'state.json',s)
     shown = dict(outcome)
@@ -642,7 +653,7 @@ def run(folder,config,live=False):
     config=dict(config,environment=_env_record(),revision=revision(),**settings_for(config),
                 source={f.name:sha(f) for f in Path(__file__).parent.glob('*.py')})
     if os.environ.get('TRIM_INSERT_CONT'):   # DEVELOPMENT (S0-15): continuation run, always labelled
-        config=dict(config,diagnostic='DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.')
+        config=dict(config,diagnostic=('DIAGNOSTIC, truth fed: W and pelvis from engine truth in insert mode; not a placed part, not a policy result' if os.environ.get('TRIM_INSERT_CONT')=='insert' else 'DIAGNOSTIC: insert continuation (TRIM_INSERT_CONT). Not a policy result; the controller reads no truth.'))
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
     if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','1.8')))   # recorded only in characterisation runs

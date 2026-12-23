@@ -220,6 +220,12 @@ ABOVE_LAT_TRIG_M = .035     # lateral error that starts a lateral pulse (the acc
 ABOVE_EX_M = (-.060, .030)  # acceptance range error ex = range + goal_x (m); positive = pelvis short of the goal
 ABOVE_YAW_DEG = (-5., 3.)   # acceptance yaw window (deg); the in-place turn aims at ABOVE_YAW_AIM_DEG
 ABOVE_YAW_AIM_DEG = -1.0
+# TRIM_TRANSIT_OUT_MPS (default 0): constant outward speed (away from the rack) during the sideways leg (lat_hold).
+OUT_MPS = float(os.environ.get('TRIM_TRANSIT_OUT_MPS') or '0')
+assert np.isfinite(OUT_MPS) and 0. <= OUT_MPS <= 0.2, 'TRIM_TRANSIT_OUT_MPS must be finite, 0 to 0.2 m/s'
+# TRIM_TRANSIT_OUT_UNTIL (default 0 = off): the outward command stops once the leg's lateral progress (odometry, m) reaches this value.
+OUT_UNTIL = float(os.environ.get('TRIM_TRANSIT_OUT_UNTIL') or '0')
+assert np.isfinite(OUT_UNTIL) and 0. <= OUT_UNTIL <= 1.0, 'TRIM_TRANSIT_OUT_UNTIL must be finite, 0 to 1 m'
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
@@ -1500,7 +1506,11 @@ class MissionSkill(LocoSkill):
             if self.t - p['t0'] >= p['seconds'] or (self.p[1] - p['y_stop']) * np.sign(p['speed']) >= 0:
                 return np.zeros(3)
             err = wrap(p['yaw0'] - self.yaw_u)
-            return np.array([0., p['speed'], np.clip(1.2 * err, -.3, .3)])
+            out = OUT_MPS
+            if OUT_UNTIL > 0 and (p.get('out_done') or abs(float(self.p[1] - p['p0'][1])) >= OUT_UNTIL):
+                p['out_done'] = True          # latched: the outward command does not resume if the progress falls back
+                out = 0.
+            return np.array([0. - out, p['speed'], np.clip(1.2 * err, -.3, .3)])
         if p['kind'] == 'walk_hold':
             travelled = float((self.p - p['p0']) @ self._fwd())
             if travelled >= p['distance'] - FORWARD_LEAD:
