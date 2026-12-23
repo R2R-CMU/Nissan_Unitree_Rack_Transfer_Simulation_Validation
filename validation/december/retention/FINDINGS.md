@@ -6797,3 +6797,26 @@ Development results from recordings, evaluated with the true positions, scripts 
 - What went wrong: the software waits until the robot stands still, and in the recorded 4 s it never judged it to be still. Whether it would have done so later is not known. The rule is now being checked on recordings of standing robots. The own standing controller had the same problem with a similar rule.
 - **Left arm posture (entry of 00:49):** the smallest distance with the arm turned out is 26.8 mm (left shoulder to torso included), not 33 mm.
 - **Holding tests in the posture after the pull: not started.** The test bench asks for 0.05 rad distance to every joint limit; the wrist roll after the pull is at 0.015 rad. The robot will move this joint away from its limit after the pull, and the tests will start from a recording of that.
+
+## 2026-12-23 01:13: own standing controller holds still, sideways walk with the arm in the pull posture fails, two insertion paths withdrawn
+
+No part has been placed and no full transfer has been completed. All results are development results from single runs; the scripts used for the evaluation are not reviewed yet unless stated.
+
+- **Own standing controller (LQR on the leg joints, test bench, robot 1.4 m from the rack, arm still, one run, code review still open).** Compared with the walking controller SONIC from the same start state:
+
+| Measure, 5 to 14.9 s | SONIC | Own controller |
+|---|---|---|
+| Fastest leg joint, rms speed (rad/s) | 0.063 | 0.0011 |
+| Pelvis range forward / sideways (mm) | 10.1 / 7.6 | 1.9 / 1.8 |
+
+  - The part was lost in all three stand runs from this start state, as expected: the start is about 2 mm before the slip limit.
+  - The run file reported zero torque; that was a logging fault. An offline replay of the control law reproduces the recorded leg torques to 0.2 Nm (helper's calculation).
+  - **Push test (20 N for 0.2 s): FAILED.** Largest displacement 11.3 mm, registered limit 10 mm; back to 0.9 mm after 5 s, no fall. The limit is not changed.
+  - Not tested: moving the arm under this controller. That is the next test and decides whether the backward lean of about 11 cm during the insertion goes away.
+- **Sideways walk with the arm left in the posture after the pull (seed 9001): FAILED** at 26.0 s, "vis_back: move timeout". Commanded to step back at 0.2 m/s, the robot marched on the spot and turned by 14 deg. The part was held, no forbidden contact. In the run with the normal carrying posture the same command moved it back by 0.34 m. This behaviour had already been recorded on Dec 18 and in the entry of Dec 22, 22:34; the run should not have been ordered without looking there first. This posture is not used for walking any more. Its gain in slip would have been only 0.3 mm at 25 s.
+- **Two insertion paths withdrawn (lead_hold, lead_holdstance).** They were planned for a start right after the pull (17.9 s) but with the position of the part in the hand from 48 s. The part moves by 30 mm and 10.4 deg in the hand between these times. With the right position the end of the path is 14 mm inside the shelf. The paths were never simulated. The path for the start at 48 s is right: at least 5.8 mm to the rack (independent calculation, signed distance, all collision pieces).
+  - Consequence: the insertion has to be planned with the position of the part measured shortly before. For the same path the end distance is -13.9 mm with the part as at 17.9 s, -1.7 mm (25 s), +4.9 mm (31.7 s), +5.5 mm (40 s) and +5.8 mm (48 s).
+- **Slipping in the hand, second comparison of the contact solver (diagnostic, NOT valid for any gate).** Same stand from an earlier start, solver value (impratio) 50 against 200, friction unchanged: with 50 the part is lost after 31.5 s, with 200 it is held for the full 75 s. Creep along the critical direction 0.132 against 0.036 mm/s. The first pair, from another start, showed the same. The two runs of this pair used two code versions that differ only in the bench script. 50 stays the official value; a change would be the owner's decision.
+- **Docking:** the present rule for standing still was true for only 6 to 18 percent of the time in recorded stands (helper's replay). The new rule averages over 0.3 s and fires 0.9 to 1.2 s after braking on three recorded runs. Not yet reviewed or run.
+- **Leg odometry:** seven other rules for the standing foot were compared under sensor noise (0.5 mrad encoder noise, assumed gyro noise); none is better than the present one, whose 95th percentile stays under 40 mm on all six recorded walks. At 1 mrad it does not (75 and 86 mm on the two walks tested).
+- **Pillar cover:** about 6000 sampled hands for gripping again after the first stroke (one slot, robot free to stand anywhere): none closes on the part without touching the rack. Grips over two walls and hook grips have not been covered, so this is not yet proof of a physical limit.
