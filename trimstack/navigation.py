@@ -220,6 +220,29 @@ ABOVE_LAT_TRIG_M = .035     # lateral error that starts a lateral pulse (the acc
 ABOVE_EX_M = (-.060, .030)  # acceptance range error ex = range + goal_x (m); positive = pelvis short of the goal
 ABOVE_YAW_DEG = (-5., 3.)   # acceptance yaw window (deg); the in-place turn aims at ABOVE_YAW_AIM_DEG
 ABOVE_YAW_AIM_DEG = -1.0
+# TRANSIT NO-BACK CONTINUATION (default off). Odometry only (policy range -x, heading).
+# TRIM_TRANSIT_CONTINUE=1: a leg stopped by the momentary range floor stands, walks back to CONT_REGAIN_TO on the stride
+#   average (back-walk at BACK_SPEED, the characterised speed), and continues the rest of the leg; at most CONT_MAX times.
+# TRIM_TRANSIT_HEADING0=1: hold heading 0 (facing the rack) instead of the leg-start heading yaw0 (separate question).
+CONTINUE = os.environ.get('TRIM_TRANSIT_CONTINUE') == '1'
+HEADING0 = os.environ.get('TRIM_TRANSIT_HEADING0') == '1'
+RANGE_AVG_S = 1.6
+CONT_MAX = int(os.environ.get('TRIM_TRANSIT_CONT_MAX') or '2')
+CONT_STAND_S = float(os.environ.get('TRIM_TRANSIT_CONT_STAND_S') or '1.0')
+CONT_REGAIN_TO = float(os.environ.get('TRIM_TRANSIT_CONT_REGAIN_TO') or '0.50')
+CONT_REGAIN_S = float(os.environ.get('TRIM_TRANSIT_CONT_REGAIN_S') or '4.0')
+CONT_REGAIN_VX = BACK_SPEED
+
+
+def cont_decision(kind, ok, cause, y_left, secs_left, cont_n):
+    """Continuation rule (TRIM_TRANSIT_CONTINUE), pure so it can be tested without a simulation.
+    Returns 'regain_fail' (range_regain did not reach the target: drop the rest of the plan), 'continue' (insert stand, regain,
+    the rest of the leg), 'exhausted' (no continuation left: the leg fails), or None (leave the result as it is)."""
+    if kind == 'range_regain':
+        return None if ok else 'regain_fail'
+    if kind != 'lat_hold' or not ok or cause != 'hard' or not y_left or secs_left <= .5:
+        return None
+    return 'continue' if cont_n < CONT_MAX else 'exhausted'
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
@@ -1461,6 +1484,22 @@ class MissionSkill(LocoSkill):
             self._begin('lat_hold', speed=float(speed), seconds=float(seconds), y_stop=float(y_stop))
         else:
             self._begin('lat_hold', speed=float(speed), seconds=float(seconds), y_stop=float(y_stop), range_floor=float(range_floor))
+        if HEADING0:
+            self.prim.update(heading_zero=True)
+
+    def _range_avg(self, p, r):
+        """Stride-averaged odometry range over RANGE_AVG_S; None until the window is full."""
+        hist = p['hist']
+        hist.append((self.t, r))
+        while hist and self.t - hist[0][0] > RANGE_AVG_S:
+            hist.pop(0)
+        if self.t - p['t0'] < RANGE_AVG_S:
+            return None
+        return float(np.mean([v for _, v in hist]))
+
+    def range_regain(self, target, seconds):
+        """Backward walk on the odometry range until its stride average reaches target (continuation after a floor stop)."""
+        self._begin('range_regain', target=float(target), seconds=float(seconds), hist=[])
 
     def walk_hold(self, distance, heading, speed=None):
         """speed None keeps WALK_SPEED (the characterised default)."""
@@ -1495,12 +1534,21 @@ class MissionSkill(LocoSkill):
             return np.array([-BACK_SPEED, vy, np.clip(1.2 * err, -.3, .3)])
         if p['kind'] == 'lat_hold':
             # TRIM_TRANSIT_NOBACK: hard stop when the policy's own odometry range (-x) falls below the floor (policy input, no truth)
-            if p.get('range_floor') is not None and -self.p[0] < p['range_floor']:
+            if p.get('range_floor') is not None and -float(self.p[0]) < p['range_floor']:
+                p['cause'] = 'hard'                  # momentary odometry range below the plan's floor
+                p['cause_t'] = float(self.t - p['t0'])
                 return np.zeros(3)
             if self.t - p['t0'] >= p['seconds'] or (self.p[1] - p['y_stop']) * np.sign(p['speed']) >= 0:
                 return np.zeros(3)
-            err = wrap(p['yaw0'] - self.yaw_u)
+            yaw_ref = 0. if p.get('heading_zero') else p['yaw0']
+            err = wrap(yaw_ref - self.yaw_u)
             return np.array([0., p['speed'], np.clip(1.2 * err, -.3, .3)])
+        if p['kind'] == 'range_regain':
+            r = -float(self.p[0])
+            avg = self._range_avg(p, r)
+            if avg is not None and avg >= p['target']:
+                return np.zeros(3)
+            return np.array([-CONT_REGAIN_VX, 0., np.clip(1.2 * wrap(p['yaw_u0'] - self.yaw_u), -.3, .3)])
         if p['kind'] == 'walk_hold':
             travelled = float((self.p - p['p0']) @ self._fwd())
             if travelled >= p['distance'] - FORWARD_LEAD:
@@ -1523,7 +1571,7 @@ class MissionSkill(LocoSkill):
 
     def _timeout(self):
         p = self.prim
-        if p['kind'] == 'lat_hold':
+        if p['kind'] in ('lat_hold', 'range_regain'):
             return MOVE_TIMEOUT + p['seconds']
         if p['kind'] == 'walk_hold':
             return MOVE_TIMEOUT + p['distance'] / .1
@@ -2047,6 +2095,26 @@ class Mission:
                                          yaw_rad=res['yaw_rad'], forward_m=res['forward_m'],
                                          lateral_m=res.get('lateral_m'), joints_at_start=getattr(self, 'item_joints', None),
                                          duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
+                if 'cause' in res:
+                    self.results[-1]['cause'] = res['cause']
+                leg = getattr(self, 'leg_item', None)
+                if CONTINUE and leg is not None:
+                    y_left = (skill.p[1] - leg[3]) * np.sign(leg[1]) < 0
+                    secs_left = leg[2] - res.get('cause_t', res['duration_s']) if res['kind'] == 'lat_hold' else 0.
+                    dec = cont_decision(res['kind'], res['ok'], res.get('cause'), y_left, secs_left, getattr(skill, 'cont_n', 0))
+                    if dec == 'regain_fail':
+                        # the range was not regained: the stage fails and no further leg runs near the rack
+                        self.plan = []
+                        self.results[-1].update(ok=False, reason='range not regained')
+                    elif dec == 'continue':
+                        skill.cont_n = getattr(skill, 'cont_n', 0) + 1
+                        self.plan[:0] = [('stand', CONT_STAND_S), ('range_regain', CONT_REGAIN_TO, CONT_REGAIN_S),
+                                         ('lat_hold', leg[1], secs_left, leg[3], leg[4] if len(leg) > 4 else None, 'cont')]
+                        self.results[-1]['continued'] = skill.cont_n
+                    elif dec == 'exhausted':
+                        res = dict(res, ok=False, reason='range floor, continuations exhausted')
+                        self.results[-1].update(ok=False, reason=res['reason'])
+                        self.plan = []                  # the leg fails: nothing further runs
                 turn_angle = self.act[1] if (self.act is not None and len(self.act) > 1) else None
                 self.act = None
                 settle_to = res['reason'] == 'settle timeout'
@@ -2104,7 +2172,13 @@ class Mission:
             skill.walk_hold(item[1], item[2])
             self.act = ('walk_hold',)
         elif kind == 'lat_hold':
+            if len(item) <= 5:
+                skill.cont_n = 0                      # a leg from the plan; continuations are counted from here
+            self.leg_item = item
             skill.lat_hold(item[1], item[2], item[3], item[4] if len(item) > 4 else None)
+            self.act = ('walk_hold',)
+        elif kind == 'range_regain':
+            skill.range_regain(item[1], item[2])
             self.act = ('walk_hold',)
         elif kind == 'aisle_fit':
             # Round 11: visual re-anchor of odometry y on the source rack front before the back-walk (sensor-only).
