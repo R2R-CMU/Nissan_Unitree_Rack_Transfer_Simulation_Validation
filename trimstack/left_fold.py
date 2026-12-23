@@ -42,9 +42,32 @@ HOME_LEFT_ARM = {
     'left_wrist_pitch_joint': 0.0,
     'left_wrist_yaw_joint': 0.0,
 }
+# TRIM_LEFT_FOLD_THUMB1 (development, default unset = 1.047 as before): thumb_1 fold angle. The 1.047 fold puts the thumb
+# 16.6 mm inside the left wrist yaw link at the walk posture (hidden pair, trimstack/self_clear.py on dev/self-clear, 240802e3e);
+# 0.62 gives about 6.4 mm over the sampled walk frames. Only thumb_1 changes; scene joint range -0.7243..1.0472.
+# Only the fold (TRIM_LEFT_FOLD=1) uses it; with the fold off an invalid value is ignored.
+THUMB1_DEFAULT = 1.047
+THUMB1_RANGE = (-0.72, 1.0472)
+
+
+def _thumb1(env=None):
+    raw = (os.environ if env is None else env).get('TRIM_LEFT_FOLD_THUMB1')
+    if not raw:
+        return THUMB1_DEFAULT
+    try:
+        v = float(raw)
+    except ValueError:
+        v = None
+    if v is None or not (THUMB1_RANGE[0] <= v <= THUMB1_RANGE[1]):
+        if os.environ.get('TRIM_LEFT_FOLD') == '1' if env is None else (env.get('TRIM_LEFT_FOLD') == '1'):
+            raise ValueError('TRIM_LEFT_FOLD_THUMB1 must be a number in %s' % (THUMB1_RANGE,))
+        return THUMB1_DEFAULT
+    return v
+
+
 FOLD_THUMB = {
     'left_hand_thumb_0_joint': 0.0,
-    'left_hand_thumb_1_joint': 1.047,
+    'left_hand_thumb_1_joint': _thumb1(),
     'left_hand_thumb_2_joint': 1.745,
     'left_hand_middle_0_joint': 0.0,
     'left_hand_middle_1_joint': 0.0,

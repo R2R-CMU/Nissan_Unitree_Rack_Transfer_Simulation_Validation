@@ -5,7 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from trimstack import left_fold as LF
+os.environ.pop('TRIM_LEFT_FOLD_THUMB1', None)   # the default-value tests need the unset environment
+from trimstack import left_fold as LF   # noqa: E402
 
 SCENE = os.environ.get('TRIM_TEST_SCENE')          # a run folder's scene.xml; tests that need it are skipped when unset
 NEED_SCENE = unittest.skipUnless(SCENE, 'set TRIM_TEST_SCENE to a run folder scene.xml')
@@ -17,6 +18,20 @@ def _engine_model(path):
 
 
 class Targets(unittest.TestCase):
+    def test_thumb1_default_bit_identical(self):
+        os.environ.pop('TRIM_LEFT_FOLD_THUMB1', None)
+        self.assertEqual(LF.THUMB1_DEFAULT, 1.047)
+        self.assertEqual(LF._thumb1({}), 1.047)
+        self.assertEqual(LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': ''}), 1.047)
+        self.assertEqual(LF.FOLD_THUMB['left_hand_thumb_1_joint'], 1.047)
+
+    def test_thumb1_parameter(self):
+        os.environ.pop('TRIM_LEFT_FOLD_THUMB1', None)
+        self.assertEqual(LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': '0.62'}), 0.62)
+        self.assertEqual(LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': '2.0'}), 1.047)   # fold off: ignored
+        with self.assertRaises(ValueError):
+            LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': '2.0', 'TRIM_LEFT_FOLD': '1'})
+
     def test_default_off(self):
         self.assertFalse(LF.fold_on({}))
         self.assertFalse(LF.fold_on({LF.ENV: '0'}))
