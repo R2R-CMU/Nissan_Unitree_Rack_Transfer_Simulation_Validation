@@ -14,7 +14,7 @@ from .unloaded_dock import rack_front
 import os
 # TRIM_ONE_DOCK_HOLD (development, default off): with TRIM_ONE_CONTROLLER, hold the dock-ready heading from ready onward
 # (docked, placement stands on the same instance; a base leg-3 skill clears it). Needs TRIM_ONE_CONTROLLER=1.
-DOCK_HOLD = os.environ.get('TRIM_ONE_DOCK_HOLD', '0') == '1' or os.environ.get('TRIM_ONE_NEW', '0') == '1'   # TRIM_ONE_NEW turns the hold on
+DOCK_HOLD = os.environ.get('TRIM_ONE_DOCK_HOLD', '0') == '1'
 
 
 def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
@@ -274,7 +274,7 @@ class Approach:
                                                  frame_s=float(self.last_seen), est=est[:7].tolist())
                     self.stage='Ready for head registration'
                     self.info['estimated_base']=est[:7].tolist()
-                    if self.shared and DOCK_HOLD and not getattr(self, 'brake_hold_set', False):
+                    if self.shared and DOCK_HOLD:
                         # TRIM_ONE_DOCK_HOLD (default off): hold the heading the gyro attitude reports at ready (the SONIC frame)
                         Rg=sonic.rotation(d.qpos[3:7])
                         self.network.heading_hold=float(np.arctan2(Rg[1,0],Rg[0,0]))

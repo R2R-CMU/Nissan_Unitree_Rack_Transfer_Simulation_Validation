@@ -156,7 +156,6 @@ class CarryStepSkill(MissionSkill):
 # arm reaches in. The unloaded navigation dock (x -0.347, y -0.058) is too close with a part held forward.
 INSERT_X = float(os.environ.get('TRIM_INSERT_X', '-0.51'))
 INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
-ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
 
 
 class TransferMission(NavMission):
@@ -275,23 +274,8 @@ class TransferMission(NavMission):
             # Tight policy acceptance (experiment, default off): lateral 2 cm, yaw 1.5 deg, range 2 cm (same bounds as the placement gate).
             self.dest.window = (TIGHT_LAT_M, math.radians(TIGHT_YAW_DEG))
             self.dest.range_tol = TIGHT_RANGE_M
-        if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_CREEP_VX'):
-            self.dest.CREEP_VX = _nav.ONE_CREEP_VX      # item 1 creep speed on the instance (the run record reads it)
-        if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_BRAKE_LEAD'):
-            self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the stopping distance (start value 0.11 m)
-        if ONE_SPEC_PATH:
-            # TRIM_ONE_SPEC (item 2, opt-in on its own so both arms can share one goal file): goal and window from the JSON spec (strict schema; defaults equal the values above).
-            if DEST_WINDOW_BAND:
-                raise ValueError('TRIM_ONE_SPEC does not combine with TRIM_DEST_WINDOW_BAND')
-            spec = _nav.read_one_spec(ONE_SPEC_PATH)
-            self.dest.goal[0], self.dest.goal[1] = -spec['range_m'], spec['lateral_m']
-            self.dest.window = (spec['tol_lat_m'], math.radians(spec['tol_yaw_deg']))
-            self.dest.range_tol = spec['tol_range_m']
-            self.dest.retry_log.append(dict(t=0., event='one spec', spec=spec))
             self.dest.retry_ex_m, self.dest.retry_yaw_rad = 0.015, 0.02   # retry servo follows the tight window
         self.dest.MAX_RETRIES = int(os.environ.get('TRIM_DEST_RETRIES', '2'))
-        if _nav.ONE_NEW:
-            self.dest.MAX_RETRIES = _nav.ONE_MAX_RETRIES     # TRIM_ONE_NEW (3): three retries, the walk-back attempts
         if DOCK_REAPPROACH:
             # Lateral re-approach (TRIM_DOCK_REAPPROACH, experiment, default off): the measured miss is lateral walk drift that
             # the close-range servo does not realise (NOTES, dock error source). Use the turn-walk-turn lateral correction on
@@ -916,40 +900,13 @@ class Carry:
         if getattr(obs, 'depth', None) is None:
             # The engine sends head depth every 100 ticks, not on the dock-ready tick: wait (legs held) for a depth frame.
             self.place_wait += 1
-            if self.place_wait > (5000 if (pbg.REESTIMATE or _nav.ONE_NEW) else 150):   # flag on: the base gate's own timeout governs once it runs
-                return reject('no head depth at dock (waited 150 ticks)' if not (pbg.REESTIMATE or _nav.ONE_NEW) else 'no head depth at dock (waited %d ticks)' % self.place_wait)
+            if self.place_wait > (5000 if pbg.REESTIMATE else 150):   # flag on: the base gate's own timeout governs once it runs
+                return reject('no head depth at dock (waited 150 ticks)' if not pbg.REESTIMATE else 'no head depth at dock (waited %d ticks)' % self.place_wait)
             return False
         part_id = self.order.get('part', 'part1')
         dest_slot = order_dest or getattr(self.nav, 'dest_slot', 'D01')
         try:
-            if _nav.ONE_NEW:
-                # TRIM_ONE_NEW item 3: rest is judged IN this stand. The stand holds for at least pbg.HOLD_MIN_S; the window is
-                # scored at the END of the hold (place_base_gate.hold_judge); the plan base is the fit at the end of the hold
-                # (fresh: the fit is taken on the tick the plan is made, no odometry drift is allowed since then).
-                if getattr(self, '_one_hold', None) is None:
-                    self._one_hold = []
-                    self._one_hold_t0 = float(obs.t)
-                    if self.level_gate is None and (self._left is None or self._left_early) and not getattr(self, '_hook_stand', False):
-                        self._start_stand(dest, obs.joints, pbg.HOLD_MIN_S + 3.0, self.imu)
-                fit = self._dest_fit(obs, dest.range)
-                if fit is None:
-                    if float(obs.t) - self._one_hold_t0 > pbg.HOLD_MIN_S + pbg.WAIT_MAX_S:
-                        return reject('no fit during the %.0f s hold' % pbg.HOLD_MIN_S)
-                    return False
-                self._one_hold.append((float(obs.t), float(fit[0]) + float(dest.goal[0]), float(dest.goal[1]) - float(fit[2]), float(fit[1])))
-                judged = pbg.hold_judge(self._one_hold, dest.range_tol, dest.window[0], dest.window[1])
-                if not judged['ok'] and judged['reason'].startswith(('hold ', 'fewer')):
-                    return False                      # still holding
-                judged['dock_rest'] = bool(getattr(self.nav.dest, 'dock_rest', False))   # approach: at rest at the settle or timeout
-                judged['accepted_at_rest'] = bool(judged['ok'] and judged['dock_rest'])  # TRIM_ONE_NEW (a)
-                self.events.append([round(obs.t - self.t_hold, 3), 'hold judged: ' + json.dumps(judged)])
-                if not judged['ok']:
-                    return reject('window failed at the end of the %.0f s hold: %s' % (pbg.HOLD_MIN_S, judged['reason']))
-                self._place_fit0 = fit
-                base = tplace.base_estimate(fit[0], fit[2], fit[1])
-                heading = fit[1]
-                self.hold_record = judged
-            elif pbg.REESTIMATE:
+            if pbg.REESTIMATE:
                 # DEVELOPMENT, default off: the plan base uses a fresh range and heading from the head depth, after the base
                 # estimate has been steady for pbg.STABLE_S. The lateral y stays the dock fit (not refit here).
                 if self._base_gate is None:
@@ -1027,8 +984,6 @@ class Carry:
             skill = self.nav._new_skill(dest.imu, -float(dest.range), float(dest.y), float(dest.range), 0., obs.joints)
             if STAND_HEADING_HOLD:
                 skill.network.heading_hold = float(self._dock_yaw if self._dock_yaw is not None else quat_yaw(dest.imu))
-            if _nav.ONE_NEW and getattr(dest, 'brake_hold_set', False) and dest.network.heading_hold is not None:
-                skill.network.heading_hold = float(dest.network.heading_hold)   # TRIM_ONE_NEW (1b): the held reference (with any shift) carries into the placement stand
         elif self.nav.act is not None and self.nav.act[0] == 'stand':
             # Gate active: the stand the gate measured continues on the same skill (no restart). Drop the gate's stand
             # item so the insert's stand item starts on the next block.
@@ -1037,7 +992,7 @@ class Carry:
         insert_s = max((float(sg[1]) for sg in segs if sg[0] == 'insert'), default=0.)
         self.nav.plan = [('stand', sum(float(sg[1]) for sg in segs) + 1.0 + tplace.STALL_HOLD_S + insert_s)]
         self.nav.stage = 'stand_test'
-        self.place_report = dict(hold=getattr(self, 'hold_record', None), base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
+        self.place_report = dict(base=[round(float(v), 4) for v in base], range_m=round(float(dest.range), 4),
                                  lateral_m=round(float(dest.y), 4), heading_rad=round(heading, 5),
                                  part=part_id, dest_slot=dest_slot, level_gate_rule=(self.level_gate.rule if self.level_gate is not None else None),
                                  segments=[[n, round(float(s), 3)] for n, s, _, _ in segs],
