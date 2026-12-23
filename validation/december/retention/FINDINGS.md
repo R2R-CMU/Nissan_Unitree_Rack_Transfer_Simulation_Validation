@@ -6449,3 +6449,29 @@ Placed parts: still 0. Full transfers: still 0.
 ## 2026-12-22 19:15 — Correction: the eight pillar cover grips are withdrawn
 
 The previous entry said that 8 of 600 sampled grips can balance the weight of the pillar cover. That is withdrawn. The sampler stopped each finger up to 5 mm before the part, and the calculation counted these near contacts as real ones. With the repaired carry bench none of the eight held the part: in the second variant 3 were rejected at the start for penetration and 5 dropped the part at release. Grips are now sampled again with real contact. Whether one hand can carry the pillar cover without a shelf is still open.
+
+## 2026-12-22 19:41 — Docking debug runs, step between two stances ruled out, no complete insertion path at present (development, not reviewed)
+
+**Docking at the destination, loaded debug runs from the pick (continuous controller, left arm folded; seen seeds 7 and 9001):**
+
+| Run | Approach | Result |
+|---|---|---|
+| seed 7, old approach | 0.20 m/s near the rack | stopped inside the dock window; ended because the in-hand estimate was refused |
+| seed 7, new approach, first state | 0.28 m/s | walked through, 5 cm too close, no rest within 10 s |
+| seed 9001, new approach, first state | 0.28 m/s | walked through, about 5 cm off sideways, no rest within 10 s |
+| seed 7, new approach, zero command after braking | 0.28 m/s | range right, at rest, 9 cm off sideways, heading drifted to 10 degrees |
+| seed 9001, new approach, zero command after braking | 0.28 m/s | range right, at rest, 3.1 cm off sideways (limit 3.0), heading drifted to 8 degrees |
+
+- No run lost the part or touched the rack, and none completed a transfer. The new approach is not better than the old one so far.
+- With zero command after braking the base moved 1 to 3 mm about ten seconds after the stop, against 7 to 9 mm with small correction commands. The heading still drifts, because no heading reference was held in these runs.
+- Starting to walk shifts the robot to the right: 77 and 96 mm in the two loaded runs, about 70 mm after 1 s in unloaded cells (standard deviation about 3 mm). The next version turns further away from the rack and steers while walking.
+
+**Insertion:**
+- The plan to step 80 mm forward with the part partly inside the opening is dropped. The registered step was not run. It is ruled out by the sideways motion at every recorded walk start, 7 to 12 cm, against about 1.5 cm of room for the part.
+- For the still-waist stance a smooth path from the carry posture to path point 46 of 83 exists offline: 11.5 s, no rule violated, arm to body at least 5.49 mm (rule: 5 mm), part to rack at least 15.6 mm. An independent check and the balance test are pending.
+- **There is no complete insertion path at present.** What blocks path points 47 to 83 from the same stance, and whether a small body motion with planted feet closes the gap, is being computed.
+- The moving-waist path was dropped after one run in which three waist axes moved together. Single axes have not been tested.
+
+**Grip:** small shifts of the hand of 0.5 to 1 degree change the first finger contact in some cases; one of two changes was not reproduced with the second seed. The study ends if the other is not reproduced either.
+
+Placed parts: still 0. Full transfers: still 0.
