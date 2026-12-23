@@ -168,11 +168,20 @@ class ReleasePhases:
         self.arm = 'follow'
         self.w = 0.0
         self.arm_q = None
+        self.arm_qd = None
         self._now = None
 
     def _sample(self, path, s):
         i = int(round(max(0.0, s) / self.dt_plan))
         return path[min(i, len(path) - 1)]
+
+    def _lin_arm(self, path, s):
+        """Plan row linearly interpolated at time s (s); sets self.arm_qd, the plan velocity (rad/s) of the same segment."""
+        x = min(max(float(s), 0.0) / self.dt_plan, len(path) - 1.0); i = int(np.floor(x))
+        if i >= len(path) - 1:
+            self.arm_qd = np.zeros_like(path[-1]); return path[-1]
+        f = x - i; self.arm_qd = (path[i + 1] - path[i]) / self.dt_plan
+        return path[i] * (1.0 - f) + path[i + 1] * f
 
     def _arm_for_phase(self, t):
         if self.plan is None:
@@ -187,9 +196,9 @@ class ReleasePhases:
             i = n - int(round(max(0.0, t - self.t_raise0) / self.dt_plan))
             return self.plan['q_lower'][max(i, 0)]
         if ph == 'opening':
-            return self._sample(self.plan['q_open'], t - self.t_open0)
+            return self._lin_arm(self.plan['q_open'], t - self.t_open0)     # interpolated at the control tick (no 10 ms staircase)
         if ph == 'withdrawal':
-            return self._sample(self.plan['q_out'], t - self.t_w0)
+            return self._lin_arm(self.plan['q_out'], t - self.t_w0)
         if ph in ('standing', 'placement', 'done'):
             return self.plan['q_out'][-1]
         return self.arm_q                       # failure states: hold the last command
@@ -209,10 +218,11 @@ class ReleasePhases:
 
     def _status(self, w):
         self.w = float(w)                         # the last weight is kept: a failure never steps u back
+        self.arm_qd = None                        # plan velocity: set only by the interpolated opening and withdrawal rows
         if self.phase in ('lowering', 'load_change', 'opening', 'withdrawal', 'standing', 'placement', 'done', 'raise'):
             self.arm_q = self._arm_for_phase(self._now) if self._now is not None else None
         out = dict(phase=self.phase, hand=self.hand, w=self.w, part_factor=part_factor(self.w), failure=self.failure,
-                   trigger=self.t_trigger, arm=self.arm, arm_q=self.arm_q)
+                   trigger=self.t_trigger, arm=self.arm, arm_q=self.arm_q, arm_qd=self.arm_qd)
         if self.phase == 'not_confirmed':
             out['retry_allowed'] = self.retries_left > 0
         return out
