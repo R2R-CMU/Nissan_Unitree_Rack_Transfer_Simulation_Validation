@@ -1,0 +1,21 @@
+case,type,status,rot_max_deg,pos_max_mm,pressure_min_L_mm,pressure_min_R_mm,feet_move_max_mm,load_min_N,slip_max_mm,slip_before_open_mm,slip_end_mm,arm_err_max_mrad,robot_rack_max_N,part_rack_max_N,other_contacts_max,part_end_x,part_end_y,part_end_z,log_verdict
+5a,insertion,read,0.5199,2.2622,21.58,17.41,0.689,130.5,6.9226,,4.7059,3.1266,0.0,0.0,0,0.2328,-0.2636,1.126,NOT PASSED
+5b,insertion,read,0.57,2.0914,21.58,17.36,0.687,130.5,6.925,,4.7033,3.1255,0.0,0.0,0,0.233,-0.2637,1.1255,NOT PASSED
+5c,insertion,read,0.2993,1.8927,21.58,18.42,0.746,130.5,7.7828,,5.2237,3.1249,0.0,0.0,0,0.2329,-0.2641,1.126,PASS
+6-0,"check (bench9b, identity)",read,0.2993,1.8927,21.58,18.42,0.647,130.5,7.7828,no rows before opening,4.6911,3.1249,0.0,0.0,0,0.2328,-0.2633,1.1263,NOT PASSED
+6-1,check (bench9b),read,0.2993,1.8927,21.58,18.42,0.789,130.5,7.7828,no rows before opening,5.5472,3.1249,0.0,0.0,0,0.2329,-0.2646,1.1179,NOT PASSED
+6a,release (bench9c),read,0.2993,1.8927,21.58,18.42,1.122,130.5,224.8072,7.7828,224.7653,3.1249,0.0,4.662,0,0.2336,-0.2675,1.1145,PASS
+7-21,insertion (bench8),read,104.9466,505.4684,-1.74,-296.31,135.603,0.0,108.8202,,94.7484,52.6256,0.0,21.714,0,-1.2575,-0.3273,1.0417,NOT PASSED
+7-22,insertion (bench8),read,0.0525,0.5899,19.31,19.36,1.431,135.4,7.5122,,7.0253,1.5973,0.0,0.304,0,0.2335,-0.2652,1.1226,PASS
+7-23,insertion (bench8),read,0.2935,0.9706,20.58,19.29,0.991,131.5,12.6085,,7.6305,2.1058,0.0,0.0,0,0.2336,-0.2585,1.1309,PASS
+7-24,insertion (bench8),read,0.5004,1.7265,19.51,19.07,1.073,134.3,11.3293,,5.4641,2.829,0.0,0.0,0,0.2332,-0.2628,1.1284,NOT PASSED
+7-25,insertion (bench8),read,0.2635,0.7788,19.49,19.24,1.121,133.5,11.6663,,6.3608,2.1525,0.0,0.0,0,0.2337,-0.2614,1.1297,PASS
+7-26,insertion (bench8),read,0.8298,1.5189,22.22,18.71,0.924,132.5,11.7921,,5.4829,2.4294,0.0,0.0,0,0.2337,-0.2606,1.1278,NOT PASSED
+7-21b,insertion (bench8),read,0.6374,2.4752,21.56,19.19,0.795,125.4,11.313,,11.313,2.931,0.0,8.439,0,0.2329,-0.2647,1.121,NOT PASSED
+8-1,release with displaced rack (bench9d),read,0.2993,1.8927,21.58,18.42,1.122,130.5,224.6164,7.7828,224.5751,3.1203,0.0,2.503,0,0.2335,-0.2646,1.1147,PASS
+8-2,release with displaced rack (bench9d),missing,,,,,,,,,,,,,,,,,
+8-3,release with displaced rack (bench9d),missing,,,,,,,,,,,,,,,,,
+8-4,release with displaced rack (bench9d),read,0.2993,1.8927,21.58,18.42,1.122,130.5,224.8072,7.7828,224.7653,3.1249,0.0,4.662,0,0.2336,-0.2675,1.1145,PASS
+8-5,release with displaced rack (bench9d),missing,,,,,,,,,,,,,,,,,
+8-6,release with displaced rack (bench9d),missing,,,,,,,,,,,,,,,,,
+proof-5c,repeat of 5c with the public code,read,0.2993,1.8927,21.58,18.42,0.746,130.5,7.7828,,5.2237,3.1249,0.0,0.0,0,0.2329,-0.2641,1.126,PASS

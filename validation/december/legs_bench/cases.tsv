@@ -1,0 +1,21 @@
+case	store	file	type
+5a	case5a	case5a.npz	insertion
+5b	store-5bc	case5b.npz	insertion
+5c	store-5bc	case5c.npz	insertion
+6-0	store-6	check60.npz	check (bench9b, identity)
+6-1	store-6	check61.npz	check (bench9b)
+6a	store-6	case6a.npz	release (bench9c)
+7-21	store-7	case7_s21.npz	insertion (bench8)
+7-22	store-7	case7_s22.npz	insertion (bench8)
+7-23	store-7	case7_s23.npz	insertion (bench8)
+7-24	store-7	case7_s24.npz	insertion (bench8)
+7-25	store-7	case7_s25.npz	insertion (bench8)
+7-26	store-7	case7_s26.npz	insertion (bench8)
+7-21b	store-7	case7_s21b.npz	insertion (bench8)
+8-1	store-8	case8_1.npz	release with displaced rack (bench9d)
+8-2	store-8	case8_2.npz	release with displaced rack (bench9d)
+8-3	store-8	case8_3.npz	release with displaced rack (bench9d)
+8-4	store-8	case8_4.npz	release with displaced rack (bench9d)
+8-5	store-8	case8_5.npz	release with displaced rack (bench9d)
+8-6	store-8	case8_6.npz	release with displaced rack (bench9d)
+proof-5c	store-proof	armhold_bench_proof_5c.npz	repeat of 5c with the public code
