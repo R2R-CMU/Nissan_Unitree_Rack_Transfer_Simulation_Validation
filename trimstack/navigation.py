@@ -625,7 +625,7 @@ def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
         app._co_bias_ref = float(np.median(seg)) if seg else None
         app._co_bias_seg = []
     app._co_was_walking = walking
-    gyro_ref = getattr(app, '_co_bias_ref', None) if not walking else None
+    gyro_ref = getattr(app, '_co_bias_ref', None)     # the reference fixed at the last walk start (used while walking too)
     refusal = _closeout.rest_refusal(float(bias), gyro_ref) if gyro_ref is not None else _closeout.rest_refusal(float(bias))
     if edge is not None:
         app._co_rest_cons.push(float(distance), float(edge), float(bias), gyro_ref)
@@ -634,17 +634,31 @@ def co_fit_accept(app, obs, distance, y_world, bias=0., edge=None):
     last_bias = getattr(app, '_co_last_bias', None)
     jump = walking and last_bias is not None and abs(float(bias) - last_bias) > _closeout.WALK_JUMP_YAW_RAD \
         and not app._co_rest_cons.ok()
+    if not np.isfinite(float(bias)):
+        ok = False                        # non-finite heading never enters the gyro reference (review 2026-12-22)
     if walking:
-        # walking and braking (decided 2026-12-22): the fit is one that passed the previous acceptance (the caller), it is
-        # plausible against the last accepted fit (range, lateral, gyro heading when a reference exists), and it does not
-        # jump in heading. The strict residual gate is used for 'stance reached' at rest only.
+        # walking (decided 2026-12-22, reviewed): the fit passed the previous acceptance (the caller), and it must be finite,
+        # not jump in heading, and be plausible against the last accepted fit (range, lateral, gyro reference). With no
+        # accepted fit in the last WALK_REF_EXPIRE_S, or no accepted fit yet, the strict 3-fit lock decides (ok_strict).
         last_acc = getattr(app, '_co_last_acc', None)
-        ok = (not jump) and (last_acc is None or _closeout.walk_plausible(
-            last_acc, float(app.t), r, y, float(getattr(app, '_co_speed', 0.)), bias=float(bias), gyro_ref=gyro_ref))
+        fresh = last_acc is not None and float(app.t) - last_acc[0] <= _closeout.WALK_REF_EXPIRE_S
+        if not np.isfinite([r, y, bias]).all():
+            ok = False
+        elif not fresh:
+            ok = bool(ok_strict) and not jump and refusal is None     # the strict lock and the heading rules (limit, gyro)
+        else:
+            strict_ref = getattr(app, '_co_strict_ref', None)
+            drift_ok = strict_ref is None or _closeout.walk_drift_ok(strict_ref, float(app.t), r, float(getattr(app, '_co_speed', 0.)))
+            ok = (not jump) and drift_ok and _closeout.walk_plausible(
+                last_acc, float(app.t), r, y, float(getattr(app, '_co_speed', 0.)), bias=float(bias), gyro_ref=gyro_ref)
     elif ok and refusal is not None:
         ok = False                        # review: a rest fit refused on heading (limit or gyro) is not a stance fit
     if ok:
         app._co_last_acc = (float(app.t), float(r), float(y))
+    if ok and ok_strict and walking:
+        app._co_strict_ref = (float(app.t), float(r))     # an accepted fit that also locks the strict gate anchors the drift bound
+    elif ok_strict and not walking and ok:
+        app._co_strict_ref = (float(app.t), float(r))     # at rest, the accepted strict lock
     if ok:                                # a rejected fit does not move the navigation state (range, lateral)
         app.range, app.y = r, y
         app._co_last_bias = float(bias)

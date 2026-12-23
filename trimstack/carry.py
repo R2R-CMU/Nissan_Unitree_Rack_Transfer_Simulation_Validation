@@ -302,7 +302,7 @@ class TransferMission(NavMission):
             self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the logged-range stop distance (0.096 m, mean of 7 held stops)
         if ONE_SPEC_PATH:
             # TRIM_ONE_SPEC (item 2, opt-in on its own so both arms can share one goal file): goal and window from the JSON spec (strict schema; defaults equal the values above).
-            if DEST_WINDOW_BAND:
+            if _nav.DEST_WINDOW_BAND:
                 raise ValueError('TRIM_ONE_SPEC does not combine with TRIM_DEST_WINDOW_BAND')
             spec = _nav.read_one_spec(ONE_SPEC_PATH)
             self.dest.goal[0], self.dest.goal[1] = -spec['range_m'], spec['lateral_m']

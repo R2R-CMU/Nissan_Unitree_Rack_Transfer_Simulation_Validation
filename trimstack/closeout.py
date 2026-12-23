@@ -535,6 +535,19 @@ FINAL_LEG_LAT_M = 0.06
 # (when a gyro reference exists) heading within REST_GYRO_TOL_RAD of it. The strict ResidualGate decides 'stance reached'.
 WALK_PLAUS_RANGE_M = 0.060
 WALK_PLAUS_LAT_M = 0.040
+WALK_REF_EXPIRE_S = 0.6      # no accepted fit for this long: the walking reference is dropped and the strict lock decides
+WALK_DRIFT_M = 0.10          # range may differ from the last strict-locked fit advanced by the speed by at most this
+WALK_DRIFT_AGE_S = 1.0       # the drift bound applies for this long after the strict-locked anchor
+
+
+def walk_drift_ok(strict_ref, t, r, speed):
+    """strict_ref: (t, range) of the last strict-locked fit. True when the range is within WALK_DRIFT_M of it advanced by
+    the commanded speed (bounds the build-up of small per-fit steps)."""
+    t0, r0 = strict_ref
+    if float(t) - float(t0) > WALK_DRIFT_AGE_S:
+        return True                       # the anchor is old: the speed error would dominate; the plausibility gate decides
+    pred = r0 - float(speed) * max(float(t) - float(t0), 0.0)
+    return abs(float(r) - pred) <= WALK_DRIFT_M
 
 
 def walk_plausible(last, t, r, y, speed, bias=None, gyro_ref=None):

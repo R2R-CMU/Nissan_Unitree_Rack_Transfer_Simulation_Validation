@@ -127,3 +127,54 @@ class WalkingGate(unittest.TestCase):
 
     def test_no_last_fit_is_not_plausible(self):
         self.assertFalse(C.walk_plausible(None, 10.1, 0.478, 0.02, 0.28))
+
+
+class WalkingGateReview(unittest.TestCase):
+    """Review 2026-12-22 on the walking gate: first fit needs the strict lock; the reference expires; gyro is applied
+    while walking; drift bound; NaN is refused. Each drives co_fit_accept on the Stub from test_closeout_plant."""
+
+    def _stub(self):
+        from trimstack.test_closeout_plant import Stub, obs
+        s = Stub()
+        return s, obs
+
+    def test_first_walking_fit_without_lock_is_refused(self):
+        s, obs = self._stub()
+        s._co_speed = 0.28
+        s._co_last_acc = None
+        nav.co_fit_accept(s, obs(True), 0.45, 0.02)
+        self.assertFalse(s._co_fit['ok'])
+
+    def test_nan_while_walking_is_refused(self):
+        s, obs = self._stub()
+        s._co_speed = 0.28
+        s._co_last_acc = (s.t - 0.1, 0.5, 0.02)
+        nav.co_fit_accept(s, obs(True), float('nan'), 0.02)
+        self.assertFalse(s._co_fit['ok'])
+
+    def test_drift_bound_refuses_a_fit_far_from_the_strict_lock(self):
+        self.assertFalse(C.walk_drift_ok((10.0, 0.50), 10.1, 0.36, 0.28))
+        self.assertTrue(C.walk_drift_ok((10.0, 0.50), 10.1, 0.47, 0.28))
+
+    def test_expired_reference_is_not_used(self):
+        s, obs = self._stub()
+        s._co_speed = 0.28
+        s._co_last_acc = (s.t - 5.0, 0.50, 0.02)
+        nav.co_fit_accept(s, obs(True), 0.10, 0.02)      # far off, but the reference is 5 s old: strict lock decides
+        self.assertFalse(s._co_fit['ok'])
+
+
+class WalkingFallbackReview(unittest.TestCase):
+    """Re-review 2026-12-22: the strict-lock fallback while walking keeps the gyro refusal and does not move the anchor on
+    refused fits."""
+
+    def test_refused_fit_does_not_move_the_strict_anchor(self):
+        from trimstack.test_closeout_plant import Stub, obs
+        s = Stub(); s._co_speed = 0.28
+        s._co_last_acc = None
+        s._co_strict_ref = None
+        nav.co_fit_accept(s, obs(True), 0.45, 0.02)
+        self.assertIsNone(getattr(s, '_co_strict_ref', None))
+
+    def test_drift_bound_expires_after_the_anchor_is_old(self):
+        self.assertTrue(C.walk_drift_ok((10.0, 0.50), 12.0, 0.10, 0.28))
