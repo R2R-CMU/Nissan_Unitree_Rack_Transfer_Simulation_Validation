@@ -7791,3 +7791,25 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Slip of the part in the hand at rest:** its tip still moves by about 3 mm/s for 4 to 5 s after the walk and then below 1 mm/s; the drop coincides with new contact points of the index finger. The insertion allows 2 mm/s. The next run measures it at the waiting pose for 8.5 s.
 - **Release on the measured stand 25 with the present planner:** refused by 0.25 mm at the wall, equal to 0.13 s; ways out are being calculated (less computing time, faster lowering, grip offset).
 - **Live flow:** the driver behind the development switch is published as a snapshot (stub planner only, live start still refused by name).
+
+## 2026-12-23 17:44: insertion planner reviewed for the first live run; release needs another grip; softer standing controller ready for its first test (development; gates not met)
+
+- **Insertion planner (version 18): review passed for a live insertion that keeps hold of the part, not for a release.** Published on the development branch of the planner. Conditions for the live run: no release rule, end 1.0 s after full depth, the driver itself refuses a late start, defined reaction to a refused second step.
+- **Stricter rule for the release:** the hand must keep 7 mm to the slot wall (5 mm plus 2 mm measurement error) instead of 5. Planning, nominal poses: 9 of 12 stands pass; the measured stand 25 only with a faster lowering or a shorter start delay; stands 74 and 76 not with today's grip.
+- **With varied poses (40 cases each, planning only, drift as measured, picture error 1 mm and 0.3 deg):**
+
+  | Stand | insertion passes | release passes, hand 5 mm | release passes, hand 7 mm |
+  |---|---|---|---|
+  | 25 measured | 34 | 1 | 1 |
+  | 25 planned | 39 | 38 | 16 |
+  | 24 | 40 | 30 | 10 |
+
+  The six refused insertions all say that the measured part lies more than 3 mm inside a finger; the robot then takes one new picture. So a refusal is possible in the first live run (about 15 % of these cases). A picture error that stays constant is not cured by a second picture.
+- **Reference values of the lowering from the passed release run** (simulator record, one row per 10 ms): first shelf contact at 23.34 s at about 16 mm/s, largest shelf force until the opening 1.51 N, detected 0.165 s after the contact, body moves less than 0.3 mm and 0.06 deg, foot forces change by at most 2.5 N. A contact run with 1.60 s instead of 2.0 s is being prepared; 1.5 s would break the limit of the wrist joint.
+- **Grip of the short trim (calculation, not reviewed):** during today's walk the part slips 27 to 38 mm and 11 to 14 deg in the hand. By accident this gives the hand about 7 mm more room at the slot wall, and the contacts then turn only 0.09 to 0.16 deg/s in the insertion attitude (measured). Carrying the part so that it does not slip would keep the contacts of the pick: calculated 0.57 deg/s there and 7 mm less room. New candidate: grip the part at the source at once in the relation in which it ends today. Next: can the hand reach it at the source, then a standing comparison.
+- **Softer standing controller for the pick** (leg and waist gains 0.4 and 0.2 times today's, off by default): code reviewed, no fault with the option off. It covers the pick and the carry posture, because the oscillation with delay appeared there; the waist during the walk has its own switch. First test: complete pick and walk without noise against the recorded run with today's controller. Not run yet.
+- **Live control code:** in a replay of recorded sensors it reaches the end of the insertion for the first time, all computations inside their time slots. This shows wiring and timing only. The review of the path control found no wrong torque or sign, but one false refusal: the fingers creep by up to 9 mrad while the part turns, and a check for the legs compared them with 5 mrad. Corrected, tests being added.
+- **Check of the placed part by camera: not accurate enough yet.** Depth noise alone shifts the measured free width by -0.4 to -0.9 mm, depending on how points are matched to the model; an error of the camera mount alone scatters it by 1.2 mm. The earlier estimate (0.6 to 0.8 mm in total) was too optimistic. The matching is being rebuilt along the camera rays.
+- **Pillar cover:** the best grip by calculation passes pull, step back and a walk with 1.39 times the recorded accelerations at 20 N per finger; the goal is 1.5 times. Not tested in contact.
+- **Long trim:** a study has begun on whether it can be carried, walked and inserted with one arm. Only its extraction has been tested so far.
+- Next contact run: first part of the insertion path from the measured stand 25, with 5.5 s of standing at the waiting pose. Placed parts 0, full transfers 0.
