@@ -7833,3 +7833,26 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Walk back after a release:** the code for handing the legs back to the walking controller exists but has never run; no program can start from the end of a release, so a small one is being written. Two separate runs are planned: hand back and stand for 5 s, then the walk.
 - **Long trim (calculation, not reviewed):** one push into the slot is not possible with one arm. Candidate: insert partway, set down, let go, push the rear end with the closed hand.
 - Placed parts 0, full transfers 0.
+
+## 2026-12-23 18:26: second release from a real walk passes with the faster lowering; rack-camera test registered (development; gates not met)
+
+- **Release with the lowering in 1.60 s instead of 2.0 s (walk 25, robot on its own legs, insertion, lowering, release, withdrawal, 3 s standing): PASSED by all rules registered before the run.** One run on one stand. It is identical to the first release run up to 21.50 s, as planned.
+
+  | Quantity | 2.0 s lowering | 1.60 s lowering | limit |
+  |---|---|---|---|
+  | first contact with the shelf to its detection | 0.165 s | 0.155 s | 0.20 s |
+  | hand travel in that time | 1.52 mm | 1.68 mm | 2.2 mm |
+  | hand speed before the contact | 15.3 mm/s | 19.2 mm/s | none |
+  | largest force on the shelf before the hand opens | 1.51 N | 1.53 N | 3.0 N |
+  | free width beside the part at the end | 33.7 mm | 34.0 mm | at least 29.9 mm |
+  | largest body turn | 0.43 deg | 0.39 deg | 0.5 deg |
+
+  Robot against rack: never in contact, smallest hand distance 7.5 mm. After the opening the thumb touched the tipping part three times, at most 2.1 N (limit 3 N). The log of the bench says "NOT PASSED" for both releases because its built-in rule asks for a part still held at the end; the registered scorer decides. **Limits:** three recordings joined, the part pose for the path came from the simulator, exact sensors, no delay, feet overlapping in the model during the 0.40 m/s walk. Not a KPI placement.
+- **Consequence:** the planner may use 1.60 s on stand 25 with a hand speed up to about 20 mm/s. In planning, the measured stand 25 can only release with the faster lowering (17:56 entry).
+- **Settling of the released part between the table's points:** three free settling runs gave 30.23, 30.65 and 30.78 mm of free width (predicted 30.19, 30.61, 30.89 mm). The third is 0.11 mm below its prediction, 0.1 mm was the registered tolerance. So 0.12 mm is subtracted from the whole table, as fixed before the runs.
+- **Stop position of the slower walks (0.30 m/s), planning only, not reviewed:** they stop on average 9 cm beside the target that was used for planning. Three of the six ends (walks 74, 75, 76) still have a complete insertion path, in a second range of positions with another arm posture. Whether a release is possible there is not known yet. New walks wait for the comparison of both ranges.
+- **Rack camera, part position in front of the slot:** development runs on 124 draws accepted 104 with no wrong result, median error 0.22 mm, 95 % below 0.65 mm. The counted test on other recorded states is registered (addendum F: 39 states, 20 draws, two mounting errors) and runs once after its review. The robot's base pose in this test comes from the simulator, so a pass is a statement about the measurement only.
+- **Placement check from the wrist camera:** its test with perfect data still fails (1 of 30 below 0.05 mm). The information is in the pictures; the fit does not converge. The fit of the rack-camera work, exact with perfect data, is being adapted.
+- **Long trim (calculation, not reviewed):** with the grip of a recorded extraction the trim can be pushed in only until its middle is 3 cm in front of the rack; then the hand meets the opening. For setting it down it must be 3 cm inside. Next: a grip about 7 cm closer to the rear end, and the push on the rear end with the closed hand.
+- **Standing controller with 1 ms delay (calculation, not reviewed):** today's damping has an unstable pitch oscillation near 170 Hz of hips and waist; the recorded fall shows growing 155 to 165 Hz in the same joints. Not explained yet: the same run stood quietly for 18 s first. A short push test is prepared to decide it.
+- Placed parts 0, full transfers 0.
