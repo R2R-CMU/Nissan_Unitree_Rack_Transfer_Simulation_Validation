@@ -6445,3 +6445,7 @@ Placed parts: still 0. Full transfers: still 0.
 - **Pillar cover:** an earlier screen was void (friction term missing). In the corrected screen 8 of 600 sampled grips can balance the weight in all directions with margin, three of them 49 to 89 mm from the centre of mass. The carry bench had a set-up error (changed geometry was not seen by the collision tree), so no carry result exists yet.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 19:15 — Correction: the eight pillar cover grips are withdrawn
+
+The previous entry said that 8 of 600 sampled grips can balance the weight of the pillar cover. That is withdrawn. The sampler stopped each finger up to 5 mm before the part, and the calculation counted these near contacts as real ones. With the repaired carry bench none of the eight held the part: in the second variant 3 were rejected at the start for penetration and 5 dropped the part at release. Grips are now sampled again with real contact. Whether one hand can carry the pillar cover without a shelf is still open.
