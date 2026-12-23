@@ -7076,3 +7076,24 @@ Still 0 placed parts and 0 full transfers. All runs below are diagnostics with o
   - The band can be made wider: with a small shift of the body over the planted feet (1 to 2 cm, knees bent by a few mm of height) arm paths exist for rest poses outside the band. The legs reach 40 mm forward with 6 mm less height.
 - **Pillar cover (offline only):** three grips that keep a joint margin of 0.05 rad reach 1.9 to 2.4 times the needed holding moment, but only 2 % of variations with 3 mm and 3 deg placement error work, and the wrist is at its limit along the pull. No contact simulation yet; a hold test with a weak grip as control is being built.
 - **Rack camera (development data only):** the estimate of the part relative to the opening was never wrong in 104 accepted frames, median error 0.22 mm, 95 % 0.65 mm. A counted test is not registered yet.
+
+## 2026-12-23 05:16: sideways walk stops closer and with less spread, lowering and release planned with all distance rules kept
+Still 0 placed parts and 0 full transfers. Development seeds only, evaluated by two separate scripts that agree, not independently reviewed yet.
+
+- **Sideways walk, six new seeds with the range target moved by 0.035 m:** no fall, no contact with the rack, part held in 6 of 6 (95 % Wilson interval 61 to 100 %).
+
+| Seed | Range | Lateral | Heading | Inside the full band |
+|---|---|---|---|---|
+| 21 | 0.449 m | -0.066 m | 11.7 deg | no (range by 1 mm, lateral by 4 mm) |
+| 22 | 0.528 m | -0.093 m | 15.0 deg | yes |
+| 23 | 0.482 m | -0.069 m | 13.1 deg | no (lateral by 1 mm) |
+| 24 | 0.517 m | -0.048 m | 13.3 deg | no (lateral by 22 mm) |
+| 25 | 0.488 m | -0.048 m | 13.6 deg | no (lateral by 22 mm) |
+| 26 | 0.527 m | -0.092 m | 13.1 deg | yes |
+
+  - Range 0.499 m mean, 0.031 m standard deviation, as predicted. Lateral -0.069 m mean, 0.020 m standard deviation; predicted was -0.11 m, so this prediction was wrong. Cause of the shift not established (1.4 standard errors against the four runs before). Heading was predicted 13.5 to 14.5 deg and is 13.3 deg.
+  - The band itself is provisional. For each rest pose it is now computed whether an arm path into the opening exists.
+  - **Open point:** at rest the robot's own range estimate from step counting is wrong by -7.5 mm on average (standard deviation 6.5 mm, worst -18.5 mm, ten runs). The insertion needs about 3 mm. Lateral position and heading at rest are not logged as an estimate at all. The fit of the rack front from the head depth camera is being tested on the recorded frames of these ten runs.
+- **Lowering, release and withdrawal on the robot's own legs:** planned, not run yet. When the hand opens, the index finger moves 5 mm down towards the shelf. The hand therefore rises 5.7 mm while it opens and is then pulled straight out. Smallest computed distances: hand to shelf 5.0 mm (limit 5), hand to the rest of the rack 9.9 mm (limit 5), part to side wall 3.2 mm (limit 3), open hand to part 5.6 mm (limit 1). The plan uses the true end pose of the earlier insertion, so the test is a diagnostic.
+  - The new test script reproduces the passed insertion (case 5c) bit for bit up to the end of the insertion.
+- **Hand-only test stand (negative):** without the finger torques of the recorded grip the part falls out of the hand within 10 s. The slow creep of 0.7 mm/s from the whole-robot runs is not reproduced yet; the stand is repeated with the recorded finger torques.
