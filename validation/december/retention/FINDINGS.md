@@ -6433,3 +6433,15 @@ Placed parts: still 0. Full transfers: still 0.
 - **Balance bench, waist motion only (one run, not reviewed):** after 40 s of standing the waist followed the profile of the planned insertion, at most 0.2 rad in yaw and roll and 0.08 rad in pitch. The feet stayed in place for 8 s while the pelvis swayed by about 5 cm. Then the robot began to step and walked about 1 m forward, without falling. If a control run without waist motion stays in place, the insertion path with a moving waist is not usable in this form.
 
 Placed parts: still 0. Full transfers: still 0.
+
+## 2026-12-22 19:14 — Waist motion causes the walk; docking walk at 0.28 m/s; raise and still-waist path (development, not reviewed)
+
+- **Waist control run:** the balance run from the previous entry was repeated with the waist held still and everything else equal. The robot took no step in 60 s, and the base moved 1 mm between 39.5 and 59.5 s. With the waist route it walked about 1 m. In this pair the waist motion is therefore the cause. It is one start state. The insertion path with a moving waist is dropped in this form; this agrees with earlier runs, where waist motion shifted the pelvis by 50 to 90 mm.
+- **Still-waist path:** offline, the arm can keep the part fixed while the base goes 80 mm forward, for a transfer at path point 32 or 40 but not at 35. This transfer is not yet connected to the rest of the path. Without arm compensation the part touches the rack at about 15 mm sideways or 2 to 3 degrees of heading. Pass limits for the loaded 80 mm step were fixed before its measurement: 10 mm sideways, 2 degrees.
+- **Raise:** a collision-free raise from the carry posture exists offline (written for the moving-waist path). It loads the grip with 0.255 N m against 0.140 N m in the carry posture, 1.83 times as much. A raise for the still-waist path is being built.
+- **Docking, one loaded debug run (seed 7, new controller, development state):** at 0.28 m/s the robot walked to the rack without the stall seen at 0.20 m/s and kept the part. It stopped about 0.11 m after the brake point and ended 5 cm too close. It did not come to rest within 10 s and the run failed there. The hold still sent small corrections; whether they cause the restlessness is being tested.
+- **Launch error:** a first debug run failed at start because the frozen code copy was not a git worktree. It is kept as a failed attempt.
+- **In-hand measurement, first look at rest:** 48 of 48 offline measurements accepted, largest error 2.1 mm and 0.26 degrees, from 4 seed groups. The measurement is taken only once per run today, at the dock.
+- **Pillar cover:** an earlier screen was void (friction term missing). In the corrected screen 8 of 600 sampled grips can balance the weight in all directions with margin, three of them 49 to 89 mm from the centre of mass. The carry bench had a set-up error (changed geometry was not seen by the collision tree), so no carry result exists yet.
+
+Placed parts: still 0. Full transfers: still 0.
