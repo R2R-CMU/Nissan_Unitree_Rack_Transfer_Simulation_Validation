@@ -375,6 +375,9 @@ class Continuation:
             if float(t) - self.flat_t0 >= FOOT_HOLD_S - 1e-9:
                 leg_rate = float(np.linalg.norm(np.asarray(rates, float)[:12])) if rates is not None else float('nan')
                 self.log(f'insert feet-flat gate open at {t:.3f} s (flat {FOOT_HOLD_S} s; tilt L {met["tilt_left_deg"]:.2f} R {met["tilt_right_deg"]:.2f} deg, between {met["between_deg"]:.2f} deg, dz {met["dz_mm"]:.2f} mm; leg rate norm {leg_rate:.3f} rad/s logged, not limited; encoders and IMU only)')
+                if not getattr(self, 'wrist_req_done', False):
+                    self.wrist_req_done = True
+                    self.wrist_request = True      # S0-16a4 v2: one wrist frame at the feet gate (carry asks the engine once)
                 return True, ''
             return False, ''
         self.flat_t0 = None
@@ -460,6 +463,7 @@ class Continuation:
                         self._finish('FAILED: insert H retake: no pelvis and W state')
                         return None, None, self.reason
                     w0 = time.perf_counter()
+                    self.log(f'H retake at {t:.3f} s: W source {self.state_src}; state read at the retake (logging only)')
                     try:
                         u_ok = self.h_law.retake(joints, imu_quat, np.array(tr[1], float), np.array(tr[0], float))
                     except Exception as e:
@@ -906,9 +910,43 @@ class Continuation:
         if self.state != 'done':
             self._finish(reason)
 
+    def record_tick(self, **kw):
+        """Logging only (base list, TRIM_INSERT_REC != 0): one row per tick of the values the call received and returned."""
+        if os.environ.get('TRIM_INSERT_REC', '1') == '0':
+            return
+        if not hasattr(self, 'rec'):
+            self.rec = {}
+            self.rec_src_src = []
+        h = self.h_law is not None
+        row = dict(kw, h_ready=float(h))
+        for k, v in row.items():
+            if k == 'W_src':
+                self.rec_src_src.append(v); continue
+            a = np.zeros(0) if v is None else np.array(v, float).ravel()     # a copy: later changes by the caller do not reach the record
+            self.rec.setdefault(k, []).append(a)
+
+    def _write_record(self, folder):
+        if not getattr(self, 'rec', None):
+            return
+        out = {}
+        for k, rows in self.rec.items():
+            w = max((len(r) for r in rows), default=0)
+            out[k] = np.array([np.pad(r, (0, w - len(r)), constant_values=np.nan) for r in rows], float) if rows else np.zeros((0, 0))
+        out['W_src_label'] = np.array(self.rec_src_src, dtype=str)
+        out['constants'] = np.array(json.dumps(dict(
+            ki_att=float(os.environ.get('TRIM_INSERT_KI_ATT', '0')), takeover_h=os.environ.get('TRIM_INSERT_TAKEOVER_H'),
+            hold_s=os.environ.get('TRIM_INSERT_HOLD_S'), arm_t=os.environ.get('TRIM_INSERT_ARM_T'),
+            template=os.environ.get('TRIM_INSERT_CONSTANT_TEMPLATE'), blend_s=os.environ.get('TRIM_INSERT_BLEND_S'))), dtype=str)
+        np.savez(os.path.join(folder, 'insert_inputs.npz'), **out)
+
     def _finish(self, reason):
         self.state = 'done'
         self.reason = reason
+        if self.log_file:
+            try:
+                self._write_record(os.path.dirname(os.path.abspath(self.log_file)))
+            except Exception as e:      # logging only: never ends the run
+                self.log(f'insert_inputs.npz not written: {type(e).__name__}: {e}')
         if self.ins_pool is not None:
             self.ins_pool.shutdown(wait=False)     # the build thread is not waited on at the end
             self.ins_pool = None

@@ -446,6 +446,8 @@ def simulate(folder,config,live=False):
                         truth_seen.add(lab);truth_rows.append(truth_snap(lab,k));save(folder/'phase_truth.json',truth_rows)
                 if dock_wrist and packet is not None and isinstance(packet.get('carry'),dict) and packet['carry'].get('event')=='Destination dock ready':
                     dock_wrist_pending=True
+                if dock_wrist and packet is not None and packet.get('wrist_request'):
+                    dock_wrist_pending=True     # S0-16a4: the insert run's one frame at the feet gate (carry asks once)
                 if dock_wrist and packet is not None and 'dock_in_hand' in packet and dock_pending is not None:
                     # Evaluator-only: the policy's dock estimate against the truth captured at the same frame.
                     est=packet['dock_in_hand'];dock_record=dict(k=dock_pending['k'],t=dock_pending['t'],in_hand=est,err=hold_error(est,dock_pending))
@@ -469,7 +471,7 @@ def simulate(folder,config,live=False):
                                            in_gate=bool(err is not None and err['err_mm']<=5. and err['err_deg']<=3.)))
                 elif packet is not None and ('carry' in packet or 'carry_end' in packet):
                     carry_log.append(packet)
-                elif packet is not None:
+                elif packet is not None and set(packet) - {'wrist_request','dock_in_hand'}:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
                 if stage!=phase:event(phase)

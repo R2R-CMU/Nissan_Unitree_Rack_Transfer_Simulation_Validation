@@ -268,10 +268,15 @@ class Mission:
     def _carry_out(self,out):
         """Attach the one-shot dock wrist estimate (if any) to the packet the engine reads."""
         pend=self.carry.dock_pending
-        if pend is None:return out
-        self.carry.dock_pending=None
+        wrist=bool(getattr(self.carry,'wrist_out',False))
+        if wrist:self.carry.wrist_out=False
+        if pend is None and not wrist:return out
+        if pend is not None:self.carry.dock_pending=None
         cmd,phase,effort,reason,packet=out
-        return cmd,phase,effort,reason,dict(packet or {},dock_in_hand=pend)
+        extra=dict(packet or {})
+        if pend is not None:extra['dock_in_hand']=pend
+        if wrist:extra['wrist_request']=True
+        return cmd,phase,effort,reason,extra
     def feed_truth(self,truth):
         """Harness-only (S0-15 insert mode): diagnostic truth (W, pelvis pos, pelvis quat) for the insert arm. Refused unless the
         carry runs in insert mode. Not a sensor sample: the policy's sensor contract (validate) is unchanged."""

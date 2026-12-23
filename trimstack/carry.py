@@ -157,7 +157,30 @@ class CarryStepSkill(MissionSkill):
 # arm reaches in. The unloaded navigation dock (x -0.347, y -0.058) is too close with a part held forward.
 INSERT_X = float(os.environ.get('TRIM_INSERT_X', '-0.51'))
 INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
+STOP_SHIFT = float(os.environ.get('TRIM_TRANSIT_STOP_SHIFT') or '0.0')   # v11 runs set 0.03 (insertion map, not walk results)
 ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
+
+
+LEG_MOVING_KINDS = ('lat_hold', 'range_move', 'range_back')      # result kinds of the moving items (trim_move reports range_move)
+LEG_PLAN_KINDS = ('lat_hold', 'trim_move', 'range_trim', 'range_burst', 'range_move', 'range_check')   # plan items that still move or decide
+
+
+def leg_done_gate(results, plan, act, stage):
+    """Feet-gate trigger (pure). True when the transit legs, including any trim burst or continuation, have ended:
+    an ok lat_hold exists, the last moving result is ok, no moving or deciding item is left in the plan, the stage has not
+    failed, and the current action is a stand or the stage is done. Flags off, this equals the old rule (last result lat_hold)."""
+    if stage == 'failed' or not results:
+        return False
+    if not any(r.get('kind') == 'lat_hold' and bool(r.get('ok')) for r in results):
+        return False
+    moving = [r for r in results if r.get('kind') in LEG_MOVING_KINDS]
+    if not moving or not bool(moving[-1].get('ok')):
+        return False
+    if any(item and item[0] in LEG_PLAN_KINDS for item in (plan or [])):
+        return False
+    if stage == 'done':
+        return True
+    return act is not None and act[0] == 'stand'
 
 
 def nobackup_legs(speeds, secs, insert_y, lead, floor, last_stand=2.0):
@@ -165,7 +188,7 @@ def nobackup_legs(speeds, secs, insert_y, lead, floor, last_stand=2.0):
     last_stand (30 s by default with TRIM_INSERT_CONT, so it outlasts the take-over, the hold and the deadline). Pure: used by TransferMission.start."""
     legs = [('stand', 2.0)]
     for k, v in enumerate(speeds):
-        legs += [('lat_hold', v, secs, insert_y + lead, floor), ('stand', last_stand if k == len(speeds) - 1 else 2.0)]
+        legs += [('lat_hold', v, secs, insert_y + lead + STOP_SHIFT, floor), ('stand', last_stand if k == len(speeds) - 1 else 2.0)]   # STOP_SHIFT: v11 +0.03 (0 when unset)
     return legs
 
 
@@ -925,21 +948,26 @@ class Carry:
         ff[h] = 0.
         return tgt, ff
 
+    def _dock_in_hand_call(self, obs, prior, estimate_in_hand, cad_path):
+        if DOCK_SELECTION is None:
+            return estimate_in_hand(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
+                                    float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'])
+        # Amendment 13 (experiment, default off): selection 4l over the fixed seed set, accepted only by the consistency check.
+        from .inhand import consistent_estimate
+        return consistent_estimate(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
+                                   float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'],
+                                   selection=DOCK_SELECTION)
+
     def _dock_in_hand(self, obs):
         """One in-hand estimate from the dock wrist frame (sensor-only: wrist depth, joints, library prior, calibration)."""
         from .inhand import estimate_in_hand
         from .policy import cad_path
         self.dock_done = True
         prior = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float))
-        if DOCK_SELECTION is None:
-            res = estimate_in_hand(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
-                                   float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'])
-        else:
-            # Amendment 13 (experiment, default off): selection 4l over the fixed seed set, accepted only by the consistency check.
-            from .inhand import consistent_estimate
-            res = consistent_estimate(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
-                                      float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'],
-                                      selection=DOCK_SELECTION)
+        try:
+            res = self._dock_in_hand_call(obs, prior, estimate_in_hand, cad_path)
+        except Exception as e:      # an estimator failure is a refusal with its reason, not a dead policy process
+            res = dict(ok=False, T_wrist_part=None, reason='estimator error: %s: %s' % (type(e).__name__, e))
         T = res.get('T_wrist_part')
         est = dict(ok=bool(res.get('ok')), T_wrist_part=None if T is None else np.asarray(T, float).tolist(), reason=res.get('reason'))
         if DOCK_SELECTION is not None:
@@ -1339,6 +1367,7 @@ class Carry:
             W = np.linalg.inv(np.asarray(self.pick.candidate['T_part_hand'], float))
             why = 'no dock estimate yet' if est is None else ('dock estimate refused: %s' % est.get('reason'))
             self._own_w_src = 'library prior (W source: library prior; ' + why + ')'
+        self._last_own = (np.asarray(W, float).copy(), np.asarray(p, float).copy(), np.asarray(q, float).copy(), self._own_w_src)
         return W, p, q
 
     def _own_src(self):
@@ -1371,7 +1400,9 @@ class Carry:
             raise ValueError('a truth field on the sensor sample is refused: truth comes only from the harness message (feed_truth)')
         if os.environ.get('TRIM_SONIC_LOG'):
             self._log_sonic(obs)     # logging only: reads the request state, changes no command
-        if self.dock_inhand is not None and not self.dock_done and dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None):
+        insert_wrist = bool(getattr(self, '_insert_mode', False) and getattr(self, '_wrist_asked', False))
+        if self.dock_inhand is not None and not self.dock_done and (dock_wrist_allowed(self.nav.stage, getattr(obs, 'wrist_depth', None) is not None)
+                                                                    or (insert_wrist and getattr(obs, 'wrist_depth', None) is not None)):
             self._dock_in_hand(obs)
         if obs.t > self.t_imu:
             mj.mju_quatIntegrate(self.imu, np.asarray(obs.gyro, float), float(obs.t) - self.t_imu)
@@ -1503,16 +1534,23 @@ class Carry:
                 other = np.setdiff1d(np.arange(len(tau)), np.concatenate([self.idx, self._leg_ids]))
                 tau[other] = self._last_tau[other]
             res = self.nav.results
-            leg_done = (bool(res) and res[-1].get('kind') == 'lat_hold' and bool(res[-1].get('ok'))
-                        and not any(a[0] == 'lat_hold' for a in self.nav.plan) and self.nav.stage != 'failed'
-                        and self.nav.act is not None and self.nav.act[0] == 'stand')
+            leg_done = leg_done_gate(res, self.nav.plan, self.nav.act, self.nav.stage)
+            if getattr(self._cont, 'wrist_request', False) and not getattr(self, '_wrist_asked', False) and self.dock_inhand is not None:
+                self._wrist_asked = True; self.wrist_out = True; self._cont.wrist_request = False
+                self.events.append([round(obs.t - self.t_hold, 3), 'insert: wrist frame requested at the feet gate (one frame)'])
+            prev_legs = self._last_legs if self._last_legs is not None else tau[self._leg_ids].copy()
+            prev_arm = None if self._last_tau is None else self._last_tau[self._cont.arm_ids]
             legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,
-                                                         self._last_legs if self._last_legs is not None else tau[self._leg_ids].copy(),
-                                                         None if self._last_tau is None else self._last_tau[self._cont.arm_ids])
+                                                         prev_legs, prev_arm)
             if legs is not None:
                 tau[self._leg_ids] = legs
                 if arm_t is not None:
                     tau[self._cont.arm_ids] = arm_t
+            last = getattr(self, '_last_own', None)
+            self._cont.record_tick(t=obs.t, joints=obs.joints, rates=obs.rates, gyro=obs.gyro, attitude=self.imu,
+                                   leg_done=leg_done, W=None if last is None else last[0], pelvis=None if last is None else np.r_[last[1], last[2]],
+                                   W_src=('none' if last is None else last[3]), prev_legs=prev_legs, prev_arm=prev_arm,
+                                   out_legs=legs, out_arm=arm_t)
         packet = None
         if status.get('event'):
             self.events.append([round(obs.t - self.t_hold, 3), status['event']])

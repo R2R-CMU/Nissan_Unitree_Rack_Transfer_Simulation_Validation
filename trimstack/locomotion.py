@@ -23,7 +23,7 @@ from .unloaded_dock import rack_front
 SPEED = .10              # SONIC clips requested walking speed to at least 0.10 m/s.
 WALK_SPEED = .20         # Characterized: 0.15 m/s forward did not progress in simulation; 0.20 walks.
 BACK_SPEED = .20         # Characterized: -0.10 m/s gives no backward progress; -0.20 gives about 70 percent.
-MOVE_TIMEOUT = 2.0       # Base watchdog, plus request-scaled time in _timeout. Never waits forever.
+MOVE_TIMEOUT = float(os.environ.get('TRIM_MOVE_TIMEOUT') or 2.0)   # v11 runs set 3.0 (the stop hold window is 2.1 s). Base watchdog, plus request-scaled time in _timeout. Never waits forever.
 FORWARD_LEAD = .02       # Stop this far before the target while moving at SPEED.
 YAW_TOL = .05            # Documented turn tolerance (rad), on the IMU-integrated heading.
 TURN_KP = 1.5
@@ -236,6 +236,9 @@ class LocoSkill:
                            forward_m=float(d @ fwd), lateral_m=float(d @ np.array([-fwd[1], fwd[0]])),
                            yaw_rad=float(self.yaw_u - p['yaw_u0']),
                            duration_s=float(self.t - p['t0']))
+        if 'cause' in p:
+            self.result['cause'] = p['cause']         # floor cause of the continuation rule (TRIM_TRANSIT_CONTINUE); absent otherwise
+            self.result['cause_t'] = p['cause_t']     # seconds from the start of the leg to the floor stop (before the settle)
         if p['kind'] == 'vis_back':
             self.result['visual_travel_m'] = float(p['travel'])
             self.result['visible_fraction_moving'] = float(self.visible_blocks / max(1, self.moving_blocks))
