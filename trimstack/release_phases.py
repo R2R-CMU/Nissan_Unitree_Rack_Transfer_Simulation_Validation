@@ -175,6 +175,15 @@ class ReleasePhases:
         i = int(round(max(0.0, s) / self.dt_plan))
         return path[min(i, len(path) - 1)]
 
+    def _lin_index(self, path, x, sign):
+        """Plan row at fractional index x (rows of dt_plan), linearly interpolated; sets self.arm_qd = sign * plan velocity (rad/s).
+        Lowering uses sign +1 (time forward), raise sign -1 (the plan is run backwards)."""
+        x = min(max(float(x), 0.0), len(path) - 1.0); i = int(np.floor(x))
+        if i >= len(path) - 1:
+            self.arm_qd = np.zeros_like(path[-1]); return path[-1]
+        f = x - i; self.arm_qd = sign * (path[i + 1] - path[i]) / self.dt_plan
+        return path[i] * (1.0 - f) + path[i + 1] * f
+
     def _lin_arm(self, path, s):
         """Plan row linearly interpolated at time s (s); sets self.arm_qd, the plan velocity (rad/s) of the same segment."""
         x = min(max(float(s), 0.0) / self.dt_plan, len(path) - 1.0); i = int(np.floor(x))
@@ -188,13 +197,15 @@ class ReleasePhases:
             return None
         ph = self.phase
         if ph == 'lowering':
-            return self._sample(self.plan['q_lower'], t - self.t0)
+            return self._lin_index(self.plan['q_lower'], max(0.0, t - self.t0) / self.dt_plan, 1.0)      # v13: interpolated at the control tick
         if ph == 'load_change':
-            return self.plan['q_lower'][-1]
+            return self._lin_index(self.plan['q_lower'], min(max(0.0, t - self.t0) / self.dt_plan, len(self.plan['q_lower']) - 1.0), 1.0)   # v13: keep the plan (no jump to the last row)
         if ph == 'raise':
             n = len(self.plan['q_lower']) - 1
-            i = n - int(round(max(0.0, t - self.t_raise0) / self.dt_plan))
-            return self.plan['q_lower'][max(i, 0)]
+            x_raw = n - max(0.0, t - self.t_raise0) / self.dt_plan                # v13: interpolated, reversed in time
+            q_ = self._lin_index(self.plan['q_lower'], x_raw, -1.0)
+            if x_raw <= 0.0: self.arm_qd = np.zeros_like(q_)                      # the plan is used up: hold, no velocity
+            return q_
         if ph == 'opening':
             return self._lin_arm(self.plan['q_open'], t - self.t_open0)     # interpolated at the control tick (no 10 ms staircase)
         if ph == 'withdrawal':
@@ -218,14 +229,20 @@ class ReleasePhases:
 
     def _status(self, w):
         self.w = float(w)                         # the last weight is kept: a failure never steps u back
-        self.arm_qd = None                        # plan velocity: set only by the interpolated opening and withdrawal rows
-        if self.phase in ('lowering', 'load_change', 'opening', 'withdrawal', 'standing', 'placement', 'done', 'raise'):
+        self.arm_qd = None                        # plan velocity: set by the interpolated lowering, raise, opening and withdrawal rows
+        if self.phase in ('lowering', 'load_change', 'opening', 'withdrawal', 'standing', 'placement', 'done', 'raise'):      # load_change follows the lowering plan (no jump)
             self.arm_q = self._arm_for_phase(self._now) if self._now is not None else None
         out = dict(phase=self.phase, hand=self.hand, w=self.w, part_factor=part_factor(self.w), failure=self.failure,
                    trigger=self.t_trigger, arm=self.arm, arm_q=self.arm_q, arm_qd=self.arm_qd)
         if self.phase == 'not_confirmed':
             out['retry_allowed'] = self.retries_left > 0
         return out
+
+    def _low_end(self):
+        """Failure deadline for the load change: the given lowering end, else t0 plus the plan length (a load change is never waited for forever)."""
+        if self.t_low_end is not None: return self.t_low_end
+        if self.plan is not None and self.t0 is not None: return self.t0 + (len(self.plan['q_lower']) - 1) * self.dt_plan
+        return None
 
     def tick(self, t, residual_N, fingers_open=False, withdraw_ok=None):   # residual_N: the measured shelf signal (N)
         """withdraw_ok is required in the withdrawal phase (True when the arm follows the path, False otherwise)."""
@@ -249,8 +266,9 @@ class ReleasePhases:
         if self.phase in ('lowering', 'load_change') and not np.isfinite(residual_N):
             return self._fail('signal: residual not finite at %.3f s; hand stays closed' % t)
         if self.phase == 'lowering':
-            if self.t_low_end is not None and t > self.t_low_end and self.t_trigger is None:    # the deadline first
-                return self._fail('lowering: no load change by the end of the lowering path (%.3f s)' % self.t_low_end)
+            t_end = self._low_end()
+            if t_end is not None and t > t_end and self.t_trigger is None:    # the deadline first
+                return self._fail('lowering: no load change by the end of the lowering path (%.3f s)' % t_end)
             if self.det.update(residual_N):
                 self.t_trigger = t
                 self.phase = 'load_change'
