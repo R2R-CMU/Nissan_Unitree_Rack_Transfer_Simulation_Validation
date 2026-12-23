@@ -7245,3 +7245,26 @@ In the KPI sense still 0 placed parts and 0 full transfers.
 - **Contact guard, forced alarm in free space (G0r): PASSED.** The arm stops and moves back 30 mm; body turn after the alarm 0.33 deg (limit 0.5), largest torque step of the legs 1.9 Nm (limit 5). In seven recordings the force against the insertion direction separates two hits (at least 7.4 N) from five harmless slides (at most 0.63 N); the rule in the code is unchanged so far.
 - **Position fits during the walk (offline, six walks):** 18 to 24 % of the images give a position that is wrong by about 1.2 m sideways, all at the start of the side walk, probably from the neighbouring bay of the rack; 35 to 41 % give none. The six walks were not affected, but the gate for the full chain would accept the wrong ones. A check against the walked distance is being prepared.
 - **Pillar cover:** with one fixed open hand posture none of 1282 reachable second grips keeps 3 mm distance to the part. The rule stays; the search now varies the opening. With wider fingers the first grip has 8.6 mm.
+
+## 2026-12-23 07:23: contact guard works in a real collision; new take-over law passes 3 of 6, cause of the failures found
+In the KPI sense still 0 placed parts and 0 full transfers. All runs below start from a placed or recorded state with the true pelvis position; no cameras in the loop.
+
+- **Contact guard, real collision (G1r): PASSED.** Same start and path as run 7-21, in which the part hit the slot wall and the robot fell. Alarm 10 ms after the first contact, contact lasts 0.06 s, 0 N from 0.1 s after the alarm, robot stands, part still held (10.8 mm). The part is not placed; there is no second attempt yet.
+- **Contact guard, light sliding (G2r): PASSED.** New entry path with the real speeds at the end of a walk; the part slides with at most 2.6 N, no alarm in 24 s. Body turn 1.4 deg, so not a placement. One run for each case, no rate.
+- **New balance law from the first moment of the take-over, prepared 0.5 s earlier (six walks, real speeds, arm still, 3 s):**
+
+| Walk | Largest body turn (limit 0.5 deg) | Smallest margin of the pressure point (at least 10 mm) | Result |
+|---|---|---|---|
+| 21 | 2.09 | 12.3 | NOT PASSED |
+| 22 | 0.27 | 13.5 | passed |
+| 23 | 0.25 | 18.3 | passed |
+| 24 | 2.01 | 11.5 | NOT PASSED |
+| 25 | 0.49 | 16.5 | passed |
+| 26 | 1.01 | 10.9 | NOT PASSED |
+
+  Predicted: at least 4 of 6 below 0.5 deg (wrong), margins in at least 5 of 6 (6 of 6). Cause: the support torque belongs to the pose 0.5 s earlier. The body leans on in the direction it moved in that time (pitch: slope -1.18, correlation -0.994 against the way back; six walks). Next: support torque for the pose at the take-over, then the same six runs again. The committed limits for movement during the preparation (0.3 deg, 2 mm) were set by me without checking them on the walks; they would have refused nearly every take-over.
+- **Walked distance from the robot's own sensors against the truth (six side walks of about 1.07 m):** at the end of the walk -20 to +5 mm forward, 18 to 33 mm too short sideways, 0.02 deg.
+- **Wrong position fits during the walk:** the fit takes the left end of the source rack for the post of the target rack, because the target post is outside the search window. A check of the final fit against the walked distance is being written. A first version that also covered another approach route was not committed: it would have refused many correct fits.
+- **Pillar cover:** start state settled (body 0.13 mm / 0.04 deg in 3 s; before 3.2 mm). The arm keeps 5 mm to the torso only up to a pull of about 120 mm, so the first pull test is limited to 90 mm; about 370 mm are needed until the hand can carry the part.
+- **Planner:** distances of the earlier planned path had been computed with the body posture of another file (wrist 1.5 mm off). The posture must now come from the encoders of the stop. The entry path used in the runs above had been checked separately with its own posture.
+- **Process:** two review helpers searched recorded runs across all experiment folders, although only named runs are allowed. No reserved seed is among the runs listed by the first; the selection of the second is unknown. No number from these searches is used.
