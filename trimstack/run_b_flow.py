@@ -22,7 +22,7 @@ REST_WAIT_TICKS = 4000                              # rest record must be measur
 PLAN_TICKS = 8000                                   # nominal planning budget, 8 s simulated (offline design data)
 CORRECT_TICKS = 1000                                # fixed correction slot: always this much simulated time (not decided on wall time)
 CORRECT_SLOT_TICKS = CORRECT_TICKS  # the correction slot, named (row 0 is commanded when it ends)
-W_ESTIMATE_TICKS = 500                              # fixed wrist-estimate slot. Source: a2358a32284966d45, 75 of 75 unseen images accepted, median 0.17 s, longest 0.52 s (goal 0.5 s)
+W_ESTIMATE_TICKS = 500                              # module default of the flow (a2358a32, 75 of 75 images, median 0.17 s). The RUN uses 1000 (run_b_connection.RUN_SLOTS, coordinator 2026-12-23: 1.0 s at both pictures).
 CREEP_WORST_MM_S = 2.0                              # fixed worst case of the PART (sideways and down). Source: largest creep measured in
                                                     # six walks (1.42 mm/s, first second after the stop), rounded up. Not a measured rate.
 E_MEAS_MM = 2.0                                     # measurement error (coordinator: 2 mm now; a constant from a2a98b4317d02acab's error budget before run B)
@@ -177,11 +177,28 @@ def stage2_stub_correct(path, base_shift, W_measured, t_image, leg=1, q_now=None
             'margins_mm': {'part_y+': 25.0, 'part_y-': 25.0, 'part_z-': 25.0, 'hand': 25.0}}
 
 
-def row0_time(t_call):
+DEFAULT_SLOTS = dict(W_ESTIMATE_TICKS=W_ESTIMATE_TICKS, CORRECT_TICKS=CORRECT_TICKS)   # the defaults of the settings record
+
+
+def check_slots(slots):
+    """The settings record of the slots: both positive whole numbers of ticks, within 0.1 to 5 s. Refused by name otherwise."""
+    out = {}
+    for key in ('W_ESTIMATE_TICKS', 'CORRECT_TICKS'):
+        v = (slots or {}).get(key, DEFAULT_SLOTS[key])
+        if isinstance(v, bool) or not isinstance(v, int) or not (100 <= v <= 5000):
+            raise ValueError('slot %s must be an int of 100 to 5000 ticks (got %r)' % (key, v))
+        out[key] = v
+    extra = set(slots or {}) - set(DEFAULT_SLOTS)
+    if extra:
+        raise ValueError('unknown slot keys: %s' % ', '.join(sorted(extra)))
+    return out
+
+
+def row0_time(t_call, correct_ticks=CORRECT_SLOT_TICKS):
     """Time at which row 0 of the corrected path is commanded: the correction call (t_now, up to MAX_CORRECT_DELAY_S after the
-    image) plus the fixed correction slot. The same value is used as ready_at. The planner's drift times already include the delay;
+    image) plus the correction slot. The same value is used as ready_at. The planner's drift times already include the delay;
     the drift rule still adds the delay (conservative, at most MAX_CORRECT_DELAY_S)."""
-    return float(t_call) + CORRECT_SLOT_TICKS / TICK_HZ
+    return float(t_call) + correct_ticks / TICK_HZ
 
 
 class Refused(Exception):
@@ -189,7 +206,10 @@ class Refused(Exception):
 
 
 class RunBFlow:
-    def __init__(self, plan_nominal, correct, table_from=TABLE_FROM):
+    def __init__(self, plan_nominal, correct, table_from=TABLE_FROM, slots=None):
+        self.slots = check_slots(slots)                 # one settings record: the wrist slot and the correction slot, in ticks
+        self.w_ticks = self.slots['W_ESTIMATE_TICKS']
+        self.c_ticks = self.slots['CORRECT_TICKS']
         self.plan_nominal = plan_nominal
         self.correct = correct
         self.base_shift = None
@@ -205,6 +225,7 @@ class RunBFlow:
             self.state = 'refused'; self.reason = 'table_from corrected: no partial rebuild (balance table of the corrected path not available online)'
         self.retries = {'image': 0, 'correct': 0, 'image_stop': 0, 'correct_stop': 0}
         self.log = []
+        self.log.append(('slots', dict(self.slots)))     # the settings record goes into the run log
 
     def _refuse(self, reason):
         if self.state != 'refused':                 # refused is terminal: the first reason stays
@@ -261,7 +282,7 @@ class RunBFlow:
         to the estimate is not the fixed slot (W_ESTIMATE_TICKS, in ticks). t_picture None: the old call, the slot is taken as
         fixed (t_now minus the slot)."""
         if t_picture is None:
-            return float(t_now) - W_ESTIMATE_TICKS / TICK_HZ
+            return float(t_now) - self.w_ticks / TICK_HZ
         try:
             d = (float(t_now) - float(t_picture)) * TICK_HZ
         except (TypeError, ValueError, OverflowError):
@@ -269,8 +290,8 @@ class RunBFlow:
         if not math.isfinite(d):
             return self._refuse('%s: picture time missing or not a finite number' % label)
         slot = int(round(d))
-        if slot != W_ESTIMATE_TICKS:
-            return self._refuse('%s: picture to estimate %d ticks, the fixed slot is %d ticks' % (label, slot, W_ESTIMATE_TICKS))
+        if slot != self.w_ticks:
+            return self._refuse('%s: picture to estimate %d ticks, the fixed slot is %d ticks' % (label, slot, self.w_ticks))
         return float(t_picture)
 
     def image(self, t_now, W, base_shift=None, t_picture=None):
@@ -321,7 +342,7 @@ class RunBFlow:
         if path_in is None:
             return self._refuse('%s: no path to correct' % key)
         try:
-            t_start = row0_time(t_now)                 # the real tick at which row 0 is commanded: the correction call + correction slot (same value as ready_at)
+            t_start = row0_time(t_now, self.c_ticks)                 # the real tick at which row 0 is commanded: the correction call + correction slot (same value as ready_at)
             if leg == 1:
                 res = self.correct(path_in, self.base_shift, W, t_img, t_start=t_start)
             else:
@@ -343,7 +364,7 @@ class RunBFlow:
             return self._refuse('correction not ready: planning_ticks %r not a number' % (ticks,))
         if not math.isfinite(ticks_f) or ticks_f < 0:
             return self._refuse('correction not ready: planning_ticks %r not a wall time' % (ticks,))
-        if ticks_f > CORRECT_TICKS:
+        if ticks_f > self.c_ticks:
             self.wall_flags.append((key, ticks_f))       # logged only: the slot is fixed, no decision depends on wall time
         self.correct_result = dict(res)
         delay_ticks = round((float(t_now) - float(t_img)) * TICK_HZ)
@@ -354,12 +375,12 @@ class RunBFlow:
         if not ok:
             return self._refuse('%s: %s' % (key, why))
         setattr(self, 'corrected' if leg == 1 else 'corrected_stop', res)
-        ready_at = row0_time(t_now)
+        ready_at = row0_time(t_now, self.c_ticks)
         self.ready_at = ready_at
         self.stop_image_due = float(t_img) + float(res['t_to_stop_end_s']) if leg == 1 else None
         self.stop_due = float(t_img) + float(res['t_to_stop_s']) + STOP_SLACK_S     # validated by the drift rule above
         self.state = next_state
-        self.log.append((label, t_now, ready_at, res.get('t_to_x0_s'), res.get('t_to_stop_s'), ticks_f))
+        self.log.append((label, t_now, ready_at, res.get('t_to_x0_s'), res.get('t_to_stop_s'), ticks_f, res.get('wall_ms')))   # wall_ms: log only, never a time in the plan
         return True
 
     def _drift_rule(self, res, leg, delay_s=0.0):
@@ -374,7 +395,7 @@ class RunBFlow:
             return False, 'drift rule (leg %d): stop times missing or not numbers' % leg
         if not (math.isfinite(t_end_f) and math.isfinite(t_stop_f)):
             return False, 'drift rule (leg %d): stop times not finite' % leg
-        if t_stop_f < CORRECT_TICKS / TICK_HZ - 1e-9:
+        if t_stop_f < self.c_ticks / TICK_HZ - 1e-9:
             return False, 'drift rule (leg %d): stop time %.3f s shorter than the correction slot (the slot is inside the planner times)' % (leg, t_stop_f)
         hold = STOP_HOLD_S if leg == 1 else 0.0
         if t_end_f < t_stop_f + hold - 1e-9:
@@ -383,7 +404,7 @@ class RunBFlow:
             t_pic, t_img = getattr(self, 't_picture', None), getattr(self, 't_image', None)
         else:
             t_pic, t_img = getattr(self, 't_stop_picture', None), getattr(self, 't_stop_image', None)
-        slot = W_ESTIMATE_TICKS / TICK_HZ if (t_pic is None or t_img is None) else (float(t_img) - float(t_pic))
+        slot = self.w_ticks / TICK_HZ if (t_pic is None or t_img is None) else (float(t_img) - float(t_pic))
         t_drift = slot + float(delay_s) + t_end_f   # charged from the picture: the estimate slot once; the correction slot is inside t_end (from t_image)
         for key in MARGIN_KEYS:
             ok, why = drift_ok(t_drift, mg.get(key), key)

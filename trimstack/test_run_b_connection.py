@@ -24,7 +24,7 @@ def corr_leg2_tight(paths, shift, W, t, leg=1, q_now=None, t_start=None, **kw):
 
 REC = {'x': -0.445, 'y': -0.067, 'z': 0.0, 'yaw': 0.2356, 'attitude': 'fused', 'sigma': 0.002, 't': 30.7}
 SH = [0.0] * 6
-PIC = 32.0 - RB.W_ESTIMATE_TICKS / 1000.0
+PIC = 32.0 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0
 
 
 def connection(corr=corr_wide, flag=True):
@@ -47,7 +47,7 @@ class ConnectionCases(unittest.TestCase):
         self.assertTrue(c.correct(32.0))
         self.assertTrue(c.entry_done(33.0, [0.0] * 8))
         self.assertEqual(c.state, 'stop_image')
-        self.assertTrue(c.picture_stop(33.5, 'W2', SH, 33.5 - RB.W_ESTIMATE_TICKS / 1000.0))
+        self.assertTrue(c.picture_stop(33.5, 'W2', SH, 33.5 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
         self.assertTrue(c.correct_stop(33.5))
         self.assertEqual(c.state, 'done')
 
@@ -65,7 +65,7 @@ class ConnectionCases(unittest.TestCase):
         c = connection(corr=corr_leg2_tight)
         self.assertTrue(c.picture(32.0, 'W', SH, PIC)); self.assertTrue(c.correct(32.0))
         self.assertTrue(c.entry_done(33.0, [0.0] * 8))
-        self.assertTrue(c.picture_stop(33.5, 'W2', SH, 33.5 - RB.W_ESTIMATE_TICKS / 1000.0))
+        self.assertTrue(c.picture_stop(33.5, 'W2', SH, 33.5 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
         self.assertFalse(c.correct_stop(33.5))
         self.assertEqual(c.state, 'refused'); self.assertIn('drift rule (leg 2)', c.reason)
 
@@ -77,7 +77,7 @@ class ConnectionCases(unittest.TestCase):
         self.assertEqual(c.state, 'back_out')
         self.assertTrue(c.arrived_waiting_point(33.0))
         self.assertEqual(c.state, 'stage1')
-        self.assertTrue(c.picture(33.0, 'W3', SH, 33.0 - RB.W_ESTIMATE_TICKS / 1000.0))
+        self.assertTrue(c.picture(33.0, 'W3', SH, 33.0 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
         self.assertTrue(c.correct(33.0))
         self.assertEqual(c.state, 'entry')
         self.assertTrue(c.entry_done(34.0, [0.0] * 8))

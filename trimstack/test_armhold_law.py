@@ -7,6 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.di
 import numpy as np  # noqa: E402
 import mujoco  # noqa: E402
 from trimstack import armhold_law as AH  # noqa: E402
+import unittest  # noqa: E402
+import types  # noqa: E402
 
 _SKIPS = []
 
@@ -64,6 +66,36 @@ def test_held_part_com_in_wrist_frame_is_about_run1_value():
     com_w = W[:3, :3] @ np.asarray(com, float) + W[:3, 3]
     print('held part COM in wrist frame (m):', np.round(com_w, 4).tolist())
     assert np.max(np.abs(com_w - np.array([0.298, 0.102, -0.104]))) < 0.01, com_w
+
+
+class BuildHoldLawParameters(unittest.TestCase):
+    """The three balance settings are named parameters; the defaults are the old hard-coded values (bit-identical call)."""
+    def _capture(self, **kw):
+        import trimstack.armhold_law as AH
+        seen = {}
+        class Stop(Exception):
+            pass
+        def fake_table(*a, **k):
+            seen.update(k); raise Stop()
+        orig = AH.build_arm_table
+        AH.build_arm_table = fake_table
+        try:
+            AH.build_hold_law(types.SimpleNamespace(nq=50), np.zeros((2, 3)), [], np.zeros(43), [1, 0, 0, 0], [0, 0, 0.8], 0, 1.0, np.eye(4),
+                              np.zeros(3), **kw)
+        except Stop:
+            pass
+        finally:
+            AH.build_arm_table = orig
+        return seen
+
+    def test_defaults_are_the_old_values(self):
+        import numpy as np
+        seen = self._capture()
+        self.assertEqual(seen['att_weight'], 1e4); self.assertTrue(seen['react']); self.assertEqual(seen['ki_att'], 0.0)
+
+    def test_flow_values_are_passed_through(self):
+        seen = self._capture(att_weight=0.0, react=True, ki_att=0.0)
+        self.assertEqual(seen['att_weight'], 0.0); self.assertTrue(seen['react']); self.assertEqual(seen['ki_att'], 0.0)
 
 
 if __name__ == '__main__':

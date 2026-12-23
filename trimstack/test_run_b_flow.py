@@ -485,6 +485,34 @@ class Row0WithDelayAndRealStub(unittest.TestCase):
         self.assertIsNone(getattr(f, 'reason', None))
 
 
+class SlotSettingsCases(unittest.TestCase):
+    def test_default_record_is_the_module_default(self):
+        f = RB.RunBFlow(planner_ok, corr_ok)
+        self.assertEqual(f.slots, {'W_ESTIMATE_TICKS': RB.W_ESTIMATE_TICKS, 'CORRECT_TICKS': RB.CORRECT_TICKS})
+        self.assertEqual(f.log[0], ('slots', f.slots))
+
+    def test_bad_slot_values_and_keys_are_refused_at_construction(self):
+        for bad in ({'W_ESTIMATE_TICKS': 0}, {'CORRECT_TICKS': 1.5}, {'W_ESTIMATE_TICKS': True}, {'FOO': 500}):
+            with self.assertRaises(ValueError):
+                RB.RunBFlow(planner_ok, corr_ok, slots=bad)
+
+    def test_a_one_second_estimate_slot_changes_the_picture_check(self):
+        f = RB.RunBFlow(planner_ok, corr_ok, slots={'W_ESTIMATE_TICKS': 1000}); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        to_stage1(f)
+        self.assertFalse(f.image(32.0, 'W', SH, t_picture=32.0 - 0.5))   # 0.5 s is not the 1.0 s slot
+        self.assertIn('fixed slot is 1000 ticks', f.reason)
+        g = RB.RunBFlow(planner_ok, corr_ok, slots={'W_ESTIMATE_TICKS': 1000}); g.base_shift = [0.0] * 6; g.takeover(30.64)
+        to_stage1(g)
+        self.assertTrue(g.image(32.0, 'W', SH, t_picture=31.0))
+
+    def test_a_other_correction_slot_reaches_row_0(self):
+        CALLS_T_START[:] = []
+        f = RB.RunBFlow(planner_ok, corr_ok, slots={'CORRECT_TICKS': 1200}); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        to_stage1(f)
+        self.assertTrue(f.image(32.0, 'W', SH)); self.assertTrue(f.correct_now(32.0))
+        self.assertAlmostEqual(CALLS_T_START[0], 32.0 + 1.2, places=9)
+
+
 class PictureSlotCases(unittest.TestCase):
     """The drift is charged from the picture time; the picture-to-estimate time must be the fixed slot."""
     def test_picture_slot_correct_is_identical_to_the_old_call(self):

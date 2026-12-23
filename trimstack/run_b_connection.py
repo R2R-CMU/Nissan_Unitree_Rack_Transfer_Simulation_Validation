@@ -11,11 +11,15 @@ The first registered flow run stops after leg 1 (state 'stop_image'); leg 2 is t
 from . import run_b_flow as RBF
 
 
-def make_connection(plan_nominal, correct, flag=None):
+RUN_SLOTS = dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1000)    # the run's settings record (coordinator 2026-12-23): 1.0 s at both
+                                                                  # pictures, the correction slot 1.0 s; written into the registration
+
+
+def make_connection(plan_nominal, correct, flag=None, slots=None):
     on = RBF.FLAG if flag is None else flag
     if not on:
         raise RuntimeError('run B connection refused: flag off (TRIM_RUN_B is not 1)')
-    return RunBConnection(RBF.RunBFlow(plan_nominal, correct))
+    return RunBConnection(RBF.RunBFlow(plan_nominal, correct, slots=dict(RUN_SLOTS, **(slots or {}))))   # partial record: the rest from RUN_SLOTS
 
 
 class RunBConnection:
