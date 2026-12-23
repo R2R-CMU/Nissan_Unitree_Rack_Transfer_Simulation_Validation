@@ -100,7 +100,7 @@ def replay_design(folder,design):
     # so the env fallback is kept for that key only; any mismatch shows up as a command divergence, not a silent pass.
     settings=_policy.settings_for(dict(config,relook=bool(config.get('relook',False))))
     walk=not meta['robot_docked']
-    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py']
+    files=['policy.py','motion.py','vision.py','grasps.py','job.py','sensor_contract.py','inhand.py','left_rest.py']
     wrist=bool(config.get('inhand_wrist'))
     if wrist:
         files+=['inhand_filter.py','inhand_calibration.py']
@@ -139,6 +139,14 @@ def replay_design(folder,design):
         recorded={r['k']:r for r in json.loads((folder/'in_hand.json').read_text())}
     require(set(recorded)==hold_frames,'Hold frames and recorded in-hand outputs disagree')
     hold_checked=0;hold_same=True
+    # Left shoulder roll hold (recorded in the run config; absent or null = off). Applied to the policy's raw torque
+    # exactly as the engine applies it, from the same sensed channels.
+    roll=None
+    if config.get('left_rest') is not None:
+        from . import left_rest as _lr
+        from .engine import model as _model
+        xml=(folder/'scene.xml').read_text()
+        roll=_lr.SensedRoll(_model(xml),_model(xml),_lr.checked_roll(config['left_rest']))
     observed_at=None if walk else 650
     predicted=[]
     phases=[]
@@ -161,6 +169,7 @@ def replay_design(folder,design):
                 'Image and capture clock disagree at tick '+str(k))
         obs=sample(round(k*.001,6),row,rgb,depth,captures.get(k))
         cmd,phase,_,reason,data=policy.tick(obs)
+        if roll is not None:cmd=roll.cmd(cmd,obs.joints,obs.rates,obs.accel)
         if data and data.get('recapture_request'):
             pending_recapture=k+1
         if data and data.get('dock',{}).get('ready'):

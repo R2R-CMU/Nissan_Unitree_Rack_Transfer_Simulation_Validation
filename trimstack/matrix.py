@@ -27,7 +27,7 @@ def main():
     tasks={}
     for slot,seed,profile,stock,backend,depth in matrix(args.suite):
         run=f'{args.name}-{slot}-{seed}-{backend}-{profile}'
-        cmd=['-m','trimstack.engine','--id',run,'--slot',slot,'--backend',backend,
+        cmd=['-m','trimstack.engine','--id',run,'--left-rest', 'off', '--slot',slot,'--backend',backend,
              '--seed',str(seed),'--profile',profile]+(['--stock'] if stock else [])+([] if depth else ['--rgb'])
         tasks[run]=cmd
     path=STORE/'studies'/args.name

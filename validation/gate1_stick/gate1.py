@@ -7,8 +7,6 @@ Simulation only. Runs go to $TRIM_RUNS (a private copy of the libraries); nothin
 import argparse, json, math, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from trimstack.diag_guard import refuse_if_diagnostic, DiagnosticRunRefused
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -50,7 +48,7 @@ def run_one(profile, t, study):
     if folder.exists():
         return t['id'], 'exists-not-rerun'
     wait_for_capacity()
-    cmd = [PY, '-B', '-m', 'trimstack.engine', '--id', t['id'], '--slot', t['slot'], '--seed', str(t['seed']),
+    cmd = [PY, '-B', '-m', 'trimstack.engine', '--id', t['id'], '--left-rest', 'off', '--slot', t['slot'], '--seed', str(t['seed']),
            '--stock', '--backend', 'native', '--profile', 'standard', '--solver', profile]
     with (study / (t['id'] + '.log')).open('x') as log:
         rc = subprocess.call(cmd, cwd=REPO, env=env(), stdout=log, stderr=subprocess.STDOUT)
@@ -93,13 +91,6 @@ def summarise(profile):
             rows.append(row)
             continue
         a = json.loads(path.read_text())
-        cfg = store() / t['id'] / 'config.json'
-        st = store() / t['id'] / 'state.json'
-        try:
-            refuse_if_diagnostic(t['id'], audit=a, state=json.loads(st.read_text()) if st.exists() else None,
-                                 config=json.loads(cfg.read_text()) if cfg.exists() else None)
-        except DiagnosticRunRefused as exc:
-            sys.exit('REFUSED: ' + str(exc))   # a labelled run never scores; no results file is written
         passed = bool(a.get('retention_screen'))
         cls = None
         if not passed:

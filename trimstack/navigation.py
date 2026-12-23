@@ -34,6 +34,113 @@ from .vision import intrinsics
 
 DEST_SLOT = 'D01'            # standing observe pose (base z 0.7842); D07 is a crouch unreachable from a walk
 DEST_POST = 'target_post1_0'
+# TRIM_ONE_CONTROLLER (development, default off): one SONIC instance from the leg-2 walk through the destination approach,
+# the dock hold and the later stands. Off: each stage builds its own instance (unchanged).
+ONE_CONTROLLER = os.environ.get('TRIM_ONE_CONTROLLER', '0') == '1'
+# TRIM_ONE_LOG=<path> (diagnostic, read only, default unset): every 20 ms the active SONIC network's facing, wz, mode, speed,
+# replan flag, reference yaw and plan count, flushed every 5 s. Changes no command.
+ONE_LOG_PATH = os.environ.get('TRIM_ONE_LOG') or None
+# TRIM_ONE_NEW (development, default off; needs TRIM_ONE_CONTROLLER, and turns on the dock hold): B, the rest rule.
+# The dock window is judged only once the destination is at rest: joint rates and gyro under REST_RATE / REST_GYRO for
+# REST_HOLD_S, and the heading (estimate) within REST_HEADING_DEG over REST_HEADING_WIN_S. No rest within REST_LIMIT_S fails
+# the approach with a reason (no silent go-on). C (yaw by reference, lateral and range by steps) is an empty interface.
+ONE_NEW = os.environ.get('TRIM_ONE_NEW', '0') == '1'
+REST_LIMIT_S, REST_HOLD_S, REST_HEADING_DEG, REST_HEADING_WIN_S = 10.0, 1.0, 0.3, 3.0
+REST_RATE, REST_GYRO = 0.05, 0.05
+
+
+ONE_CREEP_VX = .28            # TRIM_ONE_NEW creep speed (m/s): 0.20 sits on the walk threshold (ctl-s9001-fold-on stalled at it)
+ONE_WALK_MPS, ONE_WALK_PAD_S = .15, 3.0   # walk clock = remaining distance / 0.15 m/s + 3 s (replaces the fixed 5.6 s)
+ONE_LAT_MIN = .25             # TRIM_ONE_NEW lateral command is 0 or at least this (commands 0.14 to 0.25 sit in the dead band)
+
+
+def one_creep_vx(in_creep):
+    """Forward command on the creep zone under TRIM_ONE_NEW: ONE_CREEP_VX (the instance CREEP_VX is set to it in carry.py)."""
+    return ONE_CREEP_VX if in_creep else None
+
+
+def one_walk_limit(t_now, ex_rem):
+    """Clock limit for the walk (s): now + remaining distance / ONE_WALK_MPS + ONE_WALK_PAD_S. ex_rem in m (may be <= 0)."""
+    return float(t_now) + ONE_WALK_PAD_S + max(0., float(ex_rem)) / ONE_WALK_MPS
+
+
+def one_lat_cmd(vy):
+    """Lateral command of the approach servo under TRIM_ONE_NEW: 0 when below ONE_LAT_MIN. In practice the servo clip is
+    below ONE_LAT_MIN, so the servo gives 0; the brake-hold and retry servos are NOT covered by this (they still send up to
+    0.135 m/s). No lateral replacement exists yet (lateral_range_step is an empty stub): TRIM_ONE_NEW is not a complete arm."""
+    return float(vy) if abs(float(vy)) >= ONE_LAT_MIN else 0.
+
+
+ONE_SPEC_DEFAULT = dict(range_m=.51, lateral_m=.0725, heading_deg=0., tol_range_m=.05, tol_lat_m=.03, tol_yaw_deg=float(np.degrees(.0524)))   # = the current 0.0524 rad
+ONE_SPEC_RANGES = dict(range_m=(.30, .80), lateral_m=(-.20, .20), heading_deg=(0., 20.), tol_range_m=(1e-3, .075),
+                       tol_lat_m=(1e-3, .075), tol_yaw_deg=(.1, 5.))   # tolerances capped at 0.075: _begin_transition rejects beyond it
+
+
+def read_one_spec(path):
+    """TRIM_ONE_NEW goal and window from a small JSON file (item 2). Strict: exactly the six keys, each a finite number
+    inside its range, otherwise ValueError (no silent fallback). heading_deg is accepted only at 0 in this version
+    (the yaw term of the approach is still zero-heading; item 5 is not built)."""
+    import json, math
+
+    def _no_dup(pairs):
+        keys = [k for k, _ in pairs]
+        if len(keys) != len(set(keys)):
+            raise ValueError('ONE spec: duplicate keys')
+        return dict(pairs)
+    with open(path) as f:
+        spec = json.load(f, object_pairs_hook=_no_dup)
+    if not isinstance(spec, dict) or set(spec) != set(ONE_SPEC_DEFAULT):
+        raise ValueError('ONE spec: keys must be exactly %s' % sorted(ONE_SPEC_DEFAULT))
+    out = {}
+    for k, v in spec.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            raise ValueError('ONE spec: %s must be a number' % k)
+        try:
+            v = float(v)
+        except OverflowError:
+            raise ValueError('ONE spec: %s out of range' % k)
+        if not math.isfinite(v):
+            raise ValueError('ONE spec: %s must be a finite number' % k)
+        lo, hi = ONE_SPEC_RANGES[k]
+        if not lo <= float(v) <= hi:
+            raise ValueError('ONE spec: %s=%s outside [%s, %s]' % (k, v, lo, hi))
+        out[k] = float(v)
+    if out['heading_deg'] != 0.:
+        raise ValueError('ONE spec: heading_deg must be 0 in this version (heading goal not built, item 5)')
+    return out
+
+
+YAW_STEP_MAX_DEG, YAW_TOTAL_CAP_DEG, YAW_STOP_DEG, YAW_MAX_UPDATES = 5., 5., 1., 3   # item 4 limits
+
+
+def yaw_reference_correction(yaw_err_deg, applied_deg=0., updates=0):
+    """C slot 1: one measure-and-repeat step of the heading reference at rest (item 4). Returns (step_deg, why).
+    yaw_err_deg is the TARGET minus the MEASURED heading (deg); the step has the same sign. step_deg is the change of the
+    reference to apply now, and 0 means stop, with the reason. applied_deg is the NET reference change already applied
+    (signed, the caller accumulates it), updates the count of steps taken. The net value after the step is clipped to
+    +/- YAW_TOTAL_CAP_DEG. Not wired into the walk yet: the reference-following gain is not settled (relapse 4 deg after
+    step 1, peer report a0fd503224f3217e6)."""
+    err = float(yaw_err_deg)
+    applied = float(applied_deg)
+    if not (np.isfinite(err) and np.isfinite(applied)):
+        return 0., 'non-finite input'
+    if abs(err) < YAW_STOP_DEG:
+        return 0., 'within %.1f deg' % YAW_STOP_DEG
+    if int(updates) >= YAW_MAX_UPDATES:
+        return 0., 'updates exhausted (%d)' % YAW_MAX_UPDATES
+    want = float(np.sign(err)) * min(abs(err), YAW_STEP_MAX_DEG)
+    net = float(np.clip(applied + want, -YAW_TOTAL_CAP_DEG, YAW_TOTAL_CAP_DEG))
+    step = net - applied
+    if abs(step) < 1e-9:
+        return 0., 'total cap %.1f deg reached in this direction' % YAW_TOTAL_CAP_DEG
+    return step, 'step'
+
+
+
+def lateral_range_step(ex, ey):
+    """C slot 2 (empty): lateral and range correction as discrete steps. Returns None until the step table
+    (a50d36ce9380c0ba7) is in; None means no command."""
+    return None
 SRC_POST = 'source_post1_0'
 START = np.array([-1.45, 1.2725, 0.])       # aisle start pose (start_qpos nominal)
 STEP_BACK_LEG1_M = .35                      # leave the S13 dock
@@ -70,17 +177,6 @@ SEQ_ON = os.environ.get('TRIM_DOCK_SEQ', '0') == '1'   # experiment (default off
 # 39q), expressed in the aim coordinate and set on the approach as DestApproach.band. Without a band (unknown grasp) the
 # window is the fixed |ex| <= range_tol, logged. Retry and done bounds (retry_ex_m) and the lateral and yaw bounds are unchanged.
 DEST_WINDOW_BAND = os.environ.get('TRIM_DEST_WINDOW_BAND', '0') == '1'
-# TRIM_DEST_LAT_HOLD_WINDOW (default off, development): inside the window the brake hold (and the ramp, which runs in the hold)
-# commands no lateral (the sub-threshold proportional command does not realise, and in run r3 it moved ey outward). The window
-# is checked at ramp start and latched: if it is met then, the ramp end accepts dock-ready without a second check. Policy inputs only.
-DEST_LAT_HOLD_WINDOW = os.environ.get('TRIM_DEST_LAT_HOLD_WINDOW', '0') == '1'
-# The quiet test of the settle gate (also logged per tick by carry under TRIM_TICK_LOG): joint rates and gyro norm limits.
-QUIET_RATE_MAX, QUIET_GYRO_MAX = .2, .1
-
-
-def quiet_flags(rates, gyro):
-    """(rates quiet, gyro quiet): max |joint rate| over the first 12 below QUIET_RATE_MAX, and gyro norm below QUIET_GYRO_MAX."""
-    return bool(np.max(np.abs(np.asarray(rates)[:12])) < QUIET_RATE_MAX), bool(np.linalg.norm(gyro) < QUIET_GYRO_MAX)
 ABOVE_ON = os.environ.get('TRIM_DOCK_ABOVE_THRESHOLD', '0') == '1'   # experiment (default off): above-threshold dock law (no sub-threshold commands)
 ABOVE_VX, ABOVE_VY, ABOVE_WZ = .20, .25, .30          # commands at or above the measured SONIC thresholds (forward .20, lateral .25, turn .30)
 ABOVE_FWD_RATE, ABOVE_LAT_RATE, ABOVE_YAW_RATE = .17, .157, .165   # realised rates (m/s, m/s, rad/s) for the pulse durations
@@ -277,8 +373,6 @@ def _brake_hold_twist(app, yaw):
     ey = float(app.goal[1] - app.y)
     gain, clip = getattr(app, 'LAT_GAIN', 1.35), getattr(app, 'LAT_CLIP', .135)
     vy = float(np.clip(gain * ey, -clip, clip)) if abs(ey) > BRAKE_HOLD_Y_M else 0.
-    if DEST_LAT_HOLD_WINDOW and getattr(app, 'window', None) is not None and abs(ey) <= app.window[0]:
-        vy = 0.                                  # TRIM_DEST_LAT_HOLD_WINDOW: inside the window, no lateral command
     win_lat = max(app.window[0] if getattr(app, 'window', None) else 0., BRAKE_HOLD_Y_M)   # never inside the deadband
     if BRAKE_LAT_FLOOR > 0. and getattr(app, 'brake_hold', False) and abs(ey) > win_lat and abs(vy) < BRAKE_LAT_FLOOR:
         vy = float(np.sign(ey) * BRAKE_LAT_FLOOR)      # experiment: outside the window only, in the error's direction
@@ -422,22 +516,14 @@ def _settle_timeout_due(app):
     return app.t - max(app.halt, app.ramp_t_end) > 2.5
 
 
-def _ramp_finished(app, yaw, how):
-    """TRIM_DEST_LAT_HOLD_WINDOW: log the window state once when the ramp ends (logging only; flag off logs nothing new)."""
-    if DEST_LAT_HOLD_WINDOW and not app.ramp_end_logged:
-        app.ramp_end_logged = True
-        win = None if (yaw is None or app.window is None) else bool(app._window_ok(yaw))
-        app.retry_log.append(dict(t=round(float(app.t), 3), event='ramp end', how=how, win=win, latch=bool(app.ramp_window_met)))
-
-
 class DestApproach(Approach):
     """Approach to a destination opening: Approach's tick logic, with the lateral reference from the gap edge."""
 
-    def __init__(self, root, slot, weights, range0, y0):
+    def __init__(self, root, slot, weights, range0, y0, left_roll=None, shared=None):
         if not dest_dock_qualifies(root, slot):
             raise ValueError('Destination dock not qualified: ' + slot)
         # Approach's constructor accepts only S13; the S13 geometry it builds is overwritten here.
-        super().__init__(root, 'S13', weights)
+        super().__init__(root, 'S13', weights, left_roll=left_roll, shared=shared)
         self.slot = slot
         self.goal = observe_qpos(self.root, slot)
         post = self.m.geom(DEST_POST)
@@ -468,38 +554,22 @@ class DestApproach(Approach):
     def _settle_twist(self, yaw):
         return _brake_hold_twist(self, yaw)
 
-    def _ramp_latched(self, forced_now=False):
-        """TRIM_DEST_LAT_HOLD_WINDOW: the window was met at ramp start, so the settle decision accepts dock-ready at the ramp end
-        without a second window check. The forced-correction test knob still takes precedence."""
-        return bool(DEST_LAT_HOLD_WINDOW and self.ramp_started and self.ramp_window_met and self.ramp_done_ok and not self.ramp_overrun
-                    and self.retries == self.ramp_latch_retry and not forced_now)
-
-    def _ramp_gate(self, joints, yaw=None):
+    def _ramp_gate(self, joints):
         """TRIM_DEST_RAMP_IN_HOLD: start the ramp once (first quiet tick of the hold). True while it must run; False once the
-        hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run).
-        TRIM_DEST_LAT_HOLD_WINDOW: the window is checked at ramp start and latched in ramp_window_met; the settle decision
-        accepts dock-ready at the ramp end when the latch is set (no second window check)."""
+        hook reports done, or past ramp_t_end (an overrun is logged once and the window decisions run)."""
         if not (RAMP_IN_HOLD and self.brake_hold and self.ramp_hook is not None):
             return False
         if not self.ramp_started:
             self.ramp_hook.start(float(self.t), np.asarray(joints, float))
             self.ramp_started = True
             self.ramp_t_end = float(self.t) + RAMP_DUR_S
-            self.ramp_window_met = bool(DEST_LAT_HOLD_WINDOW and self.window is not None and yaw is not None and self._window_ok(yaw))
-            self.ramp_latch_retry = self.retries      # the latch applies to this attempt only (a retry clears it)
-            ev = dict(t=round(float(self.t), 3), event='ramp start')
-            if DEST_LAT_HOLD_WINDOW:
-                ev['win'] = None if (yaw is None or self.window is None) else bool(self._window_ok(yaw))
-            self.retry_log.append(ev)
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp start'))
         if self.ramp_hook.done(float(self.t)):
-            self.ramp_done_ok = True                  # the latch needs the ramp to have completed (not an overrun)
-            _ramp_finished(self, yaw, 'done')
             return False
         if float(self.t) > self.ramp_t_end + RAMP_TICK_S:
             if not self.ramp_overrun:
                 self.ramp_overrun = True
                 self.retry_log.append(dict(t=round(float(self.t), 3), event='ramp overrun'))
-                _ramp_finished(self, yaw, 'overrun')
             return False
         return True
 
@@ -513,10 +583,6 @@ class DestApproach(Approach):
     ramp_started = False
     ramp_t_end = float('-inf')  # end of the ramp (the settle timeout counts from here, not from the brake)
     ramp_overrun = False
-    ramp_window_met = False     # TRIM_DEST_LAT_HOLD_WINDOW: window met at ramp start (latch: ramp end accepts dock-ready)
-    ramp_latch_retry = -1       # the retry count the latch was set on (a later retry clears the latch)
-    ramp_done_ok = False        # the hook reported done (an overrun does not latch)
-    ramp_end_logged = False
     LAT_GAIN = 1.35             # lateral servo gain and clip (m/s per m)
     LAT_CLIP = .135
     LAT_MIN = 0.0               # retry-only lateral speed floor (m/s); 0 = off (experiment)
@@ -591,6 +657,48 @@ class DestApproach(Approach):
     RETRY_TIMEOUT_S = 4.0
     retry_stage = False
     retries = 0
+
+    def _one_lim_check(self, t):
+        """TRIM_ONE_NEW: True once the walk clock has run out. The limit is fixed on the first walk tick from the remaining
+        distance (one_walk_limit), so a longer approach gets a longer clock."""
+        if getattr(self, '_one_lim', None) is None:
+            self._one_lim = max(5.6, one_walk_limit(t, self.range + self.goal[0]))   # never shorter than the old clock
+            self.retry_log.append(dict(t=round(float(t), 3), event='walk limit', limit=round(self._one_lim, 3)))
+        return float(t) >= self._one_lim
+
+    def _rest_done(self, obs, yaw):
+        """TRIM_ONE_NEW: True once the destination has been at rest (rule above). Sets reason at the REST_LIMIT_S limit."""
+        from collections import deque
+        t = float(self.t)
+
+        def _fresh():
+            self._rest_hist, self._rest_t0, self._rest_quiet_t, self._rest_ok_t = deque(), t, None, None
+            self.retry_log.append(dict(t=round(t, 3), event='rest timer start'))
+        # a new settle (new brake, i.e. new self.halt) or a gap in the calls (another phase owned the ticks) restarts the rule
+        if getattr(self, '_rest_hist', None) is None or getattr(self, '_rest_halt', None) != self.halt \
+                or t - getattr(self, '_rest_last_t', -1.) > .025:
+            _fresh()
+        self._rest_halt, self._rest_last_t = self.halt, t
+        if self._rest_ok_t is not None:
+            return True
+        self._rest_hist.append((t, float(yaw)))
+        while self._rest_hist and t - self._rest_hist[0][0] > REST_HEADING_WIN_S:
+            self._rest_hist.popleft()
+        quiet = np.max(np.abs(obs.rates[:12])) < REST_RATE and np.linalg.norm(obs.gyro) < REST_GYRO
+        if not quiet:
+            self._rest_quiet_t = None
+        elif self._rest_quiet_t is None:
+            self._rest_quiet_t = t
+        hist = [h for _, h in self._rest_hist]
+        covered = self._rest_hist and t - self._rest_hist[0][0] >= REST_HEADING_WIN_S - 0.05
+        heading_ok = bool(covered) and (np.degrees(max(hist) - min(hist)) < REST_HEADING_DEG)
+        if quiet and self._rest_quiet_t is not None and t - self._rest_quiet_t >= REST_HOLD_S and heading_ok:
+            self._rest_ok_t = t
+            self.retry_log.append(dict(t=round(t, 3), event='rest reached', after_s=round(t - self._rest_t0, 3)))
+            return True
+        if t - self._rest_t0 > REST_LIMIT_S:
+            self.reason = 'Rest not reached within %.0f s (joint rate, gyro or heading)' % REST_LIMIT_S
+        return False
 
     def _window_ok(self, yaw):
         if self.window is None:
@@ -906,17 +1014,19 @@ class DestApproach(Approach):
                 self.stage = 'SONIC brake and settle'
                 self.halt = self.t
                 self.lp_n, self.lp_end, self.lp_quiet, self.lp_block, self.lp_free = 0, None, None, 0., -np.inf   # TRIM_DEST_LAT_PULSE: budget per brake hold
-            elif self.t >= 5.6:
+            elif (self._one_lim_check(self.t) if ONE_NEW else self.t >= 5.6):
                 self.reason = 'Approach timeout'
             else:
                 self.stage = 'SONIC visual approach'
                 if self.range < -self.goal[0] + self.CREEP_ZONE_M:
-                    vx = self.CREEP_VX
+                    vx = self.CREEP_VX          # TRIM_ONE_NEW sets CREEP_VX on the instance (carry.py), so the record shows it
                 else:
                     vx = min(.32, .15 + .45 * (self.range + self.goal[0] - .065))
                 if ABOVE_ON:
                     vx = max(vx, ABOVE_VX)      # TRIM_DOCK_ABOVE_THRESHOLD: no sub-threshold forward command on the approach
                 vy = np.clip(self.LAT_GAIN * (self.goal[1] - self.y), -self.LAT_CLIP, self.LAT_CLIP)
+                if ONE_NEW:
+                    vy = one_lat_cmd(vy)        # TRIM_ONE_NEW: no lateral command inside the dead band
                 wz = np.clip(-1.2 * yaw, -.32, .32)
                 if self.STEER:
                     # TRIM_DOCK_STEER (experiment, default off): the sidestep is not realised by the walk, so steer the heading
@@ -945,14 +1055,14 @@ class DestApproach(Approach):
                 self.reason = 'Lost rack while settling'
             elif pend:
                 pass
-            elif all(quiet_flags(obs.rates, obs.gyro)):
+            elif ONE_NEW and not self._rest_done(obs, yaw):
+                pass                       # TRIM_ONE_NEW: the window is judged only at rest (reason set at the limit)
+            elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
-                ramp_hold = self._ramp_gate(obs.joints, yaw)     # TRIM_DEST_RAMP_IN_HOLD: starts the ramp on the first quiet tick
+                ramp_hold = self._ramp_gate(obs.joints)     # TRIM_DEST_RAMP_IN_HOLD: starts the ramp on the first quiet tick
                 if ramp_hold:
                     pass
-                elif self._ramp_latched(forced_now):
-                    pass        # TRIM_DEST_LAT_HOLD_WINDOW latch: the window was met at ramp start; dock-ready without a second check
                 elif (self.window is not None and not self._window_ok(yaw)) or forced_now:
                     if self._can_retry():
                         self.retries += 1
@@ -1155,12 +1265,6 @@ class MissionSkill(LocoSkill):
         self._begin('walk_hold', distance=float(distance), heading=float(heading),
                     speed=WALK_SPEED if speed is None else float(speed))
 
-    def timed_twist(self, vx, vy, wz, duration, heading=None):
-        """DEVELOPMENT (NOTES 39bq characterisation, --char-cmd, default off): body twist (vx, vy, wz) for `duration` s, then the
-        usual settle. With a heading, wz is replaced by the walk_hold heading gain and clip (IMU heading, odometry frame)."""
-        self._begin('timed', vel=(float(vx), float(vy), float(wz)), duration=float(duration),
-                    heading=None if heading is None else float(heading))
-
     def _twist(self):
         p = self.prim
         if self.TURN_FIX_BAND is not None and p is not None and p['kind'] == 'turn' and self.mode == 'moving':
@@ -1174,13 +1278,6 @@ class MissionSkill(LocoSkill):
             if abs(p['target'] - self.yaw_u) < self.TURN_HANDOVER:
                 return np.zeros(3)
         p = self.prim
-        if p['kind'] == 'timed':
-            if self.t - p['t0'] >= p['duration']:
-                return np.zeros(3)
-            vx, vy, wz = p['vel']
-            if p['heading'] is not None:
-                wz = float(np.clip(1.2 * wrap(p['heading'] - self.yaw_u), -.3, .3))
-            return np.array([vx, vy, wz])
         if p['kind'] == 'vis_back' and 'target_range' in p:
             # Round 11: stop when the head-depth range (rack_front, visual) reaches the target; waits for a fit.
             if p['r'] is None:
@@ -1218,8 +1315,6 @@ class MissionSkill(LocoSkill):
         p = self.prim
         if p['kind'] == 'walk_hold':
             return MOVE_TIMEOUT + p['distance'] / .1
-        if p['kind'] == 'timed':
-            return MOVE_TIMEOUT + p['duration']
         if p['kind'] == 'walk_to':
             return MOVE_TIMEOUT + float(np.linalg.norm(p['goal'] - p['p0'])) / .1
         return super()._timeout()
@@ -1230,8 +1325,9 @@ class Mission:
 
     def __init__(self, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None,
                  turn_offset=None, noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False,
-                 start_tag=False, start_check_v2=False):
+                 start_tag=False, start_check_v2=False, left_roll=None):
         self.root = Path(root)
+        self.left_roll = left_roll   # the held left shoulder roll the approach plans with (None = off)
         # --turn-timeout-accept (opt-in, off by default): a turn that ends in a MOVE timeout is accepted by the settle-timeout
         # rule (|residual| < TURN_ACCEPT_RAD, residual from the IMU heading estimate, never truth). Off: unchanged.
         self.turn_timeout_accept = bool(turn_timeout_accept)
@@ -1261,6 +1357,13 @@ class Mission:
         self.noise_spec = NOMINAL_NOISE if noise_aware else None
         self.weights = weights
         self.dest_slot = dest_slot
+        if ONE_CONTROLLER and crouch:
+            raise ValueError('TRIM_ONE_CONTROLLER does not support the crouch destination approach')
+        from .approach import DOCK_HOLD
+        if ONE_NEW and not ONE_CONTROLLER:
+            raise ValueError('TRIM_ONE_NEW needs TRIM_ONE_CONTROLLER=1')
+        if DOCK_HOLD and not ONE_CONTROLLER:
+            raise ValueError('TRIM_ONE_DOCK_HOLD needs TRIM_ONE_CONTROLLER=1')
         self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off
         self.m = _model(self.root)
         self.cam_mj = mj.MjData(self.m) if self.depth_average else None
@@ -1270,12 +1373,13 @@ class Mission:
         self.goal_dest = observe_qpos(self.root, dest_slot)
         self.vd = mj.MjData(self.m)
         self.src_edge = float(self.m.geom(SRC_POST).pos[1] + self.m.geom(SRC_POST).size[1])
-        self.app = S13Approach(self.root, 'S13', weights)
+        self.app = S13Approach(self.root, 'S13', weights, left_roll=self.left_roll)
         self.app.noise_spec = self.noise_spec
         self.dest = None
         self.dest_t0 = 0.
         self.stage = 'approach_s13'
         self.skill = None
+        self.ctrl = None          # TRIM_ONE_CONTROLLER: the shared walking job (set by the first leg-2 skill)
         self.plan = []
         self.act = None
         self.results = []
@@ -1307,9 +1411,15 @@ class Mission:
 
     def _new_skill(self, quat, x_rack, y_rack, range_m, bias, joints):
         """Start a LocoSkill stage seeded from the last sensor-based rack-frame pose (no truth)."""
-        skill = MissionSkill(self.root, self.weights)
+        shared = self.ctrl if ONE_CONTROLLER else None
+        skill = MissionSkill(self.root, self.weights, left_roll=getattr(self, 'left_roll', None), shared=shared)
+        if ONE_CONTROLLER:
+            self.ctrl = skill.job
+            skill.network.heading_hold = None    # leg-3 turns follow their own heading: the dock hold ends here
         skill.noise_spec = self.noise_spec
-        skill.quat = np.asarray(quat, float).copy()
+        # Shared: the attitude is the shared SONIC data view (one gyro frame); the rack-fit bias stays in last_bias.
+        skill.quat = (np.asarray(shared.data.qpos[3:7], float).copy() if shared is not None
+                      else np.asarray(quat, float).copy())
         skill.heading = float(np.arctan2(sonic.rotation(skill.quat)[1, 0], sonic.rotation(skill.quat)[0, 0]))
         skill.yaw_u = skill.heading
         skill.p = np.array([x_rack, y_rack], float)
@@ -1318,7 +1428,8 @@ class Mission:
         skill.last_range = float(range_m)
         skill.last_bias = float(bias)
         skill.last_joints = np.asarray(joints, float).copy()
-        skill.hold_arms()                      # arms keep their current posture until the arm ramp
+        if shared is None:
+            skill.hold_arms()                  # arms keep their current posture until the arm ramp (a shared job keeps its targets)
         self.gyro_buf, self.accel_buf = [], []  # the fit already includes samples up to handoff
         self.skill = skill
         return skill
@@ -1337,8 +1448,13 @@ class Mission:
             from .crouch import CrouchDestApproach as Dest
         else:
             Dest = DestApproach
+        extra = {}
+        if ONE_CONTROLLER:
+            if self.crouch or self.ctrl is None:
+                raise ValueError('TRIM_ONE_CONTROLLER needs the plain destination approach after a leg-2 walk')
+            extra = dict(shared=self.ctrl)
         self.dest = Dest(self.root, self.dest_slot, self.weights,
-                         range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]))
+                         range0=-float(self.skill.p[0]), y0=float(self.skill.p[1]), left_roll=self.left_roll, **extra)
         self.dest.noise_spec = self.noise_spec
         self.dest.debug = self.debug
         self.dest.debug_dir = os.environ.get('NAV_DEBUG_LOG')
@@ -1372,6 +1488,9 @@ class Mission:
         return self._event('Destination dock ready')
 
     def _leg3(self, joints):
+        if ONE_CONTROLLER and float(self.dest.bias) != 0.:
+            # the shared attitude is the gyro frame; the rack-fit bias is not yet carried into leg-3 absolute headings
+            raise ValueError('TRIM_ONE_CONTROLLER leg 3: nonzero dock bias not supported (carry the bias first)')
         y_rack = float(self.dest.y)
         self._new_skill(self.dest.imu, -float(self.dest.range), y_rack, self.dest.range, 0., joints)
         # Round 10b: no stand and no arm ramp at the dock (the contact starts there). Step back with the arms
@@ -1381,9 +1500,40 @@ class Mission:
                      ('vis_to', -float(START[0])), ('check', )]
         self.stage = 'leg3_skill'
 
+    def _ctrl_log_row(self, t):
+        # the network of the current stage: the destination's only while it is the live one
+        net = None
+        if self.dest is not None and self.stage in ('dest_approach', 'docked', 'stand_up'):
+            net = self.dest.network
+        elif self.skill is not None:
+            net = self.skill.network
+        if net is None:
+            return
+        flush = self.ms % 5000 == 0 or getattr(self, '_ctrl_stage', None) != self.stage
+        self._ctrl_stage = self.stage
+        lr = getattr(net, 'last_request', None) or {}
+        ref = net.reference
+        ryaw = None
+        if ref is not None and len(ref):
+            R = sonic.rotation(ref[min(int(net.age * 30), len(ref) - 1), 3:7])
+            ryaw = float(np.arctan2(R[1, 0], R[0, 0]))
+        tw = lr.get('twist') or [0., 0., 0.]
+        self.ctrl_rows = getattr(self, 'ctrl_rows', [])
+        self.ctrl_rows.append(dict(t=round(float(t), 3), stage=self.stage, facing=lr.get('facing'), vx=tw[0], vy=tw[1], wz=tw[2], mode=lr.get('mode'),
+                                   speed=lr.get('speed'), replanned=lr.get('replanned'), ref_yaw=ryaw,
+                                   plans=net.plans, age=round(float(net.age), 3)))
+        if flush:
+            try:
+                with open(ONE_LOG_PATH, 'w') as f:
+                    json.dump(dict(rows=self.ctrl_rows), f, default=str)
+            except OSError:
+                pass                       # diagnostic only: a failed write never stops the control step
+
     # ---- per-millisecond step -------------------------------------------
     def step(self, t, joints, rates, gyro, accel, depth, frame_s, rgb=None):
         self.ms = int(round(t * 1000))
+        if ONE_LOG_PATH is not None and self.ms % 20 == 0:
+            self._ctrl_log_row(t)
         self.gyro_buf = (self.gyro_buf + [np.asarray(gyro, float)])[-20:]
         self.accel_buf = (self.accel_buf + [np.asarray(accel, float)])[-20:]
         status = dict(stage=self.stage, event=None, fail=False, done=False, reason='')
@@ -1408,6 +1558,13 @@ class Mission:
             elif self.dest.stood:
                 self._leg3(joints)
             return tau, status
+        if self.stage == 'docked' and ONE_CONTROLLER and self.dest is not None:
+            # TRIM_ONE_CONTROLLER: the dock hold is the shared SONIC instance (zero twist, heading hold), never zeros.
+            tau, _, _, reason, info = self.dest.tick(Sample(t - self.dest_t0, joints.copy(), rates.copy(), gyro.copy(),
+                                                          accel.copy(), None, None, None))
+            if reason:
+                status.update(fail=True, reason='Docked hold: ' + str(reason))
+            return np.asarray(tau, float), status
         if self.stage == 'dest_approach':
             tl = t - self.dest_t0
             fs = tl if depth is not None else None
@@ -1654,6 +1811,8 @@ class Mission:
                 q0, t0 = self.act[1], self.act[2]
                 frac = float(np.clip((self.ms * .001 - t0) / ARM_RAMP_S, 0., 1.))
                 skill.job.targetq[skill.arm_idx] = q0[skill.arm_idx] * (1. - frac)
+                from .left_rest import write_ref_roll
+                write_ref_roll(skill.job, skill.m, getattr(skill, 'left_roll', None))
                 if frac >= 1.:
                     self.act = None
             elif kind == 'check':
@@ -1954,8 +2113,8 @@ class Mission:
 
 def _worker(pipe, root, weights, dest_slot=DEST_SLOT, crouch=False, turn_fix=None, turn_handover=None, turn_offset=None,
             noise_aware=False, depth_average=False, point_pool=False, turn_timeout_accept=False, start_tag=False,
-            start_check_v2=False):
-    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover,
+            start_check_v2=False, left_roll=None):
+    mission = Mission(root, weights, dest_slot=dest_slot, crouch=crouch, turn_fix=turn_fix, turn_handover=turn_handover, left_roll=left_roll,
                       turn_offset=turn_offset, noise_aware=noise_aware, depth_average=depth_average, point_pool=point_pool,
                       turn_timeout_accept=turn_timeout_accept, start_tag=start_tag, start_check_v2=start_check_v2)
     pipe.send('ready')
@@ -2058,7 +2217,7 @@ def start_tag_eval(tag_log, truth, placement, layout):
 def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, crouch=False, solver='release',
         turn_fix=None, turn_handover=None, turn_offset=None, sensor_error=False, sensor_latency=False,
         sensor_noise=False, sensor_extrinsic=False, noise_aware=False, depth_average=False, point_pool=False,
-        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False):
+        turn_timeout_accept=False, start_tag=False, tag_board=False, start_check_v2=False, left_roll=None):
     out = Path(out)
     if start_check_v2 and not tag_board:
         raise ValueError('--start-check-v2 requires --tag-board')
@@ -2087,6 +2246,9 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     d = mj.MjData(m)
     assert np.isclose(m.opt.timestep, .001) and m.nu == 43
     d.qpos[:50] = start_qpos(root)
+    # Left shoulder roll hold (the same law as the engine; None = off). Fed from the sensed packet the mission receives.
+    from .left_rest import maybe_hold
+    roll_hold = maybe_hold(m, lambda: _model(root), d, target=left_roll)
     rng = np.random.default_rng(seed)
     if seed:      # the engine's seed-perturbed walk start
         d.qpos[:2] += rng.uniform([-.075, -.03], [.075, .03])
@@ -2100,7 +2262,7 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
     parent, child = ctx.Pipe()
     proc = ctx.Process(target=_worker, args=(child, str(root), weights, dest_slot, crouch, turn_fix, turn_handover, turn_offset, noise_aware,
                                                           depth_average, point_pool, turn_timeout_accept, start_tag,
-                                                          start_check_v2))
+                                                          start_check_v2, left_roll))
     proc.start()
     child.close()
     assert parent.recv() == 'ready'
@@ -2180,6 +2342,8 @@ def run(out, seed, root=None, weights=None, max_s=150., dest_slot=DEST_SLOT, cro
             parent.send((t, joints, rates, gyro, accel, depth, frame, rgb))
             resp = parent.recv()
             tau, status = resp
+            if roll_hold is not None:
+                tau = roll_hold.cmd(tau, joints, rates, accel)
             if status['stage'] in ('leg2_skill', 'dest_approach') and leg_now == 1:
                 leg_now = 2
             if status['stage'] in ('leg3_skill', 'stand_up') and leg_now == 2:

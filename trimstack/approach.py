@@ -11,6 +11,10 @@ import numpy as np
 from .motion import _Arm, Unreachable, observe_qpos
 from .unloaded import _model, _joint_set, sonic, SonicRackLocomotion
 from .unloaded_dock import rack_front
+import os
+# TRIM_ONE_DOCK_HOLD (development, default off): with TRIM_ONE_CONTROLLER, hold the dock-ready heading from ready onward
+# (docked, placement stands on the same instance; a base leg-3 skill clears it). Needs TRIM_ONE_CONTROLLER=1.
+DOCK_HOLD = os.environ.get('TRIM_ONE_DOCK_HOLD', '0') == '1' or os.environ.get('TRIM_ONE_NEW', '0') == '1'   # TRIM_ONE_NEW turns the hold on
 
 
 def start_qpos(root, x=-1.45, y=1.2725, yaw=0.):
@@ -35,7 +39,7 @@ class Approach:
 
     noise_spec = None      # policy-side nominal noise spec for plane bands (None = legacy fixed bands)
 
-    def __init__(self, root, slot, weights):
+    def __init__(self, root, slot, weights, left_roll=None, shared=None):
         if slot != 'S13':
             raise ValueError('Outer-edge localization qualified only for S13')
         self.slot = slot
@@ -44,23 +48,33 @@ class Approach:
         self.m = _model(self.root)
         self.d = mj.MjData(self.m)
         self.d.qpos[:7] = [0.,0.,0.,1.,0.,0.,0.]
-        self.arm = _Arm(self.root)
+        self.arm = _Arm(self.root, left_roll=left_roll)
         self.qa, self.va, self.limits = _joint_set(self.m)
         limbs = np.array([self.m.actuator(n).id for n in sonic.NAMES])
-        job = SimpleNamespace(model=self.m,data=self.d,targetq=np.zeros(43),
-                              kp=np.zeros(43),kd=np.zeros(43),leg_a=limbs[:12])
-        job.targetq[limbs] = sonic.HOME
-        self.network = SonicRackLocomotion(job,weights)
-        for i in range(12,43):
-            n = self.m.actuator(i).name
-            if '_hand_' in n:
-                job.kp[i],job.kd[i] = 4.2,.052
-            elif 'wrist' in n:
-                job.kp[i],job.kd[i] = 140,3.5
-            elif 'waist' in n:
-                job.kp[i],job.kd[i] = 420,13
-            else:
-                job.kp[i],job.kd[i] = 330,9
+        if shared is not None:
+            # TRIM_ONE_CONTROLLER: the walker's SONIC job and network (one instance). Its data view is mirrored from self.d.
+            job = shared
+            self.network = shared.network
+        else:
+            job = SimpleNamespace(model=self.m,data=self.d,targetq=np.zeros(43),
+                                  kp=np.zeros(43),kd=np.zeros(43),leg_a=limbs[:12])
+            job.targetq[limbs] = sonic.HOME
+            from .left_rest import write_ref_roll
+            write_ref_roll(job, self.m, left_roll)
+            self.network = SonicRackLocomotion(job,weights)
+            job.network = self.network
+            for i in range(12,43):
+                n = self.m.actuator(i).name
+                if '_hand_' in n:
+                    job.kp[i],job.kd[i] = 4.2,.052
+                elif 'wrist' in n:
+                    job.kp[i],job.kd[i] = 140,3.5
+                elif 'waist' in n:
+                    job.kp[i],job.kd[i] = 420,13
+                else:
+                    job.kp[i],job.kd[i] = 330,9
+        self.shared = shared is not None
+        self.leg_ids = np.asarray(job.leg_a, int)
         self.job=job
         edge=self.m.geom('source_post1_0')
         self.edge_y=edge.pos[1]+edge.size[1]
@@ -124,10 +138,16 @@ class Approach:
         # Keep the feet in their measured stance; never replace the leg angles
         # with a different prerecorded stance.
         self.nom[19:]=self.goal[19:]
-        path=np.linspace(q,self.nom,45)
-        # Lead the elbow swing by abducting the unloaded shoulder.
-        path[:,23]=np.interp(np.linspace(0,1,len(path)),[0.,.30,.7,1.],
-                             [q[23],max(.45,self.nom[23]),max(.45,self.nom[23]),self.nom[23]])
+        if self.arm.left_roll is not None:
+            # Posture-aware: the held left roll is the target (no elbow-swing abduction; the arm holds one posture).
+            self.nom[23]=self.arm.left_roll
+            path=np.linspace(q,self.nom,45)
+            path[:,23]=self.arm.left_roll
+        else:
+            path=np.linspace(q,self.nom,45)
+            # Lead the elbow swing by abducting the unloaded shoulder.
+            path[:,23]=np.interp(np.linspace(0,1,len(path)),[0.,.30,.7,1.],
+                                 [q[23],max(.45,self.nom[23]),max(.45,self.nom[23]),self.nom[23]])
         try:
             self.bank=self.arm.bank(path)
         except Unreachable as exc:
@@ -150,6 +170,12 @@ class Approach:
 
     def _settle_twist(self,yaw):
         return np.zeros(3)
+
+    def _hold_command(self):
+        """TRIM_ONE_CONTROLLER: zero twist into the shared SONIC instance (ramp and docked hold). No walking logic."""
+        self.last_twist=np.zeros(3)
+        self.network.command(self.last_twist)
+        self.info.update(twist=[0.,0.,0.],sonic_calls=self.network.tracker.calls,plans=self.network.plans)
 
     def _walk(self,obs):
         d,job=self.d,self.job
@@ -201,10 +227,16 @@ class Approach:
         d.qpos[7:]=obs.joints
         d.qvel[6:]=obs.rates
         d.qvel[3:6]=obs.gyro
+        if self.shared:
+            job.data.qpos[:]=d.qpos      # the shared SONIC tracker reads the job's data view: mirror this stage's sensors
+            job.data.qvel[:]=d.qvel
         if obs.depth is not None:
             self._visual(obs)
-        if self.ramp is None and not round(self.t*1000)%20 and not self.reason:
-            self._walk(obs)
+        if not round(self.t*1000)%20 and not self.reason:
+            if self.ramp is None:
+                self._walk(obs)
+            elif self.shared:
+                self._hold_command()     # TRIM_ONE_CONTROLLER: SONIC keeps running with zero twist through the hold
         torque=job.kp*(job.targetq-d.qpos[self.qa])-job.kd*d.qvel[self.va]
         if self.ramp is not None:
             ell=self.t-self.ramp
@@ -217,10 +249,13 @@ class Approach:
             target_ff=ff[k]+(frac-k)*(ff[h]-ff[k])
             tgt=target_ff+self.arm.kp*(q-d.qpos[self.qa])-self.arm.kd*d.qvel[self.va]
             w=np.clip(ell/.25,0.,1.)
-            torque+=w*(tgt-torque)
+            blend=w*(tgt-torque)
+            if self.shared:
+                blend[self.leg_ids]=0.   # the legs stay on the shared SONIC targets; the ramp moves only arms and waist
+            torque+=blend
             if sonic.rotation(d.qpos[3:7])[2,2]<.965:
                 self.reason='Excess pelvis tilt during transition'
-            if ell>=2.2 and obs.depth is not None:
+            if ell>=2.2 and obs.depth is not None and not (self.shared and self.ready):
                 est=self._estimated_pose()
                 if self.t-self.last_seen>.15:
                     self.reason='No recent rack estimate at observation stance'
@@ -239,6 +274,10 @@ class Approach:
                                                  frame_s=float(self.last_seen), est=est[:7].tolist())
                     self.stage='Ready for head registration'
                     self.info['estimated_base']=est[:7].tolist()
+                    if self.shared and DOCK_HOLD:
+                        # TRIM_ONE_DOCK_HOLD (default off): hold the heading the gyro attitude reports at ready (the SONIC frame)
+                        Rg=sonic.rotation(d.qpos[3:7])
+                        self.network.heading_hold=float(np.arctan2(Rg[1,0],Rg[0,0]))
         if self.reason:
             self.stage='Approach stopped'
         self.info.update(phase=self.stage,ready=self.ready,reason=self.reason)

@@ -39,7 +39,7 @@ def tasks(name, setname, cams, solvers):
             for slot in slots:
                 for seed in seeds:
                     run = f'{name}-{c}-{sv}-{slot}-{seed}'
-                    cmd = ['-m', 'trimstack.engine', '--id', run, '--slot', slot, '--seed', str(seed),
+                    cmd = ['-m', 'trimstack.engine', '--id', run, '--left-rest', 'off', '--slot', slot, '--seed', str(seed),
                            '--stock', '--solver', sv, '--in-hand-cam', CAMS[c]]
                     out[run] = dict(cmd=cmd, cam=c, solver=sv, slot=slot, seed=seed)
     return out

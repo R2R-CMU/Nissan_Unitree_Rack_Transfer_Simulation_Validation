@@ -111,9 +111,6 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
     if cond.startswith('burst:'):        # lateral burst model: burst:<vy>:<dur_s>, then zero command to the end of the run
         _vy, _dur = (float(v) for v in cond[6:].split(':'))
         spec = ('const', (0., _vy, 0.), _dur)
-    if cond.startswith('hwalk:'):        # heading-offset walk (P1 probe): hwalk:<theta_deg>:<vx>:<walk_s>; turn to the offset, hold it, walk forward
-        _th, _vx, _tw = (float(v) for v in cond[6:].split(':'))
-        spec = ('hwalk', np.deg2rad(_th), _vx, _tw)
     if cond.startswith('xburst:'):       # forward/backward burst: xburst:<vx>:<dur_s>, then zero command to the end of the run
         _vx, _dur = (float(v) for v in cond[7:].split(':'))
         spec = ('const', (_vx, 0., 0.), _dur)
@@ -132,24 +129,7 @@ def _worker(pipe, root, weights, cond, onset, dock_range):
             if packet is None:
                 break
             joints, rates, gyro, accel, t_end, depth = packet
-            if spec is not None and spec[0] == 'hwalk':
-                def ov(h, tt, spec=spec, held=held, target=target):
-                    if tt < onset:
-                        return np.zeros(3)
-                    if held[0] is None:
-                        held[0] = h
-                        target[0] = [h + spec[1], None]     # target heading; walk start time
-                    tgt = target[0][0]
-                    err = _wrap(tgt - h)
-                    if target[0][1] is None:
-                        if abs(err) > .03 and tt < onset + 8.:
-                            return np.array([0., 0., np.clip(1.1 * err, -.42, .42)])   # turn to the offset
-                        target[0][1] = tt                                              # heading reached: walk
-                    if tt - target[0][1] >= spec[3]:
-                        return np.zeros(3)
-                    return np.array([spec[2], 0., np.clip(-1.2 * _wrap(h - tgt), -.32, .32)])   # hold heading, walk forward
-                out = skill.block(joints, rates, gyro, accel, t_end, override=ov)
-            elif spec is not None and spec[0] == 'const':
+            if spec is not None and spec[0] == 'const':
                 def ov(h, tt, spec=spec, held=held):
                     if tt < onset or tt >= onset + spec[2]:
                         return np.zeros(3)
@@ -223,7 +203,7 @@ def run(out, cond, seed, load=0., solver='release'):
     rng = np.random.default_rng(seed)
     onset = float(rng.uniform(*ONSET))
     m = mj.MjModel.from_xml_path(str(root / 'g1_free.xml'))
-    if cond.startswith(('yawrate:', 'cmd:', 'burst:', 'xburst:', 'hwalk:')):
+    if cond.startswith(('yawrate:', 'cmd:', 'burst:', 'xburst:')):
         # Empty floor: racks, sources and parts take no part in the yaw-curve characterisation (robot and floor only).
         for g in range(m.ngeom):
             if (m.geom(g).name or '').startswith(('target', 'source', 'part')):
@@ -329,8 +309,6 @@ def run(out, cond, seed, load=0., solver='release'):
         window = CMD_CURVE_S
     elif cond.startswith(('burst:', 'xburst:')):
         window = float(cond.split(':')[2])
-    elif cond.startswith('hwalk:'):
-        window = 16.0
     elif cond.startswith('walk:'):
         window = DURATION
     elif cond in RAW and RAW[cond] and RAW[cond][0] != 'turn':

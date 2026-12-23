@@ -202,14 +202,14 @@ IK_RESTART = _os.environ.get('TRIM_PLACE_IK_RESTART', '0') == '1'
 
 
 def plan_insert(root, base, T_wrist_part, q_joints, candidate, arm_order, dest_slot='D01', part_id='part1',
-                waist_search=None, nudge_search=None, staged_search=None, ik_restart=None):
+                waist_search=None, nudge_search=None, staged_search=None, ik_restart=None, left_roll=None):
     """Planner segments [(name, seconds, angles, ff)] with the c80 settings. Raises on any rejection (the caller holds).
     waist_search: None = WAIST_SEARCH (environment, default off); True plans through InsertPlanner.plan_waist_search."""
     from .insert_plan import InsertPlanner
     # The measured height applies to part1 at D01 only; other destinations and parts keep the previous planner value.
     zc = PLACE_ZC_PART1_D01 if (dest_slot == 'D01' and part_id == 'part1') else 1.17
     planner = InsertPlanner(root, dest_slot, base, torso_align=np.array([-0.2, 0., 0.]),
-                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id)
+                            torso_end=np.array([0.85, 0.30, 0.40]), z_c=zc, part_id=part_id, left_roll=left_roll)
     planner.arm.ik_restart = IK_RESTART if ik_restart is None else bool(ik_restart)
     # DEVELOPMENT, default off (TRIM_PLACE_MEASURED_FINGERS=1): the hand-rack check uses the measured finger encoders
     # (policy-observable) while the fingers are closed. The commanded closure is unchanged.

@@ -56,9 +56,6 @@ class StandLegs:
         from .carry import TransferMission, held_indices
         self.nav = TransferMission(root, weights, dest_slot='D01')
         self.nav._new_skill(np.asarray(seed_quat, float), -float(rng), float(lat), float(rng), 0., joints)
-        if os.environ.get('TRIM_STAND_YAW_HOLD', '0') == '1':
-            # DEVELOPMENT (NOTES 39bh, --yaw-hold, default off): hold the heading the stand starts with (IMU-integrated yaw)
-            self.nav.skill.yaw_hold = float(self.nav.skill.yaw_u)
         self.nav.plan = [('stand', float(plan_s))]
         self.nav.stage = 'stand_test'
         self.m = m
@@ -81,9 +78,6 @@ class StandLegs:
         self.trace = []                                      # [t, z, pitch, roll, x, y, yaw, imu_pitch, imu_roll, mode] (truth)
         self.fail = None
         self.k = 0
-        self.yaw_start = float(self.nav.skill.yaw_u)   # policy-side heading at the stand start (IMU-integrated)
-        self.auto_hold = False      # DEVELOPMENT (NOTES 39bl, --standoff-raise, default off): a navigation stage failure
-        self.abort = None           # switches the legs to the static hold on the next tick (stop-and-hold); see legs()
 
     def switch_to_hold(self, d):
         """Static stance hold: the legs' PD targets are the measured encoder posture (actuator order) at this tick."""
@@ -97,11 +91,6 @@ class StandLegs:
         gyro = d.sensor('imu-pelvis-angular-velocity').data.copy()
         accel = d.sensor('imu-pelvis-linear-acceleration').data.copy()
         mj.mju_quatIntegrate(self.imu, gyro, DT)
-        if self.auto_hold and self.hold_tq is None and self.nav.stage != 'stand_test':
-            # DEVELOPMENT (--standoff-raise): the navigation left its stand stage (fall, tilt limit): the legs switch to the
-            # static joint hold on this tick, so the stand never runs with zero torque. Recorded as the abort reason.
-            self.switch_to_hold(d)
-            self.abort = dict(t=round(t, 4), reason='navigation stage ' + str(self.nav.stage), skill_mode=str(self.nav.skill.mode))
         if self.hold_tq is None:
             if self.ref_tq is not None:
                 tq = self.nav.skill.job.targetq
@@ -193,8 +182,7 @@ def _imu_yaw(q_wxyz):
     return float(Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_euler('ZYX')[0])
 
 
-def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate', settle_wait=None,
-                  tilt_gate=None):
+def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead_s=1.5, hold_at='gate', settle_wait=None):
     """stand_fn(bench, hold_a, hold_f, times, poses) for insert_bench.run_variant.
     mode 'gate' (SONIC throughout) or 'hold' (SONIC until the gate, then the static hold), warm (load_warm dict) or None
     for the cold start; 'nominal' is a fixed cold stand of pre_s."""
@@ -233,9 +221,7 @@ def make_stand_fn(root, weights, draw_base, mode, pre_s, plan_s, warm=None, lead
         skip_gate = mode == 'hold' and hold_at == 'lead_end'     # diagnostic: no gate, the measured base at the lead-in end
         status, why = 'ready', None      # local: whether to take the measured base (the gate record below says what ran)
         if not skip_gate:
-            # DEVELOPMENT (--milestone-tilt, NOTES 39ae amendment): the tilt rule (settled attitude, |pitch| <= TILT_MAX_DEG,
-            # |roll| <= LEVEL_ROLL_ABS_DEG) instead of the planner's pitch band; the measured base carries the IMU roll and pitch
-            gate = tplace.LevelGate(t_gate, tilt=tplace.TILT_GATE if tilt_gate is None else bool(tilt_gate))
+            gate = tplace.LevelGate(t_gate, tilt=tplace.TILT_GATE)
             status, why = 'wait', None
             while True:
                 bench.run('stand', CHUNK_S, hold[0], hold[1], times, poses)
