@@ -221,28 +221,182 @@ ABOVE_EX_M = (-.060, .030)  # acceptance range error ex = range + goal_x (m); po
 ABOVE_YAW_DEG = (-5., 3.)   # acceptance yaw window (deg); the in-place turn aims at ABOVE_YAW_AIM_DEG
 ABOVE_YAW_AIM_DEG = -1.0
 # TRANSIT NO-BACK CONTINUATION (default off). Odometry only (policy range -x, heading).
-# TRIM_TRANSIT_CONTINUE=1: a leg stopped by the momentary range floor stands, walks back to CONT_REGAIN_TO on the stride
-#   average (back-walk at BACK_SPEED, the characterised speed), and continues the rest of the leg; at most CONT_MAX times.
+# TRIM_TRANSIT_CONTINUE=1: a leg stopped by the momentary range floor stands, walks back by a timed burst to CONT_BACK_TARGET (check at rest),
+#   and continues the rest of the leg; at most CONT_MAX times (bursts: CONT_BURST_MAX).
 # TRIM_TRANSIT_HEADING0=1: hold heading 0 (facing the rack) instead of the leg-start heading yaw0 (separate question).
 CONTINUE = os.environ.get('TRIM_TRANSIT_CONTINUE') == '1'
 HEADING0 = os.environ.get('TRIM_TRANSIT_HEADING0') == '1'
-RANGE_AVG_S = 1.6
 CONT_MAX = int(os.environ.get('TRIM_TRANSIT_CONT_MAX') or '2')
 CONT_STAND_S = float(os.environ.get('TRIM_TRANSIT_CONT_STAND_S') or '1.0')
-CONT_REGAIN_TO = float(os.environ.get('TRIM_TRANSIT_CONT_REGAIN_TO') or '0.50')
-CONT_REGAIN_S = float(os.environ.get('TRIM_TRANSIT_CONT_REGAIN_S') or '4.0')
-CONT_REGAIN_VX = BACK_SPEED
+# v6: the regain is a timed backward burst (range_back_duration, RANGE_BACK_TABLE at RANGE_BACK_VX = 0.30 m/s, measured unloaded),
+# then a settle, then a check at rest on the odometry range. Accept 0.44 to 0.54 m; below 0.44 one more burst (at most CONT_BURST_MAX
+# bursts in all); above 0.54 or still below after the last burst: the leg fails with a reason.
+CONT_BACK_TARGET = 0.48
+CONT_ACCEPT_LO, CONT_ACCEPT_HI = 0.44, 0.54
+CONT_BURST_MAX = 2
+CONT_SETTLE_S = 1.5
+
+
+def burst_decision(r, k):
+    """Check at rest after a backward burst. r: odometry range (m); k: bursts done so far.
+    Returns 'accept', 'again' (below the band and bursts left), 'overshoot' (above the band) or 'fail' (below, no burst left)."""
+    if r > CONT_ACCEPT_HI:
+        return 'overshoot'
+    if r >= CONT_ACCEPT_LO:
+        return 'accept'
+    return 'again' if k < CONT_BURST_MAX else 'fail'
 
 
 def cont_decision(kind, ok, cause, y_left, secs_left, cont_n):
     """Continuation rule (TRIM_TRANSIT_CONTINUE), pure so it can be tested without a simulation.
-    Returns 'regain_fail' (range_regain did not reach the target: drop the rest of the plan), 'continue' (insert stand, regain,
+    Returns 'regain_fail' (the backward burst failed: drop the rest of the plan), 'continue' (insert stand, regain,
     the rest of the leg), 'exhausted' (no continuation left: the leg fails), or None (leave the result as it is)."""
-    if kind == 'range_regain':
+    if kind in ('range_back', 'range_move'):
         return None if ok else 'regain_fail'
     if kind != 'lat_hold' or not ok or cause != 'hard' or not y_left or secs_left <= .5:
         return None
     return 'continue' if cont_n < CONT_MAX else 'exhausted'
+# TRIM_TRANSIT_TRIM (default off): after the last sideways leg and 1 s of rest, the odometry range r is checked.
+# r in [0.40, 0.50] (k = 0): nothing. Otherwise a timed burst at TRIM_VX (0.20 m/s both ways) toward TRIM_TARGET:
+# forward when r > 0.50 (the forward burst stops at the 0.40 floor), backward when r < 0.40. Then a settle and a re-check;
+# at rest after a burst the accept band is 0.36-0.52. At most TRIM_MAX bursts, then the leg fails with a reason.
+# The continuation regain (floor stop) targets TRIM_REGAIN_M = 0.58 by the same timed burst; the rest check after it is skipped.
+# Durations: distance / rate, capped at TRIM_CAP_S. The rates are NOT characterised: TRIM_BACK_RATE 0.113 m/s is the truth
+# displacement over the COMMANDED backward time of the two v5 regains (2.56 s -> 0.289 m; 3.06 s -> 0.347 m; in-sample fit);
+# TRIM_FWD_RATE 0.10 m/s is an uncharacterised loaded forward estimate (FINDINGS 2401 gives 0.10 at a 0.20 command).
+TRIM = os.environ.get('TRIM_TRANSIT_TRIM') == '1'
+TRIM_VX = .20
+TRIM_LO, TRIM_HI, TRIM_TARGET = (float(os.environ.get(k) or d) for k, d in (('TRIM_TRANSIT_TRIM_LO', .40), ('TRIM_TRANSIT_TRIM_HI', .50), ('TRIM_TRANSIT_TRIM_TARGET', .45)))   # v11 sets .45 / .53 / .49 (pass band)
+TRIM_ACCEPT_LO, TRIM_ACCEPT_HI = .36, .52
+TRIM_REGAIN_M = .58
+TRIM_MAX = 2
+TRIM_REST_S = 1.0
+TRIM_BACK_RATE, TRIM_FWD_RATE, TRIM_CAP_S = .113, .10, 6.0   # TRIM_BACK_RATE is no longer used (kept for reference)
+# v9: backward displacement d = a * (T - T0), T the commanded seconds at TRIM_VX; fit through (2.10, 0.152), (2.56, 0.289),
+# (3.06, 0.347) m: residuals -0.015, +0.029, -0.014 m. Three samples; not characterised beyond 2.1 to 3.1 s.
+TRIM_BACK_A, TRIM_BACK_T0 = .202, 1.272
+# v9: forward command speed (m/s). NOT characterised: 9340 showed almost no motion at 0.20. Set by the forward study.
+# approach.py line 200 commands vx = min(.32, .15 + .45*(range + goal - .065)), a range-dependent ramp (cap 0.32); 0.28 m/s is a value
+# inside that ramp, not a constant from the code.
+TRIM_FWD_VX = float(os.environ.get('TRIM_TRANSIT_FWD_VX') or '0.28')
+TRIM_FWD_TARGET = .47   # v9: the first forward burst (only when the range is above TRIM_HI) stops at 0.47, not 0.45
+assert np.isfinite(TRIM_FWD_VX) and 0. < TRIM_FWD_VX <= 0.32, 'TRIM_TRANSIT_FWD_VX must be finite, 0 to 0.32 m/s (approach cap)'
+# v9: burst heading held at 0 (facing the rack) by default; 0 = hold the heading at the start of the burst (v8)
+TRIM_YAW0 = os.environ.get('TRIM_TRANSIT_TRIM_YAW0', '1') == '1'
+TRIM_FWD_FLOOR = .40
+# TRIM_TRANSIT_RANGE_HOLD (default off, replaces the constant OUT_MPS): during the sideways leg the forward command is
+# vx = clip(k * (range_odometry - 0.46), -0.10, +0.10), positive toward the rack; inward (vx > 0) only while the range is above
+# 0.48, so the hold settles at about 0.47 to 0.48 from above. k = 0.8 /s. Check (tests): realised speed about 1.85 times the
+# command, lag 0.2 s; the delay margin is about 4.25 /s, so 0.8 does not swing.
+RANGE_HOLD = os.environ.get('TRIM_TRANSIT_RANGE_HOLD') == '1'
+RH_R0 = float(os.environ.get('TRIM_TRANSIT_RH_R0') or '0.46')          # v11 runs set 0.50 (insertion map: 0.46 to 0.52)
+RH_VMAX = .10
+RH_INWARD_ABOVE = float(os.environ.get('TRIM_TRANSIT_RH_INWARD') or '0.48')   # v11 runs set 0.52
+RH_K = float(os.environ.get('TRIM_TRANSIT_RH_K') or '0.8')   # v11 runs set 0.5
+# TRIM_TRANSIT_RACK_FRAME (v11, default off): the sideways command is given in the rack frame and rotated into the body frame with
+# the policy's own yaw: vx_b = cos(yaw)*vx_r + sin(yaw)*vy_r, vy_b = -sin(yaw)*vx_r + cos(yaw)*vy_r (check: yaw +10 deg, vy_r -0.4
+# gives vx_b = -0.069). Evidence: the body frame is turned 5 to 7 deg on average while walking, so a body-frame sideways command moves the
+# robot toward the rack (coordinator's heading-integral shares in v10 and earlier runs: +0.07 to +0.15 m).
+RACK_FRAME = os.environ.get('TRIM_TRANSIT_RACK_FRAME') == '1'
+# TRIM_TRANSIT_WALK_HEAD0 (v11, default off): during the sideways leg the controller heading reference is 0 and the twist yaw term is
+# 0 (the walk's facing = 0 exactly), so the heading does not ride along with the walk. Test of whether the walking controller follows the reference.
+WALK_HEAD0 = os.environ.get('TRIM_TRANSIT_WALK_HEAD0') == '1'
+
+
+def rack_to_body(vx_r, vy_r, yaw):
+    """Rack-frame velocity (m/s) to body frame at yaw (rad): vx_b = cos*vx_r + sin*vy_r, vy_b = -sin*vx_r + cos*vy_r."""
+    c, s_ = float(np.cos(yaw)), float(np.sin(yaw))
+    return c * float(vx_r) + s_ * float(vy_r), -s_ * float(vx_r) + c * float(vy_r)
+# TRIM_TRANSIT_STAND_HEAD0 (default off): after each finished walk the controller heading reference is 0 (facing the rack)
+# while the robot stands, so passive yaw drift is corrected; cleared when the next walk or a trim burst starts.
+STAND_HEAD0 = os.environ.get('TRIM_TRANSIT_STAND_HEAD0') == '1'
+# Stand heading reference (rad) for STAND_HEAD0: 0 by default; v11 may set TRIM_TRANSIT_STAND_HEAD_DEG=10 (insertion map: yaw 8 to 16 best)
+STAND_HEAD_RAD = float(np.radians(float(os.environ.get('TRIM_TRANSIT_STAND_HEAD_DEG') or '0.0')))
+
+
+# TRIM_TRANSIT_HOLD_AFTER_STOP (default off, PREPARED, NOT LAUNCHED): keep the range hold on for HOLD_AFTER_STOP_S seconds after
+# the stop command of the sideways leg (the control was off between the stop command and rest, which lost 0.12 m in the floor-0.30 run).
+HOLD_AFTER_STOP = os.environ.get('TRIM_TRANSIT_HOLD_AFTER_STOP') == '1'
+HOLD_AFTER_STOP_S = float(os.environ.get('TRIM_TRANSIT_HOLD_AFTER_STOP_S') or '2.1')   # v11 window to settle end (was 1.0 in prepared tree)
+
+
+STOP_FLOOR_VX = float(os.environ.get('TRIM_TRANSIT_STOP_FLOOR') or '0.08')   # v11 0.08; v12 sets 0.10 (above the standing dead band)
+# v12 (TRIM_TRANSIT_STOP_YAW=1, default off): heading reference STAND_HEAD_RAD set at the stop command, and the yaw term
+# wz = clip(1.2 * wrap(ref - yaw), +-0.3) only while the stop command is non-zero (an all-zero twist settles the leg). wz dead band: not measured.
+STOP_YAW = os.environ.get('TRIM_TRANSIT_STOP_YAW') == '1'
+
+
+def stop_hold_vx(r, since_stop_s, yaw=0.):
+    """Forward command after the stop command: the range hold while inside the window, zero after it.
+    v11 (RACK_FRAME): the window is on whenever the rack-frame flag is set, and the command is given in the body frame at yaw
+    (sideways speed is zero here, so vx_b = cos(yaw) * vx_r)."""
+    if not ((HOLD_AFTER_STOP or RACK_FRAME) and RANGE_HOLD) or float(since_stop_s) >= HOLD_AFTER_STOP_S:
+        return 0.
+    v = range_hold_vx(r)
+    if RACK_FRAME and abs(v) < STOP_FLOOR_VX and float(r) != RH_R0:
+        # v11: a zero command in the 0.46 to 0.48 band ends the walk (locomotion goes to settling, then the hold is gone).
+        # Inside the stop window the command keeps a floor of STOP_FLOOR_VX toward the target (sign of r - RH_R0).
+        v = STOP_FLOOR_VX * float(np.sign(float(r) - RH_R0))
+    return rack_to_body(v, 0., yaw)[0] if RACK_FRAME else v
+
+
+def range_hold_vx(r):
+    """Forward command (m/s, positive toward the rack) of the range hold at odometry range r (m)."""
+    v = float(np.clip(RH_K * (float(r) - RH_R0), -RH_VMAX, RH_VMAX))
+    if float(r) <= RH_INWARD_ABOVE:
+        v = min(v, 0.)
+    return v
+
+
+# (removed in v10: the constant outward speed OUT_MPS; TRIM_TRANSIT_OUT_MPS is no longer read)
+# (lat_hold). Commands below about 0.10 m/s are a dead band in SONIC (FINDINGS), so a value near 0.08 may realise little.
+if TRIM and os.environ.get('TRIM_TRANSIT_NOBACK') != '1':
+    raise RuntimeError('TRIM_TRANSIT_TRIM needs TRIM_TRANSIT_NOBACK=1 (the no-back transit that keeps the robot off the rack)')
+
+
+def trim_decision(r, k):
+    """Rest check after the last leg (k = 0) or after a trim burst (k bursts done). Returns 'none', 'accept', 'move' or 'fail'."""
+    if k == 0:
+        return 'none' if TRIM_LO <= r <= TRIM_HI else 'move'
+    if TRIM_ACCEPT_LO <= r <= TRIM_ACCEPT_HI:
+        return 'accept'
+    return 'move' if k < TRIM_MAX else 'fail'
+
+
+def trim_sign(r, k):
+    """+1 forward (range shrinks) when r is above the band, -1 backward (range grows) when below."""
+    return 1 if r > (TRIM_HI if k == 0 else TRIM_ACCEPT_HI) else -1
+
+
+def backward_disp(T):
+    """Backward displacement (m) of a commanded burst of T seconds at TRIM_VX (fit TRIM_BACK_A, TRIM_BACK_T0)."""
+    return TRIM_BACK_A * max(0., float(T) - TRIM_BACK_T0)
+
+
+def trim_estimate(r_pre, burst_s, leg_dx):
+    """Range estimate after a regain burst and the continued leg (TRIM): odometry range before the burst, plus the
+    calibrated burst displacement (TRIM_BACK_RATE, truth mean), minus the policy world-x change of the following leg.
+    Used as the trim's range source; the odometry range at rest is logged alongside it."""
+    return float(r_pre) + backward_disp(burst_s) - float(leg_dx)   # burst_s: commanded seconds of the burst
+
+
+def leg_world_dx(forward_m, lateral_m, yaw):
+    """Policy world-x change of a leg from its body-frame forward and lateral displacement at the end heading yaw (rad).
+    Range = -x, so a positive value here is a range decrease."""
+    return float(forward_m) * np.cos(yaw) - float(lateral_m) * np.sin(yaw)
+
+
+def trim_move_seconds(r, sign, target=None):
+    """Timed burst length (s): distance to the target at the measured rate, capped at TRIM_CAP_S."""
+    if target is None:
+        target = TRIM_TARGET if sign < 0 else TRIM_FWD_TARGET
+    dist = max(0., (target - r) if sign < 0 else (r - target))
+    if dist <= 0:
+        return 0.
+    T = (TRIM_BACK_T0 + dist / TRIM_BACK_A) if sign < 0 else dist / TRIM_FWD_RATE   # forward also stops on odometry
+    return float(min(TRIM_CAP_S, T))
+
+
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
@@ -1487,19 +1641,15 @@ class MissionSkill(LocoSkill):
         if HEADING0:
             self.prim.update(heading_zero=True)
 
-    def _range_avg(self, p, r):
-        """Stride-averaged odometry range over RANGE_AVG_S; None until the window is full."""
-        hist = p['hist']
-        hist.append((self.t, r))
-        while hist and self.t - hist[0][0] > RANGE_AVG_S:
-            hist.pop(0)
-        if self.t - p['t0'] < RANGE_AVG_S:
-            return None
-        return float(np.mean([v for _, v in hist]))
+    def range_back(self, seconds):
+        """Timed backward burst at RANGE_BACK_VX (continuation after a floor stop). Heading held at its start value."""
+        self._begin('range_back', seconds=float(seconds))
 
-    def range_regain(self, target, seconds):
-        """Backward walk on the odometry range until its stride average reaches target (continuation after a floor stop)."""
-        self._begin('range_regain', target=float(target), seconds=float(seconds), hist=[])
+    def range_move(self, sign, seconds, floor=None, target=None, yaw_ref=None):
+        """TRIM_TRANSIT_TRIM: timed burst at TRIM_VX. sign -1 backward (range grows), +1 forward (range shrinks).
+        floor (forward only): a momentary odometry range below it stops the burst with cause 'hard'. Heading held at its start."""
+        self._begin('range_move', sign=float(sign), seconds=float(seconds), range_floor=floor,
+                    target=None if target is None else float(target), yaw_ref=None if yaw_ref is None else float(yaw_ref))
 
     def walk_hold(self, distance, heading, speed=None):
         """speed None keeps WALK_SPEED (the characterised default)."""
@@ -1538,17 +1688,44 @@ class MissionSkill(LocoSkill):
                 p['cause'] = 'hard'                  # momentary odometry range below the plan's floor
                 p['cause_t'] = float(self.t - p['t0'])
                 return np.zeros(3)
-            if self.t - p['t0'] >= p['seconds'] or (self.p[1] - p['y_stop']) * np.sign(p['speed']) >= 0:
-                return np.zeros(3)
+            if 'stop_t' in p or self.t - p['t0'] >= p['seconds'] or (self.p[1] - p['y_stop']) * np.sign(p['speed']) >= 0:
+                first = 'stop_t' not in p
+                p.setdefault('stop_t', float(self.t))
+                vx = stop_hold_vx(-float(self.p[0]), self.t - p['stop_t'], self.yaw_u)
+                wz = 0.
+                if STOP_YAW:
+                    if first:
+                        self.network.heading_hold = STAND_HEAD_RAD   # v12: the reference from the stop command on (kept through settling)
+                    # yaw term only while the stop command is non-zero: an all-zero twist is what enters settling (locomotion.py)
+                    if vx != 0.:
+                        wz = float(np.clip(1.2 * wrap(STAND_HEAD_RAD - self.yaw_u), -.3, .3))
+                return np.array([vx, 0., wz])
             yaw_ref = 0. if p.get('heading_zero') else p['yaw0']
             err = wrap(yaw_ref - self.yaw_u)
-            return np.array([0., p['speed'], np.clip(1.2 * err, -.3, .3)])
-        if p['kind'] == 'range_regain':
-            r = -float(self.p[0])
-            avg = self._range_avg(p, r)
-            if avg is not None and avg >= p['target']:
+            vx = range_hold_vx(-float(self.p[0])) if RANGE_HOLD else 0.
+            vy = p['speed']
+            if RACK_FRAME:
+                vx, vy = rack_to_body(vx, p['speed'], self.yaw_u)
+            wz = 0. if WALK_HEAD0 else np.clip(1.2 * err, -.3, .3)
+            return np.array([vx, vy, wz])
+        if p['kind'] == 'range_move':
+            if p.get('range_floor') is not None and -float(self.p[0]) < p['range_floor']:
+                p['cause'] = 'hard'
+                p['cause_t'] = float(self.t - p['t0'])
                 return np.zeros(3)
-            return np.array([-CONT_REGAIN_VX, 0., np.clip(1.2 * wrap(p['yaw_u0'] - self.yaw_u), -.3, .3)])
+            if p.get('target') is not None:
+                r = -float(self.p[0])      # odometry range: stop when the burst has moved the range to the target
+                if (p['sign'] > 0 and r <= p['target']) or (p['sign'] < 0 and r >= p['target']):
+                    return np.zeros(3)
+            if self.t - p['t0'] >= p['seconds']:
+                return np.zeros(3)
+            ref = p['yaw_ref'] if p.get('yaw_ref') is not None else p['yaw_u0']
+            vx = p['sign'] * (TRIM_FWD_VX if p['sign'] > 0 else TRIM_VX)
+            return np.array([vx, 0., np.clip(1.2 * wrap(ref - self.yaw_u), -.3, .3)])
+        if p['kind'] == 'range_back':
+            if self.t - p['t0'] >= p['seconds']:
+                return np.zeros(3)
+            return np.array([-RANGE_BACK_VX, 0., np.clip(1.2 * wrap(p['yaw_u0'] - self.yaw_u), -.3, .3)])
         if p['kind'] == 'walk_hold':
             travelled = float((self.p - p['p0']) @ self._fwd())
             if travelled >= p['distance'] - FORWARD_LEAD:
@@ -1571,7 +1748,7 @@ class MissionSkill(LocoSkill):
 
     def _timeout(self):
         p = self.prim
-        if p['kind'] in ('lat_hold', 'range_regain'):
+        if p['kind'] in ('lat_hold', 'range_back', 'range_move'):
             return MOVE_TIMEOUT + p['seconds']
         if p['kind'] == 'walk_hold':
             return MOVE_TIMEOUT + p['distance'] / .1
@@ -2085,6 +2262,8 @@ class Mission:
                 write_ref_roll(skill.job, skill.m, getattr(skill, 'left_roll', None))
                 if frac >= 1.:
                     self.act = None
+            elif kind == 'instant':
+                self.act = None
             elif kind == 'check':
                 if self.ms * .001 - self.act[1] >= CHECK_S:
                     self._finish_check(status)
@@ -2097,24 +2276,47 @@ class Mission:
                                          duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
                 if 'cause' in res:
                     self.results[-1]['cause'] = res['cause']
+                if STAND_HEAD0 and res['kind'] in ('lat_hold', 'range_move') and res['ok']:
+                    skill.network.heading_hold = STAND_HEAD_RAD   # stand after the walk faces the rack (TRIM_TRANSIT_STAND_HEAD0; v11 sets TRIM_TRANSIT_STAND_HEAD_DEG=10)
                 leg = getattr(self, 'leg_item', None)
-                if CONTINUE and leg is not None:
+                if res['kind'] == 'range_move' and getattr(self, 'trim_cmd', None) is not None:
+                    self.results[-1].update(self.trim_cmd)   # commanded seconds and odometry at the command
+                    self.trim_cmd = None
+                if CONTINUE and res['kind'] in ('range_back', 'range_move') and not res['ok']:
+                    self.plan = []
+                    self.results[-1].update(ok=False, reason=('range not regained (%s)' if res['kind'] == 'range_back' else 'range move not completed (%s)') % res['reason'])
+                    self.stage = 'failed'
+                dec = None
+                if CONTINUE and leg is not None and res['kind'] not in ('range_back', 'range_move'):
                     y_left = (skill.p[1] - leg[3]) * np.sign(leg[1]) < 0
                     secs_left = leg[2] - res.get('cause_t', res['duration_s']) if res['kind'] == 'lat_hold' else 0.
                     dec = cont_decision(res['kind'], res['ok'], res.get('cause'), y_left, secs_left, getattr(skill, 'cont_n', 0))
+                    if dec == 'continue' and (leg[4] if len(leg) > 4 and leg[4] is not None else 0.) >= CONT_ACCEPT_LO:
+                        dec = 'exhausted'          # the floor leaves no room for the accept band: the leg fails (reason below)
+                        self.results[-1]['floor_above_band'] = True
                     if dec == 'regain_fail':
                         # the range was not regained: the stage fails and no further leg runs near the rack
                         self.plan = []
                         self.results[-1].update(ok=False, reason='range not regained')
                     elif dec == 'continue':
                         skill.cont_n = getattr(skill, 'cont_n', 0) + 1
-                        self.plan[:0] = [('stand', CONT_STAND_S), ('range_regain', CONT_REGAIN_TO, CONT_REGAIN_S),
-                                         ('lat_hold', leg[1], secs_left, leg[3], leg[4] if len(leg) > 4 else None, 'cont')]
+                        self.plan[:0] = [('stand', CONT_STAND_S), ('range_burst', 1), ('stand', CONT_SETTLE_S)] \
+                            + ([] if TRIM else [('range_check', 1)]) \
+                            + [('lat_hold', leg[1], secs_left, leg[3], leg[4] if len(leg) > 4 else None, 'cont')]
                         self.results[-1]['continued'] = skill.cont_n
                     elif dec == 'exhausted':
-                        res = dict(res, ok=False, reason='range floor, continuations exhausted')
-                        self.results[-1].update(ok=False, reason=res['reason'])
+                        why = 'floor above the accept band' if self.results[-1].get('floor_above_band') else 'range floor, continuations exhausted'
+                        res = dict(res, ok=False, reason=why)
+                        self.results[-1].update(ok=False, reason=why)
                         self.plan = []                  # the leg fails: nothing further runs
+                if TRIM and leg is not None and res['kind'] == 'lat_hold' and len(leg) > 5 and leg[5] == 'cont' \
+                        and getattr(self, 'trim_pre', None) is not None:
+                    self.trim_est = trim_estimate(self.trim_pre, self.trim_burst_s,
+                                                  leg_world_dx(res['forward_m'], res['lateral_m'], skill.yaw_u))
+                    self.trim_offset = self.trim_est + skill.p[0]   # estimate minus odometry (odometry = -p[0]); carried through the trim bursts
+                if TRIM and leg is not None and res['kind'] == 'lat_hold' and res['ok'] and dec is None \
+                        and not any(it[0] == 'lat_hold' for it in self.plan):
+                    self.plan[:0] = [('stand', TRIM_REST_S), ('range_trim', 0)]   # last leg done: rest, then the rest check
                 turn_angle = self.act[1] if (self.act is not None and len(self.act) > 1) else None
                 self.act = None
                 settle_to = res['reason'] == 'settle timeout'
@@ -2172,14 +2374,73 @@ class Mission:
             skill.walk_hold(item[1], item[2])
             self.act = ('walk_hold',)
         elif kind == 'lat_hold':
+            if STAND_HEAD0:
+                skill.network.heading_hold = None      # the next walk moves with its own heading
+            if WALK_HEAD0:
+                skill.network.heading_hold = 0.        # v11: the walk faces 0 (the reference), with no yaw term in the twist
             if len(item) <= 5:
                 skill.cont_n = 0                      # a leg from the plan; continuations are counted from here
             self.leg_item = item
             skill.lat_hold(item[1], item[2], item[3], item[4] if len(item) > 4 else None)
             self.act = ('walk_hold',)
-        elif kind == 'range_regain':
-            skill.range_regain(item[1], item[2])
+        elif kind == 'range_burst':
+            r = -float(skill.p[0])
+            if STAND_HEAD0:
+                skill.network.heading_hold = None      # the regain burst sets its own heading (its yaw term targets the start yaw)
+            if TRIM:
+                off0 = getattr(self, 'trim_offset', None)
+                r = r + float(off0) if off0 is not None else r      # regain start on the same (estimate) scale as the trim
+                secs = trim_move_seconds(r, -1, TRIM_REGAIN_M)
+                self.trim_pre, self.trim_burst_s, self.trim_est, self.trim_offset = r, secs, None, None
+                skill.range_move(-1, secs, None)
+            else:
+                skill.range_back(range_back_duration(max(0., CONT_BACK_TARGET - r)))
             self.act = ('walk_hold',)
+        elif kind == 'range_trim':
+            k = item[1]
+            odo = -float(skill.p[0])
+            off = getattr(self, 'trim_offset', None) if TRIM else None
+            src = 'estimate' if off is not None else 'odometry'
+            r = odo + float(off) if off is not None else odo
+            d = trim_decision(r, k)
+            sgn_plan = trim_sign(r, k) if d == 'move' else None
+            secs_plan = trim_move_seconds(r, sgn_plan) if d == 'move' else None
+            self.results.append(dict(kind='range_trim', ok=d != 'fail', reason=d, range_m=round(r, 3), source=src,
+                                     odometry_m=round(odo, 3), trim_pre_m=round(r, 3), burst_s=secs_plan, sign=sgn_plan,
+                                     t_end=round(self.ms * .001, 3), yaw_rad=0., forward_m=0., lateral_m=0., duration_s=0.))
+            if d == 'move':
+                self.plan[:0] = [('trim_move', sgn_plan, secs_plan, off), ('stand', CONT_SETTLE_S), ('range_trim', k + 1)]
+            elif d == 'fail':
+                self.plan = []
+                self.stage = 'failed'
+                status.update(fail=True, reason='range_trim: fail')
+                status['event'] = self._event('failed range_trim')
+                return
+            self.act = ('instant',)
+        elif kind == 'trim_move':
+            if STAND_HEAD0:
+                skill.network.heading_hold = None      # the burst sets its own heading through its yaw command
+            off = item[3]                                  # odometry = estimate - offset
+            floor = None if item[1] < 0 else (TRIM_FWD_FLOOR - (float(off) if off is not None else 0.))   # floor on odometry
+            tgt = (TRIM_FWD_TARGET if item[1] > 0 else TRIM_TARGET) - (float(off) if off is not None else 0.)   # target on odometry
+            self.trim_cmd = dict(sign=item[1], cmd_s=item[2], odo_at_cmd=round(-float(skill.p[0]), 3))
+            skill.range_move(item[1], item[2], floor, target=tgt, yaw_ref=0. if TRIM_YAW0 else None)
+            self.act = ('walk_hold',)
+        elif kind == 'range_check':
+            r = -float(skill.p[0])
+            d = burst_decision(r, item[1])
+            # the evaluator reads these keys on every leg record, so the check record carries zeros for the motion fields
+            self.results.append(dict(kind='range_check', ok=d in ('accept', 'again'), reason=d, range_m=round(r, 3),
+                                     t_end=round(self.ms * .001, 3), yaw_rad=0., forward_m=0., lateral_m=0., duration_s=0.))
+            if d == 'again':
+                self.plan[:0] = [('range_burst', item[1] + 1), ('stand', CONT_SETTLE_S), ('range_check', item[1] + 1)]
+            elif d != 'accept':
+                self.plan = []
+                self.stage = 'failed'
+                status.update(fail=True, reason='range_check: ' + d)
+                status['event'] = self._event('failed range_check')
+                return
+            self.act = ('instant',)
         elif kind == 'aisle_fit':
             # Round 11: visual re-anchor of odometry y on the source rack front before the back-walk (sensor-only).
             skill.last_range = float(max(.5, -skill.p[0]))     # gate seed from odometry x (the dock range is stale)

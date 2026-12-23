@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,9 @@ from . import sonic
 from .physics import RackJob
 
 PLANNER_SHA = "39b553e197f62f077975ba38512bc04781a3fc37c2af7c6756e04629f760edea"
+
+
+STOP_REPLAN = os.environ.get('TRIM_STOP_REPLAN') == '1'
 
 
 class SonicRackLocomotion:
@@ -60,7 +64,11 @@ class SonicRackLocomotion:
         attitude = sonic.rotation(d.qpos[3:7])
         yaw = np.arctan2(attitude[1, 0], attitude[0, 0])
         mode, requested_speed, face = self.motion_request(twist, speed, yaw)
-        replanned = self.reference is None or self.age >= 0.46 or mode != self.mode
+        # v11 (TRIM_STOP_REPLAN=1, default off): a speed step of more than 0.2 m/s (the sideways leg to the stop) forces a replan on
+        # that tick, so the new command is the one the controller follows from then on.
+        stop_step = STOP_REPLAN and abs(float(speed) - getattr(self, '_last_speed', float(speed))) > 0.2
+        self._last_speed = float(speed)
+        replanned = self.reference is None or self.age >= 0.46 or mode != self.mode or stop_step
         # Logging only: what locomotion received this tick (the request it acts on until the next replan, 0.46 s).
         self.last_request = dict(twist=[float(x) for x in twist], speed=float(speed), mode=int(mode),
                                  requested=float(requested_speed), facing=float(face), replanned=bool(replanned))

@@ -156,6 +156,7 @@ class CarryStepSkill(MissionSkill):
 # arm reaches in. The unloaded navigation dock (x -0.347, y -0.058) is too close with a part held forward.
 INSERT_X = float(os.environ.get('TRIM_INSERT_X', '-0.51'))
 INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
+STOP_SHIFT = float(os.environ.get('TRIM_TRANSIT_STOP_SHIFT') or '0.0')   # v11 runs set 0.03 (insertion map, not walk results)
 ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
 
 
@@ -227,7 +228,7 @@ class TransferMission(NavMission):
             lead = float(os.environ.get('TRIM_TRANSIT_NOBACK_LEAD', '0.20'))   # coast after the zero command (S15 transit runs: 0.05 to 0.20 m)
             legs = [('stand', 2.0)]
             for v in speeds:
-                legs += [('lat_hold', v, secs, INSERT_Y + lead, floor), ('stand', 2.0)]
+                legs += [('lat_hold', v, secs, INSERT_Y + lead + STOP_SHIFT, floor), ('stand', 2.0)]   # STOP_SHIFT: v11 +0.03 (rest mean -0.10)
             self.plan = legs
             self.transit_test = True
         elif os.environ.get('TRIM_TRANSIT_TEST') == '1':

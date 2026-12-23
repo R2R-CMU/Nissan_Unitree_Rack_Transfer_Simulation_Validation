@@ -23,7 +23,7 @@ from .unloaded_dock import rack_front
 SPEED = .10              # SONIC clips requested walking speed to at least 0.10 m/s.
 WALK_SPEED = .20         # Characterized: 0.15 m/s forward did not progress in simulation; 0.20 walks.
 BACK_SPEED = .20         # Characterized: -0.10 m/s gives no backward progress; -0.20 gives about 70 percent.
-MOVE_TIMEOUT = 2.0       # Base watchdog, plus request-scaled time in _timeout. Never waits forever.
+MOVE_TIMEOUT = float(os.environ.get('TRIM_MOVE_TIMEOUT') or 2.0)   # v11 runs set 3.0 (the stop hold window is 2.1 s). Base watchdog, plus request-scaled time in _timeout. Never waits forever.
 FORWARD_LEAD = .02       # Stop this far before the target while moving at SPEED.
 YAW_TOL = .05            # Documented turn tolerance (rad), on the IMU-integrated heading.
 TURN_KP = 1.5
