@@ -1291,7 +1291,7 @@ class Carry:
             # With the dock wrist estimate on, the stop waits one tick for the frame and the estimate (dock_done).
             reason = 'docked with part'
         elif status.get('fail'):
-            reason = 'carry failed: ' + str(status.get('reason', ''))
+            reason = 'carry failed: ' + str(getattr(self.nav, 'part_reason', None) or status.get('reason', ''))   # TRIM_PART_MONITOR: its reason with the time
         if not reason and getattr(self.nav, 'char_done', False):   # TRIM_CHAR only: segment and hold finished
             reason = 'char segment complete'
         if reason:

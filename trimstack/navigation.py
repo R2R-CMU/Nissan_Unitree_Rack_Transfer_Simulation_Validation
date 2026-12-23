@@ -68,7 +68,8 @@ def one_walk_limit(t_now, ex_rem):
 ONE_THR_VX, ONE_THR_VY, ONE_THR_WZ = .20, .25, .30     # measured SONIC thresholds (forward, lateral, turn)
 ONE_LAT_ON = os.environ.get('TRIM_ONE_LAT', '0') == '1'   # TRIM_ONE_NEW lateral parameter (default off): unloaded a50 table shows 70-90 mm in 1 s at 0.25 m/s; loaded cells pending
 ONE_LAT_GAIN, ONE_LAT_CAP = 1.35, .30                     # when on: lateral command = gain * error, capped, dead band below ONE_LAT_MIN
-ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 1, 60.          # TRIM_ONE_NEW (c): retries (one, until a retry is shown to keep the grip), and the whole approach
+ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 0, 60.          # TRIM_ONE_NEW (c): retries: 0 for loaded docking (walk-back retry off, coordinator decision 2026-12-22; code kept), and the whole approach
+ONE_PRE_STAND_S = float(os.environ.get('TRIM_ONE_PRE_STAND_S', '0') or 0) if ONE_NEW else 0.   # TRIM_ONE_NEW: standing time (s) before the first approach (grip test); default 0 = no stand
 ONE_SETTLE_S = 4.5                                    # TRIM_ONE_NEW (a): settle timeout after the brake (rest needs a 3 s heading window)
 ONE_STOP_DIST_M = .096                                # logged-range drop from brake tick to rest at 0.28 m/s, mean of 7 held stops (seed 7: 3, seed 9001: 4; sd 0.02); development only, single runs. True base displacement is shorter (mean 0.057 m, sd 0.015): the gap is the range latency. Flag-gated.
 ONE_WALKBACK_MARGIN_M, ONE_WALKBACK_VX, ONE_WALKBACK_MAX_S = .44, .25, 12.   # TRIM_ONE_NEW (3): walk back to goal range + margin (0.95 m at the 0.51 m goal, rack in view), backward speed (admitted by the sanitizer), clock
@@ -1765,15 +1766,16 @@ class Mission:
 
     # ---- per-millisecond step -------------------------------------------
     # TRIM_PART_MONITOR (default off): policy-side part-loss monitor (trimstack/part_monitor.py), called by carry.tick
-    # after the FINAL hand command of the tick is set (the carry overwrites the hand slots). Armed at the first carry tick;
-    # the reference is the first REF_S seconds, taken in every stage (the carry posture holds the part); the monitor acts
-    # only in the walk stages. The reference is the carry posture, so it is not used during the insertion (re-reference first).
+    # after the FINAL hand command of the tick is set (the carry overwrites the hand slots). Armed at the first call (the
+    # first carry tick that reaches nav.step: the carry posture phase, about 1.5 s, returns before it and is NOT monitored);
+    # the reference is the first REF_S seconds of those calls; the monitor acts only in the walk stages. The reference is the carry posture, so it is not used during the insertion (re-reference first).
     _pm_t0 = None
     _pm = None
     _pm_q = None
     _pm_tau = None
     _pm_no_grip = False
     part_reason = None
+    _pre_stand_done = False
     PM_STAGES = ('approach_s13', 'leg2_skill', 'dest_approach')
 
     def part_watch(self, t, joints, tau):
@@ -2131,6 +2133,11 @@ class Mission:
         if self.act is not None:
             return
         if not self.plan:
+            if self.stage == 'leg2_skill' and ONE_PRE_STAND_S > 0 and not self._pre_stand_done:
+                self._pre_stand_done = True
+                self.plan = [('stand', ONE_PRE_STAND_S)]     # standing before the first approach (TRIM_ONE_PRE_STAND_S)
+                status['event'] = self._event('pre-approach stand')
+                return
             if self.stage == 'leg2_skill':
                 status['event'] = self._start_dest()
                 return

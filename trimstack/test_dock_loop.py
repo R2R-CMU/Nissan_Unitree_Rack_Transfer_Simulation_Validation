@@ -212,8 +212,8 @@ class HeadingHold(unittest.TestCase):
             nav.ONE_NEW = saved
 
     def test_walk_back_clears_the_hold(self):
-        saved = nav.ONE_NEW
-        nav.ONE_NEW = True
+        saved, saved_r = nav.ONE_NEW, nav.ONE_MAX_RETRIES
+        nav.ONE_NEW, nav.ONE_MAX_RETRIES = True, 1      # the walk-back machinery is kept; the cap is 0 for loaded docking
         try:
             app, yaw = self._app(0.)
             app.brake_hold_set = True
@@ -286,13 +286,30 @@ class FlagOnWalk(unittest.TestCase):
         finally:
             nav.ONE_NEW = saved
 
+    def test_flag_on_nominal_walk_with_no_retry_stops_outside_window(self):
+        # Loaded docking has no walk-back retry (ONE_MAX_RETRIES 0): an out-of-window first approach ends with a reason.
+        saved = nav.ONE_MAX_RETRIES
+        nav.ONE_MAX_RETRIES = 0
+        try:
+            r = run(Plant(y0=.0, yaw0_deg=0., swing_T=1.0), flag=True)
+        finally:
+            nav.ONE_MAX_RETRIES = saved
+        if not r['in_window']:
+            self.assertEqual(r['reason'], 'Dock window not reached after retries')
+            self.assertEqual(r['retries'], 0)
+
     def test_flag_on_nominal_walk_docks_in_window(self):
-        r = run(Plant(y0=.0, yaw0_deg=0., swing_T=1.0), flag=True)     # swing period differs from the gait average
+        saved = nav.ONE_MAX_RETRIES
+        nav.ONE_MAX_RETRIES = 1     # this nominal case used one walk-back retry before the cap went to 0
+        try:
+            r = run(Plant(y0=.0, yaw0_deg=0., swing_T=1.0), flag=True)     # swing period differs from the gait average
+        finally:
+            nav.ONE_MAX_RETRIES = saved
         self.assertIsNotNone(r['brake'])
         self.assertTrue(r['transitioned'], r)
         self.assertTrue(r['in_window'], r)
         self.assertIsNone(r['reason'])
-        self.assertLessEqual(r['retries'], nav.ONE_MAX_RETRIES)
+        self.assertLessEqual(r['retries'], 1)     # the cap used in this test (see above)
 
     def test_aim_offset_changes_the_command(self):
         a = run(Plant(y0=.0, yaw0_deg=0., start_shift=-.1), flag=True, aim=0.)

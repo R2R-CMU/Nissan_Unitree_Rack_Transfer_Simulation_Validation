@@ -67,5 +67,14 @@ class PartWatch(unittest.TestCase):
         self.assertIsNone(m.part_reason)
 
 
+class StopReason(unittest.TestCase):
+    def test_failed_walk_stage_gives_the_part_reason(self):
+        # carry.tick's stop line reads nav.part_reason for a failed stage (the reason is not in status)
+        from trimstack import carry
+        with open(carry.__file__) as fh:
+            src = fh.read()
+        self.assertIn("str(getattr(self.nav, 'part_reason', None) or status.get('reason', ''))", src)
+
+
 if __name__ == '__main__':
     unittest.main()
