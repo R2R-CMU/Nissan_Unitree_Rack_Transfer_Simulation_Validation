@@ -37,11 +37,12 @@ SLIP_FLAG_MM = 3.0            # foot-disagreement flag (mm), flag only
 
 
 def pelvis_ramp(target_rel, T=3.0):
-    """Take-over pelvis target: smoothstep over T s from (0, 0, 0) to target_rel = (dx, dy, dyaw). Pure and deterministic."""
+    """Take-over pelvis target: smoothstep over T s from zero to target_rel = (dx, dy, dz, droll, dpitch, dyaw). Pure, deterministic."""
     tr = np.asarray(target_rel, float)
+    assert tr.shape == (6,), 'target_rel = (dx, dy, dz, droll, dpitch, dyaw)'
     def f(tau):
         u = min(max(float(tau) / T, 0.0), 1.0)
-        s_ = 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
+        s_ = 3 * u ** 2 - 2 * u ** 3                   # cubic smoothstep (matches the planner reference)
         return tuple(s_ * tr)
     return f
 
@@ -53,6 +54,9 @@ class BalanceHold:
         # take-over pelvis target (lqr only, default None): pure function of the time since take-over returning the relative
         # pelvis shift (dx, dy, dyaw) in the take-over world frame; the reference is a smoothstep over 3 s (see pelvis_ramp)
         self.pelvis_ref = pelvis_ref
+        self.u_prev = None                              # take-over: leg torques of the controller being replaced (set by the caller)
+        self.blend_s = 0.5                              # offset to u_prev decays linearly over this time (s)
+        self.blend_off = None
         self.gyro = np.zeros(3)                         # set by the caller before torque(): pelvis angular rate (body frame)
         self.lqr = None
         self.m = model
@@ -197,8 +201,8 @@ class BalanceHold:
             L['guard_frozen'] += 1
         zref = np.zeros(6); u_extra = np.zeros(12)
         if self.pelvis_ref is not None:
-            dx, dy, dyaw = self.pelvis_ref(float(t - self.t_sw))
-            zref = np.linalg.solve(L['N'][0:6, :], np.r_[dx, dy, 0.0, 0.0, 0.0, dyaw])     # xy and yaw only (height, roll, pitch held)
+            pr = np.asarray(self.pelvis_ref(float(t - self.t_sw)), float)
+            zref = np.linalg.solve(L['N'][0:6, :], pr)     # linear map: exact only near the switch-in posture (see offline IK check)
             if guard_ok:
                 L['zref_prev'] = zref.copy()
             else:
@@ -231,6 +235,11 @@ class BalanceHold:
             pass                                          # guard: integral frozen outside the 80 % region
         else:                                             # anti-windup: integrate only while not saturated
             L['I'] = L['I'] + LQ.DT_CTRL * (D.N[0:2, :] @ (xh[:6] - zref))
+        if self.u_prev is not None:                     # take-over offset: starts at the measured torque, decays to the law (no step)
+            if self.blend_off is None:
+                self.blend_off = np.asarray(self.u_prev, float) - tot
+            w = max(0.0, 1.0 - (float(t) - self.t_sw) / self.blend_s)
+            tot = np.clip(tot + w * self.blend_off, -L['lim'], L['lim'])
         self.tau_last = tot.copy()                      # logging only: the same record the PD path keeps
         self.tau_max = np.maximum(self.tau_max, np.abs(tot))
         if int(round(t / LQ.DT_CTRL)) % 500 == 0:
@@ -276,4 +285,5 @@ def summary(bal):
                 part_kg=bal.part_kg, leg_names=LEG_NAMES, log=bal.log, controller=bal.controller,
                 push_n=os.environ.get('PUSH_N', '0'), push_t=os.environ.get('PUSH_T', ''), lqr_route=os.environ.get('LQR_ROUTE', ''),
                 lqr_log=None if bal.lqr is None else bal.lqr['log'], lqr_saturated_ticks=None if bal.lqr is None else bal.lqr['sat'],
+                route_tau0=None if bal.lqr is None or bal.lqr.get('tau0') is None else round(float(bal.lqr['tau0']), 4),
                 slip_flags=None if bal.lqr is None else bal.lqr.get('slip_flags', 0), slip_max_mm=None if bal.lqr is None else round(bal.lqr.get('slip_max_mm', 0.0), 3))

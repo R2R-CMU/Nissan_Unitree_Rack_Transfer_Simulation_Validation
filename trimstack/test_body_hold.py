@@ -336,10 +336,10 @@ class PelvisRef(unittest.TestCase):
 
     def test_ramp_endpoints_and_shape(self):
         from trimstack import standhold as SH
-        f = SH.pelvis_ramp((0.03, 0.05, -0.159), T=3.0)
-        self.assertEqual(f(0.0), (0.0, 0.0, 0.0))
+        f = SH.pelvis_ramp((0.03, 0.05, -0.02, 0.0, 0.0, -0.159), T=3.0)
+        self.assertEqual(f(0.0), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
         end = f(3.0)
-        self.assertTrue(np.allclose(end, (0.03, 0.05, -0.159)))
+        self.assertTrue(np.allclose(end, (0.03, 0.05, -0.02, 0.0, 0.0, -0.159)))
         self.assertTrue(np.allclose(f(10.0), end))
         mid = f(1.5)
         self.assertTrue(np.allclose(mid, 0.5 * np.array(end)))          # smoothstep is symmetric about the midpoint
@@ -351,7 +351,7 @@ class PelvisRef(unittest.TestCase):
         m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
         q = m.qpos0.copy(); joints = q[7:50].copy(); quat = q[3:7].copy()
         bal = SH.BalanceHold(m, 'right_wrist_yaw_link', 0.135, np.zeros(12, int), lambda f, j, r: np.zeros(43),
-                             request_t=0.0, controller='lqr', pelvis_ref=SH.pelvis_ramp((0.03, 0.05, -0.159), T=3.0))
+                             request_t=0.0, controller='lqr', pelvis_ref=SH.pelvis_ramp((0.03, 0.05, -0.02, 0.0, 0.0, -0.159), T=3.0))
         bal.switch_in(0.0, joints, quat)
         bal.gyro = np.zeros(3)
         u0 = bal.lqr['u0'].copy()
@@ -359,3 +359,141 @@ class PelvisRef(unittest.TestCase):
         self.assertLess(float(np.max(np.abs(out0 - u0))), 1e-6)            # at take-over the reference is zero
         out3 = bal._lqr_torque(3.0, joints, np.zeros(43), quat, np.zeros(12, int))
         self.assertGreater(float(np.max(np.abs(out3 - u0))), 1e-3)         # after the ramp the reference moves the torque
+
+
+class TakeoverOffset(unittest.TestCase):
+    """Offset transition: the first law torque equals the measured SONIC torque and the offset decays to zero over 0.5 s."""
+
+    def test_no_step_and_decay(self):
+        import mujoco as mj
+        from trimstack import standhold as SH
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        q = m.qpos0.copy(); joints = q[7:50].copy(); quat = q[3:7].copy()
+        bal = SH.BalanceHold(m, 'right_wrist_yaw_link', 0.135, np.zeros(12, int), lambda f, j, r: np.zeros(43),
+                             request_t=0.0, controller='lqr')
+        bal.switch_in(0.0, joints, quat)
+        bal.gyro = np.zeros(3)
+        u_meas = np.linspace(-3.0, 3.0, 12)                  # measured SONIC torques at take-over (test value)
+        bal.u_prev = u_meas
+        out0 = bal._lqr_torque(0.0, joints, np.zeros(43), quat, np.zeros(12, int))
+        self.assertLess(float(np.max(np.abs(out0 - u_meas))), 1e-6)
+        out_half = bal._lqr_torque(0.5, joints, np.zeros(43), quat, np.zeros(12, int))
+        self.assertLess(float(np.max(np.abs(out_half - bal.lqr['u0']))), 1e-6)   # at 0.5 s the output is the law
+
+
+class TableLawRest(unittest.TestCase):
+    """Table law at take-over: at rest the output equals the table feedforward u0 exactly; a moved arm changes it.
+    Needs S0_TABLE_LAW (table npz from build_table_law); skipped otherwise."""
+
+    def test_rest_and_arm(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        tb = np.load(table, allow_pickle=True)
+        q0 = np.asarray(tb['q0'], float)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        joints = q0[7:50].copy(); quat = q0[3:7].copy()
+        law.start(0.0, joints, quat)
+        tau0 = law.step(0.0, joints, np.zeros(43), quat, np.zeros(3))
+        self.assertLess(float(np.max(np.abs(tau0 - np.asarray(tb['u0'], float)[0]))), 1e-6)
+        j2 = joints.copy(); j2[29:36] += 0.05
+        tau1 = law.step(0.0, j2, np.zeros(43), quat, np.zeros(3))
+        self.assertGreater(float(np.max(np.abs(tau1 - tau0))), 1e-3)
+
+
+class PlannerConvention(unittest.TestCase):
+    """Attitude convention: the planner's roll, pitch, yaw are Rot.from_euler('zyx', [yaw, pitch, roll]). The arrival attitude of
+    transit-s7-d0blead-r1 (planner rpy -0.252, -0.655, 9.097 deg, reproduced by the recording to 0.0000 deg) is not reproduced
+    by the swapped convention 'xyz'. Also checks the table reference against the planner quaternion file when S0_PLANNER_PQ is set."""
+
+    def test_swapped_convention_differs(self):
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        rpy = np.radians([-0.252, -0.655, 9.097])
+        good = TL._prot(rpy)
+        self.assertLess(float(np.degrees(np.linalg.norm((good.inv() * good).as_rotvec()))), 1e-9)
+        swapped = Rot.from_euler('xyz', rpy)                       # the wrong convention
+        self.assertGreater(float(np.degrees((good.inv() * swapped).magnitude())), 0.05)
+
+    def test_planner_file_matches_table_reference(self):
+        path = os.environ.get('S0_PLANNER_PQ', '')
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not path or not table or not os.path.exists(path):
+            self.skipTest('S0_PLANNER_PQ or S0_TABLE_LAW not set')
+        from scipy.spatial.transform import Rotation as Rot
+        from trimstack import tablelaw as TL
+        z = np.load(path, allow_pickle=True)
+        tb = np.load(table, allow_pickle=True)
+        t = z['t']; P = z['base_ref_pos']; Q = z['base_ref_quat']
+        for tq in (0.0, 1.0, 2.0, 3.0, 4.0):
+            i = int(np.argmin(abs(t - tq))); j = int(np.argmin(abs(np.asarray(tb['t']) - tq)))
+            pR = Rot.from_quat([Q[i, 1], Q[i, 2], Q[i, 3], Q[i, 0]])
+            mR = TL._prot(np.asarray(tb['pel'])[j, 3:6])
+            self.assertLess(float(np.abs(P[i] - np.asarray(tb['pel'])[j, :3]).max()), 1e-3)
+            self.assertLess(float(np.degrees((pR.inv() * mR).magnitude())), 0.02)
+
+
+class TableLawBasisFree(unittest.TestCase):
+    """The table products the law interpolates (Kp on [e, edot, I], M = Bpinv N^T) must change smoothly between rows.
+    K, N and Bpinv in their own null-space bases jump between rows (up to 70 to 90 percent), so they must not be interpolated.
+    Skip-gated on S0_TABLE_LAW (table built with add_pelvis_products.py)."""
+
+    def test_row_steps_small(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        tb = np.load(table, allow_pickle=True)
+        if 'Kp' not in tb.files or 'M' not in tb.files:
+            self.skipTest('table has no Kp/M products')
+        for key in ('Kp', 'M'):
+            A = np.asarray(tb[key], float)
+            steps = [np.linalg.norm(A[i + 1] - A[i]) / np.linalg.norm(A[i]) for i in range(len(A) - 1)]
+            self.assertLess(max(steps), 0.1, key)
+
+
+class TableLawRateMap(unittest.TestCase):
+    """The pelvis rate map V must be the row's own geometry: V_i = N_i[0:6] pinv([N_i[6:18]; N_i[3:6]]), and it must change
+    smoothly between rows. Skip-gated on S0_TABLE_LAW (table built with add_pelvis_products.py)."""
+
+    def test_rate_map_rows(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        tb = np.load(table, allow_pickle=True)
+        if 'V' not in tb.files:
+            self.skipTest('table has no V')
+        N = np.asarray(tb['N'], float); V = np.asarray(tb['V'], float)
+        for i in (0, len(N) // 2, len(N) - 1):
+            Vi = N[i][0:6, :] @ np.linalg.pinv(np.vstack([N[i][6:18, :], N[i][3:6, :]]))
+            self.assertLess(float(np.abs(Vi - V[i]).max()), 1e-9)
+        steps = [np.linalg.norm(V[i + 1] - V[i]) / np.linalg.norm(V[i]) for i in range(len(V) - 1)]
+        self.assertLess(max(steps), 0.1)
+
+
+class TableLawBlend(unittest.TestCase):
+    """Take-over blend: the first output equals the previous torque; the offset decays to zero over blend_s."""
+
+    def test_blend_starts_at_previous_torque(self):
+        table = os.environ.get('S0_TABLE_LAW', '')
+        if not table or not os.path.exists(table):
+            self.skipTest('S0_TABLE_LAW not set')
+        import mujoco as mj
+        from trimstack import tablelaw as TL
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['S0_ROOT'], 'g1_free.xml'))
+        tb = np.load(table, allow_pickle=True)
+        q0 = np.asarray(tb['q0'], float)
+        joints = q0[7:50].copy(); quat = q0[3:7].copy()
+        prev = np.full(12, 3.0)
+        law = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        law.start(0.0, joints, quat, u_prev=prev, blend_s=0.5)
+        first = law.step(0.0, joints, np.zeros(43), quat, np.zeros(3))
+        self.assertLess(float(np.max(np.abs(first - np.clip(prev, -law.lim, law.lim)))), 1e-6)
+        plain = TL.TableLaw(m, table, m.body('right_wrist_yaw_link').id, 0.135)
+        plain.start(0.0, joints, quat)
+        plain.step(0.0, joints, np.zeros(43), quat, np.zeros(3))
+        after = law.step(0.6, joints, np.zeros(43), quat, np.zeros(3))
+        ref = plain.step(0.6, joints, np.zeros(43), quat, np.zeros(3))
+        self.assertLess(float(np.max(np.abs(after - ref))), 1e-9)
