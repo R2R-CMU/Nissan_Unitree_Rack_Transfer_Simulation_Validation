@@ -1364,3 +1364,6 @@ Pull clearance and arm end (step 4; scripts part3_hold_pull.py): the hand moves 
   has no spare range along this path). Other arm and waist joints keep at least 0.5 rad margin.
 - Hand-to-rack clearance along the path was not computed (only part-to-rack); the reviewer noted leg posture (knees and feet below the floor in the
   evaluated posture) makes leg clearance not meaningful.
+
+### Hand-only stand (closed)
+- scripts/hold_path_c5c_control.py must not be used. It prescribes the arm, waist, legs and pelvis by position with no force on those joints, so the whole robot falls under gravity and the part falls with it (proven: removing the forces alone gives 629 mm of slip, and armature 1e6 gives 8.8 mm of numerical slide). The hand-only fixture is therefore not a valid test; S25 grips are tested in the whole-robot run.
