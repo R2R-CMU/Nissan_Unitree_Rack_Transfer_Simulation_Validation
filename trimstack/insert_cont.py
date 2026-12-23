@@ -24,7 +24,7 @@ from . import pressure_point as PP
 
 PATH_JOINTS = ('right_shoulder_pitch_joint', 'right_shoulder_roll_joint', 'right_shoulder_yaw_joint', 'right_elbow_joint',
                'right_wrist_roll_joint', 'right_wrist_pitch_joint', 'right_wrist_yaw_joint', 'waist_yaw_joint')   # planner order
-BLEND_S = 0.5          # blend from the applied torque at take-over to the balance torque (s)
+BLEND_S = float(os.environ.get('TRIM_INSERT_BLEND_S', '0.5'))   # blend from the applied torque at take-over to the balance torque (s); S0-16a2 sets 0.05 by env, default unchanged
 INS_LAW_BLEND_S = 1.5  # insert mode: the arm hold law starts at the last applied leg torque and blends over this time (S0-16)
 INS_LAW_SWITCH_S = 2.0 # the arm hold law is switched in this long after the arm start (simulated time: the switch is repeatable)
 INS_LAW_BUILD_TIMEOUT_S = 30.0  # the switch waits at most this long (wall clock) for the build; then FAILED
