@@ -7150,3 +7150,26 @@ In the KPI sense still 0 placed parts and 0 full transfers. All runs below start
   - Moving the whole route 8 mm away from the wall is not possible from any of seven poses with the present planner; reason not known yet.
 - **Release with the rack displaced against the plan (= error of the measured robot pose), 2 of 6 done:** rack 3 mm sideways and rack 4 mm further away, part placed in D01 in both (independent placement check). Wall contact at most 0.34 N. The test script was reviewed; the placement check in the displaced frame agrees with independent code within 0.005 mm.
 - Under the hold law the accelerometer tilt equals the true tilt within 0.001 deg (recorded 16 s standstill, no sensor bias in the model). After a walk the body never stands still enough for that. The robot pose will therefore be measured after the take-over.
+
+## 2026-12-23 06:08: insertion series complete (3 of 6 passed), correction on wall contact, release with a displaced rack 4 of 4 so far
+In the KPI sense still 0 placed parts and 0 full transfers. Placed start, true poses, no cameras in the loop.
+
+- **Correction to the entry before:** "wall contact at most 0.34 N" was wrong for the run with the rack 4 mm further away. I had only looked at the time before the lowering. When the hand opens, the part leans over to the slot wall and touches it with 1.7 N in that run.
+- **Release with the rack displaced against the plan, 4 of 6 done, part placed in D01 in all 4:**
+
+| Rack displaced by | Nearest wall distance before the hand opens | First wall contact | Largest wall force | Free width for the second part (needed 29.9 mm) |
+|---|---|---|---|---|
+| 3 mm towards the part | touches | 15.7 s, during insertion | 0.34 N | 51.5 mm |
+| 3 mm away from the part | 5.5 mm | after opening | 0.84 N | 47.1 mm |
+| 4 mm further from the robot | 2.5 mm | after opening | 1.72 N | 49.9 mm |
+| turned by -0.3 deg | 7.6 mm | after opening | 3.65 N | 46.3 mm |
+
+  - These are not four independent successes. The robot does the same motion each time until something touches; the runs show how far the rack may be off for this one motion.
+  - The shelf was detected by the arm torques at the real contact in all four (distance part to shelf below 0.05 mm).
+- **Insertion from the rest poses of the sideways walk, all six registered seeds done: passed 22, 23, 25; not passed 24 and 26 (body turn 0.5004 and 0.83 deg while the hold law takes over, limit 0.5 deg), 21 (fall).** My registered prediction was 5 of 6. Seed 25: body 0.26 deg, slip end 6.4 mm and 3.3 deg, no contact.
+- **Seed 21 again from a moment with both feet flat (extra run, not a replacement): not passed.** Body turn 0.64 deg at take-over. The part touched the front edge of the slot wall again with 8.4 N, slid past it and went in; the robot kept standing.
+- **Turn of the part in the hand:** in all eight runs compared it turns by 1.8 to 5.1 deg in the first 9 s. The grip at the start is nearly the same (within 5 mm and 1 deg). Size and direction depend on the arm path. Planning alone will not remove it; the part has to be measured again in front of the slot.
+- **Wrist camera in front of the slot, harder test:** with a raw mounting error of 2 mm and 0.5 deg (not calibrated away), 2 of 8 estimates were accepted although about 7 mm wrong. All start values run to the same wrong pose, so the spread does not show it. Next: part and slot measured in the same image, where the mounting error cancels. Shelf and the far slot wall are visible beside the part in all frames checked.
+- **Contact guard:** code with 11 tests. On the recording of the fall it raises the alarm about 10 ms after the contact (threshold 2 N, largest false signal 1.0 N in two contact-free recordings, no sensor noise or joint friction in the model). Not yet run in simulation.
+- **Pillar cover:** strong grips are out of reach while the part is fully in the rack. New plan: pull it out along the shelf, let go, grip again. Simulated without a hand the part rests at 170 mm pull (0.03 deg) and tilts by 3 deg at 190 mm.
+- Test scripts, registration with wrong predictions, and a results table of the standing tests are published on branch dev/legs-bench. A repeat of one case with the published script gave bit-identical arrays.
