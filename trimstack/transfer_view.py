@@ -101,7 +101,10 @@ def _int_ms(x):
 
 
 def _finite(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    try:
+        return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    except OverflowError:      # an integer too large for a float
+        return False
 
 
 def _loss(lost, at, note, label=None):
@@ -146,7 +149,8 @@ def _audit_loss(path):
         # A malformed placement record cannot rule out a deliberate release: the loss is not timed.
         return _loss(True, None, 'audit.carry.lost_part is true; placement record is malformed, time not recorded')
     if 'release' in segments:
-        return _loss('unknown', None, 'controller released the part in this window (set down on purpose); loss not counted')
+        return _loss('unknown', None, 'loss flag is true, but the controller also released the part in this window: a drop and a set-down are not told apart here',
+                     'Loss flagged; controller also released the part')
     ff = carry.get('first_fault_tick')
     faults = carry.get('faults')
     sim, ticks = a.get('sim_seconds'), carry.get('ticks')
@@ -158,11 +162,12 @@ def _audit_loss(path):
         return _loss(True, None, 'audit.carry.lost_part is true; time not recorded (first contact fault was not floor-only, so it is not the loss time)')
     if not _int_ms(ff) or ff < 0:
         return _loss(True, None, 'audit.carry.lost_part is true; no usable first_fault_tick')
-    if not (_finite(sim) and _int_ms(ticks) and ticks > 0):
+    if not (_finite(sim) and 0 < sim < 10**6 and _int_ms(ticks) and ticks > 0):
         return _loss(True, None, 'audit.carry.lost_part is true; carry window cannot be checked, time not recorded')
     start_ms, end_ms = float(sim) * 1000 - ticks, float(sim) * 1000
     if ff < start_ms - LOSS_TOL_MS or ff > end_ms + LOSS_TOL_MS:
-        return _loss('unknown', None, 'fault tick lies outside the carry window (before the transfer or after the stop); loss not counted')
+        # The flag itself is measured in the carry window only, so it stays; only the time cannot be trusted.
+        return _loss(True, None, 'audit.carry.lost_part is true; the first fault tick lies outside the carry window, time not recorded')
     return _loss(True, round(ff / 1000.0, 2), 'time is the first floor contact (audit.carry.first_fault_tick, run clock, ms)')
 
 

@@ -22,6 +22,7 @@ LABEL = 'Replay rendered from the recorded states'
 MIN_FREE_BYTES = 20 * 10**9       # render only when at least 20 GB is free on the replay store
 WIDTH = 768                       # same frame size and encoder settings as replay.render (25 Hz, libx264 veryfast crf 17)
 ACTIVE = ('starting', 'running', 'paused')
+RUN_FILES = ('state.json', 'config.json', 'trajectory.npz', 'scene.xml', 'audit.json')
 
 
 def _real(p):
@@ -35,20 +36,6 @@ def known_stores(extra=()):
     return [primary] + dev + list(extra)
 
 
-def _is_our_replay(folder):
-    """A folder we may delete: a replay (movies.json with our label and a source) and no run files."""
-    folder = Path(folder)
-    if folder.is_symlink() or not folder.is_dir():
-        return False
-    if any((folder / n).exists() for n in ('state.json', 'config.json', 'trajectory.npz', 'scene.xml')):
-        return False
-    try:
-        meta = json.loads((folder / 'movies.json').read_text())
-    except (OSError, ValueError):
-        return False
-    return isinstance(meta, dict) and meta.get('label') == LABEL and isinstance(meta.get('source_folder'), str)
-
-
 def check_root(root, stores):
     """Refuse a replay root that is, contains or lies inside any run store (it must never touch a run folder)."""
     r = _real(root)
@@ -56,15 +43,27 @@ def check_root(root, stores):
         s = _real(s)
         if r == s or r.is_relative_to(s) or s.is_relative_to(r):
             raise ValueError('replay root must not be a run store or overlap one: ' + str(root))
+    # A store nobody listed is recognised by its content: replays never hold run files.
+    if r.is_dir() and any(next(r.glob('*/' + n), None) is not None for n in RUN_FILES):
+        raise ValueError('replay root holds run folders: ' + str(root))
+
+
+def matches(meta_path, folder):
+    """True when movies.json is a labelled replay of exactly this run folder and not older than its trajectory."""
+    try:
+        meta_path, folder = Path(meta_path), Path(folder)
+        meta = json.loads(meta_path.read_text())
+        if meta.get('label') != LABEL or meta.get('source_folder') != str(_real(folder)):
+            return False
+        traj = folder / 'trajectory.npz'
+        return not traj.is_file() or meta_path.stat().st_mtime_ns >= traj.stat().st_mtime_ns
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
 
 
 def done(folder, root=None):
-    """True when a replay of exactly this run folder is in the replay store."""
-    p = Path(root or REPLAY_ROOT) / Path(folder).name / 'movies.json'
-    try:
-        return p.is_file() and json.loads(p.read_text()).get('source_folder') == str(_real(folder))
-    except (OSError, ValueError, TypeError, AttributeError):
-        return False
+    """True when a current replay of exactly this run folder is in the replay store."""
+    return matches(Path(root or REPLAY_ROOT) / Path(folder).name / 'movies.json', folder)
 
 
 def _is_our_partial(folder):
@@ -72,7 +71,7 @@ def _is_our_partial(folder):
     folder = Path(folder)
     if folder.is_symlink() or not folder.is_dir():
         return False
-    if any((folder / n).exists() for n in ('state.json', 'config.json', 'trajectory.npz', 'scene.xml')):
+    if any((folder / n).exists() for n in RUN_FILES):
         return False
     return {p.name for p in folder.iterdir()} <= {'movies', 'movies.json'}
 
@@ -86,20 +85,13 @@ def render_run(folder, root=None, width=WIDTH, loss_at_s=None):
     from .replay import CAMERAS, view
     folder = Path(folder)
     root = Path(root or REPLAY_ROOT)
-    check_root(root, known_stores([folder.parent]))
+    check_root(root, known_stores([folder.parent, _real(folder).parent]))
     if done(folder, root):
         return json.loads((root / folder.name / 'movies.json').read_text())
     out = root / folder.name
     if out.exists() or out.is_symlink():
-        if not _is_our_replay(out):
-            raise ValueError('replay target exists and is not a replay of ours: ' + str(out))
-        try:
-            other = json.loads((out / 'movies.json').read_text()).get('source_folder')
-        except (OSError, ValueError):
-            other = None
-        if other != str(_real(folder)):
-            # One replay per run id: never replace a replay of another copy of the run (refused, reported).
-            raise ValueError('a replay of another run with this id exists: ' + str(out))
+        # Never replaced or deleted here: a foreign folder, a replay of another copy, or a replay older than the trajectory.
+        raise ValueError('replay target exists and is not a current replay of this run: ' + str(out))
     if shutil.disk_usage(root if root.exists() else root.parent).free < MIN_FREE_BYTES:
         raise OSError('Less than 20 GB free: not rendering')
     started = time.monotonic()
@@ -135,7 +127,7 @@ def render_run(folder, root=None, width=WIDTH, loss_at_s=None):
         for p in procs.values():
             p.stdin.close()
         for name, p in procs.items():
-            if p.returncode:
+            if p.wait() != 0:
                 raise ValueError('Encoding failed: ' + name)
             frames = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=nb_frames',
                                               '-of', 'csv=p=0', str(movies / (name + '.mp4'))])
@@ -146,8 +138,8 @@ def render_run(folder, root=None, width=WIDTH, loss_at_s=None):
                      encoding_s=round(time.monotonic() - started, 3), trajectory_sha256=sha(folder / 'trajectory.npz'),
                      views={v: sha(movies / (v + '.mp4')) for v in views})
         (partial / 'movies.json').write_text(json.dumps(stats, indent=1, allow_nan=False))
-        if out.exists() or out.is_symlink():
-            shutil.rmtree(out)   # an old replay of this run only (checked above by _is_our_replay and source_folder)
+        if out.exists() or out.is_symlink():      # appeared while rendering: keep it, drop our partial output
+            raise ValueError('replay target appeared while rendering: ' + str(out))
         partial.rename(out)
         return stats
     except BaseException:
@@ -171,7 +163,7 @@ def candidates(stores):
                 state = json.loads((folder / 'state.json').read_text())
             except (OSError, ValueError):
                 continue
-            if state.get('state') in ACTIVE or not (folder / 'scene.xml').is_file() or (folder / 'movies.json').is_file():
+            if not isinstance(state, dict) or state.get('state') in ACTIVE or not (folder / 'scene.xml').is_file() or (folder / 'movies.json').is_file():
                 continue
             found.append((state.get('start') or '', folder))
     return [f for _, f in sorted(found, key=lambda x: x[0], reverse=True)]

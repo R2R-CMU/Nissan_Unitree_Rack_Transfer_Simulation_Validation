@@ -9,7 +9,7 @@ from .replay import CAMERAS
 from .inhand_calibration import check_calibration
 from . import transfer_view as tv
 from . import bench_view as bv
-from .replay_offline import REPLAY_ROOT
+from .replay_offline import REPLAY_ROOT,matches as replay_matches
 
 WEB=Path(__file__).with_name('web')
 LOCK=threading.Lock()
@@ -42,12 +42,12 @@ def locate(name):
 
 def replay_folder(name,folder):
     """Where the player media of a run is: the run folder if it has its own movies, else the offline replay store,
-    but only a replay rendered from this exact run folder (movies.json source_folder). Read only; never raises."""
+    but only a labelled replay rendered from this exact run folder and not older than its trajectory. Read only; never raises."""
     try:
         if (folder/'movies.json').is_file():return folder
         if REPLAY_ROOT.is_dir() and ID.fullmatch(name):
             p=REPLAY_ROOT/name/'movies.json'
-            if p.is_file() and read(p).get('source_folder')==str(folder.resolve()):return REPLAY_ROOT/name
+            if p.is_file() and replay_matches(p,folder):return REPLAY_ROOT/name
     except (OSError,ValueError,TypeError,AttributeError):pass
     return folder
 
@@ -63,8 +63,9 @@ def run_mode(cfg):
 def row(f,store):
     s=read(f/'state.json');cfg=optional(f/'config.json')
     if not isinstance(s,dict) or not isinstance(cfg,dict):raise ValueError('unreadable run')
+    replayed=replay_folder(f.name,f)!=f
     return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
-        status=s['state'],backend=cfg.get('backend','native'),videos=replay_folder(f.name,f)!=f or (f/'movies.json').exists(),
+        status=s['state'],backend=cfg.get('backend','native'),videos=replayed or (f/'movies.json').exists(),**({'replay':True} if replayed else {}),
         stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
         store=store,mode=run_mode(cfg),**({'check_run':bv.CHECK_LABEL} if bv.CHECK_TAG in f.name else {}),**loss_fields(f,s))
 

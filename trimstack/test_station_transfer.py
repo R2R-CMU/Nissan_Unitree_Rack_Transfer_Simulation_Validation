@@ -449,11 +449,15 @@ class PartLossTest(unittest.TestCase):
         f = loss_run(self.root, 'active')
         self.assertEqual(self.loss(f, state='running')['lost_part'], 'unknown')
 
-    def test_loss_before_the_transfer_is_not_counted(self):
-        # Carry window starts at 81821 - 63815 = 18006 ms; a fault at 5000 ms belongs to the pick, not the transfer.
+    def test_fault_tick_outside_the_window_keeps_the_flag_without_time(self):
+        # Carry window starts at 81821 - 63815 = 18006 ms; a fault at 5000 ms belongs to the pick. The flag itself is
+        # measured in the carry window only, so it is never hidden.
         f = loss_run(self.root, 'early', ff=5000)
         out = self.loss(f)
-        self.assertEqual((out['lost_part'], out['lost_at_s']), ('unknown', None))
+        self.assertEqual((out['lost_part'], out['lost_at_s']), (True, None))
+        for sim in (0, -1, 1e308, 10**400):
+            out = self.loss(loss_run(self.root, 'clock-%d' % len(str(sim)) + ('n' if sim < 0 else ''), sim=sim))
+            self.assertEqual((out['lost_part'], out['lost_at_s']), (True, None), sim)
 
     def test_contact_before_the_drop_gives_no_time(self):
         # first_fault_tick is the first contact of any kind; a rack contact means it is not the loss time.
@@ -473,9 +477,11 @@ class PartLossTest(unittest.TestCase):
         self.assertEqual((self.loss(f)['lost_part'], self.loss(f)['lost_at_s']), (True, None))
         self.assertEqual(self.loss(f)['label'], 'Part lost (time not recorded)')
 
-    def test_set_down_on_purpose_is_not_counted_as_lost(self):
+    def test_flag_in_a_release_run_is_shown_and_not_decided(self):
         f = loss_run(self.root, 'placed', segments=['approach', 'release'])
-        self.assertEqual(self.loss(f)['lost_part'], 'unknown')
+        out = self.loss(f)
+        self.assertEqual(out['lost_part'], 'unknown')
+        self.assertEqual(out['label'], 'Loss flagged; controller also released the part')
 
     def test_cache_follows_the_audit_file(self):
         f = loss_run(self.root, 'changing', lost=False, ff=None)
@@ -663,17 +669,85 @@ class LossRulesTest(unittest.TestCase):
 
     def test_render_will_not_replace_a_run_folder_or_foreign_directory(self):
         from . import replay_offline as ro
-        run = self.root / 'store3' / 'r3'
-        run.mkdir(parents=True)
-        (run / 'state.json').write_text('{}')
-        (run / 'trajectory.npz').write_bytes(b'x')
-        (run / 'movies.json').write_text(json.dumps(dict(label=ro.LABEL, source_folder='/x')))
-        self.assertFalse(ro._is_our_replay(run))          # run files present: never ours
+        run = self.tiny_run('store3', 'r3')
         foreign = self.root / 'rep3' / 'r3'
         foreign.mkdir(parents=True)
         (foreign / 'notes.txt').write_text('mine')
-        self.assertFalse(ro._is_our_replay(foreign))
         self.assertFalse(ro._is_our_partial(foreign))
+        with self.assertRaises(ValueError):
+            self.tiny_render(run, self.root / 'rep3')
+        self.assertEqual((foreign / 'notes.txt').read_text(), 'mine')
+        with self.assertRaises(ValueError):
+            ro.check_root(self.root / 'store3', [])       # a store nobody listed is recognised by its content
+
+    def tiny_run(self, store, name):
+        import numpy as np
+        run = self.root / store / name
+        run.mkdir(parents=True)
+        (run / 'state.json').write_text('{"state": "review"}')
+        (run / 'scene.xml').write_text('<mujoco><worldbody><body><freejoint/><geom size=".1"/></body></worldbody></mujoco>')
+        np.savez(run / 'trajectory.npz', qpos=np.tile([0., 0, 1, 1, 0, 0, 0], (5, 1)), time=np.arange(5) / 25, fps=25)
+        return run
+
+    def tiny_render(self, run, root, view=None, env=None):
+        import mujoco as mj
+        import numpy as np
+        from . import engine, replay, replay_offline as ro
+        root.mkdir(exist_ok=True)
+        frame = view or (lambda r, m, d, name: np.zeros((r.height, r.width, 3), np.uint8))
+        with mock.patch.object(engine, 'model', mj.MjModel.from_xml_string), mock.patch.object(replay, 'view', frame), \
+                mock.patch.dict(os.environ, env or {}):
+            return ro.render_run(run, root=root, width=128)
+
+    def test_real_render_failing_encoder_and_folder_appearing_midway(self):
+        import shutil
+        import numpy as np
+        from . import replay_offline as ro
+        if shutil.which('ffmpeg') is None:
+            self.skipTest('ffmpeg not installed')
+        run = self.tiny_run('store4', 'r4')
+        before = {p.name: p.read_bytes() for p in run.iterdir()}
+        root = self.root / 'rep4'
+        out = self.tiny_render(run, root)
+        self.assertEqual((out['frames'], out['label']), (5, ro.LABEL))
+        self.assertTrue(ro.done(run, root))
+        later = (root / 'r4' / 'movies.json').stat().st_mtime + 5
+        os.utime(run / 'trajectory.npz', (later, later))          # recorded again after the replay
+        self.assertFalse(ro.done(run, root))
+        with self.assertRaises(ValueError):
+            self.tiny_render(run, root)                           # stale replay: refused, not deleted
+        self.assertTrue((root / 'r4' / 'movies.json').is_file())
+        # an encoder that writes a good file but exits 1 must not pass
+        binaries = self.root / 'bin'
+        binaries.mkdir()
+        fake = binaries / 'ffmpeg'
+        fake.write_text('#!/bin/sh\n%s "$@"\nexit 1\n' % shutil.which('ffmpeg'))
+        fake.chmod(0o755)
+        run5 = self.tiny_run('store4', 'r5')
+        with self.assertRaisesRegex(ValueError, 'Encoding failed'):
+            self.tiny_render(run5, self.root / 'rep5', env={'PATH': str(binaries) + os.pathsep + os.environ['PATH']})
+        self.assertEqual(list((self.root / 'rep5').iterdir()), [])
+        # evidence that appears at the target while rendering is kept
+        target = self.root / 'rep6' / 'r5'
+
+        def view(r, m, d, name):
+            target.mkdir(exist_ok=True)
+            (target / 'state.json').write_text('evidence')
+            return np.zeros((r.height, r.width, 3), np.uint8)
+        with self.assertRaises(ValueError):
+            self.tiny_render(run5, self.root / 'rep6', view=view)
+        self.assertEqual((target / 'state.json').read_text(), 'evidence')
+        self.assertFalse((self.root / 'rep6' / 'r5.partial').exists())
+        self.assertEqual({p.name: p.read_bytes() for p in run.iterdir()}, before)
+
+    def test_replay_without_label_is_not_served(self):
+        run = self.root / 'nolabel'
+        run.mkdir()
+        rep = self.root / 'rep7' / 'nolabel'
+        rep.mkdir(parents=True)
+        (rep / 'movies.json').write_text(json.dumps(dict(views={'overview': 'x'}, source_folder=str(run.resolve()))))
+        with mock.patch.object(station, 'REPLAY_ROOT', self.root / 'rep7'):
+            self.assertEqual(station.replay_folder('nolabel', run), run)
 
     def test_malformed_placement_record_keeps_true_without_time(self):
         for bad in (5, 'release'):
