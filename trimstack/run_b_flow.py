@@ -1,16 +1,17 @@
 """Run B sequence (DEVELOPMENT, flag TRIM_RUN_B, default off). Pure decisions on simulated ticks; no wall clock, no truth.
 
 Order: feet gate -> take-over -> rest record (head camera, accepted) -> nominal stage 1 and stage 2 paths during the standstill
-(plan_nominal, PLAN_TICKS) -> stage 1 -> image at the waiting point -> fast correction (correct, CORRECT_TICKS) -> entry to the
-0.20 m stop -> image at the stop -> correction -> rest.
+(offline design data, PLAN_TICKS) -> stage 1 -> image at the waiting point -> correction (correct, fixed CORRECT_TICKS slot) ->
+entry to the 0.20 m stop -> image at the stop -> correction (leg 2) -> rest.
 
-Injected stage 2 interface: plan_nominal(state, W0) -> dict with 'planning_ticks' (top level or in 'info'), and
-correct(path, W_measured, t_image) -> dict with 'planning_ticks'. A missing tick count is a refusal, never a pass.
+Injected stage 2 interface: correct(path, base_shift, W_measured, t_image, leg=1) -> dict, or raises PathRefusal(rule, body_pair)
+(agreed with a9c448eef63d96086, see CORRECT_SIGNATURE). Its planning_ticks is measured wall ms without a factor; it is logged,
+never decided on (the correction always costs CORRECT_TICKS of simulated time).
 
-Drift rule (coordinator): the stage 2 planner returns the time from the image to the front at x = 0 and to the 0.20 m stop,
-and the free margin per side (y+, y-, z-) at both points. The rate comes from two own wrist estimates at least 1 s apart with the
-arm still. Refuse if rate * time + MEAS_ERR_MM exceeds the margin of the side that moves; a hard cap of RATE_CAP_MM_S refuses
-regardless (grip failing).
+Drift rule (coordinator, latest): PART: smallest distance to the side walls and shelf minus PART_OFFSET_MM must be at least
+CREEP_WORST_MM_S x (time since t_image, to the end of the 2.5 s stop) + E_MEAS_MM; the time is counted once from t_image.
+HAND, wrist, forearm: smallest distance minus HAND_OFFSET_MM must be at least E_MEAS_MM (no creep term).
+correct() returns the raw smallest distances in margins_mm with the keys MARGIN_KEYS (mm, before any offset).
 """
 import math
 import os
@@ -18,13 +19,22 @@ import os
 FLAG = os.environ.get('TRIM_RUN_B') == '1'          # default off: the flow is not used unless set
 TICK_HZ = 1000
 REST_WAIT_TICKS = 4000                              # rest record must be measured within 4 s of the stop
-PLAN_TICKS = 8000                                   # nominal planning budget, 8 s simulated
-CORRECT_TICKS = 1000                                # fast correction, goal below 1 s
-MEAS_ERR_MM = 2.0                                   # measurement error of the drift estimate (constant, named)
-RATE_CAP_MM_S = 3.0                                 # hard cap: above this the grip is treated as failing
-RATE_MIN_DT_S = 1.0                                 # the two own estimates for the rate are at least 1 s apart
+PLAN_TICKS = 8000                                   # nominal planning budget, 8 s simulated (offline design data)
+CORRECT_TICKS = 1000                                # fixed correction slot: always this much simulated time (not decided on wall time)
+W_ESTIMATE_TICKS = 500                              # fixed wrist-estimate slot. Source: a2358a32284966d45, 75 of 75 unseen images accepted, median 0.17 s, longest 0.52 s (goal 0.5 s)
+CREEP_WORST_MM_S = 2.0                              # fixed worst case of the PART (sideways and down). Source: largest creep measured in
+                                                    # six walks (1.42 mm/s, first second after the stop), rounded up. Not a measured rate.
+E_MEAS_MM = 2.0                                     # measurement error (coordinator: 2 mm now; a constant from a2a98b4317d02acab's error budget before run B)
+PART_OFFSET_MM = 3.0                                # part: smallest raw distance to the side walls and shelf minus this
+HAND_OFFSET_MM = 5.0                                # hand, wrist, forearm: smallest raw distance minus this; no creep term
+MARGIN_KEYS = ('part_y+', 'part_y-', 'part_z-', 'hand')
+TABLE_FROM = 'nominal'                              # balance table of the nominal path; 'corrected' is refused (no partial rebuild)
+TABLE_FROMS = ('nominal', 'corrected')
+PART_KEYS = ('part_y+', 'part_y-', 'part_z-')
 RETRY_MAX = 1
-SIDES = ('y+', 'y-', 'z-')
+MAX_CORRECT_DELAY_S = 0.05                           # a retry may come up to 50 ticks after the image; the delay is charged in the drift time
+STOP_HOLD_S = 2.5                                    # standstill at the 0.20 m stop (leg 1 end time = stop + this)
+STOP_SLACK_S = 0.1                                   # the stop must be reached by the planner's time plus this slack
 
 
 def ticks_of(d):
@@ -36,30 +46,38 @@ def ticks_of(d):
     return (d.get('info') or {}).get('planning_ticks')
 
 
-def drift_rate(x1_mm, t1, x2_mm, t2):
-    """Rate (mm/s) from two own estimates at least RATE_MIN_DT_S apart; None when they are too close or not finite."""
-    dt = float(t2) - float(t1)
-    if not (math.isfinite(dt) and round(dt * TICK_HZ) >= round(RATE_MIN_DT_S * TICK_HZ)):   # compared in ticks
-        return None
-    r = (float(x2_mm) - float(x1_mm)) / dt
-    return r if math.isfinite(r) else None
-
-
-def drift_ok(rate_mm_s, time_s, margin_mm, side):
-    """True when the drift over time_s stays inside the free margin of this side, after the measurement error.
-    Only the margin of the side that moves is used (side in SIDES). Any missing or non-finite input refuses."""
-    if side not in SIDES:
-        return False, 'unknown side %r' % (side,)
-    if rate_mm_s is None or time_s is None or margin_mm is None:
-        return False, 'drift input missing'
-    r, tt, m = abs(float(rate_mm_s)), float(time_s), float(margin_mm)
-    if not all(math.isfinite(v) for v in (r, tt, m)) or tt < 0 or m < 0:
-        return False, 'drift input not finite or negative'
-    if r > RATE_CAP_MM_S:
-        return False, 'drift rate %.2f mm/s above the cap %.1f mm/s (grip failing)' % (r, RATE_CAP_MM_S)
-    need = r * tt + MEAS_ERR_MM
-    if need > m:
-        return False, 'drift %.2f mm + %.1f mm error exceeds the %s margin %.2f mm' % (r * tt, MEAS_ERR_MM, side, m)
+def drift_ok(time_s, distance_mm, side):
+    """Rule for one margin key. side in PART_KEYS: distance - PART_OFFSET_MM >= CREEP_WORST_MM_S * time_s + E_MEAS_MM,
+    with time_s the time since the image to the end of the stop. side 'hand': distance - HAND_OFFSET_MM >= E_MEAS_MM (no creep).
+    Any missing or non-finite input refuses by name."""
+    if side not in MARGIN_KEYS:
+        return False, 'unknown margin key %r' % (side,)
+    if distance_mm is None or isinstance(distance_mm, (str, bytes, list, tuple, dict)):
+        return False, '%s distance missing or not a number' % side
+    try:
+        d = float(distance_mm)
+    except (TypeError, ValueError):
+        return False, '%s distance missing or not a number' % side
+    if not math.isfinite(d):
+        return False, '%s distance not finite' % side
+    if side == 'hand':
+        free = d - HAND_OFFSET_MM
+        if free < E_MEAS_MM:
+            return False, 'hand free distance %.2f mm (distance %.2f - %.1f) below the %.1f mm measurement error' % (free, d, HAND_OFFSET_MM, E_MEAS_MM)
+        return True, ''
+    if time_s is None:
+        return False, 'drift time missing for %s' % side
+    try:
+        tt = float(time_s)
+    except (TypeError, ValueError):
+        return False, 'drift time not a number'
+    if not math.isfinite(tt) or tt < 0:
+        return False, 'drift time not finite or negative'
+    free = d - PART_OFFSET_MM
+    need = CREEP_WORST_MM_S * tt + E_MEAS_MM
+    if free < need:
+        return False, '%s free distance %.2f mm (distance %.2f - %.1f) below worst-case creep %.2f mm + %.1f mm error' % (
+            side, free, d, PART_OFFSET_MM, CREEP_WORST_MM_S * tt, E_MEAS_MM)
     return True, ''
 
 
@@ -82,16 +100,61 @@ def start_refusal():
     return 'FAILED: run B sequence not wired to the continuation yet (refused at the first walk tick, after the posture ramp)'
 
 
+class PathRefusal(Exception):
+    """Raised by correct() when a rule is broken: terminal (no retry, no search online)."""
+    def __init__(self, rule, body_pair):
+        super().__init__('%s (%s)' % (rule, body_pair))
+        self.rule = rule
+        self.body_pair = body_pair
+
+
+CORRECT_SIGNATURE = """correct(path, base_shift, W_measured, t_image, leg=1) -> dict on success:
+  {'path': ..., 'planning_ticks': measured wall ms of the call (logged only, no factor),
+   't_to_x0_s': float (leg 1: time from t_image to the front at x = 0; None on leg 2),
+   't_to_stop_s': float (time from t_image, or from the stop image on leg 2, to the 0.20 m stop / full depth),
+   't_to_stop_end_s': float (the same to the end of the 2.5 s stop; the drift rule uses this one),
+   'margins_mm': {'part_y+', 'part_y-', 'part_z-', 'hand'}: raw smallest distances in mm (no offset), each over the whole path}
+  or raises PathRefusal(rule, body_pair). path: nominal path from plan_nominal (leg 2: result['path'] of leg 1);
+  base_shift: 6-vector, measured base minus the planned stand; W_measured: 4x4 wrist-to-part; t_image: simulated seconds.
+  No search online."""
+
+
+def _six_finite(v):
+    try:
+        vals = [float(x) for x in v]
+    except (TypeError, ValueError):
+        return False
+    return len(vals) == 6 and all(math.isfinite(x) for x in vals)
+
+
+def stage2_stub_correct(path, base_shift, W_measured, t_image, leg=1):
+    """STUB with the agreed signature (see CORRECT_SIGNATURE). Labelled: it returns fixed values, it does not plan.
+    It refuses a missing W (rule 'W missing'), so the driver can exercise the refusal path."""
+    if W_measured is None:
+        raise PathRefusal('W missing', ('wrist', 'part'))
+    return {'path': ('stub', path), 'planning_ticks': 300, 't_to_x0_s': 5.0 if leg == 1 else None, 't_to_stop_s': 6.0,
+            't_to_stop_end_s': 6.0 + 2.5,
+            'margins_mm': {'part_y+': 25.0, 'part_y-': 25.0, 'part_z-': 25.0, 'hand': 25.0}}
+
+
 class Refused(Exception):
     pass
 
 
 class RunBFlow:
-    def __init__(self, plan_nominal, correct):
+    def __init__(self, plan_nominal, correct, table_from=TABLE_FROM):
         self.plan_nominal = plan_nominal
         self.correct = correct
+        self.base_shift = None
+        self.correct_result = None
         self.state = 'wait_gate'
         self.reason = None
+        self.wall_flags = []
+        self.ready_at = None; self.stop_due = None; self.stop_image_due = None
+        if table_from not in TABLE_FROMS:
+            self.state = 'refused'; self.reason = 'table_from %r unknown' % (table_from,)
+        elif table_from == 'corrected':
+            self.state = 'refused'; self.reason = 'table_from corrected: no partial rebuild (balance table of the corrected path not available online)'
         self.retries = {'image': 0, 'correct': 0, 'image_stop': 0, 'correct_stop': 0}
         self.log = []
 
@@ -143,62 +206,114 @@ class RunBFlow:
             return self._refuse('planner not ready: %s ticks of %d' % (ticks, PLAN_TICKS))
         self.paths = paths; self.state = 'stage1'; self.log.append(('plan', t_now)); return True
 
-    def image(self, t_now, W, drift_check):
-        """Image at the waiting point. drift_check: the caller's drift_ok result (ok, reason); None is refused, never skipped."""
+    def image(self, t_now, W):
+        """Image at the waiting point (the wrist estimate W). The drift rule is applied to the correction result."""
         if self.state != 'stage1':
             return self._refuse('image asked in state %s' % self.state)
-        if drift_check is None:
-            return self._refuse('drift check missing at the image')
         if W is None:
             return self._retry_or_refuse('image', 'W refused at the image (no accepted wrist estimate)')
-        ok, why = drift_check
-        if not ok:
-            return self._refuse(why)
+        self.correct_result = None                       # a back-out or retry must not reuse an old correction
         self.W_measured = W; self.t_image = t_now; self.state = 'correct'; self.log.append(('image', t_now)); return True
 
     def correct_now(self, t_now):
         if self.state != 'correct':
             return self._refuse('correction asked in state %s' % self.state)
+        return self._correct_common(t_now, 'correct', self.paths, self.W_measured, self.t_image, 'entry', 'corrected')
+
+    def _correct_common(self, t_now, key, path_in, W, t_img, next_state, label, leg=1):
+        if self.base_shift is None or not _six_finite(self.base_shift):
+            return self._refuse('%s: base shift missing or not six finite numbers (the measured base minus the planned stand)' % key)
+        if path_in is None:
+            return self._refuse('%s: no path to correct' % key)
         try:
-            path = self.correct(self.paths, self.W_measured, self.t_image)
+            if leg == 1:
+                res = self.correct(path_in, self.base_shift, W, t_img)
+            else:
+                res = self.correct(path_in, self.base_shift, W, t_img, leg=leg)
+        except PathRefusal as e:
+            return self._refuse('rule broken after the correction: %s' % e)
         except Exception as e:
-            return self._retry_or_refuse('correct', 'correction not ready: %s' % e)
-        ticks = ticks_of(path)
+            return self._retry_or_refuse(key, 'correction not ready: %s' % e)
+        if not isinstance(res, dict) or res.get('path') is None:
+            return self._refuse('%s: result without a path' % key)
+        if not isinstance(res.get('margins_mm'), dict):
+            return self._refuse('%s: margins_mm is not a dict' % key)
+        ticks = ticks_of(res)
         if ticks is None:
             return self._refuse('correction not ready: no planning_ticks in the result')
-        if ticks > CORRECT_TICKS:
-            return self._retry_or_refuse('correct', 'correction not ready: %s ticks of %d' % (ticks, CORRECT_TICKS))
-        self.corrected = path; self.state = 'entry'; self.log.append(('corrected', t_now)); return True
+        try:
+            ticks_f = float(ticks)
+        except (TypeError, ValueError):
+            return self._refuse('correction not ready: planning_ticks %r not a number' % (ticks,))
+        if not math.isfinite(ticks_f) or ticks_f < 0:
+            return self._refuse('correction not ready: planning_ticks %r not a wall time' % (ticks,))
+        if ticks_f > CORRECT_TICKS:
+            self.wall_flags.append((key, ticks_f))       # logged only: the slot is fixed, no decision depends on wall time
+        self.correct_result = dict(res)
+        delay_ticks = round((float(t_now) - float(t_img)) * TICK_HZ)
+        delay = delay_ticks / TICK_HZ
+        if delay_ticks < 0 or delay_ticks > round(MAX_CORRECT_DELAY_S * TICK_HZ):
+            return self._refuse('%s: correction asked %.3f s after the image (allowed 0 to %.2f s)' % (key, delay, MAX_CORRECT_DELAY_S))
+        ok, why = self._drift_rule(res, leg, delay)
+        if not ok:
+            return self._refuse('%s: %s' % (key, why))
+        setattr(self, 'corrected' if leg == 1 else 'corrected_stop', res)
+        ready_at = float(t_now) + CORRECT_TICKS / TICK_HZ
+        self.ready_at = ready_at
+        self.stop_image_due = float(t_img) + float(res['t_to_stop_end_s']) if leg == 1 else None
+        self.stop_due = float(t_img) + float(res['t_to_stop_s']) + STOP_SLACK_S     # validated by the drift rule above
+        self.state = next_state
+        self.log.append((label, t_now, ready_at, res.get('t_to_x0_s'), res.get('t_to_stop_s'), ticks_f))
+        return True
+
+    def _drift_rule(self, res, leg, delay_s=0.0):
+        """Coordinator rule, counted once from t_image (leg 2: from the stop image): the time to the end of the stop is the
+        whole drift time (the correction slot and the standstill are inside it). Part sides get the creep term; the hand does not."""
+        mg = res.get('margins_mm') or {}
+        t_end = res.get('t_to_stop_end_s')
+        t_stop = res.get('t_to_stop_s')
+        try:
+            t_end_f = float(t_end); t_stop_f = float(t_stop)
+        except (TypeError, ValueError):
+            return False, 'drift rule (leg %d): stop times missing or not numbers' % leg
+        if not (math.isfinite(t_end_f) and math.isfinite(t_stop_f)):
+            return False, 'drift rule (leg %d): stop times not finite' % leg
+        if t_stop_f < CORRECT_TICKS / TICK_HZ - 1e-9:
+            return False, 'drift rule (leg %d): stop time %.3f s shorter than the correction slot (the slot is inside the planner times)' % (leg, t_stop_f)
+        hold = STOP_HOLD_S if leg == 1 else 0.0
+        if t_end_f < t_stop_f + hold - 1e-9:
+            return False, 'drift rule (leg %d): end of the stop %.3f s before the stop %.3f s + hold %.1f s' % (leg, t_end_f, t_stop_f, hold)
+        t_drift = W_ESTIMATE_TICKS / TICK_HZ + float(delay_s) + t_end_f   # wrist slot once; the correction slot is inside t_end (from t_image)
+        for key in MARGIN_KEYS:
+            ok, why = drift_ok(t_drift, mg.get(key), key)
+            if not ok:
+                return False, 'drift rule (leg %d): %s' % (leg, why)
+        return True, ''
 
     def entry_done(self, t_now):
         """Entry to the 0.20 m stop finished (the stop reached). Stop image and second correction follow."""
         if self.state != 'entry':
             return self._refuse('entry done asked in state %s' % self.state)
+        if t_now < self.ready_at - 1e-9:
+            return self._refuse('entry done at %.3f s before the correction slot ends at %.3f s' % (t_now, self.ready_at))
+        if t_now > self.stop_due + 1e-9:
+            return self._refuse('stop reached at %.3f s, after the planner stop time %.3f s' % (t_now, self.stop_due))
         self.state = 'stop_image'; self.log.append(('stop', t_now)); return True
 
-    def image_stop(self, t_now, W, drift_check):
+    def image_stop(self, t_now, W):
         if self.state != 'stop_image':
             return self._refuse('stop image asked in state %s' % self.state)
-        if drift_check is None:
-            return self._refuse('drift check missing at the stop image')
+        if t_now > self.stop_image_due + 1e-9:
+            return self._refuse('stop image at %.3f s, after the drift budget ends at %.3f s' % (t_now, self.stop_image_due))
         if W is None:
             return self._retry_or_refuse('image_stop', 'W refused at the stop image')
-        ok, why = drift_check
-        if not ok:
-            return self._refuse(why)
         self.W_stop = W; self.t_stop_image = t_now; self.state = 'correct_stop'; self.log.append(('stop_image', t_now)); return True
 
     def correct_stop(self, t_now):
         if self.state != 'correct_stop':
             return self._refuse('stop correction asked in state %s' % self.state)
-        try:
-            path = self.correct(self.corrected, self.W_stop, self.t_stop_image)
-        except Exception as e:
-            return self._retry_or_refuse('correct_stop', 'stop correction not ready: %s' % e)
-        ticks = ticks_of(path)
-        if ticks is None or ticks > CORRECT_TICKS:
-            return self._retry_or_refuse('correct_stop', 'stop correction not ready')
-        self.corrected_stop = path; self.state = 'done'; self.log.append(('stop_corrected', t_now)); return True
+        return self._correct_common(t_now, 'correct_stop', self.corrected['path'], self.W_stop, self.t_stop_image, 'done',
+                                    'stop_corrected', leg=2)
 
     def guard(self, t_now, alarm):
         """Guard alarm: active from the plan on, before and after the 0.20 m stop. Entry alarm: back out to the waiting

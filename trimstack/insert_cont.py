@@ -207,6 +207,8 @@ class Continuation:
         # S0-16 take-over gate (coordinator item 1): insert runs take over only with both feet flat (encoders and IMU only)
         self.takeover_h = insert is not None and insert.get('h_build') is not None   # S0-16a3: take over into H, no balance law
         self.h_buf = []; self.h_law = None; self.h_pose = None; self.h_pending = None; self.h_wait_t0 = None
+        self.tick_hook = None      # run B (TRIM_RUN_B): optional callable(t, joints, leg_done, state); None = nothing runs
+        self.hook_error = None     # first exception of the hook, kept on the object (read by the driver; the tick is not affected)
         self.h_built_at = -1e9; self.h_timing_mark = ''; self.h_retake_t = None; self.h_retake_wall = None
         self.gate = None                  # created at the first take-over attempt (FootFlat(self.m)); insert runs only
         self._gate_on = insert is not None
@@ -401,6 +403,12 @@ class Continuation:
     def update(self, t, joints, rates, gyro, imu_quat, leg_done, applied_legs, applied_arm=None):
         """Return (leg torques (12) or None, arm torques (8) or None, reason) for this tick. None = unchanged.
         leg_done: the final transit leg has ended with ok (set by the caller)."""
+        if self.tick_hook is not None:
+            try:       # observes only: a copy of the inputs, and an exception never reaches the control tick
+                self.tick_hook(float(t), np.array(joints, float, copy=True), bool(leg_done), self.state)
+            except Exception as exc:
+                if self.hook_error is None:
+                    self.hook_error = '%s: %s' % (type(exc).__name__, exc)
         if self.state == 'done':
             return None, None, self.reason
         finite = all(np.all(np.isfinite(np.asarray(v, float))) for v in (joints, rates, gyro, imu_quat))
