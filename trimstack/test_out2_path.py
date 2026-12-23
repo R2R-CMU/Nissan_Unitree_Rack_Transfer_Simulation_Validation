@@ -243,7 +243,7 @@ def test_failing_law_build_ends_the_run_with_a_reason():
 
 
 
-def _provider_drive(provider, ticks, gate=None, law=False):
+def _provider_drive(provider, ticks, gate=None, law=False, h=False):
     """Continuation at the take-over with a path provider (no file path): returns (c, logs, mod)."""
     root, path, traj, design = _env()
     fk, kg, com, _m, m, t, qp, row = _load(root, path, traj, design)
@@ -256,6 +256,10 @@ def _provider_drive(provider, ticks, gate=None, law=False):
     ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, require_retarget=False,
                correction='constant path at the present pose (S0-16a)', path_provider=provider,
                truth=lambda _t: (W, pel_xyz, pel_quat))
+    wrist = m.body('right_wrist_yaw_link').id
+    if h:
+        adr_h = [m.jnt_qposadr[m.joint(n).id] - 7 for n in PATH_JOINTS]
+        ins['h_build'] = lambda j, imu, pxyz, Wt: AH.build_hold_law(m, np.tile(np.asarray(j, float)[adr_h], (2, 1)), list(PATH_JOINTS), j, imu, pxyz, wrist, kg, Wt, com)
     if law:
         wrist = m.body('right_wrist_yaw_link').id
         ins['law_build'] = lambda j, imu, pxyz, Wt: AH.build_hold_law(m, mod.q, PATH_JOINTS, j, imu, pxyz, wrist, kg, Wt, com)
@@ -343,11 +347,24 @@ def test_constant_path_with_hold_law_runs_to_the_end_without_a_failure():
     assert c.ins_law is not None, 'the hold law must be built and switched in'
 
 
+
+def test_takeover_into_h_law_builds_at_take_over_and_arm_starts():
+    """S0-16a3: take-over into the H law (two equal rows built from the stand), no balance law; the arm starts on the constant path."""
+    if not SLOW14 or not os.path.exists(SLOW14):
+        raise Skip('TRIM_OUT2_SLOW14 unset')
+    c, logs, mod = _provider_drive(IA.constant_provider(SLOW14, duration_s=20.0), 3500, h=True)
+    print('OUT2 H take-over: %s' % [x for x in logs if 'H law' in x or 'FAILED' in x][:3])
+    assert any('insert H law built' in x for x in logs), 'the H law must be built at take-over'
+    assert any('insert arm starts' in x for x in logs), 'the arm must start'
+    assert not any(x.startswith('FAILED') for x in logs), [x for x in logs if 'FAILED' in x][:2]
+    assert c.bal.__class__.__name__ == '_HoldTorque', 'the take-over law must be H, not the balance law'
+
+
 if __name__ == '__main__':
     for fn in (test_out2_path_loads_and_matches_row_674, test_out2_path_real_call_path_take_over_build_switch_and_end,
                test_out2_path_refused_at_take_over_without_retarget_function, test_nonzero_pel_shift_is_refused_without_the_test_flag,
                test_failing_law_build_ends_the_run_with_a_reason, test_constant_provider_builds_the_path_from_the_present_pose,
-               test_refusing_provider_ends_failed_before_the_arm_moves, test_feet_gate_fails_without_arm_start_when_feet_never_flat, test_constant_path_with_hold_law_runs_to_the_end_without_a_failure, test_constant_provider_refuses_non_finite_pose,
+               test_refusing_provider_ends_failed_before_the_arm_moves, test_feet_gate_fails_without_arm_start_when_feet_never_flat, test_constant_path_with_hold_law_runs_to_the_end_without_a_failure, test_takeover_into_h_law_builds_at_take_over_and_arm_starts, test_constant_provider_refuses_non_finite_pose,
                test_planned_path_plays_to_the_end_then_holds_3_s_and_ends):
         try:
             fn(); print('PASS', fn.__name__)

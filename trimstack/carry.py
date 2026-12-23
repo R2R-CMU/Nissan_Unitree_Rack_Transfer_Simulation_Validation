@@ -645,7 +645,11 @@ class Carry:
                               truth=lambda _t: self._fresh_truth(_t),
                               # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
                               law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,
-                                                                                       wrist_id, part_kg, W, part_com))
+                                                                                       wrist_id, part_kg, W, part_com),
+                              # S0-16a3: H law for the take-over, a constant two-row table at the stand pose (only with TRIM_INSERT_TAKEOVER_H=1)
+                              h_build=((lambda joints, imu, pxyz, W: AH.build_hold_law(
+                                  self.m, np.tile(np.asarray(joints, float)[[self.m.joint(n).qposadr[0] - 7 for n in PATH_JOINTS]], (2, 1)),
+                                  PATH_JOINTS, joints, imu, pxyz, wrist_id, part_kg, W, part_com)) if os.environ.get('TRIM_INSERT_TAKEOVER_H') == '1' else None))
             if move_mode:
                 from . import tablelaw as TL
                 table = os.environ.get('TRIM_INSERT_TABLE')
