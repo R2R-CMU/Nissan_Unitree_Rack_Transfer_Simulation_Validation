@@ -1381,3 +1381,22 @@ Mistake recorded: the first clearance and back-out scripts set the part before t
 Start check (offline, settled start, 3 s): pelvis error max 0.13 mm and 0.04 deg; feet move 0.01 mm; robot-rack contact 0 N; per-foot load at least 162 N from 10 ms on. The verdict logic of the copy is known to be wrong in two places (a height test that means nothing for step A, and a 50 N foot-load test that includes the first record); it is recorded as an open issue, not a pass.
 
 Revision (23 Dec, before the launch of run S25-stepA-v1): all start data come from one settled-state file, which is refused when missing or not finite. The closing squeezes each digit to 2.0 mm penetration after first contact; the path rest rows hold the settled state; the arm blends into the grip posture over the closing second. The verdict criteria are in stepa_common.py and are checked by stepa_tests.py, each one with a passing and a failing synthetic case. An early stop (non-finite state or MuJoCo warning) is always NOT PASSED. The first record of a run applies the saved leg torque, because the saved state does not contain it; without it the first record shows 77 N of foot load instead of 335 N.
+
+### Step A v4: pull force estimated from the robot (23 Dec)
+
+- Estimator: an observer in the controller (script part3_s25_pull_observer.py). r = K (M (v - v0) - integral (S + r) dt), K = 1/0.15 s. S = sum of horizontal foot forces from the leg torques (J^-T (b - tau)), tare-corrected over the 0.5 s before the pull; output limited 0 to 8 N at the output only. The previous step's applied leg torque is the input (no same-step feedback). No simulator friction value is used (test: part3_s25_stepA_v4_tests.py).
+- Compensation: the leg commands get DUF * r (DUF from the balance with an external wrench, linearised at the start pose).
+- Loop check: 1-D reduction with plus or minus 5 % model errors in mass and in the torque scale: final value within 0.3 % of the step; stable (reduction only; the physical loop is checked by the runs).
+- Bench labels: attitude and base pose come from the simulator state (sensors taken as exact); this is not a sensor test.
+- Results (one run each, light lane): short pull (13.7 s) PASS on every limit (body 1.20 mm, 0.25 deg; follow 8.70 mm; slip 2.28 mm). 90 mm pull (16.5 s) PASS on every limit (body 1.07 mm, 0.22 deg; travel 88.9 mm; slip 3.77 mm, 1.47 deg).
+- Estimate against the recorded friction (0.3 s mean), pull window: 90 mm run median 0.26 N, 90 % 0.77 N, largest 2.29 N at the break-away transient; short run median 0.31 N, 90 % 0.53 N, largest 1.28 N.
+- Earlier v3 agreement with the friction was not evidence: in v3 the pull force was preset in the law. The v2 record without any preset gave 2.47 N against 2.81 N in the pull.
+
+## S25 stroke 1 (160 mm pull, outer grip), 23 Dec
+
+- Stand: pelvis 60 mm farther back than the passed run, lateral -20 mm; arm posture by IK to the passed run's row-0 hand pose (hand error 0.02 mm). Settle with arm held at the IK posture (settle copy, part3_s25_stepA_hold_settle.py).
+- Closing check in hand space: hand pose relative to the part within 0.5 mm and 0.15 deg of the passed run at every closing row; start check 2 mm at row 0. Joint-travel check (9.5 mrad) replaced before any run (refused the path at 9.5 mrad; passed run 8.6 mrad).
+- Start check (to 4.2 s, v4 observer, pull start 2.0 s): PASS; body 1.10 mm, 0.23 deg; thumb 11.2 N, index 10.6 N; torque gate at 2.2 s 0.85 / 1.21 / 1.28 / 1.06 (thumb_1, thumb_2, index_0, index_1; each >= 0.8).
+- Full run (160 mm, pull 2.0 to 9.1 s, opening 10.1 s, stop 19.6 s): slip 3.54 mm, 1.48 deg; part travel 158.3 mm, turn 1.47 deg; body 1.10 mm, 0.24 deg; drag after opening 0.37 mm, 0.27 deg; last 1 s 0.0 mm; feet and contacts as required. Hand force 22.6 N peak recorded, not judged.
+- Wrist-to-rack (collision geoms, every 10 ms row, full path): minimum 5.89 mm at the end of closing (limit 5 mm). The finer stand scan's 4.75 mm came from solving IK to the nominal grip target without the settle sag offset (wrist 4.4 mm higher in z); same geoms and rack model. No stand of the 405 scanned passes all rules at nominal; D60 / lateral -20 kept.
+- Bench windows: the verdict windows are read from the path's phase table when BENCH_PHASES_JSON is set (the 90 mm path gives the old windows); L12 target from BENCH_PULL_MM.

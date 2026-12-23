@@ -156,6 +156,34 @@ t0 = np.concatenate([[0.0], T]); Q0 = np.vstack([Q[:1], Q])
 qall = np.vstack([Q0[:1], Q0])
 arm_idx = [P.JQ[n] for n in NAMES]
 q_path = np.array([[r[5][P.JQ[n]] for n in NAMES] for r in tab])
+# CHECKER (23 Dec): start hand pose within 2 mm of the passed run at row 0; closing hand track (part frame) within 0.5 mm and 0.15 deg of the passed run at every closing row
+D.qpos[:] = QRUN0; mj.mj_forward(M, D)
+def _hand_rel_part(qfull):
+    D.qpos[:] = qfull; mj.mj_forward(M, D)
+    _pb = M.body('part_S25').id
+    _Rpt = D.xmat[_pb].reshape(3, 3)
+    return _Rpt.T @ (D.xpos[P.HB] - D.xpos[_pb])
+_REF = np.asarray(np.load(os.environ['STEPA_REF_STATE'], allow_pickle=True)['qpos'], float)   # the passed run's settled start (required)
+_hand_err_mm = 1e3 * float(np.linalg.norm(_hand_rel_part(QRUN0) - _hand_rel_part(_REF)))
+def _rel_pose(state_q, names_, qvals):
+    """Hand pose relative to the part (part frame) for a state and joint values: the same hand-space quantity for both runs."""
+    D.qpos[:] = state_q
+    for _n, _v in zip(names_, qvals): D.qpos[M.joint(_n).qposadr[0]] = _v
+    mj.mj_forward(M, D); _pb = M.body('part_S25').id; _Rp = D.xmat[_pb].reshape(3, 3)
+    return _Rp.T @ (D.xpos[P.HB] - D.xpos[_pb]), _Rp.T @ D.xmat[P.HB].reshape(3, 3)
+_REFP = np.load(os.environ['STEPA_REF_PATH'], allow_pickle=True)     # the passed run's path (required)
+_rt = np.asarray(_REFP['t'], float); _rq = np.asarray(_REFP['q'], float); _rn = [str(n) for n in _REFP['joint_names']]
+_rsel = np.where((_rt > 1.0 + 1e-9) & (_rt <= 2.0 + 1e-9))[0]
+_close_new = [r for r in tab if r[1] == 'close']
+if len(_close_new) != len(_rsel): raise SystemExit('refused: closing rows %d, reference %d' % (len(_close_new), len(_rsel)))
+_dp = []; _da = []
+for _r, _k in zip(_close_new, _rsel):
+    _pn, _Rn = _rel_pose(QRUN0, NAMES, [_r[5][P.JQ[_n]] for _n in NAMES])
+    _pr, _Rr = _rel_pose(_REF, _rn, _rq[_k])
+    _dp.append(1e3 * float(np.linalg.norm(_pn - _pr))); _da.append(float(np.degrees(np.linalg.norm(Rot.from_matrix(_Rn @ _Rr.T).as_rotvec()))))
+stepa_common.check_start(_hand_err_mm)
+_hand_track = stepa_common.check_hand_track(_dp, _da)
+print('checker: start hand error %.3f mm; closing hand track max %.3f mm, %.3f deg over %d rows' % (_hand_err_mm, _hand_track[0], _hand_track[1], len(_dp)), flush=True)
 np.savez(OUT_NPZ, t=np.concatenate([[0.0], T]), q=np.vstack([q_path[:1], q_path]), joint_names=np.array(NAMES),
          base_target_pos=np.zeros(3), base_arrival_pos=np.zeros(3), pelvis_move_s=np.array(1.0))
 json.dump(dict(phases=pdesc, names=NAMES, rows=len(tab), pull_end=PULL_END, back_mm=BACK_MM, back_out15=BACK_OUT15, touched=TOUCHED, touch_first=TOUCH_FIRST, depth_mm=DEPTH_OUT, state_sha256=stepa_common.sha256(os.environ['STEPA_STATE'])), open(OUT_JSON, 'w'), indent=1, default=float)

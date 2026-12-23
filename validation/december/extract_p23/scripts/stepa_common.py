@@ -29,7 +29,7 @@ def sha256(path):
 def _at(t, tt):
     return int(np.argmax(t >= tt - 1e-9))
 
-def criteria(o, t_close=None, t_open=None, t_pull0=None, t_pull1=None, t_end=None):
+def criteria(o, t_close=None, t_open=None, t_pull0=None, t_pull1=None, t_end=None, pull_mm=90.0):
     """o: bench record dict (arrays per 10 ms). Times are bench time (path time + T_P0).
     Returns {name: (value, limit_text, passed_bool)}. Missing keys are reported as FAIL, not skipped,
     except the closed-hand and pull items, which exist only when their window is inside the run."""
@@ -55,7 +55,7 @@ def criteria(o, t_close=None, t_open=None, t_pull0=None, t_pull1=None, t_end=Non
         pp = np.asarray(o['part_pos'], float); pq = np.asarray(o['part_quat'], float)
         a, b = _at(t, t_pull0), _at(t, t_pull1)
         trav = float(np.linalg.norm(pp[b] - pp[a])) * 1e3
-        res['L12_part_travel_mm'] = (trav, '90 mm within 10 mm (pull window)', bool(abs(trav - 90.0) <= 10.0))
+        res['L12_part_travel_mm'] = (trav, '%g mm within 10 mm (pull window)' % pull_mm, bool(abs(trav - pull_mm) <= 10.0))
         ang = float(np.degrees((Rot.from_quat(pq[a][[1, 2, 3, 0]]).inv() * Rot.from_quat(pq[b][[1, 2, 3, 0]])).magnitude()))
         res['L12_part_turn_deg'] = (ang, '< 3 deg (pull window)', bool(ang < 3.0))
     if t_open is not None and t[-1] >= t_open - 1e-9:
@@ -114,3 +114,21 @@ def gate_pass(ratio, thr=0.8):
 
 def verdict(res):
     return all(v[2] for v in res.values())
+
+
+def check_hand_track(dpos_mm, dang_deg, lim_mm=0.5, lim_deg=0.15):
+    """Closing-phase check in HAND space (23 Dec, coordinator): the hand pose relative to the part at every closing row must follow the
+    passed run's hand trajectory within lim_mm and lim_deg. Joint travel is reported, not judged. Raises SystemExit on refusal."""
+    dp = np.asarray(dpos_mm, float); da = np.asarray(dang_deg, float)
+    if dp.size == 0: raise SystemExit('refused: no closing rows to compare')
+    worst_p = float(np.max(dp)); worst_a = float(np.max(da))
+    if not (worst_p <= lim_mm and worst_a <= lim_deg):
+        raise SystemExit('refused: closing hand track off the passed run by %.3f mm (limit %.2f) and %.3f deg (limit %.2f)' % (worst_p, lim_mm, worst_a, lim_deg))
+    return worst_p, worst_a
+
+
+def check_start(hand_err_mm, max_hand_mm=2.0):
+    """Start check (23 Dec): the hand pose relative to the part at row 0 must be within max_hand_mm of the passed run's settled start."""
+    if not (hand_err_mm <= max_hand_mm):
+        raise SystemExit('refused: hand-to-part pose at row 0 is %.3f mm off the reference (limit %.1f mm)' % (hand_err_mm, max_hand_mm))
+    return hand_err_mm

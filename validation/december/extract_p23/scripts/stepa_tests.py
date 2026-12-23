@@ -47,7 +47,7 @@ check('first record foot force sum in 320-350 N', 320 <= f0 <= 350, '%.1f N' % f
 rec = {k: np.asarray(REC[k]) for k in REC.files if REC[k].ndim > 0 and len(REC[k]) == len(REC['t'])}
 base_ok = SC.criteria(dict(rec, slip_win_mm=np.zeros(len(rec['t'])), slip_win_deg=np.zeros(len(rec['t']))), t_close=1.0, t_open=2.0)
 def bad(res): return [k for k, v in res.items() if not v[2]]
-check('recording passes the start criteria', not bad({k: v for k, v in base_ok.items() if k not in ('L14_slip_mm', 'L14_slip_deg')}), str(bad(base_ok)))
+check('recording passes the start criteria (no opening in a start record: L16 drag not applied)', not bad({k: v for k, v in base_ok.items() if k not in ('L14_slip_mm', 'L14_slip_deg', 'L16_part_drag_max_mm', 'L16_part_turn_max_deg')}), str(bad(base_ok)))
 old = np.load(os.path.join(os.path.dirname(os.environ['STEPA_REC']), 'start_check4.npz'), allow_pickle=True) if os.path.exists(os.path.join(os.path.dirname(os.environ['STEPA_REC']), 'start_check4.npz')) else None
 if old is not None:
     ro = {k: np.asarray(old[k]) for k in old.files if old[k].ndim > 0 and len(old[k]) == len(old['t'])}
@@ -97,5 +97,16 @@ _pm = np.zeros(nn); _pm[tt > T_P0 + 2.0] = 2.0
 check('short test: penetration 2.0 mm passes', SC.criteria_short(dict(base, pen_mm=_pm, slip_win_mm=np.zeros(nn), slip_win_deg=np.zeros(nn), wq=np.tile([1.0, 0, 0, 0], (nn, 1)), pw=np.zeros((nn, 3))), T_P0, TE)['L_penetration_max_mm'][2])
 _pm[tt > T_P0 + 2.0] = 3.0
 check('short test: penetration 3.0 mm fails', not SC.criteria_short(dict(base, pen_mm=_pm, slip_win_mm=np.zeros(nn), slip_win_deg=np.zeros(nn), wq=np.tile([1.0, 0, 0, 0], (nn, 1)), pw=np.zeros((nn, 3))), T_P0, TE)['L_penetration_max_mm'][2])
+# (9) path checker (23 Dec): start check 2 mm; closing hand track 0.5 mm and 0.15 deg (hand space). Planted: 1 mm drift refused.
+def _refused(f):
+    try:
+        f(); return False
+    except SystemExit:
+        return True
+check('start check passes 1 mm', not _refused(lambda: SC.check_start(1.0)))
+check('start check refuses 3 mm (planted)', _refused(lambda: SC.check_start(3.0)))
+check('hand track passes zero drift (passed run against itself)', not _refused(lambda: SC.check_hand_track(np.zeros(100), np.zeros(100))))
+check('hand track refuses 1 mm drift during closing (planted)', _refused(lambda: SC.check_hand_track(np.full(100, 1.0), np.zeros(100))))
+check('hand track refuses 0.3 deg rotation drift (planted)', _refused(lambda: SC.check_hand_track(np.zeros(100), np.full(100, 0.3))))
 print('ALL PASS' if not fails else 'FAILED: %s' % fails)
 sys.exit(1 if fails else 0)
