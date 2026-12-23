@@ -1,5 +1,5 @@
 # Legs bench: insertion of the held part with the arm on the robot's own legs (diagnostic). Cleaned copy of bench8.py,
-# used for cases 5a, 5b, 5c and 7-*. Cases 6-* and 8-* ran with bench9b, bench9c and bench9d (not in this folder; hashes in the registration).
+# used for cases 5a, 5b, 5c and 7-*. Cases 6-* and 8-* ran with bench9b, bench9c and bench9d (bench9d.py is in this folder; bench9b and bench9c are not; hashes in the registration).
 # Start state: recorded positions with zero velocities; the held part centre of mass and mass are the true values (privileged).
 # Usage: legs_bench_insert.py CODE_DIR PATH.npz OUT.npz ATT_WEIGHT REACT(0/1) [T_PATH0=2.0] [T_AFTER=3.0]
 # Environment: TRIM_ROOT (workcell model folder, g1_free.xml), BENCH_RUN (recorded walk folder), BENCH_T0 (start time, s),

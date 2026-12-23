@@ -1,13 +1,17 @@
 """Summary table of the legs-bench cases: one line per case, read from the npz and log files listed in cases.tsv.
 Usage: results_table.py CASES_TSV STORES_JSON OUT_CSV
 STORES_JSON maps each store key used in cases.tsv to a local folder (the folders stay on the workstation; the file is not committed).
-A file that does not exist yet is written as 'missing'. Only numbers and the PASS line of each log are read; no trajectories are written."""
+A file that does not exist yet is written as 'missing'. Release rows also get the distances of release_distance.py (needs TRIM_ROOT). Only numbers and the PASS line of each log are read; no trajectories are written."""
 import csv, json, os, re, sys
 import numpy as np
 
 COLS = ['case', 'type', 'status', 'rot_max_deg', 'pos_max_mm', 'pressure_min_L_mm', 'pressure_min_R_mm', 'feet_move_max_mm',
         'load_min_N', 'slip_max_mm', 'slip_before_open_mm', 'slip_end_mm', 'arm_err_max_mrad', 'robot_rack_max_N', 'part_rack_max_N',
-        'other_contacts_max', 'part_end_x', 'part_end_y', 'part_end_z', 'log_verdict']
+        'other_contacts_max', 'part_end_x', 'part_end_y', 'part_end_z', 'log_verdict',
+        'part_shelf_at_detection_mm', 'part_shelf_at_opening_mm', 'part_divider_min_before_opening_mm', 'first_part_rack_contact_s', 'first_part_rack_force_N']
+
+
+ROOT = os.environ.get('TRIM_ROOT', '')                                    # workcell folder for the release distances
 
 
 def summarise(case, npz_path, log_path, kind=''):
@@ -36,6 +40,13 @@ def summarise(case, npz_path, log_path, kind=''):
     row['other_contacts_max'] = int(z['other_contacts'].max())
     pe = z['part_pos'][-1]
     row['part_end_x'], row['part_end_y'], row['part_end_z'] = [round(float(v), 4) for v in pe]
+    if kind.startswith('release') and ROOT:                                  # release runs: distances (release_distance.py)
+        from release_distance import release_distances
+        dd = release_distances(ROOT, npz_path)
+        row['part_shelf_at_detection_mm'], row['part_shelf_at_opening_mm'] = dd.get('part_shelf_at_detection_mm', ''), dd.get('part_shelf_at_opening_mm', '')
+        row['part_divider_min_before_opening_mm'] = dd.get('part_divider_min_before_opening_mm', '')
+        row['first_part_rack_contact_s'] = dd.get('first_part_rack_contact_s') if dd.get('first_part_rack_contact_s') is not None else 'none'
+        row['first_part_rack_force_N'] = dd.get('first_part_rack_force_N', '')
     if os.path.exists(log_path):
         text = open(log_path, errors='replace').read()
         m = re.findall(r'^(PASS|NOT PASSED)\b', text, flags=re.M)
