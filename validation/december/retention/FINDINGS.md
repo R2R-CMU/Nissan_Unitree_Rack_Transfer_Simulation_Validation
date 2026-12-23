@@ -7460,3 +7460,31 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out
   - Second grip: earlier planning values for an offset grip are withdrawn (hand rotation used the wrong way round, stale Jacobian, no torsion at the pads). With the closing torques in use, the known front grip carries only 0.12 to 0.20 of the load moment of the free part (planning value, not reviewed). A new search covers all directions of approach.
 - **Sensor error module:** published on its own branch, off by default.
 - **Incident:** a planning script wrote two files into the original workcell folder (relative path after a change of directory). Found, checked and moved out; no other file there changed today.
+
+## 2026-12-23 10:29: insertion, lowering, release and withdrawal of the hand completed on the robot's own legs (bench); cause of the false alarm proven; new estimate of the part in the hand
+
+Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out evidence.
+
+- **Release run, repeat with the corrected guard (G6r2): the sequence ran to its end for the first time.** Shelf contact detected at 25.81 s, opening at 26.31 s, hand-part force zero from 26.73 s, no alarm, hand and forearm fully out (front-most point 103 mm in front of the rack), part motionless in slot D01 until the end at 35.82 s.
+  - **Registered result: NOT PASSED**, because the body turned by 1.355 deg (limit 0.5, announced in advance; the insertion path is the old one). Left sole 5.0 mm and 14 N in the first second (start transient, as before).
+  - Why it is not a placed part: placed start from a recorded state, all poses from the simulator, no walk. The independent placement scorer rates the final state as placed with no failed item; orientation (8.1 deg reported) needs a human review; the test with a moving rack was not done.
+  - Bit-identical to the first release run in all rows up to the opening. Guard deviation in the withdrawal at most 0.006 N (before: 2.02 N, limit 2 N).
+  - The part was pushed 7.8 mm sideways while the fingers opened, as in the first run. A quasi-static model names the cause: middle and index finger push harder than the thumb while all open together. Variants are being compared.
+  - Limits of this evidence: one run; two changes at once (interpolated target, mean torque); the new reaction to an alarm was not exercised; the bench had a review before two small last changes and ran from working files, not from a frozen copy.
+- **Cause of the false alarm, now proven without a fitted number:** replaying the exact order of the program steps with the real time step (0.01000000000000000888 s) shows that the guard sampled a target that was exactly 10 ms old, 4.5 ms older than the mean, in 151 of 151 samples. With a time step of exactly 0.01 s three samples would jump; the recording has no jumps.
+- **Pose of the part in the hand from the wrist camera (offline on rendered depth images; review running):** the refusals and the scatter of the existing estimate come from its refinement on 800 points. A new version uses all points against the full CAD, 19 start poses and the smallest residual. Frozen on walk 21, then tested on walks 22 to 26:
+
+  | case | accepted | largest error at the part front |
+  |---|---|---|
+  | calibration as it is | 75 of 75 | 2.1 mm, 0.22 deg |
+  | additional mount error 1 mm / 0.1 deg | 25 of 25 | 3.4 mm, 0.31 deg |
+  | additional mount error 2 mm / 0.5 deg | 25 of 25 | 6.0 mm, 0.68 deg |
+  | encoder zeros 0.002 rad | 25 of 25 | 2.0 mm, 0.22 deg |
+
+  - 78 planted cases (wrong part, flipped part, no part, half hidden, wrong start): no wrong acceptance. 0.17 s per call (median; longest 0.52 s) on the workstation instead of 12 s.
+  - Limits: the five walks share one calibration and one grasp; three moments per walk are nearly the same pose; the noise is the model of the simulator. At the end of the walk the old estimate refuses 4 of 6 walks; the new version has to be used there too.
+  - In the frame of the camera the error stays at most 0.9 mm even with the large mount error. Therefore part and slot shall be measured in the same picture; this is in work.
+- **The robot's own estimate of the walk** was 11 to 39 mm off sideways after about 1 m (7 walks, always to the same side, mean 23 mm). It can separate neighbouring slots (141 mm) but not a mistake by one post width (24 mm). The measurement at the rack therefore gets a second feature before it may be used for an insertion.
+- **Insertion from the measured pose:** each run will be one continuous simulation from the end of the walk; the path is corrected from the recording at the time of the image. The balance law looks up to 0.55 s ahead in the path; a run counts only if it is bit-identical to the recording up to the time of the image. The new bench reproduces the stage 1 run of walk 21 bit for bit (1220 rows).
+- **Correction to the entry of 10:08:** the balance table for a corrected path cannot be rebuilt in part (0.8 to 21 s for a full build), so "only the correction runs during the job" is not yet true for the balance law. A test with the table of the nominal path is planned.
+- **Pillar cover:** start check at the new stand passed after the arm posture was solved for that stand (body 1.1 mm, 0.23 deg, hand grips the part). A check of the closing motion was changed from joint travel to hand motion relative to the part before any run; the first form had refused the path at its limit of 9.5 mrad.
