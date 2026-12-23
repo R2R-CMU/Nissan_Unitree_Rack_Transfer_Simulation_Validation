@@ -377,7 +377,7 @@ MISSING = object()
 def loss_run(root, name, *, state='review', lost=True, ff=58550, sim=81.821, ticks=63815, segments=None, raw=None, faults=None):
     """Planted transfer run with an audit carry record. raw replaces audit.json text (broken JSON case)."""
     carry = dict(stop='carry failed: Destination approach: Dock window not reached after retries', ticks=ticks, fall=False,
-                 faults=faults or dict(part_rack=0, part_floor=211912, robot_rack=0, robot_part_other=0, left_arm=0),
+                 faults=faults or dict(part_rack=0, part_floor=0 if lost is False else 211912, robot_rack=0, robot_part_other=0, left_arm=0),
                  policy_events=[], carry_end=dict(events=[], place=dict(status=None, segments=segments)))
     if lost is not MISSING:
         carry['lost_part'] = lost
@@ -405,7 +405,7 @@ class PartLossTest(unittest.TestCase):
         f = loss_run(self.root, 'lost-a')
         out = self.loss(f)
         self.assertEqual((out['lost_part'], out['lost_at_s']), (True, 58.55))
-        self.assertEqual(out['label'], 'Part lost at 58.55 s')
+        self.assertEqual(out['label'], 'Part lost, on the floor at 58.55 s')
 
     def test_second_lost_run_uses_its_own_tick(self):
         f = loss_run(self.root, 'lost-b', ff=57212, sim=81.621, ticks=63635)
@@ -485,6 +485,26 @@ class PartLossTest(unittest.TestCase):
         self.assertEqual((row['lost_part'], row['lost_at_s'], row['reason'][:12]), (True, 58.55, 'carry failed'))
         self.assertEqual(station.row(kept, 'development')['lost_part'], False)
         json.dumps(station.row(kept, 'development'), allow_nan=False)
+
+    def test_flag_false_is_not_kept_when_nothing_was_measured(self):
+        f = loss_run(self.root, 'nocarry', lost=False, ff=None)
+        a = json.loads((f / 'audit.json').read_text()); a['carry']['ticks'] = 0
+        (f / 'audit.json').write_text(json.dumps(a))
+        out = tv.part_loss(f)
+        self.assertEqual((out['lost_part'], out['label']), ('unknown', 'Carry did not start'))
+
+    def test_flag_false_with_floor_contact_is_unknown(self):
+        f = loss_run(self.root, 'floor', lost=False, ff=None)
+        a = json.loads((f / 'audit.json').read_text()); a['carry']['faults'] = {'part_floor': 12, 'part_rack': 0}
+        (f / 'audit.json').write_text(json.dumps(a))
+        out = tv.part_loss(f)
+        self.assertEqual((out['lost_part'], out['label']), ('unknown', 'Part touched the floor, loss not flagged'))
+
+    def test_read_error_is_not_cached(self):
+        f = loss_run(self.root, 'flaky', lost=False, ff=None)
+        with mock.patch.object(Path, 'read_text', side_effect=OSError('busy')):
+            self.assertEqual(tv.part_loss(f)['lost_part'], 'unknown')
+        self.assertIs(tv.part_loss(f)['lost_part'], False)
 
     def test_web_shows_the_label_and_search_matches_lost(self):
         js = (Path(station.WEB) / 'app.js').read_text()

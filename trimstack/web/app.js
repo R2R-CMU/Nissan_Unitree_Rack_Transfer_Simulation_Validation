@@ -237,7 +237,7 @@ $('history').onclick=async()=>{
  const fill=()=>{area.replaceChildren();benchArea.replaceChildren();benchDetailArea.replaceChildren()
  for(const x of items){
   const name=x.slot+' / '+stamp(x.start)
-  if(![name,x.id,x.reason,x.backend,x.lost_label||''].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
+  if(![name,x.id,x.reason,x.backend,x.mode==='transfer'?x.lost_label||'':''].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
   const row=el('button','','row');row.title=x.reason||x.status
   row.append(el('b',name),el('span',(x.check_run?x.check_run+' / ':'')+x.id),el('span',(x.store==='development'?'Development store, gate pending / ':'')+({transfer:'Loaded transfer / ',shelf_regrasp:'Shelf regrasp / '}[x.mode]||'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
   if(x.mode==='transfer')row.append(el('b',x.lost_label+' / stop: '+(x.reason||'no stop reason'),x.lost_part===true?'lost':''))

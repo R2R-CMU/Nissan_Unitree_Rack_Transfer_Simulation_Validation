@@ -102,22 +102,22 @@ def _finite(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def _loss(lost, at, note):
-    if lost is True:
-        label = 'Part lost at %.2f s' % at if at is not None else 'Part lost (time not recorded)'
+def _loss(lost, at, note, label=None):
+    if label is not None:
+        pass
+    elif lost is True:
+        label = 'Part lost, on the floor at %.2f s' % at if at is not None else 'Part lost (time not recorded)'
     elif lost is False:
-        label = 'Part kept in the carry window'
+        label = 'No part loss recorded'
     else:
         label = 'Part loss not recorded'
     return dict(lost_part=lost, lost_at_s=at, note=note, label=label)
 
 
 def _audit_loss(path):
-    """Part-loss record from one audit.json. Engine truth, carry window only. Never raises (callers wrap it)."""
+    """Part-loss record from one audit.json. Engine truth, carry window only. An unreadable file raises OSError, so that part_loss does not cache it."""
     try:
         a = json.loads(Path(path).read_text())
-    except OSError:
-        return _loss('unknown', None, 'no audit.json in this run folder')
     except ValueError:
         return _loss('unknown', None, 'audit.json is not valid JSON')
     if not isinstance(a, dict):
@@ -127,6 +127,12 @@ def _audit_loss(path):
         return _loss('unknown', None, 'no carry record in audit.json (not a transfer run)')
     lost = carry.get('lost_part')
     if lost is False:
+        floor = carry.get('faults')
+        floor = floor.get('part_floor') if isinstance(floor, dict) else None
+        if _int_ms(carry.get('ticks')) and carry['ticks'] == 0:
+            return _loss('unknown', None, 'the carry never started, so nothing was measured', 'Carry did not start')
+        if _int_ms(floor) and floor > 0:
+            return _loss('unknown', None, 'lost_part is false, but the part touched the floor', 'Part touched the floor, loss not flagged')
         return _loss(False, None, 'audit.carry.lost_part is false')
     if lost is not True:
         return _loss('unknown', None, 'audit.carry has no boolean lost_part')
@@ -159,7 +165,7 @@ def part_loss(folder, state=None):
         f = Path(folder)
         st = state.get('state') if isinstance(state, dict) else None
         if st in ACTIVE_STATES:
-            return _loss('unknown', None, 'run not finished')
+            return _loss('unknown', None, 'run not finished', 'Run not finished')
         path = f / 'audit.json'
         try:
             stat = path.stat()
