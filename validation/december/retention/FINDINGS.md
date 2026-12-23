@@ -7574,3 +7574,46 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out
 - **Leakage test of the insertion part of the policy (deterministic replay):** the recorded truth channel was replaced by random numbers and by NaN; all outputs stayed bit-identical (6000 rows for the legs, 4000 rows for the arm). A planted leak was found. Not covered yet: the tick of the walking part.
 - **Gyro error budget (calculation from recordings):** a constant gyro bias of 0.1 deg/s turns the attitude estimate by 1.6 deg in 16 s; the 0.5 deg limit for taking over the balance would already be missed at about 0.03 deg/s. The start therefore needs a bias measurement at standstill and the tilt from gravity. Not built in yet.
 - **A run that did not count:** a dry run of the walk with live perception was started before its registration was approved and stopped after 11 s with a configuration error, before the walk began. It is kept and labelled as not registered. The launcher now has to pass all start checks without simulation first.
+
+
+## 2026-12-23 15:15: own position measured live after a real walk to below 0.5 mm sideways; release pose changed before the release run; pillar cover grips cannot squeeze
+
+Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out evidence.
+
+- **Live position measurement at the destination rack after a loaded walk (seed 25, two registered runs; evaluation scripts not reviewed yet).** The robot walks with the part, stops, takes over its balance and measures its own pose at the rack from the head camera, encoders and inertial unit only; the arm holds still. Compared afterwards with the simulator (two separate scripts agree):
+
+  | Quantity | Measured | Limit |
+  |---|---|---|
+  | Error in distance to the rack / sideways | 0.4 / 0.1 mm | 5 mm |
+  | Error in height | 1.4 mm | 5 mm |
+  | Error in heading | 0.01 deg | 0.5 deg |
+  | Time from feet at rest to the accepted pose | 1.44 s | reported |
+  | Body turn over 8 s of standing | 0.03 deg | 0.5 deg |
+
+  - Bit-identical to the recorded walk of the same seed up to the takeover, so the camera pictures do not disturb the walk.
+  - Limits: ideal camera calibration, no picture delay, one seed. The run contains no insertion. The part moved 6.9 mm in the hand over these 8 s of standing (0.9 mm/s; the drift rule of the planner allows for 2.0 mm/s).
+  - The registration named a picture rate of 5 Hz; the run delivered 10 Hz (wrong description, configuration unchanged).
+  - Run B with half the picture size (270 x 480 instead of 540 x 960) is bit-identical to run A over all 977 recorded rows and gives the same pose. The full picture size is not needed for this step.
+  - Two of the nine registered criteria are not met as written and stay that way: "arm joints exactly unchanged" (command unchanged, measured arm joints move up to 0.24 mrad, one finger 8.9 mrad under load) and "no contact" (the wording forgot the feet on the floor and the three fingers holding the part; no other robot contact occurred). The next registration states both correctly beforehand.
+- **Release pose changed before the release run (free settling test without a hand, reviewed).** The part pose of the insertion run of 11:28 at 21.91 s, lowered vertically to 0.5 mm above the shelf and let go at rest, leans over and leaves 25.0 mm beside it. The placement rule asks for 29.9 mm. The planned release run would probably have failed at its last criterion. Controls: the function of the settling study of 17 December reproduced to 0.001 mm; collision shape, mass and rack identical to the robot scene.
+
+  | Release pose, change against the insertion end pose | Free width at rest |
+  |---|---|
+  | none (part turned 2.0 deg in the slot) | 25.0 mm |
+  | -2 deg, 4 mm to the leaning wall | 35.1 mm, but 28.8 mm when turned 0.5 deg too far: rejected |
+  | **-1.5 deg, 5 mm to the leaning wall (chosen)** | **34.4 mm; 31.0 to 36.1 mm over +-0.5 deg yaw / +-2 mm sideways** |
+
+  - Limits of this test: the range covers yaw and side position only. A roll error costs about 1.3 mm per degree; at the worst corner 1 deg of roll already gives 29.9 mm, 1.5 deg gives 29.3 mm (reviewer's runs). Turned 0.85 deg too far it also fails (29.7 mm). Forces of the opening fingers are not included, and the thumb stands on the side to which the part leans, so the part can lean freely only when the thumb is away. The test ranks the two poses; it does not show that a release by the robot succeeds.
+  - Friction halved or raised by half, a finer time step, small starting speeds and the fine collision set change the result by 1.1 mm at most.
+  - Wrong predictions: 26 to 31 mm for the unchanged pose, and "all error cases above 31 mm" for the first candidate. The first control range was written down from memory and was wrong; the start height I suspected had no influence.
+  - A new lowering path with this turn and shift is computed and in review. Not simulated yet.
+  - Consequence for the planner: the release pose becomes its own goal with a condition on the free width. For new parts the same settling test has to be run from the CAD model.
+- **CORRECTION to the wrist camera table (26 of 60 at 2 mm / 0.5 deg mount error):** with more error draws 112 of 300 estimates are more than 5 mm wrong, largest 7.93 mm; in a further 72 pictures with neighbouring parts 27, largest 9.08 mm. With 1 mm / 0.1 deg: 0 of 327, largest 3.6 mm. The wrist camera mount therefore has to be calibrated to about 1 mm / 0.1 deg.
+- **Wrist camera, slot measured in the same picture as the part (development, walks 22 to 26, in review):** 450 of 450 normal pictures accepted, largest error 0.93 mm sideways and 0.68 mm in height; 0 of 851 pictures accepted with a wrong slot; part and slot together 0.4 s median, 0.9 s at most on this workstation. Usable up to 0.31 m of depth, refused from 0.32 m on, because the neighbouring slot then fits almost as well.
+- **Coarse start for the head camera fit (development):** the score of the right position is 3.5 mm, of the neighbouring posts 15.5 and 16.6 mm. The guard against the neighbouring post stays centred on the odometry.
+- **Gyro bias from the leg encoders while standing (calculation on recordings, planted errors, not built in):** planted biases of 0.05 to 0.3 deg/s are recovered within 0.015 deg/s from 2 s of standing; a rocking or tilting sole is refused. Not seen: both soles tilting together. The simpler way (gyro mean at standstill) found no window that was still enough in two recordings (0 of 261).
+- **Pillar cover, grip near the front edge (calculation, unreviewed):** the two grips chosen so far carry the cover only by its weight; they cannot press it. By this calculation neither holds it through the turn into the carry posture. The newer one is also 26.9 mm from the shelf edge (30 mm asked). The 17 registered runs with it are not started. The next grip search has pressing force, the turn and the distance as hard conditions.
+- **Pillar cover, closing by touch on the robot arm:** a trial without registration showed 0.051 Nm of own finger torque without any contact (limit 0.04); the cause is the sudden stop at the end of the finger's way. The controller is being repaired, the limit stays. Two short runs were started past the run queue; noted in the registration.
+- **Placement check by camera (not reviewed):** after the hand has withdrawn, the wrist camera still sees 62 % of the outline of the placed part, the head camera only a corner. A first pose fit was too inaccurate (median 4.1 mm) and too slow (26 to 37 s) and was dropped; the check will use the wrist camera module above.
+- **Closer-walk series (side step at 0.30 against 0.40 m/s, seeds 71 to 76):** all 12 runs ended without an error code; not evaluated yet, the evaluation script needs its second review first.
+- Work stood still from 12:13 to 15:14 (usage limit of the development tools). No run was lost.
