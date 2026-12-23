@@ -1367,3 +1367,17 @@ Pull clearance and arm end (step 4; scripts part3_hold_pull.py): the hand moves 
 
 ### Hand-only stand (closed)
 - scripts/hold_path_c5c_control.py must not be used. It prescribes the arm, waist, legs and pelvis by position with no force on those joints, so the whole robot falls under gravity and the part falls with it (proven: removing the forces alone gives 629 mm of slip, and armature 1e6 gives 8.8 mm of numerical slide). The hand-only fixture is therefore not a valid test; S25 grips are tested in the whole-robot run.
+
+## S25 step A (23 Dec): 90 mm pull and 30 mm back-out, offline
+
+Scope: part 3 (pillar cover, slot S25), outer grip at pull 0, 90 mm pull along the shelf, open, back out 30 mm at 15 degrees. This is not an extraction. The part is 494 mm long and must travel about 0.37 m before the hand can carry it (free of the source-cart slot at about 0.36 m; 2.1 mm clear at 0.38 m, by scene distance query).
+
+Start state: the last row (3.00 s) of a 3 s settling run from the step-A row-0 posture, with that row's qpos, qvel and leg torque; part mass 0 kg in the law (step A only). Reference for body and part errors is this settled start, not the recorded row 0. The settled part sits 1.9 mm lower in y than the rest-pose JSON after 3 s; tilt matches the JSON pose within 0.0015 in the quaternion.
+
+Clearances on the rebuilt path (robot state set before the part, see the mistake below): arm to torso min 7.77 mm (15 degrees; 5.91 mm straight); wrist to rack min 5.89 mm; fingers to rack min 9.19 mm; finger penetration while closed min -2.34 mm (limit 2.6 mm); IK margin min 0.67 rad; finger-to-part distance during back-out rises at every row from 8.3 mm to 22.9 mm.
+
+Mistake recorded: the first clearance and back-out scripts set the part before the robot state. That reset the part to its run pose (pull 0) and gave wrong pull-row values (arm to torso -2.22 mm at back-out end, wrist 9.79 mm, fingers 50 mm). Those numbers are superseded. The fix: robot state first, part last.
+
+Start check (offline, settled start, 3 s): pelvis error max 0.13 mm and 0.04 deg; feet move 0.01 mm; robot-rack contact 0 N; per-foot load at least 162 N from 10 ms on. The verdict logic of the copy is known to be wrong in two places (a height test that means nothing for step A, and a 50 N foot-load test that includes the first record); it is recorded as an open issue, not a pass.
+
+Revision (23 Dec, before the launch of run S25-stepA-v1): all start data come from one settled-state file, which is refused when missing or not finite. The closing squeezes each digit to 2.0 mm penetration after first contact; the path rest rows hold the settled state; the arm blends into the grip posture over the closing second. The verdict criteria are in stepa_common.py and are checked by stepa_tests.py, each one with a passing and a failing synthetic case. An early stop (non-finite state or MuJoCo warning) is always NOT PASSED. The first record of a run applies the saved leg torque, because the saved state does not contain it; without it the first record shows 77 N of foot load instead of 335 N.
