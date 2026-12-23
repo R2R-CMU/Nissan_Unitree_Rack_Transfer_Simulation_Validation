@@ -242,10 +242,112 @@ def test_failing_law_build_ends_the_run_with_a_reason():
     assert c.state == 'done' and c.reason.startswith('FAILED') and 'hold law' in c.reason, c.reason
 
 
+
+def _provider_drive(provider, ticks, gate=None, law=False):
+    """Continuation at the take-over with a path provider (no file path): returns (c, logs, mod)."""
+    root, path, traj, design = _env()
+    fk, kg, com, _m, m, t, qp, row = _load(root, path, traj, design)
+    mod = IA.ArmInsertion(None, fk, kg, com, part_geom_model=fk, planned=True)
+    W = np.asarray(np.load(SLOW14, allow_pickle=False)['W'], float)
+    pel_xyz = np.asarray(qp[row, 0:3], float); pel_quat = np.asarray(qp[row, 3:7], float)
+    class _A: pass
+    a = _A(); a.kp = np.ones(m.nu); a.kd = np.ones(m.nu); a.limit = np.full(m.nu, 1e3)
+    kp, kd, lim = IC.arm_gains(m, a)
+    ins = dict(module=mod, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, require_retarget=False,
+               correction='constant path at the present pose (S0-16a)', path_provider=provider,
+               truth=lambda _t: (W, pel_xyz, pel_quat))
+    if law:
+        wrist = m.body('right_wrist_yaw_link').id
+        ins['law_build'] = lambda j, imu, pxyz, Wt: AH.build_hold_law(m, mod.q, PATH_JOINTS, j, imu, pxyz, wrist, kg, Wt, com)
+    logs = []
+    c = IC.Continuation(None, m, np.zeros(12, int), lambda tt, j, q: StubBal(np.full(12, 2.0)), (kp, kd), lim, np.full(12, 1e3),
+                        IC.feet_fn(m), log=lambda *x: logs.append(' '.join(str(y) for y in x)), hold_s=20.0, insert=ins)
+    if gate is not None:
+        c.gate = gate
+    joints = np.asarray(qp[row, 7:50], float).copy()
+    arm_idx = np.asarray(c.arm_q); joints[arm_idx] = np.asarray(qp[row, 7:50], float)[arm_idx]
+    r = np.zeros(43); g = np.zeros(3)
+    for k in range(ticks):
+        c.update(k * 0.001, joints, r, g, pel_quat, True, np.zeros(12), None)
+        if c.state == 'done':
+            break
+    return c, logs, mod
+
+
+def test_constant_provider_builds_the_path_from_the_present_pose():
+    """S0-16a: provider 'constant' (row 0 = present pose and joints, all rows the same, 20 s); the arm starts on it, no check is skipped."""
+    root, path, traj, design = _env()
+    if not SLOW14 or not os.path.exists(SLOW14):
+        raise Skip('TRIM_OUT2_SLOW14 unset')
+    prov = IA.constant_provider(SLOW14, duration_s=20.0)
+    c, logs, mod = _provider_drive(prov, 3500)
+    print('OUT2 constant provider: source %s; ends %s' % (mod.path_source, c.reason))
+    assert mod.path_ready and mod.path_source.startswith('provider: constant'), mod.path_source
+    assert np.allclose(mod.q, mod.q[0]) and np.allclose(mod.base_pos, mod.base_pos[0]), 'constant rows'
+    assert len(mod.t) == 2001 and abs(mod.t[-1] - 20.0) < 1e-9
+    assert any('insert arm starts' in x for x in logs), 'the arm must start on the constant path'
+    assert not str(c.reason).startswith('FAILED'), c.reason
+
+
+def test_refusing_provider_ends_failed_before_the_arm_moves():
+    """S0-16a: a provider that refuses ends FAILED at the arm start, with its reason, and the arm never starts."""
+    def refuse(pose, joints, W):
+        raise IA.ArmPathRefused('test refusal (planted)')
+    c, logs, mod = _provider_drive(refuse, 3500)
+    print('OUT2 refusing provider ends with: %s' % c.reason)
+    assert c.reason.startswith('FAILED') and 'path provider refused' in c.reason and 'test refusal' in c.reason, c.reason
+    assert not any('insert arm starts' in x for x in logs), 'the arm must not start'
+    assert not mod.path_ready
+
+
+def test_constant_provider_refuses_non_finite_pose():
+    if not SLOW14 or not os.path.exists(SLOW14):
+        raise Skip('TRIM_OUT2_SLOW14 unset')
+    prov = IA.constant_provider(SLOW14)
+    bad = np.array([np.nan, 0, 0]); quat = np.array([1.0, 0, 0, 0])
+    try:
+        prov(pose=(bad, quat), joints=np.zeros(8), W=np.eye(4))
+    except IA.ArmPathRefused as exc:
+        assert 'not finite' in str(exc), exc
+    else:
+        raise AssertionError('a non-finite pose must be refused by the constant provider')
+    print('PASS checks: constant provider refuses a non-finite pose')
+
+
+
+class _NeverFlat:
+    def flat(self, joints, imu_quat):
+        return False, {'tilt_left_deg': 3.0, 'tilt_right_deg': 0.1, 'between_deg': 3.0, 'dz_mm': 0.0}
+
+
+def test_feet_gate_fails_without_arm_start_when_feet_never_flat():
+    """S0-16 item 1: the take-over waits at most 4 s for flat feet, then FAILED; the arm never starts."""
+    c, logs, mod = _provider_drive(IA.constant_provider(SLOW14), 6500, gate=_NeverFlat())
+    print('OUT2 never-flat feet end: %s' % c.reason)
+    assert c.reason.startswith('FAILED: insert feet not flat within 4.0 s'), c.reason
+    assert not any('insert arm starts' in x for x in logs), 'the arm must not start'
+    assert not mod.path_ready
+
+
+
+def test_constant_path_with_hold_law_runs_to_the_end_without_a_failure():
+    """S0-16a (review B1): the hold law is built from the path that exists after the arm start; the switch happens and the run
+    ends at the hold, labelled as a constant-path hold (no insertion)."""
+    if not SLOW14 or not os.path.exists(SLOW14):
+        raise Skip('TRIM_OUT2_SLOW14 unset')
+    c, logs, mod = _provider_drive(IA.constant_provider(SLOW14, duration_s=20.0), 21500, law=True)
+    print('OUT2 constant path with hold law ends: %s' % c.reason)
+    assert any('insert arm starts' in x for x in logs), 'the arm must start'
+    assert not any('FAILED' in x for x in logs), [x for x in logs if 'FAILED' in x][:3]
+    assert c.reason.startswith('insert: constant path') and 'NO insertion' in c.reason, c.reason
+    assert c.ins_law is not None, 'the hold law must be built and switched in'
+
+
 if __name__ == '__main__':
     for fn in (test_out2_path_loads_and_matches_row_674, test_out2_path_real_call_path_take_over_build_switch_and_end,
                test_out2_path_refused_at_take_over_without_retarget_function, test_nonzero_pel_shift_is_refused_without_the_test_flag,
-               test_failing_law_build_ends_the_run_with_a_reason,
+               test_failing_law_build_ends_the_run_with_a_reason, test_constant_provider_builds_the_path_from_the_present_pose,
+               test_refusing_provider_ends_failed_before_the_arm_moves, test_feet_gate_fails_without_arm_start_when_feet_never_flat, test_constant_path_with_hold_law_runs_to_the_end_without_a_failure, test_constant_provider_refuses_non_finite_pose,
                test_planned_path_plays_to_the_end_then_holds_3_s_and_ends):
         try:
             fn(); print('PASS', fn.__name__)

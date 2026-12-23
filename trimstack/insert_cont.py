@@ -159,6 +159,10 @@ class Continuation:
         if insert is not None and float(insert.get('arm_delay_s', 0.0)) < 2.0 - 1e-9:
             raise ValueError('insert mode: the arm starts at least 2 s after the take-over')
         self.insert = insert
+        # S0-16 take-over gate (coordinator item 1): insert runs take over only with both feet flat (encoders and IMU only)
+        self.gate = None                  # created at the first take-over attempt (FootFlat(self.m)); insert runs only
+        self._gate_on = insert is not None
+        self.gate_t0 = None; self.flat_t0 = None; self.gate_met = None
         self.ins_state = 'hold' if insert is not None else None      # hold | arm
         self.ins_build = None; self.ins_law = None; self.ins_pool = None; self.ins_last_legs = None   # arm hold law (S0-16)
         self.ins_t_arm = None; self.ins_t_seat = None; self.ins_req = False; self.ins_last_arm = None
@@ -225,6 +229,27 @@ class Continuation:
         self.last_in = None         # last tick with finite sensor values
         self.nf = 0                 # consecutive ticks with non-finite values
 
+    def _feet_gate(self, t, joints, imu_quat, rates=None, gyro=None):
+        """Returns (open, reason). Open once both feet have been flat for FOOT_HOLD_S; FAILED after the wait (no arm start)."""
+        from .foot_flat import HOLD_S as FOOT_HOLD_S, WAIT_S as FOOT_WAIT_S
+        if self.gate_t0 is None:
+            self.gate_t0 = float(t)
+        ok, met = self.gate.flat(joints, imu_quat)
+        self.gate_met = met
+        if ok:
+            if self.flat_t0 is None:
+                self.flat_t0 = float(t)
+            if float(t) - self.flat_t0 >= FOOT_HOLD_S - 1e-9:
+                leg_rate = float(np.linalg.norm(np.asarray(rates, float)[:12])) if rates is not None else float('nan')
+                self.log(f'insert feet-flat gate open at {t:.3f} s (flat {FOOT_HOLD_S} s; tilt L {met["tilt_left_deg"]:.2f} R {met["tilt_right_deg"]:.2f} deg, between {met["between_deg"]:.2f} deg, dz {met["dz_mm"]:.2f} mm; leg rate norm {leg_rate:.3f} rad/s logged, not limited; encoders and IMU only)')
+                return True, ''
+            return False, ''
+        self.flat_t0 = None
+        if float(t) - self.gate_t0 > FOOT_WAIT_S + 1e-9:
+            return False, ('FAILED: insert feet not flat within %.1f s of the quiet legs (tilt L %.2f R %.2f deg, between %.2f deg, dz %.2f mm) at %.3f s; the arm did not start'
+                           % (FOOT_WAIT_S, met['tilt_left_deg'], met['tilt_right_deg'], met['between_deg'], met['dz_mm'], t))
+        return False, ''
+
     def _quiet(self, t, joints, rates, gyro, imu_quat):
         leg = float(np.linalg.norm(np.asarray(rates, float)[:12]))
         g = float(np.linalg.norm(np.asarray(gyro, float)))
@@ -264,11 +289,23 @@ class Continuation:
             if tilt_rad(imu_quat, self.imu_ref) > TILT_FAIL_RAD:
                 self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall)' % (TILT_FAIL_RAD, t))
                 return None, None, self.reason
-            if not self._quiet(t, joints, rates, gyro, imu_quat):
+            # S0-16 (coordinator, 23 Dec): with the feet gate the take-over needs only the feet (no joint-rate or pelvis-speed limit; logged)
+            if not self._gate_on and not self._quiet(t, joints, rates, gyro, imu_quat):
+                self.flat_t0 = None
                 if float(t) - self.t_leg > DEADLINE_S:
                     self._finish('FAILED: legs_quiet not met within %.1f s of the transit leg end' % DEADLINE_S)
                     return None, None, self.reason
                 return None, None, ''
+            if self._gate_on:
+                if self.gate is None:
+                    from .foot_flat import FootFlat
+                    self.gate = FootFlat(self.m)
+                ok, why = self._feet_gate(t, joints, imu_quat, rates, gyro)
+                if why:
+                    self._finish(why)
+                    return None, None, self.reason
+                if not ok:
+                    return None, None, ''
             self.bal.switch_in(t, joints, imu_quat)
             self.state = 'cont'
             self.t0 = float(t)
@@ -324,6 +361,17 @@ class Continuation:
         return out
 
     def _insert_step_inner(self, t, joints, rates, gyro, imu_quat, legs, applied_arm=None):
+        # S0-16 contact guard place (coordinator item 2): a callable(t, joints, imu_quat) -> None | 'stop' | 'back_off' during the arm phase.
+        # Until ContactGuard (a8c96bf12c08cc239) is merged, 'stop' and 'back_off' end the run FAILED; None changes nothing.
+        if self.insert.get('path_provider') is not None and t - self.t0 >= self.hold_s - 1e-9:
+            self._finish('insert: constant path (present pose), %.1f s hold complete: NO insertion (DIAGNOSTIC)' % self.hold_s)
+            return legs, None, self.reason
+        guard = self.insert.get('contact_guard') if self.insert is not None else None
+        if guard is not None and self.ins_state == 'arm':
+            act = guard(t, joints, imu_quat)
+            if act in ('stop', 'back_off'):
+                self._finish('FAILED: contact guard requested %s at %.3f s (no recovery in S0-16)' % (act, t))
+                return None, None, self.reason
         """Insert mode (S0-15 run 3): legs from the hold law until the arm hold law is switched in (S0-16); the arm module plays its path from the arm start.
         The module is called at its own 100 Hz (its per-call limits assume DT 0.01); between calls its last command is held.
         W and the pelvis pose come from insert['truth'](t) (DIAGNOSTIC ONLY, labelled in the log and the end reason).
@@ -336,7 +384,7 @@ class Continuation:
             # S0-16: the path needs the stop-to-entry route; without a retarget function the run is refused at its start
             self._finish('FAILED: insert refused at take-over: no retarget function (the stop-to-entry route is required)')
             return None, None, self.reason
-        if ins.get('law_build') is not None and self.ins_build is None:
+        if ins.get('law_build') is not None and self.ins_build is None and ins.get('path_provider') is None:
             tr0 = ins['truth'](t) if ins.get('truth') is not None else None
             if tr0 is None:
                 self._finish('FAILED: insert arm hold law needs the pelvis pose at %.3f s (diagnostic truth not supplied)' % t)
@@ -354,6 +402,25 @@ class Continuation:
                 self._finish('FAILED: insert mode needs the engine-truth pose at %.3f s (diagnostic channel not supplied)' % t)
                 return None, None, self.reason
             q0 = np.asarray(joints, float)[self.arm_q]
+            # S0-16 path provider (e.g. 'constant'): the path is built from the present pose at the arm start; a refusal ends FAILED before the arm moves
+            prov = ins.get('path_provider')
+            if prov is not None and not mod.path_ready:
+                from .insert_arm import ArmPathRefused
+                try:
+                    mod.prepare(prov, truth[1], truth[2], q0, truth[0])
+                except ArmPathRefused as exc:
+                    self._finish('FAILED: insert path provider refused at %.3f s: %s' % (t, exc))
+                    return None, None, self.reason
+                except Exception as exc:
+                    self._finish('FAILED: insert path provider raised at %.3f s: %s' % (t, exc))
+                    return None, None, self.reason
+                self.log(f'insert path from {mod.path_source} at {t:.3f} s (built from the present pose; the arm has not moved)')
+                if ins.get('law_build') is not None and self.ins_build is None:
+                    import concurrent.futures
+                    self.ins_pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+                    self.ins_build = self.ins_pool.submit(ins['law_build'], np.array(joints, float, copy=True), np.array(imu_quat, float, copy=True),
+                                                          np.array(truth[1], float, copy=True), np.array(truth[0], float, copy=True))
+                    self.log(f'insert arm hold law: table build started at the arm start {t:.3f} s (path from the provider)')
             gap = float(np.max(np.abs(q0 - np.asarray(mod.q[0], float))))
             self.log(f'insert arm start check at {t:.3f} s: |measured - path row 0| max {gap:.4f} rad (limit {ARM_START_TOL_RAD})')
             if gap > ARM_START_TOL_RAD:
@@ -460,7 +527,10 @@ class Continuation:
                               arm_ref=[round(float(x), 4) for x in q_cmd], arm_tau=[round(float(x), 3) for x in arm],
                               module_state=self.ins_state_now))
         if self.ins_t_seat is not None and t - self.ins_t_seat >= ins['seated_hold_s'] - 1e-9:
-            self._finish('insert: seated, %.1f s hold complete (truth fed, diagnostic)' % ins['seated_hold_s'])
+            if ins.get('path_provider') is not None:
+                self._finish('insert: constant path (present pose), %.1f s hold complete: NO insertion (DIAGNOSTIC)' % ins['seated_hold_s'])
+            else:
+                self._finish('insert: seated, %.1f s hold complete (truth fed, diagnostic)' % ins['seated_hold_s'])
             return legs, arm, self.reason
         if self.ins_state_now == 'retreated':
             self._finish('FAILED: insert arm retreated without seating at %.3f s (%s)' % (t, mod.stop_reason))

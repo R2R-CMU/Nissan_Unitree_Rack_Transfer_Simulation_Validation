@@ -595,22 +595,31 @@ class Carry:
                 stop_path = os.environ.get('TRIM_INSERT_ARM_PATH')
                 if not stop_path:
                     raise ValueError('TRIM_INSERT_CONT=insert needs TRIM_INSERT_ARM_PATH (the stop path file, e.g. lead_R1_stop6.npz)')
+                constant = stop_path == 'constant'     # S0-16a: the path is built at the arm start from the present pose (provider 'constant')
                 arm_t = float(os.environ.get('TRIM_INSERT_ARM_T', '2.0'))
                 cap_s = float(os.environ.get('TRIM_INSERT_ARM_CAP_S', '60'))
                 seated_hold = float(os.environ.get('TRIM_INSERT_SEATED_HOLD_S', '3.0'))
-                run_hold = arm_t + cap_s + seated_hold
+                from .insert_cont import INS_LAW_SWITCH_S, INS_LAW_BLEND_S
+                # constant: the hold must reach past the arm start, the law switch and its blend (review, 23 Dec)
+                run_hold = (arm_t + INS_LAW_SWITCH_S + INS_LAW_BLEND_S) if constant else arm_t + cap_s + seated_hold
                 if float(os.environ.get('TRIM_INSERT_HOLD_S', '1')) < run_hold - 1e-9:
                     raise ValueError('TRIM_INSERT_HOLD_S must be at least %.1f s (arm start + cap + seated hold)' % run_hold)
                 planned = os.environ.get('TRIM_INSERT_NO_RETARGET') == '1'
+                if constant and not planned:
+                    raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_NO_RETARGET=1 (no retarget with a constant path)')
                 retarget = os.environ.get('TRIM_INSERT_RETARGET_FN')   # no retarget function is in the tree yet
                 if not retarget and not planned:
                     raise ValueError('TRIM_INSERT_CONT=insert: no retarget function (TRIM_INSERT_RETARGET_FN) and no TRIM_INSERT_NO_RETARGET=1: refused at start')
                 import hashlib as _h
-                _sha = _h.sha256(open(stop_path, 'rb').read()).hexdigest()
+                _pf = os.environ.get('TRIM_INSERT_CONSTANT_TEMPLATE', '') if constant else stop_path
+                if constant and not _pf:
+                    raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_CONSTANT_TEMPLATE (the S0-16 path file, for the posture)')
+                _sha = _h.sha256(open(_pf, 'rb').read()).hexdigest()
                 if not _sha.startswith('6f5960ef7a07889e') and os.environ.get('TRIM_TEST_PATH') != '1':
                     raise ValueError('insert path refused: only lead_OUT2_stop8_slow14 (sha256 6f5960ef7a07889e...) is allowed (TRIM_TEST_PATH=1 for tests only)')
                 from . import arm_fk
                 import hashlib
+                from .insert_arm import constant_provider as IA_constant_provider
                 fk = arm_fk.build_arm_model_from_design(str(self.pick.arm.root))   # design export: approach.xml + part body from scene.json; not the policy model
                 part_kg, part_com = arm_fk.part_scene_json(str(self.pick.arm.root))
                 import importlib
@@ -624,14 +633,15 @@ class Carry:
                         retarget_fn = factory()
                     if not callable(retarget_fn):
                         raise ValueError('TRIM_INSERT_RETARGET_FN factory did not return a callable for the path')
-                module = ArmInsertion(stop_path, fk, part_kg, part_com, retarget_fn=retarget_fn,
+                module = ArmInsertion(None if constant else stop_path, fk, part_kg, part_com, retarget_fn=retarget_fn,
                                       planned=planned, part_geom_model=fk)
-                path_sha = hashlib.sha256(open(stop_path, 'rb').read()).hexdigest()
+                path_sha = _sha
                 from . import armhold_law as AH
                 from .insert_cont import PATH_JOINTS
                 wrist_id = self.m.body('right_wrist_yaw_link').id
-                insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=stop_path,
-                              require_retarget=not planned, correction=('path as planned, no correction' if planned else 'retarget'),
+                insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=(None if constant else stop_path),
+                              path_provider=(IA_constant_provider(_pf) if constant else None),
+                              require_retarget=not planned, correction=('constant path at the present pose (S0-16a)' if constant else ('path as planned, no correction' if planned else 'retarget')),
                               truth=lambda _t: self._fresh_truth(_t),
                               # S0-16: arm hold law from the policy model (robot only, no part body), built at the take-over
                               law_build=lambda joints, imu, pxyz, W: AH.build_hold_law(self.m, module.q, PATH_JOINTS, joints, imu, pxyz,

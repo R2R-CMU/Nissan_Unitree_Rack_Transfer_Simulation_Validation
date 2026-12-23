@@ -6,6 +6,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from trimstack import insert_cont as IC  # noqa: E402
+
 from trimstack.test_insert_cont import StubBal, _real_model  # noqa: E402
 
 _SKIPS = []
@@ -384,7 +385,20 @@ def test_arm_hold_law_switches_in_on_the_real_call_path_and_is_continuous():
     print('arm hold law switch at %.3f s, first law legs minus last applied (Nm, max): %.4f' % (switched_at, jump))
     assert jump <= 0.05, ('switch is not continuous', jump)
 
+
+class _AlwaysFlatGate:
+    """Test stub for the feet-flat take-over gate (the walk's own gate is tested in test_foot_flat.py)."""
+    def __init__(self, model=None):
+        pass
+
+    def flat(self, joints, imu_quat):
+        return True, {'tilt_left_deg': 0.0, 'tilt_right_deg': 0.0, 'between_deg': 0.0, 'dz_mm': 0.0}
+
+
 if __name__ == '__main__':
+    import trimstack.foot_flat as _FF  # noqa: E402
+    _FF.FootFlat = _AlwaysFlatGate   # the take-over gate is stubbed for these script tests only
+
     for name, fn in list(globals().items()):
         if name.startswith('test_'):
             n0 = len(_SKIPS); fn()

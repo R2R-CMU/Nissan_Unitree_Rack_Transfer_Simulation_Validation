@@ -6,6 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as Rot
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from trimstack import insert_cont as IC  # noqa: E402
+
 from trimstack.standlqr import ankle_rel  # noqa: E402
 
 _SKIPS = []
@@ -446,7 +447,20 @@ def test_blend_runs_on_real_time_while_the_reference_is_frozen():
     assert np.abs(tA2 - tB2).max() < 1e-6, ('blend must end on real time although the reference is frozen', np.abs(tA2 - tB2).max())
 
 
+
+class _AlwaysFlatGate:
+    """Test stub for the feet-flat take-over gate (the walk's own gate is tested in test_foot_flat.py)."""
+    def __init__(self, model=None):
+        pass
+
+    def flat(self, joints, imu_quat):
+        return True, {'tilt_left_deg': 0.0, 'tilt_right_deg': 0.0, 'between_deg': 0.0, 'dz_mm': 0.0}
+
+
 if __name__ == '__main__':
+    import trimstack.foot_flat as _FF  # noqa: E402
+    _FF.FootFlat = _AlwaysFlatGate   # the take-over gate is stubbed for these script tests only
+
     for f in [test_path_checks, test_legs_quiet_rule, test_path_ref_holds_end_and_interpolates,
               test_take_over_once_quiet_and_first_torque_equals_applied, test_balance_called_once_per_tick,
               test_deadline_fails_when_never_quiet, test_tilt_fails_the_run, test_hold_only_run_gives_legs_and_no_arm,

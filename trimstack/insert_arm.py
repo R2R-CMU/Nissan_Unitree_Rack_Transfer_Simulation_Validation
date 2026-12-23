@@ -50,6 +50,32 @@ def _quat_ok(quat):
     return q.shape == (4,) and _finite(q) and np.linalg.norm(q) > 1e-6
 
 
+class ArmPathRefused(Exception):
+    """A path provider refused: the run ends FAILED before the arm moves, with this reason."""
+
+
+def constant_provider(template_file, duration_s=20.0):
+    """Provider 'constant' (S0-16a): row 0 = present pelvis pose and joints, every row the same, in-hand W as given, duration_s.
+    Posture is taken from the template path file (the S0-16 path). The rest and joint checks then pass by construction."""
+    tz = np.load(template_file, allow_pickle=False)
+    p_names = np.asarray(tz['posture_names']); p_values = np.asarray(tz['posture_values'])
+    n = int(round(float(duration_s) * 100)) + 1
+
+    def provider(pose, joints, W):
+        pos, quat = pose
+        joints = np.asarray(joints, float); W = np.asarray(W, float)
+        if not (_finite(pos, quat, joints, W) and _quat_ok(quat)):
+            raise ArmPathRefused('present pelvis pose, joints or in-hand W not finite')
+        if joints.shape != (8,) or W.shape != (4, 4):
+            raise ArmPathRefused('joints must have 8 values and W 4x4')
+        return dict(joint_names=np.array(JOINTS), t=np.arange(n) * DT, q=np.tile(joints, (n, 1)),
+                    base_ref_pos=np.tile(np.asarray(pos, float), (n, 1)), base_ref_quat=np.tile(np.asarray(quat, float), (n, 1)),
+                    W=W, piece1_duration_s=duration_s / 2.0, piece2_duration_s=duration_s / 2.0,
+                    posture_names=p_names, posture_values=p_values)
+    provider.name = 'constant (row 0 = present pose, %.1f s)' % duration_s
+    return provider
+
+
 class ArmInsertion:
     def __init__(self, path_file, model, part_mass, part_com, retarget_fn=None, allow_entry=None, part_geom_model=None, planned=False):
         self.m = model
@@ -62,39 +88,21 @@ class ArmInsertion:
         self.allow_entry = allow_entry
         # planned: the path is played as planned, no correction (S0-16, TRIM_INSERT_NO_RETARGET=1): stop -> entry at once
         self.planned = bool(planned)
-        z = np.load(path_file, allow_pickle=False)
-        names = [str(n) for n in z['joint_names']]
-        if names != JOINTS:
-            raise ValueError('joint_names do not match the module order')
-        self.t = np.asarray(z['t'], float); self.q = np.asarray(z['q'], float)
-        self.base_pos = np.asarray(z['base_ref_pos'], float); self.base_quat = np.asarray(z['base_ref_quat'], float)
-        # body shift of the planned path (m): optional in the file; a missing shift is zero (the reference is base_ref_pos per row anyway)
-        if 'shift_m' in z.files:
-            sh = np.asarray(z['shift_m'], float).ravel()
-            if sh.size not in (2, 3):
-                raise ValueError('shift_m must have 2 or 3 entries')
-            self.shift_m = np.concatenate([sh, np.zeros(3 - sh.size)])
-        else:
-            self.shift_m = np.zeros(3)
-        if np.any(np.abs(self.shift_m) > 0.0) and os.environ.get('TRIM_TEST_PEL_SHIFT') != '1':
-            raise ValueError('path has a nonzero body shift (%s m): refused; a shifted case must pass on the bench first (TRIM_TEST_PEL_SHIFT=1 for tests only)' % self.shift_m.tolist())
-        self.W_plan = np.asarray(z['W'], float)
-        self.d1 = float(z['piece1_duration_s']); self.d2 = float(z['piece2_duration_s'])
-        self.posture = {str(k): float(v) for k, v in zip(z['posture_names'], z['posture_values'])}
-        if not _finite(self.t, self.q, self.base_pos, self.base_quat, self.W_plan):
-            raise ValueError('path file holds non-finite values')
-        self.i1 = int(round(self.d1 * 100)); self.i2 = self.i1 + int(round(self.d2 * 100))
-        self._check_path()
         self.jadr = np.array([model.jnt_qposadr[model.joint(n).id] for n in JOINTS])
         self.jdof = np.array([model.jnt_dofadr[model.joint(n).id] for n in JOINTS])
         self.jlo = np.array([model.jnt_range[model.joint(n).id, 0] for n in JOINTS])
         self.jhi = np.array([model.jnt_range[model.joint(n).id, 1] for n in JOINTS])
-        self.posture_adr = {}
-        for n, v in self.posture.items():
-            try:
-                self.posture_adr[model.joint(n).id] = (model.jnt_qposadr[model.joint(n).id], v)
-            except KeyError:
-                pass
+        # S0-16 path sources: a file (path_file), or a provider called at the arm start with the present pose (prepare()).
+        # The provider interface: provider(pose=(pelvis_pos, pelvis_quat), joints=joints8, W=4x4) -> path dict, or raises ArmPathRefused.
+        self.path_ready = False
+        self.path_source = 'none'
+        self.t = self.q = self.base_pos = self.base_quat = self.W_plan = None
+        self.posture = {}; self.posture_adr = {}; self.shift_m = np.zeros(3)
+        self.d1 = self.d2 = None; self.i1 = self.i2 = None
+        if path_file is not None:
+            z = np.load(path_file, allow_pickle=False)
+            self.adopt({k: z[k] for k in z.files})
+            self.path_source = 'file: %s' % os.path.basename(str(path_file))
         self.body_wrist = model.body(WRIST_BODY).id
         self.body_part = self.gm.body(PART_BODY).id
         self.geoms = [g for g in range(self.gm.ngeom) if self.gm.geom_bodyid[g] == self.body_part and self.gm.geom_contype[g]]
@@ -108,6 +116,54 @@ class ArmInsertion:
         self._W_meas = None
         self.log = []
         self.last_good = None
+
+    # ------------------------------------------------------------------ path sources
+    def adopt(self, d):
+        """Set the path from a dict with the file keys. On a ValueError the fields may be partly set; path_ready stays False and the run ends FAILED. (joint_names, t, q, base_ref_pos, base_ref_quat, W, piece1/2_duration_s,
+        posture_names, posture_values, optional shift_m). Same checks for a file and for a provider."""
+        names = [str(n) for n in d['joint_names']]
+        if names != JOINTS:
+            raise ValueError('joint_names do not match the module order')
+        self.t = np.asarray(d['t'], float); self.q = np.asarray(d['q'], float)
+        self.base_pos = np.asarray(d['base_ref_pos'], float); self.base_quat = np.asarray(d['base_ref_quat'], float)
+        # body shift of the planned path (m): optional in the file; a missing shift is zero (the reference is base_ref_pos per row anyway)
+        if 'shift_m' in d:
+            sh = np.asarray(d['shift_m'], float).ravel()
+            if sh.size not in (2, 3):
+                raise ValueError('shift_m must have 2 or 3 entries')
+            self.shift_m = np.concatenate([sh, np.zeros(3 - sh.size)])
+        else:
+            self.shift_m = np.zeros(3)
+        if np.any(np.abs(self.shift_m) > 0.0) and os.environ.get('TRIM_TEST_PEL_SHIFT') != '1':
+            raise ValueError('path has a nonzero body shift (%s m): refused; a shifted case must pass on the bench first (TRIM_TEST_PEL_SHIFT=1 for tests only)' % self.shift_m.tolist())
+        self.W_plan = np.asarray(d['W'], float)
+        self.d1 = float(d['piece1_duration_s']); self.d2 = float(d['piece2_duration_s'])
+        self.posture = {str(k): float(v) for k, v in zip(d['posture_names'], d['posture_values'])}
+        if not _finite(self.t, self.q, self.base_pos, self.base_quat, self.W_plan):
+            raise ValueError('path holds non-finite values')
+        self.i1 = int(round(self.d1 * 100)); self.i2 = self.i1 + int(round(self.d2 * 100))
+        self._check_path()
+        self.posture_adr = {}
+        for n, v in self.posture.items():
+            try:
+                self.posture_adr[self.m.joint(n).id] = (self.m.jnt_qposadr[self.m.joint(n).id], v)
+            except KeyError:
+                pass
+        self.path_ready = True
+
+    def prepare(self, provider, pelvis_pos, pelvis_quat, joints8, W):
+        """Build the path for the present pose through the provider. A refusal (ArmPathRefused) propagates; nothing is set then."""
+        if self.path_ready:
+            raise RuntimeError('the path is already set')
+        d = provider(pose=(np.asarray(pelvis_pos, float), np.asarray(pelvis_quat, float)),
+                     joints=np.asarray(joints8, float), W=np.asarray(W, float))
+        if not isinstance(d, dict):
+            raise ArmPathRefused('provider returned no path')
+        try:
+            self.adopt(d)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise ArmPathRefused('provider path rejected: %s' % exc)
+        self.path_source = 'provider: %s' % getattr(provider, 'name', 'provider')
 
     # ------------------------------------------------------------------ path checks
     def _check_path(self):
