@@ -120,7 +120,7 @@ class Continuation:
     """State machine: 'wait' -> 'cont' -> 'done'. Call update() once per control tick."""
 
     def __init__(self, path_file, m, leg_ids, make_balance, arm_gain, arm_lim, leg_lim, feet, log=print,
-                 hold_s=HOLD_S, log_file=None, min_arm_s=0.0):
+                 hold_s=HOLD_S, log_file=None, min_arm_s=0.0, gate=None):
         # path_file None: hold-only run (legs only; the arm stays with the carry's own hold). Ends hold_s after take-over.
         self.hold_only = path_file is None
         self.hold_s = float(hold_s)
@@ -139,6 +139,7 @@ class Continuation:
         self.feet = feet
         self.log = log
         self.log_file = log_file
+        self.gate = gate                      # optional callable(t) -> None or a refusal reason, checked on the take-over tick
         self.min_arm_s = float(min_arm_s)     # the chain: no take-over earlier than this after the 'docked' arm (0 = run 1)
         self.state = 'wait'
         self.t_leg = None
@@ -188,6 +189,11 @@ class Continuation:
                     self._finish('FAILED: legs_quiet not met within %.1f s of the transit leg end' % DEADLINE_S)
                     return None, None, self.reason
                 return None, None, ''
+            if self.gate is not None:
+                why = self.gate(float(t))
+                if why:
+                    self._finish('FAILED: ' + why)
+                    return None, None, self.reason
             self.bal.switch_in(t, joints, imu_quat)
             self.state = 'cont'
             self.t0 = float(t)

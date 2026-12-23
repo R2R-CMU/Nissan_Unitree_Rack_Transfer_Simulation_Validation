@@ -695,6 +695,10 @@ if __name__=='__main__':
             checked_roll(a.left_rest)
         except ValueError as exc:
             p.error(str(exc))
+    if os.environ.get('TRIM_INSERT_CONT') and os.environ.get('TRIM_TRANSIT_POST_LEG')=='1':
+        from .post_leg import launch_box_check
+        why=launch_box_check()         # the docking box is checked before the pick, not after the walk
+        if why: p.error(why)
     if a.inhand_wrist and (a.inhand_calibration is None or a.in_hand_cam not in (None,'g1_head_rgb','wrist_cam')):
         p.error('--inhand-wrist needs --inhand-calibration and implies --in-hand-cam wrist_cam')
     if a.inhand_wrist:a.in_hand_cam='wrist_cam'

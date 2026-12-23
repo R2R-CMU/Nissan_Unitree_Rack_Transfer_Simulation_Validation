@@ -1,12 +1,7 @@
 {
-  "label": "PRELIMINARY, NOT MEASURED: docking box (rack frame). Limits are null until the fine map around run 1's pose exists (coordinator 2026-12-23). A box with status not measured refuses every dock.",
+  "label": "MAP, NOT VERIFIED IN SIMULATION. Allowed cells (x, y, yaw) from the offline insertion map (297 poses, unreviewed). A normal run refuses this status; a development run accepts it only with TRIM_POST_LEG_BOX_DEV=1.",
   "frame": "rack frame (equals the simulation frame here, front planes at x = 0); x = -range from the rack tags",
-  "status": "not measured",
-  "x_min_m": null,
-  "x_max_m": null,
-  "y_min_m": null,
-  "y_max_m": null,
-  "yaw_min_deg": null,
-  "yaw_max_deg": null,
-  "source": null
+  "status": "map, not verified in simulation",
+  "source": "insertion map, offline; the part path is fixed in the rack frame; z 0.783, roll -1.2",
+  "cells": []
 }

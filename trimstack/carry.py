@@ -294,6 +294,12 @@ class TransferMission(NavMission):
             self.transit_post_leg = post_leg             # the post-leg stage replaces lat_corr (TRIM_TRANSIT_POST_LEG)
             # chain: the stage holds standing at 'docked' and the take-over arms there (TRIM_INSERT_CONT)
             self.docked_hold = bool(post_leg and os.environ.get('TRIM_INSERT_CONT'))
+            if self.docked_hold:
+                from . import post_leg as _pl
+                self.post_box = _pl.load_box()          # validated at the start (a bad file fails here, not after the walk)
+                why = _pl.box_launch_refusal(self.post_box)
+                if why:
+                    raise ValueError(why)
             self.transit_floor = floor                   # the range floor the post-leg correction carries as an extra stop
         elif _sw.enabled():
             # Sideways transit test (TRIM_TRANSIT_TEST=1, development, default off): from the vis_back step, sideways legs
@@ -674,7 +680,8 @@ class Carry:
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
                                          min_arm_s=0.3 if os.environ.get('TRIM_TRANSIT_POST_LEG') == '1' else 0.0,
-                                         log_file=os.environ.get('TRIM_INSERT_LOG'))
+                                         log_file=os.environ.get('TRIM_INSERT_LOG'),
+                                         gate=self._chain_gate if (os.environ.get('TRIM_INSERT_CONT') and os.environ.get('TRIM_TRANSIT_POST_LEG') == '1') else None)
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -1283,6 +1290,13 @@ class Carry:
         self.squeeze_log = dict(fraction=SQUEEZE, index_fraction=INDEX_SQUEEZE, span_rad=[round(float(v), 4) for v in span])
         return out
 
+    def _chain_gate(self, t):
+        """The chain's take-over check, called on the switch tick by insert_cont.Continuation. None when the box passes;
+        a refusal reason otherwise. Without docked_hold (the post-leg stage not set) the take-over is refused."""
+        if not getattr(self.nav, 'docked_hold', False):
+            return 'chain take-over without the docked hold (the post-leg stage did not set it)'
+        return self.nav.takeover_refusal(t)
+
     def _walk_start(self, obs):
         base = observe_qpos(self.root, self.slot)
         rng = -float(base[0])
@@ -1463,13 +1477,13 @@ class Carry:
                 tau[other] = self._last_tau[other]
             res = self.nav.results
             leg_done = (bool(res) and res[-1].get('kind') in ('lat_hold', 'range_regain') and bool(res[-1].get('ok'))
-                        and not any(a[0] == 'lat_hold' for a in self.nav.plan) and self.nav.stage != 'failed'
-                        and self.nav.act is not None and self.nav.act[0] == 'stand')
+                        and not any(a[0] in ('lat_hold', 'range_regain') for a in self.nav.plan) and self.nav.stage != 'failed'
+                        and self.nav.act is not None and self.nav.act[0] == 'stand')   # no regain left: the walk is really over
             if getattr(self.nav, 'docked_hold', False):
                 # chain: the take-over arms on the post-leg 'docked' result (the walk keeps standing until then)
                 leg_done = self.nav.stage == 'docked'
             # the part monitor runs through the continuation's take-over and hold (review M5; not during the wait)
-            self.nav.pm_cont = self._cont.state == 'cont'
+            self.nav.pm_cont = self._cont.state == 'cont' and bool(getattr(self.nav, 'docked_hold', False))   # chain only: run 1 unchanged
             legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,
                                                          self._last_legs if self._last_legs is not None else tau[self._leg_ids].copy())
             if legs is not None:

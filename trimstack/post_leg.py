@@ -144,48 +144,142 @@ def _finite(*xs):
     return all(x is not None and math.isfinite(float(x)) for x in xs)
 
 
+BOX_STATUS_NORMAL = 'measured'
+BOX_STATUS_MAP = 'map, not verified in simulation'
+# drift between the dock decision and the take-over (0.3 to 3 s): the decision uses the cells shrunk by these margins
+DRIFT_MARGIN_XY_M = 0.005
+DRIFT_MARGIN_YAW_DEG = 1.5
+
+
 def load_box(path=BOX_PATH):
-    """The docking box (x, y and yaw together, rack frame) from one table file. Returns a dict with the file's sha256 (logged
-    with every decision). A box that is not measured (status not 'measured' or a null limit) refuses every dock."""
+    """The docking box: a list of allowed cells (x, y, yaw together, rack frame) from one table file, with the file's
+    sha256 (logged with every decision). A single box is the one-cell case. Status 'measured' is the normal status;
+    'map, not verified in simulation' is accepted only with TRIM_POST_LEG_BOX_DEV=1 (development runs). Any other status,
+    or no cells, refuses every dock."""
     import hashlib
     with open(path, 'rb') as f:
         raw = f.read()
     b = json.loads(raw.decode('utf-8'))
     b['sha256'] = hashlib.sha256(raw).hexdigest()
     b['path'] = os.path.basename(path)
+    for c in b.get('cells') or []:
+        for k in _CELL_KEYS:
+            if c.get(k) is None or not math.isfinite(float(c[k])):
+                raise ValueError('docking box %s: cell limit %s missing or not finite' % (path, k))
+        if not (c['x_min_m'] < c['x_max_m'] and c['y_min_m'] < c['y_max_m'] and c['yaw_min_deg'] < c['yaw_max_deg']):
+            raise ValueError('docking box %s: a cell has min >= max' % path)
+        if max(abs(float(c['yaw_min_deg'])), abs(float(c['yaw_max_deg']))) > 45.0:
+            raise ValueError('docking box %s: implausible yaw units (degrees)' % path)
+        if not (-1.0 <= float(c['x_min_m']) and float(c['x_max_m']) <= 0.0):
+            raise ValueError('docking box %s: x outside [-1.0, 0.0] m (rack frame, front plane at x = 0)' % path)
+        if not (-0.5 <= float(c['y_min_m']) and float(c['y_max_m']) <= 0.5):
+            raise ValueError('docking box %s: y outside [-0.5, 0.5] m' % path)
+        _cell_width_check(c, path)
     return b
 
 
-def box_refusal(box, x, y, yaw_deg):
-    """None if (x, y, yaw) is inside the box; otherwise the refusal reason for the log."""
-    if box is None:
-        return None
-    if box.get('status') != 'measured':
-        return 'docking box not measured (%s, sha256 %s)' % (box.get('status'), box.get('sha256', '?')[:12])
-    keys = ('x_min_m', 'x_max_m', 'y_min_m', 'y_max_m', 'yaw_min_deg', 'yaw_max_deg')
-    if any(box.get(k) is None for k in keys):
-        return 'docking box has a null limit (sha256 %s)' % box.get('sha256', '?')[:12]
-    checks = [('x', x, 'x_min_m', 'x_max_m'), ('y', y, 'y_min_m', 'y_max_m'), ('yaw', yaw_deg, 'yaw_min_deg', 'yaw_max_deg')]
-    for name, v, lo, hi in checks:
-        if not (float(box[lo]) <= float(v) <= float(box[hi])):
-            return 'outside the docking box: %s %.3f not in [%.3f, %.3f] (sha256 %s)' % (
-                name, float(v), float(box[lo]), float(box[hi]), box.get('sha256', '?')[:12])
+def _cell_width_check(c, where):
+    """A cell narrower than twice the drift margin can never pass the shrunk check: refuse it at load."""
+    if not (float(c['x_max_m']) - float(c['x_min_m']) > 2 * DRIFT_MARGIN_XY_M
+            and float(c['y_max_m']) - float(c['y_min_m']) > 2 * DRIFT_MARGIN_XY_M
+            and float(c['yaw_max_deg']) - float(c['yaw_min_deg']) > 2 * DRIFT_MARGIN_YAW_DEG):
+        raise ValueError('docking box %s: a cell is narrower than the drift margin (%s)' % (where, c))
+
+
+def box_launch_refusal(box):
+    """Launch rule for the docking box (called from the command line before the pick, and from Carry): None when the
+    box may be used in this run, otherwise the refusal text. Used with TRIM_INSERT_CONT and TRIM_TRANSIT_POST_LEG=1."""
+    sha = str(box.get('sha256', '?'))[:12]
+    if box.get('status') not in (BOX_STATUS_NORMAL, BOX_STATUS_MAP):
+        return 'launch refused: docking box status %r is not allowed (sha256 %s)' % (box.get('status'), sha)
+    if box.get('status') == BOX_STATUS_MAP and os.environ.get('TRIM_POST_LEG_BOX_DEV') != '1':
+        return ('launch refused: the docking box is a map, not verified in simulation (normal run); '
+                'set TRIM_POST_LEG_BOX_DEV=1 for a development run (sha256 %s)' % sha)
+    if not box.get('cells'):
+        return 'launch refused: the docking box has no allowed cell (sha256 %s)' % sha
     return None
 
 
-def measured_from_sensors(rack_range_m, rack_lateral_m, rack_yaw_rad, ankle_z_m, imu_quat_wxyz):
+def launch_box_check():
+    """The command-line check: loads the box file (validated) and returns the refusal text or None."""
+    try:
+        box = load_box()
+    except (OSError, ValueError) as exc:
+        return 'launch refused: docking box file: %s' % exc
+    return box_launch_refusal(box)
+
+
+def shrink_box(box):
+    """The same box with every cell shrunk by the drift margins (used at the dock decision). Each cell is shrunk on its own,
+    so a point on a shared edge of two cells fails both (conservative; no cell can add to another's pass)."""
+    out = dict(box)
+    for c in box.get('cells') or []:
+        _cell_width_check(c, box.get('path', '?'))
+    out['cells'] = [dict(c, x_min_m=c['x_min_m'] + DRIFT_MARGIN_XY_M, x_max_m=c['x_max_m'] - DRIFT_MARGIN_XY_M,
+                         y_min_m=c['y_min_m'] + DRIFT_MARGIN_XY_M, y_max_m=c['y_max_m'] - DRIFT_MARGIN_XY_M,
+                         yaw_min_deg=c['yaw_min_deg'] + DRIFT_MARGIN_YAW_DEG, yaw_max_deg=c['yaw_max_deg'] - DRIFT_MARGIN_YAW_DEG)
+                for c in box.get('cells') or []]
+    return out
+
+
+_CELL_KEYS = ('x_min_m', 'x_max_m', 'y_min_m', 'y_max_m', 'yaw_min_deg', 'yaw_max_deg')
+
+
+def box_refusal(box, x, y, yaw_deg):
+    """None if (x, y, yaw) is inside an allowed cell; otherwise the refusal reason for the log."""
+    if box is None:
+        return None
+    sha = str(box.get('sha256', '?'))[:12]
+    status = box.get('status')
+    if status == BOX_STATUS_NORMAL:
+        pass
+    elif status == BOX_STATUS_MAP:
+        if os.environ.get('TRIM_POST_LEG_BOX_DEV') != '1':
+            return 'docking box is a map, not verified in simulation: refused in a normal run (sha256 %s)' % sha
+    else:
+        return 'docking box not measured (status %r, sha256 %s)' % (status, sha)
+    cells = box.get('cells') or []
+    if not cells:
+        return 'no allowed docking cell in the box file (sha256 %s)' % sha
+    last = None
+    for c in cells:
+        if any(c.get(k) is None or not math.isfinite(float(c[k])) for k in _CELL_KEYS):
+            return 'docking cell has a null or non-finite limit (sha256 %s)' % sha
+        bad = []
+        if not (float(c['x_min_m']) <= float(x) <= float(c['x_max_m'])):
+            bad.append('x %.3f not in [%.3f, %.3f]' % (float(x), float(c['x_min_m']), float(c['x_max_m'])))
+        if not (float(c['y_min_m']) <= float(y) <= float(c['y_max_m'])):
+            bad.append('y %.3f not in [%.3f, %.3f]' % (float(y), float(c['y_min_m']), float(c['y_max_m'])))
+        if not (float(c['yaw_min_deg']) <= float(yaw_deg) <= float(c['yaw_max_deg'])):
+            bad.append('yaw %.2f not in [%.2f, %.2f]' % (float(yaw_deg), float(c['yaw_min_deg']), float(c['yaw_max_deg'])))
+        if not bad:
+            return None
+        if last is None or len(bad) < len(last):
+            last = bad                                   # the nearest cell's misses
+    return 'outside the docking cells (%d cells; nearest misses: %s; sha256 %s)' % (len(cells), '; '.join(last or []), sha)
+
+
+def measured_from_sensors(rack_range_m, rack_lateral_m, rack_yaw_rad, pelvis_height_m, imu_quat_wxyz):
     """The measured pelvis pose in the rack frame, from sensors only (the leakage test pins the inputs):
-    x = -range and y = lateral and yaw from the rack tags (camera); height from the mean planted ankle z (encoders);
-    roll and pitch from the IMU quaternion. Returns a dict with x, y, height (m), roll, pitch, yaw (deg).
-    The rack-tag yaw is an argument: the current depth fit does not produce it yet."""
+    x = -range and y from the depth rack-front fit; yaw from the same fit (heading plus its correction); height = pelvis height above the floor (positive up;
+    the caller computes it from the planted ankles and the leg kinematics); roll, pitch and yaw from the IMU attitude with
+    only the yaw replaced by the rack yaw, as a rotation about the vertical world axis. Returns x, y, height (m) and roll,
+    pitch, yaw (deg)."""
     from scipy.spatial.transform import Rotation as _R
     w, x_, y_, z_ = [float(v) for v in imu_quat_wxyz]
-    roll, pitch, _yaw_imu = _R.from_quat([x_, y_, z_, w]).as_euler('zyx', degrees=True)[::-1]
-    vals = dict(x=-float(rack_range_m), y=float(rack_lateral_m), height=float(ankle_z_m), roll=float(roll), pitch=float(pitch),
-                yaw=math.degrees(float(rack_yaw_rad)))
+    r_imu = _R.from_quat([x_, y_, z_, w])
+    yaw_imu = r_imu.as_euler('ZYX')[0]                       # intrinsic ZYX: the repo's IMU convention (imu_roll_pitch)
+    r_new = _R.from_euler('z', float(rack_yaw_rad) - yaw_imu) * r_imu     # world-vertical rotation: yaw adds exactly
+    yaw, pitch, roll = r_new.as_euler('ZYX')
+    vals = dict(x=-float(rack_range_m), y=float(rack_lateral_m), height=float(pelvis_height_m), roll=math.degrees(roll),
+                pitch=math.degrees(pitch), yaw=math.degrees(yaw))
     for k, v in vals.items():
         if not math.isfinite(v):
             raise ValueError('measured_from_sensors: %s not finite' % k)
+    if vals['height'] <= 0.0:
+        raise ValueError('measured_from_sensors: pelvis height must be positive (above the floor, up), got %.3f' % vals['height'])
+    qx, qy, qz, qw = r_new.as_quat()
+    vals['q'] = (float(qw), float(qx), float(qy), float(qz))         # the attitude crosses module borders as w, x, y, z
     return vals
 
 
@@ -208,22 +302,30 @@ class PostLegStage:
         self.reach = reach
         self.stage = 'settle'
         self.corrections = 0
-        self.fits = []
+        self.fits = []; self.rack_fits = []
         self.log = []
         self.t_stage0 = None
         self.last_frame = None
         self.quiet_seen = False
         self.last_refusal = 'none'
 
+    def recheck_takeover(self, rng, lat, yaw_rad):
+        """At the take-over (the chain): the newest estimate against the UNSHRUNK box. Returns None (inside) or the refusal
+        reason with the box hash. No box means no check (the chain always passes one)."""
+        if self.box is None:
+            return None
+        why = box_refusal(self.box, -float(rng), float(lat), math.degrees(float(yaw_rad)))
+        return None if why is None else 'at take-over: ' + why
+
     def correction_done(self):
         """The caller reports the correction leg has finished: the check starts again at a rest."""
         if self.stage != 'correct':
             raise RuntimeError('correction_done outside a correction')
         self.stage = 'settle'
-        self.fits = []
+        self.fits = []; self.rack_fits = []
         self.t_stage0 = None
 
-    def tick(self, t, leg_mean, gyro_mean, cam_change, fit_ok, rng, lat, yaw, frame_id=None):
+    def tick(self, t, leg_mean, gyro_mean, cam_change, fit_ok, rng, lat, yaw, frame_id=None, rack_yaw=None):
         if self.stage in ('docked', 'failed'):
             return (self.stage, None)
         if self.stage == 'correct':
@@ -248,21 +350,26 @@ class PostLegStage:
             self.stage = 'fit'                          # the rest tick is the first tick of the fit window
         if not at_rest:
             if leg_mean is not None and gyro_mean is not None and cam_change is not None:
-                self.fits = []                          # measured motion restarts the count: the fits must be at rest
+                self.fits = []; self.rack_fits = []     # measured motion restarts the count: the fits must be at rest
             return ('hold', None)                       # a missed fit (unknown change) holds; the rest timeout bounds it
         new_frame = frame_id is not None and frame_id != self.last_frame   # a fit counts only with its camera frame id
         if fit_ok and new_frame and _finite(rng, lat, yaw):
             self.fits.append((float(rng), float(lat), float(yaw)))
+            self.rack_fits.append(float(rack_yaw) if rack_yaw is not None and math.isfinite(float(rack_yaw)) else None)
             self.last_frame = frame_id
         if len(self.fits) < self.min_fits:
             return ('hold', None)
         r = statistics.median(f[0] for f in self.fits)
         y = statistics.median(f[1] for f in self.fits)
-        w = statistics.median(f[2] for f in self.fits)
+        w = statistics.median(f[2] for f in self.fits)                  # gyro heading (logged; not the box yaw)
+        racks = [v for v in self.rack_fits if v is not None]
+        rack_med = statistics.median(racks) if racks and len(racks) == len(self.rack_fits) else None   # rack-front yaw, same fits
         side, lat_in = reach_side(r, y, self.reach)
         yaw_ok = abs(w) <= yaw_tol(self.hook_active)
         target = feasible(r, y, reach=self.reach)
         rec = dict(t_handover=round(float(t), 3), n=len(self.fits), rng=round(r, 4), lat=round(y, 4), yaw=round(w, 4),
+                   yaw_rack=None if rack_med is None else round(rack_med, 4),
+                   box=None if self.box is None else self.box.get('sha256'),
                    side=side, lat_in=lat_in, yaw_ok=yaw_ok, hook=self.hook_active, corrections=self.corrections,
                    target=target, target_yaw=0.0 if self.hook_active else None)
         self.log.append(rec)
@@ -276,8 +383,13 @@ class PostLegStage:
                 self.stage = 'failed'
                 return ('failed', 'yaw %.1f deg over the %.0f deg hook limit' % (math.degrees(w), math.degrees(YAW_TOL_HOOK_RAD)))
             if self.box is not None:
-                why = box_refusal(self.box, -r, y, math.degrees(w))     # x, y and yaw together (rack frame)
+                # the box yaw is the rack-front yaw (median over the same fits), not the gyro heading
                 rec['box'] = self.box.get('sha256')
+                if rack_med is None:
+                    self.stage = 'failed'
+                    self.log[-1]['box_refusal'] = 'no rack-front yaw in the fits'
+                    return ('failed', 'not docked: the docking box needs the rack-front yaw and the fits have none')
+                why = box_refusal(shrink_box(self.box), -r, y, math.degrees(rack_med))   # x, y and yaw together, drift margin inside
                 if why is not None:
                     self.stage = 'failed'
                     self.log[-1]['box_refusal'] = why
@@ -312,27 +424,35 @@ class PostLegStage:
 
 
 def target_rel(insertion, measured, heading_rad):
-    """Pelvis target relative to the pose measured at rest, in the form live_move takes it (dev/body-hold, tablelaw.py):
-    (dx, dy, dz, droll, dpitch, dyaw). dx, dy are the planar difference rotated into the present heading frame (heading_rad,
-    the yaw of the IMU attitude); dz is the world height difference (up positive); the attitude increments are the body-frame
-    differences in radians (zyx convention). insertion and measured are dicts with x, y, height (m) and roll, pitch, yaw (deg).
-    Nothing is fixed here and no simulator pose is used. Sources (owner's answer, a19d8f0a863303554): height from the mean
-    ankle z (encoders), roll, pitch and yaw from the IMU quaternion; NOT from a rack tag (a tag error enters dz 1:1). The
-    frame of the insertion x, y must be the same world frame as the measured pose: UNSETTLED (coordinator / rack side)."""
-    need = ('x', 'y', 'height', 'roll', 'pitch', 'yaw')
+    """Pelvis target relative to the pose measured at rest. Attitudes cross module borders only as quaternions (w, x, y, z):
+    each dict has x, y, height (m) and q (the body attitude in the world, w, x, y, z). Returns (dx, dy, dz, qw, qx, qy, qz):
+    dx, dy the planar difference rotated into the present heading frame (heading_rad); dz the world height difference (up
+    positive); (qw, qx, qy, qz) the relative body-frame rotation measured^-1 * insertion. tablelaw keeps its own 'zyx'
+    convention inside (live_move converts there). Nothing is fixed here and no simulator pose is used. Sources (owner's answer,
+    a19d8f0a863303554): height from the mean ankle z (encoders), attitude from the IMU; NOT from the rack fit (a range error
+    enters dz 1:1). The frame of the insertion x, y must be the same world frame as the measured pose: UNSETTLED (coordinator)."""
+    from scipy.spatial.transform import Rotation as _R
     for name, d in (('insertion', insertion), ('measured', measured)):
-        for k in need:
+        for k in ('x', 'y', 'height'):
             v = d.get(k)
             if v is None or not math.isfinite(float(v)):
                 raise ValueError('target_rel: %s[%s] missing or not finite (%r)' % (name, k, v))
+        q = d.get('q')
+        if q is None or len(q) != 4 or not all(math.isfinite(float(v)) for v in q):
+            raise ValueError('target_rel: %s[q] must be four finite values (w, x, y, z)' % name)
+        if abs(math.sqrt(sum(float(v) ** 2 for v in q)) - 1.0) > 1e-6:
+            raise ValueError('target_rel: %s[q] is not a unit quaternion' % name)
     ex = float(insertion['x']) - float(measured['x'])
     ey = float(insertion['y']) - float(measured['y'])
     c, s_ = math.cos(-float(heading_rad)), math.sin(-float(heading_rad))
     dx, dy = c * ex - s_ * ey, s_ * ex + c * ey
     dz = float(insertion['height']) - float(measured['height'])
-    # attitude: the relative body-frame rotation measured^-1 * insertion, zyx angles (what live_move's R_now * dR applies)
-    from scipy.spatial.transform import Rotation as _R
-    r_ins = _R.from_euler('zyx', [float(insertion['yaw']), float(insertion['pitch']), float(insertion['roll'])], degrees=True)
-    r_mea = _R.from_euler('zyx', [float(measured['yaw']), float(measured['pitch']), float(measured['roll'])], degrees=True)
-    d_yaw, d_pitch, d_roll = (r_mea.inv() * r_ins).as_euler('zyx')
-    return (dx, dy, dz, float(d_roll), float(d_pitch), float(d_yaw))
+    r_ins = _R.from_quat(_wxyz_to_xyzw(insertion['q']))
+    r_mea = _R.from_quat(_wxyz_to_xyzw(measured['q']))
+    qx, qy, qz, qw = (r_mea.inv() * r_ins).as_quat()          # scipy order is (x, y, z, w)
+    return (dx, dy, dz, float(qw), float(qx), float(qy), float(qz))
+
+
+def _wxyz_to_xyzw(q):
+    w, x, y, z = (float(v) for v in q)
+    return [x, y, z, w]

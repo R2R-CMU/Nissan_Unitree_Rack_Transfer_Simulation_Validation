@@ -1825,6 +1825,12 @@ class MissionSkill(LocoSkill):
         """Post-leg stage (TRIM_TRANSIT_POST_LEG): the destination-rack fit at this pose, as _sw_camera sets it up (pelvis
         height zero, attitude of the previous block, current joints, odometry range seed). (range, lateral) or None.
         No sideways refusal rule here: the stage decides with its own rest and reach checks."""
+        f = self._rack_fit_full(joints, depth)
+        return None if f is None else (f[0], f[1])
+
+    def _rack_fit_full(self, joints, depth):
+        """As _rack_fit_at, with the rack-front yaw: the pelvis heading plus the fit's heading correction (the same term
+        DestApproach adds). Returns (range, lateral, yaw_rad) or None."""
         from . import sideways as _sw
         self.vd.qpos[:] = 0.
         self.vd.qpos[2] = 0.
@@ -1833,10 +1839,12 @@ class MissionSkill(LocoSkill):
         hit = rack_front_gap(self.m, self.vd, depth, -float(self.p[0]), float(self.last_bias), noise_spec=self.noise_spec)
         if hit is None:
             return None
+        if abs(float(hit[1])) >= 0.100:
+            return None            # the correction is at the edge of the search window (search_rad 0.105): not trusted
         cam = float(_sw.camera_lateral(hit[2]))
         if _sw.fit_refusal(cam, self.p[1]) is not None:
             return None            # the source rack or an alias (odometry lateral above 0.60 m): not a dock fit
-        return float(hit[0]), cam
+        return float(hit[0]), cam, float(self.heading) + float(hit[1])
 
     def _sw_camera(self, joints, depth):
         """TRIM_SIDEWAYS_HANDOVER: the destination-rack fit during the sideways leg (stop by camera) and in the stands
@@ -2358,8 +2366,25 @@ class Mission:
         status.update(done=self.stage == 'done', fail=self.stage == 'failed')
         return np.zeros(43), status
 
+    def takeover_refusal(self, t):
+        """The chain's take-over check (docked, before the continuation takes over): the newest rack fit against the
+        UNSHRUNK box. None inside; otherwise the reason with the box hash. A missing or stale fit refuses."""
+        pl = getattr(self, '_pl', None)
+        if pl is None or pl.box is None:
+            return 'no docking box at take-over'
+        f = getattr(self, 'docked_fit', None)
+        t_dec = pl.log[-1]['t_handover'] if pl.log else None
+        if f is None or t_dec is None or f[0] <= t_dec or float(t) - f[0] > 0.2:
+            return 'at take-over: no rack fit newer than the dock decision (%s) and within 0.2 s (newest %s)' % (
+                t_dec, None if f is None else round(f[0], 3))
+        return pl.recheck_takeover(f[1], f[2], f[3])
+
     def _skill_step(self, t, joints, rates, depth, status, rgb=None):
         skill = self.skill
+        if self.stage == 'docked' and self.docked_hold and depth is not None:
+            f3 = skill._rack_fit_full(joints, depth)      # keeps the newest rack fit for the take-over check
+            if f3 is not None:
+                self.docked_fit = (float(t),) + tuple(f3)
         pool_take = self.point_pool and self.check is not None and depth is not None and self.check.get('mode') != 'aisle'
         if self.check is not None and depth is not None:
             view = self._pelvis_view(joints)
@@ -2582,20 +2607,25 @@ class Mission:
             if hook is None and self.docked_hold:
                 from . import standing_hook as _sh
                 hook = _sh.ContinuationHook()       # the chain's arming adapter (the take-over is the carry's continuation)
-            box = _pl.load_box() if self.docked_hold else None    # the chain docks only inside the box (table file, hashed)
+            box = (getattr(self, 'post_box', None) or _pl.load_box()) if self.docked_hold else None   # the chain: the box file, validated at start
             self._pl = _pl.PostLegStage(hook=hook, box=box)
             self._pl_rest = _pl.RestWindow()
             self._pl_t0 = float(self._pl_in[0])
             status['event'] = self._event('post-leg stage start')
         t, rates, gyro, depth = self._pl_in
         skill = self.skill
-        fit = skill._rack_fit_at(joints, depth) if depth is not None else None
+        f3 = skill._rack_fit_full(joints, depth) if depth is not None else None
+        fit = None if f3 is None else (f3[0], f3[1])
         rng, lat = (fit if fit is not None else (None, None))
+        rack_yaw = None if f3 is None else f3[2]
+        if f3 is not None:
+            self.docked_fit = (float(t),) + tuple(f3)      # the newest estimate (the take-over recheck reads it)
         leg = float(np.linalg.norm(np.asarray(rates, float)[:12]))
         gy = float(np.linalg.norm(np.asarray(gyro, float)))
         leg_m, gyro_m, cam = self._pl_rest.push(t, leg, gy, rng=rng)
         frame = int(round(float(t) * 1000)) if depth is not None else None
-        act, pay = self._pl.tick(t, leg_m, gyro_m, cam, fit is not None, rng, lat, float(skill.heading), frame_id=frame)
+        act, pay = self._pl.tick(t, leg_m, gyro_m, cam, fit is not None, rng, lat, float(skill.heading), frame_id=frame,
+                                 rack_yaw=rack_yaw)
         if act == 'hold':
             return np.zeros(43), status
         if act == 'correct':
