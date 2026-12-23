@@ -1,6 +1,7 @@
 """Rest pose hook on the carry's call path (Carry._rest_tick) with the S0-15 recording (store xokAJjg7, run
 transit-s7-insert-hold-r1, head depth frames at 10 Hz). Skipped when the store is not present."""
 import json
+import math
 import os
 import pathlib
 import unittest
@@ -458,6 +459,301 @@ class WalkKCallSites(unittest.TestCase):
         src = inspect.getsource(C.Carry._tick_body)
         self.assertIn('walk_K=walk_K', src)
         self.assertIn('self._walk_fit_K(depth.shape)', src)
+
+class RestPlaus(unittest.TestCase):
+    """TRIM_REST_PLAUS (transit). The reference is set by the real TransferMission.start and the real Carry._walk_start in
+    the three plans (plain transit test, no-back, two speeds); the odometry moves are set directly, the reference is not."""
+    PLANS = {'plain': {'TRIM_TRANSIT_TEST': '1'},
+             'no_back': {'TRIM_TRANSIT_TEST': '1', 'TRIM_TRANSIT_NOBACK': '1'},
+             'two_speeds': {'TRIM_TRANSIT_TEST': '1', 'TRIM_TRANSIT_NOBACK': '1', 'TRIM_TRANSIT_SPEEDS': '-0.40,-0.30'}}
+
+    def setUp(self):
+        import trimstack.navigation as N
+        import trimstack.carry as C
+        self.N, self.C = N, C
+        self._on = N.REST_PLAUS_ON
+        N.REST_PLAUS_ON = True
+        flag = C.DEST_FIT_IMU_YAW
+        C.DEST_FIT_IMU_YAW = True
+        self.addCleanup(setattr, C, 'DEST_FIT_IMU_YAW', flag)
+        self.addCleanup(setattr, N, 'REST_PLAUS_ON', self._on)
+
+    def _env(self, plan):
+        for k in ('TRIM_TRANSIT_TEST', 'TRIM_TRANSIT_NOBACK', 'TRIM_TRANSIT_SPEEDS'):
+            old = os.environ.pop(k, None)
+            if old is not None:
+                self.addCleanup(os.environ.__setitem__, k, old)
+        for k, v in self.PLANS[plan].items():
+            os.environ[k] = v
+
+    def _real_start(self, plan):
+        """A real TransferMission.start and Carry._walk_start (only the skill constructor is stubbed)."""
+        self._env(plan)
+        root = pathlib.Path(_required_env('TRIM_ROOT'))
+        m = self.C.TransferMission.__new__(self.C.TransferMission)
+        m.skill, m.events, m.results, m.ms = None, [], [], 18100
+
+        def new_skill(quat, x, y, rg, h, joints):
+            m.skill = SimpleNamespace(p=np.array([x, y], float), heading=0.0, yaw_u=0.0)
+        m._new_skill = new_skill
+        c = self.C.Carry.__new__(self.C.Carry)
+        c.root, c.slot, c.imu, c.nav, c.events = root, 'S13', np.array([1., 0., 0., 0.]), m, []
+        c._rack_model = None
+        c._walk_start(SimpleNamespace(t=18.1, joints=np.zeros(43)))
+        return c, m
+
+    def test_reference_set_by_real_start_in_all_three_plans(self):
+        from trimstack.motion import observe_qpos
+        root = pathlib.Path(_required_env('TRIM_ROOT'))
+        base = observe_qpos(root, 'S13')
+        for plan in self.PLANS:
+            with self.subTest(plan=plan):
+                c, m = self._real_start(plan)
+                ref = m.pick_ref
+                self.assertEqual(ref['src'], 'design pick stance')
+                self.assertAlmostEqual(ref['range'], -float(base[0]), places=9)
+                self.assertAlmostEqual(ref['lat'], float(base[1]), places=9)
+                self.assertEqual(ref['t'], 18.1)
+                self.assertEqual(ref['walk_no'], 1)
+                self.assertEqual(m.plan[0][0], 'stand')
+
+    def test_sign_of_the_range_prediction(self):
+        # 0.2 m walked toward the rack: the predicted range shrinks by 0.2 (the fit at +0.2 must be refused)
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.skill.p = np.array([m.skill.p[0] + 0.2, m.skill.p[1]])
+        self.assertTrue(c._rest_plaus_ok((ref['range'] - 0.2, 0.0, ref['lat']), 'b'))
+        c, m = self._real_start('plain')
+        m.skill.p = np.array([m.skill.p[0] + 0.2, m.skill.p[1]])
+        self.assertFalse(c._rest_plaus_ok((ref['range'] + 0.2, 0.0, ref['lat']), 'b'))
+
+    def test_lateral_and_heading_each_checked(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        self.assertFalse(c._rest_plaus_ok((ref['range'], 0.0, ref['lat'] + 0.3)))
+        self.assertFalse(c._rest_plaus_ok((ref['range'], math.radians(5.0), ref['lat'])))
+        self.assertTrue(c._rest_plaus_ok((ref['range'], math.radians(1.0), ref['lat'])))
+
+    def test_no_reference_fails_the_run_for_b_only(self):
+        c, m = self._real_start('plain')
+        m.pick_ref = None
+        self.assertFalse(c._rest_plaus_ok((0.5, 0.0, 0.0), 'a'))
+        self.assertIsNone(c.__dict__.get('_plaus_fail'))
+        self.assertFalse(c._rest_plaus_ok((0.5, 0.0, 0.0), 'b'))
+        self.assertIn('no check possible', c._plaus_fail)
+
+    def test_refusal_counters_are_separate_and_only_b_fails(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        bad = (ref['range'], math.radians(10.0), ref['lat'])
+        for _ in range(4):
+            self.assertFalse(c._rest_plaus_ok(bad, 'a'))
+        self.assertIsNone(c.__dict__.get('_plaus_fail'))             # rest pose (a) never ends the run
+        for _ in range(3):
+            self.assertFalse(c._rest_plaus_ok(bad, 'b'))
+        self.assertIsNone(c.__dict__.get('_plaus_fail'))             # three more fits allowed
+        self.assertFalse(c._rest_plaus_ok(bad, 'b'))
+        self.assertIn('implausible', c._plaus_fail)
+
+    def test_exception_is_logged_and_refused_never_accepted(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.skill = SimpleNamespace()                                  # no odometry: the check raises inside
+        self.assertFalse(c._rest_plaus_ok((ref['range'], 0.0, ref['lat']), 'b'))
+        self.assertIn('exception, refused', c.events[-1][1])
+        self.assertEqual(c._plaus_refusals['b'], 1)
+
+    def test_age_counts_walks_not_records(self):
+        # a second walk start makes the first reference stale: its walk_no no longer matches the carry's
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        c.walk_no = 2
+        m.results = m.results + [dict(kind='turn_fix_abs'), dict(kind='lat_hold')]
+        self.assertFalse(c._rest_plaus_ok((ref['range'], 0.0, ref['lat']), 'b'))
+        self.assertIn('no check possible', c._plaus_fail)
+
+    def test_flag_without_rest_pose_refuses_at_start(self):
+        import trimstack.carry as C
+        flag = C.REST_POSE
+        C.REST_POSE = False
+        self.addCleanup(setattr, C, 'REST_POSE', flag)
+        with self.assertRaises(ValueError) as cm:
+            C.Carry(None, None, None, None, 'S13', 0.0)
+        self.assertIn('TRIM_REST_POSE=1', str(cm.exception))
+
+    def test_lateral_sign_with_a_one_metre_sideways_walk(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.skill.p = np.array([m.skill.p[0], m.skill.p[1] - 1.0])
+        self.assertFalse(c._rest_plaus_ok((ref['range'], 0.0, ref['lat'] + 1.0), 'b'))
+        self.assertTrue(c._rest_plaus_ok((ref['range'], 0.0, ref['lat'] - 1.0), 'b'))
+
+    def test_counter_resets_on_an_accepted_fit(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        bad = (ref['range'], math.radians(10.0), ref['lat'])
+        good = (ref['range'], 0.0, ref['lat'])
+        for _ in range(3):
+            c._rest_plaus_ok(bad, 'b')
+        self.assertTrue(c._rest_plaus_ok(good, 'b'))
+        for _ in range(3):
+            c._rest_plaus_ok(bad, 'b')
+        self.assertIsNone(c.__dict__.get('_plaus_fail'))
+
+    def test_slope_admits_an_eighty_mm_error_after_one_metre(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.skill.p = np.array([m.skill.p[0], m.skill.p[1] - 1.0])
+        self.assertTrue(c._rest_plaus_ok((ref['range'], 0.0, ref['lat'] - 1.0 + 0.08), 'b'))
+
+    def test_age_check_ignores_records_only_walks_count(self):
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.results = m.results + [dict(kind='turn_fix_abs'), dict(kind='lat_hold')]
+        self.assertTrue(c._rest_plaus_ok((ref['range'], 0.0, ref['lat']), 'b'))
+
+    def test_destination_present_skips_the_transit_check(self):
+        import trimstack.carry as C
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.dest = SimpleNamespace(edge_y=-0.15, range=0.5)
+        m.noise_spec = None
+        mdl = C._approach_model(c.root)
+        c._rack_model = mdl
+        q = np.array([1., 0., 0., 0.]); joints = np.zeros(mdl.nq - 7)
+        real = C.rack_front_gap
+        self.addCleanup(setattr, C, 'rack_front_gap', real)
+        C.rack_front_gap = lambda *a, **k: (0.5, 0.0, 0.5, 100, {})          # far off the reference: not checked on this path
+        self.assertIsNotNone(c._fit_q(np.full((270, 480), 1.0, np.float32), joints, q, 0.5, est='b'))
+
+    def test_fit_q_real_refuses_a_fit_off_the_reference(self):
+        # the real _fit_q (transit branch) with rack_front_gap patched; the returned lateral is edge - hit[2]
+        import trimstack.carry as C
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        m.noise_spec = None
+        root = c.root
+        mdl = C._approach_model(root)
+        edge = float(mdl.geom(self.N.DEST_POST).pos[1] + mdl.geom(self.N.DEST_POST).size[1])
+        c._rack_model = mdl
+        c.rest_range_seed = ref['range']
+        q = np.array([1., 0., 0., 0.]); joints = np.zeros(mdl.nq - 7)
+        depth = np.full((270, 480), 1.0, np.float32)
+        real = C.rack_front_gap
+        self.addCleanup(setattr, C, 'rack_front_gap', real)
+        C.rack_front_gap = lambda *a, **k: (ref['range'], 0.0, edge - ref['lat'], 100, {})
+        self.assertEqual(c._fit_q(depth, joints, q, ref['range'], est='b'), (ref['range'], 0.0, ref['lat']))
+        C.rack_front_gap = lambda *a, **k: (ref['range'], 0.0, edge - (ref['lat'] + 0.5), 100, {})
+        self.assertIsNone(c._fit_q(depth, joints, q, ref['range'], est='b'))
+
+
+class MissionSkillKSpy(unittest.TestCase):
+    """MissionSkill._visual (navigation.py) passes the walk K to its gap-edge fit on a target-range back-walk."""
+    def test_mission_skill_visual_gap_fit_gets_K(self):
+        import trimstack.navigation as N
+        import trimstack.locomotion as L
+        sentinel = np.eye(3) * 3.0
+        saved = N.WALK_K
+        N.WALK_K = sentinel
+        seen = []
+        real_rf, real_gap = L.rack_front, N.rack_front_gap
+        L.rack_front = lambda *a, **k: None                       # LocoSkill range fit: no fit (its K is tested elsewhere)
+        N.rack_front_gap = lambda *a, **k: (seen.append(k.get('K')), None)[1]
+        sk = N.MissionSkill.__new__(N.MissionSkill)
+        sk.vd = SimpleNamespace(qpos=np.zeros(36)); sk.m = None; sk.height = 0.8; sk.quat = np.array([1., 0, 0, 0])
+        sk.last_range = 0.5; sk.last_bias = 0.; sk.noise_spec = None; sk.t = 0.
+        sk.prim = dict(kind='vis_back', target_range=0.5, src_edge=-0.15, last_hit=None)
+        sk.last_hit = None; sk.mode = 'walk'; sk.t = 0.
+        try:
+            sk._visual(np.zeros(29), np.zeros((4, 4), np.float32))
+        except Exception as exc:
+            self.fail('MissionSkill._visual stub failed before the gap fit: %r' % (exc,))
+        finally:
+            L.rack_front, N.rack_front_gap = real_rf, real_gap
+            N.WALK_K = saved
+        self.assertEqual(len(seen), 1)
+        self.assertIs(seen[0], sentinel)
+
+
+class TickPacket(unittest.TestCase):
+    """The FAILED end of TRIM_REST_PLAUS goes through _tick_body: the carry_end packet holds the reason and the decisions, and the
+    continuation is failed. Real Carry.__init__, tick, _walk_start and TransferMission.start on the recorded S0-15 bus; the
+    skill constructor, the mission step and the continuation are stubbed."""
+    def setUp(self):
+        import trimstack.navigation as N
+        import trimstack.carry as C
+        from types import SimpleNamespace
+        self.N, self.C = N, C
+        saved = {k: os.environ.get(k) for k in ('TRIM_TRANSIT_TEST', 'TRIM_TRANSIT_NOBACK')}
+        for k in saved:
+            os.environ.pop(k, None)
+        os.environ.update(TRIM_TRANSIT_TEST='1', TRIM_TRANSIT_NOBACK='1')
+        for k, v in saved.items():
+            self.addCleanup(lambda k=k, v=v: os.environ.__setitem__(k, v) if v is not None else os.environ.pop(k, None))
+        for name, val in (('REST_PLAUS_ON', True), ('REST_POSE', True), ('DEST_FIT_IMU_YAW', True)):
+            mod = N if name == 'REST_PLAUS_ON' else C
+            old = getattr(mod, name)
+            setattr(mod, name, val)
+            self.addCleanup(setattr, mod, name, old)
+        self.SimpleNamespace = SimpleNamespace
+
+    def test_failed_rest_check_ends_the_tick_with_the_reason_and_the_packet(self):
+        import trimstack.carry as C
+        from types import SimpleNamespace as NS
+        ROOT = pathlib.Path(_required_env('TRIM_ROOT'))
+        bus, frames = _load_run()
+        model = C._approach_model(ROOT)
+        n = model.nu
+        arm = NS(m=model, order=model.jnt_qposadr[model.actuator_trnid[:, 0]] - 7, motor=model.actuator_trnid[:, 0],
+                 kp=np.ones(n), kd=np.ones(n), limit=np.full(n, 50.), root=ROOT)
+        pick = NS(arm=arm, target=np.zeros(n), ff=np.zeros(n), grip_effort=0., candidate={})
+        m = C.TransferMission.__new__(C.TransferMission)
+        m.skill, m.events, m.results, m.ms, m.stage, m.dest, m.act, m.noise_spec = None, [], [], 0, 'idle', None, None, None
+
+        def new_skill(quat, x, y, rg, h, joints):
+            m.skill = NS(p=np.array([x, y], float), quat=np.asarray(quat, float).copy(), heading=0.0, yaw_u=0.0)
+        m._new_skill = new_skill
+
+        def step(t, joints, rates, gyro, accel, depth, frame, rgb, walk_K=None):
+            m.ms = int(round(t * 1000))
+            return np.zeros(43), dict(stage=m.stage, event=None, fail=False, done=False, reason='')
+        m.step = step
+
+        class Cont:
+            def __init__(s):
+                s.state, s.reason, s.arm_ids, s.failed = 'wait', '', np.arange(8), None
+
+            def update(s, t, *a):
+                return None, None, ''
+
+            def fail(s, r):
+                s.state, s.reason, s.failed = 'done', r, r
+        c = C.Carry(m, pick, np.array([1., 0., 0., 0.]), ROOT, 'S13', 18.1)
+        c._cont = Cont()
+        c.posture = dict(status='stub')
+        o1 = TH_obs(bus, 18100, frames)
+        c.tick(o1)                                   # the real _walk_start runs in this tick and sets the reference
+        self.assertEqual(m.pick_ref['walk_no'], 1)
+        for _ in range(4):
+            c._rest_plaus_ok((0.51, 0.0, 9.0), 'b')  # four refusals in a row: the fourth fails the run
+        out = c.tick(TH_obs(bus, 18110, frames))
+        self.assertIn('rest fit implausible', out[3])
+        self.assertIn('rest fit implausible', c.reason)
+        packet = out[4]
+        self.assertIsNotNone(packet)
+        ce = packet['carry_end']
+        decisions = [e for e in ce['events'] if 'plausibility (b)' in e[1]]
+        self.assertEqual(len(decisions), 4)
+        self.assertIsNotNone(c._cont.failed)
+        self.assertIn('rest fit implausible', c._cont.failed)
+
+
+def TH_obs(bus, k, frames):
+    o = obs_at(bus, k, {k: frames[k]} if k in frames else {})
+    o.rates = np.asarray(bus[k, 43:86], float)
+    o.frame_s = o.t
+    return o
+
 
 if __name__ == '__main__':
     unittest.main()

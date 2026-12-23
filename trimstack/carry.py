@@ -541,6 +541,8 @@ class Carry:
     _gate_ready = False   # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the level gate has passed once
 
     def __init__(self, nav, pick, imu, root, slot, t_hold, dock_inhand=None, order=None, hold_joints=None):
+        if _nav.REST_PLAUS_ON and not REST_POSE:
+            raise ValueError('TRIM_REST_PLAUS needs TRIM_REST_POSE=1 (the check is on the rest fits)')
         self.nav = nav
         nav.carry = self                    # back-reference for the destination's ramp hook (TRIM_DEST_RAMP_IN_HOLD)
         self._ramp_hooked = False           # the ramp hook is installed on the destination approach
@@ -589,7 +591,7 @@ class Carry:
         self.rest_pose = None
         if REST_POSE:
             RPZ.require_yaw_flag(DEST_FIT_IMU_YAW)        # refused at construction, not mid-hold
-            self._rest_a = RPZ.RestPose(self.imu.copy(), None, self._fit_q, None, attitude_label=RPZ.ATTITUDE_SOURCE)
+            self._rest_a = RPZ.RestPose(self.imu.copy(), None, lambda *a: self._fit_q(*a, est='a'), None, attitude_label=RPZ.ATTITUDE_SOURCE)
         self._insert_mode = False     # truth is read and stored only in mode insert (S0-15 point 3)
         self._last_legs = None
         self._last_tau = None
@@ -1303,6 +1305,11 @@ class Carry:
         rng = -float(base[0])
         self.nav.start(self.imu.copy(), rng, float(base[1]), rng, obs.joints)
         self.t_seed = float(obs.t)
+        self.walk_no = self.__dict__.get('walk_no', 0) + 1
+        if _nav.REST_PLAUS_ON:
+            # TRIM_REST_PLAUS reference: the design pick stance (the odometry seed above), not a simulator value
+            self.nav.pick_ref = dict(p=np.array(self.nav.skill.p, float), range=rng, lat=float(base[1]),
+                                     t=round(float(obs.t), 3), src='design pick stance', walk_no=self.walk_no)
 
     def _log_sonic(self, obs):
         """DEVELOPMENT logging only (TRIM_SONIC_LOG=<file>): one JSON line per control tick with the navigation stage, the
@@ -1343,7 +1350,7 @@ class Carry:
             return None
         return self._truth_now if abs(float(t) - self._truth_t) <= 1.5e-3 else None
 
-    def _fit_q(self, depth, joints, q, b):
+    def _fit_q(self, depth, joints, q, b, est='b'):
         """The rest pose fit: the carry's dest fit with the attitude passed explicitly (fused or accelerometer-based seed; yaw seed
         = q's yaw; the heading returned is the depth fit's correction). Differs from _dest_fit in one place: the decimated frame
         uses the full-image intrinsics divided by the step (K_dec), not intrinsics of the small size."""
@@ -1383,7 +1390,49 @@ class Carry:
             return None
         # No edge correction. On the full-resolution ideal render the fit is exact without one (sub-pixel sweep, offsets 0 to
         # 3 mm in 0.3 mm steps: mean -0.00 mm, sd 0.01 mm). A half-footprint term would add an error of about 0.7 mm.
-        return float(hit[0]), float(hit[1]), float(edge - hit[2])
+        res = (float(hit[0]), float(hit[1]), float(edge - hit[2]))
+        if _nav.REST_PLAUS_ON and dest is None and not self._rest_plaus_ok(res, est):
+            return None
+        return res
+
+    def _rest_plaus_ok(self, res, est='b'):
+        """TRIM_REST_PLAUS (transit): the rest fit against the design pick stance (the reference set in _walk_start) moved by the
+        live odometry. est 'a' (rest pose a) and 'b' (rest pose b) have separate refusal counters. A refused fit, or an exception
+        inside the check (logged with its text), returns False: the fit is never averaged and never accepted on error. Only
+        est 'b' can fail the run: no reference from this walk, or more than REST_PLAUS_MAX_REFUSALS refusals in a row."""
+        nav = self.nav
+        counts = self.__dict__.setdefault('_plaus_refusals', {'a': 0, 'b': 0})
+        t = -1.0
+        try:
+            t = round(float(nav.ms) * .001, 3)
+            ref = getattr(nav, 'pick_ref', None)
+            if ref is None or ref.get('walk_no') != self.__dict__.get('walk_no'):
+                why = 'rest pose: no check possible (no design pick stance from this walk)'
+                self.events.append([t, 'rest fit plausibility (%s): %s' % (est, why)])
+                if est == 'b':
+                    self._plaus_fail = why
+                counts[est] += 1
+                return False
+            p = np.asarray(nav.skill.p, float)
+            dx, dy = p - ref['p']
+            d = float(np.hypot(dx, dy))
+            L = _nav.REST_PLAUS_BASE_M + _nav.REST_PLAUS_PER_M * d
+            pr, py = ref['range'] - dx, ref['lat'] + dy
+            head_deg = math.degrees(res[1])
+            ok = abs(res[0] - pr) <= L and abs(res[2] - py) <= L and abs(head_deg) <= _nav.REST_PLAUS_HEADING_DEG
+            self.events.append([t, 'rest fit plausibility (%s): ' % est + json.dumps(dict(
+                ok=bool(ok), fit=[round(res[0], 4), round(res[2], 4), round(head_deg, 3)], pred=[round(pr, 4), round(py, 4)],
+                limit=round(L, 4), distance_walked=round(d, 4), heading_limit_deg=_nav.REST_PLAUS_HEADING_DEG,
+                ref=ref['src'], ref_t=ref['t']))])
+            if ok:
+                counts[est] = 0
+                return True
+        except Exception as exc:                     # never accepted on error: refused, with the text in the events
+            self.events.append([t, 'rest fit plausibility (%s): exception, refused: %r' % (est, exc)])
+        counts[est] += 1
+        if est == 'b' and counts['b'] > _nav.REST_PLAUS_MAX_REFUSALS:
+            self._plaus_fail = 'rest fit implausible: %d refused in a row' % counts['b']
+        return False
 
     def _stop_now(self):
         """The SONIC stop: the lateral hold leg has finished and the stand is active (the continuation's leg_done)."""
@@ -1654,6 +1703,8 @@ class Carry:
             reason = 'docked with part'
         elif status.get('fail'):
             reason = 'carry failed: ' + str(status.get('reason', ''))
+        if self.__dict__.get('_plaus_fail') and not self.done:
+            reason = self._plaus_fail          # TRIM_REST_PLAUS: a failed rest check ends the run on the normal end path
         if self._cont is not None and cont_reason:
             reason = cont_reason
         elif self._cont is not None and reason and self._cont.state != 'done':

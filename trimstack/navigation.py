@@ -282,6 +282,26 @@ MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step 
 
 # Walk-time K for the decimated carry depth (set by Mission.step and CharMission.step for one tick when TRIM_WALK_FIT_K=1; None = unchanged).
 WALK_K = None
+# TRIM_REST_PLAUS (DEVELOPMENT, default off, transit runs): the rest fit is checked against the design pick stance (the
+# reference set in Carry._walk_start), moved by the live odometry (skill.p). Limit REST_PLAUS_BASE_M + REST_PLAUS_PER_M * distance walked, in range and sideways;
+# heading within REST_PLAUS_HEADING_DEG. A refused fit is never averaged in; more than REST_PLAUS_MAX_REFUSALS more refusals fail.
+REST_PLAUS_ON = os.environ.get('TRIM_REST_PLAUS', '0') == '1'
+REST_PLAUS_BASE_M = 0.05
+REST_PLAUS_PER_M = 0.05
+REST_PLAUS_HEADING_DEG = 3.0
+REST_PLAUS_MAX_REFUSALS = 3
+
+
+def plaus_check(ref, odo, r, y):
+    """ref = (range, lateral, odometry xy) of the reference pose; odo = live odometry xy now; (r, y) = the fit.
+    Pure: no truth and no state change. Returns (ok, info) with the prediction, the limit and the errors."""
+    dx, dy = np.asarray(odo, float) - np.asarray(ref[2], float)
+    d = float(np.hypot(dx, dy))
+    pr, py = float(ref[0]) - dx, float(ref[1]) + dy      # the rack front comes toward the robot by dx; lateral moves by dy
+    L = REST_PLAUS_BASE_M + REST_PLAUS_PER_M * d
+    er, ey = float(r) - pr, float(y) - py
+    return bool(abs(er) <= L and abs(ey) <= L), dict(d=round(d, 4), L=round(L, 4), pred_range=round(pr, 4), pred_lat=round(py, 4),
+                                                     err_range=round(er, 4), err_lat=round(ey, 4))
 
 def _body_points(d, depth, last_range, pooled=None, K=None):
     """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front."""
