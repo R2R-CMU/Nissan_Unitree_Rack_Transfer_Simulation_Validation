@@ -53,7 +53,7 @@ function makeCatalog(){
 }
 function highlight(){for(const b of $('cams').children){b.classList.toggle('on',b.dataset.camera===cam);b.setAttribute('aria-pressed',b.dataset.camera===cam)}}
 function notice(kind,cause,tip,busy=false){
- put('status',kind);put('cause',cause);put('tip',tip);$('notice').classList.toggle('busy',busy)
+ put('status',kind);put('cause',cause);put('tip',tip);put('loss','');$('notice').classList.toggle('busy',busy)
 }
 function controls(){
  const busy=!!active
@@ -187,6 +187,9 @@ function updateTransfer(data){
  if(running)notice('Simulation','Loaded transfer running',cat.transfer.banner,true)
  else if(tf.state==='error')notice('Run error',s.reason||'Unknown error','Not a transfer outcome. Development; gates pending.')
  else notice(nice(tf.kind||'run ended'),s.reason||tf.reason||'No reason logged',tf.last_reached?'Last reached phase: '+tf.last_reached+'. Development; gates pending.':'No phase was reached. Development; gates pending.')
+ const loss=data.part_loss||{}
+ put('loss',loss.label||'Part loss not recorded');$('loss').className=loss.lost_part===true?'lost':''
+ $('loss').title=loss.note||''
  controls();showMedia()
 }
 function modal(title){put('popup',title);$('details').replaceChildren();panel.showModal()}
@@ -234,9 +237,10 @@ $('history').onclick=async()=>{
  const fill=()=>{area.replaceChildren();benchArea.replaceChildren();benchDetailArea.replaceChildren()
  for(const x of items){
   const name=x.slot+' / '+stamp(x.start)
-  if(![name,x.id,x.reason,x.backend].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
+  if(![name,x.id,x.reason,x.backend,x.lost_label||''].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
   const row=el('button','','row');row.title=x.reason||x.status
   row.append(el('b',name),el('span',(x.check_run?x.check_run+' / ':'')+x.id),el('span',(x.store==='development'?'Development store, gate pending / ':'')+({transfer:'Loaded transfer / ',shelf_regrasp:'Shelf regrasp / '}[x.mode]||'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
+  if(x.mode==='transfer')row.append(el('b',x.lost_label+' / stop: '+(x.reason||'no stop reason'),x.lost_part===true?'lost':''))
   row.onclick=()=>{chosen=x.id;clearMedia('Loading trial');trial=null;panel.close();refresh()}
   area.append(row)
  }

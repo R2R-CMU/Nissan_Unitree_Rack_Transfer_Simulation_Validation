@@ -59,3 +59,6 @@ dialog .bar{position:sticky;top:-23px;padding:8px 0;background:white;z-index:2}
 .phases li.not b,.phases li.not span:nth-of-type(1){color:var(--muted)}
 
 #details .oracle{color:#b00020;font-weight:700}
+
+#loss:empty{display:none}
+.lost{color:#8a1c1c}

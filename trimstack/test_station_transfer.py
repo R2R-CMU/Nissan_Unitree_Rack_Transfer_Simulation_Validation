@@ -371,5 +371,128 @@ class StationTransferTest(unittest.TestCase):
         self.assertNotIn('Loaded transfer not enabled', html)
 
 
+MISSING = object()
+
+
+def loss_run(root, name, *, state='review', lost=True, ff=58550, sim=81.821, ticks=63815, segments=None, raw=None, faults=None):
+    """Planted transfer run with an audit carry record. raw replaces audit.json text (broken JSON case)."""
+    carry = dict(stop='carry failed: Destination approach: Dock window not reached after retries', ticks=ticks, fall=False,
+                 faults=faults or dict(part_rack=0, part_floor=211912, robot_rack=0, robot_part_other=0, left_arm=0),
+                 policy_events=[], carry_end=dict(events=[], place=dict(status=None, segments=segments)))
+    if lost is not MISSING:
+        carry['lost_part'] = lost
+    if ff is not MISSING:
+        carry['first_fault_tick'] = ff
+    f = make_run(root, name, state=state, reason=carry['stop'])
+    (f / 'audit.json').write_text(raw if raw is not None else json.dumps(dict(passed_transfer=False, sim_seconds=sim, carry=carry)))
+    return f
+
+
+class PartLossTest(unittest.TestCase):
+    def setUp(self):
+        self._dir = tempfile.TemporaryDirectory()
+        self.root = Path(self._dir.name)
+
+    def tearDown(self):
+        self._dir.cleanup()
+
+    def loss(self, f, state='review'):
+        return tv.part_loss(f, dict(state=state))
+
+    def test_planted_lost_run_gives_time_from_first_fault_tick(self):
+        # Run clock: sim_seconds 81.821 minus the 63815 ms carry window gives a carry start at 18.006 s;
+        # 58550 ms lies inside the window, so the time is 58.55 s.
+        f = loss_run(self.root, 'lost-a')
+        out = self.loss(f)
+        self.assertEqual((out['lost_part'], out['lost_at_s']), (True, 58.55))
+        self.assertEqual(out['label'], 'Part lost at 58.55 s')
+
+    def test_second_lost_run_uses_its_own_tick(self):
+        f = loss_run(self.root, 'lost-b', ff=57212, sim=81.621, ticks=63635)
+        self.assertEqual(self.loss(f)['lost_at_s'], 57.21)
+
+    def test_kept_run_is_not_lost(self):
+        f = loss_run(self.root, 'kept', lost=False, ff=None)
+        out = self.loss(f)
+        self.assertEqual((out['lost_part'], out['lost_at_s']), (False, None))
+        self.assertNotIn('lost', out['label'].lower())
+
+    def test_missing_field_is_unknown_and_never_guessed(self):
+        f = loss_run(self.root, 'no-field', lost=MISSING)
+        out = self.loss(f)
+        self.assertEqual((out['lost_part'], out['lost_at_s']), ('unknown', None))
+        self.assertEqual(out['label'], 'Part loss not recorded')
+
+    def test_non_boolean_flag_is_unknown(self):
+        for i, value in enumerate(('yes', 1, None)):
+            f = loss_run(self.root, 'flag-%d' % i, lost=value)
+            self.assertEqual(self.loss(f)['lost_part'], 'unknown')
+
+    def test_broken_audit_json_is_unknown(self):
+        f = loss_run(self.root, 'broken', raw='{"carry": {"lost_part": tru')
+        out = self.loss(f)
+        self.assertEqual((out['lost_part'], out['lost_at_s']), ('unknown', None))
+        self.assertIn('not valid JSON', out['note'])
+
+    def test_missing_audit_and_non_transfer_run_are_unknown(self):
+        f = make_run(self.root, 'no-audit', audit=False)
+        self.assertEqual(self.loss(f)['lost_part'], 'unknown')
+        g = make_run(self.root, 'pickup', transfer=False, carry=None)
+        self.assertEqual(self.loss(g)['lost_part'], 'unknown')
+
+    def test_active_run_is_unknown_even_with_a_flag(self):
+        f = loss_run(self.root, 'active')
+        self.assertEqual(self.loss(f, state='running')['lost_part'], 'unknown')
+
+    def test_loss_before_the_transfer_is_not_counted(self):
+        # Carry window starts at 81821 - 63815 = 18006 ms; a fault at 5000 ms belongs to the pick, not the transfer.
+        f = loss_run(self.root, 'early', ff=5000)
+        out = self.loss(f)
+        self.assertEqual((out['lost_part'], out['lost_at_s']), ('unknown', None))
+
+    def test_contact_before_the_drop_gives_no_time(self):
+        # first_fault_tick is the first contact of any kind; a rack contact means it is not the loss time.
+        f = loss_run(self.root, 'rack-first', faults=dict(part_rack=3, part_floor=9, robot_rack=0, robot_part_other=0, left_arm=0))
+        out = self.loss(f)
+        self.assertEqual((out['lost_part'], out['lost_at_s']), (True, None))
+        self.assertEqual(out['label'], 'Part lost (time not recorded)')
+
+    def test_window_that_cannot_be_checked_gives_no_time(self):
+        f = loss_run(self.root, 'no-window', sim=None)
+        self.assertEqual((self.loss(f)['lost_part'], self.loss(f)['lost_at_s']), (True, None))
+        g = loss_run(self.root, 'neg-tick', ff=-5, ticks=63815, sim=63.8)
+        self.assertEqual(self.loss(g)['lost_at_s'], None)
+
+    def test_loss_without_a_fault_tick_keeps_the_flag_without_time(self):
+        f = loss_run(self.root, 'no-tick', ff=MISSING)
+        self.assertEqual((self.loss(f)['lost_part'], self.loss(f)['lost_at_s']), (True, None))
+        self.assertEqual(self.loss(f)['label'], 'Part lost (time not recorded)')
+
+    def test_set_down_on_purpose_is_not_counted_as_lost(self):
+        f = loss_run(self.root, 'placed', segments=['approach', 'release'])
+        self.assertEqual(self.loss(f)['lost_part'], 'unknown')
+
+    def test_cache_follows_the_audit_file(self):
+        f = loss_run(self.root, 'changing', lost=False, ff=None)
+        self.assertEqual(self.loss(f)['lost_part'], False)
+        (f / 'audit.json').write_text(json.dumps(dict(sim_seconds=81.821, carry=dict(lost_part=True, first_fault_tick=58550, ticks=63815))))
+        self.assertEqual(self.loss(f)['lost_part'], True)
+
+    def test_catalog_row_carries_the_fields_and_stays_json_safe(self):
+        lost = loss_run(self.root, 'row-lost')
+        kept = loss_run(self.root, 'row-kept', lost=False, ff=None)
+        row = station.row(lost, 'development')
+        self.assertEqual((row['lost_part'], row['lost_at_s'], row['reason'][:12]), (True, 58.55, 'carry failed'))
+        self.assertEqual(station.row(kept, 'development')['lost_part'], False)
+        json.dumps(station.row(kept, 'development'), allow_nan=False)
+
+    def test_web_shows_the_label_and_search_matches_lost(self):
+        js = (Path(station.WEB) / 'app.js').read_text()
+        html = (Path(station.WEB) / 'index.html').read_text()
+        self.assertIn('x.lost_label', js)
+        self.assertIn("put('loss',loss.label", js)
+        self.assertIn('id="loss"', html)
+
+
 if __name__ == '__main__':
     unittest.main()

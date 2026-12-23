@@ -54,7 +54,12 @@ def row(f,store):
     return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
         status=s['state'],backend=cfg.get('backend','native'),videos=(f/'movies.json').exists(),
         stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
-        store=store,mode=run_mode(cfg),**({'check_run':bv.CHECK_LABEL} if bv.CHECK_TAG in f.name else {}))
+        store=store,mode=run_mode(cfg),**({'check_run':bv.CHECK_LABEL} if bv.CHECK_TAG in f.name else {}),**loss_fields(f,s))
+
+def loss_fields(f,s):
+    """Part-loss fields of a run list row (read only). Never raises: a bad audit gives 'unknown'."""
+    loss=tv.part_loss(f,s)
+    return dict(lost_part=loss['lost_part'],lost_at_s=loss['lost_at_s'],lost_label=loss['label'])
 
 def development_runs(full=False):
     """Newest runs of every mode in the development stores, cached for 30 s. Read only.
@@ -370,6 +375,7 @@ class Handler(BaseHTTPRequestHandler):
             payload=dict(active=ACTIVE,trial=read(f/'state.json'),cfg=cfg,store=store,
                         movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists(),
                         stills=[c for c in CAMERAS if (f/(c+'.jpg')).is_file() or (c=='g1_head_rgb' and (f/'head.jpg').is_file())])
+            payload['part_loss']=tv.part_loss(f,payload['trial'])
             if tv.is_transfer(cfg):
                 try:payload['transfer']=tv.phases(f)
                 except Exception as exc:payload['transfer']=dict(phases=[],error=str(exc))

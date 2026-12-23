@@ -7,6 +7,7 @@
   * summary: counts over a store, for the banner.
 """
 import json
+import math
 from pathlib import Path
 
 DEST = 'D01'
@@ -87,6 +88,91 @@ def _place_record(carry):
     lines = [e for e in end.get('events') or [] if isinstance(e, list) and len(e) == 2 and str(e[1]).startswith('place')]
     walk_started = any(isinstance(e, list) and len(e) == 2 and str(e[1]) == 'carry walk start' for e in end.get('events') or [])
     return place, lines, walk_started
+
+
+LOSS_TOL_MS = 50          # tolerance on the carry window edges, ms (the engine tick is 1 ms)
+_LOSS_CACHE = {}          # (audit path, mtime, size) -> part-loss record; the audit is parsed only when it changes
+
+
+def _int_ms(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _finite(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _loss(lost, at, note):
+    if lost is True:
+        label = 'Part lost at %.2f s' % at if at is not None else 'Part lost (time not recorded)'
+    elif lost is False:
+        label = 'Part kept in the carry window'
+    else:
+        label = 'Part loss not recorded'
+    return dict(lost_part=lost, lost_at_s=at, note=note, label=label)
+
+
+def _audit_loss(path):
+    """Part-loss record from one audit.json. Engine truth, carry window only. Never raises (callers wrap it)."""
+    try:
+        a = json.loads(Path(path).read_text())
+    except OSError:
+        return _loss('unknown', None, 'no audit.json in this run folder')
+    except ValueError:
+        return _loss('unknown', None, 'audit.json is not valid JSON')
+    if not isinstance(a, dict):
+        return _loss('unknown', None, 'audit.json is not an object')
+    carry = a.get('carry')
+    if not isinstance(carry, dict):
+        return _loss('unknown', None, 'no carry record in audit.json (not a transfer run)')
+    lost = carry.get('lost_part')
+    if lost is False:
+        return _loss(False, None, 'audit.carry.lost_part is false')
+    if lost is not True:
+        return _loss('unknown', None, 'audit.carry has no boolean lost_part')
+    place, _, _ = _place_record(carry)
+    segments = (place or {}).get('segments') or []
+    if 'release' in segments:
+        return _loss('unknown', None, 'controller released the part in this window (set down on purpose); loss not counted')
+    ff = carry.get('first_fault_tick')
+    faults = carry.get('faults')
+    sim, ticks = a.get('sim_seconds'), carry.get('ticks')
+    # first_fault_tick is the first contact fault of ANY kind (rack, floor, other body, left arm), not the loss tick.
+    # A time is shown only when floor contact was the only fault, which is the drop; otherwise it is not recorded.
+    floor_only = isinstance(faults, dict) and all(v == 0 for k, v in faults.items() if k != 'part_floor') and faults.get('part_floor', 0) > 0
+    if not floor_only:
+        return _loss(True, None, 'audit.carry.lost_part is true; time not recorded (first contact fault was not floor-only, so it is not the loss time)')
+    if not _int_ms(ff) or ff < 0:
+        return _loss(True, None, 'audit.carry.lost_part is true; no usable first_fault_tick')
+    if not (_finite(sim) and _int_ms(ticks) and ticks >= 0):
+        return _loss(True, None, 'audit.carry.lost_part is true; carry window cannot be checked, time not recorded')
+    start_ms, end_ms = float(sim) * 1000 - ticks, float(sim) * 1000
+    if ff < start_ms - LOSS_TOL_MS or ff > end_ms + LOSS_TOL_MS:
+        return _loss('unknown', None, 'fault tick lies outside the carry window (before the transfer or after the stop); loss not counted')
+    return _loss(True, round(ff / 1000.0, 2), 'time is the first floor contact (audit.carry.first_fault_tick, run clock, ms)')
+
+
+def part_loss(folder, state=None):
+    """Part-loss record of one run: lost_part (True / False / 'unknown'), lost_at_s, note and label.
+    Read only, cached by the audit file's mtime and size, and never raises. Runs not yet finished are unknown."""
+    try:
+        f = Path(folder)
+        st = state.get('state') if isinstance(state, dict) else None
+        if st in ACTIVE_STATES:
+            return _loss('unknown', None, 'run not finished')
+        path = f / 'audit.json'
+        try:
+            stat = path.stat()
+        except OSError:
+            return _loss('unknown', None, 'no audit.json in this run folder')
+        key = (str(path), stat.st_mtime_ns, stat.st_size)
+        if key not in _LOSS_CACHE:
+            if len(_LOSS_CACHE) > 20000:
+                _LOSS_CACHE.clear()
+            _LOSS_CACHE[key] = _audit_loss(path)
+        return dict(_LOSS_CACHE[key])
+    except Exception:
+        return _loss('unknown', None, 'loss record could not be read')
 
 
 def phases(folder):
