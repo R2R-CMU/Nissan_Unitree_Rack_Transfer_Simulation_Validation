@@ -64,6 +64,25 @@ def one_walk_limit(t_now, ex_rem):
     return float(t_now) + ONE_WALK_PAD_S + max(0., float(ex_rem)) / ONE_WALK_MPS
 
 
+ONE_THR_VX, ONE_THR_VY, ONE_THR_WZ = .20, .25, .30     # measured SONIC thresholds (forward, lateral, turn)
+ONE_MAX_RETRIES, ONE_APPROACH_MAX_S = 3, 60.          # TRIM_ONE_NEW (c): retries, and the whole approach
+ONE_SETTLE_S = 4.5                                    # TRIM_ONE_NEW (a): settle timeout after the brake (rest needs a 3 s heading window)
+ONE_STOP_DIST_M = .11                                 # UNVALIDATED start value: from one walking-mode settle (brake first logged at 0.543, rest plateau 0.46), not a zero-twist stop; measure before any counted run
+
+
+def one_sanitize(twist):
+    """TRIM_ONE_NEW (b, revised): the lateral command is always 0 (sidesteps are hardly realised). The request is admitted
+    only when its forward or turn component reaches the measured threshold (0.20 forward, 0.30 turn): a walking robot
+    (forward at least 0.20) keeps small turn rates, a standing one needs one component over its threshold, otherwise the
+    whole request is 0. Thresholds were measured from standing; they are admission bounds, not a dead-band fix."""
+    vx, _, wz = (float(v) for v in twist)
+    if not (np.isfinite(vx) and np.isfinite(wz)):
+        return np.zeros(3)
+    if abs(vx) >= ONE_THR_VX or abs(wz) >= ONE_THR_WZ:
+        return np.array([vx, 0., wz])
+    return np.zeros(3)
+
+
 def one_lat_cmd(vy):
     """Lateral command of the approach servo under TRIM_ONE_NEW: 0 when below ONE_LAT_MIN. In practice the servo clip is
     below ONE_LAT_MIN, so the servo gives 0; the brake-hold and retry servos are NOT covered by this (they still send up to
@@ -513,7 +532,7 @@ def _ramp_pending(app):
 
 def _settle_timeout_due(app):
     """Settle-timeout branch: 2.5 s after the brake, or after the end of the ramp when the ramp ran (its pelvis shift is not a settle)."""
-    return app.t - max(app.halt, app.ramp_t_end) > 2.5
+    return app.t - max(app.halt, app.ramp_t_end) > (ONE_SETTLE_S if ONE_NEW else 2.5)
 
 
 class DestApproach(Approach):
@@ -657,13 +676,30 @@ class DestApproach(Approach):
     RETRY_TIMEOUT_S = 4.0
     retry_stage = False
     retries = 0
+    _rest_ok_t = None          # TRIM_ONE_NEW (a): set by _rest_done; None = not at rest
+    dock_rest = False          # TRIM_ONE_NEW (a): at rest when the approach transferred (recorded on both paths)
+
+    def _cmd(self, twist):
+        """The one command call of the destination approach. TRIM_ONE_NEW (b) sanitizes the request first. Returns the
+        command that was sent (the caller logs it; the raw request stays in the caller under its own name)."""
+        sent = one_sanitize(twist) if ONE_NEW else twist
+        self.network.command(sent)
+        return sent
 
     def _one_lim_check(self, t):
-        """TRIM_ONE_NEW: True once the walk clock has run out. The limit is fixed on the first walk tick from the remaining
-        distance (one_walk_limit), so a longer approach gets a longer clock."""
-        if getattr(self, '_one_lim', None) is None:
-            self._one_lim = max(5.6, one_walk_limit(t, self.range + self.goal[0]))   # never shorter than the old clock
-            self.retry_log.append(dict(t=round(float(t), 3), event='walk limit', limit=round(self._one_lim, 3)))
+        """TRIM_ONE_NEW walk clock (c): fixed on the first walk tick and again after each retry, from the remaining distance
+        (one_walk_limit). The first clock is never shorter than the old 5.6 s; a retry's clock has no floor. The whole
+        approach is capped at ONE_APPROACH_MAX_S from its first walk tick."""
+        if getattr(self, '_one_t0', None) is None:
+            self._one_t0 = float(t)
+        if float(t) - self._one_t0 > ONE_APPROACH_MAX_S:
+            self.reason = 'Approach over %.0f s in total' % ONE_APPROACH_MAX_S
+            return True
+        if getattr(self, '_one_lim', None) is None or getattr(self, '_one_lim_retries', None) != self.retries:
+            lim = one_walk_limit(t, self.range + self.goal[0])
+            self._one_lim = max(5.6, lim) if self.retries == 0 else lim
+            self._one_lim_retries = self.retries
+            self.retry_log.append(dict(t=round(float(t), 3), event='walk limit', limit=round(self._one_lim, 3), retry=self.retries))
         return float(t) >= self._one_lim
 
     def _rest_done(self, obs, yaw):
@@ -696,9 +732,7 @@ class DestApproach(Approach):
             self._rest_ok_t = t
             self.retry_log.append(dict(t=round(t, 3), event='rest reached', after_s=round(t - self._rest_t0, 3)))
             return True
-        if t - self._rest_t0 > REST_LIMIT_S:
-            self.reason = 'Rest not reached within %.0f s (joint rate, gyro or heading)' % REST_LIMIT_S
-        return False
+        return False                       # no reason here: the settle timeout (2.5 s after the brake) decides, TRIM_ONE_NEW (a)
 
     def _window_ok(self, yaw):
         if self.window is None:
@@ -786,6 +820,8 @@ class DestApproach(Approach):
         return twist, False
 
     def _can_retry(self):
+        if ONE_NEW:
+            return self.retries < min(self.MAX_RETRIES, ONE_MAX_RETRIES)     # TRIM_ONE_NEW (c): at most 3 retries
         if ABOVE_ON:
             return self.retries < 1
         if self.PULSE:   # both bounds: a settle retry that spends no pulse still counts as an attempt
@@ -973,9 +1009,9 @@ class DestApproach(Approach):
                 else:
                     self.twf_retry = self.retries
                     self.retry_t0 = float(self.t)        # the retry clock restarts for the lateral servo after the turn back
-            self.last_twist = twist
-            self.network.command(twist)
-            self.info.update(twist=twist.tolist(), retry=self.retries, twf=self.twf['stage'])
+            sent = self._cmd(twist)
+            self.last_twist = sent
+            self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), retry=self.retries, twf=self.twf['stage'])
             return
         if self.retry_stage:
             if self.STATION and self.backout_wanted and not ABOVE_ON:
@@ -1003,10 +1039,14 @@ class DestApproach(Approach):
                 self.retry_stage = False
                 self.backout_wanted, self.backout_t0 = False, None
                 self.halt = None
-            self.last_twist = twist
-            self.network.command(twist)
-            self.info.update(twist=twist.tolist(), retry=self.retries)
+            sent = self._cmd(twist)
+            self.last_twist = sent
+            self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), retry=self.retries)
             return
+        if ONE_NEW and getattr(self, '_one_t0', None) is None:
+            self._one_t0 = float(self.t)
+        if ONE_NEW and float(self.t) - getattr(self, '_one_t0', float(self.t)) > ONE_APPROACH_MAX_S:
+            self.reason = self.reason or 'Approach over %.0f s in total' % ONE_APPROACH_MAX_S
         if self.t >= .5 and self.halt is None:
             if self.t - self.last_seen > .3:
                 self.reason = 'Rack lost'
@@ -1015,7 +1055,7 @@ class DestApproach(Approach):
                 self.halt = self.t
                 self.lp_n, self.lp_end, self.lp_quiet, self.lp_block, self.lp_free = 0, None, None, 0., -np.inf   # TRIM_DEST_LAT_PULSE: budget per brake hold
             elif (self._one_lim_check(self.t) if ONE_NEW else self.t >= 5.6):
-                self.reason = 'Approach timeout'
+                self.reason = self.reason or 'Approach timeout'
             else:
                 self.stage = 'SONIC visual approach'
                 if self.range < -self.goal[0] + self.CREEP_ZONE_M:
@@ -1042,11 +1082,14 @@ class DestApproach(Approach):
                 else:
                     twist = np.array([vx * np.cos(yaw) + vy * np.sin(yaw), vy * np.cos(yaw) - vx * np.sin(yaw), wz])
         elif self.halt is not None:
-            twist = self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
-        self.last_twist = twist
-        self.network.command(twist)
-        self.info.update(twist=twist.tolist(), sonic_calls=self.network.tracker.calls,
+            # TRIM_ONE_NEW: exactly zero after the brake (no brake hold, no servo), so the base can come to rest on its own
+            twist = np.zeros(3) if ONE_NEW else self._settle_twist(yaw)     # dev/nav3 hook: zero in base; NAV3_BRAKE_HOLD only
+        sent = self._cmd(twist)
+        self.last_twist = sent
+        self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), sonic_calls=self.network.tracker.calls,
                          plans=self.network.plans, heading_rad=float(yaw))
+        if ONE_NEW and self.halt is not None:
+            self._rest_done(obs, yaw)      # TRIM_ONE_NEW (a): the rest history runs from the brake, once per tick
         if self.halt is not None and self.t - self.halt >= 1.45:
             # TRIM_DEST_LAT_PULSE: while the pulse law owns the settle, no retry or transition decision is taken.
             pend = (LAT_PULSE_ON and self.brake_hold and self.window is not None and _lat_pulse_pending(
@@ -1055,8 +1098,8 @@ class DestApproach(Approach):
                 self.reason = 'Lost rack while settling'
             elif pend:
                 pass
-            elif ONE_NEW and not self._rest_done(obs, yaw):
-                pass                       # TRIM_ONE_NEW: the window is judged only at rest (reason set at the limit)
+            elif ONE_NEW and not _settle_timeout_due(self) and self._rest_ok_t is None:
+                pass                       # TRIM_ONE_NEW: the window is judged at rest; the settle timeout keeps priority (below)
             elif np.max(np.abs(obs.rates[:12])) < .2 and np.linalg.norm(obs.gyro) < .1:
                 # Test knob: one forced correction at the dock settle, whatever the window says (TRIM_DEST_TWF_FORCE_LAT).
                 forced_now = self.TWF and self.TWF_FORCE_LAT > 0 and not self.twf_forced and self.retries < self.MAX_RETRIES
@@ -1079,6 +1122,8 @@ class DestApproach(Approach):
                     self.reason = 'Dock window not reached after retries'
                     return
                 if not ramp_hold:
+                    if ONE_NEW:
+                        self.dock_rest = self._rest_ok_t is not None     # TRIM_ONE_NEW (a): at rest at the transfer
                     self._begin_transition()
             elif _settle_timeout_due(self):
                 # Transfer gate: a settle that never quiets still gets the visual window check and a retry (if any).
@@ -1092,6 +1137,14 @@ class DestApproach(Approach):
                     self.stage = 'retry servo'
                     self.retry_log.append(dict(t=round(float(self.t), 3), event='retry start (settle timeout)', retry=self.retries))
                     return
+                if ONE_NEW:
+                    # TRIM_ONE_NEW (a): timeout without rest. The window decides: inside, go on to the placement stand, where the
+                    # 10 s hold decides; the record says rest=false, and the hold ends at rest only if it does.
+                    self.dock_rest = self._rest_ok_t is not None
+                    self.retry_log.append(dict(t=round(float(self.t), 3), event='settle timeout', rest=self.dock_rest))
+                    if self.window is None or self._window_ok(yaw):
+                        self._begin_transition()
+                        return
                 self.reason = 'Leg motion still above settle tolerance'
         _trace_corridor(self, 'dest_walk')
 
@@ -1104,9 +1157,9 @@ class DestApproach(Approach):
         gyro = float(np.linalg.norm(obs.gyro))
         twist = np.array(self.seq.step(float(self.t), est, gyro), float)
         self.stage = 'SEQ ' + self.seq.state
-        self.last_twist = twist
-        self.network.command(twist)
-        self.info.update(twist=twist.tolist(), seq=self.seq.state, cycle=self.seq.cycle, heading_rad=float(yaw))
+        sent = self._cmd(twist)
+        self.last_twist = sent
+        self.info.update(twist=sent.tolist(), twist_raw=np.asarray(twist, float).tolist(), seq=self.seq.state, cycle=self.seq.cycle, heading_rad=float(yaw))
         if self.seq.done == 'ok':
             self.retry_log.append(dict(t=round(float(self.t), 3), event='seq ok', cycle=self.seq.cycle))
             self._begin_transition()
@@ -1362,6 +1415,13 @@ class Mission:
         from .approach import DOCK_HOLD
         if ONE_NEW and not ONE_CONTROLLER:
             raise ValueError('TRIM_ONE_NEW needs TRIM_ONE_CONTROLLER=1')
+        if ONE_NEW and (LAT_PULSE_ON or SEQ_ON or ABOVE_ON or os.environ.get('TRIM_DEST_PULSE') == '1'
+                        or os.environ.get('TRIM_DEST_PP') == '1' or os.environ.get('TRIM_DEST_TWF') == '1'
+                        or os.environ.get('TRIM_DOCK_REAPPROACH') == '1' or float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0) > 0
+                        or float(os.environ.get('TRIM_DEST_BRAKE_LAT_FLOOR', '0') or 0) > 0):
+            raise ValueError('TRIM_ONE_NEW is not reconciled with TRIM_DEST_LAT_PULSE, TRIM_DOCK_SEQ, TRIM_DOCK_ABOVE_THRESHOLD, TRIM_DEST_PULSE, TRIM_DEST_PP, TRIM_DEST_TWF, TRIM_DOCK_REAPPROACH or the lateral floors')
+        if ONE_NEW and float(os.environ.get('TRIM_DEST_CREEP_VX', ONE_CREEP_VX) or ONE_CREEP_VX) < .22:
+            raise ValueError('TRIM_ONE_NEW needs a creep speed of at least 0.22 m/s (a 0.20 command is zeroed after yaw rotation)')
         if DOCK_HOLD and not ONE_CONTROLLER:
             raise ValueError('TRIM_ONE_DOCK_HOLD needs TRIM_ONE_CONTROLLER=1')
         self.crouch = crouch                   # opt-in crouch transition (trimstack.crouch); default off

@@ -277,6 +277,8 @@ class TransferMission(NavMission):
             self.dest.range_tol = TIGHT_RANGE_M
         if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_CREEP_VX'):
             self.dest.CREEP_VX = _nav.ONE_CREEP_VX      # item 1 creep speed on the instance (the run record reads it)
+        if _nav.ONE_NEW and not os.environ.get('TRIM_DEST_BRAKE_LEAD'):
+            self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the stopping distance (start value 0.11 m)
         if ONE_SPEC_PATH:
             # TRIM_ONE_SPEC (item 2, opt-in on its own so both arms can share one goal file): goal and window from the JSON spec (strict schema; defaults equal the values above).
             if DEST_WINDOW_BAND:
@@ -936,6 +938,8 @@ class Carry:
                 judged = pbg.hold_judge(self._one_hold, dest.range_tol, dest.window[0], dest.window[1])
                 if not judged['ok'] and judged['reason'].startswith(('hold ', 'fewer')):
                     return False                      # still holding
+                judged['dock_rest'] = bool(getattr(self.nav.dest, 'dock_rest', False))   # approach: at rest at the settle or timeout
+                judged['accepted_at_rest'] = bool(judged['ok'] and judged['dock_rest'])  # TRIM_ONE_NEW (a)
                 self.events.append([round(obs.t - self.t_hold, 3), 'hold judged: ' + json.dumps(judged)])
                 if not judged['ok']:
                     return reject('window failed at the end of the %.0f s hold: %s' % (pbg.HOLD_MIN_S, judged['reason']))

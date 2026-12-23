@@ -90,3 +90,14 @@ Status at commit 8d95d246a: item 1 (629165af1); item 2 (356b564d3, 298dee67d); i
 Debug runs (coordinator approval; seeds 7 and 9001 only, no fresh seeds): three debug runs from a frozen snapshot of 8d95d246a (git archive, not a worktree), through the simgate gate: dbg-s9001-new, dbg-s7-new, dbg-s7-base. Stores are fresh mktemp directories; the list is in the job scratch folder. These are debug runs: no pass claim, and they do not count toward the registered test.
 
 Repository hygiene (found while writing this): MUJOCO_LOG.TXT and NEXT_AGENT.md are tracked in the repository since commit 2993fd2fc (not added here). The brief says MUJOCO_LOG.TXT must never be committed; flagged to main, not removed. Earlier notes in this file (commit b86546b04) contained one store name; reworded in this commit, history not rewritten.
+
+## 2026-12-22, debug status (after b4b39cb3a; no counted run)
+
+- ONE_STOP_DIST_M = 0.11 is an UNVALIDATED start value from one walking-mode settle (brake first logged at range 0.543, rest plateau at 0.46). It is not a zero-twist stop. Several zero-twist stops at 0.28 m/s are needed before any counted run (log the range at the halt tick and at rest).
+- Open: with a 0.11 lead, a base resting with ex between the window tolerance and 0.11 m gets no forward command: the retry servo caps vx at 0.15 and the sanitizer zeroes it, and the walk brakes again at once. Retries are unavailable for range errors until the walk-back exists.
+- Open: the retry servo sends almost nothing under the flag (lateral dropped, yaw only above 0.25 rad). Pure lateral or yaw misses use up their retries without correction.
+- Open: the walk-level test for the zero settle twist and the lead selection is not written; test_dock_new checks the constant only.
+- Open: run_record.py reports brake_hold and BRAKE_HOLD_VX under the flag although the hold is bypassed. The DOCK_NOTES line saying the lead stays at 0.06 is out of date.
+- Open: twist_raw is not saved in any log (Mission.step drops info); _hold_command in approach.py sends zeros without updating twist_raw.
+- Open: the sanitizer uses abs(vx), so a backward request of 0.20 or more is admitted. The brief said forward; confirm whether backward is intended.
+- Refused under the flag (commit with this note): creep below 0.22 m/s (a 0.20 command is zeroed after yaw rotation), TRIM_DEST_LAT_FLOOR and TRIM_DEST_BRAKE_LAT_FLOOR above 0, TRIM_DEST_TWF and TRIM_DOCK_REAPPROACH. The creep check reads only the env variable, so a plain Mission at its class default of 0.20 is not caught.

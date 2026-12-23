@@ -206,13 +206,14 @@ class RestRule(unittest.TestCase):
         self.assertFalse(out)
         self.assertIsNone(d.reason)
 
-    def test_no_rest_fails_at_the_limit_with_reason(self):
+    def test_no_rest_sets_no_reason_the_settle_timeout_decides(self):
+        # TRIM_ONE_NEW (a): the rest timer never ends the approach; the settle timeout (2.5 s after the brake) does.
         d = self._dest()
         for k in range(0, 1100):                            # 11 s moving
             d.t = k * 0.01
             r = d._rest_done(_Obs(0.5, 0.0), 0.0)
         self.assertFalse(r)
-        self.assertIn('Rest not reached within 10 s', d.reason)
+        self.assertIsNone(d.reason)
 
 
 if __name__ == '__main__':

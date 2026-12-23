@@ -134,5 +134,75 @@ class HoldJudge(unittest.TestCase):
         self.assertFalse(pg.hold_judge(bad, .05, .03, .0524)['ok'])
 
 
+
+class Sanitizer(unittest.TestCase):
+    """TRIM_ONE_NEW (b, revised): lateral always 0; a request is admitted only with a forward (0.20) or turn (0.30) component
+    at its threshold, otherwise the whole request is 0."""
+
+    def test_admission(self):
+        cases = [((0.15, 0.0, 0.20), (0., 0., 0.)),           # no component at threshold: whole request zero
+                 ((0.21, 0.10, 0.05), (0.21, 0., 0.05)),      # walking: forward at threshold, small turn passes, lateral dropped
+                 ((0.0, 0.30, 0.0), (0., 0., 0.)),            # lateral alone never passes
+                 ((0.15, 0.0, 0.31), (0.15, 0., 0.31)),       # a turn at threshold admits the request
+                 ((-0.21, 0.2, -0.04), (-0.21, 0., -0.04)),
+                 ((float('nan'), 0., 0.3), (0., 0., 0.))]
+        for cmd, want in cases:
+            np.testing.assert_allclose(nav.one_sanitize(cmd), want, err_msg=str(cmd))
+
+    def test_every_destination_command_goes_through_the_sanitizer(self):
+        # AST check: DestApproach issues network.command only inside _cmd (the single sanitizing call site).
+        import ast
+        import inspect
+        tree = ast.parse(inspect.getsource(nav))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef) and node.name == 'DestApproach':
+                for fn in node.body:
+                    if not isinstance(fn, ast.FunctionDef):
+                        continue
+                    for sub in ast.walk(fn):
+                        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and sub.func.attr == 'command' \
+                                and isinstance(sub.func.value, ast.Attribute) and sub.func.value.attr == 'network':
+                            self.assertEqual(fn.name, '_cmd', 'direct network.command in %s' % fn.name)
+
+
+class RetryClockAndCap(unittest.TestCase):
+    def _dest(self):
+        d = object.__new__(nav.DestApproach)
+        d.retry_log, d.reason, d.retries, d.MAX_RETRIES = [], None, 0, 5
+        d.range, d.goal = 0.80, np.array([-0.51, 0.0])
+        return d
+
+    def test_retry_clock_restarts_without_floor(self):
+        d = self._dest()
+        self.assertFalse(d._one_lim_check(1.0))              # first walk tick: clock floored at 5.6 s
+        self.assertAlmostEqual(d._one_lim, max(5.6, nav.one_walk_limit(1.0, 0.29)))
+        d.retries = 1
+        d.range = 0.60                                       # ex = 0.09 m
+        d._one_lim_check(10.0)
+        self.assertAlmostEqual(d._one_lim, nav.one_walk_limit(10.0, 0.09))   # no floor after a retry
+        self.assertFalse(d._one_lim_check(10.5))
+
+    def test_retry_count_capped_at_three(self):
+        from unittest import mock
+        d = self._dest()
+        with mock.patch.object(nav, 'ONE_NEW', True):
+            d.retries = 2
+            self.assertTrue(d._can_retry())
+            d.retries = 3
+            self.assertFalse(d._can_retry())
+
+    def test_whole_approach_capped_at_sixty_seconds(self):
+        d = self._dest()
+        d._one_lim_check(0.0)
+        self.assertTrue(d._one_lim_check(61.0))
+        self.assertIn('60 s', d.reason)
+
+
+class SettleAndBrake(unittest.TestCase):
+    def test_brake_lead_is_the_measured_stop_start_value(self):
+        self.assertAlmostEqual(nav.ONE_STOP_DIST_M, 0.11)
+        self.assertGreater(nav.ONE_STOP_DIST_M, 0.06)   # the old lead (0.06) stopped 0.11 m short of the goal-plus-lead point
+
+
 if __name__ == '__main__':
     unittest.main()
