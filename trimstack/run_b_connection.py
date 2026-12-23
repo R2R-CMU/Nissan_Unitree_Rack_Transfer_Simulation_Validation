@@ -1,0 +1,74 @@
+"""Run B connection: the live sequence rest -> plan -> stage 1 -> picture -> correction -> entry (leg 1) -> stop picture ->
+correction (leg 2) or refusal by name, driven by explicit calls. Wiring only: nothing in the continuation calls this module yet.
+
+Rules enforced here (the live caller cannot bypass them):
+  - the connection is built only when run_b_flow.FLAG is set (TRIM_RUN_B=1); otherwise make_connection refuses,
+  - every picture (leg 1 and leg 2) must carry its picture time stamp; a missing one is refused by name here,
+    before the flow is called (the flow alone would take t_picture=None as correct),
+  - the flow's own refusals end the run in state 'refused' with the first reason (leg 2 refused by its rule name).
+The first registered flow run stops after leg 1 (state 'stop_image'); leg 2 is then 'done' or 'refused' by name.
+"""
+from . import run_b_flow as RBF
+
+
+def make_connection(plan_nominal, correct, flag=None):
+    on = RBF.FLAG if flag is None else flag
+    if not on:
+        raise RuntimeError('run B connection refused: flag off (TRIM_RUN_B is not 1)')
+    return RunBConnection(RBF.RunBFlow(plan_nominal, correct))
+
+
+class RunBConnection:
+    def __init__(self, flow):
+        self.flow = flow
+
+    @property
+    def state(self):
+        return self.flow.state
+
+    @property
+    def reason(self):
+        return getattr(self.flow, 'reason', None)
+
+    def _no_picture(self, label):
+        self.flow._refuse('%s: picture time stamp missing (live caller must give t_picture)' % label)
+        return False
+
+    def takeover(self, t):
+        return self.flow.takeover(t)
+
+    def rest(self, t_stop, t_now, record):
+        return self.flow.rest(t_stop, t_now, record)
+
+    def plan(self, t_now, state, W0):
+        return self.flow.plan(t_now, state, W0)
+
+    def picture(self, t_now, W, base_shift, t_picture):
+        if t_picture is None:
+            return self._no_picture('image')
+        return self.flow.image(t_now, W, base_shift, t_picture=t_picture)
+
+    def correct(self, t_now):
+        return self.flow.correct_now(t_now)
+
+    def entry_done(self, t_now, q_stop):
+        """The stop reached at t_now with the joints q_stop (the stop joints are taken from the continuation)."""
+        self.flow.set_stop_joints(q_stop)
+        if self.flow.state == 'refused':
+            return False
+        return self.flow.entry_done(t_now)
+
+    def picture_stop(self, t_now, W, base_shift, t_picture):
+        if t_picture is None:
+            return self._no_picture('image_stop')
+        return self.flow.image_stop(t_now, W, base_shift, t_picture=t_picture)
+
+    def correct_stop(self, t_now):
+        return self.flow.correct_stop(t_now)
+
+    def guard(self, t_now, alarm):
+        return self.flow.guard(t_now, alarm)
+
+    def arrived_waiting_point(self, t_now):
+        """The back-out reached the waiting point: the one retry image may follow."""
+        return self.flow.arrived_waiting_point(t_now)
