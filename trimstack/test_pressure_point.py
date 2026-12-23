@@ -108,6 +108,29 @@ def test_pressure_trigger_on_recorded_runs_run2_fires_before_1p9_s_run1_never():
     assert fz1 is None and fs1 is None, ('run 1 must not trigger', fz1, fs1)
     print('run 2 freeze at', round(fz2, 3), 's (switch 35.0 s); run 1 no trigger')
 
+def test_edge_trigger_accumulates_after_freeze_and_counts_unloaded_feet():
+    """N2: after the freeze, low samples accumulate (a clear sample does not restart the 0.3 s); N3: both feet unloaded is below."""
+    from trimstack import pressure_point as PP
+    tr = PP.EdgeTrigger()
+    low = [dict(margin=0.001), dict(margin=0.2)]
+    clear = [dict(margin=0.05), dict(margin=0.2)]
+    t = 0.0; out = []
+    while t < 0.05:
+        out.append(tr.update(round(t, 3), low)); t += 0.005
+    assert 'freeze' in out, out
+    stop_seen = False
+    for k in range(2000):                                  # 0.3 s of low time at one low sample per 100 ms takes about 6 s
+        t += 0.005
+        ev = tr.update(round(t, 3), low if k % 20 == 0 else clear)
+        if ev == 'stop':
+            stop_seen = True; break
+    assert stop_seen, 'alternating low and clear samples must still stop after 0.3 s accumulated'
+    tr2 = PP.EdgeTrigger(); none = [dict(margin=float('nan')), dict(margin=float('nan'))]
+    ev = [tr2.update(round(0.005 * k, 3), none) for k in range(8)]
+    assert 'freeze' in ev, ev                                          # both feet unloaded: below, freezes after 30 ms
+    print('PASS checks: accumulation after the freeze and unloaded feet count as below')
+
+
 if __name__ == '__main__':
     for name, fn in list(globals().items()):
         if name.startswith('test_'):

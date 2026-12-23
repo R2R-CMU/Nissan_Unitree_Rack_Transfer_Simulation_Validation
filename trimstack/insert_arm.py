@@ -17,6 +17,7 @@ Interface:
               leading_err_mm
 """
 import threading
+import os
 import numpy as np
 import mujoco
 from scipy.spatial.transform import Rotation as Rot
@@ -50,7 +51,7 @@ def _quat_ok(quat):
 
 
 class ArmInsertion:
-    def __init__(self, path_file, model, part_mass, part_com, retarget_fn=None, allow_entry=None, part_geom_model=None):
+    def __init__(self, path_file, model, part_mass, part_com, retarget_fn=None, allow_entry=None, part_geom_model=None, planned=False):
         self.m = model
         # the part mesh (for the leading end) comes from part_geom_model when the control model has no part body
         self.gm = part_geom_model if part_geom_model is not None else model
@@ -59,6 +60,8 @@ class ArmInsertion:
         self.part_com = np.asarray(part_com, float)
         self.retarget_fn = retarget_fn
         self.allow_entry = allow_entry
+        # planned: the path is played as planned, no correction (S0-16, TRIM_INSERT_NO_RETARGET=1): stop -> entry at once
+        self.planned = bool(planned)
         z = np.load(path_file, allow_pickle=False)
         names = [str(n) for n in z['joint_names']]
         if names != JOINTS:
@@ -73,6 +76,8 @@ class ArmInsertion:
             self.shift_m = np.concatenate([sh, np.zeros(3 - sh.size)])
         else:
             self.shift_m = np.zeros(3)
+        if np.any(np.abs(self.shift_m) > 0.0) and os.environ.get('TRIM_TEST_PEL_SHIFT') != '1':
+            raise ValueError('path has a nonzero body shift (%s m): refused; a shifted case must pass on the bench first (TRIM_TEST_PEL_SHIFT=1 for tests only)' % self.shift_m.tolist())
         self.W_plan = np.asarray(z['W'], float)
         self.d1 = float(z['piece1_duration_s']); self.d2 = float(z['piece2_duration_s'])
         self.posture = {str(k): float(v) for k, v in zip(z['posture_names'], z['posture_values'])}
@@ -259,6 +264,8 @@ class ArmInsertion:
         # --- state machine
         if self.state == 'lead' and (t - self.t0) * 100.0 >= self.i1:
             self._set_state('stop', t, 'piece 1 done'); self.hold_t0 = t
+        if self.state == 'stop' and self.planned:
+            self._set_state('enter', t, 'path as planned, no correction')
         if self.state == 'stop':
             if self.stop_status == 'refused':
                 self._set_state('retreat', t, 'retarget refused: ' + self.stop_reason); self.retreat_t0 = t

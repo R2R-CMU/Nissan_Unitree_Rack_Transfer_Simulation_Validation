@@ -369,11 +369,15 @@ class Continuation:
             if dp > 0.002 or dang > 0.2:
                 self._finish('FAILED: insert rest pose differs from the path start by %.2f mm and %.3f deg at %.3f s (limits 2 mm, 0.2 deg)' % (dp * 1e3, dang, t))
                 return None, None, self.reason
-            mod.start(t)
+            try:
+                mod.start(t)
+            except Exception as exc:
+                self._finish('FAILED: insert arm module could not start at %.3f s: %s' % (t, exc))
+                return None, None, self.reason
             mod.q_prev = q0.copy()     # the first command starts from the measured arm; no blend (S0-15 point 3)
             self.ins_t_arm = t; self.ins_next_t = t; self.ins_state = 'arm'
             self.ins_mod_t = t; self.ins_mod_pt = 0.0      # path time at the last module call (for the continuous t_ref)
-            self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); DIAGNOSTIC: pelvis and W from engine truth')
+            self.log(f'insert arm starts at {t:.3f} s (take-over + {s:.2f} s); correction: {ins.get("correction", "retarget")}; DIAGNOSTIC: pelvis and W from engine truth')
         # S0-16: the law is switched in INS_LAW_SWITCH_S after the arm start (simulated time). The switch waits for the build at most
         # INS_LAW_BUILD_TIMEOUT_S (wall clock); a build that is not ready or fails ends the run with FAILED.
         if self.ins_build is not None and self.ins_law is None and self.ins_state == 'arm' and t - self.ins_t_arm >= INS_LAW_SWITCH_S - 1e-9:
@@ -411,7 +415,11 @@ class Continuation:
         q = np.asarray(joints, float)[self.arm_q]
         qd = np.asarray(rates, float)[self.arm_q]
         if t >= self.ins_next_t - 1e-9:
-            out = mod.step(t, q, qd, imu_quat, (p, qu))
+            try:
+                out = mod.step(t, q, qd, imu_quat, (p, qu))
+            except Exception as exc:
+                self._finish('FAILED: insert arm module raised at %.3f s: %s' % (t, exc))
+                return None, None, self.reason
             self.ins_next_t += 0.01
             self.ins_mod_t = t; self.ins_mod_pt = float(mod.path_idx) / 100.0
             for entry in mod.log[self.ins_log_i:]:
@@ -422,7 +430,12 @@ class Continuation:
                 st = out.get('state')
                 if st == 'stop' and not self.ins_req:
                     self.ins_req = True
-                    self.log(f'insert at_stop at {t:.3f} s (engine-truth W and pelvis, diagnostic): {mod.at_stop(W, (p, qu))}')
+                    try:
+                        res = mod.at_stop(W, (p, qu))
+                    except Exception as exc:
+                        self._finish('FAILED: insert arm at_stop raised at %.3f s: %s' % (t, exc))
+                        return None, None, self.reason
+                    self.log(f'insert at_stop at {t:.3f} s (engine-truth W and pelvis, diagnostic): {res}')
                 if st == 'seated' and self.ins_t_seat is None:
                     self.ins_t_seat = t
                     self.log(f'insert seated at {t:.3f} s')
@@ -450,7 +463,7 @@ class Continuation:
             self._finish('insert: seated, %.1f s hold complete (truth fed, diagnostic)' % ins['seated_hold_s'])
             return legs, arm, self.reason
         if self.ins_state_now == 'retreated':
-            self._finish('insert: arm retreated without seating at %.3f s (%s)' % (t, mod.stop_reason))
+            self._finish('FAILED: insert arm retreated without seating at %.3f s (%s)' % (t, mod.stop_reason))
             return None, None, self.reason
         return legs, arm, ''
 
@@ -520,7 +533,7 @@ class Continuation:
             pp_state = self._pp_trig.update(float(t), feet_pp)
             if pp_state == 'stop':
                 self.move_state = 'failed'
-                self.move_reason = ('FAILED: pressure point within %.0f mm of the sole edge for more than %.1f s after the freeze (%.3f s)'
+                self.move_reason = ('FAILED: pressure point within %.0f mm of the sole edge for a total of %.1f s after the freeze (%.3f s)'
                                     % (1e3 * PP.MARGIN_M, PP.TRIGGER_S + PP.STOP_S, float(t)))
                 self.move_log.append(dict(t=round(float(t), 4), event='pressure_stop', reason=self.move_reason))
         if pp_state == 'freeze' and self.frozen_at is None:

@@ -118,7 +118,7 @@ class EdgeTrigger:
     def update(self, t, feet):
         loaded = [f for f in feet if np.isfinite(f['margin'])]
         below = (any(f['margin'] < MARGIN_M for f in loaded) if loaded else True)   # no foot loaded: below (N3)
-        dt = 0.0 if self.t_prev is None else float(t) - self.t_prev
+        dt = 0.0 if self.t_prev is None else min(float(t) - self.t_prev, 0.02)   # a gap between calls is not charged in full (cap 20 ms)
         self.t_prev = float(t)
         if self.frozen_at is None:
             if not below:
