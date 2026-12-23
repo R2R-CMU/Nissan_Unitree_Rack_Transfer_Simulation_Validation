@@ -25,6 +25,12 @@ RUN = pathlib.Path(_required_env('REST_POSE_RUN')) if os.environ.get('REST_POSE_
 ROOT = pathlib.Path(_required_env('TRIM_ROOT')) if os.environ.get('TRIM_ROOT') else None
 
 
+def _run_slot():
+    """The pick slot of the recorded run named by REST_POSE_RUN (its config.json), not a fixed name."""
+    cfg = json.load(open(pathlib.Path(_required_env('REST_POSE_RUN')) / 'config.json'))
+    return cfg['slot']
+
+
 def make_carry(imu, nav_stage):
     c = C.Carry.__new__(C.Carry)
     c.imu = np.asarray(imu, float).copy()
@@ -497,7 +503,7 @@ class RestPlaus(unittest.TestCase):
             m.skill = SimpleNamespace(p=np.array([x, y], float), heading=0.0, yaw_u=0.0)
         m._new_skill = new_skill
         c = self.C.Carry.__new__(self.C.Carry)
-        c.root, c.slot, c.imu, c.nav, c.events = root, 'S13', np.array([1., 0., 0., 0.]), m, []
+        c.root, c.slot, c.imu, c.nav, c.events = root, _run_slot(), np.array([1., 0., 0., 0.]), m, []
         c._rack_model = None
         c._walk_start(SimpleNamespace(t=18.1, joints=np.zeros(43)))
         return c, m
@@ -505,7 +511,7 @@ class RestPlaus(unittest.TestCase):
     def test_reference_set_by_real_start_in_all_three_plans(self):
         from trimstack.motion import observe_qpos
         root = pathlib.Path(_required_env('TRIM_ROOT'))
-        base = observe_qpos(root, 'S13')
+        base = observe_qpos(root, _run_slot())
         for plan in self.PLANS:
             with self.subTest(plan=plan):
                 c, m = self._real_start(plan)
@@ -516,6 +522,17 @@ class RestPlaus(unittest.TestCase):
                 self.assertEqual(ref['t'], 18.1)
                 self.assertEqual(ref['walk_no'], 1)
                 self.assertEqual(m.plan[0][0], 'stand')
+
+    def test_reference_matches_the_recorded_first_body_position(self):
+        # EVALUATION ONLY: the recorded truth is read from the run's trajectory file, never by the check itself. The design
+        # stance of the run's slot must lie within 20 mm of the first recorded body position at or after the walk start (18.1 s).
+        self.assertEqual(_run_slot(), 'S15')
+        z = np.load(pathlib.Path(_required_env('REST_POSE_RUN')) / 'trajectory.npz')
+        i = int(np.argmax(z['time'] >= 18.1))
+        c, m = self._real_start('plain')
+        ref = m.pick_ref
+        self.assertLess(abs(ref['range'] + z['qpos'][i][0]), 0.02)     # range = -x
+        self.assertLess(abs(ref['lat'] - z['qpos'][i][1]), 0.02)
 
     def test_sign_of_the_range_prediction(self):
         # 0.2 m walked toward the rack: the predicted range shrinks by 0.2 (the fit at +0.2 must be refused)
@@ -578,7 +595,7 @@ class RestPlaus(unittest.TestCase):
         C.REST_POSE = False
         self.addCleanup(setattr, C, 'REST_POSE', flag)
         with self.assertRaises(ValueError) as cm:
-            C.Carry(None, None, None, None, 'S13', 0.0)
+            C.Carry(None, None, None, None, _run_slot(), 0.0)
         self.assertIn('TRIM_REST_POSE=1', str(cm.exception))
 
     def test_lateral_sign_with_a_one_metre_sideways_walk(self):
@@ -642,7 +659,9 @@ class RestPlaus(unittest.TestCase):
         real = C.rack_front_gap
         self.addCleanup(setattr, C, 'rack_front_gap', real)
         C.rack_front_gap = lambda *a, **k: (ref['range'], 0.0, edge - ref['lat'], 100, {})
-        self.assertEqual(c._fit_q(depth, joints, q, ref['range'], est='b'), (ref['range'], 0.0, ref['lat']))
+        got = c._fit_q(depth, joints, q, ref['range'], est='b')
+        self.assertIsNotNone(got)
+        np.testing.assert_allclose(got, (ref['range'], 0.0, ref['lat']), atol=1e-9)
         C.rack_front_gap = lambda *a, **k: (ref['range'], 0.0, edge - (ref['lat'] + 0.5), 100, {})
         self.assertIsNone(c._fit_q(depth, joints, q, ref['range'], est='b'))
 
@@ -728,7 +747,7 @@ class TickPacket(unittest.TestCase):
 
             def fail(s, r):
                 s.state, s.reason, s.failed = 'done', r, r
-        c = C.Carry(m, pick, np.array([1., 0., 0., 0.]), ROOT, 'S13', 18.1)
+        c = C.Carry(m, pick, np.array([1., 0., 0., 0.]), ROOT, _run_slot(), 18.1)
         c._cont = Cont()
         c.posture = dict(status='stub')
         o1 = TH_obs(bus, 18100, frames)
