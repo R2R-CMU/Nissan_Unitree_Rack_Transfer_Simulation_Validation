@@ -712,6 +712,13 @@ class Carry:
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
                                          log_file=os.environ.get('TRIM_INSERT_LOG'), move=move, insert=insert)
+            if insert_mode:
+                # DEVELOPMENT (TRIM_RUN_B, default off): run B refuses at start with the name of the missing piece; the sequence
+                # itself is not yet driven from the continuation, so the flag-on run ends as a refusal with no motion.
+                from . import run_b_flow as _rbf
+                _why = _rbf.start_refusal()
+                if _why is not None:
+                    self._cont._finish(_why)
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)

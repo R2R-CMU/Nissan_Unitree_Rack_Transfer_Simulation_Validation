@@ -175,10 +175,26 @@ class PartFamilies(unittest.TestCase):
     generalisation); compatibility follows the slot table."""
 
     def test_part1_pieces_unchanged(self):
+        # The manifest route (.obj read in float64, since 0e9a82dc9) differs from the old bench route (float32 mesh vertices
+        # in the bench model, hash e2767c3d...) by up to 6.6e-9 m (about 7 nm). A bit-exact hash cannot hold, so the test checks:
+        # piece count, vertex count and vertex order exact; vertices within 1e-7 m of the bench route, computed here.
+        from trimstack.insert_plan import _part_pieces, mj_quat_to_mat
+        from trimstack.engine import scene_for, model
+        P = _part_pieces(ROOT)
+        ms = model(scene_for('S15', 'standard', True, ROOT))
+        old = []
+        for g in range(ms.ngeom):
+            if ms.body(ms.geom_bodyid[g]).name == 'part_S15' and (ms.geom(g).name or '').startswith('part_S15_h'):
+                mid = ms.geom_dataid[g]; adr, n = ms.mesh_vertadr[mid], ms.mesh_vertnum[mid]
+                old.append(ms.mesh_vert[adr:adr + n].astype(float) @ mj_quat_to_mat(ms.geom_quat[g]).T + ms.geom_pos[g])
+        self.assertEqual(len(P), len(old))
+        self.assertEqual([len(V) for V in P], [len(V) for V in old])
+        worst = max(float(np.max(np.abs(a - b))) for a, b in zip(P, old))
+        self.assertLess(worst, 1e-7)
+        # the bench route itself still gives the reference hash (the pin is kept)
         import hashlib
-        from trimstack.insert_plan import _part_pieces
         h = hashlib.sha256()
-        for V in _part_pieces(ROOT):
+        for V in old:
             h.update(np.ascontiguousarray(V, dtype=np.float64).tobytes())
         self.assertEqual(h.hexdigest(), PART1_PIECES_SHA256)
 
