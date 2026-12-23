@@ -6653,3 +6653,16 @@ Development results. Items marked "unreviewed" come from scripts that have not h
 - **Stance measurement from head depth, deliberately displaced robot (162 poses, up to 0.2 m and 8 degrees, unreviewed):** the fast gate accepted 93 fits, 6 of them wrong by more than 30 mm, all at 8 degrees yaw. The five-frame gate accepted 76, none wrong (95 % upper bound about 4 to 5 %). The final stance will need both gates to agree. Not tested yet: whether the end post of the source rack can be taken for the destination rack.
 - **Docking software:** the review of 607573fc1 found three serious errors (the fit can lose the rack; valid stances are rejected; braking uses the commanded instead of the measured travel). It is not used until these are fixed and reviewed.
 - 0 parts placed, 0 full transfers.
+
+## 2026-12-22 22:44: correction of the stance-gate numbers; the walk along the racks ends on wrong leg odometry; grip age at part loss
+
+Development results, unreviewed unless stated.
+
+- **Correction, five-frame gate (entry above):** "accepted 76, none wrong" is withdrawn. The test script passed the true displaced position to the gate as odometry. Repeated without this leak: 29 of 162 poses accepted, none wrong; the 95 % upper bound of the wrong share is about 10 %. The fast gate's result is unchanged (93 accepted, 6 wrong, all at 8 degrees yaw, outside its 6 degree search range; 57 poses without any fit). The leak was in an offline test script, not in the robot's policy.
+- **Source rack end post:** with the robot displaced 0.40 to 0.70 m toward the source rack (54 poses) the fast gate accepted nothing; 42 of the 54 had no fit at all, so this is weak evidence. The five-frame gate has to be repeated for the same reason as above.
+- **AprilTags on the destination rack:** the constant 5 degree yaw error reported by the tag test was a bug in the test script (camera pose not computed). With the fix, on 5 poses: range within 2 to 4 mm, lateral within 4 mm, yaw within 0.6 degrees, similar to the depth fit without tags. The full table was not repeated.
+- **Why the final approach starts at the wrong place:** the walk along the racks ends on leg odometry. Lateral position at the start of the final approach, odometry / head camera / simulator truth: 0.022 / 0.348 / 0.348 m (seed 9001); 0.213 / 0.104 / 0.103 m and 0.217 / 0.106 / 0.105 m (seed 7, two runs with largely the same history). The final leg cannot correct a third of a metre. Cause of the odometry error: under investigation.
+- **Part losses in the three walking tests:** 46 to 53 s after closure, always during or shortly after a step. The latest was in a backward step at 0.28 m/s, 52.2 s mission time. Grip age and step are not separated yet.
+- **Balance control run (arm held still, 98.5 s):** no fall, part kept, 12 mm slip; the robot turned by up to 7 degrees, mostly before the arm movement would start, so its own status is "not OK: heading".
+- **Docking software:** the three serious errors are fixed (development branch, first review done, second open).
+- 0 parts placed, 0 full transfers.
