@@ -7617,3 +7617,19 @@ Placed parts 0, full transfers 0. Simulation only. Development runs, no held-out
 - **Placement check by camera (not reviewed):** after the hand has withdrawn, the wrist camera still sees 62 % of the outline of the placed part, the head camera only a corner. A first pose fit was too inaccurate (median 4.1 mm) and too slow (26 to 37 s) and was dropped; the check will use the wrist camera module above.
 - **Closer-walk series (side step at 0.30 against 0.40 m/s, seeds 71 to 76):** all 12 runs ended without an error code; not evaluated yet, the evaluation script needs its second review first.
 - Work stood still from 12:13 to 15:14 (usage limit of the development tools). No run was lost.
+
+## 2026-12-23 15:25: correction of the height value; how fast the held part really approaches the walls; gyro bias on one recorded walk
+
+Placed parts 0, full transfers 0. Simulation only. Development, no held-out evidence.
+
+- **CORRECTION to the entry of 15:15 (live position measurement):** the row "Error in height 1.4 mm" is not a measurement. The height of the pelvis is a fixed constant in this step; the head camera fit estimates only the distance, the side position and the heading. The 1.4 mm is the difference between the constant and the simulated height after this one walk. The other rows stand; their evaluation scripts are still in review.
+- **In-hand movement of the short trim, measured at its outer edges (own calculation on seven recordings, not reviewed):** what counts for the clearance is how fast the outermost surface approaches a wall or the shelf, with the wrist held still.
+
+  | Situation | Towards the side walls | Downwards, over 1 s | Downwards, over 4 s |
+  |---|---|---|---|
+  | Standing in front of the rack (runs of walks 22 to 26 and an 8 s stand) | at most 0.06 mm/s | at most 1.65 mm/s | at most 1.30 mm/s |
+  | During the insertion of 11:28, from the second picture on | at most 0.48 mm in total | at most 0.61 mm/s | at most 0.52 mm/s |
+
+  - The drift rule of the planner (2.0 mm/s in every direction) covers the shelf and is far on the safe side for the walls. It is not changed now. A separate, smaller value for the walls would need a review and more recordings first.
+- **Second leg of the insertion path refused by 0.47 mm in the planned live sequence:** the time count was checked and is right (picture, 0.5 s wrist estimate, 1.0 s correction, motion, standstill). No limit is changed; the time has to come out of the path.
+- **Gyro bias from the leg encoders, now in the code (default off, reviewed):** heading error at the end of one recorded walk with medium sensor noise 1.83 deg without and 0.02 deg with the correction (ideal gyro 0.00 deg). One walk, one noise pattern, replay only; 25 further cases are ordered. Not seen by the method: both soles tilting together.
