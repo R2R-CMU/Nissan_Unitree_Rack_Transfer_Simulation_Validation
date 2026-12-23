@@ -6824,3 +6824,30 @@ No part has been placed and no full transfer has been completed. All results are
 ## 2026-12-23 01:15: correction, distance at the end of the insertion path
 
 - The entry before this one gives "at least 5.8 mm" to the rack for the valid insertion path (start at 48 s). **The right value is 3.7 mm.** The 5.8 mm were computed with the waist tilt measured at 17.9 s; with the tilt at 48 s the end of the path is 2.7 mm lower. The other distances in that list (-13.9, -1.7, +4.9 and +5.5 mm) were computed the same way and are also too large by about 2 to 3 mm. The conclusion is unchanged and becomes stricter: position of the part in the hand **and** waist tilt have to be measured right before the insertion.
+
+## 2026-12-23 01:37: direct sideways walk reaches the destination rack on two seeds; first docking with the new software, one registered criterion failed; planner statement corrected
+
+Status: 0 parts placed, 0 full transfers. All runs here are development runs, not gate evidence. The evaluation scripts have not been reviewed.
+
+- **Direct sideways walk without the step back (loaded, development seeds 9001 and 7).** The robot walks from the source rack to the destination rack facing the racks, right after the pull. Truth values at rest:
+
+| | First sideways walk (9001, with step back) | Direct, seed 9001 | Direct, seed 7 |
+|---|---|---|---|
+| Range to the rack front (m) | 0.90 | 0.43 to 0.44 | 0.41 |
+| Lateral (m), goal 0.02 +/- 0.04 | 0.31 | 0.18 | 0.17 |
+| Heading about 3 s after the stop command (deg), limit 5 | 5 | 9 | 7 to 8 |
+| Part | held | held | held |
+| Forbidden contacts, falls | 0 | 0 | 0 |
+
+  - The five registered predictions (leg time, smallest range, heading during the leg, slip, contacts) were met on both seeds. **The goal position was not:** lateral is 0.15 m short and the heading is outside the limit. The coast after the stop is near zero, while the stop had been set 0.20 m early.
+  - **Cause of the heading error:** it does not come from walking. While the walking controller stands with the part, the feet stay fixed (under 3 mm) and the pelvis twists over them by 3 to 7 deg within 2 to 4 s, with a commanded turning rate of 0. Measured in five stands of four runs, always in the same direction.
+- **Docking with the new software (old walk, seed 7):** the robot stopped inside the registered range band and declared itself docked at 51.4 s: range 0.417 m, lateral 0.045 m, heading -0.2 deg, own estimate within 1 mm of truth, part held, no forbidden contact.
+  - **Registered criterion 1 FAILED:** lateral at the start of the final approach 0.129 m, limit 0.06 m. The registered stop rule applies, so seed 9001 is not run under this registration. The old walk (turn, walk, turn) is not continued; the docking software moves to the direct sideways walk.
+  - The software had a known fault (movement check skipped when a camera fit is refused). From 45.5 to 47.2 s no new camera fit was used, so the brake was not triggered by a fresh camera measurement. This is under investigation; one success is no rate. From brake to decision it took 4.9 s, 2.5 s had been predicted.
+  - **The run then stopped at the next step:** the estimate of the part position in the hand was refused because two solutions fit the wrist camera image. No insertion was attempted.
+- **Path planner, correction of an internal conclusion:** a path into the slot seemed to exist only for the part position in the hand after 48 s. That was wrong. In a table of about 50 standing positions each, the search finds a path in 32, 29 and 30 percent of cases for the positions after 31.7, 40 and 48 s, and neighbouring positions agree no more often than by chance. The end position is reachable in nearly all of them. The search is unreliable, not the slot too tight; it is being replaced.
+- **Grasps:** 11 runs with other grasps from one start (seed 9001). Only one slipped less than the present grasp (6.6 against 10.6 mm after 18 s), and it lost the part at 23.9 s. Rejected by the registered rule; the present grasp stays. A calculated ranking of all grasps was withdrawn after review (four serious errors).
+- **Standing controller:** the push test value given in the earlier entry (11.3 mm) was measured from the position just before the push. Against the registered reference it is **12.3 mm** (limit 10 mm). Still failed. In a stand from the same start state the part was lost after 26.1 s with our controller and after 21.7 s with the walking controller (one run each).
+- **Arm movement under the walking controller:** in the free test of the insertion movement the pelvis moved 123 mm backwards by 15 s and the robot fell at about 16 to 17 s. The same movement under our own standing controller is being computed.
+- **Release:** the older figure of 18 of 20 placed parts cannot be reproduced with the documented settings. The usable reference is a later series with 11 of 15 (one lost grasp, two without a plan, one failed clearance check). Opening each finger by its own amount and lifting by 1 mm reduces the drag on the part during withdrawal from 7 to 15 mm to under 0.02 mm in those bench runs; adopted for the next release test.
+- **Two process errors:** one valid arm-movement run was stopped by mistake by a helper after about 2.5 minutes and restarted; a queued docking run was withdrawn before its start because the review found a fault.
