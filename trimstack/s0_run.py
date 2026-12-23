@@ -9,8 +9,12 @@ import numpy as np
 
 WT = Path(__file__).resolve().parents[1]
 from trimstack.s0_paths import get as _path
+from trimstack import release_phase as RP
 IMPRATIO_OVERRIDE = None
 TABLE_HOLD_OVERRIDE_S = None         # S0-12l: --table-hold-s (joined tables); None = CAND_HOLD_S
+RELEASE_ON = False                   # S0-13: --release (CAND-T, table hold 0)
+RELEASE_ORDER = 'all'                # S0-13: --release-order
+QUIET_THR = None                     # S0-13: quiet thresholds from --quiet-recording
 ROOT = _path('ROOT')
 DATA = Path(_path('DATA'))
 CHAIN = Path(_path('CHAIN'))
@@ -111,6 +115,9 @@ def main(argv=None):
     ap.add_argument('--foot-check', action='store_true', help='S0-12g: hard start condition (both ankles at rest height, pelvis speed below 0.02 m/s)')
     ap.add_argument('--table-hold-s', type=float, default=None, help='S0-12l: hold at each end of a CAND-T joined table (s); 0 = no holds; default 10')
     ap.add_argument('--stand-s', type=float, default=None, help='S0-12m: fixed stand length for the fixed stand modes (s); default 40, unchanged')
+    ap.add_argument('--release', action='store_true', help='S0-13: CAND-T with --table-hold-s 0 only: settle, open the hand, withdraw, stand 2 s')
+    ap.add_argument('--release-order', default='all', choices=('all', 'thumb', 'fingers'), help='S0-13: finger opening order (all together, thumb first, other fingers first)')
+    ap.add_argument('--quiet-recording', default=None, help='S0-13: recording.npz whose 47.5-57.5 s window sets the settle thresholds (required with --release)')
     ap.add_argument('--impratio', type=float, default=None, help='DIAGNOSTIC ONLY: override the bench contact impratio')
     ap.add_argument('--mode', default='C4', choices=MODES, help='C1 settle only; C1c held reference schedule; C2 waist only (timed route); C20 control, waist held; C2p/C2r/C2y one waist axis; C3 and C4 not built yet')
     args = ap.parse_args(argv)
@@ -126,6 +133,22 @@ def main(argv=None):
     if args.table_hold_s is not None and not (np.isfinite(args.table_hold_s) and args.table_hold_s >= 0.0):
         raise SystemExit('--table-hold-s must be a finite value >= 0')
     TABLE_HOLD_OVERRIDE_S = args.table_hold_s
+    global RELEASE_ON, RELEASE_ORDER, QUIET_THR
+    if args.release:
+        if args.mode != 'CAND-T':
+            raise SystemExit('--release needs --mode CAND-T')
+        if args.table_hold_s is None or float(args.table_hold_s) != 0.0:
+            raise SystemExit('--release needs --table-hold-s 0')
+        if not args.quiet_recording:
+            raise SystemExit('--release needs --quiet-recording (the recording whose 47.5-57.5 s window sets the thresholds)')
+        RELEASE_ON, RELEASE_ORDER = True, args.release_order
+        _rec = np.load(args.quiet_recording)
+        QUIET_THR = RP.quiet_threshold_from_rows(_rec['rows'], 47.5, 57.5)
+        QUIET_THR['recording'] = str(args.quiet_recording)
+    else:
+        if args.release_order != 'all' or args.quiet_recording:
+            raise SystemExit('--release-order and --quiet-recording need --release')
+        RELEASE_ON, RELEASE_ORDER, QUIET_THR = False, 'all', None
     global HOLD_TIMES
     HOLD_TIMES = [float(x) for x in args.hold_times.split(',') if x.strip()]
     global CAND_ROUTE_PATH
@@ -527,6 +550,7 @@ class CandMonitor:
         self.limit = np.asarray(bench.limit, float)
         self.leg_ids = np.array([int(self.m.actuator(n).id) for n in _sonic.NAMES[:12]])
         self.stop = None
+        self.part_rack_exempt = False      # S0-13: set at the start of the release opening (part on the rack is not a stop then)
         self.log = []
         self.feet_log = []                  # S0-9e: per foot, every COP_EVERY ticks
         self.k = 0
@@ -550,7 +574,7 @@ class CandMonitor:
             kinds = {k1, k2}
             mj.mj_contactForce(m, d, i, self.f)
             fn = abs(float(self.f[0]))
-            if 'rack' in kinds and (kinds & {'robot', 'hand', 'part'}):
+            if 'rack' in kinds and (kinds & {'robot', 'hand', 'part'}) and not (self.part_rack_exempt and kinds <= {'rack', 'part'}):
                 fsum += fn                                     # the limit is on the total rack force of the tick
                 if fn > f_max:
                     f_max, pair_max = fn, sorted([bench.name(c.geom1), bench.name(c.geom2)])
@@ -1032,6 +1056,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
     cand_info = None
     cand_mon = None
     route = dict(rows=0)
+    rel_settle, rel_marks, rel_info, last_rows, Z_cmd = None, [], None, None, None
     if mode not in ('C1', 'C1c'):
         q43_hold = B.sensed43(q_start[:50])
         q43_hold[RIGHT_HAND_SL] = closed
@@ -1046,6 +1071,16 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
             cand_Z = Zc
             cand_info = dict(cand_info, route_path=str(CAND_ROUTE_PATH), route_sha256=__import__('hashlib').sha256(open(CAND_ROUTE_PATH, 'rb').read()).hexdigest())
             segs = cand_segments(planner, planner.m, q43_hold, Zc, hc, base_s0, closed, B)
+            if RELEASE_ON:
+                _lib = json.loads(Path(LIBRARY).read_text())['candidates']
+                _cand = next(c for c in _lib if c['id'] == CANDIDATE)
+                _rel = release_post_plan(planner, B, base_s0, q43_hold, Zc, _cand, closed, joint_names=cr.get('joint_names'),
+                                         t_join=(None if cr.get('t_join') is None else float(cr['t_join'])))
+                segs = segs + [(REL_SETTLE, 0.0, None, None)] + _rel['segs']
+                rel_info = _rel['info']
+                rel_info['quiet'] = QUIET_THR
+                cand_info['release'] = rel_info
+                cand_Zw = _rel['Zw']
         elif mode in ('STILL', 'HOLD'):
             sr = dict(np.load(STILL_ROUTE, allow_pickle=True))
             holds = [(h, HOLD_S) for h in HOLD_TIMES] if mode == 'HOLD' else ()
@@ -1057,7 +1092,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
             raise NotImplementedError('%s needs the connecting raise and the timed arm route (S0-8g); not built yet' % mode)
         else:
             segs = B.build_segments(planner, planner.m, q43_hold, arm_use, waist_use, closed, base_s0)
-        route = route_checks(planner, base_s0, segs, B)           # M2: checks for this mode before any physics
+        route = route_checks(planner, base_s0, [sg for sg in segs if sg[2] is not None], B)           # M2: checks for this mode before any physics
     seg_total = sum(float(sg[1]) for sg in segs)
     IB.START_STATE = np.asarray(q_start, float).copy()
     bench = IB.Bench(planner, np.asarray(q_start[:50], float), np.eye(4), base=base_s0)
@@ -1085,7 +1120,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
     rec.bind(bench)
     bench.tilt_trace = []                                        # enables the evaluator stab trace (CoM, contact box)
     legs = IS.StandLegs(ROOT, WEIGHTS, np.asarray(q_start[3:7], float), 1.40, 0.0, bench.d.qpos[7:50].copy(),
-                        (STAND_FIXED_S if mode in FIXED_STAND_MODES else (max(T_LIMIT_S, T_LIMIT_S + C1C_TAIL_S) if mode == 'C1c' else T_LIMIT_S)) + seg_total + 5.0,
+                        (STAND_FIXED_S if mode in FIXED_STAND_MODES else (max(T_LIMIT_S, T_LIMIT_S + C1C_TAIL_S) if mode == 'C1c' else T_LIMIT_S)) + seg_total + (RP.SETTLE_MAX_S if RELEASE_ON else 0.0) + 5.0,
                         m, bench.order, 0.0, ref='hold')
     bench.stand = legs
     plan_log = []                                                # S0-8j: stand stage and held heading every 0.1 s (log only)
@@ -1179,7 +1214,18 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
                     if moved > 0.005:
                         hold_stop = dict(t=round(float(bench.d.time), 3), segment=name, ankle_moved_mm=round(moved * 1e3, 2))
                         break
+                if name == REL_SETTLE:
+                    rel_marks.append((name, round(float(bench.d.time), 4)))
+                    rel_settle = _release_settle(bench, legs, cand_mon, last_rows[0], last_rows[1], QUIET_THR, times, poses)
+                    if cand_mon is not None and cand_mon.stop is not None:
+                        break
+                    continue
+                if RELEASE_ON and name in RELEASE_MARKERS:
+                    rel_marks.append((name, round(float(bench.d.time), 4)))
+                if name == REL_OPEN and cand_mon is not None:
+                    cand_mon.part_rack_exempt = True         # the part rests on the rack from here on: part-rack force is not a stop
                 bench.run(name, secs, angles, ff, times, poses, linear=name.startswith('LIN '))
+                last_rows = (np.asarray(angles, float)[-1], np.asarray(ff, float)[-1])
         checks['run_end'] = state_contacts(m, bench.d.qpos)
     except BaseException as e:                                   # evidence is written before the error is raised
         status_error = '%s: %s' % (type(e).__name__, e)
@@ -1247,6 +1293,13 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         part_wrist_now = B.relative_part_in_wrist(m, bench.d.qpos)[0]
         part_wrist_drift = float(np.linalg.norm(part_wrist_now - (go_snap['part'] if mode in FIXED_STAND_MODES else part_rel0)))   # S0-8f: from arrival (legacy, reported only)
         part_held_run, part_held_info = part_held_whole_run(rows, np.asarray(rec.contacts, float) if len(rec.contacts) else None)   # S0-12: whole run
+        part_held_open, part_held_open_info = None, None
+        if RELEASE_ON and rel_marks:                                  # S0-13: the loss check stops at the start of the opening (the release is intended)
+            _t_open = dict(rel_marks).get(REL_OPEN)
+            if _t_open is not None:
+                _m = rows[:, 0] < _t_open - 1e-9
+                _c = np.asarray(rec.contacts, float) if len(rec.contacts) else None
+                part_held_open, part_held_open_info = part_held_whole_run(rows[_m], _c[_m] if _c is not None and len(_c) == len(rows) else None)
         fail = getattr(legs, 'fail', None)
         torso_min = float(rows[:, 1].min())
         fall = bool(torso_min < FALL_Z_M or fail is not None)
@@ -1278,7 +1331,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         if mode == 'C1c':
             expected_end = (max(T_LIMIT_S, t_rule + C1C_TAIL_S) if t_rule is not None else T_LIMIT_S)
         else:
-            expected_end = t_go + seg_total if mode != 'C1' else float(t[-1])
+            expected_end = (t_go + seg_total + (rel_settle['settle_s'] if rel_settle is not None else 0.0)) if mode != 'C1' else float(t[-1])
             if cand_mon is not None and cand_mon.stop is not None:
                 expected_end = float(cand_mon.stop['t'])
             if hold_stop is not None:
@@ -1286,7 +1339,12 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         cmd_out = None
         try:                                                 # S0-8v: a failing check must not lose run.json
             if mode in CAND_MODES and t_go is not None and cand_Z is not None:
-                cmd_out = cand_command_check(rows, t_go, cand_Z, stop_t=(None if cand_mon is None or cand_mon.stop is None else float(cand_mon.stop['t'])))
+                Z_cmd = cand_Z
+                if RELEASE_ON and rel_settle is not None and rel_info is not None:       # commanded arm: table, settle, opening, withdrawal, stand
+                    _n = lambda s_: int(round(s_ / CHECK_DT))
+                    Z_cmd = np.concatenate([cand_Z, np.repeat(cand_Z[-1:], _n(rel_settle['settle_s']), 0), np.repeat(cand_Z[-1:], _n(RP.OPEN_S), 0),
+                                            cand_Zw[1:], np.repeat(cand_Zw[-1:], _n(RP.END_STAND_S), 0)])
+                cmd_out = cand_command_check(rows, t_go, Z_cmd, stop_t=(None if cand_mon is None or cand_mon.stop is None else float(cand_mon.stop['t'])))
             elif mode in ('STILL', 'HOLD') and t_go is not None:
                 t_cut = hold_stop['t'] if hold_stop is not None else None      # the check stops at a registered cut
                 cmd_out = command_check(rows, t_go, dict(np.load(STILL_ROUTE, allow_pickle=True)),
@@ -1297,7 +1355,7 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
             cmd_out = dict(flag=True, reason='command check error: %s' % e)
         items = dict(no_controller_fail=fail is None, no_new_warnings=new_warn == 0,
                      settle=bool(settle_xy_max <= SETTLE_BASE_XY_M and settle_yaw_max <= SETTLE_YAW_DEG),
-                     heading=heading_drift <= HEADING_LIMIT_DEG, part_held=part_held_run,
+                     heading=heading_drift <= HEADING_LIMIT_DEG, part_held=(part_held_open if (RELEASE_ON and part_held_open is not None) else part_held_run),
                      time_ok=abs(float(t[-1]) - expected_end) < 0.2,
                      finite=bool(len(rec.rows) > 0 and np.isfinite(rows).all()), no_exception=status_error is None,
                      no_fall=not fall)
@@ -1330,7 +1388,17 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
                 cand_mon.stop['at_contact_error'] = repr(e)
             run_status_note = True
         cand_monitor = None if cand_mon is None else dict(contact_stop=cand_mon.stop, samples=len(cand_mon.log), log_every_ms=10, feet_log_columns=['t', 'Fn_L_N', 'cop_L_xy', 'Mz_cop_L_Nm', 'friction_use_worst_point_L', 'tan_over_normal_L', 'Fn_R_N', 'cop_R_xy', 'Mz_cop_R_Nm', 'friction_use_worst_point_R', 'tan_over_normal_R'], feet_log=(cand_mon.feet_log if cand_mon is not None else None), log_columns=['t', 'cop_xy', 'foot_normal_N', 'cop_margin_m', 'hip_share_max', 'ankle_share_max'], log=cand_mon.log)
-        summary = dict(mode=mode, cand_monitor=cand_monitor, cand=cand_info, command_check=cmd_out, hold_test=dict(times=list(HOLD_TIMES), hold_s=HOLD_S, stop=hold_stop) if mode == 'HOLD' else None, c1c_reference=list(ref_log), store=str(run_dir.parent), rows=int(len(rows)), t_end=round(float(t[-1]), 3),
+        rel_block = None
+        if RELEASE_ON:
+            try:
+                _rel_eval = release_evaluation(bench, planner, rows, rel_marks, float(t[-1]), IB.dest_slots(ROOT)['D01'], IB.dest_slots(ROOT),
+                                               robot_touching=bool(bench.contacts()['part_robot'] > 0), warnings=new_warn)
+            except Exception as e:
+                _rel_eval = dict(error='%s: %s' % (type(e).__name__, e))
+            rel_block = dict(order=RELEASE_ORDER, quiet=QUIET_THR, settle=rel_settle, marks=rel_marks, plan=rel_info,
+                             part_held_until_open_start=part_held_open, part_held_until_open_start_info=part_held_open_info,
+                             evaluation=_rel_eval)
+        summary = dict(mode=mode, cand_monitor=cand_monitor, cand=cand_info, release=rel_block, command_check=cmd_out, hold_test=dict(times=list(HOLD_TIMES), hold_s=HOLD_S, stop=hold_stop) if mode == 'HOLD' else None, c1c_reference=list(ref_log), store=str(run_dir.parent), rows=int(len(rows)), t_end=round(float(t[-1]), 3),
                        expected_end_s=round(float(expected_end), 3), route_checks=route,
                        rule=dict(window_s=RULE_WINDOW_S, gyro_rad_s=RULE_GYRO, joint_rad_s=RULE_JOINT,
                                  quaternion='policy-side IMU attitude (legs.imu, integrated from the gyro)',
@@ -1352,6 +1420,241 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
         print('RUN', json.dumps({k: summary[k] for k in ('mode', 'rows', 't_end', 'run_status', 'rule')}, default=float), flush=True)
         guard_imports(verbose=False)
     return summary
+
+
+REL_SETTLE = 'RELEASE SETTLE'          # marker (no motion): the quiet settle runs here
+REL_OPEN = 'LIN release open'          # hand opening, linear rows (fingers only; arm held at the table end)
+REL_WITHDRAW = 'LIN release withdraw'  # withdrawal: the table reversed, retimed (linear rows, 5 ms)
+REL_STAND = 'HOLD release stand'       # final stand (END_STAND_S)
+RELEASE_MARKERS = (REL_SETTLE, REL_OPEN, REL_WITHDRAW, REL_STAND)
+
+
+def _hand_front_x(m, d, hand_geoms, q50):
+    """Forward-most (largest world x) point of the hand geoms at posture q50, from each geom's bounding box (conservative:
+    the box can only overstate the extent). Uses the bench model's collision geoms as given by the planner."""
+    import mujoco as mj
+    d.qpos[:50] = q50
+    mj.mj_kinematics(m, d)
+    best = -np.inf
+    for g in hand_geoms:
+        R = np.asarray(d.geom_xmat[g], float).reshape(3, 3)
+        c = np.asarray(d.geom_xpos[g], float) + R @ np.asarray(m.geom_aabb[g, :3], float)
+        ext = float(np.abs(R[0]) @ np.asarray(m.geom_aabb[g, 3:], float))
+        best = max(best, float(c[0]) + ext)
+    return best
+
+
+def release_post_plan(planner, B, base7, q43_start, Z, cand, closed7, joint_names=None, t_join=None):
+    """Pure plan after the table (no physics): the finger opening rows, the withdrawal (the table reversed from its end
+    until the forward-most hand geom is at x <= WITHDRAW_X_M, retimed under the per-joint limits) and the final stand.
+    Returns dict(segs=[(name, secs, angles, ff)...], Zw=withdraw table (5 ms), info=dict)."""
+    import mujoco as mj
+    m = planner.m
+    order = planner.arm.order
+    names = list(planner.arm.fingers)
+    sn = sensed_joint_names(m)
+    want = [sn[29 + k] for k in range(7)] + [sn[12]]
+    if joint_names is not None and [str(v) for v in joint_names] != want:
+        raise ValueError('trajectory joint names %s do not match the model %s' % ([str(v) for v in joint_names], want))
+    close = np.asarray(planner.closed_posture(cand), float)
+    opened = np.asarray(planner.arm.fingers_q(cand['open']), float)
+    target = close + RP.OPEN_FRAC * (opened - close)
+    for n_, v in zip(names, target):
+        lo, hi = m.jnt_range[m.joint(n_).id]
+        if not (lo + RP.JOINT_MARGIN_RAD - 1e-9 <= v <= hi - RP.JOINT_MARGIN_RAD + 1e-9):
+            raise ValueError('finger %s opening target %.4f is inside the joint margin (%.4f, %.4f)' % (n_, v, lo, hi))
+    thumb = np.array(['thumb' in n_ for n_ in names])
+    Z = np.asarray(Z, float)
+    T_last = Z[-1]
+    def posture(z, closed_sensed):
+        return B.posture_q(q43_start, z[:7], np.array([z[7], q43_start[13], q43_start[14]]), closed_sensed)
+    def q50_of(q43):
+        return np.concatenate([np.asarray(base7, float), q43])
+    # 2 opening: fingers from the closure to the target, the arm held at the table end; part weight ramps to zero (planner rule)
+    open_ang, open_ff = [], []
+    for u in np.linspace(0., 1., RP.OPEN_ROWS):
+        uf = RP.finger_release_fractions(RP.smoothstep(u), thumb, RELEASE_ORDER)
+        qf = close + (target - close) * uf
+        q43 = posture(T_last, B.closed_hand_sensed(planner, dict(zip(names, qf))))
+        q50 = q50_of(q43)
+        open_ang.append(q43[order]); open_ff.append(B.static_ff(m, q50, order, B._part_w(planner, q50) * (1. - u)))
+    closed_open = B.closed_hand_sensed(planner, dict(zip(names, target)))
+    d = mj.MjData(m)
+    fx = np.array([_hand_front_x(m, d, planner.hand_geoms, q50_of(posture(z, closed_open))) for z in Z])
+    ok = np.where(fx <= RP.WITHDRAW_X_M)[0]
+    if ok.size == 0:
+        raise ValueError('the hand never reaches x <= %.3f m on the table (min %.4f)' % (RP.WITHDRAW_X_M, float(fx.min())))
+    k_cut = int(ok.max())
+    Y = Z[k_cut:][::-1].copy()
+    if len(Y) >= 2:
+        Zw, winfo = cand_route_topp(dict(knot=np.arange(len(Y), dtype=float), arm=Y[:, :7], waist_yaw=Y[:, 7]),
+                                    vmax=RP.WITHDRAW_VMAX, amax=RP.WITHDRAW_AMAX, T_target=0.0)
+    else:
+        Zw, winfo = Y.copy(), dict(T_route=0.0, topp=None)
+    wd_ang, wd_ff = [], []
+    for z in Zw:
+        q50 = q50_of(posture(z, closed_open))
+        wd_ang.append(posture(z, closed_open)[order]); wd_ff.append(B.static_ff(m, q50, order, None))
+    segs = [(REL_OPEN, RP.OPEN_S, np.array(open_ang), np.array(open_ff))]
+    if len(Zw) >= 2:
+        segs.append((REL_WITHDRAW, (len(Zw) - 1) * CHECK_DT, np.array(wd_ang), np.array(wd_ff)))
+    last_a, last_f = (wd_ang[-1], wd_ff[-1]) if len(Zw) >= 2 else (open_ang[-1], open_ff[-1])   # open_ff[-1]: part weight ramped to zero
+    segs.append((REL_STAND, RP.END_STAND_S, np.vstack([last_a] * 2), np.vstack([last_f] * 2)))
+    v_max, a_max = _limits(Zw) if len(Zw) >= 3 else (0.0, 0.0)
+    info = dict(open_frac=RP.OPEN_FRAC, release_order=RELEASE_ORDER, fingers=names, closed_fingers=[round(float(v), 4) for v in close],
+                open_target_fingers=[round(float(v), 4) for v in target], open_rows=RP.OPEN_ROWS, open_s=RP.OPEN_S,
+                table_rows=len(Z), cut_row=k_cut, cut_table_s=round(k_cut * CHECK_DT, 4), front_x_at_table_end_m=round(float(fx[-1]), 4),
+                front_x_at_cut_m=round(float(fx[k_cut]), 4), withdraw_rows=len(Zw), withdraw_s=round((len(Zw) - 1) * CHECK_DT, 4),
+                withdraw_speed_max=round(v_max, 4), withdraw_accel_max=round(a_max, 4), withdraw_limits=dict(vmax=RP.WITHDRAW_VMAX, amax=RP.WITHDRAW_AMAX),
+                withdraw_T_route=winfo.get('T_route'), withdraw_into_lead_in_s=None if t_join is None else round(max(0.0, float(t_join) - k_cut * CHECK_DT), 4),
+                joint_names_checked=joint_names is not None, end_s=RP.END_STAND_S)
+    return dict(segs=segs, Zw=Zw, info=info)
+
+
+def _release_settle(bench, legs, cand_mon, hold_angles, hold_ff, thr, times, poses):
+    """Settle at the last commanded row (arm and fingers held) until the quiet condition holds for QUIET_HOLD_S, or
+    SETTLE_MAX_S elapses. Uses the policy-side IMU attitude (legs.imu) and the leg encoders only. Samples every 10 ms."""
+    det = RP.QuietDetector(thr['thr_pelvis_rad_s'], thr['thr_leg_rad_s'])
+    t0 = float(bench.d.time)
+    det.update(t0, legs.imu, bench.d.qpos[7:19])
+    status = 'moving'
+    while status == 'moving':
+        t_before = float(bench.d.time)
+        bench.run('settle', RP.SETTLE_STEP_S, np.repeat(np.asarray(hold_angles, float)[None], 2, 0),
+                  np.repeat(np.asarray(hold_ff, float)[None], 2, 0), times, poses)
+        if cand_mon is not None and cand_mon.stop is not None:
+            status = 'contact'                  # a monitor stop ends the chunk early: report it, not as a time error
+            break
+        if float(bench.d.time) < t_before + RP.SETTLE_STEP_S - 1e-9:
+            raise RuntimeError('settle chunk did not advance the simulated time (%.4f -> %.4f)' % (t_before, float(bench.d.time)))
+        status = det.update(float(bench.d.time), legs.imu, bench.d.qpos[7:19])
+    return dict(case=status, t_start=round(t0, 4), t_end=round(float(bench.d.time), 4), settle_s=round(float(bench.d.time) - t0, 4),
+                last_sample=det.last, thresholds=dict(pelvis_rad_s=thr['thr_pelvis_rad_s'], leg_rad_s=thr['thr_leg_rad_s']))
+
+
+LEFT_ARM_ROOT = 'left_shoulder'
+
+
+def _left_arm_bodies(m):
+    out = set()
+    for b in range(m.nbody):
+        c = b
+        while c > 0:
+            if (m.body(c).name or '').startswith(LEFT_ARM_ROOT):
+                out.add(b)
+                break
+            c = int(m.body_parentid[c])
+    return out
+
+
+def release_evaluation(bench, planner, rows, marks, t_end, dest, slots, robot_touching, warnings):
+    """Evaluator only: simulator truth. Never fed back to the control. Phases from the run marks: settle [table end, open
+    start), open [open start, withdraw start), withdraw [withdraw start, stand start), stand [stand start, end)."""
+    import mujoco as mj
+    from trimstack.insert_bench import RACK_BODIES
+    from trimstack.place_eval import score
+    m = bench.m
+    T = np.asarray(rows[:, 0], float)
+    mk = dict(marks)
+    need = (REL_SETTLE, REL_OPEN, REL_WITHDRAW, REL_STAND)
+    if any(k not in mk for k in need):
+        return dict(error='release marks missing: %s' % sorted(set(need) - set(mk)))
+    bounds = dict(settle=(mk[REL_SETTLE], mk[REL_OPEN]), open=(mk[REL_OPEN], mk[REL_WITHDRAW]),
+                  withdraw=(mk[REL_WITHDRAW], mk[REL_STAND]), stand=(mk[REL_STAND], t_end))
+    def row_at(t):
+        return int(min(np.searchsorted(T, t + 1e-9), len(T) - 1))
+    def part_at(t):
+        return np.asarray(rows[row_at(t), 146:153], float)
+    rb = m.body('target_cart').id
+    pr = np.asarray(bench.d.xpos[rb], float)
+    Rr = np.asarray(bench.d.xmat[rb], float).reshape(3, 3)
+    def in_rack(pose):
+        return dict(xyz_mm=[round(float(v) * 1e3, 2) for v in Rr.T @ (pose[:3] - pr)])
+    pts = dict(table_end=part_at(mk[REL_SETTLE]), after_settle=part_at(mk[REL_OPEN]), after_open=part_at(mk[REL_WITHDRAW]),
+               end=part_at(t_end))
+    out = dict(part_in_rack_frame={k: in_rack(v) for k, v in pts.items()},
+               displacement_by_opening_mm=round(1e3 * float(np.linalg.norm(pts['after_open'][:3] - pts['after_settle'][:3])), 2),
+               displacement_by_withdrawal_mm=round(1e3 * float(np.linalg.norm(pts['end'][:3] - pts['after_open'][:3])), 2),
+               rack_frame_body='target_cart', rack_frame_note='rack pose read at the run end (the rack is fixed)')
+    pid = m.body(RUN_PART_BODY).id
+    rests = set()
+    for c in bench.d.contact:
+        if c.dist > 0:
+            continue
+        b1, b2 = int(m.geom_bodyid[c.geom1]), int(m.geom_bodyid[c.geom2])
+        if pid in (b1, b2):
+            other = b2 if b1 == pid else b1
+            if other != pid:
+                rests.add(m.body(other).name)
+    out['part_rests_on_bodies'] = sorted(rests)
+    def cm(g):
+        return int(m.geom_contype[g]) != 0 or int(m.geom_conaffinity[g]) != 0
+    def collides(g1, g2):
+        return bool((m.geom_contype[g1] & m.geom_conaffinity[g2]) or (m.geom_contype[g2] & m.geom_conaffinity[g1]))
+    hand_set = set(int(g) for g in planner.hand_geoms)
+    part_g = [g for g in range(m.ngeom) if int(m.geom_bodyid[g]) == pid and cm(g)]
+    hand_g = [g for g in sorted(hand_set) if cm(g)]
+    rack_g = [g for g in range(m.ngeom) if m.body(int(m.geom_bodyid[g])).name in RACK_BODIES and cm(g)]
+    def _arm_body(name):
+        return name.startswith('right_') and any(k in name for k in ('shoulder', 'elbow', 'wrist')) and not name.startswith('right_hand')
+    arm_g = [g for g in range(m.ngeom) if _arm_body(m.body(int(m.geom_bodyid[g])).name or '') and g not in hand_set and cm(g)]
+    left_b = _left_arm_bodies(m)
+    dd = mj.MjData(m)
+    CAP = 0.05
+    stats = {}
+    for name, (ta, tb) in bounds.items():
+        i0, i1 = row_at(ta), row_at(tb)
+        hp, ar, hr, left_n, left_names, n = CAP, CAP, CAP, 0, set(), 0
+        base_pelvis = np.asarray(rows[i0, 2:4], float)
+        ankles0 = np.asarray(rows[i0, 155:161], float)
+        foot_max, yaw0 = 0.0, float(rows[i0, 9])
+        pelvis_dxy, pelvis_dyaw = 0.0, 0.0
+        for i in range(i0, i1 + 1, 10):
+            r = rows[i]
+            dd.qpos[:] = bench.d.qpos
+            dd.qpos[0:7] = r[2:9]
+            dd.qpos[7:50] = r[10:53]
+            dd.qpos[bench.part_adr:bench.part_adr + 7] = r[146:153]
+            mj.mj_forward(m, dd)
+            n += 1
+            for g1 in hand_g:
+                for g2 in part_g:
+                    if collides(g1, g2):
+                        hp = min(hp, float(mj.mj_geomDistance(m, dd, g1, g2, CAP, np.zeros(6))))
+            for g1 in hand_g:
+                for g2 in rack_g:
+                    if collides(g1, g2):
+                        hr = min(hr, float(mj.mj_geomDistance(m, dd, g1, g2, CAP, np.zeros(6))))
+            for g1 in arm_g:
+                for g2 in rack_g:
+                    if collides(g1, g2):
+                        ar = min(ar, float(mj.mj_geomDistance(m, dd, g1, g2, CAP, np.zeros(6))))
+            for k in range(dd.ncon):
+                c = dd.contact[k]
+                if c.dist > 0:
+                    continue
+                b1, b2 = int(m.geom_bodyid[c.geom1]), int(m.geom_bodyid[c.geom2])
+                in1, in2 = b1 in left_b, b2 in left_b
+                if in1 != in2:
+                    left_n += 1
+                    left_names.add(m.body(b1 if in1 else b2).name + ' <-> ' + m.body(b2 if in1 else b1).name)
+            pelvis_dxy = max(pelvis_dxy, float(np.linalg.norm(np.asarray(r[2:4]) - base_pelvis)))
+            pelvis_dyaw = max(pelvis_dyaw, abs(float(r[9]) - yaw0))
+            foot_max = max(foot_max, float(np.max(np.abs(np.asarray(r[155:161]) - ankles0))))
+        stats[name] = dict(t=[round(float(ta), 3), round(float(tb), 3)], samples=n, hand_part_min_mm=round(1e3 * hp, 2),
+                           arm_rack_min_mm=round(1e3 * ar, 2), hand_rack_min_mm=round(1e3 * hr, 2), distance_cap_mm=round(1e3 * CAP, 1),
+                           left_arm_contacts=left_n, left_arm_contact_pairs=sorted(left_names),
+                           pelvis_max_dxy_mm=round(1e3 * pelvis_dxy, 2), pelvis_max_dyaw_deg=round(float(np.degrees(pelvis_dyaw)), 3),
+                           foot_max_move_mm=round(1e3 * foot_max, 2))
+    out['phases'] = stats
+    i_o = row_at(mk[REL_OPEN])
+    if (t_end - mk[REL_OPEN]) < 0.5 - 1e-9:
+        out['placement'] = dict(error='pose history shorter than 0.5 s')
+    else:
+        out['placement'] = score(bench.verts, T[i_o:], np.asarray(rows[i_o:, 146:153], float), dest, list(slots.values()),
+                                 robot_touching=robot_touching, warnings=warnings)
+    return out
+
 
 
 def finger_contacts(m, d):

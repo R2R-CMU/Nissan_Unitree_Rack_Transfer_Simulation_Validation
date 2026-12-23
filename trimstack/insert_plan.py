@@ -25,6 +25,7 @@ from scipy.spatial.transform import Rotation, Slerp
 
 from .motion import Unreachable, _Arm, _layout
 from .reach_pair_order import recorded_pairs
+from .release_phase import finger_release_fractions
 import os as _os_rpo
 PREFIX_SHARE = .5   # staged search: the waist screen, and each prefix, may spend this fraction of the budget on IK restarts (development)
 REACH_PAIR_ORDER = _os_rpo.environ.get('TRIM_PLACE_REACH_PAIR_ORDER', '0') == '1'   # development, default off
@@ -851,10 +852,7 @@ class InsertPlanner:
                 rel_open = fing_now + (opened - fing_now) * fo
                 for u in np.linspace(0., 1., N_HOLD):
                     q = base_q.copy()
-                    if release_order == 'thumb_first':
-                        uf = np.array([min(1., u / .5)] * 3 + [min(1., max(0., (u - .5) / .5))] * 4)
-                    else:
-                        uf = np.full(7, u)
+                    uf = finger_release_fractions(u, np.array([True] * 3 + [False] * 4), release_order)   # thumb first over the first half
                     q[-7:] = fing_now + (rel_open - fing_now) * uf
                     rel.append(q)
             stages.append(('release', RELEASE_S, rel, 'release'))
