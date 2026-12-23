@@ -63,6 +63,28 @@ def build_arm_table(model, q0, path_t, path_q, path_names, t_path0, t_end, wrist
                 att_weight=np.array(float(att_weight)), ki_att=np.array(float(ki_att)), react=np.array(bool(react)))
 
 
+REFUSE_MM = 10.0    # H6b: a take-over pressure point closer than this to its sole edge is refused (the tick is waited)
+FRICTION_FRAC = 0.8 # H6b: a foot with |F_tangential| / Fz above this fraction of the design friction (SPLIT_MU) is refused
+TILT_MAX_DEG = 1.0  # H6b: the pressure-point edge check assumes a near-flat foot; a foot tilted more than this is refused
+MOMENT_W = 0.05 ** 2  # H6b: weight of the foot moments in the free-body correction (forces weight 1)
+
+
+def build_split_linear(m, q0, wrist_id, part_kg, com_w):
+    """H6b preparation during the H build: the split W_H at the H pose (the table's own solve) with the foot data for the pressure
+    point check and the weight S (forces 1, moments MOMENT_W) of the correction. One optimiser solve only."""
+    import time as _time
+    from . import standlqr as _LQ
+    t0 = _time.perf_counter(); q0 = np.asarray(q0, float)
+    u_H, W_H, info = _LQ.feedforward_split(_LQ.Design(m, q0), part_kg=part_kg, wrist_body=wrist_id, part_com=com_w)   # same solve as the table (default ftol)
+    d = mj.MjData(m); d.qpos[:] = q0; mj.mj_kinematics(m, d)
+    hulls = [_LQ.hull_halfplanes(_LQ.contact_points_xy(m, d, [n])) for n in _LQ.FOOT_BODIES]
+    origins = [d.xpos[m.body(n).id][:2].copy() for n in _LQ.FOOT_BODIES]
+    heights = [_LQ._ankle_height(m, d, n) for n in _LQ.FOOT_BODIES]
+    S = np.array([1.0, 1.0, 1.0, MOMENT_W, MOMENT_W, MOMENT_W] * 2)
+    return dict(W=np.asarray(W_H, float), u0=np.asarray(u_H, float), S=S, hulls=hulls, origins=origins, heights=heights,
+                prep_wall_s=_time.perf_counter() - t0, info=info)
+
+
 class ArmTableLaw(TableLaw):
     """TableLaw with the planned arm posture (and optionally its acceleration) as part of the reference row."""
     def __init__(self, model, table, wrist_body, part_kg):
@@ -77,6 +99,75 @@ class ArmTableLaw(TableLaw):
     def start(self, *a, **k):
         self.Ia = np.zeros(3); self._rate = 1.0; self._last_ref = None
         super().start(*a, **k)
+
+    def _free_body(self, q, wrist, part_kg, com_w):
+        """Same quantities as standlqr.Design (foot Jacobians, gravity bias, held part) without building the design (about 2 ms per call, measured).
+        Returns G (6 x 12), Bu (12 x 12), bu (12), be (6) with the 18 free dofs (base 6, legs 12)."""
+        d = self._bd; d.qpos[:] = q; d.qvel[:] = 0.0
+        mj.mj_kinematics(self.m, d); mj.mj_comPos(self.m, d)
+        b = np.zeros(self.m.nv); mj.mj_rne(self.m, d, 0, b)
+        Jrows = []
+        for name in LQ.FOOT_BODIES:
+            jp = np.zeros((3, self.m.nv)); jr = np.zeros((3, self.m.nv)); mj.mj_jacBody(self.m, d, jp, jr, self.m.body(name).id)
+            Jrows.append(np.vstack([jp, jr])[:, self.dofs])
+        Jt = np.vstack(Jrows).T                                            # 18 x 12
+        b18 = b[self.dofs] - LQ.part_generalized(self.m, q, self.dofs, wrist, part_kg, part_com=com_w)
+        # foot tilt against the floor (deg): the foot body z axis against world z, from the posture (encoders and IMU only)
+        self._tilt = [float(np.degrees(np.arccos(np.clip(d.xmat[self.m.body(n).id].reshape(3, 3)[2, 2], -1.0, 1.0)))) for n in LQ.FOOT_BODIES]
+        return Jt[:6, :], Jt[6:, :], b18[6:], b18[:6]
+
+    def retake(self, joints43, imu_quat, pelvis_xyz, W):
+        """S0-16a3 H6b (free-body correction, one 6 x 6 solve; about 2 ms per call, measured 23 Dec, warm). The pressure-point edge
+        check (from W, foot origins and ankle heights, H hulls) ASSUMES A NEAR-FLAT FOOT and refuses a foot tilted more than 1 deg.
+        Refused when: a pressure point is less than 10 mm from its sole edge, Fz < 1 N, |F_t|/Fz above 0.8 x SPLIT_MU, or a tilt above 1 deg.
+        At the take-over tick the H split W_H (foot wrenches, world axes at
+        the foot origins, the frame of the design Jacobian) is corrected so that the six free-body equations hold at the CURRENT
+        pose: r = b_base - G W_H with G = the 6 x 12 map of both foot wrenches, dW = S G^T (G S G^T)^-1 r, S = diag(1 for forces,
+        (0.05 m)^2 for moments). Then u0 = b_legs - J_legs^T W. Gains Kp, M, V stay from H; the reference attitude, ankles and arm
+        are the pose at the take-over. Returns u0, or None if a pressure point is less than REFUSE_MM from its sole edge (the
+        law is then not changed and the caller waits for the next tick)."""
+        lin = getattr(self, 'linear', None)
+        if lin is None or getattr(self, 'retake_ctx', None) is None:
+            raise RuntimeError('retake needs the H split: build_hold_law(..., split_prep=True)')
+        wrist, part_kg, com_cad, names = self.retake_ctx
+        q = np.array(self.m.qpos0, float); q[0:3] = np.asarray(pelvis_xyz, float); q[3:7] = np.asarray(imu_quat, float)
+        q[7:50] = np.asarray(joints43, float); Wt = np.asarray(W, float)
+        com_w = Wt[:3, :3] @ com_cad + Wt[:3, 3]
+        G, Bu, bu, be = self._free_body(q, wrist, part_kg, com_w)
+        s = lin['S']; W_H = lin['W']
+        r = be - G @ W_H
+        dW = s * (G.T @ np.linalg.solve((G * s) @ G.T, r))
+        W_new = W_H + dW
+        u0 = bu - Bu @ W_new
+        fr = [float(np.hypot(W_new[6*f], W_new[6*f+1]) / max(W_new[6*f+2], 1e-9)) for f in range(2)]
+        mz = [float(W_new[6*f+5]) for f in range(2)]; tilt = list(self._tilt)
+        cop_d = []
+        for f in range(2):
+            Fz = W_new[6*f+2]; pz = lin['heights'][f]
+            cx = lin['origins'][f][0] + (-(W_new[6*f+4] + pz * W_new[6*f]) / Fz); cy = lin['origins'][f][1] + ((W_new[6*f+3] - pz * W_new[6*f+1]) / Fz)
+            nrm, dd, _ = lin['hulls'][f]
+            cop_d.append(float(np.min(-(nrm @ np.array([cx, cy]) + dd) / np.hypot(nrm[:, 0], nrm[:, 1]))))
+        lim = np.array([LQ.leg_torque_limit(n) for n in LQ.LEG_NAMES])
+        resid = be - G @ W_new
+        self.W_last = (W_H, W_new)
+        self.linear_status = dict(residual_N=float(np.abs(resid[:3]).max()), residual_Nm=float(np.abs(resid[3:]).max()), edge_mm=[1e3 * c for c in cop_d],
+                                  friction=fr, friction_limit=LQ.SPLIT_MU * FRICTION_FRAC, mz_Nm=mz, tilt_deg=tilt,
+                                  dW_max=float(np.abs(dW).max()), clipped=bool(np.any(np.abs(u0) > lim)), refused=None)
+        if min(cop_d) < REFUSE_MM * 1e-3 or np.any(W_new[[2, 8]] < 1.0):
+            self.linear_status['refused'] = 'pressure point %.1f mm from the sole edge (limit %.0f mm)' % (1e3 * min(cop_d), REFUSE_MM)
+            return None
+        if max(fr) > LQ.SPLIT_MU * FRICTION_FRAC:
+            self.linear_status['refused'] = 'friction ratio %.3f above %.2f of the design friction %.1f' % (max(fr), FRICTION_FRAC, LQ.SPLIT_MU)
+            return None
+        if max(tilt) > TILT_MAX_DEG:
+            self.linear_status['refused'] = 'foot tilt %.2f deg against the floor (limit %.1f deg)' % (max(tilt), TILT_MAX_DEG)
+            return None
+        u0 = np.clip(u0, -lim, lim)
+        qa = np.array([self.m.joint(n).qposadr[0] for n in names]); ia = [names.index(n) for n in LQ.ARM_NAMES]; iw = names.index('waist_yaw_joint')
+        n = len(self.t)
+        self.u0 = np.tile(np.asarray(u0, float), (n, 1)); self.legs = np.tile(q[self.qadr], (n, 1)); self.q0 = q.copy()
+        self.arm_carry = q[qa][ia].copy(); self.wy_carry = float(q[qa][iw]); self.arm_rows = np.tile(self.arm_carry, (n, 1)); self.wy_rows = np.full(n, self.wy_carry)
+        return u0
 
     def step(self, t, joints43, rates43, imu_quat, gyro, t_ref=None):
         ref = float(t) if t_ref is None else float(t_ref)
@@ -109,7 +200,7 @@ class ArmTableLaw(TableLaw):
         return r, p_rel, a_rel - self.Ia
 
 
-def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_id, part_kg, W, part_com_cad, dt=0.01, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0)):
+def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_id, part_kg, W, part_com_cad, dt=0.01, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0), split_prep=False):
     """Arm hold law built at the take-over of the insert continuation (S0-16). m: the policy model (robot only, nq 50). path_q: the arm
     module's rows (100 Hz, dt). q0 from the encoders, the IMU attitude (wxyz) and the pelvis position (diagnostic truth, labelled by the
     caller). The held part's CAD centre of mass is passed in the wrist frame as W applied to part_com_cad."""
@@ -122,4 +213,9 @@ def build_hold_law(m, path_q, path_names, joints43, imu_quat, pelvis_xyz, wrist_
     W = np.asarray(W, float); com_w = W[:3, :3] @ np.asarray(part_com_cad, float) + W[:3, 3]
     table = build_arm_table(m, q0, path_t, path_q, [str(n) for n in path_names], 0.0, path_t[-1] + 1.0, wrist_id, part_kg,
                             att_weight=1e4, react=True, ki_att=0.0, part_com=com_w, pel_shift=pel_shift, shift_t=shift_t)
-    return ArmTableLaw(m, table, wrist_id, part_kg)
+    law = ArmTableLaw(m, table, wrist_id, part_kg)
+    law.retake_ctx = (wrist_id, part_kg, np.asarray(part_com_cad, float), [str(n) for n in path_names])
+    law.linear = build_split_linear(m, q0, wrist_id, part_kg, com_w) if split_prep else None   # H6b: only for the H take-over
+    if split_prep:
+        law._free_body(q0, wrist_id, part_kg, com_w)                                           # warm-up: the first real call is not the slow one
+    return law

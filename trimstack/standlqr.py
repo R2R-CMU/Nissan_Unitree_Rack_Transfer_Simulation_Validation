@@ -217,7 +217,7 @@ SPLIT_CENTRE_W = 0.0        # weight of the foot-moment penalty (0: least leg to
 
 
 def feedforward_split(design, part_kg=0.0, wrist_body=None, mu=SPLIT_MU, margin=SPLIT_MARGIN_M, centre_weight=SPLIT_CENTRE_W,
-                      part_com=None):
+                      part_com=None, ftol=1e-10, W_init=None):
     """Leg feedforward with the per-foot wrench split chosen under per-foot limits (replaces the least-norm split of feedforward()).
     The base equations (exact, as feedforward) fix only the sum of the foot wrenches; the split is free and is chosen to minimise
     the leg torques squared subject to, per foot: Fz >= 1 N; pressure point (cop = foot origin + (-My/Fz, Mx/Fz)) at least `margin`
@@ -252,11 +252,11 @@ def feedforward_split(design, part_kg=0.0, wrist_body=None, mu=SPLIT_MU, margin=
             for (nx, ny), di in zip(n, dd):                       # n.cop + d + margin |n| <= 0, scaled by Fz > 0
                 out.append(-(nx * (fx * Fz - Myf) + ny * (fy * Fz + Mxf) + (di + margin * np.hypot(nx, ny)) * Fz))
         return np.r_[np.array(out), lim - np.abs(u_of(W))]
-    W0 = np.linalg.pinv(A_eq) @ b_eq
+    W0 = np.linalg.pinv(A_eq) @ b_eq if W_init is None else np.asarray(W_init, float)     # H6b: warm start for the derivatives
     mom = [3, 4, 9, 10]                                     # foot moments: a penalty keeps the pressure points central
     res = minimize(lambda W: float(np.sum(u_of(W) ** 2) + centre_weight * np.sum(W[mom] ** 2)), W0, method='SLSQP',
                    constraints=[{'type': 'eq', 'fun': lambda W: A_eq @ W - b_eq}, {'type': 'ineq', 'fun': cons}],
-                   options={'maxiter': 500, 'ftol': 1e-10})
+                   options={'maxiter': 500, 'ftol': ftol})
     W = res.x
     cop_mm, fz = [], []
     for f in range(2):

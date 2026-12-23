@@ -12,6 +12,7 @@ Path file (npz): t (N,), q (N, 8), joint_names: the 8 names of PATH_JOINTS in an
 import hashlib
 import json
 import os
+import time
 
 import numpy as np
 import mujoco as mj
@@ -139,6 +140,35 @@ def _sha(fn):
     return hashlib.sha256(open(fn, 'rb').read()).hexdigest()
 
 
+def balance_record(cont):
+    """Balance record of the end log. After an H take-over the balance object is _HoldTorque (no BalanceHold attributes): its record
+    is the H record (S0-16a3 H6b; before this, the end log raised AttributeError and the run ended in state 'error')."""
+    from . import standhold as SH
+    if isinstance(cont.bal, _HoldTorque):
+        return dict(h_law=True, h_built_at=cont.h_built_at, h_retake_t=cont.h_retake_t, h_retake_wall_s=cont.h_retake_wall,
+                    h_build_wall_s=getattr(cont, 'h_build_wall', None), timing_mark=cont.h_timing_mark)
+    return SH.summary(cont.bal)
+
+
+class _HoldTorque:
+    """S0-16 take-over with the H law (two equal rows): replaces the balance law object (switch_in, torque, gyro)."""
+    def __init__(self, law):
+        self.law = law; self.gyro = np.zeros(3)
+
+    def switch_in(self, t, joints, imu_quat):
+        self.law.start(t, joints, imu_quat)
+
+    def torque(self, t, joints, rates, imu_quat, legs_motor_ids):
+        return np.asarray(self.law.step(t, joints, rates, imu_quat, self.gyro), float)[:12]
+
+
+H_MOVE_DEG = 3.0    # H is rebuilt when a joint or the stand attitude has moved more than this from the H pose (S0-16a3; H6b: protects the gains only)
+H_AVG_S = 0.2       # the H pose is the mean of the stand samples over this time
+H_BUILD_S = 0.5      # H is usable exactly this long (simulated time) after its last pose sample; fixed, independent of the wall time (repeatability)
+H_AGE_S = 1.0        # H older than this is rebuilt (movement limits are the real protection)
+H_WAIT_S = 4.0       # the take-over waits at most this long for H; then FAILED, no balance-law fallback
+H_MOVE_MM = 8.0      # rebuild when the ankle midpoint (pelvis position from planted feet) moved more than this (H6b)
+
 class Continuation:
     """State machine: 'wait' -> 'cont' -> 'done'. Call update() once per control tick."""
 
@@ -160,6 +190,9 @@ class Continuation:
             raise ValueError('insert mode: the arm starts at least 2 s after the take-over')
         self.insert = insert
         # S0-16 take-over gate (coordinator item 1): insert runs take over only with both feet flat (encoders and IMU only)
+        self.takeover_h = insert is not None and insert.get('h_build') is not None   # S0-16a3: take over into H, no balance law
+        self.h_buf = []; self.h_law = None; self.h_pose = None; self.h_pending = None; self.h_wait_t0 = None
+        self.h_built_at = -1e9; self.h_timing_mark = ''; self.h_retake_t = None; self.h_retake_wall = None
         self.gate = None                  # created at the first take-over attempt (FootFlat(self.m)); insert runs only
         self._gate_on = insert is not None
         self.gate_t0 = None; self.flat_t0 = None; self.gate_met = None
@@ -229,6 +262,75 @@ class Continuation:
         self.last_in = None         # last tick with finite sensor values
         self.nf = 0                 # consecutive ticks with non-finite values
 
+    def _h_pose(self, t):
+        """Stand pose sampled up to t: mean of the samples of the last H_AVG_S (joints, attitude)."""
+        sel = [b for b in self.h_buf if float(t) - b[0] <= H_AVG_S + 1e-9] or self.h_buf[-1:]
+        if not sel:
+            raise RuntimeError('no stand samples')
+        J = np.mean([b[1] for b in sel], axis=0)
+        Q = np.array([b[2] for b in sel]); Q = Q * np.sign(Q @ Q[0])[:, None]; q = Q.mean(axis=0)
+        return J, q / np.linalg.norm(q), len(sel)
+
+    def _h_mid(self, J, q):
+        """Mid point of the two ankles in the pelvis frame (pelvis at the origin, attitude q, joints J): planted feet fix it."""
+        if getattr(self, '_fkd', None) is None:
+            import mujoco as mj
+            self._fkd = mj.MjData(self.m)
+            self._fk_ids = (self.m.body('left_ankle_roll_link').id, self.m.body('right_ankle_roll_link').id)
+        import mujoco as mj
+        d = self._fkd
+        d.qpos[:] = 0.0; d.qpos[3:7] = q; d.qpos[7:50] = J
+        mj.mj_kinematics(self.m, d)
+        return 0.5 * (d.xpos[self._fk_ids[0]] + d.xpos[self._fk_ids[1]])
+
+    def _h_moved(self, J, q):
+        if self.h_pose is None:
+            return True
+        hJ, hq, hmid = self.h_pose
+        if float(np.degrees(np.max(np.abs(J - hJ)))) > H_MOVE_DEG:
+            return True
+        if float(np.degrees(2.0 * np.arccos(min(1.0, abs(float(np.dot(q, hq))))))) > H_MOVE_DEG:
+            return True
+        return float(np.linalg.norm(self._h_mid(J, q) - hmid)) > H_MOVE_MM * 1e-3
+
+    def _h_request(self, t, J, q, n):
+        """Build H from the stand pose sampled at t (synchronous in one thread; the robot uses it from t + H_BUILD_S, simulated)."""
+        import time as _time
+        tr = self.insert['truth'](t) if self.insert.get('truth') is not None else None
+        if tr is None:
+            raise RuntimeError('no pelvis and in-hand truth (diagnostic) for the H law')
+        w0 = _time.perf_counter()
+        self.h_law = self.insert['h_build'](J, q, np.array(tr[1], float), np.array(tr[0], float))
+        wall = _time.perf_counter() - w0
+        delay = H_BUILD_S
+        self.h_pose = (J.copy(), q.copy(), self._h_mid(J, q)); self.h_pending = float(t) + delay
+        self.h_built_at = float(t); self.h_build_wall = wall
+        mark = f'; COMPUTING TIME EXCEEDED (wall {wall:.3f} s > {H_BUILD_S} s: this run does not count for timing)' if wall > H_BUILD_S else ''
+        self.log(f'insert H law built from the stand pose sampled at {t:.3f} s ({n} samples over {H_AVG_S} s, two equal rows); '
+                 f'build wall time {wall:.3f} s; usable from {self.h_pending:.3f} s (H_BUILD_S {H_BUILD_S} s fixed){mark}; '
+                 f'pelvis and W from engine truth (DIAGNOSTIC)')
+        if mark:
+            self.h_timing_mark = mark.strip('; ')
+
+    def _h_gate(self, t, joints, imu_quat):
+        """Returns (ready, reason). Ready when H is usable and the pose at the take-over is within the rebuild limits of the H pose."""
+        if self.h_wait_t0 is None:
+            self.h_wait_t0 = float(t)
+        if float(t) - self.h_wait_t0 > H_WAIT_S + 1e-9:
+            last = getattr(self, 'h_refusal', None)
+            return False, ('FAILED: insert H law not ready within %.1f s of the stand gate (no balance-law fallback)' % H_WAIT_S + ('; last take-over refusal: %s' % last if last else ''))
+        J, q, n = self._h_pose(t)
+        if self.h_pending is None and (self._h_moved(J, q) or float(t) - self.h_built_at > H_AGE_S + 1e-9):
+            self._h_request(t, J, q, n)
+        if self.h_pending is not None:
+            if float(t) < self.h_pending - 1e-9:
+                return False, ''
+            if self._h_moved(J, q) or float(t) - self.h_built_at > H_AGE_S + 1e-9:            # moved (or too old) while building: rebuild from the pose now
+                self._h_request(t, J, q, n)
+                return False, ''
+            self.h_pending = None
+        return True, ''
+
     def _feet_gate(self, t, joints, imu_quat, rates=None, gyro=None):
         """Returns (open, reason). Open once both feet have been flat for FOOT_HOLD_S; FAILED after the wait (no arm start)."""
         from .foot_flat import HOLD_S as FOOT_HOLD_S, WAIT_S as FOOT_WAIT_S
@@ -296,6 +398,9 @@ class Continuation:
                     self._finish('FAILED: legs_quiet not met within %.1f s of the transit leg end' % DEADLINE_S)
                     return None, None, self.reason
                 return None, None, ''
+            if self.takeover_h:
+                self.h_buf.append((float(t), np.array(joints, float), np.array(imu_quat, float)))
+                self.h_buf = [b for b in self.h_buf if float(t) - b[0] <= H_AVG_S + 0.05]
             if self._gate_on:
                 if self.gate is None:
                     from .foot_flat import FootFlat
@@ -306,6 +411,42 @@ class Continuation:
                     return None, None, self.reason
                 if not ok:
                     return None, None, ''
+            if self.takeover_h:
+                if self.h_retake_t is None:                 # H6b: H gate, then the correction (once; a rebuild after it is not allowed)
+                    try:
+                        ready, why = self._h_gate(t, joints, imu_quat)
+                    except Exception as e:                 # a failed build ends the run (no balance-law fallback)
+                        self._finish('FAILED: insert H law build: %s' % e)
+                        return None, None, self.reason
+                    if why:
+                        self._finish(why)
+                        return None, None, self.reason
+                    if not ready:
+                        return None, None, ''
+                    # H6b: free-body correction for the current pose, at this tick (no delay); refused: wait for the next tick
+                    tr = self.insert['truth'](t) if self.insert.get('truth') is not None else None
+                    if tr is None:
+                        self._finish('FAILED: insert H retake: no truth (diagnostic) for the pelvis and W')
+                        return None, None, self.reason
+                    w0 = time.perf_counter()
+                    try:
+                        u_ok = self.h_law.retake(joints, imu_quat, np.array(tr[1], float), np.array(tr[0], float))
+                    except Exception as e:
+                        self._finish('FAILED: insert H retake: %s' % e)
+                        return None, None, self.reason
+                    wall = time.perf_counter() - w0
+                    if u_ok is None:
+                        self.h_refusal = self.h_law.linear_status['refused']; self.h_refusal_n = getattr(self, 'h_refusal_n', 0) + 1
+                        if self.h_refusal_n == 1:                                  # one line at the start of a refusal (the end line comes at the take-over)
+                            self.log(f'insert H take-over refused at {t:.3f} s: {self.h_refusal}; waiting for the next tick')
+                        return None, None, ''
+                    if getattr(self, 'h_refusal_n', 0):
+                        self.log(f'insert H take-over accepted at {t:.3f} s after {self.h_refusal_n} refused tick(s) (last reason: {self.h_refusal})')
+                    self.h_retake_t = float(t); self.h_retake_wall = wall
+                    self.log(f'insert H take-over correction (free-body, six equations, current pose) at {t:.3f} s; wall {wall:.4f} s; '
+                             f'residual {self.h_law.linear_status["residual_N"]:.1e} N {self.h_law.linear_status["residual_Nm"]:.1e} N m; '
+                             f'pressure points {self.h_law.linear_status["edge_mm"][0]:.1f} / {self.h_law.linear_status["edge_mm"][1]:.1f} mm from the edge' + ('; COMPUTING TIME EXCEEDED' if wall > 0.01 else ''))
+                self.bal = _HoldTorque(self.h_law)
             self.bal.switch_in(t, joints, imu_quat)
             self.state = 'cont'
             self.t0 = float(t)
@@ -741,7 +882,7 @@ class Continuation:
             os.makedirs(os.path.dirname(os.path.abspath(self.log_file)), exist_ok=True)
             with open(self.log_file, 'w') as f:
                 json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
-                               first_step=self.first_step, rows=self.rows, balance=SH.summary(self.bal),
+                               first_step=self.first_step, rows=self.rows, balance=balance_record(self),
                                move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
                                insert=None if self.insert is None else dict(label=INSERT_LABEL, path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
                                                                              cap_s=self.insert['cap_s'], seated_hold_s=self.insert['seated_hold_s'])),
