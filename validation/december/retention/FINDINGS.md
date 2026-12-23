@@ -6633,3 +6633,23 @@ Placed parts: still 0. Full transfers: still 0.
 - **New grip and the source rack:** the project's own planner accepts part1-3001-167837-c80 at the present stance, also in 10 of 10 draws with 3 mm / 2° error of the part estimate. Two full simulations with it are queued, paired with two earlier runs.
 - **Insertion path, independent check:** a third, separately written collision check of 23 path points confirms the smallest distances (part to rack 3.7 mm, wrist to rack 11.3 mm, hand to rack 11.6 mm; upper arm to torso 7.5 mm). The way from the carry posture to the start of the path is still unchecked.
 - 0 parts placed, 0 full transfers.
+
+## 2026-12-22 22:34: new grip rejected in the full simulation, path into the slot now joined to the carry posture, stance check needs two gates
+
+Development results. Items marked "unreviewed" come from scripts that have not had an independent review yet.
+
+- **New grip part1-3001-167837-c80 is rejected.** Two full simulations, each paired with an earlier run with the present grip (part1-83-66784-c80), same seed and commands. Slip of the part origin in the wrist frame since closure, simulator truth:
+
+| time | new, seed 9001 | present, seed 9001 | new, seed 7 | present, seed 7 |
+|---|---|---|---|---|
+| 9.34 s, after the pull | 4.9 mm | 4.0 mm | 4.8 mm | 3.9 mm |
+| 10.99 s, after the turn | 12.4 mm | 7.1 mm | 11.9 mm | 7.1 mm |
+| 17.99 s, after 7 s of standing | 23.4 mm | 10.6 mm | 21.9 mm | 10.6 mm |
+| 23.80 s | 35.0 mm | 24.2 mm | 35.4 mm | 24.2 mm |
+
+  The part was not lost and there were no forbidden contacts. Both runs ended at 24.4 s with "vis_back: move timeout": the robot marched on the spot instead of stepping back. In both runs the log says that the carry posture could not be planned ("wrist IK"), and the walk started anyway; in the earlier run with the present grip and seed 9001 it was planned. At 20 s the wrist was about 11 cm higher above the pelvis than in the earlier runs and the waist was turned by 0.2 rad, in both seeds. The values after 17.99 s are therefore not a clean comparison of the grips. That the wrong posture causes the marching on the spot is likely, not proven.
+- **The hold bench is closed.** With the gravity directions of the real sequence it still exaggerated the slip of the present grip by about 40 to 70 % and reported a loss that did not happen. It had ranked the new grip best. Grips are now compared in short full simulations up to about 24 s (about 2 minutes each).
+- **Way from the carry posture to the slot (kinematics, unreviewed):** a joined path was found at stance distances 0.38, 0.42 and 0.46 m (lateral 0.02 m), 3.9 to 5.1 s long. The path into the slot itself needs about 6 to 7 s at 0.5 rad/s and 2 rad/s2; the 31 s used so far came from a slow clock. For the first stance (0.38 m) both parts are now joined into one smooth trajectory of 11.2 s within the limits (peak 1.6 rad/s2); smallest distance part to rack 4.4 mm, arm to rack 11.3 mm. Planning it takes 17 s, which is too long, because the part creeps in the hand meanwhile. Not yet run through the separate collision check, and not yet executed in the physics simulation.
+- **Stance measurement from head depth, deliberately displaced robot (162 poses, up to 0.2 m and 8 degrees, unreviewed):** the fast gate accepted 93 fits, 6 of them wrong by more than 30 mm, all at 8 degrees yaw. The five-frame gate accepted 76, none wrong (95 % upper bound about 4 to 5 %). The final stance will need both gates to agree. Not tested yet: whether the end post of the source rack can be taken for the destination rack.
+- **Docking software:** the review of 607573fc1 found three serious errors (the fit can lose the rack; valid stances are rejected; braking uses the commanded instead of the measured travel). It is not used until these are fixed and reviewed.
+- 0 parts placed, 0 full transfers.
