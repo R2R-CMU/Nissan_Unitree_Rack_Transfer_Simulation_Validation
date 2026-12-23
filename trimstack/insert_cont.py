@@ -210,6 +210,7 @@ class Continuation:
         self.tick_hook = None      # run B (TRIM_RUN_B): optional callable(t, joints, leg_done, state, sensors); None = nothing runs
         self.sensor_feed = None    # set by the caller each tick when tick_hook is set: copies of gyro, accel, joints, depth (+ times)
         self.hook_error = None     # first exception of the hook, kept on the object (read by the driver; the tick is not affected)
+        self.run_b_law_error = None       # run B: first error of the take-over law
         self.h_built_at = -1e9; self.h_timing_mark = ''; self.h_retake_t = None; self.h_retake_wall = None
         self.gate = None                  # created at the first take-over attempt (FootFlat(self.m)); insert runs only
         self._gate_on = insert is not None
@@ -508,7 +509,10 @@ class Continuation:
             self._finish('FAILED: pelvis tilt above %.2f rad from the reference at %.3f s (fall)' % (TILT_FAIL_RAD, t))
             return None, None, self.reason
         self.bal.gyro = np.asarray(gyro, float)
-        tau_bal = np.asarray(self.bal.torque(t, joints, rates, imu_quat, self.leg_ids), float)   # called once per tick
+        if self.insert is not None and self.insert.get('run_b') is not None:
+            tau_bal = self._run_b_takeover_torque(t, joints, rates, imu_quat)
+        else:
+            tau_bal = np.asarray(self.bal.torque(t, joints, rates, imu_quat, self.leg_ids), float)   # called once per tick
         if self.bal0 is None:            # the balance torque of the first continuation tick (w = 0): legs equal prev0 there
             self.bal0 = tau_bal.copy()
             self.first_step['balance'] = [round(float(x), 3) for x in self.bal0]
@@ -546,7 +550,39 @@ class Continuation:
             self.ins_last_legs = np.asarray(out[0], float).copy()     # the applied leg torque of this tick (u_prev of the law)
         return out
 
+    def _run_b_takeover_torque(self, t, joints, rates, imu_quat):
+        """Torque of the take-over law; all nan when it is not usable (error, wrong shape, not finite), and the driver then refuses by name.
+        Checked here, in front of the limits: they would turn inf into the largest torque."""
+        try:
+            tau = np.asarray(self.bal.torque(t, joints, rates, imu_quat, self.leg_ids), float)
+            if tau.shape != (12,) or not np.all(np.isfinite(tau)):
+                raise ValueError('not 12 finite values')
+            return tau
+        except Exception as e:
+            if self.run_b_law_error is None:
+                self.run_b_law_error = '%s: %s' % (type(e).__name__, e)
+                self.log(f'run B: take-over law not usable at {t:.3f} s: {self.run_b_law_error}')
+            return np.full(12, np.nan)
+
+    def _run_b_step(self, t, joints, rates, gyro, imu_quat, legs, applied_arm=None):
+        """Run B (insert['run_b'], a run_b_live.RunBLive): one tick of the live driver. legs: torque of the take-over law at this tick. The
+        driver never returns switched-off legs; it ends the run itself, after its hold."""
+        live = self.insert['run_b']
+        before = self.prev0 if self.ins_last_legs is None else self.ins_last_legs
+        legs, arm, end = live.step(t, joints, rates, gyro, imu_quat, legs, before, applied_arm, self.hook_error)
+        legs = np.clip(legs, -self.leg_lim, self.leg_lim)
+        self.rows.append(dict(t=round(float(t), 4), s=round(float(t) - self.t0, 4), legs=[round(float(x), 3) for x in legs],
+                              arm_ref=None if live.track is None else [round(float(x), 5) for x in live.track.q],
+                              arm_tau=None if arm is None else [round(float(x), 3) for x in arm], module_state=live.conn.state))
+        if live.wrist_request:
+            live.wrist_request, self.wrist_request = False, True      # the carry asks the engine for one wrist picture
+        if end:
+            self._finish(end)
+        return legs, arm, end
+
     def _insert_step_inner(self, t, joints, rates, gyro, imu_quat, legs, applied_arm=None):
+        if self.insert.get('run_b') is not None:
+            return self._run_b_step(t, joints, rates, gyro, imu_quat, legs, applied_arm)
         # S0-16 contact guard place (coordinator item 2): a callable(t, joints, imu_quat) -> None | 'stop' | 'back_off' during the arm phase.
         # Until ContactGuard (a8c96bf12c08cc239) is merged, 'stop' and 'back_off' end the run FAILED; None changes nothing.
         if self.insert.get('path_provider') is not None and t - self.t0 >= self.hold_s - 1e-9:
@@ -967,6 +1003,7 @@ class Continuation:
                 json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
                                first_step=self.first_step, rows=self.rows, balance=balance_record(self),
                                move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
+                               **({} if self.insert is None or self.insert.get('run_b') is None else dict(run_b=self.insert['run_b'].summary())),
                                insert=None if self.insert is None else dict(label=INSERT_LABEL, state_mode=self.insert.get('state_mode'), state_src=(self.state_src if hasattr(self, 'state_src') else None), path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
                                                                              cap_s=self.insert['cap_s'], seated_hold_s=self.insert['seated_hold_s'])),
                           f, default=float)

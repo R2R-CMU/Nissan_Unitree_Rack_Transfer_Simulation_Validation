@@ -30,6 +30,8 @@ def check(env):
     def stand_rule():
         stand = float(env.get('TRIM_INSERT_STAND_S', '30'))
         hold = float(env.get('TRIM_RUN_B_REST_S', '8')) if env.get('TRIM_RUN_B') == 'rest' else float(env.get('TRIM_INSERT_HOLD_S', '1'))
+        if env.get('TRIM_RUN_B') == '1':
+            hold = C.insert_timing_rules(env, env.get('TRIM_INSERT_ARM_PATH') == 'constant')['hold_s']
         if stand <= 3.0 + hold:
             raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus the run hold (%.1f; TRIM_RUN_B_REST_S in rest mode)' % (stand, hold))
     rule('stand time (carry.py)', stand_rule)
@@ -58,8 +60,11 @@ def check(env):
 
     def run_b_rule():
         v = env.get('TRIM_RUN_B')
-        if v not in (None, '', 'rest'):
-            raise ValueError('TRIM_RUN_B must be unset or rest (got %r); other values are refused at start' % v)
+        if v not in (None, '', 'rest', '1'):
+            raise ValueError('TRIM_RUN_B must be unset, rest or 1 (got %r); other values are refused at start' % v)
+        if v == '1':
+            from .run_b_live import start_rules
+            start_rules(env)
         if v == 'rest' and env.get('TRIM_DEST_FIT_IMU_YAW') != '1':
             raise ValueError('TRIM_RUN_B=rest needs TRIM_DEST_FIT_IMU_YAW=1 (the rest fit seeds the yaw from q)')
     rule('run B switch (carry.py, run_b_rest.py)', run_b_rule)

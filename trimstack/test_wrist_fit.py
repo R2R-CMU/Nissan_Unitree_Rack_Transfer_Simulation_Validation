@@ -44,7 +44,8 @@ class TestFlagAndInputs(unittest.TestCase):
                 self.assertIn('is off', r['reason'])
 
     def test_no_other_module_of_the_package_uses_it(self):
-        here, own = Path(__file__).resolve().parent, ('wrist_fit.py', 'test_wrist_fit.py', 'wrist_fit_bg.py', 'test_wrist_fit_bg.py')
+        here, own = Path(__file__).resolve().parent, ('wrist_fit.py', 'test_wrist_fit.py', 'wrist_fit_bg.py', 'test_wrist_fit_bg.py',
+                                                             'test_run_b_wrist.py', 'test_run_b_live.py')      # run B (TRIM_RUN_B=1, default off), by name
         users = [p.name for p in here.glob('*.py') if p.name not in own and 'wrist_fit' in p.read_text()]
         self.assertEqual(users, [])
 

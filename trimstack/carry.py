@@ -556,6 +556,10 @@ def insert_timing_rules(env, constant):
         if not (REST_S_MIN - 1e-9 <= rest_s <= REST_S_MAX + 1e-9):
             raise ValueError('TRIM_RUN_B_REST_S must be %.0f to %.0f s (got %s)' % (REST_S_MIN, REST_S_MAX, rest_s))
         return dict(arm_t=rest_s + 1.0, hold_s=rest_s, rest_s=rest_s)
+    if env.get('TRIM_RUN_B') == '1':
+        from .run_b_live import start_rules
+        run_s = start_rules(env)['run_s']         # the live driver ends the run itself; arm_t is not used (the arm starts with stage 1)
+        return dict(arm_t=2.0, hold_s=run_s, rest_s=None)
     from .insert_cont import INS_LAW_SWITCH_S, INS_LAW_BLEND_S
     arm_t = float(env.get('TRIM_INSERT_ARM_T', '2.0'))
     cap_s = float(env.get('TRIM_INSERT_ARM_CAP_S', '60'))
@@ -629,6 +633,8 @@ class Carry:
                 raise ValueError('TRIM_INSERT_CONT needs TRIM_TRANSIT_TEST=1, TRIM_TRANSIT_NOBACK=1 and TRIM_LEFT_FOLD=1')
             _stand = float(os.environ.get('TRIM_INSERT_STAND_S', '30'))
             _hold = float(os.environ.get('TRIM_RUN_B_REST_S', '8')) if os.environ.get('TRIM_RUN_B') == 'rest' else float(os.environ.get('TRIM_INSERT_HOLD_S', '1'))
+            if os.environ.get('TRIM_RUN_B') == '1':
+                _hold = insert_timing_rules(os.environ, os.environ.get('TRIM_INSERT_ARM_PATH') == 'constant')['hold_s']
             if _stand <= 3.0 + _hold:
                 raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus TRIM_INSERT_HOLD_S (%.1f)' % (_stand, _hold))
             from . import insert_cont as IC
@@ -734,16 +740,16 @@ class Carry:
                                          (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
                                          hold_s=(timing['hold_s'] if insert_mode else float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1'))),
                                          log_file=os.environ.get('TRIM_INSERT_LOG'), move=move, insert=insert)
-            if os.environ.get('TRIM_RUN_B') not in (None, '', 'rest') and insert_mode:
-                raise ValueError('TRIM_RUN_B must be unset or rest (got %r)' % os.environ.get('TRIM_RUN_B'))
+            if os.environ.get('TRIM_RUN_B') not in (None, '', 'rest', '1') and insert_mode:
+                raise ValueError('TRIM_RUN_B must be unset, rest or 1 (got %r)' % os.environ.get('TRIM_RUN_B'))
             if insert_mode and os.environ.get('TRIM_RUN_B') == 'rest':
                 # DEVELOPMENT (TRIM_RUN_B=rest): the rest pose only, from the live continuation (run_b_rest.py); no plan steps
                 from . import run_b_rest as _rbr
                 self._cont.tick_hook = _rbr.make_rest_hook(self._cont, self.root)
                 self._cont.log('run B rest switch active (TRIM_RUN_B=rest): rest pose only, plan not entered')
             if insert_mode:
-                # DEVELOPMENT (TRIM_RUN_B, default off): run B refuses at start with the name of the missing piece; the sequence
-                # itself is not yet driven from the continuation, so the flag-on run ends as a refusal with no motion.
+                # DEVELOPMENT (TRIM_RUN_B=1, default off): run B refuses at start with the name of the missing piece. The driver
+                # (run_b_live.py) is tested with a stub planner only; until the real parts are built here, a flag-on run ends as a refusal with no motion.
                 from . import run_b_flow as _rbf
                 _why = _rbf.start_refusal()
                 if _why is not None:

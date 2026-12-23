@@ -1,5 +1,5 @@
 """Run B connection: the live sequence rest -> plan -> stage 1 -> picture -> correction -> entry (leg 1) -> stop picture ->
-correction (leg 2) or refusal by name, driven by explicit calls. Wiring only: nothing in the continuation calls this module yet.
+correction (leg 2) or refusal by name, driven by explicit calls. The live caller is run_b_live.RunBLive.
 
 Rules enforced here (the live caller cannot bypass them):
   - the connection is built only when run_b_flow.FLAG is set (TRIM_RUN_B=1); otherwise make_connection refuses,
@@ -37,6 +37,10 @@ class RunBConnection:
     def _no_picture(self, label):
         self.flow._refuse('%s: picture time stamp missing (live caller must give t_picture)' % label)
         return False
+
+    def refuse(self, reason):
+        """A refusal by name that comes from the live driver (late result, sensor, leg law, time limit); the first reason stays."""
+        return self.flow._refuse(reason)
 
     def takeover(self, t):
         return self.flow.takeover(t)
