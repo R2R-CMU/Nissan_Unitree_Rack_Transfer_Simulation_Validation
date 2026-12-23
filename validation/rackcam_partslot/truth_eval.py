@@ -94,12 +94,11 @@ LEG_NAMES = ['left_hip_pitch_joint', 'left_hip_roll_joint', 'left_hip_yaw_joint'
              'right_hip_yaw_joint', 'right_knee_joint', 'right_ankle_pitch_joint', 'right_ankle_roll_joint']
 
 
-def r1_states(npz, rows, legs_npz, base_pert=None, part_pert=None):
+def r1_states(npz, rows, legs_npz):
     """Stop/insertion path rows of a handover file that carries W (wrist to part), F (fingers), per-row base pose
     and joint values (read only). Legs come from the settled table (its last row, as the coordinator requires).
     Uses the planner helpers (read only, same calls as route3/legs_check.py). rows: list of row indices.
-    base_pert: optional (dpos_m (3,), drot_deg (3,)) applied to the TRUE robot base; part_pert: optional
-    (dpos_m in part frame, drot_deg about the part origin) applied to the TRUE part pose."""
+"""
     sys.path.insert(0, ROUTE3_DIR)
     sys.path.insert(0, ROUTE2_DIR)
     from retarget import cell
@@ -134,23 +133,30 @@ def _rot_about_random_axis(rng, deg):
 
 
 def draw_one(est_scene, tru_scene, state, Cn, mount, rng, start=True, absent=False, plant_mm=0.0, clean=False,
-             stop_pert=False):
+             stop_pert=False, start_offset=None):
     sig_t, sig_r = MOUNT[mount]
     Ct = Cn.copy() if clean else N.mount_error(rng, sig_t, sig_r, Cn)
     T_true = state['T']
     q_truth = state['qpos'].copy()
     if stop_pert:
-        # pelvis 5 mm and 0.5 deg: the TRUE base moves; the estimator keeps the encoder-based belief (nominal)
-        d = rng.normal(size=3); d = d / np.linalg.norm(d) * 5e-3
-        q_truth[0:3] += d
-        Rb = _rot_about_random_axis(rng, 0.5) @ Rot.from_quat([q_truth[4], q_truth[5], q_truth[6], q_truth[3]]).as_matrix()
-        xq = Rot.from_matrix(Rb).as_quat()
+        # Physical truth: the held part moves with the base (base change B about the pelvis origin, rack frame), and
+        # slips in the hand in the PART frame (6 mm along the part long axis, 2 deg about a random axis through the
+        # part origin). The estimator keeps the nominal belief (encoder base, wrist-based start).
+        dpos = rng.normal(size=3)
+        dpos = dpos / np.linalg.norm(dpos) * 5e-3
+        Rb = _rot_about_random_axis(rng, 0.5)
+        pb = q_truth[0:3].copy()
+        B = np.eye(4)
+        B[:3, :3] = Rb
+        B[:3, 3] = pb - Rb @ pb + dpos
+        qw, qx, qy, qz = q_truth[3:7]
+        xq = Rot.from_matrix(Rb @ Rot.from_quat([qx, qy, qz, qw]).as_matrix()).as_quat()
+        q_truth[0:3] = pb + dpos
         q_truth[3:7] = [xq[3], xq[0], xq[1], xq[2]]
-        # part in the hand: 6 mm along the part long axis and 2 deg about a random axis (physical truth)
-        P = np.eye(4)
-        P[:3, :3] = _rot_about_random_axis(rng, 2.0)
-        P[:3, 3] = T_true[:3, :3] @ np.array([6e-3 * (1 if rng.random() < 0.5 else -1), 0.0, 0.0])
-        T_true = P @ T_true
+        S = np.eye(4)
+        S[:3, :3] = _rot_about_random_axis(rng, 2.0)
+        S[0, 3] = 6e-3 * (1 if rng.random() < 0.5 else -1)
+        T_true = B @ T_true @ S
     T_render = T_true.copy()
     if absent:
         T_render[0, 3] -= 5.0                      # part moved far outside the view
@@ -161,7 +167,13 @@ def draw_one(est_scene, tru_scene, state, Cn, mount, rng, start=True, absent=Fal
     z = tru_scene.cast(Ct)['z'].reshape(cam.H, cam.W)
     if not clean:
         z = N.stereo_noise(z, rng)
-    T_start = N.start_error(rng, T_true) if start else T_true.copy()
+    T_start = N.start_error(rng, state['T']) if start else state['T'].copy()   # start from the nominal belief
+    if start_offset is not None:                                              # planted start: shift and yaw
+        dt_mm, dr_deg = start_offset
+        Us = np.eye(4)
+        Us[:3, :3] = _rot_about_random_axis(np.random.default_rng(0), dr_deg) if dr_deg else np.eye(3)
+        Us[:3, 3] = np.array([dt_mm * 1e-3, 0.0, 0.0])
+        T_start = Us @ state['T']
     t0 = time.time()
     q_est = state['qpos'].copy()                       # nominal belief (encoder-based, base not perturbed)
     q_est[est_scene.part_joint_adr:est_scene.part_joint_adr + 7] = 0.0     # the estimator never reads the part joint
@@ -202,6 +214,10 @@ def main():
     est = cad.CadScene(MODEL, PART, PART_SKIN, hide_other_parts=True)
     tru = cad.CadScene(MODEL, PART, PART_SKIN, hide_other_parts=False)
     stop = False
+    start_off = None
+    if '--start-offset-mm' in sys.argv:
+        start_off = (float(sys.argv[sys.argv.index('--start-offset-mm') + 1]),
+                     float(sys.argv[sys.argv.index('--start-rot-deg') + 1]) if '--start-rot-deg' in sys.argv else 0.0)
     if spec.startswith('r1:'):
         _, npz, legs, rows = spec.split(':')
         states = r1_states(npz, [int(x) for x in rows.split(',')], legs)
@@ -222,13 +238,13 @@ def main():
         for k in range(ndraw):
             rng = np.random.default_rng([seed0, RUN_ID(spec), MOUNT_ID[mount], int(round(s['t'] * 100)), k])
             rec = draw_one(est, tru, s, Cn, mount, rng, start=start_on, absent=absent, plant_mm=plant, clean=clean,
-                           stop_pert=stop)
+                           stop_pert=stop, start_offset=start_off)
             rec.update(state=s['name'], draw=k, mount=mount, absent=absent, plant_mm=plant)
             results.append(rec)
             print(json.dumps({k2: rec[k2] for k2 in ('state', 'draw', 'ok', 'lead_mm', 'rot_deg', 'wrong', 'seconds')}),
                   flush=True)
-    with open(out, 'w') as f:
-        json.dump(dict(spec=spec, mount=mount, seed0=seed0, ndraw=ndraw, results=results), f, indent=1, default=str)
+        with open(out, 'w') as f:      # written after every state, so an exception keeps the finished states
+            json.dump(dict(spec=spec, mount=mount, seed0=seed0, ndraw=ndraw, results=results), f, indent=1, default=str)
 
 
 if __name__ == '__main__':

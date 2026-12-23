@@ -6,14 +6,13 @@ qpos of the robot; the part joint entries are not used), and a start pose of the
 Nothing from the truth is read here.
 
 Stages
-1. Robot mask: render the robot, rack and part at the start pose from the nominal camera. Pixels whose first hit
-   is a robot geom (dilated) are excluded from both fits and from the gate.
-2. Camera correction from the rack: point-to-plane ICP between observed rack points and ALL visible rack CAD
-   points from the nominal camera (no subsampling of the model). The result X gives the corrected camera
-   Cc = X @ Cn; the mounting error cancels because the part is measured in the same image against the rack.
-3. Part pose in the corrected camera: pixel-associated point-to-plane Gauss-Newton. The part is ray cast in the
-   region of interest each iteration (hidden surfaces by ray order); correspondences are pixels whose observed
-   depth is within a coarse-to-fine cut of the model depth.
+1. Camera correction from the rack surface: projective point-to-plane Gauss-Newton. Each iteration the rack is ray
+   cast on a pixel grid from the current corrected camera X @ Cn; each observed pixel is matched to its own hit, so
+   visibility (robot, part, rack edges) is that of the current view. The result gives Cc = X @ Cn; the mounting error
+   cancels because the part is measured in the same image against the rack.
+2. Part pose in the corrected camera: pixel-associated point-to-plane Gauss-Newton. The part is ray cast in the
+   convex hull of its projection each iteration (hidden surfaces by ray order); the robot is masked by a cast of the
+   same region; correspondences are pixels with an observed return within a coarse-to-fine cut.
 4. Gate: refuse unless (a) enough predicted part pixels have an observed return and are supported within a
    noise-scaled tolerance, (b) the free-space violation is small, (c) the predicted 1-sigma uncertainty of the
    leading-end point is small, (d) the rack fit is consistent, (e) the solve did not stop early, and (f) the
@@ -21,7 +20,7 @@ Stages
 """
 import time
 import numpy as np
-from scipy.spatial import cKDTree, Delaunay, ConvexHull
+from scipy.spatial import Delaunay, ConvexHull
 from scipy.ndimage import maximum_filter
 from scipy.spatial.transform import Rotation as Rot
 
@@ -30,13 +29,13 @@ import cad
 
 CFG = dict(
     robot_dilate_px=5,
-    rack_cuts_mm=(20.0, 10.0, 5.0, 3.0), rack_iters=3, rack_max_pts=20000, rack_min_pts=800,
-    rack_depth_gate_m=0.012, rack_report_cut_mm=10.0, rack_min_frac=0.5, rack_k_sigma=2.5, rack_max_cam_mm=15.0,
+    rack_cuts_mm=(20.0, 10.0, 5.0, 3.0), rack_iters=3, rack_min_pts=800,
+    rack_report_cut_mm=10.0, rack_min_frac=0.97, rack_norm_rms_max=1.2, rack_max_cam_mm=15.0, rack_max_cam_deg=2.0,
     part_cuts_mm=(12.0, 8.0, 5.0, 3.0), part_iters=4, part_roi_margin_px=5, part_min_matches=60,
     lam=1e-6,
     support_k_sigma=2.0, support_floor_mm=1.2, violation_k_sigma=2.0,
     min_valid_px=400, min_support=0.8, max_violation=0.10, min_supported_px=300,
-    max_lead_sd_mm=1.5, max_corr_t_mm=12.0, max_corr_r_deg=6.0,
+    max_lead_sd_mm=1.0, max_corr_t_mm=12.0, max_corr_r_deg=6.0,
 )
 DEPTH_FLOOR_M, DEPTH_DISP_PX, DEPTH_BASE_M = 0.0006, 0.08, 0.07
 
@@ -72,7 +71,6 @@ def _cond(A, rot_scale_m=0.1):
     return float(s[-1] / s[0]) if s[0] > 0 else 0.0
 
 
-GRID = 4
 RACK_GRID = 8          # rack stage pixel stride (projective association, cast every iteration)
 
 
@@ -103,6 +101,8 @@ def estimate(scene, z_obs, C_nom, qpos, T_start):
     """
     t0 = time.time()
     res = dict(ok=False, reasons=[], T=None, stats={}, seconds=0.0)
+    if not (np.all(np.isfinite(T_start)) and np.all(np.isfinite(z_obs))):
+        return _refuse(res, 'non-finite input', t0)
     zo = z_obs.reshape(-1).astype(float)
     obs_valid = zo > 0.01
     # ---- 1. robot mask, rack and part at the start pose ----
@@ -157,6 +157,12 @@ def estimate(scene, z_obs, C_nom, qpos, T_start):
     rep = hit & (np.abs(dpl) < CFG['rack_report_cut_mm'] * 1e-3)
     rack_frac = float(rep.sum() / max(hit.sum(), 1))
     rack_rms = (1e3 * float(np.sqrt(np.mean(dpl[rep] ** 2))) if rep.any() else np.inf)
+    # residual normalised by its noise: depth sigma divided by the cosine between the normal and the ray
+    ray = Qx - Ck[:3, 3]
+    ray /= np.linalg.norm(ray, axis=1)[:, None] + 1e-12
+    cosv = np.clip(np.abs(np.einsum('ij,ij->i', Nk, ray)), 0.2, 1.0)
+    dnorm = dpl * cosv / np.maximum(depth_sigma_m(zg), 1e-6)
+    rack_norm_rms = float(np.sqrt(np.mean(dnorm[rep] ** 2))) if rep.any() else np.inf
     cam_cov = None
     cam_piv = None
     if rep.sum() >= 6:
@@ -164,19 +170,19 @@ def estimate(scene, z_obs, C_nom, qpos, T_start):
         Ar = _jac(Nk[rep], Qx[rep], Qx[rep].mean(axis=0))
         cam_cov = np.linalg.inv((Ar * (1.0 / sig_r ** 2)[:, None]).T @ Ar + CFG['lam'] * np.eye(6))
         cam_piv = Qx[rep].mean(axis=0)
-    cam_corr = 1e3 * float(np.linalg.norm(X[:3, 3]))
     Cc = X @ C_nom
+    cam_corr = 1e3 * float(np.linalg.norm(Cc[:3, 3] - C_nom[:3, 3]))       # camera centre motion (mm)
+    cam_rot = cam.rot_angle_deg(C_nom[:3, :3].T @ Cc[:3, :3])
     res['Cc'] = Cc
-    zg_rep = zg[rep] if rep.any() else zg[:1]
     st = res['stats']
-    st.update(rack_frac=rack_frac, rack_rms_mm=rack_rms, cam_corr_mm=cam_corr, rack_broke=bool(broke))
+    st.update(rack_frac=rack_frac, rack_rms_mm=rack_rms, rack_norm_rms=rack_norm_rms, cam_corr_mm=cam_corr,
+              cam_rot_deg=cam_rot, rack_broke=bool(broke))
     if broke:
         res['reasons'].append('rack fit stopped early')
     if rack_frac < CFG['rack_min_frac']: res['reasons'].append('rack inliers')
-    rack_sig_mm = 1e3 * float(np.median(depth_sigma_m(zg_rep)))
-    st['rack_sig_mm'] = rack_sig_mm
-    if not (rack_rms <= CFG['rack_k_sigma'] * rack_sig_mm): res['reasons'].append('rack fit')
+    if not (rack_norm_rms <= CFG['rack_norm_rms_max']): res['reasons'].append('rack fit')
     if cam_corr > CFG['rack_max_cam_mm']: res['reasons'].append('camera correction')
+    if cam_rot > CFG['rack_max_cam_deg']: res['reasons'].append('camera rotation')
     # ---- 3. part pose in the corrected camera ----
     V = scene.part_points_world(T_start)
     uu, vv, zz = cam.project(Cc, V)
@@ -271,7 +277,7 @@ def estimate(scene, z_obs, C_nom, qpos, T_start):
         p_lead = Wv[int(np.argmax(Wv[:, 0]))]
         Jl = np.hstack([np.eye(3), -_skew(p_lead - piv)])
         var_part = float(np.trace(Jl @ C6 @ Jl.T))
-        var_cam = 0.0
+        var_cam = np.inf
         if cam_cov is not None:
             Jc = np.hstack([np.eye(3), -_skew(p_lead - cam_piv)])
             var_cam = float(np.trace(Jc @ cam_cov @ Jc.T))
