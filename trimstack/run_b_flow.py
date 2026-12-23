@@ -115,9 +115,13 @@ CORRECT_SIGNATURE = """correct(path, base_shift, W_measured, t_image, leg=1, q_n
    't_to_stop_end_s': float (the same to the end of the 2.5 s stop; the drift rule uses this one),
    'margins_mm': {'part_y+', 'part_y-', 'part_z-', 'hand'}: raw smallest distances in mm (no offset), each over the whole path}
   or raises PathRefusal(rule, body_pair). path: the nominal dict from plan_nominal (the same dict for both legs);
-  base_shift: 6-vector, measured pelvis pose minus path['pelvis_pos'] / path['pelvis_quat'] (the pose the path was planned for),
-  applied ONCE to the path given in; W_measured: 4x4 wrist-to-part; t_image: simulated seconds; q_now: commanded joints
-  (8 values) at the start of the leg; for leg 2 the last commanded row of the corrected leg 1, mandatory.
+  base_shift: 6-vector [dx, dy, dz, droll, dpitch, dyaw]: metres and Euler angles (scipy 'zyx' of the rotation from the planned
+  pelvis to the measured one, rad) of the pelvis at the time of the image, relative to path['pelvis_pos'] / path['pelvis_quat']
+  (rack frame), applied ONCE to the path given in; the planner computes it from the measured pose;
+  W_measured: 4x4 wrist-to-part; t_image: simulated seconds;
+  q_now: commanded joints, rad, selected by NAME from joint_names: right_shoulder_pitch, right_shoulder_roll, right_shoulder_yaw,
+  right_elbow, right_wrist_roll, right_wrist_pitch, right_wrist_yaw, waist_yaw; from v18 also waist_roll (9 values).
+  For leg 2 the last commanded row of the corrected leg 1, mandatory. Any exception from correct() is a refusal by name.
   The same nominal dict is passed for both legs with leg=1 and leg=2. Leg 2 passes q_now = the last commanded row of leg 1.
   No search online."""
 
@@ -137,12 +141,20 @@ def feed_rest(flow, gate, t_now, gyro, accel, joints, depth=None):
     return flow.rest(flow.t_takeover, t_now, out)
 
 
-def _n_finite(v, n):
+def _n_finite(v, n):    # n finite numbers; q_now is checked against the planner's joint count by the planner
     try:
         vals = [float(x) for x in v]
     except (TypeError, ValueError):
         return False
     return len(vals) == n and all(math.isfinite(x) for x in vals)
+
+
+def _pelvis_ok(pos, quat):
+    if not _n_finite(pos, 3) if pos is not None else True:
+        return False
+    if pos is None or quat is None or not _n_finite(quat, 4):
+        return False
+    return abs(sum(float(x) ** 2 for x in quat) - 1.0) < 1e-3
 
 
 def _six_finite(v):
@@ -224,6 +236,8 @@ class RunBFlow:
             return self._refuse('plan asked in state %s' % self.state)
         try:
             paths = self.plan_nominal(state, W0)
+            if not isinstance(paths, dict) or not _pelvis_ok(paths.get('pelvis_pos'), paths.get('pelvis_quat')):
+                return self._refuse('planner not ready: the nominal path has no valid pelvis_pos (3 finite) / pelvis_quat (4 finite, unit norm)')
         except Exception as e:      # the planner reports its own refusal; the flow only reports that it was not ready
             return self._refuse('planner not ready: %s' % e)
         ticks = ticks_of(paths)
@@ -233,13 +247,16 @@ class RunBFlow:
             return self._refuse('planner not ready: %s ticks of %d' % (ticks, PLAN_TICKS))
         self.paths = paths; self.state = 'stage1'; self.log.append(('plan', t_now)); return True
 
-    def image(self, t_now, W):
+    def image(self, t_now, W, base_shift=None):
         """Image at the waiting point (the wrist estimate W). The drift rule is applied to the correction result."""
         if self.state != 'stage1':
             return self._refuse('image asked in state %s' % self.state)
         if W is None:
             return self._retry_or_refuse('image', 'W refused at the image (no accepted wrist estimate)')
         self.correct_result = None                       # a back-out or retry must not reuse an old correction
+        if not _six_finite(base_shift):
+            return self._refuse('image: base_shift of this image missing or not six finite numbers')
+        self.base_shift = list(base_shift)               # the shift of THIS image (leg 1)
         self.q_stop = None                               # the stop joints belong to the correction just made
         self.W_measured = W; self.t_image = t_now; self.state = 'correct'; self.log.append(('image', t_now)); return True
 
@@ -263,7 +280,10 @@ class RunBFlow:
         Accepted only in the states after the entry starts; checked by name in correct_stop."""
         if self.state not in ('entry', 'stop_image', 'correct_stop'):
             return self._refuse('stop joints given in state %s (only after the entry starts)' % self.state)
-        self.q_stop = list(q_now) if isinstance(q_now, (list, tuple)) else q_now     # a copy: the caller may reuse its buffer
+        try:
+            self.q_stop = [float(v) for v in q_now]      # a copy: the caller may reuse its buffer
+        except (TypeError, ValueError):
+            self.q_stop = q_now                          # None or a scalar: refused by name in correct_stop
 
     def _correct_common(self, t_now, key, path_in, W, t_img, next_state, label, leg=1, q_now=None):
         if self.base_shift is None or not _six_finite(self.base_shift):
@@ -277,8 +297,8 @@ class RunBFlow:
                 res = self.correct(path_in, self.base_shift, W, t_img, leg=leg, q_now=q_now)
         except PathRefusal as e:
             return self._refuse('rule broken after the correction: %s' % e)
-        except Exception as e:
-            return self._retry_or_refuse(key, 'correction not ready: %s' % e)
+        except Exception as e:      # any exception from the planner is a refusal by name (planner errors are deterministic)
+            return self._refuse('%s: correction refused: %s: %s' % (key, type(e).__name__, e))
         if not isinstance(res, dict) or res.get('path') is None:
             return self._refuse('%s: result without a path' % key)
         if not isinstance(res.get('margins_mm'), dict):
@@ -345,13 +365,16 @@ class RunBFlow:
             return self._refuse('stop reached at %.3f s, after the planner stop time %.3f s' % (t_now, self.stop_due))
         self.state = 'stop_image'; self.log.append(('stop', t_now)); return True
 
-    def image_stop(self, t_now, W):
+    def image_stop(self, t_now, W, base_shift=None):
         if self.state != 'stop_image':
             return self._refuse('stop image asked in state %s' % self.state)
         if t_now > self.stop_image_due + 1e-9:
             return self._refuse('stop image at %.3f s, after the drift budget ends at %.3f s' % (t_now, self.stop_image_due))
         if W is None:
             return self._retry_or_refuse('image_stop', 'W refused at the stop image')
+        if not _six_finite(base_shift):
+            return self._refuse('image_stop: base_shift of the stop image missing or not six finite numbers')
+        self.base_shift = list(base_shift)               # the shift of THIS stop image (leg 2), relative to the planned pelvis
         self.W_stop = W; self.t_stop_image = t_now; self.state = 'correct_stop'; self.log.append(('stop_image', t_now)); return True
 
     def correct_stop(self, t_now):
@@ -360,7 +383,7 @@ class RunBFlow:
         nom = self.nominal_leg(2)
         if nom is None:
             return self._refuse('correct_stop: nominal path missing from plan_nominal')
-        if self.q_stop is None or not _n_finite(self.q_stop, 8):   # raw value checked here, by name
+        if self.q_stop is None or not (_n_finite(self.q_stop, 8) or _n_finite(self.q_stop, 9)):   # 8 (v17) or 9 (v18 with waist roll), by name
             return self._refuse('correct_stop: commanded joints at the stop (q_now, 8 finite values) missing')
         return self._correct_common(t_now, 'correct_stop', nom, self.W_stop, self.t_stop_image, 'done',
                                     'stop_corrected', leg=2, q_now=self.q_stop)

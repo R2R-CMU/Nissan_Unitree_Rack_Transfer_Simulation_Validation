@@ -7,7 +7,7 @@ from . import run_b_flow as RB
 
 
 def planner_ok(state, W0):
-    return {'planning_ticks': 5000, 'nominal': 'N'}
+    return {'planning_ticks': 5000, 'nominal': 'N', 'pelvis_pos': [0.0, 0.0, 0.0], 'pelvis_quat': [1.0, 0.0, 0.0, 0.0]}
 
 
 def corr_ok(paths, shift, W, t, leg=1, q_now=None):
@@ -19,6 +19,9 @@ def corr_ok(paths, shift, W, t, leg=1, q_now=None):
 
 
 REC = {'x': -0.445, 'y': -0.067, 'z': 0.0, 'yaw': 0.2356, 'attitude': 'fused', 'sigma': 0.002, 't': 30.7}
+
+
+SH = [0.0] * 6                               # base shift of each image in the tests
 
 
 def fresh(plan=planner_ok, corr=corr_ok, table_from='nominal'):
@@ -40,10 +43,10 @@ class RunBFlowCases(unittest.TestCase):
 
     def test_full_sequence(self):
         f = to_stage1(fresh())
-        self.assertTrue(f.image(32.0, 'W'))
+        self.assertTrue(f.image(32.0, 'W', SH))
         self.assertTrue(f.correct_now(32.0))
         self.assertTrue(f.entry_done(33.0)); f.set_stop_joints([0.0] * 8)
-        self.assertTrue(f.image_stop(33.5, 'W2'))
+        self.assertTrue(f.image_stop(33.5, 'W2', SH))
         self.assertTrue(f.correct_stop(33.5))
         self.assertEqual(f.state, 'done')
 
@@ -70,40 +73,71 @@ class RunBFlowCases(unittest.TestCase):
         self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('planner not ready', f.reason)
 
     def test_planner_over_budget_not_ready(self):
-        f = fresh(plan=lambda s, w: {'planning_ticks': RB.PLAN_TICKS + 1}); f.rest(30.64, 31.0, REC)
-        self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('planner not ready', f.reason)
+        f = fresh(plan=lambda s, w: {'planning_ticks': RB.PLAN_TICKS + 1, 'pelvis_pos': [0, 0, 0], 'pelvis_quat': [1, 0, 0, 0]}); f.rest(30.64, 31.0, REC)
+        self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('ticks of', f.reason)
 
     def test_planner_ticks_in_info_are_read(self):
-        f = fresh(plan=lambda s, w: {'info': {'planning_ticks': 9_999_999}}); f.rest(30.64, 31.0, REC)
-        self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('planner not ready', f.reason)
+        f = fresh(plan=lambda s, w: {'info': {'planning_ticks': 9_999_999}, 'pelvis_pos': [0, 0, 0], 'pelvis_quat': [1, 0, 0, 0]}); f.rest(30.64, 31.0, REC)
+        self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('ticks of', f.reason)
 
     def test_missing_tick_count_is_refused_not_passed(self):
-        f = fresh(plan=lambda s, w: {'stage1': 'p1'}); f.rest(30.64, 31.0, REC)
+        f = fresh(plan=lambda s, w: {'stage1': 'p1', 'pelvis_pos': [0, 0, 0], 'pelvis_quat': [1, 0, 0, 0]}); f.rest(30.64, 31.0, REC)
         self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('no planning_ticks', f.reason)
 
     def test_w_refused_retries_once(self):
         f = to_stage1(fresh())
-        self.assertFalse(f.image(32.0, None)); self.assertEqual(f.state, 'stage1')
-        self.assertTrue(f.image(32.1, 'W'))
+        self.assertFalse(f.image(32.0, None, SH)); self.assertEqual(f.state, 'stage1')
+        self.assertTrue(f.image(32.1, 'W', SH))
         g = to_stage1(fresh())
-        g.image(32.0, None); g.image(32.1, None)
+        g.image(32.0, None, SH); g.image(32.1, None, SH)
         self.assertEqual(g.state, 'refused'); self.assertIn('W refused', g.reason)
 
-    def test_correction_not_ready_retries_once_then_succeeds(self):
-        calls = []
+    def test_planner_exception_is_refused_by_name(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
-            calls.append(1)
-            if len(calls) == 1:
-                raise RuntimeError('solver busy')
-            return corr_ok(paths, shift, W, t, leg)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
-        self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'correct')
-        self.assertTrue(f.correct_now(32.0))
+            raise RuntimeError('solver busy')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
+        self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')
+        self.assertIn('RuntimeError', f.reason)
+
+    def test_keyerror_from_the_planner_is_refused_by_name(self):
+        def corr(paths, shift, W, t, leg=1, q_now=None):
+            raise KeyError('pelvis_pos')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
+        self.assertFalse(f.correct_now(32.0)); self.assertIn('KeyError', f.reason)
+
+    def test_each_image_carries_its_own_base_shift(self):
+        seen = []
+        def corr(paths, shift, W, t, leg=1, q_now=None):
+            seen.append(list(shift)); return corr_ok(paths, shift, W, t, leg)
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', [0.001, 0, 0, 0, 0, 0]); f.correct_now(32.0)
+        f.entry_done(33.0); f.set_stop_joints([0.0] * 8); f.image_stop(33.5, 'W2', [0.005, 0, 0, 0, 0, 0]); f.correct_stop(33.5)
+        self.assertEqual(seen[0][0], 0.001); self.assertEqual(seen[1][0], 0.005)
+
+    def test_image_without_base_shift_refused(self):
+        f = to_stage1(fresh()); self.assertFalse(f.image(32.0, 'W', None)); self.assertIn('base_shift', f.reason)
+
+    def test_bad_pelvis_values_refused(self):
+        bad = fresh(plan=lambda s, w: {'planning_ticks': 5, 'nominal': 'N', 'pelvis_pos': [0, 0], 'pelvis_quat': [1, 0, 0, 0]})
+        bad.rest(30.64, 31.0, REC); self.assertFalse(bad.plan(31.0, REC, None))
+        zero = fresh(plan=lambda s, w: {'planning_ticks': 5, 'nominal': 'N', 'pelvis_pos': [0, 0, 0], 'pelvis_quat': [0, 0, 0, 0]})
+        zero.rest(30.64, 31.0, REC); self.assertFalse(zero.plan(31.0, REC, None))
+
+    def test_text_stop_joints_refused_by_name(self):
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0)
+        f.set_stop_joints(['a'] * 8); f.image_stop(33.5, 'W2', SH)
+        self.assertFalse(f.correct_stop(33.5)); self.assertIn('q_now', f.reason)
+
+    def test_numpy_stop_joints_are_copied(self):
+        import numpy as np
+        buf = np.array([0.1] * 8)
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0)
+        f.set_stop_joints(buf); buf[0] = 9.0
+        self.assertEqual(f.q_stop[0], 0.1)
 
     def test_correction_slot_is_fixed_whatever_the_wall_time(self):
         def slow(paths, shift, W, t, leg=1, q_now=None):
             return dict(corr_ok(paths, shift, W, t, leg), planning_ticks=1400)
-        f = to_stage1(fresh(corr=slow)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=slow)); f.image(32.0, 'W', SH)
         self.assertTrue(f.correct_now(32.0))                       # no refusal on wall time
         self.assertEqual(f.wall_flags, [('correct', 1400.0)])       # logged as over 1000 ms on this machine
         self.assertAlmostEqual(f.log[-1][2], 32.0 + RB.CORRECT_TICKS / RB.TICK_HZ)
@@ -111,7 +145,7 @@ class RunBFlowCases(unittest.TestCase):
     def test_rule_broken_after_correction_is_terminal(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             raise RB.PathRefusal('margin', ('joint 2', 'limit'))
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')
         self.assertIn('rule broken', f.reason)
 
@@ -119,26 +153,26 @@ class RunBFlowCases(unittest.TestCase):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['part_y-'] = 13.9
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')
         self.assertIn('part_y-', f.reason)
 
     def test_drift_rule_passes_at_the_limit_on_every_key(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH)
         self.assertTrue(f.correct_now(32.0))
 
     def test_hand_side_short_refuses(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['hand'] = 6.9
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertIn('hand', f.reason)
 
     def test_missing_margin_key_refuses(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m.pop('part_z-')
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertIn('part_z-', f.reason)
 
     def test_table_from_corrected_is_refused_no_partial_rebuild(self):
@@ -151,30 +185,30 @@ class RunBFlowCases(unittest.TestCase):
         self.assertEqual(f.state, 'refused')
 
     def test_guard_during_entry_backs_out_once_then_second_alarm_fails(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0)
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0)
         self.assertEqual(f.state, 'entry')
         self.assertTrue(f.guard(33.0, True)); self.assertEqual(f.state, 'back_out')
         self.assertTrue(f.guard(33.001, True)); self.assertEqual(f.state, 'back_out')
         self.assertTrue(f.arrived_waiting_point(33.4)); self.assertEqual(f.state, 'stage1')
-        f.image(33.5, 'W'); f.correct_now(33.5)
+        f.image(33.5, 'W', SH); f.correct_now(33.5)
         self.assertTrue(f.guard(33.8, True)); self.assertEqual(f.state, 'refused')
 
     def test_guard_before_the_stop_and_after_the_correction_refuse(self):
         f = to_stage1(fresh())
         self.assertFalse(f.guard(31.5, False))
         self.assertTrue(f.guard(31.6, True)); self.assertEqual(f.state, 'refused'); self.assertIn('guard alarm', f.reason)
-        g = to_stage1(fresh()); g.image(32.0, 'W'); g.correct_now(32.0); g.entry_done(33.0); g.set_stop_joints([0.0] * 8)
-        g.image_stop(33.5, 'W2'); g.correct_stop(33.5)
+        g = to_stage1(fresh()); g.image(32.0, 'W', SH); g.correct_now(32.0); g.entry_done(33.0); g.set_stop_joints([0.0] * 8)
+        g.image_stop(33.5, 'W2', SH); g.correct_stop(33.5)
         self.assertTrue(g.guard(35.0, True)); self.assertEqual(g.state, 'refused')
 
     def test_stop_image_w_none_retries(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
-        self.assertFalse(f.image_stop(33.5, None)); self.assertEqual(f.state, 'stop_image')
-        self.assertTrue(f.image_stop(33.6, 'W2'))
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
+        self.assertFalse(f.image_stop(33.5, None, SH)); self.assertEqual(f.state, 'stop_image')
+        self.assertTrue(f.image_stop(33.6, 'W2', SH))
 
     def test_stop_image_needs_its_own_state(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0)
-        self.assertFalse(f.image_stop(33.0, 'W2'))
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0)
+        self.assertFalse(f.image_stop(33.0, 'W2', SH))
         self.assertEqual(f.state, 'refused')
 
     def test_leg2_gets_the_nominal_leg2_path_and_a_5mm_shift_moves_it_once(self):
@@ -183,8 +217,8 @@ class RunBFlowCases(unittest.TestCase):
             seen.append(paths)
             return dict(corr_ok(paths, shift, W, t, leg), path=(paths, tuple(shift)))
         f = to_stage1(fresh(corr=corr)); f.base_shift = [0.0, 0.005, 0.0, 0.0, 0.0, 0.0]   # planted: 5 mm in y
-        f.image(32.0, 'W'); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
-        f.image_stop(33.5, 'W2'); f.correct_stop(33.5)
+        f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
+        f.image_stop(33.5, 'W2', SH); f.correct_stop(33.5)
         self.assertEqual([p['nominal'] for p in seen], ['N', 'N'])   # the same nominal dict, leg 1 then leg 2
         self.assertEqual(f.corrected_stop['path'][1], tuple(f.base_shift))   # applied once: the shift is 5 mm, not 10
 
@@ -192,12 +226,12 @@ class RunBFlowCases(unittest.TestCase):
         seen = []
         def corr(paths, shift, W, t, leg=1, q_now=None):
             seen.append(len(paths)); return corr_ok(paths, shift, W, t, leg)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertTrue(f.correct_now(32.0)); self.assertEqual(f.state, 'entry')
 
     def test_missing_stop_joints_refused_by_name(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W')
-        f.correct_now(32.0); f.entry_done(33.0); f.image_stop(33.5, 'W2')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH)
+        f.correct_now(32.0); f.entry_done(33.0); f.image_stop(33.5, 'W2', SH)
         self.assertFalse(f.correct_stop(33.5)); self.assertIn('q_now', f.reason)
 
     def test_leg2_first_row_is_the_last_commanded_row(self):
@@ -205,7 +239,7 @@ class RunBFlowCases(unittest.TestCase):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             seen.append(q_now); return corr_ok(paths, shift, W, t, leg)
         f = to_stage1(fresh(corr=corr))
-        f.image(32.0, 'W'); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.1] * 8); f.image_stop(33.5, 'W2'); f.correct_stop(33.5)
+        f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.1] * 8); f.image_stop(33.5, 'W2', SH); f.correct_stop(33.5)
         self.assertEqual(seen[1], [0.1] * 8)
 
     def test_rest_gate_not_measured_refuses_by_name(self):
@@ -257,67 +291,67 @@ class RunBFlowCases(unittest.TestCase):
         self.assertFalse(RB.drift_ok(-1.0, 13.0, 'part_y+')[0])
 
     def test_correction_later_than_the_image_is_refused(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.1)); self.assertEqual(f.state, 'refused'); self.assertIn('after the image', f.reason)
 
     def test_retry_within_the_allowed_delay_is_charged(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['part_y+'] = m['part_y-'] = m['part_z-'] = 14.1
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertTrue(f.correct_now(32.02))                    # 20 ticks after the image: allowed; 0.02 s charged (needs 14.04)
         def short(paths, shift, W, t, leg=1, q_now=None):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['part_y+'] = m['part_y-'] = m['part_z-'] = 14.02
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
-        h = to_stage1(fresh(corr=short)); h.image(32.0, 'W')
+        h = to_stage1(fresh(corr=short)); h.image(32.0, 'W', SH)
         self.assertFalse(h.correct_now(32.02)); self.assertEqual(h.state, 'refused')   # 14.02 mm short of the charged 14.04 mm
     def test_stop_image_after_the_drift_budget_is_refused(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
-        self.assertFalse(f.image_stop(40.0, 'W2')); self.assertIn('drift budget', f.reason)
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
+        self.assertFalse(f.image_stop(40.0, 'W2', SH)); self.assertIn('drift budget', f.reason)
     def test_stop_time_shorter_than_the_slot_refused(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             return dict(corr_ok(paths, shift, W, t, leg), t_to_stop_s=0.8, t_to_stop_end_s=3.3)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertIn('correction slot', f.reason)
 
 
     def test_end_of_stop_before_stop_plus_hold_refused(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             return dict(corr_ok(paths, shift, W, t, leg), t_to_stop_end_s=2.0)     # 2.0 < 1.5 + 2.5
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertIn('before the stop', f.reason)
 
     def test_entry_done_before_the_slot_or_after_the_planner_stop_is_refused(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0)
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0)
         self.assertFalse(f.entry_done(32.5)); self.assertIn('correction slot', f.reason)
-        g = to_stage1(fresh()); g.image(32.0, 'W'); g.correct_now(32.0)
+        g = to_stage1(fresh()); g.image(32.0, 'W', SH); g.correct_now(32.0)
         self.assertFalse(g.entry_done(40.0)); self.assertIn('planner stop time', g.reason)
 
     def test_base_shift_wrong_length_refused(self):
-        f = to_stage1(fresh()); f.base_shift = [0.0, 0.0]; f.image(32.0, 'W')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.base_shift = [0.0, 0.0]
         self.assertFalse(f.correct_now(32.0)); self.assertIn('six finite', f.reason)
 
     def test_result_without_path_is_refused(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             r = corr_ok(paths, shift, W, t, leg); r['path'] = None; return r
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertIn('without a path', f.reason)
 
     def test_base_shift_missing_is_refused_by_name(self):
-        f = to_stage1(fresh()); f.base_shift = None; f.image(32.0, 'W')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.base_shift = None
         self.assertFalse(f.correct_now(32.0)); self.assertIn('base shift missing', f.reason)
 
     def test_string_margin_is_refused_not_raised(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['hand'] = 'seven'
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')
 
     def test_nan_ticks_refused(self):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             return dict(corr_ok(paths, shift, W, t, leg), planning_ticks=float('nan'))
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W')
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
         self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')
 
     def test_leg2_gets_leg1_path_stop_image_and_leg_argument(self):
@@ -325,22 +359,22 @@ class RunBFlowCases(unittest.TestCase):
         def corr(paths, shift, W, t, leg=1, q_now=None):
             seen.append((paths, W, t, leg))
             return corr_ok(paths, shift, W, t, leg)
-        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W'); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
-        f.image_stop(33.5, 'W2'); f.correct_stop(33.5)
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0); f.set_stop_joints([0.0] * 8)
+        f.image_stop(33.5, 'W2', SH); f.correct_stop(33.5)
         self.assertEqual(seen[1][0]['nominal'], 'N')            # the nominal dict, not the corrected leg 1
         self.assertEqual(seen[1][1:], ('W2', 33.5, 2))
 
     def test_stale_correction_is_cleared_at_the_image(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0)
-        f.state = 'stage1'; f.image(33.0, 'W')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0)
+        f.state = 'stage1'; f.image(33.0, 'W', SH)
         self.assertIsNone(f.correct_result)
 
     def test_stop_joints_before_the_entry_refused(self):
         f = to_stage1(fresh()); self.assertFalse(f.set_stop_joints([0.0] * 8)); self.assertEqual(f.state, 'refused')
 
     def test_stop_joints_from_an_abandoned_leg_are_cleared_by_the_next_image(self):
-        f = to_stage1(fresh()); f.image(32.0, 'W'); f.correct_now(32.0); f.set_stop_joints([0.3] * 8)
-        f.guard(33.0, True); f.arrived_waiting_point(33.4); f.image(33.5, 'W')
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0); f.set_stop_joints([0.3] * 8)
+        f.guard(33.0, True); f.arrived_waiting_point(33.4); f.image(33.5, 'W', SH)
         self.assertIsNone(f.q_stop)
 
     def test_feed_rest_waits_before_takeover_and_stops_after_the_record(self):
@@ -355,6 +389,29 @@ class RunBFlowCases(unittest.TestCase):
         f.takeover(30.64)
         self.assertTrue(RB.feed_rest(f, G(), 31.0, None, None, None)); self.assertEqual(f.state, 'plan')
         self.assertIsNone(RB.feed_rest(f, G(), 31.001, None, None, None))    # one tick later: no refusal
+
+    def test_plan_without_pelvis_reference_refused_by_name(self):
+        f = fresh(plan=lambda s, w: {'planning_ticks': 5, 'nominal': 'N'}); f.rest(30.64, 31.0, REC)
+        self.assertFalse(f.plan(31.0, REC, None)); self.assertIn('pelvis_pos', f.reason)
+
+    def test_plan_with_pelvis_reference_accepted(self):
+        f = fresh(plan=lambda s, w: {'planning_ticks': 5, 'nominal': 'N', 'pelvis_pos': [0, 0, 0], 'pelvis_quat': [1, 0, 0, 0]})
+        f.rest(30.64, 31.0, REC); self.assertTrue(f.plan(31.0, REC, None))
+
+    def test_q_now_nine_values_from_v18_accepted_eight_from_v17(self):
+        f = to_stage1(fresh()); f.image(32.0, 'W', SH); f.correct_now(32.0); f.entry_done(33.0)
+        f.set_stop_joints([0.0] * 9); f.image_stop(33.5, 'W2', SH); self.assertTrue(f.correct_stop(33.5))
+        g = to_stage1(fresh()); g.image(32.0, 'W', SH); g.correct_now(32.0); g.entry_done(33.0)
+        g.set_stop_joints([0.0] * 10); g.image_stop(33.5, 'W2', SH); self.assertFalse(g.correct_stop(33.5)); self.assertIn('q_now', g.reason)
+
+    def test_base_shift_units_pass_through_unchanged_planted_5mm_and_half_a_degree(self):
+        import math
+        seen = []
+        def corr(paths, shift, W, t, leg=1, q_now=None):
+            seen.append(list(shift)); return corr_ok(paths, shift, W, t, leg)
+        shift = [0.005, 0.0, 0.0, 0.0, 0.0, math.radians(0.5)]    # metres (x, y, z), rotation vector rad (rx, ry, rz)
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', shift); f.correct_now(32.0)
+        self.assertEqual(seen[0], shift)
 
     def test_constants_have_their_sources(self):
         self.assertEqual(RB.CREEP_WORST_MM_S, 2.0)

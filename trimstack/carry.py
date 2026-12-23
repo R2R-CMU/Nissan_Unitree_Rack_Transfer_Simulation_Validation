@@ -1547,6 +1547,14 @@ class Carry:
                 self.events.append([round(obs.t - self.t_hold, 3), 'insert: wrist frame requested at the feet gate (one frame)'])
             prev_legs = self._last_legs if self._last_legs is not None else tau[self._leg_ids].copy()
             prev_arm = None if self._last_tau is None else self._last_tau[self._cont.arm_ids]
+            if getattr(self._cont, 'tick_hook', None) is not None:   # run B hook only (flag on): copies, never read back
+                new_depth = getattr(obs, 'depth', None) is not None     # a depth frame exists on its own tick only
+                self._cont.sensor_feed = dict(t=float(obs.t), gyro=np.array(obs.gyro, float, copy=True),
+                                              accel=np.array(obs.accel, float, copy=True),
+                                              joints=np.array(obs.joints, float, copy=True),
+                                              depth=np.array(obs.depth, copy=True) if new_depth else None,
+                                              depth_t=float(obs.t) if new_depth else None,
+                                              depth_joints=np.array(obs.joints, float, copy=True) if new_depth else None)
             legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,
                                                          prev_legs, prev_arm)
             if legs is not None:
