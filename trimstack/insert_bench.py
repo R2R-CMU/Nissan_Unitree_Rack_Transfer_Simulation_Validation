@@ -482,8 +482,9 @@ class Bench:
         return [round(float(d.time), 3), name, round(float(com[0]), 4), round(float(com[1]), 4), len(feet), box,
                 [round(float(v), 2) for v in dw], [round(float(v), 2) for v in dp], round(tilt_plan, 2), round(tilt_act, 2)]
 
-    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None):
-        """Run one planned segment; the Pick smoothstep law between postures. Logs contacts per tick."""
+    def run(self, name, seconds, angles, ff, times, poses, trigger=False, trace=False, thresh=TRIG_ARM_RAD, stall=None, linear=False):
+        """Run one planned segment; the Pick smoothstep law between postures (default), or linear time when linear=True
+        (S0-8u: the rows are taken at their own time step, so a smooth route file is executed as written). Logs contacts per tick."""
         n = len(angles)
         angles, ff = np.asarray(angles, float), np.asarray(ff, float)
         t = 0.
@@ -504,7 +505,8 @@ class Bench:
         for i_tick in range(steps):
             t += DT
             u = min(1., t / seconds)
-            frac = (3. - 2. * u) * u * u * (n - 1)
+            eased = u if linear else (3. - 2. * u) * u * u          # linear: rows at their own time step; default: smoothstep
+            frac = eased * (n - 1)
             k = min(int(frac), n - 2) if n > 1 else 0
             s = frac - k
             target = angles[k] + s * (angles[k + 1] - angles[k]) if n > 1 else angles[0]
