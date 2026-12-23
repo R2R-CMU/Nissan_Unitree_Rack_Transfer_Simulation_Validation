@@ -7633,3 +7633,32 @@ Placed parts 0, full transfers 0. Simulation only. Development, no held-out evid
   - The drift rule of the planner (2.0 mm/s in every direction) covers the shelf and is far on the safe side for the walls. It is not changed now. A separate, smaller value for the walls would need a review and more recordings first.
 - **Second leg of the insertion path refused by 0.47 mm in the planned live sequence:** the time count was checked and is right (picture, 0.5 s wrist estimate, 1.0 s correction, motion, standstill). No limit is changed; the time has to come out of the path.
 - **Gyro bias from the leg encoders, now in the code (default off, reviewed):** heading error at the end of one recorded walk with medium sensor noise 1.83 deg without and 0.02 deg with the correction (ideal gyro 0.00 deg). One walk, one noise pattern, replay only; 25 further cases are ordered. Not seen by the method: both soles tilting together.
+
+## 2026-12-23 15:36: wrong balance setting found in the release start script before the launch; correction of the creep table; gyro correction on 25 cases
+
+Placed parts 0, full transfers 0. Simulation only. Development, no held-out evidence.
+
+- **Release run on the robot's own legs: not started yet, a setting error was found by comparing its start check with the insertion run.** The insertion runs of this series (six walks to the stop, one to full depth) use the weight 0 for the attitude term of the balance law. All start scripts of the release run passed 10000, a value left over from the earlier release tests. The first criterion of the release run (identical to the insertion run up to 21.41 s) could not have been met: the rows differed from the second one on. With weight 0 the first six rows are bit-identical in joints, torques and part pose.
+  - The program for the live sequence had 10000 as well. It will use the same chain as the recorded series: hold after the walk with 10000, arm path with 0.
+  - Other faults of the start script found by the reviewer and corrected: an existing result could be overwritten, a file with the text "NOT APPROVED" counted as approval, the planned end was 2.1 s too early.
+  - Final review of start script and scoring scripts is running.
+- **CORRECTION to the creep table of 15:25 (movement of the short trim in the hand, measured at its outer edges):** the reviewer pointed out that the part has the attitude it has in the slot in ONE of the seven recordings only, the insertion run of 11:28. In the others it is turned by 154 to 156 deg, so the directions "towards the side walls" and "down" of that table are not the directions that count in the slot. The value 0.48 is mm over 4 s, not a rate.
+
+  | Recording | Towards the side walls | Towards the shelf |
+  |---|---|---|
+  | Insertion run of 11:28 (slot attitude) | 0.38 mm/s over 1 s | 0.61 mm/s over 1 s |
+  | Live rest pose run (seed 25), axes of the slot attitude | 1.21 mm/s over 1 s, 1.03 mm/s over 4 s | not evaluated |
+  | Walk 23, axes of the slot attitude | 1.64 mm/s over 1 s | not evaluated |
+
+  - The sentence "far on the safe side for the walls" is withdrawn. The planner's 2.0 mm/s in every direction stays; the largest measured rate is 1.64 mm/s.
+- **Gyro correction from the leg encoders while standing, replay of five recorded walks with five noise patterns each (default off, reviewed, not yet used in a live run):** heading error at the stop
+
+  | Sensor noise | Cases | Without, median / 95 % / largest | With, median / 95 % / largest |
+  |---|---|---|---|
+  | medium | 25 | 2.08 / 3.42 / 3.47 deg | 0.05 / 0.12 / 0.17 deg |
+  | high | 25 | 6.16 / 11.20 / 11.36 deg | unchanged: no window passes the noise limit, the correction refuses by name |
+
+  - For high noise the average over several windows is being built; it is scored on new noise patterns after the code is frozen.
+- **Release position up to 9 mm towards the leaning wall (15 settling tests without a hand, not reviewed):** 33.1 to 39.0 mm free beside the part (limit 29.9). Two of 15 predictions were off by more than the stated 1.5 mm, both on the safe side.
+- **Time budget of the live insertion:** with 2.0 s between picture and first movement, three stands (walks 23, 24, 25) keep 0.61, 0.09 and 0.34 mm above the drift rule on the second leg (calculation, not reviewed). Walk 24 would often be refused. The computing time of the correction is being measured, because each 0.5 s saved gives about 0.6 mm.
+- **Pillar cover, closing by touch:** the test bench with the repaired finger controller has passed its review and is bit-identical with the function switched off (42 of 42 recorded quantities). The first registered test (closing in free air, three times) waits for the confirmation of the final controller version.
