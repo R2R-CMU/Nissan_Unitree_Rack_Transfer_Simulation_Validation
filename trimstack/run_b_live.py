@@ -1,7 +1,8 @@
 """Run B live driver (DEVELOPMENT, simulation only, default off): drives run_b_connection from the insert continuation, one call per
 control tick, after the take-over. The continuation calls it only when insert['run_b'] is set; without that key nothing here runs.
 
-  rest record -> wrist estimate of the dock picture -> plan (fixed slot) -> stage 1 -> picture at the waiting point -> correction (fixed slot)
+  rest record -> wrist estimate of the dock picture -> plan and leg law table of stage 1 (fixed slots, side by side) -> stage 1, meanwhile
+  the leg law table of the legs -> picture at the waiting point -> correction (fixed slot)
   -> leg 1 -> picture at the 0.20 m stop -> correction (fixed slot) -> leg 2 -> standstill, part held. No release.
 
 RULES
@@ -39,6 +40,7 @@ FEED = tuple(n for n, _ in INPUTS)
 OWN_INPUTS = ('applied leg and arm torque of the previous tick (own commands)', 'rest record (own fit of the head camera, encoders, IMU)',
               'wrist estimates (own fit of the wrist camera)', 'stage 1 path file, robot model, rack and part design data')
 
+LAW_SLOT_S = 8.0               # slot of each leg law table: that of stage 1 beside the plan, that of the legs while stage 1 moves
 DOCK_SLOT_S = 3.5              # slot of the wrist estimate of the dock picture (the budget of the walk-end job)
 FRAME_WAIT_S = 0.1             # a requested wrist picture arrives within this time, or it counts as missing
 PICTURE_AFTER_S = 1.0          # picture this long after the arm has stopped (bench path: images at 10.56 s and 15.91 s, stops at 9.56 s and 14.92 s)
@@ -177,6 +179,11 @@ class Track:
         self.v = np.zeros(len(self.q))
         self._last = None
 
+    @property
+    def length(self):
+        """Duration of the path that is played (s)."""
+        return float(self.t_rows[-1])
+
     def _row(self, c):
         return np.array([np.interp(c, self.t_rows, self.q_rows[:, j]) for j in range(self.q_rows.shape[1])])
 
@@ -283,7 +290,8 @@ class RunBLive:
       plan_state(stage1, record, joints) -> state of the planner
       base_shift(paths, joints, imu) -> 6 values, called at the picture tick; base_anchor(record, joints, imu) once at the rest record
       feedforward(joints, rates, gyro, imu, W) -> 8 torques
-      legs        None (the take-over law stays on) or the path law: start(t, s, u_prev, live), torque(t, s, seg, clock)
+      legs        None (the take-over law stays on) or the path law (run_b_parts.PathLaw): jobs build(stage1, joints, imu, W) and
+                  build_legs(built, path); start(t, s, u_prev, built) once with stage 1, extend(table of the legs), torque(t, s, seg, clock, length)
       guard       None or callable(t, s, tau_arm, q_cmd) -> bool
       arm_q, arm_v   indices of the 8 path joints in joints and rates;  arm_gain (kp, kd), arm_lim
     """
@@ -310,6 +318,7 @@ class RunBLive:
         self.rest_seen = None                         # (joints, attitude) of the tick at which the rest record was accepted
         self.fault = False                            # the refusal is an error or an alarm, not a decision of planner or estimate
         self.W_ff = None                              # estimate used for the part weight: fixed at the arm start, no torque step at a new picture
+        self.law_job = self.legs_job = None           # tables of the leg law
         self.job = self.dock_job = self.pic = None    # pic: dict(t_req) while a picture is awaited, then dict(t, shift)
         self.t_rest_arm = None                        # tick time at which the target came to rest
         self.arm_run = False
@@ -453,7 +462,7 @@ class RunBLive:
             return tau_takeover.copy()
         if self.fallback is None:
             try:
-                return torque_12(law.torque(t, s, self.track.seg, self.track.clock), 'torque')
+                return torque_12(law.torque(t, s, self.track.seg, self.track.clock, self.track.length), 'torque')
             except Exception as e:
                 self.fallback = (t, np.asarray(legs_before, float) - tau_takeover)
                 self._fault('path law: %s: %s' % (type(e).__name__, e))
@@ -482,6 +491,13 @@ class RunBLive:
     # ---- the steps --------------------------------------------------------------------------------------------------------------------
     def _advance(self, t, s, q, qd, legs_before, arm_before):
         st = self.conn.state
+        if self.legs_job is not None and st != 'refused' and self.legs_job.ready(t):
+            job, self.legs_job = self.legs_job, None
+            try:
+                self.p['legs'].extend(job.take(self.late))
+            except Exception as e:
+                self._fault('leg law table of the legs: %s' % e)
+                return
         if st == 'rest':
             self._rest(t, s)
         elif st == 'plan':
@@ -527,8 +543,11 @@ class RunBLive:
         if self.job is None:
             state = self.p['plan_state'](self.p['stage1'], self.record, np.array(s[0], float))
             self.job = self._submit('nominal plan', t, RBF.PLAN_TICKS / RBF.TICK_HZ, self.p['plan'], state, self.W.copy())
+            if self.p['legs'] is not None:
+                self.law_job = self._submit('leg law table of stage 1', t, LAW_SLOT_S, self.p['legs'].build, self.p['stage1'], np.array(s[0], float),
+                                            np.array(s[3], float), self.W.copy())
             return
-        if not self.job.ready(t):
+        if not self.job.ready(t) or not (self.law_job is None or self.law_job.ready(t)):
             return
         if not self.conn.plan(t, *self.job.args):
             return
@@ -543,8 +562,17 @@ class RunBLive:
             self.conn.refuse(why)
             return
         track = Track(s1['q'][0])
-        if self.p['legs'] is not None:
-            self.p['legs'].start(t, s, np.array(legs_before, float), self)
+        if self.p['legs'] is not None:                # both hand-overs at this tick, each from the last applied torque
+            try:
+                built = self.law_job.take(self.late)
+                self.p['legs'].start(t, s, np.array(legs_before, float), built)
+            except Exception as e:
+                self._fault('leg law of stage 1: %s' % e)
+                return
+            moved = getattr(self.p['legs'], 'grip_moved', None)
+            if moved is not None:
+                self.events.append((round(t, 3), 'fingers of the grip moved %.1f mrad since the leg table was made' % (1e3 * moved)))
+            self.legs_job = self._submit('leg law table of the legs', t, LAW_SLOT_S, self.p['legs'].build_legs, built, self.conn.flow.paths['path'])
         track.play(t, s1['t'], s1['q'], 'stage1')
         self.track, self.arm_run, self.q_good = track, True, track.q.copy()
 
@@ -606,6 +634,9 @@ class RunBLive:
         jump = float(np.abs(q_rows[0] - self.track.q).max())
         if jump > JOIN_RAD:
             self.conn.refuse('corrected path of leg %d starts %.2f mrad from the held target (limit %.1f mrad)' % (leg, 1e3 * jump, 1e3 * JOIN_RAD))
+            return
+        if self.legs_job is not None:
+            self._fault('leg law table of the legs: its slot has not ended at the start of leg %d' % leg)
             return
         if leg == 1:                                  # the rows end at the stop: leg 2 is played only from its own correction
             n, given = int(path['stop_row']) + 1, self.conn.flow.correct_result.get('t_to_stop_s')

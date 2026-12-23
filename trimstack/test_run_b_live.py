@@ -22,7 +22,7 @@ MODEL = _real_model()
 KP, KD, LIM = np.array([255.] * 4 + [120.] * 3 + [600.]), np.array([9.] * 4 + [2.5] * 3 + [25.]), np.full(8, 60.)
 FF = np.array([1., -2., 3., -4., .5, -.5, .25, 5.])         # constant arm feedforward of the stub
 Q0 = np.array([.1, -.2, .3, .4, -.1, .2, -.3, .05])         # carry posture
-SHORT = dict(PICTURE_AFTER_S=.03, HOLD_AFTER_S=.12, END_HOLD_S=.05, DOCK_SLOT_S=.3, GAP_BLEND_S=.05)
+SHORT = dict(PICTURE_AFTER_S=.03, HOLD_AFTER_S=.12, END_HOLD_S=.05, DOCK_SLOT_S=.3, LAW_SLOT_S=.3, GAP_BLEND_S=.05)
 
 
 def rows(q_a, dq, s, hold=0.):
@@ -77,10 +77,25 @@ class StubRest:
 
 class StubLaw:
     """Path law stand-in: another constant torque; fails at fail_at seconds after its start."""
-    def __init__(self, fail_at=None, fail_seg=None, give=None): self.fail_at, self.fail_seg, self.give, self.seen = fail_at, fail_seg, give, []
-    def start(self, t, s, u_prev, live): self.t0, self.u_prev = t, u_prev.copy()
-    def torque(self, t, s, seg, clock):
-        self.seen.append((t, seg, clock))
+    def __init__(self, fail_at=None, fail_seg=None, give=None, build=None, start=None, legs=None):
+        self.fail_at, self.fail_seg, self.give, self.seen, self.change, self.legs = fail_at, fail_seg, give, [], (build, start, legs), None
+
+    def _do(self, k):
+        x = self.change[k]
+        if isinstance(x, Exception):
+            raise x
+        time.sleep(x or 0.)
+
+    def build(self, stage1, joints, imu, W):
+        self._do(0); return 'one'
+    def build_legs(self, built, path):
+        self._do(2); return (built, path)
+    def start(self, t, s, u_prev, built):
+        assert built == 'one'; self._do(1); self.t0, self.u_prev = t, u_prev.copy()
+    def extend(self, legs):
+        assert legs == ('one', 'nominal'); self.legs = legs
+    def torque(self, t, s, seg, clock, length):
+        assert clock <= length + 1e-12 and length in (.2, .5) and (seg == 'stage1' or self.legs is not None); self.seen.append((t, seg, clock))
         if self.fail_at is not None and t - self.t0 >= self.fail_at and self.fail_seg in (None, seg):
             if self.give is not None:
                 return self.give
@@ -95,10 +110,10 @@ def boom(*a, **k):
 class Rig:
     """Continuation + driver + stub sensors. The measured arm is the last target (plus err), the applied torque is what the arm law returned."""
     def __init__(self, change=None, rest=None, wrist=None, dock=None, law=None, guard=None, err=0., arm0=None, no_frame=(), late='refuse', cap=90.,
-                 feed_extra=None, shift=None, slots=None, pool=None, old_frame=(), ff=None, early=False, takeover=None, bad_W=None, bal=None):
+                 feed_extra=None, shift=None, slots=None, pool=None, old_frame=(), ff=None, early=False, takeover=None, bad_W=None, bal=None, posture=None):
         self.planner, self.frames, self.no_frame, self.feed_extra, self.err = StubPlanner(change), 0, no_frame, feed_extra or {}, err
         t, q = rows(Q0, np.full(8, .03), .2)
-        self.wrist_calls, self.old_frame = [], old_frame
+        self.wrist_calls, self.old_frame, self.posture = [], old_frame, np.zeros(43) if posture is None else posture
 
         def fit(depth, joints, last, t_picture):
             self.wrist_calls.append((t_picture, last.copy()))
@@ -152,7 +167,7 @@ class Rig:
 
     def tick(self):
         t = self.k * 1e-3; self.k += 1
-        j = np.zeros(43); j[self.arm_q] = (Q0 if self.live.track is None else self.live.track.q) + self.err
+        j = self.posture.copy(); j[self.arm_q] = (Q0 if self.live.track is None else self.live.track.q) + self.err
         z43, imu = np.zeros(43), np.array([1., 0., 0., 0.])
         feed = dict(t=t, gyro=np.zeros(3), accel=np.zeros(3), rates=z43.copy(), joints=j.copy(), imu=imu.copy(), odometry_xy=[0., 0.], depth=None, depth_t=None, depth_joints=None)
         if getattr(self, 'ask', False):
@@ -445,6 +460,25 @@ class Refusals(Case):
             r.run()
         self.always(r); self.assertIn('stage 1: rows invalid', r.c.reason); self.assertIsNone(r.live.track)
 
+    def test_stage_1_waits_for_its_leg_table(self):
+        """The table has its own slot; when it is longer than that of the plan, the arm starts at its end."""
+        law = StubLaw(); law.grip_moved = .0087
+        with self.short(LAW_SLOT_S=.7):
+            r = Rig(law=law).run(until='stage1')
+        job = next(j.rec for j in r.live.jobs if j.rec['name'] == 'leg law table of stage 1')
+        self.assertAlmostEqual(next(e[0] for e in r.live.events if e[1] == 'stage1') - job['t_start'], .7, delta=.0021)
+        self.assertIn('fingers of the grip moved 8.7 mrad since the leg table was made', [e[1] for e in r.live.events])      # in the record of the run
+
+    def test_leg_law_jobs(self):
+        for kw, text in ((dict(build=.35), 'leg law table of stage 1 late: computing time'), (dict(build=ValueError('planted')), 'leg law of stage 1: planted'),
+                         (dict(start=RuntimeError('take-over check failed')), 'leg law of stage 1: take-over check failed')):
+            r = self.refused(text, ['rest', 'plan'], law=StubLaw(**kw))
+            self.assertIsNone(r.live.track)                                       # the arm was never started
+        self.refused('leg law table of the legs late: computing time', DOWN[:3], law=StubLaw(legs=.35))
+        self.refused('leg law table of the legs: planted', DOWN[:3], law=StubLaw(legs=ValueError('planted')))
+        with mock.patch.dict(SHORT, LAW_SLOT_S=1.5):
+            self.refused('leg law table of the legs: its slot has not ended', DOWN[:4], law=StubLaw())
+
     def test_arm_feedforward(self):
         for bad in (ZeroDivisionError('planted'), np.full(8, np.nan), np.zeros(3)):
             r = self.refused('arm feedforward: ', DOWN[:3], ff=bad)               # always(): the arm torque is finite at every tick
@@ -491,7 +525,7 @@ class Refusals(Case):
     def test_error_at_the_start_of_the_path_law(self):
         class Bad(StubLaw):
             def start(self, *a): raise RuntimeError('planted start')
-        r = self.refused('RuntimeError: planted start', ['rest', 'plan'], law=Bad())
+        r = self.refused('leg law of stage 1: planted start', ['rest', 'plan'], law=Bad())
         self.assertIsNone(r.live.track)
 
     def test_refusal_before_the_target_update_has_no_notch(self):

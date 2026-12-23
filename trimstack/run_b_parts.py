@@ -1,0 +1,276 @@
+"""Run B, own measurements and laws for run_b_live (DEVELOPMENT, simulation only, used only with TRIM_RUN_B=1).
+
+  load_stage1         rows of stage 1 from a file with a given hash; label 'development: path for one stand'
+  StandOdometry       pelvis pose in the rack frame while the feet stand: rest record + movement seen by the leg encoders and the IMU
+  ArmFeedforward      gravity and speed torque of the 8 path joints + weight of the held part (own model)
+  PathLaw             leg law of stage 1 and both legs: armhold_law table with the settings of the bench
+
+INPUTS: joints, rates, gyro, policy attitude, rest record, wrist estimate, files of the design. The MuJoCo model is a robot model without
+simulation: every quantity is computed from these inputs in an MjData object of its own.
+"""
+import hashlib
+import io
+
+import mujoco as mj
+import numpy as np
+from scipy.spatial.transform import Rotation as Rot
+
+from . import armhold_law as AH
+from .insert_cont import PATH_JOINTS
+from .standlqr import LEG_NAMES, ankle_rel, pelvis_estimate
+
+G = 9.81
+ROW_S = 0.01
+WRIST = 'right_wrist_yaw_link'
+# Leg law of stage 1 and both legs, as on the bench (bench14: att 0.0, react 1, no integral, 1.5 s blend, 3.0 s stand after the path)
+ATT_WEIGHT, REACT, KI_ATT, BLEND_S, STAND_S = 0.0, True, 0.0, 1.5, 3.0
+STILL_1_S = 2.0                      # standstill after stage 1 in its table (bench path: 9.56 s to 11.56 s)
+LEAD_S = 0.5                         # standstill in front of leg 1 in the table of the legs: the 50 ms mean of the arm acceleration needs rows at rest before the
+                                     # motion (without it the reaction torque of the arm starts with a step)
+REST_MARGIN_S = 0.05                 # the table time rests this long before the next motion (outside that mean)
+JOIN_RAD = 5e-4                      # the nominal path starts at the end of stage 1 (as run_b_live.JOIN_RAD)
+
+
+GRIP_MOVED_RAD = 0.050               # fingers of the grip between table and start of the leg law: largest creep in dry run A 9 mrad (the part turns in the hand)
+ONE_MOMENT_S = 0.1                   # stand and part pose of a stage 1 file belong to the same moment
+STAND_ERROR_MM, STAND_ERROR_DEG = (0.4, 0.1, 1.4), 0.01      # error of the own stand estimate against the true stand (rack axes; one development walk, evaluation)
+PICTURE_ERROR_MM, PICTURE_ERROR_DEG = 1.8, 0.10      # error of the wrist picture against the true part pose (same walk); the turning in the
+                                     # hand since the picture is not in it: the row check of stage 1 tests it with the live values
+
+
+def _rot(q):
+    w, x, y, z = np.asarray(q, float)
+    return Rot.from_quat([x, y, z, w])
+
+
+def _wxyz(R):
+    x, y, z, w = R.as_quat()
+    return np.array([w, x, y, z])
+
+
+def load_stage1(path, sha256):
+    """Rows of stage 1 up to its stop (the standstill after it belongs to the flow), columns in PATH_JOINTS order. The file is read once, its
+    hash must be the given one. Returns dict(t, q, W, pelvis_pos, pelvis_quat, t_stand_s, t_part_s, spread, sha256, label); W and the pelvis are the
+    planned ones, t_stand_s and t_part_s the times (s, clock of the run they come from) at which this stand and this part pose were true."""
+    try:
+        with open(path, 'rb') as f:
+            data = f.read()
+    except OSError as e:
+        raise ValueError('stage 1 file refused: %s: %s' % (type(e).__name__, e)) from None
+    s = stage1_rows(data, sha256)
+    ts, tp = s['t_stand_s'], s['t_part_s']
+    if ts is None or tp is None or not np.isfinite(ts) or not np.isfinite(tp):
+        raise ValueError('stage 1 file refused: time of the stand (t_stand_s) or of the part pose (t_part_s) missing')
+    if abs(ts - tp) > ONE_MOMENT_S + 1e-9:
+        raise ValueError('stage 1 file refused: stand of %.2f s and part pose of %.2f s are not from one moment (limit %.1f s)' % (ts, tp, ONE_MOMENT_S))
+    for key, need, unit in (('W_spread_axis_mm', PICTURE_ERROR_MM, 'mm'), ('W_spread_axis_deg', PICTURE_ERROR_DEG, 'deg'),
+                            ('B_spread_axis_mm', STAND_ERROR_MM, 'mm'), ('B_spread_axis_deg', STAND_ERROR_DEG, 'deg')):
+        have = s[key]
+        if have is None or have.shape != (3,) or not np.all(np.isfinite(have)):
+            raise ValueError('stage 1 file refused: %s missing (error that the plan covers, per axis)' % key)
+        if np.any(have < np.asarray(need) - 1e-9):
+            raise ValueError('stage 1 file refused: the plan covers %s %s per axis (%s), the own estimate needs %s' % (have.tolist(), unit, key, need))
+    return s
+
+
+def stage1_rows(data, sha256):
+    """Content of the file without the rule of the one moment (older bench files have no times): for calculations, never for a live run."""
+    h = hashlib.sha256(data).hexdigest()
+    if not sha256 or len(sha256) != 64 or h != sha256:
+        raise ValueError('stage 1 file refused: sha256 %s is not the given %s' % (h[:16], (sha256 or 'none')[:16]))
+    try:
+        return _rows(data, h)
+    except ValueError as e:
+        raise e if str(e).startswith('stage 1 file refused') else ValueError('stage 1 file refused: %s' % e) from None
+    except Exception as e:                                    # a key is missing or has another size
+        raise ValueError('stage 1 file refused: %s: %s' % (type(e).__name__, e)) from None
+
+
+def _rows(data, h):
+    z = np.load(io.BytesIO(data), allow_pickle=False)
+    names = [str(n) for n in z['joint_names']]
+    if sorted(names) != sorted(PATH_JOINTS):
+        raise ValueError('stage 1 file refused: joint names %s' % names)
+    t, q = np.asarray(z['t'], float), np.asarray(z['q'], float)[:, [names.index(n) for n in PATH_JOINTS]]
+    n = int(np.searchsorted(t, float(z['stop_reached_t']) + 1e-9, side='right'))
+    if n < 2 or not (np.all(np.isfinite(t)) and np.all(np.isfinite(q)) and np.all(np.diff(t) > 0)):
+        raise ValueError('stage 1 file refused: rows invalid')
+    if np.abs(q[n - 1:] - q[n - 1]).max() > 1e-9:
+        raise ValueError('stage 1 file refused: the joints still move after stop_reached_t')
+    W = np.asarray(z['W'], float)
+    if W.shape != (4, 4) or not all(np.all(np.isfinite(np.asarray(z[k], float))) for k in ('W', 'base_ref_pos', 'base_ref_quat')):
+        raise ValueError('stage 1 file refused: part pose or pelvis pose missing or not finite')
+    first = lambda a: np.asarray(a, float)[0] if np.asarray(a).ndim == 2 else np.asarray(a, float)
+    when = {k: float(z[k]) if k in z.files else None for k in ('t_stand_s', 't_part_s')}
+    when.update({k: np.asarray(z[k], float) if k in z.files else None for k in ('W_spread_axis_mm', 'W_spread_axis_deg', 'B_spread_axis_mm', 'B_spread_axis_deg')})
+    return dict(when, t=t[:n] - t[0], q=q[:n], W=W, pelvis_pos=first(z['base_ref_pos']), pelvis_quat=first(z['base_ref_quat']),
+                sha256=h, label='stage 1: development, path for one stand (sha256 %s)' % h[:16])
+
+
+class StandOdometry:
+    """Pelvis in the rack frame while both feet stand. anchor(): the accepted rest record and the encoders and policy attitude of the same tick.
+    The movement since then comes from the planted ankles (standlqr.pelvis_estimate), turned from the policy's axes to those of the rack."""
+
+    def __init__(self, m, shift_of):
+        self.m, self.shift_of = m, shift_of                     # shift_of(path, pelvis_pos, pelvis_quat): base_shift_of of the planner
+        self.qadr = np.array([m.joint(n).qposadr[0] for n in LEG_NAMES])
+        self.p0 = None
+
+    def _ankles(self, joints):
+        return ankle_rel(self.m, self.qadr, np.asarray(joints, float)[self.qadr - 7])
+
+    def anchor(self, record, joints, imu):
+        p, a = np.array([record['x'], record['y'], record['z']], float), np.asarray(record['attitude'], float)
+        if not (np.all(np.isfinite(p)) and a.shape == (4,) and abs(np.linalg.norm(a) - 1.0) < 1e-3):
+            raise ValueError('rest record: position or attitude invalid')
+        self.R0, self.ank0 = _rot(imu), self._ankles(joints)
+        self.to_rack = _rot(a) * self.R0.inv()
+        self.p0 = p
+
+    def pose(self, joints, imu):
+        if self.p0 is None:
+            raise RuntimeError('pelvis pose asked before the rest record')
+        R = _rot(imu)
+        moved, _ = pelvis_estimate(self.ank0, self.R0, R, self._ankles(joints))
+        return self.p0 + self.to_rack.apply(moved), _wxyz(self.to_rack * R)
+
+    def base_shift(self, paths, joints, imu):
+        p, q = self.pose(joints, imu)
+        return np.asarray(self.shift_of(paths['path'], p, q), float)
+
+
+def plan_state(m, stage1, odometry, joints, imu):
+    """State for plan_nominal: commanded joints at the waiting point (end of stage 1), measured pelvis now, measured posture of all other joints."""
+    p, q = odometry.pose(joints, imu)
+    other = {m.joint(i).name: float(np.asarray(joints, float)[m.jnt_qposadr[i] - 7]) for i in range(m.njnt)
+             if m.jnt_type[i] == mj.mjtJoint.mjJNT_HINGE and m.joint(i).name not in PATH_JOINTS}
+    return dict(q_start=np.array(stage1['q'][-1], float), posture=other, pelvis_pos=p, pelvis_quat=q)
+
+
+class ArmFeedforward:
+    """Torque of the 8 path joints that carries arm and part at the measured state (bench: qfrc_bias + part load; here from own estimates)."""
+
+    def __init__(self, m, part_kg, part_com):
+        self.m, self.d, self.kg, self.com = m, mj.MjData(m), float(part_kg), np.asarray(part_com, float)
+        self.dof = np.array([m.joint(n).dofadr[0] for n in PATH_JOINTS])
+        self.wrist = m.body(WRIST).id
+
+    def __call__(self, joints, rates, gyro, imu, W):
+        m, d = self.m, self.d
+        d.qpos[:] = 0.0; d.qpos[3:7] = np.asarray(imu, float) / np.linalg.norm(imu); d.qpos[7:50] = joints
+        d.qvel[:] = 0.0; d.qvel[3:6] = gyro; d.qvel[6:49] = rates
+        mj.mj_kinematics(m, d); mj.mj_comPos(m, d); mj.mj_comVel(m, d)
+        bias = np.zeros(m.nv); mj.mj_rne(m, d, 0, bias)
+        R, W = d.xmat[self.wrist].reshape(3, 3), np.asarray(W, float)
+        com = d.xpos[self.wrist] + R @ (W[:3, :3] @ self.com + W[:3, 3])
+        jp = np.zeros((3, m.nv)); mj.mj_jac(m, d, jp, None, com, self.wrist)
+        return bias[self.dof] + self.kg * G * jp[2, self.dof]
+
+
+def _grid(t):
+    if np.abs(t - np.arange(len(t)) * ROW_S).max() > 1e-6:
+        raise ValueError('path rows are not on the 10 ms grid')
+
+
+class PathLaw:
+    """Leg law from stage 1 on: ONE law (one start, one integral, one anchor) with two tables. The table of stage 1 needs only the stage 1 rows, the
+    stand and the part pose, so it is built beside the plan; the table of both legs is built from the NOMINAL plan (run_b_flow.TABLE_FROM) while
+    stage 1 moves, and takes over at the waiting point, where both tables hold the same posture. A corrected leg runs through the nominal rows,
+    its time mapped linearly. While the target rests the table time goes on to the end of the standstill in the table (constant rows), as
+    on the bench. Only stage 1 has the time line of the bench: its rows equal those of the bench table up to the standstill after it."""
+    KEYS = ('t', 'pel', 'legs', 'u0', 'Kp', 'M', 'V', 'arm_rows', 'wy_rows', 'RQ', 'qdd_t', 'qdd')      # what the law reads from a table at each tick
+
+    def __init__(self, m, part_kg, part_com, pelvis):
+        self.m, self.kg, self.com = m, float(part_kg), np.asarray(part_com, float)
+        self.pelvis = pelvis                                    # pelvis(joints, imu) -> position over the planted soles, attitude (insert_cont.own_pelvis)
+        self.wrist = m.body(WRIST).id
+        self.grip = np.array([int(m.jnt_qposadr[i]) - 7 for i in range(m.njnt) if m.joint(i).name.startswith('right_hand_')])
+        self.grip_moved = None
+        self.law = self.t_done = self.legs = None
+        self.part = 1
+
+    def _table(self, t, q, t_end, stand):
+        joints, imu, W = stand
+        p, a = self.pelvis(joints, imu)
+        q0 = np.zeros(self.m.nq); q0[:3], q0[3:7], q0[7:50] = p, a, joints
+        W = np.asarray(W, float)
+        return AH.build_arm_table(self.m, q0, t, q, list(PATH_JOINTS), 0.0, t_end, self.wrist, self.kg, att_weight=ATT_WEIGHT, react=REACT, ki_att=KI_ATT,
+                                  part_com=W[:3, :3] @ self.com + W[:3, 3], pel_shift=np.zeros(3), shift_t=(0.0, 1.0))
+
+    def build(self, stage1, joints, imu, W):
+        """Job 1 (runs on copies): table and law of stage 1 for this stand. The table ends on an exact row in the standstill."""
+        t, q = np.asarray(stage1['t'], float), np.asarray(stage1['q'], float)
+        _grid(t)
+        stand = (np.array(joints, float), np.array(imu, float), np.array(W, float))
+        end = np.ceil((t[-1] + STILL_1_S) / 0.5 - 1e-9) * 0.5
+        table = self._table(t, q, end, stand)
+        return dict(law=AH.ArmTableLaw(self.m, table, self.wrist, self.kg), table=table, move=(0.0, t[-1]), end=end, stand=stand, q_end=q[-1])
+
+    def build_legs(self, built, path):
+        """Job 2: table of leg 1, its stop and leg 2 from the nominal plan, for the same stand and part pose as job 1."""
+        t, q = np.asarray(path['t'], float) - float(path['t'][0]), np.asarray(path['q'], float)
+        _grid(t)
+        stop, go = int(path['stop_row']), int(path['go_row'])
+        if not (0 < stop <= go < len(t) - 1):
+            raise ValueError('nominal path: stop_row %d, go_row %d of %d rows' % (stop, go, len(t)))
+        if np.abs(q[0] - built['q_end']).max() > JOIN_RAD:
+            raise ValueError('nominal path starts %.2f mrad from the end of stage 1' % (1e3 * np.abs(q[0] - built['q_end']).max()))
+        lead = int(round(LEAD_S / ROW_S)); q = np.vstack([np.tile(q[0], (lead, 1)), q]); t = np.arange(len(q)) * ROW_S
+        end = t[-1] + STAND_S
+        return dict(table=self._table(t, q, end, built['stand']), leg1=(t[lead], t[lead + stop]), leg2=(t[lead + go], t[-1]), end=end)
+
+    def start(self, t, s, u_prev, built):
+        """Take-over from the H law at standstill: the first torque is the last applied one, the difference leaves over BLEND_S. Refused when the
+        stand is no longer the one of the table (5 mrad, 0.2 deg). The fingers of the grip have a coarse limit of their own: they follow the part, which
+        turns in the hand while the robot stands, and all of them moved by 10 mrad change the leg torque by 0.0003 N m only. How far a hand closes when
+        the part is gone has not been measured, so this limit is no proof that the part is held. grip_moved: the measured value (rad), for the record."""
+        law, tb = built['law'], built['table']
+        self._settings(tb)
+        joints, rates, gyro, imu = s
+        joints = np.array(joints, float)
+        table = np.asarray(tb['q0'], float)[7:50][self.grip]
+        self.grip_moved = float(np.abs(joints[self.grip] - table).max())
+        if not self.grip_moved <= GRIP_MOVED_RAD:             # nan is refused too
+            raise RuntimeError('fingers moved: part may have shifted or been lost (%.1f mrad since the table was made, limit %.0f)' % (
+                1e3 * self.grip_moved, 1e3 * GRIP_MOVED_RAD))
+        joints[self.grip] = table
+        law.start(t, joints, np.array(imu, float), u_prev=np.array(u_prev, float), blend_s=BLEND_S, expect=True)
+        self.law, self.one, self.t_done, self.legs, self.part, self.seg = law, built, None, None, 1, 'stage1'
+
+    @staticmethod
+    def _settings(tb):
+        have = (float(tb['att_weight']), bool(tb['react']), float(tb['ki_att']))
+        if have != (ATT_WEIGHT, REACT, KI_ATT):
+            raise ValueError('leg law table with att_weight %s, react %s, ki_att %s' % have)
+
+    def extend(self, legs):
+        """The table of the legs is there; it is used from the first row of leg 1 on."""
+        self._settings(legs['table'])
+        self.legs = legs
+
+    def table_time(self, t, seg, clock, length):
+        """Row time in the table of this part for the clock of a moving part that lasts length seconds."""
+        a, b = self.one['move'] if seg == 'stage1' else self.legs[seg]
+        if clock < length - 1e-9:
+            self.t_done = None
+            return a + (clock if abs(length - (b - a)) < 1e-9 else clock * (b - a) / length)
+        if self.t_done is None:
+            self.t_done = float(t)
+        rest_end = {'stage1': lambda: self.one['end'], 'leg1': lambda: max(b, self.legs['leg2'][0] - REST_MARGIN_S), 'leg2': lambda: self.legs['end']}[seg]()
+        return min(b + float(t) - self.t_done, rest_end)
+
+    def torque(self, t, s, seg, clock, length):
+        if seg != 'stage1' and self.part == 1:
+            if self.legs is None:
+                raise RuntimeError('table of the legs missing at the start of leg 1')
+            for k in self.KEYS:
+                setattr(self.law, k, np.asarray(self.legs['table'][k], float))
+            self.part, self.t_done = 2, None
+        ref = self.law.t0 + self.table_time(t, seg, clock, length)
+        if seg != self.seg:
+            # The law takes the speed of the table time from the last tick and scales the reaction torque of the arm with it. The table time jumps to the
+            # first row of a leg here; without this the law would see the jump as speed (2.25 times the torque for one tick).
+            a, b = self.legs[seg]
+            self.law._last_ref, self.seg = (float(t) - AH.DT, ref - AH.DT * (b - a) / length), seg
+        joints, rates, gyro, imu = s
+        return self.law.step(t, np.asarray(joints, float), np.asarray(rates, float), np.asarray(imu, float), np.asarray(gyro, float), t_ref=ref)
