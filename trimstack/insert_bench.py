@@ -548,7 +548,8 @@ class Bench:
                 planned = planned + self.comp_applied
             target_cmd = planned + self.off if self.corr_on else planned   # the offset is kept through the run
             qd = d.qvel[6:49][self.order]
-            qd_ref = planned_rate(angles, u, seconds)
+            # S0-8v: the damping reference follows the same time law as the target (linear: the segment's own rate)
+            qd_ref = (angles[k + 1] - angles[k]) * (n - 1) / seconds if (linear and n > 1) else planned_rate(angles, u, seconds)
             raw = f + self.kp * (target_cmd - sensed) + pd_damping(self.kd, qd, qd_ref)
             if self.limp:      # limp release: finger PD gains ramp to zero over the limp stage, then stay passive
                 g = (max(0., 1. - t / LIMP_RAMP_S) if name == 'limp' else 0.) if self.limp_seen else 1.

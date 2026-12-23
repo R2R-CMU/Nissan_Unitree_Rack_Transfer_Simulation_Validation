@@ -109,9 +109,12 @@ def main(argv=None):
         for h in sorted(HOLD_TIMES):
             if not (0.0 < h < route_end - 0.005):
                 raise SystemExit('hold time %.4f is outside the route (0, %.4f)' % (h, route_end))
+            if abs(h / CHECK_DT - round(h / CHECK_DT)) > 1e-6:
+                raise SystemExit('hold time %.4f is not on the 5 ms route grid' % h)
         srt = sorted(HOLD_TIMES)
-        if any(b - a < 0.05 for a, b in zip(srt[:-1], srt[1:])):
-            raise SystemExit('hold times closer than 0.05 s (near duplicates): %s' % args.hold_times)
+        # the warp needs HOLD_RAMP_S/2 before the first hold, HOLD_RAMP_S between holds, and HOLD_RAMP_S/2 after the last
+        if srt[0] < HOLD_RAMP_S / 2 - 1e-9 or any(b - a < HOLD_RAMP_S - 1e-9 for a, b in zip(srt[:-1], srt[1:])) or srt[-1] + HOLD_RAMP_S / 2 > route_end + 1e-9:
+            raise SystemExit('hold times too close to each other or to the route ends (need %.2f s between holds, %.2f s from the ends): %s' % (HOLD_RAMP_S, HOLD_RAMP_S / 2, args.hold_times))
         HOLD_TIMES = srt
     if args.heading_hold and not args.run:
         raise SystemExit('--heading-hold needs --run')
@@ -271,93 +274,158 @@ WAIST_PITCH_ROUTE = -0.08                       # the timed route fixes the wais
 WAIST_RAMP_S = 4.0                              # start waist -> route row 0 (S0-8g, C2)
 
 
+LEAD_RAMP_S = 0.5                 # S0-8v: smoothstep (default bench law) from the settle posture to route row 0
+HOLD_RAMP_S = 0.7                 # S0-8v: speed ramp 1 -> 0 -> 1 around each hold (raised cosine, sim seconds)
+CHECK_DT = 0.005                  # the route grid; the command check samples the recorder on it
+REC_DT = 0.001                    # recorder step
+
+
+def route_clock(t_end, holds, W=HOLD_RAMP_S, dt=CHECK_DT):
+    """S0-8v time warp, one table at the route grid. Returns (p, is_hold): the route clock per tick and a hold flag.
+    Before a hold at h the speed factor goes 1 -> 0 over W sim seconds (route clock h-W/2 -> h); the hold is p = h for H;
+    after it 0 -> 1 over W (h -> h+W/2). The joint path is the route's own; only its timing changes. No holds: p = grid."""
+    ps, flags = [], []
+    p0 = 0.0
+    def add(vals, flag):
+        ps.append(np.asarray(vals, float)); flags.append(np.full(len(vals), flag))
+    for h, H in sorted(holds):
+        start = h - W / 2.0
+        n_run = int(round((start - p0) / dt))
+        assert abs(n_run * dt - (start - p0)) < 1e-9 and n_run >= 0, 'hold %.4f is not on the grid after the previous hold' % h
+        if n_run:
+            add(p0 + dt * np.arange(n_run), False)
+        nw = int(round(W / dt)); s = dt * np.arange(nw)
+        add(start + 0.5 * s + (W / (2 * np.pi)) * np.sin(np.pi * s / W), False)
+        add(np.full(int(round(H / dt)), h), True)
+        add(h + 0.5 * s - (W / (2 * np.pi)) * np.sin(np.pi * s / W), False)
+        p0 = h + W / 2.0
+    n_last = int(round((t_end - p0) / dt)) + 1
+    add(p0 + dt * np.arange(n_last), False)
+    return np.concatenate(ps), np.concatenate(flags)
+
+
+def route_arm(route, p):
+    """The route's 7 arm columns at route clock p (linear interpolation between the route rows)."""
+    t_s = np.asarray(route['t_s'], float); path = np.asarray(route['path'], float)
+    return np.stack([np.interp(p, t_s, path[:, j]) for j in range(7)], axis=1)
+
+
 def still_waist_segments(planner, model, q43_start, route, base7, closed7, B, hold_s=STILL_HOLD_S, holds=()):
-    """S0-8u (STILL, HOLD): the route's 7 right-arm joints with the waist held at the start values. Each stretch between
-    holds is ONE segment named 'LIN ...' that the bench runs with linear time (linear=True), at the route rows' own time
-    step (no per-row smoothstep). A hold is a 'HOLD ...' segment of hold_s with identical rows. Then the end hold."""
+    """S0-8v (STILL, HOLD): the route's 7 right-arm joints, waist held at the start values, run as the warped route clock
+    (route_clock). Segments: one 'LEAD' smoothstep from the settle posture to route row 0 (default bench law), then the
+    stretches between holds as 'LIN' segments (linear time: rows at their own 5 ms step), each hold as a 'HOLD' segment of
+    identical rows, and the end hold. Every row comes from the same route clock the command check uses."""
     order = planner.arm.order
-    path = np.asarray(route['path'], float)
-    t_s = np.asarray(route['t_s'], float)
-    dt = float(t_s[1] - t_s[0])
-    # the route's last step is short (its end time is not a multiple of dt: 11.4967 s, last row runs at 11.500 s, posture unchanged at the end)
-    assert np.allclose(np.diff(t_s)[:-1], dt, atol=1e-9), 'route rows must be uniform in time for linear execution'
     w3 = np.array([q43_start[12], q43_start[13], q43_start[14]], float)
-    def row(q43):
+    def row(arm7):
+        q43 = B.posture_q(q43_start, arm7, w3, closed7)
         q50 = np.concatenate([np.asarray(base7, float), q43])
         return q43[order], B.static_ff(model, q50, order, B._part_w(planner, q50))
-    def q_row(k):
-        return B.posture_q(q43_start, path[k, :7], w3, closed7)
-    edges = [0]
-    for h, _ in sorted(holds):
-        k = int(round(h / dt))
-        assert abs(k * dt - h) < 1e-6 and 0 < k < len(path) - 1, 'hold time %.4f is not a route row inside the route' % h
-        edges.append(k)
-    edges.append(len(path) - 1)
-    edges = sorted(set(edges))
-    hold_map = {int(round(h / dt)): float(hs) for h, hs in holds}
+    route_t = np.asarray(route['t_s'], float)
+    t_end = float(route_t[-1])
+    p, is_hold = route_clock(t_end, holds)
+    arm = route_arm(route, p)
+    settle = np.asarray(q43_start[29:36], float)
     segs = []
-    for i, (ka, kb) in enumerate(zip(edges[:-1], edges[1:])):
-        rows_a = [row(q_row(k)) for k in range(ka, kb + 1)]
-        angs = np.array([r[0] for r in rows_a]); ffs = np.array([r[1] for r in rows_a])
-        segs.append(('LIN route rows %d-%d (%.3f-%.3f s)' % (ka, kb, ka * dt, kb * dt), (kb - ka) * dt, angs, ffs))
-        if kb in hold_map:
-            ra, fa = row(q_row(kb))
-            segs.append(('HOLD at %.3f s for %.0f s' % (kb * dt, hold_map[kb]), hold_map[kb], np.vstack([ra, ra]), np.vstack([fa, fa])))
-    rend, fend = row(q_row(len(path) - 1))
-    segs.append(('hold end posture %.0f s' % hold_s, float(hold_s), np.vstack([rend, rend]), np.vstack([fend, fend])))
+    # lead: cubic Hermite from rest at the settle posture to route row 0 with the route's own starting speed, so the
+    # speed is continuous at the join; sampled at 5 ms and run as a linear segment (the bench interpolates the rows)
+    n_lead = int(round(LEAD_RAMP_S / CHECK_DT)); T = LEAD_RAMP_S
+    v1 = (arm[1] - arm[0]) / CHECK_DT
+    u = (CHECK_DT * np.arange(n_lead + 1)) / T
+    h00 = (2 * u ** 3 - 3 * u ** 2 + 1)[:, None]; h10 = (u ** 3 - 2 * u ** 2 + u)[:, None]
+    h01 = (-2 * u ** 3 + 3 * u ** 2)[:, None]; h11 = (u ** 3 - u ** 2)[:, None]
+    lead = h00 * settle + h01 * arm[0] + h11 * T * v1
+    rows_l = [row(x) for x in lead]
+    segs.append(('LIN lead to route row 0 (Hermite from rest, %.1f s)' % LEAD_RAMP_S, n_lead * CHECK_DT,
+                 np.array([r[0] for r in rows_l]), np.array([r[1] for r in rows_l])))
+    # split the table into contiguous blocks; consecutive segments share one boundary row (as the bench expects):
+    # a LIN block runs from the last row of the previous hold to the first row of the next hold; a HOLD block is its rows
+    N = len(p)
+    blocks = []
+    a0 = 0
+    for k in range(1, N + 1):
+        if k == N or is_hold[k] != is_hold[a0]:
+            blocks.append((a0, k - 1, bool(is_hold[a0])))
+            a0 = k
+    for bi, (lo_i, hi_i, hold) in enumerate(blocks):
+        if hold:
+            ra = row(arm[lo_i]); n = hi_i - lo_i
+            segs.append(('HOLD at %.3f s for %.3f s' % (p[lo_i], n * CHECK_DT), n * CHECK_DT,
+                         np.vstack([ra[0]] * 2), np.vstack([ra[1]] * 2)))          # identical rows: two rows carry the hold
+        else:
+            lo = max(lo_i - 1, 0); hi = min(hi_i + 1, N - 1)
+            rows = [row(arm[k]) for k in range(lo, hi + 1)]
+            segs.append(('LIN route clock %.3f-%.3f s' % (p[lo], p[hi]), (hi - lo) * CHECK_DT,
+                         np.array([r[0] for r in rows]), np.array([r[1] for r in rows])))
+    rend = row(arm[-1])
+    segs.append(('hold end posture %.0f s' % hold_s, float(hold_s), np.vstack([rend[0], rend[0]]), np.vstack([rend[1], rend[1]])))
     return segs
 
 
-CMD_ACCEL_LIMIT = 2.0          # S0-8u: rad/s^2, second difference of the COMMANDED posture at the route's own step
-CMD_DEV_LIMIT = 1e-3          # S0-8u: rad, commanded posture against the route file
+CMD_ACCEL_LIMIT = 2.0          # S0-8u: rad/s^2, second difference of the COMMANDED posture on the 5 ms grid
+CMD_DEV_LIMIT = 1e-3           # S0-8u: rad, commanded posture against the route clock (arm mode)
 
 
-def command_check(rows, t_go, route, holds=(), mode='arm'):
-    """S0-8u standing check, from the RECORDED COMMANDED posture (sensed columns 53:96 of the recorder), not from the file.
-    mode 'arm' (STILL, HOLD): right arm 29:36 against the route's 7 arm columns on the route clock (holds do not advance it).
-    mode 'timed' (C2): waist yaw/roll commands only; the route clock is not fixed (rest-to-rest per row), so the deviation
-    against the file is NOT EVALUABLE and only the acceleration limit and the held right arm are checked.
-    Returns per-joint max acceleration (second difference at the recorder step) and max speed."""
-    dt_rec = float(np.median(np.diff(np.asarray(rows[:, 0], float)[:2000])))
+def _recorded_at(rows, rec_t, dt_rec, t_stamp):
+    """Recorder row whose command is for the time t_stamp + REC_DT (the row is stamped before its step)."""
+    i = int(np.rint((t_stamp - rec_t[0]) / dt_rec))
+    return int(np.clip(i, 0, len(rec_t) - 1))
+
+
+def command_check(rows, t_go, route, holds=(), mode='arm', t_cut=None, stops=False, lead_s=LEAD_RAMP_S):
+    """S0-8v standing check, from the RECORDED COMMANDED posture (sensed columns 53:96), not from the file.
+    The command of tick t (on the 5 ms grid from t_go) is the recorder row stamped t - 1 ms.
+    Whole motion: from t_go over the warped route clock (lead ramp, route, holds) up to t_cut if given, so holds are included.
+    Speed and acceleration come from the commanded posture on that grid (second difference). mode 'arm': right arm
+    (cols 82:89) also against the route clock (deviation, arm ticks only). mode 'timed' (waist modes): waist yaw/roll
+    (cols 65:67) acceleration and the held arm; stops=True (per-row stops, C2) is a deviation from the file: flagged."""
     rec_t = np.asarray(rows[:, 0], float)
+    if len(rec_t) < 10:
+        return dict(flag=True, reason='no recorded rows')
+    dt_rec = float(np.median(np.diff(rec_t[:2000])))
+    t_last = float(rec_t[-1]) if t_cut is None else min(float(rec_t[-1]), float(t_cut))
     if mode == 'arm':
-        path = np.asarray(route['path'], float)
-        t_s = np.asarray(route['t_s'], float)
-        dt = float(t_s[1] - t_s[0])
-        hold_t = sorted((float(h), float(hs)) for h, hs in holds)
-        tt = np.array([t_go + k * dt + sum(hs for h, hs in hold_t if h <= k * dt + 1e-9) for k in range(len(path))])
-        idx = np.clip(np.searchsorted(rec_t, tt), 0, len(rec_t) - 1)
-        cmd = rows[idx][:, 82:89]                        # right arm sensed 29:36, commanded columns 53+29..53+36
-        ref = path[:, :7]
+        t_end = float(np.asarray(route['t_s'], float)[-1])
+        p, is_hold = route_clock(t_end, holds)
+        n_lead = int(round(lead_s / CHECK_DT))          # 0 for the 971bbdb99 build (no lead segment)
+        n_ticks = n_lead + len(p)
+        tick_t = t_go + CHECK_DT * np.arange(n_ticks)
+        tick_t = tick_t[tick_t <= t_last + 1e-9]
+        idx = np.array([_recorded_at(rows, rec_t, dt_rec, t - REC_DT) for t in tick_t])
+        cmd = rows[idx][:, 82:89]
+        route_mask = np.arange(len(tick_t)) >= n_lead
+        p_ticks = p[np.arange(len(tick_t))[route_mask] - n_lead]
+        expect = route_arm(route, p_ticks)
     else:
-        t_end = float(rec_t[-1])
-        sel = (rec_t >= t_go - 1e-9) & (rec_t <= t_end)
-        arm_cmd = rows[sel][:, 82:89]
-        wst_cmd = rows[sel][:, 65:67]                    # waist yaw, roll commanded (53+12, 53+13)
-        start = rows[np.searchsorted(rec_t, t_go - 1e-9)]
-        arm_dev = np.abs(arm_cmd - start[82:89]).max()
-        cmd = wst_cmd
-        ref = None
-    if not np.isfinite(cmd).all():
-        return dict(flag=True, reason='commanded posture not finite')
-    dt = dt_rec if mode != 'arm' else dt
-    acc = (cmd[2:] - 2 * cmd[1:-1] + cmd[:-2]) / dt ** 2
-    vel = (cmd[1:] - cmd[:-1]) / dt
-    out = dict(mode=mode, max_accel_cmd=[round(float(v), 3) for v in np.abs(acc).max(axis=0)],
+        sel = (rec_t >= t_go - 1e-9) & (rec_t <= t_last + 1e-9)
+        if sel.sum() < 3:
+            return dict(flag=True, reason='fewer than 3 recorded rows after t_go')
+        tick_t = t_go + CHECK_DT * np.arange(int((t_last - t_go) / CHECK_DT) + 1)
+        idx = np.array([_recorded_at(rows, rec_t, dt_rec, t - REC_DT) for t in tick_t])
+        cmd = rows[idx][:, 65:67]
+        start = rows[_recorded_at(rows, rec_t, dt_rec, t_go - REC_DT)]
+        arm_dev = float(np.abs(rows[idx][:, 82:89] - start[82:89]).max())
+    if len(cmd) < 3 or not np.isfinite(cmd).all():
+        return dict(flag=True, reason='commanded posture missing or not finite')
+    acc = (cmd[2:] - 2 * cmd[1:-1] + cmd[:-2]) / CHECK_DT ** 2
+    vel = (cmd[1:] - cmd[:-1]) / CHECK_DT
+    out = dict(mode=mode, samples=int(len(cmd)), t_from=round(float(tick_t[0]), 3), t_to=round(float(tick_t[-1]), 3),
+               max_accel_cmd=[round(float(v), 3) for v in np.abs(acc).max(axis=0)],
                max_speed_cmd=[round(float(v), 3) for v in np.abs(vel).max(axis=0)])
     bad = float(np.abs(acc).max()) > CMD_ACCEL_LIMIT
     if mode == 'arm':
-        dev = np.abs(cmd - ref)
+        dev = np.abs(cmd[route_mask] - expect) if route_mask.any() else np.zeros((1, 7))    # a cut before the first route tick has no deviation to judge
         out['max_dev_mrad'] = [round(float(v) * 1e3, 3) for v in dev.max(axis=0)]
         bad = bad or float(dev.max()) > CMD_DEV_LIMIT
         out['reason'] = 'accel %.2f rad/s^2 (limit %.1f), deviation %.3f mrad (limit %.1f)' % (
             float(np.abs(acc).max()), CMD_ACCEL_LIMIT, float(dev.max()) * 1e3, CMD_DEV_LIMIT * 1e3)
     else:
-        out['max_dev_mrad'] = 'not evaluable (per-row stops, no fixed route clock)'
-        bad = True                                       # coordinator (Dec 22): per-row stops count as a deviation from the file
-        out['held_arm_dev_mrad'] = round(float(arm_dev) * 1e3, 3)
-        out['reason'] = 'per-row stops count as deviation; waist accel %.2f rad/s^2 (limit %.1f); held arm %.3f mrad' % (
-            float(np.abs(acc).max()), CMD_ACCEL_LIMIT, float(arm_dev) * 1e3)
+        out['max_dev_mrad'] = 'not evaluable (per-row stops, no fixed route clock)' if stops else 'no stops'
+        if stops:
+            bad = True                                   # coordinator (Dec 22): per-row stops count as a deviation from the file
+        out['held_arm_dev_mrad'] = round(arm_dev * 1e3, 3)
+        out['reason'] = '%swaist accel %.2f rad/s^2 (limit %.1f); held arm %.3f mrad' % (
+            'per-row stops count as deviation; ' if stops else '', float(np.abs(acc).max()), CMD_ACCEL_LIMIT, arm_dev * 1e3)
     out['flag'] = bool(bad)
     return out
 
@@ -699,10 +767,15 @@ def _run_stage2_body(run_dir, report, mode, heading_hold=False, hold_offset_deg=
             if hold_stop is not None:
                 expected_end = float(hold_stop['t'])                # S0-8s: a registered cut ends the run there
         cmd_out = None
-        if mode in ('STILL', 'HOLD') and t_go is not None:
-            cmd_out = command_check(rows, t_go, dict(np.load(STILL_ROUTE, allow_pickle=True)), holds=[(h, HOLD_S) for h in HOLD_TIMES] if mode == 'HOLD' else (), mode='arm')
-        elif mode in WAIST_AXES and t_go is not None:
-            cmd_out = command_check(rows, t_go, None, mode='timed')
+        try:                                                 # S0-8v: a failing check must not lose run.json
+            if mode in ('STILL', 'HOLD') and t_go is not None:
+                t_cut = hold_stop['t'] if hold_stop is not None else None      # the check stops at a registered cut
+                cmd_out = command_check(rows, t_go, dict(np.load(STILL_ROUTE, allow_pickle=True)),
+                                        holds=[(h, HOLD_S) for h in HOLD_TIMES] if mode == 'HOLD' else (), mode='arm', t_cut=t_cut)
+            elif mode in WAIST_AXES and t_go is not None:
+                cmd_out = command_check(rows, t_go, None, mode='timed', stops=mode != 'C20')
+        except Exception as e:
+            cmd_out = dict(flag=True, reason='command check error: %s' % e)
         items = dict(no_controller_fail=fail is None, no_new_warnings=new_warn == 0,
                      settle=bool(settle_xy_max <= SETTLE_BASE_XY_M and settle_yaw_max <= SETTLE_YAW_DEG),
                      heading=heading_drift <= HEADING_LIMIT_DEG, part_held=part_wrist_drift <= 0.02,
