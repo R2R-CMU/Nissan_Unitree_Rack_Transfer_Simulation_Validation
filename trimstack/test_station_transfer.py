@@ -374,6 +374,9 @@ class StationTransferTest(unittest.TestCase):
 MISSING = object()
 
 
+MISSING_FAULTS = object()
+
+
 def loss_run(root, name, *, state='review', lost=True, ff=58550, sim=81.821, ticks=63815, segments=None, raw=None, faults=None):
     """Planted transfer run with an audit carry record. raw replaces audit.json text (broken JSON case)."""
     carry = dict(stop='carry failed: Destination approach: Dock window not reached after retries', ticks=ticks, fall=False,
@@ -383,6 +386,8 @@ def loss_run(root, name, *, state='review', lost=True, ff=58550, sim=81.821, tic
         carry['lost_part'] = lost
     if ff is not MISSING:
         carry['first_fault_tick'] = ff
+    if faults is MISSING_FAULTS:
+        del carry['faults']
     f = make_run(root, name, state=state, reason=carry['stop'])
     (f / 'audit.json').write_text(raw if raw is not None else json.dumps(dict(passed_transfer=False, sim_seconds=sim, carry=carry)))
     return f
@@ -512,6 +517,112 @@ class PartLossTest(unittest.TestCase):
         self.assertIn('x.lost_label', js)
         self.assertIn("put('loss',loss.label", js)
         self.assertIn('id="loss"', html)
+
+
+SEARCH_CHECK_JS = r"""
+const fs=require('fs');
+const src=fs.readFileSync(process.argv[2],'utf8');
+const body=src.slice(src.indexOf('// SEARCH-BEGIN'),src.indexOf('// SEARCH-END'));
+const runMatches=new Function(body+';return runMatches;')();
+const rows=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+const out={};
+for(const q of ['lost','part lost','']) out[q]=rows.filter(x=>runMatches(x,x.slot+' / t',q)).map(x=>x.id);
+console.log(JSON.stringify(out));
+"""
+
+
+class LossRulesTest(unittest.TestCase):
+    """Rules for false / unknown / malformed fields, the run-not-finished state, the carry-walk wording and the replay lookup."""
+    def setUp(self):
+        self._dir = tempfile.TemporaryDirectory()
+        self.root = Path(self._dir.name)
+
+    def tearDown(self):
+        self._dir.cleanup()
+
+    def test_false_needs_measured_ticks_and_no_floor_contact(self):
+        ok = loss_run(self.root, 'false-ok', lost=False, ff=None, faults=dict(part_rack=0, part_floor=0))
+        self.assertEqual(tv.part_loss(ok, dict(state='review'))['label'], 'No part loss recorded')
+        bad_floor = loss_run(self.root, 'false-floor', lost=False, ff=None, faults=dict(part_rack=0, part_floor=4))
+        self.assertEqual(tv.part_loss(bad_floor, dict(state='review'))['lost_part'], 'unknown')
+        no_faults = loss_run(self.root, 'false-nofaults', lost=False, ff=None, faults=MISSING_FAULTS)
+        self.assertEqual(tv.part_loss(no_faults, dict(state='review'))['lost_part'], 'unknown')
+        str_ticks = loss_run(self.root, 'false-ticks', lost=False, ff=None, ticks='63815')
+        self.assertEqual(tv.part_loss(str_ticks, dict(state='review'))['lost_part'], 'unknown')
+
+    def test_true_with_malformed_neighbours_has_no_time(self):
+        for name, kw in [('faults-bad', dict(faults='oops')), ('ticks-bad', dict(ticks='x')), ('ff-float', dict(ff=58.5)),
+                         ('ff-bool', dict(ff=True)), ('sim-bad', dict(sim='81'))]:
+            f = loss_run(self.root, name, **kw)
+            out = tv.part_loss(f, dict(state='review'))
+            self.assertEqual((out['lost_part'], out['lost_at_s']), (True, None), name)
+
+    def test_zero_ticks_and_not_finished_notes(self):
+        f = loss_run(self.root, 'zero', lost=False, ff=None, ticks=0)
+        self.assertEqual(tv.part_loss(f, dict(state='review'))['label'], 'Carry did not start')
+        g = loss_run(self.root, 'active2')
+        out = tv.part_loss(g, dict(state='running'))
+        self.assertEqual((out['lost_part'], out['note']), ('unknown', 'run not finished'))
+
+    def test_carry_walk_line_comes_from_the_loss_record(self):
+        measured = loss_run(self.root, 'walk-lost')
+        ev = tv.phases(measured)['phases']
+        walk = [r for r in ev if r['key'] == 'carry'][0]['evaluation']
+        self.assertIn('part lost', walk.lower())
+        self.assertNotIn('part lost no', walk.lower())
+        unknown = loss_run(self.root, 'walk-unknown', lost=MISSING)
+        walk_u = [r for r in tv.phases(unknown)['phases'] if r['key'] == 'carry'][0]['evaluation']
+        self.assertNotIn('part lost no', walk_u.lower())
+        self.assertIn('part loss not recorded', walk_u.lower())
+        zero = loss_run(self.root, 'walk-zero', lost=False, ff=None, ticks=0)
+        walk_z = [r for r in tv.phases(zero)['phases'] if r['key'] == 'carry'][0]['evaluation']
+        self.assertIn('not measured', walk_z)
+
+    def test_replay_store_is_used_only_without_a_run_recording(self):
+        from . import replay_offline as ro
+        run = self.root / 'run-x'
+        run.mkdir()
+        replay = self.root / 'replays'
+        (replay / 'run-x' / 'movies').mkdir(parents=True)
+        (replay / 'run-x' / 'movies.json').write_text(json.dumps(dict(views={'overview': 'x'}, label=ro.LABEL)))
+        with mock.patch.object(station, 'REPLAY_ROOT', replay):
+            self.assertEqual(station.replay_folder('run-x', run), replay / 'run-x')
+            own = self.root / 'own'
+            own.mkdir()
+            (own / 'movies.json').write_text('{}')
+            self.assertEqual(station.replay_folder('run-x', own), own)
+
+    def test_render_skips_finished_replays_and_writes_nothing_into_the_run(self):
+        from . import replay_offline as ro
+        run = self.root / 'run-y'
+        run.mkdir()
+        (run / 'state.json').write_text(json.dumps(dict(state='review')))
+        (run / 'trajectory.npz').write_bytes(b'')
+        replay = self.root / 'rep'
+        (replay / 'run-y').mkdir(parents=True)
+        (replay / 'run-y' / 'movies.json').write_text(json.dumps(dict(views={}, label=ro.LABEL)))
+        before = sorted(p.name for p in run.iterdir())
+        with mock.patch.object(ro, 'REPLAY_ROOT', replay):
+            self.assertTrue(ro.done('run-y'))
+            ro.main(['--store', str(self.root), '--run', 'run-y'])
+        self.assertEqual(sorted(p.name for p in run.iterdir()), before)
+
+    def test_search_matcher_in_node(self):
+        import shutil, subprocess
+        if shutil.which('node') is None:
+            self.skipTest('node not installed')
+        rows = [dict(id='a', slot='S7', mode='transfer', reason='carry failed: Rack lost', lost_part=False, lost_label='No part loss recorded', backend='native'),
+                dict(id='b', slot='S7', mode='transfer', reason='carry failed: fall', lost_part=True, lost_label='Part lost, on the floor at 58.55 s', backend='native'),
+                dict(id='c', slot='S7', mode='pickup', reason='', lost_part='unknown', backend='native')]
+        data = self.root / 'rows.json'
+        data.write_text(json.dumps(rows))
+        script = self.root / 'search_check.js'
+        script.write_text(SEARCH_CHECK_JS)
+        out = subprocess.run(['node', str(script), str(Path(station.WEB) / 'app.js'), str(data)], capture_output=True, text=True, check=True)
+        got = json.loads(out.stdout)
+        self.assertEqual(got['lost'], ['b'])
+        self.assertEqual(got['part lost'], ['b'])
+        self.assertEqual(got[''], ['a', 'b', 'c'])
 
 
 if __name__ == '__main__':

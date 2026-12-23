@@ -9,6 +9,7 @@ from .replay import CAMERAS
 from .inhand_calibration import check_calibration
 from . import transfer_view as tv
 from . import bench_view as bv
+from .replay_offline import REPLAY_ROOT
 
 WEB=Path(__file__).with_name('web')
 LOCK=threading.Lock()
@@ -39,6 +40,13 @@ def locate(name):
         if (root/name/'state.json').is_file():return root/name,'development'
     return None,None
 
+def replay_folder(name,folder):
+    """Where the player media of a run is: the run folder if it has its own movies, else the offline replay store
+    (rendered from the recorded states, read only here). Development runs without a recording use the replay store."""
+    if (folder/'movies.json').is_file():return folder
+    if REPLAY_ROOT.is_dir() and ID.fullmatch(name) and (REPLAY_ROOT/name/'movies.json').is_file():return REPLAY_ROOT/name
+    return folder
+
 def optional(path):
     return read(path) if path.is_file() else {}
 
@@ -52,7 +60,7 @@ def row(f,store):
     s=read(f/'state.json');cfg=optional(f/'config.json')
     if not isinstance(s,dict) or not isinstance(cfg,dict):raise ValueError('unreadable run')
     return dict(id=f.name,start=s.get('start',s.get('end','')),slot=cfg.get('slot','?'),
-        status=s['state'],backend=cfg.get('backend','native'),videos=(f/'movies.json').exists(),
+        status=s['state'],backend=cfg.get('backend','native'),videos=replay_folder(f.name,f)!=f or (f/'movies.json').exists(),
         stock=cfg.get('stock',False),reason=s.get('reason',''),depth=cfg.get('depth'),seed=cfg.get('seed',0),
         store=store,mode=run_mode(cfg),**({'check_run':bv.CHECK_LABEL} if bv.CHECK_TAG in f.name else {}),**loss_fields(f,s))
 
@@ -372,8 +380,9 @@ class Handler(BaseHTTPRequestHandler):
             f,store=locate(name)
             if f is None:return self.send_error(404)
             cfg=optional(f/'config.json')
+            mf=replay_folder(name,f)
             payload=dict(active=ACTIVE,trial=read(f/'state.json'),cfg=cfg,store=store,
-                        movies=optional(f/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists(),
+                        movies=optional(mf/'movies.json'),encoding=optional(f/'encoding.json'),blend=(f/'blender.png').exists(),
                         stills=[c for c in CAMERAS if (f/(c+'.jpg')).is_file() or (c=='g1_head_rgb' and (f/'head.jpg').is_file())])
             payload['part_loss']=tv.part_loss(f,payload['trial'])
             if tv.is_transfer(cfg):
@@ -387,7 +396,7 @@ class Handler(BaseHTTPRequestHandler):
             if folder is None:return self.send_error(404)
             if ext=='png' and cam=='blender':return self.file(folder/'blender.png')
             if cam not in CAMERAS:return self.send_error(404)
-            if ext=='mp4':return self.file(folder/'movies'/(cam+'.mp4'))
+            if ext=='mp4':return self.file(replay_folder(key,folder)/'movies'/(cam+'.mp4'))
             if ext=='jpg':
                 p=folder/(cam+'.jpg')
                 if not p.is_file() and cam=='g1_head_rgb':p=folder/'head.jpg'

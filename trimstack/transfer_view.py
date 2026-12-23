@@ -133,7 +133,9 @@ def _audit_loss(path):
             return _loss('unknown', None, 'the carry never started, so nothing was measured', 'Carry did not start')
         if _int_ms(floor) and floor > 0:
             return _loss('unknown', None, 'lost_part is false, but the part touched the floor', 'Part touched the floor, loss not flagged')
-        return _loss(False, None, 'audit.carry.lost_part is false')
+        if not (_int_ms(carry.get('ticks')) and carry['ticks'] > 0 and _int_ms(floor)):
+            return _loss('unknown', None, 'lost_part is false, but ticks or part_floor are not usable integers')
+        return _loss(False, None, 'audit.carry.lost_part is false, with a measured carry window and no floor contact')
     if lost is not True:
         return _loss('unknown', None, 'audit.carry has no boolean lost_part')
     place, _, _ = _place_record(carry)
@@ -222,10 +224,13 @@ def phases(folder):
     walk_reached = 'Carry walk' in seen or walk_started
     walk_eval = None
     if carry:
-        walk_eval = ('audit.carry, carry window through the stop (engine truth): fall %s; part lost %s; clean carry %s; '
-                     'drift within 5 mm / 3 deg %s (max %s mm)') % (
-            'yes' if carry.get('fall') else 'no', 'yes' if carry.get('lost_part') else 'no',
-            'yes' if carry.get('clean_carry') else 'no', 'yes' if carry.get('drift_within_dev_gate') else 'no', carry.get('drift_max_mm'))
+        if _int_ms(carry.get('ticks')) and carry['ticks'] == 0:
+            walk_eval = 'carry window not measured (0 ticks)'
+        else:
+            walk_eval = ('audit.carry, carry window through the stop (engine truth): fall %s; %s; clean carry %s; '
+                         'drift within 5 mm / 3 deg %s (max %s mm)') % (
+                'yes' if carry.get('fall') else 'no', part_loss(f, s)['label'].lower(),
+                'yes' if carry.get('clean_carry') else 'no', 'yes' if carry.get('drift_within_dev_gate') else 'no', carry.get('drift_max_mm'))
     rows.append(dict(key='carry', label='Carry walk', status='reached' if walk_reached else 'not reached',
                      detail=('Logged stage: Carry walk' if 'Carry walk' in seen else 'carry walk start logged' if walk_started else 'No carry walk in the logged stages.'),
                      evaluation=walk_eval))

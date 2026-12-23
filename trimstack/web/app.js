@@ -182,7 +182,7 @@ function updateTransfer(data){
  put('pull',mm(a.withdraw_mm??a.final_pull_mm));put('lift',mm(a.peak_lift_mm))
  put('support',a.supported_by_rack===true?'Yes':a.supported_by_rack===false?'No':'Pending')
  $('storenote').hidden=data.store!=='development'
- put('storenote','Development store, read only. Still frames only: this run has no recording.')
+ put('storenote',data.movies?.views?(data.movies.label||'Replay')+'. Development store, read only. Not a scored result.':'Development store, read only. Still frames only: this run has no recording.')
  renderPhases(tf)
  if(running)notice('Simulation','Loaded transfer running',cat.transfer.banner,true)
  else if(tf.state==='error')notice('Run error',s.reason||'Unknown error','Not a transfer outcome. Development; gates pending.')
@@ -192,6 +192,15 @@ function updateTransfer(data){
  $('loss').title=loss.note||''
  controls();showMedia()
 }
+// SEARCH-BEGIN
+// Every word must match. The whole word 'lost' matches only transfer runs with a recorded part loss, so a kept run
+// whose stop reason says 'rack lost' is not listed. Other words match the run text, as before.
+function runMatches(x,name,query){
+ const isTransfer=x.mode==='transfer'
+ const text=[name,x.id,x.reason,x.backend,isTransfer?(x.lost_label||''):''].join(' ').toLowerCase()
+ return query.toLowerCase().split(/\s+/).filter(Boolean).every(w=>w==='lost'?(isTransfer&&x.lost_part===true):text.includes(w))
+}
+// SEARCH-END
 function modal(title){put('popup',title);$('details').replaceChildren();panel.showModal()}
 $('close').onclick=()=>panel.close()
 $('history').onclick=async()=>{
@@ -237,7 +246,7 @@ $('history').onclick=async()=>{
  const fill=()=>{area.replaceChildren();benchArea.replaceChildren();benchDetailArea.replaceChildren()
  for(const x of items){
   const name=x.slot+' / '+stamp(x.start)
-  if(![name,x.id,x.reason,x.backend,x.mode==='transfer'?x.lost_label||'':''].join(' ').toLowerCase().includes(q.value.toLowerCase()))continue
+  if(!runMatches(x,name,q.value))continue
   const row=el('button','','row');row.title=x.reason||x.status
   row.append(el('b',name),el('span',(x.check_run?x.check_run+' / ':'')+x.id),el('span',(x.store==='development'?'Development store, gate pending / ':'')+({transfer:'Loaded transfer / ',shelf_regrasp:'Shelf regrasp / '}[x.mode]||'')+(x.stock?'Full rack':'Single')+' / '+x.backend+' / seed '+x.seed),el('span',x.videos?'7 cameras':x.store==='development'?'Still frame only':nice(x.status)))
   if(x.mode==='transfer')row.append(el('b',x.lost_label+' / stop: '+(x.reason||'no stop reason'),x.lost_part===true?'lost':''))
