@@ -112,3 +112,25 @@ relative to the pose taken before the support leaves. Robustness at +/-3 mm and 
   < 5 mm. For each grip that holds nominally: 10 pose offsets drawn uniformly (seed 1101) within
   +/-3 mm translation and +/-2 deg rotation in the part frame, and 6 pushes of 0.2 g (each axis, both
   signs), applied for 0.2 s at t = 3 s after release. Every run reported.
+
+## 56.4 Step 2 result, variant A (closed while support carries), and variant B registration (2026-12-22)
+
+- Variant A (as 56.3, fingers from the open template to the sampled closed pose, support force at COM):
+  0 of 8 nominal holds. Diagnosis (diag_step2.py): after closing, 0 part-hand contacts and the part is
+  77 to 106 mm from the hand. The sampled open template already overlaps the part (about -0.9 mm), and
+  closing pushes the free-floating part away. A force at the COM resists only vertical motion, so
+  variant A does not test the grasp. Reported as a failure of this start, not of the grip.
+- Variant B (set down onto the hand; registered before running): fingers start at the sampled
+  contact pose q (no closing), the part is held at its pose by the support force for 0.5 s settle, then
+  the support is removed. Same pass criteria and the same robustness and push cases as 56.3 for any grip
+  that holds. Variant B is the primary step-2 test from here.
+
+## 56.5 Cause of the step 2 failures and re-sampling (2026-12-22)
+
+- Variant B (56.4) also failed: 0 holds; 3 of 8 grips rejected for penetration at the start, 5 dropped at
+  release. Cause: the sampler stopped each finger at the 5 mm margin (contacts() enumerates within 5 mm),
+  so the sampled grips were not touching the part. The bound also used those near contacts as if they
+  could push. This is a sampler error. The 8 bound-passing grips from 56.2 are therefore NOT valid
+  feasible claims (the infeasible claims from the bound remain valid).
+- Re-sampling: sample2.py, same seed 1001 and 40,000 raw draws, but each finger stops at true contact
+  (dist <= 0). Old poses2 file replaced for all later steps; the 56.2 numbers are withdrawn.
