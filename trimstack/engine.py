@@ -244,6 +244,11 @@ def simulate(folder,config,live=False):
         from .approach import start_qpos
         d.qpos[:50]=start_qpos(ROOT,y=db.slots[slot]['pos'][1]+.32)
     else:d.qpos[:50]=dock_qpos(ROOT,slot)
+    # S0-SN: measured sensor model on the policy side (TRIM_SENSOR_NOISE=<profile>; unset = exact samples, no change).
+    # Bound for every seed, including 0.
+    from .sensor_noise import SensorNoise as _SN, policy_inputs as _sn_policy_inputs
+    _sn_profile=os.environ.get('TRIM_SENSOR_NOISE')
+    sensor_model=_SN(_sn_profile,seed) if _sn_profile else None
     if seed:
         rng=np.random.default_rng(seed)
         if walk:
@@ -411,8 +416,10 @@ def simulate(folder,config,live=False):
                     dock_pending=dict(k=k,truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
                     np.savez(folder/'dock_wrist.npz',depth=wd,frame_s=wfs)   # evaluator record of the frame the policy saw
                     wrist_kw=dict(wrist_depth=wd,wrist_frame_s=wfs);dock_wrist_pending=False
-                sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                          d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile,**wrist_kw)
+                # the policy and the recording get the measured values (TRIM_SENSOR_NOISE); the physics and the truth do not
+                _j,_r,_g,_a=_sn_policy_inputs(sensor_model,round(k*.001,6),d.qpos[7:50],d.qvel[6:49],
+                                              d.sensor('imu-pelvis-angular-velocity').data,d.sensor('imu-pelvis-linear-acceleration').data)
+                sample=Sample(round(k*.001,6),_j,_r,_g,_a,rgb,depth,frame_s,tactile,**wrist_kw)
                 validate(sample)
                 sensors.append(np.concatenate([sample.joints,sample.rates,sample.gyro,sample.accel,sample.tactile]))
                 if insert_feed is not None and carrying:      # the carry exists from its first 'Carry' tick (carrying is last tick's flag)
@@ -556,8 +563,9 @@ def simulate(folder,config,live=False):
             encode_jpeg(folder/'end.jpg',end_rgb)
             if reason=='visual lift confirmation required' and config['depth']:
                 event('Check extraction')
-                terminal=Sample(round((k+1)*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
-                    d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),end_rgb,end_depth,end_s,tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)[0])
+                _j,_r,_g,_a=_sn_policy_inputs(sensor_model,round((k+1)*.001,6),d.qpos[7:50],d.qvel[6:49],
+                                              d.sensor('imu-pelvis-angular-velocity').data,d.sensor('imu-pelvis-linear-acceleration').data)
+                terminal=Sample(round((k+1)*.001,6),_j,_r,_g,_a,end_rgb,end_depth,end_s,tactile_reading(tact_buf.pop(0),tact_rng,tact_bias)[0])
                 validate(terminal)
                 np.savez(folder/'terminal.npz',t=terminal.t,frame_s=end_s,
                          sensors=np.concatenate([terminal.joints,terminal.rates,terminal.gyro,terminal.accel,terminal.tactile]))
@@ -657,6 +665,9 @@ def run(folder,config,live=False):
     if NOSLIP_EXP or SOLVER_ITER_EXP:   # solver experiment: record it so the run cannot pass as a baseline (absent by default)
         config=dict(config,solver_exp=dict(noslip_iterations=NOSLIP_EXP,iterations=SOLVER_ITER_EXP))
     if os.environ.get('TRIM_CHAR'):config=dict(config,char=os.environ['TRIM_CHAR'],char_range_m=float(os.environ.get('TRIM_CHAR_RANGE','1.8')))   # recorded only in characterisation runs
+    if os.environ.get('TRIM_SENSOR_NOISE'):   # S0-SN: the measured-sensor profile and its values (with sources) are recorded
+        from .sensor_noise import config_record as _cr
+        config=dict(config,sensor_noise=_cr(os.environ['TRIM_SENSOR_NOISE']))
     save(folder/'config.json',config)
     try:simulate(folder,config,live)
     except Exception as exc:
