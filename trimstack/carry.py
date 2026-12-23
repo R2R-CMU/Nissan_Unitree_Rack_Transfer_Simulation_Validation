@@ -31,12 +31,15 @@ from . import place_base_gate as pbg
 from .motion import _model as _approach_model
 from .locomotion import VIS_LEAD
 from .unloaded import sonic
+from . import rest_pose as RPZ
+from .vision import intrinsics
 
 HOLD_REASON = 'visual lift confirmation required'
 ARM_WORDS = ('shoulder', 'elbow', 'wrist', '_hand_')
 
 
 PLAN_DUMP = os.environ.get('TRIM_PLACE_PLAN_DUMP', '')   # DIAGNOSTIC, default off: planner inputs pickled once per plan
+REST_POSE = os.environ.get('TRIM_REST_POSE', '0') == '1'   # DEVELOPMENT, default off: v14 rest pose (a) after the stop, (b) under the hold; logging only
 DEST_FIT_IMU_YAW = os.environ.get('TRIM_DEST_FIT_IMU_YAW', '0') == '1'   # DEVELOPMENT, default off: placement dest fit uses the policy's own attitude (yaw included)
 STAND_HEADING_HOLD = os.environ.get('TRIM_STAND_HEADING_HOLD', '0') == '1'   # DEVELOPMENT, default off: placement stand faces the dock-ready heading
 STAND_TEST_S = float(os.environ.get('TRIM_CARRY_STAND_TEST', '0'))   # drift isolation experiment (default off)
@@ -572,6 +575,20 @@ class Carry:
         self.left_ids = [int(self.m.actuator(n).id) for n in sonic.NAMES[15:22]]
         # DEVELOPMENT (TRIM_INSERT_CONT, S0-15): continuation after the transit test; default off, nothing changes when unset.
         self._cont = None
+        self._rest_a = self._rest_b = None
+        self._rest_t_stop = None
+        self._rest_stop_imu = None
+        self.rest_range_seed = None      # policy range since the source rack (transit odometry); required by the rest fit
+        self._rest_ended = False
+        self._rest_last_t = 0.0
+        self._rest_hook_error = None
+        self._rest_b_missing = None
+        self._rest_no_seed = False
+        self._rest_logged = set()
+        self.rest_pose = None
+        if REST_POSE:
+            RPZ.require_yaw_flag(DEST_FIT_IMU_YAW)        # refused at construction, not mid-hold
+            self._rest_a = RPZ.RestPose(self.imu.copy(), None, self._fit_q, None, attitude_label=RPZ.ATTITUDE_SOURCE)
         self._insert_mode = False     # truth is read and stored only in mode insert (S0-15 point 3)
         self._last_legs = None
         self._last_tau = None
@@ -1316,7 +1333,141 @@ class Carry:
             return None
         return self._truth_now if abs(float(t) - self._truth_t) <= 1.5e-3 else None
 
+    def _fit_q(self, depth, joints, q, b):
+        """The rest pose fit: the carry's dest fit with the attitude passed explicitly (fused or accelerometer-based seed; yaw seed
+        = q's yaw; the heading returned is the depth fit's correction). Differs from _dest_fit in one place: the decimated frame
+        uses the full-image intrinsics divided by the step (K_dec), not intrinsics of the small size."""
+        RPZ.require_yaw_flag(DEST_FIT_IMU_YAW)
+        if self._rack_model is None:
+            self._rack_model = _approach_model(self.root)
+        m = self._rack_model
+        dest = getattr(self.nav, 'dest', None)
+        self._rest_no_seed = False          # set again below only when this fit has no start range (no sticky reason)
+        if dest is not None and getattr(dest, 'edge_y', None) is not None and getattr(dest, 'range', None) is not None:
+            rng, edge = float(dest.range), float(dest.edge_y)
+        else:
+            # Transit runs have no destination object: the start is the policy's own range since the source rack (odometry,
+            # set by the transit as rest_range_seed) and the post edge from the rack model (the CAD post front, not truth).
+            seed = self.rest_range_seed
+            if seed is None:
+                p = getattr(getattr(self.nav, 'skill', None), 'p', None)
+                if p is not None:
+                    seed = -float(p[0])       # policy odometry since the source (range = -x); NOT yet checked on a live nav
+            if seed is None:
+                self._rest_no_seed = True
+                return None
+            post = m.geom(_nav.DEST_POST)
+            rng, edge = float(seed), float(post.pos[1] + post.size[1])
+        d0 = mj.MjData(m)
+        roll, pitch = tplace.imu_roll_pitch(q)
+        d0.qpos[0:3] = [0., 0., tplace.PLACE_BASE_Z]
+        d0.qpos[3:7] = dest_fit_attitude(np.asarray(q, float), roll, pitch, imu_yaw=True)
+        d0.qpos[7:] = np.asarray(joints, float)
+        dp = np.ascontiguousarray(np.asarray(depth)[::2, ::2]).astype(np.float32)
+        # Decimated frame (point sampling [::2, ::2]): the intrinsics of the FULL image, divided by the step (f/2, cx/2, cy/2).
+        # Recomputing them from the small size puts the principal point 0.25 px off (the sample grid is at full index 2u).
+        K_dec = intrinsics((2 * dp.shape[0], 2 * dp.shape[1])).astype(float)
+        K_dec[:2, :] *= 0.5
+        hit = rack_front_gap(m, d0, dp, rng, 0.0, noise_spec=getattr(self.nav, 'noise_spec', None), K=K_dec)
+        if hit is None:
+            return None
+        # No edge correction. On the full-resolution ideal render the fit is exact without one (sub-pixel sweep, offsets 0 to
+        # 3 mm in 0.3 mm steps: mean -0.00 mm, sd 0.01 mm). A half-footprint term would add an error of about 0.7 mm.
+        return float(hit[0]), float(hit[1]), float(edge - hit[2])
+
+    def _stop_now(self):
+        """The SONIC stop: the lateral hold leg has finished and the stand is active (the continuation's leg_done)."""
+        res = self.nav.results
+        return (bool(res) and res[-1].get('kind') == 'lat_hold' and bool(res[-1].get('ok'))
+                and not any(a[0] == 'lat_hold' for a in self.nav.plan) and self.nav.stage != 'failed'
+                and self.nav.act is not None and self.nav.act[0] == 'stand')
+
+    def _rest_tick(self, obs):
+        """DEVELOPMENT (TRIM_REST_POSE=1): v14 rest pose. (a) after the stop: fusion from the policy's attitude, result logged.
+        (b) under the hold (from the continuation's take-over): accelerometer roll/pitch on a still window, yaw from the depth
+        fit. The policy's own attitude is logged at both moments. Logging only: no command depends on it."""
+        t = float(obs.t)
+        self._rest_last_t = t
+        if self._rest_a is not None:
+            if self._rest_t_stop is None and self._stop_now():
+                self._rest_t_stop = t
+                self._rest_stop_imu = [round(float(x), 6) for x in self.imu]
+                self._rest_a.set_stop(t)
+                self.events.append([round(t - self.t_hold, 3), 'rest pose (a) stop: policy imu ' + json.dumps([round(float(x), 6) for x in self.imu])])
+            self._rest_a.step(t, obs.gyro, obs.accel, obs.joints, depth=obs.depth)
+            if self._rest_a.done and 'a' not in self._rest_logged:
+                self._rest_logged.add('a')
+                summ = {k: v for k, v in self._rest_a.record.items() if k != 'rows'}
+                summ['policy_imu_at_stop'] = self._rest_stop_imu
+                if not summ.get('accepted'):
+                    summ['gate_reason'] = self._seed_reason(str(summ.get('gate_reason')))
+                self.events.append([round(t - self.t_hold, 3), 'rest pose (a) result: ' + json.dumps(summ, default=float)])
+        cont = self._cont
+        if self._rest_b is None and cont is not None and cont.state == 'cont':
+            self._rest_b = RPZ.RestHold(t, self._fit_q, flag_yaw=DEST_FIT_IMU_YAW)
+            self.events.append([round(t - self.t_hold, 3), 'rest pose (b) take-over: policy imu ' + json.dumps([round(float(x), 6) for x in self.imu])])
+        if self._rest_b is not None and not self._rest_b.done:
+            self._rest_b.step(t, obs.gyro, obs.accel, obs.joints, depth=obs.depth, q_policy=self.imu.copy())
+        if self._rest_b is not None and self._rest_b.done and 'b' not in self._rest_logged:
+            self._rest_logged.add('b')
+            if not self._rest_b.record.get('accepted') and self._rest_b.done:
+                self._rest_b.record['gate_reason'] = self._seed_reason(str(self._rest_b.record.get('gate_reason')))
+            self.rest_pose = {k: v for k, v in self._rest_b.record.items() if k != 'rows'}
+            self.events.append([round(t - self.t_hold, 3), 'rest pose (b) result: ' + json.dumps(self.rest_pose, default=float)])
+
     def tick(self, obs):
+        if getattr(obs, 'truth', None) is not None:
+            raise ValueError('a truth field on the sensor sample is refused: truth comes only from the harness message (feed_truth)')
+        if REST_POSE and self._rest_a is not None:
+            try:
+                self._rest_tick(obs)          # every phase, posture ramp included (before the phase branches)
+            except Exception as exc:          # logging only: a hook error never ends the run
+                self._rest_hook_error = repr(exc)
+                self.events.append([round(obs.t - self.t_hold, 3), 'rest pose hook error (hook off): ' + repr(exc)])
+                self._rest_a = self._rest_b = None
+        out = self._tick_body(obs)
+        if REST_POSE and self.done and not self._rest_ended:
+            self._rest_end('carry ended: ' + str(self.reason), float(obs.t))
+        return out
+
+    def _seed_reason(self, why):
+        if getattr(self, '_rest_no_seed', False):
+            return why + '; no start range (transit odometry seed missing)'
+        return why
+
+    def _rest_end(self, why, t=None):
+        """Always a result event: the rest records that did not finish get a status and the reason (carry ended early)."""
+        self._rest_ended = True
+        t = float(self._rest_last_t if t is None else t)
+        hook = getattr(self, '_rest_hook_error', None)
+        if hook:
+            why = why + '; hook error: ' + hook
+        if 'a' not in self._rest_logged:
+            rec = self._rest_a.record if self._rest_a is not None else {'accepted': False}
+            if self._rest_a is not None:
+                self._rest_a.done = True
+            rec['status'] = RPZ.STATUS_NOT_MEASURED
+            rec['gate_reason'] = self._seed_reason(why)
+            self._rest_logged.add('a')
+            self.events.append([round(t - self.t_hold, 3), 'rest pose (a) result: ' + json.dumps(
+                {k: v for k, v in rec.items() if k != 'rows'}, default=float)])
+        if 'b' in self._rest_logged:
+            return
+        if self._rest_b is None:
+            self._rest_b_missing = why
+            self.rest_pose = dict(status=RPZ.STATUS_NOT_MEASURED, accepted=False,
+                                  gate_reason=self._seed_reason(why) + ('' if hook else ' (no take-over)'))
+            self._rest_logged.add('b')
+            self.events.append([round(t - self.t_hold, 3), 'rest pose (b) result: ' + json.dumps(self.rest_pose)])
+        elif not self._rest_b.done:
+            self._rest_b.done = True
+            self._rest_b.record['status'] = RPZ.STATUS_NOT_MEASURED
+            self._rest_b.record['gate_reason'] = self._seed_reason(why)
+            self.rest_pose = {k: v for k, v in self._rest_b.record.items() if k != 'rows'}
+            self._rest_logged.add('b')
+            self.events.append([round(t - self.t_hold, 3), 'rest pose (b) result: ' + json.dumps(self.rest_pose, default=float)])
+
+    def _tick_body(self, obs):
         self.ticks += 1
         # Insert mode only: diagnostic engine truth (W, pelvis pos, pelvis quat) supplied with the observation, never read otherwise.
         if getattr(obs, 'truth', None) is not None:

@@ -40,7 +40,7 @@ def plane_band(z, f_px, spec, legacy):
     return np.maximum(legacy, spec['k'] * nominal_sigma_m(z, f_px, spec))
 
 
-def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None):
+def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=None, pooled=None, K=None):
     """Find the vertical shelf fronts and the outer edge of the post.
 
     Camera rays are projected into a level frame using the current encoder pose
@@ -52,7 +52,7 @@ def rack_front(m, d, depth, last_range, heading_bias, noise_spec=None, trace=Non
     mj.mj_kinematics(m,d)
     mj.mj_camlight(m,d)
     camera = d.cam("g1_head_rgb")
-    K = intrinsics(depth.shape)
+    K = intrinsics(depth.shape) if K is None else K     # K: optional, for a decimated frame (full-image K divided by the step)
     if pooled is None:
         v,u = np.nonzero((depth > .15) & (depth < 3.))
         z = depth[v,u]

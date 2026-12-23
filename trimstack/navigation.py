@@ -280,9 +280,9 @@ EXTRINSIC_TRANS_M = .003
 MISSION_WALK_SPEED = .28                   # 0.20 stalled after the visual step back; 0.28 walked 2/2 (speed_test)                 # leg success tolerances (as approach_test)
 
 
-def _body_points(d, depth, last_range, pooled=None):
+def _body_points(d, depth, last_range, pooled=None, K=None):
     """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front."""
-    K = intrinsics(depth.shape)
+    K = intrinsics(depth.shape) if K is None else K
     if pooled is None:
         camera = d.cam('g1_head_rgb')
         v, u = np.nonzero((depth > .15) & (depth < 3.))
@@ -353,7 +353,7 @@ def gap_edge(e, hi=GAP_HI, min_group_m=0., trace=None):
     return edge, dict(gap_m=round(float(width), 3), lower_group_m=round(float(lower), 3), n=int(sel.size))
 
 
-def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None):
+def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None, K=None):
     """Distance and heading from unloaded_dock.rack_front, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front's 99.9th-percentile edge can pick up the other
@@ -361,14 +361,14 @@ def rack_front_gap(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m
     (distance, heading, edge, n, info) or None.
     """
     rf = None if trace is None else {}
-    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled)
+    hit = rack_front(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled, K=K)
     if trace is not None:
         trace['rf'] = rf
     if hit is None:
         return None
     b, a = float(hit[0]), float(hit[1])
-    Q, zQ = _body_points(d, depth, last_range, pooled=pooled)
-    f_px = intrinsics(depth.shape)[0, 0]
+    Q, zQ = _body_points(d, depth, last_range, pooled=pooled, K=K)
+    f_px = (intrinsics(depth.shape) if K is None else K)[0, 0]
     mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < plane_band(zQ, f_px, noise_spec, .0025)
     e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
     gt = None if trace is None else {}
