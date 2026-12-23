@@ -6533,3 +6533,22 @@ Placed parts: still 0. Full transfers: still 0.
 - **In-hand measurement, development only (two seeds):** one of the accepted estimates was close to the limit (4.8 mm, 1.9°), and a second random draw of the same look gave 5.4 mm / 2.5°, which is wrong. The acceptance rule is therefore not ready; the test set has not been touched. After a part loss, 12 of 12 looks were refused.
 - **Station:** build ac862044 is live. The run list and the run page now show whether and when the part was lost: 115 lost, 807 without a recorded loss, 6 where the carry never started, 1 with floor contact but no loss flag. The last seven are shown as unknown on purpose, although the audit flag says "not lost".
 - 0 parts placed, 0 full transfers.
+
+## 2026-12-22 20:54 — Weak grip alone does not lose the part; the smooth arm motion triggers the same steps; first stance that reaches the whole insertion path (development; single runs; unreviewed scripts; gates not met)
+
+- **Correction to 20:31 and earlier:** the "kept retries" of the two older seed 7 and 9001 runs were not walks (true base speed at most 0.03 m/s). The standing heading offset of 4 to 6° is not general: seed 9001 settles near −1°.
+- **Late first approach, seed 7, written prediction, two runs that differ only in the grip:**
+
+  | Run | Walk | Grip effort in the walk | In-hand slip at 60 s | Part |
+  |---|---|---|---|---|
+  | normal grip, 12 s of standing before the approach | about 58–60 s, peak 0.54 m/s | 50 → 45 % | 31 mm / 10.9° | kept |
+  | effort maintained (floor mode, 1.05 N m cap) | about 59–60.5 s, peak 0.56 m/s | 102–109 % | 30 mm / 11.1° | kept |
+
+  - The prediction "weak grip loses the part in a late walk" was **not met**. Maintaining the effort did not reduce the slip; thumb joint 1 then carried 71 % of its peak torque on average. The continuous motor limit is not known. Both walks were short (0.9 s of command).
+- **In-hand slip against 19 s (truth, evaluation only):** nearly the same curve in all runs read: 18 mm / 6.6° at 34 s, 23 / 8.5° at 44 s, 27 / 9.8° at 54 s. Last value before the three losses: 34 / 11.8°, 32 / 11.5°, 30 / 10.8°, each during base motion. The two late runs ended at 31–32 mm / 11.2–11.4° without a loss. Possible reading, not shown: the contact reaches the edge of a finger pad. Next: contact positions before each loss, then an endurance ranking of all 13 library grasps under the recorded hand motion.
+- **Docking, first approach only, seed 9001:** part kept, no fault contacts, but 0.21 m off sideways; the final leg started 0.28 m off with 0.36 m left to walk. **Cause:** the leg before it stops on odometry, which was wrong sideways by −0.33 to +0.11 m over four runs; the rack fit agrees with the true pose. A simple kinematic model corrects at most about 0.04 m over 0.36 m of walking and 0.26 m over 1.3 m. Next: correct that leg with the rack tags or the rack fit, and check the sideways error before the final walk.
+- **Loaded steering (seed 7, three runs):** backing out 2.2 m and walking forward again kept the part in all three. Yaw gain 0.79 or 0.96 of the command, depending on the method; not decided.
+- **Balance bench, smooth repeat:** the commanded route now has at most about 1.3 rad/s² (except one 4 mrad step at the start). The robot starts to step at the same moment as in the jerky run (first foot shift 48.875 s against 48.877 s). **The stop-and-go command is therefore not the cause.** A run with three 15 s holds along the route is in progress.
+- **Insertion path, kinematics only:** with the base 0.40 m from the rack, heading 0, 0.04 m lateral and the waist turned by −0.35 rad at the start (back to 0 by path point 32), all 8 test points from outside the rack (8) to the end (83) have valid arm solutions. Not checked yet: the points in between, clearance to the rack, balance, tolerance to docking errors.
+- **Pillar cover:** the earlier 0 of 88 was run without closing force and says nothing about the grips. New bench registered: part held by a fixture while closing, 10 s screen, then a 40 s hold.
+- 0 parts placed, 0 full transfers.
