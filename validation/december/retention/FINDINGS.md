@@ -6820,3 +6820,7 @@ No part has been placed and no full transfer has been completed. All results are
 - **Docking:** the present rule for standing still was true for only 6 to 18 percent of the time in recorded stands (helper's replay). The new rule averages over 0.3 s and fires 0.9 to 1.2 s after braking on three recorded runs. Not yet reviewed or run.
 - **Leg odometry:** seven other rules for the standing foot were compared under sensor noise (0.5 mrad encoder noise, assumed gyro noise); none is better than the present one, whose 95th percentile stays under 40 mm on all six recorded walks. At 1 mrad it does not (75 and 86 mm on the two walks tested).
 - **Pillar cover:** about 6000 sampled hands for gripping again after the first stroke (one slot, robot free to stand anywhere): none closes on the part without touching the rack. Grips over two walls and hook grips have not been covered, so this is not yet proof of a physical limit.
+
+## 2026-12-23 01:15: correction, distance at the end of the insertion path
+
+- The entry before this one gives "at least 5.8 mm" to the rack for the valid insertion path (start at 48 s). **The right value is 3.7 mm.** The 5.8 mm were computed with the waist tilt measured at 17.9 s; with the tilt at 48 s the end of the path is 2.7 mm lower. The other distances in that list (-13.9, -1.7, +4.9 and +5.5 mm) were computed the same way and are also too large by about 2 to 3 mm. The conclusion is unchanged and becomes stricter: position of the part in the hand **and** waist tilt have to be measured right before the insertion.
