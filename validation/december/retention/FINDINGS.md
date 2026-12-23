@@ -6930,3 +6930,24 @@ Placed parts: 0. Full transfers: 0. All runs below are development runs in MuJoC
 - **The arm needs its weight compensated.** With position control alone the leading end of the part would sag by 5 to 13 mm, more than the clearance. While moving, the arm follows its command with an error of 2.4 mm on average and 4.5 mm at most (about 30 ms delay). Compensation is a condition for the insertion run.
 - **Body shift of 40 mm by the standing controller (one bench run with the part in the hand):** pelvis error 7.1 mm at most while moving and 1.3 mm at rest (limits 10 and 5 mm, met). The run still counts as failed: the part had been lost 21 s before the move, while the pelvis stood still.
 - **Stored wrist camera calibration:** its error comes from the calibration procedure, which scatters from draw to draw (30 board poses: mean 1.1 mm, 95th percentile 2.0 mm, 20 draws). An earlier assumption about an unstable fit is withdrawn. The wrist estimate may not steer an insertion before this is improved.
+
+## 2026-12-23 03:14: two of three safety stops were not needed; an outward command moves the walk away from the rack; new insertion path
+
+Placed parts: 0. Full transfers: 0. Development runs, right arm only, simulator truth used for evaluation only, scripts not reviewed.
+
+- **Walks 13, 9 and 9339 repeated with the safety limit at 0.30 m instead of 0.40 m** (registered before the launch, nothing else changed, identical to the earlier runs up to the old stop):
+
+| Seed | Smallest range (m) | Rest lateral (m) | Rest range (m) | Contact part to rack | Part held |
+|---|---|---|---|---|---|
+| 13 | 0.27 | -0.16 | 0.27 | yes, 0.44 s | yes |
+| 9 | 0.379 | -0.13 | 0.42 | no | yes |
+| 9339 | 0.400 | -0.12 | 0.46 | no | yes |
+
+  - All three registered predictions met. **The old limit had stopped seeds 9 and 9339 without need; both now rest inside the window.** Seed 13 really comes too close: 0.09 m in the first stride and another 0.13 m while stopping.
+  - New development limit: 0.34 m (contact was seen at 0.31 m and below).
+- **Outward speed command of 0.10 m/s during the whole leg (seed 13, one run):** no approach, no contact, lateral -0.13 m, part held, but the robot ends at 0.83 m, **0.56 m farther out**. Predicted were 0.03 to 0.10 m: prediction failed. The robot realises about 0.17 to 0.20 m/s. The dead zone below 0.10 m/s that was measured from standing does not exist while walking sideways. Next: the outward command only at the start of the leg.
+- **Distance after walking backwards:** the robot's own estimate is 0.07 to 0.13 m short there. After a timed step back the range is now calculated from the range before it plus the measured displacement of such steps (two samples, errors 0.01 m on the same two samples).
+- **New insertion path, starting from the settled pose of the standing test:** 17 s in total. The pelvis moves during the first 4 s, stop at 8.0 s with the leading end 39 mm in front of the rack, insertion 5.8 s, lowering 3.2 s. Largest joint speed 0.94 rad/s. A version before it was withdrawn: one joint jumped by 0.093 rad at the start of the lowering, and the planner's own rule check had not noticed. The check now tests steps between rows.
+  - The independent collision check of this path is still running. It found that the bent knees after the pelvis move had been missing in both calculations; they are now included.
+- **Sliding in the hand, test bench with a fixed pelvis:** a first release test was stopped before the hand opened, because the part had slid 3.8 mm within 1 s. Two follow-up runs are invalid (numerically unstable; motor torques read as joint angles). The third, in the carrying posture, slides 10.4 mm in 12 s, about 35 percent more than the walking recording along the critical direction. The bench is therefore used only to compare postures. The insertion posture has not been measured yet.
+- **Position of the standing robot from its own sensors (offline, two recordings of 22 s):** pelvis orientation from the IMU plus standing feet from the joint encoders stays within about 1.1 mm and 0.01 deg of the truth. Encoders alone are 2 to 6 mm off. Simulated sensors with a constant IMU error; the drift of a real IMU is not in the model and has to be measured on the hardware.
