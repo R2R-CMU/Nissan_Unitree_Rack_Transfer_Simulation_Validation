@@ -104,10 +104,10 @@ class TransferTests(unittest.TestCase):
         packet = out[4]
         self.assertIn('carry', packet)
         sent = packet['carry']['gyro_bias_events']
-        self.assertTrue(any('reduced accuracy' in e[1] for e in sent))
+        self.assertTrue(any('SINGLE WINDOW' in e[1] for e in sent))
         self.assertTrue(any('frozen at carry start' in e[1] for e in sent))
         # Carry events are re-based to its hold time (t_hold = 1.0 here)
-        self.assertTrue(any(e[0] == 0.0 and 'reduced accuracy' in e[1] for e in carry.events))
+        self.assertTrue(any(e[0] == 0.0 and 'SINGLE WINDOW' in e[1] for e in carry.events))
         # the seed: the pick attitude integrated from raw samples over 1 s with (gyro - frozen bias), one source
         expected_rate = 0.2 - 0.01
         # the gyro the Carry receives on its first tick is the corrected one (the hook runs before the carry)
@@ -122,7 +122,7 @@ class FlagOnTests(unittest.TestCase):
         m._glb_n = 99                                   # the next push makes the estimate tick
         out = m._glb_step(_obs(2.0, gyro=(0.1, 0.1, 0.1)))
         np.testing.assert_allclose(out.gyro, np.array([0.1, 0.1, 0.1]) - bias)
-        self.assertTrue(any('reduced accuracy' in e[1] for e in m.glb_events))
+        self.assertTrue(any('SINGLE WINDOW' in e[1] for e in m.glb_events))
 
     def test_refusal_is_named_and_raw_gyro_passes(self):
         m = _mission(_Est([dict(ok=False, reason='leg joints moving (slope 0.1 deg/s)', bias=None)]))
@@ -169,3 +169,40 @@ class FlagOnTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RouteTests(unittest.TestCase):
+    """decide() routes through the policy: the filter when no window passes its own limit, the single window as soon as one does."""
+    def _step(self, m, t, est_results):
+        m._glb_n = 99
+        return m._glb_step(_obs(t))
+
+    def test_filter_route_when_no_window_passes_and_freeze_names_it(self):
+        big = np.full(3, np.radians(0.021))                       # above SE_MAX: no window passes alone
+        res = [dict(ok=True, reason='', bias=np.radians([0.10, 0.10, 0.10]), se=big) for _ in range(3)]
+        m = _mission(_Est(res))
+        for t in (2.0, 4.0, 6.0):
+            self._step(m, t, None)
+        self.assertEqual(m._glb_state['route'], 'filter')
+        m._glb_freeze(18.0)
+        txt = [e[1] for e in m.glb_events if 'frozen at carry start' in e[1]]
+        self.assertEqual(len(txt), 1)
+        self.assertIn('FILTER', txt[0])
+        self.assertIn('expected heading error', txt[0])
+        self.assertIn('windows used', txt[0])
+        self.assertIn('[2.0, 4.0, 6.0]', txt[0])
+
+    def test_switch_to_single_window_as_soon_as_one_passes(self):
+        big = np.full(3, np.radians(0.021)); small = np.full(3, 1e-4)
+        ok_bias = np.radians([0.05, 0.05, 0.05])
+        res = [dict(ok=True, reason='', bias=np.radians([0.10, 0.10, 0.10]), se=big),
+               dict(ok=True, reason='', bias=np.radians([0.10, 0.10, 0.10]), se=big),
+               dict(ok=True, reason='', bias=ok_bias, se=small)]
+        m = _mission(_Est(res))
+        for t in (2.0, 4.0, 6.0):
+            self._step(m, t, None)
+        self.assertEqual(m._glb_state['route'], 'single')
+        self.assertTrue(np.allclose(m._glb_bias, ok_bias))
+        self.assertTrue(any('SINGLE WINDOW' in e[1] for e in m.glb_events))
+        m._glb_freeze(18.0)
+        self.assertTrue(any('frozen at carry start: SINGLE WINDOW' in e[1] for e in m.glb_events))

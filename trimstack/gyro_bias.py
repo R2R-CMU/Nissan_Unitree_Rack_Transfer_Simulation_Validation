@@ -11,10 +11,11 @@ Gates, all from the robot's own signals (encoders and gyro), per window of 2 s (
   is refused. This is the additional gate approved on top of the two limits below.
 - left against right: the two stance chains must give biases that agree within LR_MAX (0.02 deg/s) on each axis. A rocking
   sole that rotates on its own gives a difference and is refused.
-- standard error: the spread of the gyro samples over the window, divided by sqrt(N), is passed on to the filter (BiasFilter)
-  as the window's noise; it is not gated here (the single-window comparator gates it at SE_MAX, filter_limits.txt F12).
-A window that passes all gates gives the bias. With the filter (filter_state), the bias in use is the filter over the
-non-overlapping windows, anchored on the newest; it is frozen when the walk starts. Without a valid window the module reports 'no bias' by name and nothing is subtracted (no silent zero).
+- standard error: the spread of the gyro samples over the window, divided by sqrt(N). Not gated here: the rule in decide()
+  uses it per window (SE_MAX: a window passing it is used alone, a single-window route), and the filter uses it as the
+  window's noise when no window passes.
+A window that passes the three gates gives the bias. decide() picks the bias in use (single window or filter, see decide);
+it is frozen when the walk starts. Without a valid window the module reports 'no bias' by name and nothing is subtracted (no silent zero).
 
 Known gap (stated, not gated): a common-mode sole rotation of both soles, with the joints still, is not seen. Both chains then
 agree, the left-right check passes, and the bias error equals the sole rotation: 0.03 deg/s gives about 0.035 deg/s, i.e.
@@ -32,7 +33,7 @@ N = int(round(WINDOW_S / DT))
 AVG = 50
 SLOPE_MAX = np.radians(0.01)     # joint slope, rad/s (0.01 deg/s)
 LR_MAX = np.radians(0.02)        # left against right chain bias, rad/s
-SE_MAX = np.radians(0.01)        # per-window standard error gate of the single-window comparator only (filter_limits.txt F12)
+SE_MAX = np.radians(0.01)        # per-window standard error: a window within it is used alone (decide, single route)
 # Filter (filter_limits.txt, fixed before the run)
 SYS_RAD = SLOPE_MAX * np.sqrt(6.0)     # systematic per window: one chain's six joints at the slope gate, common mode (no averaging)
 WALK_RAD = np.radians(1e-6)            # bias random walk, rad/s per sqrt(s): the profile's walk value (ASSUMED in the noise profile)
@@ -190,6 +191,25 @@ def filter_state(wins, n=None):
         else:
             dropped.append('t=%.3f s: %s' % (t, why))
     return f.state(), sorted(used), dropped
+
+
+def decide(wins):
+    """The rule in the policy (coordinator decision, 2026-12-23). wins: (t_end, bias, se) in time order.
+    1. Single window: the newest window whose own standard error is within SE_MAX is used, as in the committed b841815e8 rule.
+    2. Only if NO window passes its own limit: the filter over the non-overlapping windows (filter_state), status as the
+       filter gives it ('usable' or 'reduced accuracy'), with the expected heading error.
+    Returns dict(route, bias, status, sigma, expected_heading_err_deg, t_newest, used, dropped); route 'none' when no window."""
+    for t, b, se in reversed(wins):
+        if np.all(se <= SE_MAX):
+            return dict(route='single', bias=np.asarray(b, float), status='single window (passes its noise limit)',
+                        sigma=np.asarray(se, float), expected_heading_err_deg=None, t_newest=float(t),
+                        used=[float(t)], dropped=[])
+    st, used, dropped = filter_state(wins)
+    if st['bias'] is None:
+        return dict(route='none', bias=None, status='no window', sigma=None, expected_heading_err_deg=None,
+                    t_newest=None, used=[], dropped=dropped)
+    return dict(route='filter', bias=st['bias'], status=st['status'], sigma=st['sigma'],
+                expected_heading_err_deg=st['expected_heading_err_deg'], t_newest=st['t_newest'], used=used, dropped=dropped)
 
 
 def corrected_obs(obs, bias):

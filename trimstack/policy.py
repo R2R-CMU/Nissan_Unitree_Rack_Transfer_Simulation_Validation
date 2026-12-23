@@ -265,7 +265,7 @@ class Mission:
         self._glb_bias=None; self._glb_n=0; self._glb_frozen=False; self.glb_events=[]
         self._glb_q0=None; self._glb_raw=[]   # raw samples kept until Carry starts, to re-integrate the attitude seed
         self._glb_last_ok=None
-        self._glb_wins=[]; self._glb_status=None; self._glb_dropped=[]; self._glb_state=None
+        self._glb_wins=[]; self._glb_dropped=[]; self._glb_state=None
         self.order_public=order
         if transfer:
             from .carry import TransferMission
@@ -318,15 +318,18 @@ class Mission:
             est=self._glb.estimate()
             if est['ok']:
                 self._glb_wins.append((float(obs.t),np.asarray(est['bias'],float),np.asarray(est['se'],float)))
-                st,used,dropped=_gyro_bias.filter_state(self._glb_wins)
-                for d in dropped:
-                    key=d.split(':')[0]
+                d=_gyro_bias.decide(self._glb_wins)
+                for x in d['dropped']:
+                    key=x.split(':')[0]
                     if key not in self._glb_dropped:
-                        self._glb_dropped.append(key); self.glb_events.append([round(obs.t,3),'gyro bias window dropped: %s'%d])
-                if st['bias'] is not None:
-                    self._glb_bias=np.asarray(st['bias'],float); self._glb_last_ok=round(float(st['t_newest']),3)
-                    self._glb_status=st['status']; self._glb_state=dict(st, used=[round(u,3) for u in used])
-                    self.glb_events.append([round(obs.t,3),'gyro bias %s: applied value (rad/s) %s, sigma %.4f deg/s, expected heading error at the stop %.2f deg (2 sigma, %.0f s), windows used %s; assumes the windows are independent'%(st['status'],np.round(self._glb_bias,6).tolist(),np.degrees(st['sigma'].max()),st['expected_heading_err_deg'],_gyro_bias.T_DESIGN_S,[round(u,3) for u in used])])
+                        self._glb_dropped.append(key); self.glb_events.append([round(obs.t,3),'gyro bias window dropped: %s'%x])
+                if d['bias'] is not None:
+                    self._glb_bias=np.asarray(d['bias'],float); self._glb_last_ok=round(float(d['t_newest']),3)
+                    self._glb_state=d
+                    if d['route']=='single':
+                        self.glb_events.append([round(obs.t,3),'gyro bias route SINGLE WINDOW (newest window passing its noise limit, t=%s s): applied value (rad/s) %s, standard error %.4f deg/s'%(self._glb_last_ok,np.round(self._glb_bias,6).tolist(),np.degrees(d['sigma'].max()))])
+                    else:
+                        self.glb_events.append([round(obs.t,3),'gyro bias route FILTER (no window passes its noise limit): %s; applied value (rad/s) %s, sigma %.4f deg/s, expected heading error at the stop %.2f deg (2 sigma, %.0f s), windows used %s; assumes the windows are independent'%(d['status'],np.round(self._glb_bias,6).tolist(),np.degrees(d['sigma'].max()),d['expected_heading_err_deg'],_gyro_bias.T_DESIGN_S,[round(u,3) for u in d['used']])])
             elif est['reason']!='window not full':
                 self.glb_events.append([round(obs.t,3),'gyro bias window refused: %s'%est['reason']])
         return _gyro_bias.corrected_obs(obs,self._glb_bias)
@@ -341,7 +344,11 @@ class Mission:
             self.glb_events.append([round(t,3),'gyro bias: NO VALID WINDOW - raw gyro used, not corrected'])
         else:
             g=self._glb_state
-            self.glb_events.append([round(t,3),'gyro bias frozen at carry start: %s; applied value (rad/s) %s; sigma %.4f deg/s; expected heading error at the stop %.2f deg (2 sigma, %.0f s); newest window used ends %s s; windows used %s; dropped %d; assumes the windows are independent'%(self._glb_status,np.round(self._glb_bias,6).tolist(),np.degrees(g['sigma'].max()),g['expected_heading_err_deg'],_gyro_bias.T_DESIGN_S,self._glb_last_ok,g['used'],len(self._glb_dropped))])
+            if g['route']=='single':
+                txt='gyro bias frozen at carry start: SINGLE WINDOW (t=%s s); applied value (rad/s) %s; standard error %.4f deg/s'%(self._glb_last_ok,np.round(self._glb_bias,6).tolist(),np.degrees(g['sigma'].max()))
+            else:
+                txt='gyro bias frozen at carry start: FILTER (%s); applied value (rad/s) %s; sigma %.4f deg/s; expected heading error at the stop %.2f deg (2 sigma, %.0f s); newest window used ends %s s; windows used %s; dropped by the last decision %d; assumes the windows are independent'%(g['status'],np.round(self._glb_bias,6).tolist(),np.degrees(g['sigma'].max()),g['expected_heading_err_deg'],_gyro_bias.T_DESIGN_S,self._glb_last_ok,[round(u,3) for u in g['used']],len(g['dropped']))
+            self.glb_events.append([round(t,3),txt])
 
     def _glb_seed(self):
         """The carry's attitude seed: the pick's own integration re-run from its start with the frozen bias removed (one source).

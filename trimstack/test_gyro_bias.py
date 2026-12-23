@@ -197,6 +197,24 @@ class BiasFilterTests(unittest.TestCase):
         self.assertEqual(len(dropped), 3)
         self.assertAlmostEqual(np.degrees(st['bias'][0]), 0.2, places=6)
 
+    def test_decide_single_window_when_one_passes_its_own_limit(self):
+        ok = (4.0, np.radians([0.1, 0.1, 0.1]), np.full(3, np.radians(0.007)))
+        bad = (6.0, np.radians([0.3, 0.3, 0.3]), np.full(3, np.radians(0.021)))
+        d = GB.decide([ok, bad])
+        self.assertEqual(d['route'], 'single')
+        self.assertEqual(d['t_newest'], 4.0)                    # newest window that passes, not the newest window
+        self.assertTrue(np.allclose(d['bias'], np.radians([0.1, 0.1, 0.1])))
+
+    def test_decide_filter_only_when_no_window_passes(self):
+        wins = [(t, np.radians([0.1, 0.1, 0.1]), np.full(3, np.radians(0.021))) for t in (2.0, 4.0, 6.0)]
+        d = GB.decide(wins)
+        self.assertEqual(d['route'], 'filter')
+        self.assertEqual(d['status'], 'reduced accuracy')
+        self.assertIsNotNone(d['expected_heading_err_deg'])
+
+    def test_decide_none_without_windows(self):
+        self.assertEqual(GB.decide([])['route'], 'none')
+
     def test_constants_are_pinned(self):
         self.assertAlmostEqual(np.degrees(GB.SYS_RAD), 0.01 * np.sqrt(6), places=9)
         self.assertAlmostEqual(np.degrees(GB.SIGMA_GATE), 0.5 / (2 * 18.0), places=9)
