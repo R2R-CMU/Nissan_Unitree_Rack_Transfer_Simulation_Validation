@@ -1,0 +1,31 @@
+{
+  "label": "PRELIMINARY reach window (not yet measured against the collision-free path map). Upper range limit 0.52 m: from the offline path calculation of the walk series (pelvis roll -6 deg, height 0.76, slot D01): insertion paths exist for 9332 (range 0.485) and 9314 (0.52), none found for 9340 (0.55 to 0.57) at pelvis x -0.52, -0.54, -0.56; unreviewed, per the coordinator. Registered series result unchanged.",
+  "units": "range_m: -pelvis x at the post-leg stop; lateral_m: measured lateral (rack frame, goal 0.02 is not used)",
+  "lateral_min_m": -0.24,
+  "lateral_max_m": 0.04,
+  "range_min_m": 0.36,
+  "range_max_m": 0.52,
+  "path_exists_inside": true,
+  "rows": [
+    {
+      "lateral_m": -0.24,
+      "range_min_m": 0.38,
+      "range_max_m": 0.52,
+      "path_exists": true
+    },
+    {
+      "lateral_m": 0.04,
+      "range_min_m": 0.38,
+      "range_max_m": 0.52,
+      "path_exists": true
+    }
+  ],
+  "standing_target": {
+    "label": "PRELIMINARY (seed 7 standing target: pelvis over the fixed feet)",
+    "x_m": -0.46,
+    "y_m": -0.11,
+    "height_m": 0.77,
+    "roll_deg": -4.5,
+    "yaw_deg": 0.0
+  }
+}

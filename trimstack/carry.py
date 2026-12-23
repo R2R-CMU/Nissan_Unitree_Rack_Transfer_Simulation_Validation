@@ -23,6 +23,7 @@ from .motion import observe_qpos
 from .navigation import Mission as NavMission, MissionSkill, STEP_BACK_LEG1_M, STAND_S, HALF_PI, rack_front_gap, SEQ_ON as _SEQ_ON
 from . import locomotion
 from . import navigation as _nav
+from . import sideways as _sw
 from . import window_band as _wb
 from . import grip as grip_law
 from . import transfer_place as tplace
@@ -180,6 +181,15 @@ INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
 ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
 
 
+def nobackup_legs(speeds, secs, insert_y, lead, floor, last_stand=2.0):
+    """TRIM_TRANSIT_NOBACK plan after the first 2 s stand: per speed a timed lat_hold, then a 2 s stand; the final stand is
+    last_stand (30 s by default with TRIM_INSERT_CONT, so it outlasts the take-over, the hold and the deadline). Pure: used by TransferMission.start."""
+    legs = [('stand', 2.0)]
+    for k, v in enumerate(speeds):
+        legs += [('lat_hold', v, secs, insert_y + lead, floor), ('stand', last_stand if k == len(speeds) - 1 else 2.0)]
+    return legs
+
+
 class TransferMission(NavMission):
     """Navigation mission that starts at leg 2 from a supplied dock state and stops at the destination dock."""
 
@@ -224,23 +234,111 @@ class TransferMission(NavMission):
         """range_true seeds the odometry x (-range). range_gate seeds the head-depth fit. The fit is acquired from
         about 0.5 m (ACQUIRE_RANGES), and the pick dock sits at 0.35 m, so the robot first steps back on odometry to
         the observe range (design data), where the visual step back starts. The S13 leg 2 starts there too."""
+        if os.environ.get('TRIM_TRANSIT_NOBACK') == '1' and os.environ.get('TRIM_TRANSIT_TEST') == '1':
+            floor = float(os.environ.get('TRIM_TRANSIT_NOBACK_FLOOR', '0.40'))
+            if float(range_true) < floor + 0.05:
+                raise ValueError('TRIM_TRANSIT_NOBACK: start range %.3f m is within 0.05 m of the floor %.2f m' % (float(range_true), floor))
         self._new_skill(quat, -float(range_true), float(y), float(range_gate), 0., joints)
         back = float(range_gate) - float(range_true)
         # Leg 2 without the S13 arm ramp: the arm and hand are held by the carry controller, not by ('arms',).
         self.plan = [('stand', STAND_S)] + ([('step_back_odo', back)] if back > .05 else []) + \
                     [('vis_back', STEP_BACK_LEG1_M), ('turn', -HALF_PI),
                      ('walk_to_y', INSERT_Y + _nav.ONE_LEG2_SHIFT_M, -HALF_PI, 0.), ('turn', HALF_PI)]   # margin 0: full walk to the insertion y (navigation's default stops EARLY_STOP_M short); TRIM_ONE_NEW (1a): + the leg-2 shift (0 with the flag off)
+        if os.environ.get('TRIM_TRANSIT_NOBACK') == '1' and os.environ.get('TRIM_TRANSIT_TEST') != '1':
+            raise ValueError('TRIM_TRANSIT_NOBACK needs TRIM_TRANSIT_TEST=1')
+        if os.environ.get('TRIM_TRANSIT_POST_LEG', '0') == '1' and not (
+                os.environ.get('TRIM_TRANSIT_NOBACK') == '1' and os.environ.get('TRIM_TRANSIT_TEST') == '1'):
+            raise ValueError('TRIM_TRANSIT_POST_LEG needs TRIM_TRANSIT_TEST=1 and TRIM_TRANSIT_NOBACK=1')
+        if os.environ.get('TRIM_TRANSIT_TEST') == '1' and os.environ.get('TRIM_TRANSIT_NOBACK') == '1':
+            # TRIM_TRANSIT_NOBACK (default off): no odometry or visual step back. The sideways leg starts after a 2 s stand
+            # from the carry; each leg is timed (TRIM_TRANSIT_NOBACK_S) and stops at the insertion y or at the range floor
+            # (TRIM_TRANSIT_NOBACK_FLOOR, metres of odometry range) whichever comes first. With the camera options
+            # (TRIM_SIDEWAYS_DIST=1) the stop is the camera/odometry distance stop of sideways.py (coast TRIM_SIDEWAYS_COAST_M),
+            # so the leg target is the insertion y without the lead; the lead is used only without the camera options.
+            if STAND_TEST_S > 0: raise ValueError('transit no-back cannot combine with TRIM_CARRY_STAND_TEST')
+            _sw.coast_m()
+            speeds = _sw.parse_speeds(os.environ.get('TRIM_TRANSIT_SPEEDS', '-0.40'))
+            secs = float(os.environ.get('TRIM_TRANSIT_NOBACK_S', '10'))
+            floor = float(os.environ.get('TRIM_TRANSIT_NOBACK_FLOOR', '0.40'))
+            lead = float(os.environ.get('TRIM_TRANSIT_NOBACK_LEAD', '0.04'))   # added to the insertion y as the leg's stop target (no camera options); 0.04 = the usable walk (D0 blead runs)
+            handover = _sw.handover_enabled()
+            if handover and os.environ.get('TRIM_DEST_ODO', '0') != '1':
+                raise ValueError('TRIM_SIDEWAYS_HANDOVER needs TRIM_DEST_ODO=1 (the odometry lateral for the fit guard)')
+            if handover and not _sw.dist_enabled():
+                raise ValueError('TRIM_SIDEWAYS_HANDOVER needs TRIM_SIDEWAYS_DIST=1 (the camera stop and its state)')
+            y_stop = INSERT_Y if _sw.dist_enabled() else INSERT_Y + lead
+            stand_s = _sw.STAND_AFTER_LEG_HANDOVER_S if handover else 2.0
+            legs = [('stand', 2.0)]
+            # TRIM_INSERT_CONT (S0-15): the stand after the LAST lat_hold is TRIM_INSERT_STAND_S (30 s), longer than the take-over,
+            # the hold and the deadline, so navigation cannot reach 'done' before the take-over or the FAILED end. Without the flag the plan is unchanged.
+            chain = os.environ.get('TRIM_INSERT_CONT') and os.environ.get('TRIM_TRANSIT_POST_LEG') == '1'
+            # the chain's post-leg stage stands by itself (SONIC): a 30 s plan stand would delay the measurement
+            last_stand = float(os.environ.get('TRIM_INSERT_STAND_S', '30')) if (os.environ.get('TRIM_INSERT_CONT') and not chain) else None
+            if os.environ.get('TRIM_INSERT_CONT') and handover and os.environ.get('TRIM_TRANSIT_POST_LEG', '0') != '1':
+                # The lat_corr path is not wired (review 2026-12-23): the take-over would run before the correction.
+                raise ValueError('TRIM_INSERT_CONT with TRIM_SIDEWAYS_HANDOVER needs TRIM_TRANSIT_POST_LEG=1 (the chain)')
+            for k, v in enumerate(speeds):
+                last = k == len(speeds) - 1
+                stand_leg = last_stand if (last and last_stand is not None) else stand_s
+                legs += [('lat_hold', v, secs, y_stop, floor), ('stand', stand_leg)]
+            post_leg = os.environ.get('TRIM_TRANSIT_POST_LEG', '0') == '1'
+            if post_leg and not handover:
+                raise ValueError('TRIM_TRANSIT_POST_LEG needs TRIM_SIDEWAYS_HANDOVER=1')
+            if post_leg and not (handover and _sw.dist_enabled()):
+                raise ValueError('TRIM_TRANSIT_POST_LEG needs TRIM_SIDEWAYS_HANDOVER=1 and TRIM_SIDEWAYS_DIST=1')
+            if handover and not post_leg:
+                legs += [('lat_corr', INSERT_Y, floor)]   # one correction leg if outside the window; carries the range floor
+            self.plan = legs
+            self.transit_test = True
+            self.transit_handover = handover
+            self.transit_post_leg = post_leg             # the post-leg stage replaces lat_corr (TRIM_TRANSIT_POST_LEG)
+            # chain: the stage holds standing at 'docked' and the take-over arms there (TRIM_INSERT_CONT)
+            self.docked_hold = bool(post_leg and os.environ.get('TRIM_INSERT_CONT'))
+            self.transit_floor = floor                   # the range floor the post-leg correction carries as an extra stop
+        elif _sw.enabled():
+            # Sideways transit test (TRIM_TRANSIT_TEST=1, development, default off): from the vis_back step, sideways legs
+            # toward the destination (body right = -y), each followed by a 2 s stand. Prefix by content: no turn survives.
+            # TRIM_SIDEWAYS_DIST=1 stops each leg by odometry distance (navigation.lat_hold). The carry ends after the plan.
+            if STAND_TEST_S > 0:
+                raise ValueError('transit test cannot combine with TRIM_CARRY_STAND_TEST')
+            _sw.coast_m()                                     # validated at launch, not in the control loop
+            i = next(k for k, a in enumerate(self.plan) if a[0] == 'vis_back')
+            legs = []
+            handover = _sw.handover_enabled()
+            if handover and os.environ.get('TRIM_DEST_ODO', '0') != '1':
+                raise ValueError('TRIM_SIDEWAYS_HANDOVER needs TRIM_DEST_ODO=1 (the odometry lateral for the fit guard)')
+            if handover and not _sw.dist_enabled():
+                raise ValueError('TRIM_SIDEWAYS_HANDOVER needs TRIM_SIDEWAYS_DIST=1 (the camera stop and its state)')
+            stand_s = _sw.STAND_AFTER_LEG_HANDOVER_S if handover else _sw.STAND_AFTER_LEG_S
+            for v in _sw.parse_speeds(os.environ.get('TRIM_TRANSIT_SPEEDS', '-0.40')):
+                legs += [('lat_hold', v, 3.0, INSERT_Y), ('stand', stand_s)]
+            if handover:
+                legs += [('lat_corr', INSERT_Y)]       # one correction leg if outside the window; then the approach starts
+            self.plan = self.plan[:i + 1] + legs
+            self.transit_test = True
+            self.transit_handover = handover
         if STAND_TEST_S > 0:
             # Drift isolation (TRIM_CARRY_STAND_TEST=s, experiment, default off): SONIC stands in the carry posture for s
             # seconds with a zero velocity command, then the mission ends and the carry reports 'stand test complete'.
             self.plan = [('stand', STAND_TEST_S)]
-        self.stage = 'stand_test' if STAND_TEST_S > 0 else 'leg2_skill'   # 'stand_test' ends at the plan's end (no dest approach)
+        # 'stand_test' ends at the plan's end (no dest approach). Handover: 'leg2_skill', so the plan's end starts the destination approach (as after leg 2).
+        if getattr(self, 'transit_post_leg', False):
+            self.stage = 'post_leg'                    # TRIM_TRANSIT_POST_LEG: the stage runs when the plan is empty
+        else:
+            self.stage = 'stand_test' if (STAND_TEST_S > 0 or (getattr(self, 'transit_test', False) and not getattr(self, 'transit_handover', False))) else 'leg2_skill'
         return self._event('Carry leg 2 start')
 
     def _start_dest(self):
         """Destination approach aimed at the insertion base: stop at the rack-front range for x = INSERT_X
         (visual range, as navigation's approach), lateral target INSERT_Y."""
         ev = super()._start_dest()
+        if getattr(self, 'transit_handover', False):
+            # TRIM_SIDEWAYS_HANDOVER: the source reference from the stand before the sideways leg is carried over as the
+            # candidate; the destination samples decide it (navigation.DestApproach._sw_bias_collect).
+            # the source value is None as built: the close-out fits run only in DestApproach, so the stand before the leg
+            # has no reference (open item; see the registration)
+            self.dest._sw_bias_pending = dict(src=getattr(self.skill, '_co_bias_ref', None), samples=[])
+            self.dest._sw_odo_lat = lambda: float(self.skill.p[1])
         from .left_rest import ref_hold_on, write_ref_roll     # TRIM_LEFT_REF_HOLD: the destination approach's own SONIC job (built with HOME)
         if ref_hold_on():
             write_ref_roll(self.dest.job, self.dest.m, self._held_roll())
@@ -554,6 +652,29 @@ class Carry:
         # DEVELOPMENT (TRIM_PLACE_LEFT_HOLD): the hold left arm (joints 15..21 of the hold posture) and its SONIC slots.
         self.left_hold = None if hold_joints is None else np.asarray(hold_joints, float)[15:22].copy()
         self.left_ids = [int(self.m.actuator(n).id) for n in sonic.NAMES[15:22]]
+        # DEVELOPMENT (TRIM_INSERT_CONT, S0-15): continuation after the transit test; default off, nothing changes when unset.
+        self._cont = None
+        self._last_legs = None
+        self._last_tau = None
+        if os.environ.get('TRIM_INSERT_CONT'):
+            if os.environ.get('TRIM_TRANSIT_TEST') != '1' or os.environ.get('TRIM_TRANSIT_NOBACK') != '1' or os.environ.get('TRIM_LEFT_FOLD') != '1':
+                raise ValueError('TRIM_INSERT_CONT needs TRIM_TRANSIT_TEST=1, TRIM_TRANSIT_NOBACK=1 and TRIM_LEFT_FOLD=1')
+            _stand = float(os.environ.get('TRIM_INSERT_STAND_S', '30'))
+            _hold = float(os.environ.get('TRIM_INSERT_HOLD_S', '1'))
+            if os.environ.get('TRIM_TRANSIT_POST_LEG') != '1' and _stand <= 3.0 + _hold:
+                raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus TRIM_INSERT_HOLD_S (%.1f)' % (_stand, _hold))
+            if os.environ.get('TRIM_TRANSIT_POST_LEG') == '1' and (TRANSFER_PLACE or self.dock_inhand is not None):
+                raise ValueError('the chain (TRIM_INSERT_CONT with TRIM_TRANSIT_POST_LEG) does not combine with '
+                                 'TRIM_TRANSFER_PLACE or the in-hand dock wrist estimate (both hold the actuators at docked)')
+            from . import insert_cont as IC
+            path = os.environ['TRIM_INSERT_CONT']
+            hold_only = path == 'hold'          # intermediate run: take-over and hold only, no path, no arm command
+            kp, kd, lim = IC.arm_gains(self.m, self.pick.arm)
+            self._cont = IC.Continuation(None if hold_only else path, self.m, self._leg_ids, self._make_balance,
+                                         (kp, kd), lim, IC.leg_limits(self.m, self._leg_ids), IC.feet_fn(self.m),
+                                         hold_s=float(os.environ.get('TRIM_INSERT_HOLD_S', '10' if hold_only else '1')),
+                                         min_arm_s=0.3 if os.environ.get('TRIM_TRANSIT_POST_LEG') == '1' else 0.0,
+                                         log_file=os.environ.get('TRIM_INSERT_LOG'))
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -1183,6 +1304,12 @@ class Carry:
             rec[name] = None if req is None else dict(req)
         self._sonic_fh.write(json.dumps(rec, default=float) + '\n')
 
+    def _make_balance(self, t, joints, imu_quat):
+        """DEVELOPMENT (TRIM_INSERT_CONT): balance hold for the legs, LQR, switched in later by the continuation."""
+        import trimstack.standhold as SH
+        return SH.BalanceHold(self.m, 'right_wrist_yaw_link', float(os.environ.get('PART_KG', '0.135')), self._leg_ids,
+                              None, request_t=float(t), controller='lqr')
+
     def tick(self, obs):
         self.ticks += 1
         if os.environ.get('TRIM_SONIC_LOG'):
@@ -1265,6 +1392,11 @@ class Carry:
                     self.nav.skill.job.targetq[jid] = self.target[j]
         tau, status = self.nav.step(obs.t, obs.joints, obs.rates, obs.gyro, obs.accel, depth, frame, None)
         tau = np.array(tau, float)
+        if self._cont is not None and self.nav.stage == 'done' and self._cont.state == 'wait':
+            # navigation finished with no take-over (S0-15): end FAILED; this tick applies the previous command, not zero
+            self._cont.fail('FAILED: transit stand ended with no take-over (navigation done)')
+            if self._last_tau is not None:
+                tau = self._last_tau.copy()
         dest = getattr(self.nav, 'dest', None)
         if dest is not None and TICK_LOG and int(round(obs.t * 1000)) % 20 == 0:
             # Per-tick command study (TRIM_TICK_LOG, logging only, default off, 50 Hz): navigation's output twist, the request
@@ -1322,6 +1454,28 @@ class Carry:
             tau[self.idx] = self._place_law(obs)[self.idx]
         else:
             tau[self.idx] = self._pick_law(obs.joints, obs.rates)[self.idx]
+        cont_reason = ''
+        if self._cont is not None:
+            if self.nav.stage == 'done' and self._last_tau is not None:
+                # navigation is finished: the actuators outside the carry's arm/hand/waist and the legs hold their last applied command
+                # the legs are NOT held here (coordinator 2026-12-23): they keep navigation's output
+                other = np.setdiff1d(np.arange(len(tau)), np.concatenate([self.idx, self._leg_ids]))
+                tau[other] = self._last_tau[other]
+            res = self.nav.results
+            leg_done = (bool(res) and res[-1].get('kind') in ('lat_hold', 'range_regain') and bool(res[-1].get('ok'))
+                        and not any(a[0] == 'lat_hold' for a in self.nav.plan) and self.nav.stage != 'failed'
+                        and self.nav.act is not None and self.nav.act[0] == 'stand')
+            if getattr(self.nav, 'docked_hold', False):
+                # chain: the take-over arms on the post-leg 'docked' result (the walk keeps standing until then)
+                leg_done = self.nav.stage == 'docked'
+            # the part monitor runs through the continuation's take-over and hold (review M5; not during the wait)
+            self.nav.pm_cont = self._cont.state == 'cont'
+            legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,
+                                                         self._last_legs if self._last_legs is not None else tau[self._leg_ids].copy())
+            if legs is not None:
+                tau[self._leg_ids] = legs
+                if arm_t is not None:
+                    tau[self._cont.arm_ids] = arm_t
         self.nav.part_watch(obs.t, obs.joints, tau)     # TRIM_PART_MONITOR (default off): on the final hand command of this tick
         packet = None
         if status.get('event'):
@@ -1333,13 +1487,28 @@ class Carry:
         reason = ''
         if STAND_TEST_S > 0 and self.nav.stage == 'done':
             reason = 'stand test complete'
+        if getattr(self.nav, 'transit_test', False):
+            # Transit test: leg records go to TRIM_TRANSIT_LOG as each leg finishes (survives a timeout or fall);
+            # the carry ends when its plan is done (no destination approach, no zero-torque tail).
+            if os.environ.get('TRIM_TRANSIT_LOG') and len(self.nav.results) != getattr(self, '_tlog_n', -1):
+                os.makedirs(os.path.dirname(os.path.abspath(os.environ['TRIM_TRANSIT_LOG'])), exist_ok=True)
+                with open(os.environ['TRIM_TRANSIT_LOG'], 'w') as _f:
+                    json.dump(list(self.nav.results), _f, indent=1, default=float)
+                self._tlog_n = len(self.nav.results)
+            if self.nav.stage == 'done' and self._cont is None:
+                reason = 'transit test complete'
         if self._place_active():
             reason = self._place_reason(obs, status)      # '' while the insert runs
-        elif self.nav.stage == 'docked' and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
+        elif self.nav.stage == 'docked' and not getattr(self.nav, 'docked_hold', False) and (self.dock_inhand is None or self.dock_done or self.dock_wait > 50):
             # With the dock wrist estimate on, the stop waits one tick for the frame and the estimate (dock_done).
             reason = 'docked with part'
         elif status.get('fail'):
             reason = 'carry failed: ' + str(getattr(self.nav, 'part_reason', None) or status.get('reason', ''))   # TRIM_PART_MONITOR: its reason with the time
+        if self._cont is not None and cont_reason:
+            reason = cont_reason
+        elif self._cont is not None and reason and self._cont.state != 'done':
+            self._cont.fail('carry ended: ' + str(reason))        # every other exit still writes TRIM_INSERT_LOG
+            reason = self._cont.reason
         if not reason and getattr(self.nav, 'char_done', False):   # TRIM_CHAR only: segment and hold finished
             reason = 'char segment complete'
         if reason:
@@ -1357,6 +1526,8 @@ class Carry:
                     pi = self.nav.skill.__dict__.get('_pi', {})
                     json.dump(dict(rows=pi.get('log', []), lat=pi.get('lat', []), reason=reason), f)
             self.dock_est = dict(odometry_xy=[round(float(v), 4) for v in self.nav.skill.p],
+                                 post_leg=getattr(self.nav, 'post_result', None),
+                                 post_leg_log=getattr(getattr(self.nav, '_pl', None), 'log', None),
                                  heading_rad=round(float(self.nav.skill.heading), 4),
                                  stage=self.nav.stage, events=self.events,
                                  # Handoff for the insertion side: encoders (motor order), the visual/odometry dock estimate
@@ -1381,4 +1552,6 @@ class Carry:
                                              cap_hit_ticks=[int(v) for v in g['hits']], max_offset_rad=[round(float(v), 4) for v in g['max_off']])
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
+        self._last_legs = tau[self._leg_ids].copy()
+        self._last_tau = tau.copy()
         return tau, phase, float(self.pick.grip_effort), reason, packet

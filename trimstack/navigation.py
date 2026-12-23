@@ -234,6 +234,33 @@ LATERAL_HOLD_ON = os.environ.get('TRIM_LATERAL_HOLD', '0') == '1'
 LAT_CHECK_LO_M, LAT_CHECK_HI_M = 0.80, 0.90   # close-out: range window of the first lateral check (lateral safety net)
 ABOVE_YAW_DEG = (-5., 3.)   # acceptance yaw window (deg); the in-place turn aims at ABOVE_YAW_AIM_DEG
 ABOVE_YAW_AIM_DEG = -1.0
+# TRANSIT NO-BACK CONTINUATION (default off). Odometry only (policy range -x, heading).
+# TRIM_TRANSIT_CONTINUE=1: a leg stopped by the momentary range floor stands, walks back to CONT_REGAIN_TO on the stride
+#   average (back-walk at BACK_SPEED, the characterised speed), and continues the rest of the leg; at most CONT_MAX times.
+# TRIM_TRANSIT_HEADING0=1: hold heading 0 (facing the rack) instead of the leg-start heading yaw0 (separate question).
+CONTINUE = os.environ.get('TRIM_TRANSIT_CONTINUE') == '1'
+HEADING0 = os.environ.get('TRIM_TRANSIT_HEADING0') == '1'
+RANGE_AVG_S = 1.6
+CONT_MAX = int(os.environ.get('TRIM_TRANSIT_CONT_MAX') or '2')
+CONT_STAND_S = float(os.environ.get('TRIM_TRANSIT_CONT_STAND_S') or '1.0')
+from . import post_leg as _plc
+CONT_REGAIN_TO = float(os.environ.get('TRIM_TRANSIT_CONT_REGAIN_TO') or str(_plc.RANGE_TARGET_M))
+if not (_plc.RANGE_LIMIT_MIN_M <= CONT_REGAIN_TO <= _plc.RANGE_LIMIT_MAX_M):
+    raise ValueError('TRIM_TRANSIT_CONT_REGAIN_TO %.3f must lie inside the post-leg limits %.2f to %.2f'
+                     % (CONT_REGAIN_TO, _plc.RANGE_LIMIT_MIN_M, _plc.RANGE_LIMIT_MAX_M))
+CONT_REGAIN_S = float(os.environ.get('TRIM_TRANSIT_CONT_REGAIN_S') or '4.0')
+CONT_REGAIN_VX = BACK_SPEED
+
+
+def cont_decision(kind, ok, cause, y_left, secs_left, cont_n):
+    """Continuation rule (TRIM_TRANSIT_CONTINUE), pure so it can be tested without a simulation.
+    Returns 'regain_fail' (range_regain did not reach the target: drop the rest of the plan), 'continue' (insert stand, regain,
+    the rest of the leg), 'exhausted' (no continuation left: the leg fails), or None (leave the result as it is)."""
+    if kind == 'range_regain':
+        return None if ok else 'regain_fail'
+    if kind != 'lat_hold' or not ok or cause != 'hard' or not y_left or secs_left <= .5:
+        return None
+    return 'continue' if cont_n < CONT_MAX else 'exhausted'
 LAT_FLOOR_V = float(os.environ.get('TRIM_DEST_LAT_FLOOR', '0') or 0)   # experiment (default off, 0 = off): retry lateral speed floor above LAT_CLIP (m/s); SONIC realises about 0.02 at a 0.08-0.12 lateral command and 0.16 at 0.25
 BRAKE_HOLD_X_M, BRAKE_HOLD_VX = .05, .15     # dev/nav3 NAV3_BRAKE_HOLD: x deadband (m) and hold speed (m/s, the gait stalls below ~0.15)
 BRAKE_HOLD_Y_M, BRAKE_HOLD_YAW_RAD = .02, .04
@@ -1671,6 +1698,14 @@ class DestApproach(Approach):
             rec['hit'] = dict(distance=round(distance, 4), heading=round(bias, 4), edge_pelvis=round(edge, 4),
                               y_est=round(self.edge_y - edge, 4), n_front=n, **info)
         self.info['dest_fit'] = dict(info, edge_pelvis=round(edge, 4), n_front=n)
+        guard = getattr(self, '_sw_odo_lat', None)
+        if guard is not None:
+            # TRIM_SIDEWAYS_HANDOVER: aliasing guard (the fit can see the source rack, 1.2 m off, above 0.70 m true lateral)
+            from . import sideways as _sw
+            refusal = _sw.fit_refusal(self.edge_y - edge, guard())
+            if refusal is not None:
+                self.info['dest_fit_refused'] = refusal
+                return
         if not passes((distance, bias, edge)):
             return
         if rec is not None:
@@ -1691,9 +1726,26 @@ class DestApproach(Approach):
             self.rack_seen = obs.frame_s     # the rack is seen (stance check) even when the fit is not used
         if ONE_CLOSEOUT and not self._co_fit['ok']:
             return                          # review finding 8: a gate-rejected fit moves neither the heading nor last_seen
+        if getattr(self, '_sw_bias_pending', None) is not None:
+            self._sw_bias_collect(bias)     # TRIM_SIDEWAYS_HANDOVER: destination samples for the bias reference
         self.bias = bias
         self.last_seen = obs.frame_s
         self.info.update(range_m=distance, lateral_m=float(self.y), heading_bias_rad=bias, frame_s=obs.frame_s)
+
+    def _sw_bias_collect(self, bias):
+        """TRIM_SIDEWAYS_HANDOVER: the first accepted destination fits give the destination bias samples. When enough are
+        in, choose the reference (sideways.choose_bias_reference: the source value if it agrees within 1 deg, else the
+        destination median) and log both values. Until then no reference is set."""
+        from . import sideways as _sw
+        st = self._sw_bias_pending
+        if np.isfinite(float(bias)):
+            st['samples'].append(float(bias))
+        if len(st['samples']) >= _sw.DEST_BIAS_SAMPLES:
+            rec = _sw.choose_bias_reference(st['src'], st['samples'])
+            # kept apart from _co_bias_ref: the close-out walk start overwrites that with its own segment median (logged only)
+            self._sw_bias_ref = rec['chosen']
+            self.retry_log.append(dict(t=round(float(self.t), 3), event='sideways bias ref', **rec))
+            self._sw_bias_pending = None
 
     def _sweep_best(self, obs, passes, near=None):
         """dev/nav3 (NAV3_DEST_REACQUIRE): over all candidate ranges, the passing fit with the most front points.
@@ -1760,6 +1812,62 @@ class MissionSkill(LocoSkill):
             return super()._settle_timeout()
         return MISSION_SETTLE_TIMEOUT_S
 
+    def block(self, joints, rates, gyro, accel, t_end, override=None, depth=None):
+        """LocoSkill.block calls _visual only during a back-walk; the destination-rack camera fit runs here during the
+        sideways leg and its stands (TRIM_SIDEWAYS_HANDOVER only). Otherwise unchanged. The fit runs BEFORE super().block,
+        so its attitude and odometry lateral are the previous block's (one 20 ms block old); the pelvis height is zero and the joints are this block's."""
+        from . import sideways as _sw
+        if depth is not None and _sw.handover_enabled() and (self.prim is None or self.prim['kind'] == 'lat_hold'):
+            self._sw_camera(joints, depth)
+        return super().block(joints, rates, gyro, accel, t_end, override=override, depth=depth)
+
+    def _rack_fit_at(self, joints, depth):
+        """Post-leg stage (TRIM_TRANSIT_POST_LEG): the destination-rack fit at this pose, as _sw_camera sets it up (pelvis
+        height zero, attitude of the previous block, current joints, odometry range seed). (range, lateral) or None.
+        No sideways refusal rule here: the stage decides with its own rest and reach checks."""
+        from . import sideways as _sw
+        self.vd.qpos[:] = 0.
+        self.vd.qpos[2] = 0.
+        self.vd.qpos[3:7] = self.quat
+        self.vd.qpos[7:] = joints
+        hit = rack_front_gap(self.m, self.vd, depth, -float(self.p[0]), float(self.last_bias), noise_spec=self.noise_spec)
+        if hit is None:
+            return None
+        cam = float(_sw.camera_lateral(hit[2]))
+        if _sw.fit_refusal(cam, self.p[1]) is not None:
+            return None            # the source rack or an alias (odometry lateral above 0.60 m): not a dock fit
+        return float(hit[0]), cam
+
+    def _sw_camera(self, joints, depth):
+        """TRIM_SIDEWAYS_HANDOVER: the destination-rack fit during the sideways leg (stop by camera) and in the stands
+        (correction). Refused fits (sideways.fit_refusal) never count. Evaluation truth is not used.
+        The view pose is set as DestApproach does: pelvis height zero, attitude from the previous block, current joints."""
+        from . import sideways as _sw
+        p = self.prim
+        self.vd.qpos[:] = 0.
+        self.vd.qpos[2] = 0.           # pelvis height 0, as the destination fit (DestApproach) and the offline measurement
+        self.vd.qpos[3:7] = self.quat
+        self.vd.qpos[7:] = joints
+        seed = -float(self.p[0])          # the range start from odometry (the 0.9 default found no fit at close range)
+        hit = rack_front_gap(self.m, self.vd, depth, seed, float(self.last_bias), noise_spec=self.noise_spec)
+        if hit is None:
+            self._sw_n_ok = 0
+            self._sw_refusals = getattr(self, '_sw_refusals', []) + ['no fit']     # logged: a fallback to odometry
+        else:
+            cam = _sw.camera_lateral(hit[2])
+            refusal = _sw.fit_refusal(cam, self.p[1])
+            if refusal is None:
+                self._sw_n_ok = getattr(self, '_sw_n_ok', 0) + 1
+                self._sw_cam = cam
+                if p is None:
+                    self._sw_cam_list = getattr(self, '_sw_cam_list', []) + [cam]    # stand fits for the correction
+            else:
+                self._sw_n_ok = 0
+                self._sw_refusals = getattr(self, '_sw_refusals', []) + [refusal]
+        if p is not None:
+            p['cam_n'] = getattr(self, '_sw_n_ok', 0)
+            p['cam_lat'] = getattr(self, '_sw_cam', None)
+
     def _visual(self, joints, depth):
         """LocoSkill range fit, plus (round 11) the gap-edge lateral fit for a target-range back-walk."""
         super()._visual(joints, depth)
@@ -1775,6 +1883,44 @@ class MissionSkill(LocoSkill):
                 p['y_vis'] = y_new
                 p['y_t'] = self.t
                 self.y_vis_last = (y_new, self.t)
+
+    def lat_hold(self, speed, seconds, y_stop, range_floor=None):
+        """Timed sideways walk (body frame: +speed = body left), yaw held at the start yaw, development (sideways.py).
+        Default (flags off): ends after `seconds` or when odometry y reaches y_stop, never past it.
+        TRIM_SIDEWAYS_DIST=1: the stop is y_stop minus the coasting distance, and `seconds` is only a safety timer
+        (1.5 x the expected duration). The start yaw is also the stand's heading reference (network.heading_hold).
+        range_floor (TRIM_TRANSIT_NOBACK): an additional stop when the odometry range (-x) falls below it."""
+        from . import sideways as _sw
+        rf = {} if range_floor is None else {'range_floor': float(range_floor)}
+        if _sw.dist_enabled():
+            coast = _sw.coast_m()
+            self._begin('lat_hold', speed=float(speed), seconds=_sw.safety_timer_s(self.p[1], y_stop),
+                        y_stop=_sw.stop_y(float(y_stop), float(speed), coast), dist=True, coast=coast, y_target=float(y_stop), **rf)
+            if HEADING0:
+                self.prim.update(heading_zero=True)
+            self.network.heading_hold = None       # a previous leg's reference must not act during this walk
+            self.lat_stop_cause = None
+            self._sw_n_ok, self._sw_cam, self._sw_cam_list = 0, None, []   # camera state belongs to this leg
+            self._sw_refusals = []
+            return
+        self._begin('lat_hold', speed=float(speed), seconds=float(seconds), y_stop=float(y_stop), **rf)
+        if HEADING0:
+            self.prim.update(heading_zero=True)
+
+    def _range_avg(self, p, r):
+        """Stride-averaged odometry range over RANGE_AVG_S; None until the window is full."""
+        hist = p['hist']
+        hist.append((self.t, r))
+        while hist and self.t - hist[0][0] > RANGE_AVG_S:
+            hist.pop(0)
+        if self.t - p['t0'] < RANGE_AVG_S:
+            return None
+        return float(np.mean([v for _, v in hist]))
+
+    def range_regain(self, target, seconds):
+        """Backward walk on the odometry range until its stride average reaches target (continuation after a floor stop)."""
+        self.network.heading_hold = None       # the previous leg's heading reference must not act during the back-walk
+        self._begin('range_regain', target=float(target), seconds=float(seconds), hist=[])
 
     def walk_hold(self, distance, heading, speed=None):
         """speed None keeps WALK_SPEED (the characterised default)."""
@@ -1807,6 +1953,37 @@ class MissionSkill(LocoSkill):
             if 'y_vis' in p and self.t - p['y_t'] < .3:
                 vy = float(np.clip(1.35 * (START[1] - p['y_vis']), -.135, .135))
             return np.array([-BACK_SPEED, vy, np.clip(1.2 * err, -.3, .3)])
+        if p['kind'] == 'lat_hold':
+            lat = self.p[1]
+            if p.get('dist') and _sw_handover_on():
+                from . import sideways as _sw
+                lat = _sw.stop_lateral(p.get('cam_n', 0), self.p[1], p.get('cam_lat'))   # camera once 3 fits are accepted
+            # TRIM_TRANSIT_NOBACK: the policy's own odometry range (-x) below the floor is an additional stop (policy input only)
+            floor_hit = p.get('range_floor') is not None and -self.p[0] < p['range_floor']
+            timer_hit = self.t - p['t0'] >= p['seconds']
+            if not p.get('stopped') and (timer_hit or floor_hit or (lat - p['y_stop']) * np.sign(p['speed']) >= 0):
+                # latched stop: the zero twist lets block() enter settling (a nonzero brake yaw never settles)
+                p['stopped'] = True
+                p['stop_cause'] = 'range_floor' if floor_hit else ('timer' if timer_hit else 'distance')   # the floor wins a tie (continuation and correction checks)
+                if floor_hit:
+                    p['cause'] = 'hard'              # floor cause of the continuation rule (TRIM_TRANSIT_CONTINUE)
+                    p['cause_t'] = float(self.t - p['t0'])
+                self.events.append((round(self.t, 3), 'lat_stop_' + p['stop_cause']))
+                self.lat_stop_cause = p['stop_cause']
+                if p.get('dist'):
+                    # the leg's yaw0 is the held reference for braking and the stand (set at the stop, not during the walk)
+                    self.network.heading_hold = 0.0 if p.get('heading_zero') else float(p['yaw0'])   # the reference the walk steered to
+            if p.get('stopped'):
+                return np.zeros(3)
+            yaw_ref = 0. if p.get('heading_zero') else p['yaw0']
+            err = wrap(yaw_ref - self.yaw_u)
+            return np.array([0., p['speed'], np.clip(1.2 * err, -.3, .3)])
+        if p['kind'] == 'range_regain':
+            r = -float(self.p[0])
+            avg = self._range_avg(p, r)
+            if avg is not None and avg >= p['target']:
+                return np.zeros(3)
+            return np.array([-CONT_REGAIN_VX, 0., np.clip(1.2 * wrap(p['yaw_u0'] - self.yaw_u), -.3, .3)])
         if p['kind'] == 'walk_hold':
             travelled = float((self.p - p['p0']) @ self._fwd())
             if travelled >= p['distance'] - FORWARD_LEAD:
@@ -1829,11 +2006,34 @@ class MissionSkill(LocoSkill):
 
     def _timeout(self):
         p = self.prim
+        if p['kind'] in ('lat_hold', 'range_regain'):
+            return MOVE_TIMEOUT + p['seconds']
         if p['kind'] == 'walk_hold':
             return MOVE_TIMEOUT + p['distance'] / .1
         if p['kind'] == 'walk_to':
             return MOVE_TIMEOUT + float(np.linalg.norm(p['goal'] - p['p0'])) / .1
         return super()._timeout()
+
+
+def _sw_enabled():
+    from . import sideways as _sw
+    return _sw.enabled()
+
+
+def result_entry(res, t_end, item_joints=None, stop_cause=None, refusals=None):
+    """One entry of Mission.results (the skill's result plus the time). The transit fields are added only with the
+    transit flag (TRIM_TRANSIT_TEST), so the flags-off record is the stock record."""
+    entry = dict(kind=res['kind'], ok=res['ok'], reason=res['reason'], yaw_rad=res['yaw_rad'], forward_m=res['forward_m'],
+                 duration_s=res['duration_s'], t_end=t_end)
+    if _sw_enabled():
+        entry.update(lateral_m=res.get('lateral_m'), joints_at_start=item_joints, stop_cause=stop_cause,
+                     camera_refusals=list(refusals or []))   # refused or missing camera fits during the leg (the log of _sw_refusals)
+    return entry
+
+
+def _sw_handover_on():
+    from . import sideways as _sw
+    return _sw.handover_enabled()
 
 
 class Mission:
@@ -2067,7 +2267,9 @@ class Mission:
     _pm_no_grip = False
     part_reason = None
     _pre_stand_done = False
-    PM_STAGES = ('approach_s13', 'leg2_skill', 'dest_approach')
+    PM_STAGES = ('approach_s13', 'leg2_skill', 'dest_approach', 'post_leg')   # post_leg: the part monitor covers the post-leg stage too; the chain uses pm_cont
+    docked_hold = False        # set by TransferMission.start (TRIM_INSERT_CONT with TRIM_TRANSIT_POST_LEG)
+    pm_cont = False            # set by the carry while a continuation runs: the part monitor runs through it (review M5)
 
     def part_watch(self, t, joints, tau):
         """TRIM_PART_MONITOR: arm at the first call, alarm on the frozen rule, stop the mission with reason 'part lost'."""
@@ -2091,7 +2293,7 @@ class Mission:
             else:
                 self._event('part monitor armed')
             return
-        if self._pm is None or self.stage not in self.PM_STAGES:
+        if self._pm is None or (self.stage not in self.PM_STAGES and not self.pm_cont):
             return
         st = self._pm.update(t, q, tc)
         if st == 'alarm':
@@ -2151,7 +2353,7 @@ class Mission:
                 status['event'] = self._event('failed destination approach')
                 self.stage = 'failed'
             return tau, status
-        if self.stage in ('leg2_skill', 'leg3_skill', 'stand_test'):   # stand_test: carry stand experiment (TRIM_CARRY_STAND_TEST)
+        if self.stage in ('leg2_skill', 'leg3_skill', 'stand_test', 'post_leg') or (self.stage == 'docked' and self.docked_hold):   # stand_test: carry stand experiment (TRIM_CARRY_STAND_TEST); post_leg: TRIM_TRANSIT_POST_LEG; docked: chain hold only
             return self._skill_step(t, joints, rates, depth, status, rgb)
         status.update(done=self.stage == 'done', fail=self.stage == 'failed')
         return np.zeros(43), status
@@ -2212,6 +2414,7 @@ class Mission:
             if pool_take and self.check is not None:
                 # --point-pool: the pose is taken after this block's gyro and leg odometry, so it is at the depth frame's time.
                 self.check.setdefault('pool', []).append(self._pool_frame(depth, joints, skill))
+            self._pl_in = (t, rates, self.gyro_buf[-1] if self.gyro_buf else np.zeros(3), depth)   # post-leg inputs (TRIM_TRANSIT_POST_LEG)
             self._advance(status, joints)
             if self.stage in ('failed', 'done'):
                 status.update(done=self.stage == 'done', fail=self.stage == 'failed')
@@ -2369,6 +2572,65 @@ class Mission:
         self.vd.qpos[7:] = joints
         return self.vd
 
+    def _post_leg_tick(self, status, joints):
+        """TRIM_TRANSIT_POST_LEG: one block of the post-leg stage (trimstack/post_leg.py). The stop is already commanded
+        (the plan is empty); rest and fits come from this block's inputs; the decision starts a correction, the approach
+        or the docked end, or fails with a reason."""
+        from . import post_leg as _pl
+        if getattr(self, '_pl', None) is None:
+            hook = getattr(self, 'post_hook', None)
+            if hook is None and self.docked_hold:
+                from . import standing_hook as _sh
+                hook = _sh.ContinuationHook()       # the chain's arming adapter (the take-over is the carry's continuation)
+            box = _pl.load_box() if self.docked_hold else None    # the chain docks only inside the box (table file, hashed)
+            self._pl = _pl.PostLegStage(hook=hook, box=box)
+            self._pl_rest = _pl.RestWindow()
+            self._pl_t0 = float(self._pl_in[0])
+            status['event'] = self._event('post-leg stage start')
+        t, rates, gyro, depth = self._pl_in
+        skill = self.skill
+        fit = skill._rack_fit_at(joints, depth) if depth is not None else None
+        rng, lat = (fit if fit is not None else (None, None))
+        leg = float(np.linalg.norm(np.asarray(rates, float)[:12]))
+        gy = float(np.linalg.norm(np.asarray(gyro, float)))
+        leg_m, gyro_m, cam = self._pl_rest.push(t, leg, gy, rng=rng)
+        frame = int(round(float(t) * 1000)) if depth is not None else None
+        act, pay = self._pl.tick(t, leg_m, gyro_m, cam, fit is not None, rng, lat, float(skill.heading), frame_id=frame)
+        if act == 'hold':
+            return np.zeros(43), status
+        if act == 'correct':
+            rec = self._pl.log[-1]
+            err = float(rec['lat']) - _pl.correction_target(rec['lat'], self._pl.reach)
+            speed, secs = pay
+            skill.network.heading_hold = None
+            floor = getattr(self, 'transit_floor', None)          # the range floor from the carry (no-back plan)
+            kw = {} if floor is None else {'range_floor': float(floor)}
+            self._corr_floor_pending = floor is not None          # a floor stop during the correction fails (result handler)
+            self.leg_item = None                                  # a correction is not a plan leg (no continuation)
+            skill._begin('lat_hold', speed=float(speed), seconds=float(secs), y_stop=float(skill.p[1] - err), **kw)
+            self.act = ('walk_hold',)
+            status['event'] = self._event('post-leg correction %.2f m/s %.2f s' % (speed, secs))
+            return np.zeros(43), status
+        if act == 'docked':
+            self.post_result = pay
+            if self.docked_hold:
+                # chain (TRIM_INSERT_CONT with TRIM_TRANSIT_POST_LEG): stay standing; carry arms the take-over here
+                self.stage = 'docked'
+                status['event'] = self._event('post-leg docked: standing, take-over armed')
+                return np.zeros(43), status
+            self.stage = 'done'
+            status.update(done=True)
+            status['event'] = self._event('post-leg docked')
+            return np.zeros(43), status
+        if act == 'approach':
+            self.post_result = pay
+            status['event'] = self._start_dest()
+            return np.zeros(43), status
+        self.stage = 'failed'
+        status.update(fail=True, reason='post-leg: ' + str(pay))
+        status['event'] = self._event('failed post-leg')
+        return np.zeros(43), status
+
     def _advance(self, status, joints):
         """Runs at each 20 ms control block: completes or starts plan actions."""
         skill = self.skill
@@ -2391,9 +2653,49 @@ class Mission:
                     return
             elif skill.mode in ('done', 'failed'):
                 res = skill.result
-                self.results.append(dict(kind=res['kind'], ok=res['ok'], reason=res['reason'],
-                                         yaw_rad=res['yaw_rad'], forward_m=res['forward_m'],
-                                         duration_s=res['duration_s'], t_end=round(self.ms * .001, 3)))
+                refusals = list(getattr(skill, '_sw_refusals', None) or []) if _sw_enabled() else []
+                self.results.append(result_entry(res, t_end=round(self.ms * .001, 3), item_joints=getattr(self, 'item_joints', None),
+                                                 stop_cause=getattr(skill, 'lat_stop_cause', None), refusals=refusals))
+                if 'cause' in res:
+                    self.results[-1]['cause'] = res['cause']
+                if self.stage == 'post_leg' and getattr(self, '_pl', None) is not None and self._pl.stage == 'correct':
+                    self._pl.correction_done()           # the stage checks again at the next rest
+                if _sw_enabled():
+                    skill._sw_refusals = []          # each leg's entry lists only its own refusals
+                if getattr(self, '_corr_floor_pending', False):
+                    # a correction that stopped on the range floor with the lateral still off is a failure, not a pass
+                    self._corr_floor_pending = False
+                    if getattr(skill, 'lat_stop_cause', None) == 'range_floor':
+                        self.stage = 'failed'
+                        status.update(fail=True, reason='range floor during the correction: lateral not corrected')
+                        status['event'] = self._event('failed correction on range floor')
+                        return None
+                leg = getattr(self, 'leg_item', None)
+                if CONTINUE and leg is not None:
+                    from . import sideways as _sw
+                    # the leg's effective stop: in distance mode the coast is subtracted from the plan's y (the walk stops there)
+                    y_eff = _sw.stop_y(float(leg[3]), float(leg[1]), _sw.coast_m()) if _sw.dist_enabled() else float(leg[3])
+                    y_left = (skill.p[1] - float(leg[3])) * np.sign(leg[1]) < 0      # short of the plan stop: regain applies
+                    y_eff_left = (skill.p[1] - y_eff) * np.sign(leg[1]) < 0          # still short of the coast-adjusted stop
+                    secs_left = leg[2] - res.get('cause_t', res['duration_s']) if res['kind'] == 'lat_hold' else 0.
+                    dec = cont_decision(res['kind'], res['ok'], res.get('cause'), y_left, secs_left, getattr(skill, 'cont_n', 0))
+                    if dec == 'exhausted' and not y_eff_left:
+                        dec = None                  # inside the coast band the walk is finished: the leg is accepted
+                    if dec == 'regain_fail':
+                        # the range was not regained: the stage fails and no further leg runs near the rack
+                        self.plan = []
+                        self.results[-1].update(ok=False, reason='range not regained')
+                    elif dec == 'continue':
+                        skill.cont_n = getattr(skill, 'cont_n', 0) + 1
+                        cont_items = [('stand', CONT_STAND_S), ('range_regain', CONT_REGAIN_TO, CONT_REGAIN_S)]
+                        if y_eff_left:      # inside the coast band the walk itself is finished: only the regain runs, then the correction
+                            cont_items.append(('lat_hold', leg[1], secs_left, leg[3], leg[4] if len(leg) > 4 else None, 'cont'))
+                        self.plan[:0] = cont_items
+                        self.results[-1]['continued'] = skill.cont_n
+                    elif dec == 'exhausted':
+                        res = dict(res, ok=False, reason='range floor, continuations exhausted')
+                        self.results[-1].update(ok=False, reason=res['reason'])
+                        self.plan = []                  # the leg fails: nothing further runs
                 turn_angle = self.act[1] if (self.act is not None and len(self.act) > 1) else None
                 self.act = None
                 settle_to = res['reason'] == 'settle timeout'
@@ -2423,6 +2725,10 @@ class Mission:
                     skill.anchor = None
         if self.act is not None:
             return
+        if not self.plan and self.stage == 'post_leg':
+            return self._post_leg_tick(status, joints)
+        if not self.plan and self.stage == 'docked' and self.docked_hold:
+            return                                   # held standing until the take-over ends (no 'done': it would give zero legs)
         if not self.plan:
             if self.stage == 'leg2_skill' and ONE_PRE_STAND_S > 0 and not self._pre_stand_done:
                 self._pre_stand_done = True
@@ -2437,6 +2743,7 @@ class Mission:
             return
         item = self.plan.pop(0)
         kind = item[0]
+        self.item_joints = [round(float(v), 4) for v in np.asarray(joints, float)]   # posture log: joints at each segment start
         if kind == 'stand':
             self.act = ('stand', self.ms * .001, float(item[1]) if len(item) > 1 else STAND_S)   # duration from the plan (default STAND_S)
         elif kind == 'arms':
@@ -2451,8 +2758,51 @@ class Mission:
         elif kind == 'turn':
             skill.turn_in_place(item[1])
             self.act = ('turn', float(item[1]))
+        elif kind == 'lat_corr':
+            # One correction leg after the transit leg and its stand (TRIM_SIDEWAYS_HANDOVER): decided from the odometry
+            # lateral at this moment; no leg when inside the 0.04 m window. Speed and seconds: sideways.correction_leg.
+            from . import sideways as _sw
+            cams = list(getattr(skill, '_sw_cam_list', []))
+            skill._sw_cam_list = []
+            # the stand's refusals are stored on the leg's own entry (written before the stand), whether or not a correction runs
+            stand_ref = list(getattr(skill, '_sw_refusals', None) or [])
+            skill._sw_refusals = []
+            if _sw_enabled() and self.results and self.results[-1]['kind'] == 'lat_hold':
+                self.results[-1]['stand_refusals'] = stand_ref
+            c, lat_used = _sw.correction_from_camera(cams if len(cams) >= 3 else [], skill.p[1], item[1])
+            self.events.append((round(self.ms * .001, 3), 'lat_corr lateral %.3f from %s speed %s' % (
+                lat_used, 'camera' if len(cams) >= 3 else 'odometry', 'none' if c is None else '%.2f' % c[0])))
+            if c is None:
+                self.act = None
+                return self._advance(status, joints)
+            # own stop at the target, no coast offset (lat_hold's distance mode would stop at once for errors under 0.12 m);
+            # the timer is the helper's cap (CORRECTION_MAX_S), so a large error cannot run longer than that
+            # the target is in the camera frame when the camera was used: the odometry stop is shifted by the same error
+            # no-back (TRIM_TRANSIT_NOBACK): the correction carries the range floor; a leg that already stopped on the floor
+            # with the lateral still off ends with a reason (no sideways correction into a rack)
+            floor = item[2] if len(item) > 2 else None
+            if floor is not None and -skill.p[0] < floor:
+                self.stage = 'failed'
+                status.update(fail=True, reason='range floor at the leg stop, lateral off: no correction')
+                status['event'] = self._event('failed range floor, no correction')
+                return None
+            skill.network.heading_hold = None      # a leg's hold must not add to this correction's yaw command
+            kw = {} if floor is None else {'range_floor': float(floor)}
+            self._corr_floor_pending = floor is not None
+            self.leg_item = None                                  # a correction is not a plan leg (no continuation)
+            skill._begin('lat_hold', speed=float(c[0]), seconds=float(c[1]), y_stop=float(skill.p[1] + item[1] - lat_used), **kw)
+            self.act = ('walk_hold',)
         elif kind == 'walk_hold':
             skill.walk_hold(item[1], item[2])
+            self.act = ('walk_hold',)
+        elif kind == 'lat_hold':
+            if len(item) <= 5:
+                skill.cont_n = 0                      # a leg from the plan; continuations are counted from here
+            self.leg_item = item
+            skill.lat_hold(item[1], item[2], item[3], item[4] if len(item) > 4 else None)   # transit test (sideways.py) and no-back range floor (item[4])
+            self.act = ('walk_hold',)
+        elif kind == 'range_regain':
+            skill.range_regain(item[1], item[2])
             self.act = ('walk_hold',)
         elif kind == 'aisle_fit':
             # Round 11: visual re-anchor of odometry y on the source rack front before the back-walk (sensor-only).

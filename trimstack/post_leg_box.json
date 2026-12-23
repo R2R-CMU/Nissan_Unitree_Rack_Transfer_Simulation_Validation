@@ -1,0 +1,12 @@
+{
+  "label": "PRELIMINARY, NOT MEASURED: docking box (rack frame). Limits are null until the fine map around run 1's pose exists (coordinator 2026-12-23). A box with status not measured refuses every dock.",
+  "frame": "rack frame (equals the simulation frame here, front planes at x = 0); x = -range from the rack tags",
+  "status": "not measured",
+  "x_min_m": null,
+  "x_max_m": null,
+  "y_min_m": null,
+  "y_max_m": null,
+  "yaw_min_deg": null,
+  "yaw_max_deg": null,
+  "source": null
+}
