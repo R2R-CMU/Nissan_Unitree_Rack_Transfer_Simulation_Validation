@@ -1350,3 +1350,23 @@ If (a) or (b) fails, 4l is not adopted, the failure is reported, and nothing is 
 - **Control streams:** criterion 5(b) is judged on the control streams run over all recorded hold frames through the 4f filter. The filter needs consecutive frames, and the 4j issued-level check that serves as comparator did the same: 608 / 580 / 573 / 603 issued, reproduced exactly by the scoring pipeline. The 10-frame subset rule of §4 is used only for the raw (pre-filter) accepted counts reported under 5(c).
 - **Calibration:** both arms run with `calibration=None` (the 4b covariance), as the 4j streams did, so the comparison isolates the selection change.
 - **Comparator caveat:** under the 4j selection, the old 0.95 ambiguity test compares a sparse score with a dense count and cannot trigger (reviewer MEDIUM on 8c2209c0). The 4j comparator is reported as it ran.
+
+## Open points for real hardware (information, 24 December 2026; changes no gate, no limit and no registered run)
+
+All live runs so far use a gyro and accelerometer without error. The following is therefore not shown by any simulation result in this repository.
+
+**Attitude error and distance to the slot walls.** Part and slot are not seen together at the waiting point, so an error in roll or pitch turns directly into a wrong distance. Calculated on 15 recordings (attitude and accelerometer wrong by a constant angle, worse of both signs and of both legs, mean over the recordings; development data, not reviewed):
+
+| Error | Shelf | Divider | Opposite wall |
+|---|---|---|---|
+| Roll 0.20 deg | 1.1 mm | 2.4 mm | 2.7 mm |
+| Roll 0.35 deg | 2.0 mm | 4.2 mm | 4.9 mm |
+| Roll 1.25 deg | 7.5 mm | 14.7 mm | 18.3 mm |
+| Pitch 0.20 deg | 2.2 mm | 0.6 mm | 0.6 mm |
+| Pitch 0.35 deg | 4.2 mm | 1.1 mm | 1.1 mm |
+| Pitch 1.25 deg | 18.2 mm | 3.8 mm | 4.0 mm |
+
+- 0.35 and 1.25 deg are one standard deviation per axis of the assumed noise profiles "low" and "medium". Which sensor the robot has and how it is mounted is not known; the sizes are assumptions.
+- The present planning reserve covers at most about 0.1 deg.
+- Consequence: a real robot needs either an attitude calibrated to better than about 0.1 deg, or a picture that shows part and slot together (wrist camera at the 0.20 m stop, or a camera on the rack), before the part goes into the slot.
+- Only one of the 15 recordings is a robot at rest; one planned path, one grasp, exact joint angles and camera calibration.
