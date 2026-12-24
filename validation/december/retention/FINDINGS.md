@@ -9207,3 +9207,17 @@ The path in front of the slot was calculated before the run from the sensor reco
 **Placement check with the wrist camera (lines of sight only).** Confirmed by a second person on 69 poses not used before: nothing hidden, 0 of 57 unplaced parts read as placed (up to about 4 % hidden would still fit this result). This holds for one finger posture only; with the fingers as they stand at the end of the last bench release, points were hidden in 25 of the 69. For a stereo camera with 70 mm between its eyes, none of 50 poses shows the needed points to both eyes if the second eye is on the right, and 20 of 50 lose the width if it is on the left. A rack camera 0.40 m in front of the slot hides nothing in the same poses, loses 2 and 0 of 50 with two eyes, and needs no arm motion.
 
 **Series of four walks from S13:** two have run. Printed result of the first one (seed 72; not reviewed): claim refuted, second leg 712.5 mm (claimed 500 to 680) with 43.7 mm between the feet (claimed 50); no fall, no overlap of the feet. The rule that was to predict the length of a leg from the feet was right for the second leg and wrong for the first (532 mm instead of 560 to 610), so it is refuted. The leg-load position stayed within its limit (9.2 mm sideways over the whole way). All four are reported together when they are evaluated.
+
+## 2026-12-24 16:15: Correction: the tilt tolerance of the hand-picture method is withdrawn (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Withdrawn: the tilt tolerance of the hand-picture method (0.10 and 0.06 degrees in the 16:13 entry, 0.18 and 0.13 degrees in the 15:44 entry).** An independent reading of the result page found that the calculation took 0.76 mm as the error without tilt. An accepted plain picture of the same test has 1.31 mm. With it the same calculation gives 1.75 and 1.67 mm, above the limit of 1.5 mm. No size of tilt is shown to be safe as long as the fit of the part in the hand jumps like this. The decision stands: the counted pictures are not drawn.
+
+Further points of the same reading, all against the method:
+
+- **A wrong fit of the part in the hand is not noticed.** With the fit falsified by 3 mm and 1 degree, 4 of 4 pictures were accepted, with up to 4.8 mm of side error. The plan listed this row as information only, so it does not count as a missed criterion, but nothing in the method catches it.
+- **The stop picture needs a camera inside the wrist.** At the stop 0.20 m into the slot the modelled camera point lies inside a wrist link at 12 of 24 planned stands, up to 5.3 mm deep. At the late pictures (40, 30 and 20 mm before the end) it is 11.5 mm away from the nearest link. Every accepted late picture rests on the stop picture. The turn of the last wrist joint decides, so the posture at the stop becomes a condition for the planner as well.
+- **An ordinary error is enough** when only the late picture is tilted; the earlier statement that it takes tilt and an unlucky fit together was wrong for this case.
+- **"Accepted" means the later rule,** whose limits were raised by the noise (declared as a change in our favour). Of 60 plain pictures each at 40, 30 and 20 mm it accepts 58, 58 and 50; the older limits accept 52, 48 and 48.
+- **The side error has a sign.** At the 12 known stands its mean is +0.23 mm, positive at all 12, towards the dangerous side; at the new stands it is +0.02 mm. Not explained.
