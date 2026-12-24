@@ -8976,3 +8976,25 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Placement check, resting poses (correction).** The 52 near duplicates named on 24 December are not spread over the set: 50 of them are among the 60 older poses; the 200 new ones hold one pair (0.85 mm apart). The reviewer accepts the new poses as truth, with conditions, because the check itself does not fit them yet: it has no test of the front position (15 poses that stick out would count as placed), and its old limits would refuse 17 of the 62 placed poses. Both are being changed before any picture is made. The missing case "part leans on the outer wall" needs a start that is turned by more than about 21 degrees towards that wall; it is a fault case, 20 degrees away from the planned release, and will be produced by free fall.
 
 **Slot recognition from the head picture, control case (walk 71, S15):** right slot in 10 of 10 draws with the right starting value and with one shifted by a slot pitch to either side, refused 10 of 10 with two thirds of the picture covered. Limit: distance and turn of the robot were taken from the simulator for this control, so it repeats an earlier result and does not show that the robot can do it with its own values. That, the computing time and pictures of a robot that really stands one slot beside follow.
+
+## 2026-12-24 13:40: third live run ended (recalculation outstanding), camera check refused before pictures, wrist picture rule (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Third live run (transit-s25-flow-m1): ended, evaluated by its fixed program, not published here yet.** An independent recalculation from the raw record is running; the result follows after it, whatever it says. Its walk is the one with overlapping feet, so it is not a valid walk in any case.
+
+**Placement check with a camera (offline, no picture taken):**
+- 60 rest poses against the outer wall of the rack were calculated (51 of them end at that wall: 29 placed, 22 not placed by the 29.9 mm rule).
+- An estimator that measures the free width directly from the picture was REFUSED in review before any picture was made. The widest point of the part is hidden from the present rack camera, which stands 0.33 m below the shelf: in 60 of 60 poses the free side would be read more than 1.0 mm too wide (up to 53 mm). That is the unsafe direction. From a wrist camera at the end of the recorded way out it is hidden in 33 of 51 poses at the outer wall.
+- The picture program of the same package used the wrong camera and shifted the rack without shifting the truth. It is not used.
+- Now calculated first: from which viewpoint is the free side visible at all (head camera, other places on the rack frame, wrist further out)? Then a fit of the CAD shape, which supplies the hidden side.
+
+**Wrist camera picture at full depth:** in the pilot the pictures were refused by the "bend" rule (noise of the measured bend 0.45 mm against a limit of 0.6 mm), not by the 10 % rule as stated earlier by a helper. Rule change, declared before the counted step: both bend limits at least three times the calculated noise, plus one repeated picture; today's rule is reported beside it. The change counts only if small wrong shapes are still refused.
+
+**Slot recognition from the picture (offline):** disturbed starts (up to 50 mm and 5 degrees) were shown to act on the calculation, so the unchanged results are real and not a test without effect. Own slot 2.0 mm, other slots 14 to 22 mm of residual. Real shifts by one slot, mount errors and noise are still to be tested.
+
+**Two-leg walk from the first source slot:** the start package was refused twice in review, before any run. The way of the second leg was only reported instead of tested, and a "started" marker was written before the last check. Both are being corrected.
+
+**End postures of the pull, two-leg walk:** the eight postures tested so far leave holes at the near places. A reviewer found, with an own solver, postures with more bend of the waist that reach one of these places (rest geometry only; balance not calculated). "Refused with the eight postures" therefore does not mean "impossible".
+
+**Judge for the third bench release:** version f passes all 169 planted cases; the last reading is open.
