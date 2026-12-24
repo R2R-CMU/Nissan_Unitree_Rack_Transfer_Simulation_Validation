@@ -8933,3 +8933,24 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Placement check, resting poses: recalculated by a second person with an own program, all 260 rows agree.** 245 poses kept (115 placed, 130 not placed by the rule of Amendment 10), 15 refused, all correctly. Two weaknesses found: none of the 245 parts leans on the outer wall of the slot (the class made for it has all 20 tops falling to the divider), so this case is still missing from the test; and 52 poses lie within 1 mm of another one. Two predictions were missed because the starting ranges no longer contain parts that tip out.
 
 **Release with the tilted lowering:** the opening plan was approved by the reviewer with conditions. He found that the allowed turn of the body at the start of the way out was calculated too large (0.12 degrees at the expected row, really 0.003 with every other error at its worst). Before any run the range of allowed stop rows was reduced (137 to 220), limits per row and place were set, and the measured distance between the open hand and the part (at least 3 mm) became a criterion of its own.
+
+## 2026-12-24 12:32: corrections on the leg lengths; limits of the tilted release confirmed; what a live release needs (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Corrections to the entry before this one (found by a second person; the measured numbers were confirmed with another method).**
+
+- "One leg can therefore only have certain lengths" was too strong. Shown is: when the stop command comes shortly after a landing of the right foot (all twelve walks: 0.02 s before to 0.38 s after it, about 30 % of the step cycle), the lengths lie in separate bands. At other phases a step can be shortened in the air; lengths in between are probably possible. For the short lengths (275 and 590 mm) no walk has stopped there yet; they are calculated.
+- "A better timed stop command alone cannot reduce the spread" is for the same reason not shown.
+- The small foot distance at the third closing step does not come from the turned body: with the foot angles of the step before it would be 31 mm, with its foot places 99 mm, measured 25 mm (means). The left foot steps further than the right foot did just before (in one walk 396 against about 320 mm) and catches up with it; the same happens again at the fourth step.
+
+- "It needs a change of the program" was only half right: two legs with a standstill in between are possible with existing settings (one time limit for every leg). The new position fix by the head camera between the legs does need a change of the program.
+
+**Release with the tilted lowering: limits confirmed by a second person, no run yet.** The table with the allowed arm error at the start of the way out was recalculated with an own program in 20 of its 84 stop rows: at a backwards turn of the body of 0.07 degrees at least 3.0 mm stay free between the open hand and the part. With the sideways and vertical turn recorded in the last bench release on top it is 2.9 mm, a little below our 3 mm rule; so the measured distance decides in the run. The judge program now also checks the arm error over the rest of the way out (stricter than before, not tested yet).
+
+**What a live release needs (planning data, not reviewed).**
+
+- Planning the opening costs 14 to 28 s per possible stop row on this workstation. After the last picture there are about 5 s until the opening. The plan therefore has to be made during the walk and may only be checked at the end. How far the last picture may differ from the expected one before such a plan no longer holds is the next calculation.
+- With a known mount error of the wrist camera 90 % of the stops lie in about 26 rows; if the error is only known to be within 2 mm, in about 74 rows. With +2 mm 42 % of the stops would be deeper than the present plan reaches; there the hand stays closed and the run ends by name. The height of the slot would have to be known to 0.9 mm (95 %).
+
+**Next live run (r3): not started.** Everything is reviewed and frozen. It may only start when the workstation is quiet, because its planner has to keep its time limits; at 12:31 programs of other people used 6 to 11 processor cores. The load limit is not changed for it.
