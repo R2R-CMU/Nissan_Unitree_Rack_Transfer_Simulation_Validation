@@ -9099,3 +9099,37 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Next live insertion (walk 71 from S15).** Program frozen after 681 passed tests. The path in front of the slot takes 6.15 s instead of 23 to 29 s, reviewed (yes with conditions). One constant of the path, the turn of the part by 2.7 degrees between the first hand picture and the arm turn, was measured from simulator truth in a development run; the robot's own pictures in two other runs give 2.68 and 2.71 degrees. Reserve in the last leg by the program's own rule: 0.35 mm at the divider if the part does not turn, 0.49 mm at the hand with the turn seen before. Judged chance for full depth 65 percent, for all criteria together 50 percent, written before the run.
 
 **Check of the placed part (planning, unreviewed).** Lines of sight calculated for 150 resting poses: the present rack camera and the present wrist pose do not see the edge that decides the free width (more than 1 mm too wide or not seen in 115 and 50 of 150). One pose of the wrist camera with the hand turned away hides nothing in all 150. The pose was found by a search on the same 150 poses; whether the arm reaches it is being calculated.
+
+## 2026-12-24 14:55: two grips hold 40 s, position after the walk from S13, insertion window, corrections (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Two grips hold the trim for 40 s after the arm turn (bench, registered, reviewed before the run).** Grips of walks 71 and 73: held at every mark up to 40 s, as predicted. The farthest point of the part has moved 34.0 and 32.3 mm by then, about 1.0 mm/s at the end. Up to 33 s both runs are identical to the bit with the earlier ones. By our rule half of the time counts as covered: 20.0 s. The planned insertion with release needs 17.1 s, or 19.1 s with both repeats. Limits: starting state and part pose from the simulator, racks away, body standing still, exact sensors, two of twelve grips.
+
+**Position after the walk from S13 (offline, second calculation running).** The step odometry from the leg loads, unchanged since the walks 81 to 86, was calculated over both two-leg walks:
+
+| Error at the rest, whole way | Run 1 | Run 2 |
+|---|---|---|
+| Leg-load odometry, sideways | 5.3 mm | 8.5 mm |
+| Leg-load odometry, forward | 6.9 mm | 7.3 mm |
+| Odometry in the program, sideways (sum of the two legs) | 62 mm | 93 mm |
+
+- The prediction for leg 1 (below 15 mm) was written before. The one for leg 2 was not blind: its sideways values had been printed once before.
+- With the odometry in the program the guard of 58 mm would refuse both stands. It has not steered any walk yet.
+
+**Insertion window for this stand (planning, review running).** Both insertion legs can be planned for a rest at y -50 to +60 mm (x -437 mm, heading 13.6 degrees). The estimate at 14:36 had only the upper part. The rest of run 2 (y -22 mm) is inside, the rest of run 1 (y +121 mm) is not. Stage 1 in front of the slot is not calculated for the lower part.
+
+**The long step in run 2.** One definition for ten recorded legs: in nine the first closing step of the left foot is 256 to 288 mm long with 3 to 7 mm lift, partly sliding on the floor. In leg 2 of run 2 it is 427 mm with 16 mm lift, and the walk becomes 13 cm longer. One case, so a hypothesis. The distance of the feet from the leg joints shows it 0.26 s before the next step: 89 mm against 146 to 191 mm, error at most 10 mm. Four more walks with unchanged settings are being prepared to measure how often it happens; the first version was refused in review (wrong registration file, mixed definition of the way).
+
+**Recalculation of run 2:** confirmed, 594.5 and 714.3 mm, feet 33.0 mm (29.8 mm with the contact spheres), no contact. Part at least 86.5 mm and arm 217 mm from the target rack.
+
+**Corrections.**
+- 14:36 said the robot could have noticed the longer way during the walk. The records hold the odometry only at the end of each leg, so this is shown for the end only.
+- 14:36 called the third S13 hand picture unseen. Walks with the same seed carry the same picture noise, so the S13 pictures are no new draws. A picture counts from now on only from a seed not used before.
+- Five planning files for the S13 stand carried the sentence "no simulator truth" although height, attitude and part pose came from the simulator. Found in review, used in no run, now barred from live use. The path of the next live run is checked value by value for the same fault.
+
+**Hand picture, fit that settles longer (counted test, four independent noise draws, recounted by a reviewer):** accepted 4 of 4, at most 0.48 mm off. In the disturbed cases it accepted 15 poses, none wrong, 12 of them repeats of the undisturbed result; of the 10 poses the older fit accepted, 5 were wrong. The time goal was missed (0.37 instead of 0.15 s per start). All pictures show the same grip, so nothing is shown for others. The insertion program has its own fit and does not need it.
+
+**Hand opening, module with the 0.55 degree plan:** reviewer says yes for one bench run, stop rows 137 to 220. Known gap: the module does not check the start tolerance of the way out itself, only the judge does afterwards.
+
+**Check of the placed part:** the arm reaches the camera pose of 14:36, but no posture found so far keeps 5 mm between arm and body; the search did not know that rule and is repeated.
