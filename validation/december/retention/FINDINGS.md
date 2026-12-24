@@ -9133,3 +9133,26 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Hand opening, module with the 0.55 degree plan:** reviewer says yes for one bench run, stop rows 137 to 220. Known gap: the module does not check the start tolerance of the way out itself, only the judge does afterwards.
 
 **Check of the placed part:** the arm reaches the camera pose of 14:36, but no posture found so far keeps 5 mm between arm and body; the search did not know that rule and is repeated.
+
+## 2026-12-24 15:16: Two corrections, leg-load odometry reviewed, preparation of the insertion from S13 (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Corrections to earlier entries of today.**
+
+- *Next live insertion (walk 71 from S15), entries 14:35 and 14:55.* We wrote that one constant of the prepared arm path, the 2.7 degree turn of the part, came from simulator truth of a development run and that the robot's own pictures "in two other runs" gave nearly the same. Both points were too favourable. The two runs repeat the same walk (seed 25) from which the constant was taken, so they confirm nothing for another walk. And not only the angle, but also the line about which the part turns (axis and point) is simulator truth of that walk; it moves the planned origin of the part by 7.35 mm. The author of the path had also looked at the true stand of walk 71 before the own-value estimate was made; no number of it is in the files. The registration now names the line and the angle as simulator truth, says that the author had seen the true stand, and carries the first point in the allowed sentence of the run; the 7.35 mm stand only here. For the insertion from S13 every such value is ruled out.
+- *Odometry from leg loads over the S13 walks (14:55).* We wrote that the 58 mm guard would have refused both stands. Run 1 is refused earlier and for another reason: the depth fit found no gap edge in any of its 30 frames.
+
+**Odometry from leg loads, S13 walks: reviewed.** An independent calculation confirms the errors over the whole way (6.9 / 5.3 mm and 7.3 / 8.5 mm, x / y). The reviewer also replayed the gate of both walks on their recorded depth frames. With the program's odometry he gets the refusals of the live logs. With y from the leg loads the stand of run 2 is accepted at 38.800 s (sideways difference -10.5 instead of -95.4 mm; 22.2 of 30.9 mm used in range). Run 1 stays refused. Limits: two walks; joint angles, gyro and torques are exact in the simulation; the start value is the design pose of the pick stand, not a measured one, and an error of it goes into the guard one to one; x stays from the program, because with x from the leg loads run 2 would be refused in range.
+
+**Insertion from S13, preparation (not reviewed).** The leg-load odometry is merged into a development branch. In a replay of the recorded sensor rows through the real policy process, the switch changes not one command of the walk (29 commands per step, until 41.6 s), and the gate accepts the stand of run 2.
+
+**Part in the hand during the S13 walks.** Between the start of the carry (18.0 s) and the end of the record (45.84 s) the part moved 28.5 mm / 9.4 degrees (run 1) and 31.1 mm / 10.0 degrees (run 2) in the hand; between the start of leg 1 and the end of leg 2 it was 14.5 mm / 5.3 degrees and 19.1 mm / 7.2 degrees. These are differences between two moments, not sums. A large part of the slip therefore happens while the robot stands.
+
+**Waiting test over 40 s, supplement (under review).** Both grips held, but the part was still getting faster at the end (0.65 to 1.02 and 0.69 to 1.05 mm/s). With the grip of walk 71 the thumb force jumped between 7.2 and 11.0 N from 38.6 s on; what this means is open. We rely on 20 s only.
+
+**Series of four S13 walks: not started.** Registration drafts 3 to 5 went through review; draft 5 was refused, because the rule for a refuting leg was no longer stated and the program printed yaw differences where the text spoke of total angles. Draft 6 is being written.
+
+**Height of the shelf in the hand picture (development pictures).** A plane through the seen strip of the shelf reduced the largest error at a shelf turned by 0.25 degrees from 1.77 to 0.60 mm. The reviewer then found shapes for which the plane is wrong in the dangerous direction: a shelf sagging by 0.5 mm (up to 1.63 mm) and a front edge raised by 1 mm (up to 2.00 mm). Decided before the calculation: the program takes the value of the two rules that leaves less room, if this holds on the development pictures. In the simulation the shelf is flat and rigid; for a real rack nothing has been measured.
+
+**Placement check with the wrist camera (planning).** From one viewpoint every needed point is visible in 150 of 150 development poses. The camera may be rolled by -6 to +41 degrees about its viewing axis. Far outside this range parts that are not placed can read as placed (3 of 90 at -30 degrees, 31 of 90 at +60 degrees), so the check must refuse a verdict unless the camera pose from the joint angles lies inside. The viewpoint was searched on the same 150 poses: fitted, not tested. It holds for one finger posture only. Whether the arm reaches it is open.
