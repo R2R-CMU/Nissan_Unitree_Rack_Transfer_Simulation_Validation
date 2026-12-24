@@ -299,6 +299,7 @@ def simulate(folder,config,live=False):
     contact_rows=[];contact_log=bool(config.get('contact_log',False))  # evaluator-only, default off
     ticks=[];captured=[]
     hold_rng=np.random.default_rng(90001+seed);hold_records=[];hold_truth=[];hold_pending={};hold_issued=[]
+    run_b_rows=[];run_b_n=None      # run B (TRIM_RUN_B=1), evaluation only: true part pose in the hand at named events
     dock_rng=np.random.default_rng(90011+seed);dock_wrist_pending=False;dock_pending=None;dock_record=None
     # Evaluation only (TRIM_TRUTH_PHASES=1, default off, transfer only): in-hand truth at carry start, navigation start
     # ('Carry walk' first tick), every 2 s of walk, and dock ready.
@@ -408,8 +409,13 @@ def simulate(folder,config,live=False):
                     wd,wfs=capture_depth(renderer,d,'wrist_cam')
                     wd=hold_noise(wd,dock_rng)
                     w=d.xmat[hand].reshape(3,3)
-                    dock_pending=dict(k=k,truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
-                    np.savez(folder/'dock_wrist.npz',depth=wd,frame_s=wfs)   # evaluator record of the frame the policy saw
+                    here=dict(k=k,truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist(),t=round(k*.001,3))
+                    if run_b_n is None:
+                        dock_pending=here
+                        np.savez(folder/'dock_wrist.npz',depth=wd,frame_s=wfs)   # evaluator record of the frame the policy saw
+                    else:      # run B: a further picture has its own files, nothing is overwritten
+                        np.savez(folder/f'run_b_wrist_{run_b_n}.npz',depth=wd,frame_s=wfs,joints=d.qpos[7:50].copy())
+                        run_b_rows.append(dict(here,event='picture %d'%run_b_n));save(folder/'run_b_truth.json',run_b_rows);run_b_n=None
                     wrist_kw=dict(wrist_depth=wd,wrist_frame_s=wfs);dock_wrist_pending=False
                 sample=Sample(round(k*.001,6),d.qpos[7:50].copy(),d.qvel[6:49].copy(),
                           d.sensor('imu-pelvis-angular-velocity').data.copy(),d.sensor('imu-pelvis-linear-acceleration').data.copy(),rgb,depth,frame_s,tactile,**wrist_kw)
@@ -448,6 +454,13 @@ def simulate(folder,config,live=False):
                     dock_wrist_pending=True
                 if dock_wrist and packet is not None and packet.get('wrist_request'):
                     dock_wrist_pending=True     # S0-16a4: the insert run's one frame at the feet gate (carry asks once)
+                    run_b_n=None if packet['wrist_request'] is True else int(packet['wrist_request'])
+                if packet is not None and packet.get('run_b_events'):
+                    # Evaluation only, never sent back: true part pose in the hand when the policy enters a state (this tick, before the step).
+                    w=d.xmat[hand].reshape(3,3)
+                    run_b_rows+=[dict(event=str(e),k=k,t=round(k*.001,3),truth_t=(w.T@(d.xpos[body]-d.xpos[hand])).tolist(),
+                                      truth_R=(w.T@d.xmat[body].reshape(3,3)).tolist()) for e in packet['run_b_events']]
+                    save(folder/'run_b_truth.json',run_b_rows)
                 if dock_wrist and packet is not None and 'dock_in_hand' in packet and dock_pending is not None:
                     # Evaluator-only: the policy's dock estimate against the truth captured at the same frame.
                     est=packet['dock_in_hand'];dock_record=dict(k=dock_pending['k'],t=dock_pending['t'],in_hand=est,err=hold_error(est,dock_pending))
@@ -471,7 +484,7 @@ def simulate(folder,config,live=False):
                                            in_gate=bool(err is not None and err['err_mm']<=5. and err['err_deg']<=3.)))
                 elif packet is not None and ('carry' in packet or 'carry_end' in packet):
                     carry_log.append(packet)
-                elif packet is not None and set(packet) - {'wrist_request','dock_in_hand'}:
+                elif packet is not None and set(packet) - {'wrist_request','dock_in_hand','run_b_events'}:
                     info=packet;s.update(info)
                     save(folder/'observation.json',info)
                 if stage!=phase:event(phase)

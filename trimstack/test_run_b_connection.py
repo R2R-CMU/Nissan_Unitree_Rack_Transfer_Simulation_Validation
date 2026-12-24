@@ -10,8 +10,8 @@ def plan_stub(state, W0):
 
 
 def corr_wide(paths, shift, W, t, leg=1, q_now=None, t_start=None, **kw):
-    return {'path': ('c', leg), 'planning_ticks': 300, 't_to_x0_s': 1.5 if leg == 1 else None,
-            't_to_stop_s': 1.5 if leg == 1 else 4.0, 't_to_stop_end_s': 4.0,
+    return {'path': ('c', leg), 'planning_ticks': 300, 't_to_x0_s': 2.5 if leg == 1 else None,
+            't_to_stop_s': 2.5 if leg == 1 else 4.0, 't_to_stop_end_s': 5.0 if leg == 1 else 4.0,
             'margins_mm': {'part_y+': 20.0, 'part_y-': 20.0, 'part_z-': 20.0, 'hand': 20.0}}
 
 
@@ -45,10 +45,10 @@ class ConnectionCases(unittest.TestCase):
         c = connection()
         self.assertTrue(c.picture(32.0, 'W', SH, PIC))
         self.assertTrue(c.correct(32.0))
-        self.assertTrue(c.entry_done(33.0, [0.0] * 8))
+        self.assertTrue(c.entry_done(34.5, [0.0] * 8))
         self.assertEqual(c.state, 'stop_image')
-        self.assertTrue(c.picture_stop(33.5, 'W2', SH, 33.5 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
-        self.assertTrue(c.correct_stop(33.5))
+        self.assertTrue(c.picture_stop(35.0, 'W2', SH, 35.0 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
+        self.assertTrue(c.correct_stop(35.0))
         self.assertEqual(c.state, 'done')
 
     def test_picture_without_time_stamp_is_refused_by_name_on_both_legs(self):
@@ -57,16 +57,18 @@ class ConnectionCases(unittest.TestCase):
         self.assertEqual(c.state, 'refused'); self.assertIn('picture time stamp missing', c.reason)
         d = connection()
         self.assertTrue(d.picture(32.0, 'W', SH, PIC)); self.assertTrue(d.correct(32.0))
-        self.assertTrue(d.entry_done(33.0, [0.0] * 8))
-        self.assertFalse(d.picture_stop(33.5, 'W2', SH, None))
+        self.assertTrue(d.entry_done(34.5, [0.0] * 8))
+        self.assertFalse(d.picture_stop(35.0, 'W2', SH, None))
         self.assertEqual(d.state, 'refused'); self.assertIn('picture time stamp missing', d.reason)
 
     def test_leg2_refusal_ends_by_name_and_keeps_the_rule(self):
         c = connection(corr=corr_leg2_tight)
         self.assertTrue(c.picture(32.0, 'W', SH, PIC)); self.assertTrue(c.correct(32.0))
-        self.assertTrue(c.entry_done(33.0, [0.0] * 8))
-        self.assertTrue(c.picture_stop(33.5, 'W2', SH, 33.5 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
-        self.assertFalse(c.correct_stop(33.5))
+        self.assertTrue(c.entry_done(34.5, [0.0] * 8))
+        self.assertTrue(c.picture_stop(35.0, 'W2', SH, 35.0 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
+        self.assertFalse(c.correct_stop(35.0)); self.assertEqual(c.state, 'stop_image')                    # one new picture
+        self.assertTrue(c.picture_stop(35.5, 'W2', SH, 35.5 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
+        self.assertFalse(c.correct_stop(35.5))
         self.assertEqual(c.state, 'refused'); self.assertIn('drift rule (leg 2)', c.reason)
 
 
@@ -80,7 +82,7 @@ class ConnectionCases(unittest.TestCase):
         self.assertTrue(c.picture(33.0, 'W3', SH, 33.0 - RC.RUN_SLOTS["W_ESTIMATE_TICKS"] / 1000.0))
         self.assertTrue(c.correct(33.0))
         self.assertEqual(c.state, 'entry')
-        self.assertTrue(c.entry_done(34.0, [0.0] * 8))
+        self.assertTrue(c.entry_done(35.5, [0.0] * 8))
         self.assertEqual(c.state, 'stop_image')
 
 

@@ -28,6 +28,21 @@ TRACE_EVERY = int(os.environ.get('TRIM_CARRY_TRACE_EVERY') or '50')
 if TRACE and TRACE_EVERY < 1:
     raise ValueError('TRIM_CARRY_TRACE_EVERY must be >= 1')
 
+# Run B (evaluation only): largest force of each digit on the part. Never sent to the policy.
+FORCE = os.environ.get('TRIM_RUN_B') == '1'
+DIGITS = ('thumb', 'middle', 'index')
+
+
+def digit_forces(m, d, digit, obj):
+    """Contact forces between each digit and the part: name -> [sum of the magnitudes, magnitude of their vector sum] in N. digit: name for each geom,
+    '' for all others; obj: True for the geoms of the part. A digit clamped between two faces has a large sum and a small vector sum."""
+    out, f, g = {}, np.zeros(6), d.contact.geom
+    for i in np.flatnonzero((obj[g[:, 0]] & (digit[g[:, 1]] != '')) | (obj[g[:, 1]] & (digit[g[:, 0]] != ''))):
+        mj.mj_contactForce(m, d, int(i), f)
+        first = digit[g[i, 0]]; s = out.setdefault(str(first or digit[g[i, 1]]), [0., np.zeros(3)])
+        s[0] += float(np.linalg.norm(f[:3])); s[1] += (1. if first else -1.) * (d.contact.frame[i].reshape(3, 3).T @ f[:3])
+    return {k: [a, float(np.linalg.norm(v))] for k, (a, v) in out.items()}
+
 
 def _yaw(q):
     R = Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_matrix()
@@ -68,6 +83,8 @@ class CarryEval:
         self.lost = False
         self.first_fault = None
         self.trace = [] if TRACE else None
+        self.digit = np.array([next((x for x in DIGITS if names[b].startswith('right_hand_' + x)), '') for b in m.geom_bodyid])
+        self.force = {x: dict(largest_sum_n=0., net_then_n=0., t_s=None) for x in DIGITS} if FORCE else None
 
     def start(self, d, k):
         w = d.xmat[self.hand].reshape(3, 3)
@@ -105,6 +122,10 @@ class CarryEval:
             self.other_names.update(self.m.body(int(self.m.geom_bodyid[x])).name for x in robot_geom[bad])
             left = (lA & (oB | fB)) | (lB & (oA | fA))
             self.counts['left_arm'] += int(left.sum())
+            if self.force is not None:
+                for name, (total, net) in digit_forces(self.m, d, self.digit, self.obj).items():
+                    if total > self.force[name]['largest_sum_n']:
+                        self.force[name] = dict(largest_sum_n=round(total, 2), net_then_n=round(net, 2), t_s=round(float(d.time), 3))
             for x in g[left]:
                 self.left_names.update(self.m.body(int(self.m.geom_bodyid[y])).name for y in x)
         if sum(self.counts.values()) > before and self.first_fault is None:
@@ -155,6 +176,7 @@ class CarryEval:
         clean = (self.ticks > 0 and all(v == 0 for v in faults.values()) and not self.fall and not self.lost)
         drift_ok = bool(self.end is not None and self.max_drift_mm <= DRIFT_MM and self.max_angle_deg <= DRIFT_DEG)
         return dict(
+            **({} if self.force is None else dict(digit_force=self.force)),
             scope='Engine truth, carry window only (first carry tick to stop). Never sent to the policy.',
             dev_thresholds=dict(drift_mm=DRIFT_MM, drift_deg=DRIFT_DEG, dock_xy_m=DOCK_XY_M, dock_yaw_deg=DOCK_YAW_DEG,
                                 lost_dist_m=LOST_DIST_M, fall_pelvis_z_m=FALL_PELVIS_Z),

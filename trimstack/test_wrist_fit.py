@@ -45,7 +45,8 @@ class TestFlagAndInputs(unittest.TestCase):
 
     def test_no_other_module_of_the_package_uses_it(self):
         here, own = Path(__file__).resolve().parent, ('wrist_fit.py', 'test_wrist_fit.py', 'wrist_fit_bg.py', 'test_wrist_fit_bg.py',
-                                                             'test_run_b_wrist.py', 'test_run_b_live.py')      # run B (TRIM_RUN_B=1, default off), by name
+                                                             'test_run_b_wrist.py', 'test_run_b_live.py', 'run_b_assembly.py', 'test_run_b_start.py',
+                                                             'test_run_b_assembly.py', 'run_b_replay.py', 'test_run_b_replay.py')      # run B (TRIM_RUN_B=1, default off), by name
         users = [p.name for p in here.glob('*.py') if p.name not in own and 'wrist_fit' in p.read_text()]
         self.assertEqual(users, [])
 
@@ -99,7 +100,7 @@ class TestFlagAndInputs(unittest.TestCase):
 
 class TestLimits(unittest.TestCase):
     """The numbers are written out here on purpose: changing a limit in the module must fail a test."""
-    GOOD = dict(gate=dict(ok=True, reason='registered'), rivals=[(10., 5., 1.151)], residual_mm=.60, through=.02, spread=(3.99, 1.49),
+    GOOD = dict(gate=dict(ok=True, reason='registered'), rivals=[(10., 5., 1.151)], residual_mm=.60, through=.02, cover=(.05, 1500, .15), spread=(3.99, 1.49),
                 env=(60., 20.), moved=(34.99, 5.99))
 
     def why(self, **change):
@@ -115,6 +116,9 @@ class TestLimits(unittest.TestCase):
                              (dict(rivals=[(10., 5., 2.), (4., 0., 1.0)]), 'second pose'), (dict(rivals=[(10., 5., nan)]), 'second pose'),
                              (dict(residual_mm=.601), 'residual too large'), (dict(residual_mm=nan), 'residual too large'),
                              (dict(through=.0201), 'camera sees through the part'), (dict(through=nan), 'camera sees through the part'),
+                             (dict(cover=(.0501, 9999, 0.)), 'part covered by something else'), (dict(cover=(nan, 9999, 0.)), 'part covered by something else'),
+                             (dict(cover=(0., 1499, 0.)), 'too little of the part in view'), (dict(cover=(0., 9999, .1501)), 'no depth on the part'),
+                             (dict(cover=(0., 9999, nan)), 'no depth on the part'),
                              (dict(spread=(4., 0.)), 'thirds disagree'), (dict(spread=(0., 1.5)), 'thirds disagree'),
                              (dict(env=(60.1, 0.)), 'outside creep envelope'), (dict(env=(0., 20.1)), 'outside creep envelope'),
                              (dict(moved=(35., 0.)), 'moved too far from the start pose'), (dict(moved=(0., 6.)), 'moved too far from the start pose')):
@@ -122,6 +126,21 @@ class TestLimits(unittest.TestCase):
 
     def test_what_counts_as_another_pose(self):
         self.assertEqual([bool(wf.WristFit._differs(d)) for d in ((3.99, 1.49), (4., 0.), (0., 1.5))], [False, True, True])
+
+
+class TestMask(unittest.TestCase):
+    def test_margin_of_every_robot_link(self):
+        """Numbers written out on purpose. Every link of the robot model must have a margin; parts and racks must have none."""
+        margin = lambda name: next((x for k, x in wf.MASK if name.startswith(k)), None)
+        for names, want in ((('right_wrist_yaw_link', 'right_hand_thumb_1_link', 'right_elbow_link'), .012), (('right_shoulder_pitch_link', 'right_shoulder_yaw_link'), .020),
+                            (('torso_link', 'waist_yaw_link', 'head_link'), .030),
+                            (('pelvis', 'left_shoulder_roll_link', 'left_hand_index_0_link', 'left_knee_link', 'right_hip_pitch_link', 'right_ankle_roll_link'), .050),
+                            (('part_S15', 'target_cart', 'source_cart', 'world', 'floor'), None)):
+            self.assertEqual({margin(x) for x in names}, {want}, names)
+
+    def test_only_right_hand_wrist_and_elbow_may_cover_the_part(self):
+        self.assertEqual(wf.HAND, ('right_wrist', 'right_hand', 'right_elbow'))
+        self.assertEqual((wf.HIDDEN_M, wf.ON_PART_M, wf.HIDDEN_MAX, wf.HIDDEN_N, wf.BLIND_MAX), (.006, .004, .05, 1500, .15))
 
 
 class TestStartOrder(unittest.TestCase):
@@ -191,6 +210,7 @@ class TestStartOrder(unittest.TestCase):
 
 SAME_NUMBERS = ('points', 'dense_residual_mm', 'seen_through', 'second', 'spread_mm', 'spread_deg', 'moved_mm', 'moved_deg', 'inlier_fraction',
                 'sigma_t_mm', 'sigma_r_deg', 'envelope_off_mm', 'envelope_rot_deg')
+GUARD = ('part covered by something else', 'too little of the part in view', 'no depth on the part')
 REFUSED = ('p24__P4 part flipped z', 'p24__P3 start flipped z', 'p24__P5slotonly', 'p24__P8gone', 'p21__P1 start +30 mm x')
 
 
@@ -214,6 +234,98 @@ class TestSavedFrames(unittest.TestCase):
         half[:, ::2] = 5.                           # pixels without a valid depth do not count
         self.assertEqual(see(half), 1.)
 
+    def test_every_mesh_of_the_robot_is_masked(self):
+        m = ih._kinematics(str(Path(self.fit.root).resolve()))
+        name = lambda g: m.body(m.geom_bodyid[int(g)]).name
+        gid = {int(g) for g in np.unique(ih._mesh_samples(str(Path(self.fit.root).resolve()))[0])}
+        robot = {g for g in gid if not name(g).startswith(('part_', 'target_', 'source_')) and name(g) != 'world'}
+        self.assertEqual({l[0] for l in self.fit.links}, robot)
+        self.assertEqual({name(g) for g in robot if 'shoulder' in name(g) and name(g).startswith('right')},
+                         {'right_shoulder_%s_link' % x for x in ('pitch', 'roll', 'yaw')})
+        self.assertTrue(self.fit.hand and all(name(g).startswith(wf.HAND) for g in self.fit.hand))
+
+    def test_margin_of_each_link_is_used(self):
+        """A point is on a link up to the margin of THAT link and not beyond it: measured from a surface sample, outwards."""
+        joints = self.frame(self.ref['w22__m2_n0']['frame'])[1]
+        m, d = ih._fk(self.fit.root, joints)
+        name = lambda g: m.body(m.geom_bodyid[int(g)]).name
+        seen = set()
+        for link in self.fit.links:
+            g, tree = link[:2]
+            want = next(x for k, x in wf.MASK if name(g).startswith(k))
+            low = tree.data[tree.data[:, 2].argmin()]                    # lowest sample in the geom frame; below it only this distance counts
+            p = np.array([low - [0., 0., want - .0005], low - [0., 0., want + .0005]])
+            world = p @ d.geom_xmat[g].reshape(3, 3).T + d.geom_xpos[g]
+            on = self.fit._on_link(world, link, d)
+            self.assertEqual(on.tolist(), [True, False], name(g))
+            seen.add(want)
+        self.assertEqual(seen, {.012, .020, .030, .050})
+
+    def covered(self, name, share):
+        """Saved picture; left of a column, a surface 12 mm in front of the part covers about `share` of the part."""
+        good = self.ref[name]
+        depth, joints = self.frame(good['frame'])
+        T, X, K = np.asarray(good['r']['T_wrist_part']), self.fit.cal['X'], ih.intrinsics(depth.shape)
+        q = (self.fit.V @ T[:3, :3].T + T[:3, 3] - X[:3, 3]) @ X[:3, :3]
+        u, v = np.round(q[:, 0] / q[:, 2] * K[0, 0] + K[0, 2]).astype(int), np.round(q[:, 1] / q[:, 2] * K[1, 1] + K[1, 2]).astype(int)
+        ok = (u >= 0) & (u < depth.shape[1]) & (v >= 0) & (v < depth.shape[0])
+        u, v, z = u[ok], v[ok], q[ok, 2]
+        see = np.abs(depth[v, u] - z) < .004
+        u, v = u[see], v[see]
+        k = u < np.quantile(u, share)
+        depth = depth.copy()
+        depth[v[k], u[k]] = depth[v[k], u[k]] - .012
+        return depth, joints, T, good['last']
+
+    def test_guard_measures_the_covered_share_without_the_mask(self):
+        for share in (0., .1, .3):
+            depth, joints, T, _ = self.covered('w22__m2_n0', share)
+            hidden, n, blind = self.fit._hidden(depth, joints, T[:3, :3], T[:3, 3])
+            self.assertGreater(n, 2000)
+            self.assertLess(blind, .1)
+            self.assertTrue(abs(hidden - share) < .5 * share + .002, (share, hidden))      # columns of samples, not of pixels
+        self.assertEqual(self.fit._hidden(np.full_like(depth, np.nan), joints, T[:3, :3], T[:3, 3]), (1., 0, 1.))      # nothing measured: not free
+
+    def test_answer_of_the_fit_depends_on_the_guard(self):
+        """The limits of the guard decide in waiting_point, on a real picture: covered, too few pixels, no depth."""
+        with mock.patch.dict(os.environ, ON):
+            depth, joints, T, last = self.covered('w22__m2_n0', 0.)
+            self.assertTrue(self.fit.waiting_point(depth, joints, last, 0.)['ok'])
+            for value, text in (((.051, 9999, 0.), 'part covered by something else'), ((0., 1499, 0.), 'too little of the part in view'), ((0., 9999, .151), 'no depth on the part')):
+                with mock.patch.object(self.fit, '_hidden', return_value=value):
+                    r = self.fit.waiting_point(depth, joints, last, 0.)
+                self.assertEqual((r['ok'], r['reason'], r['T_wrist_part'], r['hidden'], r['hidden_n'], r['blind']), (False, text, None) + value)
+            depth, joints, T, last = self.covered('w22__m2_n0', .3)
+            r = self.fit.waiting_point(depth, joints, last, 0.)
+            self.assertEqual((r['ok'], r['hidden'] > wf.HIDDEN_MAX), (False, True))
+
+    def test_mask_and_guard_treat_the_links_differently(self):
+        """No picture with the own shoulder in view is saved here, so the wiring is checked with a link that claims every point: any link takes
+        its points out of the cloud, but only right hand, wrist and elbow excuse a cover."""
+        depth, joints, T, last = self.covered('w22__m2_n0', .3)
+        m = ih._kinematics(str(Path(self.fit.root).resolve()))
+        name = lambda link: m.body(m.geom_bodyid[link[0]]).name
+        for part, excused in (('right_shoulder', False), ('left_hand', False), ('torso', False), ('right_hand_index', True)):
+            g = next(x[0] for x in self.fit.links if name(x).startswith(part))
+            with mock.patch.object(self.fit, '_on_link', side_effect=lambda W, link, d: np.full(len(W), link[0] == g)):
+                self.assertEqual(len(self.fit._cloud(depth, joints, T[:3, 3])[0]), 0, part)
+                self.assertEqual(self.fit._hidden(depth, joints, T[:3, :3], T[:3, 3])[0] == 0., excused, part)
+
+    def test_guard_and_see_through_look_at_the_pose_found(self):
+        """Not at the start pose, and not at any other candidate."""
+        depth, joints, T, last = self.covered('w22__m2_n0', 0.)
+        start = np.asarray(last, float).copy()
+        start[:3, 3] += [.004, -.003, .002]
+        seen = []
+        real = self.fit._hidden, self.fit._seen_through
+        with mock.patch.dict(os.environ, ON), mock.patch.object(self.fit, '_hidden', side_effect=lambda d, j, R, t: seen.append((R, t)) or real[0](d, j, R, t)), \
+                mock.patch.object(self.fit, '_seen_through', side_effect=lambda d, R, t: seen.append((R, t)) or real[1](d, R, t)):
+            r = self.fit.waiting_point(depth, joints, start, 0.)
+        self.assertEqual((r['ok'], len(seen)), (True, 2))
+        for R, t in seen:
+            np.testing.assert_allclose(R, np.asarray(r['candidate'])[:3, :3], atol=1e-6)
+            np.testing.assert_allclose(t, np.asarray(r['candidate'])[:3, 3], atol=1e-6)
+
     @classmethod
     def setUpClass(cls):
         from .inhand_calibration import load_calibration
@@ -235,7 +347,8 @@ class TestSavedFrames(unittest.TestCase):
             self.assertFalse(any(self.ref[k]['r']['ok'] for k in REFUSED))
             for k in names:
                 r, want = self.fit.waiting_point(*self.frame(self.ref[k]['frame']), self.ref[k]['last'], 0.), self.ref[k]['r']
-                self.assertEqual((r['ok'], r['reason']), (want['ok'], want['reason'].replace('since the last estimate', 'from the start pose')), k)
+                old = '; '.join(x for x in r['reason'].split('; ') if x not in GUARD)      # the guard is newer than the prototype
+                self.assertEqual((r['ok'], old), (want['ok'], want['reason'].replace('since the last estimate', 'from the start pose')), k)
                 if want['ok']:
                     np.testing.assert_array_equal(r['T_wrist_part'], want['T_wrist_part'])
                 else:

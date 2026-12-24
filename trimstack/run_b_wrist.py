@@ -17,13 +17,17 @@ Notes (superseded by WaitingPointJob, commit 9c83284fc on dev/wrist-fit): WalkEn
 walk-end budget. The picture path needs the rack-fit budget (1.0 s). This module does NOT change BUDGET_S; the caller must give an
 estimator whose charged time fits the slot, otherwise every picture is refused by name (the test shows it).
 """
+import hashlib
 import os
+import re
+
+import numpy as np
 
 from . import run_b_connection as RC
 from . import run_b_flow as RBF
 
 
-class WristRefusal(Exception):
+class WristRefusal(RBF.RuleRefusal):
     def __init__(self, rule):
         super().__init__(rule)
         self.rule = rule
@@ -32,10 +36,36 @@ class WristRefusal(Exception):
 SLOT_S = RC.RUN_SLOTS['W_ESTIMATE_TICKS'] / RBF.TICK_HZ     # the run's slot (1.0 s)
 
 
+def picture_checksum(depth, joints):
+    """sha256 over type, shape and content of the two arrays that a wrist fit gets."""
+    h = hashlib.sha256()
+    for x in (depth, joints):
+        h.update(('%s %s ' % (x.dtype.str, x.shape)).encode()); h.update(np.ascontiguousarray(x).tobytes())
+    return h.hexdigest()
+
+
+class WristError(Exception):
+    """The fit did not refuse the picture, it failed: an error of the program."""
+
+
+def refusal(reason):
+    """Exception for a refused fit. The background job of the fit turns an exception into a refusal 'walk_end failed: Type: text'; that is an error, no rule."""
+    kind = WristError if re.match(r'(walk_end|waiting_point) failed: ', str(reason)) else WristRefusal
+    return kind('W refused: %s' % (reason or 'no reason given'))
+
+
+def keep_picture(shots, name, depth, joints, t_picture):
+    """Copy of exactly what the fit is about to get, with its checksum. For the evaluation after the run; nothing in the run reads it, and it never raises."""
+    try:
+        shots.append(dict(picture=name, t_picture=float(t_picture), sha256=picture_checksum(depth, joints), depth=depth.copy(), joints=joints.copy()))
+    except Exception as e:
+        shots.append(dict(picture=name, t_picture=t_picture, error='not kept: %s: %s' % (type(e).__name__, e)))
+
+
 def picture_estimate(job, depth, joints, last, age_s, t_picture, slot_s=SLOT_S, record=None):
     """Waiting-point estimate at the picture time (fit.waiting_point, job: WaitingPointJob from the wrist module). last: the accepted
     T_wrist_part of this carry. Returns (t_now, W) with t_now = t_picture + slot_s (the time to pass to the connection).
-    A late, refused or missing estimate is a WristRefusal by name (the flow retries once). record: optional list; one dict per call
+    A late, refused or missing estimate is a WristRefusal by name, a failed job a WristError (the flow retries once). record: optional list; one dict per call
     with the load on this workstation (1 min average), the computing time, the charged time and the outcome, for the registration."""
     if t_picture is None:
         if record is not None:
@@ -52,14 +82,14 @@ def picture_estimate(job, depth, joints, last, age_s, t_picture, slot_s=SLOT_S, 
         r = job.poll(t_now)
     except Exception as e:                                         # a job error is a refusal by name, never a crash of the flow
         info['outcome'] = 'job error'
-        raise WristRefusal('job error: %s: %s' % (type(e).__name__, e))
+        raise WristError('job error: %s: %s' % (type(e).__name__, e))
     if r is None:
         info['outcome'] = 'late'
         raise WristRefusal('W not ready at the slot end (%.3f s after the picture)' % float(slot_s))
     info['compute_s'] = r.get('compute_s'); info['charged_s'] = r.get('charged_s')
     if not r.get('ok'):
         info['outcome'] = 'refused'
-        raise WristRefusal('W refused: %s' % (r.get('reason') or 'no reason given'))
+        raise refusal(r.get('reason'))
     W = r.get('T_wrist_part')
     if W is None:
         info['outcome'] = 'missing'

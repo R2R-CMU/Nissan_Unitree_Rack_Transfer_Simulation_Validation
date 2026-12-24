@@ -747,13 +747,11 @@ class Carry:
                 from . import run_b_rest as _rbr
                 self._cont.tick_hook = _rbr.make_rest_hook(self._cont, self.root)
                 self._cont.log('run B rest switch active (TRIM_RUN_B=rest): rest pose only, plan not entered')
-            if insert_mode:
-                # DEVELOPMENT (TRIM_RUN_B=1, default off): run B refuses at start with the name of the missing piece. The driver
-                # (run_b_live.py) is tested with a stub planner only; until the real parts are built here, a flag-on run ends as a refusal with no motion.
-                from . import run_b_flow as _rbf
-                _why = _rbf.start_refusal()
-                if _why is not None:
-                    self._cont._finish(_why)
+            if insert_mode and os.environ.get('TRIM_RUN_B') == '1':
+                # DEVELOPMENT (TRIM_RUN_B=1, default off): the live parts are built here, before the walk; what is missing or wrong is a refusal by name
+                self._run_b = True
+                from . import run_b_assembly as _rba
+                _rba.start(self._cont, self.m, self.root, self.slot, self.dock_inhand, self.pick.candidate, (kp, kd), lim)
         self._left = None                   # dict(t0, a0, a1) once the left-arm ramp has started
         self.target = np.array(pick.target, float)        # actuator order, current hold target
         self.ff = np.array(pick.ff, float)
@@ -991,6 +989,8 @@ class Carry:
         return tgt, ff
 
     def _dock_in_hand_call(self, obs, prior, estimate_in_hand, cad_path):
+        if getattr(self, '_run_b', False):      # run B has its own estimate of this picture, with a slot and judged time; the H law of the take-over uses the library value
+            return dict(ok=False, T_wrist_part=None, reason='not computed: run B has its own estimate')
         if DOCK_SELECTION is None:
             return estimate_in_hand(self.root, 'wrist_cam', obs.wrist_depth, obs.joints, prior, cad_path(self.root, self.slot),
                                     float(obs.t - obs.wrist_frame_s), calibration=self.dock_inhand['calibration'])
@@ -1284,7 +1284,7 @@ class Carry:
 
     def _place_active(self):
         """True while the placement stage owns the stop decision (insert, gate wait, or the dock wait for the insert)."""
-        if not TRANSFER_PLACE:
+        if not TRANSFER_PLACE or getattr(self, '_run_b', False):      # run B: never, also not when the navigation docks
             return False
         if self.place is not None or self.place_status is not None or self.level_gate is not None or self._base_gate is not None:
             return True
@@ -1512,6 +1512,13 @@ class Carry:
             self._cont.fail('FAILED: transit stand ended with no take-over (navigation done)')
             if self._last_tau is not None:
                 tau = self._last_tau.copy()
+        if getattr(self, '_run_b', False):
+            from .run_b_live import placing_started
+            why = placing_started(self)
+            if why:                       # before any law of this tick: the last command stays, the run ends by name
+                self._cont._finish('FAILED: run B stopped: the placing path of the carry has started (%s) at %.3f s' % (why, obs.t))
+                self.done, self.reason = True, self._cont.reason
+                return (tau if self._last_tau is None else self._last_tau.copy()), 'Carry walk', float(self.pick.grip_effort), self.reason, None
         dest = getattr(self.nav, 'dest', None)
         if dest is not None and TICK_LOG and int(round(obs.t * 1000)) % 20 == 0:
             # Per-tick command study (TRIM_TICK_LOG, logging only, default off, 50 Hz): navigation's output twist, the request
@@ -1577,6 +1584,9 @@ class Carry:
                 tau[other] = self._last_tau[other]
             res = self.nav.results
             leg_done = leg_done_gate(res, self.nav.plan, self.nav.act, self.nav.stage)
+            if getattr(self, '_run_b', False):
+                from .run_b_live import further_picture
+                further_picture(self, obs.t)
             if getattr(self._cont, 'wrist_request', False) and not getattr(self, '_wrist_asked', False) and self.dock_inhand is not None:
                 self._wrist_asked = True; self.wrist_out = True; self._cont.wrist_request = False
                 self.events.append([round(obs.t - self.t_hold, 3), 'insert: wrist frame requested at the feet gate (one frame)'])
@@ -1591,15 +1601,23 @@ class Carry:
                                               joints=np.array(obs.joints, float, copy=True),
                                               imu=np.array(self.imu, float, copy=True),
                                               odometry_xy=None if odo is None else [float(odo[0]), float(odo[1])],
-                                              depth=(np.array(obs.depth, np.float32) if (os.environ.get('TRIM_RUN_B') == 'rest' and os.environ.get('TRIM_RUN_B_DEPTH', 'full') != 'half') else np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)) if new_depth else None,
+                                              depth=(np.array(obs.depth, np.float32) if (os.environ.get('TRIM_RUN_B') in ('rest', '1') and os.environ.get('TRIM_RUN_B_DEPTH', 'full') != 'half') else np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)) if new_depth else None,
                                               depth_t=float(obs.t) if new_depth else None,
                                               depth_joints=np.array(obs.joints, float, copy=True) if new_depth else None)
+                if getattr(self, '_run_b', False):
+                    from .run_b_live import wrist_feed
+                    self._cont.sensor_feed.update(wrist_feed(obs))
             legs, arm_t, cont_reason = self._cont.update(obs.t, obs.joints, obs.rates, obs.gyro, self.imu, leg_done,
                                                          prev_legs, prev_arm)
             if legs is not None:
                 tau[self._leg_ids] = legs
                 if arm_t is not None:
                     tau[self._cont.arm_ids] = arm_t
+            if getattr(self, '_run_b', False):
+                live = self._cont.insert.get('run_b')
+                self.run_b_out = live.new_events() if live is not None else []
+                if live is not None:
+                    live.note_fingers(self)
             last = getattr(self, '_last_own', None)
             self._cont.record_tick(t=obs.t, joints=obs.joints, rates=obs.rates, gyro=obs.gyro, attitude=self.imu,
                                    leg_done=leg_done, W=None if last is None else last[0], pelvis=None if last is None else np.r_[last[1], last[2]],

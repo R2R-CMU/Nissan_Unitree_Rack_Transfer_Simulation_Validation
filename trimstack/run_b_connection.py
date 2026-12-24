@@ -11,7 +11,7 @@ The first registered flow run stops after leg 1 (state 'stop_image'); leg 2 is t
 from . import run_b_flow as RBF
 
 
-RUN_SLOTS = dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1000)    # the run's settings record (coordinator 2026-12-23): 1.0 s at both
+RUN_SLOTS = dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1000, CORRECT_LEG2_TICKS=1000)    # the run's settings record: 1.0 s each. Rule (coordinator 2026-12-23): the larger of 1.3 x the 95 % value and 1.05 x the largest of the calculations that run at the same simulated time, up to the next 0.5 s
                                                                   # pictures, the correction slot 1.0 s; written into the registration
 
 
@@ -38,9 +38,9 @@ class RunBConnection:
         self.flow._refuse('%s: picture time stamp missing (live caller must give t_picture)' % label)
         return False
 
-    def refuse(self, reason):
-        """A refusal by name that comes from the live driver (late result, sensor, leg law, time limit); the first reason stays."""
-        return self.flow._refuse(reason)
+    def refuse(self, reason, rule=False):
+        """A refusal by name that comes from the live driver (late result, sensor, leg law, time limit); the first reason stays. rule: a named limit, otherwise an error."""
+        return self.flow._refuse(reason, rule)
 
     def takeover(self, t):
         return self.flow.takeover(t)

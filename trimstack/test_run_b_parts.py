@@ -170,6 +170,28 @@ class Parts(unittest.TestCase):
     def built(self):
         j, s1, path, L = self.law(); b = L.build(s1, j, self.IMU, np.eye(4)); return j, s1, path, L, b, L.build_legs(b, path)
 
+    def test_rest_rule(self):
+        """Limits on both sides, window 0.3 s; one foot that moves alone is seen; noise of the encoders is averaged; a gap starts the window again."""
+        j0, knees = stand(), [M.joint('%s_knee_joint' % s).qposadr[0] - 7 for s in ('left', 'right')]
+        def run(v_arm=0., v_knee=0., knee=knees[0], gyro=0., n=400, noise=0., gap=None, bias=0.):
+            s, r = RP.StandStill(M, np.radians([0., bias, 0.])), np.random.default_rng(1)
+            for k in range(n):
+                j = j0.copy(); j[AQ[0]] += v_arm * k * 1e-3; j[knee] += v_knee * k * 1e-3
+                j[AQ] += r.normal(size=8) * noise
+                if k != gap:
+                    s.add(k * 1e-3, j, np.array([0., np.radians(gyro), 0.]))
+            return s.measure()
+        self.assertIsNone(run(n=299)); self.assertIsNotNone(run(n=300)); self.assertIsNone(run(gap=150)); self.assertIsNotNone(run(gap=99))
+        r = run(); self.assertTrue(r['ok'] and max(r['wrist_mm_s']) < 1e-6)
+        v = run(v_arm=1e-3)['wrist_mm_s']; self.assertLess(abs(v[0] - v[1]), 1e-6)      # an arm joint moves the wrist against both feet alike
+        for f, ok in ((.98, True), (1.02, False)):
+            self.assertEqual(run(v_arm=1e-3 * f * RP.REST_WRIST_MM_S / v[0])['ok'], ok)
+            self.assertEqual(run(gyro=f * RP.REST_GYRO_DEG_S)['ok'], ok)
+        self.assertTrue(run(gyro=.3, bias=.3)['ok'] and not run(gyro=0., bias=.3)['ok'])
+        self.assertLess(max(run(noise=1e-4)['wrist_mm_s']), .06)                            # end minus start of the window gives .13 with these values
+        for i, k in enumerate(knees):                                                        # one foot moves alone, left or right
+            r = run(v_knee=.005, knee=k); self.assertTrue(not r['ok'] and r['wrist_mm_s'][i] > 1. and r['wrist_mm_s'][1 - i] < 1e-6)
+
     def test_tables_of_both_parts(self):
         j, s1, path, L, b, two = self.built(); one = b['table']
         self.assertEqual((b['move'], b['end'], len(one['t'])), ((0., 1.), 3., 31))
@@ -214,19 +236,19 @@ class Parts(unittest.TestCase):
         def moved(name, by):
             x = j.copy(); x[M.joint(name).qposadr[0] - 7] += by; return (x,) + s[1:]
         for name in ('left_knee_joint', 'waist_yaw_joint', 'right_wrist_yaw_joint', 'left_hand_thumb_0_joint'):
-            with self.assertRaisesRegex(RuntimeError, 'joints differ'):
+            with self.assertRaisesRegex(RP.StandLost, 'joints differ'):
                 L.start(5., moved(name, .006), u, b)
         for name in ('right_hand_thumb_0_joint', 'right_hand_index_1_joint', 'right_hand_middle_1_joint'):      # the grip follows the part that turns in the hand
             for by in (.012, -.049):
                 L.start(5., moved(name, by), u, b); self.assertAlmostEqual(L.grip_moved, abs(by), places=9)
             for by in (.051, -.051, np.nan):
                 law = L.law
-                with self.assertRaisesRegex(RuntimeError, 'fingers moved: part may have shifted or been lost'):
+                with self.assertRaisesRegex(RP.StandLost, 'fingers moved: part may have shifted or been lost'):
                     L.start(5., moved(name, by), u, b)
                 self.assertIs(L.law, law)                                                    # the law was not started
         self.assertEqual(sorted(M.joint(int(k) + 1).name for k in L.grip), sorted(n for n in (M.joint(i).name for i in range(M.njnt)) if n.startswith('right_hand_')))
         tilt = Rot.from_euler('x', .3, degrees=True).as_quat()[[3, 0, 1, 2]]
-        with self.assertRaisesRegex(RuntimeError, 'attitude differs'):
+        with self.assertRaisesRegex(RP.StandLost, 'attitude differs'):
             L.start(5., s[:3] + (tilt,), u, b)
         with self.assertRaisesRegex(ValueError, 'att_weight 400'):
             L.start(5., s, u, dict(b, table=dict(tb, att_weight=np.array(400.))))

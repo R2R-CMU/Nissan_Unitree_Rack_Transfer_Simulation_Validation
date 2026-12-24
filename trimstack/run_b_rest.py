@@ -25,8 +25,9 @@ def yaw_deg(q):
     return float(np.degrees(np.arctan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))))
 
 
-def make_rest_hook(cont, root):
-    """Returns the hook for Continuation.tick_hook. cont: the continuation (log, takeover t0, hold_s); root: TRIM_ROOT."""
+def make_rest_hook(cont, root, plan_follows=False):
+    """Returns the hook for Continuation.tick_hook. cont: the continuation (log, takeover t0, hold_s); root: TRIM_ROOT.
+    plan_follows: True when run_b_live goes on with the record (TRIM_RUN_B=1); changes one log line only."""
     st = {'state': 'waiting_gate', 'feeder': None, 'gate_t': None, 'q_gate': None, 'odo': None, 'last_reason': None,
           'record': None, 'summary': False, 'stand': [], 'result_t': None, 'frames': []}
     full_res = os.environ.get('TRIM_RUN_B_DEPTH', 'full') != 'half'
@@ -117,9 +118,11 @@ def make_rest_hook(cont, root):
             return
         st['state'] = 'accepted'; st['record'] = dict(out); st['result_t'] = float(out.get('t', t))
         log('rest pose accepted at %.3f s: %s' % (float(out.get('t', t)), {k: out[k] for k in ('x', 'y', 'z', 'yaw', 'sigma') if k in out}))
-        log('flow: the plan is not entered (rest only); the arm is not started (rest mode), standing until the run end')
+        log('flow: the record goes to the plan' if plan_follows else
+            'flow: the plan is not entered (rest only); the arm is not started (rest mode), standing until the run end')
 
     hook.state = lambda: st['state']
     hook.record = lambda: st['record']
+    hook.gate_t = lambda: st['gate_t']
     hook.summary_done = lambda: st['summary']
     return hook

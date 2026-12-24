@@ -427,6 +427,14 @@ class Continuation:
             joints, rates, gyro, imu_quat = self.last_in      # at most NONFINITE_TICKS ticks: the last finite values
         if self.state == 'wait':
             if not leg_done:
+                if self.t_leg is not None and self.insert is not None and self.insert.get('run_b') is not None:
+                    # run B only: a further leg came after the signal. Everything measured for the gate starts again after that leg.
+                    if getattr(self, 'wrist_req_done', False):      # the gate had opened: picture and rest record belong to the earlier stand
+                        self._finish('FAILED: run B: one more leg at %.3f s, after the feet gate; the measurements are from the stand before it' % t)
+                        return None, None, self.reason
+                    self.log(f'run B: the end of the walk is taken back at {t:.3f} s (one more leg)')
+                    self.t_leg = self.gate_t0 = self.flat_t0 = None
+                    self.h_buf = []
                 return None, None, ''
             if self.t_leg is None:
                 self.t_leg = float(t)
@@ -996,6 +1004,13 @@ class Continuation:
         if self.ins_pool is not None:
             self.ins_pool.shutdown(wait=False)     # the build thread is not waited on at the end
             self.ins_pool = None
+        run_b = {}
+        if self.log_file and self.insert is not None and self.insert.get('run_b') is not None:
+            try:                        # a record that cannot be written must not take the whole log with it
+                run_b = dict(run_b=self.insert['run_b'].summary())
+                json.dumps(run_b, default=float)
+            except Exception as e:
+                run_b = dict(run_b=dict(error='record not written: %s: %s' % (type(e).__name__, e)))
         if self.log_file:
             from . import standhold as SH
             os.makedirs(os.path.dirname(os.path.abspath(self.log_file)), exist_ok=True)
@@ -1003,7 +1018,12 @@ class Continuation:
                 json.dump(dict(reason=reason, path_file=self.path_file, path_sha=_sha(self.path_file) if self.path_file else None,
                                first_step=self.first_step, rows=self.rows, balance=balance_record(self),
                                move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
-                               **({} if self.insert is None or self.insert.get('run_b') is None else dict(run_b=self.insert['run_b'].summary())),
+                               **run_b,
                                insert=None if self.insert is None else dict(label=INSERT_LABEL, state_mode=self.insert.get('state_mode'), state_src=(self.state_src if hasattr(self, 'state_src') else None), path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
                                                                              cap_s=self.insert['cap_s'], seated_hold_s=self.insert['seated_hold_s'])),
                           f, default=float)
+            if run_b:                   # after the log, so that a problem with the pictures cannot cost it
+                try:
+                    self.insert['run_b'].save_pictures(os.path.dirname(os.path.abspath(self.log_file)))
+                except Exception as e:
+                    self.log(f'run_b_pictures.npz not written: {type(e).__name__}: {e}')

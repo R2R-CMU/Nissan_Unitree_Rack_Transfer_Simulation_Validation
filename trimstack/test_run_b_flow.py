@@ -157,8 +157,11 @@ class RunBFlowCases(unittest.TestCase):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['part_y-'] = 13.9
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
         f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
-        self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')
-        self.assertIn('part_y-', f.reason)
+        self.assertFalse(f.correct_now(32.0)); self.assertEqual((f.state, f.log[-1][:2]), ('stage1', ('retry', 'correct')))      # one new picture
+        self.assertIsNone(f.correct_result); self.assertFalse(f.correct_now(32.0)); self.assertEqual(f.state, 'refused')           # nothing goes on without it
+        f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH); f.correct_now(32.0); f.image(34.0, 'W', SH)
+        self.assertFalse(f.correct_now(34.0)); self.assertEqual(f.state, 'refused')
+        self.assertIn('part_y-', f.reason); self.assertIn('after the one new picture', f.reason)
 
     def test_drift_rule_passes_at_the_limit_on_every_key(self):
         f = to_stage1(fresh()); f.image(32.0, 'W', SH)
@@ -169,7 +172,7 @@ class RunBFlowCases(unittest.TestCase):
             m = dict(corr_ok(paths, shift, W, t, leg)['margins_mm']); m['hand'] = 6.9
             return dict(corr_ok(paths, shift, W, t, leg), margins_mm=m)
         f = to_stage1(fresh(corr=corr)); f.image(32.0, 'W', SH)
-        self.assertFalse(f.correct_now(32.0)); self.assertIn('hand', f.reason)
+        self.assertFalse(f.correct_now(32.0)); f.image(34.0, 'W', SH); self.assertFalse(f.correct_now(34.0)); self.assertIn('hand', f.reason)
 
     def test_missing_margin_key_refuses(self):
         def corr(paths, shift, W, t, leg=1, q_now=None, **kw):
@@ -488,11 +491,11 @@ class Row0WithDelayAndRealStub(unittest.TestCase):
 class SlotSettingsCases(unittest.TestCase):
     def test_default_record_is_the_module_default(self):
         f = RB.RunBFlow(planner_ok, corr_ok)
-        self.assertEqual(f.slots, {'W_ESTIMATE_TICKS': RB.W_ESTIMATE_TICKS, 'CORRECT_TICKS': RB.CORRECT_TICKS})
+        self.assertEqual(f.slots, {'W_ESTIMATE_TICKS': RB.W_ESTIMATE_TICKS, 'CORRECT_TICKS': RB.CORRECT_TICKS, 'CORRECT_LEG2_TICKS': RB.CORRECT_TICKS})
         self.assertEqual(f.log[0], ('slots', f.slots))
 
     def test_bad_slot_values_and_keys_are_refused_at_construction(self):
-        for bad in ({'W_ESTIMATE_TICKS': 0}, {'CORRECT_TICKS': 1.5}, {'W_ESTIMATE_TICKS': True}, {'FOO': 500}):
+        for bad in ({'W_ESTIMATE_TICKS': 0}, {'CORRECT_TICKS': 1.5}, {'W_ESTIMATE_TICKS': True}, {'CORRECT_LEG2_TICKS': 0}, {'CORRECT_LEG2_TICKS': 1000.}, {'FOO': 500}):
             with self.assertRaises(ValueError):
                 RB.RunBFlow(planner_ok, corr_ok, slots=bad)
 
@@ -511,6 +514,18 @@ class SlotSettingsCases(unittest.TestCase):
         to_stage1(f)
         self.assertTrue(f.image(32.0, 'W', SH)); self.assertTrue(f.correct_now(32.0))
         self.assertAlmostEqual(CALLS_T_START[0], 32.0 + 1.2, places=9)
+
+
+class SlotOfEachLegCases(unittest.TestCase):
+    def test_leg_2_keeps_its_own_correction_slot(self):
+        """Row 0 comes 1.4 s after the estimate in leg 1 and 1.0 s after it in leg 2; the computing time is held against the slot of its leg."""
+        CALLS_T_START[:] = []
+        f = RB.RunBFlow(planner_ok, corr_ok, slots={'CORRECT_TICKS': 1400, 'CORRECT_LEG2_TICKS': 1000}); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        to_stage1(f)
+        self.assertTrue(f.image(32.0, 'W', SH)); self.assertTrue(f.correct_now(32.0)); self.assertAlmostEqual(f.ready_at, 33.4, places=9)
+        self.assertTrue(f.entry_done(33.5)); f.set_stop_joints([0.0] * 9)
+        self.assertTrue(f.image_stop(34.0, 'W', SH)); self.assertTrue(f.correct_stop(34.0)); self.assertAlmostEqual(f.ready_at, 35.0, places=9)
+        self.assertTrue(all(abs(a - b) < 1e-9 for a, b in zip(CALLS_T_START, (33.4, 35.0)))); self.assertEqual(len(CALLS_T_START), 2)
 
 
 class PictureSlotCases(unittest.TestCase):

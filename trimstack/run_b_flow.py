@@ -7,6 +7,7 @@ entry to the 0.20 m stop -> image at the stop -> correction (leg 2) -> rest.
 Injected stage 2 interface: correct(path, base_shift, W_measured, t_image, leg=1, q_now=None) -> dict, or raises PathRefusal(rule, body_pair)
 (agreed with a9c448eef63d96086, see CORRECT_SIGNATURE). Its planning_ticks is measured wall ms without a factor; it is logged,
 never decided on (the correction always costs CORRECT_TICKS of simulated time).
+A refusal that depends on the measured part pose (NEW_PICTURE_RULES) goes back once for a new picture, at the waiting point and at the stop.
 
 Drift rule (coordinator, latest): PART: smallest distance to the side walls and shelf minus PART_OFFSET_MM must be at least
 CREEP_WORST_MM_S x (time since t_image, to the end of the 2.5 s stop) + E_MEAS_MM; the time is counted once from t_image.
@@ -23,8 +24,10 @@ PLAN_TICKS = 8000                                   # nominal planning budget, 8
 CORRECT_TICKS = 1000                                # fixed correction slot: always this much simulated time (not decided on wall time)
 CORRECT_SLOT_TICKS = CORRECT_TICKS  # the correction slot, named (row 0 is commanded when it ends)
 W_ESTIMATE_TICKS = 500                              # module default of the flow (a2358a32, 75 of 75 images, median 0.17 s). The RUN uses 1000 (run_b_connection.RUN_SLOTS, coordinator 2026-12-23: 1.0 s at both pictures).
-CREEP_WORST_MM_S = 2.0                              # fixed worst case of the PART (sideways and down). Source: largest creep measured in
-                                                    # six walks (1.42 mm/s, first second after the stop), rounded up. Not a measured rate.
+CREEP_WORST_MM_S = 2.0                              # fixed worst case of the PART (sideways and down). Planning value. Its measurement (1.42 mm/s on one axis) comes
+                                                    # from bench runs with softer fingers (5 / 0.5); with the live fingers (10 / 0.12): one bench
+                                                    # run in insertion posture (fastest vertex at most 1.48 mm/s, 0.5 s windows), and dry run A in
+                                                    # carry posture (below 2.0 mm/s only from 3.8 s after rest on).
 E_MEAS_MM = 2.0                                     # measurement error (coordinator: 2 mm now; a constant from a2a98b4317d02acab's error budget before run B)
 PART_OFFSET_MM = 3.0                                # part: smallest raw distance to the side walls and shelf minus this
 HAND_OFFSET_MM = 5.0                                # hand, wrist, forearm: smallest raw distance minus this; no creep term
@@ -35,6 +38,9 @@ PART_KEYS = ('part_y+', 'part_y-', 'part_z-')
 RETRY_MAX = 1
 MAX_CORRECT_DELAY_S = 0.05                           # a retry may come up to 50 ticks after the image; the delay is charged in the drift time
 STOP_HOLD_S = 2.5                                    # standstill at the 0.20 m stop (leg 1 end time = stop + this)
+END_STILL_S = 1.0                                    # planned standstill at full depth after leg 2; the first live runs end there, part held (coordinator, 23 Dec)
+NEW_PICTURE_RULES = ('grasp_contact', 'correction outside the slot', 'leg 2 starts at the stop', 'part_wall', 'part_shelf', 'part_other_rack', 'forearm_rack', 'rest_rack', 'arm_body', 'part_body', 'own_links',
+                     'hand_links', 'wrist_links', 'drift rule')      # refusals of a correction that depend on the measured pose: one new picture may change them
 STOP_SLACK_S = 0.1                                   # the stop must be reached by the planner's time plus this slack
 
 
@@ -82,26 +88,18 @@ def drift_ok(time_s, distance_mm, side):
     return True, ''
 
 
-# Injection point (flag-gated skeleton). The caller sets these before the insert starts; a missing piece is a named refusal.
-NEEDED = ('rest_pose', 'stage2_plan', 'stage2_correct', 'library')
-INJECTED = {}
+class RuleRefusal(Exception):
+    """A named limit was not kept: an orderly refusal. Every other exception is an error of the program."""
 
 
-def missing():
-    return [k for k in NEEDED if INJECTED.get(k) is None]
+ERROR_RULES = ('missing input', 'planner not released', 'library entry')      # names that the planner uses when its input is wrong: errors of the program, no limits
 
 
-def start_refusal():
-    """None when the flow may start; otherwise the FAILED text that ends the insert run (flag on, nothing wired yet)."""
-    if not FLAG:
-        return None
-    m = missing()
-    if m:
-        return 'FAILED: run B refused at start: not injected: %s' % ', '.join(m)
-    return 'FAILED: run B sequence not wired to the continuation yet (refused at the first walk tick, after the posture ramp)'
+def is_rule(e):
+    return isinstance(e, RuleRefusal) and getattr(e, 'rule', None) not in ERROR_RULES
 
 
-class PathRefusal(Exception):
+class PathRefusal(RuleRefusal):
     """Raised by correct() when a rule is broken: terminal (no retry, no search online)."""
     def __init__(self, rule, body_pair):
         super().__init__('%s (%s)' % (rule, body_pair))
@@ -139,7 +137,7 @@ def feed_rest(flow, gate, t_now, gyro, accel, joints, depth=None):
         return flow.rest(flow.t_takeover, t_now, None)
     if out == 'not measured' or (isinstance(out, dict) and out.get('status') == 'not measured'):
         return flow._refuse('rest pose not measured (gate reason: %s; refusals %s)' % (
-            getattr(gate, 'reason', None), getattr(gate, 'refusals', None)))
+            getattr(gate, 'reason', None), getattr(gate, 'refusals', None)), rule=True)
     return flow.rest(flow.t_takeover, t_now, out)
 
 
@@ -177,14 +175,15 @@ def stage2_stub_correct(path, base_shift, W_measured, t_image, leg=1, q_now=None
             'margins_mm': {'part_y+': 25.0, 'part_y-': 25.0, 'part_z-': 25.0, 'hand': 25.0}}
 
 
-DEFAULT_SLOTS = dict(W_ESTIMATE_TICKS=W_ESTIMATE_TICKS, CORRECT_TICKS=CORRECT_TICKS)   # the defaults of the settings record
+DEFAULT_SLOTS = dict(W_ESTIMATE_TICKS=W_ESTIMATE_TICKS, CORRECT_TICKS=CORRECT_TICKS, CORRECT_LEG2_TICKS=None)   # the defaults of the settings record; CORRECT_TICKS: correction of leg 1; None: leg 2 gets the same
 
 
 def check_slots(slots):
-    """The settings record of the slots: both positive whole numbers of ticks, within 0.1 to 5 s. Refused by name otherwise."""
+    """The settings record of the slots: positive whole numbers of ticks, within 0.1 to 5 s. Refused by name otherwise."""
     out = {}
-    for key in ('W_ESTIMATE_TICKS', 'CORRECT_TICKS'):
+    for key in ('W_ESTIMATE_TICKS', 'CORRECT_TICKS', 'CORRECT_LEG2_TICKS'):
         v = (slots or {}).get(key, DEFAULT_SLOTS[key])
+        v = out['CORRECT_TICKS'] if v is None and key == 'CORRECT_LEG2_TICKS' else v
         if isinstance(v, bool) or not isinstance(v, int) or not (100 <= v <= 5000):
             raise ValueError('slot %s must be an int of 100 to 5000 ticks (got %r)' % (key, v))
         out[key] = v
@@ -209,7 +208,7 @@ class RunBFlow:
     def __init__(self, plan_nominal, correct, table_from=TABLE_FROM, slots=None):
         self.slots = check_slots(slots)                 # one settings record: the wrist slot and the correction slot, in ticks
         self.w_ticks = self.slots['W_ESTIMATE_TICKS']
-        self.c_ticks = self.slots['CORRECT_TICKS']
+        self.c_ticks = {1: self.slots['CORRECT_TICKS'], 2: self.slots['CORRECT_LEG2_TICKS']}      # leg -> correction slot
         self.plan_nominal = plan_nominal
         self.correct = correct
         self.base_shift = None
@@ -227,10 +226,13 @@ class RunBFlow:
         self.log = []
         self.log.append(('slots', dict(self.slots)))     # the settings record goes into the run log
 
-    def _refuse(self, reason):
+    refused_by_rule = False                         # only a refusal that is marked as a named limit is one; everything else is an error of the program. The evaluation needs the difference
+
+    def _refuse(self, reason, rule=False):
         if self.state != 'refused':                 # refused is terminal: the first reason stays
             self.state = 'refused'
             self.reason = reason
+            self.refused_by_rule = rule
             self.log.append(('refused', reason))
         return False
 
@@ -239,7 +241,7 @@ class RunBFlow:
             self.retries[key] += 1
             self.log.append(('retry', key, reason))
             return False                             # the state stays: the caller repeats the same step once
-        return self._refuse('%s (after the one retry)' % reason)
+        return self._refuse('%s (after the one retry)' % reason, rule=True)
 
     def takeover(self, t):
         if self.state != 'wait_gate':
@@ -254,7 +256,7 @@ class RunBFlow:
         window_s = REST_WAIT_TICKS / TICK_HZ
         if record is None:
             if round((t_now - t_stop) * TICK_HZ) >= REST_WAIT_TICKS:
-                return self._refuse('rest pose missing: no accepted record within %d ticks of the stop' % REST_WAIT_TICKS)
+                return self._refuse('rest pose missing: no accepted record in hand %d ticks after the stop' % REST_WAIT_TICKS, rule=True)
             return False
         rt = record.get('t') if isinstance(record, dict) else None
         if rt is None or not math.isfinite(float(rt)) or not (round(t_stop * TICK_HZ) <= round(float(rt) * TICK_HZ) <= round((t_stop + window_s) * TICK_HZ)):
@@ -268,13 +270,15 @@ class RunBFlow:
             paths = self.plan_nominal(state, W0)
             if not isinstance(paths, dict) or not _pelvis_ok(paths.get('pelvis_pos'), paths.get('pelvis_quat')):
                 return self._refuse('planner not ready: the nominal path has no valid pelvis_pos (3 finite) / pelvis_quat (4 finite, unit norm)')
-        except Exception as e:      # the planner reports its own refusal; the flow only reports that it was not ready
-            return self._refuse('planner not ready: %s' % e)
+        except RuleRefusal as e:    # the planner's own refusal by a rule, or a late plan
+            return self._refuse('planner not ready: %s' % e, rule=is_rule(e))
+        except Exception as e:
+            return self._refuse('planner not ready: %s: %s' % (type(e).__name__, e))
         ticks = ticks_of(paths)
         if ticks is None:
             return self._refuse('planner not ready: no planning_ticks in the result')
         if ticks > PLAN_TICKS:
-            return self._refuse('planner not ready: %s ticks of %d' % (ticks, PLAN_TICKS))
+            return self._refuse('planner not ready: %s ticks of %d' % (ticks, PLAN_TICKS), rule=True)
         self.paths = paths; self.state = 'stage1'; self.log.append(('plan', t_now)); return True
 
     def _picture_slot(self, t_now, t_picture, label):
@@ -342,15 +346,15 @@ class RunBFlow:
         if path_in is None:
             return self._refuse('%s: no path to correct' % key)
         try:
-            t_start = row0_time(t_now, self.c_ticks)                 # the real tick at which row 0 is commanded: the correction call + correction slot (same value as ready_at)
+            t_start = row0_time(t_now, self.c_ticks[leg])                 # the real tick at which row 0 is commanded: the correction call + correction slot (same value as ready_at)
             if leg == 1:
                 res = self.correct(path_in, self.base_shift, W, t_img, t_start=t_start)
             else:
                 res = self.correct(path_in, self.base_shift, W, t_img, leg=leg, q_now=q_now, t_start=t_start)
         except PathRefusal as e:
-            return self._refuse('rule broken after the correction: %s' % e)
+            return self._refused_correction(leg, e.rule, 'rule broken after the correction: %s' % e)
         except Exception as e:      # any exception from the planner is a refusal by name (planner errors are deterministic)
-            return self._refuse('%s: correction refused: %s: %s' % (key, type(e).__name__, e))
+            return self._refuse('%s: correction refused: %s: %s' % (key, type(e).__name__, e), rule=is_rule(e))
         if not isinstance(res, dict) or res.get('path') is None:
             return self._refuse('%s: result without a path' % key)
         if not isinstance(res.get('margins_mm'), dict):
@@ -364,7 +368,7 @@ class RunBFlow:
             return self._refuse('correction not ready: planning_ticks %r not a number' % (ticks,))
         if not math.isfinite(ticks_f) or ticks_f < 0:
             return self._refuse('correction not ready: planning_ticks %r not a wall time' % (ticks,))
-        if ticks_f > self.c_ticks:
+        if ticks_f > self.c_ticks[leg]:
             self.wall_flags.append((key, ticks_f))       # logged only: the slot is fixed, no decision depends on wall time
         self.correct_result = dict(res)
         delay_ticks = round((float(t_now) - float(t_img)) * TICK_HZ)
@@ -373,15 +377,32 @@ class RunBFlow:
             return self._refuse('%s: correction asked %.3f s after the image (allowed 0 to %.2f s)' % (key, delay, MAX_CORRECT_DELAY_S))
         ok, why = self._drift_rule(res, leg, delay)
         if not ok:
-            return self._refuse('%s: %s' % (key, why))
+            return self._refused_correction(leg, 'drift rule' if ' free distance ' in why else '', '%s: %s' % (key, why))
         setattr(self, 'corrected' if leg == 1 else 'corrected_stop', res)
-        ready_at = row0_time(t_now, self.c_ticks)
+        ready_at = row0_time(t_now, self.c_ticks[leg])
         self.ready_at = ready_at
-        self.stop_image_due = float(t_img) + float(res['t_to_stop_end_s']) if leg == 1 else None
+        longest = res.get('picture_max_s')               # planner v18: the longest wait at the stop for which leg 1 keeps the drift rule; before: the planned standstill
+        if leg == 1 and longest is not None and not (_n_finite([longest], 1) and float(longest) >= 0):
+            return self._refuse('%s: picture_max_s %r is not a time' % (key, longest))
+        self.stop_image_due = None if leg != 1 else float(t_img) + (float(res['t_to_stop_end_s']) if longest is None else
+                                                                    float(res['t_to_stop_s']) + float(longest) + self.w_ticks / TICK_HZ)
         self.stop_due = float(t_img) + float(res['t_to_stop_s']) + STOP_SLACK_S     # validated by the drift rule above
         self.state = next_state
         self.log.append((label, t_now, ready_at, res.get('t_to_x0_s'), res.get('t_to_stop_s'), ticks_f, res.get('wall_ms')))   # wall_ms: log only, never a time in the plan
         return True
+
+    def _refused_correction(self, leg, rule, reason):
+        """Correction refused, at the waiting point (leg 1) or at the 0.20 m stop (leg 2): a rule that depends on the measured pose allows one new picture
+        and one new correction, two pictures at each place in all (a refused estimate counts too). Everything else is final."""
+        if rule in NEW_PICTURE_RULES:
+            key, state = ('image', 'stage1') if leg == 1 else ('image_stop', 'stop_image')
+            if self.retries[key] < RETRY_MAX:
+                self.retries[key] += 1
+                self.correct_result, self.state = None, state
+                self.log.append(('retry', 'correct' if leg == 1 else 'correct_stop', reason))
+                return False
+            reason += ' (after the one new picture)'
+        return self._refuse(reason, rule=bool(rule) and rule not in ERROR_RULES)      # no name: the result of the planner was not usable
 
     def _drift_rule(self, res, leg, delay_s=0.0):
         """Coordinator rule, counted once from t_image (leg 2: from the stop image): the time to the end of the stop is the
@@ -395,7 +416,7 @@ class RunBFlow:
             return False, 'drift rule (leg %d): stop times missing or not numbers' % leg
         if not (math.isfinite(t_end_f) and math.isfinite(t_stop_f)):
             return False, 'drift rule (leg %d): stop times not finite' % leg
-        if t_stop_f < self.c_ticks / TICK_HZ - 1e-9:
+        if t_stop_f < self.c_ticks[leg] / TICK_HZ - 1e-9:
             return False, 'drift rule (leg %d): stop time %.3f s shorter than the correction slot (the slot is inside the planner times)' % (leg, t_stop_f)
         hold = STOP_HOLD_S if leg == 1 else 0.0
         if t_end_f < t_stop_f + hold - 1e-9:
@@ -419,14 +440,14 @@ class RunBFlow:
         if t_now < self.ready_at - 1e-9:
             return self._refuse('entry done at %.3f s before the correction slot ends at %.3f s' % (t_now, self.ready_at))
         if t_now > self.stop_due + 1e-9:
-            return self._refuse('stop reached at %.3f s, after the planner stop time %.3f s' % (t_now, self.stop_due))
+            return self._refuse('stop reached at %.3f s, after the planner stop time %.3f s' % (t_now, self.stop_due), rule=True)
         self.state = 'stop_image'; self.log.append(('stop', t_now)); return True
 
     def image_stop(self, t_now, W, base_shift=None, t_picture=None):
         if self.state != 'stop_image':
             return self._refuse('stop image asked in state %s' % self.state)
         if t_now > self.stop_image_due + 1e-9:
-            return self._refuse('stop image at %.3f s, after the drift budget ends at %.3f s' % (t_now, self.stop_image_due))
+            return self._refuse('stop image at %.3f s, after the drift budget ends at %.3f s' % (t_now, self.stop_image_due), rule=True)
         if W is None:
             return self._retry_or_refuse('image_stop', 'W refused at the stop image')
         if not _six_finite(base_shift):

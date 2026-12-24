@@ -1,6 +1,7 @@
 """Run B, own measurements and laws for run_b_live (DEVELOPMENT, simulation only, used only with TRIM_RUN_B=1).
 
   load_stage1         rows of stage 1 from a file with a given hash; label 'development: path for one stand'
+  StandStill          is the robot at rest: wrist against each foot (encoders) and mean gyro vector over 0.3 s
   StandOdometry       pelvis pose in the rack frame while the feet stand: rest record + movement seen by the leg encoders and the IMU
   ArmFeedforward      gravity and speed torque of the 8 path joints + weight of the held part (own model)
   PathLaw             leg law of stage 1 and both legs: armhold_law table with the settings of the bench
@@ -17,6 +18,7 @@ from scipy.spatial.transform import Rotation as Rot
 
 from . import armhold_law as AH
 from .insert_cont import PATH_JOINTS
+from .run_b_flow import RuleRefusal
 from .standlqr import LEG_NAMES, ankle_rel, pelvis_estimate
 
 G = 9.81
@@ -36,6 +38,10 @@ ONE_MOMENT_S = 0.1                   # stand and part pose of a stage 1 file bel
 STAND_ERROR_MM, STAND_ERROR_DEG = (0.4, 0.1, 1.4), 0.01      # error of the own stand estimate against the true stand (rack axes; one development walk, evaluation)
 PICTURE_ERROR_MM, PICTURE_ERROR_DEG = 1.8, 0.10      # error of the wrist picture against the true part pose (same walk); the turning in the
                                      # hand since the picture is not in it: the row check of stage 1 tests it with the live values
+
+
+class StandLost(RuleRefusal):
+    """The robot no longer stands as in the leg table, or the fingers have moved: a named limit."""
 
 
 def _rot(q):
@@ -105,6 +111,50 @@ def _rows(data, h):
     when.update({k: np.asarray(z[k], float) if k in z.files else None for k in ('W_spread_axis_mm', 'W_spread_axis_deg', 'B_spread_axis_mm', 'B_spread_axis_deg')})
     return dict(when, t=t[:n] - t[0], q=q[:n], W=W, pelvis_pos=first(z['base_ref_pos']), pelvis_quat=first(z['base_ref_quat']),
                 sha256=h, label='stage 1: development, path for one stand (sha256 %s)' % h[:16])
+
+
+REST_WINDOW_S = 0.3                  # rule "robot at rest" for the picture at the 0.20 m stop (23 Dec): all samples of this window
+REST_WRIST_MM_S = 0.5                # wrist against the left foot and against the right foot: slope of a straight line through the samples
+REST_GYRO_DEG_S = 0.10               # length of the mean gyro vector of the window, bias removed
+
+
+class StandStill:
+    """Rule "robot at rest": speed of the wrist against each foot (joints of legs, waist and right arm; least squares line per axis, then the length)
+    and the mean gyro vector, over the last REST_WINDOW_S.
+    gyro_bias (rad/s): mean of an earlier standstill. Zero here, because the simulated gyro has no bias; with a real one it has to be measured first.
+    Known limit: the rule sees the motion of the robot, not of the part in the hand. In dry run A (live finger gains, carry
+    posture) it passes from 1.3 s after the feet gate on, while the part tip still moves at about 3 mm/s (0.5 s windows, largest 3.6), because the part
+    turns in the resting hand; the tip stays below 2.0 mm/s only 3.8 s later. The rule does not guarantee the drift budget of the launch rule."""
+
+    def __init__(self, m, gyro_bias=(0.0, 0.0, 0.0)):
+        self.m, self.d, self.bias = m, mj.MjData(m), np.array(gyro_bias, float)
+        self.wrist, self.feet = m.body(WRIST).id, [m.body('%s_ankle_roll_link' % s).id for s in ('left', 'right')]
+        self.n = int(round(REST_WINDOW_S / AH.DT))
+        self.clear()
+
+    def clear(self):
+        self.rows = []
+
+    def add(self, t, joints, gyro):
+        d = self.d
+        d.qpos[:] = 0.0; d.qpos[3] = 1.0; d.qpos[7:50] = joints
+        mj.mj_kinematics(self.m, d)
+        if self.rows and abs(float(t) - self.rows[-1][0] - AH.DT) > 1e-6:
+            self.rows = []                                    # a gap in the samples: the window starts again
+        left, right = [d.xmat[f].reshape(3, 3).T @ (d.xpos[self.wrist] - d.xpos[f]) for f in self.feet]
+        self.rows.append(np.r_[float(t), left, right, np.asarray(gyro, float)])
+        del self.rows[:-self.n]
+
+    def measure(self):
+        """dict(ok, wrist_mm_s (left, right), gyro_deg_s), or None while the window is not full."""
+        if len(self.rows) < self.n:
+            return None
+        a = np.array(self.rows)
+        t = a[:, 0] - a[:, 0].mean()
+        slope = t @ a[:, 1:7] / (t @ t)
+        v = [1e3 * float(np.linalg.norm(slope[k:k + 3])) for k in (0, 3)]
+        g = float(np.degrees(np.linalg.norm(a[:, 7:].mean(axis=0) - self.bias)))
+        return dict(ok=bool(max(v) < REST_WRIST_MM_S and g < REST_GYRO_DEG_S), wrist_mm_s=v, gyro_deg_s=g)
 
 
 class StandOdometry:
@@ -231,9 +281,12 @@ class PathLaw:
         table = np.asarray(tb['q0'], float)[7:50][self.grip]
         self.grip_moved = float(np.abs(joints[self.grip] - table).max())
         if not self.grip_moved <= GRIP_MOVED_RAD:             # nan is refused too
-            raise RuntimeError('fingers moved: part may have shifted or been lost (%.1f mrad since the table was made, limit %.0f)' % (
+            raise StandLost('fingers moved: part may have shifted or been lost (%.1f mrad since the table was made, limit %.0f)' % (
                 1e3 * self.grip_moved, 1e3 * GRIP_MOVED_RAD))
         joints[self.grip] = table
+        moved = law.check_expected(joints, np.array(imu, float))         # the limits of the table law (5 mrad, 0.2 deg), asked here so that a moved stand is told apart from an error
+        if moved:
+            raise StandLost('take-over check failed: ' + '; '.join(moved))
         law.start(t, joints, np.array(imu, float), u_prev=np.array(u_prev, float), blend_s=BLEND_S, expect=True)
         self.law, self.one, self.t_done, self.legs, self.part, self.seg = law, built, None, None, 1, 'stage1'
 

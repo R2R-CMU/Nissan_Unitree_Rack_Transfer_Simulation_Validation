@@ -63,11 +63,38 @@ def check(env):
         if v not in (None, '', 'rest', '1'):
             raise ValueError('TRIM_RUN_B must be unset, rest or 1 (got %r); other values are refused at start' % v)
         if v == '1':
-            from .run_b_live import start_rules
-            start_rules(env)
+            from .run_b_live import length_rule, start_rules
+            from .run_b_parts import load_stage1
+            from .run_b_planner import _load_sp, load_entry
+            run_s = start_rules(env)['run_s']
+            load_stage1(env.get('TRIM_RUN_B_STAGE1') or '', env.get('TRIM_RUN_B_STAGE1_SHA256'))
+            load_entry(_load_sp(), env.get('TRIM_RUN_B_ENTRY') or '', env.get('TRIM_RUN_B_ENTRY_SHA256'))      # the pinned planner files and the entry of the stand
+            length_rule(env, run_s)
         if v == 'rest' and env.get('TRIM_DEST_FIT_IMU_YAW') != '1':
             raise ValueError('TRIM_RUN_B=rest needs TRIM_DEST_FIT_IMU_YAW=1 (the rest fit seeds the yaw from q)')
     rule('run B switch (carry.py, run_b_rest.py)', run_b_rule)
+
+    def processors():
+        from .run_b_live import cpu_rule
+        cpu_rule(env)
+
+    def memory():
+        from .run_b_live import memory_rule
+        memory_rule(env)
+    if env.get('TRIM_RUN_B') == '1':
+        rule('processors of this process and all that it starts (run_b_live.cpu_rule)', processors)
+        rule('memory setting of numpy (run_b_live.memory_rule)', memory)
+
+    def older_estimate():
+        c = C.Carry.__new__(C.Carry); c._run_b = True       # as in a run B; without inputs a real calculation is an error
+        try:
+            r = c._dock_in_hand_call(None, None, None, None)
+        except Exception as exc:
+            r = dict(reason='%s: %s' % (type(exc).__name__, exc))
+        if r.get('ok') or r.get('T_wrist_part') is not None or not str(r.get('reason')).startswith('not computed'):
+            raise ValueError('the older part pose estimate of the carry would be computed at the feet gate; nothing judges its time (12 to 18 s) (%s)' % r.get('reason'))
+    if env.get('TRIM_RUN_B') == '1':
+        rule('older part pose estimate not computed (carry.py)', older_estimate)
 
     def depth_rule():
         d = env.get('TRIM_RUN_B_DEPTH', 'full')
@@ -98,7 +125,9 @@ def main(argv):
     rows = check(env)
     for tag, text in rows:
         print('%-8s %s' % (tag, text))
-    print('NOT CHECKED (later in the start path, need the sim state): carry obs and nav setup, arm module build, ContactGuard, retarget')
+    if env.get('TRIM_RUN_B') == '1':
+        print('CONTACT GUARD: none in the live program of run B (guard=None); contacts are found by the evaluation after the run only')
+    print('NOT CHECKED (later in the start path, need the sim state): carry obs and nav setup, arm module build%s' % ('' if env.get('TRIM_RUN_B') == '1' else ', ContactGuard, retarget'))
     bad = [r for r in rows if r[0] == 'REFUSED']
     print('RESULT: %s' % ('ALL PASS' if not bad else '%d REFUSED' % len(bad)))
     return 0 if not bad else 1

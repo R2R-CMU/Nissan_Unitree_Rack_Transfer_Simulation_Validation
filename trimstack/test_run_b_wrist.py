@@ -41,10 +41,14 @@ class PictureEstimateCases(unittest.TestCase):
         self.assertIn('not ready at the slot end', cm.exception.rule)
 
     def test_estimator_refusal_carries_its_reason(self):
-        e = FakeEstimator(dict(ok=False, reason='walk_end failed: ValueError: x', T_wrist_part=None), charged_s=RW.SLOT_S)
-        with self.assertRaises(RW.WristRefusal) as cm:
-            RW.picture_estimate(e, 'depth', 'joints', 'last', 0.0, 32.0)
-        self.assertIn('walk_end failed', cm.exception.rule)
+        for reason, kind in (('match 0.71 below the limit', RW.WristRefusal), (None, RW.WristRefusal), ('walk_end failed: ValueError: x', RW.WristError), ('waiting_point failed: KeyError: x', RW.WristError)):      # an exception inside the fit is no refusal
+            e = FakeEstimator(dict(ok=False, reason=reason, T_wrist_part=None), charged_s=RW.SLOT_S)
+            with self.assertRaises((RW.WristRefusal, RW.WristError)) as cm:
+                RW.picture_estimate(e, 'depth', 'joints', 'last', 0.0, 32.0)
+            self.assertIs(type(cm.exception), kind); self.assertIn(reason or 'no reason given', str(cm.exception))
+        self.assertFalse(issubclass(RW.WristError, RW.WristRefusal))
+        e = FakeEstimator(OK, charged_s=RW.SLOT_S); e.start('d', 'j', 'l', 0., 0.)                       # the job itself fails: an error, too
+        with self.assertRaisesRegex(RW.WristError, 'job error: RuntimeError: job already started'): RW.picture_estimate(e, 'depth', 'joints', 'last', 0.0, 32.0)
 
     def test_record_holds_load_and_compute_time(self):
         rec = []

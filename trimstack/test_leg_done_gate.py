@@ -20,6 +20,23 @@ def old_rule(results, plan, act, stage):
             and act is not None and act[0] == 'stand')
 
 
+class SignalWithoutRunB(unittest.TestCase):
+    def test_signal_that_goes_away_changes_nothing(self):
+        """Only run B takes the end of the walk back. Any other mode keeps the first end of the last leg, as before."""
+        import os
+        if not os.environ.get('TRIM_ROOT'):
+            self.skipTest('TRIM_ROOT unset')
+        import numpy as np
+        from . import insert_cont as IC
+        from .test_run_b_live import FF, KD, KP, LIM, MODEL, StubBal
+        for insert in (None, dict(module=None, arm_delay_s=2., cap_s=60., seated_hold_s=3., state_mode='own')):
+            c = IC.Continuation(None, MODEL, np.zeros(12, int), lambda t, j, q: StubBal(np.full(12, 2.)), (KP, KD), LIM, np.full(12, 200.), IC.feet_fn(MODEL), log=lambda *a: None, hold_s=1., insert=insert)
+            z, q = np.zeros(43), np.array([1., 0., 0., 0.])
+            for k, done in enumerate((False, True, True, False, False)):
+                c.update(k * 1e-3, z, z, np.zeros(3), q, done, np.full(12, 1.5), FF)
+            self.assertEqual(c.t_leg, .001)
+
+
 class LegDoneGate(unittest.TestCase):
     def test_plain_end_of_lat_hold(self):
         self.assertTrue(leg_done_gate([LH], [STAND], ('stand', 0.), 'nav'))
@@ -81,6 +98,46 @@ class LegDoneGate(unittest.TestCase):
         # documented difference, coordinator decision: the stage done with the action not a stand opens the gate here
         self.assertTrue(leg_done_gate([LH], [], ('instant',), 'done'))
         self.assertFalse(old_rule([LH], [], ('instant',), 'done'))
+
+
+# Recorded walks: kind and end time (s) of every leg, from the leg record of the run. The plan steps are those of navigation.py: the walk ends
+# -> rest and trim check go in front of the plan in the same tick; the check says 'move' -> trim step, settling, next check in the same tick.
+TWO_LEGS = [('lat_hold', 29.34), ('range_trim', 30.34)]                                                 # seed 25, dry run A
+FOUR_LEGS = [('lat_hold', 28.74), ('range_trim', 29.74), ('range_move', 32.58), ('range_trim', 34.08)]     # seed 31, v14
+
+
+def walk_ticks(legs, until=1.0, dt=.02):
+    """(t, results, plan, act) at every navigation tick from 0.5 s before the end of the first leg to `until` s after the last one."""
+    results, plan, act, todo = [], [STAND], ('walk_hold',), list(legs)
+    for k in range(int(round((legs[-1][1] + until - legs[0][1] + .5) / dt)) + 1):
+        t = legs[0][1] - .5 + k * dt
+        if todo and t >= todo[0][1] - 1e-6:                              # a leg ends, or a check decides
+            kind = todo.pop(0)[0]
+            results.append(dict(kind=kind, ok=True))
+            if kind == 'lat_hold':
+                plan[:0] = [('stand', 1.), ('range_trim', 0)]; act = None
+            elif kind == 'range_move':
+                act = None                                               # the settling stand and the next check are in the plan already
+            else:
+                plan.pop(0)                                              # the check itself
+                plan[:0] = [('trim_move', 1., 1., 0.), ('stand', .5), ('range_trim', 1)] if todo else []
+                act = ('instant',)
+        elif act is None or act[0] == 'instant':                         # the next item starts
+            act = ('walk_hold',) if plan[0][0] == 'trim_move' else ('stand', t)
+            plan.pop(0)
+        yield round(t, 3), list(results), list(plan), act
+
+
+class LastLeg(unittest.TestCase):
+    """The first wrist picture of run B follows this gate (+ 0.2 s with both feet flat): it must wait for the LAST leg."""
+    def test_opens_after_the_last_leg_only(self):
+        for legs in (TWO_LEGS, FOUR_LEGS):
+            ticks = list(walk_ticks(legs))
+            self.assertEqual([r['kind'] for r in ticks[-1][1]], [k for k, _ in legs])
+            stands = sum(1 for t, r, p, a in ticks if len(r) < len(legs) and a is not None and a[0] == 'stand')
+            self.assertGreater(stands, 40, 'the walk stands between the legs')
+            opens = [t for t, r, p, a in ticks if leg_done_gate(r, p, a, 'nav')]
+            self.assertAlmostEqual(opens[0], legs[-1][1] + .02, places=6)               # dry run A: signal recorded at 30.36 s
 
 
 if __name__ == '__main__':
