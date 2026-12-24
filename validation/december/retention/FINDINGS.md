@@ -8998,3 +8998,38 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **End postures of the pull, two-leg walk:** the eight postures tested so far leave holes at the near places. A reviewer found, with an own solver, postures with more bend of the waist that reach one of these places (rest geometry only; balance not calculated). "Refused with the eight postures" therefore does not mean "impossible".
 
 **Judge for the third bench release:** version f passes all 169 planted cases; the last reading is open.
+
+## 2026-12-24 13:51: third live run: full depth reached and held on the robot's own legs, walk before it not valid, not released (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Third live run (transit-s25-flow-m1): the part was pushed to full depth on the robot's own legs and held there for 1.0 s. It was not released and not placed.** Evaluated by the fixed program, recalculated from the raw record by a second reader with an own program, feet calculated twice with separate programs.
+
+Official result: NOT PASSED, error of our program: computing time: late results were only marked. This name comes from the setting chosen before the run; none of the 10 calculations was late, and nothing is claimed about computing time. Also missed: nothing.
+
+Allowed sentence, registered before the run: from the stand of seed 25, in one simulated run with exact sensors and with the simulated clock standing still during calculations, full depth reached and held for 1.0 s, part held; the walk before it is not valid; computing time not judged by this run.
+
+| Measured (engine truth, evaluation only) | Value | Limit |
+|---|---|---|
+| Front end of the part inside slot D01 at the end | 461.5 mm (plan 462) | 457 mm |
+| Smallest distance part to rack, whole insertion / inside the slot | 19.19 / 19.53 mm | 3 mm |
+| Smallest distance hand or wrist to rack | 9.97 mm | 5 mm |
+| Left arm to rack / to the held part | 155 / 260 mm | no contact |
+| Turn of the body at the end (second live run: 0.55 degrees, refused) | 0.11 degrees | - |
+| Error of the hand pictures, outermost point | 2.08 / 2.07 mm | - |
+| Feet, from the end of the walk on | at least 247.7 mm | above 0 |
+
+What this result does not show, and what limits it:
+- **The walk before it is not valid.** The feet pass through each other by up to 18.98 mm at 25.32 s. The run never counts as a successful insertion.
+- One run, one stand, one part. No rate, nothing about release, placement, another stand or a real robot.
+- "Full depth" is the registered 0.462 m of the front end, not the back wall of the slot.
+- **"Held" does not mean without slipping.** Since the start of the carry the part has moved 29.7 mm and 9.5 degrees in the hand, outside the development limit of 5 mm and 3 degrees. In the hold it still creeps at about 0.7 mm/s.
+- The clause on the drift of the part ("since each picture") was calculated only for the two pictures before the two insertion legs, and its printed value is always the first moment, so it says little. Since the earlier picture at the end of the walk the drift was above that line from 31.72 to 38.64 s (15.5 mm where 12.1 mm are allowed). Another registered clause covers that time and holds. The next text will say "since each picture before a leg" and print the drift after 1, 2 and 5 s and at the end.
+- One planned assumption was exceeded: the arm lagged 0.15 mm towards the divider, planned were 0.10 mm. The tightest reserve of the safety rule was 0.87 mm.
+- During the arm turn the index finger wedges in a fold of the part: 121 N sum of forces for about half a second (net 4.4 N, motors at most 0.2 Nm). It depends on the pad friction of 1.7 in the model; a real part could bend. It is over before the pictures that steer the insertion.
+- Help that a real robot would not have: exact joint and body sensors without delay, the clock standing still during calculations, and a path in front of the slot that was made for this stand with the turn of the part in the hand taken from the simulator truth of an earlier dry run. The program itself received no truth.
+- Prediction written before the run: height of the front end 1.9 mm too low at the arrival, predicted 2.5 to 9.2 mm: outside, on the good side. Sideways inside the range. Reason: in the last stretch the part creeps sideways instead of downwards; a creep rate measured before it must not be carried over.
+
+**Next:** the same insertion from a walk without foot overlap (seed 71, 0.30 m/s), with the path calculated from the robot's own values only, and with late calculations refused instead of marked.
+
+**Other:** the walk in two legs from the first source slot passed its third review and is running. The first rehearsal of its start script had failed at one step (error in the stand-in, not in the script); the repeated rehearsal passed.
