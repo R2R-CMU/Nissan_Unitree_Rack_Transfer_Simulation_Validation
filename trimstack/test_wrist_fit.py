@@ -44,7 +44,7 @@ class TestFlagAndInputs(unittest.TestCase):
                 self.assertIn('is off', r['reason'])
 
     def test_no_other_module_of_the_package_uses_it(self):
-        here, own = Path(__file__).resolve().parent, ('wrist_fit.py', 'test_wrist_fit.py', 'wrist_fit_bg.py', 'test_wrist_fit_bg.py')
+        here, own = Path(__file__).resolve().parent, ('wrist_fit.py', 'test_wrist_fit.py', 'wrist_fit_bg.py', 'test_wrist_fit_bg.py', 'rack_fit.py', 'test_rack_fit.py')
         users = [p.name for p in here.glob('*.py') if p.name not in own and 'wrist_fit' in p.read_text()]
         self.assertEqual(users, [])
 
@@ -259,8 +259,9 @@ class TestSavedFrames(unittest.TestCase):
             seen.add(want)
         self.assertEqual(seen, {.012, .020, .030, .050})
 
-    def covered(self, name, share):
-        """Saved picture; left of a column, a surface 12 mm in front of the part covers about `share` of the part."""
+    def covered(self, name, share, front=.012):
+        """Saved picture; left of a column, a surface 12 mm in front of the part covers about `share` of the part.
+        front=None: no depth there instead."""
         good = self.ref[name]
         depth, joints = self.frame(good['frame'])
         T, X, K = np.asarray(good['r']['T_wrist_part']), self.fit.cal['X'], ih.intrinsics(depth.shape)
@@ -272,7 +273,7 @@ class TestSavedFrames(unittest.TestCase):
         u, v = u[see], v[see]
         k = u < np.quantile(u, share)
         depth = depth.copy()
-        depth[v[k], u[k]] = depth[v[k], u[k]] - .012
+        depth[v[k], u[k]] = depth[v[k], u[k]] - front if front else 0.          # front None: no depth there
         return depth, joints, T, good['last']
 
     def test_guard_measures_the_covered_share_without_the_mask(self):
@@ -283,6 +284,19 @@ class TestSavedFrames(unittest.TestCase):
             self.assertLess(blind, .1)
             self.assertTrue(abs(hidden - share) < .5 * share + .002, (share, hidden))      # columns of samples, not of pixels
         self.assertEqual(self.fit._hidden(np.full_like(depth, np.nan), joints, T[:3, :3], T[:3, 3]), (1., 0, 1.))      # nothing measured: not free
+
+    def test_guard_counts_the_part_without_depth(self):
+        usual = self.fit._hidden(*self.covered('w22__m2_n0', 0.)[:2], *self.pose('w22__m2_n0'))[2]
+        depth, joints, T, last = self.covered('w22__m2_n0', .6, front=None)
+        hidden, n, blind = self.fit._hidden(depth, joints, T[:3, :3], T[:3, 3])
+        self.assertTrue(.08 < blind - usual < .20, (usual, blind))              # 60 % of the visible part, but the hand hides most of the part
+        with mock.patch.dict(os.environ, ON):
+            r = self.fit.waiting_point(depth, joints, last, 0.)
+        self.assertEqual((r['ok'], 'no depth on the part' in r['reason']), (False, True), r['reason'])
+
+    def pose(self, name):
+        T = np.asarray(self.ref[name]['r']['T_wrist_part'])
+        return T[:3, :3], T[:3, 3]
 
     def test_answer_of_the_fit_depends_on_the_guard(self):
         """The limits of the guard decide in waiting_point, on a real picture: covered, too few pixels, no depth."""
