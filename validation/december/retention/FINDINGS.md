@@ -8307,3 +8307,31 @@ Placed parts 0, full transfers 0.
   - Next: the same with four more walks, with all evaluation files withheld, and with planted changes.
 - **Live insertion after a real walk (second attempt):** code corrected and reviewed; the recorded sensor rows of the first attempt now pass the point where that attempt ended. Launch package and registration in work; not started.
 - **Six new walks (seeds 81 to 86, unseen pictures) are running.** Predictions, evaluation programs and class rules were saved before the end of the first walk.
+
+## 2026-12-24 02:29: six unseen walks with the part: 5 of 6 reach a measured standing place (development; gates not met)
+
+Placed parts 0, full transfers 0.
+
+- **Six new walks from the pick to the destination rack (seeds 81 to 86, limits and class rules written before the start): PASSED, 5 of 6; the rule asked for at least 5.** 95 % interval of the success rate 36 to 99.6 %, so this is no reliability figure. Exact joint and gyro sensors, no insertion, no release.
+  - The five passed walks (81, 83, 84, 85, 86) stop 15 to 26 mm from the target place, heading within 1.9 deg, and the robot measures its own place from the head picture. No fall in any of the six; feet at least 18 mm apart.
+  - **Walk 82 failed:** it stopped about 75 mm beside the target (true place, read after the run), and none of its 30 head pictures gave a position. Calculated pictures from the same sideways distance do give one, so the place alone does not explain it. The cause is open.
+  - The step odometry is 39 to 54 mm wrong sideways at the stop in the five passed walks (guard limit 58 mm): little reserve.
+  - No part was lost in the six walks, but in the five passed ones it has moved 27 to 32 mm in the hand by the end of the recording (evaluation value). This is the largest open problem for the insertion.
+  - The wrist pictures of these walks are the unseen test of the picture measurement; that evaluation has not been started.
+- **Contact stop with closed hand (entry of 01:58), what the PASS does not say (evaluation, reviewed):**
+  - The part was still slipping when the recording ended, at 0.87 mm/s; the limit of 6 mm would have been reached about 1 s later.
+  - Only one end of the part touched the shelf; the other end was still 0.8 mm above it. The shelf carried about two thirds of the weight.
+  - The robot's estimate of the load was 1.3 to 1.48 times the true value, because the contact was 203 mm away from the centre of mass. If the other end touched first it would read too low (geometry: factor 0.56); there is no recording of that case.
+  - Two predictions were outside their range: the way to the planned contact (17.6 mm, predicted 15.9) and the reserve at the wall (3.4 mm, predicted 2.9). During the insertion the part also moved 1.3 mm in another direction; the cause is open.
+  - The part pose before the lowering came from the simulator without error, so the good contact height says nothing about the camera.
+- **Opening the hand after the contact stop (planning, no run yet):** opening all fingers fully at the stop pose brings the tip of the index finger to 3.3 mm from the shelf (limit 5). New sequence: thumb and middle finger open fully, index finger partly, a small rise, the rest of the index finger, way out. The first bench run records the force limits without acting on them, because there is no recording of fingers opening at a standing arm.
+- **Deterministic replay, now five walks of five:** 71, 72, 73, 75 and 76 are calculated again from their recorded sensor data, all 195,205 command vectors of 43 motors identical to the last bit (compared twice, independently). Walk 71 also with all evaluation files taken away; the list of opened files contains none of them.
+  - Planted changes: one joint value changed by 1e-9 is found at the same tick. One changed picture point, and a wrist picture one tick later, do not change the motor commands and are therefore not found by this comparison; the estimates will be compared as well.
+  - The program is still in review. It covers the control program of the walks, not the live insertion.
+- **Hanging path of the arm after the pick: dropped without a run.** The replay with the switch on was identical to the record: the switch never took effect in the control program, because the grip contacts are not passed to it. A better model also predicts only 1.5 mm less slip (rule: at least 2.5 mm).
+- **Right opening from one head picture:** pictures calculated at three resting places with the end posts, the end frame or the header covered were still located within 6 mm; with only dividers left the fit refuses by name. No wrong opening. Three resting places, no noise.
+- **Long trim into the destination opening, two strokes (calculation; an independent review asked for corrections; no run):** a grid of 189 standing places gives about 65 from which both strokes keep the distance rules: laying the trim into the opening with a side grip up to 20 to 30 mm, then pushing it in with a grip at its rear end up to 0.40 m. Found only with a side grip 30 mm off the centre of mass; the finger posture used there was not the recorded one and is being corrected. The change of grip and the complete joint paths are not calculated yet.
+- **Waiting times that cost slip:** in the walks 71 to 73 the robot stands 5.9 s in all between pick and wrist picture and the part slips 8.5 mm in this time (model split, unreviewed). Two switches for transfer runs are built (hold after the pick 1.0 s instead of 7.0 s; no second rest before the range check). Not run yet. The hold remains unchanged in all pick tests.
+- **Walk back, place for the next pick (calculation, unreviewed):** around the place where the walk back stopped, the planner finds a grip for opening S15; 145 of 216 standing places tested allow one. A correcting move is not needed for that opening if the walk ends beside the next opening.
+- **Pillar cover, six runs with a planned position error: not started.** The review refused the package: the predicted directions were reversed, the start script lacked a check and the reader failed on late contacts.
+- **Live insertion after a real walk, second attempt: not started.** Code accepted in review; the start package is still being reviewed.
