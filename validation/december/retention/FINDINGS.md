@@ -8239,3 +8239,24 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Lowering that stops at the contact:** the way back up after the touch is replaced by a shorter one that ends 9.6 to 12.2 mm above the planned contact (calculated: at most 3.93 s from the stop to the end of the hold, limit 4.0 s). The first closed-hand test still uses the present version. Bench and start script are reviewed; the judging program is in its next correction round, because it did not check the last row of the hold.
 - **Second grip for the pillar cover:** the hand will rise 2.5 mm before the pull instead of 1.5 mm. By calculation this leaves about 1 mm more room for the sinking of the body when it takes over the weight. How the body really answers will be measured in the run.
 - **First live insertion sequence (part stays in the hand):** program and registration are finished, last review running. Own estimate for passing all criteria: about 25 %.
+
+## 2026-12-24 01:10: first live insertion run ended by our own program before the walk; own position with assumed sensor errors; long trim needs a second grip (development; gates not met)
+
+- **Placed parts 0, full transfers 0.**
+- **First live insertion run (seed 25, simulation), NOT PASSED: ended by our own program after 19.5 s, before the walk.** It says nothing about the insertion.
+  - Cause: a filter removes the contact data of the grip library before the control program receives the grip. That is on purpose, so that no simulator knowledge reaches the control. The new insertion part asked for exactly these data and stopped by name, as it should without them.
+  - Why 518 passed tests and the review did not show it: every test handed over contact data (from the unfiltered library, or made up) that the real program never receives. A start test through the real filter was missing.
+  - The filter stays. The program will work out the gripping finger links from the hand model and the CAD of the part. The new start test must fail on the present version and pass on the new one.
+  - Before the start all computing times were measured on a quiet computer and fitted their time slots.
+- **Own position from the leg load, with assumed errors (250 draws on 25 known walks; joint, gyro, torque and attitude errors and one block of delay are assumed values without a source; unreviewed):**
+  - | rule | mean error | largest | above 35 mm | above the 58 mm limit of the program |
+    |---|---|---|---|---|
+    | program today | 77.6 mm | 341 mm | 85 % | 64 % |
+    | height rule (rejected) | 30.4 mm | 286 mm | 29 % | 7 % |
+    | leg load | 15.6 mm | 52 mm | 7 % | 0 of 250 |
+  - The goal of 35 mm, reached with exact sensors, is **not** reached under these errors. Correction to the entry of 00:48: assumptions and measures had been written before the test, a pass limit for it had not.
+  - As the robot would calculate it, one control tick later, the largest error on 35 walks is 20.6 mm (exact version 20.9 mm). In one walk the error changes from +5.7 to -6.0 mm: at double support both feet carry the same within 1 N, and a small difference decides which foot counts. Known weakness, not tuned.
+- **Right slot recognised from the head picture alone (assumed errors, development data):** 30 walks with 10 draws each. 237 of 300 draws accepted, none in a wrong slot; 30 draws gave no measurement, the others were refused. The odometry limit alone does not protect against the neighbouring slot: two of the walks have odometry errors of 113 and 282 mm. With half of one picture covered the slot was still found and still correct, so this test does not show when the program would refuse.
+- **Part position from the wrist picture, trial on two of the new resting places (easy case, development):** 326 computed pictures, no wrong answer; all 66 planted errors refused; largest sideways error at the part front 0.90 mm (limit 2 mm). The evaluation for the walks 81 to 86 is frozen before these walks.
+- **Insertion planning, correction to the entry of 00:48:** "at the measured creep" means the creep measured on resting place 25. The five walks have 0.9 to 1.5 times that value, so the case "1.5 times" is not remote. A lower end position of the waiting hand would close the gap; it is specified, not built.
+- **Long trim (calculation, unreviewed):** the wide openings D13 to D18 are meant for pillar covers only, so the long trim has to go into D01 to D12 (135 mm). The hand does not fit into the opening beside the trim, so the first stroke with the recorded kind of grip brings the centre of the trim at most 60 mm behind the rack front (0.3 mm of margin, and only with a grip moved by 60 mm that has not been picked yet). There about 0.4 N at the rear end are enough to tip the trim off the edge, and pushing with a finger can do that. Next idea, now being calculated: grip the trim once more at its rear end and slide it in; only the last 30 mm are pushed.
