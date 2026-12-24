@@ -9329,3 +9329,47 @@ In walk 76, 14.6 of the 17.2 mm of the first leg arise in a single change of the
 **7. The turn of the body in today's insertion run.** Two bench runs on the supposed cause, a table of leg torques that is too coarse, are approved; the first one is running. The review of the plan found six points beforehand, among them that the run would have ended without saving its record, and that a turn only 40 % smaller would have counted as a confirmation. It must now also be halved. The supposed cause is weaker than we thought: a linear model of the robot explains 0.29 of the 0.74 degrees without joint friction and nothing with it, and one of the walks (r2) lies outside its forecast range. What follows from each outcome was written down before the start.
 
 **8. Room for a real hand camera.** Calculation, unreviewed: a housing of 42 x 42 x 23 mm (assumed, no camera is chosen) fits at three places 80 to 120 mm above the wrist, free in the postures of both insertion paths, and sees the front half of the part, which today's camera point never sees. Cable and holder are not included.
+
+## 2026-12-24 17:27: Body turn repeated on the bench, first suspected cause refuted; the walk starts with a wrong distance; hand camera and flat views; two corrections (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Two short bench runs are new; everything else is calculation, replay of recorded sensors, or review. Unreviewed unless it says otherwise.
+
+**1. Correction to the entry of 17:03 (head camera and flat views).** It said that the sideways place moves by less than 0.8 mm when the camera loses views flatter than 70 to 80 degrees. That is too good: the replay had left out one rule of the live program. With this rule the sideways error is up to about 2.1 mm in one of the two walks from S13 and up to 2.6 mm if the robot stands slightly differently. Still true: the stand is accepted at 70, 75 and 80 degrees, and depth and heading hardly change. The calculation is being repeated.
+
+**2. Turn of the body: the coarse table of leg torques is not the main cause (registered bench pair, result confirmed by a second reading of the records).**
+
+| Run | Largest turn of the body | Word fixed before the start |
+|---|---|---|
+| Insertion run of today | 0.739 degrees | - |
+| Bench, table every 0.5 s (as live) | 0.726 degrees at the same moment | TURNS AGAIN |
+| Bench, table every 0.2 s | 0.544 degrees | CAUSE REFUTED (limit for a confirmation: 0.24) |
+
+The forecast for the second run was 0.07 to 0.24 degrees and was missed. The number we used to forecast the turn of a path has now failed twice and is not used any more. The live setting stays as it is. What we gained: the bench repeats the turn to 0.013 degrees, so causes can be tested in minutes.
+
+New candidate: the leg controller is told the weight and the planned acceleration of the arm, but not its centrifugal and Coriolis forces and not the inertia of the held part. A calculation without any fitted value gives 0.51 and 0.35 degrees for the two runs, about 30 percent too little, with the right difference between them. A bench run with these forces included will decide.
+
+**3. The program starts with a wrong distance to the rack.** An exact replay of three runs shows it directly:
+
+| Run | Start value in the program | True distance | Error |
+|---|---|---|---|
+| Insertion run of today | 510.0 mm | 533.4 mm | 23.4 mm |
+| Walk 73 from S13 | 510.0 mm | 532.0 mm | 22.0 mm |
+| Walk 76 from S13 | 510.0 mm | 529.9 mm | 19.9 mm |
+
+The value is written while the robot dips backwards by about 26 mm on its way into the carrying posture. The feet stay in place, and encoders and inertial sensor show the dip. After that the program follows the movement correctly until the walk starts and carries the start error along. A correction from the robot's own sensors is being written (off by default). Alone it would let the robot stop about 10 mm farther from the rack in the mean, so it will only be used together with a new target distance, in new registered walks.
+
+**4. How near to the rack may the robot stand?** Calculated with true places, for planning only. At the stands of walks 74 and 76 the arm finds a path into D01 down to 402 mm; at 392 mm the wrist joint is at its limit. At the far end walk 72 fails at 465 mm. The walks ended at 437 to 472 mm. The tightest place is the hand, not the part: 10.8 to 11.1 mm from the slot side in the last movement, of which 0.5 to 0.8 mm are left after all allowances.
+
+**5. The hand camera would not see the slot if it loses very flat views.** Stored pictures of the three insertion runs, given to the slot check of the live program: with views flatter than 80, 75 or 70 degrees lost, the slot is found in none of them (at each angle 0 of 15 draws at the waiting posture, 0 of 20 at 0.20 m), without that loss in 6 of 7 pictures. Three other camera places on the hand were tried. Today's program refuses all pictures from them, mainly because of two safety limits that were set for the present place. Behind these limits the divider is found at 0.20 m in 107 of 120 pictures at 75 degrees (present place: 0 of 40), at the waiting posture in none. Next: use the narrow front edge of the divider there, and a new version of the two limits that must still refuse a covered part.
+
+Decision: the next insertion run still ends if the slot is not seen, and it will be labelled as a run with an idealised camera. In the runs so far this check has only written a log line.
+
+**6. Limits for that check (reviewed: yes, with conditions).** 2.0 mm sideways, 2.9 mm in height, 4.5 mm in depth. The reviewer found that a small shift and a small turn can cancel at the part while the hand loses 4.4 mm of room, so the hand is now checked as well. With the errors we assume for a real robot the check would refuse about 60 to 85 percent of the pictures. In the long run the picture has to correct the path, not only refuse it.
+
+**7. How the arm turns the part.** The path planned for the next run turned the weight of the part by 225 degrees in the hand. A path that goes the short way (108 degrees, 6.4 s) keeps all distance rules. A slip calculation prefers it for all six grips from S13: on the short way four of them hold for 33 s in all calculated variants, two (71 and 76) are lost 10 to 23 s after the turn; on the long way these two are lost during the turn. On three known grips the warning "lost in the turn" was right only once. Bench runs with the six grips are being prepared.
+
+**8. Closed or not started.** Stopping the walk after a measured distance: closed, the forecast had no basis. One extra short sideways step as a correction: test prepared, first version refused by the reviewer. Calibration of the head camera with rack tags: the reviewer found faults that would have cost a run; with the edge errors of a real camera the angles can be calibrated, the millimetres hardly.
+
+Before the next live insertion its own arm motion must stay below the 0.5 degree limit on the bench.
