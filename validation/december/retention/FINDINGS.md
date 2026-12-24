@@ -9439,3 +9439,44 @@ So the next program version has to correct the path from the hand picture. The t
 **6. Position error of the walks towards the rack.** With a measured instead of an assumed start value the start error falls from +19.5 to +23.5 mm to -2.3 to +1.7 mm (six replays). The walk itself then adds -4.3 to -13.3 mm, on average -8.0 mm, to the position of the walking program, and on average +5.2 mm to that from the leg loads. No cause is known. Two values written down before the replays were missed by about 2 mm.
 
 **7. Prepared, not started.** The six walks with a target 34 mm nearer for the second leg: a draft had wrong names for the settings, found in review. The chance that at least five of six end in the good range is only 15 to 55 percent, depending on the model; the test mainly shows whether the setting works. The test with one extra short sideways step: its evaluation was refused twice more in review.
+
+## 2026-12-24 18:42: Corrections; how near the robot should stop; where the room in the slot goes; next live insertion in preparation (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No new simulation. Calculation, replay of recorded sensors and review only; unreviewed unless it says otherwise.
+
+**1. Corrections to the entry of 18:16.**
+- Section 4, side error at the end of the first leg: the ranges 64 to 71, 24 to 62 and 0 to 21 percent run over four levels of assumed errors; they are not spreads. At the full assumed joint zero error of 0.005 rad the values are 71 percent (camera not calibrated), 62 percent (camera angles known to 0.1 degrees) and 21 percent (correction from the hand picture). They hold for the hand, not for the part, and without the movement of the pelvis. The third value needs the slot in the hand picture before the first leg; in today's live run it was not in it. It also rests on a guessed reading error of the slot of 0.4 mm; with 2 mm it would be 34 percent, with 3 mm 44 percent. A second reader confirmed the tables with these corrections; the order of the three ways, and so the decision not to calibrate with tags now, stands.
+- Section 4, tags: "a strip of six" means markers of 88 or 70 mm at the nominal stand and camera mount. A strip of 60 mm markers has complete markers in the picture at some stands; whether they can be read there is open.
+- Section 7: the chance that at least five of the six walks with the nearer target end in the good range is 14 to 79 percent, not 15 to 55. The favourable case (all walks around one common place with a small spread) had been left out. Found by the reviewer, calculated again by the coordinator.
+
+**2. What an extra hand picture would bring (on paper).** The remaining 21 percent do not come from the picture (0 percent) but from the way after it with wrong joint zeros (19 percent). A further picture half-way along the first leg brings 21 down to 1 percent, with the same guessed reading error. It costs a stop of about 2 s, in which the part turns or slips about 0.8 to 1.7 mm further in the hand; this is not in the number. A specification for the program version after the next live run is being written, with measured instead of guessed reading errors.
+
+**3. Next live insertion (part from S13 into D01): state.**
+- New arm path: the search was started again, from the arm joints that the robot measured itself, with rules written down before it ran. It reaches a waiting posture and finds both legs. The posture differs clearly from the withdrawn one (up to about 0.5 rad in single joints), while the place of the part in front of the slot agrees within 1.4 mm. So the start of the search did influence the posture. The search for the path into this posture needs a second round, because its number of steps had been fixed too low (the arm turn would take about 8.4 s instead of 6.4 s); the reason was written into the plan before the second round started, and there will be no third.
+- The origin record of today's live run now names the whole chain, including the start of the search.
+- Program step for the turn of the part in the hand: a first version was withdrawn by its author. One of our own tests forbids simulator truth in the driver and was red, and it was right: the program would have started with turn numbers from simulator truth, and only the start script would have refused them. Now the program refuses them itself. The reader accepts this state on two conditions (long tests green, all 21 planted faults noticed); today's earlier live run gives the same evaluation with old and new code in all 55 entries.
+- A new function loaded a library that is not on the list of permitted imports of the live modules. The test noticed it; the function was changed, not the list.
+- Time for calculation, fixed before the start: 1.5 s before the first leg (was 1.0; costs 1.0 mm of reserve), 1.0 s before the second, 2.5 s for the row check of the arm turn (was 2.0). By our rule 1.08, 0.77 and up to 2.14 s are needed on the records of two earlier runs. The time for the plan before the arm turn stays 6.0 s if the new files need no more by the same rule, otherwise it becomes 7.0 s (sum of plan, leg table, row check and late picture; decided before the timing). The simulated clock stands still during these calculations. They are times of this workstation and say nothing about a computer on the robot.
+- These times become named settings that the program compares with the path file. Until now a file with other times would have started unnoticed.
+- The start is not expected before late this evening.
+
+**4. How near the robot should stop (planning on simulator truth, not for a live run).** Stands with a permitted path for both legs into D01, for four sideways places each:
+
+| Distance of the pelvis to the rack | Stands with a path |
+|---|---|
+| 412 mm | 4 of 4, each also with a short way of the arm turn |
+| 425 mm | 4 of 4 |
+| 440 mm | 3 of 4 |
+| 455 mm | 2 of 4 |
+
+The six walks from S13 ended 436 to 471 mm away.
+
+**5. Walk series with the target 34 mm nearer: rules fixed, not started.** The program change was read and accepted: with one value the commands are equal bit for bit to today's (41,600 ranges, replay of one walk); with the pair of values every command after the second leg points towards the rack in the replay. That shows commands, not places. In the recorded sensor data of all six walks at least 37 mm would remain to the limit at which the walk stops itself. Rules fixed before any run: a word on the setting only with six valid pairs; the word on the place counts all six walks, and a fall, a lost part, a contact, an overlap or such a stop in the second leg counts as not inside (an earlier version would have turned falls into the word "open"; found by the reviewer); what happens after the check at rest stands in the same line as the word. The 34 mm were chosen from the true rest places of the same development walks, so the series tests the setting and is no held-out evidence of the place.
+
+**6. One extra short sideways step: not started.** The evaluation still gave a normal result for an event in the row exactly 2.00 s after the first leg; corrected, with four more tests (46 of 46). Both readers now accept the programs; one of them showed with 13 planted faults that four places are not covered by the tests, and checked them with separate cases. The text of the test is corrected once more (one draft named an old start script).
+
+**7. Room in the slot at full depth (planning, walk 73, simulator truth, unreviewed).** On the narrow side the hand is 11.1 mm from the rack (rule 5 mm), on the other side the part 18.7 mm from the wall (rule 3 mm). After all allowances for measurement, body movement and creep 0.8 and 1.4 mm remain. A map over 81 attitudes of hand and part together (checked first against known distances): with the part level, the total free width stays nearly the same, 21.8 mm today, 22.1 and 22.4 mm with the hand turned 1 and 2 degrees. More width (26.8 mm) appears only if the part itself is tilted by 4 degrees, which cannot be used where it has to be laid down. So the attitude is closed as a way to more room; the allowances take 5.3 mm (hand) and 14.3 mm (part), most of the latter (12.2 mm) being creep of the part in the hand, 2.0 mm/s over 6.1 s from the last hand picture to the end. The rate stays: earlier records give 0.5 to 1.8 mm/s for the grips and more for some seconds in the waiting posture. The lever is the time: one second less would give the part 2.0 mm more room (nothing for the hand).
+
+**8. The start script of the next live run accepts an approval only from one fixed place.** The author's own test had missed two ways around it (both through a prepared shell environment): the evaluation script accepted an approval lying elsewhere, and the last step of the start script did not check it at all. Both are closed and tested; the reader will try them again.
