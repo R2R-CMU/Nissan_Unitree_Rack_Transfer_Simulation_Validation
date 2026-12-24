@@ -7930,7 +7930,7 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 
   | Leg and waist damping | no delay | 1 ms | 2 ms |
   |---|---|---|---|
-  | today | quiet | grows at 166 to 170 Hz after kicks of 0.05 and 0.2 rad/s, stop after 0.56 to 0.59 s; 0.01 quiet | stops after kicks of 0.05 and 0.2; 0.01 quiet |
+  | today | quiet | grows at 166 to 170 Hz after kicks of 0.05 and 0.2 rad/s, stopped 0.06 to 0.09 s after the kick (joint rate above 5 rad/s); 0.01 quiet | stopped 0.02 to 0.03 s after kicks of 0.05 and 0.2; 0.01 quiet |
   | three softer settings | quiet | quiet | quiet |
 
   So today's setting would probably not work on a real robot with such a delay. The delay is an assumed value, no sensor noise is included, and what the softer damping costs in accuracy is not measured. All insertions so far ran with today's setting and without delay.
