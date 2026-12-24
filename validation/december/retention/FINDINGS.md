@@ -7945,3 +7945,24 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Standing controller with delay:** the 19:24 entry says that all insertions so far ran with "today's setting" of the kick test. That is wrong for the legs. The kick test covers the hold table used while picking (fixed stiffness and damping per joint, legs and waist). During the insertion the 12 leg joints run on a different law (LQ with body feedback); only the waist damping is the same. So the kick test says nothing yet about the insertion with delayed signals. That law is now tested in the same way, first by calculation, then with kicks. One of the 36 cases was also saved with a misleading label: today's setting, 2 ms, kick 0.2 stopped 21 ms after the kick, its growth rate is not measurable.
 - **Waiting pose for the hand camera:** the own-body check had left out one pair, right wrist against right shoulder. On walks 54 and 57 the wrist was inside the shoulder. Walk 57 is therefore excluded as well, AFTER the results had been seen: 0 of 660 pictures refused on the remaining 66 stands (old pose 23 of 660), no wrong pose accepted. The planner is being checked for the same gap.
 - Consequence for the walk target: the robot must not end too close to the rack either. Six of 15 recorded walks end at or beyond the limits of the waiting pose, most of them in x. The next walks get a target in x and y, and the unseen picture test is made on those walks instead of 71 to 76, which stay closed.
+
+## 2026-12-23 19:35: first part of the insertion passes with the live finger settings; cover tipping explained; walk target gets a distance to the rack (development; gates not met)
+
+- **Insertion, first part (raise and move to the waiting point in front of slot D01), bench, stand 25, one run, registered before: PASSED, 25 of 25 criteria.** Finger gains as in the live program (10 / 0.12), finger gravity torque frozen as in the live program, start from the recorded walk's end state.
+
+  | Quantity | Result | Limit |
+  |---|---|---|
+  | body turn / shift | 0.073 deg / 0.28 mm | 0.5 deg / 3 mm |
+  | pressure point inside the sole, smallest | 19.6 mm | 10 mm |
+  | part to rack, smallest | 18.9 mm | 10 mm |
+  | hand and forearm to own links | 22.0 mm | 5 mm |
+  | slip in the hand, largest / at the end | 4.8 / 3.1 mm | 25 mm (held) |
+  | part quiet after the stop | 0.5 s | reported |
+
+  Predicted and not met: slip change after the stop 0.90 mm (predicted below 0.5 mm). Not covered by any criterion: the index finger carries up to 133 N for about 1.7 s during the swing although its motor torque stays below 0.1 Nm (earlier runs: up to 50 N); being checked. Limits of this result: part pose from one picture plus 8.4 s of simulator motion, balance with the true body state, exact sensors, no delay; no insertion depth and no release in this run.
+- **Return step, recording copy:** end state bit-identical to the first run. The station shows pick, walk, insertion, release and this step joined.
+- **Pillar cover:** two independent geometry checks agree that the front support point passes the shelf edge at 166 to 170 mm of travel. The cover stays flat before and tips under its own weight afterwards; the fingers do not push it. The next pull is planned with 160 mm. An earlier run released at 158 mm ended flat.
+- **Walk target:** at the waiting pose the right wrist needs 15 mm to the own shoulder (between collision shapes). The last six walks ended at x -0.477 m on average (scatter 13 mm), which is too close to the rack; the window is about -0.527 to -0.486 m at y -0.065 m (calculation, borrowed arm postures; its far side contradicts the planner and is being checked). The next walks get one number that moves all range targets together. The earlier side target of -0.065 m alone is withdrawn.
+- **Checks of the live program:** a review found that the run judge accepted a planted run whose part ended 2.5 m beside the rack, because it looked at the depth only. It is being corrected before any live run. The start check now refuses when a test was skipped or failed.
+- **Insertion leg controller with delay (partial linear model, waist locked, not checked against a known result):** stable at 1 ms, unstable at 2 ms (104.6 Hz). A warning only; the kick test on this controller is being built.
+- Placed parts 0, full transfers 0.
