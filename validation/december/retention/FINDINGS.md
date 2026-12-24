@@ -9411,3 +9411,31 @@ The refusals come from the arm (nearly stretched), not from a distance. Next tes
 **6. Program of the next live insertion.** Reviewed: an ending caused by an error of the program is now told apart from a refusal by a rule. Not reviewed yet: the check that refuses when the slot is not seen. On the stored pictures it would have ended today's insertion run before the first movement into the slot; the earlier live run of today with the same movements passes both checks. The calculation before the movement needed 0.999 of the allowed 1.0 s on the busy computer; this must get a reserve first.
 
 **7. Not started.** One extra short sideways step as a correction: the test itself is accepted, its evaluation was refused twice because it would have named likely endings wrongly. Calibration of the head camera with rack tags: programs are being repaired.
+
+## 2026-12-24 18:16: Correction: planning of today's live insertion started from simulator truth; next path withdrawn before any run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No new simulation. Calculation, replay of recorded sensors and review only; unreviewed unless it says otherwise.
+
+**1. Correction to today's live insertion run (started 15:54): simulator truth was used indirectly in its planning.** The arm path of that run was calculated beforehand. The search for the waiting posture in front of the slot was started from a posture that had been planned on the true stand of the robot in the simulator, for the same walk. The stand, the joints and the part pose in the path files are the robot's own estimates: the stand in the file is 0.42, 0.08 and 0.59 mm away from the true one (checked again today from the files). Our page on the origin of these files did not name the start of the search, and one of its sentences was too strong. The result of the run stays as published (not passed); this sentence now belongs to every report of it, and the operator station shows it. Two earlier live runs are being traced for the same fault.
+
+**2. How it was found, and what follows.** The origins check of the next live run refused its path files, because the search for them had the same kind of start (true stand of the walk that the run repeats) and a second one from the joints of a simulated bench run. No exception was made. The files are withdrawn before any run; both searches are done again, starting from the arm joints that the robot measured itself. In future every planning file must name the start of its search, and the check refuses simulator truth and simulation records there.
+
+**3. Next live insertion (part from S13 into D01): state.**
+- Reviewed and committed to the development branch: an error of the program is told apart from a refusal by a rule; too little load on the feet for more than 10 blocks in a row counts as an error (14 planted lasting faults, all caught).
+- Limits of the slot check, fixed before the start: first leg sides 2.0 mm, height 2.9, depth 4.5; second leg hand 1.7, sides 1.8, height +2.0 / -2.9, depth 4.5 mm.
+- The hand camera is a point without housing in the model. Whether a real camera still fits beside the wrist in the new posture is not shown; declared before the start.
+- Grip test on the same path: programs and evaluation reviewed, go with corrections. The path and its forecast have to be made again.
+
+**4. Calibrating the head camera with rack tags: not now.** Two tables (second reader at work):
+- In the picking posture the head camera sees no tag at 18 of the 24 source slots examined (S01 to S18), neither today's two tags nor a proposed strip of six.
+- Share of cases with a side error above 2.9 mm at the end of the first leg, depending on the assumed joint error: 64 to 71 percent without calibration, 24 to 62 percent with camera angles known to 0.1 degrees, 0 to 21 percent with a correction from the hand picture.
+
+So the next program version has to correct the path from the hand picture. The tag test stays ready and is not run.
+
+**5. Hand camera.** Turning the hand 6 degrees at the waiting point makes the view of the divider about 5 degrees less flat. With a new camera place and the 6 degrees the slot is found in both recorded cases if the camera loses views flatter than 75 degrees (6 and 9 of 10 draws with the present program, 10 and 10 without a shelf test that only sees noise), but at 72.5 degrees in only 2 of 10 draws in one of them. This is not proposed as a solution yet. Moving the camera farther from the divider is closed: near full depth the rack then hides most of the front of the part.
+
+**6. Position error of the walks towards the rack.** With a measured instead of an assumed start value the start error falls from +19.5 to +23.5 mm to -2.3 to +1.7 mm (six replays). The walk itself then adds -4.3 to -13.3 mm, on average -8.0 mm, to the position of the walking program, and on average +5.2 mm to that from the leg loads. No cause is known. Two values written down before the replays were missed by about 2 mm.
+
+**7. Prepared, not started.** The six walks with a target 34 mm nearer for the second leg: a draft had wrong names for the settings, found in review. The chance that at least five of six end in the good range is only 15 to 55 percent, depending on the model; the test mainly shows whether the setting works. The test with one extra short sideways step: its evaluation was refused twice more in review.
