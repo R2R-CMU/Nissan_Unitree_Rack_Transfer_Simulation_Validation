@@ -8954,3 +8954,25 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - With a known mount error of the wrist camera 90 % of the stops lie in about 26 rows; if the error is only known to be within 2 mm, in about 74 rows. With +2 mm 42 % of the stops would be deeper than the present plan reaches; there the hand stays closed and the run ends by name. The height of the slot would have to be known to 0.9 mm (95 %).
 
 **Next live run (r3): not started.** Everything is reviewed and frozen. It may only start when the workstation is quiet, because its planner has to keep its time limits; at 12:31 programs of other people used 6 to 11 processor cores. The load limit is not changed for it.
+
+## 2026-12-24 12:58: time and movement of the live run separated; evaluation of the two-part walk refused before the run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Live run r3 not started; what the computer load really costs.** The window was cancelled at 12:39 without starting the timing block: programs of another person used 6 to 11 processor cores (ours: none). Comparing our two earlier timing blocks:
+
+- A slow calculation was mostly not a waiting one. The calculation with a single thread took 1.63 times as long without waiting for a processor; the likely cause is a second program on the same processor core (our 16 processors are eight cores with two threads each). For calculations with two threads this is not shown, and in 25 of 312 calls real time was longer than processor time, once by 11 %.
+- Running the long calculations side by side was designed and reviewed. The reviewer refuted the planned start rule: a minute that would have satisfied it contained 3 seconds with nearly all 16 threads busy. The idea stays as a second way.
+- The simulated clock stands still during every calculation, so the movement of the robot does not depend on the computing time. The next live run therefore separates the two questions: the tested program runs unchanged with the setting that marks a late result instead of ending the run. Its physical result will stand whatever it is; by the rule of the program it never counts as a successful insertion, and it says nothing about computing time. That is measured later.
+
+**Sideways walk from S13 in two parts: settings approved by the reviewer, evaluation refused before the run.** The evaluation program would have reported a pass with missing data, after a leg that ended badly and after a stop at the wrong limit. Eleven points are being corrected. New facts from the records of the earlier walks: the pause between the parts is about 5 s (a leg ends only when the body has settled), so the body is practically at rest again; the second part would start about 9 degrees more turned than any leg recorded so far, so a failure could not be assigned to the pause or to the turn; the overlap in the first S13 walk came at the fourth closing step.
+
+**Release with the tilted lowering:** the judge program for the next bench test found all 144 planted cases as expected; each new clause was also tested alone in a complete run of the judge. A second person reads the changes now. The test itself is not written yet.
+
+**Error of the wrist camera mount (reviewed, planning number):** a mount that is off by 2 mm and 0.2 degrees (assumed, one standard deviation per axis) shifts the part by 1.8 mm in height and 1.8 mm to the side at the release (95 %), if slot and part come from one picture. Errors of the pictures and the creep in the hand come on top: 2.3 mm at the lowest front corner, 3.1 mm without a picture at full depth.
+
+**Wrist picture with a displaced divider, rule changed before any picture was drawn:** the first wording could have hidden wrong pictures in cases that count as "not judged". Now every accepted picture counts, and both directions of a turned divider are judged separately.
+
+**Placement check, resting poses (correction).** The 52 near duplicates named on 24 December are not spread over the set: 50 of them are among the 60 older poses; the 200 new ones hold one pair (0.85 mm apart). The reviewer accepts the new poses as truth, with conditions, because the check itself does not fit them yet: it has no test of the front position (15 poses that stick out would count as placed), and its old limits would refuse 17 of the 62 placed poses. Both are being changed before any picture is made. The missing case "part leans on the outer wall" needs a start that is turned by more than about 21 degrees towards that wall; it is a fault case, 20 degrees away from the planned release, and will be produced by free fall.
+
+**Slot recognition from the head picture, control case (walk 71, S15):** right slot in 10 of 10 draws with the right starting value and with one shifted by a slot pitch to either side, refused 10 of 10 with two thirds of the picture covered. Limit: distance and turn of the robot were taken from the simulator for this control, so it repeats an earlier result and does not show that the robot can do it with its own values. That, the computing time and pictures of a robot that really stands one slot beside follow.
