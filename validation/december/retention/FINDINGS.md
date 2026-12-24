@@ -8906,3 +8906,30 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Placement check, resting poses:** all eight groups are calculated; 185 of 200 new poses and all 60 older ones kept, 15 refused because a side wall would have moved more than the real post allows. One prediction was missed (part hanging over: 40 kept, 20 to 38 expected). Recalculation by a second person follows.
 
 **Release with the tilted lowering, tests of the planner:** 26 faults were planted; 6 were not noticed by the test meant for them, among them a reversed sign of the pitch axis. Four new tests notice them. Program and plan did not change.
+
+## 2026-12-24 12:12: pick window of 40 mm refuted; the feet come closer with every step; where a sideways walk can end (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Corrections to the entry before this one.**
+
+- "It was not carried over to the live runs" was wrong in this form. The registration of live run r2 did carry the label "stand 25 comes from a 0.40 m/s walk with foot overlap". What was missing is this label in the results of r2 and in every report about it, including this journal. An addendum to the results follows.
+- "Up to 19.0 mm" should read "at least 19.0 mm": the records are 40 ms apart.
+- "Neither a free waist ... widen the 40 mm window ... the walk back therefore has to end with a spread of about 10 mm" is **refuted** by the reviewer (planning level, no physics). Nobody had varied the waist posture at the *end of the pull*. With a changed one (body turned and leaning away, left shoulder slightly out) the same grip at slot S15 is reachable over 140 mm of standing place instead of 40 mm, at body headings of 0, 5 and 10 degrees; smallest distance to the rack 13.3 mm, halfway points between the samples checked at heading 0. With today's spread of the walk back (28 mm) 98.8 % of the stands would lie inside, if the walk ends on average in the middle of the window. Limits: one distance from the rack, one part pose; not tested are the hold of the part during a pull with this waist motion, the balance in motion and the way on from the new posture; the joint margin in the arm is 0.012 rad, less than the 0.03 rad we want. The left shoulder posture it needs is the largest the planner allows; with the usual one the near places are refused. No solution at all was found at 450 mm.
+
+**Foot distance step by step (eleven walks from S15 and the one from S13, all at 0.30 m/s; calculated from the records, not reviewed).**
+
+- Smallest distance at the first closing step 59 to 81 mm, at the second 81 to 141 mm, at the third 18 to 36 mm; the body is then turned by 7 to 11 degrees. Only the walk from S13 has a fourth closing step at full speed: overlap 28 mm, body turned by 13 degrees. So the overlap is not a special property of S13; every way in one piece uses up its margin at the third closing step.
+- All other links of the two legs stay at least 68 mm apart in two walks from S15 and 17 mm in the walk from S13.
+- Consequence: the way from S13 (1.38 m) will be tested in two parts with a standstill and a new position fix by the head camera in between. This would also restart the step count, whose error was the other reason for the refusal. It needs a change of the program.
+- **Third walk back (reported on 24 December as not passed for another reason):** the feet touch there as well (0.12 mm overlap for 79 ms at 8.24 s). Its evaluation had no clause for the feet. The stand test after the walk back started from the end of this walk; it says nothing about how that stand is reached.
+
+**Where a sideways walk can end (same twelve walks, own calculation from the records, not reviewed).**
+
+- The rest place is always 150 mm (standard deviation 7, 140 to 159) beside the last landing of the right foot. The right foot lands about 423, 736 and 1126 mm after the start (standard deviations 10, 23 and 30 mm). One leg can therefore only have certain lengths: about 275, 590, 980 or, in the one walk from S13, 1396 mm.
+- So the spread of the rest place comes from the length of the steps, not from the stop; a better timed stop command alone cannot reduce it.
+- From S13 the robot needs about 1240 to 1310 mm. Two legs of 590 mm (feet far apart) would end about 60 to 70 mm too early. They would fit if the robot stood about 105 mm nearer to the target when it picks; that needs the wider pick window above. Whether the second leg, which starts from another stance, has the same steps is the question of the next run.
+
+**Placement check, resting poses: recalculated by a second person with an own program, all 260 rows agree.** 245 poses kept (115 placed, 130 not placed by the rule of Amendment 10), 15 refused, all correctly. Two weaknesses found: none of the 245 parts leans on the outer wall of the slot (the class made for it has all 20 tops falling to the divider), so this case is still missing from the test; and 52 poses lie within 1 mm of another one. Two predictions were missed because the starting ranges no longer contain parts that tip out.
+
+**Release with the tilted lowering:** the opening plan was approved by the reviewer with conditions. He found that the allowed turn of the body at the start of the way out was calculated too large (0.12 degrees at the expected row, really 0.003 with every other error at its worst). Before any run the range of allowed stop rows was reduced (137 to 220), limits per row and place were set, and the measured distance between the open hand and the part (at least 3 mm) became a criterion of its own.
