@@ -8870,3 +8870,39 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Walk back to the source rack (planning only).** A freely chosen waist posture does not widen the 40 mm window in which the robot can reach the next part. Two of the refused places are reachable with grips outside the best eight of the library (one grip at 20 mm beyond the window's edge, four grips nearer to it); whether they keep the distances is being calculated. These numbers are not reviewed.
 
 **Placement check, resting poses of a released part (bench).** Five of eight groups are done: 85 of 100 calculated poses kept, 15 refused because a wall would have to move more than the real post allows. Not reviewed; none of these is a released part of a transfer.
+
+## 2026-12-24 12:01: the walks of live run r2 and from S13 are not valid walks (feet overlap); corrections; slot recognition without the step count (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+
+**Corrections to the entry of 11:43 (walk from S13).**
+
+- "353 recorded rows below 0" is wrong. The feet overlap in 9 consecutive records (26.52 to 26.84 s, 40 ms apart); 353 is the number of records that were evaluated. The smallest distance (-27.7 mm) and the verdict FAILED are confirmed by a second person with an own calculation. Both soles were on the floor at that moment.
+- "The camera was right" had been concluded, not measured, when it was written. It is measured now: with the attitude that the robot itself recorded, all 40 pictures after the stop give a position. The 35 pictures from 32.2 s on are within 0.2 mm to the side and 0.5 mm in distance of the true place.
+- "A fixed scale error is plausible" was incomplete: a fixed scale of the step count had been examined on 23 December and not adopted, because it removes the mean error but not the scatter. In eleven walks from S15 the step count was 4.1 to 6.0 % short, here 4.5 %; these walks all have nearly the same length, so they cannot show how the error grows with the way.
+- **Limit that was missing:** everything recorded after the overlap at 26.52 s comes from a motion that no real robot could make. The 63 mm between step count and true place, the rest place and the 30 refusals are therefore no evidence about a real walk from S13. What stays: the head picture gave the right place at the stand where the robot stood, and the check would have refused it. Whether the difference stays below 58 mm in a walk without overlap is open.
+- **Cause of the overlap (confirmed by the second person):** up to the third left step the walk looks like the walks from S15 (smallest gap between the feet 25.8 mm; there 17.9 to 35.5 mm). The way from S13 is 282 mm longer, so the robot takes a fourth left step at full speed, and that foot lands only 5 mm beside the line of the standing right foot. One walk; whether every walk from S13 does this is open.
+
+**The walk of the second live run is not a valid walk either.** (The first live run ended before it walked.)
+
+- Own calculation after the finding above: in the sideways walk of live run r2 (seed 25, 0.40 m/s) the feet overlap by up to 19.0 mm (25.32 s; 16 records at or below 0). A second person got the same value with an own program (also: the real foot meshes cross in all 16 records). The left foot lands against the standing right foot at 23.9 s and again at 25.2 s; a real robot would have hit its own foot twice and would not have reached this stand by this path.
+- That the feet overlap in 6 of 6 walks at 0.40 m/s had been found on 23 December. It was not carried over to the live runs, which use a walk of that speed. The development walk 25, from which this stand comes, has exactly the same two overlaps (-13.6 and -19.0 mm). This was an oversight of the coordinator.
+- What stays: from 27 s on the feet stand 248 mm apart and the robot rests on both flat soles (smallest distance from the rest check to the end 247.7 mm, no overlap in 668 records); the second person sees nothing against a real robot holding this stand. Insertion, lowering and release were tested from this stand. What does not stay: any reading of these runs as "walk and insertion in one chain".
+- This stand, taken from the records of these two identical walks, was the start of the bench runs of the lowering and of the first two releases and of the 33 s waiting test of its grip. Their verdicts do not change; the stand they start from was not reached by a valid walk.
+- The third live run repeats this walk. Its claim was narrowed before the run: at most "from the stand of seed 25 ...; the walk before it is not valid". A condition was added before the run (feet never overlap from the rest on). The next live run starts from a walk at 0.30 m/s without overlap.
+
+**Position after the walk: the right slot can be read from the head picture without the step count (development, one walk, 10 drawn camera errors per case, not reviewed).**
+
+- An existing program, unchanged, compares the rack structure in the picture with the neighbouring slots. For the walk from S13 it gave the true slot in 10 of 10 draws, also when the starting value was shifted by one slot pitch to either side (10 of 10 each). The side error was at most 3.0 mm; the best slot fitted 4.2 to 6.9 times better than the neighbour (limit 2). With two thirds of the picture covered it refused all 10. No neighbour was accepted.
+- A repetition of an earlier known case with the same call is missing, because the settings of that call were not found. Its starting value came from the picture fit that the present check refuses, so that fit must be allowed to run first. Not built into the robot program yet.
+
+**Feet: the robot can see the overlap coming from its own leg encoders (three walks, calculated from records).** The foot distance from the encoders agrees with the true one within 6.4 mm (the body position was taken from the simulator for this test). In the walk from S13 a limit of 40 mm would have warned 1.4 s before the overlap; it would also have warned in two good walks, whose smallest gaps were 35.5 and 28.4 mm.
+
+**Why the wrist picture was refused in the walk from S13 (recalculated, one picture per walk, not reviewed).** The reason "two solutions" was wrong. The seven fits had not converged and scattered by 9 mm at the front end of the part around one and the same solution. With a longer calculation all seven end in one pose, 0.4 mm from the truth without the calibration error. The accepted estimate of an earlier walk from S15 scattered just as much; whether such a set is accepted depends on the order in which the fits are listed (accepted in 45 % of all orders for S13 and 25 % for S15). The rule stays unchanged for now; the convergence will be corrected and tested.
+
+**Walk back, window for the next pick (planning only, review running).** Neither a free waist, nor all 13 grips of the library, nor several arm start postures widen the 40 mm window: on one side the hand would touch a slot divider, on the other the wrist does not reach. The walk back therefore has to end with a spread of about 10 mm (today 28 mm).
+
+**Placement check, resting poses:** all eight groups are calculated; 185 of 200 new poses and all 60 older ones kept, 15 refused because a side wall would have moved more than the real post allows. One prediction was missed (part hanging over: 40 kept, 20 to 38 expected). Recalculation by a second person follows.
+
+**Release with the tilted lowering, tests of the planner:** 26 faults were planted; 6 were not noticed by the test meant for them, among them a reversed sign of the pitch axis. Four new tests notice them. Program and plan did not change.
