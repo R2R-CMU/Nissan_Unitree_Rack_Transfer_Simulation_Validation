@@ -8286,3 +8286,24 @@ Placed parts 0, full transfers 0. Nothing below is a KPI result.
 - **Live run with insertion, second attempt:** the grip contacts are now calculated from the hand model and the CAD part, because the real program never receives them. The new start check goes through the same data filter as a live run; it fails on the old program with exactly the error of the first attempt. Tests and review are not finished.
 - **Six new walks (81 to 86), not started:** the reviewers refused the first start script (a walk still running could be counted as ended; the series went on after an invalid repeat) and two versions of the evaluation program. The evaluation is now accepted, the corrected start script is in review.
 - **Own position from the picture of the destination rack:** of 30 recorded walks 27 give a decision and 25 of them at least one accepted position; none of the 270 decided draws was wrong. The check that the right opening is seen takes 7.8 to 10.2 s today, too long for the live program; a faster form is being built.
+
+## 2026-12-24 01:58: lowering stops at the contact (closed hand) passed; first walk back passed; whole-walk replay identical (development; gates not met)
+
+Placed parts 0, full transfers 0.
+
+- **Lowering that stops when the arm feels the shelf, hand closed: PASSED, 13 of 13 registered criteria (bench run from the measured stand 25, n = 1, exact sensors, no release).** The stop uses only the robot's own arm torques, joint angles and commands.
+  - First true contact 1.60 s after the start of the lowering (predicted 1.62 s); recognised 0.21 s later; the hand went 1.94 mm below the first contact (limit 2.4).
+  - The load taken over by the shelf was 1.22 N by the robot's own estimate and 0.84 N in the simulator's record; the part weighs 1.32 N.
+  - Then the arm raised the part again. Slip in the hand 5.1 mm (limit 6, an assumption from the creep budget; predicted 5.4). The part slides at 0.8 to 1.0 mm/s the whole time, so time in the slot is the limiting quantity.
+  - The program's gate would have allowed the opening; it was not wired to act in this run. Next: the same with the opening of the hand, on the bench, with its own registration.
+- **Walk back to the source rack with an empty hand: first complete run, PASSED all registered criteria (n = 1, exact sensors, placed start).** The part lies in opening D01 by the set-up of the scene; this run did not place it. The robot steps back from the destination rack, walks 0.98 m sideways and stops.
+  - No fall, no contact with a rack or with itself; smallest distance to a rack 113 mm, between its own links 12 mm, feet 51 mm apart.
+  - It stops 103 mm from the pick stand (limit of this test 150 mm), at the place predicted before the run. The correcting move of about 60 mm back and 84 mm sideways does not exist yet.
+  - While it stands afterwards on motionless feet, its heading turns from 4.1 to 9.4 deg in 9 s and the body moves 28 mm toward the source rack; the pick allows about 5 deg around 4.5. The run ended before the body was at rest.
+  - The smallest distance to the source rack was predicted as 206 mm for the planned end pose with an upright body and was 113 mm in the run. The step odometry was 83 mm short at the stop.
+- **Pillar cover, first grip, 200 mm pull and lay-down, now judged with the contact forces (n = 1, repeat with recorder):** all criteria met. Largest 50 ms mean of the force on the shelf above 0.38 N, limit 4.5 N; a single 1 ms peak reached 2.9 N. Slip in the hand 3.1 mm (limit 5), pull 201 mm. The contact with the shelf above is allowed from the start of the lay-down; that rule was changed after the first run had been seen. Next: six runs with position errors of 2 mm and 0.5 deg.
+- **Deterministic replay of a whole walk with the part: proven on one walk (walk 71, development, program in review).** Fed only with the recorded sensor samples (1 kHz), 212 pictures, the work order and the settings, the control program calculates all 38,961 command vectors of 43 motors again, identical to the last bit (picking, holding, carrying, walking, stopping, 8 s hold). Compared independently a second time.
+  - The differences named in the entry of 01:39 had two causes in the replay itself: another number of threads in the matrix library, and one wrist picture that was not handed over.
+  - Next: the same with four more walks, with all evaluation files withheld, and with planted changes.
+- **Live insertion after a real walk (second attempt):** code corrected and reviewed; the recorded sensor rows of the first attempt now pass the point where that attempt ended. Launch package and registration in work; not started.
+- **Six new walks (seeds 81 to 86, unseen pictures) are running.** Predictions, evaluation programs and class rules were saved before the end of the first walk.
