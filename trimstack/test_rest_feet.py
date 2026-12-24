@@ -10,6 +10,11 @@ import unittest
 import numpy as np
 
 from trimstack import rest_feet as F
+
+
+def _GateNoFace(*a, **k):
+    """Fit and odometry tests: the face check is tested separately (FaceCheck)."""
+    return F.RestFromFeetGate(*a, face_required=False, **k)
 from trimstack import rest_pose as RP
 from trimstack.transfer_place import PLACE_BASE_Z
 from unittest import mock
@@ -71,7 +76,7 @@ class RecordedRun(unittest.TestCase):
         bus, frames, q_gate = self.bus, self.frames, self.q_gate
         def fit(depth, joints, q, b):
             return F.transit_rest_fit(_full(depth), joints, q, SEED_RANGE, ROOT, flag_yaw=True)
-        obj = F.RestFromFeetGate(q_gate, GATE_S, fit, SEED_RANGE, odo_xy=(-0.449, -0.0541))
+        obj = _GateNoFace(q_gate, GATE_S, fit, SEED_RANGE, odo_xy=(-0.449, -0.0541))
         rec = None
         for k in range(int(round(GATE_S * 1000)), 36601):
             out = obj.step(k * 0.001, bus[k, 86:89], bus[k, 89:92], bus[k, :43], depth=frames.get(k))
@@ -97,7 +102,7 @@ class Interface(unittest.TestCase):
         # synthetic: gate attitude with yaw, roll and pitch; a fit with a 0.05 rad heading; acceptance after 5 fits
         q0 = RP.euler_zyx_to_quat(math.radians(20.), math.radians(3.), math.radians(-2.))
         fit = lambda depth, joints, q, b: (0.45, 0.05, -0.067)
-        obj = F.RestFromFeetGate(q0, 10.0, fit, 0.45, odo_xy=(-0.45, -0.067))
+        obj = _GateNoFace(q0, 10.0, fit, 0.45, odo_xy=(-0.45, -0.067))
         rec = None
         for k in range(1, 3000):
             out = obj.step(10.0 + 0.001 * k, np.zeros(3), np.array([0., 0., 9.81]), np.zeros(43), depth=np.zeros((4, 4)))
@@ -114,13 +119,13 @@ class Interface(unittest.TestCase):
 
     def test_non_finite_inputs_refused(self):
         with self.assertRaises(ValueError):
-            F.RestFromFeetGate(np.array([1., 0, 0, 0]), float('nan'), lambda *a: None, 0.45)
+            _GateNoFace(np.array([1., 0, 0, 0]), float('nan'), lambda *a: None, 0.45)
         with self.assertRaises(ValueError):
-            F.RestFromFeetGate(np.array([1., 0, 0, 0]), None, lambda *a: None, 0.45)
+            _GateNoFace(np.array([1., 0, 0, 0]), None, lambda *a: None, 0.45)
 
     def test_not_measured_after_limit(self):
         q = np.array([1., 0, 0, 0])
-        obj = F.RestFromFeetGate(q, 10.0, lambda *a: None, SEED_RANGE, odo_xy=(-0.45, -0.067))
+        obj = _GateNoFace(q, 10.0, lambda *a: None, SEED_RANGE, odo_xy=(-0.45, -0.067))
         out = None
         t = 10.0
         for _ in range(int(round((RP.REFUSE_S + 0.5) * 1000))):
@@ -132,7 +137,7 @@ class Interface(unittest.TestCase):
         self.assertEqual(out, 'not measured')
 
     def test_pending_returns_none(self):
-        obj = F.RestFromFeetGate(np.array([1., 0, 0, 0]), 10.0, lambda *a: None, SEED_RANGE)
+        obj = _GateNoFace(np.array([1., 0, 0, 0]), 10.0, lambda *a: None, SEED_RANGE)
         self.assertIsNone(obj.step(10.001, np.zeros(3), np.array([0., 0., 9.81]), np.zeros(43), depth=None))
 
     def test_transit_fit_needs_yaw_flag(self):
@@ -141,12 +146,12 @@ class Interface(unittest.TestCase):
 
     def test_missing_seed_refused_at_construction(self):
         with self.assertRaisesRegex(ValueError, 'seed'):
-            F.RestFromFeetGate(np.array([1., 0, 0, 0]), 10.0, lambda *a: None, None)
+            _GateNoFace(np.array([1., 0, 0, 0]), 10.0, lambda *a: None, None)
 
     def test_flag_off_refused_at_construction(self):
         with mock.patch.object(F, 'DEST_FIT_IMU_YAW', False):
             with self.assertRaisesRegex(ValueError, 'TRIM_DEST_FIT_IMU_YAW'):
-                F.RestFromFeetGate(np.array([1., 0, 0, 0]), 10.0, lambda *a: None, 0.45)
+                _GateNoFace(np.array([1., 0, 0, 0]), 10.0, lambda *a: None, 0.45)
 
     def test_no_seed_returns_none(self):
         self.assertIsNone(F.transit_rest_fit(np.zeros((8, 8)), np.zeros(43), np.array([1., 0, 0, 0]), None, None,
@@ -166,7 +171,7 @@ class OdometryGuard(unittest.TestCase):
     def _run(self, shift, odo=(-0.4495, -0.0557), truth_y=-0.0671, truth_x=-0.4451):
         def fit(depth, joints, q, b):
             return (-truth_x, 0.0, truth_y + shift)
-        obj = F.RestFromFeetGate(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, fit, -truth_x, odo_xy=odo)
+        obj = _GateNoFace(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, fit, -truth_x, odo_xy=odo)
         for k in range(1, 5000):
             out = obj.step(10.0 + 0.001 * k, np.zeros(3), np.array([0., 0., 9.81]), np.zeros(43), depth=np.zeros((4, 4)))
             if out is not None:
@@ -176,7 +181,7 @@ class OdometryGuard(unittest.TestCase):
     def test_slot_pitch_shift_refused(self):
         out, reason = self._run(SLOT_PITCH_M)
         self.assertEqual(out, 'not measured')
-        self.assertIn('odometry_lateral', reason)
+        self.assertIn('odometry guard: lateral', reason)
 
     def test_post_width_shift_matched_pairs(self):
         # Matched pairs from the seven walks (odometry at walk end, true lateral at the same time); study output not in this repository.
@@ -190,7 +195,7 @@ class OdometryGuard(unittest.TestCase):
             self.assertIsInstance(out, dict, reason)                                              # +24 mm accepted on all seven
             out, reason = self._run(-POST_W_M, odo=(ox, oy), truth_y=ty, truth_x=tx)
             if i == 2:
-                self.assertEqual(out, 'not measured'); self.assertIn('odometry_lateral', reason)     # s22: -24 mm refused
+                self.assertEqual(out, 'not measured'); self.assertIn('odometry guard: lateral', reason)     # s22: -24 mm refused
             else:
                 self.assertIsInstance(out, dict, reason)
             out, reason = self._run(0.0, odo=(ox, oy), truth_y=ty, truth_x=tx)
@@ -209,13 +214,13 @@ class OdometryGuard(unittest.TestCase):
     def test_range_shift_refused(self):
         def fit(depth, joints, q, b):
             return (0.4451 + 0.05, 0.0, -0.0671)
-        obj = F.RestFromFeetGate(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, fit, 0.4451, odo_xy=(-0.4495, -0.0557))
+        obj = _GateNoFace(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, fit, 0.4451, odo_xy=(-0.4495, -0.0557))
         for k in range(1, 5000):
             out = obj.step(10.0 + 0.001 * k, np.zeros(3), np.array([0., 0., 9.81]), np.zeros(43), depth=np.zeros((4, 4)))
             if out is not None:
                 break
         self.assertEqual(out, 'not measured')
-        self.assertIn('odometry_range', obj.reason)
+        self.assertIn('odometry guard: range', obj.reason)
 
     def test_lateral_window_edges(self):
         # fit - odometry inside +-0.0580 is accepted; just outside is refused (odometry at the origin)
@@ -231,18 +236,18 @@ class OdometryGuard(unittest.TestCase):
     def test_negative_slot_pitch_refused(self):
         out, reason = self._run(-SLOT_PITCH_M)
         self.assertEqual(out, 'not measured')
-        self.assertIn('odometry_lateral', reason)
+        self.assertIn('odometry guard: lateral', reason)
 
     def test_negative_range_shift_refused(self):
         def fit(depth, joints, q, b):
             return (0.4451 - 0.05, 0.0, -0.0671)
-        obj = F.RestFromFeetGate(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, fit, 0.4451, odo_xy=(-0.4495, -0.0557))
+        obj = _GateNoFace(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, fit, 0.4451, odo_xy=(-0.4495, -0.0557))
         for k in range(1, 5000):
             out = obj.step(10.0 + 0.001 * k, np.zeros(3), np.array([0., 0., 9.81]), np.zeros(43), depth=np.zeros((4, 4)))
             if out is not None:
                 break
         self.assertEqual(out, 'not measured')
-        self.assertIn('odometry_range', obj.reason)
+        self.assertIn('odometry guard: range', obj.reason)
 
     def test_malformed_odometry_refuses_without_raising(self):
         for bad in ((None, None), {'x': -0.449, 'y': -0.0541}, (-0.449,), (), 'ab', (float('inf'), 0.0)):
@@ -322,7 +327,7 @@ class PlantedArm(unittest.TestCase):
         f = F.transit_rest_fit(dep, np.zeros(43), np.array([1., 0, 0, 0]), -x, self.root, flag_yaw=True)
         self.assertIsNotNone(f)
         self.assertGreater(abs(f[2] - y), 0.2)                       # stable wrong lateral without the guard
-        self.assertEqual(F.odometry_guard(f[0], f[2], (x, y)), 'odometry_lateral')
+        self.assertEqual(F.odometry_guard(f[0], f[2], (x, y)), 'odometry guard: lateral')
 
     def test_arm_hidden_gives_true_lateral_and_guard_accepts(self):
         x, y = -0.51, -0.067
@@ -331,6 +336,128 @@ class PlantedArm(unittest.TestCase):
         self.assertIsNotNone(f)
         self.assertLess(abs(f[2] - y), 0.002)
         self.assertIsNone(F.odometry_guard(f[0], f[2], (x, y)))
+
+
+
+
+@unittest.skipUnless(ROOT, 'TRIM_ROOT needed (approach model)')
+class TimeMatch(unittest.TestCase):
+    """A picture whose time differs from the attitude/joint row time by more than 20 ms is refused by name."""
+
+    def setUp(self):
+        p = mock.patch.object(F, 'DEST_FIT_IMU_YAW', True); p.start(); self.addCleanup(p.stop)
+
+    def _feeder(self):
+        return F.GateFeeder(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, 0.45, (-0.45, -0.067), ROOT)
+
+    def test_picture_25_ms_off_is_refused_by_name(self):
+        obj = self._feeder()
+        row = np.zeros(94)
+        obj.tick(10.0, row, depth=np.zeros((540, 960)), t_depth=10.0 - 0.025)
+        self.assertEqual(obj.dropped['time_mismatch'], 1)
+        self.assertIn('time_mismatch x1', obj.reason)
+
+    def test_picture_within_20_ms_is_passed_on(self):
+        obj = self._feeder()
+        row = np.zeros(94)
+        obj.tick(10.0, row, depth=np.zeros((540, 960)), t_depth=10.0 - 0.015)
+        self.assertEqual(obj.dropped['time_mismatch'], 0)
+
+
+
+
+class NoSilentEnd(unittest.TestCase):
+    def setUp(self):
+        p = mock.patch.object(F, 'DEST_FIT_IMU_YAW', True); p.start(); self.addCleanup(p.stop)
+
+    """Every outcome of RestFromFeetGate ends with a reason: 'accepted', or 'not measured' with the reason text. No pending end."""
+
+    def _run(self, fit, depth_every=None):
+        q = np.array([1.0, 0, 0, 0])
+        g = F.RestFromFeetGate(q, 30.6, fit, 0.4, odo_xy=(-0.4, 0.0), face_required=False)
+        joints = np.zeros(43)
+        out = None
+        for k in range(int(round(30.6 * 1000)), int(round((30.6 + 4.2) * 1000)) + 1):
+            t = k * 1e-3
+            depth = np.zeros((270, 480)) + 1.0 if (depth_every and k % depth_every == 0) else None
+            out = g.step(t, np.zeros(3), np.array([0.0, 0.0, 9.81]), joints, depth=depth)
+            if out is not None:
+                break
+        return out, g
+
+    def _assert_reasoned(self, out, g):
+        self.assertIsNotNone(out, 'the gate neither accepted nor refused in 4.2 s')
+        if out == 'not measured':
+            self.assertTrue(g.reason, 'not measured without a reason')
+
+    def test_no_fit_at_all_ends_with_reason(self):
+        out, g = self._run(lambda *a: None, depth_every=200)
+        self._assert_reasoned(out, g)
+
+    def test_no_pictures_ends_with_reason(self):
+        out, g = self._run(lambda *a: None, depth_every=None)
+        self._assert_reasoned(out, g)
+
+
+@unittest.skipUnless(ROOT, 'TRIM_ROOT needed (approach model)')
+class FeederWiring(unittest.TestCase):
+    """GateFeeder.tick driven past gate + 1 s: the coarse start runs in the tick, its refusal ends the gate by name, an accepted
+    choice holds the later fits, and non-finite times are refused."""
+
+    def setUp(self):
+        p = mock.patch.object(F, 'DEST_FIT_IMU_YAW', True); p.start(); self.addCleanup(p.stop)
+
+    def _feeder(self):
+        return F.GateFeeder(RP.euler_zyx_to_quat(0., 0., 0.), 10.0, 0.45, (-0.45, -0.067), ROOT)
+
+    def _drive(self, obj, t_end=11.5):
+        row = np.zeros(94); row[89:92] = [0.0, 0.0, 9.81]
+        pic = np.ones((540, 960))
+        out = None
+        for k in range(10000, int(round(t_end * 1000)) + 1):
+            t = k * 1e-3
+            due = k % 200 == 0 and t >= 10.0 + 1.0
+            out = obj.tick(t, row, depth=pic if due else None, t_depth=t if due else None)
+            if out is not None:
+                break
+        return out
+
+    def test_refused_choice_ends_the_gate_by_name(self):
+        from trimstack import start_choice as SC
+        obj = self._feeder()
+        with mock.patch.object(SC, 'coarse_start', lambda *a, **k: dict(status='refused', reason='ambiguous')):
+            out = self._drive(obj)
+        self.assertEqual(out, 'not measured')
+        self.assertEqual(obj.coarse, 'refused')
+        self.assertIn('coarse start refused: ambiguous', obj.reason)
+
+    def test_accepted_choice_holds_a_later_fit_20_mm_off(self):
+        from trimstack import start_choice as SC
+        obj = self._feeder()
+        chosen = dict(status='accepted', range=0.45, lat=-0.067, yaw_deg=0.0, score=0.003, second=None, seed=0.0)
+        with mock.patch.object(SC, 'coarse_start', lambda *a, **k: chosen), \
+                mock.patch.object(F, 'transit_rest_fit', lambda *a, **k: (0.45, 0.0, -0.047)):
+            self._drive(obj)
+        self.assertEqual(obj.coarse, 'accepted')
+        self.assertEqual(obj.gate.hold_lat, -0.067)
+        self.assertGreaterEqual(obj.gate.refusals.get('coarse_mismatch', 0), 1)
+        self.assertIsNone(obj.gate._result)
+
+    def test_non_finite_bus_row_refused_by_name(self):
+        obj = self._feeder()
+        row = np.zeros(94); row[86] = float('nan')
+        with self.assertRaisesRegex(ValueError, 'non-finite gyro'):
+            obj.tick(10.0, row)
+
+    def test_non_finite_time_refused(self):
+        obj = self._feeder()
+        with self.assertRaises(ValueError):
+            obj.tick(float('nan'), np.zeros(94))
+
+    def test_nan_picture_time_is_a_time_mismatch(self):
+        obj = self._feeder()
+        obj.tick(10.0, np.zeros(94), depth=np.ones((540, 960)), t_depth=float('nan'))
+        self.assertEqual(obj.dropped['time_mismatch'], 1)
 
 
 if __name__ == '__main__':

@@ -15,7 +15,7 @@ from .carry import DEST_FIT_IMU_YAW, dest_fit_attitude
 from .motion import _model as _approach_model
 from .navigation import DEST_POST, GAP_HI, gap_edge
 from . import rest_pose as RP
-from .rest_pose import POST_EDGE_Y, RestPose, STATUS_NOT_MEASURED, require_yaw_flag
+from .rest_pose import POST_EDGE_Y, REST_FIT_FROM_S, RestPose, STATUS_NOT_MEASURED, require_yaw_flag
 from .transfer_place import PLACE_BASE_Z, imu_roll_pitch
 from .unloaded_dock import plane_band
 from .vision import intrinsics
@@ -210,10 +210,10 @@ def odometry_guard(fit_range, fit_lat, odo_xy):
     if not (math.isfinite(fit_range) and math.isfinite(fit_lat)):
         return 'fit_not_finite'
     if not (abs((fit_range) - (-ox)) <= ODO_RANGE_WINDOW_M):
-        return 'odometry_range'
+        return 'odometry guard: range'
     dlat = fit_lat - oy
     if not (ODO_LAT_WINDOW[0] <= dlat <= ODO_LAT_WINDOW[1]):
-        return 'odometry_lateral'
+        return 'odometry guard: lateral'
     return None
 
 
@@ -237,7 +237,8 @@ class RestFromFeetGate:
       t      time of acceptance (s)
     """
 
-    def __init__(self, q_gate, t_gate, fit, b_range, pelvis_z=PLACE_BASE_Z, tau=None, odo_xy=None):
+    def __init__(self, q_gate, t_gate, fit, b_range, pelvis_z=PLACE_BASE_Z, tau=None, odo_xy=None, face_model=None,
+                 face_required=True):
         # noise_spec is a fit argument: pass NOMINAL_NOISE (as Carry._fit_q passes nav.noise_spec) for a noise-aware run
         require_yaw_flag(DEST_FIT_IMU_YAW)
         if b_range is None or not math.isfinite(float(b_range)):
@@ -250,7 +251,25 @@ class RestFromFeetGate:
         self.last_refusal = None
         self.odo_xy = odo_xy          # validated by odometry_guard (malformed or non-finite values refuse, they do not raise)
         self.refusals = {}
+        self.face_model = face_model
+        self.face_required = bool(face_required)
+        self.face_refusals = []
+        self.hold_lat = None         # set by the coarse start: later fits must keep this lateral (edge limit)
+        self.safe_hold = None
+        if self.face_required and face_model is None:
+            raise ValueError('rest pose from the feet gate needs the approach model for the face check (face_model)')
+
+        def face_refuse(why):
+            self.face_refusals.append(why)
+            self.last_refusal = why
+            self.refusals[why] = self.refusals.get(why, 0) + 1
+            if len(self.face_refusals) >= 2 and self.safe_hold is None:
+                self.safe_hold = why           # second face refusal: safe hold (the step returns 'not measured')
+            return None
+
         def guarded(depth, joints, q, b):
+            if self.face_required and np.shape(depth) != (540, 960):
+                return face_refuse('face_low_resolution')
             f = fit(depth, joints, q, b)
             if f is None:
                 self.last_refusal = 'no_fit'
@@ -261,15 +280,38 @@ class RestFromFeetGate:
                 self.last_refusal = why    # this fit is refused; the consistency set is reset by RestPose (no_fit)
                 self.refusals[why] = self.refusals.get(why, 0) + 1
                 return None
+            if self.hold_lat is not None and not (abs(float(f[2]) - self.hold_lat) <= RP.REST_CONS_EDGE_M):
+                self.last_refusal = 'coarse_mismatch'      # the fit left the chosen lateral (coarse start): dropped by name
+                self.refusals['coarse_mismatch'] = self.refusals.get('coarse_mismatch', 0) + 1
+                return None
+            if self.face_required:
+                f = self._face_check(depth, joints, q, f, face_refuse)
+                if f is None:
+                    return None
             self.last_refusal = None
             return f
         self.rp = RestPose(np.asarray(q_gate, float), t_gate, guarded, b_range,
                            attitude_label='fused (gyro integration from the feet gate, accelerometer roll and pitch)', **kw)
         self.pelvis_z = float(pelvis_z)
 
+    def _face_check(self, depth, joints, q, f, face_refuse):
+        """Lateral check of one full-resolution picture against the fit: the face lateral (both bands) must agree with the fit
+        lateral within FACE_FIT_LAT_TOL_M, else refused by name. The value given out stays the fit's (no heading check)."""
+        from . import post_edges as PE
+        yaw_total = RP.quat_yaw_deg(q) + math.degrees(float(f[1]))
+        r = PE.measure_post_edges(self.face_model, depth, f[0], f[2], yaw_total, joints, q)
+        if r['status'] != 'ok':
+            return face_refuse('face_' + r['reason'])
+        if abs(r['lat'] - f[2]) > FACE_FIT_LAT_TOL_M:
+            return face_refuse('face_lateral_disagree %.1f mm' % (1e3 * (r['lat'] - f[2])))
+        return f
+
     def step(self, t, gyro, accel, joints, depth=None):
         if self._result is not None:
             return self._result
+        if self.safe_hold is not None and self._result is None:
+            self.reason = 'safe hold: second face refusal (%s)' % self.safe_hold
+            return 'not measured'
         out = self.rp.step(t, gyro, accel, joints, depth=depth)
         if out is not None:
             buf = self.rp.cons.buf
@@ -289,7 +331,7 @@ class RestFromFeetGate:
             counts = dict(self.refusals)
             for row in (self.rp.record.get('rows') or []):
                 g = row.get('gate_reason')
-                if g in ('heading_limit', 'gyro_disagree'):          # RestPose refusals on the heading
+                if g in ('heading_limit', 'gyro_disagree', 'consistency_wait'):   # RestPose refusals: heading, and the consistency set
                     counts[g] = counts.get(g, 0) + 1
             counts = ', '.join('%s x%d' % (k, v) for k, v in sorted(counts.items())) or 'no refused fits'
             self.reason = '%s; fit refusals: %s; last fit: %s' % (self.rp.record.get('gate_reason'), counts, self.last_refusal)
@@ -297,7 +339,8 @@ class RestFromFeetGate:
         return None
 
 
-DEPTH_MAX_AGE_S = 0.15     # a carry frame older than this at its tick is not passed to the gate (carry frames are 100 ms)
+FACE_FIT_LAT_TOL_M = 0.005   # face lateral must agree with the fit lateral within this (coordinator decision)
+TIME_MATCH_S = 0.020       # picture time and attitude/joint row time must agree within this (coordinator decision): else refused
 
 
 def carry_to_full(depth):
@@ -312,8 +355,9 @@ class GateFeeder:
       t        time in s (the sample clock, 1 ms steps)
       row      the joint/IMU bus row, shape (94,): joints row[0:43], joint rates row[43:86], gyro row[86:89] (rad/s),
                accelerometer row[89:92] (m/s2), tactile row[92:94] (layout: trimstack/sensor_replay.py sample())
-      depth    the carry depth frame, shape (270, 480), when a new frame arrives, else None
-      t_depth  its capture time (s). A frame is passed on only if 0 <= t - t_depth <= DEPTH_MAX_AGE_S (+1e-9) and
+      depth    the head depth picture when a new frame arrives: shape (540, 960) for the face check (full resolution
+               while standing); (270, 480) is passed on and refused by the gate as face_low_resolution; else None
+      t_depth  its capture time (s). A frame is passed on only if |t - t_depth| <= TIME_MATCH_S (20 ms) and
                t_depth is later than the last frame passed (a held frame is not fitted twice).
     Returns None while pending; the accepted record (a dict), at every tick from acceptance on; or 'not measured'.
     self.reason gives the text, including the count of dropped frames by cause.
@@ -321,16 +365,28 @@ class GateFeeder:
     """
 
     def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z):
+        model = _approach_model(root)
+
         def fit(depth, joints, q, b):
-            return transit_rest_fit(carry_to_full(depth), joints, q, b, root, flag_yaw=True)
-        self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy)
+            full = depth if np.shape(depth) == (540, 960) else carry_to_full(depth)
+            return transit_rest_fit(full, joints, q, b, root, model=model, flag_yaw=True)
+        self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy, face_model=model)
         self.t_gate = float(t_gate)
         self.last_t_depth = None
-        self.dropped = {'stale': 0, 'repeat': 0, 'no_time': 0, 'shape': 0}
+        self.dropped = {'time_mismatch': 0, 'repeat': 0, 'no_time': 0, 'shape': 0}
+        self._model = model
+        self._root = root
+        self._odo_xy = odo_xy
+        self._b_range = float(b_range)
+        self.coarse = None            # 'pending' | 'accepted' | 'refused' (the coarse start on the first picture)
+        self.coarse_reason = None
+        self.coarse_result = None
 
     @property
     def reason(self):
         r = self.gate.reason
+        if self.coarse_reason is not None:
+            return 'coarse start refused: %s' % self.coarse_reason
         drops = ', '.join('%s x%d' % (k, v) for k, v in self.dropped.items() if v)
         return (r or '') + ('; dropped frames: ' + drops if drops else '') or None
 
@@ -338,19 +394,65 @@ class GateFeeder:
         row = np.asarray(row, float)
         if row.shape != (94,):
             raise ValueError('GateFeeder.tick needs the 94-value bus row, got shape %s' % (row.shape,))
+        if not math.isfinite(float(t)):
+            raise ValueError('GateFeeder.tick needs a finite time t, got %r' % (t,))
+        for name, sl in (('joints', slice(0, 43)), ('gyro', slice(86, 89)), ('accel', slice(89, 92))):
+            if not np.all(np.isfinite(row[sl])):
+                raise ValueError('GateFeeder.tick: non-finite %s in the bus row (the attitude would be NaN for good)' % name)
         if depth is not None:
             if t_depth is None:
                 self.dropped['no_time'] += 1
                 depth = None
-            elif not (0.0 - 1e-9 <= float(t) - float(t_depth) <= DEPTH_MAX_AGE_S + 1e-9):
-                self.dropped['stale'] += 1
+            elif not (abs(float(t) - float(t_depth)) <= TIME_MATCH_S + 1e-9):      # NaN-safe: a non-finite time is a mismatch
+                self.dropped['time_mismatch'] += 1
                 depth = None
             elif self.last_t_depth is not None and float(t_depth) <= self.last_t_depth:
                 self.dropped['repeat'] += 1
                 depth = None
-            elif np.shape(depth) != (270, 480):
+            elif np.shape(depth) not in ((540, 960), (270, 480)):
                 self.dropped['shape'] += 1
                 depth = None
             else:
                 self.last_t_depth = float(t_depth)
+        if self.coarse == 'refused':
+            return 'not measured'
+        ended = (self.gate._result is not None or self.gate.safe_hold is not None or self.gate.rp.done
+                 or float(t) - self.t_gate > RP.REFUSE_S + 1e-6)
+        if depth is not None and self.coarse is None and not ended and np.shape(depth) == (540, 960):
+            if float(t) >= self.t_gate + REST_FIT_FROM_S - 1e-9:
+                self._coarse(float(t), row, depth)
+                if self.coarse == 'refused':
+                    return 'not measured'
         return self.gate.step(float(t), row[86:89], row[89:92], row[0:43], depth=depth)
+
+    def _coarse(self, t, row, depth):
+        """Coarse start on the first full-resolution picture from REST_FIT_FROM_S after the gate (start_choice.coarse_start).
+        Refused by name: no odometry, the choice's refusal (ambiguous, post mismatch, no fit), or the odometry guard on the chosen
+        solution. Accepted: the chosen range becomes the seed of the following fits, and each following fit must keep the chosen
+        lateral within the edge limit (RestPose's 5 mm), else that fit is dropped and counted as 'coarse_mismatch'."""
+        from . import start_choice as SC
+        odo = self._odo_xy
+        try:
+            ok = odo is not None and len(odo) == 2 and all(math.isfinite(float(v)) for v in odo)
+        except (TypeError, ValueError):
+            ok = False
+        if not ok:
+            self.coarse, self.coarse_reason = 'refused', 'no odometry'
+            return
+        q = np.asarray(self.gate.rp.fusion.q, float)
+        out = SC.coarse_start(self._model, self._root, depth, row[0:43], q, self._b_range, float(odo[1]),
+                              fit=transit_rest_fit)
+        self.coarse_result = out
+        if out['status'] != 'accepted':
+            self.coarse, self.coarse_reason = 'refused', out['reason']
+            return
+        why = odometry_guard(float(out['range']), float(out['lat']), odo)
+        if why is not None:
+            self.coarse, self.coarse_reason = 'refused', why
+            self.coarse_result = dict(out, status='refused', reason=why)
+            return
+        self.coarse = 'accepted'
+        chosen_lat = float(out['lat'])
+        self.gate.rp.b = float(out['range'])
+        self.gate.hold_lat = chosen_lat
+
