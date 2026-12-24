@@ -9070,3 +9070,32 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - Load estimate of the opening module on the record of the first full insertion: no false alarm; noise at most 0.0055 N against a limit of 0.2 N. The record has exact torques and no contact, so it does not show that a contact would be recognised.
 
 **Station:** the page now shows the insertion to full depth as a step of its own, with remarks on known faults of a run.
+
+## 2026-12-24 14:35: second walk from the first source slot, claim refuted (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Second walk from S13 in two legs, seed 73, same settings: the claim is refuted.** Fixed before the run: each leg 500 to 680 mm, feet at least 50 mm apart. Numbers of the registered evaluator; the second calculation by the reviewer is outstanding.
+
+| | Run 1 (seed 71) | Run 2 (seed 73) | Claim |
+|---|---|---|---|
+| Leg 1 | 584.3 mm | 594.7 mm | 500 to 680 |
+| Leg 2 | 585.3 mm | **715.1 mm** | 500 to 680 |
+| Smallest distance of the feet (meshes) | 64.4 mm | **33.0 mm** (leg 2) | at least 50 |
+| Rest place, end of leg 2 | x -447, y +121 mm | x -457, y -22 mm | reported; predicted for run 2: y +121 +-45 |
+| Leg 2 by the robot's own odometry | 549.5 mm | 650.3 mm | reported |
+
+- No fall, no lost part, no contact, left arm unused, feet did not touch each other in the calculation.
+- The rest places of the two runs are 143 mm apart. The prediction (+-45 mm, from five walks from S15) was wrong.
+- Leg 1 repeats well (10 mm). In leg 2 the robot made larger steps at the same sideways command (it differs by at most 0.010 m/s); forward and turn commands differ from 1.06 s after the start on. The cause is not shown.
+- The odometry saw 101 of the 130 mm. So the robot could have noticed most of it during the walk; nothing in the program used it.
+
+**What this means.** The entry of 14:03 said that a pick stand about 8 cm nearer would close the gap to the insertion place. That is no longer enough: a new pick stand moves only the middle, not the scatter. First estimate of the insertion window for this stand (planning, unreviewed): rest at y +60 and +40 mm works, +80 and +122 mm does not; the lower side is being calculated. The walk has to become more exact, or be corrected at the end by a measurement. No pick stand is changed before that.
+
+**Correction to 14:03.** The place of the pelvis during grasp and pull is x -0.507 m and 0.320 m beside the slot, read from the recorded walks. The search without a permitted posture at x -0.473 m was made for a place where the robot does not stand during the pull.
+
+**Hand picture at the end of the walk.** The older fit of the dock picture refuses all three S13 pictures as ambiguous. Shown on two of them: it stops before it has settled, also when it starts from the true pose. The fit used by the insertion program accepts all three, 0.62, 0.65 and 0.71 mm off at the front end (error of the camera file, about 1.65 mm, taken out). The third picture was opened only after the prediction (accepted, 0.3 to 0.9 mm) was written. The insertion program itself still refuses to start for any slot but S15; that is a lock in the code and has to be changed for S13. All of this is unreviewed.
+
+**Next live insertion (walk 71 from S15).** Program frozen after 681 passed tests. The path in front of the slot takes 6.15 s instead of 23 to 29 s, reviewed (yes with conditions). One constant of the path, the turn of the part by 2.7 degrees between the first hand picture and the arm turn, was measured from simulator truth in a development run; the robot's own pictures in two other runs give 2.68 and 2.71 degrees. Reserve in the last leg by the program's own rule: 0.35 mm at the divider if the part does not turn, 0.49 mm at the hand with the turn seen before. Judged chance for full depth 65 percent, for all criteria together 50 percent, written before the run.
+
+**Check of the placed part (planning, unreviewed).** Lines of sight calculated for 150 resting poses: the present rack camera and the present wrist pose do not see the edge that decides the free width (more than 1 mm too wide or not seen in 115 and 50 of 150). One pose of the wrist camera with the hand turned away hides nothing in all 150. The pose was found by a search on the same 150 poses; whether the arm reaches it is being calculated.
