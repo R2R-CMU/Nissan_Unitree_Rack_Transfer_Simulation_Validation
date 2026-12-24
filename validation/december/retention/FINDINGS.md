@@ -8837,3 +8837,36 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - **Lowering with the hand tilted by 0.55 degrees (calculation only):** the rules of the plan (part 1) are accepted by the reviewer; with the measured whole motion of the grip, with its measured creep factors and with the assumed spread at most 3 of 1000 draws fall below a distance limit (4 allowed), over all 98 open stop positions; the plan itself is still to be reviewed. Known gap: 4.45 mm instead of 5 mm to the rack if the hand is 2.6 mm too low and no contact is felt down to the last position.
 - **Complete test run of the next live program:** 38 modules, 670 tests, none skipped, none failed. The runner still ended with "refused", because the fixed list of its input files did not exist yet; the start depends on a second, short test with that list.
 - **Walk with a pick at slot S13 (the first transfer that can count goes from S13 to D01):** start package accepted by the reviewer after four rounds. A contact between two recorded moments, which the older rule would have missed, is now caught in a planted case. One development walk follows; without insertion or release.
+
+## 2026-12-24 11:43: loaded walk from S13 failed by the feet, own position refused, third live run waits for its time measurement (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**First loaded walk from the far slot S13 to the front of D01 (one walk, seed 71): FAILED by its registered evaluation.**
+
+| Check (registered before the walk) | Result | Limit |
+|---|---:|---:|
+| Smallest distance between the feet | **-27.7 mm (overlap)**, at 26.6 s, 353 recorded rows below 0 | above 0 |
+| Robot body to the racks | 60 mm or more | 30 mm |
+| Hand to the source rack while pulling out | 10.6 mm | 5 mm |
+| Part to the neighbouring part's sling | 7.3 mm | 3 mm |
+| Part to the slot divider | 16.7 mm | 10 mm |
+| Part held by the right hand alone until the end | yes, 11.6 s after leaving the rack; no left arm contact | |
+
+- The simulator has no contact between the two feet, so the robot walked on. A real robot would have stepped on its own foot. The walk therefore counts as failed, although everything else passed. The overlap is being recalculated by a second person with an own program; the cause is not known yet.
+- **The robot did not accept its own correct measurement of where it stood.** It walked 1.38 m sideways, while its step count said 1.32 m (true y -107 mm, believed -44 mm). The rule that compares the head picture with the step count allows 58 mm of difference. It was set on seven earlier walks from the nearer slot S15 and refused all 30 pictures here. In two other walks with the same setting (0.95 m each) the step count was 46 and 48 mm short, here 63 mm: 4.6 to 5.0 % of the way in all three, so a fixed scale error is plausible (three walks, own reading, not reviewed). Without that measurement no insertion can be planned. The rule is not simply widened: the next slot is 141 mm away, and the rule is what keeps the robot from taking the neighbour for its own slot. Candidates are a calibrated step count and rack tags that name the slot.
+- The wrist picture at the end of the walk was also refused ("ambiguous": two groups of solutions fitted). Cause open.
+- Both refusals matter for every real transfer, because the first transfer that can count is S13 to D01.
+
+**Next live run (third start): the measurement of the computing time did not pass in its second block, so the run has not started.**
+
+- Every calculation has a fixed time slot. With the computer as it was, all slots and sums fitted (needed 2.29 of 3.5 s and 3.77 of 6.0 s, 30 % safety included). With eight additional calculating programs on the same eight cores, two sums did not fit (3.51 of 3.5 s and 6.45 of 6.0 s). Rule: no start.
+- The number of added programs had been counted wrongly by its author: it added up parts of our own run that never calculate at the same time. A second person was asked to refute the new count and confirmed it from the code. This change came after the failed block and is in our favour, so it is declared here. One more block without added programs runs directly before the start. If one slot does not fit there, the run does not start today with this program.
+- These times come from a workstation. They say nothing about a computer on the robot.
+- The registration predicts that the run will most probably not pass (own estimate: about 31 % for all criteria together).
+
+**Release with the tilted lowering (bench, planning only).** A second program checked the way out of the hand for all 98 depths at which the lowering may stop: no distance below its limit (smallest 5.5 mm hand to shelf, 3.4 mm open hand to part, 9.3 mm to the dividers). The judge program for this run noticed all 79 planted faults. Second review of the plan is running. No release has been simulated with it.
+
+**Walk back to the source rack (planning only).** A freely chosen waist posture does not widen the 40 mm window in which the robot can reach the next part. Two of the refused places are reachable with grips outside the best eight of the library (one grip at 20 mm beyond the window's edge, four grips nearer to it); whether they keep the distances is being calculated. These numbers are not reviewed.
+
+**Placement check, resting poses of a released part (bench).** Five of eight groups are done: 85 of 100 calculated poses kept, 15 refused because a wall would have to move more than the real post allows. Not reviewed; none of these is a released part of a transfer.
