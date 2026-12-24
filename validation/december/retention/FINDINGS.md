@@ -9257,3 +9257,23 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - *Open.* The places with the best view lie on the other side of the hand than most of the free room. Whether a housing fits at two of them is being calculated.
 
 **Calibration of the head camera at the racks (calculation, not reviewed).** With tags on the rack and small turns of the waist, the side error of the hand at the slot could fall from 15 to between 4 and 5 mm in the worst case, without the errors of the arm joints. The plan for S13 bears 2.9 mm. The condition is that the body moves less than about 0.6 mm unseen at each stop; this is being checked in recordings.
+
+## 2026-12-24 16:36: Correction: the live insertion runs used a head camera without mounting error and joint sensors without noise (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Correction to the 16:35 entry.** It says that the head camera measured the stand to 0.44 mm "with the calibration that is assumed in the simulation". That is misleading. In the three live insertion runs (r2, m1, today's run) and in the six walks from S13 the mounting of the head camera had no error at all: the error of up to 3 mm and 0.5 degrees per axis is only drawn in the earlier walking tests, not in the runs with a carried part (checked in the scene files and the code). In the insertion runs m1 and f1 the joint sensors and the inertial sensor carry no noise either (compared with the recorded truth). Only the hand camera has a calibration error (2.1 mm, 0.16 degrees).
+
+So these runs show that the sequence works with nearly perfect sensors. They do not show that it works with realistic ones, which the assignment asks for.
+
+**What realistic errors would do (calculation with linear formulas, not reviewed).** Chance that the hand is more than 2.9 mm off to the side at the slot when the first move starts; 2.9 mm is what the plan for S13 bears:
+
+| Assumed errors | Head camera not calibrated at the rack | Calibrated with tags on the rack |
+|---|---|---|
+| mounting only | 64 to 67 % | 0 to 1 % |
+| plus 0.1 degrees of rack lean and attitude error | 64 to 68 % | 15 to 19 % |
+| plus 0.005 rad zero error in the seven arm joints | 65 to 69 % | 24 to 27 % |
+
+The errors are assumptions, and no run has shown yet that the calibration works. In the recordings of m1 and today's run the standing robot moves by at most 0.11 mm and 0.27 mrad unseen at turns of the waist about the vertical axis, below the limits for the calibration if the accelerometer is used. Turns forward and sideways are not covered by the recordings. The feet creep steadily; this has to be estimated along. A test plan for one standing run is written.
+
+**Consequence.** A measurement of the slot by the hand camera directly before the first move is needed not only as a check that ends the run, but as the measurement that corrects the path.
