@@ -9373,3 +9373,41 @@ Decision: the next insertion run still ends if the slot is not seen, and it will
 **8. Closed or not started.** Stopping the walk after a measured distance: closed, the forecast had no basis. One extra short sideways step as a correction: test prepared, first version refused by the reviewer. Calibration of the head camera with rack tags: the reviewer found faults that would have cost a run; with the edge errors of a real camera the angles can be calibrated, the millimetres hardly.
 
 Before the next live insertion its own arm motion must stay below the 0.5 degree limit on the bench.
+
+## 2026-12-24 17:53: Cause of the body turn confirmed on the bench (0.73 to 0.12 degrees); why the walks end too near; correction of the start value (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+One short bench run is new; everything else is calculation, replay of recorded sensors, or review. Unreviewed unless it says otherwise.
+
+**1. Correction to section 3 of the entry of 17:28 (start value of the walk).** It said that a correct start value alone would let the robot stop about 10 mm farther from the rack. The direction was wrong. The distance rule uses only the believed distance minus the target, so a belief that is 22 mm larger acts exactly like a target 22 mm nearer: on average the robot would stop nearer, by 0 to about 22 mm, not measured. (The title of that entry speaks of two corrections; it contains one.)
+
+**2. Turn of the body: the missing forces are the main cause on the tested path (registered bench run, forecast written before the start, package reviewed before the start; a second reading of the record is running).** The leg controller now also received the centrifugal and Coriolis forces of the arm and the inertia of the held part, calculated from the plan, the robot model and the nominal mass of the part. Nothing else was changed.
+
+| Bench run, same path and start | Largest turn | About the vertical | Slip of the part |
+|---|---|---|---|
+| as in the live program | 0.726 degrees | -0.604 | 5.68 mm |
+| with the missing forces | 0.121 degrees | -0.068 | 5.70 mm |
+
+Forecast 0.04 to 0.30 degrees. Words fixed before the start: CAUSE CONFIRMED (at most 0.37), CURE ENOUGH (below 0.40, nothing worse). The largest turn was calculated again with a separate program: same values. The evaluation does not notice a missing value of the distance between pressure point and sole edge; this was checked by hand (all rows present, smallest 19.0 mm).
+
+Limits: one path, one stand, exact sensors, bench. The live program is not changed for the next run because of this alone: its new, shorter arm path should turn the body much less already (calculated 0.07 instead of 0.51 degrees; this model gave values about 30 percent too low so far). First the arm motion of the next run is rehearsed on the bench, after a control run that has to repeat the whole motion of today's insertion run.
+
+**3. Why the walks end nearer than their target.** Target 465 mm. By the program's own belief the six walks from S13 ended at 426 to 456 mm, in truth at 436 to 471 mm.
+- After the stop command the robot still makes one real step of 91 to 111 mm with the left foot, and the pelvis follows by 21 to 80 mm toward the rack.
+- In the first 0.7 s after the stop the direction of the command makes a difference (toward the rack 72 mm/s, away from it still 14 mm/s toward it; the "away" samples come from only three walks). After that both directions give the same 14 to 19 mm/s.
+- An older measurement without load found that backward commands of 0.05 and 0.10 m/s are not carried out. Whether this holds with the part in the hand is open.
+
+**4. Where should the walk end?** Calculated with true stands, for planning only: number of stands (four per distance) with a path into slot D01.
+
+| Distance to the rack | 412 mm | 425 mm | 440 mm | 455 mm |
+|---|---|---|---|---|
+| Path found | 4 of 4 | 4 of 4 | 3 of 4 | 2 of 4 |
+
+The refusals come from the arm (nearly stretched), not from a distance. Next test, not started: the six walks once more with one change only, the target of the second leg 34 mm nearer. A first draft of this test was turned down because it took one setting per walk from the simulator truth; the current draft uses one setting for all walks. It needs disk space that is not free at the moment.
+
+**5. Hand camera.** Moving the camera 40 mm further from the divider is not a safe solution: with views flatter than 75 degrees lost it works with 5 mm reserve in one of two walks, with 72.5 degrees it fails in both. Part of the apparent jump was a test of the shelf in our own program that is skipped without a message when too few points are left. Reading the narrow front edge of the divider is possible from the new places; its error is about 0.1, 0.3 and 1.0 mm if the camera loses 0, 1 and 2 pixels at a bend. The simulated depth of a pixel belongs to a point 0.125 pixel across and 0.375 pixel below its middle, which moves flat rack faces by 0.3 to 0.35 mm at 0.5 m. This is declared and not corrected, because a correction would be fitted to the simulator.
+
+**6. Program of the next live insertion.** Reviewed: an ending caused by an error of the program is now told apart from a refusal by a rule. Not reviewed yet: the check that refuses when the slot is not seen. On the stored pictures it would have ended today's insertion run before the first movement into the slot; the earlier live run of today with the same movements passes both checks. The calculation before the movement needed 0.999 of the allowed 1.0 s on the busy computer; this must get a reserve first.
+
+**7. Not started.** One extra short sideways step as a correction: the test itself is accepted, its evaluation was refused twice because it would have named likely endings wrongly. Calibration of the head camera with rack tags: programs are being repaired.
