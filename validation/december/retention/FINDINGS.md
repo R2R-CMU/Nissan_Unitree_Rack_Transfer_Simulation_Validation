@@ -7911,3 +7911,31 @@ Placed parts (KPI sense): 0. Full transfers: 0.
 - **Sideways odometry error (evaluation with simulator truth, not reviewed):** the stance foot slides only 2 to 11 mm in all 16 walks and does not explain the error of 20 to 68 mm. The fault is in the odometry's own model of the foot point. Instead of a correction factor, an AprilTag board on the source rack is being tested as the coarse start; by projection it would lie in the head picture at all 16 recorded end poses. Hiding by arm and rack is not yet included.
 - **Fit of the rack from the wrist picture, two limits found in review:** a slot floor raised by 3 to 5 mm in one slot alone is accepted with a wrong height in 11 of 30 pictures, and a slot that already holds a part is not noticed in 55 of 60. A separate check that the slot is empty is needed before an insertion.
 - **Pillar cover, three remedies (calculation, not reviewed):** finger force that follows the load does not work with the robot's sensors (22 to 31 % of the load change can be predicted). Finger stiffness 20 instead of 10 Nm/rad reduces the movement in the worst corner from 4.6 to 2.8 mm at 0.30 m/s, but the pad force stays at 22 N against the limit of 20 N. At 0.40 m/s the cover slips in every case. No walk with the cover.
+
+## 2026-12-23 19:24: first step of the return walk passes; cover pulled 200 mm but tips on release; softer standing gains survive a 1 to 2 ms delay (development; gates not met)
+
+- **Return walk, first step (bench, one run, limits registered before): PASSED.** Start: end state of the first recorded release (simulator state, not a live flow). The arm moves away in 4.4 s, the walking controller SONIC runs along for 1 s, takes over the balance and stands for 5 s.
+
+  | Check | Result | Limit |
+  |---|---|---|
+  | torque difference at the take-over, mean of 0.5 s, worst leg joint | 5.28 Nm | 10 Nm |
+  | change of the body attitude | 3.57 deg | 5 deg |
+  | foot slip | 1.0 mm | 15 mm |
+  | hand to rack / own links | 88 / 17 mm | 30 / 5 mm |
+  | contact with rack or placed part | none | none |
+
+  Limits: the attitude uses 71 % of its limit; exact sensors, no delay; the walk itself is not tested yet. The runner saved no motion; a recording copy must reproduce the end state bit for bit.
+- **Pillar cover, first pull lengthened to 200 mm (bench, one run): NOT usable as the start for the new grip.** Pulled 200.9 mm with 3.1 mm / 1.06 deg of slip, no contact of the robot with the rack, at rest at the end. When the hand opens, the cover tips by itself by 4.3 deg and stays there; the open hand ends 10.2 mm from it, the registered limit is 20 mm. The limit is not changed. Cause and a second path are being worked out.
+- **Standing controller with delayed sensor signals (bench, 36 cases, body from the recorded insertion, kick on both hip pitch rates):**
+
+  | Leg and waist damping | no delay | 1 ms | 2 ms |
+  |---|---|---|---|
+  | today | quiet | grows at 166 to 170 Hz after kicks of 0.05 and 0.2 rad/s, stop after 0.56 to 0.59 s; 0.01 quiet | stops after kicks of 0.05 and 0.2; 0.01 quiet |
+  | three softer settings | quiet | quiet | quiet |
+
+  So today's setting would probably not work on a real robot with such a delay. The delay is an assumed value, no sensor noise is included, and what the softer damping costs in accuracy is not measured. All insertions so far ran with today's setting and without delay.
+- **Rest pose from the head camera, accuracy of the camera mount (recorded walks 21 to 26 and v2, not reviewed; goal 5 mm / 0.5 deg):** with 1 mm / 0.1 deg of mount error 280 of 280 pictures measured, 272 within the goal; 0.2 deg (three hardest walks) 59 of 60 and 43; 0.3 deg 257 of 280 and 145; 0.4 deg (three walks) 50 of 60 and 11. No wrong pose accepted. The goal "95 % on every walk" is not met at any angle (92.5 % on two walks at 0.1 deg).
+- **Waiting pose for the hand camera, 10 mm / 1 deg (development, pose chosen on the same walks, not reviewed):** over all 90 stands 60 of 900 pictures refused (6.7 %, limit 2 % missed), all from walk 51, which cannot exist physically; without walks 51, 54 and 59, excluded by a list written before the score but not blind, 0 of 720. Old pose: 23 of 720. No wrong pose accepted.
+- **Correction, long trim:** the 18:55 entry says that a second push with the stretched index finger reaches the end position. In that path the fingertip pointed into a hollow of the part. A new path on the rear rim (from 19 cm depth on) keeps all distance rules (calculation, not reviewed). The step between 4 and 19 cm has no grip yet: the search used the wrong rack as surroundings and never looked near the rear end; repeated correctly it gave two grips, both at the tipping limit.
+- **Grip comparison bench (not valid, 19:04 entry):** two candidate causes, none proven: contacts 8 to 12 % too stiff because the hand is fixed in that model, and a turning term that the simulator's contact law leaves out (about 1.4 of 4.4 mm in the fast turn). The second one also acts in the full robot runs; every slip number contains some solver creep. The bench is not continued; the comparison is planned with the full robot.
+- Placed parts 0, full transfers 0.
