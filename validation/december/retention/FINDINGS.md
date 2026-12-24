@@ -9277,3 +9277,55 @@ So these runs show that the sequence works with nearly perfect sensors. They do 
 The errors are assumptions, and no run has shown yet that the calibration works. In the recordings of m1 and today's run the standing robot moves by at most 0.11 mm and 0.27 mrad unseen at turns of the waist about the vertical axis, below the limits for the calibration if the accelerometer is used. Turns forward and sideways are not covered by the recordings. The feet creep steadily; this has to be estimated along. A test plan for one standing run is written.
 
 **Consequence.** A measurement of the slot by the hand camera directly before the first move is needed not only as a check that ends the run, but as the measurement that corrects the path.
+
+## 2026-12-24 17:03: Three of four new S13 walks end where the arm reaches the slot; our depth camera was too kind to flat views; one idea on the walking distance refuted (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+This entry holds no result of a new simulation run, only calculations on recorded walks and reviews of plans. Everything is unreviewed unless it says otherwise.
+
+**1. Would the arm reach the slot from the places where the S13 walks ended?** Calculated with the TRUE places of the walks, for planning only, never for a live run. A path means a waiting posture and both movements into D01 that keep all distance rules; "reserve" is the smallest distance left over the limits in the movement to full depth.
+
+| Walk (seed) | Path from the recorded place | Path if the robot stood 25 mm closer to the rack |
+|---|---|---|
+| 71 | outside the range calculated before (y) | not calculated |
+| 72 | none found with two starts: arm almost stretched (singular value 0.0306, limit 0.035) | yes, reserve 0.82 mm |
+| 73 | yes, 0.83 mm | not calculated |
+| 74 | yes, 0.78 mm | yes, 0.93 mm |
+| 75 | yes, 0.79 mm | yes, 0.95 mm |
+| 76 | yes, 0.49 mm | yes, 0.56 mm |
+
+For 74, 75 and 76 the path from the carrying posture to the waiting posture was calculated at the recorded place too and keeps all rules. At the closer place it is calculated for 72 and 74 (all rules kept). For 73 a second set of path files, made from the robot's own measured values, was reviewed: yes with conditions.
+
+Moving the recorded walks closer on paper by up to 30 mm keeps the part and the robot clear of both racks. But this is paper only: which setting would make a walk end closer is not known yet, nor is the edge on the near side, and closer does not help a walk that ends too far to the side (71). The table says nothing about how often a walk ends in a usable place.
+
+**2. Our simulated depth camera is too kind to flat views.** Read in the code: every pixel gets 0.6 mm noise along the viewing axis and 5 % of the pixels are lost at random; nothing depends on the angle, the edge, the metal or the distance. A surface seen at a flat angle is therefore measured best, while a real depth camera loses such surfaces. The hand camera sees the side wall of the slot at about 83 degrees in the picture at the 0.20 m stop. If surfaces beyond 75 degrees are lost, that picture is not readable at any of the 12 stands that were calculated; the later picture stays readable at all 12. The value of 75 degrees is assumed; no camera has been measured or chosen.
+
+Decision: a rule that loses flat views is built as an option (75 degrees, always reported with 70 and 80 as well). From now on a camera test counts only with this rule switched on; all earlier camera results are results of an idealised camera.
+
+First check with it, preliminary: the measurement of the stand by the HEAD camera on stored pictures of four walks (25, 71, and 71 and 73 from S13) was accepted in every draw at 70, 75 and 80 degrees. Depth and heading do not change (at most 0.02 mm and 0.01 degrees), the sideways place by less than 0.8 mm; the worst single picture is 2.3 mm off sideways. The head camera sees the front of the rack at 30 to 69 degrees. Not included: the error of the camera mounting; the attitude of the robot was the true one (an ideal gyro). The reviewer of the rule accepts it for the hand camera and asks for corrections before the head pictures count, because edges next to flat faces are partly judged wrongly. In the two walks from S13 the plausibility check was given the true sideways place, because the walking program's own value was too far off (see 3).
+
+**3. Where the robot believes it stands, before the head camera measures.** Four new walks from S13, error against the truth at the moment of the check:
+
+| Walk | Sideways, from the leg forces | Sideways, walking program | Depth, walking program | Depth, from the leg forces |
+|---|---|---|---|---|
+| 72 | +12.7 mm | +91.3 mm | +15.5 mm | +26.1 mm |
+| 74 | +8.8 mm | +91.8 mm | +11.6 mm | +26.3 mm |
+| 75 | +12.2 mm | +93.8 mm | +15.0 mm | +31.7 mm |
+| 76 | +19.8 mm | +97.4 mm | +10.5 mm | +17.3 mm |
+
+"Leg forces" are not measured: they are calculated from joint angles and commanded torques.
+
+The next live program takes the sideways place from the leg forces and the depth from the walking program. The check allows 58.0 mm sideways and 30.9 mm in depth. The sideways error has the same sign in all seven walks calculated so far (+5.8 to +19.8 mm); nothing is subtracted, because that would be simulator truth in the program. Encoders and inertial sensor have no error in these recordings. The program with the strict refusal has passed its review as a step; it is not released for a live run.
+
+In walk 76, 14.6 of the 17.2 mm of the first leg arise in a single change of the standing foot, while the left foot is still moving. Walk 74 has no such step.
+
+**4. An idea about the different walking distances: refuted.** In the 12 legs of the six S13 walks the left foot was in the air at the stop command in seven legs (532 to 595 mm walked) and both feet were on the floor in five (702 to 738 mm), without an exception. This was seen after the results. A first test on 18 legs of older walks judged none, because our own rule excluded all their stop times. A second rule was written down before any foot position of those walks was looked at. Result: 14 of 18 legs are on the wrong side, in both speed groups. The foot position at the stop does not decide the length of the leg; the idea is closed and no further rule will be tried on these walks.
+
+**5. A possible warning sign of a weak grip.** Addition to the entry of 08:38, now with the ten later runs, twelve grips in all: the creep of the first middle finger joint, 6 to 9 s after the turn, separates the four grips not held at 33 s from the eight held (0.32 to 0.59 against at most 0.26 mrad/s). Found afterwards on the same grips, 8 distinct cases; not tested. With seven joints, a split this clean arises by chance in 23 % of the possible groupings. The gap is narrow (0.26 held, 0.32 not held). The robot would have to stand still for 9 s after the turn of the arm; in the live run r2 it was about 2.4 s, so the present sequence could not use the sign. With a 12-bit encoder the value could not be read at all. A test on the grips of the S13 walks is being prepared, with the forecast fixed first.
+
+**6. How the arm turns the part.** Calculation, unreviewed: on the planned way from the carrying posture to the waiting posture for S13, the weight of the part turns by about 224 degrees in the hand. The common path of our waiting runs, on which ten grips were compared, reaches nearly the same end over 105 degrees. One grip that held on the short way was lost on a long one. We check whether the short way is possible for the next insertion run before its path is fixed.
+
+**7. The turn of the body in today's insertion run.** Two bench runs on the supposed cause, a table of leg torques that is too coarse, are approved; the first one is running. The review of the plan found six points beforehand, among them that the run would have ended without saving its record, and that a turn only 40 % smaller would have counted as a confirmation. It must now also be halved. The supposed cause is weaker than we thought: a linear model of the robot explains 0.29 of the 0.74 degrees without joint friction and nothing with it, and one of the walks (r2) lies outside its forecast range. What follows from each outcome was written down before the start.
+
+**8. Room for a real hand camera.** Calculation, unreviewed: a housing of 42 x 42 x 23 mm (assumed, no camera is chosen) fits at three places 80 to 120 mm above the wrist, free in the postures of both insertion paths, and sees the front half of the part, which today's camera point never sees. Cable and holder are not included.
