@@ -9033,3 +9033,40 @@ What this result does not show, and what limits it:
 **Next:** the same insertion from a walk without foot overlap (seed 71, 0.30 m/s), with the path calculated from the robot's own values only, and with late calculations refused instead of marked.
 
 **Other:** the walk in two legs from the first source slot passed its third review and is running. The first rehearsal of its start script had failed at one step (error in the stand-in, not in the script); the repeated rehearsal passed.
+
+## 2026-12-24 14:03: the walk from the first source slot in two legs, first run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**First walk from source slot S13 in two legs (one run, seed 71): not failed, not refuted.** S13 to D01 is the first pairing of the slot order, so it is the first transfer that could count. No insertion was attempted in this run.
+
+| | Registered evaluator | Second calculation by the reviewer (own program) |
+|---|---|---|
+| Leg 1 | 584.3 mm | 581.3 mm |
+| Leg 2 | 585.3 mm | 586.6 mm |
+| Smallest distance of the feet (meshes) | 64.35 mm at 22.88 s | 64.35 mm |
+| the same with the contact spheres under the soles | not calculated | 61.08 mm |
+
+- Prediction for both legs, written before the run: 586 mm. The two ways differ by the choice of start and end.
+- No fall, no lost part, no contact with the racks, left arm unused. Third and fourth closing steps, in which the feet overlapped in the earlier walk from this slot, did not occur.
+- From the start of the carry on: part to the racks at least 66.1 mm, robot to the racks at least 209.5 mm.
+
+**Limits of this result**
+
+- One run. It can refute the claim, not confirm it, and says nothing about repeatability. A second run with another seed is being prepared.
+- The robot rests at y +122 mm, about 82 mm short of the stand from which an insertion is planned next. That is outside the range planned for the insertion so far (y -20 to +50 mm); the reserve of the arm at this stand is being calculated.
+- The part moved 28.5 mm and turned 9.4 degrees in the hand between the start of the carry and the end, mostly a rotation in the grip (5.7 mm at the finger tips).
+- The body turn at the start of leg 2 was 14.17 degrees at the start time and 13.54 in the last still row; registered were 13 to 14.
+- The range check at the end was only 16 mm above its limit. It fell into a small shift of the body over standing feet (about 7 mm); the cause is not known.
+- The stance at the end is not the one of the earlier walks (right foot turned out 5.9 instead of 14.2 degrees).
+- The feet do not collide with each other in this scene. An overlap would show only in the calculation, and the rows are 40 ms apart.
+
+**Correction to the previous entry.** For the next live insertion it said "with the path calculated from the robot's own values only". That is not complete: the path in front of the slot is calculated before the run from the sensor record of the same walk. A robot at an unknown stand would have to calculate it there.
+
+**Not reviewed, only planning on paper**
+
+- Nearer pick stands for S13: with more bend in the waist the planner finds a posture for all 17 open cells (body straight, offsets 0.21 to 0.35 m). Several of them lie exactly on the joint margin of 0.03 rad. The distance of the left side to the source rack is not known yet (the first calculation of it was not valid), and at x -0.473 m the one offset tried (0.23 m) gave no permitted posture.
+- Fit of the part from one side, 20 cases with a random half hidden: errors at most 0.24 mm. With the points that the present rack camera really sees, all 20 are refused, because both outer sides are hidden. No wrong pose was accepted.
+- Load estimate of the opening module on the record of the first full insertion: no false alarm; noise at most 0.0055 N against a limit of 0.2 N. The record has exact torques and no contact, so it does not show that a contact would be recognised.
+
+**Station:** the page now shows the insertion to full depth as a step of its own, with remarks on known faults of a run.
