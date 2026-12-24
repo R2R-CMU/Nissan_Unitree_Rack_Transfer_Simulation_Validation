@@ -9221,3 +9221,39 @@ Further points of the same reading, all against the method:
 - **An ordinary error is enough** when only the late picture is tilted; the earlier statement that it takes tilt and an unlucky fit together was wrong for this case.
 - **"Accepted" means the later rule,** whose limits were raised by the noise (declared as a change in our favour). Of 60 plain pictures each at 40, 30 and 20 mm it accepts 58, 58 and 50; the older limits accept 52, 48 and 48.
 - **The side error has a sign.** At the 12 known stands its mean is +0.23 mm, positive at all 12, towards the dangerous side; at the new stands it is +0.02 mm. Not explained.
+
+## 2026-12-24 16:35: Four walks from S13 reviewed (claims on the second leg refuted), likely cause of the body turn, limits of the hand camera (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Four walks from S13 in two legs (registered before the start, reviewed).** In the reviewer's words: "In four new simulated walks (seeds 72, 74, 75, 76; no insertion was tried) the second leg was longer than claimed in all four (702 to 738 mm, claimed at most 680) and the feet came closer than claimed in all four (28 to 44 mm, claimed at least 50); the sign rule is refuted by the first leg of seed 72, the leg-load odometry missed its 15 mm prediction once (22.0 mm, seed 76) inside its 35 mm limit, and there was no fall, no lost part, no contact with the rack and no use of the left arm during the carry, while the part moved 28 to 33 mm in the hand."
+
+| Seed | Leg 1 (mm) | Leg 2 (mm) | Smallest foot gap (mm) | Leg-load position, error sideways, whole way (mm) | Step count, error of leg 2 (mm) |
+|---|---|---|---|---|---|
+| 72 | 532.0 | 712.5 | 43.7 | 9.2 | 54.7 |
+| 74 | 573.4 | 738.1 | 28.6 | 8.2 | 70.7 |
+| 75 | 589.9 | 704.0 | 28.2 | 9.6 | 59.9 |
+| 76 | 563.8 | 701.9 | 41.9 | 22.0 (missed) | 62.6 |
+
+- The sign rule was to predict the length of a leg from the distance of the feet 2.3 s after its start. Large distance: four legs, one outside, refuted. Small distance: four legs, all long as predicted, not refuted; but in this series every second leg had the small distance, so it cannot be told apart from "the second leg is long".
+- Departure from the registration: it said that the walks start not before about 16:15. The coordinator started the first three earlier (16:00, 16:07 and 16:13), after the insertion run had ended, and the fourth at 16:19. No effect on the numbers.
+- A further idea (the foot distance at the stop command orders the length) was tried on the eight known legs before the third walk was evaluated. It does not hold and is closed. Its first calculation had used the end of the standstill instead of the stop command.
+
+**Seen after the results, not a result.** Where the robot stopped decides whether the part can be inserted. Resting places (x, y in mm, heading): seed 72 -465.5, +39.1, 15.0 degrees; 74 -445.6, -23.4, 12.7; 75 -471.7, -8.0, 15.3; 76 -460.6, +32.4, 15.2. Path calculations with simulator truth, as a quick look: none for seed 72, because the arm would be almost stretched at full depth; for seed 74 a waiting posture and both moves into the slot with 0.78 mm as the smallest reserve, the way to the waiting posture is still being calculated; the other two follow. These calculations describe these stands only; a claim about resting places needs its own test with new seeds. The insertion needs a stand not too far from the rack. In all six walks from S13 the program accepted the distance as it came (allowed band 41 to 50 cm) and corrected nothing. Whether the whole walk can run about 25 mm closer is being checked.
+
+**Position before the insertion: step count against leg loads (comparison with simulator truth, not reviewed).** Error sideways at the moment before the arm starts: today's insertion run 46.1 mm with the step count and 8.5 mm with the leg loads; the two earlier walks from S13 62.4 against 5.8 and 95.0 against 10.2 mm. Towards the rack the step count is better (10 to 18 against 29 to 31 mm), partly by luck. The program for the insertion from S13 takes each direction from the better source. The head camera then measures the stand; its error was at most 0.44 mm in the three insertion runs, with the calibration that is assumed in the simulation.
+
+**Program for the insertion from S13 (tests by the author, independent tests of this version to come).** Tests with planted faults showed three ways to a wrong position without notice: a failed leg-load position was silently replaced by the step count (a stand wrong by one slot was then accepted), old torques were used on, and a load of zero moved the position by 53 mm in one step. None of them was found in the recorded runs that were checked. In the new version each of them ends the run by name.
+
+- *Slot not seen.* Before the first move into the slot today's insertion run found the rack but not the slot, and went on, because this was only logged. Decided: without a measurement of the slot itself the run ends. Today's run would have been ended by this rule. The waiting posture has to be chosen so that the camera sees the slot.
+
+**Body turn of today's insertion run: likely cause (calculation, not reviewed).** The leg torques follow a table that is exact only every 0.5 s, with straight lines between. While the arm moves fast the line is off by 0.19 Nm, and the leg law is soft. A measure made from this (error of the table times softness) was written down before it was compared with other runs: three bench runs agree, the live run r2 does not (0.15 degrees measured, 0.09 calculated). For the path from S13 it gives 0.17 to 0.56 degrees against the limit of 0.5. Two bench runs with 0.5 and 0.2 s are being prepared. If the first does not turn, this cause is wrong.
+
+**Hand camera (calculations, not reviewed).**
+
+- *What it sees.* From the present point the camera sees only the rear 90 mm of the 452 mm long part. Every error of the view is carried 0.4 m forward; this explains the 6 mm per degree of tilt.
+- *Flat views.* The side wall of the slot is seen at a very flat angle. If a real depth camera lost everything above 75 degrees from the normal (assumed for the question, not measured), nothing of this wall would be left in the stop picture, and the slot could not be measured to the side at any of the 12 stands nor in the postures of the live runs. The simulator returns all these points. So none of our runs with hand pictures could show this, and all of them hold only for an idealised camera.
+- *Room for a housing.* With an assumed housing of 42 x 42 x 23 mm on the hand there are many free places from which one camera direction gives all pictures needed (one eye, half the pixels of today as the limit). At the present point such a housing would stand 11 mm deep in the wrist. A camera that needs 280 mm of distance drops out.
+- *Open.* The places with the best view lie on the other side of the hand than most of the free room. Whether a housing fits at two of them is being calculated.
+
+**Calibration of the head camera at the racks (calculation, not reviewed).** With tags on the rack and small turns of the waist, the side error of the hand at the slot could fall from 15 to between 4 and 5 mm in the worst case, without the errors of the arm joints. The plan for S13 bears 2.9 mm. The condition is that the body moves less than about 0.6 mm unseen at each stop; this is being checked in recordings.
