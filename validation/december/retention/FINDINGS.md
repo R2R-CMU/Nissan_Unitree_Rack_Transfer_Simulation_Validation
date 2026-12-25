@@ -10498,3 +10498,19 @@ Consequence: a path is to be prepared by somebody who has seen no stand and no r
 **4. Wrong count on the operator page.** The list of transfer runs also counted bench runs and two joined display recordings. By the count of the author 82 of 1,040 runs drop out. The numbers of insertions and placements do not change. The corrected page is being read by a second person and is not switched on yet. In the first version of the correction every bench run would have been shown with "full depth reached, part held", also failed ones; the reader found this before it went live. The words now come only from a checked evaluation of the same recording.
 
 Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
+
+## 2026-12-25 09:25: the part lies turned in the hand after the walk, the next arm path is planned for that; page counts corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. After the walk the part does not lie in the hand as in the grip library.** In the six new walks the robot's own estimate from the hand camera differs from the pose in the grip library by 13.6 to 14.4 degrees and by 38 to 41 mm at the middle of the part. Among themselves the six estimates agree within 0.74 degrees and 2.9 mm of their mean. Reason: the part turns in the hand on the way.
+
+Consequence: the next arm path is not planned for the library pose, because its allowed range (3 degrees, 5 mm) would refuse all six grips. It is planned for the mean of the robot's own estimates, with the finger joints that the encoders showed at the same moment. These six walks are therefore development for that path and cannot test it. Before anything is built on this pose, the planner's own check of the grip must accept it; that is not calculated yet. The earlier result "one prepared path would serve five of six stands" belongs to a path that had already been planned for a turned part.
+
+Fixed before any run with the new path: the word PASSED needs six of six arrivals. An arrival that is refused because of its stand counts against it; "served arrivals held" is reported beside it under its own name. By the calculation of the last entry one of the six stands cannot be served, so this word is not expected to be reached with these six walks.
+
+**2. Head camera that is not ideal: calculation, one stand, one picture, not yet read by a second person.** The own place from the head camera would be good enough for bringing the hand in front of the slot, but not for the two movements into the slot. A calibration of the camera by looking at the hand would not be enough. The same calculation says that even with a perfect camera only about three of four cases would pass both checks at the rack. This number also concerns the next run with ideal sensors and is being calculated a second time before anything is decided.
+
+**3. Operator page.** The corrected count is live: 958 transfer runs; 84 display copies are shown and no longer counted. Before the change every entry was compared with the page before. In a first version two recordings had lost the words "part lost"; this was found in the comparison and corrected before the switch. Two bench runs of the movement into slot D01 can now be seen side by side, without and with the correction of the body turn (0.33 and 0.08 degrees in front of the slot). In both the part moves about 7 mm in the hand, above the holding gate of 5 mm.
+
+Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
