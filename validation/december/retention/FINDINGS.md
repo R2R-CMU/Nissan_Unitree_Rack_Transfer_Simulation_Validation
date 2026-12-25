@@ -9906,3 +9906,33 @@ None of the first three grips passes all 18 disturbed cases (16, 15 and 10), and
 **6. The 24 unseen picks.** Their start program and the program that names the kind of contact are complete and with the reader. Written down before the first of these picks: a lost pick is never counted as good, a pick may be repeated once only after a named fault of the computer, and no result is given while a lost pick is undecided. Forecast: about 8 of 24 grips on the edge (range 2 to 15).
 
 **7. Bench release with the tilted lowering.** Not started. The test program and its leakage check are with the reader. The check finds all 107 planted faults (tested by its author). In the bench run the plan for opening the hand is calculated in the middle of the run; that takes about 40 minutes while the simulated time stands still. It does not harm the test, but a robot could not wait that long in front of the slot. The plan has to be made before, for a range of inputs, or much faster.
+
+## 2026-12-25 00:36: Six walks complete (3 of 6 inside), bench release stopped before the start for a missing record, missing link to a first placed part named (development; gates not met)
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. New stopping distance: the series of six walks is complete. Place: PARTLY (3 of 6 inside). Lever: WORKS, but more strongly than assumed.** Seeds 71 to 76, slot S13, registered before the start; evaluated by the registered program, every walk recalculated with a second program (same numbers). Distances are the simulator's true values, used for evaluation only.
+
+| seed | distance, new (window 402 to 440 mm) | old walk, same seed | moved (34 mm wanted) | smallest distance of the feet, new / old | sideways place, new / old |
+|---|---|---|---|---|---|
+| 71 | 407.6 mm, inside | 433.9 mm | 26 mm | 13 / 64 mm | -26 / +126 mm |
+| 72 | 415.0 mm, inside | 464.8 mm | 50 mm | 61 / 44 mm | +163 / +38 mm |
+| 73 | 378.1 mm, OUTSIDE | 453.8 mm | 76 mm | 49 / 33 mm | +47 / -22 mm |
+| 74 | 397.6 mm, OUTSIDE | 448.4 mm | 51 mm | 17 / 29 mm | +3 / -18 mm |
+| 75 | 414.1 mm, inside | 470.8 mm | 57 mm | 49 / 28 mm | +57 / -8 mm |
+| 76 | 401.0 mm, OUTSIDE by 1 mm | 461.2 mm | 60 mm | 63 / 42 mm | +126 / +32 mm |
+
+- Mean change 53 mm (standard error 7 mm) instead of 34. The forecast "5 of 6 inside" was wrong.
+- The spread of the six places did not shrink: 13.7 mm, before 13.2 mm.
+- Sideways the spread is 72 mm, before 56 mm. This was not judged, but it matters for an insertion.
+- No fall, no contact with a rack, no lost part, no overlapping feet.
+- Conclusion: a fixed command, also a better one, does not cure the spread. The window is not moved afterwards and no second series with another number is started. What is needed is a correction at the rack and an arm path that is made for the place where the robot really stands.
+
+**2. The next bench release was stopped by its reader before the start, and rightly.** The judge asks for the contacts of the wrist and the forearm with the part. The new test program does not record them, so the run could never have passed and its name would have been used up. The test of the program without physics had not noticed it, because it knew only the fields of an older judge. The columns are being added; from now on that test asks for every column the judge asks for. The judge is not changed. The leakage check was read and is accepted. The start moves by about an hour.
+
+**3. The missing link to a first placed part has been named.** The live program reaches full depth, but it cannot lower the part, open the hand and take the arm out; that exists only on the bench. Nobody was working on the connection. A list of what is missing, checked against today's program, is being made first. The force signal on which every condition for opening rests is not calculated in the live program at all.
+
+**4. The 24 unseen picks are running** (approved after the reader's word, first pick at 00:09). Both evaluations, kind of contact and quality of the estimate, were read and registered before the end of the series and before anybody saw a result. The reader found a fault that would have ended the evaluation of all 24 without a word if the old program had refused a single picture; cured.
+
+**5. Hand camera: no fixed turn of the hand is reliable.** The value of 5.6 degrees that was being counted is withdrawn. The first posture found for it in one of the three cases brought the wrist to 3 mm from the robot's own shoulder (rule: 5 mm; postures that keep the rule were found later), and the part goes on turning in the hand by up to 0.11 degrees per second while the arm waits. With joint errors of 0.005 rad no fixed value holds in all three postures. Next idea, being counted: read the angle between part and rack from the hand picture itself; then errors of the joints and of the robot's place drop out.
+
+**6. Test of the stored grips under larger offsets: plan sent back, runs halved.** Four faults in the text, among them a comparison with the wrong part of the walk. Two facts from the plan: the two best stored grips are the same hand pose with different squeeze, and none of the 20 stored grips of the other two part families passed the full draw in the library's own test.
