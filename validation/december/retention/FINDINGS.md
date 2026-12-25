@@ -9689,3 +9689,43 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - Four tests of two program steps had been handed to the reader without ever having run. The faults were in the tests, not in the program.
 - The author of the program found a sentence without evidence in a commit text of their own (two waiting times "tested through a recorded run"). The test is being made up for, or the words come out.
 - A limit for temporary files was quoted from memory and did not agree with the written rule. Written down now.
+
+## 2026-12-24 21:18: the position from the leg load decides whether the next live run can go on; corrections to 20:53; tests less complete than said (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Position of the robot after the walk: the walking program's own value would stop every run; the position from the leg load makes the next one possible.** The head camera's stand is accepted only if it agrees with the robot's own position (58 mm sideways, 30.9 mm lengthwise). Six recorded two-leg walks from S13 against the true stand (evaluation only, unreviewed):
+
+| Own sideways position | Off by | Stands the guard would refuse |
+|---|---|---|
+| walking program | 62 to 97 mm | 6 of 6 |
+| from the load on the legs (setting of the next live run) | 6 to 20 mm | 0 of 6 |
+
+- Lengthwise at most 22 mm of 30.9 mm are used. The start value of the walk is the design stand, and the robot really stands 19 to 23 mm away from it.
+- In walk 71 the stand is refused all the same, because the camera finds no fit. For walks 72, 74, 75 and 76 it is not known whether the camera finds one.
+- The sideways error grows mostly in the second leg. All 12 legs end by time, not by position.
+- This makes one sentence of 20:53 more precise: "the live program would refuse this stand" holds without the leg-load position, the setting of the last live run. The 10.7 mm given there for the next run hold only with it; without it they would be about 95 mm, and the run would be refused.
+
+**2. Correction to 20:53: how well the robot must know its stand.** The 2.4 mm and 0.28 degrees hold for a part that has not moved in the hand, has moved as in an earlier live run, or as in the rehearsal. They do not hold for every turn of the part that the planner accepts: two of five calculated part poses lose their room inside the condition. The rack check covers these cases, because it judges with the distances in the picture. Eleven calculated points left no room, not ten; all eleven were refused before the first move. At the edge of the accepted turn only about 0.1 mm of the allowance is left at the divider.
+
+**3. Origin of the raised setting (1.5 mm).** Its author had seen true part poses of the same walk. The number itself is the body motion of the rehearsal, recalculated by a reader without that data. An influence on the proposal cannot be excluded; the registration says so. The value stays, and the run is also judged against the old 0.65 mm.
+
+**4. Tests of the live program: not as complete as we had said.**
+
+- The "complete" pass had 564 tests of 26 modules. 18 modules of the start list were missing; none of them has a changed file. The next pass has all 44.
+- 563 were green. One new test ended with an error. It had been handed over without ever having run.
+- After the correction the same test was red again, because it expected something its recording cannot show: in a recording with 6 s of waiting the arm already moves after 7 s. The program refused the start by name exactly one second later, as it should. Both faults were in the test. The corrected test is green alone and turns red with each of two planted faults (setting ignored, decision one step late).
+- Three modules leave out test classes without a word when they are started as programs. The report of the last live run therefore has 17 instead of 18 tests for one module. The missing one is green now.
+- The start condition "all tests green" would have accepted a report with missing modules. The new version, not read yet, asks for every module with exactly its number of tests, on one unchanged state. One check that needs a recorded walk is not run; it is named and not counted as passed.
+
+**5. Arm path made at the stand (on paper, for the time after the next run).** Until now every arm path is searched for one known stand, about 33 minutes. Moving one prepared path to the measured stand takes 0.15 s. At the true stands of the six walks the moved path keeps all rules in five (evaluation only; reserve in the second move 0.48 to 0.85 mm, with another part pose down to 0.20). Largest gap: no rehearsal of the body turn. Rule: no live run with such a path before bench rehearsals at the edges of the range have passed.
+
+**6. Cure of the body turn, for the time after the next run.** An independent reader finds the description of the two missing forces sound: every input exists on a real robot, and the law cannot become unstable by it. Not covered: no limit catches a wrong term with the right size, and mass and centre of the part are exact in every test so far. What follows from each possible result has been fixed before the run. A contact, slip or fall during the first move gets its own word and is never called a partial success.
+
+**7. Start tools of the next live run: refused once more by a reader.** After a crash or a time-out the evaluation would have said "error of the evaluation, no word yet" instead of "not passed", and that failed run would never have got a word. A false "passed" was not possible. The start script and the reader of the results had no finding; the check is not complete yet. A corrected version is being made.
+
+**8. Origin of one setting not found.** The registration in work said that eight settings of the walk were chosen with the results of earlier development walks, judged with true positions. For the sideways goal (20 mm) this is not shown: the oldest text found already uses it. The sentence now says so, and that an influence of true positions cannot be excluded.
+
+**9. Grip runs with the walk's motion.** The sixth and last approved run has ended. The evaluation of all six follows; no result is given here.
+
+**10. State of the next live run.** Not started. Open: last program commit, complete test pass, corrected start tools with their readers, and the final checks on a quiet computer. No check is skipped to make a time.
