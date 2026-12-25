@@ -10255,3 +10255,35 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **9. Hand camera at the new place, limits of the slot check (calculated pictures, development, no test).** 852 pictures of recorded postures, camera exact or 5 mm off: 336 of 336 right pictures accepted, none of 468 wrong ones, none of 24 with the hand turned by 0.55 degrees. The numbers were counted by a second person with own code. The limit for missing points is narrow (0.9 percentage points on each side), and all of it holds for the assumed camera only. The test needs ten new live recordings.
 
 **10. Rule for the coming hold tests, written before any of them:** a part that has moved more than 50 mm in the hand is not held, whatever happens afterwards; a part that swings by 100 mm within half a second is lost, even if a finger still presses on it. Old and new grips are judged alike. The rule about the swing changes none of the words of the 18 recorded holds on the robot; one hold from slot S15 that creeps past 50 mm at 32.9 s has no word by the old rule and would be "not held" by the new one. Words already registered are not rewritten.
+
+## 2026-12-25 06:08: Why the robot does not know its place after the walk, two causes; the obvious repair is rejected; six walks ready (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Correction to the entry of 05:46, point 2.** The series delayed the command that keeps the distance to the rack (forward and backward) at the start of the second leg by 0.46 s, not the sideways command. The numbers and the word are not affected.
+
+**2. Why the robot does not know its own place after the walk (stored head pictures of the five delay walks, 150 pictures; diagnosis on development data, no test).** In none of the 18 S13 walks was a place accepted at the end. There are two separate reasons.
+
+- *No place found (14 walks).* For the five delay walks 72 to 76 the step is known: in 150 of 150 pictures the search for the gap between the two racks fails. The gap itself is seen in 81 of them, 0.29 m wide (design 0.30 m), but the visible strip of the target rack beside it is only 0.01 to 0.07 m wide, and 0.10 m are required. Another start value, another heading or a wider sideways window change nothing. For the other nine walks the step was not recorded.
+- *Place found, then refused (4 walks: 72 to 75 with the old setting).* The camera gave a place in every picture; the check against the step odometry refused it because of the sideways value. In walk 73 the place from the camera was right to 0.2 mm sideways and the odometry was wrong. The other three have not been checked yet.
+- A fault in our program for the first reason: the height window of the points is meant relative to the pelvis but is applied to heights above the floor. So only the lowest 0.47 m of the rack are used. The same fault is in the visual step back, the start and aisle check and the re-estimate at the placement. Docking at both racks is not affected; its base height is zero there.
+
+**3. The obvious repair is not good enough.** With the height window as it was meant, four of the five delay walks give a place (73 to 76; walk 72 still none). Compared with the simulator afterwards, by a second person:
+
+| walk | distance | sideways | heading |
+|---|---|---|---|
+| 73 | +0.2 mm | -0.8 mm | +0.09 deg |
+| 74 | -0.8 mm | +3.5 mm | -0.38 deg |
+| 75 | +1.4 mm | -5.6 mm | +1.49 deg |
+| 76 | +2.2 mm | -7.5 mm | +1.41 deg |
+| 73, old setting (control) | +0.3 mm | -1.2 mm | +0.56 deg |
+
+- Means of five almost equal pictures per walk; five stands, not 25 tests. Camera and gyro of the simulation are ideal here.
+- The declared bound for the heading is 0.51 degrees. Three of five are outside, and the control became worse: with the old window it was off by 0.05 degrees. Seen in the pictures: the front faces of both racks lie on one line within about 1 mm, but the higher window also takes in points up to 20 mm behind them. That these points turn the line is likely, not yet shown.
+- So this change is not adopted. Next, one change at a time: the old window for distance and heading, the corrected window only for the search of the gap; and the check against an odometry that uses the load of the legs. The declared error bounds have to be derived again for whatever is chosen. The test will be the end pictures of the next six walks, which nobody who works on this sees before the choice is fixed.
+
+**4. Cure for the turn of the body: why the first arm movement became worse is not decided (calculation from the two records, read and partly calculated again by a second person).** Two causes are excluded: wrong forces (needed forces are 1.02 to 1.08 times the applied ones, by two separate ways of calculation) and the arm or the part. Left are a second error that the first one had partly cancelled, and the different start of the movement; the measure named beforehand does not decide between them. The second error itself is known now: the leg law sets the weight of the left arm to zero in its correction, and the waist is up to 21 mrad off its planned place. On the recorded states this makes +0.024 of +0.025 Nm in pitch in the first arm movement, mean over the movement. A correction for the left arm exists in the program and is switched off; on the same states it takes away about nine tenths of the pitch error in both movements (0.0254 to 0.0022 Nm and -0.0127 to +0.0009 Nm). That is a calculation, not a run, and says nothing yet about the turn of the body. As decided before: the forces stay off during the arm movements, and one more bench run with the forces in the main phase only separates the two causes. What each result decides is written down.
+
+**5. Six walks with the new part estimate (seeds 71 to 76): ready, not started.** Program frozen, judge, start checks, forecast and stop rules written; a second person is reading the judge. An error of the program counts as failed and may not be repeated away. Expected and not judged: no stop inside both windows, no own place at the end, because this version does not contain the work of points 2 and 3.
+
+**6. Bench test with the live laws (preparation, no simulation step).** A dry check of the first instant: angles and rates of the bench equal those of the walk within the limits. The torques for the legs and the left arm are equal; waist, right hand and right arm differ by 0.00003 to 0.00014 Nm, above the limit of one billionth. The cause is being looked for in the record; the limit is not widened.
