@@ -10759,3 +10759,18 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Merged live program: planted faults.** 104 found so far. Five were not found at first. For the two in the step of the leg law the right test had not been asked; asked again, it found both. Three in the step of the grip watch are open; for each the test that sees it must be named, or the gap stays named. Four of the 15 steps have not started yet. No commit before that.
 
 **Computer.** Disk 45.0 GB free again. The 0.8 GB of Python packages belong to a third project on this computer.
+
+## 2026-12-25 16:52: pair test of the finger setting running, last version of the evaluation program for the bench test (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Pair test of the index finger setting: registered and running.** Twelve picks, one from each slot S13 to S24, each the same as an earlier pick except for one setting: the hand takes a way with more room between index finger and part. Registered before the first run: words, limits (part in the hand equal within 1.5 mm and 0.4 deg after 7 s), forecast (10 to 12 of 12 held; room of the index finger 4.6 mm on the planned way against 0.6; whether the part sits the same in the hand is not known) and what follows from each result.
+
+- A reader refused the first start script for one missing check: the search for the way ends after 20 s of real time, so every pick may start only on a quiet computer (load below 20). Added, read again, accepted. The first start was refused four minutes long for that reason, as it should.
+- After the first two picks a look by rules fixed before: both complete, start, picture and estimate equal to the partner, way "direct", 4 trials, 8.5 and 9.9 s of the 20 s. The other ten were then released. No result yet: the evaluation runs once, at the end.
+
+**Bench test up to the last hand picture.** The rehearsal without physics has written its complete record (27,011 rows); the second calculation of the control laws is still running. Three readers have finished with the evaluation program; 30 points go into its last version. Two of them could have changed how a result reads: a "not complete" would have hidden a failed condition beside it, and program parts from an unknown folder were not refused. The list of all conditions was compared with the program by a second person: limits, signs, units and columns right in all 43 rows.
+
+**Search programs for the arm path at the place where the robot really stands, version 3:** finished, 13 of 13 tests passed, planted faults noticed (among them a search that the clock had ended). A second person reads the changes.
+
+**Paused for the picks:** the tests of the merged live program and three long calculations. One calculation did not survive the pause and starts again (about 5 minutes lost, no result seen).
