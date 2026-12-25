@@ -10472,3 +10472,29 @@ In the second part the run is 0.005 deg worse than the earlier run with the addi
 **6. Separation of truth and development.** Final reports of evaluators, some with true simulator values, had also reached two helpers who write programs. The helper who builds the estimate of the part for the grasp did not receive any. Consequence: these two helpers no longer count as blind for the 24 picks; one of them also not for the six stands of point 1. From now on true values stand only in files that are closed for them.
 
 Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
+
+## 2026-12-25 09:01: one prepared arm path would serve five of the six new walks; the program does not need the input made from simulator truth (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. One prepared arm path would serve five of the six new walks (calculated, not run).** At five of the six true end stands of the new walks, one prepared arm path, moved to the stand and corrected with the part position that the robot measured itself, keeps all required distances in slot S13 to D01, with the body posture of an earlier walk; the sixth stand is about 50 mm too far to the side for the reach of the arm.
+
+| | result |
+|---|---|
+| each walk with its own part position | 5 of 6 |
+| all six stands with all six part positions | 30 of 36; all six failures at the same stand |
+| smallest room left after all allowances, at the slot divider | 0.7 to 1.5 mm |
+| smallest room left after all allowances, at the hand | 0.5 to 0.9 mm |
+| last sideways place that works at the distance of the sixth stand | +75 mm (that walk ended at +125 mm) |
+
+Limits: calculated by one helper with two programs of their own, not yet read by a second person. The 30 cases are five stands times six similar part positions, not 30 independent cases, and not a success rate. The true stands were used; the error of the robot's own place is covered only by the allowances. The part goes on moving in the hand; the new hand picture at the stop stays necessary, without it the path would not be allowed. How fast the part moves with the new grip has not been measured; the holding test in point 3 is the first measurement. The earlier calculation with the old walks and the old grip had given 2 of 15 combinations; stands and grip have both changed since, so the gain cannot be credited to the grip alone.
+
+Consequence: a path is to be prepared by somebody who has seen no stand and no result of these walks. A stand like the sixth must be recognised and refused or corrected.
+
+**2. Input made from simulator truth: the program does not need it (replay, not yet read by a second person).** One file that the live program had to be given at its start was made from true simulator values. In a replay of the recorded inputs of the passed insertion run, without physics, the program gives the same commands in all 65,217 control steps without that file. Changing all of its values at once changes no command either. The program is being changed so that it refuses such a file. No new run without the file has been made. Until then every report of the insertion run keeps the sentence that names this file.
+
+**3. Holding test of the six new grips: before the start.** The six parts are to be held for 75 s on the bench after the arm turn, with the real arrival state of the six walks. Two words are fixed beforehand: one for the comparison with the earlier grips, one, stricter, that counts for a release (largest movement of the part since the start of the turn at most 50 mm in the whole time, and all other conditions). The stricter one is calculated by a second person with a program of their own and is reported first. If the two differ, both are published. The package is with the reader; no run has started.
+
+**4. Wrong count on the operator page.** The list of transfer runs also counted bench runs and two joined display recordings. By the count of the author 82 of 1,040 runs drop out. The numbers of insertions and placements do not change. The corrected page is being read by a second person and is not switched on yet. In the first version of the correction every bench run would have been shown with "full depth reached, part held", also failed ones; the reader found this before it went live. The words now come only from a checked evaluation of the same recording.
+
+Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
