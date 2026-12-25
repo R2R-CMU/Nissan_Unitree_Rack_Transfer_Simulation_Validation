@@ -10414,3 +10414,30 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **3. The test of the leg forces against the body turn has been approved and is being started.** Its limits were fixed before; the second reader calculated the corrected reference value (0.0740 deg) independently. For the following run with the left arm term, the words that prove from the recorded torque that the term was really on were fixed before that run exists.
 
 **4. Station:** all six walks are shown with video and a note with the result, the stand and the movement of the part in the hand.
+
+## 2026-12-25 08:05: Body-turn run confirmed; two corrections to earlier wording; holding test made stricter before its start (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Body turn during the arm movement: the run with the additional leg forces only in the first arm movement is confirmed.** Bench simulation from the recorded state of one walk (seed 73), one run, development. A second person recalculated it from the records before seeing the result; all words and all turn values agree.
+
+| largest body turn (deg) | this run | reference run | limit |
+|---|---|---|---|
+| movement into the slot, first part | 0.0410 | 0.0549 | 0.0574 |
+| movement into the slot, second part | 0.0971 | 0.0975 | 0.0994 |
+| since the start of the first part | 0.0532 | 0.0717 | 0.0742 |
+| against the start of the arm movement, from the first part on | 0.0694 | 0.0681 | 0.0759 |
+
+What this run adds: switching the additional forces off before the arm goes into the slot does not make the two following movements worse on this path. The much smaller turn in front of the slot (0.082 against 0.326 deg) is **not** a second proof: up to that point the run is identical, bit for bit, with the earlier run that had the forces everywhere. It is one case. The setting "forces in the first movement only" may now be built into the live program (off by default). The follow-up run, with the forces everywhere and the weight of the left arm in the calculation, is in progress. Before it was started the rule was added that its words are published only after an independent check that the left arm term really acted.
+
+**2. Correction: which slip was meant.** The entries of this morning gave 31 to 33 mm of movement of the part in the hand during the six walks with the new grip. This is the movement of the **origin of the part**. The registered evaluation of the same walks also gives the farthest **corner** of the part: 86 mm (seed 75) and 89 mm (seed 76), because the part also turns by 10 to 12 deg. The limit of 50 mm in the coming holding test is applied to the farthest visible point of the part, counted anew from the start of the arm turn. The numbers of the walks can therefore not be compared directly with that limit.
+
+**3. Holding test of the six new grips: not started, two changes before the start.** (a) The reader found that the start check would have refused two of the six walks for a wrong reason (a picture taken exactly on a recorded row). Corrected; tests are running. (b) The question "does the grip hold long enough for a release" is now decided by the **stricter** of two ways of counting: the movement since the start of the arm turn. The count of the earlier holds is used only for the comparison of old and new grips. The coordinator had first chosen the milder count and changed this before any hold and before any input file existed.
+
+**4. Shelf height from the hand picture: the program stopped itself before the first judged picture.** Its self-check found 0.26 mm where 0.05 mm is allowed. The cause is known: the simulated camera reads the depth of a pixel at a place 1/8 to 3/8 of a pixel beside its middle. The self-check now reads at that place; the limits are unchanged, the judged part is unchanged, and the 0.26 mm count in full against the limit of 1.5 mm. One stop and one change of a stop rule, both before the first result.
+
+**5. The robot's own place at rest.** The change of the camera window is committed locally, switched off by default, and is being read. The program for its first real test on seven stands is written; it refuses to open them before a written release. Still open and part of every later statement: the guard against gross errors does not look at the heading, and the camera is idealised.
+
+**6. Evaluation program of the live runs.** A reader found three gaps in the corrected version (a contact count that only had to be above zero, and two times that were not compared). They are being closed. The passed live run (seed 73, full depth in the slot) will be judged again with the corrected program; if any word changes, it will be corrected here.
+
+Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
