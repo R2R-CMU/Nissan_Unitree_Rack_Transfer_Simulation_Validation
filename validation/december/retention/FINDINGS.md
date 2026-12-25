@@ -10631,3 +10631,17 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - **Code for the next live run:** the last complete test run is computing; no red module so far. Nothing of it is committed yet.
 
 Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
+
+## 2026-12-25 13:43: picks from ten more slots, robot docked: 30 of 30 picked and held, counted twice (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+- **Result, counted twice.** The registered evaluation and an independent count from the raw recordings give the same word for every pick. The second count was fixed before its author opened the evaluation. In simulation (development, not held-out), with an idealised camera and the robot standing docked at the rack from the start (robot drawn within +/-3 mm, parts within +/-2 mm and +/-0.5 deg), the new estimate picked the short trim out of the ten slots S14 and S16 to S24 and held it for 7 seconds in 30 of 30 picks (three per slot; lower end of the exact 95 percent interval 88.4 percent). This does not show an arrival on foot, turning, carrying or inserting, a longer hold, a real camera with its errors, other parts, a real hand, or anything about a single slot.
+- **Failures: none.** No refusal, no timeout, no repeated pick. The forecast before the first run was 30 of 30 (range 25 to 30). The two controls in S13 and S15 were also picked and held; they are not counted.
+- **Numbers over the 30 picks.** From the start of the hold to its end the part moves 2.6 to 3.4 mm in the hand and turns by up to 1.25 to 1.66 degrees. No part of the robot touches a rack. The left arm touches neither rack nor part. No neighbour part is moved by more than 0.053 mm.
+- **The camera is the open point.** With the declared camera errors (tilt of the depth picture, mount error) the same estimate gave no good result on 200 drawn pictures (entry of 12:22).
+- **Room to the rack is small.** The smallest distance between robot and rack is 2.9 mm, in slot S17. A robot that has walked there stands some millimetres off, so the path has to be planned at the measured stand before picks after a walk are tested.
+- **Contact of the hand.** At the moment of closing the middle finger lies flat on the part in all 30, in both rows of slots. This was open for the lower row. Later it leaves that face in all picks, mostly while the part is drawn out, and is 26 to 33 degrees off at the end of the hold. "Flat" therefore describes the closing, not the hold.
+- **Consequence, as fixed before the series:** the new estimate becomes the standard for docked picks of the short trim from S13 to S24 in this simulation. The next series is the same with an arrival on foot; it needs the next version of the estimate, which is being specified.
+
+Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
