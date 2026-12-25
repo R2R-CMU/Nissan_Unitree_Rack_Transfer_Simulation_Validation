@@ -9638,3 +9638,54 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - The evaluation of the take-over bench would have accepted a rehearsal that itself had failed; corrected before any run.
 - The list of origins of the next live run called the two path files "no measured value". They hold half of a turn of the part that the robot measured with its own hand camera in another run (walk 25), and the path was searched with allowances that were set with simulator truth of other runs. Both are now declared by name. No key of the files holds simulator truth.
 - The programs for the hand picture check, the position and the timing have the word of their reader (56 of 56 planted cases as wanted). The script around them went back: it could have started a counted step twice, so a bad result could have been repeated until it was good. The start tools of the live run are complete and with a reader.
+
+## 2026-12-24 20:53: a setting raised after the rehearsal and judged against the old value too; live program repeats the recorded walk; head camera numbers corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. A setting of the next live run was too small; found in the rehearsal, raised, and judged against the old value as well.**
+
+- In the second move of the bench rehearsal the body moved the part by 0.99 mm towards the divider, counted from the last picture. The planner was set to expect 0.65 mm, exactly what the last live run had measured. An independent reader finds 0.988 mm (0.965 to 1.013 if the picture is taken 0.2 s earlier or later).
+- New value: 1.5 mm, by the rule registered for the last live run (1.5 times a measured motion, never below the largest live value).
+- Our first text called this "stricter, never looser". That was wrong. The program refuses earlier with it, but the evaluation criterion "drift values" becomes easier to pass on this side. The live run is therefore also judged against 0.65 mm, printed directly below the word; that line will probably read "missed".
+- The table of reserves was known when the value was chosen. A factor of 1.5 chosen in the same way had been withdrawn this morning for the release bench. It is kept here openly, because the rule is older than the table.
+- Price: the picture at the last stop may show the hand only about 0.5 mm nearer to the rack than planned before the second move is refused (0.8 mm before; at most 0.17 mm seen). 0 of 10 forecast variants with a right picture are refused; the limit for going back to a smaller value had been set at more than one. The calculation behind it was already finished when that limit was written, but its result had not been seen.
+- With the part poses measured in grip run 73 both moves are still released; the smallest reserve of the hand falls from 1.15 to 0.72 mm.
+
+**2. Independent words before the live run.**
+
+| Point | Reader |
+|---|---|
+| Rehearsal: 0.326 degrees, shift 1.1 mm, contacts only feet on the floor and three fingers on the part | confirmed |
+| Slip in the rehearsal: 7.0 mm at the middle of the part, 16.6 mm at its farthest point, still about 1.2 mm per second at the end | confirmed |
+| Limits of the rack check | yes, with named weak places |
+| Path into the slot | go: "nothing against it, not that it will pass" |
+| Start and evaluation tools, version with open places | go; the changed next version is read again |
+| Programs for hand picture, position and timing; script that starts each counted step only once | go |
+
+- Most likely bad ending by the reader: a refusal at the stop 0.20 m deep. It costs the run, not the part.
+- Weak places: before the first move only 0.24 mm of the allowance are left at the divider, not 0.75 as our table said. A stand that is off in height by more than about 1.4 mm in one direction can make the check refuse a right picture.
+- Our text had mixed two places of the hand camera, 2.08 mm apart (simulator model and calibration file): 11.5 and 10.8 mm to the wrist, at the stop as in the first move.
+
+**3. Does the live program repeat the recorded walk up to the take-over? Yes, in a replay without a simulation (trial, unreviewed).** All 43 commands of 37,841 steps are equal bit for bit up to and including the take-over; the first difference comes one step later, in the two waist joints, as the new waist law predicts. For the last live run on its own walk the replay says the same. One sensor value changed by a millionth of a radian is noticed at exactly that step. A setting changed by a hundredth of a degree is noticed too. The replay becomes a condition of the start and is repeated on the final program. Its reader refused the first version of the replay program: it would still have said "the same" if the program had ended or refused the insertion part right after the take-over. This is being repaired.
+
+**4. Computing time of the hand correction and the rack check together** (trial, part and settings of an earlier live run, load 22 to 29, 5 calls each, every call in a new process): at most 0.58 s before the first move (1.2 allowed) and 0.47 s at the last stop (0.8 allowed). The program step that lets the rack check end a run is finished and read; the complete test pass of the last step is running.
+
+**5. How well the robot must know its own stand.** The plan holds while the robot's estimate of its stand is off by at most 2.4 mm sideways and 0.28 degrees in heading, with a joint bound for both (calculated, unreviewed). In the recorded walk the estimate was off by 0.10 mm and 0.006 degrees. The rack check refused all ten calculated points without enough room before the first move. It can also refuse a right picture much earlier, from about 0.5 mm on the side of the hand. The simulated head camera is mounted as in the model; a real mount with its own error is not covered.
+
+**6. A file with a true state of another walk.** The program reads a left-arm template at its start that was made from one row of a true state. Our list of origins had called it "no measured value"; it is declared by name now. In a replay in which every joint value of it was changed by 0.05 rad, all 43 commands of 45,841 steps stayed the same, up to 8 s after the take-over. For the two moves into the slot this is known from reading the program only.
+
+**7. Correction to the entries of 17:27 and 19:04 (head camera).**
+
+- The sideways errors "up to about 2.1 mm" and "up to 2.6 mm" of 17:27 came from the same fault of our own rule for lost pixels as the number of 19:04. With the corrected rule, checked by a reader with rays from the camera, the measured stand is at most 0.64 mm off to the side on average when views flatter than 70 to 80 degrees are lost (three recordings, two different stands).
+- One of these stands (walk 71 from S13, the recording with a single leg) was accepted in our calculation only because the program's guard had been given the simulator's true sideways position. The walk's own value is 64 mm off and 58 mm are allowed, so the live program would refuse this stand. The numbers say something about the camera, not about the whole program. How many walks are concerned is being counted. For the walk chosen for the next live run, the position from the walk and the stand from the head pictures differ by 10.7 mm sideways (58 allowed) and 22.3 mm lengthwise (30.9 allowed).
+- At 60 degrees single pictures are 44 to 101 mm off, and only the guards refuse them.
+
+**8. Waiting runs of the grip on six walks from S13:** four of six are over and valid (walks 73, 71, 76, 72). The results of the last three stay closed until all six are over.
+
+**9. Our own process.**
+
+- One helper ran five processes instead of four for 22 minutes; another ran two while less than 22 GB of memory were free. Both reported it.
+- Four tests of two program steps had been handed to the reader without ever having run. The faults were in the tests, not in the program.
+- The author of the program found a sentence without evidence in a commit text of their own (two waiting times "tested through a recorded run"). The test is being made up for, or the words come out.
+- A limit for temporary files was quoted from memory and did not agree with the written rule. Written down now.
