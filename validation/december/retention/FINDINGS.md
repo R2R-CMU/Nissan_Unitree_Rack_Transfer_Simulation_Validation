@@ -9858,3 +9858,22 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 Placed parts by the KPI definition: 0. Full transfers: 0.
 
 **Correction of the entry of 23:25.** It said that maker and evaluator of the new estimate had been given different pictures for four walks. That was wrong. The coordinator had compared only the fingerprints of the files. The contents were compared afterwards by the evaluator and checked by the coordinator: the depth pictures are the same in every value, the stored estimates are the same, and only 12 or 13 colour values differ. Nothing would have been scored wrongly. The 17 development runs are therefore 13 different pictures, and results are given over the 13.
+
+## 2026-12-24 23:44: A short sideways leg exists, but the walk with four of them failed; control pick repeated exactly (development; gates not met)
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Walk with four short sideways legs (seed 71, slot S13; one run, registered before the start).**
+Question: can a leg be stopped so early that the body moves only a few centimetres sideways? Only leg 1 was allowed to answer it.
+Result of leg 1: letter B, as forecast (range 40 to 85 mm, forecast about 60 mm): the body moved 42.3 mm sideways, stop 1.12 s after the start of the leg. In the same leg it moved 91 mm away from the rack and turned by 10.5 degrees. The leg odometry reported 28.5 mm sideways.
+Result of the whole walk: FAILED. In leg 2 the feet overlapped by 17.1 mm at 28.84 s (five recorded rows). The simulated feet do not collide with each other, so the run went on; on a real robot they would. The registration had named this as possible. Nothing after the overlap is used.
+What can be said: a short leg exists. After it the feet stood 155 mm apart sideways instead of 237 mm, so a chain of such legs does not work in this form. The step length and the overlap were recalculated with a separate program (same numbers). One run gives no spread.
+
+**2. Control pick for the comparison of grips (seed 71, old grasp library).** Forecast: exact repeat of the pick of walk 71. Result: REPEATED. All 43 joint angles agree to 0.0000 mrad up to the end of the hold; head picture and estimate of the part are identical; the grip is again the weak one on the edge. One pick takes about 96 s and 23 MB. The 24 unseen picks (seeds named before) have not started: the reader sent their evaluation back, because it gave a word although recordings were missing, and because a pick lost by a fault of the computer would have blocked the series. The rules for both were written down before any result.
+
+**3. Probable reason for the wrong estimates of the part in the source slot (not proven).** The drawing shows a sling in every hanging slot: its floor lies 8.0 mm above the shelf, its side walls stand 2 mm further in than the dividers. The estimate knows the sling floor, but not the sling walls. If the assumed place of the robot is more than about 3 mm off sideways, points of the sling wall can be counted as points of the part. A program that measures the place of the whole visible rack in the same picture is being made by a helper who does not know which picks were poor.
+
+**4. Hand camera, correction of a definition.** All turns of the hand on the closed page of camera places were added to the posture the robot stood in. Between part and slot, "5 degrees" was 5.6, 5.6 and 4.5 degrees in the three postures. From now on the turn is defined between part and slot; its value is open again and is counted anew. The counts themselves and the comparison of the places stay valid.
+
+**5. Time of the last arm movement, correction.** Found by calculation: 0.15 s (stand of walk 73) and 0.40 s (design stand) shorter than today. No gain is counted.
+
+**6. Bench release with the tilted lowering.** The ten planner files have the GO of their reader, with two conditions (start file pinned, plan loaded or compared field by field). The test program and its leakage check are still being tested. Not started.
