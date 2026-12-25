@@ -9587,3 +9587,54 @@ With ten variants of one forecast of the part's movement in the hand (started fr
 **4. Series of six walks with the shorter stand distance: accepted by its reader after five rounds.** Like the short extra step it now waits only for disk space.
 
 **5. Hand camera: not ready for a recommendation.** In the posture of the new run today's program refuses the pictures from the proposed new camera place in 15 of 15, even without lost views, and accepts those from a neighbouring place in 15 of 15. Counts such as "30 of 30" are three pictures with ten noise draws each, not 30 pictures.
+
+## 2026-12-24 20:25: rehearsal of the arm motion and take-over bench within their limits, four of five start conditions met (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Corrections.**
+
+- **19:51, section 2:** "the smallest hand reserve in the second move is 1.16 mm" was calculated with older, smaller deductions. With those of the next live run it is 0.78 mm (0.98 mm if the part has also moved before the first move). All ten forecast variants are still released when the picture is right. If the picture at the 0.20 m stop showed the hand about 0.8 mm nearer to the rack than the planner believes, the run would end there; seen so far: at most 0.17 mm.
+- **19:04, section 5 (head camera):** the 2 mm side error on one walk does not come from real depth steps. Most of it is a fault of our own rule for lost pixels, which marks the bend between the front and the side face of a post as a step: 1.24 mm with these marks, 0.21 mm without them, 0.17 mm with no lost pixel at all. Found by the reader of the page. The recount of the hand camera with a corrected rule (unreviewed, the rule itself is still being checked) changes no conclusion there.
+- **Height window of the rack fit from the head camera:** in the first program the heights were counted from the pelvis; today they are counted from the floor with the same numbers. Only about 8 cm of the rack front are left in the window. Confirmed in the code; to be changed and tested in the next version, not before the next live run.
+
+**2. Grip on the new path: run 73 passed and is confirmed by an independent reader.** First of six bench runs with the path of the next live run (start state and place of the part from the record of the walk; the hand stands still after the arm motion).
+
+- Held by three fingers at 14.4, 16.4, 28.8 and 33 s after the arm motion. The planned insertion takes 12.6 s.
+- The part never comes to rest. Its farthest point has moved 15.0 mm at 12.6 s, 33.6 mm at 28.8 s and 38.5 mm at 33 s. Thumb force falls from 7.7 to 6.3 N, middle finger from 7.7 to 5.7 N.
+- After the last picture the part goes on sliding unseen. The plan deducts 2.0 mm per second in every direction (11.9 mm in the second move). Measured here: at most 1.0 mm per second in the time of the live run; worst stretch of that length 5.9 mm towards the divider and 5.8 mm down. With moving legs it can be more.
+- With the part poses measured in this run (simulator truth, planning check by a helper who plans no paths) the planner releases both moves into the slot; smallest reserves after all deductions 1.15 mm for the hand and 1.94 mm for the part, both in the second move. The rack check and errors of the stand are not in this number. Unreviewed.
+- Forecast against measurement, by the reader: six lines right, one wrong (0.4 mm), three undecided. One grip says nothing about the other five. Run 71 is valid and stays closed until all six are over.
+
+**3. Rehearsal of the arm motion and take-over bench: both within their limits.** The last live run turned the body by 0.768 degrees (limit 0.5). Two bench measurements had to show that the next one can stay below it. Limits, words and forecasts were fixed before the runs.
+
+| Bench run | Result | Limit | Forecast |
+|---|---|---|---|
+| Control: the last live run repeated on the bench | repeats | - | - |
+| Rehearsal of the whole arm motion with the new path, from rest | largest turn 0.326 degrees, shift 1.1 mm, no contact, part slipped 7.0 mm | 0.40 for the word "passes" | 0.35 (0.20 to 0.50); second forecast 0.24 for the first part alone |
+| Control of the take-over with the settings of the recorded walk | repeats: at most 0.0001 degrees and 0.0006 mm apart | 0.05 and 0.3 | - |
+| Take-over with the settings of the next live run | largest turn 0.426 degrees, 0.029 left when the arm starts, shift 0.47 mm | 0.45 | 0.42 (0.40 to 0.445); left 0.06 (0.03 to 0.12) |
+| Both together | 0.355 degrees, shift 1.2 mm | 0.45 and 2.7 | - |
+
+- The take-over is the tighter part: 0.024 degrees below its limit, 0.074 below the limit of the live run. When the walking controller hands over, the body of this walk still turns at about 7 degrees per second. The turn comes from the arrival of the walk, not from the new settings.
+- The value depends on the record row it is counted from: 0.231 degrees from the next row, 0.710 from the row before.
+- An independent reader confirms both take-over runs with a calculation of their own. The rehearsal has not been read independently yet.
+- Both are forecasts. They belong to the live run only if it repeats the recorded walk up to the take-over. Whether the program does that is checked next with the recorded sensor data, without a simulation.
+- Four of the five conditions for the start of the next live run are met. Open: the check of the hand picture on the final state of the program, and the final timing.
+
+**4. Limits of the rack check.**
+
+- With the real error of our camera calibration file, 0 of 120 right pictures are refused. In 1080 readings with start errors up to four times the live size none was refused and no wrong edge was taken.
+- With stand errors as seen so far nothing is refused. With all assumed errors at their edge at once, all 24 of 24 drawn cases are refused, 12 by the planner and 12 by the rack check. That is a stop outside or at the 0.20 m stop, not a contact, but it is tighter than planned.
+- The check cannot see an error of the hand picture itself, because planner and picture use the same fit. That error is covered only by a 1.5 mm allowance (largest counted: 0.94 mm).
+- A calibration wrong by the same size in one other, drawn direction would have refused 15 of 15 right pictures at each of the two places.
+- With something 1.5 or 3 mm thick on the part, the hand fit accepted 123 of 216 planted pictures, and 91 of those were more than 1.8 mm wrong to the side. Nothing lies on the part in the simulation; for a real part with film, tape or a label this is open. All of this is planning data, unreviewed.
+
+**5. Our own process.**
+
+- The author of the paths was told by us to check the path with the true part poses of grip run 73. Two helpers objected and the order was withdrawn, but a report with the four poses had already reached the author by mistake. They calculated nothing with them and said so themselves. The path files are older and closed. The next path for this stand is planned by someone else, or its origin page names this. Who plans the paths gets no simulator truth, not even for a check; another helper runs it with the unchanged calculation.
+- The reading order for run 73 opened more values than the registration allows before all six runs are over. Order, programs, limits and forecast were frozen before, so nothing can change; the comparison that counts comes from the frozen programs after the sixth run.
+- One planted fault in the program tests was first reported as noticed and had been missed. Reason: the list ran it against the wrong test; the right test notices it. 26 of 26 now, and the step with a second hand picture shortly before the arm starts is committed locally.
+- The evaluation of the take-over bench would have accepted a rehearsal that itself had failed; corrected before any run.
+- The list of origins of the next live run called the two path files "no measured value". They hold half of a turn of the part that the robot measured with its own hand camera in another run (walk 25), and the path was searched with allowances that were set with simulator truth of other runs. Both are now declared by name. No key of the files holds simulator truth.
+- The programs for the hand picture check, the position and the timing have the word of their reader (56 of 56 planted cases as wanted). The script around them went back: it could have started a counted step twice, so a bad result could have been repeated until it was good. The start tools of the live run are complete and with a reader.
