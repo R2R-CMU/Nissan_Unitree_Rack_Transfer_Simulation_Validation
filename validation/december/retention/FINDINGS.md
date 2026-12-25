@@ -10387,3 +10387,30 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 
 - "A guard did not stop a trial with a wrong end time" is wrong. The guard and the settings were right. What ran on was the self-test at the end of the dry run, which plays a lowering with stand-in forces and planted errors. The physics never ran.
 - "Misses 17 of 107 planted cases": the old version finds these 17 only because any change of the reviewed text raises an alarm. With one added rule the check now recognises 100 of 107 by their content; for the other 7 the alarm remains the only protection.
+
+## 2026-12-25 07:35: six walks with the new part estimate PASSED the registered series, one of six stood inside both windows; three gaps in the evaluation of live runs found (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Six walks with the new part estimate: the registered series PASSED.** One walk per start number 71 to 76, slot S13, frozen program, limits and evaluator fixed before the first walk. Judged were three points per walk, nothing else.
+
+| Walk | Clean grip | Part held to the end | Walk valid, no contact | Distance to the rack / sideways, mm | Inside both windows (402 to 440 / -50 to +55) | Movement of the part in the hand: new walk (older walk of the same number) |
+|---|---|---|---|---|---|---|
+| 71 | yes | yes | yes | 452.7 / -22.5 | no | 32.8 mm, 10.6 deg (28.5 mm, 9.5 deg) |
+| 72 | yes | yes | yes | 437.7 / +122.6 | no | 31.3 mm, 10.0 deg (32.9 mm, 10.5 deg) |
+| 73 | yes | yes | yes | 450.4 / -11.5 | no | 31.8 mm, 10.2 deg (31.1 mm, 10.0 deg) |
+| 74 | yes | yes | yes | 460.4 / -5.6 | no | 32.6 mm, 10.4 deg (32.0 mm, 10.2 deg) |
+| 75 | yes | yes | yes | 465.3 / -6.2 | no | 32.5 mm, 10.5 deg (32.6 mm, 10.7 deg) |
+| 76 | yes | yes | yes | 419.6 / +21.0 | yes | 33.1 mm, 10.9 deg (27.6 mm, 8.8 deg) |
+
+- Result: 6 of 6 in all three points. The 95 % interval for 6 of 6 is 54 to 100 % (Clopper-Pearson), so this is no proof of a high rate.
+- What it does NOT show: these start numbers had been used in development, the camera is idealised, and only one slot was used. It is no held-out test and no KPI trial.
+- What the new estimate did not change: the part still slips 31 to 33 mm in the hand during the way, far above the development limit of 5 mm and 3 degrees. In walk 76 it slipped 5.5 mm more than in the older walk, in walk 72 1.5 mm less.
+- Only one of six stopped inside both windows; four stood 10 to 25 mm too far away, one 68 mm too far to the left. The place was reported, not judged. The way out planned for this: the arm path is calculated at the stand from the robot's own measured place, not before the run.
+- Next, already registered: do these six grips hold the part 33 s (needed for a first release) and 75 s after the arm has turned.
+
+**2. The evaluation program of the live runs had three gaps; found by the second reader, not yet closed.** A run passed although (a) the contact counter covered only one step, (b) the last milliseconds of the 1 kHz record were missing, (c) the start time of a part of the path lay outside the recording. Each will give "no word" instead of a pass, with a planted test. The live run from slot S13 that passed on Dec 24 is not affected: its record has all contact steps, the full record and valid start times. No further live run is judged before the cure has been read.
+
+**3. The test of the leg forces against the body turn has been approved and is being started.** Its limits were fixed before; the second reader calculated the corrected reference value (0.0740 deg) independently. For the following run with the left arm term, the words that prove from the recorded torque that the term was really on were fixed before that run exists.
+
+**4. Station:** all six walks are shown with video and a note with the result, the stand and the movement of the part in the hand.
