@@ -10664,3 +10664,26 @@ What changes: the bench, its leak check and the recording table stay as they are
 **Pick series in ten more slots: videos on the operator station.** The 30 counted picks (S14 and S16 to S24) and the two controls (S13, S15) are listed under "pickup" since 13:54 (seeds 11301 to 12403). The station shows them as "review"; the two independent counts are described in the entry of 13:43.
 
 **Calibrating the joint sensors at the rack (calculation only): no answer yet.** The first version of the study described a wrong depth scale of the camera as a shift of the camera, so it could never have found it, and did not check whether the arm reaches the postures or sees the rack from them. A second version is running.
+
+## 2026-12-25 14:31: the hard stop of the arm calculated twice, search programs written, bench set repaired (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Stopping the arm in the middle of a movement: today's stop is too hard (two calculations, no simulation run).** Two people calculated with separate programs how far the body turns when the live program stops the arm within 0.05 s, for three moments of the path of one recorded walk.
+
+| Moment of the stop | first calculation | second calculation |
+|---|---|---|
+| on the way to the waiting point | 1.35 deg | 1.34 deg |
+| first insertion leg | 1.82 deg | 1.80 deg |
+| second insertion leg | 1.66 deg | 1.61 deg |
+
+- The limit for the body turn is 0.5 deg. No live run has had such a stop so far, so nothing recorded is affected; the live program also has no contact guard yet that could call for one.
+- A stop that brakes within 0.4 s along the planned path, with the forces of the braking in the leg law, comes to 0.12 and 0.15 deg in the two insertion legs.
+- New finding of the second calculation: where the arm rests after the stop matters. The leg law uses a table with an exact row every 0.5 s. If the arm rests between two exact rows, the body creeps to 0.48, 0.68 and 0.79 deg after 5, 10 and 20 s; on an exact row it stays below 0.08 deg.
+- Next: one bench run that measures today's stop, then the new stop as its own code step, then a bench run against the limit of 0.5 deg. Until then both are calculated only.
+
+**Search programs for an arm path at the robot's own stand: written, reader not finished.** They look for the waiting posture and the path into the slot from the robot's own estimates and design data only. Both writers worked in a closed folder without network and without simulator truth; every command went through that fence. All 11 tests passed at the writer; they are being repeated with exactly the files that the later user gets. That second trial has already paid off: one file of the package had been shortened by the coordinator to keep the later user blind, but its checksum had not been changed in the programs, so every real search would have stopped at its start. Cured before anyone used it.
+
+**Bench test up to the last hand picture: repaired, reader at work, nothing started.** Evaluation program and both start scripts are rewritten. All 34 acceptance rows, fixed before the work, came out as fixed, in 75 trials with planted faults (missing values, wrong registration, exceeded limits, renamed playback). New is a trial with exactly the real command and environment up to the moment before the first physics step; its absence was the cause of the first refusal.
+
+**A check of the coordinator's own order.** The order for a program that tests whether the hand camera sees enough of the slot from a planned posture contradicted the live program in four points (for example, the rack check happens only at the waiting point). The helper stopped before writing code; the order is corrected.
