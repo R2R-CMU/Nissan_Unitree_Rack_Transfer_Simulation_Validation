@@ -10582,3 +10582,19 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - **Station:** the holding tests of walk 71 with the old and the new grip can now be watched side by side; both are display copies and do not count as runs.
 
 Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
+
+## 2026-12-25 12:22: pick estimate against camera errors in five slots; no scale per picture; stricter rule for the pick series (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+- **Pick estimate on drawn depth pictures, counted and recounted by a second person.** The frozen estimate of the short trim was run on depth pictures drawn for five source slots (S13, S18, S19, S21, S24), with the part moved and rolled and the robot moved inside the accepted range. Rule and forecast were fixed before the answers. Two of the 230 draws were not new: the forecast had been tried on them with the robot moved by 1 mm and other noise.
+  - Ideal pictures: 200 of 200 good in all five slots, at most 0.31 mm and 0.024 degrees off.
+  - Noise, steep and lost pixels: 176 of 200 good, 24 between (by a turn of 0.10 to 0.21 degrees), none poor.
+  - With a tilt of the depth picture of 0.2 degrees in addition: 0 of 100 good, 52 between, 43 poor, 5 refused.
+  - With all declared camera errors (tilt 0.2 degrees, camera mount up to 2 mm and 0.5 degrees off): 0 of 200 good, 10 between, 73 poor although accepted, 117 refused. The largest accepted error is 4.4 mm in one direction.
+  - Robot just outside the accepted range: ideal pictures 30 of 30 refused; with all camera errors 26 of 30 refused and 4 accepted, all four poor.
+  - What it means: not the slot and not the place of the part is the weak point, but the tilt of the depth picture and the camera mount. By arithmetic, not tested, the tilt would have to stay below about 0.04 degrees. The forecast was wrong in three of its eight points, always too optimistic or in the split between poor and refused.
+  - Not shown: a real camera (the error sizes are declared, not measured), whether a poor pose would still be gripped, other slots and parts, a robot one whole slot aside.
+- **One depth scale number per picture: not built (counts of the author, not yet recounted).** The first stage of the study stopped at its own control. A picture that is only tilted looks like one with a wrong scale, and the correction made 4 of 32 right answers wrong. With all declared camera errors together, the error of the rack was larger than the bound the program states in 83 of 160 disturbed pictures, by up to a factor of 1.42 and at most 1.20 mm; this stands beside every use of that bound from now on. Next: a calculation without pictures shows whether the rack can serve once as a calibration body over several views.
+- **Pick series in ten other slots: stopped by the reader before the start.** The evaluation would have counted a robot that leans on the rack as a held part. The rule is now stricter: any contact of any part of the robot with a rack from the picture on is a failure. A second timeout has its own word, and two runs at the same time are refused. The new version is with the reader; no pick of the series has been run.
+- **Stop of the arm with the new leg forces switched on (replay of a recorded run, no physics):** green in all three parts of the movement. The largest change of a leg torque in one millisecond is 0.129, 0.048 and 0.053 Nm, against 0.123, 0.050 and 0.051 Nm with the forces off. How the robot moves in such a stop is not shown; a bench run with a planned stop is being prepared.
