@@ -10019,3 +10019,34 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **5. Hand camera, test for the shelf edge: the old test stays.** The proposed new test refuses no good calculated picture (the old one refuses 21 to 39 of 72), but it lets a raised front edge through more often (17 against 5 of 48). A test that misses a real obstacle more often is not taken. The next obstacle is the test for a bent shelf, which refuses 68 of 216 good pictures.
 
 **6. Bench series on the place of the hand on the part.** The independent reader gives his consent to the first two stages (repeat of 18 known grips on the hand bench) and sends three later stages back for four faults in the evaluation. Nothing has been run.
+
+## 2026-12-25 02:12: 24 unseen picks estimated correctly with an idealised camera, hand bench repeats 18 known grips, walk change confirmed by a second calculation (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. New estimate of the part at the pick: 24 unseen picks, evaluated once as registered. Word: PASSED, with an IDEALISED CAMERA.**
+- New program: 24 of 24 good, none poor, none refused. Old program on the same pictures: 13 good, 11 poor. The rule asked for at least 22 good and none poor. No estimate that was good before became worse.
+- "Unseen" means new seeds that neither the author nor the program had used. It does not mean a real camera: the stored pick pictures have no depth noise, no lost points and a camera exactly at its drawn place.
+- What limits the word: the places of the parts lie inside the range of the known pictures of slot S13, new are the seeds and the start shifts (0.8 to 4.3 mm). The 24 conditions are nearly equal; if they were independent, the lower 95 % bound of the success rate would be about 86 to 88 %. Slots other than S13 and S15, parts displaced further and a real camera are untested.
+- "Good" is a statement about the estimate only (0.5 mm in each direction, 0.1 degrees). It says nothing about whether the grip holds.
+- The sentences of the author from the last entry (refusal limit raised after the controls, "answered" is not "better than 1 mm", one check set after results had been seen) belong to this result too.
+- Next, each with a registration of its own: the same pictures with noise, lost points, depth tilt and a wrongly mounted camera; and the same 24 picks once more in simulation with the new estimate inside the robot program. The second one is the test that counts for the grips. A refusal of the new estimate will count there as a failed pick.
+
+**2. Hand bench: it repeats the 18 known grips of the robot.**
+- Only the hand, the part and the recorded arm motion are simulated, about 10 s of computing for 42 s of holding.
+- Stage A, stored bench results repeated: REPEATED. Stage H, the grips of the robot runs: AGREES in 18 of 18, held grips and lost grips.
+- Sentence registered before the run: "The balance was added after the start check had failed in 18 of 18, and was tried on the same 18. The limit was not changed. The passed check is therefore a control of the calculation, not independent evidence that the bench is the robot. That evidence can only come from the slip and slide times of H, which were not used."
+- These slip and slide times agree as well: at 33 s the slip differs by up to about 0.9 mm in the twelve held grips, and the part slides at nearly the same time in the lost ones (within 0.7 s in five of six, 3.4 s in the sixth).
+- The speed that counts as "lost" (10 mm/s) was set on these same 18 grips.
+- Three grips that count as held at 33 s also slide on the bench later, between 37 and 41 s. The robot recordings end before that. So "held 33 s" is not "holds".
+- Not shown: anything about a fresh grip or another place of the hand on the part. That is the next stage.
+
+**3. Sideways walk: the change is confirmed by a second, independent program (calculation, no physics).** Without a command towards or away from the rack in the first plan of the second leg, all twelve calculated walks take the short first step, about 50 mm away from the dividing value. It stays so with the robot turned by 3 degrees to either side. If the command starts 0.3 s later than planned, the steps become long again. The calculation also gives about 60 mm less way out from the rack, so the comparison has to be made with the older walks that stood farther away. Two options, off by default, and a package for six paired walks are being written. Whether the simulated robot follows is open.
+
+**4. Bench release with tilted lowering (release_v3): still running,** the plan for opening the hand is being calculated.
+- CORRECTION to point 4 of the entry of 01:52: the independent second calculation of this plan has NOT ended. So far 750,148 numbers are equal bit for bit except the two computing times, and one text line differs. The last comparisons have not been printed, and the reader has given no closing word.
+- A problem that comes after this test: this plan takes about 50 minutes of computing, and a live run waits 70 s at most. It has to become faster before the robot can release a part in a live run. A way that gives the identical plan is being looked for.
+
+**5. Way of the release code into the live program.** The twelve files of the release become a package of their own beside the present insertion code, so that the paths of the two earlier live insertions stay unchanged. The reader of the specification sent it back in five places of the text. The most useful finding: the new planner accepts a geometry object of the old version without complaint and would then check fewer surfaces. That becomes a refusal by name. This code is used only if release_v3 passes.
+
+**6. Force of the hand from the arm torques (needed before the lowering): sent back by the reader in three places,** among them a wrong part centre for the recorded live run (43 mm off, two thirds of the allowed error). No force has been calculated from a recorded run yet.
