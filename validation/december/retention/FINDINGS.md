@@ -10198,3 +10198,60 @@ All four are changed; the second reading is running. A dry run without physics c
 **8. How long does a grip have to hold for a first release?** From the times of the last live insertion and of the bench releases: about 17 to 20 s from the end of the arm turn to the open hand, if the opening is calculated while the simulated clock stands still. The coming hold test of the new grips has its deciding word at 33 s. A second word at 75 s only tells how much time a version in real time could take for the calculation.
 
 **9. Live program:** the weight compensation of the left arm is merged into the development branch (all 34 test logs green, switched off bit for bit as before on three recorded runs). It is being read. In most of the older tests the new term is never built, so their pass says nothing about it; a test through the live path is written and has not run yet.
+
+## 2026-12-25 05:46: correction for the body turn works in the main phase but one movement is slightly worse, stays off; the delayed second leg makes all first steps short; walk program with the new part estimate merged (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Bench run of the correction for the body turn (one run on the arm path of the last live insertion, simulated robot placed at the start, development): VALID, registered word PARTLY FOR STAGE 1 ON THIS PATH. The correction stays switched off.** A second person recounted the record and the base with own code: no number differs by more than 1 percent, the word is the same.
+
+| | without (base) | with the correction | limit | forecast |
+|---|---|---|---|---|
+| largest body turn in stage 1 | 0.326 deg | 0.082 deg | 0.163 | 0.12 (0.05 to 0.20) |
+| turn in the first movement into the slot | 0.055 deg | 0.070 deg | 0.055 (not worse than base) | 0.03 (0.00 to 0.04), missed |
+| turn in the second movement into the slot | 0.098 deg | 0.025 deg | 0.098 | 0.04 (0.00 to 0.06) |
+| movement of the feet | 0.38 mm | 0.38 mm | 0.48 | 0.38 |
+| slip of the part in the hand | 7.01 mm | 7.08 mm | 7.51 | 7.00 |
+
+- What the correction does: the leg controller gets in advance the two forces that the moving arm causes (computed before the run from the planned path, at most 0.15 Nm). No contact, no slip of a foot, no fall.
+- The turn in stage 1 is a quarter of the base, better than the forecast. The first movement into the slot is 0.015 degrees worse. The registration calls that "halved, but worse", and the setting stays off until the cause is known. The size of the difference does not change this.
+- One run each, one path, one start. Nothing is said about other paths or about a robot that has just walked.
+
+**2. Series "sideways command of the second leg delayed by 0.46 s", walks 75 and 76, and the end of the series.** Registered word: ALL FIVE SHORT (seeds 72 to 76, all VALID). The same seeds had a long first step without the change.
+
+| seed | way of the left foot | at rest in front of the rack | to the side | smallest distance of the feet | movement of the part in the hand |
+|---|---|---|---|---|---|
+| 71 (does not count) | 276 mm | 464 mm | +60 mm | 28.9 mm | 28.7 mm / 9.5 deg |
+| 72 | 285 mm | 439 mm | +152 mm | 60.9 mm | 32.6 mm / 10.4 deg |
+| 73 | 310 mm | 454 mm | +33 mm | 40.5 mm | 30.9 mm / 9.9 deg |
+| 74 | 308 mm | 415 mm | +60 mm | 43.1 mm | 31.9 mm / 10.2 deg |
+| 75 | 328 mm | 440 mm | +38 mm | 52.4 mm | 32.6 mm / 10.7 deg |
+| 76 | 293 mm | 429 mm | +103 mm | 74.3 mm | 27.1 mm / 8.7 deg |
+
+- Short means below 360 mm. No contact with a rack, no fall, no help of the left arm, no part lost.
+- The windows for the place (402 to 440 mm and -50 to +55 mm) were not a criterion of this series. Only walk 75 of the five lies inside both.
+- What it means: the change makes the short kind come in every one of these walks. Short is not the wanted kind, and the sideways places of the five span 119 mm, so that no common correction of the target serves them. The change stays off, and the longer second leg named in the registration is not built. This was decided before the last two walks ended.
+- What it does not show: with other settings and without the change four of these five seeds were short as well. Five of five is a reason for the next step, not a proof. The unseen seeds 91 to 96 stay unseen.
+- The movement of the part in the hand is above the gate of 5 mm and 3 degrees in every walk; this open point is the same as before.
+
+**3. Search for a command that makes the first step reliably long (calculation, no run): the line rests.** Eight variants were calculated from the recorded commands of twelve walks. None met the limits written beforehand. But the calculation also failed its control: it calls the recorded commands long in 12 of 12 walks, while the real walks were mixed. So it cannot tell the two kinds of step apart and says nothing for or against a variant. It may be taken up once more, with a calculation that first reproduces the known steps.
+
+**4. How many of the recorded stops can the arm serve at all? (counted afterwards from true places, development walks, a description and no test.)** By the table of 24 December the arm reaches slot D01 surely from stands up to about +34 mm sideways, mostly not from +37 to +44 mm, and not from +98 mm. If an arm path existed for every reachable stand, it would serve 4 to 5 of 6 stops of the old setting, 2 of 6 with the nearer target and 1 to 2 of 6 with the delayed command. The one path that exists serves 2 of 6, 0 of 6 and 0 of 6 by place alone. So the coming walks use the old setting, and paths are to be made for stands from -30 to +45 mm. Stops like seed 71 (+122 mm) stay out of reach.
+
+**5. Can the robot correct its stand by one more short sideways step? Read from the records: no test proposed.** This was already run on 21 December with the part in the hand: nine corrections missed the wanted way by -33 mm in the mean with a standard deviation of 56 mm; a window of -30 to +34 mm allows about 16 mm. The reason is the step itself: at 1.2 s of command the robot moves 23 mm, at 1.3 s 96 mm, at 1.5 s 184 mm (bench, without a part).
+- Left for the nearest stands: moving the body by 15 mm over planted feet (passed twice on the bench, to the left and towards the rack; needed here is the right). It would help stands from +34 to about +49 mm, and only after paths for the normal stands exist.
+- Stands from +54 mm on have no known correction. The robot has to recognise and refuse them, and they count as failed.
+- Correction to the entry of 24 December that says no record measures a correction of 20 to 80 mm with its scatter: the nine corrections of 21 December do.
+
+**6. Hand bench (word CONTROL NOT PASSED of 05:04): confirmed by a second person with own code, and the bench is parked.** 69 weak first, 2 strong first, 1 undecided, five early losses, all real.
+- Correction to the entry of 05:04: three of the five early losses are grips that last 15 to 22 s on the robot, not only the two that fail quickly there.
+- New fault of the loss rule: for six strong grips "held" was wrong. The part swings by about 360 mm at its far corner and hangs between two fingers; the finger force never disappears, so a rule that looks only at the force does not see it. On the robot every loss so far came within half a second of such a swing, so the earlier results stay.
+- Where bench and robot part ways: in the quick move of the hand into the carrying posture the part slips about 3.3 mm on the robot and 0.8 mm on the bench. The cause is not found. The bench is not repaired now; new grips are tested on the walking robot itself.
+
+**7. Bench test with the live laws of legs, waist and hand (preparation, nothing has been run).** A further reading found that nothing recorded the values which the judge of this test needs; it could never have passed. Decided before writing the next version: the bench records raw values every millisecond, also when it ends early; the judge calculates every mean itself; the leg, arm, waist and left arm torques are calculated a second time from the record by the live program files. The left arm and the attitude of the body are handled as on the walking robot (attitude integrated from the gyro) and no longer taken from the simulator. The check for simulator data becomes stricter: a part position handed over on a separate line is now found.
+
+**8. Walk program with the new part estimate: merged, read, no fault found.** A recorded walk was played through the merged program: 37,342 control steps, none different, with the change off and with the new estimate running (its result was replaced by the old one there, because otherwise the record would not fit). 120 tests green. Next: six walks, seeds 71 to 76, with the new estimate and the old setting of the walk, then holds of 33 and 75 s. Never run so far: the way from a pick with the new estimate to the carrying. The first walk is therefore evaluated before the second starts.
+
+**9. Hand camera at the new place, limits of the slot check (calculated pictures, development, no test).** 852 pictures of recorded postures, camera exact or 5 mm off: 336 of 336 right pictures accepted, none of 468 wrong ones, none of 24 with the hand turned by 0.55 degrees. The numbers were counted by a second person with own code. The limit for missing points is narrow (0.9 percentage points on each side), and all of it holds for the assumed camera only. The test needs ten new live recordings.
+
+**10. Rule for the coming hold tests, written before any of them:** a part that has moved more than 50 mm in the hand is not held, whatever happens afterwards; a part that swings by 100 mm within half a second is lost, even if a finger still presses on it. Old and new grips are judged alike. The rule about the swing changes none of the words of the 18 recorded holds on the robot; one hold from slot S15 that creeps past 50 mm at 32.9 s has no word by the old rule and would be "not held" by the new one. Words already registered are not rewritten.
