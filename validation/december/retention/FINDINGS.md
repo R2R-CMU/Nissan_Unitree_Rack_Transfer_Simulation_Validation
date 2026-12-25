@@ -10774,3 +10774,30 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Search programs for the arm path at the place where the robot really stands, version 3:** finished, 13 of 13 tests passed, planted faults noticed (among them a search that the clock had ended). A second person reads the changes.
 
 **Paused for the picks:** the tests of the merged live program and three long calculations. One calculation did not survive the pause and starts again (about 5 minutes lost, no result seen).
+
+## 2026-12-25 17:27: pair test of the finger setting; bench start stopped by its own dry start (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Pair test of the finger setting: finished, evaluated once, second count pending.** Twelve picks with the setting that gives the index finger more room on the way in (one per slot, S13 to S24) were compared with twelve earlier picks that had the same start and the same picture. The limits were fixed before the runs.
+
+- Held for 7 s: 12 of 12 with the setting, 12 of 12 without.
+- Room of the index finger on the way in: larger in all 12 pairs, 5.0 to 5.6 mm against 1.1 to 1.7 mm.
+- Grip: OTHER GRIP. In 4 of 12 pairs the part sat differently in the hand after the 7 s by more than the limit of 1.5 mm or 0.4 degrees (largest 2.9 mm and 1.1 degrees).
+- With the setting the thumb had less room and touched the part earlier in all 12 pairs. This is an observation, not an explanation.
+
+Consequence, fixed beforehand: the setting stays off for now. The new arm path in front of the slot is calculated for grips without it, because all six walks it is made for were run without it. Gap that stands beside every later result: the arm path is calculated and tested for grips made without the finger setting; whether it also serves grips made with it is not shown. The gates ask for the setting, so walks with it are needed later as their own series.
+
+Limits of this test: simulation, idealised camera, robot docked at the rack from the start, hold of 7 s. One pick per slot says nothing about a single slot, an arrival on foot, turning, carrying or inserting.
+
+**Bench test with the live control laws (up to the picture before the lowering): not started, stopped by its own dry start.**
+
+- The rehearsal is complete: 27,011 control steps, all recorded laws recalculated without a difference, evaluation program frozen.
+- The dry start of the real run showed that the evaluation program would have refused every real run. A graphics library reads a system file about the processor while the simulator is loaded. The rehearsal had loaded it earlier, so the program had never seen this. The run would have ended without a verdict whatever the robot did.
+- Cure: one line that accepts exactly this one file. No limit changes. Program, start script and registration text get new versions and are read again before the start.
+- Open by name: the hand may come nearer to the rack than the 5 mm limit. Expected 7.9 to 8.8 mm, 3.4 mm in the worst of all directions. The limit stays.
+- New rule before the start: a fall or an early stop counts as a failure of the run, not as a lost run.
+
+**Arm path in front of the slot.** The search programs were accepted by their reader. A helper who has seen no value of the simulation started the search at 17:27. No result yet.
+
+**Next version of the pick estimate.** Its specification was accepted and the program is being written. After a walk it can prove the right slot in 14 of 30 slots (calculated pictures, 20 draws per slot, not in the plan fixed beforehand, recounted by the reader). For the other 16 no reliable starting place exists yet. A real camera needs a depth calibration first.
