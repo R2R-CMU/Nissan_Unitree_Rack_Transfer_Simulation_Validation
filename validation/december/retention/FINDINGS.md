@@ -9729,3 +9729,47 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **9. Grip runs with the walk's motion.** The sixth and last approved run has ended. The evaluation of all six follows; no result is given here.
 
 **10. State of the next live run.** Not started. Open: last program commit, complete test pass, corrected start tools with their readers, and the final checks on a quiet computer. No check is skipped to make a time.
+
+## 2026-12-24 21:44: six grips on one arm motion, two lost suddenly; program of the next live run final, all tests green (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Six arriving grips on one arm motion: four hold for 33 s, two lose the part (bench, registered before the runs, read by an independent reader).** The part is held as it arrived after six recorded walks; then the arm turns (6.8 s) and the hand waits.
+
+| Walk | Result | Shift at the end of the turn | 14.4 s later | 33 s later |
+|---|---|---|---|---|
+| 72 | held | 6.1 mm | 16.8 mm | 38.6 mm |
+| 73 | held | 4.3 mm | 17.0 mm | 38.5 mm |
+| 74 | held | 5.2 mm | 16.8 mm | 38.3 mm |
+| 75 | held | 6.4 mm | 18.6 mm | 42.5 mm |
+| 71 | **lost after 5.9 s** | 13.9 mm | | |
+| 76 | **lost after 2.8 s** | 12.6 mm | | |
+
+- Shift is the way of the farthest point of the part, during the turn and then since its end. The reader's own calculation agrees within 0.05 mm.
+- **The loss is sudden.** The part creeps, gets faster for about 1 s and slides out in about 0.25 s. The fast slide began at 12.5 and 6.9 mm of shift. No finger opens first, and all three still press when it begins. So 38 to 43 mm of the allowed 50 mm is no reserve.
+- The forecast made before the runs was wrong for the time of both losses, and for walk 76 also in the word at the end of the turn. The coordinator's prediction (both lost at most 3.1 s after the turn) was wrong for walk 71.
+- An error of the forecast that was known from earlier runs did not repeat; it cannot be used as a correction.
+- The finger sign that should warn of a loss is not refuted, which proves nothing: neither lost grip gave a word. By the text of the registration no counted case remains, by the program 2; the stricter count is reported.
+- The runs cannot show the spread between starts (one run per grip), other arm motions, moving legs, or a cause. The next live run uses the grip of walk 73. That it held once does not exclude a loss; the registration says so.
+
+**2. Correction to 21:19, point 5 (arm path made at the stand).** "In five of six walks, reserve 0.48 to 0.85 mm" was calculated with the old allowance for the body motion in the second move, 0.65 mm. The final one is 1.5 mm. How many stands are still served is open and will be calculated again after the next live run. Found by the reader, who had missed it himself before. New rules, fixed before any new path exists: the maker gets no target value that comes from earlier runs, the range of stands follows from a rule and not from numbers that somebody chose, and a stand outside it is refused.
+
+**3. The program of the next live run is final and frozen.** Checks on it so far:
+
+| Check | Result |
+|---|---|
+| Position in front of the slot, replay of the recorded walk | same |
+| All commands up to the take-over, counted, started once | same (43 commands in 37,841 steps) |
+| Complete test pass on the final program | 775 of 775 tests in 44 modules, none failed; one check not run, permitted by name before the pass (it needs the folder of a recorded walk) |
+| Hand picture of the recorded walk | accepted, trial only; the counted check follows |
+| Start script given seven wrong values | stops on all seven |
+| Smaller of two distances decides (rack check) | confirmed in the final program, 24 of 24 made-up cases |
+
+**4. Faults found in our own start tools before the run.**
+
+- A run without a readable record would have ended as "error of the evaluation" for good. It is now "not passed".
+- The check of the test report would have refused the right report: it took the number of a design file for the number of a closed walk. The exception holds only for files identical to the design data.
+- Those checks on recordings that start in front of the slot name another grip than the robot used. Both have the same pose on the part and touch it with the same three finger links; they differ in how far the fingers close. The insertion program uses nothing else of the grip, so no result changes (confirmed by a second reader). The replay up to the take-over is not affected: there the real policy chooses its grip itself.
+- Three sentences of the registration said more than was checked. They are corrected.
+
+**5. Not done yet before the next live run:** computing times on a quiet computer, the counted check of the hand picture, last reading of the registration, approval. The limits for load, memory and disk are not relaxed for the sake of time; if they are not met, the run waits.
