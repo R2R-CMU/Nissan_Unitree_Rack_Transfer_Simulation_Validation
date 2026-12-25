@@ -10741,3 +10741,21 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Paired test of the finger setting: prepared, not started.** The start check sees exactly one difference between the partners in all twelve pairs. Missing: the forecast of the finger's room for each slot and the reader's go.
 
 **Computer.** Free disk space fell to 43.8 GB (needed: 44 for the twelve picks, 44.5 for a live run). About 0.8 GB of it are newly unpacked Python packages in the shared cache, not from this project; the rest is not explained. No run was held up so far.
+
+## 2026-12-25 16:24: rehearsal of the bench test running, a relaxed limit found and taken back, forecast for the finger setting (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Bench test up to the last hand picture: complete rehearsal running, one more version of the evaluation program.** The rehearsal (start 16:21) moves the model along an older recording, without physics, with exactly the files, settings and the second calculation of the later test. It gives no result. A fourth reader had read everything and gave the go for it; in a trial with a record in the form of the real test, the evaluation program accepted it, and the dry starts of test and rehearsal read the same 246 project files.
+
+- **A relaxation was found and is taken back.** In the new version of the evaluation program two limits had become "at most" in place of "below" (body turn 0.5 deg, body shift 3 mm). Nobody had ordered it; it happened while the program was rewritten. No run was judged with it. A mechanical comparison of the comparison signs with the version before found one more changed sign; that one had been ordered, because the specification says "at most".
+- Two readers checked whether their own findings are closed. First reader: all three. Second reader: points 6, 7 and 9 closed, gaps in four others (a missing field ended in a crash that reads like "not usable"; a missing comparison file would have hidden that a record is a rehearsal; program parts from unknown folders; 275 of 471 shape files of the model without a check). All go into the next version; it will judge the same rehearsal record again.
+
+**Index finger setting: forecast for the paired test.** Calculated, not tested, the same for all twelve slots S13 to S24: smallest room between index finger and part on the planned approach 4.6 mm with the setting, 0.6 mm without; the thumb gets 1.2 mm less room. The hand comes in 5.45 mm to the side and returns at the end, so the room at the closing itself does not change.
+
+- **The search for this way is limited by real time.** With the setting the planning took 9 to 14 s on the busy computer; the program ends the search at 20 s. A busier computer could so change the path of the hand. For the paired test every pick starts only on a quiet computer; later the search has to end by its number of trials.
+- In the 32 recorded picks without the setting the finger kept 1.0 to 1.9 mm. In these picks the body moved in a harmless direction; after a walk nobody has shown that.
+
+**Merged live program: planted faults.** 104 found so far. Five were not found at first. For the two in the step of the leg law the right test had not been asked; asked again, it found both. Three in the step of the grip watch are open; for each the test that sees it must be named, or the gap stays named. Four of the 15 steps have not started yet. No commit before that.
+
+**Computer.** Disk 45.0 GB free again. The 0.8 GB of Python packages belong to a third project on this computer.
