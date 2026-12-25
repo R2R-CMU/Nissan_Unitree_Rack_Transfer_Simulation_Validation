@@ -9877,3 +9877,32 @@ What can be said: a short leg exists. After it the feet stood 155 mm apart sidew
 **5. Time of the last arm movement, correction.** Found by calculation: 0.15 s (stand of walk 73) and 0.40 s (design stand) shorter than today. No gain is counted.
 
 **6. Bench release with the tilted lowering.** The ten planner files have the GO of their reader, with two conditions (start file pinned, plan loaded or compared field by field). The test program and its leakage check are still being tested. Not started.
+
+## 2026-12-25 00:07: Three of six walks with the new stopping distance, one outside; geometric grip measure given up (development; gates not met)
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. New stopping distance: three of six walks done, one of them outside the window.** The target of the second leg was moved 34 mm away from the rack; nothing else was changed. Seeds 71 to 76, slot S13, registered before the start. The word for the series comes only after all six.
+
+| seed | distance from the rack, new (window 402 to 440 mm) | old walk, same seed | moved (34 mm wanted) | smallest distance of the feet, new / old | sideways place, new / old |
+|---|---|---|---|---|---|
+| 71 | 407.6 mm, inside | 433.9 mm | 26 mm | 13 / 64 mm | -26 / +126 mm |
+| 72 | 415.0 mm, inside | 464.8 mm | 50 mm | 61 / 44 mm | +163 / +38 mm |
+| 73 | 378.1 mm, OUTSIDE | 453.8 mm | 76 mm | 49 / 33 mm | +47 / -22 mm |
+
+Distances are the simulator's true values, used for evaluation only. The direction is right in all three, the size is not: 26, 50 and 76 mm instead of 34. The forecast was 5 of 6 inside, with seed 71 outside; seed 71 came in and seed 73 went out. No fall, no contact, no lost part in the three.
+Correction during the series: the registration assumed that the distance of the feet stays as in the old walks. Walk 71 showed that this is wrong. Before the result of walk 72 was opened, a new forecast was written down: none to all five of the other walks may fail by overlapping feet. In walks 72 and 73 that did not happen. No setting was changed.
+
+**2. Walks stop less precisely sideways than towards the rack.** Between the old and the new walks with the same seed the first leg is the same to the last recorded digit. In the second leg the sideways way by the leg odometry is 540 and 673 mm (seed 71, old and new) and 632 and 527 mm (seed 72), although no sideways setting was changed. A changed command towards the rack therefore also changes where the robot stops sideways. This series does not judge it. For an insertion a correction at the rack or a more exact stop is needed.
+
+**3. Choice of the grip: a measure from geometry alone was given up.** Three rounds of a calculated margin (how far the hand may be off before a finger reaches an edge) did not give a stable order of the 13 stored grips: the order changes with the angle from which on a contact counts as an edge, and that angle was free to choose. The program text of the existing grasp library shows two weaknesses instead (read, not run):
+- its disturbed test cases move the hand by at most 2 mm and hold for 0.18 s; the poor estimates of the part were 3.2 to 4.9 mm off;
+- up to 15 mm of slip and 8.6 degrees of turn count as passed, so a slowly creeping grip passes.
+None of the first three grips passes all 18 disturbed cases (16, 15 and 10), and the robot takes the one with 15, because grips with nearly the same score are ordered by the spare closing of the hand. Which cases failed is not stored. Next: a plan for a wider and symmetric grid of hand offsets on the same bench, control first. The better estimate stays the more important lever.
+
+**4. Hand camera: 5.0 degrees between hand and slot are not enough.** Counted by the corrected definition, in one of three postures the new camera place finds the slot in only 72 of 80 drawn cases if a surface is lost above 75 degrees of viewing angle and the camera is mounted 5 mm off; with 72.5 or 70 degrees in none. A value of about 5.6 degrees is being counted. The value stays open. The plan for the counted test of the limits was sent back by its reader for four places in the text; every number recounted was right. That test cannot start in any case, because no usable recordings exist yet.
+
+**5. Correction: the shorter last arm movement brings almost nothing at the stand that was run.** The last entry gave 0.15 s for the stand of walk 73. With the pictures of that very run it is 0.05 s, or 0.1 mm of slip. No gain is counted and no new path is made for time.
+
+**6. The 24 unseen picks.** Their start program and the program that names the kind of contact are complete and with the reader. Written down before the first of these picks: a lost pick is never counted as good, a pick may be repeated once only after a named fault of the computer, and no result is given while a lost pick is undecided. Forecast: about 8 of 24 grips on the edge (range 2 to 15).
+
+**7. Bench release with the tilted lowering.** Not started. The test program and its leakage check are with the reader. The check finds all 107 planted faults (tested by its author). In the bench run the plan for opening the hand is calculated in the middle of the run; that takes about 40 minutes while the simulated time stands still. It does not harm the test, but a robot could not wait that long in front of the slot. The plan has to be made before, for a range of inputs, or much faster.
