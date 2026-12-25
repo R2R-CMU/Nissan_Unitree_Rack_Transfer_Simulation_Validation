@@ -9936,3 +9936,37 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **5. Hand camera: no fixed turn of the hand is reliable.** The value of 5.6 degrees that was being counted is withdrawn. The first posture found for it in one of the three cases brought the wrist to 3 mm from the robot's own shoulder (rule: 5 mm; postures that keep the rule were found later), and the part goes on turning in the hand by up to 0.11 degrees per second while the arm waits. With joint errors of 0.005 rad no fixed value holds in all three postures. Next idea, being counted: read the angle between part and rack from the hand picture itself; then errors of the joints and of the robot's place drop out.
 
 **6. Test of the stored grips under larger offsets: plan sent back, runs halved.** Four faults in the text, among them a comparison with the wrong part of the walk. Two facts from the plan: the two best stored grips are the same hand pose with different squeeze, and none of the 20 stored grips of the other two part families passed the full draw in the library's own test.
+
+## 2026-12-25 00:58: 24 unseen picks evaluated (7 edge contacts, 11 poor estimates, sign right in 24 of 24), one cause of the sideways spread of the walk found (development; gates not met)
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. All 24 unseen picks have ended; both registered evaluations were run once.** Slot S13, seeds never used before, old grips, old estimate of the part. All 24 runs ended without a computer fault, none was repeated.
+
+| question, fixed before the first pick | result | forecast |
+|---|---|---|
+| Did the pick hold the part for the 7 s of its own test? | 24 of 24 | none |
+| Kind of contact of the thumb | 7 of 24 only on an edge (95 % interval 13 to 51 %), 17 flat | about 8 (2 to 15): AS FORECAST |
+| Estimate of the part before the grip, against simulator truth (evaluation only) | 13 good, 11 poor, none in between | none |
+| Does a sign in the robot's own picture tell good from poor? | 24 of 24 right: word HOLDS | at least 22 |
+
+- "24 of 24 held" is not a success rate of the grip for a transfer. In all six known cases an edge contact lost the part, but only 51 to 74 seconds after the start of closing. An insertion needs that long; the pick's own test does not.
+- The sign: the nearest case lies only 0.011 mm from the limit. 24 of 24 has a lower 95 % bound of about 86 %, and the good pictures are all nearly alike, so they are not 24 different conditions. No rule of the program uses the sign before its margin has been shown with new noise draws.
+- Own count afterwards, not registered: all 7 edge contacts belong to poor estimates; none of the 13 good estimates led to one; 4 poor estimates still gave a flat contact. This fits the assumed cause (a poor estimate puts the thumb on an edge), it does not prove it.
+- Consequence: about every second pick starts from a poor estimate. The new estimate is being built by a helper who does not know these results.
+
+**2. Why the robot stops at different places sideways (own calculation from twelve recorded walks, not reviewed).**
+- The second part of the sideways walk is always ended by the clock, 3.2 s after its start. No walk ended it by a measurement.
+- Its first left step comes in two kinds: long (foot 418 to 450 mm, 7 walks) or short (276 to 325 mm, 5 walks), nothing in between. The body then goes about 700 to 740 mm or 585 to 650 mm.
+- The same start, equal to the last digit, led to different kinds in five of six pairs. So the start does not decide it; small differences of the command do.
+- All 12 different first parts, which start with even feet, take the short step.
+- The robot's own joint sensors show the kind 2.2 s after the start: 66 mm of difference against at most 10 mm of error from 0.005 rad joint errors.
+- Refuted on the way: "the stop command must come at a certain landing of the foot", and "the stance at the start decides".
+- This explains the sideways place, not the distance to the rack. A proposal for a small paired test is being written.
+
+**3. Order on the way to a first placed part, fixed.** A passed bench release with the tilted lowering does not yet release the live program: the live program holds the legs and the waist with a newer control, and it does not calculate the force on the hand at all. One more bench release with the live settings is needed. How the force is calculated from the live signals is written as a plan and is with a reader.
+
+**4. Bench release with the tilted lowering: ready except for the words of two readers.** The test program now records every column the judge asks for. The start program refuses eight planted faults, among them the old test program. The plan for opening the hand was calculated completely before the run, with the inputs of the last bench release: equal to the reviewed plan (98 rows), in 50 minutes.
+
+**5. Hand camera: the angle between part and slot can be read from one picture (calculated pictures, recounted for the most part by a second reader).** Three postures, 648 pictures, three starts each: the rack was accepted in all 1,944 cases, the angle was wrong by at most 0.16 degrees, also with 0.005 rad joint errors and with surfaces lost above 70 to 75 degrees of viewing angle. In 72 of 72 cases a start one slot off was refused. Limits: today's rule for the fit of the hand refuses every picture from this place, so the way cannot be used yet; no real camera was measured; in one posture (slot S13) there is little room for the turn.
+
+**6. Two slips of our own.** Two calculation scripts each left one result file in the folder of the customer's model. Both were moved out, the checksum of the folder is the registered one again. The first lay there for 50 s while one pick was computing; the simulation program does not list that folder and does not use the name. Every script now writes only to absolute places.
