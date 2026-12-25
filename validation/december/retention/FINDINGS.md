@@ -10287,3 +10287,36 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **5. Six walks with the new part estimate (seeds 71 to 76): ready, not started.** Program frozen, judge, start checks, forecast and stop rules written; a second person is reading the judge. An error of the program counts as failed and may not be repeated away. Expected and not judged: no stop inside both windows, no own place at the end, because this version does not contain the work of points 2 and 3.
 
 **6. Bench test with the live laws (preparation, no simulation step).** A dry check of the first instant: angles and rates of the bench equal those of the walk within the limits. The torques for the legs and the left arm are equal; waist, right hand and right arm differ by 0.00003 to 0.00014 Nm, above the limit of one billionth. The cause is being looked for in the record; the limit is not widened.
+
+## 2026-12-25 06:26: Correction: the repair of the place finder is right, my rejection came from a fault of the analysis; six walks still wait for the reader (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Correction: point 3 of the entry of 06:08 is withdrawn, table included.** It said that the obvious repair of the place finder turns the heading by up to 1.5 degrees. That was a fault of the analysis, not of the repair. The analysis program gave the place finder the gyro only every 100 ms; the running program does so every 1 ms. So the pictures were combined with an outdated attitude. For three of the walks 0.5 to 1.3 degrees of the old difference are not fully explained yet; this is being worked on.
+
+**2. The place finder with the corrected height window, calculated again with the gyro at every step (stored head pictures, 41 per walk; development data, no test).**
+
+| variant | stands with a place | largest error: distance | sideways | heading |
+|---|---|---|---|---|
+| corrected window only for the search of the gap | 11 of 12 | 0.51 mm | 1.06 mm | 0.09 deg |
+| corrected window everywhere | 11 of 12 | 0.36 mm | 1.17 mm | 0.07 deg (five walks only) |
+| program as it is | 6 of 12 (one of them only in 3 of 41 pictures) | right where it answers: 0.44 mm | 0.24 mm | 0.02 deg (walk 73 only) |
+
+- 12 stands: eleven walks with a part from slot S13 and one from S15. Compared with the simulator afterwards by a second person; positions of six and headings of five walks calculated again by a third with the same largest values.
+- Camera and gyro of the simulation are ideal here: no mount error, no noise. The declared bounds (10.3 mm, 10.8 mm, 0.51 degrees) were made for a camera mounted 0.5 degrees and 2 mm wrong. So this shows that the calculation is right, not that a real camera would stay inside.
+- The twelfth stand (delay walk 72) is still refused: only 0.06 m of the target rack beside the gap are seen, 0.10 m are required. This limit is not lowered.
+
+**3. The second reason, a right place that is refused.** In all 11 S13 walks the step odometry is 54 to 97 mm off sideways at the end; the check allows 58 mm. An odometry that uses the load of the legs is 6 to 20 mm off sideways, but 17 to 33 mm in distance, where the step odometry is better (6 to 18 mm). The second live insertion run of 24 December already used distance from the one and sideways from the other. With this combination and unchanged limits all 492 pictures with a place are accepted (11 stands; the walk from S15 is in it with two records); with the check of the walk program only 2 of these 11 stands are.
+
+- The data hold no wrong place, so this does not test the check against one. A place 40 mm wrong to the right or 66 mm wrong to the left would pass; the heading is not looked at. It stops gross errors only.
+- Addition to 06:08: "none of the 18 S13 walks" is about walks without insertion. The two live insertion runs, also from S13, did accept a place.
+
+**4. Decision and conditions.** Chosen: the corrected window only for the search of the gap, because the smaller change touches neither distance nor heading, together with the check of the second live run. Before it is fixed: comparison of the places the live runs really accepted; the load odometry checked against a printed live value; planted wrong places; a new sideways bound with mount error, noise and pixels lost at depth steps. The first test will be the end pictures of seven earlier walks that no program of this work has used, with a forecast written before. The end pictures of the next six walks repeat known stands and are only a regression check.
+
+**5. Six walks with the new part estimate: still not started.** The reader of the judge found two faults: a contact known before an operator stop could have been dropped and the walk repeated, and feet that do not stand quite flat at the end would have been called a fall. The author found a third of the same kind (the word "fallback" contains "fall"). All three are corrected; the reader is checking the difference.
+
+**6. Tests that tested another version.** For several steps of the live program, test packages held links to the frozen program of the second live run. Modules that look up their own place on the disk then read that older program. So the green words for the replay, the start check, the rest pictures, the wrist fit and some small modules do not hold for those steps. They are being repeated on real files. The approval of the present version by the second reader stands on a separate replay of 65,217 control steps.
+
+**7. Replays of live runs.** The replay program had dropped settings and used the start position of another walk. With the settings and start of the run itself, two live runs are repeated to the end with legs, waist and arm equal to the record in all 29,006 and 27,606 steps.
+
+**8. Bench test with the live laws, first instant.** The difference in the right hand is explained: the hand holds a constant target, and the start value left out the damping term (0.12 times the joint speed). In the record, torque plus stiffness and damping terms is constant to 4e-15 Nm. It is being corrected at the start value; the limit stays.
