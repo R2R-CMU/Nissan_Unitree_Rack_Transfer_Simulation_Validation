@@ -10827,3 +10827,20 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - A stop in the middle of a movement today turns the body by 1.4 to 1.9 degrees in the calculation (limit 0.5). The new stop: 0.1 to 0.2 degrees with joint friction, up to about 0.4 without. Calculated on one path only, no run yet; which of two ways is built is still open.
 
 **Own place at the rack, next version ordered:** refuse when only 1 to 19 points of the right rack are seen, a second vote for the distance, and the edge of the left rack as a second source. These rules come from the map of drawn stands and will be tested on other stands.
+
+## 2026-12-25 18:15: bench test of the live control laws started; two arm paths found from the robot's own estimates; new pick measurement written (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Bench test of the live control laws up to the third hand picture (release_v4a): started, no result yet.** The test runs the control laws of the live program on the test bench along the whole insertion path, with the hand closed. It lowers nothing and opens nothing, so it cannot place a part. Before the start:
+
+- The first start package was refused by its reader: one line of the start script still named the older evaluation program and the older text. The start check would have stopped it. The coordinator had read the difference between the two scripts and missed the line. The rule since then: script and text are checked against each other by the program before a person reads them.
+- The registration text now says for every possible end of the run which word follows. Two overlaps between these rules were settled before the start.
+- Two readers said GO on the final pair of script and text. A dry start with exactly the real command ended before the first physics step, as it must.
+- Known before the start and left open by name: the distance between hand and rack (limit 5 mm, expected about 8 mm) can come close to its limit in a bad direction, and there is no forecast for the contact guard, which is the most likely reason for an early end.
+
+**Arm path in front of the slot, planned from the robot's own estimates: two paths found.** A helper who has seen no true value of the simulator searched with a frozen program in a closed folder. The start of the search is the mean of the robot's own estimates from six earlier walks. One path waits with the part 20 mm in front of the rack, one with 40 mm. This is a calculation: both paths are still being checked (does the hand camera see the slot from there, do the planned leg forces stay within their limits), and no simulation has used them. In both, about 0.5 mm of reserve is left for the hand in the second insertion leg after the ordered distance to the rack and all planned allowances (drift, body movement, delay) are taken off; the program demands at least 0.1 mm.
+
+**Next version of the pick measurement: the program is written.** It passes its 314 own checks and finds all 76 planted faults. An independent reader is working through it. It has not been tested in simulation, and the present program cannot hand it the two new inputs yet.
+
+**Correction to the entry of 17:53.** That entry left the two closed-loop tests of one module out of the count of green tests. They had run on the final state of the program at 14:42 and passed. The 14 single tests named there as skipped remain skipped.
