@@ -10354,3 +10354,36 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **5. Bench test with the live laws, preparation.** At the first instant all torques agree with the walk within a billionth of a Newton metre (largest 2e-14); the damping term at the start of the hand and the start rates of the arm were the cause. Not ready: a check for forbidden data misses 17 of 107 planted cases in the new version, and a guard did not stop a trial with a wrong end time.
 
 **6. Hand camera.** The drawing program of the counted test is fixed. The test needs new live runs that bring the arm to the slot; the six walks above do not.
+
+## 2026-12-25 07:21: Five of six walks with the new part estimate valid, none inside both windows; error bound of the place finder; better way to measure the height before the lowering (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Walks with the new part estimate: five of six done, all five with three times yes** (clean grip, part held to the end, valid walk; registered; idealised camera; no insertion planned). All places and movements below are simulator truth, used for the evaluation only. The sixth is running. The word for the series comes after it.
+
+| walk | distance (window 402 to 440 mm) | sideways (window -50 to +55 mm) | first step of the second leg | part in the hand, start of the hold to the end | older walk of this number |
+|---|---|---|---|---|---|
+| 71 | 452.7, outside | -22.5 | long | 32.8 mm, 10.6 deg | 28.5 mm, 9.5 deg |
+| 72 | 437.7 | +122.6, outside | short | 31.3 mm, 10.0 deg | 32.9 mm, 10.5 deg |
+| 73 | 450.4, outside | -11.5 | long | 31.8 mm, 10.2 deg | 31.1 mm, 10.0 deg |
+| 74 | 460.4, outside | -5.6 | long | 32.6 mm, 10.4 deg | 32.0 mm, 10.2 deg |
+| 75 | 465.3, outside | -6.2 | long | 32.5 mm, 10.5 deg | 32.6 mm, 10.7 deg |
+
+- No walk is inside both windows, as expected: this version contains neither the cure for the first step nor a new target.
+- The four walks with a long first step end within 17 mm of each other sideways and 15 mm in distance, 10 to 25 mm too far from the rack. The one with a short step stands 122.6 mm to the left.
+- The clean grip does not reduce the slip in the hand: 10.0 to 10.6 degrees new, 9.5 to 10.7 old. The development limit of 3 degrees is missed in every walk.
+
+**2. Place finder: error bound and rules of the first real test.**
+
+- With all assumed errors together (camera mount off by 0.5 degrees and 2 mm, noise, lost pixels, tilt, joints) the place is off by up to 13.9 mm in distance, 12.4 mm sideways and 0.69 degrees (440 draws on 22 pictures of 11 stands; about 7 percent of the draws were refused). Half of it is the camera mount. This replaces the void calculation named at 06:49. The arm keeps 10 mm from the rack in front of the slot, so before any run with a camera that is not ideal the mount has to be calibrated at the source rack.
+- Compared on the same draws the new variant is not more sensitive than the old one and refuses 1 of 200 draws instead of 24 (ten pictures).
+- The first real test uses seven end positions of other walks whose resting pictures nobody working on the place finder has opened. Written before: a place more than 3 mm or 0.3 degrees off is wrong, and one wrong place fails the test; passed only if all five positions that the forecast names are found.
+
+**3. Height of the part above the shelf before it is lowered.** The way planned so far takes the shelf from the second hand picture and the part from the third. With exact joints it is good to 1.2 mm; with joints off by 0.002 rad 3.7 to 3.9 mm, with 0.005 rad (assumed for a real robot) 9.3 to 9.7 mm (95 percent, calculated pictures). Taken from one picture the error is 1.2 to 1.4 mm and the joints drop out. That picture is refused today because it does not show which slot it is. It is now being worked out whether the slot can be taken from the approach. Two limits are known already: the picture cannot reveal a wrong slot, and the shelf under the front foot of the part is hidden.
+
+**4. Live program, replay of the recorded runs.** With the counts that were missing before: four live runs, 27,376, 29,006, 27,606 and 26,209 rows. All leg torques equal. Arm and waist equal in every row in which they are commanded; 9,002 rows per run before that are left out. For the oldest run this holds when its arm movement in front of the slot is planned as its own program did; the present program plans it differently, and the difference begins exactly there. Not committed yet, tests are running.
+
+**5. Corrections to the entry of 06:49, point 5.**
+
+- "A guard did not stop a trial with a wrong end time" is wrong. The guard and the settings were right. What ran on was the self-test at the end of the dry run, which plays a lowering with stand-in forces and planted errors. The physics never ran.
+- "Misses 17 of 107 planted cases": the old version finds these 17 only because any change of the reviewed text raises an alarm. With one added rule the check now recognises 100 of 107 by their content; for the other 7 the alarm remains the only protection.
