@@ -9510,3 +9510,39 @@ In one step of the program three of the longer tests were red, two of them prote
 **5. Head camera (preliminary, three walks).** The 2 mm side error on one walk comes from two lost pixels at depth steps (2.02 mm with them, 0.25 mm without). The lower part of the rack front is seen steeply enough: with losses from 60 or 65 degrees on, the stand was found in 33 of 33 draws for each walk, within 0.8 mm.
 
 **6. Tests of the shorter stand distance: prepared, not started.** The short extra step is accepted by both reviewers and waits for disk space. The series of six walks came back from its reviewer with seven faults in the evaluation and the start script. Among them: a fall ended by the tilt sensor was not counted as a fall, a floor stop hid a lost part, and the script could never have started. All are being corrected before any run. New rule, written before any result: a fall, a lost part or a contact with a rack caps the word for the whole series at "partly".
+
+## 2026-12-24 19:25: path files for the next live insertion accepted for two bench runs; start rules corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Path files for the next live insertion (part S13 into slot D01, walk 73): accepted by the independent reader for the grip run and the bench rehearsal, not yet for the live run.** The reader found nothing from simulator truth or from a bench record in the chain. They repeated the start scan bit for bit and compared the path search with its log up to generation 10; the later generations and the program that writes the files were not replayed. All distance rules hold in every row as planned (smallest distance part to rack 35.7, 26.3 and 18.8 mm in the three moves, hand to rack 11.2 mm) and also when the moves are driven with the true stand and part of the walk (37.4, 25.8, 19.3 and 11.6 mm). The part had already slipped 3.7 mm and 0.8 degrees in the hand between the hand picture (37.3 s) and the start of the arm motion (45.8 s); further slip during the run is not covered by these numbers.
+
+**2. Correction to 19:04, section 3: a passed rehearsal does not predict the turn limit of the live run, and there are five start conditions, not four.** The limit (0.5 degrees, 3 mm) counts from the moment the standing controller takes over after the walk. The rehearsal starts about 8 s later. In the record of walk 73 the body swings by 0.423 degrees within 0.16 s after the take-over, is back to about 0.10 degrees after 1 s, and stands at 0.010 degrees when the arm would start. That last value is chance: counted from the next record row (0.04 s later) 0.245 degrees are left. In today's live run the body was much calmer at that moment (about 0.5 instead of 6 to 7 degrees per second).
+
+So a bench test of the take-over is now the fifth condition. Its rule was changed twice today, before any such run:
+
+- First version: at most 0.15 degrees. It rested on a wrong derivation of ours, which added the swing and the turn caused by the arm as if they happened together.
+- Second version: below 0.45 degrees. It was written after 0.423 was known, so it needed the agreement of the independent reader.
+- Third version (valid): the reader agreed under four conditions, all accepted. The sizes of the rehearsal's turn and of the turn left are added, so a lucky direction cannot help; the bench stands until the planned start of the arm; the shift must stay below 2.7 mm; the reference is the record row the judge of the live run would take.
+
+"Below 0.45" means "not expected to fail", not "will pass". The limit of the live run is unchanged.
+
+| Start condition | State |
+|---|---|
+| Bench repeats today's live run | met |
+| Bench rehearsal of the new arm motion, turn below 0.40 degrees (0.40 to 0.45: a further run and a written decision first) | path files accepted; evaluation with the reader |
+| The hand holds the part long enough on the same path | path files accepted; package being frozen |
+| The final program accepts the hand picture of walk 73 | preliminary yes; to be repeated on the final program |
+| Take-over bench | being built |
+
+Conditions 2, 4 and 5 must now also name the program they were made with. Before, a proof made with an older program would have counted.
+
+**3. Limits of the rack check, set before any run on the new path.** The program stops when plan and hand picture differ by more than 2.0 mm sideways in the first insertion move and 1.2 mm in the second (before: 1.8), 1.5 mm for the hand (before: 1.7), 2.9 mm (part higher) or 2.0 mm (part lower) in height, 4.5 mm in depth. With the old values two sums were negative by up to 0.58 mm at the edge of the assumed errors. A right run can be refused by these limits; how often is not known. The live runs so far stayed within 0.41 mm.
+
+**4. Expected movement of the part in the hand on the new path (forecast before any run, unreviewed).** Between the last two hand pictures the middle of the part should move 1.8 to 2.2 mm towards the divider (measured today: 2.2) and the part should turn 1.0 to 1.3 degrees (1.6). In the planner's calculation a sideways movement of 1.5 mm was released and 2.56 mm refused, if the part had not moved before. So a stop before the last move is a real possibility; it is being calculated. The grip itself is expected to hold at all three marks, although the part creeps more than on the withdrawn path (farthest point 16 to 19 mm instead of 10 to 12 mm at 14.4 s). Two of the other five grips are expected to be lost.
+
+**5. Correction, hand camera (section 4 of 19:04).** In all counts of "slot found" the search for the slot started close to the true place (1.3 mm and 0.16 degrees off). Good counts from this method are therefore too favourable. They are counted again with larger start errors and are not used for the next live run. The finding that a camera losing flat views does not find the slot from its present place does not depend on this. Also, a housing of 42 x 42 x 23 mm at the present place would stand 8 mm inside the wrist link, so the present place is only a point in the simulation.
+
+**6. Program and tests.** One program step (turn of the part) is accepted, including a correction of two tests that did not know new mandatory arguments; 21 of 21 planted faults were noticed. The next step (a second hand picture shortly before the arm starts) went back for the same kind of test fault; its five earlier findings are fixed. Third computing slot: 6.0 s, preliminary (10 repeats, largest sum 3.73 s).
+
+**7. Series of six walks with the shorter stand distance: back once more.** The seven earlier faults are repaired. Two small ones were found (a fall whose lost part shows no time came out as "open" instead of "failed"; the robot model file was not pinned); they are corrected and with the reader. New rule, written before any run: overlap of the legs is calculated to the end of the run and caps the word for the series.
