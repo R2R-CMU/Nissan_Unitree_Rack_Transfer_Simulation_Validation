@@ -10086,3 +10086,27 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **4. Walk with the part, second leg.** The switch meant to make the first step of the second leg repeatable was sent back by its reader before any run: it set the wrong velocity to zero (in the frame of the rack instead of the body). It has been corrected and is being read again. Whether the change helps can only be shown by simulated walks; none has been made.
 
 **5. New estimate of the part in the pick program.** Built in behind a switch that is off by default, committed locally, 23 new and 377 old tests passed; 67 old tests need recorded files and are run by the reader on the commit. No simulated pick has used it yet.
+
+## 2026-12-25 03:28: Four of five ideas for the next opening are out; the hand bench does not separate weak from strong grips; first pick with the new estimate (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Next opening of the hand after release_v3: four of five ideas are out.** Release_v3 failed because the part tips towards the divider while the index finger lets its rear end down (height change 3.20 mm, limit 3 mm, unchanged).
+- Out: less tilt (too many draws of the assumed errors fail), a deeper hand, a faster index finger (upper end of the calculated range about 3.2 mm), and letting the part slide down slowly in a loosened grip (a slow steady slip is a property of the simulated contact, not of dry friction).
+- Still open: the thumb lets go last. From the geometry, unreviewed: the thumb stands on the side of the divider and can hold the part from tipping, but it would have to follow the part, the index finger would need a longer way, and at the upper end of the range only 0.09 mm of room is left. On a real arm the robot could not feel reliably that the rear end has landed.
+- A model of the tipping missed its own accuracy gate, which had been written before. None of its numbers are used. One larger model may be tried; if it misses the gate too, only a new bench test can decide.
+
+**2. Hand bench, two stages, evaluated by the registered program and read independently.**
+- Question of the first stage: if the bench starts at the closing of the hand, does it reproduce which of 18 known grips were weak and which strong in the walks? Word: DOES NOT SEPARATE. In 24 of 72 pairs the weak grip was the worse one; 65 were needed. The two groups do differ, but the other way round than in the walks.
+- The bench called all 18 grips lost. That must not be read as 18 lost parts: the rule used a speed limit, and no grip had lost its finger force in the time that was recorded. This is a weakness of our rule, found only after the run.
+- What stays: poor estimate of the part leads to a hand beside its place, and in the walks the grips closed there were the ones that lost the part. That the place alone is the cause is now open. In the walks the load turns by about 80 to 105 degrees after the closing; on this bench it did not. A small follow-up test with that turn is being written.
+- Second stage: no stored end grip of the long trim or the pillar cover passed one full fast draw on this bench. There is no control for these two parts, so nothing follows for the grips that carried the long trim in the whole simulation.
+- The planned map of 107 further bench runs is dropped.
+
+**3. Opening plan prepared in advance: does not work as it is.** Seven of ten assumed poses were served; the word required ten of ten. The three failures come from a check of the creep before the opening, not from the prepared finger positions. The author also points out that ten of ten would have been reached in only about half of all draws, so the criterion was weakly chosen. Computing time stays unsolved: about 3 seconds for one finger position in one row on the loaded computer, about a hundred rows.
+
+**4. Walk with the part, second leg.** The corrected change to the first step has passed its code review: switched off, the program behaves bit for bit as before in 392 compared cases. The package for the test walks went back twice more, because its evaluation would have counted a walk with a lost part as a success, and would have allowed a second try after a solver warning. No walk has been made.
+
+**5. New estimate of the part in the pick.** The pick program with the new estimate is committed locally and has passed its code review, and so has the test package. The known case, seed 71, has run: the estimate used was the one calculated before the run, the grip closed on the flat side and was held for 7 seconds. It is a known case and counts for nothing. One check fixed before the run did not hold as written: the stored colour picture differs from the old one in 13 of 1.5 million values by one step; the depth picture is equal, and older walks without the new program show the same difference. The start was stopped until this was explained. The 24 picks of the paired test are running. A test with added sensor errors is running as well; until it is finished, every result with the new estimate is one with an idealised camera.
+
+**6. Rule for the next runs.** Before each start, every pass criterion found in the evaluation program must have a written forecast. The height limit that release_v3 missed had none.
