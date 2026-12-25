@@ -10441,3 +10441,34 @@ What this run adds: switching the additional forces off before the arm goes into
 **6. Evaluation program of the live runs.** A reader found three gaps in the corrected version (a contact count that only had to be above zero, and two times that were not compared). They are being closed. The passed live run (seed 73, full depth in the slot) will be judged again with the corrected program; if any word changes, it will be corrected here.
 
 Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
+
+## 2026-12-25 08:33: Own place in front of the rack: first real test passed; body turn: both improvements confirmed on one path; part in the hand measured (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. The robot's own place in front of the rack: first real test PASSED and confirmed.** The task of this program is to find out from the head picture, after the walk, where the robot really stands. In one test with rules fixed beforehand, on seven recorded simulated stands with an ideal camera picture, the robot's program found its own place in front of the rack at five, at most 0.9 mm and 0.11 degrees off, and gave no place at the other two, where too little of the right-hand rack was in the picture; at two of the five the picture only just sufficed. A second person recalculated it independently: all seven outcomes and all places agree.
+
+Limits, part of the result: development recordings, not held-out; no noise and no mount error in the pictures; the program was run on recorded walks, it has not steered the robot; the guard against gross errors would let a place pass that is 40 mm too near and does not look at the heading; a time shift of 0.2 s cannot be seen at rest. Five of seven is not a rate.
+
+Then, as a repetition on known walks (development, no test): on the six walks with the new grip the changed program finds the right place in 6 of 6. The program as it ran in these walks accepted none of the six. One of the six only just sufficed (view of the rack exactly at the lower limit). Not yet recalculated by a second person.
+
+**2. Body turn during the arm movement: the run with both improvements is confirmed.** Additional leg forces during the whole path, and the weight of the left arm in the calculation. Bench simulation from the recorded state of one walk (seed 73), **one run on one path**, development. A second person recalculated it and showed first that the left arm term really acted (share 0.98 of the calculated effect; 0 would mean switched off).
+
+| largest body turn (deg) | both improvements | base run | limit |
+|---|---|---|---|
+| in front of the slot | 0.082 | 0.326 | 0.163 |
+| movement into the slot, first part | 0.035 | 0.055 | 0.055 |
+| movement into the slot, second part | 0.030 | 0.097 | 0.097 |
+| since the start of the first part | 0.036 | 0.072 | 0.072 |
+
+In the second part the run is 0.005 deg worse than the earlier run with the additional forces alone. The turn in front of the slot is not an independent second proof, because the additional forces there are the same as in the two earlier runs. Follow-up: both improvements may be proposed for the live program (off by default). Before a registered live run uses them, a run on a second path (walk with seed 71) is needed; it is being prepared.
+
+**3. The part in the hand after the walk.** In six simulated walks with an ideal camera picture, the robot's own estimate of the part in its hand was less than 2 mm off at the middle and at the front end of the part and at most 0.2 degrees turned; most of this error is the same in every walk and comes from the calibration of the hand camera. The part lies nearly the same in the hand after all six walks: at most 2.9 mm and 0.74 deg from the mean of the six. It does **not** lie as planned, but about 40 mm and 14 deg away from it; the arm path must be calculated for the real position. Nothing is shown for a real camera, for other parts, slots or grips.
+
+**4. Gap in the replay of recorded runs.** If a run is replayed with the settings of another run, the program did not notice. The four live runs that count were compared by hand: no difference, as far as their logs name the settings (one older log names only a few). The refusal by the program is being built; until then no replay counts as evidence for a new run without this comparison.
+
+**5. Shelf height from the hand picture: second stop by the program's own check, again before any result was visible.** Cause: the planted, tilted test shelf had been drawn along a slightly wrong direction. Limits unchanged; every planted shelf is now checked before the start. Two stops and two changes before the first picture with a planted shelf: one in the self-check, one in the drawing of the planted shelves. A third stop ends this run.
+
+**6. Separation of truth and development.** Final reports of evaluators, some with true simulator values, had also reached two helpers who write programs. The helper who builds the estimate of the part for the grasp did not receive any. Consequence: these two helpers no longer count as blind for the 24 picks; one of them also not for the six stands of point 1. From now on true values stand only in files that are closed for them.
+
+Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
