@@ -9773,3 +9773,38 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - Three sentences of the registration said more than was checked. They are corrected.
 
 **5. Not done yet before the next live run:** computing times on a quiet computer, the counted check of the hand picture, last reading of the registration, approval. The limits for load, memory and disk are not relaxed for the sake of time; if they are not met, the run waits.
+
+## 2026-12-24 22:34: live insertion of a part from S13 into D01 passes its registered evaluation; part held, not released, not placed (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**One live run in simulation, first insertion with a part from the first source slot (S13). Registered evaluation: PASSED, every criterion holds. Read independently afterwards with own programs: CONFIRMED for the physical criteria; two formal criteria (settings, unused older estimate) were not checked again, two (named end, computing time) only read from the log.**
+
+Allowed sentence, fixed before the run: after one walk (seed 73) with a part from slot S13, in one simulated run with an idealised hand camera, exact sensors, racks standing as drawn and the simulated clock standing still during calculations, full depth in slot D01 reached and held for 1.0 s, part held; the path in front of the slot was calculated before the run from the sensor record of the same walk.
+
+What this sentence hides: **the part was still slipping in the hand**, about 1.2 mm/s at its farthest point, and this did not die down. Since its first grip it had moved 29.5 mm and 8.9 degrees in the hand (development limit 5 mm and 3 degrees: not met). The part was not released and not placed.
+
+| | run | limit |
+|---|---|---|
+| depth of the front end in the slot | 460.7 mm | at least 457 mm for 1.0 s |
+| body turn since the take-over | 0.426 deg | 0.5 deg |
+| body shift | 0.98 mm | 3 mm |
+| part to rack, up to the end of the record, still shrinking | 17.5 mm | 3 mm |
+| hand to rack | 11.1 mm | 5 mm |
+| wrist against its target | 1.06 mm | 3 mm |
+| feet apart | 29.75 mm | more than 0 |
+| body motion towards the divider, last move | 0.64 mm | 1.5 mm (older mark 0.65 mm) |
+
+The walk repeated the earlier walk with the same seed bit by bit up to the take-over (37.84 s). The robot's own estimate of its stand was at most 0.37 mm beside the true one in the plane, 0.58 mm in height and 0.03 degrees in heading. The run before with a part from S15 (15:54 today) was not passed: body turn 0.77 degrees, and in addition body motion above its registered values.
+
+**Foreknowledge, belongs to every report of this run.** The path in front of the slot was calculated before the run from the sensor record of the same walk; a robot at an unknown stand would have to calculate it at the stand. The part in the hand is planned with a further turn of 2.7 degrees; the line about which it turns (axis and point) and this angle are simulator truth of another walk (walk 25, development). The search for the waiting posture was started from a posture that had been planned on the simulator's true stand of the same walk; the stand, joints and part pose in the files are the robot's own estimates. A template file of the arm module was made from one row of the true state of another walk; that its joint values do not change the commands is shown by a replay up to 8 s after the take-over, for the two moves into the slot only by reading the code. The walk was chosen after its record was known. One run says nothing about a success rate.
+
+**My prediction, written into the approval before the start, was wrong in its main point:** I expected a refusal at the 0.20 m stop because of the small reserve of the hand. The reserve was indeed small (0.85 mm above all allowances of the planner), but it was enough. Also wrong: body motion about 1 mm (it was 0.64 mm). Right: body turn between 0.40 and 0.48 degrees, decided in the take-over; full depth without contact if the last move is played. That 0.64 mm lies below the older mark of 0.65 mm does not show that the older mark is enough: the bench rehearsal of the same path gave 0.99 mm.
+
+**Preconditions.** Program state fixed before the start, 775 of 775 tests green with one permitted skip; five checks that were allowed to run only once (stand at the gate, replay of the take-over with all 43 commands, computing times, both calculation slots, hand picture at the gate) all as required. The first start check refused because of the memory of the computer (38.5 GB free, 40 needed); the limit was not changed, the check passed at the next call. The computer load rose to 26 during the run, above the 24 up to which the computing times had been measured; no calculation was late (longest 1.48 of 3.5 s). The run and its program folder took 531 MB; 500 had been planned.
+
+**What limits the next runs.**
+- The grip. On the bench four of six such grips held for 33 s after the same arm turn; two lost the part after 2.8 and 5.9 s (entry of 21:44). This run needed 12.6 s from there. It is now being examined whether one of the program's own rules would have stopped those two in time.
+- The body turn. The 0.426 degrees arise 0.16 s after the take-over, while the body is still turning from the walk. A planned cure (forces that belong to the arm movement) acts only later, when the arm turns, and cannot change this number (reader's remark on the plan, today). In the six recorded walks the largest turn at the take-over is 0.17 to 0.42 degrees by calculation from the records (not reviewed); one row (0.04 s) earlier two of the six would be above 0.5.
+- The path. It must be calculated at the stand and not before the run. The specification for that is being written.
+- Opening the hand. A bench test of the release with the tilted lowering is prepared and waits for decisions of the project owner.
