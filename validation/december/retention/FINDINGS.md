@@ -10645,3 +10645,22 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - **Consequence, as fixed before the series:** the new estimate becomes the standard for docked picks of the short trim from S13 to S24 in this simulation. The next series is the same with an arrival on foot; it needs the next version of the estimate, which is being specified.
 
 Open and blocking the first placed part: no way of opening the hand has passed on the bench. The last remaining idea (the thumb lets go last) needs a decision of the project owner.
+
+## 2026-12-25 14:05: Bench set refused by its reader, nothing started; pick videos on the station (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Bench test up to the last hand picture: the program set was refused by its reader. Nothing was started.** The set (bench, recorder, evaluation program, start scripts) had been handed over as complete. The reader found nine faults, all accepted. The most serious ones:
+
+- The evaluation program expected the previous version of the bench. It would have refused every correct run.
+- The start script of the playback did not name one table. The playback would have stopped at its start and used up its only output folder.
+- The evaluation program would have said PASSED with data missing (contact force and part contact recorded in only 10 of 5,403 rows), with an outside torque of 5 Nm in every row, with a law file of another version, and for a playback whose name had been changed.
+- One of its clauses (no torque from outside the control laws) was written in the rules but not in the program.
+
+Common cause: each of our own acceptance checks ended one step before the real execution. The check mode of the start script ended before the bench was loaded, and the evaluation program had only been tried on a record of another bench version.
+
+What changes: the bench, its leak check and the recording table stay as they are. The evaluation program and both start scripts are written again. The acceptance list (8 rows for the start, 26 rows for the evaluation, each with its expected result) was fixed before the new code. The start script gets a trial mode that uses exactly the command and settings of the real start and ends before the first physics step. The reader decides in two steps: first the start, later the evaluation on the real record.
+
+**Pick series in ten more slots: videos on the operator station.** The 30 counted picks (S14 and S16 to S24) and the two controls (S13, S15) are listed under "pickup" since 13:54 (seeds 11301 to 12403). The station shows them as "review"; the two independent counts are described in the entry of 13:43.
+
+**Calibrating the joint sensors at the rack (calculation only): no answer yet.** The first version of the study described a wrong depth scale of the camera as a shift of the camera, so it could never have found it, and did not check whether the arm reaches the postures or sees the rack from them. A second version is running.
