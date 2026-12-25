@@ -9992,3 +9992,30 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - Nobody has compared the new estimates with the true part positions yet. Calculated pictures come from the same drawing as the fit and cannot show an error in the drawing. Next: freeze, independent reading, then the comparison with pictures that the helper has never seen.
 
 **4. Live program.** Rules for noticing a lost part, calculated leg moments from the finger and arm forces (off by default) and a stricter judge are in the local development branch; eight changes are being read by an independent reviewer. The calculation plan for the measured hand force went back twice for corrections; no force value has been calculated.
+
+## 2026-12-25 01:52: Corrections to the last entry; the new pick estimate is right on 6 of 6 pictures its author had not seen (idealised camera); bench release still running (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Corrections to the entry of 01:26.**
+- WITHDRAWN: "the present sideways speed of 0.30 m/s lies on the border between both kinds". The kinds had been separated with a fixed dividing value for the planned way, and that value does not move with the speed. Both kinds occur at every speed from 0.25 to 0.35 m/s.
+- TONED DOWN: "16 mm remaining error against a spread of 57 mm". Most of the 57 mm is the difference between the two kinds. Inside each kind the plan explains little: the real ways scatter by 15 mm among the long and by 29 mm among the short first steps.
+- NOT CONFIRMED: the difference between planned and real way is not a constant half metre. It grows with the walking time (about 0.1 m after 0.5 s, 0.43 m after 3 s, 0.52 m after 4 s). So the idea that the robot chooses its stop moment from its own plan has no calibrated basis yet, and it is not being built.
+- Point 3 of that entry: the numbers of the calculated pictures (36 cases, 44 controls) are the author's own counts; the reviewer read the program and did not count them again.
+
+**2. New estimate of the part at the pick: two comparisons with the true part positions, both with an IDEALISED CAMERA.**
+- Label first, found today in the code: the stored head picture of a pick has no depth noise, no lost points and a camera exactly at its drawn place. Only the pictures taken while walking and holding get the declared noise. This holds for all pick estimates reported so far, for the old and the new program alike. It was not named in the earlier entries.
+- The program was frozen before each comparison, and each comparison was made once. Its author has seen neither true positions nor these results.
+- 13 known pictures (used for the development, 17 runs): new 13 of 13 good, old 9 good and 4 poor.
+- 6 pictures of the walks 81 to 86, which the author had not seen: new 6 of 6 good, old 1 good and 5 poor. The cause of the poor old estimates had been found by others with the true positions of these runs, so this is a known case with a blind author, not an unseen test. Registered word: PASSED.
+- "Good" means at most 0.5 mm in each direction and 0.1 degrees. It says nothing about whether the grip holds.
+- Sentences of the author that belong to every result: the refusal limit was raised from 1.0 to 3.0 mm after the controls had been seen, the accuracy tolerances were not changed; "answered" does not mean better than 1 mm, shift and turn of the part may reach their limits together, about 6 mm at the end of the part; one check inside the program (uneven patches) was set after results had been seen.
+- Next: the 24 unseen picks (new seeds, same idealised camera), once. Then the same pictures with noise, lost points, depth tilt and a wrongly mounted camera, in a registration of their own. The switch that brings the estimate into the robot program is being written and is off by default.
+
+**3. Sideways walk.** In the calculation of the step planner without physics, one change makes the first left step of the second leg short in all twelve walks: no command towards or away from the rack during the first 0.46 s. It stays so with 0.02 m/s more or less. With the robot turned by 3 degrees, two of the twelve plans come close to the dividing value at +0.02 m/s. No comparable setting was found that makes all twelve long and tolerates small changes. One program, not reviewed; a second helper repeats it independently. The short kind needs about 100 mm more way, and whether the simulated robot follows is open until paired walks have been run.
+
+**4. Bench release with tilted lowering (release_v3): still running.** The lowering has been calculated (16.2 mm of way, contact expected 3.15 s after the third picture); the plan for opening the hand is being calculated. The independent second calculation of the reviewed opening plan has ended: 750,148 numbers equal bit for bit except the two computing times; one text line differs and its explanation is still to come. No result of the run yet.
+
+**5. Hand camera, test for the shelf edge: the old test stays.** The proposed new test refuses no good calculated picture (the old one refuses 21 to 39 of 72), but it lets a raised front edge through more often (17 against 5 of 48). A test that misses a real obstacle more often is not taken. The next obstacle is the test for a bent shelf, which refuses 68 of 216 good pictures.
+
+**6. Bench series on the place of the hand on the part.** The independent reader gives his consent to the first two stages (repeat of 18 known grips on the hand bench) and sends three later stages back for four faults in the evaluation. Nothing has been run.
