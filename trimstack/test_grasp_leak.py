@@ -8,6 +8,7 @@ Static checks always run. Behavioural checks need TRIM_ROOT (model root) and TRI
 JSON with a candidate; the planner is built for S15 and D01); they are skipped otherwise.
 Run: PYTHONPATH=. TRIM_ROOT=... TRIM_TEST_LIBRARY=... python -B -m unittest trimstack.test_grasp_leak
 """
+import ast
 import json
 import os
 import re
@@ -26,7 +27,31 @@ FORBIDDEN_NAMES = ('GRASP_NORMALS', 'NOMINAL_INHAND', 'inhand_from_scene')
 CONTACT_READS = re.compile(r"\.contact\b|\.ncon\b|\bchar_eval\b|\bCharEval\b|\[\s*['\"](contacts|normal_part)['\"]\s*\]|\bnormal_part\b")
 
 
+RUN_B = sorted(ROOT.glob('run_b_*.py'))      # every module of run B, also those of the evaluation: none of them needs the contact records of the library
+
+
+def contact_reads(text):
+    """Places (line, what) where a program reads contacts, whatever the form of the access: the key as a string anywhere (['contacts'], .get('contacts'), a list of keys), the arrays of the simulator."""
+    out = []
+    for n in ast.walk(ast.parse(text)):
+        if isinstance(n, ast.Constant) and n.value in ('contacts', 'normal_part', 'point_part_m', 'closure_fraction', 'skin_point_m'):
+            out.append((n.lineno, repr(n.value)))
+        if isinstance(n, ast.Attribute) and n.attr in ('contact', 'ncon', 'normal_part'):
+            out.append((n.lineno, '.' + n.attr))
+        if isinstance(n, ast.keyword) and n.arg in ('contacts', 'normal_part'):
+            out.append((n.value.lineno, n.arg + '='))
+    return out
+
+
 class GraspLeakStatic(unittest.TestCase):
+    def test_no_contact_reads_in_run_b(self):
+        """run_b_assembly read candidate.get('contacts') until the first live run: the form with .get was not looked for, and the files of run B were not looked at."""
+        self.assertGreaterEqual(len(RUN_B), 10)
+        for p in RUN_B + SRC:
+            self.assertEqual(contact_reads(p.read_text()), [], p.name)
+        for planted in ("x = c.get('contacts', ())", "x = c['contacts']", "k = 'contacts'; c[k]", "keys = ('id', 'normal_part')", "n = d.ncon", "p = d.contact.pos", "f(contacts=1)"):
+            self.assertTrue(contact_reads(planted), planted)
+
     def setUp(self):
         self.texts = {p.name: p.read_text() for p in SRC}
 

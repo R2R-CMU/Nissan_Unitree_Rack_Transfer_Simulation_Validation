@@ -36,6 +36,12 @@ def check(env):
             raise ValueError('TRIM_INSERT_STAND_S (%.1f) must exceed the 3 s deadline plus the run hold (%.1f; TRIM_RUN_B_REST_S in rest mode)' % (stand, hold))
     rule('stand time (carry.py)', stand_rule)
 
+    def switch_rules():
+        # the new switch is checked here, before any launch: a wrong value is refused by name, not after the pick
+        from . import waist_law as WL
+        WL.mode(env)
+    rule('TRIM_WAIST_LAW (waist_law.py)', switch_rules)
+
     def path_rules():
         if env.get('TRIM_INSERT_CONT') != 'insert':
             raise ValueError('TRIM_INSERT_CONT is not insert (got %r)' % env.get('TRIM_INSERT_CONT'))
@@ -63,12 +69,14 @@ def check(env):
         if v not in (None, '', 'rest', '1'):
             raise ValueError('TRIM_RUN_B must be unset, rest or 1 (got %r); other values are refused at start' % v)
         if v == '1':
-            from .run_b_live import length_rule, start_rules
+            from .run_b_live import length_rule, lowest_a, start_rules
             from .run_b_parts import load_stage1
             from .run_b_planner import _load_sp, load_entry
-            run_s = start_rules(env)['run_s']
+            r = start_rules(env); run_s, low = r['run_s'], lowest_a(r['drift']['a_mm'], r['rest']['height'])
+            if low:
+                raise ValueError(low)
             load_stage1(env.get('TRIM_RUN_B_STAGE1') or '', env.get('TRIM_RUN_B_STAGE1_SHA256'))
-            load_entry(_load_sp(), env.get('TRIM_RUN_B_ENTRY') or '', env.get('TRIM_RUN_B_ENTRY_SHA256'))      # the pinned planner files and the entry of the stand
+            load_entry(_load_sp(), env.get('TRIM_RUN_B_ENTRY') or '', env.get('TRIM_RUN_B_ENTRY_SHA256'), r['slots']['flow'])      # the pinned planner files and the entry of the stand, planned with the times of this run
             length_rule(env, run_s)
         if v == 'rest' and env.get('TRIM_DEST_FIT_IMU_YAW') != '1':
             raise ValueError('TRIM_RUN_B=rest needs TRIM_DEST_FIT_IMU_YAW=1 (the rest fit seeds the yaw from q)')

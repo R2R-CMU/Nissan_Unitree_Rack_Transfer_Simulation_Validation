@@ -58,6 +58,24 @@ def test_feed_truth_refused_in_own_mode():
         os.environ.pop('TRIM_INSERT_STATE', None)
 
 
+def test_label_in_the_log_agrees_with_the_mode():
+    """insert_log.json said "truth fed" for every run, also for m1, which never got the truth. Judged on the written file, by the real end of the run (_finish)."""
+    import json, tempfile
+    want = {'own': 'own state, diagnostic; not a placed part', 'truth': 'truth fed, diagnostic', None: 'truth fed, diagnostic'}      # None: the older callers without a mode read the harness channel
+    with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as folder:
+        for mode, label in want.items():
+            c = object.__new__(IC.Continuation); c.log_file, c.log = os.path.join(folder, '%s.json' % mode), lambda *a: None
+            c.insert = dict(cap_s=60., seated_hold_s=3., arm_delay_s=2., **({} if mode is None else dict(state_mode=mode)))
+            c.bal = object.__new__(IC._HoldTorque); c.h_built_at = c.h_retake_t = c.h_retake_wall = None; c.h_timing_mark = ''
+            c.path_file = c.first_step = c.move_state = c.ins_pool = None; c.move_reason, c.rows, c.move_log = '', [], []
+            c._finish('test')
+            got = json.load(open(c.log_file))['insert']
+            assert got['label'] == label and got['state_mode'] == mode, (mode, got['label'], got['state_mode'])
+            assert ('truth' in got['label']) == (got['state_mode'] != 'own') and ('own' in got['label']) == (got['state_mode'] == 'own')
+    src = open(IC.__file__).read()
+    assert src.count('label=INSERT_LABEL') == 1 and src.count('label=') == 1, 'the log has one label, taken from the table'
+
+
 def test_only_one_reader_of_the_truth_channel():
     src = open(IC.__file__).read().splitlines()
     readers = [i for i, l in enumerate(src) if "['truth']" in l or "get('truth')" in l]
@@ -70,6 +88,7 @@ if __name__ == '__main__':
     root = os.environ.get('TRIM_ROOT')
     test_state_own_never_calls_truth(); print('PASS test_state_own_never_calls_truth')
     test_feed_truth_refused_in_own_mode(); print('PASS test_feed_truth_refused_in_own_mode')
+    test_label_in_the_log_agrees_with_the_mode(); print('PASS test_label_in_the_log_agrees_with_the_mode')
     test_only_one_reader_of_the_truth_channel(); print('PASS test_only_one_reader_of_the_truth_channel')
     if not root:
         print('SKIP test_own_pelvis_planted_feet_and_policy_attitude (TRIM_ROOT unset)')

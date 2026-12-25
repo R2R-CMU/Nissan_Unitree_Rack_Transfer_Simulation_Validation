@@ -57,5 +57,19 @@ class TruthFrame(unittest.TestCase):
         self.assertAlmostEqual(t['yaw_rad'], 0.2, places=3)
 
 
+@unittest.skipUnless(os.environ.get('TRIM_ROOT'), 'needs TRIM_ROOT (scene)')
+class TruthInHand(unittest.TestCase):
+    def test_the_ordered_part_is_fed(self):
+        """Both parts stand in the scene. The feed of the held one is its pose in the hand; the other one, still in the source rack, would be noticed: more than half a metre away. No body of a part is written out in the engine."""
+        from .engine import truth_in_hand
+        m = mj.MjModel.from_xml_path(os.path.join(os.environ['TRIM_ROOT'], 'g1_free.xml')); hand = m.body('right_wrist_yaw_link').id; W = np.eye(4); W[:3, :3] = Rotation.from_euler('xyz', [.3, -.2, .5]).as_matrix(); W[:3, 3] = .29, .09, -.09
+        for held, other in (('part_S13', 'part_S15'), ('part_S15', 'part_S13')):
+            d = mj.MjData(m); mj.mj_kinematics(m, d); T = np.eye(4); T[:3, :3], T[:3, 3] = d.xmat[hand].reshape(3, 3), d.xpos[hand]; X = T @ W; b = m.body(held).id; a = m.jnt_qposadr[m.body_jntadr[b]]
+            d.qpos[a:a + 3] = X[:3, 3]; d.qpos[a + 3:a + 7] = np.roll(Rotation.from_matrix(X[:3, :3]).as_quat(), 1); mj.mj_kinematics(m, d)
+            got = truth_in_hand(d, hand, b); self.assertTrue(np.allclose(got['W'], W, atol=1e-9)); self.assertTrue(np.array_equal(got['pelvis_pos'], d.qpos[:3]) and np.array_equal(got['pelvis_quat'], d.qpos[3:7]))
+            self.assertGreater(np.linalg.norm(truth_in_hand(d, hand, m.body(other).id)['W'][:3, 3] - W[:3, 3]), .5)
+        eng = (ROOT / 'engine.py').read_text(); self.assertEqual(re.findall(r'part_S\d+', eng), []); self.assertIn("shaft='part_'+slot if config['stock'] else 'part'", eng); self.assertIn('truth_in_hand(d,hand,body)', eng)
+
+
 if __name__ == '__main__':
     unittest.main()

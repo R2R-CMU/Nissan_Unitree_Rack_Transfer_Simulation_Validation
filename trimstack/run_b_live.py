@@ -26,7 +26,9 @@ import time
 import numpy as np
 
 from . import run_b_connection as RC
+from . import waist_law as WL
 from . import run_b_flow as RBF
+from .arm_fk import PART_BODY
 
 INPUTS = (                                    # name, source
     ('t', 'control clock'),
@@ -36,6 +38,7 @@ INPUTS = (                                    # name, source
     ('accel', 'pelvis IMU'),
     ('imu', 'policy attitude, integrated from the gyro since the start of the carry (wxyz)'),
     ('odometry_xy', 'own estimate of the walk, start value of the rest fit'),
+    ('odometry_note', 'why the leg load gives no position (TRIM_LEG_LOAD=1)'), ('program_xy', 'position of the walking program, only for the log (TRIM_LEG_LOAD=1)'),
     ('depth', 'head camera'), ('depth_t', 'head camera, time stamp'), ('depth_joints', 'encoders at the head picture'),
     ('wrist_depth', 'wrist camera'), ('wrist_t', 'wrist camera, time stamp'), ('wrist_joints', 'encoders at the wrist picture'),
 )
@@ -43,7 +46,9 @@ FEED = tuple(n for n, _ in INPUTS)
 OWN_INPUTS = ('applied leg and arm torque of the previous tick (own commands)', 'rest record (own fit of the head camera, encoders, IMU)',
               'wrist estimates (own fit of the wrist camera)', 'stage 1 path file, robot model, rack and part design data')
 
-PLAN_SLOT_S = CHECK_SLOT_S = LAW_SLOT_S = 6.0      # nominal plan, row check and leg table of stage 1 start in the same tick and one processor does them one after the other: the slot is that of their sum
+BEFORE_STAGE_1 = ('nominal plan', 'leg law table of stage 1', 'wrist estimate, late picture', 'stage 1 row check')
+LATE_REST_S = 0.35             # the late picture is asked for at the earliest this long after the plan: the rest rule needs 0.3 s of the standing robot
+PLAN_SLOT_S = CHECK_SLOT_S = LAW_SLOT_S = 6.0      # up to f1; a run names the one before stage 1 (SLOTS, third value), LAW_SLOT_S stays that of the table of the legs. Nominal plan, row check and leg table of stage 1 start in the same tick and one processor does them one after the other: the slot is that of their sum
                                # (24 sums at normal load: largest 4.36 s, 95 % below 4.30 s, times 1.3 = 5.58 s). The table of the legs has it too: it starts with stage 1 and ends before picture 1
 DOCK_SLOT_S = 3.5              # slot of the wrist estimate of the walk-end picture (the budget of the walk-end job), with the H law of the take-over and the head pictures of the rest pose at the same time: largest of 24 sums 2.66 s, 95 % below 2.52 s, times 1.3 = 3.27 s
 FRAME_WAIT_S = 0.1             # a requested wrist picture arrives within this time, or it counts as missing
@@ -75,6 +80,102 @@ WALK_S = 45.0                  # latest take-over that the run length of the eng
 WAITS = (('TRIM_RUN_B_PICTURE_AFTER_S', 'picture_after_s', 15.0, 'from the stop of the arm at the waiting point to its picture'),
          ('TRIM_RUN_B_STOP_PICTURE_AFTER_S', 'stop_picture_after_s', STOP_PICTURE_LATEST_S, 'from the 0.20 m stop to its picture, at the earliest'))
 WAIT_MIN_S = 0.3               # window of the rest rule
+# Numbers of the drift rule (run_b_flow.drift_ok). No default and not zero: measured bounds, named with their source in the registration.
+DRIFT = (('TRIM_RUN_B_DRIFT_A_MM', 'a_mm', 1, 'mm, how far the part can have moved in the hand at once, with the error of its measurement'),
+         ('TRIM_RUN_B_DRIFT_B_MM_S', 'b_mm_s', 1, 'mm/s, how fast it can go on'),
+         ('TRIM_RUN_B_BODY_MOTION_MM', 'body_mm', 6, 'mm, "shelf,divider,opposite wall;shelf,divider,opposite wall" for leg 1 and leg 2: how far lean and sag can carry the part there from the picture to the end of the leg'),
+         ('TRIM_RUN_B_ARM_LAG_MM', 'lag_mm', 3, 'mm, "shelf,divider,opposite wall": how far the arm runs behind its command there while it moves'))
+
+# How the part can have turned in the hand between its first picture and the end of stage 1. The rows of stage 1 are checked for it (run_b_assembly.StageOneCheck): it can only refuse, it never steers. No default: a development value
+# of another walk, with its source. In the frame of the wrist: "axis x,y,z;point of the axis x,y,z [m];turn that was seen, largest turn allowed for [deg];shift along the axis with the seen turn [m]"
+TURN, TURN_SOURCE = 'TRIM_RUN_B_TURN', 'TRIM_RUN_B_TURN_SOURCE'
+TURN_LEAST_DEG = 6.0           # the allowance may not be smaller: criterion 10 of the evaluation demands that this turn was checked (run_b_judge.RANGE). The turn that was seen may be smaller
+TURN_KINDS = ('own_pictures',)                 # where the numbers come from; behind the colon the sha256 of the file that holds them. Numbers from simulator truth do not start run B. A replay of a run up to f1 names its old kind in its own call
+TURN_SHIFT_M = .005            # largest shift at the largest turn allowed for (the shift grows with the turn, run_b_assembly.turned)
+
+
+# Late picture: one more picture of the part while the plan of stage 1 is calculated. The row check of stage 1 then has a part pose that is as old as its own slot and the estimate, not as old as the picture at the feet gate.
+# "off", or "slot of the row check alone [s];largest shift of the grip point [mm],largest turn [deg] since the first picture". No default. There is no way back to the first pose and no second late picture.
+# The two limits are PLAUSIBILITY limits: a part that moved further does not lie in the hand as expected. Leg torque gives no useful limit (0.135 kg moved by about 22 mm: about 0.03 Nm), and the distance rules give none, because the
+# row check is calculated with the late pose itself. Seen between first and second picture (three runs, about 16 s, own estimates): 2.90 to 3.01 deg, 0.84 to 3.38 mm.
+# With the real fit a limit of 6.0 deg for the turn is never reached (a smaller one could be): the hand fit itself refuses a pose that moved by 35 mm at the front of the part or by 6 deg (MOVE_MM, MOVE_DEG). For a turn about the grip line this lies between 2.9 deg (accepted) and 5.5 deg
+# (refused); tried on the first pictures of three runs. The run then ends as "wrist estimate of the late picture: ...".
+LATE_PICTURE = 'TRIM_RUN_B_LATE_PICTURE'
+
+
+# Slots [s], no default, they come from measured computing times (rule: run_b_connection.RUN_SLOTS): correction and rack check before leg 1; the same before leg 2; everything before stage 1 (plan, leg table, late picture, row check).
+# The entry file was planned with the first two (run_b_planner.load_entry compares it). Leg 2 may not have more time than leg 1: the nominal path is planned with the longer one. The third one holds, one after the other, the estimate of
+# the late picture and the row check that ends with it, and it is at most what the flow allows (run_b_flow.PLAN_TICKS). Up to f1 all of them were fixed in the program: 1.0, 1.0, 6.0.
+SLOTS = 'TRIM_RUN_B_SLOTS_S'
+
+
+# What the planner calculated with, against the encoders at the moment when row 0 is commanded (2.0 s after the picture). Reason: until run r2 the corrections used the joints of the plan;
+# waist pitch was 4.7 to 8.5 mrad off and nobody saw it. Every joint that the path does not command itself is in one of these groups:
+#   waist       pitch and roll, between pelvis and arm: 1 mrad is 0.6 mm at the front of the part.   Source: r2, at most 0.04 mrad within 2 s after each of three pictures
+#   left        left arm and hand; the planner uses them for the distances to racks and own body.    Source: r2, at most 0.001 mrad
+#   legs        the planner uses them for the distances to racks and own body; the pelvis itself is compared below.   Source: r2, at most 1.8 mrad
+#   right_hand  fingers of the grip; the planner uses them for hand to rack and own links. They follow the part.      Source: r2, at most 1.3 mrad
+#   MOVED_ARM_RAD the eight joints of the path against their command at this moment, the held target (row 0 begins at most JOIN_RAD beside it, own check). Source: r2, at most 0.12 mrad (0.07 mm at the part)
+#   MOVED_PART    the part itself, from all of these together: shift of its outer points towards shelf, divider and opposite wall, calculated from both states (assembly.part_shift). The other limits are the coarse
+#                 check: all of them at their limit together would be 3.3 to 4.5 mm towards the shelf. Source: r2, at most 0.47 mm. The setting can only make the limit smaller
+#   MOVED_PELVIS  the pelvis pose that the planner used against the estimate of now (mm, deg).       Source: r2, at most 0.25 mm and 0.06 deg
+# Limits of this check: real encoders have noise, which makes it refuse too often, not too seldom, and a zero error, which is in both values and is NOT seen here.
+MOVED_RAD = dict(waist=1e-3, left=1e-3, legs=5e-3, right_hand=5e-3)
+MOVED_PELVIS = (1.0, 0.2)
+MOVED_ARM_RAD = 3e-4
+MOVED_PART, MOVED_PART_MM = 'TRIM_RUN_B_MOVED_PART_MM', 1.0
+
+
+SOURCES = ('S13', 'S15')     # source slots whose part run B may hold. Their parts are the same, bit by bit (run_b_judge.part_difference; the judge refuses otherwise). Every other slot is refused
+
+
+def held_part(slot):
+    """Name of the held part in the scene, from the source slot of the order."""
+    if slot not in SOURCES:
+        raise ValueError('run B is built for the part of %s (got %s)' % (' or '.join(SOURCES), slot))
+    return 'part_' + slot
+
+
+def held_first(text, held):
+    """The policy plans with a model of its own that holds one part, and its body has the same name whatever the slot is (arm_fk.PART_BODY). A text that names this body gets the part that is really held in front."""
+    return text if held in (None, PART_BODY) or PART_BODY not in text else 'held part: %s; planner model: %s' % (held, text)
+
+
+def joint_group(name):
+    if name in ('waist_pitch_joint', 'waist_roll_joint'):
+        return 'waist'
+    if name.startswith('right_hand_'):
+        return 'right_hand'
+    if re.fullmatch('(left|right)_(hip_(pitch|roll|yaw)|knee|ankle_(pitch|roll))_joint', name):
+        return 'legs'
+    return 'left' if name.startswith('left_') else None
+
+
+def part_and_arm_moved(sides, arm_rad, limit_mm):
+    """'' or what moved too far. sides: shift of the part by side [mm], keys RBF.SIDES; arm_rad: largest difference of a path joint to its command."""
+    if set(sides) != set(RBF.SIDES):
+        raise ValueError('the shift of the part does not name the three sides')
+    text = [] if arm_rad <= MOVED_ARM_RAD else ['joint of the path %.2f mrad from its command (limit %.1f)' % (1e3 * arm_rad, 1e3 * MOVED_ARM_RAD)]
+    return ', '.join(text + ['part %.2f mm towards %s (limit %.1f)' % (sides[k], w, limit_mm) for k, w in zip(RBF.SIDES, ('the shelf', 'the divider', 'the opposite wall')) if not sides[k] <= limit_mm])
+
+
+def moved_since(path, now, shift):
+    """'' or what moved too far since the state with which the planner calculated path (posture and waist roll from its own result). now: name -> rad; shift: pelvis now against the one it used (m, rad)."""
+    used = {n: float(np.ravel(v)[0]) for n, v in path['posture'].items()}
+    used['waist_roll_joint'] = float(np.ravel(path['lean_rows'])[0])      # the planner takes this one from the rows, not from the posture
+    if set(used) != set(now) or 'waist_pitch_joint' not in used:
+        raise ValueError('the result of the planner does not name the joints that are measured')
+    text = []
+    for g in dict.fromkeys(joint_group(n) for n in used):
+        if g is None:
+            raise ValueError('a joint without a limit: %s' % ', '.join(n for n in used if joint_group(n) is None))
+        d, n = max((abs(used[n] - now[n]) if np.isfinite(used[n] - now[n]) else np.inf, n) for n in used if joint_group(n) == g)
+        if d > MOVED_RAD[g]:
+            text.append('%s %.2f mrad (limit %.1f)' % (n, 1e3 * d, 1e3 * MOVED_RAD[g]))
+    shift = np.asarray(shift, float); mm, deg = 1e3 * float(np.linalg.norm(shift[:3])), float(np.degrees(np.linalg.norm(shift[3:])))
+    if not (mm <= MOVED_PELVIS[0] and deg <= MOVED_PELVIS[1]):
+        text.append('pelvis %.2f mm, %.3f deg (limits %.1f, %.1f)' % ((mm, deg) + MOVED_PELVIS))
+    return ', '.join(text)
 
 
 def wait_rules(env):
@@ -92,7 +193,243 @@ def wait_rules(env):
     return out
 
 
-def start_rules(env):
+def part_limit(env):
+    v = env.get(MOVED_PART) or str(MOVED_PART_MM)
+    try:
+        x = float(v)
+    except ValueError:
+        x = float('nan')
+    if not 0. < x <= MOVED_PART_MM:
+        raise ValueError('%s must be above 0 and at most %.1f mm (got %r)' % (MOVED_PART, MOVED_PART_MM, v))
+    return x
+
+
+RACK_CHECK = 'TRIM_RUN_B_RACK_CHECK'                   # off (default): nothing is loaded; log: calculated and stored only; refuse:Y1,Y2;S1,S2,S-;X,H [mm]: ends the run (run_b_rack), its limits are part of the setting
+
+
+def rack_setting(env):
+    v = env.get(RACK_CHECK) or 'off'
+    if v not in ('off', 'log'):
+        rack_limits(v)
+    return v
+
+
+def rack_limits(v):
+    """None (off, log) or the limits [mm] of the setting refuse:side before leg 1,side before leg 2;shelf before leg 1,shelf before leg 2,shelf less room;depth,hand before leg 2. All seven, no default."""
+    if v in ('off', 'log'):
+        return None
+    try:
+        x = [[float(k) for k in part.split(',')] for part in v[7:].split(';')] if v.startswith('refuse:') else []
+    except ValueError:
+        x = []
+    if [len(k) for k in x] != [2, 3, 2] or not all(0. < k <= 10. for k in sum(x, [])):      # not finite is no limit either
+        raise ValueError('%s must be off, log or refuse:side leg 1,side leg 2;shelf leg 1,shelf leg 2,shelf less;depth,hand with 0 < mm <= 10 (got %r)' % (RACK_CHECK, v))
+    return dict(side_mm=x[0], shelf_mm=x[1][:2], shelf_less_mm=x[1][2], depth_mm=x[2][0], hand_mm=x[2][1])
+
+
+GOAL_BODY, STOP_LIFT, STOP_LIFT_MAX_MM = 'TRIM_RUN_B_GOAL_BODY', 'TRIM_RUN_B_STOP_LIFT_MM', 15.0      # goal of the planner, both off without a setting (run_b_planner.set_goal_choice)
+
+
+def goal_rules(env):
+    if (env.get(GOAL_BODY) or '0') not in ('0', '1'):
+        raise ValueError('%s must be 0 or 1 (got %r)' % (GOAL_BODY, env[GOAL_BODY]))
+    try:
+        lift = float(env.get(STOP_LIFT) or 0.)
+    except ValueError:
+        lift = float('nan')
+    if not 0. <= lift <= STOP_LIFT_MAX_MM:
+        raise ValueError('%s must be 0 to %.0f mm (got %r)' % (STOP_LIFT, STOP_LIFT_MAX_MM, env[STOP_LIFT]))
+    return dict(body=env.get(GOAL_BODY) == '1', lift_mm=lift)
+
+
+REST_HEIGHT, REST_STILL, REST_STILL_WAIT_S = 'TRIM_RUN_B_REST_HEIGHT', 'TRIM_RUN_B_REST_STILL', 5.0      # rest record (run_b_parts.RestStand), both off without a setting; with the standstill rule the record may take this long
+LOWEST_A_MM = dict(legs=1.5, fixed=2.5)        # errors of stand and hand fit by the source of the pelvis height, exact joints and attitude and the one calibration file used so far, which is not exact (24 Dec, own derivation page)
+
+
+def rest_rules(env):
+    height, still = env.get(REST_HEIGHT) or 'fixed', env.get(REST_STILL) or '0'
+    if height not in ('fixed', 'legs'):
+        raise ValueError('%s must be fixed or legs (got %r)' % (REST_HEIGHT, height))
+    if still not in ('0', '1'):
+        raise ValueError('%s must be 0 or 1 (got %r)' % (REST_STILL, still))
+    if height == 'legs' and env.get('TRIM_PLACE_MEASURED_BASE') not in (None, '', '0'):
+        raise ValueError('%s=legs and TRIM_PLACE_MEASURED_BASE are two measured heights of the pelvis; only one may be on' % REST_HEIGHT)
+    if height == 'legs' and still != '1':
+        raise ValueError('%s=legs needs %s=1: the legs are measured only while the robot stands' % (REST_HEIGHT, REST_STILL))
+    return dict(height=height, still=still == '1', wait_s=REST_STILL_WAIT_S if still == '1' else RBF.REST_WAIT_TICKS / RBF.TICK_HZ)
+
+
+def lowest_a(a_mm, source):
+    """'' or why a of the drift rule is too small for a stand whose height comes from source ('legs' or 'fixed'). Asked at the start of a run with the setting, and again with the rest record that the run really got; not for replays and evaluations."""
+    return '' if a_mm >= LOWEST_A_MM[source] else 'a of the drift rule is %.2f mm; at least %.1f mm with the %s' % (a_mm, LOWEST_A_MM[source], dict(legs='pelvis height from the legs', fixed='fixed pelvis height')[source])
+
+
+def rest_ticks(rules):
+    """Longest time that the flow waits for the rest record, in ticks. With the standstill rule one slot and two ticks longer than the measurement itself: the measurement ends first and says why (movement, refused height), and a record
+    that is complete at its last picture can still pass its slot. The time limit of the measurement stays wait_s. Without the rule: wait_s, as before."""
+    return int(round((rules['wait_s'] + (REST_SLOT_S + .002 if rules['still'] else 0.)) * RBF.TICK_HZ))
+
+
+def start_conditions(record, stand, a_mm):
+    """For the log only, nothing decides by it: the four conditions under which the sentences about a and the picture check hold (rule text draft 13, registration sentence 12), each with the numbers it rests on.
+    record: rest record of the run or None; stand: RestStand.log() or None (standstill rule off); a_mm: a of the drift rule."""
+    record, stand = record or {}, stand or {}; source, first, heights, mean, since = record.get('z_source'), stand.get('first_s'), stand.get('heights'), (record.get('soles') or {}).get('mean_of_s'), record.get('still_since'); good = [bool(x['ok']) for x in heights or []]
+    return dict(height_from_the_legs=dict(ok=source == 'legs', source=source),
+                record_after_standstill=dict(ok=None not in (first, since, mean, record.get('t')) and since >= first and mean[0] >= since and record['t'] >= since, standstill_first_s=first, standstill_since_s=since, mean_of_s=mean, record_s=record.get('t')),      # since: of the standstill that lasted up to the record, after the last movement
+                a_for_this_height=dict(ok=source is not None and not lowest_a(a_mm, source), a_mm=a_mm, lowest_mm=LOWEST_A_MM.get(source)),
+                refused_height=dict(ok=heights is not None and len(good) <= 2 and True not in good[:-1] and bool(record) == (good[-1:] == [True]), refused=good.count(False), heights=heights))      # at most one new measurement; a record only with an accepted height
+
+
+def drift_rules(env):
+    out = {}
+    for name, key, n, what in DRIFT:
+        if not env.get(name):
+            raise ValueError('TRIM_RUN_B=1 needs %s (%s; measured bound, no default)' % (name, what))
+        try:
+            v = [[float(x) for x in part.split(',')] for part in env[name].split(';')]
+        except ValueError:
+            v = []
+        if [len(x) for x in v] != {1: [1], 3: [3], 6: [3, 3]}[n] or not all(0. < y <= RBF.DRIFT_MAX[key] for x in v for y in x):
+            raise ValueError('%s must be %s, each above 0 and at most %.0f (got %r)' % (name, {1: 'one number', 3: 'three numbers a,b,c', 6: 'three numbers for each of two legs, a,b,c;a,b,c'}[n], RBF.DRIFT_MAX[key], env[name]))
+        out[key] = v[0][0] if n == 1 else tuple(v[0]) if n == 3 else tuple(tuple(x) for x in v)
+    return RBF.drift_numbers(out)
+
+
+def turn_rule(env, kinds=TURN_KINDS):
+    for k, what in ((TURN, 'how the part can have turned in the hand since its picture'), (TURN_SOURCE, 'where these numbers come from')):
+        if not env.get(k):
+            raise ValueError('TRIM_RUN_B=1 needs %s (%s; no default)' % (k, what))
+    try:
+        v = [[float(x) for x in part.split(',')] for part in env[TURN].split(';')]
+    except ValueError:
+        v = []
+    if [len(x) for x in v] != [3, 3, 2, 1] or not np.all(np.isfinite(sum(v, []))) or not abs(np.linalg.norm(v[0]) - 1.) <= .01 or max(map(abs, v[1])) > .5 or not 0. < v[2][0] <= v[2][1] <= 15. or abs(v[3][0]) * v[2][1] / v[2][0] > TURN_SHIFT_M:
+        raise ValueError('%s must be x,y,z;x,y,z;a,b;s: unit axis, point within 0.5 m, 0 < a <= b <= 15 deg, shift within 0.005 m at b (got %r)' % (TURN, env[TURN]))
+    if v[2][1] < TURN_LEAST_DEG:
+        raise ValueError('%s: the allowance is %s deg; at least %.1f deg must be checked (criterion 10)' % (TURN, v[2][1], TURN_LEAST_DEG))
+    if not re.fullmatch('(%s):[0-9a-f]{64}' % '|'.join(kinds), env[TURN_SOURCE]):
+        raise ValueError('%s must be %s, a colon and the sha256 of the file (got %r)' % (TURN_SOURCE, ' or '.join(kinds), env[TURN_SOURCE]))
+    return dict(axis=v[0], point_m=v[1], deg=v[2], shift_m=v[3][0], source=env[TURN_SOURCE])
+
+
+def slot_rule(env):
+    """dict(flow, before_stage1_s). flow: settings record of the slots in ticks (run_b_flow.check_slots)."""
+    v = env.get(SLOTS)
+    if not v:
+        raise ValueError('TRIM_RUN_B=1 needs %s (slot of correction and rack check before leg 1, the same before leg 2, slot before stage 1 [s]; no default)' % SLOTS)
+    try:
+        x = [1e3 * float(k) for k in v.split(',')]
+    except ValueError:
+        x = []
+    if len(x) != 3 or not all(500. <= k <= 3000. for k in x[:2]) or not 1000. <= x[2] <= RBF.PLAN_TICKS or not all(abs(k - round(k)) < 1e-6 for k in x) or x[1] > x[0]:
+        raise ValueError('%s must be leg 1,leg 2,before stage 1 with 0.5 <= s <= 3 for the legs, leg 2 not above leg 1, 1 <= s <= %.1f before stage 1, whole milliseconds (got %r)' % (SLOTS, RBF.PLAN_TICKS / RBF.TICK_HZ, v))
+    return dict(flow=dict(RC.RUN_SLOTS, CORRECT_TICKS=int(round(x[0])), CORRECT_LEG2_TICKS=int(round(x[1]))), before_stage1_s=round(x[2]) / 1e3)
+
+
+def before_the_late_picture(slot_s, estimate_s, check_s):
+    """Ticks from the start of the slot before stage 1 to the request of the late picture: estimate and row check end with the slot."""
+    return tick(slot_s) - tick(check_s) - tick(estimate_s) - PICTURE_TICKS
+
+
+def slots_of_the_start(env):
+    """slot_rule, and the slot before stage 1 must hold what the late picture needs."""
+    r, late = slot_rule(env), late_picture_rule(env); est = r['flow']['W_ESTIMATE_TICKS'] / RBF.TICK_HZ
+    if late is not None and before_the_late_picture(r['before_stage1_s'], est, late['check_s']) < tick(LATE_REST_S):
+        raise ValueError('%s: %.3f s before stage 1 do not hold %.2f s before the late picture, its part pose %.1f s and the row check %.1f s' % (SLOTS, r['before_stage1_s'], LATE_REST_S, est, late['check_s']))
+    return r
+
+
+def late_picture_rule(env):
+    """None (off) or dict(check_s, shift_mm, turn_deg)."""
+    v = env.get(LATE_PICTURE)
+    if not v:
+        raise ValueError('TRIM_RUN_B=1 needs %s (off, or slot of the row check [s];shift [mm],turn [deg]; no default)' % LATE_PICTURE)
+    if v == 'off':
+        return None
+    try:
+        x = [[float(k) for k in part.split(',')] for part in v.split(';')]
+    except ValueError:
+        x = []
+    if [len(k) for k in x] != [1, 2] or not np.all(np.isfinite(sum(x, []))) or not .1 <= x[0][0] <= 4. or not 0. < x[1][0] <= 35. or not 0. < x[1][1] <= 6.:
+        raise ValueError('%s must be off or s;mm,deg with 0.1 <= s <= 4, 0 < mm <= 35, 0 < deg <= 6 (got %r)' % (LATE_PICTURE, v))
+    return dict(check_s=x[0][0], shift_mm=x[1][0], turn_deg=x[1][1])
+
+
+def part_moved(before, after, point_m):
+    """(shift of the point [mm], turn [deg]) of the part in the wrist frame between two part poses: the measures of criterion 10 of the evaluation."""
+    M, g = np.asarray(after, float) @ np.linalg.inv(np.asarray(before, float)), np.asarray(point_m, float)
+    R = M[:3, :3]; axis = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]])      # its length is 2 sin, the trace 1 + 2 cos of the angle
+    return 1e3 * float(np.linalg.norm(R @ g + M[:3, 3] - g)), float(np.degrees(np.arctan2(np.linalg.norm(axis), np.trace(R) - 1.)))
+
+
+def waist_law(env):
+    return WL.mode({'TRIM_WAIST_LAW': env['TRIM_WAIST_LAW']} if env.get('TRIM_WAIST_LAW') is not None else {})
+
+
+SETTINGS_BLOCK = ('SETTINGS OF THE RUN, COMPARED WITH ITS LOG', 'END OF THE SETTINGS')
+_CPUS = r'[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*'
+_N = '[0-9]+(?:[.][0-9]+)?'; _N3 = ','.join([_N] * 3); _S3 = ','.join(['-?' + _N] * 3)
+LEG_LOAD = 'TRIM_LEG_LOAD'      # whose y the stand at the gate starts from: 1 the leg load, 0 the walking program. Registrations up to f1 do not name it (value None)
+REGISTERED = {LEG_LOAD: '0|1', 'TRIM_RUN_B_DRIFT_A_MM': _N, 'TRIM_RUN_B_DRIFT_B_MM_S': _N, 'TRIM_RUN_B_BODY_MOTION_MM': _N3 + ';' + _N3, 'TRIM_RUN_B_ARM_LAG_MM': _N3, MOVED_PART: _N, RACK_CHECK: 'off|log|refuse:' + _N + ',' + _N + ';' + _N3 + ';' + _N + ',' + _N, GOAL_BODY: '0|1', STOP_LIFT: _N, 'TRIM_WAIST_LAW': 'off|diff', REST_HEIGHT: 'fixed|legs', REST_STILL: '0|1',
+              'TRIM_RUN_B_PICTURE_AFTER_S': _N, 'TRIM_RUN_B_STOP_PICTURE_AFTER_S': _N, 'TRIM_RUN_B_CPUS': _CPUS, 'TRIM_RUN_B_CAP_S': _N, 'TRIM_RUN_B_LATE': 'refuse|mark',
+              TURN: _S3 + ';' + _S3 + ';' + _N + ',' + _N + ';-?' + _N, TURN_SOURCE: '(?:%s):[0-9a-f]{64}' % '|'.join(TURN_KINDS), LATE_PICTURE: 'off|' + _N + ';' + _N + ',' + _N, SLOTS: _N3}
+
+
+def registered(text):
+    """The settings that the text of a registration names. Only whole lines NAME=value count, between the two lines SETTINGS_BLOCK, which stand in the text exactly once; every setting of REGISTERED stands there exactly once, and
+    nothing else, no comment and no empty line. What the rest of the text says about these settings is not read. Returns the numbers as the run gets them."""
+    lines = text.splitlines(); at = [[i for i, x in enumerate(lines) if x == mark] for mark in SETTINGS_BLOCK]
+    if [len(x) for x in at] != [1, 1] or at[0][0] > at[1][0]:
+        raise ValueError('the registration needs exactly one settings block, from the line "%s" to the line "%s"' % SETTINGS_BLOCK)
+    env = {}
+    for x in lines[at[0][0] + 1:at[1][0]]:
+        name, _, value = x.partition('=')
+        if name not in REGISTERED or not re.fullmatch(REGISTERED[name], value):
+            raise ValueError('settings block of the registration: %r is not NAME=value of a setting of run B' % x)
+        if name in env:
+            raise ValueError('settings block of the registration: %s stands there twice' % name)
+        env[name] = value
+    missing = set(REGISTERED) - set(env) - {LEG_LOAD, LATE_PICTURE, SLOTS}      # registrations up to f1 name none of them; their slots were fixed in the program
+    if missing and missing != {TURN, TURN_SOURCE}:            # registrations up to f1 do not name the turn: then it is None here, and a run with this setting is not the registered one
+        raise ValueError('settings block of the registration: without %s' % ', '.join(sorted(missing)))
+    return settings_of(env)
+
+
+def settings_of(env):
+    """The settings of a start, as numbers: from the block of a registration, or before a start from the environment itself. A start and its registration must give the same (differences)."""
+    return dict(drift=drift_rules(env), part_limit_mm=part_limit(env), rack_check=rack_setting(env), goal_choice=goal_rules(env), waist_law=waist_law(env), rest_rules=rest_rules(env), waits=wait_rules(env), processors=sorted(processors(env.get('TRIM_RUN_B_CPUS'))),
+                cap_s=cap_rule(env), late=env.get('TRIM_RUN_B_LATE') or 'refuse', leg_load=env.get(LEG_LOAD), turn=turn_rule(env) if env.get(TURN) or env.get(TURN_SOURCE) else None, late_picture=(late_picture_rule(env) or 'off') if env.get(LATE_PICTURE) else None, slots=named_slots(**slot_rule(env)) if env.get(SLOTS) else dict(RC.RUN_SLOTS))
+
+
+def differences(named, ran, who='log'):
+    """'' or every setting in which a run is not as registered. named: registered(text); ran: logged(live) or settings_of(environment)."""
+    return '; '.join('%s: %s %s, registration %s' % (k, who, ran[k], named[k]) for k in named if named[k] != ran[k])
+
+
+def named_slots(flow, before_stage1_s=None):
+    """The slots of a run as log and registration are compared. Logs and registrations up to f1 do not name the slot before stage 1."""
+    return dict(flow) if before_stage1_s is None else dict(flow, before_stage1_s=before_stage1_s)
+
+
+def logged(live):
+    """The same settings as the log of a run names them (summary)."""
+    missing = [k for k in ('drift_rule', 'part_limit_mm', 'rack_check', 'goal_choice', 'waist_law', 'rest_rules', 'waits', 'processors', 'cap_s', 'late', 'slots') if k not in live]
+    if missing:
+        raise ValueError('the log of the run does not name %s' % ', '.join(missing))
+    return dict(drift=RBF.drift_numbers(live['drift_rule']), part_limit_mm=live['part_limit_mm'], rack_check=live['rack_check']['setting'], goal_choice=live['goal_choice'], waist_law=live['waist_law'], rest_rules=live['rest_rules'], waits=live['waits'], processors=live['processors'], cap_s=live['cap_s'], late=live['late'], leg_load=live.get('leg_load'), turn=live.get('turn'), late_picture=(live.get('late_picture') or {}).get('setting'), slots=named_slots(live['slots'], live.get('before_stage1_s')))
+
+
+def cap_rule(env):
+    try:
+        cap = float(env.get('TRIM_RUN_B_CAP_S', CAP_S))
+    except ValueError:
+        cap = float('nan')
+    if not 40.0 <= cap <= 180.0:
+        raise ValueError('TRIM_RUN_B_CAP_S must be 40 to 180 s (got %r)' % env.get('TRIM_RUN_B_CAP_S'))
+    return cap
+
+
+def start_rules(env, turn_kinds=TURN_KINDS):
     """Settings that TRIM_RUN_B=1 needs, from the environment only; raises ValueError by name. Used by the carry at the start and by the dry
     launch check. Returns dict(cap_s, late, run_s): run_s is the longest time from the take-over to the end of the run."""
     def need(key, want, why):
@@ -106,6 +443,7 @@ def start_rules(env):
     need('TRIM_INSERT_KI_ATT', ('', '0', '0.0'), 'no attitude integral in the H law of run B')
     need('TRIM_DEST_FIT_IMU_YAW', ('1',), 'the rest fit takes the yaw from the policy attitude')
     need('TRIM_RUN_B_DEPTH', ('', 'full'), 'rest fit on the full picture')
+    need(LEG_LOAD, ('0', '1'), 'whose y the stand at the gate starts from has to be named: 1 leg load, 0 walking program')
     need('TRIM_WRIST_FIT', ('1',), 'the part pose comes from the wrist camera')
     for k in ('TRIM_WAIST_AFTER_WALK', 'TRIM_HOLD_GAINS'):
         need(k, ('',), 'the arm law of run B uses the gains of the table; this switch is not wired')
@@ -114,13 +452,8 @@ def start_rules(env):
         need(name, ('', '0') if name == 'PUSH_N' else ('',), 'a development switch of other programs; it is not in the record of the run')
     need('TRIM_SENSOR_NOISE', ('',), 'exact sensors only: the gyro bias of the rest rule is zero and its measurement at an earlier standstill is not wired')
     need('TRIM_RUN_B_LATE', ('', 'refuse', 'mark'), "late results: refused; 'mark' only for a run registered as a test of the mechanism")
-    try:
-        cap = float(env.get('TRIM_RUN_B_CAP_S', CAP_S))
-    except ValueError:
-        cap = float('nan')
-    if not 40.0 <= cap <= 180.0:
-        raise ValueError('TRIM_RUN_B_CAP_S must be 40 to 180 s (got %r)' % env.get('TRIM_RUN_B_CAP_S'))
-    return dict(wait_rules(env), cap_s=cap, late=env.get('TRIM_RUN_B_LATE') or 'refuse', run_s=cap + max(HOLD_AFTER_S, STOP_STAND_S) + 1.0)
+    cap = cap_rule(env)
+    return dict(wait_rules(env), drift=drift_rules(env), part_mm=part_limit(env), rack_check=rack_setting(env), goal=goal_rules(env), waist_law=waist_law(env), rest=rest_rules(env), turn=turn_rule(env, turn_kinds), late_picture=late_picture_rule(env), slots=slots_of_the_start(env), cap_s=cap, late=env.get('TRIM_RUN_B_LATE') or 'refuse', leg_load=env[LEG_LOAD], run_s=cap + max(HOLD_AFTER_S, STOP_STAND_S) + 1.0)
 
 
 def memory_rule(env):
@@ -132,13 +465,17 @@ def memory_rule(env):
         raise ValueError('numpy uses huge memory pages in this process, although NUMPY_MADVISE_HUGEPAGE=0 is set (set after the start of numpy?)')
 
 
+def processors(text):
+    """The set of processors that a text like 0-15 or 0-3,8 names."""
+    if not re.fullmatch(_CPUS, text or ''):
+        raise ValueError('TRIM_RUN_B_CPUS must name the processors of the timing measurement, as 0-15 (got %r)' % (text or ''))
+    return {k for part in text.split(',') for k in range(int(part.split('-')[0]), int(part.split('-')[-1]) + 1)}
+
+
 def cpu_rule(env):
     """The slots were measured on certain processors. TRIM_RUN_B_CPUS names them ('0-15'), and this process must be pinned to exactly these: asked from the system, not
     taken from the setting. Raises ValueError by name. Returns the text."""
-    text = env.get('TRIM_RUN_B_CPUS') or ''
-    if not re.fullmatch(r'\d+(-\d+)?(,\d+(-\d+)?)*', text):
-        raise ValueError('TRIM_RUN_B_CPUS must name the processors of the timing measurement, as 0-15 (got %r)' % text)
-    want = {k for part in text.split(',') for k in range(int(part.split('-')[0]), int(part.split('-')[-1]) + 1)}
+    text = env.get('TRIM_RUN_B_CPUS') or ''; want = processors(text)
     have = os.sched_getaffinity(0)
     if want != have:
         raise ValueError('process not pinned to the processors of the timing measurement: TRIM_RUN_B_CPUS=%s, this process may use %s' % (text, sorted(have)))
@@ -268,6 +605,24 @@ def timetable(recs, fits, law):
     return out, None if law is None else end[-1] - law[0]
 
 
+def cpu_waited():
+    """Seconds that each thread of this process has waited for a processor so far (kernel: second number of schedstat); empty if it cannot be read."""
+    out = {}
+    try:
+        for n in os.listdir('/proc/self/task'):
+            with open('/proc/self/task/%s/schedstat' % n) as f:
+                out[n] = 1e-9 * int(f.read().split()[1])
+    except (OSError, ValueError, IndexError):
+        return {}
+    return out
+
+
+def work_times(c0, w0):
+    """For the log only: computing time of all threads since c0 = time.process_time() and waiting time for a processor since w0 = cpu_waited(). It tells a slow calculation from a busy computer."""
+    w = cpu_waited()
+    return dict(cpu_all_s=time.process_time() - c0, cpu_wait_s=sum(v - w0.get(k, 0.) for k, v in w.items()) if w and w0 else None)
+
+
 class SlotJob:
     """One calculation with a fixed slot in simulated time: started at t, its result is taken at t + slot_s. pool None: calculated at the
     start (the simulated clock stands still); otherwise in the given executor. The real computing time counts from the start call."""
@@ -277,8 +632,9 @@ class SlotJob:
         self.due = tick(t) + tick(slot_s)
         self.value = self.error = None
         self.finished = False
-        self.rec = dict(name=name, t_start=self.t, slot_s=self.slot_s, wall_s=None, done_s=None, cpu_s=None, late=False, outcome='running',
+        self.rec = dict(name=name, t_start=self.t, slot_s=self.slot_s, wall_s=None, done_s=None, cpu_s=None, cpu_all_s=None, cpu_wait_s=None, late=False, outcome='running',
                         load=os.getloadavg()[0], free_gb=free_gb())         # state of the computer at the start: the slots hold only in the measured range
+        self._all0 = time.process_time(), cpu_waited()                      # outside the judged time: up to 30 ms on a busy computer
         self._w0 = time.perf_counter()
         if pool is None:
             self._run(fn)
@@ -292,7 +648,7 @@ class SlotJob:
         except Exception as e:                       # given to the caller at the slot end, with its type
             self.error = e
         self.rec['cpu_s'] = time.thread_time() - c0
-        self.rec['wall_s'] = time.perf_counter() - self._w0
+        self.rec['wall_s'] = time.perf_counter() - self._w0; self.rec.update(work_times(*self._all0))
         self.finished = True                         # last: everything above is complete when this is seen
 
     def ready(self, t):
@@ -436,12 +792,13 @@ class ArmLaw:
 
 class RunBLive:
     """parts (all injected, none has a default):
-      plan(state, W0), correct(paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None)   planner (run_b_planner.make_planner)
+      plan(state, W0), correct(paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None, posture=None)   planner (run_b_planner.make_planner)
       rest        rest hook: call (t, joints, leg_done, state, feed); state(), record(), gate_t()
       dock_fit(depth, joints, t_picture), picture_fit(depth, joints, last, t_picture)   -> 4x4 W, or raise (run_b_wrist.WristRefusal)
       stage1      dict(t, q, label): rows of the 8 path joints, the last row is the waiting point
       plan_state(stage1, record, joints, imu) -> state of the planner
       stage1_check(stage1, state, W) -> distances per rule; raises PathRefusal when stage 1 breaks a rule at the measured stand
+      posture(joints) -> name -> rad of every joint that the path does not move; called at the picture tick for the planner, and again when row 0 is commanded
       base_shift(paths, joints, imu) -> 6 values, called at the picture tick; base_anchor(record, joints, imu) once at the rest record
       feedforward(joints, rates, gyro, imu, W) -> 8 torques
       still       add(t, joints, gyro) at every tick, measure() -> dict(ok, wrist_mm_s, gyro_deg_s) or None, clear()   (run_b_parts.StandStill)
@@ -452,10 +809,10 @@ class RunBLive:
       held_q      indices (in joints) of joints that the hold law of the carry holds and the planner wants measured: for leg 2 they follow the
                   8 commanded joints in q_now, read at the tick of the second picture (planner v18: waist roll)
     """
-    PARTS = ('plan', 'correct', 'rest', 'dock_fit', 'picture_fit', 'stage1', 'stage1_check', 'plan_state', 'base_shift', 'base_anchor', 'feedforward', 'still', 'legs', 'guard', 'takeover_late', 'takeover_law',
+    PARTS = ('plan', 'correct', 'rest', 'dock_fit', 'picture_fit', 'stage1', 'stage1_check', 'plan_state', 'posture', 'base_shift', 'part_shift', 'base_anchor', 'feedforward', 'still', 'legs', 'guard', 'takeover_late', 'takeover_law',
              'arm_q', 'arm_v', 'arm_gain', 'arm_lim', 'held_q')
 
-    def __init__(self, parts, flag=None, slots=None, late='refuse', cap_s=CAP_S, pool=None, log=print, label='', picture_after_s=None, stop_picture_after_s=None):
+    def __init__(self, parts, flag=None, slots=None, late='refuse', cap_s=CAP_S, pool=None, log=print, label='', picture_after_s=None, stop_picture_after_s=None, drift=None, held=None, before_stage1_s=None):
         missing = [k for k in self.PARTS if k not in parts] + [k for k in self.PARTS if k not in ('legs', 'guard') and k in parts and parts[k] is None]
         if missing:
             raise ValueError('run B live driver: parts missing: %s' % ', '.join(missing))
@@ -466,8 +823,13 @@ class RunBLive:
             if v is None or not 0. < float(v) < 60.:
                 raise ValueError('run B live driver: %s missing or not a time (got %r)' % (k, v))
         self.p = dict(parts)
+        self.held = held                                 # name of the held part in the scene, for the record and the words of the end only
+        self.waist_added = None                          # set by the carry when the waist law starts (TRIM_WAIST_LAW=diff): calls and largest added torque
+        self.moved_parts = []                         # shift of the part between picture and row 0 of each leg, for the log
+        self.rack_checks = []                         # records of the optional part rack_check(leg, picture, W, result); setting log: stored only, nothing in the run reads them
+        self.rack_refuses = rack_limits(self.p.get('rack_setting') or 'log') is not None
         self.late, self.cap_s, self.pool, self.log, self.label = late, float(cap_s), pool, log, label
-        self.conn = RC.make_connection(self._plan_result, self._correct_result, flag, slots)
+        self.conn = RC.make_connection(self._plan_result, self._correct_result, flag, slots, drift, None if self.p.get('rest_rules') is None else rest_ticks(self.p['rest_rules']))      # refuses missing values and zero
         self.w_slot_s = self.conn.flow.w_ticks / RBF.TICK_HZ
         self.c_slot_s = {leg: v / RBF.TICK_HZ for leg, v in self.conn.flow.c_ticks.items()}      # leg -> correction slot
         self.events, self.jobs = [], []
@@ -485,6 +847,13 @@ class RunBLive:
         self.check_job = self.check = None            # row check of stage 1 at the measured stand
         self.law_job = self.legs_job = None           # tables of the leg law
         self.job = self.dock_job = self.pic = None    # pic: dict(t_req) while a picture is awaited, then dict(t, shift)
+        self.late_job = None                          # late picture before stage 1: its estimate
+        self.late_seen = {}                           # the same for the record: times, both part poses, movement between them
+        rule = self.p.get('late_picture'); b = before_stage1_s      # slots of the calculations that start together before stage 1: one number for all of them in a run
+        self.before_s = dict(plan=PLAN_SLOT_S, check=CHECK_SLOT_S, law=LAW_SLOT_S) if b is None else dict(plan=float(b), check=float(b), law=float(b))
+        most = max(self.before_s['plan'], self.before_s['law'] if self.p.get('legs') is not None else 0.)      # the late picture counts back from here, see _late_picture
+        if rule is not None and before_the_late_picture(most, self.w_slot_s, rule['check_s']) < tick(LATE_REST_S):
+            raise ValueError('run B live driver: no time for the late picture: slot of plan and leg table %.1f s, estimate %.1f s, row check %.1f s' % (most, self.w_slot_s, rule['check_s']))
         self.stage1_start = None                      # what was measured at the start of stage 1
         self.rest_at_stop = None                      # what the rest rule measured when the second picture was asked for
         self.t_rest_arm = None                        # tick time at which the target came to rest
@@ -508,19 +877,25 @@ class RunBLive:
     def _take(self, job):
         """Result of a calculation at the end of its slot: in time only if one processor would also have done everything else of the same simulated time."""
         done = timetable([j.rec for j in self.jobs], self.rest_fits, self.takeover_law)[0]
-        return job.take(self.late, next(d for j, d in zip(self.jobs, done) if j is job))
+        try:
+            return job.take(self.late, next(d for j, d in zip(self.jobs, done) if j is job))
+        except Late as e:
+            times = self._times() if job.name in BEFORE_STAGE_1 else ''
+            if not times:
+                raise
+            raise Late('%s; %s' % (e, times)) from None
 
     # ---- the connection fetches finished results ----------------------------------------------------------------------------------
     def _plan_result(self, state, W0):
         return self._take(self.job)
 
-    def _correct_result(self, paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None):
+    def _correct_result(self, paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None, posture=None):
         j = self.job; a, k = j.args, j.kw
         same = (a[0] is paths and np.array_equal(a[1], base_shift) and np.array_equal(a[2], W) and a[3] == t_image and k['leg'] == leg
-                and k['t_start'] == t_start and (k['q_now'] is None) == (q_now is None) and (q_now is None or np.array_equal(k['q_now'], q_now)))
+                and k['t_start'] == t_start and posture is not None and k['posture'] == posture and (k['q_now'] is None) == (q_now is None) and (q_now is None or np.array_equal(k['q_now'], q_now)))
         if not same:
             raise RuntimeError('the finished correction was calculated for other inputs')
-        return self._take(j)
+        return self._checked(self._take(j)) if self.rack_refuses else self._take(j)
 
     def new_events(self):
         """Names of the states entered since the last call (for the engine's evaluation rows; nothing comes back)."""
@@ -623,6 +998,10 @@ class RunBLive:
             self.fault = True
             self.conn.refuse(reason, rule)
 
+    def refuse_from_outside(self, reason):
+        """For the carry: something that belongs to this run but not to the driver cannot work. The driver ends the run with its hold, as after every refusal."""
+        self._fault(reason)
+
     def _refuse_for(self, text, e):
         """Refusal because of the exception e: a rule keeps its own words, anything else is an error and says its type."""
         rule = RBF.is_rule(e)
@@ -714,6 +1093,10 @@ class RunBLive:
             return max(tick(self.t_rest_arm) + tick(stood), tick(self.hold_from) + tick(HOLD_MIN_S))
         return tick(self.hold_from) + tick(HOLD_AFTER_S)
 
+    def _named(self, tail):
+        """Reason and tail of a refusal, with the held part in front when one of them names the part of the planner's model."""
+        return held_first('%s%s' % (self.conn.reason, tail), self.held)
+
     def _end(self, t):
         """Reason of the end, or ''. The marks of late results and the label of the inputs are always part of it."""
         tail = ''
@@ -730,9 +1113,9 @@ class RunBLive:
             if tick(t) < self._hold_end():
                 return ''
             if self.refused_in in AFTER_STOP and not self.fault:
-                return 'run B stopped by name in the slot, part held, NOT placed (%s): %s%s' % (
-                    'on the way to full depth' if self.refused_in == 'done' else 'at the 0.20 m stop', self.conn.reason, tail)
-            return 'FAILED: run B refused by name: %s%s' % (self.conn.reason, tail)
+                return 'run B stopped by name in the slot, part held, NOT placed (%s): %s' % (
+                    'on the way to full depth' if self.refused_in == 'done' else 'at the 0.20 m stop', self._named(tail))
+            return 'FAILED: run B refused by name: ' + self._named(tail)
         if self.conn.state == 'done' and self.t_rest_arm is not None and tick(t) - tick(self.t_rest_arm) >= tick(END_HOLD_S):
             return 'run B: end of leg 2 reached, %.1f s standstill complete; part held, NOT released, NOT placed%s' % (END_HOLD_S, tail)
         return ''
@@ -754,7 +1137,7 @@ class RunBLive:
         elif st in ('stage1', 'stop_image'):
             self._picture(t, s, 1 if st == 'stage1' else 2)
         elif st in ('correct', 'correct_stop'):
-            self._corrected(t, 1 if st == 'correct' else 2)
+            self._corrected(t, s, 1 if st == 'correct' else 2)
         elif st == 'entry':
             if self.track.at_rest and self.track.clock >= self.t_stop - 1e-9:
                 self.conn.entry_done(t, self.track.q.copy())
@@ -764,8 +1147,12 @@ class RunBLive:
 
     def _rest(self, t, s):
         r = self.p['rest']; st = r.state(); gate = r.gate_t()
-        if st in ('not_measured', 'start_failed', 'feeder_error'):
-            self.conn.refuse('rest pose: %s' % st, st == 'not_measured')
+        if st in ('not_measured', 'no_leg_load', 'start_failed', 'feeder_error'):
+            why = r.why() if hasattr(r, 'why') else ''
+            if st == 'no_leg_load':
+                self.conn.refuse('leg load: no position at the gate: %s' % why, True)
+                return
+            self.conn.refuse('rest pose: %s%s' % (st, '; ' + why if why else ''), st == 'not_measured')
             return
         rec = None
         if self.rest_job is not None and self.rest_job.ready(t):
@@ -778,6 +1165,14 @@ class RunBLive:
             self.record = dict(rec)
             if self.rest_seen is None:
                 self._fault('rest pose: encoders and attitude of its tick missing')
+                return
+            source = self.record.setdefault('z_source', 'fixed')
+            if source != (self.p.get('rest_rules') or rest_rules({}))['height']:
+                self._fault('rest record: pelvis height %s, setting %s' % (source, self.p['rest_rules']['height'] if self.p.get('rest_rules') else 'fixed'))
+                return
+            why = lowest_a(self.conn.flow.drift['a_mm'], source) if self.p.get('check_a') else ''
+            if why:
+                self.conn.refuse(why, True)
                 return
             self.p['base_anchor'](self.record, *self.rest_seen)      # the tick of the record, not of the take-over
 
@@ -797,15 +1192,22 @@ class RunBLive:
                 return
         if self.job is None:
             state = self.p['plan_state'](self.p['stage1'], self.record, np.array(s[0], float), np.array(s[3], float))
-            self.check_job = self._submit('stage 1 row check', t, CHECK_SLOT_S, self.p['stage1_check'], self.p['stage1'], state, self.W.copy())
-            self.job = self._submit('nominal plan', t, PLAN_SLOT_S, self.p['plan'], state, self.W.copy())
+            if self.p.get('late_picture') is None:
+                self.check_job = self._submit('stage 1 row check', t, self.before_s['check'], self.p['stage1_check'], self.p['stage1'], state, self.W.copy())
+            self.job = self._submit('nominal plan', t, self.before_s['plan'], self.p['plan'], state, self.W.copy())
             if self.p['legs'] is not None:
-                self.law_job = self._submit('leg law table of stage 1', t, LAW_SLOT_S, self.p['legs'].build, self.p['stage1'], np.array(s[0], float),
+                self.law_job = self._submit('leg law table of stage 1', t, self.before_s['law'], self.p['legs'].build, self.p['stage1'], np.array(s[0], float),
                                             np.array(s[3], float), self.W.copy())
+            return
+        if self.check_job is None:
+            self._late_picture(t, s)
             return
         if not all(j is None or j.ready(t) for j in (self.job, self.law_job, self.check_job)):
             return
-        rest = self.p['still'].measure()               # the 0.3 s up to now; stand, row check and leg table are as old as the plan slot
+        times = self._times()
+        if times:
+            self.log('run B at %.3f s: %s' % (t, times))
+        rest = self.p['still'].measure()               # the 0.3 s up to now; plan and leg table are as old as their slots, stand and row check too, or with the late picture as old as that picture
         if rest is None or not rest['ok']:
             self.conn.refuse('start of stage 1: ' + ('no rest measurement of the last 0.3 s' if rest is None else 'the robot is not at rest: wrist against the feet %.2f / %.2f mm/s, mean gyro %.3f deg/s'
                                                      % (*rest['wrist_mm_s'], rest['gyro_deg_s'])), rest is not None)
@@ -819,7 +1221,7 @@ class RunBLive:
             return
         self.job = None
         self.p['still'].clear()                        # measured anew before the second picture
-        self.stage1_start = dict(t=float(t), rest=dict(rest), wrist_estimate_age_s=float(t) - self.dock_job.rec['t_start'],
+        self.stage1_start = dict(t=float(t), rest=dict(rest), wrist_estimate_age_s=float(t) - (self.late_seen.get('t_picture') or self.dock_job.rec['t_start']),
                                  base_shift=np.asarray(self.p['base_shift'](self.conn.flow.paths, s[0], s[3]), float).tolist())      # movement of the stand since the plan (m, rad); its limits are those of the leg law start
         s1 = self.p['stage1']; self.W_ff = self.W.copy()
         if path_rows(s1['t'], s1['q'], len(q)) is None:
@@ -845,6 +1247,58 @@ class RunBLive:
         track.play(t, s1['t'], s1['q'], 'stage1')
         self._note_rows(t, 'stage1', s1['t'], s1['q'])
         self.track, self.arm_run, self.q_good = track, True, track.q.copy()
+
+    def _late_picture(self, t, s):
+        """One more picture so late that its estimate and the row check end with the slots of plan and leg table (the later one: stage 1 waits for both). Whatever goes wrong ends the run by name: not at rest, no picture, estimate or check refused or late, part moved too far.
+        Taken in the carry posture in front of the rack; it gives the part in the hand only, the rack fit is never used on it."""
+        rule, what = self.p['late_picture'], 'late picture before stage 1: '
+        if self.pic is None:
+            if tick(t) < max(j.due for j in (self.job, self.law_job) if j is not None) - tick(rule['check_s']) - tick(self.w_slot_s) - PICTURE_TICKS:
+                return
+            rest = self.p['still'].measure()
+            if rest is None or not rest['ok']:
+                self.conn.refuse(what + ('no rest measurement of the last 0.3 s' if rest is None else 'the robot is not at rest: wrist against the feet %.2f / %.2f mm/s, mean gyro %.3f deg/s' % (*rest['wrist_mm_s'], rest['gyro_deg_s'])), rest is not None)
+                return
+            self.frame = None                         # an older picture is never used
+            self.wrist_request, self.pic = True, dict(t_req=t, rest=dict(rest))
+            return
+        if self.late_job is None:
+            if self.frame is not None and tick(self.frame[0]) >= tick(self.pic['t_req']):
+                (tp, depth, j), self.frame = self.frame, None
+                if tick(tp) != tick(t):               # joints, stand and picture must be of one moment
+                    self._fault('late wrist picture of %.3f s arrived at %.3f s: its joints and the stand would be of different moments' % (tp, t))
+                    return
+                self.pic.update(t=tp, state=self.p['plan_state'](self.p['stage1'], self.record, np.array(s[0], float), np.array(s[3], float)))
+                self.late_job = self._submit('wrist estimate, late picture', tp, self.w_slot_s, self.p['picture_fit'], depth, j, self.W.copy(), tp)
+            elif tick(t) - tick(self.pic['t_req']) > tick(FRAME_WAIT_S):
+                self.conn.refuse(what + 'no wrist picture within %.1f s' % FRAME_WAIT_S)
+            return
+        if not self.late_job.ready(t):
+            return
+        self.late_seen = dict(t_request=float(self.pic['t_req']), t_picture=float(self.pic['t']), t=float(t), W_first=self.W.tolist(), rest=self.pic['rest'])
+        try:
+            W = pose_4x4(self._take(self.late_job), 'result')
+        except Exception as e:
+            self._refuse_for('wrist estimate of the late picture: ', e)
+            return
+        shift, turn = part_moved(self.W, W, self.p['turn']['point_m'])
+        self.late_seen.update(W=W.tolist(), shift_mm=shift, turn_deg=turn)
+        text = 'part since the first picture: grip point %.2f mm (limit %.1f), turn %.2f deg (limit %.1f)' % (shift, rule['shift_mm'], turn, rule['turn_deg'])
+        self.log('run B at %.3f s: late picture of %.3f s, %s' % (t, self.pic['t'], text))
+        if not (shift <= rule['shift_mm'] and turn <= rule['turn_deg']):
+            self.conn.refuse(what + text, True)
+            return
+        state, self.pic, self.W = self.pic['state'], None, W      # from here on the driver uses this pose. Plan and leg table were made with the first one: the first correction calculates the rows of the legs anew from its own picture; the leg table keeps the first pose to the end of leg 2 (about 0.03 Nm)
+        self.check_job = self._submit('stage 1 row check', t, rule['check_s'], self.p['stage1_check'], self.p['stage1'], state, W.copy())
+
+    def _times(self):
+        """With the late picture: computing time of each calculation before stage 1 and when it was done if one processor does all of them (timetable: the nearest end of a slot goes first, so a slow plan delays the row check, not the
+        late estimate). For the record, the log and the words of a late calculation. '' without the late picture."""
+        if self.p.get('late_picture') is None:
+            return ''
+        done = timetable([j.rec for j in self.jobs], self.rest_fits, self.takeover_law)[0]; r3 = lambda x: None if x is None else round(float(x), 3)
+        rows = self.late_seen['times'] = [dict(name=j.name, t_start=j.t, slot_s=j.slot_s, wall_s=r3(j.rec['wall_s']), done_s=r3(d)) for j, d in zip(self.jobs, done) if j.name in BEFORE_STAGE_1]
+        return 'computing times: ' + ', '.join('%s %s' % (x['name'], 'not finished' if x['done_s'] is None else '%.3f s, done %.3f s after its start, slot %.1f s' % (x['wall_s'], x['done_s'], x['slot_s'])) for x in rows)
 
     def _picture(self, t, s, leg):
         """Picture, wrist estimate and base shift, then the correction job. leg 1: at the waiting point; leg 2: at the 0.20 m stop."""
@@ -873,7 +1327,13 @@ class RunBLive:
             if self.frame is not None and tick(self.frame[0]) >= tick(self.pic['t_req']):
                 tp, depth, j = self.frame
                 self.frame = None
-                self.pic.update(t=tp, held=[float(j[k]) for k in self.p['held_q']], shift=np.array(self.p['base_shift'](self.conn.flow.paths, s[0], s[3]), float))
+                if tick(tp) != tick(t):               # joints, body pose and picture must be of one moment
+                    self._fault('wrist picture of %.3f s arrived at %.3f s: its joints and the body pose would be of different moments' % (tp, t))
+                    return
+                self.pic.update(t=tp, held=[float(s[0][k]) for k in self.p['held_q']], shift=np.array(self.p['base_shift'](self.conn.flow.paths, s[0], s[3]), float),
+                                posture=dict(t=float(t), joints=dict(self.p['posture'](s[0]))))      # s: encoders and attitude as every control tick gets them, on the normal sensor way
+                if self.p.get('rack_check') is not None:
+                    self.pic['seen'] = dict(t=tp, depth=depth.copy(), joints=j.copy())
                 self.job = self._submit('wrist estimate, picture %d' % leg, tp, self.w_slot_s, self.p['picture_fit'], depth, j, self.W.copy(), tp)
             elif tick(t) - tick(self.pic['t_req']) > tick(FRAME_WAIT_S):
                 self.events.append((round(t, 3), 'no wrist picture within %.1f s' % FRAME_WAIT_S)); self.errors.append(self.events[-1])
@@ -897,18 +1357,73 @@ class RunBLive:
                 self.conn.refuse('wrist estimate at the 0.20 m stop refused; no time for one more picture (the standstill is planned until %.3f s)' % self.conn.flow.stop_image_due, True)
                 return
         pic, self.pic, self.job = self.pic, None, None
-        if not call(t, W, pic['shift'], pic['t']):
+        if not call(t, W, pic['shift'], pic['t'], pic['posture']):
             return
         self.W_before, self.W, self.W_error = self.W, W, ''
-        self.estimates.append(dict(leg=leg, t_picture=float(pic['t']), t=float(t), W=W.tolist(), base_shift=[float(v) for v in pic['shift']]))
+        self.estimates.append(dict(leg=leg, t_picture=float(pic['t']), t=float(t), W=W.tolist(), base_shift=[float(v) for v in pic['shift']], posture=dict(t=pic['posture']['t'], joints=dict(pic['posture']['joints']))))
         self.t_image = t
         if leg == 2:                                  # the 8 commanded joints of the stop, then the measured ones of the planner
             self.conn.flow.set_stop_joints(list(self.conn.flow.q_stop)[:len(self.track.q)] + pic['held'])
-        self.job = self._submit('correction, leg %d' % leg, t, self.c_slot_s[leg], self.p['correct'], self.conn.flow.paths, list(self.conn.flow.base_shift), W, t,
+        correct = self.p['correct'] if not self.rack_refuses else self._correct_and_check(t, leg, pic['seen'])
+        self.job = self._submit('correction, leg %d' % leg, t, self.c_slot_s[leg], correct, self.conn.flow.paths, list(self.conn.flow.base_shift), W, t,
                                 leg=leg, q_now=None if leg == 1 else [float(v) for v in self.conn.flow.q_stop],
-                                t_start=RBF.row0_time(t, self.conn.flow.c_ticks[leg]))
+                                t_start=RBF.row0_time(t, self.conn.flow.c_ticks[leg]), posture=pic['posture'])
+        if self.p.get('rack_check') is not None and not self.rack_refuses:
+            self._rack_check(t, leg, pic['seen'], W, self.job)
 
-    def _corrected(self, t, leg):
+    def _correct_and_check(self, t, leg, picture):
+        """Setting refuse: correction and rack check are ONE calculation with the slot of the correction. A refused correction is not checked, its own rule applies. An error of the check is an error of the program.
+        The check gets the part pose from the arguments of the correction (paths, base shift, W, ...): the timing mode of the replay gives every call another one."""
+        def both(*a, **k):
+            rec = dict(leg=leg, t_picture=float(picture['t']), t=float(t)); w0 = time.perf_counter()
+            try:
+                r = self.p['correct'](*a, **k)
+            except Exception:
+                rec.update(rule=None, text='no check: the correction has refused'); self.rack_checks.append(rec)
+                raise
+            w1 = time.perf_counter()
+            try:
+                rec.update(self.p['rack_check'](leg, picture, np.array(a[2], float), r))
+                if rec.get('rule') not in (0, 2, 3) or rec['rule'] == 0 and not all(np.isfinite(float(rec['reduced_mm'][m])) for m in RBF.MARGIN_KEYS):
+                    raise ValueError('answer of the rack check not usable: rule %r' % (rec.get('rule'),))
+            except Exception as e:
+                rec.update(rule='error', text='%s: %s' % (type(e).__name__, e))
+                raise RuntimeError('rack check: %s' % rec['text']) from e
+            finally:
+                rec['wall_s'] = time.perf_counter() - w1; rec['sum_s'] = time.perf_counter() - w0; self.rack_checks.append(rec)      # processor times: record of the slot calculation, for both together
+            return r, rec
+        return both
+
+    def _checked(self, value):
+        """Result of _correct_and_check at the end of its slot: the result of the correction with the smaller distances, or the refusal by name (final, no new picture)."""
+        r, rec = value; self.log('run B at %.3f s: rack check of leg %d: rule %s %s; correction and check %.3f s, of it the check %.3f s' % (rec['t'], rec['leg'], rec['rule'], rec['text'], rec['sum_s'], rec['wall_s']))
+        if rec['rule'] != 0:
+            raise RBF.PathRefusal('rack check', 'leg %d: %s' % (rec['leg'], rec['text']))
+        less, more = rec['reduced_mm'], dict(margins_planner_mm=dict(r['margins_mm']))
+        if r.get('picture_max_s') is not None:        # longest wait at the stop: the planner calculated it with its own distances
+            more['picture_max_s'] = RBF.wait_left(r['picture_max_s'], r['margins_mm'], less, self.conn.flow.drift['b_mm_s'])
+        return dict(r, margins_mm=dict(less), **more)
+
+    def _rack_check(self, t, leg, picture, W, job):
+        """Setting log: planner against picture, directly after the correction in the same tick and thread. It is no job of the run: its time stands beside that of the correction, so neither a late result nor
+        an error of it reaches the run. slot_s is what "refuse" would have needed: correction and check together."""
+        rec = dict(leg=leg, t_picture=float(picture['t']), t=float(t))
+        try:
+            if not job.finished or job.error is not None:      # no path: the rule for the refused correction applies, there is nothing to compare
+                rec.update(rule=None, text='no check: ' + ('the correction is not finished' if not job.finished else 'the correction has refused'))
+            else:
+                all0 = time.process_time(), cpu_waited(); w0 = time.perf_counter()
+                try:
+                    rec.update(self.p['rack_check'](leg, picture, W.copy(), job.value))
+                except Exception as e:                # an error of the check is "no measurement", rule 3
+                    rec.update(rule=3, text='no measurement of the rack: %s: %s' % (type(e).__name__, e))
+                rec['wall_s'] = time.perf_counter() - w0; rec.update(work_times(*all0)); rec['sum_s'] = job.rec['wall_s'] + rec['wall_s']; rec['late'] = rec['sum_s'] > job.slot_s
+            self.log('run B at %.3f s: rack check of leg %d (log only): rule %s %s%s' % (t, leg, rec['rule'], rec['text'], '; late, %.3f s' % rec['sum_s'] if rec.get('late') else ''))
+        except Exception as e:
+            rec.setdefault('rule', 3); rec['text'] = 'check not stored: %s: %s' % (type(e).__name__, e)
+        self.rack_checks.append(rec)
+
+    def _corrected(self, t, s, leg):
         """At the slot end: the finished correction goes to the flow with the time of its call, and row 0 is commanded at this tick."""
         if not self.job.ready(t):
             return
@@ -931,6 +1446,15 @@ class RunBLive:
             self._fault('corrected path of leg %d: rows invalid' % leg)
             return
         t_rows, q_rows = rows
+        moved = moved_since(path, self.p['posture'](s[0]), self.p['base_shift'](dict(path=path), s[0], s[3]))      # against the planner's own result: what it really calculated with
+        limit = self.p.get('part_mm') or MOVED_PART_MM; sides = self.p['part_shift'](path, s[0], self.p['base_shift'](dict(path=path), s[0], s[3])); arm = float(np.abs(np.asarray(s[0])[self.p['arm_q']] - self.track.q).max())
+        self.moved_parts.append(dict(leg=leg, t=float(t), part_mm={k: float(sides[k]) for k in sides}, arm_mrad=1e3 * arm, limit_mm=limit)); coarse = part_and_arm_moved(sides, arm, limit); room, short = self.conn.flow.moved_before_row_0(leg, sides); self.moved_parts[-1].update(room)
+        by_side = lambda d: ' / '.join('%.2f' % d[k] for k in RBF.SIDES)
+        self.log('run B at %.3f s: leg %d, part since its picture towards shelf / divider / opposite wall %s mm; body motion allowed for %s; reserve of the drift rule %s, left %s' % (t, leg, by_side(sides), *(by_side(room[k]) for k in ('body_mm', 'reserve_mm', 'left_mm'))))
+        moved = ', '.join(x for x in (moved, coarse, short) if x)
+        if moved:
+            self.conn.refuse('leg %d not started: the robot does not stand as the planner took it: %s' % (leg, moved), True)
+            return
         jump = float(np.abs(q_rows[0] - self.track.q).max())
         if jump > JOIN_RAD:
             self.conn.refuse('corrected path of leg %d starts %.2f mrad from the held target (limit %.1f mrad)' % (leg, 1e3 * jump, 1e3 * JOIN_RAD))
@@ -971,8 +1495,8 @@ class RunBLive:
         return len(kept)
 
     def summary(self):
-        return dict(end_kind=self.end_kind, errors=self.errors, rest_fits=self.rest_fits, takeover_law=self.takeover_law, processors=sorted(os.sched_getaffinity(0)), numpy_huge_pages=bool(np._core.multiarray._get_madvise_hugepage()), nice=os.nice(0), wrist_pictures=[{k: v for k, v in x.items() if k not in ('depth', 'joints')} for x in self.shots], state=self.conn.state, reason=self.conn.reason, waits=dict(self.waits), fingers=self.fingers, takeover_late=self.takeover_late, refused_in=self.refused_in, rest_at_stop=self.rest_at_stop, events=list(self.events), jobs=[dict(j.rec) for j in self.jobs],
+        return dict(held_part=self.held, end_kind=self.end_kind, errors=self.errors, rest_fits=self.rest_fits, takeover_law=self.takeover_law, processors=sorted(os.sched_getaffinity(0)), numpy_huge_pages=bool(np._core.multiarray._get_madvise_hugepage()), nice=os.nice(0), wrist_pictures=[{k: v for k, v in x.items() if k not in ('depth', 'joints')} for x in self.shots], state=self.conn.state, reason=self.conn.reason, waits=dict(self.waits), cap_s=self.cap_s, waist_added=None if self.waist_added is None else dict(self.waist_added), drift_rule=dict(self.conn.flow.drift), fingers=self.fingers, takeover_late=self.takeover_late, refused_in=self.refused_in, rest_at_stop=self.rest_at_stop, events=list(self.events), jobs=[dict(j.rec) for j in self.jobs], moved_before_row_0=list(self.moved_parts), part_limit_mm=self.p.get('part_mm') or MOVED_PART_MM, goal_choice=self.p.get('goal') or dict(body=False, lift_mm=0.), turn=self.p.get('turn'), late_picture=dict(self.late_seen, setting=self.p.get('late_picture') or 'off'), waist_law=self.p.get('waist_law') or 'off', rest_rules=self.p.get('rest_rules') or rest_rules({}), start_conditions=start_conditions(self.record, getattr(self.p['rest'], 'stand', lambda: None)(), self.conn.flow.drift['a_mm']), rest_stand=None if self.record is None else {k: self.record.get(k) for k in ('z_source', 'z_fixed', 'soles', 'heights_refused', 'still_first', 'still_since', 'still')}, rack_check=dict(setting='off' if self.p.get('rack_check') is None else self.p.get('rack_setting') or 'log', records=list(self.rack_checks)),
                     played=list(self.played), estimates=list(self.estimates), first_estimate=None if self.W_ff is None else np.asarray(self.W_ff, float).tolist(),
                     row_check=self.check, stage1_start=self.stage1_start, rest_record=None if self.record is None else {k: np.asarray(v, float).tolist() for k, v in self.record.items() if k in ('x', 'y', 'z', 'yaw', 'attitude', 't')},
-                    slots=dict(self.conn.flow.slots), late=self.late, label=self.label, inputs=[list(x) for x in INPUTS], own_inputs=list(OWN_INPUTS),
+                    slots=dict(self.conn.flow.slots), before_stage1_s=self.before_s['plan'], late=self.late, leg_load=self.p.get('leg_load'), label=self.label, inputs=[list(x) for x in INPUTS], own_inputs=list(OWN_INPUTS),
                     flow_log=[[str(v) if not isinstance(v, (int, float, str, type(None))) else v for v in e] for e in self.conn.flow.log])

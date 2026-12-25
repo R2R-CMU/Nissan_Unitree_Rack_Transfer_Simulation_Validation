@@ -237,7 +237,7 @@ class RestFromFeetGate:
       t      time of acceptance (s)
     """
 
-    def __init__(self, q_gate, t_gate, fit, b_range, pelvis_z=PLACE_BASE_Z, tau=None, odo_xy=None):
+    def __init__(self, q_gate, t_gate, fit, b_range, pelvis_z=PLACE_BASE_Z, tau=None, odo_xy=None, refuse_s=None):
         # noise_spec is a fit argument: pass NOMINAL_NOISE (as Carry._fit_q passes nav.noise_spec) for a noise-aware run
         require_yaw_flag(DEST_FIT_IMU_YAW)
         if b_range is None or not math.isfinite(float(b_range)):
@@ -245,6 +245,8 @@ class RestFromFeetGate:
         if t_gate is None or not math.isfinite(float(t_gate)):
             raise ValueError('rest pose from the feet gate needs the gate time t_gate')
         kw = {} if tau is None else {'tau': tau}
+        if refuse_s is not None:
+            kw['refuse_s'] = refuse_s
         self._result = None
         self.reason = None
         self.last_refusal = None
@@ -266,6 +268,17 @@ class RestFromFeetGate:
         self.rp = RestPose(np.asarray(q_gate, float), t_gate, guarded, b_range,
                            attitude_label='fused (gyro integration from the feet gate, accelerometer roll and pitch)', **kw)
         self.pelvis_z = float(pelvis_z)
+
+    def again(self, end=''):
+        """The robot's own stand refuses the record that was just accepted: all pictures anew within the same time limit (the fits before it are dropped at the next tick, with the robot not standing yet); with a text in end the measurement is over."""
+        self._result = self.reason = None
+        self.rp.done = False
+        self.rp.record.update(status=None, accepted=False, first_accept_t=None, gate_reason=None, range=None, lateral=None, yaw=None, t=None)
+        if not end:
+            return None
+        self.rp._finish(STATUS_NOT_MEASURED, reason=end)
+        self.reason = end
+        return 'not measured'
 
     def step(self, t, gyro, accel, joints, depth=None):
         if self._result is not None:
@@ -318,12 +331,15 @@ class GateFeeder:
     Returns None while pending; the accepted record (a dict), at every tick from acceptance on; or 'not measured'.
     self.reason gives the text, including the count of dropped frames by cause.
     Construction raises when TRIM_DEST_FIT_IMU_YAW is not 1 or b_range is not finite: the caller checks at start-up.
+    stand (run_b_parts.RestStand) or None (default: everything as without it). With it a picture counts only when it was taken while the robot stood (stand.step),
+    fits from before a movement are dropped, the time limit is stand.refuse_s, and stand.accept has the last word on the record: refused once, everything is measured again; refused twice, the rest pose is not measured.
     """
 
-    def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z, full_res=False):
+    def __init__(self, q_gate, t_gate, b_range, odo_xy, root, pelvis_z=PLACE_BASE_Z, full_res=False, stand=None):
         def fit(depth, joints, q, b):
             return transit_rest_fit(depth if full_res else carry_to_full(depth), joints, q, b, root, flag_yaw=True)
-        self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy)
+        self.stand = stand
+        self.gate = RestFromFeetGate(q_gate, t_gate, fit, b_range, pelvis_z=pelvis_z, odo_xy=odo_xy, refuse_s=None if stand is None else stand.refuse_s)
         self.t_gate = float(t_gate)
         self.last_t_depth = None
         self.dropped = {'stale': 0, 'repeat': 0, 'no_time': 0, 'shape': 0}
@@ -354,4 +370,15 @@ class GateFeeder:
                 depth = None
             else:
                 self.last_t_depth = float(t_depth)
-        return self.gate.step(float(t), row[86:89], row[89:92], row[0:43], depth=depth)
+        if self.stand is None or self.gate._result is not None:
+            return self.gate.step(float(t), row[86:89], row[89:92], row[0:43], depth=depth)
+        since = self.stand.step(float(t), row[0:43], row[86:89])
+        if since is None:
+            self.gate.rp.cons.buf = []             # what was fitted before a movement does not count any more
+        if depth is not None and (since is None or float(t_depth) < since - 1e-9):
+            self.dropped['moving'] = self.dropped.get('moving', 0) + 1
+            depth = None
+        out = self.gate.step(float(t), row[86:89], row[89:92], row[0:43], depth=depth)
+        if self.gate._result is None or self.stand.accept(self.gate._result):      # the record of this very tick
+            return out
+        return self.gate.again('' if self.stand.refused < 2 else self.stand.why)

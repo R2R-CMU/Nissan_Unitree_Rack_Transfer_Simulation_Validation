@@ -24,11 +24,23 @@ REC = {'x': -0.445, 'y': -0.067, 'z': 0.0, 'yaw': 0.2356, 'attitude': 'fused', '
 
 
 CALLS_T_START = []
+NO_BODY = (1e-17,) * 3                       # above zero as the setting must be, too small to change a sum: the older cases stand exactly on the limit
+TWO = dict(a_mm=2.0, b_mm_s=2.0, body_mm=(NO_BODY, NO_BODY), lag_mm=NO_BODY)      # the numbers up to run r2
+
+
+def Flow(*a, **k):
+    return RB.RunBFlow(*a, **dict(dict(drift=TWO), **k))
+
+
+def drift_ok(t, d, side, a=2.0, b=2.0, body=0.0):
+    return RB.drift_ok(t, d, side, a, b, body)
+
+
 SH = [0.0] * 6                               # base shift of each image in the tests
 
 
 def fresh(plan=planner_ok, corr=corr_ok, table_from='nominal'):
-    f = RB.RunBFlow(plan, corr, table_from=table_from)
+    f = Flow(plan, corr, table_from=table_from)
     f.base_shift = [0.0] * 6                 # set by the caller from the rest record (labelled in the driver)
     f.takeover(30.64)
     return f
@@ -280,21 +292,78 @@ class RunBFlowCases(unittest.TestCase):
 
     def test_drift_rule_planted_cases(self):
         # part: raw distance - 3 >= 2.0 * t + 2.0; at t = 4.0 s the limit is 13.0 mm raw
-        self.assertTrue(RB.drift_ok(4.0, 13.0, 'part_y+')[0])
-        self.assertTrue(RB.drift_ok(4.0, 13.1, 'part_y-')[0])
-        ok, why = RB.drift_ok(4.0, 12.9, 'part_z-'); self.assertFalse(ok); self.assertIn('below', why)
-        self.assertFalse(RB.drift_ok(6.5, 17.9, 'part_y+')[0])     # 6.5 s stop: 18 mm raw needed
-        self.assertTrue(RB.drift_ok(6.5, 18.0, 'part_y+')[0])
-        self.assertFalse(RB.drift_ok(None, 20.0, 'part_y+')[0])     # time missing refuses for the part
+        self.assertTrue(drift_ok(4.0, 13.0, 'part_y+')[0])
+        self.assertTrue(drift_ok(4.0, 13.1, 'part_y-')[0])
+        ok, why = drift_ok(4.0, 12.9, 'part_z-'); self.assertFalse(ok); self.assertIn('below', why)
+        self.assertFalse(drift_ok(6.5, 17.9, 'part_y+')[0])     # 6.5 s stop: 18 mm raw needed
+        self.assertTrue(drift_ok(6.5, 18.0, 'part_y+')[0])
+        self.assertFalse(drift_ok(None, 20.0, 'part_y+')[0])     # time missing refuses for the part
         # hand: raw distance - 5 >= 2.0 mm, no creep term (the time is not used)
-        self.assertTrue(RB.drift_ok(None, 7.0, 'hand')[0])
-        self.assertFalse(RB.drift_ok(None, 6.9, 'hand')[0])
-        self.assertTrue(RB.drift_ok(100.0, 7.0, 'hand')[0])          # a long time does not change the hand rule
+        self.assertTrue(drift_ok(None, 7.0, 'hand')[0])
+        self.assertFalse(drift_ok(None, 6.9, 'hand')[0])
+        self.assertTrue(drift_ok(100.0, 7.0, 'hand')[0])          # a long time does not change the hand rule
         # unknown key, missing or non-finite distance refuse
-        self.assertFalse(RB.drift_ok(4.0, 13.0, 'x+')[0])
-        self.assertFalse(RB.drift_ok(4.0, float('nan'), 'part_y+')[0])
-        self.assertFalse(RB.drift_ok(4.0, None, 'hand')[0])
-        self.assertFalse(RB.drift_ok(-1.0, 13.0, 'part_y+')[0])
+        self.assertFalse(drift_ok(4.0, 13.0, 'x+')[0])
+        self.assertFalse(drift_ok(4.0, float('nan'), 'part_y+')[0])
+        self.assertFalse(drift_ok(4.0, None, 'hand')[0])
+        self.assertFalse(drift_ok(-1.0, 13.0, 'part_y+')[0])
+
+    def test_numbers_of_the_drift_rule(self):
+        """a, b and body motion each move the limit by their share; a and b do not touch the hand, the body motion does."""
+        for a, b, body, need in ((2., 2., 0., 13.), (4., 2., 0., 15.), (2., 3.5, 0., 19.), (2., 2., 5.2, 18.2), (1., 1., 1., 9.)):
+            self.assertTrue(drift_ok(4.0, need + 1e-6, 'part_z-', a, b, body)[0]); ok, why = drift_ok(4.0, need - 1e-6, 'part_z-', a, b, body); self.assertFalse(ok)
+            self.assertIn('worst-case creep %.2f mm + %.1f mm error + %.2f mm body motion' % (4 * b, a, body), why)
+            self.assertTrue(drift_ok(4.0, 7. + body + 1e-6, 'hand', a, b, body)[0]); ok, why = drift_ok(4.0, 7. + body - 1e-6, 'hand', a, b, body); self.assertFalse(ok); self.assertIn('+ %.2f mm body motion' % body, why)
+        self.assertFalse(drift_ok(4.0, 50., 'part_z-', float('nan'))[0]); self.assertFalse(drift_ok(4.0, 50., 'hand', body=float('nan'))[0])
+
+    def test_no_number_of_the_drift_rule_has_a_default(self):
+        good = dict(a_mm=2.5, b_mm_s=3, body_mm=[[5.2, .1, 1.9], [1.0, .2, .9]], lag_mm=[.5, .1, .8]); self.assertEqual(RB.RunBFlow(planner_ok, corr_ok, drift=good).drift, dict(a_mm=2.5, b_mm_s=3.0, body_mm=((5.2, .1, 1.9), (1.0, .2, .9)), lag_mm=(.5, .1, .8)))
+        for bad in (None, {}, 2.0, *({k: v for k, v in good.items() if k != x} for x in good), dict(good, more=1.), *(dict(good, body_mm=v) for v in (5.2, (5.2, 1.), ((1., 1., 1.),), ((1., 1., 1.), (1., 1.)), ((1., 1., 1.),) * 3)), *(dict(good, lag_mm=v) for v in (.5, (.5, .1), (.5,) * 4, None))):
+            with self.assertRaisesRegex(ValueError, 'are needed, no default'): RB.RunBFlow(planner_ok, corr_ok, drift=bad)
+        for k, x in (('a_mm', 10.1), ('b_mm_s', 10.1), ('body_mm', 20.1), ('lag_mm', 5.1)):
+            for v in (0, 0.0, -1., float('nan'), float('inf'), x, 'x', None, True):
+                for bad in ((dict(good, **{k: v}),) if k in ('a_mm', 'b_mm_s') else [dict(good, lag_mm=tuple(v if n == i else 1. for i in range(3))) for n in range(3)] if k == 'lag_mm' else (dict(good, body_mm=((v, 1., 1.), (1., 1., 1.))), dict(good, body_mm=((1., 1., 1.), (1., 1., v))))):
+                    with self.assertRaisesRegex(ValueError, k + ' must be above 0 and at most'): RB.RunBFlow(planner_ok, corr_ok, drift=bad)
+
+    def test_body_motion_per_leg_and_side(self):
+        """Every margin 1 mm above its need without body motion: 1.5 mm on one side in one leg refuses exactly that leg by that side; the hand takes the largest side."""
+        order = ('part_z-', 'part_y-', 'part_y+')             # shelf, divider, opposite wall, as in the setting
+        def run(body, hand=20., longest=2.0, **margins):
+            room = lambda *a, **k: dict(corr_ok(*a, **k), margins_mm=dict({x: 15.0 for x in order}, hand=hand, **margins), picture_max_s=longest if k.get('leg', 1) == 1 else None)
+            f = Flow(planner_ok, room, drift=dict(TWO, body_mm=body)); f.base_shift = [0.0] * 6; f.takeover(30.64); to_stage1(f); f.image(32.0, 'W', SH)
+            if not f.correct_now(32.0): return f, 1
+            f.entry_done(33.5); f.set_stop_joints([0.0] * 8); f.image_stop(34.0, 'W', SH); return f, 'done' if f.correct_stop(34.0) else 2
+        half = (.5, .5, .5); self.assertEqual(run((half, half))[1], 'done')
+        for n, side in enumerate(order):
+            much = tuple(1.5 if k == n else .5 for k in range(3))
+            for body, leg in (((much, half), 1), ((half, much), 2)):
+                f, end = run(body); self.assertEqual(end, leg, side); self.assertTrue(any('drift rule (leg %d): %s free distance' % (leg, side) in str(e) for e in f.log + [f.reason]), side)
+                f, end = run(body, hand=8., **{side: 20.}); self.assertEqual(end, leg); self.assertTrue(any('drift rule (leg %d): hand free distance' % leg in str(e) for e in f.log + [f.reason]))
+        # the longest wait at the stop is the one of the side with the least room, body motion of leg 1 taken off
+        for body, margins, longest in ((half, {}, 1.75), ((.8, .1, .3), {}, 1.6), ((.8, .1, .3), {'part_z-': 16.}, 1.85), ((.8, .1, .3), {'part_y+': 14.5}, 1.85)):
+            room = lambda *a, **k: dict(corr_ok(*a, **k), margins_mm=dict({x: 15.0 for x in order}, hand=20., **margins), picture_max_s=2.0)
+            f = Flow(planner_ok, room, drift=dict(TWO, body_mm=(body, half))); f.base_shift = [0.0] * 6; f.takeover(30.64); to_stage1(f); f.image(32.0, 'W', SH); self.assertTrue(f.correct_now(32.0)); self.assertAlmostEqual(f.correct_result['picture_max_s'], longest, places=6)
+        f, end = run((half, half), longest=.2); self.assertEqual(end, 1); self.assertIn('no time for the picture at the stop with the body motion (0.5, 0.5, 0.5) mm', f.reason)
+
+    def test_lag_of_the_arm(self):
+        """Subtracted by side like the body motion, in both legs, from the hand its largest value, and named in the refusal; it shortens the wait at the stop."""
+        order = ('part_z-', 'part_y-', 'part_y+')
+        def run(lag, hand=20., longest=2.0):
+            room = lambda *a, **k: dict(corr_ok(*a, **k), margins_mm=dict({x: 15.0 for x in order}, hand=hand), picture_max_s=longest if k.get('leg', 1) == 1 else None)
+            f = Flow(planner_ok, room, drift=dict(TWO, lag_mm=lag)); f.base_shift = [0.0] * 6; f.takeover(30.64); to_stage1(f); f.image(32.0, 'W', SH); return f, f.correct_now(32.0)
+        f, ok = run((.5, .1, .8)); self.assertTrue(ok, f.reason); self.assertAlmostEqual(f.correct_result['picture_max_s'], 1.6, places=6)
+        for n, side in enumerate(order):
+            f, ok = run(tuple(1.5 if i == n else .1 for i in range(3))); self.assertFalse(ok); text = ' '.join(str(e) for e in f.log + [f.reason]); self.assertIn('drift rule (leg 1): %s free distance' % side, text); self.assertIn('+ 1.50 mm lag of the arm', text)
+            f, ok = run(tuple(.9 if i == n else .1 for i in range(3)), hand=7.8); self.assertFalse(ok); self.assertIn('hand free distance', ' '.join(str(e) for e in f.log + [f.reason]))
+        both = dict(TWO, body_mm=((.6, .1, .1), NO_BODY), lag_mm=(.6, .1, .1)); room = lambda *a, **k: dict(corr_ok(*a, **k), margins_mm=dict({x: 15.0 for x in order}, hand=20.), picture_max_s=2.0)
+        f = Flow(planner_ok, room, drift=both); f.base_shift = [0.0] * 6; f.takeover(30.64); to_stage1(f); f.image(32.0, 'W', SH); self.assertFalse(f.correct_now(32.0))      # 0.6 + 0.6 mm of 1 mm: they add up
+
+    def test_one_function_for_the_longest_wait(self):
+        """The planner's value for its own distances; smaller ones take time only when the smallest side changes. A wait that would be negative never comes to an end 'is not a time': the drift rule refuses first."""
+        old = {'part_z-': 20., 'part_y-': 22., 'part_y+': 25.}
+        for new, want in (({'part_z-': 19.}, 1.5), ({'part_y-': 17.}, .5), ({'part_y+': 21.}, 2.), ({}, 2.), ({'part_z-': 12.}, -2.)): self.assertAlmostEqual(RB.wait_left(2., old, dict(old, **new), 2.), want, places=9)
+        room = lambda *a, **k: dict(corr_ok(*a, **k), margins_mm=dict({x: 15.0 for x in old}, hand=20., **{'part_z-': 11.}), picture_max_s=2.)
+        f = Flow(planner_ok, room, drift=TWO); f.base_shift = [0.0] * 6; f.takeover(30.64); to_stage1(f); f.image(32.0, 'W', SH); self.assertFalse(f.correct_now(32.0)); text = ' '.join(str(e) for e in f.log + [f.reason]); self.assertIn('drift rule (leg 1): part_z-', text); self.assertNotIn('is not a time', text)
 
     def test_correction_later_than_the_image_is_refused(self):
         f = to_stage1(fresh()); f.image(32.0, 'W', SH)
@@ -390,7 +459,7 @@ class RunBFlowCases(unittest.TestCase):
             def step(self, *a, **k):
                 G.n += 1
                 return dict(REC, t=31.0) if G.n >= 2 else None
-        f = RB.RunBFlow(planner_ok, corr_ok); f.base_shift = [0.0] * 6
+        f = Flow(planner_ok, corr_ok); f.base_shift = [0.0] * 6
         self.assertIsNone(RB.feed_rest(f, G(), 30.0, None, None, None))      # before take-over: the gate steps, the flow does not
         f.takeover(30.64)
         self.assertTrue(RB.feed_rest(f, G(), 31.0, None, None, None)); self.assertEqual(f.state, 'plan')
@@ -420,10 +489,9 @@ class RunBFlowCases(unittest.TestCase):
         self.assertEqual(seen[0], shift)
 
     def test_constants_have_their_sources(self):
-        self.assertEqual(RB.CREEP_WORST_MM_S, 2.0)
         self.assertEqual(RB.CORRECT_TICKS, 1000)
         self.assertEqual(RB.TABLE_FROM, 'nominal')
-        self.assertEqual(RB.E_MEAS_MM, 2.0)
+        self.assertEqual(RB.HAND_ERR_MM, 2.0)
         self.assertEqual(RB.W_ESTIMATE_TICKS, 500)
 
 
@@ -480,7 +548,7 @@ class Row0WithDelayAndRealStub(unittest.TestCase):
         self.assertAlmostEqual(f.ready_at, CALLS_T_START[1], places=9)
 
     def test_real_stub_runs_through_the_flow(self):
-        f = RB.RunBFlow(planner_ok, RB.stage2_stub_correct); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        f = Flow(planner_ok, RB.stage2_stub_correct); f.base_shift = [0.0] * 6; f.takeover(30.64)
         to_stage1(f)
         self.assertTrue(f.image(32.0, 'W', SH))
         self.assertTrue(f.correct_now(32.0))
@@ -490,27 +558,27 @@ class Row0WithDelayAndRealStub(unittest.TestCase):
 
 class SlotSettingsCases(unittest.TestCase):
     def test_default_record_is_the_module_default(self):
-        f = RB.RunBFlow(planner_ok, corr_ok)
+        f = Flow(planner_ok, corr_ok)
         self.assertEqual(f.slots, {'W_ESTIMATE_TICKS': RB.W_ESTIMATE_TICKS, 'CORRECT_TICKS': RB.CORRECT_TICKS, 'CORRECT_LEG2_TICKS': RB.CORRECT_TICKS})
         self.assertEqual(f.log[0], ('slots', f.slots))
 
     def test_bad_slot_values_and_keys_are_refused_at_construction(self):
         for bad in ({'W_ESTIMATE_TICKS': 0}, {'CORRECT_TICKS': 1.5}, {'W_ESTIMATE_TICKS': True}, {'CORRECT_LEG2_TICKS': 0}, {'CORRECT_LEG2_TICKS': 1000.}, {'FOO': 500}):
             with self.assertRaises(ValueError):
-                RB.RunBFlow(planner_ok, corr_ok, slots=bad)
+                Flow(planner_ok, corr_ok, slots=bad)
 
     def test_a_one_second_estimate_slot_changes_the_picture_check(self):
-        f = RB.RunBFlow(planner_ok, corr_ok, slots={'W_ESTIMATE_TICKS': 1000}); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        f = Flow(planner_ok, corr_ok, slots={'W_ESTIMATE_TICKS': 1000}); f.base_shift = [0.0] * 6; f.takeover(30.64)
         to_stage1(f)
         self.assertFalse(f.image(32.0, 'W', SH, t_picture=32.0 - 0.5))   # 0.5 s is not the 1.0 s slot
         self.assertIn('fixed slot is 1000 ticks', f.reason)
-        g = RB.RunBFlow(planner_ok, corr_ok, slots={'W_ESTIMATE_TICKS': 1000}); g.base_shift = [0.0] * 6; g.takeover(30.64)
+        g = Flow(planner_ok, corr_ok, slots={'W_ESTIMATE_TICKS': 1000}); g.base_shift = [0.0] * 6; g.takeover(30.64)
         to_stage1(g)
         self.assertTrue(g.image(32.0, 'W', SH, t_picture=31.0))
 
     def test_a_other_correction_slot_reaches_row_0(self):
         CALLS_T_START[:] = []
-        f = RB.RunBFlow(planner_ok, corr_ok, slots={'CORRECT_TICKS': 1200}); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        f = Flow(planner_ok, corr_ok, slots={'CORRECT_TICKS': 1200}); f.base_shift = [0.0] * 6; f.takeover(30.64)
         to_stage1(f)
         self.assertTrue(f.image(32.0, 'W', SH)); self.assertTrue(f.correct_now(32.0))
         self.assertAlmostEqual(CALLS_T_START[0], 32.0 + 1.2, places=9)
@@ -520,7 +588,7 @@ class SlotOfEachLegCases(unittest.TestCase):
     def test_leg_2_keeps_its_own_correction_slot(self):
         """Row 0 comes 1.4 s after the estimate in leg 1 and 1.0 s after it in leg 2; the computing time is held against the slot of its leg."""
         CALLS_T_START[:] = []
-        f = RB.RunBFlow(planner_ok, corr_ok, slots={'CORRECT_TICKS': 1400, 'CORRECT_LEG2_TICKS': 1000}); f.base_shift = [0.0] * 6; f.takeover(30.64)
+        f = Flow(planner_ok, corr_ok, slots={'CORRECT_TICKS': 1400, 'CORRECT_LEG2_TICKS': 1000}); f.base_shift = [0.0] * 6; f.takeover(30.64)
         to_stage1(f)
         self.assertTrue(f.image(32.0, 'W', SH)); self.assertTrue(f.correct_now(32.0)); self.assertAlmostEqual(f.ready_at, 33.4, places=9)
         self.assertTrue(f.entry_done(33.5)); f.set_stop_joints([0.0] * 9)

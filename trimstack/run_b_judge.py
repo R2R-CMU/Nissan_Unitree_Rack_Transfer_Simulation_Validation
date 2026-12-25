@@ -1,11 +1,13 @@
 """Evaluation of one live run B (TRIM_RUN_B=1). python -B -m trimstack.run_b_judge RUN_FOLDER OUT.json     exit 0 only if every criterion holds. Needs TRIM_ROOT (scene model).
 Reads the finished record only (simulator truth is allowed here): audit.json (contacts, counted by the engine at every step from the carry to the stop),
 trajectory.npz (true state, 25 rows per second), insert_log.json (record of the driver), run_b_truth.json (true part pose at the state changes)."""
-import functools, sys, json, os, re
+import functools, hashlib, sys, json, os, re
 import numpy as np, mujoco as mj
 from scipy.spatial import ConvexHull
 from .run_b_wrist import picture_checksum
-from .run_b_live import REST_JOB, timetable
+from .run_b_flow import drift_numbers
+from .arm_fk import PART_BODY
+from .run_b_live import REST_JOB, differences, held_part, logged, registered, timetable
 from .own_links_v2 import OwnLinks
 from .slot_plan import RULE_MM
 from scipy.spatial.transform import Rotation as Rot
@@ -15,9 +17,9 @@ ROW_GAP_S = 0.0401         # largest step between two rows of the record from th
 WRIST_PAIRS = (('right_wrist_roll_link', 'right_wrist_yaw_link'), ('right_elbow_link', 'right_wrist_pitch_link'))      # exempt by name from the 5 mm: two joints apart inside the wrist
 # Own links on collision shape AND visible mesh (convex hull of each mesh). The planner looks at the collision shapes only: wrist to own shoulder 32.0 mm there, 18.9 mm on the surface. Pairs left out: see own_links_v2.py.
 OWN_SURFACE_MM = dict(own_surface=5.0, own_surface_part=10.0, own_surface_wrist_pairs=1.0)      # all pairs; the held part to every link but the hand that holds it; the two wrist pairs
-FOLLOW_MM, TURN_DEG, SHIFT_MM, CREEP = 3.0, 0.5, 3.0, (2.0, 2.0)     # criteria 4, 6 and 5 (mm/s, mm)
+FOLLOW_MM, TURN_DEG, SHIFT_MM, CREEP_R2 = 3.0, 0.5, 3.0, (2.0, 2.0)     # criteria 4, 6 and 5 (mm/s, mm; criterion 5 takes the numbers that the log of the run names. Up to r2 they were fixed and the log does not name them)
 OWN_ERROR = re.compile(r'(driver error|guard error|job error|path law|arm feedforward|arm target|rest rule (?:at the 0\.20 m stop|before stage 1))\b.*?:|\b[A-Z]\w*(Error|Exception)\b')      # an error of the program, not a refusal by a rule
-# Criterion 10. Stage 1 is played with the part pose of the first wrist picture; the program checks its rows with the part turned by 0 to 6.0 deg about the grip line. Every point of the part
+# Criterion 10. Stage 1 is played with the part pose of the first wrist picture, or of the late one (TRIM_RUN_B_LATE_PICTURE); the program checks its rows with the part turned by 0 to 6.0 deg about the grip line. Every point of the part
 # may be this far from the nearest pose between 0 and 6.0 deg. The program checks three of these poses (0, 2.7, 6.0 deg) at the measured stand; the steps of 0.5 deg were calculated before, for
 # the stand of dry run A (smallest distance of all rows less the rule: header 9.39 mm, cheek and divider 12.96 mm, shelf 23.64 mm). When the row check of THIS run leaves less than 9.3 mm, its value is the limit.
 RANGE = dict(turn_deg=6.0, grip_shift_mm=5.0, farthest_point_mm=9.3); CONTROL_TICK = 'the control program needs about 4 ms per 1 ms of simulated time; the simulated clock waits for it. It does not run in real time in this form (one core of a desktop computer, average of the offline replay, physics and sensor process not included)'
@@ -51,10 +53,10 @@ def model(path):
 
 
 @functools.lru_cache(maxsize=1)
-def own_links(path):
+def own_links(path, part):
     """The reviewed tool (distances above 60 mm are not told apart), and the geoms of the two wrist pairs that it leaves out."""
     m = model(path); of = lambda n: [g for g in range(m.ngeom) if m.body(m.geom_bodyid[g]).name == n and (m.geom_contype[g] or m.geom_conaffinity[g] or m.geom_type[g] == mj.mjtGeom.mjGEOM_MESH)]
-    return OwnLinks(m, reach=.06), [(p, a, b) for p in WRIST_PAIRS for a in of(p[0]) for b in of(p[1])]
+    return OwnLinks(m, part=part, reach=.06), [(p, a, b) for p in WRIST_PAIRS for a in of(p[0]) for b in of(p[1])]
 
 
 def nearest_own(links, d):
@@ -67,29 +69,81 @@ def nearest_own(links, d):
         x = (0., 'NOT JUDGED: %s' % e, '', ''); return dict(own_surface=x, own_surface_part=x, own_surface_wrist_pairs=w)
 
 
-def checked_range(first, T0, poses, hull):
-    """first: part pose of the first picture as estimated, the one that stage 1 was checked with; T0: the true one at that picture; poses: true ones since then (all in the wrist frame).
-    Largest turn since the picture, largest shift of the point of the grip line, and largest distance of a point of the part from the nearest pose that is turned by 0 to 6.0 deg (121 steps)."""
-    from .run_b_assembly import TURN_DEG as CHECKED, TURN_POINT_M as g, turned
-    at = lambda A, v: v @ A[:3, :3].T + A[:3, 3]; have = np.array([at(turned(first, a), hull) for a in np.linspace(0., max(CHECKED), 121)]); out = []
+def by_side(D):
+    """Largest shift of the points towards shelf, divider and opposite wall (run_b_flow.SIDES), in the unit of D; world axes: y from the divider to the wall, z up."""
+    return [float((-D[:, 2]).max()), float((-D[:, 1]).max()), float(D[:, 1].max())]
+
+
+def carried(m, d, hull, qs, grips):
+    """How far the stand alone (pelvis, waist roll, waist pitch) has carried the part since the first row: where it is, against where it would be at the same moment with the stand of the first row. Waist yaw and arm
+    follow their command and count for neither. qs: joint positions of the rows; grips: part pose in the hand. Returns the largest shift by side and of any point [mm], None without rows."""
+    if not qs: return None
+    wid = m.body('right_wrist_yaw_link').id; free = int(m.joint(int(m.body('pelvis').jntadr[0])).qposadr[0]); own = [*range(free, free + 7), *(int(m.joint(n).qposadr[0]) for n in ('waist_roll_joint', 'waist_pitch_joint'))]; side, far = [], 0.
+    def points(q, A): d.qpos[:] = q; mj.mj_kinematics(m, d); return (hull @ A[:3, :3].T + A[:3, 3]) @ d.xmat[wid].reshape(3, 3).T + d.xpos[wid]
+    for q, A in zip(qs, grips):
+        q0 = q.copy(); q0[own] = qs[0][own]; D = 1e3 * (points(q, A) - points(q0, A)); side.append(by_side(D)); far = max(far, float(np.linalg.norm(D, axis=1).max()))
+    return [round(float(v), 2) for v in np.max(side, axis=0)] + [round(far, 2)]
+
+
+# The turn that the runs up to f1 were checked with; their logs do not name it. Simulator truth of walk 25. Later runs name theirs
+TURN_UP_TO_F1 = dict(axis=[-0.259, 0.598, 0.758], point_m=[0.150, 0.056, 0.008], deg=[2.7, 6.0], shift_m=0.)
+
+
+def checked_range(first, T0, poses, hull, turn):
+    """first: part pose of the first picture (or of the late one) as estimated, the one that stage 1 was checked with; T0: the true one at that picture; poses: true ones since then (all in the wrist frame).
+    Largest turn since the picture, largest shift of the point of the grip line, and largest distance of a point of the part from the nearest pose that is turned by 0 deg to the allowance (121 steps)."""
+    from .run_b_assembly import turned
+    g, most = np.array(turn['point_m'], float), max(turn['deg'])
+    at = lambda A, v: v @ A[:3, :3].T + A[:3, 3]; have = np.array([at(turned(first, a, turn), hull) for a in np.linspace(0., most, 121)]); out = []
     for A in poses:
         M = A @ np.linalg.inv(T0); out.append((np.degrees(Rot.from_matrix(M[:3, :3]).magnitude()), 1e3 * np.linalg.norm(at(M, g) - g), 1e3 * np.linalg.norm(have - at(A, hull), axis=2).max(1).min()))
-    return dict(zip(RANGE, np.max(out, axis=0).tolist())), max(CHECKED)
+    return dict(zip(RANGE, np.max(out, axis=0).tolist())), most
 
 
-def judge(run):
+def by_axis(quats):
+    """Turn of the pelvis since the first attitude [deg]: roll and pitch about its forward and its left axis at the first attitude, both made horizontal, and turn about the vertical. Pitch above 0: leaning forward; roll above 0: the head goes to the right. The squares add up to that of the whole turn."""
+    r = Rot.from_quat(quats); x = r[0].as_matrix()[:, 0]; h = np.arctan2(x[1], x[0]); return np.degrees((r * r[0].inv()).as_rotvec()) @ np.array([[np.cos(h), -np.sin(h), 0.], [np.sin(h), np.cos(h), 0.], [0., 0., 1.]])
+
+
+def the_held_part(source, slot):
+    """Held part from the source slot of the order; the engine takes it from its own setting, and both must say the same."""
+    if source != slot: raise ValueError('source slot: %s in order.json, %s in config.json' % (source, slot))
+    return held_part(source)
+
+
+def part_difference(m, a, n, b, rounding=0.):
+    """'' when part a of model m and part b of model n are the same: mass, inertia, every collision and visible shape with its place in the frame of the part, its points and its contact settings, all bit by bit
+    (inertia, its axes and the centre of mass within `rounding`). In one model the turn of the frame at the start counts too. Otherwise what differs first."""
+    i, j = m.body(a).id, n.body(b).id; G, H = ([g for g in range(x.ngeom) if x.geom_bodyid[g] == k] for x, k in ((m, i), (n, j)))
+    if len(G) != len(H) or not G: return '%d and %d shapes' % (len(G), len(H))
+    for k in ('mass',) + (('quat',) if m is n else ()):
+        if not np.array_equal(getattr(m, 'body_' + k)[i], getattr(n, 'body_' + k)[j]): return 'body ' + k
+    for k in ('inertia', 'ipos', 'iquat'):
+        if not np.abs(getattr(m, 'body_' + k)[i] - getattr(n, 'body_' + k)[j]).max() <= rounding: return 'body ' + k
+    points = lambda x, g: x.mesh_vert[x.mesh_vertadr[k]:x.mesh_vertadr[k] + x.mesh_vertnum[k]] if (k := x.geom_dataid[g]) >= 0 else np.zeros((0, 3))
+    for s, (g, h) in enumerate(zip(G, H)):
+        for k in ('type', 'contype', 'conaffinity', 'condim', 'priority', 'pos', 'quat', 'size', 'friction', 'solref', 'solimp', 'solmix', 'margin', 'gap'):
+            if not np.array_equal(getattr(m, 'geom_' + k)[g], getattr(n, 'geom_' + k)[h]): return 'shape %d: %s' % (s, k)
+        if not np.array_equal(points(m, g), points(n, h)): return 'shape %d: points' % s
+    return ''
+
+
+def judge(run, registration=None):
     """All results of one run; 'criteria' holds one True or False per criterion."""
     def load(n):
         with open(os.path.join(run, n)) as f: return json.load(f)
     audit, log = load('audit.json'), load('insert_log.json'); live = log.get('run_b')
     if live is None: raise ValueError('no run B record in insert_log.json: not a run with TRIM_RUN_B=1')
     if 'error' in live: raise ValueError('run B record in insert_log.json: %s' % live['error'])
-    where = os.path.join(os.environ['TRIM_ROOT'], 'g1_free.xml'); m, links = model(where), own_links(where); d = mj.MjData(m); z = np.load(os.path.join(run, 'trajectory.npz')); T, Q = z['time'], z['qpos']
+    where = os.path.join(os.environ['TRIM_ROOT'], 'g1_free.xml'); m, held = model(where), the_held_part(load('order.json')['order'].get('source'), load('config.json').get('slot')); other = part_difference(m, held, m, PART_BODY); d = mj.MjData(m); z = np.load(os.path.join(run, 'trajectory.npz')); T, Q = z['time'], z['qpos']
+    if 'turn' in live and not live['turn']: raise ValueError('the log of run B names no turn of the part in the hand (its place is empty)')      # logs up to f1 do not have this place
+    if live.get('held_part') not in (None, held): raise ValueError('held part: %s in the log of run B, %s in the order' % (live['held_part'], held))      # logs up to f1 do not name it
     if not np.isfinite(T).all(): raise ValueError('trajectory.npz has times that are not finite')
     if Q.shape[1] != m.nq: raise ValueError('trajectory has %d values, the model %d' % (Q.shape[1], m.nq))
-    B = lambda g: m.body(m.geom_bodyid[g]).name
+    if other: raise ValueError('%s is not the part of the planner (%s): %s' % (held, PART_BODY, other))
+    links = own_links(where, held); B = lambda g: m.body(m.geom_bodyid[g]).name
     col = [g for g in range(m.ngeom) if m.geom_contype[g] or m.geom_conaffinity[g]]
-    part = [g for g in col if B(g) == 'part_S15']; rack = [g for g in col if B(g).startswith(('target_cart', 'source_cart')) or (B(g).startswith('part_') and B(g) != 'part_S15')]      # both racks and all other parts
+    part = [g for g in col if B(g) == held]; rack = [g for g in col if B(g).startswith(('target_cart', 'source_cart')) or (B(g).startswith('part_') and B(g) != held)]      # both racks and all other parts
     hand = [g for g in col if B(g).startswith(('right_hand', 'right_wrist', 'right_elbow_link'))]
     body = [g for g in col if B(g) in ('torso_link', 'pelvis', 'right_shoulder_pitch_link', 'right_shoulder_roll_link', 'right_shoulder_yaw_link', 'right_elbow_link', 'right_wrist_roll_link', 'right_wrist_pitch_link', 'right_wrist_yaw_link')
             or B(g).startswith(('left_shoulder', 'left_elbow', 'left_wrist', 'left_hand'))]
@@ -103,7 +157,7 @@ def judge(run):
     pairs = dict(part_rack=[(a, b) for a in part for b in rack], hand_rack=[(a, b) for a in hand for b in rack], own=own)
     LIST = {k: np.array(v) for k, v in pairs.items()}; REACH = {k: (m.geom_rbound[v[:, 0]] + m.geom_rbound[v[:, 1]]) for k, v in LIST.items()}; assert all(len(v) for v in LIST.values()) and not any((np.asarray(m.geom_type)[np.unique(v)] == int(mj.mjtGeom.mjGEOM_PLANE)).any() for v in LIST.values())
     soles = {n: m.body(n + '_ankle_roll_link').id for n in ('left', 'right')}; feet = {n: [] for n in soles}
-    pid, wid, base = m.body('part_S15').id, m.body('right_wrist_yaw_link').id, m.body('pelvis').id
+    pid, wid, base = m.body(held).id, m.body('right_wrist_yaw_link').id, m.body('pelvis').id
     vis = [g for g in range(m.ngeom) if m.geom_bodyid[g] == pid and m.geom_type[g] == mj.mjtGeom.mjGEOM_MESH]; pts = []
     for g in vis:
         k = m.geom_dataid[g]; v = m.mesh_vert[m.mesh_vertadr[k]:m.mesh_vertadr[k] + m.mesh_vertnum[k]]
@@ -111,7 +165,7 @@ def judge(run):
     pts = np.vstack(pts); hull = pts[ConvexHull(pts).vertices]; mj.mj_kinematics(m, d); slot = load('config.json')['transfer']; walls = slot_walls(m, d, slot); adr = [m.joint(n).qposadr[0] for n in PATH]
     first = {}
     for e in live['events']: first.setdefault(e[1], e[0])
-    t0 = first.get('rest', live['events'][0][0]); rows = np.where(T >= t0 - 1e-6)[0]; R = dict(t=[], part_rack=[], hand_rack=[], own=[], front=[], inside=[], W=[], H=[], pel=[], follow=[], pair=[], surface=[])
+    t0 = first.get('rest', live['events'][0][0]); rows = np.where(T >= t0 - 1e-6)[0]; R = dict(t=[], part_rack=[], hand_rack=[], own=[], front=[], inside=[], W=[], H=[], pel=[], follow=[], pair=[], surface=[], lag=[])
     longest = float(np.diff(np.r_[t0, T[rows]]).max()) if len(rows) else float('inf')
     def target(t):
         p = [x for x in live['played'] if x['t'] and t >= x['t0']]
@@ -133,16 +187,19 @@ def judge(run):
         V = hull @ X.T + p; R['t'].append(T[i]); R['front'].append(V[:, 0].max()); R['inside'].append(place(V, walls)); R['pair'].append(worst); R['pel'].append(np.r_[d.xpos[base], Rot.from_matrix(d.xmat[base].reshape(3, 3)).as_quat()])
         A = np.eye(4); A[:3, :3] = H.T @ X; A[:3, 3] = H.T @ (p - h); R['W'].append(A); R['H'].append(H.copy())
         qt = target(T[i])
-        if qt is None: R['follow'].append(0.)
-        else: d.qpos[adr] = qt; mj.mj_kinematics(m, d); R['follow'].append(1e3 * np.linalg.norm(d.xpos[wid] - h))
-    t = np.array(R['t']); res, C = {}, {}
+        if qt is None: R['follow'].append(0.); R['lag'].append([0.] * 3)
+        else:
+            d.qpos[adr] = qt; mj.mj_kinematics(m, d); R['follow'].append(1e3 * np.linalg.norm(d.xpos[wid] - h)); R['lag'].append(by_side(1e3 * (V - (hull @ A[:3, :3].T + A[:3, 3]) @ d.xmat[wid].reshape(3, 3).T - d.xpos[wid])))
+    t = np.array(R['t']); res, C = dict(held_part=held), {}
     def low(k):
         v = np.array(R[k]); i = int(v.argmin()); w = R['pair'][i][list(pairs).index(k)]; return dict(least_mm=round(float(v[i]), 2), t=round(float(t[i]), 2), pair=[w[1], w[2]], limit_mm=LIM[k])
     f = audit['carry']['faults']
     stop = str(audit['stop']); res['error_of_the_program'] = (OWN_ERROR.search(stop) or [''])[0]
     C['1 named end that fits the state, no error of the program'] = stop.startswith({'done': ('run B: end of leg 2 reached',), 'refused': ('FAILED: run B refused by name: ', 'run B stopped by name in the slot')}.get(live['state'], ('no such state',))) and not res['error_of_the_program']
     seen = {x['seg'] for x in live['played'] if x['t']} | {'estimate of leg %s' % e['leg'] for e in live['estimates']} | {j['name'] for j in live['jobs']}      # a check without its data must not pass
-    res['missing_in_the_record'] = [n for n in SEGMENTS + ('estimate of leg 1', 'estimate of leg 2') + JOBS if n not in seen] if live['state'] == 'done' else []
+    rack = live.get('rack_check') or {}; res['rack_refuses'] = str(rack.get('setting')).startswith('refuse'); newest = {e['leg']: e['t_picture'] for e in live['estimates']}
+    seen |= {'rack check of leg %s' % x['leg'] for x in rack.get('records') or [] if x.get('rule') == 0 and x.get('t_picture') == newest.get(x['leg'])}      # only the accepted check of the picture that this leg was corrected with
+    res['missing_in_the_record'] = [n for n in SEGMENTS + ('estimate of leg 1', 'estimate of leg 2') + JOBS + (('wrist estimate, late picture',) if isinstance((live.get('late_picture') or {}).get('setting'), dict) else ()) + (('rack check of leg 1', 'rack check of leg 2') if res['rack_refuses'] else ()) if n not in seen] if live['state'] == 'done' else []
     res['end_kind'], res['processors'] = live.get('end_kind', 'NOT RECORDED'), live.get('processors')      # what the driver says about its refusal: rule, error or alarm, also when the text does not name a type
     res['errors'] = live.get('errors', ['NOT RECORDED'])                             # failed fits and missing pictures, also when a second picture was good
     C['1 named end that fits the state, no error of the program'] &= not res['missing_in_the_record'] and not res['errors'] and res['end_kind'] == dict(refused='rule').get(live['state'])
@@ -155,6 +212,18 @@ def judge(run):
             min((i for i, x in enumerate(part_of) if x == s), key=lambda i: R['surface'][i][rule][0])) for s in dict.fromkeys(part_of)}
     res['largest_step_of_the_record_s'] = round(longest, 4); C['3 real distances (racks, other parts, own links)'] = longest <= ROW_GAP_S and all(res[k]['least_mm'] >= LIM[k] for k in LIM) and all(x['least_mm'] >= limit for rule, limit in OWN_SURFACE_MM.items() for x in res[rule].values())
     res['follow_mm'] = round(max(R['follow']), 2); C['4 wrist within %.0f mm of the played target' % FOLLOW_MM] = res['follow_mm'] <= FOLLOW_MM
+    try: run_rule = drift_numbers(live['drift_rule']) if 'drift_rule' in live else {}
+    except ValueError: run_rule = {}                 # not usable: INVALID by the comparison of the settings
+    CREEP = (run_rule['b_mm_s'], run_rule['a_mm']) if run_rule else CREEP_R2
+    if 'drift_rule' in live or registration is not None:      # the settings with which the run was started must be in its log and must be the registered ones: otherwise the run is INVALID. Only runs up to r2 have neither
+        why = 'no registration given to the evaluation'
+        if registration is not None:
+            try:
+                with open(registration, 'rb') as f: data = f.read()
+                res['registration_sha256'] = hashlib.sha256(data).hexdigest(); named, ran = registered(data.decode()), logged(live)
+                why = differences(named, ran)
+            except (OSError, ValueError, KeyError, TypeError) as e: why = '%s: %s' % (type(e).__name__, e)
+        res['invalid'] = why; C['0 valid: settings of the run as registered'] = not why
     W = np.array(R['W']); cr = []                    # drift of the part in the hand since each picture, largest over all outer vertices
     for e in live['estimates']:
         k = int(np.abs(t - e['t_picture']).argmin()); nxt = [x['t_picture'] for x in live['estimates'] if x['t_picture'] > e['t_picture']]; end = nxt[0] if nxt else t[-1]
@@ -168,9 +237,25 @@ def judge(run):
             rule = side_down if i == k else max(rule, side_down)
             A = 1e3 * (hull @ W[i][:3, :3].T + W[i][:3, 3] - E0) @ R['H'][i].T; a = max(np.abs(A[:, 1]).max(), (-A[:, 2]).max()) - budget; plan = a if i == k else max(plan, a)
         cr.append(dict(leg=e['leg'], t_picture=e['t_picture'], error_of_the_estimate_mm=round(float(err), 2), drift_above_budget_mm=round(float(ex), 2), worst_point_then=where, sideways_or_down_above_budget_mm=round(float(rule), 2), planner_allowance_exceeded_mm=round(float(plan), 2)))
-    res['pictures'] = cr; C['5 drift of the part in the hand within %.1f mm/s x time + %.0f mm' % CREEP] = bool(cr) and all(x['drift_above_budget_mm'] <= 0 for x in cr)
+    res['pictures'] = cr; C['5 drift of the part in the hand within %.1f mm/s x time + %g mm' % CREEP] = bool(cr) and all(x['drift_above_budget_mm'] <= 0 for x in cr)
+    start_of = {x['seg']: (x['t0'], x['t0'] + x['t'][-1]) for x in live['played'] if x['t']}; seen_at = {n: [e['t_picture'] for e in live['estimates'] if e['leg'] == n] for n in (1, 2)}      # REPORTED ONLY, no criterion: what the settings allow for, against what happened
+    def between(a, b, rows=rows): n = [i for i in range(len(t)) if a - 1e-6 <= t[i] <= b + 1e-6]; return carried(m, d, hull, [Q[rows[i]] for i in n], [R['W'][i] for i in n])
+    named = run_rule; res['body_motion_mm'] = {}
+    for n in (1, 2):                                 # leg 1: from its last picture to the first one at the stop; leg 2: from its last picture to the end of the standstill. A leg that was not played has no motion
+        end = None if 'leg%d' % n not in start_of or not seen_at[n] else min(seen_at[2], default=t[-1]) if n == 1 else start_of['leg2'][1] + STILL_S
+        res['body_motion_mm']['leg %d' % n] = dict(set=None if 'body_mm' not in named else list(named['body_mm'][n - 1]), measured=None if end is None else between(seen_at[n][-1], end))
+    res['arm_lag_mm'] = dict(set=list(named['lag_mm']) if 'lag_mm' in named else None, measured={s: np.round(np.max([x for x, u in zip(R['lag'], t) if start_of[s][0] <= u <= start_of[s][1]] or [[0.] * 3], axis=0), 2).tolist() for s in ('leg1', 'leg2') if s in start_of})
+    plan_at = [j['t_start'] for j in live['jobs'] if j['name'] == 'nominal plan' and j.get('t_start') is not None]; checked = live['row_check'] if isinstance(live['row_check'], dict) else {}
+    late_one = live.get('late_picture') or {}; late_one = late_one if 'W' in late_one and late_one['W'] == live.get('first_estimate') else {}      # accepted: its pose is the one that the run went on with (the log names a refused one, too). The late picture before stage 1: stand and part pose of the row check are of its tick, and first_estimate is its pose
+    if isinstance((live.get('late_picture') or {}).get('setting'), dict) and 'stage1' in start_of and not late_one:      # the driver cannot do this; if it ever does, the rows were checked with a pose that nobody can name
+        res['invalid'] = '; '.join(x for x in (res.get('invalid'), 'late picture: the setting is on and stage 1 was played, but the log holds no accepted pose of it') if x); C['0 valid: settings of the run as registered'] = False
+    res['stage1_body_mm'] = dict(since='late picture' if late_one else 'plan', measured=between(float(late_one.get('t_picture', plan_at[0])), start_of.get('leg1', (t[-1],))[0]) if plan_at and 'stage1' in start_of else None, room_of_the_row_check=min((checked.get(g, -np.inf) - RULE_MM[g] for g in ('part_wall', 'part_shelf', 'part_other_rack'))))
     P = np.array(R['pel']); r0 = Rot.from_quat(P[0, 3:]).inv(); res['body_shift_mm'] = round(float(1e3 * np.linalg.norm(P[:, :3] - P[0, :3], axis=1).max()), 2)
     res['body_turn_deg'] = round(float(max(np.degrees((r0 * Rot.from_quat(x)).magnitude()) for x in P[:, 3:])), 3); C['6 body turn < 0.5 deg, shift < 3 mm'] = res['body_turn_deg'] < TURN_DEG and res['body_shift_mm'] < SHIFT_MM
+    v = by_axis(P[:, 3:]); waist = [int(m.joint('waist_%s_joint' % n).qposadr[0]) for n in ('yaw', 'roll', 'pitch')]; w = 1e3 * (Q[rows][:, waist] - Q[rows[0], waist])
+    res['body_turn_by_axis'] = dict(axes=['roll', 'pitch', 'vertical'], end_deg=np.round(v[-1], 3).tolist(), end_total_deg=round(float(np.linalg.norm(v[-1])), 3), largest_deg=np.round(np.abs(v).max(axis=0), 3).tolist(),
+                                    waist=['yaw', 'roll', 'pitch'], waist_end_mrad=np.round(w[-1], 2).tolist(), waist_largest_mrad=np.round(np.abs(w).max(axis=0), 2).tolist())      # reported, no criterion
+    res['true_in_leg_mm'] = {s: {k: round(float(min(x for x, n in zip(R[k], part_of) if n == s)), 2) for k in ('part_rack', 'hand_rack')} for s in ('leg1', 'leg2') if s in part_of}
     end = max([x['t0'] + x['t'][-1] for x in live['played'] if x['seg'] == 'leg2' and x['t']], default=np.inf); still = bool(t[-1] - end >= STILL_S - np.median(np.diff(T)) - 1e-6)      # standstill since the last row of leg 2; the record has one row per 0.04 s
     front = np.array(R['front']); res['front_depth_end_mm'] = round(1e3 * float(front[-1]), 1); last = t >= t[-1] - STILL_S - 1e-6
     res['ordered_slot'] = slot; res['place_mm'] = {k: round(min(x[k] for x, n in zip(R['inside'], last) if n), 1) for k in walls}      # smallest distance of the part to each wall of the ordered slot during the last second; negative = on the other side
@@ -183,10 +268,12 @@ def judge(run):
     if live.get('first_estimate') is not None and dock is not None and dock.get('t_start') is not None and 'stage1' in begin:      # from the picture to the start of leg 1; from then on the later picture counts
         def held(q):
             d.qpos[:] = q; mj.mj_kinematics(m, d); A = np.eye(4); X = d.xmat[wid].reshape(3, 3); A[:3, :3] = X.T @ d.xmat[pid].reshape(3, 3); A[:3, 3] = X.T @ (d.xpos[pid] - d.xpos[wid]); return A
-        k0 = int(np.abs(T - dock['t_start']).argmin()); W0 = [held(Q[i]) for i in range(k0, len(T)) if T[i] <= begin.get('leg1', np.inf)]; n = max(int(np.searchsorted(T[k0:], begin['stage1'])), 1)
-        value, checked = checked_range(np.array(live['first_estimate'], float), W0[0], W0, hull); at_start = checked_range(np.array(live['first_estimate'], float), W0[0], W0[:n], hull)[0]
+        since = float(late_one.get('t_picture', dock['t_start']))
+        k0 = int(np.abs(T - since).argmin()); W0 = [held(Q[i]) for i in range(k0, len(T)) if T[i] <= begin.get('leg1', np.inf)]; n = max(int(np.searchsorted(T[k0:], begin['stage1'])), 1)
+        turn = live['turn'] if 'turn' in live else TURN_UP_TO_F1; value, checked = checked_range(np.array(live['first_estimate'], float), W0[0], W0, hull, turn); at_start = checked_range(np.array(live['first_estimate'], float), W0[0], W0[:n], hull, turn)[0]
         rows = live['row_check'] if isinstance(live['row_check'], dict) else {}; left = [rows.get(g, -np.inf) - RULE_MM[g] for g in ('part_wall', 'part_shelf', 'part_other_rack')]      # what the row check of this run leaves
-        res['range_in_stage1'] = dict(value={k: round(v, 2) for k, v in value.items()}, before_stage1={k: round(v, 2) for k, v in at_start.items()}, limit=dict(RANGE, farthest_point_mm=round(float(min(RANGE['farthest_point_mm'], *left)), 2)), turn_checked_deg=checked, age_at_the_start_s=round(begin['stage1'] - dock['t_start'], 2))
+        E = np.array(live['first_estimate'], float) - W0[0]; wrong = 1e3 * np.linalg.norm(hull @ E[:3, :3].T + E[:3, 3], axis=1).max()      # farthest point of the part, estimate against the true pose at that picture
+        res['range_in_stage1'] = dict(error_of_the_estimate_mm=round(float(wrong), 2), value={k: round(v, 2) for k, v in value.items()}, before_stage1={k: round(v, 2) for k, v in at_start.items()}, limit=dict(RANGE, farthest_point_mm=round(float(min(RANGE['farthest_point_mm'], *left)), 2)), turn_checked_deg=checked, age_at_the_start_s=round(begin['stage1'] - since, 2), picture='late' if late_one else 'first')
     x = res['range_in_stage1']; C['10 part inside the range that was checked for stage 1'] = x is not None and x['turn_checked_deg'] >= RANGE['turn_deg'] and all(x['value'][k] <= v for k, v in x['limit'].items())
     res['digit_force'] = audit['carry'].get('digit_force')                   # reported, no limit: largest sum of the contact forces of each digit on the part, net force at that moment, time
     res['feet'] = {}                                 # reported, no criterion: movement of each foot since the take-over, at the end and at most
@@ -201,11 +288,11 @@ def judge(run):
     except Exception as e: kept, res['picture_file'] = {}, 'NOT READABLE: %s: %s' % (type(e).__name__, str(e)[:80])      # no file, or one that a full disk cut off; the criteria do not need it
     res['wrist_pictures'] = [dict(picture=x['picture'], t_picture=x['t_picture'], same_as_at_the_fit='sha256' in x and 'depth_%d' % i in kept and picture_checksum(kept['depth_%d' % i], kept['joints_%d' % i]) == x['sha256'])
                              for i, x in enumerate(live.get('wrist_pictures', []))]
-    good = [x['t_picture'] for x in res['wrist_pictures'] if x['same_as_at_the_fit']]; res['estimates_without_their_picture'] = [e['t_picture'] for e in live['estimates'] if e['t_picture'] not in good]
+    good = [x['t_picture'] for x in res['wrist_pictures'] if x['same_as_at_the_fit']]; res['estimates_without_their_picture'] = [e['t_picture'] for e in live['estimates'] + ([late_one] if late_one else []) if e['t_picture'] not in good]
     if live.get('first_estimate') is not None and not any(x['picture'] == 'first' and x['same_as_at_the_fit'] for x in res['wrist_pictures']): res['estimates_without_their_picture'].insert(0, 'first')
     res['phases'] = [e[:2] for e in live['events']]; res['computing_times_s'] = {j['name']: [j['wall_s'], j['slot_s']] for j in live['jobs']}; res['row_check'] = live['row_check']
     have = [j for j in live['jobs'] if 'load' in j]; res['computer'] = dict(largest_load=max([j['load'] for j in have], default=None), least_free_gb=min([j['free_gb'] for j in have], default=None), numpy_huge_pages=live.get('numpy_huge_pages'), nice=live.get('nice')); res['stage1_start'] = live.get('stage1_start')
-    res['planned_margins_mm'] = {x['seg']: x.get('margins_mm') for x in live['played']}; res['rest_at_stop'] = live['rest_at_stop']; res['end'] = audit['stop']
+    res['planned_margins_mm'] = {x['seg']: x.get('margins_mm') for x in live['played']}; res['rest_at_stop'] = live['rest_at_stop']; res['end'] = audit['stop']; res['start_conditions'] = live.get('start_conditions'); res['before_row_0'] = live.get('moved_before_row_0', []); res['waist_added'] = dict(setting=live.get('waist_law', 'off'), **(live.get('waist_added') or {}))
     res['criteria'] = C; res['all'] = all(C.values()); res['control_tick'] = CONTROL_TICK
     return res
 
@@ -231,16 +318,39 @@ def live_start(res):
 
 
 def main(argv):
-    res = judge(os.path.abspath(argv[1])); res['walk'] = None
+    res = judge(os.path.abspath(argv[1]), argv[4] if len(argv) > 4 else None); res['walk'] = None      # argv[4]: text of the registration
     if len(argv) > 3 and res['first_calculation_s'] is not None: res['walk'] = same_walk(argv[1], argv[3], res['first_calculation_s'])      # argv[3]: folder of the run whose stand stage 1 was planned for
     with open(argv[2], 'x') as f:
         json.dump(res, f, indent=1, default=float)
+    if res.get('invalid'): print('INVALID RUN: ' + ('' if res['invalid'].startswith('late picture: ') else 'the settings are not those of the registration: ') + res['invalid'])
     for k, v in res['criteria'].items():
         print('%-95s %s' % (k, 'PASS' if v else 'NOT PASSED' + (': ' + OUTSIDE if k.startswith('10 ') and res['range_in_stage1'] else '')))
     for x in res['pictures']:
         print('picture at %.3f s (leg %d): error of the estimate %.2f mm; drift of the part after it: %s; sideways or down alone against the same budget: %+.2f mm' % (
             x['t_picture'], x['leg'], x['error_of_the_estimate_mm'], x['worst_point_then'], x['sideways_or_down_above_budget_mm']))
-        print('     sideways or down from the ESTIMATED pose, against the allowance of the planner (2 mm + 2 mm/s): %+.2f mm%s' % (x['planner_allowance_exceeded_mm'], '' if x['planner_allowance_exceeded_mm'] <= 0 else '   ALLOWANCE EXCEEDED'))
+        print('     sideways or down from the ESTIMATED pose, against the allowance of the planner (a + b x time): %+.2f mm%s' % (x['planner_allowance_exceeded_mm'], '' if x['planner_allowance_exceeded_mm'] <= 0 else '   ALLOWANCE EXCEEDED'))
+    x = res['body_turn_by_axis']; print('body turn since the take-over by axis (reported, no limit): at the end total %.3f deg, roll %+.3f, pitch %+.3f, about the vertical %+.3f; largest %.3f / %.3f / %.3f' % (x['end_total_deg'], *x['end_deg'], *x['largest_deg']))
+    print('waist since the take-over (reported): at the end roll %+.2f mrad, pitch %+.2f mrad, yaw (commanded) %+.1f mrad; largest roll %.2f, pitch %.2f' % (*x['waist_end_mrad'][1:], x['waist_end_mrad'][0], *x['waist_largest_mrad'][1:]))
+    for s, x in res['true_in_leg_mm'].items():
+        y = res['planned_margins_mm'].get(s); believed = 'NOT RECORDED' if not y else 'part to shelf / divider / opposite wall %s, hand %s mm' % tuple(' / '.join('-' if y.get(k) is None else '%.2f' % y[k] for k in ks) for ks in (('part_z-', 'part_y-', 'part_y+'), ('hand',)))
+        print('distances in %s: %s %s; true, to both racks and all other parts: part %.2f, hand %.2f mm (80 = that or more). Not the same definition: believed over the planned rows to these sides, true over all rows of the record from the start of this leg to the start of the next one or the end' % (s, 'the program calculated with the smaller distance of planner and picture for each side (the planner alone: record of the rack check)' if res.get('rack_refuses') else 'the program believed', believed, x['part_rack'], x['hand_rack']))
+    for k, x in (res['start_conditions'] or {}).items(): print('condition of the registration, %-24s %s: %s' % (k, 'MET' if x['ok'] else 'NOT MET', ', '.join('%s %s' % (a, b) for a, b in x.items() if a != 'ok')))
+    if res['start_conditions'] is None: print('conditions of the registration: NO RECORD')
+    out = lambda have, plan: [] if not have or not plan else ['%s: planned %.2f mm, measured %.2f mm' % (w, b, a) for w, a, b in zip(('towards the shelf', 'towards the divider', 'towards the opposite wall'), have, plan) if a > b]
+    for k, x in res['body_motion_mm'].items():
+        print('body motion of %s, towards shelf / divider / opposite wall (reported): plan value %s mm, measured %s' % (k, x['set'], 'not played' if x['measured'] is None else '%s mm (farthest point %.2f)' % (x['measured'][:3], x['measured'][3])))
+        for y in out(x['measured'], x['set']): print('ASSUMPTION EXCEEDED: body motion of %s %s' % (k, y))
+    for k in ('leg1', 'leg2'):
+        x = res['arm_lag_mm']['measured'].get(k)
+        if x is None: print('arm behind its command in %s: not played' % k); continue
+        print('arm behind its command in %s, same sides (reported): plan value %s mm, measured %s mm' % (k, res['arm_lag_mm']['set'], x))
+        for y in out(x, res['arm_lag_mm']['set']): print('ASSUMPTION EXCEEDED: lag of the arm in %s %s' % (k, y))
+    for x in res['before_row_0']:
+        side = lambda d: ' / '.join('%.2f' % d[k] for k in ('part_z-', 'part_y-', 'part_y+'))
+        print('part between picture and row 0 of leg %d, towards shelf / divider / opposite wall (reported): %s mm%s' % (x['leg'], side(x['part_mm']), '' if 'left_mm' not in x else '; body motion allowed for %s, reserve of the drift rule %s, left %s' % tuple(side(x[k]) for k in ('body_mm', 'reserve_mm', 'left_mm'))))
+    x = res['waist_added']; acted = x.get('calls', 0) > 1 and max(x['roll_nm'], x['pitch_nm']) > 0.
+    if x['setting'] != 'off' or acted: print('waist law %s (reported): %s' % (x['setting'], 'largest added torque roll %.2f Nm, pitch %.2f Nm, %d ticks' % (x['roll_nm'], x['pitch_nm'], x['calls']) if acted else 'SET, BUT IT DID NOT ACT'))
+    x = res['stage1_body_mm']; print('stage 1, body motion since the %s (reported, no rule): %s; room that the row check left: %.1f mm' % (x['since'], 'not played' if x['measured'] is None else '%s mm, farthest point %.2f mm' % (x['measured'][:3], x['measured'][3]), x['room_of_the_row_check']))
     print('ordered slot %s, smallest distance of the part to its walls during the last second (mm, negative = on the other side): %s' % (res['ordered_slot'], res['place_mm']))
     if res['missing_in_the_record']: print('MISSING IN THE RECORD: ' + ', '.join(res['missing_in_the_record']))
     print('kind of the refusal according to the driver: %s; processors of the policy process: %s' % (res['end_kind'] or 'no refusal', res['processors']))
@@ -254,7 +364,7 @@ def main(argv):
         'NO RECORD' if not f else '; '.join('%s %.1f N, net %.1f N, at %s s' % (k, v['largest_sum_n'], v['net_then_n'], v['t_s']) for k, v in f.items())))
     for n, x in res['feet'].items(): print('%s foot since the take-over (reported, no limit): turn about the vertical %+.3f deg (%.4f deg/s), whole turn %.3f deg; slip %s mm along x, y (%.3f mm/s)' % (n, x['yaw_end_deg'], x['yaw_deg_per_s'], x['turn_end_deg'], x['slip_end_mm'], x['slip_mm_per_s']))
     w = res['wrist_pictures']; print('file of the wrist pictures: %s; pictures in the log: %d, of these unchanged in the file since the fit: %d; estimates without their picture: %s' % (res['picture_file'], len(w), sum(x['same_as_at_the_fit'] for x in w), res['estimates_without_their_picture'] or 'none'))
-    x = res['range_in_stage1']; print('part in the hand from the first wrist picture to the start of leg 1: %s' % ('NO RECORD' if x is None else '; '.join('%s %.2f, until the start of stage 1 %.2f, limit %.1f' % (k, x['value'][k], x['before_stage1'][k], v) for k, v in x['limit'].items())))
+    x = res['range_in_stage1']; print('part in the hand from the %s wrist picture to the start of leg 1: %s' % (('first', 'NO RECORD') if x is None else (x['picture'], 'error of that estimate against the true pose (reported) %.2f mm; ' % x['error_of_the_estimate_mm'] + '; '.join('%s %.2f, until the start of stage 1 %.2f, limit %.1f' % (k, x['value'][k], x['before_stage1'][k], v) for k, v in x['limit'].items()))))
     w = res['walk']; print('walk against the reference run: %s' % ('NOT COMPARED' if w is None else 'identical bit by bit up to the first calculation of run B at %.3f s (rows %s)' % (w['until_s'], w['rows']) if w['identical'] else
         'OTHER STAND THAN PLANNED: %s' % {k: v for k, v in w.items() if k != 'identical'}))
     print('start of stage 1: %s' % (live_start(res),))

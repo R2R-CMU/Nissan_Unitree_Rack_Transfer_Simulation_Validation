@@ -31,7 +31,7 @@ INS_LAW_SWITCH_S = 2.0 # the arm hold law is switched in this long after the arm
 INS_LAW_BUILD_TIMEOUT_S = 30.0  # the switch waits at most this long (wall clock) for the build; then FAILED
 ARM_START_SMOOTH_S = 1.0    # insert mode: arm-start torque offset decays to zero over this time (smoothstep)
 ARM_START_TOL_RAD = 0.15   # insert mode: measured arm vs path row 0 at the arm start; beyond this the run fails
-INSERT_LABEL = 'truth fed, diagnostic'   # W and pelvis from the harness; never counted as a placed part
+INSERT_LABEL = dict(own='own state, diagnostic; not a placed part', truth='truth fed, diagnostic')   # by the source of W and pelvis (state_mode): policy side or harness; neither is ever counted as a placed part
 NONFINITE_TICKS = 20   # non-finite sensors: last finite value for this many ticks, then the run ends (S0-15 point 4)
 # Lag rules (A and B) are OFF (coordinator 2026-12-23): the linear expected-lag curve is not usable early in the move. Only the
 # foot monitor trips until a measured curve exists from the short test.
@@ -1019,7 +1019,7 @@ class Continuation:
                                first_step=self.first_step, rows=self.rows, balance=balance_record(self),
                                move=dict(state=self.move_state, reason=self.move_reason, log=self.move_log),
                                **run_b,
-                               insert=None if self.insert is None else dict(label=INSERT_LABEL, state_mode=self.insert.get('state_mode'), state_src=(self.state_src if hasattr(self, 'state_src') else None), path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
+                               insert=None if self.insert is None else dict(label=INSERT_LABEL['own' if self.insert.get('state_mode') == 'own' else 'truth'], state_mode=self.insert.get('state_mode'), state_src=(self.state_src if hasattr(self, 'state_src') else None), path_sha=self.insert.get('path_sha'), stop_path=self.insert.get('stop_path'), arm_delay_s=self.insert['arm_delay_s'],
                                                                              cap_s=self.insert['cap_s'], seated_hold_s=self.insert['seated_hold_s'])),
                           f, default=float)
             if run_b:                   # after the log, so that a problem with the pictures cannot cost it

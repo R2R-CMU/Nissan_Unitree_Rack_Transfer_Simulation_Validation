@@ -5,7 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from trimstack import left_fold as LF
+os.environ.pop('TRIM_LEFT_FOLD_THUMB1', None)   # the default-value tests need the unset environment
+from trimstack import left_fold as LF   # noqa: E402
 
 SCENE = os.environ.get('TRIM_TEST_SCENE')          # a run folder's scene.xml; tests that need it are skipped when unset
 NEED_SCENE = unittest.skipUnless(SCENE, 'set TRIM_TEST_SCENE to a run folder scene.xml')
@@ -17,6 +18,20 @@ def _engine_model(path):
 
 
 class Targets(unittest.TestCase):
+    def test_thumb1_default_bit_identical(self):
+        os.environ.pop('TRIM_LEFT_FOLD_THUMB1', None)
+        self.assertEqual(LF.THUMB1_DEFAULT, 1.047)
+        self.assertEqual(LF._thumb1({}), 1.047)
+        self.assertEqual(LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': ''}), 1.047)
+        self.assertEqual(LF.FOLD_THUMB['left_hand_thumb_1_joint'], 1.047)
+
+    def test_thumb1_parameter(self):
+        os.environ.pop('TRIM_LEFT_FOLD_THUMB1', None)
+        self.assertEqual(LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': '0.62'}), 0.62)
+        self.assertEqual(LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': '2.0'}), 1.047)   # fold off: ignored
+        with self.assertRaises(ValueError):
+            LF._thumb1({'TRIM_LEFT_FOLD_THUMB1': '2.0', 'TRIM_LEFT_FOLD': '1'})
+
     def test_default_off(self):
         self.assertFalse(LF.fold_on({}))
         self.assertFalse(LF.fold_on({LF.ENV: '0'}))
@@ -91,6 +106,38 @@ class ControllerOnModel(unittest.TestCase):
             j = self.m.joint(name)
             self.assertGreaterEqual(tgt, self.m.jnt_range[j.id][0] - 1e-9, name)
             self.assertLessEqual(tgt, self.m.jnt_range[j.id][1] + 1e-9, name)
+
+
+@NEED_SCENE
+class ThumbOfTheWalk(unittest.TestCase):
+    """The setting is read when the module is loaded, so a process of its own: with TRIM_LEFT_FOLD_THUMB1 the target of thumb_1, its torque and the record have the value, the other 13 targets stay."""
+    PROGRAM = ("import json, sys, numpy as np; from pathlib import Path; from trimstack.engine import model; from trimstack import left_fold as F; new = lambda: model(Path(sys.argv[1]).read_text())\n"
+               "h = F.maybe_fold(new(), new, None, folder=sys.argv[2]); n = [x[0] for x in h.joints].index('left_hand_thumb_1_joint'); k, a = h.joints[n][1], h.joints[n][3]; q = np.zeros(43); g = np.array([0., 0., 9.81]); c = np.zeros(h.m.nu)\n"
+               "h.cmd(c, q, q, g); h.n = 20000; q[k] = float(sys.argv[3]); q[k] += .01; up = h.cmd(c, q, 0 * q, g)[a]; q[k] -= .02; print(json.dumps(dict(targets=h.targets, held=h.target_at(n, 20.), pull=up - h.cmd(c, q, 0 * q, g)[a])))")
+
+    def run_with(self, value, folder):
+        import subprocess
+        import sys
+        env = {k: v for k, v in os.environ.items() if not k.startswith('TRIM_LEFT_FOLD')}
+        return subprocess.run([sys.executable, '-B', '-c', self.PROGRAM, SCENE, folder, value or '1.047'], capture_output=True, text=True, env=dict(env, TRIM_LEFT_FOLD='1', **({'TRIM_LEFT_FOLD_THUMB1': value} if value else {})))
+
+    def test_target_and_torque(self):
+        import json
+        import tempfile
+        got = {}
+        for value, want in ((None, 1.047), ('0.62', .62)):
+            with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as d:
+                r = self.run_with(value, d); self.assertEqual(r.returncode, 0, r.stderr[-800:]); got[want] = json.loads(r.stdout.splitlines()[-1])
+                with open(os.path.join(d, LF.RECORD)) as f: self.assertEqual(json.load(f)['targets'], got[want]['targets'])
+            self.assertEqual(got[want]['targets']['left_hand_thumb_1_joint'], want); self.assertAlmostEqual(got[want]['held'], want, places=12)      # held after the ramp of 10 s
+            self.assertAlmostEqual(got[want]['pull'], -.2, delta=.01)      # 10 Nm/rad towards the target, 0.01 rad to each side of it
+        self.assertEqual({k: v for k, v in got[.62]['targets'].items() if v != got[1.047]['targets'][k]}, {'left_hand_thumb_1_joint': .62}); self.assertEqual(len(got[.62]['targets']), 14)
+
+    def test_a_wrong_value_ends_the_program(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as d:
+            for value in ('abc', '2.0'):
+                with self.subTest(value): r = self.run_with(value, d); self.assertNotEqual(r.returncode, 0); self.assertIn('TRIM_LEFT_FOLD_THUMB1 must be a number', r.stderr); self.assertEqual(os.listdir(d), [])
 
 
 @NEED_SCENE

@@ -1,7 +1,7 @@
 """Own-link check for everybody: does the moving right arm (or the held part) come too close to the robot itself? Collision shapes AND visible meshes of every link, the smaller distance counts. Stand-alone: needs only numpy and mujoco. How to install and test it: OWN_LINK_HOWTO_v2.txt.
 Version 2 (after review): the part is only left out against the hand that GRIPS it (version 1 with both arms in moving accepted a part inside the left hand); wrong input stops with an error; the upper arm (shoulder_yaw link) is looked at.
 use:  from own_links_v2 import OwnLinks
-      S = OwnLinks(model, part='part_S15')            part=None if nothing is held. moving=(...) prefixes of the links that count as moving, default right elbow, wrist, hand. grip='right': the hand that holds the part.
+      S = OwnLinks(model, part='part_S13')            no default: name the held part, None if nothing is held. moving=(...) prefixes of the links that count as moving, default right elbow, wrist, hand. grip='right': the hand that holds the part.
                                               held=False: the part is not in the hand (for example standing in the slot after the release); then it is checked against the gripping hand as well
       mujoco.mj_kinematics(model, data)               (or mj_forward)
       mm, a, b, kind = S.nearest(data)                smallest distance in mm (negative = inside), the two links, 'shape' or 'surface' of the second one
@@ -10,7 +10,7 @@ RULE: BOTH calls must be empty: too_close(data) and, for a held part, too_close(
 import numpy as np, mujoco as mj
 MOVING = ('right_elbow', 'right_wrist', 'right_hand')
 class OwnLinks:
-    def __init__(self, m, part='part_S15', moving=MOVING, root='pelvis', reach=.5, grip='right', held=True):
+    def __init__(self, m, part, moving=MOVING, root='pelvis', reach=.5, grip='right', held=True):
         self.held = bool(part) and held; self.m, self.reach, r = m, reach, m.body(root).id; M = mj.mjtGeom.mjGEOM_MESH; rob = [False] * m.nbody
         for i in range(1, m.nbody): rob[i] = i == r or rob[int(m.body_parentid[i])]
         nm = self.name = [m.body(int(x)).name for x in m.geom_bodyid]; bd = [int(x) for x in m.geom_bodyid]; col = lambda g: bool(m.geom_contype[g] | m.geom_conaffinity[g]); R = [g for g in range(m.ngeom) if rob[bd[g]] and (col(g) or m.geom_type[g] == M)]

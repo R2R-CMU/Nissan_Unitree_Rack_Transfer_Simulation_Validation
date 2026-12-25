@@ -15,6 +15,7 @@ import json
 import math
 import os
 from . import run_record as _run_record
+from . import waist_law as WL
 
 import mujoco as mj
 import numpy as np
@@ -158,11 +159,28 @@ class CarryStepSkill(MissionSkill):
 INSERT_X = float(os.environ.get('TRIM_INSERT_X', '-0.51'))
 INSERT_Y = float(os.environ.get('TRIM_INSERT_Y', '0.0725'))
 STOP_SHIFT = float(os.environ.get('TRIM_TRANSIT_STOP_SHIFT') or '0.0')   # v11 runs set 0.03 (insertion map, not walk results)
+# TRIM_TRANSIT_REST_AIM (default 0.0 = v15 behaviour): added to the no-back lateral stop point (y_stop) of every sideways leg, so the rest
+# position moves by about the same amount. Parsed and checked at import; used only by the no-back transit branch. Bounded to +-0.20 m; a non-finite or out-of-range value
+# stops the import.
+REST_AIM = float(os.environ.get('TRIM_TRANSIT_REST_AIM') or '0.0')
+if not (math.isfinite(REST_AIM) and abs(REST_AIM) <= 0.20): raise ValueError('TRIM_TRANSIT_REST_AIM must be finite and within +-0.20 m')
 ONE_SPEC_PATH = os.environ.get('TRIM_ONE_SPEC') or None   # TRIM_ONE_NEW item 2: goal and window JSON (unset = current values)
 
 
 LEG_MOVING_KINDS = ('lat_hold', 'range_move', 'range_back')      # result kinds of the moving items (trim_move reports range_move)
 LEG_PLAN_KINDS = ('lat_hold', 'trim_move', 'range_trim', 'range_burst', 'range_move', 'range_check')   # plan items that still move or decide
+
+
+def gate_position(nav, cont, odo):
+    """Position for the stand at the gate: (position or None, further fields of the sensor feed). odo: the walking program's own position. Without TRIM_LEG_LOAD=1 it is passed on unchanged. With it: x of the program and
+    y of the leg load, or None and the reason; the program's y never takes the place of a missing leg load. The gate reads the position once, after that the leg load is not calculated any more."""
+    if (os.environ.get('TRIM_LEG_LOAD') or '0') != '1':
+        return odo, {}
+    skill = getattr(nav, 'skill', None)
+    if getattr(cont, 'gate_open', None) is not None and getattr(skill, 'leg_load', None) is not None:
+        skill.leg_load.stopped = True
+    pos, why = skill.leg_load_position() if hasattr(skill, 'leg_load_position') else (None, 'no walking program')
+    return pos, dict(odometry_note=why, program_xy=None if odo is None else [float(odo[0]), float(odo[1])])
 
 
 def leg_done_gate(results, plan, act, stage):
@@ -261,7 +279,8 @@ class TransferMission(NavMission):
             legs = [('stand', 2.0)]
             # TRIM_INSERT_CONT (S0-15): the LAST stand is TRIM_INSERT_STAND_S (30 s), longer than the take-over, the hold and the deadline, so navigation cannot reach
             # 'done' before the take-over or the FAILED end. Without the flag the plan is unchanged.
-            legs = nobackup_legs(speeds, secs, INSERT_Y, lead, floor,
+            # merge a0fb01e52: REST_AIM shifts the lateral stop point; it is added to the insertion y here (equal to INSERT_Y + lead + STOP_SHIFT + REST_AIM per leg)
+            legs = nobackup_legs(speeds, secs, INSERT_Y + REST_AIM, lead, floor,
                                  last_stand=float(os.environ.get('TRIM_INSERT_STAND_S', '30')) if os.environ.get('TRIM_INSERT_CONT') else 2.0)
             self.plan = legs
             self.transit_test = True
@@ -611,6 +630,10 @@ class Carry:
         self.dock_wait = 0                  # docked ticks spent waiting for the frame (capped)
         self._legs = None                   # last walking leg command, held while the dock frame is pending
         self._leg_ids = np.array([int(pick.arm.m.actuator(n).id) for n in sonic.NAMES[:12]])
+        # TRIM_WAIST_LAW (default off, waist_law.py): waist roll and pitch get the change of their nominal gravity torque from the leg take-over
+        self._waist_mode = WL.mode()
+        self._waist, self._waist_refused = None, False
+        self._waist_ids = np.array([int(pick.arm.m.actuator(n).id) for n in WL.OUT_JOINTS])
         self.pick = pick
         self.imu = np.asarray(imu, float).copy()
         self.root = root
@@ -948,6 +971,44 @@ class Carry:
         if self.hand_trace is not None:
             self._hand_row('posture', tgt_law, ff_law, sensed, cmd)
         return np.clip(cmd, -a.limit, a.limit), tgt, ff
+
+    def _waist_apply(self, tau, obs):
+        """TRIM_WAIST_LAW=diff: waist roll and pitch torque + change of their nominal gravity torque since the first call (the leg take-over).
+        Own model, measured joints and the IMU attitude of the carry (waist_law.py). Clipped to the actuator limits.
+        When it cannot start, the run is refused by name and tau stays as without the switch: nothing has moved yet, and the legs are held by their law."""
+        from . import arm_fk
+        if self._waist_refused:
+            return tau
+        if self._waist is None:
+            try:
+                last = getattr(self, '_last_own', None)
+                W = None if last is None else np.asarray(last[0], float)        # taken once, at the first call (no jump later)
+                wrong = 'missing' if W is None else 'not a 4 x 4 matrix' if W.shape != (4, 4) else 'not finite' if not np.all(np.isfinite(W)) else ''
+                if not wrong and (np.abs(W[:3, :3] @ W[:3, :3].T - np.eye(3)).max() > 1e-6 or np.linalg.det(W[:3, :3]) < 0 or not np.array_equal(W[3], (0., 0., 0., 1.))):
+                    wrong = 'not a pose'
+                if wrong:
+                    raise ValueError('own part pose W at the take-over of the legs: ' + wrong)
+                kg, com = arm_fk.part_scene_json(str(self.pick.arm.root))
+                com_w = W[:3, :3] @ np.asarray(com, float) + W[:3, 3]   # part centre in the wrist frame (as run_b_parts._table)
+                self._waist = WL.WaistLaw(self.m, kg, com_w, self.m.body('right_wrist_yaw_link').id)
+            except Exception as e:
+                self._waist_refused = True
+                why = 'waist law (TRIM_WAIST_LAW=diff): %s: %s' % (type(e).__name__, e)
+                live = self._cont.insert.get('run_b') if self._cont.insert is not None else None
+                if live is not None:
+                    live.refuse_from_outside(why)
+                else:
+                    self._cont.fail('FAILED: ' + why)
+                return tau
+            live = self._cont.insert.get('run_b') if self._cont.insert is not None else None
+            if live is not None:
+                live.waist_added = self._waist.added                    # the same object: the log of the run shows what the law added
+        off = self._waist.offset(obs.joints, self.imu)
+        ids = self._waist_ids
+        lim = np.asarray(self.pick.arm.limit, float)[ids]
+        tau = np.array(tau, float)
+        tau[ids] = np.clip(tau[ids] + off, -lim, lim)
+        return tau
 
     def _grip_start(self, obs):
         """TRIM_CARRY_GRIP_EFFORT: the right-hand hold effort from encoders, rates and the hold law (proprioception only)."""
@@ -1435,6 +1496,14 @@ class Carry:
             return None
         return self._truth_now if abs(float(t) - self._truth_t) <= 1.5e-3 else None
 
+    def _push_leg_load(self, cmd):
+        """L2 ring: the command this tick returns (TRIM_LEG_LOAD=1 only; the ring lives on the walk's skill)."""
+        if (os.environ.get('TRIM_LEG_LOAD') or '0') != '1':
+            return
+        lg = getattr(getattr(self.nav, 'skill', None), 'leg_load', None)
+        if lg is not None:
+            lg.ring_push(cmd)
+
     def tick(self, obs):
         self.ticks += 1
         # Insert mode only: diagnostic engine truth (W, pelvis pos, pelvis quat) supplied with the observation, never read otherwise.
@@ -1481,6 +1550,7 @@ class Carry:
                     self.events.append([round(obs.t - self.t_hold, 3), 'carry walk start'])
                     if SQUEEZE != 0.0 or INDEX_SQUEEZE != 0.0:
                         self.events.append([round(obs.t - self.t_hold, 3), 'finger squeeze ' + json.dumps(self.squeeze_log)])
+                self._push_leg_load(cmd)
                 return cmd, 'Carry posture', 0., '', None
         # Walk phase: navigation drives the legs. Held joints stay on the Pick law at the final carry posture.
         depth = None if obs.depth is None else np.ascontiguousarray(obs.depth[::2, ::2])
@@ -1595,12 +1665,13 @@ class Carry:
             if getattr(self._cont, 'tick_hook', None) is not None:   # run B hook only (flag on): copies, never read back
                 new_depth = getattr(obs, 'depth', None) is not None     # a depth frame exists on its own tick only
                 odo = getattr(getattr(self.nav, 'skill', None), 'p', None)
+                odo, by_load = gate_position(self.nav, self._cont, odo)
                 self._cont.sensor_feed = dict(t=float(obs.t), gyro=np.array(obs.gyro, float, copy=True),
                                               accel=np.array(obs.accel, float, copy=True),
                                               rates=np.array(obs.rates, float, copy=True),
                                               joints=np.array(obs.joints, float, copy=True),
                                               imu=np.array(self.imu, float, copy=True),
-                                              odometry_xy=None if odo is None else [float(odo[0]), float(odo[1])],
+                                              odometry_xy=None if odo is None else [float(odo[0]), float(odo[1])], **by_load,
                                               depth=(np.array(obs.depth, np.float32) if (os.environ.get('TRIM_RUN_B') in ('rest', '1') and os.environ.get('TRIM_RUN_B_DEPTH', 'full') != 'half') else np.ascontiguousarray(obs.depth[::2, ::2]).astype(np.float32)) if new_depth else None,
                                               depth_t=float(obs.t) if new_depth else None,
                                               depth_joints=np.array(obs.joints, float, copy=True) if new_depth else None)
@@ -1613,6 +1684,8 @@ class Carry:
                 tau[self._leg_ids] = legs
                 if arm_t is not None:
                     tau[self._cont.arm_ids] = arm_t
+                if getattr(self, '_waist_mode', 'off') == 'diff':
+                    tau = self._waist_apply(tau, obs)
             if getattr(self, '_run_b', False):
                 live = self._cont.insert.get('run_b')
                 self.run_b_out = live.new_events() if live is not None else []
@@ -1683,6 +1756,11 @@ class Carry:
                                  window_band=getattr(self.nav, 'band_record', None),   # TRIM_DEST_WINDOW_BAND: grasp, goal[0], band (None when off)
                                  dest_goal0=float(self.nav.dest.goal[0]) if getattr(self.nav, 'dest', None) is not None else None,
                                  dest_retries=list(getattr(self.nav.dest, 'retry_log', [])) if getattr(self.nav, 'dest', None) is not None else [])
+            _lg = getattr(getattr(self.nav, 'skill', None), 'leg_load', None)
+            if (os.environ.get('TRIM_LEG_LOAD') or '0') == '1' and _lg is not None:
+                # switch 1 record (review finding 1): the leg-load position, refused blocks, blocks used, the program's own p at the end
+                self.dock_est['leg_load'] = dict(p=[round(float(v), 4) for v in _lg.p], refused=int(_lg.refused), blocks=len(_lg.rows), dropped=int(_lg.dropped), no_load=int(_lg.no_load), stopped_at_the_gate=bool(_lg.stopped),
+                                                 program_p=[round(float(v), 4) for v in self.nav.skill.p])
             if self.hand_trace is not None:
                 self.dock_est['hand_trace'] = list(self.hand_trace)   # evaluation record only (TRIM_CARRY_TRACE=1)
             if self.place is not None or self.place_status is not None:
@@ -1696,6 +1774,7 @@ class Carry:
                                              cap_hit_ticks=[int(v) for v in g['hits']], max_offset_rad=[round(float(v), 4) for v in g['max_off']])
             packet = dict(packet or {}, carry_end=self.dock_est)
         phase = 'Carry walk'
+        self._push_leg_load(tau)
         self._last_legs = tau[self._leg_ids].copy()
         self._last_tau = tau.copy()
         return tau, phase, float(self.pick.grip_effort), reason, packet

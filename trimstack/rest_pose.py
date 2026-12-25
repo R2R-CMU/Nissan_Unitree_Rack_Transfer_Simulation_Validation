@@ -129,7 +129,8 @@ class RestPose:
     step(t, gyro, accel, joints, depth=None): call every control tick (gyro and accel) and with a depth frame at the carry rate.
     """
 
-    def __init__(self, imu_start, t_stop, fit, b_range, tau=TAU_S, attitude_label=None):
+    def __init__(self, imu_start, t_stop, fit, b_range, tau=TAU_S, attitude_label=None, refuse_s=REFUSE_S):
+        self.refuse_s = float(refuse_s)
         self.fusion = AttitudeFusion(imu_start, tau)
         self.t_stop = None if t_stop is None else float(t_stop)
         self.fit = fit
@@ -155,8 +156,8 @@ class RestPose:
         t = float(t)
         if self.t_stop is None:
             return None
-        if t - self.t_stop > REFUSE_S + 1e-6:
-            self._finish(STATUS_NOT_MEASURED, reason='no accepted fit within %.1f s of the stop' % REFUSE_S)
+        if t - self.t_stop > self.refuse_s + 1e-6:
+            self._finish(STATUS_NOT_MEASURED, reason='no accepted fit within %.1f s of the stop' % self.refuse_s)
             return None
         if depth is None or t - self.t_stop < REST_FIT_FROM_S:
             return None

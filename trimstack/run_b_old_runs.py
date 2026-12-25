@@ -1,0 +1,3 @@
+"""What the program had fixed for the runs of run B up to f1. Their settings do not name it. For replays of these runs and for tests only: no module of the live program names or loads this file (a test guards that)."""
+UP_TO_F1 = dict(TRIM_RUN_B_TURN='-0.259,0.598,0.758;0.150,0.056,0.008;2.7,6.0;0.0', TRIM_RUN_B_TURN_SOURCE='truth:' + '0' * 64, TRIM_RUN_B_LATE_PICTURE='off', TRIM_RUN_B_SLOTS_S='1.0,1.0,6.0')
+OLD_KINDS = 'own_pictures', 'truth'      # allowed kinds of TRIM_RUN_B_TURN_SOURCE for these runs: their numbers of the turn were simulator truth of walk 25. Only a call names this, never a setting

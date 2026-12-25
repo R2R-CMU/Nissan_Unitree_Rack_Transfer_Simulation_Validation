@@ -10,9 +10,13 @@ times that come back: the drift is counted once, from the picture.
 Joints. The planner has nine columns (its COMMAND: right arm, waist yaw, waist roll), the driver moves the first eight. Waist roll stays with the hold law of the
 carry; the planner gets its measured angle: at the plan from the posture, for leg 2 from the encoders at the second picture (ninth value of q_now). A path in which waist roll moves is refused by name: it is not wired. The entry of stand 25 has no lean.
 
+All other joints (legs, waist pitch and roll, left arm, fingers) are measured again for EVERY call: at the plan in state['posture'], for each correction in posture = dict(t, joints) of the
+picture. No angle of the plan is kept, with one exception: the outline of the hand for the CHOICE of the goal comes from the fingers of the plan; every distance is measured with those of the picture. Up to run r2 the corrections took the posture of the plan: waist pitch, held by a spring without a gravity share, had moved by 8.2 mrad when
+the arm reached forward, and the planner saw 18.4 mm between part and shelf where there were 13.0. A posture from before the picture is refused by name ('old posture').
+
   plan_nominal(state, W0) -> dict(path, planning_ticks, pelvis_pos, pelvis_quat, wall_ms); state: q_start (8), posture (dict), pelvis_pos, pelvis_quat
-  correct(paths, base_shift, W, t_image, leg, q_now, t_start) -> dict(path, planning_ticks, t_to_x0_s, t_to_stop_s, t_to_stop_end_s, margins_mm, picture_max_s,
-      wall_ms). t_start is rounded UP to the next 10 ms tick. Leg 2 gets q_now and the posture of the plan.
+  correct(paths, base_shift, W, t_image, leg, q_now, t_start, posture) -> dict(path, planning_ticks, t_to_x0_s, t_to_stop_s, t_to_stop_end_s, margins_mm, picture_max_s,
+      wall_ms). t_start is rounded UP to the next 10 ms tick. path['posture'], path['lean_rows'], path['pelvis_pos'] and path['pelvis_quat'] of the result are those that were used.
 The launch rule (margins and t_to_stop_end_s) stays in run_b_flow. No release is planned: the first live runs end END_STILL_S after full depth.
 """
 import hashlib
@@ -87,14 +91,29 @@ def run_checked(data, folder):
     return sp
 
 
-def load_entry(sp, path, sha256):
-    """Library entry of the stand from its file, read once, hash checked."""
+def times_of_the_entry(z, slots):
+    """The times that the entry was planned with, against those of the run; '' or what differs. Entry files up to f1 have no slot_leg2_s: they were planned with one time for both legs. They may lack still_s, too."""
+    est, legs = slots['W_ESTIMATE_TICKS'] / RBF.TICK_HZ, [slots[k] / RBF.TICK_HZ for k in ('CORRECT_TICKS', 'CORRECT_LEG2_TICKS')]
+    have = {k: float(z[k]) for k in ('row0_s', 'picture_s', 'still_s', 'slot_leg2_s') if k in z}; old = 'slot_leg2_s' not in have
+    if old and 'row0_s' in have:
+        have['slot_leg2_s'] = have['row0_s'] - est
+    want = dict(row0_s=est + legs[0], slot_leg2_s=legs[1], picture_s=PICTURE_S, still_s=RBF.END_STILL_S)
+    bad = [k for k in want if (k in have or not (old and k == 'still_s')) and not abs(have.get(k, float('nan')) - want[k]) < 1e-6]
+    return ', '.join('%s: file %s, run %.3f s' % (k, 'does not name it' if k not in have else '%.3f s%s' % (have[k], ' (one time for both legs)' if old and k == 'slot_leg2_s' else ''), want[k]) for k in bad)
+
+
+def load_entry(sp, path, sha256, slots):
+    """Library entry of the stand from its file, read once, hash checked. slots: settings record of the run; an entry that was planned with other times is refused."""
     data = Path(path).read_bytes()
     have = hashlib.sha256(data).hexdigest()
     if not sha256 or have != sha256:
         raise RBF.PathRefusal('library entry', 'sha256 %s is not the given %s' % (have[:16], (sha256 or 'none')[:16]))
     with np.load(io.BytesIO(data), allow_pickle=False) as z:
-        entry = sp.slot_library.load({k: z[k] for k in z.files})
+        z = {k: z[k] for k in z.files}
+    other = times_of_the_entry(z, RBF.check_slots(slots))
+    if other:
+        raise RBF.PathRefusal('library entry', 'planned with other times: %s' % other)
+    entry = sp.slot_library.load(z)
     if entry['lean'] != 0.0:
         raise RBF.PathRefusal('waist roll not wired', 'lean %.3f rad in the library entry' % entry['lean'])
     return entry
@@ -119,14 +138,58 @@ def _joints(q, n):
     return q
 
 
+def _posture_of_picture(posture, names, t_picture):
+    """The joints that were measured at the picture, complete and not older than it."""
+    try:
+        t, joints = float(posture['t']), {str(k): float(v) for k, v in posture['joints'].items()}
+    except (TypeError, ValueError, KeyError, AttributeError):
+        raise RBF.PathRefusal('missing input', 'posture: dict(t, joints) of the picture expected') from None
+    if not t >= t_picture - 0.5 / RBF.TICK_HZ:            # nan is refused too
+        raise RBF.PathRefusal('old posture', 'joints of %.3f s for the picture of %.3f s' % (t, t_picture))
+    if set(joints) != set(names) or not np.all(np.isfinite(list(joints.values()))):
+        raise RBF.PathRefusal('missing input', 'posture: %d finite joints with the names of the plan expected (not in both: %s)' % (len(names), ', '.join(sorted(set(joints) ^ set(names))[:5]) or 'none'))
+    return joints
+
+
 def _no_lean(path, lean):
     rows = np.asarray(path['lean_rows'], float)
     if len(rows) != len(path['q']) or not np.all(np.abs(rows - lean) <= LEAN_TOL_RAD):       # not a number is a refusal too
         raise RBF.PathRefusal('waist roll not wired', 'the path moves waist roll by up to %.4f rad' % float(np.max(np.abs(rows - lean))))
 
 
-def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RBF.END_STILL_S):
-    """plan_nominal and correct for the flow. slots: settings record of the run (run_b_connection.RUN_SLOTS); entry: load_entry()."""
+def set_goal_choice(SP, taken_mm=None, lift_mm=0.):
+    """How the planner chooses the goal of a leg, set in the module that was loaded for this run (the pinned file is not touched). Its own rule takes the goal with the largest smallest reserve, but it does not know
+    the motion of the body and the lag of the arm. taken_mm (run_b_flow.SIDES, for each leg): the sum of both; the rule sees the slot narrower by it, on each side by its own; the drift rule of the flow subtracts the same afterwards.
+    The hand is chosen with the numbers of the sides too, while the flow takes the largest of the leg for it: the flow stays the judge. lift_mm: the goal of the 0.20 m stop this much higher than the
+    choice (rule_margin_mm and table of the goal are those before the lift); it can go beyond the 15 mm within which the planner itself lifts. All distance rules of the planner and of the flow follow
+    unchanged. taken_mm None and lift 0: the function of the planner itself."""
+    if taken_mm is None and not lift_mm:
+        if hasattr(SP, 'choose'):
+            SP.choose = getattr(SP.choose, 'released', SP.choose)
+        return
+    if not {'choose', 'STOP_FRONT', 'END_FRONT'} <= set(vars(SP)):
+        raise RBF.PathRefusal('planner not released', 'no choose, STOP_FRONT and END_FRONT in the planner')
+    plain = getattr(SP.choose, 'released', SP.choose)          # never on top of an earlier setting
+    taken = ((0.,) * 3,) * 2 if taken_mm is None else taken_mm
+
+    def choose(T_now, W, part_thin, hand_thin, slot, x0, x1, clock, **kw):
+        if x1 not in (SP.STOP_FRONT, SP.END_FRONT):
+            raise RBF.PathRefusal('planner not released', 'goal choice to the front depth %r m' % (x1,))
+        leg = 1 if x1 == SP.STOP_FRONT else 2
+        shelf, divider, wall = (1e-3 * v for v in taken[leg - 1])
+        near = {k: (np.array(low, float), np.array(high, float)) for k, (low, high) in slot.items()}
+        near['target_row1_shelf'][1][2] += shelf; near['target_divider_D01'][1][1] += divider; near['target_cheek0_1'][0][1] -= wall
+        goal = plain(T_now, W, part_thin, hand_thin, near, x0, x1, clock, **kw)
+        if leg == 1 and lift_mm:
+            goal.update(z=goal['z'] + 1e-3 * lift_mm, height_mm=goal['height_mm'] + lift_mm, lift_mm=float(lift_mm))
+        return goal
+    choose.released = plain
+    SP.choose = choose
+
+
+def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RBF.END_STILL_S, drift=None, goal=None):
+    """plan_nominal and correct for the flow. slots: settings record of the run (run_b_connection.RUN_SLOTS); entry: load_entry().
+    goal: dict(body, lift_mm) of run_b_live.goal_rules: body True: body motion and lag of the arm of drift count in the choice of the goal too; None: the planner as it is."""
     if not grasp_links:
         raise RBF.PathRefusal('missing input', 'grasp_links')
     if entry is None:
@@ -141,10 +204,16 @@ def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RB
         geo = SP.Geometry(model, [str(n) for n in list(grasp_links)])
     except SP.PathRefusal as exc:
         raise _flow_refusal(exc)
+    drift = RBF.drift_numbers(drift)                           # the same numbers in planner and rule: the planner has its own two constants for the choice of the goal and the longest wait at the stop.
+    if not {'DRIFT', 'MEAS_ERR'} <= set(vars(SP)):             # They are set in the module that was loaded for this run; the pinned file is not touched.
+        raise RBF.PathRefusal('planner not released', 'no DRIFT and MEAS_ERR in the planner')
+    SP.DRIFT, SP.MEAS_ERR = drift['b_mm_s'], drift['a_mm']
+    goal = goal or dict(body=False, lift_mm=0.)
+    set_goal_choice(SP, [RBF.side_motion(drift, leg) for leg in (1, 2)] if goal['body'] else None, goal['lift_mm'])
     kept = {}
 
     def plan_nominal(state, W0):
-        posture = kept['posture'] = dict(state['posture'])     # a copy: a later change by the caller does not reach leg 2
+        posture = dict(state['posture'])
         if LEAN not in posture:
             raise RBF.PathRefusal('missing input', 'posture ' + LEAN)
         q_start = np.r_[_joints(state['q_start'], 8), float(posture[LEAN])]
@@ -155,23 +224,25 @@ def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RB
             raise _flow_refusal(exc)
         path = r['path']
         _no_lean(path, posture[LEAN])
+        kept['names'] = frozenset(posture)                     # the names only: the angles are measured again at each picture
         return dict(path=path, planning_ticks=r['planning_ticks'], wall_ms=r.get('wall_ms'),
                     pelvis_pos=[float(v) for v in path['pelvis_pos']], pelvis_quat=[float(v) for v in path['pelvis_quat']])
 
-    def correct(paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None):
+    def correct(paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None, posture=None):
         if t_start is None:
             raise RBF.PathRefusal('missing input', 't_start')     # the real time of row 0 (run_b_flow.row0_time); no default
-        posture = kept.get('posture')
-        if posture is None:
+        if 'names' not in kept:
             raise RBF.PathRefusal('missing input', 'plan_nominal() was not called')
+        posture = _posture_of_picture(posture, kept['names'], float(t_image) - est_s)
         # row0_s and slot_s are those of the SECOND picture for both legs: with them the planner calculates the standstill at the 0.20 m stop and the longest wait there.
         # The time of leg 1 itself comes from t_start; the planner takes any t_start from row0_s on, so a t_start before the end of the slot of leg 1 is refused here.
         if float(t_start) - float(t_image) < slot_s[leg] - 1e-6:
             raise RBF.PathRefusal('missing input', 't_start: %.3f s after the estimate, the slot of leg %d is %.3f s' % (float(t_start) - float(t_image), leg, slot_s[leg]))
-        kw, lean = dict(leg=leg, t_start=ceil_tick(t_start), row0_s=row0_s[2], slot_s=slot_s[2], release_rule=None), posture[LEAN]
+        kw, lean = dict(leg=leg, t_start=ceil_tick(t_start), row0_s=row0_s[2], slot_s=slot_s[2], release_rule=None, posture=posture), posture[LEAN]
         if leg == 2:
-            kw.update(q_now=_joints(q_now, 9), posture=posture)
-            lean = kw['q_now'][8]
+            kw.update(q_now=_joints(q_now, 9))
+            if abs(kw['q_now'][8] - lean) > LEAN_TOL_RAD:      # both come from the encoders of the picture
+                raise RBF.PathRefusal('old posture', 'waist roll %.6f rad in q_now, %.6f rad in the posture of the picture' % (kw['q_now'][8], lean))
         try:
             r = SP.correct(paths['path'], np.asarray(base_shift, float), np.asarray(W, float), float(t_image) - est_s, **kw)      # time of the picture
         except SP.PathRefusal as exc:

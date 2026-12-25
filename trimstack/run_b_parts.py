@@ -115,6 +115,7 @@ def _rows(data, h):
 
 REST_WINDOW_S = 0.3                  # rule "robot at rest" for the picture at the 0.20 m stop (23 Dec): all samples of this window
 REST_WRIST_MM_S = 0.5                # wrist against the left foot and against the right foot: slope of a straight line through the samples
+SOLE_TILT_DEG, SOLE_LEVEL_MM = 0.6, 0.7   # height from the legs: angle of a sole to the horizontal, height left minus right (from the stands of 19 recorded walks, 24 Dec)
 REST_GYRO_DEG_S = 0.10               # length of the mean gyro vector of the window, bias removed
 
 
@@ -157,6 +158,85 @@ class StandStill:
         return dict(ok=bool(max(v) < REST_WRIST_MM_S and g < REST_GYRO_DEG_S), wrist_mm_s=v, gyro_deg_s=g)
 
 
+class SoleHeight:
+    """Height of the pelvis above the robot's own two soles, along gravity: leg angles (mean over REST_WINDOW_S) and the attitude. Sole of a foot: mean of its four contact spheres; both feet count the same, whatever they carry.
+    Used only when both soles are flat and equally high: angle to the horizontal at most SOLE_TILT_DEG, difference at most SOLE_LEVEL_MM. The floor is taken as level. A constant difference to the true height (about 0.6 mm in the
+    recordings, the feet sink in) is not corrected."""
+
+    def __init__(self, m):
+        self.m, self.d, self.rows, self.n, self.feet = m, mj.MjData(m), [], int(round(REST_WINDOW_S / AH.DT)), []
+        for side in ('left', 'right'):
+            b = m.body(side + '_ankle_roll_link').id
+            g = [i for i in range(m.ngeom) if m.geom_bodyid[i] == b and m.geom_type[i] == mj.mjtGeom.mjGEOM_SPHERE and m.geom_contype[i]]
+            if len(g) != 4:
+                raise ValueError('height from the legs: %d contact spheres at the %s foot, 4 expected' % (len(g), side))
+            self.feet.append((b, g))
+
+    def add(self, joints):
+        self.rows.append(np.array(joints, float)); del self.rows[:-self.n]
+
+    def measure(self, quat):
+        """dict(ok, height_m, level_mm (left minus right), tilt_deg (left, right)), or None while the window is not full. quat: attitude of the pelvis; its heading does not matter."""
+        if len(self.rows) < self.n:
+            return None
+        d = self.d; d.qpos[:] = 0.0; d.qpos[3:7] = np.asarray(quat, float) / np.linalg.norm(quat); d.qpos[7:50] = np.mean(self.rows, axis=0)
+        mj.mj_kinematics(self.m, d)
+        h = [-float(np.mean(d.geom_xpos[g][:, 2] - self.m.geom_size[g, 0])) for _, g in self.feet]
+        tilt = [float(np.degrees(np.arccos(np.clip(d.xmat[b].reshape(3, 3)[2, 2], -1.0, 1.0)))) for b, _ in self.feet]
+        level = 1e3 * (h[0] - h[1])
+        return dict(ok=bool(np.all(np.isfinite(h + tilt)) and max(tilt) <= SOLE_TILT_DEG and abs(level) <= SOLE_LEVEL_MM), height_m=float(np.mean(h)), level_mm=level, tilt_deg=tilt)
+
+
+class RestStand:
+    """What the robot itself says about its stand while the rest pose is measured (rest_feet.GateFeeder). The rule StandStill at every tick: a picture counts only from the moment on from which it holds without a break.
+    height: z of the record is the height from the legs (SoleHeight), measured only from ticks at which the robot stood; never replaced by the fixed one. why: what is missing now, '' for nothing."""
+
+    def __init__(self, m, height, refuse_s):
+        self.rule, self.soles, self.refuse_s = StandStill(m), SoleHeight(m) if height else None, float(refuse_s)      # refuse_s: time limit after the feet gate
+        self.t = self.since = self.first = self.last = None
+        self.refused, self.heights, self.still_why, self.soles_why = 0, [], '', ''
+
+    @property
+    def why(self):
+        return '; '.join(x for x in (self.soles_why, self.still_why) if x)
+
+    def step(self, t, joints, gyro):
+        """Time since which the robot stands without a break, None while it does not."""
+        self.t = float(t); self.rule.add(t, joints, gyro)
+        r = self.rule.measure()
+        if r is None or not r['ok']:
+            self.since = None
+            if self.soles is not None:
+                self.soles.rows = []
+            self.still_why = 'no rest measurement of the last %.1f s' % REST_WINDOW_S if r is None else 'not at rest: wrist against the feet %.2f / %.2f mm/s, mean gyro %.3f deg/s' % (*r['wrist_mm_s'], r['gyro_deg_s'])
+            return None
+        if self.since is None:
+            self.since = float(t); self.first = self.since if self.first is None else self.first
+        if self.soles is not None:
+            self.soles.add(joints)
+        self.still_why, self.last = '', r
+        return self.since
+
+    def accept(self, record):
+        """The last word on a record that is complete: True, and its fields are filled in; or False, and the robot has to show anew that it stands."""
+        record.update(still_first=self.first, still_since=self.since, still=self.last, z_source='fixed')
+        if self.soles is None:
+            return True
+        r = self.soles.measure(record['attitude']); self.heights.append(dict(r or dict(ok=False), at_s=self.t))
+        if r is not None and r['ok']:
+            record.update(z_fixed=record['z'], z=r['height_m'], z_source='legs', soles=dict(r, mean_of_s=[self.t - (self.soles.n - 1) * AH.DT, self.t]), heights_refused=self.refused); self.soles_why = ''
+            return True
+        self.refused += 1
+        self.soles_why = 'height from the legs refused %d x: ' % self.refused + ('no measurement of the last %.1f s' % REST_WINDOW_S if r is None else 'the soles are not flat and equally high: tilt %.2f / %.2f deg (limit %.1f), left minus right %+.2f mm (limit %.1f)'
+                                                                                 % (*r['tilt_deg'], SOLE_TILT_DEG, r['level_mm'], SOLE_LEVEL_MM))
+        self.rule.clear()                              # so the next tick is one without standstill: step() drops the joints and the feeder the fits
+        return False
+
+    def log(self):
+        """For run_b_live.start_conditions, also when there is no record: first pass of the standstill rule and every height that was judged; heights None without the height from the legs."""
+        return dict(first_s=self.first, heights=None if self.soles is None else [dict(x) for x in self.heights])
+
+
 class StandOdometry:
     """Pelvis in the rack frame while both feet stand. anchor(): the accepted rest record and the encoders and policy attitude of the same tick.
     The movement since then comes from the planted ankles (standlqr.pelvis_estimate), turned from the policy's axes to those of the rack."""
@@ -189,12 +269,16 @@ class StandOdometry:
         return np.asarray(self.shift_of(paths['path'], p, q), float)
 
 
+def posture_of(m, joints):
+    """Measured angle of every joint that the path does not move, by name: what the planner calls the posture."""
+    return {m.joint(i).name: float(np.asarray(joints, float)[m.jnt_qposadr[i] - 7]) for i in range(m.njnt)
+            if m.jnt_type[i] == mj.mjtJoint.mjJNT_HINGE and m.joint(i).name not in PATH_JOINTS}
+
+
 def plan_state(m, stage1, odometry, joints, imu):
     """State for plan_nominal: commanded joints at the waiting point (end of stage 1), measured pelvis now, measured posture of all other joints."""
     p, q = odometry.pose(joints, imu)
-    other = {m.joint(i).name: float(np.asarray(joints, float)[m.jnt_qposadr[i] - 7]) for i in range(m.njnt)
-             if m.jnt_type[i] == mj.mjtJoint.mjJNT_HINGE and m.joint(i).name not in PATH_JOINTS}
-    return dict(q_start=np.array(stage1['q'][-1], float), posture=other, pelvis_pos=p, pelvis_quat=q)
+    return dict(q_start=np.array(stage1['q'][-1], float), posture=posture_of(m, joints), pelvis_pos=p, pelvis_quat=q)
 
 
 class ArmFeedforward:
@@ -257,7 +341,11 @@ class PathLaw:
         return dict(law=AH.ArmTableLaw(self.m, table, self.wrist, self.kg), table=table, move=(0.0, t[-1]), end=end, stand=stand, q_end=q[-1])
 
     def build_legs(self, built, path):
-        """Job 2: table of leg 1, its stop and leg 2 from the nominal plan, for the same stand and part pose as job 1."""
+        """Job 2: table of leg 1, its stop and leg 2 from the nominal plan, for the same stand and part pose as job 1.
+        On purpose NOT with the joints of the moment of this call, unlike every call of the planner: both tables belong to one law with one anchor, and another
+        stand in the second one puts a step into the torque where the tables change, which only the bench could judge (coordinator, 24 Dec). Size in run r2,
+        largest over all rows and leg joints: with the stand of this call (6 s later) the torque of the table differs by 0.02 Nm, with that of the 0.20 m stop
+        (19 s later, part, legs and waist pitch moved) by 0.32 Nm. The law itself reads the measured joints at every tick; the table is its reference."""
         t, q = np.asarray(path['t'], float) - float(path['t'][0]), np.asarray(path['q'], float)
         _grid(t)
         stop, go = int(path['stop_row']), int(path['go_row'])

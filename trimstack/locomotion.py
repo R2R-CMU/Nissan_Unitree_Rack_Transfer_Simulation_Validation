@@ -23,6 +23,16 @@ from .unloaded_dock import rack_front
 SPEED = .10              # SONIC clips requested walking speed to at least 0.10 m/s.
 WALK_SPEED = .20         # Characterized: 0.15 m/s forward did not progress in simulation; 0.20 walks.
 BACK_SPEED = .20         # Characterized: -0.10 m/s gives no backward progress; -0.20 gives about 70 percent.
+LEG_LOAD_RAW = os.environ.get('TRIM_LEG_LOAD') or '0'   # L2 leg-load odometry (lead/odofix PREREG_legload_L2): 0 off (default), 1 on, 2 refused
+if LEG_LOAD_RAW not in ('0', '1', '2'):
+    raise ValueError('TRIM_LEG_LOAD must be unset, 0, 1 or 2')
+if LEG_LOAD_RAW == '2':
+    raise RuntimeError('TRIM_LEG_LOAD=2 (leg-load odometry also in the control) is refused until the coordinator releases it')
+LEG_LOAD_ON = LEG_LOAD_RAW == '1'
+if LEG_LOAD_ON and os.environ.get('TRIM_DEST_ODO', '0') == '1':
+    raise RuntimeError('TRIM_LEG_LOAD=1 with TRIM_DEST_ODO=1 is refused: the destination odometry updates every 1 ms tick, not every block')
+if LEG_LOAD_ON:
+    from .legload import LegLoad
 MOVE_TIMEOUT = float(os.environ.get('TRIM_MOVE_TIMEOUT') or 2.0)   # v11 runs set 3.0 (the stop hold window is 2.1 s). Base watchdog, plus request-scaled time in _timeout. Never waits forever.
 FORWARD_LEAD = .02       # Stop this far before the target while moving at SPEED.
 YAW_TOL = .05            # Documented turn tolerance (rad), on the IMU-integrated heading.
@@ -104,6 +114,8 @@ class LocoSkill:
         self.height = .765
         self.stance = None
         self.anchor = None
+        self.leg_load = LegLoad(self.m) if LEG_LOAD_ON else None
+        self._leg_written = None
         self.t = 0.
         self.mode = 'idle'
         self.prim = None
@@ -139,6 +151,12 @@ class LocoSkill:
         steps, up to about 0.12 m/s p95, so this leg odometry drifts about 0.2 m over a
         0.26 m step. Do not use it alone for a stop near a rack.
         """
+        if LEG_LOAD_ON and not self.leg_load.stopped and self._leg_written is not None and self.leg_load.prevF is not None:
+            # The program set p from outside since its own last write (navigation writes ABSOLUTE visual positions): the leg load
+            # takes the new value of each changed component (absolute, not a delta; review aff710b914db249b4 finding 2)
+            changed = ~(np.abs(self.p - self._leg_written) <= 1e-12)      # a value that is not finite counts as changed: the leg load has no position then until the program writes a good one
+            if np.any(changed):
+                self.leg_load.p[changed] = self.p[changed]
         feet, self.height = self._feet_relative(joints)
         z = feet[:, 2]
         s = int(np.argmin(z)) if self.stance is None else self.stance
@@ -151,6 +169,17 @@ class LocoSkill:
             self.stance = s
         self.data.qpos[:2] = self.p
         self.data.qpos[2] = self.height
+        if LEG_LOAD_ON and not self.leg_load.stopped:
+            # L2 runs on the same block: last joint sample (joints), block torque = mean of the commands already returned (ring)
+            if self.leg_load.prevF is None and not self.leg_load.rows:
+                self.leg_load.reset(self.p)
+            self.leg_load.update(self.quat, joints, self.leg_load.block_torque())
+            self._leg_written = self.p.copy()     # what the program wrote in this block (outside writes are seen at the next block)
+
+    def leg_load_position(self):
+        """TRIM_LEG_LOAD=1: ([x of the program, y of the leg load], '') or (None, reason). Without a valid leg load there is no position; the program's y never takes its place."""
+        why = 'no leg-load object' if self.leg_load is None else self.leg_load.unusable()
+        return (None, why) if why else ([float(self.p[0]), float(self.leg_load.p[1])], '')
 
     def _fwd(self):
         return sonic.rotation(self.quat)[:2, 0].copy()

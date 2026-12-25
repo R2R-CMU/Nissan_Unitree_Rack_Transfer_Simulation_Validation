@@ -64,7 +64,7 @@ class PictureEstimateCases(unittest.TestCase):
         pic = 32.0 - RW.SLOT_S                                   # the picture was taken one slot before the image
         t_now, W = RW.picture_estimate(FakeEstimator(OK, RW.SLOT_S), 'd', 'j', 'last', 0.0, pic)
         self.assertAlmostEqual(t_now, 32.0, places=9)
-        self.assertTrue(c.picture(t_now, W, TC.SH, pic))
+        self.assertTrue(c.picture(t_now, W, TC.SH, pic, TC.PO(pic)))
         self.assertEqual(c.state, 'correct')
 
 if __name__ == '__main__':

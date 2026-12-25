@@ -1,6 +1,7 @@
 """Assembly of the live run B parts: grip links, turning of the part in the hand, row check of stage 1, wrist parts.
 The planner is a stand-in here; the real ones are built in the offline replay of a recorded run.
 Needs TRIM_ROOT. Run: python -B -m trimstack.test_run_b_assembly"""
+import os
 import unittest
 from types import SimpleNamespace as NS
 from unittest import mock
@@ -16,6 +17,7 @@ from .test_insert_cont import _real_model
 
 MODEL = _real_model()
 RULES = {'part_wall': 10., 'part_other_rack': 10., 'part_shelf': 5.}
+TURN = dict(axis=[-.259, .598, .758], point_m=[.150, .056, .008], deg=[2.7, 6.], shift_m=0.)      # the numbers of the runs up to f1
 
 
 class FakePlanner:
@@ -30,19 +32,49 @@ class FakePlanner:
         return {k: dict(min_mm=v, breaches=[3] if v < RULES[k] else [], pair=('part', k), row=3) for k, v in d.items() if v is not None}
 
 
+GRIP = dict(id='made up from numbers of a library grip', T_part_hand=[[0.9168530664986563, 0.06088153799108526, -0.39455531017064027, -0.3200185050694781],
+                         [-0.3918100600585647, 0.32681428030354825, -0.8600449424457874, 0.038315685978623074],
+                         [0.0765854508958071, 0.9431255825824649, 0.32349467412860455, -0.053093521806933344],
+                         [0.0, 0.0, 0.0, 1.0]],
+            close={'right_hand_thumb_0_joint': -0.119571, 'right_hand_thumb_1_joint': -0.574556, 'right_hand_thumb_2_joint': -1.070515, 
+                       'right_hand_index_0_joint': 0.148444, 'right_hand_index_1_joint': 0.27623, 'right_hand_middle_0_joint': 0.283428, 'right_hand_middle_1_joint': 0.144551})      # only what the assembly reads
+
+
 def pose(seed):
     r = np.random.default_rng(seed); W = np.eye(4); W[:3, :3] = Rot.from_rotvec(r.normal(size=3)).as_matrix(); W[:3, 3] = r.normal(size=3) * .2
     return W
 
 
 class Pieces(unittest.TestCase):
-    def test_grip_links_go_by_the_name_of_the_finger(self):
-        c = lambda *d: dict(contacts=[dict(digit=x) for x in d])
-        self.assertEqual(RA.grasp_links(c('thumb', 'index', 'middle', 'index')), ['right_hand_thumb_2_link', 'right_hand_index_1_link', 'right_hand_middle_1_link'])
-        self.assertEqual(RA.grasp_links(c('middle')), ['right_hand_middle_1_link'])
-        for bad in (c(), c('ring'), {}):
-            with self.assertRaisesRegex(ValueError, 'no known link'):
-                RA.grasp_links(bad)
+    @unittest.skipIf(MODEL is None, 'TRIM_ROOT unset')
+    def test_grip_links_from_the_geometry(self):
+        """Real hand and part; the grip is moved or the fingers are opened, and the refusal names what is near."""
+        from . import arm_fk
+        design = arm_fk.build_arm_model_from_design(os.environ['TRIM_ROOT']); before = design.body_pos.copy(), design.body_quat.copy(), design.qpos0.copy(); THUMB, MIDDLE, INDEX = RA.GRASP_LINK.values()
+        self.assertEqual((THUMB, MIDDLE, INDEX), ('right_hand_thumb_2_link', 'right_hand_middle_1_link', 'right_hand_index_1_link')); self.assertEqual(RA.grasp_links(design, GRIP), [THUMB, MIDDLE, INDEX])
+        d = RA.link_distances(design, GRIP); self.assertEqual(len(d), 8); self.assertTrue(all(d[k] < 0 for k in (THUMB, MIDDLE, INDEX))); self.assertTrue(all(v > .005 for k, v in d.items() if k not in (THUMB, MIDDLE, INDEX)), d)
+        opened = lambda *digits: dict(GRIP, close={k: 0. if any(x in k for x in digits) else v for k, v in GRIP['close'].items()}); self.assertEqual(RA.grasp_links(design, opened('middle')), [THUMB, INDEX])
+
+        def moved(*mm):
+            T = np.array(GRIP['T_part_hand']); T[:3, 3] += T[:3, :3] @ (np.array(mm) / 1000.); return dict(GRIP, T_part_hand=T.tolist())
+        for bad, why in ((opened('thumb'), 'not clear: .*index_1'), (opened('index', 'middle'), 'not clear: .*thumb_2'), (opened('thumb', 'index', 'middle'), 'not clear'), (moved(300, 0, 0), 'not clear: .* are none; '), (moved(25, 0, 0), 'not clear: .*index_0_link'),
+                         (dict(GRIP, close={}), 'closure targets'), (dict(GRIP, close=dict(GRIP['close'], right_hand_index_0_joint=float('nan'))), 'closure targets'), ({k: v for k, v in GRIP.items() if k != 'T_part_hand'}, 'not a pose'),
+                         (dict(GRIP, T_part_hand=(2 * np.eye(4)).tolist()), 'not a pose'), ({}, 'closure targets')):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why): RA.grasp_links(design, bad)
+        for a, b in zip(before, (design.body_pos, design.body_quat, design.qpos0)): np.testing.assert_array_equal(a, b)      # the model of the caller is not touched
+
+    def test_which_links_make_a_clear_grip(self):
+        """The rule itself, with given distances (mm): thumb and at least one finger, each with its last link only; the wrist body never; 3 mm belong to it."""
+        N = dict(T='right_hand_thumb_2_link', M='right_hand_middle_1_link', I='right_hand_index_1_link', i='right_hand_index_0_link', t='right_hand_thumb_1_link', W=RA.HAND_BODY)
+        for mm, ok in ((dict(T=-8, M=-5, I=-4, i=6.7), 'TMI'), (dict(T=3., I=2.9, M=3.01), 'TI'), (dict(T=-1, M=0), 'TM'), (dict(T=-8, M=-5, I=-3, i=-1.7), ''), (dict(T=-4, I=-2, W=1.9), ''), (dict(T=-4), ''), (dict(M=-4, I=-1), ''), (dict(T=-4, t=1, I=-1), ''), ({}, ''), (dict(T=float('nan'), I=-1, i=float('nan')), '')):
+            with self.subTest(mm), mock.patch.object(RA, 'link_distances', return_value={N[k]: v / 1000. for k, v in mm.items()}):
+                if ok: self.assertEqual(RA.grasp_links(None, {}), [N[k] for k in ok])
+                else: self.assertRaisesRegex(ValueError, 'not clear', RA.grasp_links, None, {})
+
+    def test_only_public_data_of_the_grip(self):
+        RA.only_public(GRIP); RA.only_public(dict(GRIP, T_world_hand=[], quality=1., approach_m=.08))
+        for key in ('contacts', 'skin', 'bench_robust', 'release'):
+            with self.assertRaisesRegex(ValueError, 'must not have: ' + key): RA.only_public(dict(GRIP, **{key: 1}))
 
     @unittest.skipIf(MODEL is None, 'TRIM_ROOT unset')
     def test_index_and_middle_differ_between_encoders_and_motors(self):
@@ -56,28 +88,33 @@ class Pieces(unittest.TestCase):
             self.assertGreaterEqual(MODEL.body(links[1]).id, 0)
 
     def test_turning_of_the_part(self):
-        W = pose(1); u = RA.TURN_AXIS / np.linalg.norm(RA.TURN_AXIS)
-        self.assertTrue(np.allclose(RA.turned(W, 0.), W, atol=1e-15))
+        W = pose(1); g = np.array(TURN['point_m']); u = np.array(TURN['axis']) / np.linalg.norm(TURN['axis'])
+        self.assertTrue(np.allclose(RA.turned(W, 0., TURN), W, atol=1e-15))
         for deg in (2.7, 6.):
-            X = RA.turned(W, deg); D = X @ np.linalg.inv(W)
+            X = RA.turned(W, deg, TURN); D = X @ np.linalg.inv(W)
             self.assertTrue(np.allclose(np.degrees(Rot.from_matrix(D[:3, :3]).as_rotvec()), deg * u, atol=1e-9))
-            for p in (RA.TURN_POINT_M, RA.TURN_POINT_M + .1 * u):                          # the line through the grip stays where it is
+            for p in (g, g + .1 * u):                          # the line through the grip stays where it is
                 self.assertTrue(np.allclose(D @ np.r_[p, 1.], np.r_[p, 1.], atol=1e-12))
-        front = RA.turned(np.eye(4), 2.7) @ [.45, .056, .008, 1.]                              # a point 0.3 m from the grip along x of the wrist, moved by 10.7 and 8.5 mm
+        front = RA.turned(np.eye(4), 2.7, TURN) @ [.45, .056, .008, 1.]                              # a point 0.3 m from the grip along x of the wrist, moved by 10.7 and 8.5 mm
         self.assertTrue(np.allclose(1e3 * (front[:3] - [.45, .056, .008]), [-.31, 10.66, -8.52], atol=.01), 1e3 * (front[:3] - [.45, .056, .008]))
-        self.assertEqual(RA.TURN_DEG[0], 0.); self.assertEqual(sorted(RA.TURN_DEG), list(RA.TURN_DEG))
+        for deg, share in ((0., 0.), (2.7, 1.), (6., 6 / 2.7)):                                # with a shift: along the axis, its share grows with the angle
+            self.assertTrue(np.allclose(RA.turned(W, deg, dict(TURN, shift_m=-.0009))[:3, 3] - RA.turned(W, deg, TURN)[:3, 3], -.0009 * share * u, atol=1e-15))
+        old = lambda W, deg: (lambda A, P, R: np.r_[np.c_[R @ W[:3, :3], P + R @ (W[:3, 3] - P)], [[0, 0, 0, 1.]]])(np.array([-0.259, 0.598, 0.758]), np.array([0.150, 0.056, 0.008]), Rot.from_rotvec(np.radians(deg) * np.array([-0.259, 0.598, 0.758]) / np.linalg.norm(np.array([-0.259, 0.598, 0.758]))).as_matrix())
+        from .run_b_old_runs import OLD_KINDS, UP_TO_F1
+        for k in range(20):                                                                    # with the old numbers as a setting: bit by bit the poses that the runs up to f1 were checked with
+            for deg in (0., 2.7, 6.): self.assertTrue(np.array_equal(RA.turned(pose(k), deg, RL.turn_rule(UP_TO_F1, OLD_KINDS)), old(pose(k), deg)))
 
     def check(self, *mm):
         sp = FakePlanner(mm); W = pose(2); s1 = dict(q=np.zeros((5, 8))); st = dict(posture={}, pelvis_pos=np.zeros(3), pelvis_quat=[1., 0., 0., 0.])
-        return sp, W, lambda: RA.StageOneCheck(sp, sp.Geometry(None, []))(s1, st, W)
+        return sp, W, lambda: RA.StageOneCheck(sp, sp.Geometry(None, []), TURN)(s1, st, W)
 
     def test_row_check_asks_for_every_limit_at_every_turning(self):
         sp, W, run = self.check({'part_wall': 12.}, {'part_wall': 11., 'part_shelf': 6.}, {'part_other_rack': 10.})
         self.assertEqual(run(), {'part_wall': 11., 'part_other_rack': 10., 'part_shelf': 6.})                       # the smallest of the three
         self.assertEqual(len(sp.W), 3)
-        for have, deg in zip(sp.W, RA.TURN_DEG):
-            self.assertTrue(np.allclose(have, RA.turned(W, deg)))
-        for k, deg in enumerate(RA.TURN_DEG):
+        for have, deg in zip(sp.W, (0., 2.7, 6.)):
+            self.assertTrue(np.array_equal(have, RA.turned(W, deg, TURN)))
+        for k, deg in enumerate((0., 2.7, 6.)):
             _, _, run = self.check(*[{'part_other_rack': 9.9} if i == k else {} for i in range(3)])
             with self.assertRaisesRegex(RPL.RBF.PathRefusal, 'turned by %.1f deg since the picture: part_other_rack 9.9 mm, limit 10.0 mm, row 3' % deg):
                 run()

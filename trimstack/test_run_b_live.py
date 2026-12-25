@@ -18,6 +18,7 @@ from . import insert_cont as IC
 from . import run_b_connection as RC
 from . import run_b_flow as RBF
 from . import run_b_live as RL
+from . import run_b_parts as RP
 from .run_b_wrist import WristRefusal
 from .test_insert_cont import StubBal, _real_model
 
@@ -25,7 +26,8 @@ MODEL = _real_model()
 KP, KD, LIM = np.array([255.] * 4 + [120.] * 3 + [600.]), np.array([9.] * 4 + [2.5] * 3 + [25.]), np.full(8, 60.)
 FF = np.array([1., -2., 3., -4., .5, -.5, .25, 5.])         # constant arm feedforward of the stub
 Q0 = np.array([.1, -.2, .3, .4, -.1, .2, -.3, .05])         # carry posture
-WAITS = dict(picture_after_s=1., stop_picture_after_s=.5)        # start parameters of the driver; short() replaces them
+NO_BODY = (1e-6,) * 3
+WAITS = dict(picture_after_s=1., stop_picture_after_s=.5, drift=dict(a_mm=2., b_mm_s=2., body_mm=(NO_BODY, NO_BODY), lag_mm=NO_BODY))        # start parameters of the driver; short() replaces them
 SHORT = dict(REST_SLOT_S=.03, STOP_PICTURE_LATEST_S=.08, HOLD_AFTER_S=.12, STOP_STAND_S=.5, HOLD_MIN_S=.02, END_HOLD_S=.05, DOCK_SLOT_S=.3, LAW_SLOT_S=.3, CHECK_SLOT_S=.3, PLAN_SLOT_S=.4, GAP_BLEND_S=.05)
 
 
@@ -59,12 +61,17 @@ class StubPlanner:
         self.calls.append(('plan', state, W0))
         return dict(dict(path='nominal', planning_ticks=RBF.PLAN_TICKS, pelvis_pos=state['pelvis_pos'], pelvis_quat=state['pelvis_quat'], q=state['q_start']), **self._do('plan'))
 
-    def correct(self, paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None):
-        self.calls.append(('correct', leg, base_shift, W, t_image, q_now, t_start))
+    used = {}                                         # joint -> rad: planted, the planner calculated with another value than it was given
+
+    def correct(self, paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None, posture=None):
+        self.calls.append(('correct', leg, base_shift, W, t_image, q_now, t_start, posture))
         t, q = rows(paths['q'] if leg == 1 else q_now[:8], np.full(8, .02), .2, .3)
         lat = t_start - t_image
-        return dict(dict(path=dict(t=t, q=q, stop_row=20), planning_ticks=1000, t_to_x0_s=None, t_to_stop_s=lat + .2, t_to_stop_end_s=lat + .2 + RBF.STOP_HOLD_S,
-                         margins_mm=dict(self.margins)), **self._do('correct%d' % leg))
+        out = dict(dict(path=dict(t=t, q=q, stop_row=20), planning_ticks=1000, t_to_x0_s=None, t_to_stop_s=lat + .2, t_to_stop_end_s=lat + .2 + RBF.STOP_HOLD_S,
+                        margins_mm=dict(self.margins)), **self._do('correct%d' % leg))
+        joints = dict(posture['joints'], **self.used)                                      # as the real result: joints, waist roll of the rows and pelvis that were used
+        out['path'] = dict(dict(posture=joints, lean_rows=np.full(len(q), joints['waist_roll_joint']), used_shift=np.array(base_shift)), **out['path'])
+        return out
 
 
 class StubRest:
@@ -131,8 +138,10 @@ def boom(*a, **k):
 
 class Rig:
     """Continuation + driver + stub sensors. The measured arm is the last target (plus err), the applied torque is what the arm law returned."""
+    part_moved = {'part_z-': 0., 'part_y-': 0., 'part_y+': 0.}      # answer of the part `part_shift`
+
     def __init__(self, change=None, rest=None, wrist=None, dock=None, law=None, guard=None, err=0., arm0=None, no_frame=(), late='refuse', cap=90.,
-                 feed_extra=None, shift=None, slots=None, pool=None, old_frame=(), ff=None, early=False, takeover=None, bad_W=None, bal=None, posture=None, check=None, still=0., law_late='', law_time=None):
+                 feed_extra=None, shift=None, slots=None, pool=None, old_frame=(), ff=None, early=False, takeover=None, bad_W=None, bal=None, posture=None, check=None, still=0., law_late='', law_time=None, picture=None, before=None):
         self.planner, self.frames, self.no_frame, self.feed_extra, self.err = StubPlanner(change), 0, no_frame, feed_extra or {}, err
         t, q = rows(Q0, np.full(8, .03), .2)
         self.wrist_calls, self.old_frame, self.posture = [], old_frame, np.zeros(43) if posture is None else posture
@@ -153,12 +162,13 @@ class Rig:
             W = np.eye(4); W[0, 3] = .1
             return W
         def row_check(stage1, state, W):
-            assert state['pelvis_pos'] is not None and W[0, 3] == .1
+            assert state['pelvis_pos'] is not None and W[0, 3] == (.1 if picture is None or bad_W is not None else .101)      # with the late picture: its pose, never the first one
+            self.checked.append((self.k - 1, W.copy(), state))
             if isinstance(check, Exception):
                 raise check
             time.sleep(check or 0.)
             return dict(part_wall=12.)
-        self.rest, self.early, self.W_seen, self.anchors = rest or StubRest(), early, [], []
+        self.rest, self.early, self.W_seen, self.anchors, self.checked = rest or StubRest(), early, [], [], []
 
         def feedforward(j, r, g, i, W):
             self.W_seen.append(W.copy())
@@ -170,9 +180,9 @@ class Rig:
         self.live = RL.RunBLive(dict(
             plan=self.planner.plan, correct=self.planner.correct, rest=self.rest, dock_fit=dock_fit, picture_fit=fit, stage1=dict(t=t, q=q, label='stub'),
             stage1_check=row_check, plan_state=lambda s1, rec, j, a: dict(q_start=s1['q'][-1], posture={}, pelvis_pos=[rec['x'], rec['y'], rec['z']], pelvis_quat=rec['attitude']),
-            base_shift=lambda p, j, i: np.zeros(6) if shift is None else shift(len(self.wrist_calls)) if callable(shift) else shift, base_anchor=lambda r, j, i: self.anchors.append((dict(r), j.copy(), i.copy())),
-            still=StubStill(lambda: self, still), feedforward=feedforward, legs=law, guard=guard, takeover_late=lambda: law_late, takeover_law=lambda: law_time, arm_q=arm_q, arm_v=arm_q, arm_gain=(KP, KD), arm_lim=LIM, held_q=[HELD]),
-            flag=True, slots=slots or dict(W_ESTIMATE_TICKS=100, CORRECT_TICKS=100, CORRECT_LEG2_TICKS=100), late=late, cap_s=cap, pool=pool, log=lambda *a: None, **WAITS)
+            posture=lambda j: RP.posture_of(MODEL, j), base_shift=lambda p, j, i: (np.zeros(6) if shift is None else shift(len(self.wrist_calls)) if callable(shift) else shift) - (p['path'].get('used_shift', 0.) if isinstance(p['path'], dict) else 0.), base_anchor=lambda r, j, i: self.anchors.append((dict(r), j.copy(), i.copy())),
+            part_shift=lambda p, j, b: dict(self.part_moved), late_picture=picture, turn=dict(point_m=[.15, .05, 0.]), still=StubStill(lambda: self, still), feedforward=feedforward, legs=law, guard=guard, takeover_late=lambda: law_late, takeover_law=lambda: law_time, arm_q=arm_q, arm_v=arm_q, arm_gain=(KP, KD), arm_lim=LIM, held_q=[HELD]),
+            flag=True, before_stage1_s=before, slots=slots or dict(W_ESTIMATE_TICKS=100, CORRECT_TICKS=100, CORRECT_LEG2_TICKS=100), late=late, cap_s=cap, pool=pool, log=lambda *a: None, **WAITS)
         if takeover is not None:                      # the take-over law gives this torque from the start of stage 1 on
             step = self.live.step
             self.live.step = lambda t, j, r, g, i, tau, *a, **k: step(t, j, r, g, i, tau if self.live.track is None else takeover, *a, **k)
@@ -196,19 +206,24 @@ class Rig:
     def rest_ticks(self):
         return -1. if self.live.t_rest_arm is None else (self.k - 1) * 1e-3 - self.live.t_rest_arm
 
+    one_tick_old = ()
+    moved = {}                                        # (state, time after it) -> (joint, rad)
     roll_at_stop = 0.                                 # change of the measured waist roll while the driver stands at the 0.20 m stop
 
     def tick(self):
         t = self.k * 1e-3; self.k += 1
         j = self.posture.copy(); j[self.arm_q] = (Q0 if self.live.track is None else self.live.track.q) + self.err
         roll = self.roll_at_stop
-        j[HELD] += 0. if self.live.conn.state != 'stop_image' else roll(len(self.wrist_calls)) if callable(roll) else roll
+        j[HELD] += 0. if self.live.conn.state not in ('stop_image', 'correct_stop', 'done') else roll(len(self.wrist_calls)) if callable(roll) else roll
+        for (state, after), (k, move) in self.moved.items():                                # planted movement: this long after the state was reached
+            t0 = next((e[0] for e in reversed(self.live.events) if e[1] == state), None)
+            if t0 is not None and t >= t0 + after: j[k] += move
         z43, imu = np.zeros(43), np.array([1., 0., 0., 0.])
         feed = dict(t=t, gyro=np.zeros(3), accel=np.zeros(3), rates=z43.copy(), joints=j.copy(), imu=imu.copy(), odometry_xy=[0., 0.], depth=None, depth_t=None, depth_joints=None)
         if getattr(self, 'ask', False):
             self.frames += 1
             if self.frames not in self.no_frame:
-                feed.update(wrist_depth=np.ones((2, 2)), wrist_t=t - (.02 if self.frames in self.old_frame else 0.), wrist_joints=j.copy())
+                feed.update(wrist_depth=np.ones((2, 2)), wrist_t=t - (.02 if self.frames in self.old_frame else .001 if self.frames in self.one_tick_old else 0.), wrist_joints=j.copy())
         if self.early and self.k == 1:
             feed.update(wrist_depth=np.zeros((2, 2)), wrist_t=t, wrist_joints=j.copy())      # nobody asked for this one
         feed.update(self.feed_extra)
@@ -296,7 +311,7 @@ class Down(Case):
         self.assertNotIn('FAILED', r.c.reason)
         self.assertTrue(np.allclose(r.live.track.q, Q0 + .03 + .02 + .02))
         self.assertEqual([c[0] for c in r.planner.calls], ['plan', 'correct', 'correct'])
-        _, leg, shift, W, t_image, q_now, t_start = r.planner.calls[2]
+        _, leg, shift, W, t_image, q_now, t_start, posture = r.planner.calls[2]
         self.assertEqual(leg, 2)
         self.assertTrue(np.allclose(q_now[:8], Q0 + .05, atol=1e-12))
         self.assertEqual(q_now[8:], [.0123])                              # measured waist roll at the second picture
@@ -307,7 +322,7 @@ class Down(Case):
 
     def test_first_arm_torque_is_the_applied_one_and_legs_are_continuous(self):
         with self.short():
-            r = Rig(law=StubLaw(), err=4e-4, arm0=FF + KP * 2e-4).run()
+            r = Rig(law=StubLaw(), err=2.5e-4, arm0=FF + KP * 2e-4).run()
         self.always(r)
         i = next(i for i, o in enumerate(r.out) if o[2] is not None)
         self.assertTrue(np.allclose(r.out[i][2], FF + KP * 2e-4, atol=1e-9))
@@ -405,6 +420,146 @@ class StartOfStageOne(Case):
         self.assertEqual(r.states, DOWN); self.assertAlmostEqual(s['t'], at['stage1'], delta=.0011)
         self.assertAlmostEqual(s['wrist_estimate_age_s'], s['t'] - r.live.dock_job.rec['t_start'], places=9); self.assertGreater(s['wrist_estimate_age_s'], .6)
         self.assertEqual(s['rest']['wrist_mm_s'], [.7, .2]); self.assertEqual(len(s['base_shift']), 6)
+
+
+class LatePicture(Case):
+    """The late picture before stage 1. Slots here: plan 0.7 s, leg table 0.3 s, estimate 0.1 s, row check 0.2 s; so the picture is asked for 0.398 s after the start of the plan."""
+    RULE = dict(check_s=.2, shift_mm=5., turn_deg=6.)
+
+    @contextlib.contextmanager
+    def slots(self, **kw):
+        with self.short(**dict(dict(PLAN_SLOT_S=.7), **kw)), mock.patch.object(RBF, 'PLAN_TICKS', 700): yield
+
+    def ends(self, name, slots=None, **kw):
+        """The run ends by this name before the arm has moved; no way back to the first pose: no row check with it, no arm target."""
+        with self.slots(**(slots or {})): r = Rig(picture=self.RULE, **kw).run()
+        self.always(r); self.assertIn(name, r.c.reason); self.assertTrue(r.c.reason.startswith('FAILED: run B refused by name'), r.c.reason)
+        self.assertEqual(r.states, ['rest', 'plan', 'refused']); self.assertIsNone(r.live.track); self.assertEqual((r.live.played, r.live.stage1_start, r.W_seen), ([], None, [])); return r
+
+    def test_time_line_and_which_pose_is_used_where(self):
+        with self.slots(): r = Rig(picture=self.RULE, law=StubLaw()).run()
+        self.assertEqual(r.states, DOWN, r.c.reason); at = {e[1]: e[0] for e in reversed(r.live.events)}; seen = r.live.summary()['late_picture']; x = lambda W: float(np.asarray(W)[0][3])
+        job = {j['name']: j for j in r.live.summary()['jobs']}; self.assertAlmostEqual(seen['t_request'], job['nominal plan']['t_start'] + .398, delta=.0011); self.assertAlmostEqual(seen['t_picture'], seen['t_request'] + .001, delta=.0011); self.assertAlmostEqual(seen['t'], seen['t_picture'] + .1, delta=.0011)
+        self.assertAlmostEqual(job['stage 1 row check']['t_start'], seen['t'], places=9); self.assertEqual(job['stage 1 row check']['slot_s'], .2); self.assertEqual(job['wrist estimate, late picture']['t_start'], seen['t_picture'])
+        self.assertAlmostEqual(at['stage1'], job['nominal plan']['t_start'] + .7, delta=.0021)                                 # the run does not get longer
+        self.assertEqual((x(r.planner.calls[0][2]), x(r.wrist_calls[0][1]), x(seen['W_first'])), (.1, .1, .1))                 # plan and start of the late estimate: first pose
+        self.assertEqual((x(r.checked[0][1]), x(seen['W']), x(r.W_seen[0]), x(r.live.summary()['first_estimate']), x(r.wrist_calls[1][1])), (.101,) * 5)      # row check, weight of the part, start of the next estimate: late pose
+        self.assertEqual(len(r.checked), 1); self.assertAlmostEqual(r.checked[0][0] * 1e-3, seen['t'], delta=.0011); self.assertAlmostEqual(seen['shift_mm'], 1., places=6); self.assertAlmostEqual(seen['turn_deg'], 0., places=6); self.assertEqual(seen['setting'], self.RULE)
+        self.assertAlmostEqual(r.live.stage1_start['wrist_estimate_age_s'], at['stage1'] - seen['t_picture'], delta=.0011); self.assertLess(r.live.stage1_start['wrist_estimate_age_s'], .305)
+        self.assertEqual([k['name'] for k in seen['times']], list(RL.BEFORE_STAGE_1)); self.assertTrue(all(k['done_s'] >= k['wall_s'] >= 0. for k in seen['times']))
+
+    def test_counts_back_from_the_later_of_plan_and_leg_table(self):
+        """Stage 1 waits for both. With unequal slots the pose must not be older than with equal ones."""
+        for plan, law in ((.5, .7), (.7, .5), (.3, .7)):
+            with self.subTest(plan=plan, law=law):
+                with self.slots(PLAN_SLOT_S=plan, LAW_SLOT_S=law): r = Rig(picture=self.RULE, law=StubLaw()).run(until='stage1')
+                begin = next(j.rec for j in r.live.jobs if j.name == 'nominal plan')['t_start']; at = {e[1]: e[0] for e in reversed(r.live.events)}['stage1']
+                self.assertAlmostEqual(r.live.late_seen['t_request'], begin + .398, delta=.0011); self.assertAlmostEqual(at, begin + .7, delta=.0021); self.assertLess(r.live.stage1_start['wrist_estimate_age_s'], .305)
+
+    def test_second_try_for_leg_1_starts_from_the_late_pose(self):
+        with self.slots(): r = Rig(picture=self.RULE, wrist=lambda n: WristRefusal('W refused: planted') if n == 2 else None).run()
+        self.assertEqual(r.states[-1], 'done', r.c.reason); self.assertTrue(np.allclose([W[0][3] for _, W in r.wrist_calls], (.1, .101, .101, .103))); self.assertEqual(r.live.errors, [])      # late picture, leg 1 refused (a rule, no error of the program), leg 1 again, leg 2
+
+    def test_new_picture_for_leg_1_after_a_refused_correction_starts_from_the_late_pose(self):
+        with self.slots(): r = Rig(picture=self.RULE, change=dict(correct1=[RBF.PathRefusal('part_wall', 'planted'), {}])).run()
+        self.assertEqual(r.states[-1], 'done', r.c.reason); self.assertTrue(np.allclose([W[0][3] for _, W in r.wrist_calls], (.1, .101, .101, .103)), r.wrist_calls)      # late picture, leg 1, leg 1 again: the pose of the refused correction is not its start, leg 2
+
+    def test_the_rack_check_never_gets_the_late_picture(self):
+        with self.slots():
+            r = Rig(picture=self.RULE); got = []; r.live.p['rack_check'] = lambda leg, picture, W, result: got.append((leg, picture['t'])) or dict(rule=0, text=''); r.run()
+        self.assertEqual([x[0] for x in got], [1, 2]); self.assertEqual([x[1] for x in got], [e['t_picture'] for e in r.live.estimates]); self.assertNotIn(r.live.late_seen['t_picture'], [x[1] for x in got])
+
+    def test_stand_of_the_picture_goes_to_the_row_check(self):
+        with self.slots():
+            r = Rig(picture=self.RULE); r.live.p['plan_state'] = lambda s1, rec, j, a: dict(q_start=s1['q'][-1], posture={}, pelvis_pos=[r.k, 0., 0.], pelvis_quat=[1., 0., 0., 0.]); r.run()
+        self.assertAlmostEqual((r.checked[0][2]['pelvis_pos'][0] - 1) * 1e-3, r.live.late_seen['t_picture'], places=9)
+
+    def test_off_is_the_program_without_it(self):
+        with self.short(): r = Rig().run()
+        self.assertEqual(r.states, DOWN); self.assertEqual(r.live.summary()['late_picture'], dict(setting='off')); self.assertEqual([j.name for j in r.live.jobs if 'late' in j.name], []); self.assertEqual([j.name for j in r.live.jobs][2:4], ['stage 1 row check', 'nominal plan'])
+
+    def test_every_failure_ends_the_run_by_name(self):
+        with mock.patch.object(StubStill, 'start', False): r = self.ends('late picture before stage 1: the robot is not at rest: wrist against the feet 0.70 / 0.20 mm/s'); self.assertEqual(r.wrist_calls, [])
+        with mock.patch.object(StubStill, 'measure', lambda self: None): self.ends('late picture before stage 1: no rest measurement of the last 0.3 s')
+        r = self.ends('late picture before stage 1: no wrist picture within 0.1 s', no_frame=(2,)); self.assertEqual(r.wrist_calls, [])
+        r = self.ends('wrist estimate of the late picture: W refused: planted', wrist=lambda n: WristRefusal('W refused: planted')); self.assertEqual((len(r.wrist_calls), r.checked, r.live.end_kind), (1, [], 'rule'))      # no second late picture
+        r = self.ends('wrist estimate of the late picture: RuntimeError: planted', wrist=lambda n: RuntimeError('planted')); self.assertEqual(r.live.end_kind, 'error')
+        r = self.ends('row check of stage 1: planted wall', check=RBF.PathRefusal('planted wall', 'pair')); self.assertEqual(len(r.checked), 1)
+
+    def test_the_name_says_which_calculation_was_late_and_gives_all_times(self):
+        """One processor, the nearest end of a slot first: a slow plan is interrupted for the late estimate, so it makes the row check late, never the estimate."""
+        r = self.ends('wrist estimate of the late picture: wrist estimate, late picture late: computing time 0.1', law=StubLaw(), wrist=lambda n: time.sleep(.13)); self.assertEqual((r.checked, r.live.end_kind), ([], 'rule'))
+        for part in ('; computing times: nominal plan 0.0', 'slot 0.7 s, leg law table of stage 1 0.0', 'wrist estimate, late picture 0.1'): self.assertIn(part, r.c.reason)
+        r = self.ends('stage 1 row check late: computing time 0.2', law=StubLaw(), check=.25); self.assertIn('computing times: nominal plan 0.0', r.c.reason); self.assertEqual([x['name'] for x in r.live.late_seen['times']], list(RL.BEFORE_STAGE_1))
+        
+        with self.slots(LAW_SLOT_S=.7): r = Rig(picture=self.RULE, law=StubLaw(build=.3), change=dict(plan=.3), check=.12).run()
+        self.always(r); self.assertEqual(r.states[-1], 'refused'); self.assertIsNone(r.live.track); self.assertEqual((r.live.played, r.live.end_kind), ([], 'rule')); self.assertIn('because of others at the same time, slot 0.', r.c.reason)
+        self.assertRegex(r.c.reason, 'stage 1 (row check )?late: .*; computing times: nominal plan 0.3')      # plan, table and row check together too slow: their slots end at the same time, so the last of them is the late one
+        with self.slots(LAW_SLOT_S=.7): r = Rig(picture=self.RULE, law=StubLaw(build=.2), change=dict(plan=.3)).run(until='stage1')      # still running when the picture came: not late
+        times = {x['name']: x for x in r.live.late_seen['times']}; self.assertGreater(times['leg law table of stage 1']['done_s'], .49); self.assertLess(times['wrist estimate, late picture']['done_s'], .02)
+
+    def test_shift_and_turn_between_two_poses(self):
+        """Against scipy, which the driver does not load: angles from none to half a turn, and the sign does not matter."""
+        from scipy.spatial.transform import Rotation
+        rng = np.random.default_rng(4); g = [.15, .05, -.01]
+        for deg in (0., 1e-4, .5, 2.9, 6., 90., 179.9, -6.):
+            u = rng.normal(size=3); A, M = np.eye(4), np.eye(4); A[:3, :3], A[:3, 3] = Rotation.from_rotvec(rng.normal(size=3)).as_matrix(), rng.normal(size=3) * .1
+            M[:3, :3], M[:3, 3] = Rotation.from_rotvec(np.radians(deg) * u / np.linalg.norm(u)).as_matrix(), rng.normal(size=3) * .004; mm, turn = RL.part_moved(A, M @ A, g)
+            self.assertAlmostEqual(turn, abs(deg), 7); self.assertAlmostEqual(turn, np.degrees(Rotation.from_matrix(M[:3, :3]).magnitude()), 7); self.assertAlmostEqual(mm, 1e3 * np.linalg.norm(M[:3, :3] @ g + M[:3, 3] - g), 9)
+
+    def test_part_moved_too_far_since_the_first_picture(self):
+        from scipy.spatial.transform import Rotation
+        g = np.array([.15, .05, 0.])
+        def pose(mm, deg): W = np.eye(4); W[:3, :3] = Rotation.from_rotvec([0., np.radians(deg), 0.]).as_matrix(); W[:3, 3] = g + W[:3, :3] @ (np.array([.1, 0., 0.]) - g) + [0., 0., 1e-3 * mm]; return W      # first pose: moved by .1 m in x
+        for mm, deg, ok in ((4.99, 0., True), (5.01, 0., False), (0., 5.99, True), (0., 6.01, False), (4.9, 5.9, True)):
+            with self.subTest(mm=mm, deg=deg):
+                if ok:
+                    with self.slots(): r = Rig(picture=self.RULE, bad_W=pose(mm, deg)).run(until='stage1')
+                    self.assertAlmostEqual(r.live.late_seen['shift_mm'], mm, places=6); self.assertAlmostEqual(r.live.late_seen['turn_deg'], deg, places=5)
+                else: r = self.ends('late picture before stage 1: part since the first picture: grip point %.2f mm (limit 5.0), turn %.2f deg (limit 6.0)' % (mm, deg), bad_W=pose(mm, deg)); self.assertEqual(r.checked, []); self.assertEqual(r.live.end_kind, 'rule')
+
+    def test_only_the_picture_that_was_asked_for(self):
+        self.ends('late picture before stage 1: no wrist picture within 0.1 s', old_frame=(2,))                                   # taken before the request
+        with self.slots():                                                                                                   # delivered one tick after it was taken
+            r = Rig(picture=self.RULE); take = r.live.observe
+            def held_back(t, joints, leg_done, state, feed):
+                if feed is not None and feed.get('wrist_depth') is not None and r.frames == 2: r.kept = dict({k: v for k, v in feed.items() if k.startswith('wrist')}); feed = {k: v for k, v in feed.items() if not k.startswith('wrist')}
+                elif getattr(r, 'kept', None): feed, r.kept = dict(feed, **r.kept), None
+                return take(t, joints, leg_done, state, feed)
+            r.c.tick_hook = held_back; r.run()
+        self.assertIn('its joints and the stand would be of different moments', r.c.reason); self.assertEqual((r.wrist_calls, r.live.played), ([], []))
+
+    def test_time_line_with_the_real_slots(self):
+        """Slot before stage 1 of 6.0 s and of 7.0 s, nothing shortened: request of the picture, row check and start of stage 1 are counted back from the END of the slot, and everything after it moves with it.
+        The rig delivers a picture one tick after its request: estimate, row check and age are 1 ms off the numbers of the rule."""
+        rule, seen, flow = dict(check_s=2.5, shift_mm=5., turn_deg=6.), {}, dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1500, CORRECT_LEG2_TICKS=1000)
+        for slot in (6., 7.):
+            r = Rig(law=StubLaw(), picture=rule, slots=flow, before=slot).run(t_max=20., until='correct'); jobs = {j['name']: j for j in r.live.summary()['jobs']}; t0 = jobs['nominal plan']['t_start']
+            self.assertEqual({n: (round(jobs[n]['t_start'] - t0, 3), jobs[n]['slot_s']) for n in ('nominal plan', 'leg law table of stage 1', 'wrist estimate, late picture', 'stage 1 row check')},
+                             {'nominal plan': (0., slot), 'leg law table of stage 1': (0., slot), 'wrist estimate, late picture': (round(slot - 3.501, 3), 1.), 'stage 1 row check': (round(slot - 2.501, 3), 2.5)})
+            self.assertAlmostEqual(r.live.late_seen['t_request'] - t0, slot - 3.502, 6); self.assertAlmostEqual(r.live.stage1_start['t'] - t0, slot, 6); self.assertAlmostEqual(r.live.stage1_start['wrist_estimate_age_s'], 3.501, 6); self.assertEqual(r.live.summary()['before_stage1_s'], slot)
+            seen[slot] = [round(x[0] - t0, 3) for x in r.live.events if x[1] in ('stage1', 'correct')] + [jobs['leg law table of the legs']['t_start'] - t0, jobs['wrist estimate, picture 1']['t_start'] - t0, jobs['correction, leg 1']['t_start'] - t0]
+            self.assertEqual((jobs['leg law table of the legs']['slot_s'], jobs['correction, leg 1']['slot_s']), (6., 1.5))                              # the leg table of the legs keeps its own slot
+            jobs = {j['name']: j for j in Rig(law=StubLaw(), slots=flow, before=slot).run(t_max=20., until='stage1').live.summary()['jobs']}      # without the late picture: all three start together
+            self.assertEqual({n: (jobs[n]['t_start'] - jobs['nominal plan']['t_start'], jobs[n]['slot_s']) for n in ('nominal plan', 'leg law table of stage 1', 'stage 1 row check')}, dict.fromkeys(('nominal plan', 'leg law table of stage 1', 'stage 1 row check'), (0., slot)))
+        self.assertEqual(len(seen[6.]), 5); self.assertTrue(np.allclose(np.array(seen[7.]) - seen[6.], 1., atol=1e-6), seen)
+
+    def test_no_time_for_the_picture_is_refused_at_the_start(self):
+        with self.slots(PLAN_SLOT_S=.6), self.assertRaisesRegex(ValueError, 'no time for the late picture: slot of plan and leg table 0.6 s, estimate 0.1 s, row check 0.2 s'): Rig(picture=self.RULE)
+        with self.slots(PLAN_SLOT_S=.3, LAW_SLOT_S=.7):                                                                       # stage 1 waits for the leg table, too: with it there is time
+            Rig(picture=self.RULE, law=StubLaw())
+            with self.assertRaisesRegex(ValueError, 'slot of plan and leg table 0.3 s'): Rig(picture=self.RULE)
+        real = dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1000, CORRECT_LEG2_TICKS=1000)
+        for x, ok in ((2.5, True), (4., True), (4.7, False)):                                                                 # with the real slots: 6.0 - 1.0 - x
+            with self.subTest(x), contextlib.nullcontext() if ok else self.assertRaises(ValueError): Rig(picture=dict(self.RULE, check_s=x), slots=real)
+
+    def test_setting(self):
+        good = dict(Start.GOOD)
+        for v, want in (('off', None), ('2.5;5.0,6.0', dict(check_s=2.5, shift_mm=5., turn_deg=6.)), ('0.1;35,0.5', dict(check_s=.1, shift_mm=35., turn_deg=.5))): self.assertEqual(RL.start_rules(dict(good, TRIM_RUN_B_LATE_PICTURE=v))['late_picture'], want)
+        for v in ('on', '1', '2.0', '2.0;5.0', '2.0;5.0,6.0;1', '2.0,5.0,6.0', '0.05;5,6', '4.1;5,6', '2;0,6', '2;35.1,6', '2;5,0', '2;5,6.01', 'nan;5,6', '2;nan,6', '2;5,inf', '-2;5,6'):
+            with self.subTest(v), self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_LATE_PICTURE must be'): RL.start_rules(dict(good, TRIM_RUN_B_LATE_PICTURE=v))
+        for v in ('', None):
+            with self.assertRaisesRegex(ValueError, 'needs TRIM_RUN_B_LATE_PICTURE'): RL.start_rules({k: x for k, x in dict(good, TRIM_RUN_B_LATE_PICTURE=v).items() if x is not None})
 
 
 class OneProcessor(Case):
@@ -623,7 +778,7 @@ class Fingers(Case):
                             tau.append((fn.name, ast.unparse(x.slice)))
         self.assertEqual(sorted(writes), [('carry.py', '__init__', 'self.ff'), ('carry.py', '__init__', 'self.target'), ('carry.py', 'tick', 'self.ff'), ('carry.py', 'tick', 'self.target'),
                                                ('run_b_live.py', '__init__', 'self.kd'), ('run_b_live.py', '__init__', 'self.kp')])      # the last two: the arm law, 8 joints
-        self.assertEqual(sorted(set(tau)), sorted({('tick', x) for x in ('self.idx', 'self._leg_ids', 'other', 'self._cont.arm_ids')}))
+        self.assertEqual(sorted(set(tau)), sorted({('tick', x) for x in ('self.idx', 'self._leg_ids', 'other', 'self._cont.arm_ids')} | {('_waist_apply', 'ids')}))   # the waist law (TRIM_WAIST_LAW=diff, default off) writes waist roll and pitch only
         with open(os.path.join(folder, 'carry.py')) as f:
             text = f.read()
         self.assertEqual(text.count('self.target, self.ff = '), 1); self.assertIn("if u >= POSTURE_S:\n                    self.target, self.ff = self._squeeze(tgt), ff\n                    self.phase = 'walk'", text)
@@ -699,7 +854,10 @@ class Refusals(Case):
 
     def test_rest(self):
         for st in ('not_measured', 'start_failed', 'feeder_error'):
-            self.refused('rest pose: ' + st, ['rest'], rest=StubRest(st))
+            r = self.refused('rest pose: ' + st, ['rest'], rest=StubRest(st)); self.assertEqual(r.live.end_kind, 'rule' if st == 'not_measured' else 'error')
+        for st, why, name, kind in (('no_leg_load', 'both feet below 50 N in 1 blocks, normal is 0', 'leg load: no position at the gate: both feet below 50 N in 1 blocks, normal is 0', 'rule'),      # designed refusal, no error of the program
+                                    ('start_failed', 'leg load: 1 commands not usable, normal is 0', 'rest pose: start_failed; leg load: 1 commands not usable, normal is 0', 'error')):
+            missing = StubRest(st); missing.why = lambda why=why: why; r = self.refused(name, ['rest'], rest=missing); self.assertEqual(r.live.end_kind, kind)
         self.refused('rest pose missing', ['rest'], rest=StubRest('never'))
         self.refused('rest record outside its window', ['rest'], rest=StubRest(record_t=99.))
         self.refused('observation error: RuntimeError: planted rest error', rest=StubRest('raise'))
@@ -904,6 +1062,21 @@ class Refusals(Case):
         self.refused('corrected path of leg 2: rows invalid', DOWN[:7], change=dict(correct2=dict(path=dict(t=t, q=q[:-1], stop_row=20))))
         self.refused('corrected path of leg 2 starts 0.60 mrad', DOWN[:7], p, change=dict(correct2=dict(path=dict(t=t, q=q + 6e-4, stop_row=20))))
 
+    def test_held_part_in_front_of_the_name_of_the_planner(self):
+        """The body in the planner's model is called part_S15 whatever is held. An end text with this name says first what is held; the start of the text stays, the evaluation reads it. With the part of S15, or without the name, nothing is added."""
+        both, first = RBF.PathRefusal('own_links', ('part_S15', 'torso_link')), 'held part: part_S13; planner model: '
+        for change, begin in ((dict(correct1=both), 'FAILED: run B refused by name: '), (dict(correct2=both), 'run B stopped by name in the slot, part held, NOT placed (at the 0.20 m stop): '), (dict(plan=both), 'FAILED: run B refused by name: ')):
+            ends = {}
+            for held in ('part_S13', 'part_S15', None):
+                with self.short(): r = Rig(change=change); r.live.held = held; r.run()
+                self.always(r); ends[held] = r.c.reason; self.assertEqual(r.live.summary()['held_part'], held); self.assertIn('part_S15', r.live.conn.reason)
+            self.assertEqual(ends['part_S15'], ends[None]); self.assertTrue(ends[None].startswith(begin) and 'held part' not in ends[None], ends); self.assertEqual(ends['part_S13'], begin + first + ends[None][len(begin):])
+        with self.short(): r = Rig(change=dict(correct1=self.P)); r.live.held = 'part_S13'; r.run()
+        self.assertNotIn('held part', r.c.reason)
+        self.assertEqual([RL.held_part(x) for x in RL.SOURCES], ['part_S13', 'part_S15'])
+        for x in ('S14', 'S16', 'S01', 'S25', 'D01', 'part_S13', 's13', '', None, 13):
+            with self.assertRaisesRegex(ValueError, 'built for the part of S13 or S15'): RL.held_part(x)
+
     def test_second_picture_only_at_rest(self):
         p = 'run B stopped by name'
         with self.short():
@@ -1008,12 +1181,13 @@ class Refusals(Case):
         """Second picture at the same place: its own time, base shift, waist roll and start pose; nothing of the refused attempt is used again."""
         wall = RBF.PathRefusal('part_wall', 'planted')
         with self.short(), mock.patch.object(Rig, 'roll_at_stop', staticmethod(lambda n: 1e-4 * n)):
-            r = Rig(change=dict(correct1=[wall, {}], correct2=[wall, {}]), shift=lambda n: np.full(6, 1e-3 * n)).run()
+            r = Rig(change=dict(correct1=[wall, {}], correct2=[wall, {}]), shift=lambda n: np.full(6, 1e-4 * n)).run()
         self.assertEqual(r.live.conn.state, 'done'); f, calls = r.live.conn.flow, r.planner.calls[1:]
         self.assertEqual([c[1] for c in calls], [1, 1, 2, 2])
-        self.assertEqual([round(c[2][0], 6) for c in calls], [0., .001, .002, .003]); self.assertEqual([round(c[3][0, 3], 6) for c in calls], [.101, .102, .103, .104])
+        self.assertEqual([round(c[2][0], 6) for c in calls], [0., .0001, .0002, .0003]); self.assertEqual([round(c[3][0, 3], 6) for c in calls], [.101, .102, .103, .104])
         self.assertEqual([round(last[0, 3], 6) for _, last in r.wrist_calls], [.1, .1, .102, .102])               # start pose: the last one whose correction was accepted
         self.assertEqual([None if c[5] is None else round(c[5][8] - r.posture[HELD], 6) for c in calls], [None, None, 2e-4, 3e-4])
+        self.assertEqual([round(c[7]['joints']['waist_roll_joint'] - r.posture[HELD], 6) for c in calls], [0., 0., 2e-4, 3e-4]); self.assertEqual([c[7]['t'] for c in calls], [tp for tp, _ in r.wrist_calls])      # joints of its own picture
         for (tp, _), c in zip(r.wrist_calls, calls):
             self.assertAlmostEqual(c[4] - tp, .1, delta=1e-6)                                    # end of the estimate slot of this picture
             self.assertAlmostEqual(c[6] - c[4], .1, delta=.0101)
@@ -1205,6 +1379,123 @@ class Refusals(Case):
         self.assertIn('driver error in state stage1: ZeroDivisionError', r.c.reason)
 
 
+END = {1: 'FAILED: run B refused by name', 2: 'run B stopped by name in the slot'}
+
+
+class Posture(Case):
+    """What the planner calculates with, against the robot at the moment when the arm starts."""
+    def joint(self, n): return int(MODEL.joint(n).qposadr[0]) - 7
+
+    def test_every_joint_has_a_limit(self):
+        names = set(RP.posture_of(MODEL, np.zeros(43))); self.assertEqual(len(names), 43 - 8)
+        groups = {n: RL.joint_group(n) for n in names}; self.assertEqual(set(groups.values()), set(RL.MOVED_RAD)); self.assertNotIn(None, groups.values())
+        self.assertEqual(sorted(n for n, g in groups.items() if g == 'waist'), ['waist_pitch_joint', 'waist_roll_joint']); self.assertEqual({n for n in groups if groups[n] == 'left'}, {n for n in names if n.startswith('left_') and not any(k in n for k in ('hip', 'knee', 'ankle'))})
+
+    def test_correction_gets_the_joints_of_the_picture_tick(self):
+        """Waist pitch sinks between plan and picture 1 and again on the way in: each correction gets the value of its picture, not one of the plan."""
+        k = self.joint('waist_pitch_joint')
+        with self.short(), mock.patch.object(Rig, 'moved', {('stage1', .1): (k, .0047), ('entry', .1): (k, .0035)}):
+            r = Rig().run()
+        self.assertEqual(r.live.conn.state, 'done'); self.assertEqual([round(c[7]['joints']['waist_pitch_joint'], 6) for c in r.planner.calls[1:]], [.0047, .0082])
+        self.assertEqual([round(e['posture']['joints']['waist_pitch_joint'], 6) for e in r.live.summary()['estimates']], [.0047, .0082]); self.assertEqual([e['posture']['t'] for e in r.live.estimates], [tp for tp, _ in r.wrist_calls])
+
+    def test_robot_moved_between_picture_and_start(self):
+        for n, limit in (('waist_pitch_joint', 1e-3), ('waist_roll_joint', 1e-3), ('left_elbow_joint', 1e-3), ('left_hand_thumb_1_joint', 1e-3), ('left_knee_joint', 5e-3), ('right_hand_index_0_joint', 5e-3)):
+            for state, leg, before in (('correct', 1, DOWN[:4]), ('correct_stop', 2, DOWN[:7])):
+                with mock.patch.object(Rig, 'moved', {(state, .02): (self.joint(n), 1.05 * limit)}):
+                    self.refused('leg %d not started: the robot does not stand as the planner took it: %s %.2f mrad (limit %.1f)' % (leg, n, 1050 * limit, 1e3 * limit), before, prefix=END[leg])
+                with self.short(), mock.patch.object(Rig, 'moved', {(state, .02): (self.joint(n), -.95 * limit)}): self.assertEqual(Rig().run().live.conn.state, 'done')
+
+    def test_planner_calculated_with_another_joint(self):
+        """The fault of run r2, planted in the planner itself: its result names a waist pitch that is 8 mrad (leg 2) or 4.7 mrad (leg 1) off."""
+        for off, change, before, leg in ((.008, 'correct2', DOWN[:7], 2), (.0047, 'correct1', DOWN[:4], 1)):
+            class Old(StubPlanner):
+                def correct(self, *a, leg=1, base=StubPlanner, **k):
+                    self.used = {'waist_pitch_joint': k['posture']['joints']['waist_pitch_joint'] - off} if 'correct%d' % leg == change else {}; return base.correct(self, *a, leg=leg, **k)
+            with mock.patch.object(sys.modules[__name__], 'StubPlanner', Old): self.refused('leg %d not started: the robot does not stand as the planner took it: waist_pitch_joint %.2f mrad (limit 1.0)' % (leg, 1e3 * off), before, prefix=END[leg])
+
+    def test_pelvis(self):
+        for mm, deg, bad in ((.95, 0., False), (1.05, 0., True), (0., .19, False), (0., .21, True), (np.nan, 0., True)):
+            now = np.array([mm * 1e-3, 0., 0., 0., np.radians(deg), 0.]); p = RP.posture_of(MODEL, np.zeros(43)); text = RL.moved_since(dict(posture=p, lean_rows=[0.]), p, now); self.assertEqual(bool(text), bad); self.assertEqual('pelvis' in text, bad)
+
+    def test_result_without_the_joints_it_used(self):
+        p = RP.posture_of(MODEL, np.zeros(43)); short = {n: v for n, v in p.items() if n != 'left_knee_joint'}
+        for path in (dict(posture={}, lean_rows=[0.]), dict(posture=short, lean_rows=[0.])):
+            with self.assertRaisesRegex(ValueError, 'does not name the joints'): RL.moved_since(path, p, np.zeros(6))
+        self.assertIn('waist_pitch_joint', RL.moved_since(dict(posture=dict(p, waist_pitch_joint=np.nan), lean_rows=[0.]), p, np.zeros(6))); self.assertIn('waist_roll_joint', RL.moved_since(dict(posture=p, lean_rows=[np.nan]), p, np.zeros(6)))
+        with self.assertRaisesRegex(ValueError, 'a joint without a limit: neck'): RL.moved_since(dict(posture=dict(p, neck=0.), lean_rows=[0.]), dict(p, neck=0.), np.zeros(6))
+        t, q = rows(Q0 + .03, np.full(8, .02), .2, .3)
+        self.refused('does not name the joints', DOWN[:4], prefix='FAILED', change=dict(correct1=dict(path=dict(t=t, q=q, stop_row=20, posture={}))))
+
+    def test_picture_of_an_earlier_tick(self):
+        """Joints and body pose are read at this tick; a picture that was taken earlier does not belong to them."""
+        with mock.patch.object(Rig, 'one_tick_old', (2,)):
+            r = self.refused('its joints and the body pose would be of different moments', DOWN[:3], prefix='FAILED')
+        self.assertEqual(r.planner.calls[1:], [])
+
+    def test_body_motion_in_the_rule(self):
+        """1 mm of room above the rule without body motion: passes with 0.5 mm, is refused with 3.0 mm, for part and hand."""
+        need = RBF.PART_OFFSET_MM + 2. + 2. * 5.
+        for key in ('part_z-', 'hand'):
+            d = need + 1. if key != 'hand' else RBF.HAND_OFFSET_MM + RBF.HAND_ERR_MM + 1.
+            for body, ok in ((.5, True), (3., False)):
+                with self.short(), mock.patch.dict(WAITS, drift=dict(WAITS['drift'], body_mm=(NO_BODY, (body, 1e-6, 1e-6)))):
+                    margins = dict(StubPlanner.margins, **{key: d}); same = dict(margins_mm=margins, t_to_stop_s=.3, t_to_stop_end_s=5. - .1)
+                    r = Rig(change=dict(correct2=[same, same])).run()
+                self.assertEqual(r.live.conn.state == 'done', ok, (key, body, r.c.reason)); self.assertEqual(r.live.summary()['drift_rule'], dict(a_mm=2., b_mm_s=2., body_mm=(NO_BODY, (body, 1e-6, 1e-6)), lag_mm=NO_BODY))
+                if not ok: self.assertIn('+ 3.00 mm body motion', r.c.reason)
+
+
+    part = staticmethod(lambda **kw: dict({'part_z-': 0., 'part_y-': 0., 'part_y+': 0.}, **{'part_' + k: v for k, v in kw.items()}))
+
+    def test_shift_before_row_0_against_the_reserve(self):
+        """Body motion of a side is allowed for once, from the picture on. What the part has moved before row 0 beyond it must fit into the reserve of the drift rule on that side; each side and leg alone."""
+        drift = dict(a_mm=1.5, b_mm_s=2., body_mm=((1.6, .5, .5), (2.3, .3, 1.7)), lag_mm=(.6, .1, .8)); words = ('the shelf', 'the divider', 'the opposite wall')
+        def flow(leg, side, reserve=.8, longest=None):
+            f = RBF.RunBFlow(None, None, drift=drift); need = {k: RBF.PART_OFFSET_MM + 1.5 + 2. * (f.w_ticks / RBF.TICK_HZ + 4.5) + drift['body_mm'][leg - 1][i] + drift['lag_mm'][i] for i, k in enumerate(RBF.SIDES)}
+            f.correct_result = dict(margins_mm=dict({k: need[k] + (reserve if k == side else 5.) for k in RBF.SIDES}, hand=60.), t_to_stop_s=2., t_to_stop_end_s=4.5, picture_max_s=longest); f.stop_image_due = 50.
+            self.assertEqual(f._drift_rule(f.correct_result, leg), (True, '')); return f
+        for leg in (1, 2):
+            for i, side in enumerate(RBF.SIDES):
+                body = drift['body_mm'][leg - 1][i]; shift = lambda v: dict(dict.fromkeys(RBF.SIDES, 0.), **{side: v})
+                for v, left in ((0., .8), (-3., .8), (body, .8), (body + .3, .5), (body + .79, .01), (body + .81, -.01), (float('nan'), None), (float('inf'), None)):
+                    with self.subTest(leg=leg, side=side, v=v):
+                        room, why = flow(leg, side).moved_before_row_0(leg, shift(v)); self.assertAlmostEqual(room['reserve_mm'][side], .8, places=6); self.assertAlmostEqual(room['body_mm'][side], body)
+                        if left is not None: self.assertAlmostEqual(room['left_mm'][side], left, places=6)
+                        if left is not None and left > 0.: self.assertEqual(why, '')
+                        else: self.assertIn('towards %s' % words[i], why); self.assertIn('reserve of the drift rule 0.80 mm', why)
+        for leg, k, v, longest, want, why in ((1, 'part_z-', 1.6 + .4, 2., 1.8, ''), (1, 'part_z-', 1.6, 2., 2., ''), (1, 'part_y-', .5 + .4, 2., 2., ''), (2, 'part_z-', 2.3 + .4, 2., 2., ''), (1, 'part_z-', 1.6 + .4, .1, -.1, 'no time is left for the picture at the stop')):      # the wait at the stop: only the smallest side, only leg 1
+            f = flow(leg, 'part_z-', longest=longest); f.correct_result['margins_mm'].update({'part_y-': 40., 'part_y+': 40.}); f._drift_rule(f.correct_result, leg); got = f.moved_before_row_0(leg, dict(dict.fromkeys(RBF.SIDES, 0.), **{k: v}))[1]
+            self.assertEqual(got, why); self.assertAlmostEqual(f.correct_result['picture_max_s'], want, places=6); self.assertAlmostEqual(f.stop_image_due, 50. + want - longest, places=6)
+
+    def test_shift_before_row_0_in_the_run(self):
+        """0.95 mm towards the divider, 0.1 mm allowed for: with 0.8 mm of reserve in leg 2 the run ends by name before row 0, with 0.9 mm it goes on. The values by side are in the log and in the record."""
+        drift = dict(WAITS['drift'], body_mm=(NO_BODY, (1e-6, .1, 1e-6))); need = RBF.PART_OFFSET_MM + 2. + 2. * 5. + .1 + NO_BODY[1]
+        for reserve, end in ((.8, 'refused'), (.9, 'done')):
+            same = dict(margins_mm=dict(StubPlanner.margins, **{'part_y-': need + reserve}), t_to_stop_s=.3, t_to_stop_end_s=5. - .1); lines = []
+            with self.short(), mock.patch.dict(WAITS, drift=drift), mock.patch.object(Rig, 'part_moved', self.part(**{'y-': .95})): r = Rig(change=dict(correct2=[same, same])); r.live.log = lines.append; r.run()
+            self.assertEqual(r.live.conn.state, end, r.c.reason); self.always(r); x = r.live.summary()['moved_before_row_0'][1]; self.assertEqual((x['leg'], x['part_mm']['part_y-'], x['body_mm']['part_y-']), (2, .95, .1)); self.assertAlmostEqual(x['reserve_mm']['part_y-'], reserve, places=6); self.assertAlmostEqual(x['left_mm']['part_y-'], reserve - .85, places=6)
+            if end == 'refused': self.assertIn('leg 2 not started: the robot does not stand as the planner took it: part 0.95 mm towards the divider, 0.85 mm more than the body motion allowed for, reserve of the drift rule 0.80 mm', r.c.reason); self.assertEqual(r.live.summary()['end_kind'], 'rule')
+            told = [y for y in lines if ': leg 2, part since its picture towards shelf / divider / opposite wall 0.00 / 0.95 / 0.00 mm; body motion allowed for 0.00 / 0.10 / 0.00; reserve of the drift rule ' in y]; self.assertEqual(len(told), 1, lines); self.assertIn(' / %.2f / ' % reserve, told[0].split('left')[0].split('rule')[1])
+
+    def test_shift_of_the_part_and_joints_of_the_path(self):
+        """Each side of the part alone at 1.05 mm and a path joint 0.31 mrad from its command refuse leg 1 by name; 0.95 mm and 0.29 mrad pass, and the log names what was measured. The setting makes the limit smaller."""
+        for side, word in (('z-', 'the shelf'), ('y-', 'the divider'), ('y+', 'the opposite wall')):
+            with mock.patch.object(Rig, 'part_moved', self.part(**{side: 1.05})):
+                self.refused('leg 1 not started: the robot does not stand as the planner took it: part 1.05 mm towards %s (limit 1.0)' % word, DOWN[:4], prefix=END[1])
+            with self.short(), mock.patch.object(Rig, 'part_moved', self.part(**{side: .95})): r = Rig().run()
+            self.assertEqual(r.live.conn.state, 'done'); got = r.live.summary()['moved_before_row_0']; self.assertEqual([x['leg'] for x in got], [1, 2]); self.assertEqual([x['part_mm']['part_' + side] for x in got], [.95, .95])
+        with self.short(), mock.patch.object(Rig, 'part_moved', self.part(**{'z-': .95})):
+            r = Rig(); r.live.p['part_mm'] = .9; r.run(); self.assertIn('part 0.95 mm towards the shelf (limit 0.9)', r.c.reason); self.assertEqual(r.live.summary()['part_limit_mm'], .9)
+        with self.short(): r = Rig(err=2.9e-4).run(); self.assertEqual(r.live.conn.state, 'done', r.c.reason); self.assertAlmostEqual(r.live.moved_parts[0]['arm_mrad'], .29, places=6)
+        self.refused('leg 1 not started: the robot does not stand as the planner took it: joint of the path 0.31 mrad from its command (limit 0.3)', DOWN[:4], prefix=END[1], err=3.1e-4)
+        for bad in (self.part(**{'z-': np.nan}), {'part_z-': 0.}):
+            if len(bad) == 3: self.assertIn('part nan mm', RL.part_and_arm_moved(bad, 0., 1.))
+            else:
+                with self.assertRaisesRegex(ValueError, 'three sides'): RL.part_and_arm_moved(bad, 0., 1.)
+        self.assertIn('joint of the path nan', RL.part_and_arm_moved(self.part(), np.nan, 1.))
+
+
 class NoTruth(Case):
     def test_a_field_outside_the_input_list_ends_the_run(self):
         for name in ('truth', 'qpos', 'part_pose', 'pelvis_pos', 'digit_force'):
@@ -1240,6 +1531,8 @@ class Off(Case):
         for bad in (dict(picture_after_s=1.), dict(stop_picture_after_s=.5), dict(WAITS, picture_after_s=np.nan), dict(WAITS, stop_picture_after_s=0.)):
             with self.assertRaisesRegex(ValueError, 'missing or not a time'):
                 RL.RunBLive(dict.fromkeys(RL.RunBLive.PARTS, 1), flag=True, **bad)
+        for bad in (None, dict(WAITS['drift'], a_mm=0.)):
+            with self.assertRaisesRegex(ValueError, 'drift rule: '): RL.RunBLive(dict.fromkeys(RL.RunBLive.PARTS, 1), flag=True, **dict(WAITS, drift=bad))
 
 
     def test_flag_off_imports_nothing_of_run_b(self):
@@ -1247,15 +1540,32 @@ class Off(Case):
         code = ('import sys, trimstack.carry, trimstack.policy, trimstack.engine, trimstack.insert_cont, trimstack.launch_check\n'
                 'print("MODULES", *sorted(n.split(".")[1] for n in sys.modules if n.startswith(("trimstack.run_b", "trimstack.wrist_fit", "trimstack.slot_plan"))))')
         env = {k: v for k, v in os.environ.items() if k not in ('TRIM_RUN_B', 'TRIM_WRIST_FIT')}
-        tree = os.path.dirname(os.path.dirname(os.path.abspath(RL.__file__)))
-        out = subprocess.run([sys.executable, '-B', '-c', code], cwd=tree, env=env, capture_output=True, text=True, timeout=120)
+        import trimstack
+        code = 'import trimstack; trimstack.__path__[:] = %r\n' % list(trimstack.__path__) + code; env['PYTHONPATH'] = os.path.dirname(trimstack.__path__[-1])      # the package of this test, wherever the test file lies
+        out = subprocess.run([sys.executable, '-B', '-c', code], env=env, capture_output=True, text=True, timeout=120)
         self.assertEqual(out.returncode, 0, out.stderr[-800:])
         self.assertEqual([l for l in out.stdout.splitlines() if l.startswith('MODULES')], ['MODULES'])
 
 
+class Clock(unittest.TestCase):
+    def test_reading_the_clocks_is_not_judged(self):
+        """The reading of the waiting times made slow (0.15 s): it is in no judged time, with and without a second thread, and not in that of the picture check."""
+        import concurrent.futures, types
+        def slow(): time.sleep(.15); return {}
+        with mock.patch.object(RL, 'cpu_waited', slow), concurrent.futures.ThreadPoolExecutor(1) as pool:
+            for p in (None, pool):
+                j = RL.SlotJob('x', 1., .1, lambda: 7, pool=p)
+                while not j.finished: time.sleep(.01)
+                self.assertEqual(j.value, 7); self.assertLess(j.rec['wall_s'], .1); self.assertIsNone(j.rec['cpu_wait_s']); self.assertIsNotNone(j.rec['cpu_all_s'])
+            d = types.SimpleNamespace(p=dict(rack_check=lambda *a: dict(rule=0, text='')), rack_checks=[], log=lambda *a: None); RL.RunBLive._rack_check(d, 2., 1, dict(t=1.), np.eye(4), types.SimpleNamespace(finished=True, error=None, value=None, rec=dict(wall_s=.01), slot_s=.1))
+            x, = d.rack_checks; self.assertEqual((x['rule'], x['late']), (0, False), x); self.assertLess(x['wall_s'], .1)
+
+
 class Start(unittest.TestCase):
-    GOOD = dict(TRIM_RUN_B='1', TRIM_INSERT_CONT='insert', TRIM_INSERT_STATE='own', TRIM_INSERT_ARM_PATH='constant', TRIM_INSERT_NO_RETARGET='1',
-                TRIM_INSERT_TAKEOVER_H='1', TRIM_DEST_FIT_IMU_YAW='1', TRIM_WRIST_FIT='1', TRIM_RUN_B_PICTURE_AFTER_S='2.5', TRIM_RUN_B_STOP_PICTURE_AFTER_S='0.8')
+    GOOD = dict(TRIM_RUN_B='1', TRIM_LEG_LOAD='1', TRIM_INSERT_CONT='insert', TRIM_INSERT_STATE='own', TRIM_INSERT_ARM_PATH='constant', TRIM_INSERT_NO_RETARGET='1',
+                TRIM_INSERT_TAKEOVER_H='1', TRIM_DEST_FIT_IMU_YAW='1', TRIM_WRIST_FIT='1', TRIM_RUN_B_PICTURE_AFTER_S='2.5', TRIM_RUN_B_STOP_PICTURE_AFTER_S='0.8', TRIM_RUN_B_BODY_MOTION_MM='5.2,0.1,1.9;1.5,0.2,0.9', TRIM_RUN_B_ARM_LAG_MM='0.5,0.1,0.8', TRIM_RUN_B_DRIFT_A_MM='2.5', TRIM_RUN_B_DRIFT_B_MM_S='2.5',
+                TRIM_RUN_B_TURN='0.0445259,0.4237139,0.9047011;0.155479,0.058087,-0.004057;2.91634,6.0;-0.0008735', TRIM_RUN_B_TURN_SOURCE='own_pictures:42a56e6821eba9bb7a46b65cdb569ea950c1a42ee7a845011d7fc753199e88f9',
+                TRIM_RUN_B_LATE_PICTURE='2.5;5.0,6.0', TRIM_RUN_B_SLOTS_S='1.5,1.0,7.0')
     CPUS = ','.join(str(k) for k in sorted(os.sched_getaffinity(0)))
 
     def test_processors(self):
@@ -1281,7 +1591,18 @@ class Start(unittest.TestCase):
 
     def test_each_setting_is_refused_by_its_name(self):
         r = RL.start_rules(self.GOOD)
-        self.assertEqual((r['cap_s'], r['late'], r['run_s'], r['picture_after_s'], r['stop_picture_after_s']), (90., 'refuse', 96., 2.5, .8))
+        self.assertEqual((r['cap_s'], r['late'], r['run_s'], r['picture_after_s'], r['stop_picture_after_s'], r['drift']), (90., 'refuse', 96., 2.5, .8, dict(a_mm=2.5, b_mm_s=2.5, body_mm=((5.2, .1, 1.9), (1.5, .2, .9)), lag_mm=(.5, .1, .8))))
+        for k, form, largest in (('TRIM_RUN_B_DRIFT_A_MM', '%s', 10), ('TRIM_RUN_B_DRIFT_B_MM_S', '%s', 10), ('TRIM_RUN_B_BODY_MOTION_MM', '1,1,%s;1,1,1', 20), ('TRIM_RUN_B_BODY_MOTION_MM', '1,1,1;%s,1,1', 20), ('TRIM_RUN_B_ARM_LAG_MM', '1,%s,1', 5)):
+            RL.start_rules(dict(self.GOOD, **{k: form % largest}))
+            for bad in ('0', '0.0', '-1', 'nan', 'inf', str(largest + .1), 'OPEN', '', '1,1', '1;1'):
+                with self.assertRaisesRegex(ValueError, k): RL.start_rules(dict(self.GOOD, **{k: form % bad}))
+        for bad in ('1', '1,1,1', '1,1;1,1', '1,1,1;1,1,1;1,1,1'):
+            with self.assertRaisesRegex(ValueError, 'three numbers for each of two legs'): RL.start_rules(dict(self.GOOD, TRIM_RUN_B_BODY_MOTION_MM=bad))
+        for bad in ('1', '1,1', '1,1,1,1', '1,1,1;1,1,1'):
+            with self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_ARM_LAG_MM must be three numbers a,b,c'): RL.start_rules(dict(self.GOOD, TRIM_RUN_B_ARM_LAG_MM=bad))
+        self.assertEqual(r['part_mm'], 1.); self.assertEqual(RL.start_rules(dict(self.GOOD, TRIM_RUN_B_MOVED_PART_MM='0.4'))['part_mm'], .4)      # this limit can only be made smaller
+        for bad in ('0', '-1', '1.01', 'nan', 'OPEN'):
+            with self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_MOVED_PART_MM must be above 0 and at most 1.0 mm'): RL.start_rules(dict(self.GOOD, TRIM_RUN_B_MOVED_PART_MM=bad))
         for k, largest in (('TRIM_RUN_B_PICTURE_AFTER_S', '15'), ('TRIM_RUN_B_STOP_PICTURE_AFTER_S', '1.49')):
             RL.start_rules(dict(self.GOOD, **{k: largest}))
             for bad in ('0.29', 'nan', 'OPEN', str(float(largest) + .01)):
@@ -1292,10 +1613,65 @@ class Start(unittest.TestCase):
             if k != 'TRIM_RUN_B':
                 with self.assertRaisesRegex(ValueError, 'needs ' + k):
                     RL.start_rules({a: b for a, b in self.GOOD.items() if a != k})
-        for k, v in (('LQR_ROUTE', 'x.npz'), ('PUSH_N', '20'), ('PUSH_T', '1'), ('TRIM_INSERT_RETARGET_FN', 'a:b'), ('TRIM_INSERT_STATE', 'truth'), ('TRIM_CARRY_GRIP_EFFORT', '1'), ('TRIM_INSERT_KI_ATT', '0.5'), ('TRIM_RUN_B_DEPTH', 'half'), ('TRIM_SENSOR_NOISE', 'medium'), ('TRIM_WAIST_AFTER_WALK', 'a1'), ('TRIM_HOLD_GAINS', 'a2'), ('TRIM_RUN_B_LATE', 'wait'),
+        for k, v in (('LQR_ROUTE', 'x.npz'), ('PUSH_N', '20'), ('PUSH_T', '1'), ('TRIM_INSERT_RETARGET_FN', 'a:b'), ('TRIM_INSERT_STATE', 'truth'), ('TRIM_CARRY_GRIP_EFFORT', '1'), ('TRIM_INSERT_KI_ATT', '0.5'), ('TRIM_RUN_B_DEPTH', 'half'), ('TRIM_SENSOR_NOISE', 'medium'), ('TRIM_WAIST_AFTER_WALK', 'a1'), ('TRIM_HOLD_GAINS', 'a2'), ('TRIM_RUN_B_LATE', 'wait'), ('TRIM_LEG_LOAD', '2'), ('TRIM_LEG_LOAD', ''),
                      ('TRIM_RUN_B_CAP_S', '20'), ('TRIM_RUN_B_CAP_S', 'nan'), ('TRIM_RUN_B_CAP_S', 'x')):
             with self.assertRaisesRegex(ValueError, k):
                 RL.start_rules(dict(self.GOOD, **{k: v}))
+
+    def test_settings_block_of_the_registration(self):
+        """Only whole lines between the two marks count. What the text says elsewhere is not read, and nothing inside the block is overlooked."""
+        lines = [k + '=' + self.GOOD[k] for k in RL.REGISTERED if k in self.GOOD] + ['TRIM_RUN_B_MOVED_PART_MM=1.0', 'TRIM_RUN_B_RACK_CHECK=log', 'TRIM_RUN_B_GOAL_BODY=1', 'TRIM_RUN_B_STOP_LIFT_MM=6', 'TRIM_WAIST_LAW=diff', 'TRIM_RUN_B_REST_HEIGHT=legs', 'TRIM_RUN_B_REST_STILL=1', 'TRIM_RUN_B_CPUS=0-3,8', 'TRIM_RUN_B_CAP_S=85', 'TRIM_RUN_B_LATE=refuse']; block = '\n'.join((RL.SETTINGS_BLOCK[0], *lines, RL.SETTINGS_BLOCK[1])) + '\n'
+        want = dict(drift=RL.drift_rules(self.GOOD), part_limit_mm=1., rack_check='log', goal_choice=dict(body=True, lift_mm=6.), waist_law='diff', rest_rules=dict(height='legs', still=True, wait_s=5.), waits=dict(picture_after_s=2.5, stop_picture_after_s=.8), processors=[0, 1, 2, 3, 8], cap_s=85., late='refuse', leg_load='1', turn=dict(axis=[.0445259, .4237139, .9047011], point_m=[.155479, .058087, -.004057], deg=[2.91634, 6.], shift_m=-.0008735, source='own_pictures:42a56e6821eba9bb7a46b65cdb569ea950c1a42ee7a845011d7fc753199e88f9'), late_picture=dict(check_s=2.5, shift_mm=5., turn_deg=6.), slots=dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1500, CORRECT_LEG2_TICKS=1000, before_stage1_s=7.))
+        env = dict(x.split('=') for x in lines); self.assertEqual(RL.settings_of(env), want); self.assertEqual(RL.differences(want, RL.settings_of(env)), '')      # a start with these settings is the registered one
+        other = {'TRIM_LEG_LOAD': '0', 'TRIM_RUN_B_DRIFT_A_MM': '1.9', 'TRIM_RUN_B_DRIFT_B_MM_S': '2.1', 'TRIM_RUN_B_BODY_MOTION_MM': '5.2,0.1,1.9;1.5,0.2,1.0', 'TRIM_RUN_B_ARM_LAG_MM': '0.5,0.1,0.7', 'TRIM_RUN_B_MOVED_PART_MM': '0.9', 'TRIM_RUN_B_RACK_CHECK': 'off', 'TRIM_RUN_B_GOAL_BODY': '0', 'TRIM_RUN_B_STOP_LIFT_MM': '5',
+                 'TRIM_WAIST_LAW': 'off', 'TRIM_RUN_B_REST_HEIGHT': 'fixed', 'TRIM_RUN_B_REST_STILL': '0', 'TRIM_RUN_B_PICTURE_AFTER_S': '2.4', 'TRIM_RUN_B_STOP_PICTURE_AFTER_S': '0.7', 'TRIM_RUN_B_CPUS': '0-3', 'TRIM_RUN_B_CAP_S': '90', 'TRIM_RUN_B_LATE': 'mark', 'TRIM_RUN_B_TURN': '-0.259,0.598,0.758;0.150,0.056,0.008;2.7,6.0;0.0', 'TRIM_RUN_B_TURN_SOURCE': 'own_pictures:' + '0' * 64, 'TRIM_RUN_B_LATE_PICTURE': 'off', 'TRIM_RUN_B_SLOTS_S': '1.5,1.0,6.0'}; self.assertEqual(set(other), set(RL.REGISTERED))
+        for k, v in other.items():
+            with self.subTest('start with another ' + k): self.assertRegex(RL.differences(want, RL.settings_of(dict(env, **({k: v} if k != RL.REST_STILL else {k: v, RL.REST_HEIGHT: 'fixed'}))), 'start'), '^[a-z_0-9]+: start .*, registration [^;]*$')
+        for text in (block, 'Up to r2 TRIM_RUN_B_DRIFT_A_MM=3.0 was used.\nWITHDRAWN: TRIM_RUN_B_DRIFT_A_MM=9\n' + block + 'TRIM_RUN_B_DRIFT_A_MM=7.0\n'): self.assertEqual(RL.registered(text), want)
+        a = lines[1]; self.assertEqual(a, 'TRIM_RUN_B_DRIFT_A_MM=2.5')
+        old = RL.registered(block.replace(lines[0] + '\n', '')); self.assertEqual(old, dict(want, leg_load=None)); self.assertRegex(RL.differences(old, want), '^leg_load: log 1, registration None$')      # registrations up to f1 do not name it: a run with the setting is another run
+        for new in (a + ' ', ' ' + a, a + '   (source x)', a + '.', 'export ' + a, '# ' + a, 'TRIM_RUN_B_DRIFT_A_MM = 2.0', 'TRIM_RUN_B_DRIFT_A_MM=', 'TRIM_RUN_B_DRIFT_A_MM=\n2.0', 'TRIM_RUN_B_DRIFT_A_MM=2,0', 'TRIM_RUN_B_DRIFT_A_MM=1_0', 'TRIM_RUN_B_DRIFT_A_MM=2.0mm', 'TRIM_RUN_B_DRIFT_A_MM="2.0"',
+                    'TRIM_RUN_B_DRIFT_A_MM=2e0', 'TRIM_RUN_B_DRIFT_A_MM=+2.0', 'TRIM_RUN_B_DRIFT_A_MM=2.0-2.5', 'TRIM_RUN_B_DRIFT_A_MM=OPEN', 'TRIM_RUN_B_DRIFT_A_MM=\u0662', a + '\n', a + '\nTRIM_RUN_B_OTHER=1', a + '\nnot used'):
+            with self.subTest(new), self.assertRaisesRegex(ValueError, 'is not NAME=value of a setting'): RL.registered(block.replace(a, new))
+        for bad, why in ((block.replace(a, a + '\n' + a), 'A_MM stands there twice'), (block.replace(a + '\n', ''), 'without TRIM_RUN_B_DRIFT_A_MM'), (block + block, 'exactly one settings block'), ('\n'.join(lines), 'exactly one settings block'), (block.replace(RL.SETTINGS_BLOCK[1], ''), 'exactly one settings block'),
+                         ('\n'.join((RL.SETTINGS_BLOCK[1], *lines, RL.SETTINGS_BLOCK[0])), 'exactly one settings block'), (block.replace('A_MM=2.5', 'A_MM=0'), 'must be one number'), (block.replace('PART_MM=1.0', 'PART_MM=1.5'), 'at most 1.0 mm')):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why): RL.registered(bad)
+        t, s = ('%s=%s\n' % (k, self.GOOD[k]) for k in (RL.TURN, RL.TURN_SOURCE)); before = RL.registered(block.replace(t, '').replace(s, ''))         # a registration up to f1: no turn in it, everything else as always
+        self.assertIsNone(before.pop('turn')); self.assertEqual(before, {k: v for k, v in want.items() if k != 'turn'}); self.assertRegex(RL.differences(dict(before, turn=None), RL.settings_of(env), 'start'), "^turn: start {'axis'.*registration None$")
+        with self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_TURN_SOURCE'): RL.registered(block.replace(s, 'TRIM_RUN_B_TURN_SOURCE=truth:%s\n' % ('0' * 64)))
+        for x, why in ((t, 'without TRIM_RUN_B_TURN$'), (s, 'without TRIM_RUN_B_TURN_SOURCE$')):
+            with self.subTest(why), self.assertRaisesRegex(ValueError, why): RL.registered(block.replace(x, ''))
+
+    def test_slots_of_the_corrections(self):
+        for v, a, b, c in (('1.5,1.0,7.0', 1500, 1000, 7.), ('1,1,6', 1000, 1000, 6.), ('3,0.5,8.0', 3000, 500, 8.), ('1.234,1.233,6.789', 1234, 1233, 6.789)):
+            self.assertEqual(RL.start_rules(dict(self.GOOD, TRIM_RUN_B_SLOTS_S=v))['slots'], dict(flow=dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=a, CORRECT_LEG2_TICKS=b), before_stage1_s=c))
+        for v in ('1.5', '1.5,1.0', '1.5,1.0,7.0,1', '1.0,1.5,7', '1.5;1.0;7', '3.1,1,7', '1.5,0.4,7', '1.5,nan,7', 'inf,1,7', '1.5005,1.00005,7', '-1,-1,7', 'x', '1.5,1.0, ', '1.5,1.0,8.001', '1.5,1.0,0.999', '1.5,1.0,nan', '1.5,1.0,inf', '1.5,1.0,-7', '1.5,1.0,6.0005'):
+            with self.subTest(v), self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_SLOTS_S must be'): RL.start_rules(dict(self.GOOD, TRIM_RUN_B_SLOTS_S=v))
+        for v in ('', None):
+            with self.assertRaisesRegex(ValueError, 'needs TRIM_RUN_B_SLOTS_S'): RL.start_rules({k: x for k, x in dict(self.GOOD, TRIM_RUN_B_SLOTS_S=v).items() if x is not None})
+        for check, least in (('2.5', 3.852), ('4', 5.352)):                                      # before the picture 0.35 s, the picture 2 ticks, part pose 1.0 s, row check
+            env = dict(self.GOOD, TRIM_RUN_B_LATE_PICTURE=check + ';5,6'); RL.start_rules(dict(env, TRIM_RUN_B_SLOTS_S='1.5,1.0,%.3f' % least))
+            with self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_SLOTS_S: %.3f s before stage 1 do not hold' % (least - .001)): RL.start_rules(dict(env, TRIM_RUN_B_SLOTS_S='1.5,1.0,%.3f' % (least - .001)))
+        RL.start_rules(dict(self.GOOD, TRIM_RUN_B_LATE_PICTURE='off', TRIM_RUN_B_SLOTS_S='1.5,1.0,1.0'))                          # no late picture: nothing to hold
+
+    def test_turn_of_the_part_is_a_setting_with_a_source(self):
+        """No default. The numbers reach the row check and the log as they stand in the setting; anything that is no line, angle and shift is refused, and so is a source without a kind and a hash."""
+        own = dict(self.GOOD, TRIM_RUN_B_TURN='0.0445259,0.4237139,0.9047011;0.155479,0.058087,-0.004057;2.91634,6.0;-0.0008735', TRIM_RUN_B_TURN_SOURCE='own_pictures:' + '4' * 64); self.assertEqual(RL.start_rules(own)['turn'], dict(axis=[.0445259, .4237139, .9047011], point_m=[.155479, .058087, -.004057], deg=[2.91634, 6.], shift_m=-.0008735, source='own_pictures:' + '4' * 64))
+        for bad in ('0,0,1;0,0,0;2,6', '0,0,1;0,0,0;2,6;0;1', '0,0;0,0,0;2,6;0', '0,0,1.02;0,0,0;2,6;0', '0,0,0;0,0,0;2,6;0', '0,0,1;0.51,0,0;2,6;0', '0,0,1;0,0,0;0,6;0', '0,0,1;0,0,0;6,2;0', '0,0,1;0,0,0;2,15.1;0', '0,0,1;0,0,0;6,6;0.0051', '0,0,1;0,0,0;2,6;0.0017', '0,0,1;0,0,0;2,6;-0.0017', '0,0,1;0,0,0;0.01,6;0.005', '0,0,1;0,0,0;2,6;nan', 'nan,0,1;0,0,0;2,6;0', '0,0,1;nan,0,0;2,6;0', '0,0,1;0,0,0;nan,6;0', '0,0,1;0,0,0;2,inf;0', 'x'):
+            with self.subTest(bad), self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_TURN must be'): RL.start_rules(dict(own, TRIM_RUN_B_TURN=bad))
+        from . import run_b_judge
+        self.assertEqual(RL.TURN_LEAST_DEG, run_b_judge.RANGE['turn_deg'])                      # one limit in two places
+        for seen, most in (('0.8', '6.0'), ('6.0', '6.0'), ('2.9', '7.5')): self.assertEqual(RL.start_rules(dict(own, TRIM_RUN_B_TURN='0,0,1;0,0,0;%s,%s;0' % (seen, most)))['turn']['deg'], [float(seen), float(most)])
+        for seen, most in (('0.8', '1.6'), ('2.9', '5.999'), ('5', '5')):
+            with self.subTest(most), self.assertRaisesRegex(ValueError, 'at least 6.0 deg must be checked'): RL.start_rules(dict(own, TRIM_RUN_B_TURN='0,0,1;0,0,0;%s,%s;0' % (seen, most)))
+        for bad in ('own_pictures', 'own_pictures:' + '4' * 63, 'own_pictures:' + '4' * 65, 'own_pictures:' + 'G' * 64, 'simulator:' + '4' * 64, 'truth:' + '4' * 64, '4' * 64):
+            with self.subTest(bad), self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_TURN_SOURCE must be own_pictures, a colon'): RL.start_rules(dict(own, TRIM_RUN_B_TURN_SOURCE=bad))
+        for near in ('6,6;0.005', '2,6;0.00166', '2,6;-0.00166'): RL.turn_rule(dict(own, TRIM_RUN_B_TURN='0,0,1;0,0,0;' + near))      # 5 mm at the largest turn
+        from .run_b_old_runs import OLD_KINDS, UP_TO_F1                                             # the old numbers: only by an argument of the call, never by a setting; and one table for replay and evaluation
+        old = RL.start_rules(dict(self.GOOD, **UP_TO_F1), OLD_KINDS)['turn']; self.assertEqual({k: old[k] for k in run_b_judge.TURN_UP_TO_F1}, run_b_judge.TURN_UP_TO_F1); self.assertEqual(RL.TURN_KINDS, ('own_pictures',)); self.assertEqual(OLD_KINDS, RL.TURN_KINDS + ('truth',))
+        with self.assertRaisesRegex(ValueError, 'must be own_pictures, a colon'): RL.start_rules(dict(self.GOOD, **UP_TO_F1))
+        with Case.short(self): r = Rig(); r.live.p['turn'] = RL.turn_rule(own); r.run()
+        self.assertEqual(json.loads(json.dumps(r.live.summary(), default=float))['turn'], RL.turn_rule(own))
 
     def test_launch_check_and_carry_use_the_same_rules(self):
         from . import carry, launch_check

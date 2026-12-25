@@ -76,6 +76,61 @@ def content_digest(path):
     return h.hexdigest()
 
 
+def program_files():
+    """{file: sha256} of every module that this process has loaded (sys.modules, no list by hand): files of this checkout by their path in it; every other file by its whole path, so that it is seen, except installed libraries
+    (the folders of Python itself, site-packages, dist-packages) that do not carry the name of this package. The planner of run B is not in it: its own loader takes it only with a fixed sha256 (run_b_planner.check_release) and leaves no module behind."""
+    import sys
+    tree, python = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + os.sep, tuple(p.rstrip(os.sep) + os.sep for p in {sys.prefix, sys.base_prefix}); own, files = __name__.split('.')[0], {}
+
+    def digest(f):
+        try:
+            return content_digest(f)
+        except OSError:
+            return 'not readable'
+    for name, m in list(sys.modules.items()):
+        f = getattr(m, '__file__', None)
+        if f:
+            f = os.path.abspath(f); library = f.startswith(python) or '/site-packages/' in f or '/dist-packages/' in f
+            if f.startswith(tree): files[f[len(tree):]] = f
+            elif name.split('.')[0] == own or not library: files[f] = f
+    return {k: digest(files[k]) for k in sorted(files)}
+
+
+def libraries():
+    """{name: version and folder} of the four libraries whose version matters most, as this process has loaded them. Information only."""
+    import sys
+    have = {n: sys.modules.get(n) for n in ('numpy', 'mujoco', 'scipy', 'OpenGL')}
+    return {n: 'not loaded' if m is None else '%s %s' % (getattr(m, '__version__', 'no version'), os.path.dirname(os.path.abspath(getattr(m, '__file__', None) or ''))) for n, m in have.items()}
+
+
+def policy_with_program_files(out, pipe, *args):
+    """The policy process of a run with run B: policy.run_policy, unchanged, and two records of its program files and library versions, <out>_before.json when everything is loaded and before the first control tick, <out>_after.json after the last one.
+    For the evaluation only: nothing of it reaches the policy, and an error in writing is printed, not raised (the evaluation finds that the record is missing)."""
+    import json
+    from .policy import run_policy
+
+    def write(when):
+        try:
+            text = json.dumps(dict(files=program_files(), libraries=libraries()), indent=1)
+            with open('%s_%s.json' % (out, when), 'w') as f:
+                f.write(text)
+        except Exception as e:
+            print('program files not recorded (%s): %s: %s' % (when, type(e).__name__, e), flush=True)
+
+    def first(message):
+        del pipe.send                                  # only the first message: from now on the pipe itself, no time per tick
+        if message == 'ready':                         # otherwise it is the error of the start, which goes out as it is
+            # What carry and run B load only inside functions, later, is loaded here, so that the first record has it. An import that fails is an error of run_policy: the engine gets its text instead of "ready", and no run starts.
+            from . import arm_fk, carry, carry_plan, foot_flat, insert_arm, insert_cont, run_b_assembly, run_b_rack, run_b_rest, standhold      # not used here; the wrist estimate comes with the assembly of run B and stands in the second list
+            write('before')
+        pipe.send(message)
+    pipe.send = first
+    try:
+        run_policy(pipe, *args)
+    finally:
+        write('after')
+
+
 def dest_effective(dest, nav):
     """Effective destination settings read back from the live objects (call after the destination is configured)."""
     keys = ('window', 'MAX_RETRIES', 'RETRY_TIMEOUT_S', 'LAT_GAIN', 'LAT_CLIP', 'LAT_MIN', 'FWD_MIN', 'TWF', 'TWF_DIR',

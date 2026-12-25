@@ -119,6 +119,12 @@ def place_begin_truth(d,m,k,policy_record):
                                    yaw_rad=round(float(np.arctan2(R[1,0],R[0,0])),5)),
                 frame='body of geom target_row1_shelf (destination rack)')
 
+def truth_in_hand(d,hand,part):
+    """S0-16 harness truth: pose of the held part in the wrist frame, and the pelvis pose."""
+    Tw=np.eye(4); Tw[:3,:3]=d.xmat[hand].reshape(3,3); Tw[:3,3]=d.xpos[hand]
+    Tp=np.eye(4); Tp[:3,:3]=d.xmat[part].reshape(3,3); Tp[:3,3]=d.xpos[part]
+    return dict(W=np.linalg.inv(Tw)@Tp, pelvis_pos=d.qpos[0:3].copy(), pelvis_quat=d.qpos[3:7].copy())
+
 def hold_error(est,truth):
     """Evaluator-only comparison of a wrist-to-part estimate with the simulator truth at the same frame."""
     if not est['ok'] or est.get('T_wrist_part') is None:return None
@@ -282,7 +288,11 @@ def simulate(folder,config,live=False):
     public_order,public_library=public_job(order,lib)
     design=TemporaryDirectory(prefix='trim-design-')
     inputs=design_tree(vroot,design.name,all_racks=bool(transfer))
-    proc=ctx.Process(target=run_policy,args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if (wrist or vis_log) else None,wrist,(os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None) if vis_log else selection,transfer,dict(calibration=calibration) if dock_wrist else None))
+    policy_args=(b,inputs,public_order,public_library,weights,settings,config.get('turn'),config.get('force_candidate'),cam,calibration if (wrist or vis_log) else None,wrist,(os.environ.get('TRIM_INHAND_DOCK_SELECTION') or None) if vis_log else selection,transfer,dict(calibration=calibration) if dock_wrist else None)
+    if os.environ.get('TRIM_RUN_B')=='1':   # run B: the policy process records its program files before the first tick and after the last one, for the evaluation (run_record.py)
+        from .run_record import policy_with_program_files
+        proc=ctx.Process(target=policy_with_program_files,args=(str(folder/'program_files'),)+policy_args)
+    else:proc=ctx.Process(target=run_policy,args=policy_args)
     os.environ['TRIM_PLACE_BEGIN_LOG']=str(folder/'place_begin_policy.json')   # policy-side place-begin record (carry.py); default on
     proc.start();b.close();os.environ.pop('TRIM_PLACE_BEGIN_LOG',None)
     times=[];frames=[];sensors=[];ctrl=[];phases=[];events=[];info={}
@@ -323,11 +333,7 @@ def simulate(folder,config,live=False):
     # pelvis pose. Sent to the policy worker as a message of its own, never inside the sensor sample. Diagnostic, labelled.
     insert_feed=None
     if os.environ.get('TRIM_INSERT_CONT')=='insert' and os.environ.get('TRIM_INSERT_STATE','truth')!='own':
-        part_body=m.body('part_S15').id
-        def insert_feed(d):
-            Tw=np.eye(4); Tw[:3,:3]=d.xmat[hand].reshape(3,3); Tw[:3,3]=d.xpos[hand]
-            Tp=np.eye(4); Tp[:3,:3]=d.xmat[part_body].reshape(3,3); Tp[:3,3]=d.xpos[part_body]
-            return dict(W=np.linalg.inv(Tw)@Tp, pelvis_pos=d.qpos[0:3].copy(), pelvis_quat=d.qpos[3:7].copy())
+        def insert_feed(d):return truth_in_hand(d,hand,body)      # body: the part of the ordered source slot
     ref=None;drift=angle=0.;lastdraw=None;turned=False;hold_reached=False
     refc=None;closure=None;closure_max=[0.,0.]
     held_ticks=0;opposed_ticks=0;min_clearance=1e3;min_height=1e3
