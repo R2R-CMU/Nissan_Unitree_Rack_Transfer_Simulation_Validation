@@ -10844,3 +10844,23 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Next version of the pick measurement: the program is written.** It passes its 314 own checks and finds all 76 planted faults. An independent reader is working through it. It has not been tested in simulation, and the present program cannot hand it the two new inputs yet.
 
 **Correction to the entry of 17:53.** That entry left the two closed-loop tests of one module out of the count of green tests. They had run on the final state of the program at 14:42 and passed. The 14 single tests named there as skipped remain skipped.
+
+## 2026-12-25 18:38: a stop in the middle of an arm movement measured: 1.79 degrees, 1.82 calculated before; bench test of the live laws ran to its end, verdict open (development; gates not met)
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Measuring run: today's stop in the middle of an arm movement.** One bench run (robot standing, no walk before it, arm path of walk 71, both settings of the leg law on) was stopped on purpose in the middle of the first insertion leg, in the way the live program stops today (0.05 s). The forecast was written down before the run.
+- Largest body turn 1.79 degrees, 0.34 s after the call; calculated before the run 1.82 (range 1.2 to 2.9). After 3 s 1.16 degrees, nearer to the model with joint friction (1.12) than to the one without (0.07); at the end of the record 0.93 and still falling.
+- Nothing touched the rack, the robot did not fall; least distance of the part to the rack 10.6 mm.
+- Up to the stop the run is bit for bit the earlier run without a stop.
+- Words fixed beforehand: MODEL RIGHT; NO CONTACT.
+- What follows, as fixed before the run: the model is used further for today's stop at other places, always with its range. About a new, gentler stop it says little: the small remaining turn there would come from other errors that this run does not test. The next live registration names today's stop as not covered, with this number; a run that is stopped can never count as passed. Nothing is shown about the second leg (where the hand has 3 mm of room) or other paths; one run gives no rate.
+- Second count by another helper with a program of their own: all three words confirmed, 1.790 degrees, no contact in any of the 1,585 recorded rows. The sentence that is allowed: "In one simulated run on the standing bench, without walking, today's stop of the arm at one place on one path (2.13 s into leg 1, path of walk 71) turned the robot's body by 1.79 degrees, where 1.82 degrees had been calculated before the run; today's stop therefore did not keep the limit of 0.5 degrees there."
+- Not to be read from it: that the model is right in general, that the joint friction is now known, or that the stop made the part slip (the part creeps by about 0.4 mm/s in the hand with and without the stop).
+
+**Bench test release_v4a (live laws, contact-stop recorder, hand stays closed).** The simulation ran to its planned end (27,011 rows, no early end). This is not a result: the independent recalculation is still computing and the judge has not been called.
+
+**Arm paths at the stand.** Both paths of the blind path maker (one planned for a deviation of the part of up to 10 mm, one for up to 15 mm, both with 6 degrees) are "seen" by the hand camera at the picture places and keep the leg forces within the program's limits. Limits of these two words: the camera check holds only for a camera that loses no steep surfaces (with loss above 70 to 80 degrees none of 7 views is left, the same as for the path of the run of 24 December); the force check holds for the unmoved path at the design stand. The live program has no code yet that moves such a path to the stand the robot has measured; a design page is being written.
+
+**Next pick estimate (calculated by its author, not yet read by a second person).** The forecast of its refusal test has finished two of four rounds: no picture was given a wrong slot; 1,980 of 1,980 wrong assumptions were refused; the right slot was found in 2,153 of 2,160 pictures. A gap was found by its author: the smallest number of pixels that proves a slot was derived at the nominal stand; nearer to the rack the neighbour slot of one slot (S12) comes much closer to it, and in two pictures only one of the rules refused. All slots and stands are calculated next; no limit is changed for it.
+
+**Next live run.** The clause list for its judge is written (59 clauses, second reader outstanding). It showed that the 0.43 degrees of the run of 24 December come from the moment the arm law takes over, not from the insertion movement. The next registration therefore names both separately. The limit stays 0.5 degrees.
