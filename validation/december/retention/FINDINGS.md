@@ -9546,3 +9546,44 @@ Conditions 2, 4 and 5 must now also name the program they were made with. Before
 **6. Program and tests.** One program step (turn of the part) is accepted, including a correction of two tests that did not know new mandatory arguments; 21 of 21 planted faults were noticed. The next step (a second hand picture shortly before the arm starts) went back for the same kind of test fault; its five earlier findings are fixed. Third computing slot: 6.0 s, preliminary (10 repeats, largest sum 3.73 s).
 
 **7. Series of six walks with the shorter stand distance: back once more.** The seven earlier faults are repaired. Two small ones were found (a fall whose lost part shows no time came out as "open" instead of "failed"; the robot model file was not pinned); they are corrected and with the reader. New rule, written before any run: overlap of the legs is calculated to the end of the run and caps the word for the series.
+
+## 2026-12-24 19:51: two corrections, checks before the next live insertion, grip run started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Corrections.**
+
+- **19:25, section 1:** "the part had already slipped 3.7 mm and 0.8 degrees" is wrong. That is the distance to the pose from the hand picture, and the picture itself was 1.77 mm off. The part really moved 2.56 mm and 0.91 degrees.
+- **19:25, section 3 (limits of the rack check):** on hold. The picture errors behind them (0.94 mm sideways, 0.80 mm in height) came from a search that started at the true wrist pose plus a planted camera error. In three live runs the start was wrong by 0.5 to 1.4 mm. The count is being repeated. First part, unreviewed: at the 0.20 m stop, 540 readings from 60 pictures with start errors up to four times the live size, none refused, no wrong edge, largest side error 0.71 mm. Still open: how often a right picture is refused because of the error of our own camera calibration. If that is more than 1 of 60, the limits are decided anew before the run.
+- **Two earlier live insertions on walk 25:** now traced in writing by the author of the path files (not reviewed). The arm path from the rest posture to the waiting posture, and the start of the search for both moves into the slot, go back to a path that was planned on the simulator's true stand of an earlier recording of the same walk. The planned turn of the part in the hand is simulator truth of that walk too. Stand, joints and the pictures taken in the runs were the robot's own. These runs do not show that the robot could have found the path from its sensors alone. The notes on the operator station say so since 19:50.
+
+**2. Next live insertion (part S13 into slot D01, walk 73): not started. State of the five start conditions.**
+
+| Start condition | State |
+|---|---|
+| Bench repeats today's live run | met |
+| Bench rehearsal of the new arm motion | package written; its evaluation is accepted by the reader under four conditions, all taken over; the package is with the reader |
+| The hand holds the part long enough on the same path | run 73 started 19:40, the first of six |
+| The final program accepts the hand picture of walk 73 | picture accepted by the present program (tightest value 0.455 of 0.60 mm); the check program itself was refused by its reader, see section 3 |
+| Take-over bench | package written, with a second reader |
+
+Forecast written before the take-over bench: turn while standing 0.42 degrees (0.40 to 0.445) against the limit of 0.45; left when the arm starts 0.06 degrees (0.03 to 0.12). So the rehearsal must stay below about 0.39 degrees, and "not decided" is a real possibility. Fed with recorded sensors, the bench controller gives the recorded torque of all 43 motors to 0.000004 Nm.
+
+Two narrow places are now known in numbers:
+
+- When walk 73 stops, the position from the walk and the stand from the head pictures differ by 22.3 mm lengthwise. 30.9 mm are allowed, so 8.6 mm are left.
+- The third computing slot is 6.0 s. A second trial needed 5.23 s on a busy computer (4.64 s before, on a less busy one).
+
+With ten variants of one forecast of the part's movement in the hand (started from simulator truth, planning check only) the planner released both moves into the slot in all ten; the smallest hand reserve in the second move is 1.16 mm.
+
+**3. Faults found by the readers before any run.**
+
+- **Check of the hand picture:** "passed" came out although the program ended the run right after taking the estimate; a loosened setting for late results was not noticed; the position at the stop was typed in instead of taken from a replay. A new version is being written.
+- **Start tools of the live run:** the evaluation did not check which run it judges; the start step could be called past the checks; another run could slip in during a three minute wait.
+- **Criteria of the live run, compared one by one with the code:** a fall was named an error of our program; a record without the held part passed; a value that is not a number was skipped; nobody asked for the two rack check records.
+- **Program:** the timing mode refused every rack check; a finished run without an accepted rack check was not noticed; one new test was built wrongly and had been handed over without being run. Corrections are made; the tests for them are still running, and the complete pass of 563 tests follows on the final state.
+- **Our own process:** a draft verdict on the grip runs was cited as a "go" before its author had sent it. The sent word had one more condition (the forecast at 33 s is undecided for two of the six runs, so those two say nothing about it). The approval was written on the sent word.
+
+**4. Series of six walks with the shorter stand distance: accepted by its reader after five rounds.** Like the short extra step it now waits only for disk space.
+
+**5. Hand camera: not ready for a recommendation.** In the posture of the new run today's program refuses the pictures from the proposed new camera place in 15 of 15, even without lost views, and accepts those from a neighbouring place in 15 of 15. Counts such as "30 of 30" are three pictures with ten noise draws each, not 30 pictures.
