@@ -10320,3 +10320,37 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **7. Replays of live runs.** The replay program had dropped settings and used the start position of another walk. With the settings and start of the run itself, two live runs are repeated to the end with legs, waist and arm equal to the record in all 29,006 and 27,606 steps.
 
 **8. Bench test with the live laws, first instant.** The difference in the right hand is explained: the hand holds a constant target, and the start value left out the damping term (0.12 times the joint speed). In the record, torque plus stiffness and damping terms is constant to 4e-15 Nm. It is being corrected at the start value; the limit stays.
+
+## 2026-12-25 06:49: First full walk with the new part estimate valid, the part still slips; two corrections; place finder two of four conditions met (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Walk 71 with the new part estimate (registered, first of six): all three questions yes.** Clean grip (not on the edge of the part), part held to the last moment, valid walk (no contact, no fall, left arm not used, feet never closer than 31.8 mm). The handover from this pick to the carrying ran for the first time. The estimate and the grip are exactly those of the separate pick test of the same number, so for the grip this is a repetition inside the full walk, not a new case. Idealised camera. No insertion was planned.
+
+| | new | older walk 71 |
+|---|---|---|
+| movement of the part in the hand, start of the hold to the end | 32.8 mm, 10.6 deg | 28.5 mm, 9.5 deg |
+| place of the robot at the end: distance (window 402 to 440 mm) | 452.7 mm, outside | 433.9 mm |
+| sideways (window -50 to +55 mm) | -22.5 mm | +124.4 mm, outside |
+
+- The better grip did not make the part slip less in this walk. The development limit of 5 mm and 3 degrees is missed, as in every walk so far. One pair says nothing about the other five.
+- The place outside the window was expected; this version still has the old target.
+- By the rule written before, the series goes on with walk 72 (running).
+
+**2. Corrections to the entry of 06:26.**
+
+- Point 3, last line: of the two live insertion runs only the second one took its part from S13. The first one took it from S15. Both accepted a place.
+- Point 7: "equal to the record in all steps" was too strong. The comparison left out, without saying so, rows where the replay has no number for the arm yet and rows after the end of the record. Right is: no difference where both have a number. It is being repeated with the counts.
+
+**3. Place finder, conditions before it is fixed.** Four were named; two are met, one was calculated wrongly and is being repeated, one is open.
+
+- *Met: the path that really runs.* The three places that live runs accepted (walks 71 and 25 from S15, walk 73 from S13) are right within 0.44 mm in distance, 0.07 mm sideways and 0.01 degrees in heading. The rest of 0.5 to 1.3 degrees that was open at 06:26 is explained: an outdated pitch of 1.1 to 1.4 degrees. With only the right tilt put in, 0.02 degrees or less remain.
+- *Met: the odometry with the load of the legs.* Rebuilt from the record of the second live run it agrees with the value printed in the run to 0.02 mm.
+- *Repeated: the error bound with a wrongly mounted camera.* The first calculation showed almost no effect of 0.5 degrees. Reason: the drawing and the place finder used the same model in memory, so the finder knew the wrong mounting. All its numbers are void.
+- *Open: planted wrong places.* They are part of the tests of the change in the live program, which is being written.
+
+**4. Tests on real files.** The modules that had tested an older version are repeated on the present version of the live program: all green (replay 23, rest pictures 5, start check 6, wrist fit 36, and seven smaller ones). Not covered by them: the term for the left arm and the additional forces, both switched off. The second live run judged with the new evaluation program: 61 lines, none changed.
+
+**5. Bench test with the live laws, preparation.** At the first instant all torques agree with the walk within a billionth of a Newton metre (largest 2e-14); the damping term at the start of the hand and the start rates of the arm were the cause. Not ready: a check for forbidden data misses 17 of 107 planted cases in the new version, and a guard did not stop a trial with a wrong end time.
+
+**6. Hand camera.** The drawing program of the counted test is fixed. The test needs new live runs that bring the arm to the slot; the six walks above do not.
