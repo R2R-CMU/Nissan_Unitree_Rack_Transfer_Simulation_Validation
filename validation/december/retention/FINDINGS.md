@@ -10725,3 +10725,19 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **View check for new arm paths: sent back once.** No planted fault turned "not seen" into "seen". But the known error of the hand camera's calibration was counted twice, so that good paths could have been refused. The corrected version is being tested.
 
 **Hand camera during the grasp: second count confirms the candidate.** Hand and part in one picture 30 mm before closing: 2.0 to 2.5 mm (95 percent, declared errors) in place of about 15 mm. Two things were in neither count: the body moves 2 to 4 mm between picture and closing, and the finger's room there is smaller than this error. So a better measurement alone is not enough; the way of the fingers needs more room as well. Calculation only; nothing is built.
+
+## 2026-12-25 15:54: view check ready, control laws of the bench playback calculated a second time without a difference (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**View check for new arm paths: ready for use.** The corrected version has its reader's go. All three part poses that the robot measured itself in the run that passed (full depth in slot D01) now come out as "seen", in seven of seven calculated pictures each; missing or shifted dividers, a turned camera and a part too deep in the fingers are still found. The words stay narrow: "seen" means enough points to measure divider and shelf with an idealised camera. It does not say that the part lies in the hand as the path file says (a part 5 mm or 5 deg off can be accepted, because the live program measures that and corrects for it). With surfaces lost above 70 to 80 deg, as we assume for a real camera, none of these pictures is accepted.
+
+- One rule of the coordinator was wrong and is withdrawn: an unusual path was to be recognised by the rest error of the first fitting round. The reader tried 105 part poses; that number depends on camera and calibration, not on the path. Two direct checks take its place: the part pose in the path file must equal the agreed one, and the finger contact at that pose must keep a distance from its limit.
+
+**Bench test up to the last hand picture: second calculation of the control laws agrees.** On the playback of 27,011 rows an independent program calculated the hand, arm, waist and leg commands again from the recorded inputs; none of 32 compared quantities differs. The playback moves the model along an older recording, without physics: this checks the record and the programs, it is not a result of the test. The new version of the evaluation program is written and is being tried with the planted faults of all three readers.
+
+**Merged live program: proof per step.** The changed tests are green in the logs of 13 of the 15 steps, each on its own version; the last step is the final version, which was tested as a whole; the log of one step is still to be shown. Planted faults so far: three steps complete, three more running, 61 found, none missed; the other steps are queued. After that the steps are committed one by one.
+
+**Paired test of the finger setting: prepared, not started.** The start check sees exactly one difference between the partners in all twelve pairs. Missing: the forecast of the finger's room for each slot and the reader's go.
+
+**Computer.** Free disk space fell to 43.8 GB (needed: 44 for the twelve picks, 44.5 for a live run). About 0.8 GB of it are newly unpacked Python packages in the shared cache, not from this project; the rest is not explained. No run was held up so far.
