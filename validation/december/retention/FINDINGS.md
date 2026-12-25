@@ -10801,3 +10801,29 @@ Limits of this test: simulation, idealised camera, robot docked at the rack from
 **Arm path in front of the slot.** The search programs were accepted by their reader. A helper who has seen no value of the simulation started the search at 17:27. No result yet.
 
 **Next version of the pick estimate.** Its specification was accepted and the program is being written. After a walk it can prove the right slot in 14 of 30 slots (calculated pictures, 20 draws per slot, not in the plan fixed beforehand, recounted by the reader). For the other 16 no reliable starting place exists yet. A real camera needs a depth calibration first.
+
+## 2026-12-25 17:53: pair test confirmed; 15 steps of the live program committed; bench start package repaired (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Pair test of the finger setting: confirmed by a second count.** Another person counted the 24 picks with their own program and got the same words and the same four pairs. Sentence that may be used: "In 12 pairs of simulated picks (one per hanging slot, idealised camera, robot docked at the rack, same start and same picture in each pair) the finger setting gave the index finger more room in all 12 (5.0 to 5.6 mm against 1.1 to 1.7 mm); all 24 picks held the part for 7 seconds; in 4 of 12 pairs the part sat differently in the hand by more than 1.5 mm or 0.4 degrees at the end (largest 2.9 mm and 1.1 degrees). Nothing is shown about a single slot, a longer hold, walking, carrying or inserting."
+
+- Added by the second count, not in the plan fixed beforehand: picks with the same setting but other starts differ from each other even more, up to 5.0 mm and 1.6 degrees (median 1.6 mm and 0.5 degrees). An arm path must therefore use the part position that the robot measures itself, not a fixed grip.
+- The registered word stays OTHER GRIP. The setting stays off until walks with it exist.
+- The twelve picks are on the station.
+
+**Live program: 15 tested steps are now committed on the development branch (local, not published yet).** Among them: both settings of the leg law can be switched on together, the evaluation compares every slot and demands a registration, the measured own place at the rack is merged, and a run no longer needs the file that was made from simulator truth.
+
+- The 81 test modules of the change ran on the last state and are green, with named exceptions: 14 single tests are skipped, and two tests that need a simulation of their own are not part of this count. A second person read the change and gave their approval.
+- Planted faults: 137 of 140 found. The three others concern one function (movement of the part in the hand as a condition before the insertion) that is switched off in the next run; the missing tests are written and come with the next step.
+- Known gap of the evaluation program, being closed now: missing rows in the recorded arm targets are not noticed.
+
+**Bench test with the live control laws: start package repaired.** The evaluation program accepts the one system file about the processor by name; 172 test rows without a mismatch. On the finished rehearsal it gives exactly the result written down beforehand. The new dry start shows no other foreign file. Two readers are checking the package; the run has not started.
+
+**Stopping the arm in the middle of a movement: specification read by a second person.**
+
+- The rule of the new stop is right, and two independent models of the body agree when they are compared alike (0.08 and 0.09 degrees added by a stop in the first insertion leg, without joint friction). An earlier difference by a factor of 2.4 came from comparing two different things.
+- The evaluation of the planned measuring run had one wrong branch: with a contact in one particular row it would have said that the model is too large. Found before the run, being corrected.
+- A stop in the middle of a movement today turns the body by 1.4 to 1.9 degrees in the calculation (limit 0.5). The new stop: 0.1 to 0.2 degrees with joint friction, up to about 0.4 without. Calculated on one path only, no run yet; which of two ways is built is still open.
+
+**Own place at the rack, next version ordered:** refuse when only 1 to 19 points of the right rack are seen, a second vote for the distance, and the edge of the left rack as a second source. These rules come from the map of drawn stands and will be tested on other stands.
