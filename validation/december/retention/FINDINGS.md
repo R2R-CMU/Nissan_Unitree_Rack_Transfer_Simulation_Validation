@@ -10160,3 +10160,41 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **7. Live waist law, checked against a live run.** From the joint angles and the attitude recorded in the second live insertion, a separate program calculates the changes of the waist torque that the live program really sent, in 30 windows of half a second, to within 0.0003 Nm (limit 0.05). This belongs to the preparation of the bench test with the live laws; that test has not been started.
 
 **8. Forces against the turn of the body during the arm movement.** The program change was read by a second person with an own momentum balance: the moment that is left at the pelvis falls from 0.107 to 0.0002 Nm in the first part of the arm movement and from 0.069 to 0.0012 Nm in the later parts. This is a calculation. The bench run that decides whether the body really turns less is being checked and has not been started.
+
+## 2026-12-25 05:03: The repeatable first step is the kind that rests in the wrong place; hand bench does not reproduce the walks; faults found before the test with the live laws (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**1. Walk with the part, first step of the second leg: seeds 73 and 74, and what the kind of the step means for the place (development; the single walk is shown, the word comes after all six).**
+- Seed 73: VALID, first step short (310 mm); without the change it was long. No contact with a rack, no fall, no help of the left arm, the start up to the changed command bit for bit as before. Seen from the simulator it rested 454 mm in front of the rack and 33 mm to the left of the wanted place: inside the wanted window sideways (-50 to +55 mm), outside it towards the rack (402 to 440 mm).
+- Seed 74: VALID, first step short (308 mm); without the change it was long. No contact, no fall, no help of the left arm, smallest distance of the feet 43 mm. It rested 415 mm in front of the rack (inside) and 60 mm to the left (5 mm outside).
+- Seeds 72 and 73 have the same kind of step and still rest 119 mm apart sideways (+152 and +33 mm).
+- Counted before the result of seed 74 over all 15 recorded walks with two legs from slot S13 (three settings mixed, development walks, counted afterwards, so a description and no test): after a LONG first step the robot rests at 0 +- 26 mm sideways, 7 of 7 inside the window; after a SHORT one at +96 +- 52 mm, 2 of 8 inside. Only 1 of the 15 is inside both windows. Seed 74 fits this picture (short, outside sideways).
+- Reading, written down before the result of seed 74: the change makes the first step repeatable, but it makes the kind that rests in the wrong place. The series runs to its end as registered and its word will be reported. Further seeds are not spent on it. If the walk gets another change, it must be for the long step, first by calculation with disturbances, and no simulation before all twelve calculated plans agree.
+- The question registered as the next one (do the five places lie close enough together for one common shift?) is answered with no by the walks 72 and 73 alone, whatever 74 to 76 do.
+- What is needed with either kind of step is an arm path made for the place where the robot really stands. That work was on hold and is taken up again.
+
+**2. Bench test of the correction for the body turn (rehearsal of the arm path of the last live insertion): released by its reader after one more change; the last check before the start is still running.** The reader found that the evaluation dated a short touch of the rack too late, because it looked at rows of 5 ms. The time now counts from the earlier of the first row with a force and the first single contact. Forecast: largest body turn 0.12 degrees (range 0.05 to 0.20) against 0.33 without the correction; the wanted word needs at most half, 0.163, and the range crosses that limit. This was accepted in writing before the start.
+
+**3. Bench test with the live laws of legs, waist and hand (preparation, nothing has been run).** Reading the new program before any run found faults that would each have spoiled the test:
+- the left arm would have received no torque and dropped;
+- the force guard would have been fed the weight compensation as if it were a contact force;
+- the two arm movements into the slot would not have been played at all, the arm would have stood still after 13.9 s;
+- the start torques came from a row 40 ms too early.
+All four are changed; the second reading is running. A dry run without physics compares every tick of the old and the new program with the new laws switched off.
+
+**4. Hand camera limits (calculated pictures, development, no test).** 531 pictures: right ones accepted 252 of 252, wrong ones 0 of 243, a part pose that is out of date by 0.55 degrees 0 of 18. Three of seven limits move slightly by a calculation fixed before. The front end of the part was up to 0.79 mm off where 1.0 is allowed; the assumed tilt of the depth picture causes this. Before the limits are frozen, 321 more development pictures cover two conditions that had none.
+
+**5. Noise offset of the new part estimate.** Under added depth noise the estimate moves by a small constant amount (below 0.1 mm). The calculation shows why: the last fitting stage uses the noisy point itself to decide which points take part, to which surface they belong and at which lever they pull. With decisions taken from a second, independent noise the offset is gone. A second person is checking this. The frozen program is not changed.
+
+**6. Clause table for the start of a run.** The program that compares every limit of a judge with a written forecast stays a reading aid. Its reader showed that ten clauses pass even if their forecast is missing. From now on one person writes the list by hand for the judge that is used in that run, and a second person reads it against the code.
+
+**7. Hand bench: does replaying the recorded hand path of a walk reproduce which grips are weak? Registered check with 18 known grips: CONTROL NOT PASSED.** The bench has a hand and a part, no robot. Each of the 18 grips started at the look before the arm turn, followed the hand path of its own walk and then stood still for 60 s.
+- The order came out right: weak grip first in 69 of 72 pairs (65 needed).
+- But five of the six weak grips were lost during the arm turn, before the standing phase began (2.0 to 3.9 s before it). In the walks they were lost 2.9 to 22 s after its start. The registration counts that as not passed. The risk had been named for two of the five.
+- At the end of the walking part the part had moved 25 to 41 mm more in the bench than in the recorded walk of the same grip. So the replay is harder on the grip than the walk.
+- What follows, as registered: the two further stages of this bench are not run. A second person recounts the pairs and looks for the reason. Until then the bench is not used to judge grips; whole walks remain the measure.
+
+**8. How long does a grip have to hold for a first release?** From the times of the last live insertion and of the bench releases: about 17 to 20 s from the end of the arm turn to the open hand, if the opening is calculated while the simulated clock stands still. The coming hold test of the new grips has its deciding word at 33 s. A second word at 75 s only tells how much time a version in real time could take for the calculation.
+
+**9. Live program:** the weight compensation of the left arm is merged into the development branch (all 34 test logs green, switched off bit for bit as before on three recorded runs). It is being read. In most of the older tests the new term is never built, so their pass says nothing about it; a test through the live path is written and has not run yet.
