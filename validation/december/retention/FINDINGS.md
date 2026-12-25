@@ -9852,3 +9852,9 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Release test.** The owner approved the changed leak check (new motion, no rule removed), the new review entries and the new judge for the next bench test of letting go with the tilted lowering. The files are being built and will be read before the start. This test comes before any release in a live run.
 
 **Housekeeping.** With the owner's approval, 4,636 old files and folders were deleted (finished tests, calculated pictures, design copies; 25.7 GB freed). One listed file was kept because 54 recorded runs link to it. No recorded run was deleted.
+
+## 2026-12-24 23:29: correction, the development pictures were the same (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Correction of the entry of 23:25.** It said that maker and evaluator of the new estimate had been given different pictures for four walks. That was wrong. The coordinator had compared only the fingerprints of the files. The contents were compared afterwards by the evaluator and checked by the coordinator: the depth pictures are the same in every value, the stored estimates are the same, and only 12 or 13 colour values differ. Nothing would have been scored wrongly. The 17 development runs are therefore 13 different pictures, and results are given over the 13.
