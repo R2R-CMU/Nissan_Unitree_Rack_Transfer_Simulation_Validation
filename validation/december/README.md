@@ -2,10 +2,27 @@
 
 **No go for hardware.** The current program tests an approach and pickup from the source rack. It does not transfer a part to a kit rack. There are no human-reviewed Nissan KPI attempts. The data below are development experiments, including replays, partial pulls, aborted trials and repetitions. They must never be pooled to calculate a production success rate.
 
-## Status note, December 22
+## Status note, December 26
 
-- **Not solved:** no part has been placed and no full transfer has been completed. Loaded walks and docking are development runs.
-- **Caveat on the extraction results:** in recordings examined so far, the robot's left hand or wrist passes through its own hip. A real robot cannot take this posture. The extraction results, including the held-out ones (short trim 58 of 60, long trim 40 of 46), have to be measured again with a feasible left-arm posture. Details are in `retention/FINDINGS.md`, December 22.
+This note replaces the one of December 22. The numbers and their limits are in `retention/FINDINGS.md`; where the two differ, the journal counts.
+
+- **Not solved.** By the KPI definition 0 parts are placed and 0 full transfers are done. Everything below is development work in simulation and not held-out, except the older extraction results, which are named as such.
+- **Furthest step so far (one live run in simulation, December 25):** after one walk (seed 73) with a part from slot S13, in one simulated run with an idealised hand camera, exact sensors, racks standing as drawn and the simulated clock standing still during calculations, full depth in slot D01 was reached and held for 1.0 s, with the part held.
+  - "Held" comes from the true record of the simulation; the program does not measure it.
+  - The path in front of the slot was calculated before the run from the record of an earlier run of the same seed. The same walk and path had passed once before; the two are not independent trials.
+  - With a depth camera that loses views flatter than 80 degrees, the run would have ended before the first move. Over the last 0.20 m nothing measures the slot any more.
+  - Of 104 settings and files, 20 were chosen or calibrated with simulator truth of earlier development runs.
+  - The part was still slipping in the hand (about 1.2 mm/s; 29 mm and 8.8 degrees since the start of the carry, development limits 5 mm and 3 degrees).
+  - No contact guard was on: a contact would not have stopped the arm. The part was not released and not placed.
+  - The full list that belongs to every report of this run is in the journal, December 25, 23:10.
+- **Picks of the short trim:** with an idealised camera and the robot standing docked from the start, 30 of 30 picks from the ten slots S14 and S16 to S24 held the part for 7 seconds (three per slot). The left arm was folded away from the hip. With the declared camera errors the same estimate gave no good result on 200 drawn pictures.
+- **Grip after a walk:** in standing bench tests, one run each, six of six grips on the part from S13 held it for 33 s after the arm turn, with at most 50 mm of movement in the hand. All six passed 50 mm between 36 and 44 s, and none held for 75 s. Today's sequence needs about 33 to 34 s up to the shelf, so there is no margin.
+- **Opening the hand:** no live run has done it. On the bench, from a placed start and with true simulator values, one release met all 25 criteria (December 24), with an impact force rule fixed after the first test and before the result of this one was known; under the older rule it would have failed for three of five ways of laying the time grid. The last one, with a tilted lowering, was not passed: the height of the part changed by 3.2 mm, limit 3. No plan for the next test fits yet.
+- **Sensor delay and noise:** the controller that stands during the pick does not hold with 1 ms of sensor delay. All results above were made without delay and with exact joint and inertial sensors.
+- **Older extraction results (held-out: short trim 58 of 60, long trim 40 of 46):** in every one of these runs in which the arm moved, the left hand passes through the robot's own hip. A real robot cannot take this posture, so they have to be measured again with a feasible left arm. This has not been done.
+- **Long trim and pillar cover:** with the corrected left arm there is one single pick of the long trim (S07, December 22, development). From the bottom row (S01, 20 runs) no long trim was held, and S02 to S06 were never tried. The pillar cover has never been picked and held (26 runs in S25 and S28); parts of its pull were tested on the bench.
+- **Return to the source rack:** only bench tests with an empty hand, from a placed start (December 24). One of three walks back met its criteria, but it stopped about 100 mm from the place needed for the next pick. The other two were not passed, and in the third the feet touched. No walk back has followed a live run, and none was followed by a pick.
+- **Several parts in a row and held-out tests of the whole chain:** not started.
 - The sections below were written earlier and name older station builds.
 
 ## What the station actually does
