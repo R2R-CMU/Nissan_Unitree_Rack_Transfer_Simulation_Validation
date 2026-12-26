@@ -11405,3 +11405,35 @@ The cause is not known. The next step is to repeat both replays once and write o
 **Where the 50 minutes of the opening plan go.** The control passed: seven rows of a finished plan came out equal bit by bit. Setting a pose and asking for a distance take 87 to 89 percent of an open row; the physics library itself needs 12 to 14 percent. Faster code alone is therefore not enough: by calculation at least about 130 times fewer questions are needed for a plan in 2 s. Preparing the nearest places before the run and only moving them afterwards agreed within 0.07 mm in 92 combinations. That is measured for two finger pairs, not proven. In each row one to three places appear only with the new inputs, and this way does not cover them. It is not shown that 2 s can be reached.
 
 **Prepared, not run.** For a test of the way back with an empty hand, the arm part is written and passes its seven tests without physics. The walk is missing and nobody has read the program. The way of the hand out of the slot is not part of this test and stays untested. The test would start from a recorded standing moment of the last live run, before the insertion, and the part would be put into the slot by the test, not by the robot.
+
+## 2026-12-26 03:25: the settling calculation had no joint torques; the start files of the next bench run were refused twice (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+This entry is about calculations, tests and one short replay of two old bench releases. No run with the robot program has been made since 22:48 on 25 December. Where nothing else is said, a number is unreviewed. Helpers with open work, among them the writers of the bench program and of the judge, still stand still.
+
+**Why the forces in the settling calculation were wrong from the first row (entry of 02:50).** The calculation moved the robot along the recorded rows but gave its joints no torque. In the solver arm and base then accelerate as if nothing held them, and the forces between hand and part are wrong from the first row. In the replay the middle finger loses the part within 5 ms, the index finger pushes it, and the part turns before the hand opens; in the record it does not. With the recorded torques of legs, waist, right arm and hands, and the left arm carrying its own weight, the forces agree with the record within 0.23 N. This was calculated for one row of each release, without a simulation step. A second helper could neither confirm nor refute the first form of this cause, which named only the fingers.
+
+| release 1, force on the part at the start row | recorded | no torques | fingers only | all torques |
+|---|---|---|---|---|
+| index finger | 4.21 N | 4.74 N | 7.51 N | 4.09 N |
+| middle finger | 6.23 N | 0.46 N | 4.25 N | 6.28 N |
+| thumb | 7.50 N | 3.31 N | 10.43 N | 7.50 N |
+| rack | 0.33 N | 1.21 N | 1.71 N | 0.29 N |
+
+In release 3 the picture is the same; the largest difference with all torques is 0.23 N, at the index finger. Whether this also cures the turn of the part at rest is not shown.
+
+**The corrected program stopped itself before its run, rightly.** In it the right fingers are simulated with their real law. A test before the first step compares this law with the recorded torques; it found differences up to 0.032 Nm, and 0.005 Nm is allowed. The reason was the time: a recorded row holds the torque that was applied in the millisecond before the recorded position. With this the law gives the recorded torques on all 7,344 rows that could be compared, to six decimal places. Nothing was fitted. The next version uses this rule and passed its checks before the first step at 03:21. It goes to a reader; if the reader accepts it, there is one control run with the old limits.
+
+**Recalculation of the leg and arm laws for the next bench run.**
+- The file with the start values now has a program that writes it (the entry of 02:50 said that nothing writes it). A second helper ran the loading lines of the bench itself: all 20 values are equal bit by bit. Go, with notes.
+- The end time of the record is settled: 27.41 s, 27,410 rows. With 27.01 s, the value the present judge uses, a record cut after the last picture would pass. The next judge must close this gap.
+- First test on real data: on the first 2,000 rows (2 s) of an earlier bench run 13 of the 14 values could be compared, and all 13 are equal, with a difference of zero. Two of them are zero in all these rows and one never changes, so for these three the test shows little. The fourteenth, the feedforward torque of the fingers, was not compared. That run did not record the finger commands; they were filled in for the test. Both settings of the leg law were off in that run; the next run uses them on.
+
+**The files that start the next bench run were refused twice, by two readers.** The first time there were eight points. The worst: the recalculation was called in the wrong form, so every correct run would have ended as not usable. The second time there were four; one, about a seed, was no fault by our decision. The other three: senseless values passed the check, several files that the start reads were not pinned, and a comparison with the file list of an earlier real run was missing. The third round is at work. The start will also demand a dry run of the same bench version that ended well; today there is none.
+
+**Live program.** The next step of the code changes a rule of the live run. Calls that only dropped a head picture no longer count when the program decides whether a calculation was late, so a run that was refused as late before can now go on. In two replays of the last live run these calls took 1.1 and 3.1 ms together; the change was decided after that run. In the first run with it the timetable is printed both ways, and a run that is late the old way and in time the new way is named so. The 291 short tests and 29 tests of the judge part passed, and all 30 planted faults were found. The comparison with the results of five old runs is still running, and the judge, replay and live modules were not tested as a whole. Its reader stands still, so it is not committed.
+
+In one replay on a heavily loaded computer a calculation took 1.04 s of the 1.0 s it has; in a live run such a late result ends the run. Earlier the same night it took 0.39 s, on another state of the same step. The load is the likely reason, not shown. A program that measures all these times with and without load is being prepared.
+
+**Correction to the entry of 02:50.** In the paragraph on the recalculation program a sentence is broken. It should read: "The reader refused the first version that was read for three reasons".
