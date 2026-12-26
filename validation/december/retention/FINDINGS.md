@@ -11220,3 +11220,23 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - None of the 14 is a log of a simulated run. Zero errors of the robot's joints are not included.
 
 **Leg load as a measure of sideways position during the whole walk: no verdict.** On five stored walks the standard deviation of the place where the sideways leg ends would fall from 11.4 mm to between 2.9 and 5.1 mm, depending on the assumption, and at rest from 15.5 to about 9 mm. By its own plan the study gives no verdict, because its cross-check did not agree in every point. It also showed that in 3 of the 5 walks a time limit ended the sideways leg, not the position; part of the gain comes from leaving out this limit (11.4 to about 8 mm without any leg load, rough). No walk was really ended this way. Nothing was changed in the walking program.
+
+## 2026-12-26 00:30: Correction: the simulated calibration of the hand camera could not be carried out on a robot as it is (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Correction: our simulated calibration of the hand camera could not be carried out on a robot as it is.** Calculation only. The joint limits and the view were found by one helper and checked by a second one with their own program and another method.
+
+- The calibration uses 30 arm poses in front of a board with six AprilTags on the rack. The study plan of 14 December named three assumptions: that the arm reaches the poses, that it touches nothing there, and that the board is visible. It asked for a check on the robot before the calibration counts. We used the calibration without that check. The first and the third are now checked by calculation, and both are false; the second is still not checked.
+- **Joint limits:** in 300 draws of the calibration only 10 to 22 of the 30 poses (median 16) are inside the limits of the arm joints. The cause is almost only the elbow: it starts close to its limit, and the program varies it by up to 0.8 rad.
+- **View:** in 10 draws with 300 poses, the robot's own hand, mostly the thumb, leaves no tag of the board whole in 252 poses. The tag detector found four or more of the six tags in 12 poses. The program uses all six tags in every pose. The pictures of this check have no noise and even light; a real camera would find fewer.
+- Arm inside its limits and at least one tag found: 24 of 300 poses. With four or more tags: 2 of 300.
+- The program tests neither the joint limits nor the view past the hand.
+
+What this means:
+
+- The accuracy of this calibration is a result of the simulation only: in the two held-out tests the error of the camera place was 1.24 and 1.05 mm in the median, 2.77 and 3.61 mm at most (measured against the simulator's truth; the second pair for the 59 runs in order). It is no evidence for a real robot.
+- The following rest on such a simulated calibration: the calculated test of 300 calibrations (17 and 18 December, passed), both held-out tests of the part in the hand (18 and 19 December, both NOT passed under their registered rules: 58 and 59 of 60 runs in order; no issued estimate was outside its limits), and the latest insertions after a walk. As far as we have checked, this holds for every run that uses the hand camera with a calibration file. The verdicts do not change. What changes is what they are worth: they hold in simulation only, and the calibration behind them could not have been carried out on a robot in this form.
+- For the one calibration file used in the latest insertion runs it is not shown directly how many of its poses are outside, because its draw number was not recorded. No draw of the 300 had more than 22 poses inside. So the numbers hold for the program; for this one file they are not proven.
+- It does not mean that a calibration is impossible. By a calculation that nobody has reviewed yet, 60 poses inside the limits of the arm can be found if the thumb is folded away and the board stands in another place. With the fingers moved off their stops, 57 of the 60 still show at least four whole tags; three have to be replaced. The ways between the poses are not checked for contact. With the errors declared for a real robot, new poses alone are not enough: a fitting method that also solves for the zeros of the arm joints is needed. A new version of the calibration program is being specified.
+- On a real robot one error stays that no board can show: the zero of one wrist joint. By the same calculation it alone makes about 0.9 mm sideways at the finger.
