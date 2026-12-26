@@ -10864,3 +10864,36 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Next pick estimate (calculated by its author, not yet read by a second person).** The forecast of its refusal test has finished two of four rounds: no picture was given a wrong slot; 1,980 of 1,980 wrong assumptions were refused; the right slot was found in 2,153 of 2,160 pictures. A gap was found by its author: the smallest number of pixels that proves a slot was derived at the nominal stand; nearer to the rack the neighbour slot of one slot (S12) comes much closer to it, and in two pictures only one of the rules refused. All slots and stands are calculated next; no limit is changed for it.
 
 **Next live run.** The clause list for its judge is written (59 clauses, second reader outstanding). It showed that the 0.43 degrees of the run of 24 December come from the moment the arm law takes over, not from the insertion movement. The next registration therefore names both separately. The limit stays 0.5 degrees.
+
+## 2026-12-25 19:12: bench test of the live laws up to full depth "usable for the plan"; rules of the shelf height test; decisions for the next live run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Bench test of the live laws up to the picture at full depth (release_v4a): "usable for the plan", confirmed by a second count. The rest of this entry are decisions and corrections.**
+
+0. **Bench test release_v4a, one run, evaluated once.** In the MuJoCo simulation only, one run, stand 25, slot S15, exact sensors: the live laws of the program (leg, arm, waist; left-arm term off; hand force calculated for the record) were run for 27.01 s with the hand closed and no release. Nothing was lowered, opened or released. The arm brought the part from the carrying posture to the waiting point, 0.20 m into the slot and on to about 0.46 m. The registration allows one good word only, "usable for the plan" (for the next bench test); it is no release and no placed part.
+
+   | Clause | Limit | Run | Second count |
+   |---|---|---|---|
+   | body turn | below 0.5 deg | 0.151 | 0.151 |
+   | body shift | below 3 mm | 0.39 | 0.39 |
+   | pressure point inside the edge of the sole | at least 10 mm | 19.0 | 18.6 to 19.0 (reading of the sole) |
+   | force of each foot | above 50 N | 155 | 155 |
+   | hand, wrist, elbow to the rack | at least 5 mm | 8.48 | 8.48 |
+   | contact of the robot with the rack | none | none | none |
+
+   Named limits: the path of the arm was made with simulator truth of earlier runs, so the test is about moving and balancing, not about finding the path. The joint margin leaves out the left hand, whose fingers rest on their stops on purpose. The part shifts slowly in the hand through the whole run and is still moving at the end; no clause judges that, and the plan of the next test has to take it into account.
+
+1. **Second hand picture as a check of the height before a release: dropped.** Calculated on recorded postures, two pictures from today's camera place cannot tell the hand's pitch well enough (0.047 deg against the 0.040 deg that were allowed). For a lowering with an opening the height comes only from the picture at full depth. Motion measured after that picture may end a run with the hand closed; it never allows an opening. The next opening plan must therefore bear the declared body motion itself.
+
+2. **Shelf height from the picture at full depth: rules of the counted test fixed before any draw.** Today's camera place and the unchanged program are judged; limits 1.5 mm at the front foot and 0.8 mm at the rear foot; in each of three states at least 95 percent of all draws must be accepted and within both limits; a refused picture is a miss; no additional draws. A shelf that sags or bulges by 1 mm gets a line of its own. Twelve dry draws made to test the program (never counted) showed that a scale error of the depth camera of 1 percent moves the measured height by about 1 mm, not by 0.2 mm as our development page said; that page was wrong there. "Not passed" is therefore expected for the declared errors. The rules were completed after these draws and before any counted one: the word and its limits stay, and a separate line will say whether the height is good enough with the errors of the present simulation only.
+
+3. **Finger opening before the grasp: the calculation was confirmed by a second count, the test is deferred.** With index and middle finger 0.02 rad before their stop and the thumb opened by 0.10 rad more, none of 200 drawn cases has an early touch, against 14 to 16 with today's opening. The test on paper needs about 2.6 GB of recordings and a new program version, and it does not lie on the way to the first placed part.
+
+4. **Arm path at the measured stand, live calculation.** The program that moves the prepared path to the stand the robot measured is being written. A second program that checks it is written by another person from a page of formulas only, without seeing the first one. The path is moved with the hand picture that exists when the robot has come to rest; a later picture checks it and does not move it again, because otherwise that picture would be about ten seconds old when the arm starts.
+
+5. **Next live run (stand of walk 73, S13 to D01), still not started.** Forecasts now stand beside every clause of the evaluation, and all points at which the program can end the run early are listed. Rows that could miss their limit were allowed by name before the start: body turn over the whole run (0.08 to 0.77 deg, limit 0.5), shift of the grip point (1.1 to 6.1 mm, limit 5.0), the drift rule before a leg, the measurement of the slot in the hand picture, and the acceleration of a corrected leg (0.79 of 0.80 rad/s2 in a replay). No limit was changed. In the rehearsal on recorded data the start check refused the old settings and named exactly the two that differ. Two criteria of the evaluation cannot come out as passed in a rehearsal, because a replay writes two settings that a live run does not use; that is named as a limit of the rehearsal.
+
+6. **Evaluation of a live run:** missing or damaged rows of the arm target now end in "no word" or "not passed" by name instead of passing unseen. The change is tested and is being read by a second person; it is not committed yet. The words of the four earlier live runs do not change.
+
+7. **Contact guard for the live program (calculation on one recorded run, not reviewed).** The live program has no contact guard. As coded for the bench, it would alarm all the time with noisy joint rates; averaged over about 0.1 s it could keep its limit of 2 N. The open question is the stop after a contact: a gentle one keeps pushing, a sudden one turns the body. It is decided together with the new stop.
