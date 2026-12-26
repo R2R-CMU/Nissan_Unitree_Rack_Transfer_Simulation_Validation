@@ -10939,3 +10939,25 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 8. **Placement check from pictures: far from ready.** A reading of our own files shows that no program estimates the lying part from a camera picture alone today; one draft still uses the simulator's true pose to make the picture. The cases reserved for its test stay locked.
 
 9. **Own place in front of the rack after a walk:** a version with three extra rules is built. In 200 made-up stands of the planned range it accepted 198 and refused none that the present version accepts; with 3 mm noise 2 of 200 accepted places were more than 5 mm wrong sideways. Made-up stands, not a rate; the counted test comes later.
+
+## 2026-12-25 20:28: start check asked for the first time, arm path checked at all its places, tags no slot proof from the docked stand (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**All items below are development work; "calculated" means no simulation run behind the number, "unreviewed" means one author.**
+
+1. **Correction of item 8 of the entry of 20:01.** It presented a draft that draws its camera picture from the simulator's true scene as a problem. It is none: a simulated camera has to look at the true scene. What must not use the true pose is the estimate made from that picture. The other half of the item stands: no program estimates the lying part from a picture today.
+
+2. **Arm path for a measured stand, both checks complete.** At all 243 places that the path's table keeps, the planned leg torque stays below the limits (largest 0.093 of 0.11 Nm with a leg shortened by 0.25 s; calculated, one program, read by a second reader) and the program that measures the part in the hand accepts its picture there (calculated pictures, ideal camera, unreviewed for the places). None of the 243 was left out. This says nothing about how a grip behaves in motion.
+
+3. **The same path serves a small area.** Stands roughly 405 to 485 mm in front of the rack and from about 20 mm on one side to 40 mm on the other; 22 of 84 shifted or turned part positions in the hand pass, all shifts of 5 mm fail. The three recorded live stands lie outside: two by 0.07 and 1.8 mm, one far. They stay refused; the table gets half steps along all edges. The live program for this path is written and tested offline, not merged, not run.
+
+4. **Next live run: still not started, for a reason found before the start.** The last code step is committed and the frozen copy exists. Then the start check itself was asked for the first time: two of its nine conditions rest on bench runs made with older program files, and a reader showed that the check would have accepted a bench run without the two new leg settings. Both bench runs are made again with exactly the frozen program, and the check now asks for the settings. The call "check" of the start script had also never been made and could not have passed; no wrong start could have come from it.
+
+5. **Rack tags as proof of the slot, seen by the head camera from the docked stand: no.** Flat tags on the frame of the source rack name 9 of 30 slots, 0 of 18 at the target rack; tilted holders do not help, because the top of the rack is not in the picture and the bottom only from about a quarter of the stands (calculated, unreviewed, detector tried on drawn pictures). Other uses of tags stay open. Next question: whether the rack end, seen from farther away, can be carried to the stand by the robot's own movement.
+
+6. **Next pick estimate:** the question "does a neighbour slot fit as well?" is now asked for every accepted place. Without it, a place told two slots off was named wrong in 13 of 18 drawn pictures at three difficult stands, because one rack end alone was taken as proof. The price, right places refused, is being counted.
+
+7. **Opening test, thumb last: the first design was rejected by its own reader.** The push with which the thumb holds was not set, a number from a model that had failed its check was called a forecast, and a time limit would have been raised, a second change. Decided: the limit stays, the push has to lie inside the static range for friction 0.3, which is then valid for every higher friction; a calculation page comes first. No run before the next live run is evaluated.
+
+8. **Calibration of the joint zeros with the hand camera:** 30 draws per state are calculated; they give no word yet, because the control with planted errors is still missing. One finding of its own: at the planned posture the front foot of the part is not in the third picture.
