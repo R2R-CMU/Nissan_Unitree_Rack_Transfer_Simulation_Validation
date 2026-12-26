@@ -11137,3 +11137,45 @@ Not shown: opening the hand, a placed part, another start of the walk, another s
 Corrections to the label of the earlier run on the station. It said that the search for the waiting posture had started from a posture planned on the true stand, and that the expected turn of the part was simulator truth; by the registration and the files both belong to an older run. It said that the part had moved 29.5 mm "since its first grip"; that is the movement since the start of the carry, at the end, and the largest value was 32.2 mm. And the paragraphs on the idealised camera and on the errors that are switched off were missing. The label is corrected with this build.
 
 Addition to the entry on opening the hand: levelling the part fully stays out. Levelling it half would pass today's rule if a picture after the stop showed the height of the hand against the part to about 0.7 mm (0.9 mm fails). Creep and overtravel are taken as known; walls, forearm and hand base are not judged; an error of the hand camera is not included, and with the one assumed so far (tried at 0.9 mm) every variant fails. Calculated by one helper, not reviewed.
+
+## 2026-12-25 23:24: Shelf height from the hand picture: NOT PASSED with the declared errors, HELD with those of the simulation; left arm; corrections to run B (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Shelf height from one picture of the hand camera, at full depth in the slot (needed before the hand can put a part down): NOT PASSED with the errors declared for a real camera and robot. HELD with the errors of the present simulation only.** None of the declared errors was measured on a real robot. A second helper counted both lines from the stored rows with their own program and got the same numbers; they already knew the reported numbers when they did so.
+
+The main result, its limits and its errors were fixed before any draw. The second line, the number of draws and what follows from the result were fixed after 12 trial draws had been seen (2 of 12 hits with all errors), but before the first counted draw. Calculated pictures of three recorded postures (two simulated runs with the part at full depth, one bench run in simulation), no simulation of forces. A draw is a hit when the program gives a height and it is right within 1.5 mm under the front end of the part and 0.8 mm under the rear end.
+
+| | errors | needed | posture 1 | posture 2 | bench posture |
+|---|---|---|---|---|---|
+| main result | all declared errors (among them 1 percent of depth scale, 0.2 deg of depth tilt, joint zeros 0.005 rad, camera mount 2 mm and 0.5 deg) | 95 of 100 in each | 42 | 26 | 37 |
+| 95 percent interval | | | 32.2 to 52.3 % | 17.7 to 35.7 % | 27.6 to 47.2 % |
+| misses: only front / only rear / both over the limit / refused ("wrong width") | | | 11 / 24 / 20 / 3 | 11 / 35 / 27 / 1 | 12 / 26 / 23 / 2 |
+| forecast of the hits | | | 50 | 38 | 49 |
+| second line, added after the trial draws | only those of the present simulation (0.6 mm noise, 5 percent of the pixels lost, calibration file as it is, exact joints, flat shelf) | 190 of 200 in each | 199 | 198 | 199 |
+
+The four misses of the second line are refused pictures (the hand fit found a second pose). The forecast for the two verdicts was right (NOT PASSED 99 percent, HELD 95 percent); the hits came out lower than forecast.
+
+What follows, and what does not:
+
+- Only the plan of the next bench test of opening the hand, in simulation, may take the shelf height from this picture. With a depth camera without scale error and exact joints; with a scale error of 1 percent the height is not good enough. Nothing is claimed about a real camera or robot.
+- 4 of the 600 pictures of the second line were refused. A refused picture gives no height, and then nothing may be lowered.
+- This permission was made looser after trial draws had been seen: first only the main result was to allow it.
+- 189 of the 195 misses of the main result are wrong heights that the program accepted. None of its checks noticed them.
+- The shelf is flat in all pictures. Sag and bulge are not calculated yet.
+- One posture for each state. The 200 draws of the second line differ only in noise, lost pixels and the error of the stand, so the intervals say nothing about other postures.
+- The cause is not proven yet. A line with 0.2 percent of scale error is part of the test and still to be counted.
+
+**Left arm, checked by calculation for the planned program that calculates the arm path at the stand.** The arm is folded in front of the body. No contact, for every waist turn the path rules allow.
+
+- To the robot itself the smallest calculated distance is 56 mm (left thumb to left hip); this is a sample over four postures, not a bound.
+- Rack from which the part is taken: after all errors named in the calculation 20.3 mm are left at the posts, 29.1 at its other shapes and 49.6 at the parts in it; with 2 degrees of body tilt about 15 at the posts.
+- Target rack: 14.5 mm are left; tilt was not calculated there, and the program checks this distance itself.
+- Not in it: joint zero errors of a real robot (at most about 12 mm), the arm's own movement during the two moves into the slot, bending of the arm, cables and clothes. It is calculated again when the bounds of the path calculation are extended, which is planned.
+- A start will be refused when one of the 14 joints of the left arm and hand is more than 0.010 rad away from the fold. This rule is not built yet.
+
+**Corrections to the entry on run B above:**
+
+- "The check by hand is NOT passed by its strict rule" is too soft. Correct is: the check by hand is NOT passed. The cause stays as described there.
+- The list of what the second count did not count itself was too short. Also not counted by it: the contacts in each step (the simulation's own list was read), the distances of the robot's own links beyond the two closest pairs, the calls of the path planner (read from the log), and the forces (not calculated). As stated there: that the settings are the registered ones, that the older estimate stays unused, and the computing times.
+- The number of position fits is settled: five in the run and in the replay, at the same times. The additional entries stand only in the replays (8 in one, 2 in the other). That the load of the computer made them is not proven: the replay with 2 ran at the higher load. Shown is only that handling a picture that was thrown away takes 0.12 to 0.42 ms, close to the threshold of half a millisecond.
