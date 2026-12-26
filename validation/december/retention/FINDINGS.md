@@ -12128,3 +12128,49 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - Before a live run uses the merged program, an independent reader looks at the merged files as a whole.
 
 **Station.** The 40 successful recordings of the long trim of 22 December now carry a note on what the rule did not look at (drawn surfaces, list of touches; in nine also movement in the hand); three unsuccessful ones only one on the left thumb in the hip. In transfer runs the line about a lost part stands directly under the status.
+
+## 2026-12-26 17:52: 30 docked picks without a cut, fixed joint sensor errors in the simulation, two pictures at the slot on paper (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Short trim, 30 docked picks: no drawn surface of the robot goes into the trim, a rack, another part or the robot itself in any recorded position, apart from the gripping fingertips in the trim.** The 30 counted picks from the slots S14 and S16 to S24 (30 of 30 held for 7 seconds, published earlier) and their two control runs (S13, S15) were read again with the present judging program. It looks at the drawn surfaces of all 44 links of the robot in every recorded position (40 ms apart), not at the simpler contact shapes of the simulation.
+
+- 30 of 30 counted picks and both controls: no cut into the trim (fingertips apart), a rack, another part or the robot itself.
+- In all 32 runs only the three gripping fingertips (thumb, index, middle) are on the simulation's own list of touches with the trim. The two fingers lie at most 0.34 mm deep in the drawn trim, the thumb not at all.
+- This is one person's count. A second person is counting six of the 32 runs again with an own program; that count is not finished.
+
+**Ten of the 32 runs are tighter than the others.** In six runs of the lower row (S19, S20 twice, S22 twice, S23) the base of the index finger comes within 4.2 to 4.6 mm of the trim while the hand closes (others there 6.1 to 7.1 mm), and the left thumb within 1.8 mm of the hip while the trim is pulled out. In four runs of the upper row (S14 twice, S15, S17) the tip of the index finger comes within 3.4 to 4.3 mm of the source rack while the hand lines up; the others keep at least 10 mm. The groups go with the way the waist moves. Why the planner chooses the tighter way is being looked into.
+
+What this does not show: these picks started docked with exact sensors and an idealised camera, the robot at most 3 mm off. With the assumed errors of a real camera gaps this small are not safe. Not looked at: the time between two recorded positions, the floor, neighbouring links of the robot, pairs inside one hand, the held trim against racks and other parts. The runs were made with the older posture of the left arm (folded), without the later index finger clearance and without the second look at the trim.
+
+**The insertion run of 25 December, 22:48, read between its recorded positions.** Until now this run was read every 40 ms. In four windows it has now been read every 5 ms, with the joint angles recorded every 1 ms and with the body's tilt and the trim's place in the hand (before the grip: in the rack) interpolated between the recorded positions: the approach (3.64 to 5.12 s), the grip and lift (5.84 to 6.64 s), the arm turn (37.84 to 52.24 s) and the last 60 mm up to full depth and the hold (63.12 to 65.20 s). In all 3,752 positions no drawn surface of the robot apart from the three gripping fingertips goes into the trim, and none into a rack or the robot itself; the deepest corner point of a fingertip is 0.43 mm in the trim, this time measured in every one of these positions. Smallest distances: hand to the target rack 10.7 mm, palm or finger base to the trim 7.5 mm, trunk to the right shoulder 2.3 mm in these windows (whole run 2.2 mm, 12:57). The error of the interpolation, measured on recorded positions that were left out and so over gaps twice as long, is at most 0.1 mm in these windows.
+
+Not covered between the recorded positions: the time before 3.64 s; 5.12 to 5.84 s, when the fingers close and the trim moves in jerks (there the interpolation is up to 0.8 mm off, so only the 40 ms reading counts); 6.64 to 37.84 s, that is pulling the trim out, turning it, the hold and the walk; the first part of the push (52.24 to 63.12 s); and all other runs. Not looked at in any position: the trim itself against the slot, the racks and other parts, neighbouring links of the robot, links of one hand, the floor. One person's reading; the touches are not part of it.
+
+**When the hand first touches the trim in that run.** Read every 1 ms, the hand first touches the trim at 5.169 s, 0.131 s before the command to close (5.300 s), and by that command the trim had moved 3.6 mm. Two people counted it. In 63 of these 131 steps there is no touch, and it is not known which finger was first. The success rules of the run did not look at this; from now on it is a number that has to be given for every pick.
+
+**The simulator can now give the joint sensors fixed errors; four short runs show that they act at the start as calculated.** Until now every simulated pick, walk and insertion had exact joint sensors and an exact motion sensor; only bench tests of the standing controller had errors (11:06). A new, separately switched part of the simulator can now add fixed zero errors to the joint sensors; the motion sensor stays exact. Four docked picks from slot S13, one run each, with limits written before:
+
+| Run | Result at the start |
+|---|---|
+| switched off | sensor values and commands are the same bit for bit as in the run of 25 December, 22:48, over all 17,991 compared steps of 1 ms, up to the end of the hold after the pick |
+| switched on, all errors zero | the robot first settles on its feet and then stands as calculated |
+| both ankle sensors 0.5 degrees wrong | the robot really leans 0.67 degrees forward and stands 8.1 mm further forward, as calculated |
+| all twelve leg joints with errors from one draw (0.005 rad, about 0.3 degrees, as one sigma) | the robot stands turned by 0.46 degrees, as calculated |
+
+In the three runs with the part switched on the robot first stood still before the program started. It came to rest sooner than calculated (1.9, 4.2 and 1.5 s instead of 2.5, 6.4 and 2.0 s); there was no limit for that.
+
+For the last two runs the program was fed once more with the recorded sensor values alone: it gives the same command in all 18,037 and 17,980 steps.
+
+This shows that the errors act at the start as calculated. In every step looked at, the program's joint values were the true ones plus the given errors; the true ones were looked at only every 20 ms and only up to 0.64 s. For the rest of the run it is shown only that the commands follow from the recorded sensor values. It does not show that the robot copes with sensor errors: the picks themselves were not judged and do not count. The program is not told of the lean or the turn; it still takes its start posture from the set-up table. A second person read the new part before the runs and tested its checks with 43 cases of the driver and 27 of the judge; 22 further planted faults of theirs were refused by the computer's permission system and were not tried in another way.
+
+**Last millimetres into the slot, on paper: weighing two pictures.** The entry of 15:42 gave 91.3 and 91.6 percent of calculated ways that keep 3 mm at the trim and 5 mm at the hand. The rack camera takes one picture at the waiting point in front of the slot and one 227 mm further on, when the trim's front end stands 200 mm deep in the slot. If the program also uses how the trim's place has changed between the two, a simple rule keeps the margins in 97.8 and 97.9 percent (two people, 4,000 ways each, separate programs), where the way of the 15:42 entry keeps 91.9 and 92.1 percent on the same draws. The simpler use that gave 79 percent at 15:42 was another rule: it took the change before the place of the body had been set right. The rest of that gap is not explained. What stands beside it:
+
+- It is a linear calculation with assumed sensor errors, no pictures, no planner, no run. All pictures are taken as accepted. Slot D01 only.
+- Robots differ. In 1,000 drawn robots with 40 ways each, 5.5 and 6.6 percent still keep the margins in fewer than 90 percent of their ways (15:42 way: 10.8 and 11.3), and 71 of the 1,000 are worse off with the new rule than without it.
+- The mounting error of the hand camera decides. If it is twice the assumed size, only 88.5 to 88.9 percent of the ways keep the margins, and 1.4 in 100 touch the slot, four times the allowed 0.35; the 15:42 way keeps 77.5 to 77.9 percent there.
+- The rule contains three chosen numbers, one of them the assumed speed at which the trim creeps in the hand.
+
+It is a reason to do the full calculation, not a result about the robot. For that calculation the aim is fixed now: at most 3 in 100 robots may touch the slot in more than 0.35 of 100 ways. This limit was chosen when the first calculation had already given about 1 in 100. It is not claimed that such a robot would be noticed: a shifted mount of the hand camera shows in no picture of the trim.
+
+**Correction to 16:58, how the two diagnostic walks are marked.** Besides the true position the program also got the true tilt and heading, of the body and of the trim in the hand, and first used them 2.0 s after the standing controller had taken over the legs. Since 17:34 the station says it itself: both runs carry the line "Diagnostic run: after the standing controller had taken over the legs at the target rack, the program used the simulator's true position and attitude of the robot's body and of the part in the hand. A run like this never counts." They stay in the full list, but are no longer counted in the station's number of transfer runs and can never open as the latest run.
