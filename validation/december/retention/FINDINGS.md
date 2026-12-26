@@ -11015,3 +11015,51 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Which slot is the robot standing at.** The calculation of how the ends of the rack show this used the back post instead of the front post. Its numbers were never published here and are withdrawn internally. By a second calculation the front end posts are in the picture for all 30 source and all 18 target slots somewhere on the way. This is visibility only: that a program can tell left from right or its own rack from the neighbour rack is not shown. Small tags on the front of the rack would not solve the target side: with boards that fit on the narrow bar there, no slot could be read at any distance tried. New plan without tags: one sure place from the rack ends, then carried from picture to picture.
 
 **Pick estimate.** In a test, the last stage of the estimate handed out the part of the neighbouring row when it was given a rack position that was one row off. So it does not notice a wrong slot; only the stage before it protects against that. The counted run will show how often.
+
+## 2026-12-25 22:11: One idea for opening the hand is out; a camera error missing in the lowering rule; start conditions of the next insertion run met (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Opening the hand: one idea is out by calculation, before any run.** The idea was that the thumb lets go last and keeps
+pushing with a constant force. The force balance says no: once the index finger is gone and the rear end of the part
+lies on the shelf, the push turns the part with at least 75 Nmm, where balance would need 14.7 Nmm, and more friction
+does not help. No bench run was spent on it. This is a calculation, not a measurement, and it says nothing about a push
+that changes with time.
+
+**Why the fall at the opening stays near its limit.** The part is lowered with a small tilt and then has to fall flat.
+Calculated for the lowering with 0.55 deg of tilt, the reference point of the part falls about 3.1 mm from the first contact until
+it lies flat (2.5 to 3.7 mm in 90 percent of the draws); the limit is 3 mm. So the limit is missed in about half of the
+draws by geometry alone, whichever finger leaves last. A smaller tilt or levelling the part before the hand opens would
+help. The room for the open hand is then small: by a first estimate for the levelled part 0.9 mm if the place of the part in
+the hand is known exactly, 0.4 mm if it is known to 0.5 mm, and 0.1 mm if it is known to 0.9 mm. These are planning numbers that nobody
+has read independently yet.
+
+**A gap found in that calculation, not read independently yet.** The declared error of the hand camera's mount is 2 mm and
+0.5 deg. A camera that sits shifted against the hand sees the part and the shelf at the right distance from each other, but
+the hand is higher or lower than it believes. The touch of the part on the shelf does not show this error, and no case of
+the present rule contains it. One helper estimates by hand that with the declared value there is not enough room for the
+opening hand, neither with the tilted nor with the levelled part. If the independent reading and the calculation confirm it,
+the robot needs a better knowledge of where the part sits in its hand before the first release: a calibrated hand camera, or
+one picture that shows hand and part together. The live insertion runs so far used an idealised hand camera.
+
+**The robot's own place in front of the rack, version 2.** The code was read independently: no way was found by which it
+hands out a place that its rules should refuse. One weak spot: two measurements of the rack front count as the same if
+they agree within 2 mm at both ends of the part that was seen. Where only 0.11 m was seen, their headings can still
+differ by up to about 2.1 deg. An extra rule is being written: at most 0.69 deg, which is the declared error itself and not
+fitted to any stand. Version 2 has not been tested on new stands yet.
+
+**The arm path at the measured stand.** The code that refuses unsafe entries was read independently after a change that
+saves computing time: no fault found that lets a move through wrongly. The reading found one test that had never been
+collected by the test runner; it will be moved to where it runs. The separate checking program was read as well. On the
+last part of the path it calculated six of its clearances without asking for them or printing them (shoulder, trunk and
+left arm against the rack; arm and part against the robot's own body). Until that is closed, none of its results counts as
+a full pass.
+
+**Next live insertion run: all conditions for the start that need a quiet computer are met.** All 51 test modules pass on the
+frozen program version (937 tests; one check is left out by a written permission). Measured once each, on a quiet computer:
+the computing time in front of the slot is 3.24 s of the 6.0 s allowed; the correction of the path at the 0.20 m stop takes
+at most 0.44 s of 0.80 s, and the one before the first insertion leg 0.86 s of 1.20 s; the picture check at the rack is
+passed; a replay of the earlier run of the same seed gives the same commands in all 37,841 steps up to the take-over at the rack. On the
+busy computer the same correction had taken 0.94 s, so the simulated robot depends on how busy this workstation is, and
+these times say nothing about a computer on the robot. The run itself has not been started yet; it will insert and hold the
+part and not open the hand.
