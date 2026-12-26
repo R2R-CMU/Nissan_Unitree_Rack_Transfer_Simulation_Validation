@@ -11063,3 +11063,29 @@ passed; a replay of the earlier run of the same seed gives the same commands in 
 busy computer the same correction had taken 0.94 s, so the simulated robot depends on how busy this workstation is, and
 these times say nothing about a computer on the robot. The run itself has not been started yet; it will insert and hold the
 part and not open the hand.
+
+## 2026-12-25 22:31: Turning the part flat before the hand opens is out; the room for opening the hand is small even with an exact camera; start check of the next run met (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All numbers in this entry are calculations or measurements of computing time. No new robot run was made.
+
+**1. Putting the part down: levelling the part before the hand opens is out by calculation.** In the slot the part first touches the shelf with its front end and lies tilted by 0.55 degrees when the hand opens; its rear end then falls about 6 mm. The idea was to turn it flat first. The index finger lies between part and shelf, and it has to keep 5 mm to the shelf and 3 mm to the part while it opens. Room that is left, in mm (negative: no safe opening found; worst of seven declared error cases, 1,000 draws each):
+
+| Part before the opening | errors as assumed in today's rule | with the declared error of the hand camera (2 mm, 0.5 degrees) |
+|---|---|---|
+| tilted, as today | +0.09 | -1.37 |
+| half levelled | -0.50 | -2.08 |
+| level | -1.60 | -3.19 |
+
+The hand goes down with the part: when the part lies flat, the gap for the closed finger is only 8.4 to 8.7 mm, and the opening finger needs 8 mm of it. Levelling would remove the fall of the rear end, but it takes the room of the finger.
+
+**2. The hand camera's error of place was missing in today's rule.** Until now the rule assumed only a small turning error. With an error of 2 mm in the height of the hand alone, the room falls from +0.90 to -1.11 mm at 0.55 degrees and from +1.05 to -0.94 mm at 0.60 degrees (single calculation without draws, usual stopping points). Even without any camera error today's plan passes only just (+0.09 mm; 4 of 1,000 draws fail in the worst case, exactly the number allowed). So the first problem is the small room itself, not only the camera. Next: one table that shows how much room each error takes alone, then another way of opening.
+
+**3. Seeing whether the part lies in its place: not shown yet.** A first calculation for a hand camera, a camera on the rack and the head camera is only partly finished. In it the hand camera decided none of eight truly placed development cases. The independent check found that the reason given for this is wrong (the front strip of the side wall should be visible), so the result is "not shown", not "impossible".
+
+**4. The robot's own place after the walk: calculation time measured.** The planned stricter version (own place from five head pictures) was in time in 300 of 300 groups on a fairly quiet computer (load 12 to 22), a faster, still untested variant too. Neither is used in the next run. At higher load single calculations had been too slow earlier.
+
+**5. Next insertion run (walk 73, slot S13 to D01, holding only).** Two independent readers have agreed to the final text, and every start program carries the word of at least one reader; the complete start check ended without a refusal. The check by hand that follows the run was tried on the earlier run: it agrees there, and it names 58 planted differences or gaps, while the unchanged record and 9 harmless changes pass as they should.
+
+Status of the numbers: calculated by one helper. The levelling program was read by a second helper, who found no error in its geometry and noted that no control has tested its levelling lines. Walls, forearm and base of the hand are not judged in points 1 and 2.
