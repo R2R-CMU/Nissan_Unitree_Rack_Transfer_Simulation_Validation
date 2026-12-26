@@ -10915,3 +10915,27 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 5. **New stop of the arm in motion: direction decided, no code.** The arm brakes along its path and comes to rest on a calculated row; calculated body turn about 0.16 degrees against 1.79 measured for today's stop. The arm goes on by up to 110 mm, so this stop is only for reasons that say nothing against the place of the part. A stop after a contact or a slipping grip needs its own rule. Not cured: an error of the arm target or of the path law (0.6 to 1.4 degrees, calculated).
 
 6. **Evaluation program of the next live run: last known gap closed.** A log with missing movement rows could have counted as passed; now it gives no word. A second person ran 16 full evaluations with planted faults, none passed wrongly. Two smaller gaps are named and will be compared by hand after the run. In the second insertion leg a refused correction usually cannot be repeated with a new picture, because the time is over; the run then ends with the hand closed.
+
+## 2026-12-25 20:01: owner approved the thumb-last opening test, new stop sent back, contact guard on hold, one sentence corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**All items below are development work; "calculated" means no simulation run behind the number, "unreviewed" means one author.**
+
+1. **Correction of an earlier sentence about the present pick estimate.** The limits named before were calculated on pictures of half the simulator's size (270 x 480 instead of 540 x 960). The sentence now reads: the program does not notice a depth scale error of 0.3 to 0.5 percent (2 to 4 mm at the part) and takes the neighbour slot if the assumed place is one slot off; told 80 mm too high or too low, the rack stage passes and only the checks of the part refuse (calculated, half-size pictures). The table of declared camera errors named no picture size either; it is now fixed for the full size, and the worse of two assumptions about lost pixels counts.
+
+2. **Next pick estimate:** a place will count only if the same check refuses all four neighbours, at the distances of slots and rows and also outside the rack. The threshold is counted anew at full picture size with the program's own functions, so that count and program cannot differ. Not finished.
+
+3. **Contact guard for the arm movement into the slot: on hold.** With the declared noise of the joint rates the planned form raises false alarms (1.1 to 1.3 N scatter against a limit of 2 N, alarm in all 1000 draws). The first push before any alarm would be 26 N on a soft and about 60 N on a hard wall (calculated, wall stiffness assumed). The next live run therefore says: no contact guard in the insertion.
+
+4. **New stop of the arm in motion, second reading: not ready for code.** The calculation is right, but five points were open. The program does not know why the stop was called; a slipping part found during the run-on would only have been noted; the fixed stopping time would have exceeded the acceleration limit on one recorded path (2.06 against 2.0 rad/s2); and the switch would have broken the program when off. All are decided now: the stopping time is searched for each leg, only five named reasons get the gentle stop, a grip finding ends it at once. The arm goes on by up to 117 mm (not 110, as written at 19:40).
+
+5. **Arm path for a measured stand, force check:** the planned leg torque stays below its limits at the 22 calculated places around the design place, largest 0.093 of 0.11 Nm with the shortest leg (calculated, unreviewed); 221 places are being calculated now.
+
+6. **Next live run:** all test modules of the frozen candidate have passed, the last one at 19:50. Before the start the take-over calculation is replayed three times on a quiet computer; the run starts only if the largest time leaves room. No run has been made.
+
+7. **Opening of the hand, thumb last: approved by the project owner as one bench test.** Rules fixed before any calculation: only the finger movement changes against the last test, everything before the opening must be equal bit for bit, no limit moves, there is no forecast for the 3 mm clause and that is said before the start. Not passed means the option is out, without a variant. It is not run before the live run above is evaluated.
+
+8. **Placement check from pictures: far from ready.** A reading of our own files shows that no program estimates the lying part from a camera picture alone today; one draft still uses the simulator's true pose to make the picture. The cases reserved for its test stay locked.
+
+9. **Own place in front of the rack after a walk:** a version with three extra rules is built. In 200 made-up stands of the planned range it accepted 198 and refused none that the present version accepts; with 3 mm noise 2 of 200 accepted places were more than 5 mm wrong sideways. Made-up stands, not a rate; the counted test comes later.
