@@ -40,7 +40,7 @@ PART_KEYS = ('part_y+', 'part_y-', 'part_z-')
 RETRY_MAX = 1
 MAX_CORRECT_DELAY_S = 0.05                           # a retry may come up to 50 ticks after the image; the delay is charged in the drift time
 STOP_HOLD_S = 2.5                                    # standstill at the 0.20 m stop (leg 1 end time = stop + this)
-END_STILL_S = 1.0                                    # planned standstill at full depth after leg 2; the first live runs end there, part held (coordinator, 23 Dec)
+END_STILL_S = 1.0                                    # planned standstill at full depth after leg 2; the first live runs end there, fingers not opened (coordinator, 23 Dec)
 NEW_PICTURE_RULES = ('grasp_contact', 'correction outside the slot', 'leg 2 starts at the stop', 'part_wall', 'part_shelf', 'part_other_rack', 'forearm_rack', 'rest_rack', 'arm_body', 'part_body', 'own_links',
                      'hand_links', 'wrist_links', 'drift rule')      # refusals of a correction that depend on the measured pose: one new picture may change them
 STOP_SLACK_S = 0.1                                   # the stop must be reached by the planner's time plus this slack
@@ -543,7 +543,7 @@ class RunBFlow:
 
     def guard(self, t_now, alarm):
         """Guard alarm: active from the plan on, before and after the 0.20 m stop. Entry alarm: back out to the waiting
-        point (one new image and one retry); a second alarm refuses (stop outside the slot, part held, run failed)."""
+        point (one new image and one retry); a second alarm refuses (stop outside the slot, fingers not opened, run failed)."""
         if self.state == 'refused' or self.state == 'back_out':
             return self.state == 'back_out'     # a held alarm during the back-out is not a second alarm
         if not alarm:

@@ -1,4 +1,5 @@
 # Copied verbatim from dev/body-hold commit 65440ff2d (table law with TakeoverSupervisor and LawInputError). Provenance for S0-15 run 2.
+# Changed since: the left arm in the gravity term (left_on, off here; read by armhold_law).
 """Take-over law with a precomputed ramp table (leg reference, feedforward u0, gain K, null-space map N, Bpinv per 0.1 s).
 
 Interface:
@@ -72,6 +73,17 @@ SLIP_FLAG_MM = 3.0       # per-foot pelvis disagreement that counts as a slip fl
 
 DT = 0.001
 
+LEFT_ARM_NAMES = ['left_shoulder_pitch_joint', 'left_shoulder_roll_joint', 'left_shoulder_yaw_joint', 'left_elbow_joint',
+                  'left_wrist_roll_joint', 'left_wrist_pitch_joint', 'left_wrist_yaw_joint']
+
+
+def left_arm_setting(env):
+    """TRIM_LEFT_ARM_TERM: unset or 0 = off (default), 1 = on. Any other value is refused, so that a misspelt one does not run as off."""
+    v = env.get('TRIM_LEFT_ARM_TERM')
+    if v not in (None, '', '0', '1'):
+        raise ValueError('TRIM_LEFT_ARM_TERM must be 0 or 1 (got %r)' % v)
+    return v == '1'
+
 
 def _prot(rpy):                    # planner convention: Rot.from_euler('zyx', [yaw, pitch, roll])
     return Rot.from_euler('zyx', [rpy[2], rpy[1], rpy[0]])
@@ -98,6 +110,8 @@ class TableLaw:
         self.ARMQ = [model.joint(n).qposadr[0] for n in LQ.ARM_NAMES]
         self.WY = model.joint('waist_yaw_joint').qposadr[0]
         self.lim = np.array([model.jnt_actfrcrange[model.joint(n).id][1] for n in LQ.LEG_NAMES])
+        self.LEFTQ = np.array([model.joint(n).qposadr[0] for n in LEFT_ARM_NAMES])
+        self.left_on = False                                   # real left arm in the gravity term; ArmTableLaw reads the switch
         self.t0 = None
         self.I = np.zeros(2)
         self.u_prev = None
@@ -192,6 +206,11 @@ class TableLaw:
         qfull_meas[self.WY] = q[self.WY - 7]
         qfull_ref[self.ARMQ] = self.arm_carry
         qfull_ref[self.WY] = self.wy_carry
+        if self.left_on:
+            # Without this the left arm is zero on both sides. That cancels while the waist yaw is on its row; off the row a moment is missing.
+            # Reference: the start pose of the table, the one u0 was made with.
+            qfull_meas[self.LEFTQ] = q[self.LEFTQ - 7]
+            qfull_ref[self.LEFTQ] = self.q0[self.LEFTQ]
         bm = self._bias(qfull_meas)
         br = self._bias(qfull_ref)
         u_arm = r['M'] @ (bm - br)[self.dofs]

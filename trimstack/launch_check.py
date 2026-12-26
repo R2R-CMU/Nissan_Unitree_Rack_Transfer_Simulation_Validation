@@ -3,7 +3,7 @@
 usage: python -B -m trimstack.launch_check ENV0_FILE
   ENV0_FILE: the launcher's environment written as NUL-separated VAR=VALUE (env -0), from the launcher's own export lines.
 Prints one line per rule (PASS or REFUSED by name) and exits 0 only if every rule passes. Covers the start rules that read the
-environment and the constant template file; it does not run the simulation. Rules not covered are listed at the end as NOT CHECKED."""
+environment and the path file of the insert mode (run B takes none); it does not run the simulation. Rules not covered are listed at the end as NOT CHECKED."""
 import hashlib
 import os
 import sys
@@ -42,19 +42,38 @@ def check(env):
         WL.mode(env)
     rule('TRIM_WAIST_LAW (waist_law.py)', switch_rules)
 
+    def left_arm_rule():
+        # a wrong value would end the run only when the take-over law is built
+        from . import tablelaw as TL
+        TL.left_arm_setting(env)
+    rule('TRIM_LEFT_ARM_TERM (tablelaw.py)', left_arm_rule)
+
+    def leg_forces_rule():
+        # a wrong word would end the run only when the parts of run B are made
+        from .run_b_parts import forces_setting
+        forces_setting(env)
+    rule('TRIM_LEG_FORCES (run_b_parts.py)', leg_forces_rule)
+
     def path_rules():
         if env.get('TRIM_INSERT_CONT') != 'insert':
             raise ValueError('TRIM_INSERT_CONT is not insert (got %r)' % env.get('TRIM_INSERT_CONT'))
+        run_b = env.get('TRIM_RUN_B') == '1'
+        if run_b:                       # the same rule as in carry.insert_path_file, before anything is opened
+            from .insert_arm import no_template_rule
+            no_template_rule(env)
         sp = env.get('TRIM_INSERT_ARM_PATH')
         if not sp:
             raise ValueError('TRIM_INSERT_CONT=insert needs TRIM_INSERT_ARM_PATH')
+        if run_b and sp != 'constant':  # a stored path is not opened either
+            raise ValueError('TRIM_RUN_B=1 takes no stored insert path: TRIM_INSERT_ARM_PATH must be constant')
         constant = sp == 'constant'
         if constant and env.get('TRIM_INSERT_NO_RETARGET') != '1':
             raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_NO_RETARGET=1')
         tpl = env.get('TRIM_INSERT_CONSTANT_TEMPLATE', '') if constant else sp
-        if constant and not tpl:
+        no_file = run_b and constant
+        if constant and not no_file and not tpl:
             raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_CONSTANT_TEMPLATE')
-        if env.get('TRIM_TEST_PATH') != '1':
+        if not no_file and env.get('TRIM_TEST_PATH') != '1':
             sha = hashlib.sha256(open(tpl, 'rb').read()).hexdigest()
             if not sha.startswith(TEMPLATE_SHA_PREFIX):
                 raise ValueError('insert path refused: sha256 %s... is not the registered template' % sha[:16])
@@ -62,12 +81,14 @@ def check(env):
             raise ValueError('TRIM_INSERT_STATE must be own or truth (got %r)' % env.get('TRIM_INSERT_STATE'))
         if env.get('TRIM_INSERT_STATE', 'truth') == 'own' and not constant:
             raise ValueError('TRIM_INSERT_STATE=own needs TRIM_INSERT_ARM_PATH=constant')
-    rule('insert path, template sha, state mode (carry.py insert branch)', path_rules)
+    rule('insert path, %s, state mode (carry.py insert branch)' % ('no template (run B)' if env.get('TRIM_RUN_B') == '1' else 'template sha'), path_rules)
 
     def run_b_rule():
         v = env.get('TRIM_RUN_B')
         if v not in (None, '', 'rest', '1'):
             raise ValueError('TRIM_RUN_B must be unset, rest or 1 (got %r); other values are refused at start' % v)
+        from .rest_pose import edge_window
+        edge_window(env)                      # height window of the rest fit's edge points: a wrong word is refused before the walk
         if v == '1':
             from .run_b_live import length_rule, lowest_a, start_rules
             from .run_b_parts import load_stage1

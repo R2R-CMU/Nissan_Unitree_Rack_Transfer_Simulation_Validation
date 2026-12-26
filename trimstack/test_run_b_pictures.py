@@ -38,8 +38,8 @@ class Flow(unittest.TestCase):
     def setUpClass(cls): cls.folder, cls.design = tempfile.mkdtemp(prefix='run_b_pictures_', dir=os.environ.get('TMPDIR')), shared_design(RUN)      # results of all replays, about 5 MB each, stay
 
     def replay(self, *more):
-        rc, o, _, text = as_started(RUN, SETTINGS, self.folder, self.design, *more)
-        self.assertIsNotNone(o, text[-2500:]); return rc, o['reason'], o['summary']
+        rc, o, _, text = as_started(RUN, SETTINGS, self.folder, self.design, *more, stand_only=True)      # a dry run up to the stand; the settings of run B are those of another start
+        self.assertIsNotNone(o, text[-2500:]); self.assertIn('another start', o['summary']['settings_of']); return rc, o['reason'], o['summary']
 
     def accepted(self, s, slip):
         self.assertEqual(s['state'], 'done'); self.assertEqual(s['errors'], []); p = s['rendered']; self.assertLess(abs(p['check']['median_mm']), .1); self.assertEqual([x['picture'] for x in p['errors']], ['first', 'later', 'later']); self.assertEqual(p['slip'], slip)

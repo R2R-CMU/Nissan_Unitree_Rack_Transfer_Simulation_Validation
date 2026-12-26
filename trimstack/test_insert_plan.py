@@ -215,10 +215,6 @@ class PartFamilies(unittest.TestCase):
             np.testing.assert_allclose(np.sort(ext), np.sort(size), atol=0.003)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class SimRestPartRack(unittest.TestCase):
     """The planner's part-rack distance at the physics rest poses (world frame, release_map_rest_poses.json) is contact
     (within a few tenths of a mm), not a gap or a penetration. Regression for a planner/sim mismatch that was really a
@@ -243,3 +239,7 @@ class SimRestPartRack(unittest.TestCase):
             # signed distance (negative = penetration): a rest in contact is about 0 (within the 0.05 mm contact tolerance)
             self.assertLess(dist * 1e3, 0.5, 'trailing %s mm: part not in contact with the rack' % case['trailing_end_x_mm'])
             self.assertGreater(dist * 1e3, -0.5, 'trailing %s mm: part penetrates the rack' % case['trailing_end_x_mm'])
+
+
+if __name__ == '__main__':
+    unittest.main()

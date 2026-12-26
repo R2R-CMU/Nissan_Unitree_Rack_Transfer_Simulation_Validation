@@ -1,7 +1,9 @@
 """Rest pose from the feet gate (additive port of the rest-pose branch, dev/rest-pose-s16 f2eac96fa).
 
 Nothing in navigation.py, locomotion.py or carry.py is changed. The rest-pose fit with a K argument is provided here under new
-names (rack_front_k, rack_front_gap_k, _body_points_k: copies of the rest-pose branch bodies, identifiers renamed only).
+names (rack_front_k, rack_front_gap_k, _body_points_k: copies of the rest-pose branch bodies, identifiers renamed only; the last two
+also take the base height that the height window of the edge points is measured from, 0 as before: edge_base_z in rack_front_gap_k,
+handed on to _body_points_k as base_z; see TRIM_REST_EDGE_WINDOW).
 
 transit_rest_fit(...) is the transit branch of the carry's rest fit (Carry._fit_q with dest None), without the TRIM_REST_PLAUS check.
 RestFromFeetGate starts RestPose at the feet gate and reports the accepted pose record or 'not measured', one call per tick.
@@ -92,12 +94,13 @@ def rack_front_k(m, d, depth, last_range, heading_bias, noise_spec=None, trace=N
     return b,float(a),float(np.percentile(edge,99.9)),len(edge)
 
 
-def rack_front_gap_k(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None, K=None):
+def rack_front_gap_k(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group_m=0., noise_spec=None, trace=None, pooled=None, K=None, edge_base_z=0.):
     """Distance and heading from unloaded_dock.rack_front_k, with the lateral edge taken at the gap.
 
     Both racks share the x=0 front plane, so rack_front_k's 99.9th-percentile edge can pick up the other
     rack when it falls inside the window. rack_front_k itself is not modified. Returns
-    (distance, heading, edge, n, info) or None.
+    (distance, heading, edge, n, info) or None. edge_base_z: the height that the window of the edge points is measured from, for these points only. 0 is the window as it always was: relative to the
+    pelvis only where the base of the view d is at height 0 (the final dock). Other views have the base higher and the window is then above the floor: walk and aisle at skill.height, the carry's fits at PLACE_BASE_Z.
     """
     rf = None if trace is None else {}
     hit = rack_front_k(m, d, depth, last_range, heading_bias, noise_spec=noise_spec, trace=rf, pooled=pooled, K=K)
@@ -106,7 +109,7 @@ def rack_front_gap_k(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group
     if hit is None:
         return None
     b, a = float(hit[0]), float(hit[1])
-    Q, zQ = _body_points_k(d, depth, last_range, pooled=pooled, K=K)
+    Q, zQ = _body_points_k(d, depth, last_range, pooled=pooled, K=K, base_z=edge_base_z)
     f_px = (intrinsics(depth.shape) if K is None else K)[0, 0]
     mask = np.abs(Q[:, 0] * np.cos(a) - Q[:, 1] * np.sin(a) - b) < plane_band(zQ, f_px, noise_spec, .0025)
     e = Q[mask, 0] * np.sin(a) + Q[mask, 1] * np.cos(a)
@@ -120,8 +123,9 @@ def rack_front_gap_k(m, d, depth, last_range, heading_bias, hi=GAP_HI, min_group
     return b, a, edge, int(e.size), info
 
 
-def _body_points_k(d, depth, last_range, pooled=None, K=None):
-    """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front_k."""
+def _body_points_k(d, depth, last_range, pooled=None, K=None, base_z=0.):
+    """Front-plane candidate points (pelvis frame) and their observed depths: the projection and gate of unloaded_dock.rack_front_k.
+    The height window is measured from base_z: relative to the pelvis when base_z is the height of the base in this view, otherwise from height 0 of the view (0: the window as it always was)."""
     K = intrinsics(depth.shape) if K is None else K
     if pooled is None:
         camera = d.cam('g1_head_rgb')
@@ -131,7 +135,8 @@ def _body_points_k(d, depth, last_range, pooled=None, K=None):
         P = P @ camera.xmat.reshape(3, 3).T + camera.xpos
     else:
         P, z = pooled      # --point-pool: the same points rack_front_k fitted, in the reference view's frame
-    ok = (P[:, 2] > -.50) & (P[:, 2] < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
+    h = P[:, 2] - base_z
+    ok = (h > -.50) & (h < .47) & (P[:, 1] < .28) & (P[:, 1] > -.79)
     ok &= (abs(P[:, 0] - last_range) < .23) & (P[:, 0] > .18)
     return P[ok, :2], z[ok]
 
@@ -139,7 +144,8 @@ def _body_points_k(d, depth, last_range, pooled=None, K=None):
 def transit_rest_fit(depth, joints, q, b, root, noise_spec=None, model=None, flag_yaw=None):
     """Transit rest fit: (range, heading_rad, lateral) or None. Same arithmetic as Carry._fit_q with dest None: the start range is
     the seed b (the policy odometry range), the post edge comes from the rack model, the decimated frame uses the full-image
-    intrinsics divided by the step. flag_yaw defaults to TRIM_DEST_FIT_IMU_YAW (must be 1: the yaw is seeded from q)."""
+    intrinsics divided by the step. TRIM_REST_EDGE_WINDOW=pelvis (rest_pose.EDGE_WINDOW): the points of the edge are taken from -0.50 to 0.47 m
+    relative to the pelvis, which stands at PLACE_BASE_Z here, not above the floor; range and heading do not change. flag_yaw defaults to TRIM_DEST_FIT_IMU_YAW (must be 1: the yaw is seeded from q)."""
     flag = DEST_FIT_IMU_YAW if flag_yaw is None else bool(flag_yaw)
     require_yaw_flag(flag)
     if b is None:
@@ -156,7 +162,7 @@ def transit_rest_fit(depth, joints, q, b, root, noise_spec=None, model=None, fla
     dp = np.ascontiguousarray(np.asarray(depth)[::2, ::2]).astype(np.float32)
     K_dec = intrinsics((2 * dp.shape[0], 2 * dp.shape[1])).astype(float)
     K_dec[:2, :] *= 0.5
-    hit = rack_front_gap_k(m, d0, dp, rng, 0.0, noise_spec=noise_spec, K=K_dec)
+    hit = rack_front_gap_k(m, d0, dp, rng, 0.0, noise_spec=noise_spec, K=K_dec, edge_base_z=PLACE_BASE_Z if RP.EDGE_WINDOW == 'pelvis' else 0.)
     if hit is None:
         return None
     return (float(hit[0]), float(hit[1]), float(edge - hit[2]))
@@ -170,15 +176,33 @@ ERR_BOUND = dict(x=0.0103, y=0.0108, yaw_deg=0.51, front=0.0135,
                  basis=('uncalibrated head mount 0.5 deg / 2 mm assumed; largest of 10 draws, all error sources, plus the gyro '
                         'term without correction (linear sum: x, y, front and yaw 0.463 mount-only plus 0.045 gyro = 0.51); '
                         'single recorded run, per-frame (not per-pixel) depth noise'))
+# The same with TRIM_REST_EDGE_WINDOW=pelvis, from a study of its own (440 combined draws on 22 pictures of 11 stands; not in this repository): x, y and yaw are its largest values plus the gyro term.
+# front could NOT be formed as above: there it was the largest error of the point 0.45 m ahead over the draws themselves, and no rule gives 0.0135 back from the other three. Here it is the worst case
+# from the other three together, the whole distance in the plane: sideways 0.0124 + 0.45 sin(0.69 deg) = 0.01782, forward 0.0139 + 0.45 (1 - cos(0.69 deg)) = 0.01393, together 0.02262, rounded up 0.0227
+# (without the small second term forward it would be 0.02260, rounded up 0.0226; the same rule on the old numbers gives 0.0181). It is a limit from above until the study gives the point itself. No program reads front.
+# Depth noise per POINT: the study has it (from its program, read by the lead): each of the 440 draws has fresh Gaussian noise of 0.6 mm, the declared value, at every picture point with depth. So the bound covers 0.6 mm;
+# alone it moved y there by 1.02 mm at most. The bound does NOT cover 3 mm per point. The edge is the largest value of its points and the new window takes more of them, so noise per point moves y to one side (smaller).
+# Calculated on made-up pictures at known places (noise alone, 27 places, 10 draws each): y by -0.5 mm on average and -0.9 mm at the worst place for 0.6 mm; by -2.5 and -4.5 mm for 3 mm, 5.8 mm in a single picture; range by
+# 0.2 mm and heading by 0.06 deg at most (means of a place). For 3 mm, added to 0.0124 in full, y would be 16.9 mm (mean of the worst place) or 18.2 mm (single picture); 440 made-up draws with mount and encoder errors
+# stayed at 11.0 mm, but they do not contain the study's worst draw. The bound is not changed by this.
+ERR_BOUND_PELVIS = dict(x=0.0139, y=0.0124, yaw_deg=0.69, front=0.0227,
+                        basis=('variant with the gap edge relative to the pelvis; uncalibrated head mount 0.5 deg / 2 mm assumed; largest of 440 combined '
+                               'draws on 22 pictures of 11 stands, plus the gyro term without correction'))
 # Odometry at the walk end (seven named walks; study output not in this repository). Lateral error odo - truth: 11.4, 13.8, 38.6, 27.8,
 # 21.9, 19.5, 27.3 mm: mean 22.9, sample sd 9.3, n = 7; no walk negative. Upper prediction bound (t 0.975, 6 df, times
 # sqrt(1 + 1/n)) = 47.2 mm. Range error odo - truth: 6.0, 2.0, -14.5, -6.0, 1.5, 1.0, -6.6 mm: mean -2.4, sd 7.0; bound 20.6 mm.
 # The guard uses fit minus odometry: lateral within +-(ODO_LAT_UP + ERR_Y) (symmetric; the sign of the seven errors is not proof),
 # range within +-(ODO_RANGE_BAND + ERR_X). Seven walks cannot prove these bounds; a walk outside them is refused, not accepted.
+# They stay at 0.0309 and 0.058 m with TRIM_REST_EDGE_WINDOW=pelvis, too: the larger bound of the record (ERR_BOUND_PELVIS) does not widen the guard.
 ODO_LAT_UP_M = 0.0472
 ODO_RANGE_BAND_M = 0.0206
 ODO_LAT_WINDOW = (-(ODO_LAT_UP_M + ERR_BOUND['y']), ODO_LAT_UP_M + ERR_BOUND['y'])   # symmetric: the sign of the seven walks is not proof
 ODO_RANGE_WINDOW_M = ODO_RANGE_BAND_M + ERR_BOUND['x']
+
+
+def declared_bound():
+    """The error bound that the record of the rest pose carries, by the window of the edge points."""
+    return dict(ERR_BOUND_PELVIS if RP.EDGE_WINDOW == 'pelvis' else ERR_BOUND)
 
 
 def pelvis_in_rack(rec):
@@ -222,7 +246,8 @@ class RestFromFeetGate:
     head depth frame at the carry rate. Returns None while pending; the accepted record once accepted; or 'not measured' when no
     fit is accepted within REFUSE_S seconds of the gate.
 
-    Accepted record: {x, y, z, yaw, attitude, sigma, t, err_bound}; err_bound: ERR_BOUND (largest of 10 draws, see its basis)
+    Accepted record: {x, y, z, yaw, attitude, sigma, t, err_bound}; err_bound: ERR_BOUND (largest of 10 draws, see its basis),
+    with TRIM_REST_EDGE_WINDOW=pelvis ERR_BOUND_PELVIS
     odo_xy: policy odometry (pelvis x, y in the rack-post frame) at the walk end; required, without it every fit is refused.
     The 'front' bound is for a point 0.45 m ahead of the pelvis.
     Known limit: the lateral guard catches the +-141 mm slot-pitch errors on all seven walks. For a 24 mm post-width error the
@@ -293,7 +318,7 @@ class RestFromFeetGate:
             qz = np.array([math.cos(h / 2), 0., 0., math.sin(h / 2)])
             q = np.zeros(4); mj.mju_mulQuat(q, qz, np.asarray(self.rp.fusion.q, float))
             self.reason = 'accepted'
-            self._result = dict(err_bound=dict(ERR_BOUND), x=-float(out['range']), y=float(out['lateral']), z=self.pelvis_z,
+            self._result = dict(err_bound=declared_bound(), x=-float(out['range']), y=float(out['lateral']), z=self.pelvis_z,
                                 yaw=RP.quat_yaw_deg(q), attitude=[float(v) for v in q], sigma=dict(x=sd(rs), y=sd(POST_EDGE_Y - es),
                                                                           yaw_deg=math.degrees(sd(hs))),
                                 t=float(out['t']))

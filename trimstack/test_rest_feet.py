@@ -5,6 +5,7 @@ They skip when those are not set. Expected values are the rest-pose branch outpu
 import math
 import os
 import pathlib
+import sys
 import unittest
 
 import numpy as np
@@ -21,6 +22,9 @@ SEED_RANGE = 0.5100                       # transit odometry seed used by the re
 EXPECT = {32.0: (0.44527161718603137, 5.87271657785155e-05, -0.06737707249909138),
           34.0: (0.4454417454086152, -9.543961523134953e-06, -0.06734404784464992),
           36.0: (0.44563520988863176, 0.00011833895042482691, -0.06710807326473006)}
+# the same pictures with TRIM_REST_EDGE_WINDOW=pelvis: this program on that run (to notice a change, not the true place). Range and heading are those of EXPECT, only the sideways value is new
+EXPECT_PELVIS = {32.0: (0.44527161718603137, 5.87271657785155e-05, -0.06764892991707691), 34.0: (0.4454417454086152, -9.543961523134953e-06, -0.06761382088981224),
+                 36.0: (0.44563520988863176, 0.00011833895042482691, -0.06745410715095716)}
 
 
 def _load():
@@ -44,6 +48,7 @@ def _full(depth):
 @unittest.skipUnless(RUN and ROOT, 'REST_FEET_RUN and TRIM_ROOT needed')
 class RecordedRun(unittest.TestCase):
     def setUp(self):
+        p = mock.patch.object(RP, 'EDGE_WINDOW', 'floor'); p.start(); self.addCleanup(p.stop)      # EXPECT is for this window, whatever the shell has set
         self.bus, self.frames, self.q_gate = _load()
         p = mock.patch.object(F, 'DEST_FIT_IMU_YAW', True); p.start(); self.addCleanup(p.stop)
 
@@ -87,6 +92,14 @@ class RecordedRun(unittest.TestCase):
         self.assertEqual(len(rec['attitude']), 4)
         self.assertTrue(all(k in rec['sigma'] for k in ('x', 'y', 'yaw_deg')))
         self.assertAlmostEqual(RP.quat_yaw_deg(rec['attitude']), rec['yaw'], places=9)
+
+
+class RecordedRunPelvis(RecordedRun):
+    """The three tests above once more, with TRIM_REST_EDGE_WINDOW=pelvis and the second set of expected values."""
+    def setUp(self):
+        super().setUp()
+        for target, name, value in ((RP, 'EDGE_WINDOW', 'pelvis'), (sys.modules[__name__], 'EXPECT', EXPECT_PELVIS)):
+            p = mock.patch.object(target, name, value); p.start(); self.addCleanup(p.stop)
 
 
 class Interface(unittest.TestCase):
@@ -300,6 +313,9 @@ class PlantedArm(unittest.TestCase):
         cls.K = intrinsics((cls.H, cls.W))
         cls.right = [g for g in range(cls.m.ngeom) if 'right' in cls.m.body(cls.m.geom_bodyid[g]).name
                      and any(k in cls.m.body(cls.m.geom_bodyid[g]).name for k in ('shoulder', 'elbow', 'wrist', 'hand'))]
+
+    def setUp(self):       # the arm in front spoils the sideways place with this window only (cured with the other one: test_rest_edge_window), so the shell must not choose it
+        p = mock.patch.object(RP, 'EDGE_WINDOW', 'floor'); p.start(); self.addCleanup(p.stop)
 
     def ray_depth(self, x, y, hide=()):
         mj, m, H, W, K = self.mj, self.m, self.H, self.W, self.K

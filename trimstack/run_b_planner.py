@@ -23,11 +23,13 @@ import hashlib
 import io
 import math
 import sys
+import time
 import types
 from pathlib import Path
 
 import numpy as np
 
+from . import armhold_law as AH
 from . import run_b_flow as RBF
 
 PINNED = (('slot_release', 'aa250638230dbe4b5988a08df23bdb2931313cc189e732244ad16b0f01357939'),      # in the order in which they need each other
@@ -151,6 +153,17 @@ def _posture_of_picture(posture, names, t_picture):
     return joints
 
 
+def legs_of(path, row_s):
+    """Leg -> (time [s], largest acceleration [rad/s2]) of a nominal path, the acceleration as the leg law has it in its table (arm and waist yaw at rest before and after)."""
+    q = np.asarray(path['q'], float)[:, :8]; a = np.abs(AH.row_acceleration(np.vstack([np.tile(q[0], (50, 1)), q, np.tile(q[-1], (50, 1))]))).max(axis=1)[50:-50]
+    return {leg: ((k1 - k0) * row_s, float(np.max(a[k0:k1 + 1]))) for leg, (k0, k1) in {1: (0, int(path['stop_row'])), 2: (int(path['go_row']), len(q) - 1)}.items()}
+
+
+def lasts(path, leg):
+    """Time of the leg that is played from a corrected path: leg 1 up to the stop, leg 2 all rows."""
+    t = np.asarray(path['t'], float); return float(t[int(path['stop_row']) if leg == 1 else -1] - t[0])
+
+
 def _no_lean(path, lean):
     rows = np.asarray(path['lean_rows'], float)
     if len(rows) != len(path['q']) or not np.all(np.abs(rows - lean) <= LEAN_TOL_RAD):       # not a number is a refusal too
@@ -205,6 +218,8 @@ def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RB
     except SP.PathRefusal as exc:
         raise _flow_refusal(exc)
     drift = RBF.drift_numbers(drift)                           # the same numbers in planner and rule: the planner has its own two constants for the choice of the goal and the longest wait at the stop.
+    if not {'A_LIM', 'KNOT_S', 'ROW_S'} <= set(vars(SP)):
+        raise RBF.PathRefusal('planner not released', 'no A_LIM, KNOT_S and ROW_S in the planner')
     if not {'DRIFT', 'MEAS_ERR'} <= set(vars(SP)):             # They are set in the module that was loaded for this run; the pinned file is not touched.
         raise RBF.PathRefusal('planner not released', 'no DRIFT and MEAS_ERR in the planner')
     SP.DRIFT, SP.MEAS_ERR = drift['b_mm_s'], drift['a_mm']
@@ -225,8 +240,53 @@ def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RB
         path = r['path']
         _no_lean(path, posture[LEAN])
         kept['names'] = frozenset(posture)                     # the names only: the angles are measured again at each picture
+        kept['legs'] = legs_of(path, SP.ROW_S)
         return dict(path=path, planning_ticks=r['planning_ticks'], wall_ms=r.get('wall_ms'),
                     pelvis_pos=[float(v) for v in path['pelvis_pos']], pelvis_quat=[float(v) for v in path['pelvis_quat']])
+
+    def longer(ask, path, r, leg, spent, t_start):
+        """The leg law plays the table of the nominal leg in the time of the corrected one and gives the legs the reaction to the planned acceleration x (planned time / corrected time) squared. Above A_LIM, the limit of the planner for the arm, the corrected
+        time is not taken: the planner is asked for the next longer times of its grid (KNOT_S). It gets a copy of the nominal path with this start time T of the leg and with settings in which the first accepted result counts (rounds = 3: it takes any accepted
+        one in its last three rounds, before them only one that uses more than 0.93 of its limits) and in which it aims at the share of its limits that this time needs (use, at most the share that it accepts), so that it stays at this time while the solve settles. A time that is too short for the way it makes longer itself or refuses.
+        The pinned file, the nominal path and its settings stay as they are. All rules, times and distances are those of the time that comes back; the goal is chosen from the times of the nominal path, so the end does not move.
+        spent: seconds since the start of this calculation, on the clock of the computer; so the number of calls depends on the computer. The record names every time that was asked for with what it cost (tried) and the time at which the clock stopped the asking (stopped_at_s, else None).
+        A replay gives this record back (correct.as_run) and then asks as often as the run did, not by its own clock. Every entry has to fit: leg, tick of the first row, each time that was asked for, what came back and the number of calls; otherwise an error by name. The rack check shares the slot and is not counted here: with it a result can still be late, and is refused as late then.
+        Returns the result to play and, for every leg, what the record says about its time; a refusal carries the same record."""
+        (planned, acc), first = kept['legs'][leg], lasts(r['path'], leg); acts = lambda t: acc * (planned / t) ** 2 if t > 0. else np.inf; fits = lambda t: acts(t) <= SP.A_LIM
+        run, tried, stopped = None, [dict(asked_s=None, got_s=first, ms=1e3 * spent())], None
+        if 'as_run' in kept:
+            run = kept['as_run'].pop(0) if kept['as_run'] else {}
+            if run.get('leg') != leg or not {'stopped_at_s', 'tried', 't_start'} <= set(run) or not abs(run['t_start'] - t_start) < 1e-6 or not abs(run['first_s'] - first) < 1e-9:
+                raise RBF.PathRefusal('missing input', 'recorded choice for leg %d from %.3f s on, first answer %.2f s: the record has %s' % (leg, t_start, first, {k: run.get(k) for k in ('leg', 't_start', 'first_s', 'calls', 'stopped_at_s')} if run else 'no further correction'))
+        def told(now, asked, calls):
+            if run is not None:
+                if run['calls'] != calls: raise RBF.PathRefusal('missing input', 'recorded choice for leg %d: %d calls of the planner, here %d' % (leg, run['calls'], calls))
+                mine, his = ([(x['asked_s'], x.get('got_s'), x.get('refused')) for x in r] for r in (tried, run['tried'])); mine.append((now,)); his.append((run['returned_s'],))
+                if len(mine) != len(his): raise RBF.PathRefusal('missing input', 'recorded choice for leg %d: the planner answered %d times, here %d times' % (leg, len(his) - 1, len(mine) - 1))
+                for a, b in zip(mine, his):
+                    if not all(x == y if x is None or y is None or isinstance(x, str) else abs(x - y) < 1e-9 for x, y in zip(a, b)): raise RBF.PathRefusal('missing input', 'recorded choice for leg %d: the planner answered %s, here %s' % (leg, b, a))
+            return dict(tried=tried, stopped_at_s=stopped, leg=leg, planned_s=planned, first_s=first, asked_s=asked, returned_s=now, calls=calls, acceleration_first=acts(first), acceleration=None if now is None else acts(now), limit=float(SP.A_LIM))
+        if fits(first): return r, told(first, None, 1)
+        why, broken, calls, asked, mine, longest = 'no time tried', None, 1, None, slice(0, 2) if leg == 1 else slice(2, 3), spent()
+        def end(e): e.leg_time = told(None, asked, calls); return e
+        for k in range(1, int(np.ceil((planned - first) / SP.KNOT_S - 1e-6)) + 2 if np.isfinite(acts(first)) else 0):      # with the planned time itself the limit is kept; one step more than that is asked for
+            t = first + k * SP.KNOT_S; w0 = spent()
+            if not fits(t): continue
+            if run is not None and calls >= run['calls'] and run['stopped_at_s'] is None: told(None, asked, calls + 1)      # the run did not ask once more: an error by name
+            if w0 + longest > slot_s[leg] if run is None else calls >= run['calls']: stopped = w0 if run is None else run['stopped_at_s']; why += '; no time for one more call, %.2f s of the slot of %.2f s are used' % (stopped, slot_s[leg]); break
+            T = np.array(r['path']['T'], float); T[mine] *= t / first; asked, calls = t, calls + 1; S = path['settings']; aim = min((float(r['path']['need'][0]) * first / t * 1.001) ** 2, S.accept)
+            try: x = ask(dict(path, T=T, settings=type('Longer', (S,), dict(use=aim, rounds=3))))      # both only in this copy
+            except SP.PathRefusal as exc:
+                no = _flow_refusal(exc); why = '%.2f s: %s' % (t, no); tried.append(dict(asked_s=t, refused=str(no), ms=1e3 * (spent() - w0)))
+                if no.rule in RBF.ERROR_RULES: raise end(no)      # an error of the program stays one
+                broken = no if no.rule in RBF.NEW_PICTURE_RULES else broken; continue
+            finally: longest = max(longest, spent() - w0)
+            now = lasts(x['path'], leg); tried.append(dict(asked_s=t, got_s=now, ms=1e3 * (spent() - w0)))
+            if not abs((x['t_to_stop_s'] - r['t_to_stop_s']) - (now - first)) < 1e-6: raise end(RBF.PathRefusal('missing input', 'time to the stop %.3f s after a leg of %.2f s, %.3f s after one of %.2f s' % (x['t_to_stop_s'], now, r['t_to_stop_s'], first)))      # the times would not be those of the rows
+            if fits(now): return dict(x, wall_ms=1e3 * spent()), told(now, asked, calls)
+            why = '%.2f s: the planner answered with %.2f s' % (t, now)
+        text = 'leg %d lasts %.2f s, planned %.2f s: %.3f rad/s2 for the reaction of the arm, limit %.2f; no longer time passes, %d calls of the planner, last %s' % (leg, first, planned, acts(first), SP.A_LIM, calls, why)
+        raise end(RBF.PathRefusal('acceleration limit', text) if broken is None else RBF.PathRefusal(broken.rule, '%s; a longer leg was needed: %s' % (broken.body_pair, text)))      # a rule of the distances or of the measured pose that a longer leg broke keeps its name
 
     def correct(paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None, posture=None):
         if t_start is None:
@@ -243,13 +303,17 @@ def make_planner(model, grasp_links, sp=None, slots=None, entry=None, still_s=RB
             kw.update(q_now=_joints(q_now, 9))
             if abs(kw['q_now'][8] - lean) > LEAN_TOL_RAD:      # both come from the encoders of the picture
                 raise RBF.PathRefusal('old posture', 'waist roll %.6f rad in q_now, %.6f rad in the posture of the picture' % (kw['q_now'][8], lean))
+        w0 = time.perf_counter(); ask = lambda path: SP.correct(path, np.asarray(base_shift, float), np.asarray(W, float), float(t_image) - est_s, **kw)      # time of the picture
         try:
-            r = SP.correct(paths['path'], np.asarray(base_shift, float), np.asarray(W, float), float(t_image) - est_s, **kw)      # time of the picture
+            r = ask(paths['path'])
         except SP.PathRefusal as exc:
             raise _flow_refusal(exc)
+        r, leg_time = longer(ask, paths['path'], r, leg, lambda: time.perf_counter() - w0, float(t_start))
         _no_lean(r['path'], lean)
         since = lambda v: None if v is None else float(v) - est_s                                    # back to the clock of the flow
-        return dict(path=r['path'], planning_ticks=int(round(1e3 * slot_s[leg])), t_to_x0_s=since(r['t_to_x0_s']), t_to_stop_s=since(r['t_to_stop_s']),
+        return dict(leg_time=leg_time, path=r['path'], planning_ticks=int(round(1e3 * slot_s[leg])), t_to_x0_s=since(r['t_to_x0_s']), t_to_stop_s=since(r['t_to_stop_s']),
                     t_to_stop_end_s=since(r['t_to_stop_end_s']), margins_mm=dict(r['margins_mm']), picture_max_s=r.get('picture_max_s'), wall_ms=r.get('wall_ms'))
 
+    correct.as_run = lambda records: kept.update(as_run=[dict(x) for x in records])      # for a replay: leg_times of the record of the run, in its order
+    correct.not_taken = lambda: len(kept.get('as_run', ()))                                # entries that no correction has asked for: at the end of a replay an error
     return plan_nominal, correct

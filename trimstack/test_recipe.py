@@ -35,17 +35,16 @@ class RecipeV2(unittest.TestCase):
 
     def test_every_recipe_key_has_a_reader(self):
         src = ''.join(p.read_text() for p in Path(RC.__file__).resolve().parent.glob('*.py') if not p.name.startswith('test_'))
+        def read(key, src): return re.search(r"environ(?:\.get\(|\[)\s*(['\"])%s\1" % key, src) is not None      # a name in a list, for example of the switches that a program knows, is no reader
+        self.assertTrue(read('TRIM_A', "os.environ.get('TRIM_A', '0')")); self.assertFalse(read('TRIM_A', "KNOWN = ('TRIM_A', 'TRIM_AB'); os.environ.get('TRIM_AB')"))
+        self.assertEqual({k for k in self.r['env'] if not k.startswith('TRIM_')}, {'MUJOCO_GL', 'OMP_NUM_THREADS'})      # these two are read by the libraries themselves
         for key in self.r['env']:
-            self.assertIn(key, src, 'recipe key without a reader: ' + key)
+            self.assertTrue(read(key, src) or key in ('MUJOCO_GL', 'OMP_NUM_THREADS'), 'recipe key without a reader: ' + key)
 
     def test_no_local_paths_in_the_recipe_file(self):
         text = (RC.RECIPES / 'posture_pair_v2.json').read_text()
         self.assertIsNone(re.search(r'"/[A-Za-z]', text))   # no absolute path values
         self.assertNotIn('nissan' + '-dev', text)
-
-
-if __name__ == '__main__':
-    unittest.main()
 
 
 class CheckRecord(unittest.TestCase):
@@ -59,3 +58,7 @@ class CheckRecord(unittest.TestCase):
         cfg2 = {'environment': dict(rec, TRIM_PLACE_LEFT_HOLD='1'), 'left_rest': 0.4}
         self.assertTrue(any('TRIM_PLACE_LEFT_HOLD' in p for p in RC.check_record(r, 'hold_on', cfg2)))
         self.assertTrue(RC.check_record(r, 'hold_off', cfg))   # left_rest differs for the off arm
+
+
+if __name__ == '__main__':
+    unittest.main()

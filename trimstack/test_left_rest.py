@@ -122,10 +122,6 @@ class Model(unittest.TestCase):
         self.assertIn(('left_shoulder_roll_link', 'torso_link'), pairs)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class RunRecordsSetting(unittest.TestCase):
     """engine.run must record the resolved setting (no duplicate keyword, env read only when the key is absent)."""
     def record(self, config, env):
@@ -164,3 +160,7 @@ class FeedFromSensedPacket(unittest.TestCase):
         self.assertIn('roll_hold.cmd(cmd,sample.joints,sample.rates,sample.accel)', eng)
         self.assertIn('tau = roll_hold.cmd(tau, joints, rates, accel)', nav)
         self.assertNotIn('roll_hold.cmd(cmd,d)', eng)
+
+
+if __name__ == '__main__':
+    unittest.main()

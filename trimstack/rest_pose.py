@@ -27,6 +27,21 @@ STANCE_YAW_RAD = math.radians(1.0)
 REST_HEAD_LIMIT_RAD = math.radians(5.0)
 REST_GYRO_TOL_RAD = math.radians(3.0)
 POST_EDGE_Y = -0.150
+# Height window of the points that give the gap edge, i.e. the sideways place, in the transit rest fit (rest_feet). 'floor' (also when not set): -0.50 to 0.47 m above the FLOOR, as
+# before. 'pelvis': the same two numbers relative to the PELVIS, as unloaded_dock.rack_front meant them; the rest fit puts the base at PLACE_BASE_Z, so the shelf fronts higher than
+# 0.47 m were thrown away. Only the points of the edge change; plane, vote and heading (rest_feet.rack_front_k) keep their window. Read once, here: rest_feet does not read settings.
+EDGE_WINDOWS = ('floor', 'pelvis')
+
+
+def edge_window(env):
+    """The setting TRIM_REST_EDGE_WINDOW: 'floor' (also when it is not set) or 'pelvis'. Everything else, also an empty text, raises ValueError by name."""
+    v = env.get('TRIM_REST_EDGE_WINDOW', EDGE_WINDOWS[0])
+    if v not in EDGE_WINDOWS:
+        raise ValueError('TRIM_REST_EDGE_WINDOW must be unset, %s (got %r)' % (' or '.join(EDGE_WINDOWS), v))
+    return v
+
+
+EDGE_WINDOW = edge_window(os.environ)
 ATTITUDE_SOURCE = 'gyro_integration_from_policy_start_with_accel_roll_pitch_fusion'
 STATUS_MEASURED = 'rest pose measured'
 STATUS_NOT_MEASURED = 'rest pose not measured'

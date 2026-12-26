@@ -140,13 +140,19 @@ def _sha(fn):
     return hashlib.sha256(open(fn, 'rb').read()).hexdigest()
 
 
+def left_arm(law):
+    """Whether this law object counts the real left arm (TRIM_LEFT_ARM_TERM), None without a law. Asked of the law, not of the setting: the plain TableLaw does not read it."""
+    on = getattr(law, 'left_on', None)
+    return None if on is None else bool(on)
+
+
 def balance_record(cont):
     """Balance record of the end log. After an H take-over the balance object is _HoldTorque (no BalanceHold attributes): its record
     is the H record (S0-16a3 H6b; before this, the end log raised AttributeError and the run ended in state 'error')."""
     from . import standhold as SH
     if isinstance(cont.bal, _HoldTorque):
         return dict(h_law=True, h_built_at=cont.h_built_at, h_retake_t=cont.h_retake_t, h_retake_wall_s=cont.h_retake_wall,
-                    h_build_wall_s=getattr(cont, 'h_build_wall', None), timing_mark=cont.h_timing_mark)
+                    h_build_wall_s=getattr(cont, 'h_build_wall', None), timing_mark=cont.h_timing_mark, left_arm_term=left_arm(getattr(cont.bal, 'law', None)), hold_law_left_arm_term=left_arm(getattr(cont, 'ins_law', None)))
     return SH.summary(cont.bal)
 
 
@@ -993,7 +999,13 @@ class Continuation:
             template=os.environ.get('TRIM_INSERT_CONSTANT_TEMPLATE'), blend_s=os.environ.get('TRIM_INSERT_BLEND_S'))), dtype=str)
         np.savez(os.path.join(folder, 'insert_inputs.npz'), **out)
 
+    earlier = ()           # run B with the grip watch: what was found before, in its order (another refusal, the loss); it stands first in the end text, whatever ends the run later (a fall, no take-over)
+
     def _finish(self, reason):
+        if any(x not in reason for x in self.earlier):
+            reason = 'FAILED: run B refused by name: %s; ended by: %s' % ('; then: '.join(self.earlier), reason)
+            if self.insert is not None and self.insert.get('run_b') is not None:
+                self.insert['run_b'].end_kind = 'error'          # the refusal did not come to its own end, so no rule ended this run
         self.state = 'done'
         self.reason = reason
         if self.log_file:

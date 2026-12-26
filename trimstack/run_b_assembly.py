@@ -184,7 +184,7 @@ def assemble(cont, m, root, slot, calibration, candidate, gains, lim, env=None, 
     from .policy import cad_path
     from .run_b_rest import make_rest_hook
     env = os.environ if env is None else env
-    rules = RL.start_rules(env, turn_kinds)
+    rules = RL.start_rules(env, turn_kinds); window = RL.edge_window_used(env)
     if check_a and RL.lowest_a(rules['drift']['a_mm'], rules['rest']['height']):
         raise ValueError(RL.lowest_a(rules['drift']['a_mm'], rules['rest']['height']))
     RL.length_rule(env, rules['run_s']); RL.cpu_rule(env); RL.memory_rule(env)
@@ -212,11 +212,20 @@ def assemble(cont, m, root, slot, calibration, candidate, gains, lim, env=None, 
     if rules['rack_check'] != 'off':                          # not loaded otherwise
         from .run_b_rack import RackCheck
         check = RackCheck(fit, sp, arm_q, height=rules['rest']['height'], limits=RL.rack_limits(rules['rack_check']))                      # the SAME WristFit object as the hand fit: the calibration cancels
+    moved = []
+
+    def in_the_hand():                                        # own copy of the geometry, made when it is asked for the first time: after the run, or in the take-over phase with the switch on refuse
+        if not moved:
+            from .grip_moved import MovedInTheHand
+            moved.append(MovedInTheHand(sp, sp.Geometry(design, links)))
+        return moved[0]
     live = RL.RunBLive(dict(
-        rack_check=check, rack_setting=rules['rack_check'], goal=rules['goal'], turn=rules['turn'], late_picture=rules['late_picture'], waist_law=rules['waist_law'], rest_rules=r, check_a=check_a, part_mm=rules['part_mm'], leg_load=rules['leg_load'], part_shift=part_shift(m, sp, arm_q), plan=plan, correct=correct, rest=rest, dock_fit=dock, picture_fit=wrist, stage1=stage1,
+        part_times=rules['part_times'],
+        moved_rule=rules['moved'], moved=in_the_hand,
+        rack_check=check, rack_setting=rules['rack_check'], goal=rules['goal'], turn=rules['turn'], late_picture=rules['late_picture'], waist_law=rules['waist_law'], rest_rules=r, check_a=check_a, part_mm=rules['part_mm'], leg_load=rules['leg_load'], left_arm_term=rules['left_arm_term'], leg_forces=rules['leg_forces'], edge_window=window, part_shift=part_shift(m, sp, arm_q), plan=plan, correct=correct, rest=rest, dock_fit=dock, picture_fit=wrist, stage1=stage1,
         plan_state=lambda s1, record, joints, imu: RP.plan_state(m, s1, odometry, joints, imu),
         posture=lambda joints: RP.posture_of(m, joints), base_shift=odometry.base_shift, base_anchor=odometry.anchor, feedforward=RP.ArmFeedforward(m, kg, com), still=RP.StandStill(m),
-        legs=RP.PathLaw(m, kg, com, lambda joints, imu: IC.own_pelvis(soles, joints, imu)), stage1_check=StageOneCheck(sp, sp.Geometry(design, links), rules['turn']),
+        legs=RP.PathLaw(m, kg, com, lambda joints, imu: IC.own_pelvis(soles, joints, imu), brake_s=RL.STOP_RAMP_S, forces=rules['leg_forces']), stage1_check=StageOneCheck(sp, sp.Geometry(design, links), rules['turn']),
         guard=None, takeover_late=lambda: cont.h_timing_mark, takeover_law=lambda: (float(cont.h_built_at), IC.H_BUILD_S, float(cont.h_build_wall)), arm_q=arm_q, arm_v=arm_v, arm_gain=gains, arm_lim=lim, held_q=[int(m.joint(RPL.LEAN).qposadr[0]) - 7]), flag=env.get('TRIM_RUN_B') == '1', slots=rules['slots']['flow'], before_stage1_s=rules['slots']['before_stage1_s'], picture_after_s=rules['picture_after_s'], stop_picture_after_s=rules['stop_picture_after_s'], drift=rules['drift'], late=rules['late'], cap_s=rules['cap_s'], log=cont.log, held=held)
     lock_pressure_point(cont)
     live.pictures, live.shots = pictures, shots

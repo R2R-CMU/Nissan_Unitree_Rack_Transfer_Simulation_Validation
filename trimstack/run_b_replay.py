@@ -22,11 +22,12 @@ one are in the table, because the slots are judged by real time. They hold only 
 (smallest of the largest loads, largest of the smallest free memories). User time and system time stand apart: with numpy's huge memory pages the system time took up to 4 s of a
 call, and it changed from call to call; therefore run B needs NUMPY_MADVISE_HUGEPAGE=0, here as in the run. Exit code 0 only when the chain ends in the state 'done'.
 
-python -B -m trimstack.run_b_replay RUN OUT.json --template T.npz --stage1 S.npz --entry E.npz --later-W PATH.npz | --render SEED | --recorded --odometry X Y --picture-after S --stop-picture-after S --drift-a MM --drift-b MM_S --body-motion 'S,D,W;S,D,W' --arm-lag 'S,D,W' --turn='AXIS;POINT;DEG,DEG;M' --turn-source=KIND:SHA256 --late-picture=off --slots-s=1.0,1.0,6.0 [--late mark] [--timing N [--timing-rest M] [--seed K]]"""
+python -B -m trimstack.run_b_replay RUN OUT.json [--template T.npz] --stage1 S.npz --entry E.npz --later-W PATH.npz | --render SEED | --recorded --odometry X Y --picture-after S --stop-picture-after S --drift-a MM --drift-b MM_S --body-motion 'S,D,W;S,D,W' --arm-lag 'S,D,W' --turn='AXIS;POINT;DEG,DEG;M' --turn-source=KIND:SHA256 --late-picture=off --slots-s=1.0,1.0,6.0 [--late mark] [--timing N [--timing-rest M] [--seed K]]"""
 import argparse
 import hashlib
 import json
 import os
+import re
 import resource
 import select
 import signal
@@ -67,23 +68,111 @@ def library_pose(W, source):
     return np.asarray(W, float)[rows[-1]].reshape(4, 4)
 
 
+# Settings that every replay plays with; as_started refuses a run that had another one
+PART_KG = '0.135'      # [kg], no run names it
+FIXED = dict(TRIM_INSERT_CONT='insert', TRIM_INSERT_STATE='own', TRIM_INSERT_TAKEOVER_H='1', TRIM_INSERT_KI_ATT='0', TRIM_INSERT_BLEND_S='0.05', TRIM_INSERT_ARM_PATH='constant', TRIM_INSERT_NO_RETARGET='1', TRIM_RUN_B='1', TRIM_DEST_FIT_IMU_YAW='1', TRIM_WRIST_FIT='1', TRIM_TRANSFER_TICKS='141000')
+
+
+def path_of(template):
+    """(hash for the log, path provider) as the carry sets them: of an old run from its file, of a run without one the function that refuses."""
+    from . import insert_arm as IA
+    return (IA.NO_TEMPLATE, IA.no_path) if template is None else (sha(template), IA.constant_provider(template))
+
+
 def settings(a):
-    """Environment of the live run, as far as the continuation reads it."""
-    return dict(NUMPY_MADVISE_HUGEPAGE=os.environ.get('NUMPY_MADVISE_HUGEPAGE', ''), TRIM_RUN_B_CPUS=','.join(str(k) for k in sorted(os.sched_getaffinity(0))), TRIM_INSERT_CONT='insert', TRIM_INSERT_STATE='own', TRIM_INSERT_TAKEOVER_H='1', TRIM_INSERT_KI_ATT='0', TRIM_INSERT_BLEND_S='0.05', TRIM_INSERT_ARM_PATH='constant',
-                TRIM_INSERT_CONSTANT_TEMPLATE=a.template, TRIM_INSERT_NO_RETARGET='1', PART_KG='0.135', TRIM_RUN_B='1', TRIM_DEST_FIT_IMU_YAW='1', TRIM_WRIST_FIT='1', TRIM_LEG_LOAD='0',      # the position at the gate is an argument of the replay
-                TRIM_RUN_B_LATE=a.late, TRIM_RUN_B_TURN=a.turn, TRIM_RUN_B_TURN_SOURCE=a.turn_source, TRIM_RUN_B_LATE_PICTURE=a.late_picture, TRIM_RUN_B_SLOTS_S=a.slots_s, TRIM_TRANSFER_TICKS='141000', TRIM_RUN_B_PICTURE_AFTER_S=a.picture_after, TRIM_RUN_B_STOP_PICTURE_AFTER_S=a.stop_picture_after, TRIM_RUN_B_DRIFT_A_MM=a.drift_a, TRIM_RUN_B_DRIFT_B_MM_S=a.drift_b, TRIM_RUN_B_BODY_MOTION_MM=a.body_motion, TRIM_RUN_B_ARM_LAG_MM=a.arm_lag, TRIM_RUN_B_RACK_CHECK=a.rack_check, TRIM_RUN_B_GOAL_BODY=a.goal_body, TRIM_RUN_B_STOP_LIFT_MM=a.stop_lift, TRIM_RUN_B_REST_HEIGHT=a.rest_height, TRIM_RUN_B_REST_STILL=a.rest_still, TRIM_RUN_B_ENTRY=a.entry, TRIM_RUN_B_ENTRY_SHA256=sha(a.entry), TRIM_RUN_B_STAGE1=a.stage1, TRIM_RUN_B_STAGE1_SHA256=sha(a.stage1))
+    """Environment of the run, as far as the continuation reads it. With --template that of a run B from before it took no insert template; a live run refuses the variable today."""
+    return dict(FIXED, NUMPY_MADVISE_HUGEPAGE=os.environ.get('NUMPY_MADVISE_HUGEPAGE', ''), TRIM_RUN_B_CPUS=','.join(str(k) for k in sorted(os.sched_getaffinity(0))),
+                **({} if a.template is None else dict(TRIM_INSERT_CONSTANT_TEMPLATE=a.template)), PART_KG=PART_KG, TRIM_LEG_LOAD='0',      # the position at the gate is an argument of the replay
+                TRIM_RUN_B_LATE=a.late, TRIM_RUN_B_TURN=a.turn, TRIM_RUN_B_TURN_SOURCE=a.turn_source, TRIM_RUN_B_LATE_PICTURE=a.late_picture, TRIM_RUN_B_SLOTS_S=a.slots_s, TRIM_RUN_B_PICTURE_AFTER_S=a.picture_after, TRIM_RUN_B_STOP_PICTURE_AFTER_S=a.stop_picture_after, TRIM_RUN_B_DRIFT_A_MM=a.drift_a, TRIM_RUN_B_DRIFT_B_MM_S=a.drift_b, TRIM_RUN_B_BODY_MOTION_MM=a.body_motion, TRIM_RUN_B_ARM_LAG_MM=a.arm_lag, TRIM_RUN_B_RACK_CHECK=a.rack_check, TRIM_RUN_B_GOAL_BODY=a.goal_body, TRIM_RUN_B_STOP_LIFT_MM=a.stop_lift, TRIM_RUN_B_REST_HEIGHT=a.rest_height, TRIM_RUN_B_REST_STILL=a.rest_still, TRIM_RUN_B_ENTRY=a.entry, TRIM_RUN_B_ENTRY_SHA256=sha(a.entry), TRIM_RUN_B_STAGE1=a.stage1, TRIM_RUN_B_STAGE1_SHA256=sha(a.stage1))
 
 
-def as_started(run, settings, folder, design, *more, drift=('2', '2', ';'.join([','.join(['1e-9'] * 3)] * 2), ','.join(['1e-9'] * 3))):
+# What a replay does with each TRIM_ name in the settings file of a run (as_started). A name that stands in none of these groups is refused. A test holds the groups against the modules that the replay plays.
+# In none of them on purpose: the three switches of motion.py that only a development bench may set (test_preshape_guard keeps their names out of every other file). A run that has one of them is refused
+# TAKEN: in the environment of the replay, as the run had them. TRIM_RUN_B_GRIP_WATCH is read, but the watch itself is made by the carry: a replay has none
+TAKEN = ('TRIM_CARRY_GRIP_EFFORT', 'TRIM_CARRY_INDEX_SQUEEZE', 'TRIM_CARRY_SQUEEZE', 'TRIM_HOLD_GAINS', 'TRIM_INDEX_CLEAR_DEV', 'TRIM_INSERT_ARM_T', 'TRIM_INSERT_HOLD_S', 'TRIM_INSERT_REC', 'TRIM_INSERT_RETARGET_FN', 'TRIM_LEFT_ARM_TERM', 'TRIM_LEFT_REF_HOLD', 'TRIM_LEFT_REST_ROLL', 'TRIM_LEG_FORCES', 'TRIM_REST_EDGE_WINDOW',
+         'TRIM_PLACE_IK_LOG', 'TRIM_PLACE_MEASURED_BASE', 'TRIM_PLACE_REACH_PAIR_ORDER', 'TRIM_PLACE_SUPPORTED_RELEASE', 'TRIM_REST_TAU', 'TRIM_RUN_B_CAP_S', 'TRIM_RUN_B_GRIP_WATCH', 'TRIM_RUN_B_GRIP_MOVED', 'TRIM_RUN_B_MOVED_PART_MM', 'TRIM_RUN_B_PART_TIMES', 'TRIM_SENSOR_NOISE', 'TRIM_TEST_PEL_SHIFT', 'TRIM_TURN_LADDER',
+         'TRIM_WAIST_AFTER_WALK', 'TRIM_WAIST_LAW')
+# ARGUMENTS: as an argument of the replay, as the run had them; an argument of the caller comes later and counts more
+ARGUMENTS = {'TRIM_RUN_B_GOAL_BODY': '--goal-body', 'TRIM_RUN_B_STOP_LIFT_MM': '--stop-lift', 'TRIM_RUN_B_REST_HEIGHT': '--rest-height', 'TRIM_RUN_B_REST_STILL': '--rest-still', 'TRIM_RUN_B_RACK_CHECK': '--rack-check'}
+# ITS_OWN: set by settings() and as_started, in part from the file. May be other than in the run, and nothing is refused for it: late results are only marked, head pictures have half the size, the position at the gate is an argument, whatever it came from in the run (no leg load), and the replay names the processors that it really has.
+# Every other value that the replay sets itself has to be that of the run (FIXED, and the checksums of entry and stage 1), otherwise the run is refused
+ITS_OWN = ('TRIM_DEST_FIT_IMU_YAW', 'TRIM_INSERT_ARM_PATH', 'TRIM_INSERT_BLEND_S', 'TRIM_INSERT_CONSTANT_TEMPLATE', 'TRIM_INSERT_CONT', 'TRIM_INSERT_KI_ATT', 'TRIM_INSERT_NO_RETARGET', 'TRIM_INSERT_STATE', 'TRIM_INSERT_TAKEOVER_H', 'TRIM_LEG_LOAD', 'TRIM_MODELS', 'TRIM_ROOT',
+           'TRIM_RUN_B', 'TRIM_RUN_B_ARM_LAG_MM', 'TRIM_RUN_B_BODY_MOTION_MM', 'TRIM_RUN_B_CPUS', 'TRIM_RUN_B_DEPTH', 'TRIM_RUN_B_DRIFT_A_MM', 'TRIM_RUN_B_DRIFT_B_MM_S', 'TRIM_RUN_B_ENTRY', 'TRIM_RUN_B_ENTRY_SHA256', 'TRIM_RUN_B_LATE', 'TRIM_RUN_B_LATE_PICTURE',
+           'TRIM_RUN_B_PICTURE_AFTER_S', 'TRIM_RUN_B_SLOTS_S', 'TRIM_RUN_B_STAGE1', 'TRIM_RUN_B_STAGE1_SHA256', 'TRIM_RUN_B_STOP_PICTURE_AFTER_S', 'TRIM_RUN_B_TURN', 'TRIM_RUN_B_TURN_SOURCE', 'TRIM_TRANSFER_TICKS', 'TRIM_WRIST_FIT')
+# OUTPUTS: files and folders of the run, never given: a replay must not write there
+OUTPUTS = ('TRIM_DEST_LOG', 'TRIM_INSERT_LOG', 'TRIM_ONE_LOG', 'TRIM_PLACE_BEGIN_LOG', 'TRIM_RUNS', 'TRIM_RUN_B_STAND_LOG', 'TRIM_TRANSIT_LOG')
+# NOT_PLAYED: read only by the pick, the walk and the engine, or by no module of today
+NOT_PLAYED = ('TRIM_ARM_VEL_REF', 'TRIM_CARRY_LOG', 'TRIM_CARRY_QPLAN', 'TRIM_CARRY_REF', 'TRIM_DEST_RAMP_IN_HOLD', 'TRIM_DEST_WINDOW_BAND', 'TRIM_INHAND_DOCK_SELECTION', 'TRIM_INSERT_STAND_S', 'TRIM_INSERT_X', 'TRIM_INSERT_Y', 'TRIM_LEFT_FOLD',
+              'TRIM_LEFT_FOLD_THUMB1', 'TRIM_LEFT_HOME', 'TRIM_MOVE_TIMEOUT', 'TRIM_ONE_CONTROLLER', 'TRIM_ONE_NEW', 'TRIM_PART_MONITOR', 'TRIM_PLACE_LEFT_HOLD', 'TRIM_PLACE_MEASURED_FINGERS', 'TRIM_PLACE_REESTIMATE', 'TRIM_RELOOK', 'TRIM_STAND_HEADING_HOLD',
+              'TRIM_STOP_REPLAN', 'TRIM_TICK_LOG', 'TRIM_TRANSFER_PLACE', 'TRIM_TRANSIT_CONTINUE', 'TRIM_TRANSIT_NOBACK', 'TRIM_TRANSIT_NOBACK_FLOOR', 'TRIM_TRANSIT_NOBACK_LEAD', 'TRIM_TRANSIT_NOBACK_S', 'TRIM_TRANSIT_RACK_FRAME',
+              'TRIM_TRANSIT_RANGE_HOLD', 'TRIM_TRANSIT_REST_AIM', 'TRIM_TRANSIT_RH_INWARD', 'TRIM_TRANSIT_RH_R0', 'TRIM_TRANSIT_SPEEDS', 'TRIM_TRANSIT_STAND_HEAD0', 'TRIM_TRANSIT_STAND_HEAD_DEG', 'TRIM_TRANSIT_STOP_FLOOR', 'TRIM_TRANSIT_STOP_SHIFT',
+              'TRIM_TRANSIT_STOP_YAW', 'TRIM_TRANSIT_TEST', 'TRIM_TRANSIT_TRIM', 'TRIM_TRANSIT_TRIM_HI', 'TRIM_TRANSIT_TRIM_LO', 'TRIM_TRANSIT_TRIM_TARGET', 'TRIM_TRUTH_PHASES')
+KNOWN = frozenset(TAKEN + tuple(ARGUMENTS) + ITS_OWN + OUTPUTS + NOT_PLAYED)
+
+
+# Places of the log of a run B that the log of a run up to r2 does not have, each with the names of its setting. A log without the place says nothing about the setting
+LATER = dict(drift_rule=('TRIM_RUN_B_DRIFT_A_MM', 'TRIM_RUN_B_DRIFT_B_MM_S', 'TRIM_RUN_B_BODY_MOTION_MM', 'TRIM_RUN_B_ARM_LAG_MM'), part_limit_mm=('TRIM_RUN_B_MOVED_PART_MM',), rack_check=('TRIM_RUN_B_RACK_CHECK',), goal_choice=('TRIM_RUN_B_GOAL_BODY', 'TRIM_RUN_B_STOP_LIFT_MM'),
+             waist_law=('TRIM_WAIST_LAW',), rest_rules=('TRIM_RUN_B_REST_HEIGHT', 'TRIM_RUN_B_REST_STILL'), cap_s=('TRIM_RUN_B_CAP_S',))
+
+
+def other_than_logged(run, had, keep, args):
+    """'' when the settings that the replay gets are those that the log of the run names; otherwise the differences by name. had: the settings file; keep, args: environment and arguments that the replay gets from it, without those of the caller. The same comparison as between a
+    start and its registration (run_b_live.settings_of, logged). Not compared: late results, leg load and processors, which the replay has of its own. A setting that the file does not name counts as not named (off, or the old value that the log of such a run does not name either).
+    A log up to r2 lacks the places LATER: such a setting cannot be compared, but then the file must not name it."""
+    from . import run_b_live as RL
+    f = Path(run) / 'insert_log.json'
+    try: live = json.loads(f.read_text())['run_b']; silent = [k for k in LATER if k not in live]
+    except (OSError, ValueError, KeyError, TypeError) as e: return 'no log of run B in %s/%s (%s): nothing to compare the settings with' % (Path(run).name, f.name, type(e).__name__)
+    strange = [n for k in silent for n in LATER[k] if n in had]
+    if strange: return '%s in the settings file, not in the log of the run' % ', '.join(strange)
+    env = dict(keep, **settings(arguments().parse_args([*args, '--recorded'])))
+    try:
+        ran = RL.settings_of({k: env[k] for k in RL.REGISTERED if k in env and (k in had or any(k in LATER[x] for x in silent))})
+        named = RL.logged(dict({k: v for k, v in dict(drift_rule=ran['drift'], part_limit_mm=ran['part_limit_mm'], rack_check=dict(setting=ran['rack_check']), goal_choice=ran['goal_choice'], waist_law=ran['waist_law'], rest_rules=ran['rest_rules'], cap_s=ran['cap_s']).items() if k in silent}, **live))
+    except (ValueError, KeyError, TypeError) as e: return '%s: %s' % (type(e).__name__, e)
+    return '; '.join('%s: settings file %s, log of the run %s' % (k, ran[k], named[k]) for k in named if k not in ('late', 'leg_load', 'processors') and named[k] != ran[k])
+
+
+def old_note(a):
+    """What the result of every replay says about settings that the run did not name; as_started gives the names."""
+    return dict(dict(old_values='not named by the run, the old values were put in: ' + a.old_values.replace(',', ', ')) if a.old_values else {}, **(dict(settings_of='another start: this run has no run B of its own') if a.other_start else {}))
+
+
+def recorded_note(a):
+    """What the result of a replay of a recorded run says about itself. The grip watch is made by the carry, so a replay goes on where the watch ended the run."""
+    from .grip_watch import SWITCH
+    return dict(leg1_as_run=a.leg1_as_run, old_joints=list(a.old_joints), **(dict(grip_watch='on in the run, none in this replay: a loss of the part that ended the run is not seen here') if os.environ.get(SWITCH) == '1' else {}))
+
+
+def start_position(run):
+    """x and y [m], as text: the walk's own estimate at the gate, start value of the rest fit. From the record of the run, the one line of its printed output (RUN.stdout) that names it. There is no default: with the value of another walk the rest fit of the replay refuses (runs f1 and f2 with the value of seed 25), or could give another place."""
+    f = str(run).rstrip('/') + '.stdout'; lines = [x for x in open(f) if x.startswith('run B rest: gate open at ')] if os.path.exists(f) else []      # no other line of the output is looked at
+    have = [m.groups() for m in (re.search(r'; odometry_xy \[(-?\d+\.\d+), (-?\d+\.\d+)\]', x) for x in lines) if m]
+    if len(have) != 1 or len(lines) != 1: raise ValueError('the record names no own position of the walk at the gate, or more than one (%d in %s): no replay without it' % (len(have), os.path.basename(f)))
+    return have[0]
+
+
+def as_started(run, settings, folder, design, *more, stand_only=False, drift=('2', '2', ';'.join([','.join(['1e-9'] * 3)] * 2), ','.join(['1e-9'] * 3))):
     """For tests: one replay in a process of its own, results r0.json, r1.json, ... in folder, with files and settings of a start of run B (settings: its environment, NUL separated). drift: a, b, body motion and lag of the arm where that start did not
-    name them (before r3). design: geometry folder of this run, made before and only read. Returns (exit code, result file as dict or None, path of the result file, text of the process)."""
+    name them (before r3). design: geometry folder of this run, made before and only read. Every TRIM_ name of the settings is used as the groups above say; one that is in none of them is an error by name, before anything starts, and so is a run with another value where the replay has a fixed one (FIXED), or whose file of entry or stage 1 is another one today, or whose log names other settings than this file (other_than_logged). Old values that are put in for a name that the run did not have are named in the result (old_values). The start position of the rest fit comes from the record of the run (start_position). Only the settings of the run count, not the environment of the caller. more: arguments of the caller, not compared with the log. stand_only: the caller says that this run has no run B of its own (a dry run up to the stand) and that the settings file is that of another start; refused with --recorded and when the log holds a run B, named in the result. Returns (exit code, result file as dict or None, path of the result file, text of the process)."""
     import subprocess
     n = len(list(Path(folder).glob('r*.json')))
-    env = dict(x.split('=', 1) for x in Path(settings).read_text().split('\0') if '=' in x); out = str(Path(folder) / ('r%d.json' % n)); given = [env.get(k) or v for k, v in zip(('TRIM_RUN_B_DRIFT_A_MM', 'TRIM_RUN_B_DRIFT_B_MM_S', 'TRIM_RUN_B_BODY_MOTION_MM', 'TRIM_RUN_B_ARM_LAG_MM'), drift)]
-    keep = {k: env[k] for k in ('PATH', 'HOME', 'TRIM_ROOT', 'TRIM_MODELS', 'MUJOCO_GL', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUMPY_MADVISE_HUGEPAGE', 'LD_LIBRARY_PATH') if k in env}
-    r = subprocess.run(['taskset', '-c', env['TRIM_RUN_B_CPUS'], sys.executable, '-B', '-W', 'ignore', '-m', 'trimstack.run_b_replay', str(run), out, '--design', str(design), '--template', env['TRIM_INSERT_CONSTANT_TEMPLATE'], '--stage1', env['TRIM_RUN_B_STAGE1'],
-                        '--entry', env['TRIM_RUN_B_ENTRY'], '--odometry', '-0.4886', '-0.0274', '--picture-after', env['TRIM_RUN_B_PICTURE_AFTER_S'], '--stop-picture-after', env['TRIM_RUN_B_STOP_PICTURE_AFTER_S'], '--late', 'mark', *['--%s=%s' % (k[11:].lower().replace('_', '-'), env.get(k) or v) for k, v in UP_TO_F1.items()],
-                        '--drift-a', given[0], '--drift-b', given[1], '--body-motion', given[2], '--arm-lag', given[3], *more], capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]), env=dict(keep, TMPDIR=str(folder)))      # odometry: the walk's own estimate at the end of the walk of seed 25
+    env = dict(x.split('=', 1) for x in Path(settings).read_text().split('\0') if '=' in x); strange = sorted(k for k in env if k.startswith('TRIM_') and k not in KNOWN)
+    if strange: raise ValueError('settings of the run: the replay does not know what to do with %s (groups TAKEN to NOT_PLAYED in run_b_replay.py)' % ', '.join(strange))
+    other = ['%s: run %s, replay %s' % (k, env.get(k), v) for k, v in FIXED.items() if env.get(k) != v] + ['%s: run %s, file today %s' % (k, env[k + '_SHA256'], sha(env[k])) for k in ('TRIM_RUN_B_ENTRY', 'TRIM_RUN_B_STAGE1') if k + '_SHA256' in env and env[k + '_SHA256'] != sha(env[k])]
+    if env.get('PART_KG', PART_KG) != PART_KG: other.append('PART_KG: run %s, replay %s' % (env['PART_KG'], PART_KG))
+    if other: raise ValueError('settings of the run that a replay does not follow: ' + '; '.join(other))
+    out = str(Path(folder) / ('r%d.json' % n)); given = [env.get(k) or v for k, v in zip(LATER['drift_rule'], drift)]; old = [k for k in (*LATER['drift_rule'], *UP_TO_F1) if not env.get(k)]
+    keep = {k: env[k] for k in ('PATH', 'HOME', 'TRIM_ROOT', 'TRIM_MODELS', 'MUJOCO_GL', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUMPY_MADVISE_HUGEPAGE', 'LD_LIBRARY_PATH') + TAKEN if k in env}
+    args = [str(run), out, '--design', str(design), *(['--template', env['TRIM_INSERT_CONSTANT_TEMPLATE']] if env.get('TRIM_INSERT_CONSTANT_TEMPLATE') else []), '--stage1', env['TRIM_RUN_B_STAGE1'],
+                        '--entry', env['TRIM_RUN_B_ENTRY'], '--odometry', *start_position(run), '--picture-after', env['TRIM_RUN_B_PICTURE_AFTER_S'], '--stop-picture-after', env['TRIM_RUN_B_STOP_PICTURE_AFTER_S'], '--late', 'mark', *['--%s=%s' % (k[11:].lower().replace('_', '-'), env.get(k) or v) for k, v in UP_TO_F1.items()], *(['--old-values=' + ','.join(old)] if old else []),
+                        '--drift-a', given[0], '--drift-b', given[1], '--body-motion', given[2], '--arm-lag', given[3], *['%s=%s' % (a, env[k]) for k, a in ARGUMENTS.items() if k in env]]
+    if stand_only:
+        if '--recorded' in more or 'run_b' in json.loads((Path(run) / 'insert_log.json').read_text()): raise ValueError('stand_only is for a run without a run B of its own, and not with --recorded')
+        args.append('--other-start')
+    other = '' if stand_only else other_than_logged(run, env, keep, args)
+    if other: raise ValueError('settings file and log of the run do not belong together: ' + other)
+    r = subprocess.run(['taskset', '-c', env['TRIM_RUN_B_CPUS'], sys.executable, '-B', '-W', 'ignore', '-m', 'trimstack.run_b_replay', *args, *more], capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]), env=dict(keep, TMPDIR=str(folder)))
     return r.returncode, json.load(open(out)) if os.path.exists(out) else None, out, r.stdout + r.stderr
 
 
@@ -223,7 +312,19 @@ def measured_jobs(job, n, table, rng, instead):
     return Measured
 
 
+def same_window(a):
+    """The window of the rest fit (TRIM_REST_EDGE_WINDOW) is that of the run, as its log names it, never that of the shell that starts the replay, with the recorded pictures as well as without: ValueError by name when this program has read another one.
+    Not asked for the stand of a run without a run B (nothing names a window there; the result does) and not with --other-start (the settings are those of another start)."""
+    from . import run_b_live as RL
+    with open(os.path.join(a.run, 'insert_log.json')) as f: live = json.load(f).get('run_b')
+    if a.other_start or (live is None and not a.recorded): return
+    if not isinstance(live, dict) or 'error' in live: raise ValueError('%s: insert_log.json of the run has no usable record of run B: %s' % (RL.EDGE_WINDOW, live['error'] if isinstance(live, dict) else live))
+    was = RL.edge_window_logged(live)
+    if was != RL.rest_pose.EDGE_WINDOW: raise ValueError('%s: %s in the log of the run, this program has %s' % (RL.EDGE_WINDOW, was, RL.rest_pose.EDGE_WINDOW))
+
+
 def replay(a):
+    same_window(a)                            # first, before anything is loaded
     from . import arm_fk, armhold_law as AH, insert_arm as IA, insert_cont as IC, motion, run_b_assembly as RA, run_b_live as RL, standhold as SH
     from .foot_flat import FootFlat
     from .inhand_calibration import load_calibration
@@ -256,7 +357,8 @@ def replay(a):
 
     def h_build(*x):
         h_args.append(x); return build_h(*x)
-    insert = dict(module=module, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, path_sha=sha(a.template), path_provider=IA.constant_provider(a.template), require_retarget=False,
+    path_sha, path_provider = path_of(a.template)
+    insert = dict(module=module, arm_delay_s=2.0, cap_s=60.0, seated_hold_s=3.0, path_sha=path_sha, path_provider=path_provider, require_retarget=False,
                   correction='run B', state_mode='own', truth=no_truth, state=own, state_src=lambda: 'own: replay',
                   law_build=lambda j, i, p, W: AH.build_hold_law(m, module.q, PATH_JOINTS, j, i, p, wid, kg, W, com),
                   h_build=h_build)
@@ -270,6 +372,10 @@ def replay(a):
         raise SystemExit('REFUSED AT START: %s' % cont.reason)
     real_fit, pics = live.p['picture_fit'], None
     if a.recorded:
+        if a.choices:
+            of_run = json.load(open(a.choices)).get('run_b', {}).get('leg_times'); ask_again = live.p['correct']
+            if of_run is None: raise SystemExit('--choices: %s has no record of the times of the legs (leg_times): the run is older than this record' % a.choices)
+            ask_again.as_run(of_run)
         joints_of_the_plan(live, a.leg1_as_run, a.old_joints)
     elif a.render is None:
         W_later = np.array(np.load(a.later_W, allow_pickle=True)['W_stage2'], float); live.p['picture_fit'] = lambda depth, joints, last, t: W_later.copy()
@@ -317,10 +423,11 @@ def replay(a):
         k += 1
         if reason or t > 160.:
             break
-    s = live.summary(); print('END %.3f s: %s (real time %.0f s)' % (t, reason, time.perf_counter() - wall)); [print('  ', e) for e in s['events']]
+    s = live.summary(); s.update({} if not live.p.get('moved_rule') else dict(moved_in_the_hand=live.say_moved())); print('END %.3f s: %s (real time %.0f s)' % (t, reason, time.perf_counter() - wall)); [print('  ', e) for e in s['events']]
     for q in s['jobs']:
         print('   %-28s start %.3f  slot %.1f  computing time %.3f  %s' % (q['name'], q['t_start'], q['slot_s'], q['wall_s'], q['outcome']))
-    if a.recorded: s['recorded'] = dict(leg1_as_run=a.leg1_as_run, old_joints=list(a.old_joints)); print('recorded run to its end: %s' % s['recorded'])
+    s.update(old_note(a))
+    if a.recorded: s['recorded'] = dict(recorded_note(a), **({} if not a.choices else dict(choices=a.choices, choices_sha256=sha(a.choices), choices_not_taken=ask_again.not_taken()))); print('recorded run to its end: %s' % s['recorded'])
     if pics is not None: s['rendered'] = dict(check=pics.check, errors=pics.errors, slip=list(a.slip), without_part=a.without_part, seed=a.render); print('rendered pictures: %s' % s['rendered'])
     own = np.array([x[1] for x in ticks]); worst = [ticks[int(k)] for k in np.argsort(own)[::-1][:12]]
     print('control tick, average per state of the flow: %s; all %d ticks %.2f ms' % (', '.join('%s %.2f ms (%d)' % (w, 1e3 * np.mean([x[1] for x in ticks if x[2] == w]), sum(x[2] == w for x in ticks)) for w in dict.fromkeys(x[2] for x in ticks)), len(ticks), 1e3 * own.mean()))
@@ -345,13 +452,16 @@ def replay(a):
         top, low, cpus = min(r['load_max'] for r in table.values()), max(r['free_gb_min'] for r in table.values()), sorted(os.sched_getaffinity(0))
         print('every calculation was measured up to load %.2f and down to %.2f GB of free memory; threads %s, nice %d, processors %s, NUMPY_MADVISE_HUGEPAGE=%s' % (top, low, os.environ.get('OMP_NUM_THREADS'), os.nice(0), cpus, os.environ.get('NUMPY_MADVISE_HUGEPAGE')))
         json.dump(dict(jobs=table, load_limit=top, memory_limit_gb=low, numpy_huge_pages=os.environ.get('NUMPY_MADVISE_HUGEPAGE'), nice=os.nice(0), processors=cpus, threads=os.environ.get('OMP_NUM_THREADS'), missing=missing), open(a.out.replace('.json', '_timing.json'), 'w'), indent=1)
+    if a.choices and ask_again.not_taken():
+        print('ERROR: %d recorded corrections were not asked for in this replay' % ask_again.not_taken()); return 'choices not taken'
     return s['state']
 
 
-def main(argv=None):
+def arguments():
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0]); p.add_argument('run'); p.add_argument('out')
-    for n in ('--template', '--stage1', '--entry'):
+    for n in ('--stage1', '--entry'):
         p.add_argument(n, required=True, type=os.path.abspath)
+    p.add_argument('--template', type=os.path.abspath, help='path file of a run B from before it took none (old runs only)')
     how = p.add_mutually_exclusive_group(required=True); how.add_argument('--later-W', type=os.path.abspath); how.add_argument('--render', type=int, metavar='SEED', help='later pictures rendered from the recorded scene, with the real fit; seed of their noise')
     p.add_argument('--design', help='design folder that an earlier replay of the same run has written (not made again: 53 MB)')
     how.add_argument('--recorded', action='store_true', help='record of a run B with arm movement: joints, attitude, torques and pictures from the record until its end')
@@ -360,6 +470,7 @@ def main(argv=None):
     p.add_argument('--rack-check', default='off', help='setting TRIM_RUN_B_RACK_CHECK: off, log or refuse with its limits')
     p.add_argument('--leg1-as-run', action='store_true', help='with --recorded: leg 1 planned with the joints of the plan, as the program did up to r2')
     p.add_argument('--old-joints', type=int, nargs='+', choices=(1, 2), default=[], metavar='LEG', help='with --recorded: planted fault, this leg is planned with the joints of the plan')
+    p.add_argument('--choices', metavar='LOG', type=os.path.abspath, help='with --recorded: insert_log.json of the run; for a longer leg the planner is asked as often as this log says, not by the clock of this computer. A correction that never ended, or was refused after the choice, has no entry in the log: the replay then ends with "no further correction" and not with the reason of the run')
     p.add_argument('--slip', type=float, nargs=6, default=[0.] * 6, metavar=('X', 'Y', 'Z', 'RX', 'RY', 'RZ'), help='with --render: planted slip of the part in the hand after the first picture (mm, deg, wrist axes)')
     p.add_argument('--without-part', action='store_true', help='with --render: planted fault, the part is gone after the first picture')
     for n, what in (('--picture-after', 'waiting time before the first picture (s)'), ('--stop-picture-after', 'shortest waiting time before the picture at the 0.20 m stop (s)')):
@@ -370,16 +481,24 @@ def main(argv=None):
         p.add_argument(n, required=True, help=what)
     p.add_argument('--late', default='refuse', choices=('refuse', 'mark')); p.add_argument('--timing', type=int, default=0); p.add_argument('--timing-rest', type=int, default=0); p.add_argument('--seed', type=int, default=20261223, help='of the small changes of the part pose; another one for each block of a measurement')
     p.add_argument('--odometry', type=float, nargs=2, required=True, help='own estimate of the walk at its end (start value of the rest fit)')
-    a = p.parse_args(argv); a.run, a.out = os.path.abspath(a.run), os.path.abspath(a.out)
+    p.add_argument('--other-start', action='store_true', help='only for the result: the run has no run B of its own, the settings are those of another start')
+    p.add_argument('--old-values', default='', metavar='NAME[,NAME]', help='only for the result: settings that the run did not name, for which the caller gives the old values')
+    return p
+
+
+def main(argv=None):
+    p = arguments(); a = p.parse_args(argv); a.run, a.out = os.path.abspath(a.run), os.path.abspath(a.out)
     if a.render is None and (any(a.slip) or a.without_part):
         p.error('--slip and --without-part need --render')
-    if not a.recorded and (a.leg1_as_run or a.old_joints):
-        p.error('--leg1-as-run and --old-joints need --recorded')
+    if not a.recorded and (a.leg1_as_run or a.old_joints or a.choices):
+        p.error('--leg1-as-run, --old-joints and --choices need --recorded')
+    if a.choices and a.timing:
+        p.error('--choices is not for --timing: the measured corrections are not those of the run')
     if os.path.exists(a.out):
         p.error('%s exists' % a.out)
     if not os.environ.get('TRIM_ROOT'):
         p.error('TRIM_ROOT unset')
-    os.environ.update(settings(a)); os.environ.pop('TRIM_RUN_B_DEPTH', None)
+    os.environ.pop('TRIM_INSERT_CONSTANT_TEMPLATE', None); os.environ.update(settings(a)); os.environ.pop('TRIM_RUN_B_DEPTH', None)
     return 0 if replay(a) == 'done' else 1
 
 

@@ -302,8 +302,29 @@ class TransferMission(NavMission):
             # Drift isolation (TRIM_CARRY_STAND_TEST=s, experiment, default off): SONIC stands in the carry posture for s
             # seconds with a zero velocity command, then the mission ends and the carry reports 'stand test complete'.
             self.plan = [('stand', STAND_TEST_S)]
+        self.last_stand_s = self.plan[-1][1] if self.plan[-1][0] == 'stand' else None      # for stop_after_leg: the length that this plan gives its last stand
         self.stage = 'stand_test' if (STAND_TEST_S > 0 or getattr(self, 'transit_test', False)) else 'leg2_skill'   # transit test ends after its plan (no destination approach)   # 'stand_test' ends at the plan's end (no dest approach)
         return self._event('Carry leg 2 start')
+
+    no_further_leg = False
+
+    def stop_after_leg(self):
+        """Grip watch: what moves now is finished, then the last stand (as long as that of the plan) follows: no further leg, no trim, no way back to the range. The step that navigation itself puts into the plan at the end of a leg goes, too (_advance)."""
+        self.no_further_leg = True
+        self._only_stand()
+
+    def _only_stand(self):
+        if self.stage in ('failed', 'done'):
+            return
+        if self.act is not None and self.act[0] == 'stand':
+            self.act, self.plan = ('stand', self.act[1], self.last_stand_s), []
+        else:
+            self.plan = [('stand', self.last_stand_s)]
+
+    def _advance(self, status, joints):
+        super()._advance(status, joints)
+        if self.no_further_leg:
+            self._only_stand()
 
     def _start_dest(self):
         """Destination approach aimed at the insertion base: stop at the rack-front range for x = INSERT_X
@@ -370,7 +391,7 @@ class TransferMission(NavMission):
             self.dest.brake_lead = _nav.ONE_STOP_DIST_M  # brake at the goal plus the stopping distance (start value 0.11 m)
         if ONE_SPEC_PATH:
             # TRIM_ONE_SPEC (item 2, opt-in on its own so both arms can share one goal file): goal and window from the JSON spec (strict schema; defaults equal the values above).
-            if DEST_WINDOW_BAND:
+            if _nav.DEST_WINDOW_BAND:
                 raise ValueError('TRIM_ONE_SPEC does not combine with TRIM_DEST_WINDOW_BAND')
             spec = _nav.read_one_spec(ONE_SPEC_PATH)
             self.dest.goal[0], self.dest.goal[1] = -spec['range_m'], spec['lateral_m']
@@ -561,6 +582,7 @@ def dock_wrist_allowed(stage, has_depth):
 
 
 REST_S_MIN, REST_S_MAX = 6.0, 20.0
+GRIP_STAND_S = 3.0          # stand after a finding of the grip watch before the take-over, as the hold after a refusal in run B (run_b_live.HOLD_AFTER_S)
 
 
 def insert_timing_rules(env, constant):
@@ -588,6 +610,25 @@ def insert_timing_rules(env, constant):
     if hold < run_hold - 1e-9:
         raise ValueError('TRIM_INSERT_HOLD_S must be at least %.1f s (arm start + cap + seated hold)' % run_hold)
     return dict(arm_t=arm_t, hold_s=hold, rest_s=None)
+
+
+def insert_path_file(env):
+    """The path file of the insert mode, from the environment only (no simulation): (its sha256 for the log, path provider or None); raises ValueError by name. TRIM_RUN_B=1 with the constant path takes no file: none is
+    opened, a set variable is refused. Every other mode: the template of the constant path (for the posture) or the stored stop path, and only the registered one."""
+    import hashlib
+    from . import insert_arm as IA
+    constant = env.get('TRIM_INSERT_ARM_PATH') == 'constant'
+    if env.get('TRIM_RUN_B') == '1':
+        IA.no_template_rule(env)
+        if constant:
+            return IA.NO_TEMPLATE, IA.no_path
+    path = env.get('TRIM_INSERT_CONSTANT_TEMPLATE', '') if constant else env.get('TRIM_INSERT_ARM_PATH')
+    if constant and not path:
+        raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_CONSTANT_TEMPLATE (the S0-16 path file, for the posture)')
+    sha = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+    if not sha.startswith('6f5960ef7a07889e') and env.get('TRIM_TEST_PATH') != '1':
+        raise ValueError('insert path refused: only lead_OUT2_stop8_slow14 (sha256 6f5960ef7a07889e...) is allowed (TRIM_TEST_PATH=1 for tests only)')
+    return sha, (IA.constant_provider(path) if constant else None)
 
 
 class Carry:
@@ -684,16 +725,9 @@ class Carry:
                 retarget = os.environ.get('TRIM_INSERT_RETARGET_FN')   # no retarget function is in the tree yet
                 if not retarget and not planned:
                     raise ValueError('TRIM_INSERT_CONT=insert: no retarget function (TRIM_INSERT_RETARGET_FN) and no TRIM_INSERT_NO_RETARGET=1: refused at start')
-                import hashlib as _h
-                _pf = os.environ.get('TRIM_INSERT_CONSTANT_TEMPLATE', '') if constant else stop_path
-                if constant and not _pf:
-                    raise ValueError('TRIM_INSERT_ARM_PATH=constant needs TRIM_INSERT_CONSTANT_TEMPLATE (the S0-16 path file, for the posture)')
-                _sha = _h.sha256(open(_pf, 'rb').read()).hexdigest()
-                if not _sha.startswith('6f5960ef7a07889e') and os.environ.get('TRIM_TEST_PATH') != '1':
-                    raise ValueError('insert path refused: only lead_OUT2_stop8_slow14 (sha256 6f5960ef7a07889e...) is allowed (TRIM_TEST_PATH=1 for tests only)')
+                path_sha, path_provider = insert_path_file(os.environ)      # run B takes no file
                 from . import arm_fk
                 import hashlib
-                from .insert_arm import constant_provider as IA_constant_provider
                 fk = arm_fk.build_arm_model_from_design(str(self.pick.arm.root))   # design export: approach.xml + part body from scene.json; not the policy model
                 part_kg, part_com = arm_fk.part_scene_json(str(self.pick.arm.root))
                 import importlib
@@ -709,7 +743,6 @@ class Carry:
                         raise ValueError('TRIM_INSERT_RETARGET_FN factory did not return a callable for the path')
                 module = ArmInsertion(None if constant else stop_path, fk, part_kg, part_com, retarget_fn=retarget_fn,
                                       planned=planned, part_geom_model=fk)
-                path_sha = _sha
                 from . import armhold_law as AH
                 from .insert_cont import PATH_JOINTS
                 wrist_id = self.m.body('right_wrist_yaw_link').id
@@ -719,7 +752,7 @@ class Carry:
                 if insert_state_mode == 'own' and not constant:
                     raise ValueError('TRIM_INSERT_STATE=own needs TRIM_INSERT_ARM_PATH=constant (a stored path is built in the reference frame, not the policy frame)')
                 insert = dict(module=module, arm_delay_s=arm_t, cap_s=cap_s, seated_hold_s=seated_hold, path_sha=path_sha, stop_path=(None if constant else stop_path),
-                              path_provider=(IA_constant_provider(_pf) if constant else None),
+                              path_provider=path_provider,
                               require_retarget=not planned, correction=('constant path at the present pose (S0-16a)' if constant else ('path as planned, no correction' if planned else 'retarget')),
                               # TRIM_INSERT_STATE: 'own' (policy side only, default off) or 'truth' (harness channel, DIAGNOSTIC)
                               state_mode=insert_state_mode,
@@ -795,6 +828,48 @@ class Carry:
         self.hand_trace = [] if HAND_TRACE else None
         self.grip = None          # TRIM_CARRY_GRIP_EFFORT state, set at the first carry tick
         self.plan = None          # planned at the first posture tick, from the encoders (the Pick's own target differs)
+        if getattr(self, '_run_b', False):
+            from .grip_watch import GripWatch, watch_rule
+            if watch_rule(os.environ):
+                self.grip_watch = GripWatch(pick.arm, self.target, pick.grip_effort)
+                live = self._cont.insert.get('run_b')
+                if live is not None:
+                    live.grip_watch = self.grip_watch
+
+    grip_watch = _still_t = None      # run B with TRIM_RUN_B_GRIP_WATCH=1: watch for the loss of the part, one object from the first tick of the carry to the end of the run; otherwise None
+
+    def _watch_grip(self, obs):
+        """Grip watch, once per tick and before every law of the tick, so that run B gets the finding in the same tick. In the walk: the leg is finished, no further leg, no trim, the long last stand. The posture phase looks for itself (tick)."""
+        live = self._cont.insert.get('run_b')
+        where = 'the carry posture' if self.phase == 'posture' else 'the walk' if self._cont.state == 'wait' else 'run B, state %s' % ('?' if live is None else live.conn.state)
+        if not self.grip_watch.tick(float(obs.t), obs.joints, self.target, where):
+            return
+        w = self.grip_watch
+        self.events.append([round(obs.t - self.t_hold, 3), 'grip watch: ' + w.reason])
+        self._cont.earlier = (w.reason,) if live is None or live.conn.state != 'refused' else (str(live.conn.reason), w.reason)      # after another refusal that one stays the first
+        if live is not None:
+            live.grip_finding(float(obs.t), w.reason, w.loss)
+        if self.phase == 'walk' and self._cont.state == 'wait':
+            self.nav.stop_after_leg()
+
+    def _posture_end(self, obs):
+        """The grip watch found something in the posture phase: the arm movement is finished, the walk does not start, GRIP_STAND_S of standing on the hold of the pick, then the run ends by name."""
+        u = obs.t - self.t_posture
+        if self.plan is None:
+            moved, cmd = 0., self._pick_law(obs.joints, obs.rates)
+        else:
+            moved, cmd = POSTURE_S, self._posture_law(obs.joints, obs.rates, u)[0]
+        if round(1000 * (u - max(moved, self.grip_watch.t - self.t_posture))) >= round(1000 * GRIP_STAND_S):
+            self._cont.fail('FAILED: run B refused by name: ' + '; then: '.join(self._cont.earlier))
+            self.done, self.reason = True, self._cont.reason
+        return cmd, 'Carry posture', float(self.pick.grip_effort), self.reason, None
+
+    def _no_take_over(self, obs, leg_done):
+        """After a finding in the walk: when the robot stands but the feet gate will not come (no finished leg, or a leg that ended early), the run ends by name after GRIP_STAND_S of standing. With the gate the driver holds and ends."""
+        stands = self.nav.act is not None and self.nav.act[0] == 'stand' and not leg_done
+        self._still_t = None if not stands else self._still_t if self._still_t is not None else float(obs.t)
+        if stands and round(1000 * (obs.t - self._still_t)) >= round(1000 * GRIP_STAND_S):
+            self._cont.fail('FAILED: run B refused by name: ' + '; then: '.join(self._cont.earlier))
 
     def _plan_posture(self, base):
         """Carry posture by inverse kinematics on the arm model, then a smooth joint ramp with gravity feedforward.
@@ -1528,6 +1603,10 @@ class Carry:
         if self.phase == 'posture' and self.t_posture is not None and self.plan is None and self.posture.get('status') is None:
             self.plan = self._plan_posture(np.asarray(obs.joints, float)[self.pick.arm.order])
             self.events.append([round(obs.t - self.t_hold, 3), 'posture plan: ' + str(self.posture)])
+        if self.grip_watch is not None:
+            self._watch_grip(obs)
+            if self.phase == 'posture' and self.grip_watch.reason:
+                return self._posture_end(obs)
         if self.phase == 'posture':
             if self.plan is None and os.environ.get('TRIM_CHAR'):
                 # Characterisation (TRIM_CHAR only): the segment must start from the carry posture, so a failed plan ends the run.
@@ -1654,6 +1733,8 @@ class Carry:
                 tau[other] = self._last_tau[other]
             res = self.nav.results
             leg_done = leg_done_gate(res, self.nav.plan, self.nav.act, self.nav.stage)
+            if self.grip_watch is not None and self.grip_watch.reason and self._cont.state == 'wait':
+                self._no_take_over(obs, leg_done)
             if getattr(self, '_run_b', False):
                 from .run_b_live import further_picture
                 further_picture(self, obs.t)

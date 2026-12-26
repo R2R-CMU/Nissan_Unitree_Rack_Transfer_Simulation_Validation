@@ -275,6 +275,17 @@ class TestSavedPictures(unittest.TestCase):
                     r = self.rack.estimate(D, J, T, E)
                 self.assertEqual((r['ok'], r['reason']), (reason == 'accepted', reason), name)
 
+    def test_a_bend_that_is_not_measured_says_why(self):
+        """Too few points of the board, or a slope that is not certain: the fit is accepted as before, and the record of the rack check names the reason (run_b_rack.bend_of)."""
+        D, J, T, E = self.picture(LIMITS); ref = self.rack.estimate(D, J, T, E); shelf = ref['local']['shelf']; n = shelf['n_board']; from .run_b_rack import bend_of as tell
+        self.assertEqual(ref['reason'], 'accepted'); self.assertEqual(tell(ref), dict(measured=True, mm=shelf['bend'], limit_mm=rf.BEND_MAX))
+        plain = rf.Rack.plane; coarse = lambda v, x, y, at=None: dict(plain(v, x, y, at), **({} if at is None else dict(ey=9.)))      # only the board is asked with a point
+        for patch, why in ((mock.patch.object(rf, 'BOARD_N', n + 1), 'too few points beside the slot: %d, %d needed' % (n, n + 1)), (mock.patch.object(rf.Rack, 'plane', staticmethod(coarse)), 'slope of the board not certain')):
+            with patch: r = self.rack.estimate(D, J, T, E); said = tell(r)      # both under the planted limit
+            with self.subTest(why): self.assertEqual((r['ok'], r['reason'], said), (True, 'accepted', dict(measured=False, why=why))); self.assertNotIn('bend', r['local']['shelf']); self.assertEqual((r['T_part_slot'], r['slot_shift_mm']), (ref['T_part_slot'], ref['slot_shift_mm']))
+        with mock.patch.object(rf, 'BOARD_N', n): self.assertTrue(tell(self.rack.estimate(D, J, T, E))['measured'])
+        self.assertEqual(tell(dict(ok=False, rack_ok=False, reason='rack not visible')), dict(measured=False, why='no reading of the shelf: rack not visible'))
+
     def test_second_pose_is_ruled_out_by_the_points_or_by_free_space(self):
         D, J, T, E = self.picture(LIMITS)
         ratio = self.rack.estimate(D, J, T, E)['ratio_points']

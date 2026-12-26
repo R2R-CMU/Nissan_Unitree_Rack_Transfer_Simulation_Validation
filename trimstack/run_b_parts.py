@@ -26,6 +26,10 @@ ROW_S = 0.01
 WRIST = 'right_wrist_yaw_link'
 # Leg law of stage 1 and both legs, as on the bench (bench14: att 0.0, react 1, no integral, 1.5 s blend, 3.0 s stand after the path)
 ATT_WEIGHT, REACT, KI_ATT, BLEND_S, STAND_S = 0.0, True, 0.0, 1.5, 3.0
+# TRIM_LEG_FORCES, a setting of the run: give the legs the velocity forces of the arm and the inertia of the part in advance, too (field uv of a table, armhold_law.planned_forces), in the tables named here. off (default): no table has the field and every torque is
+# the same bit for bit. stage1: only the table of stage 1, the law has zeros in both legs. all: both tables. Only the law from stage 1 on has this setting; the take-over law stands on two equal rows, there both forces are zero.
+# The limits are 1.7 times the largest value of the two paths of f1 and S13 v6; a table above its limit is refused by name (SPEC_leg_law_forces_v5.txt, c0dc2d3f, section 2)
+FORCES_SETTING, FORCES_IN, FORCES_MAX_NM = 'TRIM_LEG_FORCES', dict(off=(), stage1=('stage1',), all=('stage1', 'legs')), dict(stage1=0.35, legs=0.11)
 STILL_1_S = 2.0                      # standstill after stage 1 in its table (bench path: 9.56 s to 11.56 s)
 LEAD_S = 0.5                         # standstill in front of leg 1 in the table of the legs: the 50 ms mean of the arm acceleration needs rows at rest before the
                                      # motion (without it the reaction torque of the arm starts with a step)
@@ -38,6 +42,14 @@ ONE_MOMENT_S = 0.1                   # stand and part pose of a stage 1 file bel
 STAND_ERROR_MM, STAND_ERROR_DEG = (0.4, 0.1, 1.4), 0.01      # error of the own stand estimate against the true stand (rack axes; one development walk, evaluation)
 PICTURE_ERROR_MM, PICTURE_ERROR_DEG = 1.8, 0.10      # error of the wrist picture against the true part pose (same walk); the turning in the
                                      # hand since the picture is not in it: the row check of stage 1 tests it with the live values
+
+
+def forces_setting(env):
+    """TRIM_LEG_FORCES: off (also when it is not set), stage1 or all. Any other word is refused, empty text too, so that a misspelt one does not run as off."""
+    v = env.get(FORCES_SETTING, 'off')
+    if v not in FORCES_IN:
+        raise ValueError('%s must be off, stage1 or all (got %r)' % (FORCES_SETTING, v))
+    return v
 
 
 class StandLost(RuleRefusal):
@@ -314,8 +326,12 @@ class PathLaw:
     on the bench. Only stage 1 has the time line of the bench: its rows equal those of the bench table up to the standstill after it."""
     KEYS = ('t', 'pel', 'legs', 'u0', 'Kp', 'M', 'V', 'arm_rows', 'wy_rows', 'RQ', 'qdd_t', 'qdd')      # what the law reads from a table at each tick
 
-    def __init__(self, m, part_kg, part_com, pelvis):
+    def __init__(self, m, part_kg, part_com, pelvis, brake_s=None, forces='off'):
         self.m, self.kg, self.com = m, float(part_kg), np.asarray(part_com, float)
+        self.brake_s = brake_s                                  # braking time of the arm on a stop (run_b_live.STOP_RAMP_S), only for the forces of TRIM_LEG_FORCES
+        if not 0. <= self.kg < np.inf: raise ValueError('mass of the held part: %s kg' % part_kg)
+        self.forces = forces_setting({FORCES_SETTING: forces}) if self.kg or forces not in FORCES_IN else 'off'      # the word of the setting for THIS law. A law without a part (mass 0, the hand is open or opens) never has these forces: they are made for the held part, and the arm stands still by then
+        self.forces_in = FORCES_IN[self.forces]                  # the tables that have the field uv
         self.pelvis = pelvis                                    # pelvis(joints, imu) -> position over the planted soles, attitude (insert_cont.own_pelvis)
         self.wrist = m.body(WRIST).id
         self.grip = np.array([int(m.jnt_qposadr[i]) - 7 for i in range(m.njnt) if m.joint(i).name.startswith('right_hand_')])
@@ -323,13 +339,16 @@ class PathLaw:
         self.law = self.t_done = self.legs = None
         self.part = 1
 
-    def _table(self, t, q, t_end, stand):
+    def _table(self, t, q, t_end, stand, which):
         joints, imu, W = stand
         p, a = self.pelvis(joints, imu)
         q0 = np.zeros(self.m.nq); q0[:3], q0[3:7], q0[7:50] = p, a, joints
         W = np.asarray(W, float)
-        return AH.build_arm_table(self.m, q0, t, q, list(PATH_JOINTS), 0.0, t_end, self.wrist, self.kg, att_weight=ATT_WEIGHT, react=REACT, ki_att=KI_ATT,
-                                  part_com=W[:3, :3] @ self.com + W[:3, 3], pel_shift=np.zeros(3), shift_t=(0.0, 1.0))
+        try:
+            return AH.build_arm_table(self.m, q0, t, q, list(PATH_JOINTS), 0.0, t_end, self.wrist, self.kg, att_weight=ATT_WEIGHT, react=REACT, ki_att=KI_ATT,
+                                      part_com=W[:3, :3] @ self.com + W[:3, 3], pel_shift=np.zeros(3), shift_t=(0.0, 1.0), forces=which in self.forces_in, forces_max_nm=FORCES_MAX_NM[which])
+        except AH.ForceLimit as e:                    # a named limit: an orderly refusal, no error of the program
+            raise RuleRefusal(str(e)) from e
 
     def build(self, stage1, joints, imu, W):
         """Job 1 (runs on copies): table and law of stage 1 for this stand. The table ends on an exact row in the standstill."""
@@ -337,7 +356,7 @@ class PathLaw:
         _grid(t)
         stand = (np.array(joints, float), np.array(imu, float), np.array(W, float))
         end = np.ceil((t[-1] + STILL_1_S) / 0.5 - 1e-9) * 0.5
-        table = self._table(t, q, end, stand)
+        table = self._table(t, q, end, stand, 'stage1')
         return dict(law=AH.ArmTableLaw(self.m, table, self.wrist, self.kg), table=table, move=(0.0, t[-1]), end=end, stand=stand, q_end=q[-1])
 
     def build_legs(self, built, path):
@@ -355,7 +374,7 @@ class PathLaw:
             raise ValueError('nominal path starts %.2f mrad from the end of stage 1' % (1e3 * np.abs(q[0] - built['q_end']).max()))
         lead = int(round(LEAD_S / ROW_S)); q = np.vstack([np.tile(q[0], (lead, 1)), q]); t = np.arange(len(q)) * ROW_S
         end = t[-1] + STAND_S
-        return dict(table=self._table(t, q, end, built['stand']), leg1=(t[lead], t[lead + stop]), leg2=(t[lead + go], t[-1]), end=end)
+        return dict(table=self._table(t, q, end, built['stand'], 'legs'), leg1=(t[lead], t[lead + stop]), leg2=(t[lead + go], t[-1]), end=end)
 
     def start(self, t, s, u_prev, built):
         """Take-over from the H law at standstill: the first torque is the last applied one, the difference leaves over BLEND_S. Refused when the
@@ -363,7 +382,7 @@ class PathLaw:
         turns in the hand while the robot stands, and all of them moved by 10 mrad change the leg torque by 0.0003 N m only. How far a hand closes when
         the part is gone has not been measured, so this limit is no proof that the part is held. grip_moved: the measured value (rad), for the record."""
         law, tb = built['law'], built['table']
-        self._settings(tb)
+        self._settings(tb, 'stage1')
         joints, rates, gyro, imu = s
         joints = np.array(joints, float)
         table = np.asarray(tb['q0'], float)[7:50][self.grip]
@@ -376,18 +395,40 @@ class PathLaw:
         if moved:
             raise StandLost('take-over check failed: ' + '; '.join(moved))
         law.start(t, joints, np.array(imu, float), u_prev=np.array(u_prev, float), blend_s=BLEND_S, expect=True)
+        law.fade_s = self.brake_s
         self.law, self.one, self.t_done, self.legs, self.part, self.seg = law, built, None, None, 1, 'stage1'
 
-    @staticmethod
-    def _settings(tb):
+    def record(self):
+        """For the log of the run: whether the law counts the real left arm (TRIM_LEFT_ARM_TERM, asked of the law itself; None before its start), the word of TRIM_LEG_FORCES (without a part always off, with the reason), and the largest leg torque [Nm] of these forces in each part of the path: of stage 1 in its table, of a leg what the law has for its rows (zeros count as 0). None: no such field, or the table of this part was not used."""
+        one, most = getattr(self, 'one', None), lambda uv: None if uv is None else float(np.abs(uv).max()); legs = self.law.uv if self.part == 2 else None
+        return dict(left_arm_term=None if self.law is None else bool(self.law.left_on), forces=self.forces, **({} if self.kg else dict(reason='no part')), largest_nm=dict(stage1=None if one is None else most(one['table'].get('uv')), **{leg: None if legs is None else most(legs[self._rows(leg)]) for leg in ('leg1', 'leg2')}))
+
+    def _settings(self, tb, which):
         have = (float(tb['att_weight']), bool(tb['react']), float(tb['ki_att']))
         if have != (ATT_WEIGHT, REACT, KI_ATT):
             raise ValueError('leg law table with att_weight %s, react %s, ki_att %s' % have)
+        flag, field = bool(tb['forces']) if 'forces' in tb else False, 'uv' in tb      # a table without the entry was made without them
+        if (flag, field) != (which in self.forces_in,) * 2: raise ValueError('leg law table of %s with forces %s, field uv %s; the setting is %s' % (which, flag, 'there' if field else 'missing', self.forces))
 
     def extend(self, legs):
         """The table of the legs is there; it is used from the first row of leg 1 on."""
-        self._settings(legs['table'])
+        self._settings(legs['table'], 'legs')
         self.legs = legs
+
+    def _rows(self, seg):
+        """Every row of the table of the legs that the law uses in this leg: from the last one before it to the first one behind it."""
+        (a, b), row = self.legs[seg], np.asarray(self.legs['table']['t'], float)
+        return slice(max(np.searchsorted(row, a + 1e-9) - 1, 0), np.searchsorted(row, b - 1e-9) + 1)
+
+    def leg_high(self, seg, length):
+        """Asked before a corrected leg starts that lasts length seconds. The table is made for the nominal leg and its limit was looked at there; the law plays it in the time of the corrected leg, and these forces go with the square of that speed.
+        '' when they stay within the limit of the legs, or when the legs do not have them; otherwise the named limit. The limit counts for the largest value of this leg, without the bound of the law on its speed (1.5)."""
+        if 'legs' not in self.forces_in:
+            return ''
+        a, b = self.legs[seg]; most, speed = float(np.abs(np.asarray(self.legs['table']['uv'], float)[self._rows(seg)]).max()), (b - a) / float(length)
+        if most * speed ** 2 <= FORCES_MAX_NM['legs']:
+            return ''
+        return 'forces of the planned movement: %s lasts %.2f s, planned %.2f s: leg torque %.3f Nm, limit %.2f Nm' % (seg, length, b - a, most * speed ** 2, FORCES_MAX_NM['legs'])
 
     def table_time(self, t, seg, clock, length):
         """Row time in the table of this part for the clock of a moving part that lasts length seconds."""
@@ -406,6 +447,7 @@ class PathLaw:
                 raise RuntimeError('table of the legs missing at the start of leg 1')
             for k in self.KEYS:
                 setattr(self.law, k, np.asarray(self.legs['table'][k], float))
+            if self.forces_in: self.law.uv = np.asarray(self.legs['table']['uv'], float) if 'legs' in self.forces_in else np.zeros((len(self.law.t), 12))      # not in KEYS, because without the setting no table has it. stage1: the field of stage 1 must not stay in the law
             self.part, self.t_done = 2, None
         ref = self.law.t0 + self.table_time(t, seg, clock, length)
         if seg != self.seg:
@@ -413,5 +455,6 @@ class PathLaw:
             # first row of a leg here; without this the law would see the jump as speed (2.25 times the torque for one tick).
             a, b = self.legs[seg]
             self.law._last_ref, self.seg = (float(t) - AH.DT, ref - AH.DT * (b - a) / length), seg
+        self.law.moving = clock < length - 1e-9
         joints, rates, gyro, imu = s
         return self.law.step(t, np.asarray(joints, float), np.asarray(rates, float), np.asarray(imu, float), np.asarray(gyro, float), t_ref=ref)

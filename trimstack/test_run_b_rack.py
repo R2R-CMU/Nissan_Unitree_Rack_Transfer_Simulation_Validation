@@ -158,6 +158,26 @@ class Driver(TL.Case):
         self.assertEqual([s[:2] for s in seen], [(x['leg'], x['t_picture']) for x in recs[1:]]); self.assertGreater(recs[1]['t_picture'], recs[0]['t_picture']); self.assertEqual([s[2] for s in seen], [np.array(e['W'])[0, 3] for e in r.live.estimates[1:]])
 
 
+class BendOfTheShelf(TL.Case):
+    """Only a word in record and log: nothing decides by it, and nothing that it meets ends a run."""
+    def test_words(self):
+        shelf = lambda **k: dict(ok=True, reason='accepted', local=dict(shelf=k))
+        for answer, words in ((shelf(bend=-.123), 'measured, -0.12 mm (limit 0.6)'), (shelf(bend=0.), 'measured, +0.00 mm (limit 0.6)'), (shelf(n_board=299, why='too few points'), 'not measured (too few points beside the slot: 299, 300 needed)'), (shelf(n_board=300), 'not measured (slope of the board not certain)'), (shelf(why='camera behind the face'), 'not measured (camera behind the face)'),
+                              (dict(ok=False, reason='rack not visible'), 'not measured (no reading of the shelf: rack not visible)'), (7, 'not measured (answer not readable: AttributeError)'), (shelf(bend='x'), 'not measured (answer not readable: ValueError)')):
+            with self.subTest(words): b = RK.bend_of(answer); json.dumps(b); self.assertEqual(RL.bend_text(dict(ok=True, bend=b)), 'bend of the shelf: ' + words)
+        for fit, words in ((None, 'no rack fit in the record'), (dict(ok=True), 'NOT RECORDED (the log is older than this entry)'), (7, 'record not readable (AttributeError)'), (dict(bend={}), 'record not readable (KeyError)'), (dict(bend=dict(measured=True)), 'record not readable (KeyError)')):
+            self.assertEqual(RL.bend_text(fit), 'bend of the shelf: ' + words)
+
+    def test_the_log_names_it_for_every_fit(self):
+        """Both settings of the check, bend measured before leg 1 and not before leg 2; an entry that cannot be read does not end the run."""
+        for setting in ('log', REFUSE):
+            for second, words in ((dict(bend=dict(measured=False, why='planted')), 'not measured (planted)'), (7, 'record not readable (AttributeError)')):
+                with self.subTest(setting=setting, words=words), self.short():
+                    r = TL.Rig(); told = []; r.live.log = lambda *a: told.append(' '.join(map(str, a))); refuses = setting != 'log'
+                    r.live.p.update(rack_check=lambda leg, *a: dict(rule=0, text='', reduced_mm={k: 55. for k in RBF.MARGIN_KEYS}, fit=dict(bend=dict(measured=True, mm=.2, limit_mm=.6)) if leg == 1 else second), rack_setting=setting); r.live.rack_refuses = refuses; r.run()
+                    self.assertEqual(r.states, TL.DOWN, r.c.reason); told = [x for x in told if 'rack check of leg' in x]; self.assertEqual(len(told), 2, told); self.assertIn('bend of the shelf: measured, +0.20 mm (limit 0.6)', told[0]); self.assertIn('bend of the shelf: ' + words, told[1])
+
+
 class Refusing(TL.Case):
     """Setting refuse in the driver with stub parts."""
     OK = dict(rule=0, text='', reduced_mm={k: 55. for k in RBF.MARGIN_KEYS})
@@ -194,6 +214,11 @@ class Refusing(TL.Case):
                     r = self.run_with(lambda n, *a: dict(rule=rule, text=text) if n == leg else dict(self.OK)); self.always(r)
                     self.assertTrue(r.c.reason.startswith('FAILED: run B refused by name') if leg == 1 else 'rack check' in r.c.reason, r.c.reason); self.assertIn('rack check (leg %d: %s)' % (leg, text), r.c.reason); self.assertEqual((r.live.end_kind, r.live.refused_in), ('rule', state))
                     self.assertEqual(len(r.live.estimates), leg); self.assertEqual(r.live.played[-1]['seg'], seg); self.assertEqual(r.live.first_refusal, {})
+
+    def test_time_of_the_corrected_leg_stays_in_the_record(self):
+        """Correction and check are one calculation: what the planner side says about the time of the leg is recorded when the check accepts, refuses, or fails itself."""
+        for check, state in ((lambda *a: dict(self.OK), 'done'), (lambda *a: dict(rule=3, text='no measurement of the slot: planted'), 'refused'), (lambda *a: 1 / 0, 'refused')):
+            run = self.run_with(check, change=dict(correct1=dict(leg_time=TL.Refusals.TIME))); self.assertEqual((run.states[-1], TL.Refusals.times_of(run), TL.Refusals.lines_of(run)), (state, [TL.Refusals.TIME], [TL.Refusals.LINE]), run.c.reason)
 
     def test_error_of_the_check_is_an_error(self):
         def crash(*a): raise IndexError('planted')
@@ -292,7 +317,7 @@ class Real(unittest.TestCase):
             leg, picture, W, e, _ = case
             for old in (False, True):
                 r = self.corrected(case, old); before = dict(r['margins_mm']); x = check(leg, picture, W, r); print('picture %.3f s, joints of the %s: planner %s, picture %s, rule %s %s; fit %.2f s, second pass %.3f s' % (picture['t'], 'plan' if old else 'picture', {k: round(v, 2) for k, v in before.items()}, {k: round(v, 2) for k, v in x['seen_mm'].items()}, x['rule'], x['text'], x['fit_s'], x['pass_s']))
-                self.assertEqual(r['margins_mm'], before); self.assertTrue(x['fit']['ok'], x['fit']); self.assertEqual(x['t_picture'], e['t_picture'])
+                self.assertEqual(r['margins_mm'], before); self.assertTrue(x['fit']['ok'], x['fit']); self.assertEqual(x['t_picture'], e['t_picture']); print('     ' + RL.bend_text(x['fit'])); json.dumps(x['fit']['bend'])
                 if old: self.assertEqual(x['rule'], 2); self.assertIn('part_z-', x['text']); self.assertGreater(x['excess_mm']['part_z-'], 3.5 if leg == 1 else 4.5)
                 else: self.assertEqual(x['rule'], 0, x['text']); self.assertLess(max(x['excess_mm'][k] for k in RBF.SIDES), 1.5)
                 path = r['path']; end = path['stop_row'] if leg == 1 else len(path['q']) - 1; again = sp.raw_distances(path['geo'], path, np.unique(np.r_[np.arange(0, end, RK.EVERY), end]))      # the rows are those of margins_mm, and the check has left the geometry as usable as before

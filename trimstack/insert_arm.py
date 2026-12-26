@@ -54,6 +54,24 @@ class ArmPathRefused(Exception):
     """A path provider refused: the run ends FAILED before the arm moves, with this reason."""
 
 
+def no_template_rule(env):
+    """Run B (TRIM_RUN_B=1) takes no insert template: the arm moves only by the plan of the run. A set variable, also an empty one, is refused by name, so no path file can reach such a run."""
+    if env.get('TRIM_INSERT_CONSTANT_TEMPLATE') is not None:
+        raise ValueError('TRIM_RUN_B=1 takes no insert template: TRIM_INSERT_CONSTANT_TEMPLATE must be unset (got %r)' % env.get('TRIM_INSERT_CONSTANT_TEMPLATE'))
+
+
+NO_TEMPLATE = 'no template (run B)'       # in place of the hash of the path file in the log
+
+
+def no_path(*_, **__):
+    """In place of a path provider in run B, where nobody calls it. If a later change does: at the call in insert_cont.py the run ends refused and gets no arm command from here; inside the driver of run B its
+    own rule for errors applies (refused, hold, end)."""
+    raise ArmPathRefused('run B has no insert path: the arm module must not ask for one')
+
+
+no_path.name = 'none (run B)'
+
+
 def constant_provider(template_file, duration_s=20.0):
     """Provider 'constant' (S0-16a): row 0 = present pelvis pose and joints, every row the same, in-hand W as given, duration_s.
     Posture is taken from the template path file (the S0-16 path). The rest and joint checks then pass by construction."""

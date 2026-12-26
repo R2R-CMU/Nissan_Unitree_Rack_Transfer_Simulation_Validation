@@ -22,7 +22,7 @@ def settings(folder, more):
     from .run_b_old_runs import UP_TO_F1; from .test_run_b_live import Start
     env = dict(x.split('=', 1) for x in Path(SETTINGS).read_text().split('\0') if '=' in x); store = str(Path(RUN).parent)
     env = {k: str(Path(folder) / Path(v).name) if v.startswith(store) else v for k, v in env.items() if k.startswith(('TRIM_', 'PART_')) or k in KEEP}
-    env.update({k: os.environ[k] for k in ('PATH', 'HOME') if k in os.environ}); env.update({**LATER, **UP_TO_F1, **{k: Start.GOOD[k] for k in ('TRIM_RUN_B_TURN', 'TRIM_RUN_B_TURN_SOURCE')}}, TRIM_RUN_B_LATE='mark', TMPDIR=str(folder), TRIM_RUN_B_RECORD=RUN, TRIM_RUN_B_RECORD_ENV=SETTINGS); env.update(more); return env
+    env.update({k: os.environ[k] for k in ('PATH', 'HOME') if k in os.environ}); env.update({**LATER, **UP_TO_F1, **{k: Start.GOOD[k] for k in ('TRIM_RUN_B_TURN', 'TRIM_RUN_B_TURN_SOURCE')}}, TRIM_RUN_B_LATE='mark', TMPDIR=str(folder), TRIM_RUN_B_RECORD=RUN, TRIM_RUN_B_RECORD_ENV=SETTINGS); env.pop('TRIM_INSERT_CONSTANT_TEMPLATE', None); env.update(more); return env      # runs up to f2 name an insert template; run B takes none and refuses it
 
 
 def write_only_in(folder):

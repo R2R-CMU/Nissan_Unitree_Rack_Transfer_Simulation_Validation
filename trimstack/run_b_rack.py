@@ -101,7 +101,7 @@ class RackCheck:
         def hand(q):
             p, R, _ = geo.fk(np.asarray(q, float)[None], posture, base); return sp.rigid(R[0], p[0])
         x = self.rack.after_hand_fit(picture['depth'], joints, dict(ok=True, T_wrist_part=W), np.linalg.inv(hand(joints[self.arm_q]) @ self.fit.cal['X']), 'D01')      # last: start of the search only
-        out = dict(leg=int(leg), t_picture=float(picture['t']), margins_mm={k: float(v) for k, v in result['margins_mm'].items()}, seen_mm={}, excess_mm={}, fit={k: v for k, v in x.items() if k in STORED}, fit_s=time.perf_counter() - clock, pass_s=0.)
+        out = dict(leg=int(leg), t_picture=float(picture['t']), margins_mm={k: float(v) for k, v in result['margins_mm'].items()}, seen_mm={}, excess_mm={}, fit=dict({k: v for k, v in x.items() if k in STORED}, bend=bend_of(x)), fit_s=time.perf_counter() - clock, pass_s=0.)
         reason, T = '' if x.get('ok') is True else str(x.get('reason') or 'no answer'), x.get('T_part_slot')
         if not reason and not (np.shape(T) == (4, 4) and np.isfinite(np.asarray(T, float)).all()):
             reason = 'pose of the slot missing or not finite'
@@ -114,6 +114,19 @@ class RackCheck:
         out['rule'], out['text'], out['reduced_mm'] = rule(leg, out['margins_mm'], out['seen_mm'], reason, self.height) if self.limits is None else decide(leg, out['margins_mm'], out['seen_mm'], out.get('front_mm'), self.limits, reason)
         out['height'], out['information'] = self.height, dict(limit_mm=INFORMATION_MM[leg], disagree=[k for k in RBF.SIDES if out['rule'] != 3 and out['excess_mm'][k] > INFORMATION_MM[leg]])
         return out
+
+
+def bend_of(answer):
+    """Bend of the shelf in an answer of the rack fit, for the record: dict(measured=True, mm, limit_mm), or dict(measured=False, why). An accepted fit does not need the bend; a measured one above the limit has been refused by the fit itself
+    ("slot face not one plane"). Nothing decides by this, so an answer that cannot be read here is "not measured", never an error of the check."""
+    try:
+        from .rack_fit import BEND_MAX, BOARD_N
+        shelf = (answer.get('local') or {}).get('shelf')
+        if shelf is None: return dict(measured=False, why='no reading of the shelf: %s' % answer.get('reason'))
+        if shelf.get('bend') is not None: return dict(measured=True, mm=float(shelf['bend']), limit_mm=BEND_MAX)
+        if 'n_board' not in shelf: return dict(measured=False, why=shelf['why'])                                  # the face lies behind the camera
+        return dict(measured=False, why='too few points beside the slot: %d, %d needed' % (shelf['n_board'], BOARD_N) if shelf['n_board'] < BOARD_N else 'slope of the board not certain')      # the two conditions of Rack.read_shelf
+    except Exception as e: return dict(measured=False, why='answer not readable: %s' % type(e).__name__)
 
 
 STORED = ('ok', 'rack_ok', 'reason', 'slot', 'T_part_slot', 'slot_shift_mm', 'residual_mm', 'unexplained', 'ratio', 'through', 'moved', 'points')

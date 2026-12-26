@@ -70,10 +70,6 @@ class FolderCompare(unittest.TestCase):
             self.assertFalse(R.compare_folders(a, e)[0])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class ReviewFixes(unittest.TestCase):
     def test_numeric_values_are_values_not_paths(self):
         rec = R.environment({'TRIM_PI_KP': '.5', 'TRIM_PI_KI': '.8', 'TRIM_DEST_LAT_GAIN': '1.35'})
@@ -113,3 +109,7 @@ class ContentDigest(unittest.TestCase):
             ec = R.environment({'TRIM_MODELS': str(a)})
             self.assertEqual(R.compare(ea, ec), (True, []))
             self.assertEqual(R.environment({'TRIM_MODELS': str(Path(tmp) / 'none')})['TRIM_MODELS']['sha256'], 'missing')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -2,6 +2,7 @@
 The feeder is replaced by a fake (no model, no clock)."""
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -97,6 +98,12 @@ class RestHook(unittest.TestCase):
         self.assertIn('run end %.3f' % (T0 + HOLD), s[0])
         self.assertTrue(any('plan is not entered' in x for x in c.lines))
         self.assertTrue(hook.summary_done())
+
+    def test_the_gate_line_names_the_window_and_its_bound(self):
+        """The line of the output from which a replay takes the start position also says which window of the edge points the program has, and the declared bound of the own place that belongs to it."""
+        for word, bound in (('floor', 'x 10.3, y 10.8 mm'), ('pelvis', 'x 13.9, y 12.4 mm')):
+            with self.subTest(word), mock.patch.object(RF.RP, 'EDGE_WINDOW', word):
+                c = FakeCont(); FakeFeeder.seq = []; hook = RBR.make_rest_hook(c, '/r'); hook(T0, np.zeros(43), False, 'x', sens()); line = [x for x in c.lines if 'gate open at' in x]; self.assertEqual(len(line), 1); self.assertTrue(line[0].endswith('; window of the edge points %s, declared bound %s' % (word, bound)), line)
 
     def test_not_measured_summary(self):
         c = FakeCont(); hook = RBR.make_rest_hook(c, '/r')

@@ -98,9 +98,9 @@ def make_rest_hook(cont, root, plan_follows=False, stand=None):
             st['state'] = 'feeding'; cont.gate_open = float(t)
             if sensors.get('program_xy') is not None:
                 log('position at the gate: y %.4f m from the leg load is used; the program itself has x %.4f, y %.4f m (y not used)' % (odo[1], *sensors['program_xy']))
-            log('gate open at %.3f s; policy attitude at the gate (wxyz) %s; odometry_xy %s (y from the %s); b_range %.4f; depth %s'
+            log('gate open at %.3f s; policy attitude at the gate (wxyz) %s; odometry_xy %s (y from the %s); b_range %.4f; depth %s; window of the edge points %s, declared bound x %.1f, y %.1f mm'
                 % (float(t), np.round(st['q_gate'], 6).tolist(), np.round(odo, 4).tolist(), 'walking program' if sensors.get('program_xy') is None else 'leg load', -odo[0],
-                   '540x960' if full_res else '270x480'))
+                   '540x960' if full_res else '270x480', RF.RP.EDGE_WINDOW, *(1e3 * RF.declared_bound()[k] for k in 'xy')))
             return
         # feeding
         if sensors is None:

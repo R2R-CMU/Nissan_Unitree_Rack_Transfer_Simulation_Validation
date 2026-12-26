@@ -25,7 +25,7 @@ from . import run_b_planner as RPL
 from . import run_record
 from .motion import _model
 from .test_run_b_assembly import GRIP, FakePlanner
-from . import test_run_b_live as TL
+from . import grip_moved, test_run_b_live as TL
 
 ROOT = os.environ.get('TRIM_ROOT')
 MODEL = _model(Path(ROOT)) if ROOT else None                  # the model of the policy: robot and floor, no part
@@ -50,7 +50,7 @@ carry: hashlib importlib json math mujoco numpy os pickle scipy.spatial.transfor
 char_eval: json math mujoco numpy os pathlib scipy.spatial.transform; char_mission: itertools numpy os; char_schedule: os; crouch: dataclasses mujoco numpy sim_kitting.fullstack; dock_seq: math;
 engine: argparse build cv2 hashlib json mujoco multiprocessing numpy os pathlib re scipy.spatial scipy.spatial.transform sim_kitting.fullstack.warp_backend subprocess sys tempfile time;
 foot_flat: mujoco numpy; grasp_bench: collections hashlib json mujoco numpy pathlib scipy.spatial.transform xml.etree.ElementTree;
-grasp_ingest: json numpy pathlib re scipy.spatial trimesh xml.etree.ElementTree; grasps: argparse collections hashlib json mujoco numpy pathlib re scipy.spatial trimesh.triangles; grip: numpy;
+grasp_ingest: json numpy pathlib re scipy.spatial trimesh xml.etree.ElementTree; grasps: argparse collections hashlib json mujoco numpy pathlib re scipy.spatial trimesh.triangles; grip: numpy; grip_moved: numpy scipy.spatial; grip_watch: numpy;
 hand_audit: numpy; handeye: cv2 numpy scipy.spatial.transform; handeye_sim: cv2 numpy scipy.spatial.transform; inhand: functools mujoco numpy pathlib scipy.spatial scipy.spatial.transform;
 inhand_calibration: json math numpy pathlib scipy.spatial.transform sys; inhand_filter: collections numpy; inhand_study: argparse concurrent.futures json os pathlib re shutil subprocess sys;
 insert_arm: mujoco numpy os scipy.spatial.transform threading; insert_cont: concurrent.futures hashlib json mujoco numpy os scipy.spatial.transform time;
@@ -59,8 +59,8 @@ left_rest: json math mujoco numpy os; legload: collections mujoco numpy; locomot
 navigation: argparse collections hashlib json math mujoco multiprocessing numpy os pathlib time; place_base_gate: math os; policy: dataclasses mujoco numpy os pathlib;
 pressure_point: mujoco numpy scipy.spatial scipy.spatial.transform; rack_fit: mujoco numpy pathlib scipy.spatial.transform time; reach_pair_order: json math numpy os; recipe: json pathlib;
 recipe_run: argparse hashlib json os pathlib subprocess sys; replay: argparse mujoco numpy os pathlib subprocess sys time; rest_feet: math mujoco numpy; rest_pose: math mujoco numpy os time;
-run_b_assembly: copy mujoco numpy os scipy.spatial.transform; run_b_flow: math os; run_b_live: numpy os re time; run_b_parts: hashlib io mujoco numpy scipy.spatial.transform;
-run_b_planner: hashlib io math numpy pathlib sys types; run_b_rack: numpy scipy.spatial.transform time; run_b_rest: numpy os; run_b_wrist: hashlib numpy os re;
+run_b_assembly: copy mujoco numpy os scipy.spatial.transform; run_b_flow: math os; run_b_live: json numpy os re time; run_b_parts: hashlib io mujoco numpy scipy.spatial.transform;
+run_b_planner: hashlib io math numpy pathlib sys time types; run_b_rack: numpy scipy.spatial.transform time; run_b_rest: numpy os; run_b_wrist: hashlib numpy os re;
 run_record: hashlib json os pathlib sys; sensor_contract: math numpy pathlib shutil xml.etree.ElementTree; sensor_variants: numpy os pathlib xml.etree.ElementTree;
 standhold: mujoco numpy os scipy.spatial.transform; standlqr: mujoco numpy scipy.linalg scipy.optimize scipy.spatial; start_tag: cv2 mujoco numpy os pathlib xml.etree.ElementTree;
 tablelaw: mujoco multiprocessing numpy scipy.spatial.transform; transfer_place: mujoco numpy os scipy.spatial.transform;
@@ -202,6 +202,39 @@ class StartOfTheRun(unittest.TestCase):
     def test_slot_before_stage_1_reaches_the_driver(self):
         for v, want in (('1.5,1.0,6.0', 6.), ('1.5,1.0,7.0', 7.)): c = Cont(); live = self.start(c, env=dict(TRIM_RUN_B_SLOTS_S=v)); self.assertEqual(c.end, []); self.assertEqual((live.before_s, live.summary()['before_stage1_s']), (dict.fromkeys(('plan', 'check', 'law'), want), want))
         c = Cont(); self.assertIsNone(self.start(c, env=dict(TRIM_RUN_B_SLOTS_S='1.5,1.0,3.8'))); self.assertIn('3.800 s before stage 1 do not hold', c.end[0])
+
+    def test_movement_in_the_hand_is_off_unless_named(self):
+        """The switch reaches the driver; its geometry is made with the links of this grip and only when it is asked for."""
+        for env, want in (({}, ''), (dict(TRIM_RUN_B_GRIP_MOVED='print'), 'print'), (dict(TRIM_RUN_B_GRIP_MOVED='refuse'), 'refuse')):
+            with self.subTest(env):
+                sp = FakePlanner(); sp.Geometry = mock.Mock(side_effect=sp.Geometry); c = Cont(); live = self.start(c, sp=sp, env=env); self.assertEqual(c.end, []); self.assertEqual(live.p['moved_rule'], want); before = sp.Geometry.call_count
+                self.assertEqual((live.summary().get('grip_moved') or {}).get('setting', ''), want)
+                with mock.patch.object(grip_moved, 'MovedInTheHand', side_effect=lambda sp_, geo: ('made', sp_, geo)) as made: got = live.p['moved'](); self.assertIs(live.p['moved'](), got)
+                self.assertEqual((made.call_count, got[1] is sp, sp.Geometry.call_count), (1, True, before + 1)); self.assertEqual(sp.Geometry.call_args_list[-1].args[1], sp.Geometry.call_args_list[0].args[1])
+        c = Cont(); self.assertIsNone(self.start(c, env=dict(TRIM_RUN_B_GRIP_MOVED='yes'))); self.assertIn('TRIM_RUN_B_GRIP_MOVED must be print, refuse or unset', c.end[0])
+
+    def test_times_of_the_parts_are_off_unless_named(self):
+        for env, want in (({}, False), (dict(TRIM_RUN_B_PART_TIMES='1'), True)):
+            with self.subTest(env): c = Cont(); live = self.start(c, env=env); self.assertEqual(c.end, []); self.assertIs(live.p['part_times'], want); self.assertEqual('part_times' in live.summary(), want)
+
+    def test_edge_window_is_the_one_of_the_program(self):
+        """The word of the setting and the window that this program has read have to be the same, otherwise there is no start; the log names both."""
+        rest_pose = RL.rest_pose; name = 'TRIM_REST_EDGE_WINDOW'
+        for env, used in (({}, 'floor'), ({name: 'floor'}, 'floor'), ({name: 'pelvis'}, 'pelvis')):
+            with self.subTest(env), mock.patch.object(rest_pose, 'EDGE_WINDOW', used): c = Cont(); live = self.start(c, env=env); self.assertEqual(c.end, []); self.assertEqual(live.summary()['edge_window'], dict(setting=used, used=used)); self.assertEqual(RL.edge_window_logged(live.summary()), used)
+        self.assertEqual(live.p['edge_window'], 'pelvis'); self.assertEqual(live.summary()['edge_window'], dict(setting='pelvis', used='floor')); self.assertEqual(live.summary()['rest_bound'], None)      # outside the block the program has floor again: the log names what the program has, not the setting twice
+        live.record = dict(x=0., err_bound=dict(x=.0139, basis='words')); self.assertEqual(live.summary()['rest_bound'], dict(x=.0139, basis='words'))
+        for env, used in (({}, 'pelvis'), ({name: 'floor'}, 'pelvis'), ({name: 'pelvis'}, 'floor')):
+            with self.subTest(env, used=used), mock.patch.object(rest_pose, 'EDGE_WINDOW', used): c = Cont(); self.assertIsNone(self.start(c, env=env)); self.assertIn('in the settings of the start, but this program has read %s when it was loaded' % used, c.end[0])
+
+    def test_leg_forces_reach_the_law(self):
+        """The word of the setting reaches the driver (for the log) and the leg law; a wrong one ends the start by name."""
+        for env, want in (({}, 'off'), (dict(TRIM_LEG_FORCES='off'), 'off'), (dict(TRIM_LEG_FORCES='stage1'), 'stage1'), (dict(TRIM_LEG_FORCES='all'), 'all')):
+            with self.subTest(env): c = Cont(); live = self.start(c, env=env); self.assertEqual(c.end, []); self.assertEqual((live.p['leg_forces'], live.p['legs'].forces, live.summary()['leg_forces'], live.summary()['leg_law']['forces']), (want,) * 4)
+        for word in ('', 'legs'): c = Cont(); self.assertIsNone(self.start(c, env=dict(TRIM_LEG_FORCES=word))); self.assertIn('TRIM_LEG_FORCES must be off, stage1 or all', c.end[0])
+
+    def test_braking_time_of_the_leg_law_is_that_of_the_track(self):
+        c = Cont(); live = self.start(c); self.assertEqual(c.end, []); self.assertEqual(live.p['legs'].brake_s, TL.RL.STOP_RAMP_S)
 
     def test_complete(self):
         c = Cont(); live = self.start(c)

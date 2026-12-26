@@ -3,19 +3,58 @@ The table law of trimstack.tablelaw is used unchanged; this module only (1) buil
 of a pelvis move and (2) lets the planned arm posture be the reference of the arm gravity term, so that the term only carries the
 difference between measured and planned arm. Optional: feedforward of the planned arm acceleration (reaction on the pelvis).
 Inputs are the planned arm path, the measured joints at the start and the estimated pelvis attitude (no simulator state)."""
+import os
 import numpy as np
 from . import standlqr as LQ
-from .tablelaw import TableLaw, prpy, Rot, DT, leg_ik_warm
+from .tablelaw import TableLaw, prpy, Rot, DT, leg_ik_warm, left_arm_setting
 import mujoco as mj
+
+
+class ForceLimit(ValueError):
+    """The leg torque for the forces of the planned movement is above the limit that the caller named: no error of the program."""
+
+
+def planned_forces(model, q0, at, t, M, dofs, names, wrist_body, part_kg, part_com, most_nm):
+    """Leg torque (rows x 12) that carries two forces of the planned movement, which the table does not hold otherwise: the velocity forces (centrifugal and Coriolis) of arm and waist yaw, and the inertia of the held part (mass x planned
+    acceleration of its centre). Per row M[k] @ force on the 18 free coordinates, M the map of the table itself. Calculated like the bench (turnbench_v4/make_table_cure_v1.py ff272ff6, function extra) from planned rows only: speeds and
+    accelerations are differences of rows of 10 ms, the acceleration with the 50 ms mean that the arm acceleration has. at(s): planned joint positions at the table times s. Legs and body stand still in the posture q0.
+    Raises ValueError by name for a value that is not finite, and ForceLimit for one above most_nm in size."""
+    if list(names) != list(LQ.ARM_NAMES) + ['waist_yaw_joint']: raise ValueError('forces of the planned movement: columns of the path in another order than arm, waist yaw')
+    if part_com is None or not float(part_kg) > 0.0: raise ValueError('forces of the planned movement: they need the held part (mass %s kg); an empty hand has its own table' % part_kg)
+    if most_nm is None or not 0.0 < float(most_nm) < np.inf: raise ValueError('forces of the planned movement: no limit named (%s)' % most_nm)
+    h = 0.01; n = int(round(t[-1] / h)); q = at(np.arange(n + 20) * h); v = np.gradient(q, h, axis=0); com = np.asarray(part_com, float); d = mj.MjData(model)      # rows behind the end: the mean of the last ones needs them
+    qa = [model.joint(x).qposadr[0] for x in names]; va = [model.joint(x).dofadr[0] for x in names]
+
+    def place(i):
+        d.qpos[:] = q0; d.qpos[qa] = q[i]; mj.mj_kinematics(model, d); mj.mj_comPos(model, d)
+    X = np.zeros((len(q), 3))
+    for i in range(len(q)):
+        place(i); X[i] = d.xpos[wrist_body] + d.xmat[wrist_body].reshape(3, 3) @ com
+    A = np.gradient(np.gradient(X, h, axis=0), h, axis=0); A = np.array([np.convolve(A[:, c], np.ones(5) / 5.0, 'same') for c in range(3)]).T
+    uv = np.zeros((len(t), 12)); still, moving, jac = np.zeros(model.nv), np.zeros(model.nv), np.zeros((3, model.nv))
+    for k, s in enumerate(t):
+        i = int(round(s / h)); place(i); d.qvel[:] = 0.0; mj.mj_comVel(model, d); mj.mj_rne(model, d, 0, still)
+        d.qvel[va] = v[i]; mj.mj_comVel(model, d); mj.mj_rne(model, d, 0, moving); mj.mj_jac(model, d, jac, None, X[i], wrist_body)
+        uv[k] = M[k] @ (moving - still + jac.T @ (float(part_kg) * A[i]))[dofs]
+    if not np.isfinite(uv).all(): raise ValueError('forces of the planned movement: leg torque not finite')
+    if not np.abs(uv).max() <= float(most_nm): raise ForceLimit('forces of the planned movement: leg torque %.3f Nm at %.1f s, limit %.2f Nm' % (np.abs(uv).max(), t[int(np.abs(uv).max(axis=1).argmax())], most_nm))
+    return uv
+
+
+def row_acceleration(q):
+    """Acceleration of rows of 10 ms [per s2] with a 50 ms mean, per column: what the table holds and the law takes for the reaction of the arm on the legs."""
+    qdd = np.gradient(np.gradient(q, 0.01, axis=0), 0.01, axis=0); win = np.ones(5) / 5.0
+    return np.array([np.convolve(qdd[:, j], win, 'same') for j in range(qdd.shape[1])]).T
 
 
 def build_arm_table(model, q0, path_t, path_q, path_names, t_path0, t_end, wrist_body, part_kg, dt_row=0.1, exact_every=5,
                     att_weight=400.0, react=True, ki_att=0.0,
-                    part_com=None, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0)):
+                    part_com=None, pel_shift=(0.0, 0.0, 0.0), shift_t=(0.0, 4.0), forces=False, forces_max_nm=None):
     """q0: full qpos at the start (robot part from encoders and the pose estimate). path_t (s), path_q (n, 8), path_names: joint names
     of the columns (7 arm joints and the waist yaw). The path starts at t_path0; before it the arm holds row 0, after it the last row.
     part_com: centre of mass of the held part in the wrist frame (grasp pose estimate and CAD).
     pel_shift (m, world axes), shift_t (start, duration): the body moves over the planted feet by a smooth step, attitude unchanged.
+    forces, forces_max_nm [Nm]: the table also gets the field uv (planned_forces), beside u0 and not in it; only without a body shift. Without it the table has the field forces = False and no uv.
     Raises RuntimeError if the legs cannot reach it with the feet planted.
     Raises ValueError if a row has no load split with both pressure points inside the soles (margin of feedforward_split)."""
     q0 = np.asarray(q0, float); path_t = np.asarray(path_t, float) - float(path_t[0]); path_q = np.asarray(path_q, float)
@@ -27,7 +66,9 @@ def build_arm_table(model, q0, path_t, path_q, path_names, t_path0, t_end, wrist
     at = lambda s: np.array([np.interp(s, path_t, path_q[:, j]) for j in range(path_q.shape[1])]).T
     rows_q = at(np.clip(t - t_path0, 0.0, path_t[-1]))
     ks = sorted(set(range(0, n_rows, exact_every)) | {n_rows - 1}); ex = {}
-    sh = np.asarray(pel_shift, float); u_ = np.clip((t - shift_t[0]) / shift_t[1], 0.0, 1.0); s_ = 3 * u_ ** 2 - 2 * u_ ** 3
+    sh = np.asarray(pel_shift, float)
+    if forces and np.any(sh != 0.0): raise ValueError('forces of the planned movement: not together with a body shift')
+    u_ = np.clip((t - shift_t[0]) / shift_t[1], 0.0, 1.0); s_ = 3 * u_ ** 2 - 2 * u_ ** 3
     xyz = q0[0:3] + s_[:, None] * sh; legs = np.tile(q0[qadr], (n_rows, 1))
     if np.any(sh != 0.0):
         data = mj.MjData(model); data.qpos[:] = q0; mj.mj_kinematics(model, data)
@@ -55,9 +96,9 @@ def build_arm_table(model, q0, path_t, path_q, path_names, t_path0, t_end, wrist
     x, y, z, w = q0[4], q0[5], q0[6], q0[3]
     pel = np.hstack([xyz, np.tile(prpy(Rot.from_quat([x, y, z, w])), (n_rows, 1))])
     fine_t = np.arange(0.0, t_end + 1e-9, 0.01); fq = at(np.clip(fine_t - t_path0, 0.0, path_t[-1]))
-    qdd = np.gradient(np.gradient(fq, 0.01, axis=0), 0.01, axis=0)
-    win = np.ones(5) / 5.0; qdd = np.array([np.convolve(qdd[:, j], win, 'same') for j in range(qdd.shape[1])]).T   # 50 ms mean
-    return dict(t=t, pel=pel, legs=legs, u0=rows('u0'), Kp=rows('Kp'), M=rows('M'), V=rows('V'),
+    qdd = row_acceleration(fq)
+    M = rows('M'); more = dict(uv=planned_forces(model, q0, lambda s: at(np.clip(s - t_path0, 0.0, path_t[-1])), t, M, D.dofs, names, wrist_body, part_kg, part_com, forces_max_nm)) if forces else {}
+    return dict(more, forces=np.array(bool(forces)), t=t, pel=pel, legs=legs, u0=rows('u0'), Kp=rows('Kp'), M=M, V=rows('V'),
                 arm_carry=rows_q[0, ia], wy_carry=np.array(rows_q[0, iw]), q0=q0, arm_rows=rows_q[:, ia], wy_rows=rows_q[:, iw],
                 RQ=rows('RQ'), qdd_t=fine_t, qdd=qdd if react else np.zeros_like(qdd), foot_cop_world_mm=rows('cop'),
                 att_weight=np.array(float(att_weight)), ki_att=np.array(float(ki_att)), react=np.array(bool(react)))
@@ -89,15 +130,17 @@ class ArmTableLaw(TableLaw):
     """TableLaw with the planned arm posture (and optionally its acceleration) as part of the reference row."""
     def __init__(self, model, table, wrist_body, part_kg):
         super().__init__(model, table, wrist_body, part_kg)
+        self.left_on = left_arm_setting(os.environ)                           # TRIM_LEFT_ARM_TERM: the real left arm in the gravity term, from the first tick
         tb = table if isinstance(table, dict) else np.load(table, allow_pickle=True)
         self.arm_rows = np.asarray(tb['arm_rows'], float); self.wy_rows = np.asarray(tb['wy_rows'], float)
         self._bd = mj.MjData(model)
         self.ki_att = float(tb['ki_att']) if 'ki_att' in tb else 0.0          # 1/s, slow integral of the attitude error (IMU)
         self.att_lim = np.radians(1.5); self.Ia = np.zeros(3)
         self.RQ = np.asarray(tb['RQ'], float); self.qdd_t = np.asarray(tb['qdd_t'], float); self.qdd = np.asarray(tb['qdd'], float)
+        self.uv = np.asarray(tb['uv'], float) if 'uv' in tb else None          # leg torque of the forces of the planned movement (planned_forces); None: the law has none
 
     def start(self, *a, **k):
-        self.Ia = np.zeros(3); self._rate = 1.0; self._last_ref = None
+        self.Ia = np.zeros(3); self._rate = self._uv_rate = 1.0; self._last_ref = self._ran = None; self.fade_s, self.moving = None, False      # moving: a path is being played, set by its owner. fade_s [s]: braking time of the arm on a stop, for the forces of the planned movement only; None: they go with the table time
         super().start(*a, **k)
 
     def _free_body(self, q, wrist, part_kg, com_w):
@@ -176,6 +219,8 @@ class ArmTableLaw(TableLaw):
         ref = float(t) if t_ref is None else float(t_ref)
         if self._last_ref is not None and float(t) > self._last_ref[0]:            # speed of the reference time: 1 running, 0 frozen
             self._rate = float(np.clip((ref - self._last_ref[1]) / (float(t) - self._last_ref[0]), 0.0, 1.5))
+            if self.uv is not None:
+                self._uv_rate = self._fading(float(t))
         self._last_ref = (float(t), ref)
         sat = self.status.get('sat', 0)
         tot = super().step(t, joints43, rates43, imu_quat, gyro, t_ref=t_ref)
@@ -192,6 +237,14 @@ class ArmTableLaw(TableLaw):
         b = np.zeros(self.m.nv); mj.mj_rne(self.m, d, 0, b)
         return b
 
+    def _fading(self, t):
+        """Rate for the forces of the planned movement: that of the table time. On a stop the table time rests from one tick to the next, while the arm brakes with a speed that falls linearly over fade_s; then the rate falls with the speed of the
+        arm, counted from the last tick that moved, and the forces with its square. At the end of a path the arm stands before the table time rests: no stop, nothing fades."""
+        if self._rate > 0.0 or self.fade_s is None:
+            self._ran = (t, self._rate) if self.moving else None
+            return self._rate
+        return 0.0 if self._ran is None else self._ran[1] * max(0.0, 1.0 - (t - self._ran[0]) / self.fade_s)
+
     def _ref(self, tau):
         r, p_rel, a_rel = super()._ref(tau)
         tc = float(np.clip(tau, self.t[0], self.t[-1])); i = min(max(int(np.searchsorted(self.t, tc, side='right') - 1), 0), len(self.t) - 2)
@@ -200,6 +253,7 @@ class ArmTableLaw(TableLaw):
         self.wy_carry = float((1 - w) * self.wy_rows[i] + w * self.wy_rows[i + 1])
         a = np.array([np.interp(tc, self.qdd_t, self.qdd[:, j]) for j in range(self.qdd.shape[1])])
         r['u0'] = r['u0'] + ((1 - w) * self.RQ[i] + w * self.RQ[i + 1]) @ a * self._rate ** 2               # torque that accelerates the arm
+        if self.uv is not None: r['u0'] = r['u0'] + ((1 - w) * self.uv[i] + w * self.uv[i + 1]) * self._uv_rate ** 2      # speeds go with the rate of the table time, forces with its square, like the accelerations
         return r, p_rel, a_rel - self.Ia
 
 

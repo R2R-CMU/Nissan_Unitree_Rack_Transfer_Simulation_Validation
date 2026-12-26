@@ -15,6 +15,9 @@ c = _Cont(); c.bal = IC._HoldTorque(_Law()); c.h_built_at = 27.18; c.h_retake_t 
 c.h_build_wall = 0.2; c.h_timing_mark = ''
 rec = IC.balance_record(c)
 assert rec['h_law'] is True and rec['h_retake_t'] == 27.68 and rec['h_built_at'] == 27.18, rec
+assert (rec['left_arm_term'], rec['hold_law_left_arm_term']) == (None, None), rec      # a law without the term
+c.bal.law.left_on = True; c.ins_law = _Law(); c.ins_law.left_on = False; rec = IC.balance_record(c)      # each of the two laws for itself, asked of the object
+assert rec['left_arm_term'] is True and rec['hold_law_left_arm_term'] is False, rec
 try:
     from trimstack import standhold as SH
     assert SH.summary is not None

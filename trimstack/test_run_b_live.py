@@ -307,8 +307,8 @@ class Down(Case):
             r = Rig(law=StubLaw()); r.roll_at_stop = .0123; r.run()
         self.always(r)
         self.assertEqual(r.states, DOWN)
-        self.assertIn('NOT released, NOT placed', r.c.reason)
-        self.assertNotIn('FAILED', r.c.reason)
+        self.assertEqual(SHORT['END_HOLD_S'], .05); self.assertEqual(r.c.reason, 'run B: end of leg 2 reached, 0.1 s standstill complete; fingers not opened by the program; whether the part is held was not measured; NOT released, NOT placed')      # says what the program knows; 0.1: the standstill of these short cases, 0.05 s, with one digit
+        self.assertNotIn('part held', r.c.reason); self.assertNotIn('FAILED', r.c.reason)
         self.assertTrue(np.allclose(r.live.track.q, Q0 + .03 + .02 + .02))
         self.assertEqual([c[0] for c in r.planner.calls], ['plan', 'correct', 'correct'])
         _, leg, shift, W, t_image, q_now, t_start, posture = r.planner.calls[2]
@@ -582,6 +582,10 @@ class OneProcessor(Case):
                           ([(0., 9., 4.), (1., 2., .5)], [4.5, 1.5]), ([(0., 9., 1.), (5., 9., 1.)], [1., 6.]), ([(0., 9., 2.), (1., 9., 1.)], [2., 3.]),  # interrupted for a shorter slot; a gap; not interrupted for an equal one
                           ([(0., 9., 0.), (0., 9., 1.)], [0., 1.]), ([(5., 9., 1.), (0., float('inf'), 7.)], [6., 8.])):
             self.assertTrue(np.allclose(f(work), end), (work, f(work)))
+        for place in range(3):                                                                  # no number: named, before the loop that would not end with it
+            for bad in (float('nan'), None, '1', [1.]) + ((float('inf'), -float('inf')) if place != 1 else ()):
+                w = [0., 9., 1.]; w[place] = bad
+                with self.subTest(place=place, bad=bad), self.assertRaisesRegex(ValueError, 'without a number'): f([(0., 9., 1.), tuple(w)])
         rng = np.random.default_rng(3)
         for _ in range(200):                                                                    # the processor does nothing twice and never waits while there is work
             w = [(a, a + b, c) for a, b, c in zip(rng.uniform(0, 5, 6), rng.uniform(.1, 5, 6), rng.uniform(0, 1, 6))]; e = f(w)
@@ -786,6 +790,26 @@ class Fingers(Case):
 
 class Values(Case):
     """Which values the driver passes on, and what the arm law returns."""
+    def test_a_long_step_between_two_ticks_is_a_named_fault(self):
+        """Below 2.5 ms the speed of the target is the difference over the step; from 2.5 ms on there is no speed, and the run ends by name with active laws. Before, the speed was zero without a word."""
+        rows, q = np.array([0., 1.]), np.array([np.zeros(8), np.full(8, .1)])
+        def moving():
+            tr = RL.Track(np.zeros(8)); tr.update(0.); tr.play(0., rows, q, 'stage1'); tr.update(.001); return tr
+        for dt in (1e-4, 1e-3, 2e-3, 2.49e-3): v = moving().update(.001 + dt)[1]; np.testing.assert_allclose(v, .1, atol=1e-9)
+        for dt in (2.5e-3, 2.51e-3, 4e-3, 1.):
+            with self.subTest(dt):
+                tr = moving(); before = tr.q.copy()
+                with self.assertRaisesRegex(ValueError, 'step of %.2f ms between two ticks, it has to be below 2.5 ms' % (1e3 * dt)): tr.update(.001 + dt)
+                self.assertTrue(np.array_equal(tr.q, before)); self.assertTrue(np.isfinite(tr.update(.002 + dt)[1]).all())      # the next step is a normal one again
+        self.assertEqual(moving().update(.001)[1].tolist(), [0.] * 8)      # the same time once more: no speed, no fault
+        for left_out, ends in ((1, False), (2, True), (5, True)):      # ticks left out in the middle of leg 1: a step of 2 ms, 3 ms, 6 ms
+            with self.subTest(left_out), self.short():
+                r = Rig().run(until='entry'); [r.tick() for _ in range(20)]; q0 = r.live.track.q.copy(); self.assertGreater(np.abs(r.live.track.v).max(), 0.); r.k += left_out; r.tick()
+                if ends:
+                    self.assertEqual((r.live.conn.state, r.live.conn.reason), ('refused', 'arm target: ValueError: step of %.2f ms between two ticks, it has to be below 2.5 ms' % (1. + left_out))); self.assertTrue(np.array_equal(r.live.track.q, q0)); self.assertIsNotNone(r.out[-1][1]); self.assertIsNotNone(r.out[-1][2])
+                    r.run(); self.assertEqual(r.live.end_kind, 'error'); self.assertIn('step of ', r.c.reason)
+                else: self.assertNotEqual(r.live.conn.state, 'refused'); self.assertGreater(np.abs(r.live.track.v).max(), 0.)
+
     def test_arm_torque_formula(self):
         """feedforward + kp (target + offset + fading gap - q) + kd (target speed - rate), clipped; first torque = the applied one."""
         rng = np.random.default_rng(3); u = lambda s: rng.uniform(-s, s, 8); ff = [FF + u(1.)]
@@ -1051,7 +1075,7 @@ class Refusals(Case):
             self.assertNotIn(RL.TIME_MARK, r.c.reason)
 
     def test_leg_2_stops_by_name_at_the_stop(self):
-        p = 'run B stopped by name in the slot, part held, NOT placed (at the 0.20 m stop)'
+        p = 'run B stopped by name in the slot; fingers not opened by the program; whether the part is held was not measured; NOT released, NOT placed (at the 0.20 m stop): '
         self.refused('drift rule (leg 2): part_y- free distance', DOWN[:7] + ['stop_image', 'correct_stop'], p,      # after one new picture
                      change=dict(correct2=dict(margins_mm=dict(StubPlanner.margins, **{'part_y-': 5.}))))
         self.refused('planted rule', DOWN[:7], p, change=dict(correct2=self.P))
@@ -1065,7 +1089,7 @@ class Refusals(Case):
     def test_held_part_in_front_of_the_name_of_the_planner(self):
         """The body in the planner's model is called part_S15 whatever is held. An end text with this name says first what is held; the start of the text stays, the evaluation reads it. With the part of S15, or without the name, nothing is added."""
         both, first = RBF.PathRefusal('own_links', ('part_S15', 'torso_link')), 'held part: part_S13; planner model: '
-        for change, begin in ((dict(correct1=both), 'FAILED: run B refused by name: '), (dict(correct2=both), 'run B stopped by name in the slot, part held, NOT placed (at the 0.20 m stop): '), (dict(plan=both), 'FAILED: run B refused by name: ')):
+        for change, begin in ((dict(correct1=both), 'FAILED: run B refused by name: '), (dict(correct2=both), 'run B stopped by name in the slot; %s (at the 0.20 m stop): ' % RL.HOLD_SAID), (dict(plan=both), 'FAILED: run B refused by name: ')):
             ends = {}
             for held in ('part_S13', 'part_S15', None):
                 with self.short(): r = Rig(change=change); r.live.held = held; r.run()
@@ -1096,7 +1120,7 @@ class Refusals(Case):
             self.always(r); self.assertEqual(r.states, AGAIN + ['done']); self.assertEqual((len(r.wrist_calls), len(r.planner.calls)), (3, 4))
             self.assertNotIn('refused', r.c.reason)
             a, b = r.planner.calls[2:]; self.assertGreater(b[4], a[4] + .2); self.assertEqual(b[3][0, 3], .1 + .003)      # its own picture, estimate and time
-            r = self.refused(name, AGAIN, 'run B stopped by name in the slot, part held', change=dict(correct2=first))
+            r = self.refused(name, AGAIN, 'run B stopped by name in the slot; ' + RL.HOLD_SAID, change=dict(correct2=first))
             for x in ('after the one new picture', 'first refusal of leg 2: '):
                 self.assertIn(x, r.c.reason)
             r = self.refused(name, DOWN[:7], 'run B stopped by name in the slot', change=dict(correct2=first), wrist=lambda n: WristRefusal('x') if n == 2 else None)
@@ -1222,6 +1246,66 @@ class Refusals(Case):
             r = Rig(law_late='wall 0.8 s', late='mark').run()
         self.assertEqual(r.states, DOWN); self.assertIn(RL.TIME_MARK, r.c.reason)
 
+    # ---- time of a corrected leg: what run_b_planner.correct says about it (leg_time), and a leg that lasts longer
+    TIME = dict(leg=1, planned_s=.2, first_s=.15, asked_s=.2, returned_s=.2, calls=2, acceleration_first=.819, acceleration=.46, limit=.8)
+    LINE = 'leg 1 lengthened from 0.15 to 0.20 s: acceleration limit (planned 0.20 s; 0.819 rad/s2 for the reaction of the arm, now 0.460, limit 0.80; 2 calls of the planner)'
+
+    def leg_run(self, planner=StubPlanner, **kw):
+        with self.short(), mock.patch(__name__ + '.StubPlanner', planner): return Rig(**kw).run()
+
+    @staticmethod
+    def times_of(run): return [{k: v for k, v in y.items() if k not in ('t_asked', 't_start')} for y in run.live.summary()['leg_times']]
+
+    @staticmethod
+    def lines_of(run): return [e[1] for e in run.live.events if 'lengthened' in e[1]]
+
+    @staticmethod
+    def longer_by(leg, s):
+        class Longer(StubPlanner):                     # this leg lasts s seconds longer than that of the stand-in, with all its times
+            def correct(self, paths, base_shift, W, t_image, leg=1, q_now=None, t_start=None, posture=None):
+                out = super().correct(paths, base_shift, W, t_image, leg, q_now, t_start, posture)
+                if leg == self.which: t, q = rows(paths['q'] if leg == 1 else q_now[:8], np.full(8, .02), .2 + s, .3); out.update(t_to_stop_s=out['t_to_stop_s'] + s, t_to_stop_end_s=out['t_to_stop_end_s'] + s, path=dict(out['path'], t=t, q=q, stop_row=int(round(100 * (.2 + s))), lean_rows=np.full(len(q), out['path']['lean_rows'][0])))
+                return out
+            which = leg
+        return Longer
+
+    def test_time_of_a_leg_is_recorded(self):
+        """One entry per correction, before any rule of the flow; the line only when the planner was asked again."""
+        two = dict(self.TIME, leg=2, calls=1); run = self.leg_run(change=dict(correct1=dict(leg_time=self.TIME), correct2=dict(leg_time=two))); u = run.live.summary(); have = u['leg_times']
+        self.assertEqual((run.states, self.times_of(run), self.lines_of(run)), (DOWN, [self.TIME, two], [self.LINE])); self.assertEqual([round(y['t_start'], 3) for y in have], [round(p['t0'], 3) for p in u['played'][1:]])
+        self.assertTrue(all(e['t_picture'] < y['t_asked'] < y['t_start'] for e, y in zip(u['estimates'], have))); self.assertEqual(next(e[0] for e in run.live.events if 'lengthened' in e[1]), round(have[0]['t_start'], 3))
+
+    def test_time_of_a_leg_that_is_not_played(self):
+        """Refused by the planner side, refused by the drift rule because the longer leg needs more room, or too late: the record has the time in every case, the line stands there when a longer time came back."""
+        none = dict(self.TIME, returned_s=None, acceleration=None); no = RBF.PathRefusal('acceleration limit', 'x'); no.leg_time = none
+        run = self.leg_run(change=dict(correct1=no)); self.assertIn('acceleration limit', run.c.reason); self.assertEqual((run.states[-1], self.times_of(run), self.lines_of(run)), ('refused', [none], []))
+        run = self.leg_run(change=dict(correct1=dict(margins_mm={k: 2. for k in RBF.MARGIN_KEYS}, leg_time=self.TIME))); n = len(run.live.summary()['estimates']); self.assertIn('free distance', run.c.reason); self.assertEqual((run.states[-1], self.times_of(run), self.lines_of(run)), ('refused', [self.TIME] * n, [self.LINE] * n))
+        class TooLate(StubPlanner):
+            def correct(planner, *a, **k): time.sleep(.15); return dict(super().correct(*a, **k), leg_time=self.TIME)
+        run = self.leg_run(TooLate); self.assertIn('late', run.c.reason); self.assertEqual((run.states[-1], self.times_of(run), self.lines_of(run)), ('refused', [self.TIME], [self.LINE]))
+
+    def test_longer_leg_that_breaks_a_distance(self):
+        """It has the name of this rule, so there is one new picture and one new correction, as for this rule without a longer leg; the record has both corrections."""
+        none = dict(self.TIME, returned_s=None, acceleration=None); wall = RBF.PathRefusal('part_wall', 'x'); wall.leg_time = none
+        run = self.leg_run(change=dict(correct1=[wall, dict(leg_time=self.TIME)])); self.assertEqual((run.states[-1], self.times_of(run), [e['leg'] for e in run.live.summary()['estimates']]), ('done', [none, self.TIME], [1, 1, 2]), run.c.reason)
+        run = self.leg_run(change=dict(correct1=[wall, wall])); self.assertIn('part_wall', run.c.reason); self.assertEqual((run.states[-1], self.times_of(run)), ('refused', [none, none]))
+
+    def test_everything_after_a_longer_leg_comes_later(self):
+        """A leg 1 that lasts .3 s longer: states, row 0 of leg 2, picture 2 and the end come .3 s later, nothing goes by the time of the shorter leg; what was before its start stays."""
+        seen = []
+        for planner in (StubPlanner, self.longer_by(1, .3)):
+            run = self.leg_run(planner); u = run.live.summary(); start = next(p['t0'] for p in u['played'] if p['seg'] == 'leg1'); self.assertEqual(run.states, DOWN, run.c.reason)
+            seen.append([(e[1], e[0] - start) for e in run.live.events] + [('row 0 of ' + p['seg'], p['t0'] - start) for p in u['played']] + [('picture %d' % e['leg'], e['t_picture'] - start) for e in u['estimates']] + [('end', run.out[-1][0] - start)])
+        self.assertEqual([n for n, _ in seen[0]], [n for n, _ in seen[1]]); later = {n for n, t in seen[0] if t > 1e-6}; self.assertTrue({'stop_image', 'row 0 of leg2', 'picture 2', 'done', 'end'} <= later, later)
+        for (n, a), (_, b) in zip(*seen): self.assertAlmostEqual(b - a, .3 if a > 1e-6 else 0., delta=.0021, msg=n)
+
+    def test_time_limit_counts_the_longer_leg(self):
+        """The run without a longer leg fits into the time limit, the one with a leg 2 that lasts .3 s longer does not."""
+        end = {}
+        for name, planner in (('short', StubPlanner), ('long', self.longer_by(2, .3))): run = self.leg_run(planner, cap=90.); self.assertEqual(run.states[-1], 'done', run.c.reason); end[name] = run.out[-1][0] - run.live.t0
+        self.assertAlmostEqual(end['long'] - end['short'], .3, delta=.02); cap = (end['short'] + end['long']) / 2
+        run = self.leg_run(cap=cap); self.assertEqual(run.states[-1], 'done', run.c.reason); run = self.leg_run(self.longer_by(2, .3), cap=cap); self.assertEqual(run.states[-1], 'refused'); self.assertIn('time limit', run.c.reason)
+
     def test_error_and_rule_are_told_apart_in_the_record(self):
         """end_kind of the record: a named limit is a rule, an exception of the program is an error wherever it comes up, and its type is in the text. The evaluation lets only a rule pass as a named end."""
         from .run_b_wrist import WristError, refusal
@@ -1229,7 +1313,15 @@ class Refusals(Case):
         def kind(text, want, t_max=12., **kw):
             with self.subTest(text, **{k: str(v) for k, v in kw.items() if k in ('change', 'dock', 'check')}), self.short() if t_max == 12. else contextlib.nullcontext():
                 r = Rig(**kw).run(t_max=t_max); self.assertIn(text, r.c.reason); self.assertEqual((r.live.summary()['state'], r.live.summary()['end_kind']), ('refused', want), r.c.reason)
-        with self.short(): s = Rig().run().live.summary(); self.assertIsNone(s['end_kind'])
+        with self.short(): s = Rig().run().live.summary(); self.assertIsNone(s['end_kind']); self.assertIsNone(s['leg_law'])
+        law = StubLaw(); law.record = lambda: dict(forces='off', largest_nm=dict(stage1=None, leg1=None, leg2=None))                      # what the leg law says about its setting goes into the log
+        with self.short(): self.assertEqual(Rig(law=law).run().live.summary()['leg_law'], dict(forces='off', largest_nm=dict(stage1=None, leg1=None, leg2=None)))
+        for n in (1, 2):                                                                                       # the law says of one corrected leg that it is too short: this leg does not start
+            asked, law = [], StubLaw(); law.leg_high = lambda seg, length: asked.append((seg, length)) or ('too short: planted' if seg == 'leg%d' % n else '')
+            with self.short(): r = Rig(law=law).run(); x = r.live.summary(); self.assertIn('leg %d not started: too short: planted' % n, r.c.reason); self.assertEqual((x['state'], x['end_kind'], [p['seg'] for p in x['played']]), ('refused', 'rule', ['stage1', 'leg1'][:n]))
+            self.assertEqual([a[0] for a in asked], ['leg1', 'leg2'][:n]); self.assertTrue(all(abs(a[1] - w) < 1e-9 for a, w in zip(asked, (.2, .5))), asked)
+        high = 'forces of the planned movement: leg torque 0.360 Nm at 1.2 s, limit 0.35 Nm'      # a table above its limit is an orderly refusal, any other fault in making it an error
+        kind('leg law of stage 1: ' + high, 'rule', law=StubLaw(build=RBF.RuleRefusal(high))); kind('leg law table of the legs: ' + high, 'rule', law=StubLaw(legs=RBF.RuleRefusal(high))); kind('ValueError: forces of the planned movement: leg torque not finite', 'error', law=StubLaw(build=ValueError('forces of the planned movement: leg torque not finite')))
         self.assertEqual(s['processors'], sorted(os.sched_getaffinity(0))); json.dumps(s['processors']); self.assertEqual((s['numpy_huge_pages'], s['nice']), (False, os.nice(0)))
         kind('W refused: planted', 'rule', dock=refusal('planted')); kind('leg law of the take-over late: wall 0.8 s', 'rule', law_late='wall 0.8 s'); kind('nominal plan late: computing time', 'rule', change=dict(plan=.45))
         kind('fingers moved: planted', 'rule', law=StubLaw(start=StandLost('fingers moved: planted'))); kind('leg law table of stage 1 late', 'rule', law=StubLaw(build=.35)); kind('leg law table of the legs late', 'rule', law=StubLaw(legs=.35))
@@ -1521,6 +1613,21 @@ class NoTruth(Case):
 
 
 class Off(Case):
+    def test_left_arm_term_in_the_log_of_a_run(self):
+        """The setting that the parts bring stands in the log of the run; against a registration that says off the settings differ."""
+        for on, differ in ((True, 'left_arm_term: log True, registration False'), (False, '')):
+            with self.subTest(on), self.short():
+                r = Rig(); r.live.p['left_arm_term'] = on; s = r.run().live.summary(); self.assertIs(s['left_arm_term'], on); ran = RL.logged(s); self.assertEqual(RL.differences(dict(ran, left_arm_term=False), ran), differ)
+
+    def test_leg_forces_in_the_log_of_a_run(self):
+        """The word that the parts bring stands in the log of the run; against a registration that says off the settings differ. A driver whose parts bring none says off."""
+        for word, differ in (('stage1', 'leg_forces: log stage1, registration off'), ('all', 'leg_forces: log all, registration off'), ('off', ''), (None, '')):
+            with self.subTest(word), self.short():
+                r = Rig()
+                if word is not None: r.live.p['leg_forces'] = word
+                s = r.run().live.summary(); self.assertEqual(s['leg_forces'], word or 'off'); ran = RL.logged(s); self.assertEqual(RL.differences(dict(ran, leg_forces='off'), ran), differ)
+        empty = dict(s['leg_law'] or {}, forces='off', reason='no part'); self.assertEqual(RL.leg_forces_logged(dict(leg_forces='all', leg_law=empty)), 'setting all, law off (no part)'); self.assertEqual(RL.leg_forces_logged(dict(leg_forces='off', leg_law=empty)), 'off')      # a law without the part plays the path: not what was ordered
+
     def test_flag_off_refuses_the_driver_and_the_continuation_has_no_new_key(self):
         with self.assertRaisesRegex(RuntimeError, 'flag off'):
             RL.RunBLive(dict.fromkeys(RL.RunBLive.PARTS, 1), flag=False, **WAITS)
@@ -1557,7 +1664,7 @@ class Clock(unittest.TestCase):
                 j = RL.SlotJob('x', 1., .1, lambda: 7, pool=p)
                 while not j.finished: time.sleep(.01)
                 self.assertEqual(j.value, 7); self.assertLess(j.rec['wall_s'], .1); self.assertIsNone(j.rec['cpu_wait_s']); self.assertIsNotNone(j.rec['cpu_all_s'])
-            d = types.SimpleNamespace(p=dict(rack_check=lambda *a: dict(rule=0, text='')), rack_checks=[], log=lambda *a: None); RL.RunBLive._rack_check(d, 2., 1, dict(t=1.), np.eye(4), types.SimpleNamespace(finished=True, error=None, value=None, rec=dict(wall_s=.01), slot_s=.1))
+            d = types.SimpleNamespace(p=dict(rack_check=lambda *a: dict(rule=0, text='')), rack_checks=[], log=lambda *a: None); d._timed = lambda *a: RL.RunBLive._timed(d, *a); RL.RunBLive._rack_check(d, 2., 1, dict(t=1.), np.eye(4), types.SimpleNamespace(finished=True, error=None, value=None, rec=dict(wall_s=.01), slot_s=.1))
             x, = d.rack_checks; self.assertEqual((x['rule'], x['late']), (0, False), x); self.assertLess(x['wall_s'], .1)
 
 
@@ -1621,14 +1728,17 @@ class Start(unittest.TestCase):
     def test_settings_block_of_the_registration(self):
         """Only whole lines between the two marks count. What the text says elsewhere is not read, and nothing inside the block is overlooked."""
         lines = [k + '=' + self.GOOD[k] for k in RL.REGISTERED if k in self.GOOD] + ['TRIM_RUN_B_MOVED_PART_MM=1.0', 'TRIM_RUN_B_RACK_CHECK=log', 'TRIM_RUN_B_GOAL_BODY=1', 'TRIM_RUN_B_STOP_LIFT_MM=6', 'TRIM_WAIST_LAW=diff', 'TRIM_RUN_B_REST_HEIGHT=legs', 'TRIM_RUN_B_REST_STILL=1', 'TRIM_RUN_B_CPUS=0-3,8', 'TRIM_RUN_B_CAP_S=85', 'TRIM_RUN_B_LATE=refuse']; block = '\n'.join((RL.SETTINGS_BLOCK[0], *lines, RL.SETTINGS_BLOCK[1])) + '\n'
-        want = dict(drift=RL.drift_rules(self.GOOD), part_limit_mm=1., rack_check='log', goal_choice=dict(body=True, lift_mm=6.), waist_law='diff', rest_rules=dict(height='legs', still=True, wait_s=5.), waits=dict(picture_after_s=2.5, stop_picture_after_s=.8), processors=[0, 1, 2, 3, 8], cap_s=85., late='refuse', leg_load='1', turn=dict(axis=[.0445259, .4237139, .9047011], point_m=[.155479, .058087, -.004057], deg=[2.91634, 6.], shift_m=-.0008735, source='own_pictures:42a56e6821eba9bb7a46b65cdb569ea950c1a42ee7a845011d7fc753199e88f9'), late_picture=dict(check_s=2.5, shift_mm=5., turn_deg=6.), slots=dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1500, CORRECT_LEG2_TICKS=1000, before_stage1_s=7.))
+        want = dict(drift=RL.drift_rules(self.GOOD), part_limit_mm=1., rack_check='log', goal_choice=dict(body=True, lift_mm=6.), waist_law='diff', rest_rules=dict(height='legs', still=True, wait_s=5.), waits=dict(picture_after_s=2.5, stop_picture_after_s=.8), processors=[0, 1, 2, 3, 8], cap_s=85., late='refuse', leg_load='1', left_arm_term=False, leg_forces='off', edge_window='floor', grip_watch=False, grip_moved='', turn=dict(axis=[.0445259, .4237139, .9047011], point_m=[.155479, .058087, -.004057], deg=[2.91634, 6.], shift_m=-.0008735, source='own_pictures:42a56e6821eba9bb7a46b65cdb569ea950c1a42ee7a845011d7fc753199e88f9'), late_picture=dict(check_s=2.5, shift_mm=5., turn_deg=6.), slots=dict(W_ESTIMATE_TICKS=1000, CORRECT_TICKS=1500, CORRECT_LEG2_TICKS=1000, before_stage1_s=7.))
         env = dict(x.split('=') for x in lines); self.assertEqual(RL.settings_of(env), want); self.assertEqual(RL.differences(want, RL.settings_of(env)), '')      # a start with these settings is the registered one
-        other = {'TRIM_LEG_LOAD': '0', 'TRIM_RUN_B_DRIFT_A_MM': '1.9', 'TRIM_RUN_B_DRIFT_B_MM_S': '2.1', 'TRIM_RUN_B_BODY_MOTION_MM': '5.2,0.1,1.9;1.5,0.2,1.0', 'TRIM_RUN_B_ARM_LAG_MM': '0.5,0.1,0.7', 'TRIM_RUN_B_MOVED_PART_MM': '0.9', 'TRIM_RUN_B_RACK_CHECK': 'off', 'TRIM_RUN_B_GOAL_BODY': '0', 'TRIM_RUN_B_STOP_LIFT_MM': '5',
+        other = {'TRIM_REST_EDGE_WINDOW': 'pelvis', 'TRIM_LEG_LOAD': '0', 'TRIM_LEFT_ARM_TERM': '1', 'TRIM_LEG_FORCES': 'stage1', 'TRIM_RUN_B_GRIP_WATCH': '1', 'TRIM_RUN_B_GRIP_MOVED': 'print', 'TRIM_RUN_B_DRIFT_A_MM': '1.9', 'TRIM_RUN_B_DRIFT_B_MM_S': '2.1', 'TRIM_RUN_B_BODY_MOTION_MM': '5.2,0.1,1.9;1.5,0.2,1.0', 'TRIM_RUN_B_ARM_LAG_MM': '0.5,0.1,0.7', 'TRIM_RUN_B_MOVED_PART_MM': '0.9', 'TRIM_RUN_B_RACK_CHECK': 'off', 'TRIM_RUN_B_GOAL_BODY': '0', 'TRIM_RUN_B_STOP_LIFT_MM': '5',
                  'TRIM_WAIST_LAW': 'off', 'TRIM_RUN_B_REST_HEIGHT': 'fixed', 'TRIM_RUN_B_REST_STILL': '0', 'TRIM_RUN_B_PICTURE_AFTER_S': '2.4', 'TRIM_RUN_B_STOP_PICTURE_AFTER_S': '0.7', 'TRIM_RUN_B_CPUS': '0-3', 'TRIM_RUN_B_CAP_S': '90', 'TRIM_RUN_B_LATE': 'mark', 'TRIM_RUN_B_TURN': '-0.259,0.598,0.758;0.150,0.056,0.008;2.7,6.0;0.0', 'TRIM_RUN_B_TURN_SOURCE': 'own_pictures:' + '0' * 64, 'TRIM_RUN_B_LATE_PICTURE': 'off', 'TRIM_RUN_B_SLOTS_S': '1.5,1.0,6.0'}; self.assertEqual(set(other), set(RL.REGISTERED))
         for k, v in other.items():
             with self.subTest('start with another ' + k): self.assertRegex(RL.differences(want, RL.settings_of(dict(env, **({k: v} if k != RL.REST_STILL else {k: v, RL.REST_HEIGHT: 'fixed'}))), 'start'), '^[a-z_0-9]+: start .*, registration [^;]*$')
         for text in (block, 'Up to r2 TRIM_RUN_B_DRIFT_A_MM=3.0 was used.\nWITHDRAWN: TRIM_RUN_B_DRIFT_A_MM=9\n' + block + 'TRIM_RUN_B_DRIFT_A_MM=7.0\n'): self.assertEqual(RL.registered(text), want)
         a = lines[1]; self.assertEqual(a, 'TRIM_RUN_B_DRIFT_A_MM=2.5')
+        for v, on in (('0', False), ('1', True)): self.assertEqual(RL.registered(block.replace(a, a + '\nTRIM_LEFT_ARM_TERM=' + v)), dict(want, left_arm_term=on))
+        self.assertNotIn('LEFT_ARM', block); self.assertEqual(RL.differences(RL.registered(block), dict(want, left_arm_term=RL.left_arm_logged(dict(left_arm_term=True, leg_law=dict(left_arm_term=True))))), 'left_arm_term: log True, registration False')      # a run with the term against a registration without the line: the settings differ
+        self.assertEqual(RL.differences(RL.registered(block), RL.settings_of(dict(env, TRIM_LEFT_ARM_TERM='1')), 'start'), 'left_arm_term: start True, registration False')
         old = RL.registered(block.replace(lines[0] + '\n', '')); self.assertEqual(old, dict(want, leg_load=None)); self.assertRegex(RL.differences(old, want), '^leg_load: log 1, registration None$')      # registrations up to f1 do not name it: a run with the setting is another run
         for new in (a + ' ', ' ' + a, a + '   (source x)', a + '.', 'export ' + a, '# ' + a, 'TRIM_RUN_B_DRIFT_A_MM = 2.0', 'TRIM_RUN_B_DRIFT_A_MM=', 'TRIM_RUN_B_DRIFT_A_MM=\n2.0', 'TRIM_RUN_B_DRIFT_A_MM=2,0', 'TRIM_RUN_B_DRIFT_A_MM=1_0', 'TRIM_RUN_B_DRIFT_A_MM=2.0mm', 'TRIM_RUN_B_DRIFT_A_MM="2.0"',
                     'TRIM_RUN_B_DRIFT_A_MM=2e0', 'TRIM_RUN_B_DRIFT_A_MM=+2.0', 'TRIM_RUN_B_DRIFT_A_MM=2.0-2.5', 'TRIM_RUN_B_DRIFT_A_MM=OPEN', 'TRIM_RUN_B_DRIFT_A_MM=\u0662', a + '\n', a + '\nTRIM_RUN_B_OTHER=1', a + '\nnot used'):
@@ -1641,6 +1751,49 @@ class Start(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'TRIM_RUN_B_TURN_SOURCE'): RL.registered(block.replace(s, 'TRIM_RUN_B_TURN_SOURCE=truth:%s\n' % ('0' * 64)))
         for x, why in ((t, 'without TRIM_RUN_B_TURN$'), (s, 'without TRIM_RUN_B_TURN_SOURCE$')):
             with self.subTest(why), self.assertRaisesRegex(ValueError, why): RL.registered(block.replace(x, ''))
+
+    def test_left_arm_term_is_a_setting_of_the_run(self):
+        """TRIM_LEFT_ARM_TERM: read at the start, in the log, in the registration (0, 1, or not named: off). A run with the term is another one than a run that is registered without it; a law that says something else than the setting agrees with none."""
+        self.assertEqual([RL.start_rules(dict(self.GOOD, **x))['left_arm_term'] for x in ({}, dict(TRIM_LEFT_ARM_TERM='0'), dict(TRIM_LEFT_ARM_TERM='1'))], [False, False, True])
+        with self.assertRaisesRegex(ValueError, 'TRIM_LEFT_ARM_TERM must be 0 or 1'): RL.start_rules(dict(self.GOOD, TRIM_LEFT_ARM_TERM='on'))
+        ran = lambda on: dict(left_arm_term=on, leg_law=dict(left_arm_term=on))      # the two laws of the take-over speak for themselves in the record of the balance
+        for on, balance, want in ((True, dict(left_arm_term=True, hold_law_left_arm_term=True), True), (False, dict(left_arm_term=False, hold_law_left_arm_term=None), False), (True, dict(left_arm_term=False), 'setting True, law True, laws of the take-over [False]'),
+                                  (False, dict(left_arm_term=False, hold_law_left_arm_term=True), 'setting False, law False, laws of the take-over [False, True]'), (True, dict(h_law=True, left_arm_term=None, hold_law_left_arm_term=None), 'setting True, law True, laws of the take-over [None]'), (False, dict(h_law=True, left_arm_term=None), 'setting False, law False, laws of the take-over [None]'), (True, dict(left_arm_term='yes'), "setting True, law True, laws of the take-over ['yes']")):
+            with self.subTest(on=on, balance=balance): self.assertEqual(RL.left_arm_logged(ran(on), balance), want)
+        for live, want in (({}, False), (dict(left_arm_term=False, leg_law=None), False), (dict(left_arm_term=True, leg_law=dict(left_arm_term=None)), True), (dict(left_arm_term=True, leg_law=dict(left_arm_term=True)), True), (dict(leg_law=dict(left_arm_term=False)), False), (dict(left_arm_term=None), 'setting None, law None'), (dict(left_arm_term=float('nan'), leg_law=dict(left_arm_term=False)), 'setting nan, law False'), (dict(left_arm_term=0), 'setting 0, law None'),
+                           (dict(left_arm_term=True, leg_law=dict(left_arm_term=False)), 'setting True, law False'), (dict(left_arm_term=False, leg_law=dict(left_arm_term=True)), 'setting False, law True')):
+            with self.subTest(live): self.assertEqual((RL.left_arm_logged(live), RL.left_arm_logged(live, {}), RL.left_arm_logged(live, dict(h_law=True))), (want,) * 3); self.assertEqual(RL.differences(dict(left_arm_term=False), dict(left_arm_term=RL.left_arm_logged(live))) == '', want is False)
+
+    def test_edge_window_is_a_setting_of_the_run(self):
+        """TRIM_REST_EDGE_WINDOW: not named and floor are the same everywhere; pelvis has to be registered. The log names the setting and the window that the program really had; two different ones, or no word, agree with no registration."""
+        RP = RL.rest_pose; words = ({}, dict(TRIM_REST_EDGE_WINDOW='floor'), dict(TRIM_REST_EDGE_WINDOW='pelvis')); self.assertEqual([RL.start_rules(dict(self.GOOD, **x))['edge_window'] for x in words], ['floor', 'floor', 'pelvis'])
+        block = '\n'.join((RL.SETTINGS_BLOCK[0], *(k + '=' + self.GOOD[k] for k in RL.REGISTERED if k in self.GOOD), 'TRIM_RUN_B_MOVED_PART_MM=1.0', 'TRIM_RUN_B_RACK_CHECK=log', 'TRIM_RUN_B_GOAL_BODY=1', 'TRIM_RUN_B_STOP_LIFT_MM=6', 'TRIM_WAIST_LAW=diff', 'TRIM_RUN_B_REST_HEIGHT=legs', 'TRIM_RUN_B_REST_STILL=1', 'TRIM_RUN_B_CPUS=0-3,8', 'TRIM_RUN_B_CAP_S=85', 'TRIM_RUN_B_LATE=refuse', RL.SETTINGS_BLOCK[1])) + '\n'
+        named = lambda v: block.replace(RL.SETTINGS_BLOCK[0], RL.SETTINGS_BLOCK[0] + '\nTRIM_REST_EDGE_WINDOW=' + v); self.assertEqual([RL.registered(x)['edge_window'] for x in (block, named('floor'), named('pelvis'))], ['floor', 'floor', 'pelvis'])
+        for v in ('', 'Pelvis', 'on', 'pelvis '):
+            with self.subTest(v): self.assertRaisesRegex(ValueError, 'TRIM_REST_EDGE_WINDOW must be unset, floor or pelvis', RL.start_rules, dict(self.GOOD, TRIM_REST_EDGE_WINDOW=v)); self.assertRaisesRegex(ValueError, 'is not NAME=value of a setting', RL.registered, named(v))
+        env = {k: v for k, v in (x.split('=', 1) for x in block.splitlines()[1:-1])}
+        for reg, word, why in ((block, {}, ''), (block, words[1], ''), (named('floor'), {}, ''), (named('pelvis'), words[2], ''), (block, words[2], 'edge_window: start pelvis, registration floor'), (named('floor'), words[2], 'edge_window: start pelvis, registration floor'), (named('pelvis'), {}, 'edge_window: start floor, registration pelvis')):
+            with self.subTest(reg=reg == block, word=word): self.assertEqual(RL.differences(RL.registered(reg), RL.settings_of(dict(env, **word)), 'start'), why)
+        both = lambda a, b: dict(edge_window=dict(setting=a, used=b))
+        for live, want in (({}, 'floor'), (both('floor', 'floor'), 'floor'), (both('pelvis', 'pelvis'), 'pelvis'), (both('pelvis', 'floor'), 'setting pelvis, window of the program floor'), (both('floor', 'pelvis'), 'setting floor, window of the program pelvis'), (both('on', 'on'), 'setting on, window of the program on'),
+                           (dict(edge_window=None), 'setting None, window of the program None'), (dict(edge_window='pelvis'), 'setting None, window of the program None'), (dict(edge_window=dict(setting='pelvis')), 'setting pelvis, window of the program None'), (both(['floor'], ['floor']), "setting ['floor'], window of the program ['floor']")):
+            with self.subTest(live): self.assertEqual(RL.edge_window_logged(live), want)
+        for word, used, ok in (({}, 'floor', True), (words[1], 'floor', True), (words[2], 'pelvis', True), ({}, 'pelvis', False), (words[2], 'floor', False)):
+            with self.subTest(word=word, used=used), mock.patch.object(RP, 'EDGE_WINDOW', used):
+                if ok: self.assertEqual(RL.edge_window_used(word), used)
+                else: self.assertRaisesRegex(ValueError, 'TRIM_REST_EDGE_WINDOW: %s in the settings of the start, but this program has read %s when it was loaded' % (word.get('TRIM_REST_EDGE_WINDOW', 'floor'), used), RL.edge_window_used, word)
+
+    def test_leg_forces_are_a_setting_of_the_run(self):
+        """TRIM_LEG_FORCES: read at the start, in the log, in the registration (off, stage1, all, or not named: off). A run with the forces is another one than a run that is registered without them; a law that says something else than the setting agrees with none. Empty text is no word."""
+        self.assertEqual([RL.start_rules(dict(self.GOOD, **x))['leg_forces'] for x in ({}, *(dict(TRIM_LEG_FORCES=v) for v in ('off', 'stage1', 'all')))], ['off', 'off', 'stage1', 'all'])
+        block = '\n'.join((RL.SETTINGS_BLOCK[0], *(k + '=' + self.GOOD[k] for k in RL.REGISTERED if k in self.GOOD), 'TRIM_RUN_B_MOVED_PART_MM=1.0', 'TRIM_RUN_B_RACK_CHECK=log', 'TRIM_RUN_B_GOAL_BODY=1', 'TRIM_RUN_B_STOP_LIFT_MM=6', 'TRIM_WAIST_LAW=diff', 'TRIM_RUN_B_REST_HEIGHT=legs', 'TRIM_RUN_B_REST_STILL=1', 'TRIM_RUN_B_CPUS=0-3,8', 'TRIM_RUN_B_CAP_S=85', 'TRIM_RUN_B_LATE=refuse', RL.SETTINGS_BLOCK[1])) + '\n'; named = lambda v: block.replace(RL.SETTINGS_BLOCK[1], 'TRIM_LEG_FORCES=%s\n' % v + RL.SETTINGS_BLOCK[1])
+        self.assertEqual([RL.registered(x)['leg_forces'] for x in (block, named('off'), named('stage1'), named('all'))], ['off', 'off', 'stage1', 'all'])
+        for v in ('', 'on', ' stage1', 'Stage1', '1', 'legs'):
+            with self.subTest(v): self.assertRaisesRegex(ValueError, 'TRIM_LEG_FORCES must be off, stage1 or all', RL.start_rules, dict(self.GOOD, TRIM_LEG_FORCES=v)); self.assertRaisesRegex(ValueError, 'is not NAME=value of a setting', RL.registered, named(v))
+        for live, want in (({}, 'off'), (dict(leg_law=dict(forces=False, largest_nm=[None, None])), 'off'), (dict(leg_forces='off', leg_law=None), 'off'), (dict(leg_forces='stage1', leg_law=dict(forces='stage1')), 'stage1'), (dict(leg_forces='all', leg_law=dict(forces='all')), 'all'), (dict(leg_forces='stage1', leg_law=dict(forces=None)), 'stage1'),
+                           (dict(leg_forces='stage1', leg_law=dict(forces='all')), 'setting stage1, law all'), (dict(leg_forces='off', leg_law=dict(forces='stage1')), 'setting off, law stage1'), (dict(leg_forces='off', leg_law=dict(forces=False)), 'setting off, law False'), (dict(leg_law=dict(forces=True)), 'setting off, law True'),
+                           (dict(leg_law=dict(forces='all')), 'setting off, law all'), (dict(leg_forces=None), 'setting None, law None'), (dict(leg_forces=''), 'setting , law None'), (dict(leg_forces=float('nan')), 'setting nan, law None'), (dict(leg_forces=['off']), "setting ['off'], law None")):
+            with self.subTest(live): self.assertEqual(RL.leg_forces_logged(live), want); self.assertEqual(RL.differences(dict(leg_forces='off'), dict(leg_forces=RL.leg_forces_logged(live))) == '', want == 'off')
 
     def test_slots_of_the_corrections(self):
         for v, a, b, c in (('1.5,1.0,7.0', 1500, 1000, 7.), ('1,1,6', 1000, 1000, 6.), ('3,0.5,8.0', 3000, 500, 8.), ('1.234,1.233,6.789', 1234, 1233, 6.789)):
@@ -1682,6 +1835,10 @@ class Start(unittest.TestCase):
         self.assertNotIn('NUMPY_MADVISE_HUGEPAGE', text(good)); self.assertIn('needs NUMPY_MADVISE_HUGEPAGE=0', text(dict(good, NUMPY_MADVISE_HUGEPAGE='1'))); self.assertNotIn('NUMPY_MADVISE_HUGEPAGE', text(dict(good, TRIM_RUN_B='', NUMPY_MADVISE_HUGEPAGE='1')))
         self.assertNotIn('processors', text(good)); self.assertIn('process not pinned', text(dict(good, TRIM_RUN_B_CPUS='9999'))); self.assertNotIn('processors', text(dict(good, TRIM_RUN_B='', TRIM_RUN_B_CPUS='9999')))
         self.assertIn('needs TRIM_WRIST_FIT', text(dict(good, TRIM_WRIST_FIT='0')))
+        for v in (None, '', '0', '1'): self.assertNotIn('TRIM_LEFT_ARM_TERM', text(good if v is None else dict(good, TRIM_LEFT_ARM_TERM=v)))
+        for v in ('on', '2', ' 1'): self.assertIn('TRIM_LEFT_ARM_TERM must be 0 or 1', text(dict(good, TRIM_LEFT_ARM_TERM=v)))
+        for v in (None, 'off', 'stage1', 'all'): self.assertNotIn('TRIM_LEG_FORCES', text(good if v is None else dict(good, TRIM_LEG_FORCES=v)))
+        for v in ('', 'on', '1', ' all'): self.assertIn('TRIM_LEG_FORCES must be off, stage1 or all', text(dict(good, TRIM_LEG_FORCES=v)))
         self.assertIn('must exceed the 3 s deadline', text(dict(good, TRIM_INSERT_STAND_S='99')))
         self.assertIn('TRIM_RUN_B must be unset, rest or 1', text(dict(good, TRIM_RUN_B='2')))
 

@@ -1,5 +1,9 @@
 """TRIM_DEST_WINDOW_BAND (NOTES 39p, 39q): per-grasp reach band, aim-coordinate gate, flag refusals. Stub-based unit tests."""
+import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -160,6 +164,18 @@ class TransferStartDestTests(unittest.TestCase):
         del m.carry
         m._start_dest()
         self.assertEqual(m.band_record['status'], 'fixed range_tol')
+
+    def test_goal_from_a_file_and_the_band(self):
+        """TRIM_ONE_SPEC: goal and window come from the file; together with the band it is refused by name."""
+        spec = dict(nav.ONE_SPEC_DEFAULT, range_m=.49, lateral_m=.06, tol_range_m=.02, tol_lat_m=.01)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'spec.json')
+            with open(path, 'w') as f: json.dump(spec, f)
+            with mock.patch.object(carry, 'ONE_SPEC_PATH', path):
+                with self.assertRaisesRegex(ValueError, 'TRIM_ONE_SPEC does not combine with TRIM_DEST_WINDOW_BAND'): self.make('part1-83-66784-c80')._start_dest()
+                nav.DEST_WINDOW_BAND = False                          # tearDown puts it back
+                m = self.make('part1-83-66784-c80'); m._start_dest()
+        self.assertEqual(tuple(m.dest.goal), (-.49, .06)); self.assertEqual((m.dest.range_tol, m.dest.window[0]), (.02, .01)); self.assertEqual([e['spec'] for e in m.dest.retry_log if e.get('event') == 'one spec'], [spec])
 
 
 if __name__ == '__main__':
