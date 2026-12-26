@@ -11437,3 +11437,25 @@ In release 3 the picture is the same; the largest difference with all torques is
 In one replay on a heavily loaded computer a calculation took 1.04 s of the 1.0 s it has; in a live run such a late result ends the run. Earlier the same night it took 0.39 s, on another state of the same step. The load is the likely reason, not shown. A program that measures all these times with and without load is being prepared.
 
 **Correction to the entry of 02:50.** In the paragraph on the recalculation program a sentence is broken. It should read: "The reader refused the first version that was read for three reasons".
+
+## 2026-12-26 03:58: second control of the settling calculation failed; start files of the next bench run refused a third time (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+This entry reports one replay of two old bench releases and the state of the files for the next bench run. No run with the robot program has been made since 22:48 on 25 December. Where nothing else is said, a number is unreviewed.
+
+**Settling calculation: the second control FAILED.** The calculation replays the end of an old bench release: the robot follows the record, the fingers are simulated with their real law, and the part is free. If it finds the rest of the part again, it may be used to calculate many other rests. The limits were fixed before the first control and are unchanged. Both releases had to pass; there was one run for each. An independent count from the raw series gives the same word for both.
+
+| simulation minus record | release 1 | release 3 | limit |
+|---|---|---|---|
+| lean to the side at rest | -0.09 deg | -0.40 deg | 0.5 deg |
+| turn at rest | +0.02 deg | -0.04 deg | 0.3 deg |
+| smallest distance hand to part on the way out | +0.30 mm | +0.55 mm | 0.5 mm |
+
+Release 1 passed, release 3 did not: its distance is 0.55 mm off, and 0.5 mm is allowed. In both releases the calculation shows more room between hand and part than there was, which is the unsafe side. The run is not repeated and no limit is moved. In the first control the lean was 3.4 and 3.3 degrees off, the turn 5.6 and 5.9 degrees and the distance 4.7 and 5.0 mm (release 1 and release 3). Since then the missing torques, the simulated fingers and the time rule for the recorded torques were changed together; which of them helped most was not separated.
+
+**Where the rest of the difference arises.** In the first 0.9 s, while the fingers hold the part, its place and angle agree within about 0.01 mm and 0.006 degrees; the finger forces differ at single moments by up to 2.9 N. Then the hand opens and the part tips for about 0.2 s. It is not quite free in that time: the index finger touches it until about 1.0 s, and shortly before it lies still the thumb touches it again with up to 3.8 N, in the replay a few milliseconds later than in the record. The difference grows to 0.8 mm in release 1 and 0.7 mm in release 3; when the part lies still, 0.14 mm and 0.30 mm are left. Two causes are being considered: any tiny change moves the rest by this much, or the method loses something between the recorded rows. A diagnosis with small changes at the start is being prepared; it cannot change the word above. The record of release 2 is not an untouched test for lean and turn: up to the way out it is bit-identical with release 1 (entry of 24 December, 09:36), and the part lies still before that. Only the distance on the way out would be new. An untouched test for a changed method still has to be named.
+
+**Two measures for the same distance.** The independent count finds 1.0 to 1.3 mm less room between hand and part than the program (4.2 and 3.7 mm against 5.2 and 5.0 mm on the way out of the two releases), with other shapes of hand and part; that this is the reason is likely, not shown. One of our limits for the opening is 3 mm. Which shapes each limit means is being checked before the opening is chosen.
+
+**Files that start the next bench run: refused a third time, two points left.** The first reading had eight points, the second four. Left are: not every path of the settings was protected by a checksum, and a change of some files, among them the bench program, would not have been noticed while the start waits for free memory. The fourth round is at work. A start also needs a bench program whose dry run ends well and a new judge; both do not exist yet.
