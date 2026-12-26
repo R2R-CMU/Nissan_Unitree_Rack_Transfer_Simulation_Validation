@@ -10961,3 +10961,27 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 7. **Opening test, thumb last: the first design was rejected by its own reader.** The push with which the thumb holds was not set, a number from a model that had failed its check was called a forecast, and a time limit would have been raised, a second change. Decided: the limit stays, the push has to lie inside the static range for friction 0.3, which is then valid for every higher friction; a calculation page comes first. No run before the next live run is evaluated.
 
 8. **Calibration of the joint zeros with the hand camera:** 30 draws per state are calculated; they give no word yet, because the control with planted errors is still missing. One finding of its own: at the planned posture the front foot of the part is not in the third picture.
+
+## 2026-12-25 20:55: Live program and judge tests green on the frozen copy; first bench run started; a fixed thumb command is too narrow (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Everything below is development work in simulation. Calculations marked "unread" have not been checked by a second reader.
+
+**Next live run (walk 73, slot S13 to D01): not started.**
+1. The two main test modules are green on the frozen program: 129 cases of the live program and 65 cases of the judge, none skipped. 47 smaller modules are still computing.
+2. The start check was called for the first time on the real frozen program, on a trial copy of the start script. All of its parts pass, including 37,342 recorded steps of the earlier walk repeated with the real walking policy. It refused only the conditions that are still open.
+3. One of five condition programs stopped with an error. It still set a file that the live program has refused by name since an earlier change. This is a fault of the condition program, not of the live program; the attempt is kept as "not valid". It is being corrected, and all five are tried once before the quiet window.
+4. Two bench runs come before the live run. The control of the take-over bench is approved and has been started; it has no result yet. The rehearsal of the arm movement is being packed.
+
+**Opening of the hand, thumb lets go last (calculated, unread).** A fixed thumb command is too narrow. The rear end of the part sinks by 4.6 to 6 mm while the index finger leaves, and the part moves 1.5 to 1.9 mm away from the thumb. A fixed command stays inside the usable range of push only if it is set to within 0.12 N (6 mm) or 1.0 N (4.6 mm), while the assumed joint error of 4 mrad alone moves the push by up to 1.8 N. The coordinator first argued this wrongly (against one common range instead of pose by pose) and corrected it before anybody used it. New design: the thumb holds a push instead of a place, from the measured finger angles only. If that does not fit either, this way is closed without a simulation run.
+
+**Height of the shelf from one hand picture.** The counted test has started (three recorded postures, calculated pictures). Forecast written before the first counted draw: not passed with all declared camera errors (99 percent sure), held with the camera errors of the present simulation (95 percent sure). Some rules were completed after trial draws had been seen; the registration names them.
+
+**Which slot does the robot stand at?** From farther away the head camera sees an end of the rack. With the rule that at least 288 mm of its edge must be visible, this proves 12 of 30 source slots and 4 of 18 target slots, and never both ends at once (calculated, unread). Next question: tags on the racks, seen during the approach.
+
+**Pick estimate.** The new version has passed its own 547 checks, and all 106 planted faults were found. The threshold is now being counted at the picture size the simulation really uses; about six hours of computing. The limits for the last stage were fixed before its first counted picture, after a few test pictures had shown that they may be missed by tenths of a millimetre. They were not changed. Known beforehand: the third part shape in slots S26 and S29 is almost completely hidden by the rack from today's stand.
+
+**Arm path at the measured stand (not merged).** A separate check program found that the live job reports its clearances too large, by up to 7.6 mm at large clearances. Below 5 mm the two agree within 0.01 mm in the logs looked at; it is not shown that this always holds. The cause is being looked for; the job is not used before that.
+
+**Stopped or sent back.** Calibrating the joint zeros with the hand camera failed its control: errors planted on purpose were not found again. It is parked, because it would gain only about 0.6 mm. The design of the placement check was not built as written; first it is calculated how exactly a camera can place the lying part at all. The posture for the walk back is not decided by its calculation.
