@@ -11089,3 +11089,51 @@ The hand goes down with the part: when the part lies flat, the gap for the close
 **5. Next insertion run (walk 73, slot S13 to D01, holding only).** Two independent readers have agreed to the final text, and every start program carries the word of at least one reader; the complete start check ended without a refusal. The check by hand that follows the run was tried on the earlier run: it agrees there, and it names 58 planted differences or gaps, while the unchanged record and 9 harmless changes pass as they should.
 
 Status of the numbers: calculated by one helper. The levelling program was read by a second helper, who found no error in its geometry and noted that no control has tested its levelling lines. Walls, forearm and base of the hand are not judged in points 1 and 2.
+
+## 2026-12-25 23:10: second run from S13 to full depth in D01, with the merged program and the new settings of the leg law (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**The registered evaluation says PASSED, every criterion holds. An independent second count CONFIRMED it. The check by hand is NOT passed by its strict rule: one line differs.**
+
+- Second count, from the raw records with other programs, written down before the judge's files were opened: every number that decides a criterion agrees. Not counted by it: that the settings are the registered ones and that the older estimate stays unused; the computing times were only read from the log.
+- Check by hand: arm rows, joins, part poses, film, settings and program files are as wanted. One line is not: the log holds 5 position fits from the head camera, a replay from the recorded pictures 13. Cause found and tested (a separate replay with a counter at the fit itself, by a helper that tried to refute it): exactly 5 real fits in the run and in the replay, at the same times. The program lists a call as a fit when it took longer than half a millisecond; pictures that it had already thrown away sometimes take that long. A second replay had 7 entries instead of 13, so the extra ones belong to the computing time, not to the record. They changed no command and no estimate. The rule was fixed before the run, so the word stays "NOT passed". Later runs count the calls of the fit itself.
+
+What may be said: after one walk (seed 73) with a part from slot S13, in one simulated run with an idealised hand camera, exact sensors, racks standing as drawn and the simulated clock standing still during calculations, full depth in slot D01 reached and held for 1.0 s, part held; the path in front of the slot was calculated before the run from the record of an earlier run of the same seed; the same walk and path as an earlier run that had passed. "Held" comes from the true record of the simulation; the program does not measure it.
+
+This belongs to every report of this run:
+
+- Idealised camera: with a depth camera that loses views flatter than 80 degrees, this run would have ended before the first move, because the hand camera at its present place does not see the divider.
+- Errors that are switched off in this simulation: the mount of the head camera is known exactly; the encoders of all joints are exact and without delay; the inertial sensor is exact and without drift; both racks stand exactly as drawn. The torque that the program commands stands in for a measured one. A real robot has all of these errors, and this run says nothing about them. With the assumed size of these errors the rack check would refuse about 60 to 85 percent of the pictures (planning estimate).
+- The run tests the sequence from slot S13 to slot D01, not the camera.
+- No contact guard: a contact does not stop the arm, only the evaluation finds it. Calculated first stroke of the arm at the planned speed of the insertion legs: 26 N at a soft wall, up to 60 N at a hard one (stiffness assumed, one path, dry friction of the joints not in it).
+- After the picture at the 0.20 m stop nothing measures the slot any more: the last 0.20 m rest on that picture, the joint angles and a body that stands still.
+- The program of the recorded walk had refused its own hand picture at the feet gate; the path uses a fit made after the walk. If the first fit of that picture were refused, a second try would come too late and the run would end as refused.
+- Hand pictures: four were needed, none was refused.
+
+Where the inputs come from: by the list of origins (written by hand, not reviewed) no input is a true position; the start check tests only that nothing is missing from the list. Of 89 settings and 15 files or folders, 20 were chosen or calibrated with simulator truth of earlier development runs and are declared by name in the registration (goals and speeds of the walk, laws of the legs and waist, the assumed body motion, the path files, the grips); the origin of one more is not known. Further limits and reserves were checked against simulator truth. Which further files the walking part opens was not traced. The path in front of the slot was searched from the robot's own estimates and its own measured joint angles in the recording of this walk made before both runs; its author had seen the true stand of the walk before. The expected turn of the part in the hand comes from the robot's own pictures in a run of another walk. The walk was chosen after its record was known. The two settings of the leg law were chosen after bench runs in the simulation.
+
+Why this run: it repeats the earlier run with the merged program (40 commits later) and with both new settings of the leg law switched on. It was one run without a repeat; the limits, the forecast and the wording were fixed before the start.
+
+| | this run | earlier run | limit |
+|---|---|---|---|
+| front end of the part inside the slot | 461.6 mm | 460.7 mm | 462 mm, at most 5 mm less |
+| smallest distance part to rack in the film rows since the take-over, 25 per second (still shrinking at the end) | 19.55 mm | 17.54 mm | 3 mm |
+| smallest distance hand to rack in the same rows | 10.72 mm | 11.12 mm | 5 mm |
+| largest body turn since the take-over (it comes before the arm moves) | 0.427 deg | 0.426 deg | 0.5 deg |
+| largest body turn from the start of the arm movement to the end | 0.124 deg | 0.258 deg | - |
+| movement of the part in the hand since the start of the carry, at the end | 29.0 mm, 8.8 deg | 29.5 mm, 8.9 deg | development limit 5 mm, 3 deg: NOT met |
+| the same, largest value on the way | 32.2 mm, 10.2 deg | 32.2 mm, 10.2 deg | the same: NOT met |
+
+- By the comparison fixed beforehand (difference of at least 0.05 degrees), the largest turn from the start of the arm movement to the end of the run was smaller: 0.124 degrees (after the stop of the second leg) against 0.258 (in the first arm movement). One run on one path; it speaks of the merged program together with both settings and does not say which of them did it.
+- The largest turn of the whole record comes from the moment of the take-over. There it did not get smaller: 0.427 against 0.426, limit 0.5 degrees.
+- The part was still slipping at the end, about 1.2 mm per second at its farthest point.
+- In the last leg the plan had only 0.8 mm of room left for the hand, after all fixed allowances.
+- Two runs of the same walk repeat each other up to the take-over step by step; they are not two independent trials, and no rate follows from them.
+- The run and its program tree take 531 MB on the disk; I had allowed 500 MB. The start script only prints this number; it is no criterion.
+
+Not shown: opening the hand, a placed part, another start of the walk, another slot, another part, a real robot, a success rate, a path that is calculated at the stand, a real camera.
+
+Corrections to the label of the earlier run on the station. It said that the search for the waiting posture had started from a posture planned on the true stand, and that the expected turn of the part was simulator truth; by the registration and the files both belong to an older run. It said that the part had moved 29.5 mm "since its first grip"; that is the movement since the start of the carry, at the end, and the largest value was 32.2 mm. And the paragraphs on the idealised camera and on the errors that are switched off were missing. The label is corrected with this build.
+
+Addition to the entry on opening the hand: levelling the part fully stays out. Levelling it half would pass today's rule if a picture after the stop showed the height of the hand against the part to about 0.7 mm (0.9 mm fails). Creep and overtravel are taken as known; walls, forearm and hand base are not judged; an error of the hand camera is not included, and with the one assumed so far (tried at 0.9 mm) every variant fails. Calculated by one helper, not reviewed.
