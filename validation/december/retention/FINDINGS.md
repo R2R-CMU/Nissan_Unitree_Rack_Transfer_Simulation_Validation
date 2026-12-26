@@ -11179,3 +11179,44 @@ What follows, and what does not:
 - "The check by hand is NOT passed by its strict rule" is too soft. Correct is: the check by hand is NOT passed. The cause stays as described there.
 - The list of what the second count did not count itself was too short. Also not counted by it: the contacts in each step (the simulation's own list was read), the distances of the robot's own links beyond the two closest pairs, the calls of the path planner (read from the log), and the forces (not calculated). As stated there: that the settings are the registered ones, that the older estimate stays unused, and the computing times.
 - The number of position fits is settled: five in the run and in the replay, at the same times. The additional entries stand only in the replays (8 in one, 2 in the other). That the load of the computer made them is not proven: the replay with 2 ran at the higher load. Shown is only that handling a picture that was thrown away takes 0.12 to 0.42 ms, close to the threshold of half a millisecond.
+
+## 2026-12-26 00:26: Opening the hand: two designs out, one wrong input corrected; why the part fell 3.2 mm; 14 of 14 stored arm paths as forecast (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Opening the hand in the slot (the missing step to a first placed part): no plan fits yet. Two of three designs are ruled out, and one input of the earlier tables was wrong for the present simulation.** Calculations and records only, no new run.
+
+- Design "count the finger from the contact with the shelf": OUT. It needs the finger pad under the part. The rule fixed before looking asked for a contact line within 30 degrees of the vertical; the records give 30.3 to 31.0 degrees, none of 11 inside. In grips made after a walk the pad lies on the side of the part in all 7 records looked at.
+- Design "use three finger pads as the reference": OUT. Three of six directions stay free. In the tables with the old scatter (next point) 1.79 mm of uncertainty towards the part were left (95 percent), as much as an error of 1.0 mm in the camera place alone.
+- What remains is the design with finger angles fixed in advance. It can pass at most if the place of the camera on the hand is known much better than today's calibration file gives. So far no case has passed.
+- **Wrong input, for the present simulation.** The earlier tables used a scatter of 0.9 mm and 0.16 degrees per axis (95 percent) for the part seen by the hand camera; at the index finger that makes 1.0 mm. It was a planner's margin from one stand and one grip, not a measurement. Counted from 192 calculated pictures with the errors of the present simulation it is about 0.2 mm at the index finger and 0.44 mm at the front end of the part (95 percent). A second helper counted the same stored fits with their own program and got the same numbers. The tables now use 0.25 mm and 0.15 degrees. For a real camera the old value stays until depth scale and focal length are calculated.
+- Two of the 192 pictures were 1.0 and 1.2 mm off at the front end of the part; by this count up to 3.7 percent are possible (95 percent confidence). A rule against such pictures still has to be tested.
+- A second change also came after the first tables: the place of the camera on the hand had been counted twice and is now counted once.
+- Both changes were made after the tables had missed their limits. The limits themselves were not changed. From now on errors of the present simulation and errors declared for a real camera are two separate cases. A plan that uses the first says nothing about a real robot.
+- First screen with the smaller scatter, 300 draws for each of 7 camera cases, not reviewed: no case passes. The closest one has 1 failed draw of 300 in its worst camera case, where this screen allows none, and misses the 5 mm to the shelf by 0.08 mm; the camera place is taken as known to 0.3 mm and 0.1 degrees. It meets the limit for the fall (3.0 mm) only if the part follows the finger after the contact (2.26 mm), which rests on two records with one start; if the part stays, it is 3.44 mm. The screen used 0.10 degrees for the picture; 0.15 is required now, so it is too favourable. Walls, forearm and hand base are not judged. This is calculated with the picture errors of the present simulation, which are smaller than those declared for a real camera; the case of a real camera is not calculated yet.
+- Two further angles (0.70 and 0.75 degrees) were added after this screen had been seen. Therefore one case will be fixed in writing and drawn once more with new random numbers, 1,000 draws for each camera case, and only that result will count.
+- All tables so far are for the grip of the standing bench. Grips made after a walk are different; their geometry is being calculated.
+
+**Why the part fell 3.202 mm in the last bench release (limit 3 mm).** Split of the recorded movement by a reviewer:
+
+| | last bench release | first bench release |
+|---|---|---|
+| fall while the hand opened, until the part was free | 3.202 mm | 0.473 mm |
+| share from the front end being lower | 1.557 mm | 0.306 mm |
+| share from rolling sideways | 1.574 mm | 0.131 mm |
+| rest (lowest corner sinks in) | 0.071 mm | 0.036 mm |
+| front-down angle at the first contact with the shelf | 1.10 deg | 0.56 deg |
+
+- By the rule fixed before, no single share decides. The roll seems to follow from the front-down angle, because the part rolls for as long as its rear end hangs above the shelf. This reading came after the numbers, from two records with different finger plans.
+- By calculation 0.05 to 0.06 degrees less would have been enough. That is the size of the miss, not a reserve: the real angle at the contact was 0.1 degrees above the planned one, more than this. It holds only for this grip and this finger motion.
+- The judge counts the fall only until the part is free. Until it rested, the part sank by another 2.5 mm (last release) and 3.0 mm (first release), because it tips against the divider. Counted until rest, the first release would be above 3 mm too. Later reports will give both numbers.
+- At rest the part leans by 14 to 15 degrees. The customer's rack page asks for this part number to lean in the target rack. Whether 14 to 15 degrees is right is still for a person to decide with the reference photos.
+
+**Arm path calculated at the measured stand, checked by a separate program: all 14 stored calculations as forecast.** 6 passed as a movement alone, 6 were refused, 2 did not meet the requirement because their logs give no number for the safety distance. The forecast was written before the check was run, and the check ran once.
+
+- The movements are the same as in earlier logs. The run shows that the new version writes its three new fields correctly and that the stated safety distance agrees with the checker's own calculation within 0.001 mm in the six passed cases. The author of the check had seen single lines of the planner before. It is no test at new places.
+- That the five refused stands really lie outside the permitted area was not checked here; it rests on a reading. For the sixth refusal the run shows the forecast reason, not that the refusal is right. No log of the live program tests a distance below the safety distance yet.
+- The uncertainty of the stand was 0 in all six passed cases, so its part of the safety distance is not tested yet.
+- None of the 14 is a log of a simulated run. Zero errors of the robot's joints are not included.
+
+**Leg load as a measure of sideways position during the whole walk: no verdict.** On five stored walks the standard deviation of the place where the sideways leg ends would fall from 11.4 mm to between 2.9 and 5.1 mm, depending on the assumption, and at rest from 15.5 to about 9 mm. By its own plan the study gives no verdict, because its cross-check did not agree in every point. It also showed that in 3 of the 5 walks a time limit ended the sideways leg, not the position; part of the gain comes from leaving out this limit (11.4 to about 8 mm without any leg load, rough). No walk was really ended this way. Nothing was changed in the walking program.
