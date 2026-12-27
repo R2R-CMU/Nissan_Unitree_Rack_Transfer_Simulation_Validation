@@ -12522,3 +12522,44 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 - Next: a table of distances for the present movement on the right recording, then a new movement by a rule that follows the place measured in the run, tried on both recordings; it is chosen after numbers were seen, and will be labelled so. The limits of 5, 3 and 5 mm are not changed. Every file with a robot state will carry the fingerprint of its recording, and the programs will compare it.
 
 **Merged program.** The program with the pick and the program with the way into the slot are one program now, committed on this workstation and not pushed yet. The commands are the same as before in the replays of two whole runs (45,841 and 65,217 steps) and of two docked picks with constant errors of the joint sensors (18,037 and 17,980 steps). No new capability is shown. In the two whole replays the left arm is not compared; its law was checked separately and gives the recorded torques. The later change of the leg control is not in this program. Some test modules are still running, eight had been left out of the list by mistake, and others were skipped because a recording had not been released for them; a second person runs those. Before all are green or explained no new simulated run is made with it, no bench run of the live program either.
+
+## 2026-12-26 23:40: Cause of the creep read, skipped tests of the merged program run, plan for the hand-over to walking, wrong rest position in the extraction pictures, turn estimate being checked (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No new simulated run in this entry. Everything below comes from stored recordings, calculations and software tests. What a second person has read is named; the rest is one person's work.
+
+**Why the part creeps in the hand (development; the formula was read by a second person: right with notes).**
+- In this simulation a friction force always needs a small slip speed. The speed is the friction force times a factor set by the friction settings. In nine recordings (six holds, two bench runs, one live run) the formula fits 231 of 266 still time windows. Where no contact is near its friction limit and the contact points stay the same it fits 199 of 206, otherwise 32 of 60; this split was chosen afterwards. While fingers or arm move it does not hold (12 of 142).
+- The middle finger makes about 70 to 90 percent of the creep, depending on how the share is defined. This is another question than at 23:03, where the creep was carried forward from the last seconds. Here recorded holds are explained. That the creep of a new grip can be calculated before it is run is NOT shown: weight and normal forces nearly cancel, so the finger torques would have to be known to about 1 percent.
+- A better grip would need less friction force in total, not only less on the middle finger. No grip that creeps less has been shown.
+- This is a property of the simulated friction with today's settings. With plain dry friction this creep would not follow; that a real hand would hold is not shown. The settings are not changed.
+- Why does the same grip creep about half as much on the bench as in the holds (one person, not read yet)? The closing command is the same. In the holds the contact of the middle finger has slid further along the finger, by 1.3 to 1.6 mm more at the end of the arm swing; 0.5 mm of this was already there at the start of the recordings. The path of the swing may be the reason; that is not shown. One test with only the path changed is being planned.
+
+**Can today's grip be good enough (plan only, not read yet)?** One limit for the creep in all directions would not help if the rack is measured in the first picture and this takes about 4 s, as measured offline: about 1.29 mm/s would be needed, and the largest value seen is 1.41. A limit for each wall might help, because most of the creep goes down, where there is more room. This idea came after the recordings had been seen, and it would loosen today's rule, which charges the full creep on every side. It is therefore only a proposal. The recordings are rather three or four different cases than ten.
+
+**The merged program (development, local, not to be used yet).**
+- The tests that had been skipped because their recordings had not been released have been run. Seven of eight modules are green, one has one red test; of the pick module only the one skipped test was run.
+- The red test comes from the merge: a list of files in the test lacks one new file name. With the name added in a trial copy it was green. It is not repaired yet.
+- Another test was red at first because our own list named the wrong recording. With the recording named in the notes all 8 tests of that module are green.
+- Other test modules are still running, and a small step with stricter start checks is being tested on a separate copy. No second person has read it yet.
+
+**The hand-over to the walking network on the way back (plan, read by a second person; bench program ordered, nothing run).** In the failed return run the network took over in a stand made by another controller. New order: the leg control of the insertion run holds the robot until arm and waist are back; then the network takes over.
+- Calculated: at most 24 percent of the leg torque limits. At the turn of the failed run (8.2 degrees) both hands keep at least 84 mm to the racks.
+- A mix of both controllers is not used: by the reader's calculation it does not stand by itself above about half network share. That calculation takes the targets of the network as frozen, so it is pessimistic. The network runs along for 0.5 s and then takes over at once; the difference in torque fades out over 0.5 s.
+- Another run turned by 11 degrees within 4 s; the calculated distances of 84 mm do not cover that.
+- Correction to 23:03: the 8.2 degrees of the failed run were its peak after 0.2 s, the 7.6 and 2.7 degrees of two other runs were values after 2 s. At that moment the failed run stood at 3.8 degrees. Its feet also slid, so it is a weak witness for the cause.
+- This moves the turn to a place with room. It does not cure it. The author's guess is still 3 to 7 degrees. The limit of 0.5 degrees while arm and waist move is unchanged. A line of 12 degrees and 100 mm after the hand-over is a line of room, not a success rule.
+
+**Correction: the check of the extraction by pictures used the wrong rest position of the trims.** All drawn pictures "before the pick" in this study showed the trims before they had come to rest; the short trims were 15 to 16 degrees off.
+- With resting trims, 126 of 127 pairs of pictures gave the same word. One right case became "cannot tell". None gave a wrong "out".
+- In a full neighbouring slot of the short trim the pictures seemed to look through at 200 or more points, a sign of an empty slot, in 63 of 63 cases before and in 27 of 63 with resting trims. None of these slots was called empty, because enough points lay on the trim. The earlier counts of such points were too high; they are withdrawn and calculated again.
+- This concerns the counts in the entry of 18:45. For short trims they were made with the wrong rest position, among them "22 of 43 pictures" for a deeper neighbour, and are to be repeated.
+- In 36 stored picks no hand entered another slot (true states; between the recorded positions the path was filled in as straight lines). The robot could not prove this with its own measurements. In three picks the hand passed only 3.8 to 4.5 mm in front of another opening.
+- The check still cannot see a second part that was pulled along from another row. The entry of 18:45 says "0 of 208 wrong" for the second person's pictures. That left out 8 further cases of exactly this kind; the check was wrong in 8 of 8.
+
+**Being checked: the estimated turn of the short trim.** In 30 picks the estimate agrees with the true turn within 0.022 degrees, while its place is up to 3 mm off. The program fits the CAD shape to the depth picture; in one recording that was looked at it states a noise of 0.02 to 0.03 degrees per axis. But the agreement is good enough to test whether a true value gets in. A test with turned parts in drawn pictures is ordered. Until it is in, the 30 of 30 picks of the entry of 17:52 carry this open question.
+
+**Our own mistake with the disk.** A helper made eight full copies of the program for tests and filled about 7 GB of the disk. The copying was stopped. Identical files now share their storage; nothing was deleted.
+
+Next: the distances of the present opening movement on the right recording and the new movement; the rest of the software tests; the test of the turn estimate.
