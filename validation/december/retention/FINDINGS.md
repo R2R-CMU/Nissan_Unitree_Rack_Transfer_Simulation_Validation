@@ -12268,3 +12268,28 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Tags on the racks, drawing test.** The test program was refused by its reader: a picture that was dropped could have hidden a wrong answer, and in two kinds of planted test pictures the height of the tag was not set as planned. It is being corrected before the main run. No result yet.
 
 **Bench run that records the state before the hand opens.** In its judge, start script and list of files the readers found no fault that blocks the run (by reading, not by running); its registration was refused as a text because it did not say what follows from several possible ends and some sentences said something other than the program. A rehearsal with the same motion will step first. It counts as the test of the motion, with limits and forecasts fixed before it.
+
+## 2026-12-26 19:46: room at the pick calculated, bench registration fixed, no simulated run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No simulated run was made since the last entry. This entry holds one count on a finished run, calculations and preparations.
+
+**Walk to the source rack, seed 3 (the fall reported in the last entry): when did the robot touch the rack?** Two people counted the recorded rows separately: the first touch came 1.24 s after the tipping began, with the right wrist, at a lean of 18 degrees. So the rack did not start the tipping. What did start it is still not proven.
+
+**Change of the leg control for the pick.** The two missing tests are written; the author's tests pass except one that has to fail until the new file is entered as read. The law itself is the one the second person read. The tests are being repeated on the exact files before the change is entered in the program, switched off. It has not been tested in simulation.
+
+**How far may the robot stand from its assumed place at the pick? (calculated, read by a second person, who repeated the main distances to the rack within 0.04 mm; the hand error and the 61 of 100 were counted by the first person only)**
+- Today's permitted deviation is 5 mm and 0.25 degrees. It is not widened, and it holds for slot S13 only. In the slots S14, S15, S16 and S18 the drawn hand would come as near as 2.9 to 3.3 mm to the rack inside the same deviation, in the worst corners looked at; at S13 it is 5.5 mm.
+- The reason is the choice of the arm path: when the first posture of the trunk gives no solution, the program takes the next one and asks only for "no contact", not for room.
+- The program itself believes in more room than there is: 2 to 3.2 mm too much with wrong joint zeros in the legs; in one case with wrong zeros in all joints it believed 12.1 mm where 1.4 mm were left.
+- With wrong zeros in all joint sensors (0.005 rad, taken as one sigma; this is an assumption) the closing hand is a further 3.0 mm off in the median and 9.2 mm at most, compared with a robot without these errors, mostly from the waist and the right arm. In 61 of 100 calculated stands a finger tip touched the trim before the hand closed. No limit on the standing place cures this. A correction by a picture of the hand camera or a calibration at the rack is being designed, on paper so far.
+- Limits: standing robot without sway, ideal picture, no scatter of the trim's place.
+
+**Arm path in front of the target slot.** The list of standing places served by the calculated path was counted again by a second person with the same result: 1,158 half cells, of which 560 are free of any reservation today. The planned standing place lies on the edge of that area, so the walk has to aim at its middle. No run has used the list yet.
+
+**Opening the hand (calculated, 60 draws that had been used for choosing, not read by a second person).** If the hand starts to move away only when the fingers are 85 or 90 percent open, the limits are kept with 0.4 mm to spare, assuming a sideways error of 1.0 mm (95 percent). The room is counted from the moment the fingers stop at the first opening; this was fixed after the numbers had been seen. Counted from the start of the hand's movement, an earlier version of the plan had none left. This holds for the bench only, where the program is told its place. After a walk the program knows its place to about 12 mm at worst, and an additional sideways error of about 0.5 to 1 mm would use up the room (estimate). So before a live release the hand has to be corrected against the slot wall at full depth to about 1 mm. That is one more reason for a camera view of wall and part there. Whether the part tips onto the thumb while the fingers open is not calculated.
+
+**Bench run that records the state before the hand opens.** The last dry run (no physics step) passed. The registration was read again and is now fixed; only the result of the rehearsal and the date of approval may still be filled in. The judge of this run accepted a made-up record whose pictures came from other random numbers than registered; it only prints them. The judge stays unchanged, and the comparison of these numbers is now a fixed step before its word is used.
+
+**Merging the two program branches.** The second person read the added checks: nothing that has to be changed before the merge is entered; two gaps in the left arm check and one start that is still not refused (walk to the pick from the measured place) are named. Two large replays must be equal before the merge is entered.
