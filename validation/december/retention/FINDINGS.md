@@ -13137,3 +13137,32 @@ Placed parts by the KPI definition: 0. Full transfers: 0.
 **Correction to the 134 N of the index finger.** We wrote that one helper found the wedge between two collision pieces. Another helper had already found it the evening before, in the recording of the earlier bench run that this one repeats up to the last picture, with nearly the same forces at 4.175 s. The same peak is also in earlier recordings, among them two earlier releases. We also wrote that the ball touched the same piece at four other moments. That is right, but from 8 s on the index finger rests mainly on the other piece, and just before the opening only on that one. The distance of 2.25 mm from the drawn part comes from one helper only.
 
 **Words.** In our earlier entries "a second person", "one person", "reader" and "reviewer" for checks of our own work mean separate AI helpers, not people. A real person is meant where an entry speaks of the owner, the customer, or the person who compares a placed part with the reference photos. No person has checked the results of this entry or of the entry of 17:40.
+
+## 2026-12-27 18:44: Grip of the short trim on the standard and the finer contact shapes: no difference seen by the limits set, in a small bench test with the hand alone; little room, and a shifted hand misses the part (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Small bench test of the short trim's grip on both sets of contact shapes, announced in the entry before. Word by the rules fixed before the run: no difference seen. That does not mean equal: it says only that in the normal case both sets pass and differ by less than the limits set. One disturbed case fails only on the finer shapes, near the limit.** Simulation only, hand alone on a force-limited fixture, no robot, no walk. The grip library's own test was called unchanged: lift of 5 mm, pull of 0.51 m, 0.18 s of holding, supplied solver setting 5. One run per case, no repeat. The limits for "difference" (2.0 mm slip, 0.5 deg turn, normal case) were chosen by us before the run, without a recorded spread behind them.
+
+| Case | Passed: standard / finer | Slip in mm: standard / finer | Turn in deg: standard / finer |
+|---|---|---|---|
+| normal | yes / yes | 13.66 / 12.71 | 4.11 / 3.75 |
+| 2 mm out, 2 mm left, 1 deg | yes / yes | 7.21 / 6.88 | 2.72 / 2.65 |
+| 2 mm in, 2 mm right, 1 deg | **no / no** | part missed | part missed |
+| 2 mm higher | yes / yes | 9.64 / 8.83 | 3.04 / 2.69 |
+| 2 mm lower | yes / **no** | 14.77 / 15.93 | 4.53 / 4.96 |
+| lower friction | yes / yes | 11.13 / 10.12 | 3.49 / 3.14 |
+| heavier, centre of mass moved | yes / yes | 13.51 / 12.64 | 4.05 / 3.67 |
+| 25 ms delay | yes / yes | 13.59 / 12.54 | 4.07 / 3.62 |
+| softer contact | yes / yes | 13.65 / 12.58 | 4.12 / 3.72 |
+| combined | yes / yes | 14.62 / 14.38 | 3.26 / 3.13 |
+
+- The test fails a case above 15 mm slip or 0.15 rad (8.6 deg) turn, and for other reasons such as a lost part. 15 of the 18 disturbed cases passed, the same number as stored with the library. That does not prove that the same cases failed there.
+- **The grip has little room in this test.** The normal case already uses 13.7 of 15 mm. The slip includes the shift of the part while the fingers close.
+- **One case changes sides between the two sets:** with the hand 2 mm lower the standard shapes pass and the finer ones fail. Both values lie near the limit of 15 mm (14.8 and 15.9) and differ by 1.2 mm. In all eight pairs where both sets passed, the part slipped less on the finer shapes, by 0.2 to 1.1 mm. Several of these cases are almost the same motion, so they do not count as eight separate confirmations. The cause of the difference is not known.
+- **With the hand 2 mm too far in, 2 mm to the right and 1 deg turned the grip misses the part, on both sets.** This is a weakness of the grip in this test; it does not come from the choice of the shapes. Between the normal case and this one nothing has been tested, so it is not known where the grip begins to fail. How near the recorded picks come to such a shift is being calculated.
+- The part is not at rest when the test ends: in the normal case it still moves by about 0.7 mm (standard) and 0.4 mm (finer) in the 0.18 s of holding.
+- Forecast of one helper, written before the run. Right: the word, both sets pass the normal case, 14 to 16 of the 18 disturbed cases pass, and the slip differs by at most 1 mm in the normal case (0.95, only just). Outside: the slip of the normal case on the standard shapes was 13.66 mm (forecast 8 to 13), and the turn differed by 0.37 deg (forecast at most 0.3). Partly wrong: failures were expected most likely with lower friction or a shifted hand; only cases with a shifted hand failed, and with lower friction the part slipped less than in the normal case.
+- A second AI helper counted the results again from the stored single cases, with their own program, and agrees in every number and in the word. They did not repeat the test itself, and their count does not cover inputs and settings.
+- Nothing follows from this for a long hold, the turn of the arm, the walk, the insertion or the letting go, and no success rate. Both sets stand outside the drawn part, so nothing is said about a real part either.
+- The library was made with a newer version of the simulator (4.1.0) than the one used here (4.0.1).
