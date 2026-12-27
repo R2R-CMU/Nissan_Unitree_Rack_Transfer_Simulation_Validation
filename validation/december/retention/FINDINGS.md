@@ -12384,3 +12384,33 @@ That this alone causes the falls is NOT proven. Two runs from the same start had
 **Return walk with an empty hand:** bench and evaluation were read a second time, go with notes, no change of a program; five passages of the registration text were changed. Before the start the reader tests with planted faults whether the evaluation notices them. The first run is not expected to pass.
 
 **Merge of the program versions:** the test of the live program is green as a whole (136 of 136). One replay test was red twice, because three calculations together took 6.2 and 6.8 seconds in a slot of 6.0 seconds on a busy machine. It is repeated once on a quieter machine by a rule fixed before; if it is red again, the merge stops. By our own rule (1.3 times the largest measured time) the slot is too short with the times measured so far; the quiet repeat gives the number for the new slot, before any new live run.
+
+## 2026-12-26 21:46: bench record run with new pictures: registered checks met, nothing lowered or opened; two corrections on the opening of the hand (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Bench record run done, with new pictures: all registered checks met; the motion and the pictures confirmed by a second count.** In the MuJoCo simulation only, one run, stand 25, slot S15, exact sensors. The run begins in a recorded standing state on the bench; walking, stopping and docking are not shown. The pictures are drawn from the true poses of the simulator, with noise added. The model in the control laws is exactly the simulated robot, so no model error shows here. Both settings of the leg law are on, while the creep rate used was measured with both off. No plan is calculated, so nothing is said about calculation times. The motion had been seen once before in a rehearsal from the same start; only the pictures were new. There is no lowering, opening or release in this run. Nothing here is placed. It gives the pictures from which the lowering can be planned.
+
+| Check, fixed before the run | Result |
+|---|---|
+| Files, settings and seeds against the registered list | nothing differs, 254 of 254 files |
+| Motion against the rehearsal | all 473 compared columns equal bit by bit |
+| Body turn / body shift | 0.107 degrees (below 0.5) / 0.41 mm (below 3) |
+| Pressure point inside the sole / load of each foot | at least 18.7 mm (10 asked) / at least 155 N (above 50) |
+| Hand, wrist and elbow to the rack | at least 8.8 mm (5 asked), no touch of the rack in any row |
+| Smallest joint margin | 0.126 rad (0.02 asked) |
+| Slip of the part in the hand | 8.6 mm (below 25), 2.8 degrees |
+| Pictures | taken at the registered moments; two separate fits of the last picture differ by 0.34 mm and 0.083 degrees and agree by the rule |
+
+How far the pictures are from the truth was evaluated, but is not published before the lowering is planned.
+
+Named beside it, without a registered limit:
+
+- The part still creeps in the hand at the end, 0.35 mm and 0.1 degrees per second, and the feet have moved by up to 1.1 mm and tilted by up to 0.40 degrees, still growing at the last row. The largest motor load is 41.5 percent of the limit (thumb). The lowest drawn point of the part ends 17.6 mm above the shelf.
+- The middle finger carries the part through a contact shape of the simulation, not with its drawn surface: the drawn finger is 2.7 mm away from the drawn part. The thumb is drawn about 0.3 mm inside the part.
+- Early in the run, between seconds 3.4 and 5.4, the contact forces of the index finger add up to as much as 134 N, while its motors stay at or below 14 percent. The likely reason is contacts that push against each other; it has not been examined.
+- The files of the picture program were compared with a fixed list; a file opened beyond this list would not have been noticed. The second person did not repeat the check of files, settings and hashes, nor the recalculation of the leg law; these rest on the judge alone. This person was not fully blind: they had read the judge's program in earlier tasks and knew some values of the rehearsal from a decision text.
+
+The next step is a plan of the lowering from these pictures. A way of opening the hand that has passed on the bench with the errors of the robot's own pictures does not exist yet.
+
+**Two corrections of the previous entry, on the opening of the hand.** (1) The size of the moving arm's error, "0.2 to 0.33 mm", is withdrawn by its author. The new rough sizes are 0.08 mm between finger and shelf and 0.21 mm between hand and part if the single errors are independent, 0.17 and 0.45 mm if all act against us. A first, interim measurement in one recorded slow lowering gives at most 0.11 mm of the hand off its command, with exact joint sensors and an arm without dry friction; it says nothing about a real arm. The sway of pelvis and waist comes on top, up to 0.21 mm in that lowering. (2) "A change that puts the hand in the middle of a lopsided room" was wrong. The two rows are the two signs of one error, a small turn of the body (0.033 degrees); the sides that really oppose each other are nearly level already (without errors 2.46 and 2.59 mm), and centring would gain 0.04 mm. That line is ended. The result stands: 0.28 mm left, 0.3 mm asked, not reached.
