@@ -12433,3 +12433,33 @@ One test of this program was red twice and is green as a whole only in the third
 **One condition added to the width test published at 21:37.** The case "slot measured once" passed narrowly there with an EXACT picture centre of the hand camera. None of our tests contains an error of the picture centre. By a rough calculation, not yet read by a second person, one pixel up or down moves the result by about 0.4 mm at the front foot; with an error of one pixel this case would probably not have passed. The size of this error on a real camera is not known to us.
 
 **Touch test.** The fault reported at 21:37 is confirmed by controls: the old test reports triangles that lie in one plane but apart as touching (552 false touches in 1,500 random pairs in one plane); it missed no touch in 4,524 test pairs. Published zero counts cannot change through this fault. The affected counts of 22 December are being counted again; the later second counts of picks still have to be.
+
+## 2026-12-26 22:38: way back with an empty hand, FAIL by one limit; last millimetres still not reached; correction on the touch test (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Way back with an empty hand in one run: by the rules fixed before, FAIL, by one limit.** Finding beside the word: the true place at the end is 1.034 m, outside the forecast 0.92 to 0.99 m. One bench run in simulation, return-empty-r1. It starts from a recorded standing moment in front of slot D01, before the insertion; the part was put into the slot by the test, not by the robot, and the hand is empty from the start. So this is no return after a real release and no transfer. The robot takes its right arm and its waist back, makes a step back, walks sideways to the source rack and stands. Sensors are exact.
+
+| Limit (fixed before the run) | Result |
+|---|---|
+| Body turns at most 0.5 degrees while the arm goes back (2.0 to 7.78 s) | **5.65 degrees: broken**, over the limit from 2.2 s on |
+| No touch of racks, parts or own body; nothing but the feet on the floor | kept |
+| Hand, arm, body at least 10 mm from racks and part | kept, nearest 190 mm |
+| Left arm, left hand and legs at least 30 mm from both racks | kept, nearest 92 mm (left hand to the source rack) |
+| No fall | kept, largest tilt 8.5 degrees |
+| Part in the slot stays where it is (1 mm, 0.5 degrees) | kept, 0.04 mm and 0.04 degrees |
+| Stop at the line by the robot's own estimate; at least 0.80 m true; 0.42 to 0.53 m in front of the source rack | kept, 1.034 m and 0.486 m |
+| Upright for 5 s at the end | kept; the robot's own check for rest was met 10.0 s after the stop |
+
+The distances of 190 and 92 mm, the tilt, the movement of the part, the 1.005 m and the 8.2 degrees come from the second person's count only. One more limit was kept, also by that count: arm joints at least 0.05 rad from their stops, smallest 0.22 rad. The simulator cannot make some contacts between the robot's own links; the drawn surfaces show no cut between arm and body. At the end one foot stood 85 mm behind the other (over 100 mm the robot fell twice before a pick).
+
+A second person counted with an own program without knowing the first word and comes to the same word and the same broken limit. Before 2.0 s, where the limit does not look, the body had already turned by up to 8.2 degrees.
+
+- The robot's own estimate of its way is too short: 0.852 m at the stop, where it had really walked 1.005 m; at the end 0.21 m are missing sideways. It would stand in the wrong place without a measurement at the source rack.
+- The forecast said: no pass, body turn too large, both right. Wrong in the forecast: the check for rest would refuse (it was met), the place at the end (1.034 instead of 0.92 to 0.99 m), the heading at the end (3.75 instead of 7 to 9.5 degrees), the time of the sideways walk (5.7 instead of 4.3 to 4.6 s), and the left hand came nearer to the source rack than planned (92 instead of 119 mm).
+- New is only that the robot stayed upright in this one run when it began with its waist turned by 45 degrees and its arm raised, and that all pieces of the way back ran one after the other. The live program has no such movement of the waist yet. One run says nothing about how often it works.
+- Next: why the body turns. No limit is changed.
+
+**Last millimetres into the slot: the better charging rule does not reach the goal.** Goal: with the errors of the sensors drawn, the program must not refuse any case. A better rule for charging the creep of the part in the hand had brought the cases not done down from 90 to 20 of 200 used development cases, with 2.0 seconds from the picture to the next movement. With the 3.0 seconds the program needs, 200 of 200 are not done. In a first calculation, also 200 of 200, a part of the creep had been charged on top of the full allowance; the rule was corrected before the corrected result was known. Whether the last movement still counts creep twice is open: author and reader describe it differently. By the author's estimate the divider would refuse the 154 cases even without it. In 10 cases the correction at the waiting point lies outside the slot, in 36 the room at the side wall is not enough for the first movement, in 154 the last movement into the slot is refused because the room at the divider is not enough, and then there is no time left for a second picture (it would come 3.5 seconds after the stop, the room covers at most 2.1). A second person confirmed the count of 200. In 190 cases the cause is time: the program allows for 2 mm of creep in each second, about 20 mm in the 10 seconds between a picture and the end of the next stand, of about 27 mm of room. At most 1.5 seconds of this can be saved; the worst case of the first movement needs 1.9, the last movement up to 1.2. Open question, being calculated from old recordings: can the robot foresee the creep from the seconds before? The fresh cases kept for the count were not opened. All cases are drawn with the errors of an uncalibrated camera.
+
+**Correction to 22:17, touch test.** "Published zero counts cannot change through this fault" is right only for counts of touches. Counts of runs WITHOUT a touch can become larger. This concerns the entry of 16:15 on the long trim runs: "0 of 46", and that in all 40 successful runs the hand touches the part before the third grasp. Only the second person's count is known to have used the faulty test; which test the first person's program used is still being checked. The recount is running.
