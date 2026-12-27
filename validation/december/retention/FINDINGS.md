@@ -12647,3 +12647,45 @@ No new simulated run in this entry. Calculations, readings and software tests on
 **Open gap before a part can be put down in the full program.** At full depth nothing we have measures the place of the part in the slot well enough. In calculated pictures (not reviewed) a camera on the rack finds the place of the part to 0.7 mm sideways and 0.5 mm in height (95 percent) while the robot stands 0.20 m in front of full depth. At half and full depth none of 168 pictures could be used, because the robot hides the trim. The place from the earlier stop does not replace a measurement: with joint zeros wrong by 0.005 rad it can be 12 mm off at full depth. This was in the journal already (24 December 10:03, 26 December 09:10). Our plan is that the first live lowering, with the hand kept closed, uses that place all the same, with exact joint sensors, and says so.
 
 Next: plan file, reading, tests with the simulator, dry run, registration, then the first development test. The tests with the simulator wait for free memory and disk space on the shared computer.
+
+## 2026-12-27 02:37: forecast repeated (7 to 11 percent), plan file read, whole-robot distances, camera on the target rack, corrections to 02:06 (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No new simulated run in this entry. Calculations, readings and software tests only.
+
+**Three corrections to 02:06.**
+- Merged program: in one of the three open test groups a test was red before; lack of memory is the probable cause, not proven.
+- First live lowering: it assumes exact joint sensors, as the simulation has them; a real robot does not.
+- The 168 pictures that could not be used came from a camera at the place on the rack tried so far, not from every possible place.
+
+**Forecast for the first development test of opening the hand, repeated (one person, 400 random draws for each case, new version of the program not reviewed).** It replaces the numbers of 02:06, which were too low. The moving arm runs behind its command; this error is now in for the way out, but not while the hand opens. It holds for the speed of the recordings. In the new plan two arm joints are up to 8.4 and 6.5 percent faster on the way out. At 02:06 it was 3.5 to 4.8 percent with the planned and 4.5 to 7.0 percent with the slower creep for any side.
+
+| Chance to miss a distance (body turn to the shelf / to the part) | planned creep | slower creep fitted from the pictures, assumed spread | slower creep, spread from the pictures |
+|---|---|---|---|
+| leaning part, on the way out | 7.0 / 5.0 % | 7.5 / 6.0 % | 7.5 / 6.2 % |
+| side wall | 2.2 / 2.2 % | 2.3 / 2.3 % | 2.5 / 2.5 % |
+| shelf | 0 / 0 % | 1.0 / 0 % | 0 / 0 % |
+| any side | 9.2 / 7.2 % | 10.8 / 8.3 % | 10.0 / 8.8 % |
+
+- The program would refuse to open in 0, 2 and 0 of 400 draws; at most 10 percent were allowed, fixed before the draws.
+- With the slower creep about 13 of 100 stops lie below the planned range, with the smaller spread about 4. There the limits are kept by the table, but the stop line of the program does not protect the 5 mm to the shelf. At the lowest stop the program accepts, 0.05 mm are left to the 5 mm at the shelf.
+- The error of the moving arm is the largest one seen in two recordings of one grip, put in at full size for every draw. The guard would let a larger error pass, too; that is not in the numbers. The three cases use the same random numbers and are not independent. Only errors on our list are contained. The numbers say nothing about reliability.
+- The unexplained difference at the divider (6.2 against 4.3 mm) is explained: the smaller value belongs to a finger state which the new movement never passes. The check was made at the planned stop.
+
+**The plan file for the movement is written; a second person read it: go with notes, for the dry run and the registration.**
+- The author's check passed all 15 points and found 55 of 55 faults planted for the purpose. Six more faults could not be planted in the real plan; they were found in a test plan.
+- The reader found the path of the hand right at all 86 stops, and got the same distances of the hand to shelf, side wall and frame with own calculations at the lowest stop. Not checked by the reader: the leaning part, on which the 0.004 mm below rest, and the forecast.
+- The whole robot, not only hand and part, by calculation with the finger error, for the stops of the planned range: at least 5.1 mm to the shelf during the whole movement (3 asked) and 5.9 mm in the judged stretch after it (5 asked), both at one finger at the lowest stop; 12.3 mm to the rack's frame. All distances assume that the rack stands exactly where it is drawn, the hand is where it was planned and the body stands still. The distances of body, legs and left arm are one person's numbers.
+- The tighter limit for the arm on the way out is now calculated. At the lowest stop of the range it leaves only 0.004 mm to spare. This comes on top of 0.10 mm kept beside it; first-order calculation. For the stops below the range it is taken over without an own calculation.
+- The time limit for letting go is 25.3 s instead of 25.0 s. Only stops far above the planned range need it; inside the range 24.7 s are enough. No distance or force limit was changed.
+
+**Software for the test.** The judging program: reader's word is "go" for its large tests, which have not run; the program was changed after that, and the changed version is not read yet. New in the counting rule: a test counts as not started only if the arm moved by at most 0.1 mrad after the third picture and no finger command changed. The 0.1 was chosen after one recording was seen (0.002 mrad there), before the first test. The program that measures the distances on the drawn surfaces was read by a second person: go, with one check by hand on the first real recording. The starting program called the checker with four instead of eight arguments, and a failed proof of the joint order could have been overruled by another proof. Both faults were found before any use; the first is being repaired in the starting program, the second in the judging program.
+
+**First live lowering (planned, hand stays closed).** Two checks are fixed that stop the lowering when the hand catches on something: own vertical force more than 0.20 N above rest, and a change of the joint error of more than 1.5 mrad (4.0 mrad around the contact). Both limits come from one grip and one stand without sensor noise and are not reviewed. They are not built yet. The force formula used so far contains the true place of the part; before the run the limits must be tried again with the robot's own estimate. Joint friction is not contained either. A sideways catch would be noticed only after about 3 to 4 mm or more of hand travel.
+
+**Camera on the target rack (geometry only, one person, not reviewed).** With the robot's posture from the run to full depth, three places in front of and above the slot see the divider, the side wall, the shelf and the part while the hand is still closed. At the old place, in this model, the divider and the shelf hide the part and not the robot. This contradicts two sentences of our entry of 24 December: that the robot hides the trim, and that no other place on the rack sees enough at full depth. We repeated the first one today at 02:06. Why the results differ is not known; the old limit for a usable picture and the old camera settings have not been compared yet. Drawn pictures from the three places are being calculated; until then neither statement is taken as settled.
+
+**Way of working.** The free disk space at which our programs stop writing is now 36,000 MB instead of 40,000 MB. This is our own working line; it was lowered after the free space had fallen below it. 14 old helper files and folders (own code copies, compiled models, browser profiles, test outputs) were deleted with the user's permission.
+
+Next: a trial of the control module's call with the real plan, the tests with the simulator, dry run, registration, then the first development test. The tests with the simulator wait for the shared computer.
