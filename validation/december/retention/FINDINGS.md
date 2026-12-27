@@ -12244,3 +12244,27 @@ No new robot run.
 - Forecast, written down before the end of each run is read: "stands" if the calculated load point of each foot stays, during the waist turn, inside the sole or at most 2 mm outside it, "tips" at 20 mm or more outside, otherwise no forecast. These limits were chosen after looking at the old runs.
 - Expected: seeds 3 and 7 tip while the waist turns if the forecast from their new foot positions says so; otherwise they say nothing about the cause. Seed 0 is only about 0.5 to 1.5 mm inside the limit for "stands" (0.5 with the contact settings of this series), so a hold is expected there but not sure. The six new starts are open.
 - What the robot is not told or not tested on: the start place and heading of a walk are drawn (not for seed 0), but roll, pitch, height and joints at the start are exactly what the program assumes; the joint and motion sensors are exact; the camera is idealised.
+
+## 2026-12-26 19:26: walk to the source rack and pick, one hold, one fall, series stopped (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**Walk to the source rack and pick: three of the registered runs are done, the third one fell, and the series is stopped by its own rule.** Diagnostic development runs, one simulated run each, counted by one person so far (forecast, end and contacts from the recordings, drawn surfaces with the present judge for the control and run 0; for seed 3 the judge gives no word, because the part was not touched). No success rate, no transfer, not held-out.
+
+| run | start | forecast | result |
+|---|---|---|---|
+| control | docked, seed 0 | none asked | part held for 7 s with the rack free, all limits of the registration kept |
+| run 0 | walk, seed 0 (nothing drawn) | no forecast: load point 5.7 mm outside the right sole | walked, picked the part and held it for 7 s with the rack free, all limits kept |
+| seed 3 | walk, seed 3 | "tips": 36.4 mm outside the right sole | tipped over (more than 10 degrees of lean, a fall by the registration) and touched the source rack; by the simulation's own list the robot never touched the part |
+
+- **Run 0:** the robot stopped 1.4 mm and 0.07 degrees off its goal. No link touched a rack during the walk or the pick, the left arm stayed folded and touched nothing, and no cut on the drawn surfaces was found in the rows looked at (every 40 ms). The highest sole point rose 1.40 mm, limit 1.5 mm, so this was close. The value written down before the run was about 1.5 mm outside the sole; the program then gave 5.7 mm. The cause of this difference is being looked for. The forecast for this run counts neither as right nor as wrong.
+- **Seed 3:** the tipping began 8.48 s after the start, while the waist turned, as forecast. The largest lean was 18.9 degrees. The forecast was calculated after the run had ended, from the robot's own sensed joints and own estimate up to the end of the walk, and it was written down before the end of the run was read. It is the first forecast of the series that could be right or wrong, and it was right. One hit does not prove the cause: seed 3 had tipped before, and it is one of the old runs from which the limits were chosen.
+- **Why the series is stopped:** after the walk, in the same run in which it tipped, the robot touched a post and the side of the source rack. The registration says that a rack touch of any link stops the series under every outcome, also for a forecast fall. So seed 7 and the six new starts were not run. A continuation needs a new registration, which will say that it was written with this result known.
+- **Next:** a change of the leg control that shifts load between the feet during the waist turn is finished on paper (calculated as if the joints followed their targets exactly, both feet then keep 10 mm inside the sole for the old runs with seeds 0, 1, 3 and 7) and is being read by a second person. It has not been tested in simulation. The test will be pairs with the change off and on.
+- **Not told or not tested:** roll, pitch, height and joints at the start are exactly what the program assumes; the start place and heading of a walk are drawn (not for seed 0); joint and motion sensors are exact; the camera is idealised.
+
+**Merging the two program branches.** A second person read the hand-merged files: no fault in the program, but one leakage test had become weaker in the merge and three further checks were missing. They are being added. While doing so the author found that one refusal came only after the run folder had been made; this is corrected and all tests run again. Nothing is committed yet.
+
+**Tags on the racks, drawing test.** The test program was refused by its reader: a picture that was dropped could have hidden a wrong answer, and in two kinds of planted test pictures the height of the tag was not set as planned. It is being corrected before the main run. No result yet.
+
+**Bench run that records the state before the hand opens.** In its judge, start script and list of files the readers found no fault that blocks the run (by reading, not by running); its registration was refused as a text because it did not say what follows from several possible ends and some sentences said something other than the program. A rehearsal with the same motion will step first. It counts as the test of the motion, with limits and forecasts fixed before it.
