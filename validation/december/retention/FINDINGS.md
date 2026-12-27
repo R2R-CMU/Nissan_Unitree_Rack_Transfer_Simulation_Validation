@@ -12414,3 +12414,22 @@ Named beside it, without a registered limit:
 The next step is a plan of the lowering from these pictures. A way of opening the hand that has passed on the bench with the errors of the robot's own pictures does not exist yet.
 
 **Two corrections of the previous entry, on the opening of the hand.** (1) The size of the moving arm's error, "0.2 to 0.33 mm", is withdrawn by its author. The new rough sizes are 0.08 mm between finger and shelf and 0.21 mm between hand and part if the single errors are independent, 0.17 and 0.45 mm if all act against us. A first, interim measurement in one recorded slow lowering gives at most 0.11 mm of the hand off its command, with exact joint sensors and an arm without dry friction; it says nothing about a real arm. The sway of pelvis and waist comes on top, up to 0.21 mm in that lowering. (2) "A change that puts the hand in the middle of a lopsided room" was wrong. The two rows are the two signs of one error, a small turn of the body (0.033 degrees); the sides that really oppose each other are nearly level already (without errors 2.46 and 2.59 mm), and centring would gain 0.04 mm. That line is ended. The result stands: 0.28 mm left, 0.3 mm asked, not reached.
+
+## 2026-12-26 22:17: merged program equals the old commands in two replays; a condition added to the width test (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+**The merged program gives the same commands as before.** The two development lines (the insertion with its standing rules, and the pick with its new start and fixed sensor errors) are joined in one program. Two recorded runs were played through it with their recorded sensor values, no new physics:
+
+| Recorded run | Steps equal, bit for bit |
+|---|---|
+| Walk with the part, seed 73 | 45,841 of 45,841 |
+| Walk with the part, seed 73, to the end of the way into slot D01 | 65,217 of 65,217 |
+
+The left arm is not compared in these two replays; a separate check is being prepared. This is no new run and no new ability. The program is not yet committed, and no live run may start with it before the open points are done.
+
+One test of this program was red twice and is green as a whole only in the third attempt, on a quieter machine. The cause was computing time: three calculations share a slot of 6.0 seconds; in the two red attempts the last one was ready after 6.84 and 6.18 seconds, in the third attempt after at most 3.99. This happens only in the layout without the late hand picture. The last two insertion runs used the late picture; there two calculations share the slot and were ready after 1.9 and 1.8 seconds. Before any new live run the program must refuse the other layout by name, and the time of the row check must be measured for each new path, because this check took 1.7 to 3.0 seconds for another path but 0.3 to 0.4 seconds in the last two insertion runs. The reason is not known, and 3.0 seconds would not fit into its own slot of 2.5 seconds.
+
+**One condition added to the width test published at 21:37.** The case "slot measured once" passed narrowly there with an EXACT picture centre of the hand camera. None of our tests contains an error of the picture centre. By a rough calculation, not yet read by a second person, one pixel up or down moves the result by about 0.4 mm at the front foot; with an error of one pixel this case would probably not have passed. The size of this error on a real camera is not known to us.
+
+**Touch test.** The fault reported at 21:37 is confirmed by controls: the old test reports triangles that lie in one plane but apart as touching (552 false touches in 1,500 random pairs in one plane); it missed no touch in 4,524 test pairs. Published zero counts cannot change through this fault. The affected counts of 22 December are being counted again; the later second counts of picks still have to be.
