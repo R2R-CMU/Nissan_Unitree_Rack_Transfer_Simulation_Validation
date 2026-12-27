@@ -12689,3 +12689,43 @@ No new simulated run in this entry. Calculations, readings and software tests on
 **Way of working.** The free disk space at which our programs stop writing is now 36,000 MB instead of 40,000 MB. This is our own working line; it was lowered after the free space had fallen below it. 14 old helper files and folders (own code copies, compiled models, browser profiles, test outputs) were deleted with the user's permission.
 
 Next: a trial of the control module's call with the real plan, the tests with the simulator, dry run, registration, then the first development test. The tests with the simulator wait for the shared computer.
+
+## 2026-12-27 03:10: correction to 01:15, 02:06 and 02:37: a 5 mm rule was overlooked, plan for the opening withdrawn, forecast 7 to 28 percent; camera on the target rack at full depth (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No new simulated run in this entry. Calculations, readings and software tests only.
+
+**Correction to 02:37 (and to 01:15 and 02:06): a rule of the judging program was overlooked, and the plan for opening the hand is withdrawn.**
+- The judging program asks 5 mm from hand, wrist and forearm to every part of the target rack in EVERY row of the test. This rule was in force all the time. We had written "3 asked" for the time in which the hand moves. That is the limit of another, newer rule for the whole robot; it does not replace the 5 mm.
+- It was found by the helper who drafted the registration, and confirmed by a second person with the function of the judging program itself. As a control, that calculation gave the same smallest distances as the judging program for the three earlier release tests on the bench (5.74, 5.87 and 7.87 mm).
+- With the finger error the withdrawn plan keeps 5 mm in the planned range, but only 0.1 mm is to spare at its lowest stop. It also keeps them 0.1 mm below the range (5.02 mm). At the ten deeper stops which it calls usable it misses them (4.94 to 4.22 mm); at eight of these even without any error. At all deep stops the narrow moment is the same: the hand still stands, and the fingers have done 90 percent of their opening. Errors of arm, body and camera are not contained.
+- These earlier sentences are wrong or too favourable because of it:
+  - 01:15: that the limits begin later when the fingers end later, and that 3 mm to shelf and walls take their place. For hand, wrist and forearm the 5 mm to the rack never stopped. So the 5 mm for the forearm were not new either. The 4.82 mm given there (4.0 asked by our own start rule) were below the 5 mm of the judging program.
+  - 02:06: that the room at the shelf is 0.9 mm at the lowest stop of the range, and that 0.9 mm is the smallest room. While the hand still stands it is 0.1 mm. "4.0 asked" must read 5. The shelf is a tight side again, with the slower creep the tightest.
+  - 02:06 and 02:37: that the limits are kept at the stops below the planned range.
+  - 02:37: that 0.05 mm are left at the lowest stop the program accepts. That holds only after the hand's movement; before it 0.8 mm are missing.
+  - 02:37: the reader's "go with notes" for the plan and the 7 to 11 percent of the heading. Both were given without this rule.
+  - 02:06: "new and stricter: 5 mm, and 3 mm during the movement" is right only for the other parts of the robot.
+- The forecast of 02:37 (7.2 to 10.8 percent for any miss) did not contain this rule. With it:
+
+| Chance to miss a distance (body turn to the shelf / to the part) | planned creep | slower creep fitted from the pictures, assumed spread | slower creep, spread from the pictures |
+|---|---|---|---|
+| the 5 mm in every row | 3.0 / 2.2 % | 20.9 / 4.3 % | 12.0 / 3.2 % |
+| any side, this rule included | 10.0 / 7.2 % | 27.6 / 10.3 % | 19.2 / 9.5 % |
+
+- The same 400 draws for each case as at 02:37. Two persons counted the 5 mm rule and agreed (3.0 / 2.2, 19.3 / 4.0 and 11.8 / 3.0 percent). The table contains a correction by the second person: the draws give the distance to the shelf 0.03 mm too large (tested at one stop). The numbers are more likely too low than too high: the moving arm's error while the hand opens and the last part of the way out are not contained.
+- Refusing the deepest stops would not be enough: with the slower creep the rule is also missed in 42 of 347 draws that stop inside the planned range (body turn to the shelf, assumed spread).
+- Decision: the limit stays 5 mm and the movement is changed, before any of the three development tests is used. Our own start rule asked only 4.0 mm for this time and let the plan through. It is now 5 mm from the first finger movement to the end of the way out, at every stop the program opens. The new movement is again chosen after numbers were seen. The dry run and the registration wait for it.
+
+**Three more rules of the judging program now have a forecast (one person, not reviewed; true values of earlier tests and of the recording itself went into them; they are not given to those who plan the movement).**
+- Finger joint near its end stop: 0.0245 rad expected, at least 0.02 asked. The guard for the fingers would let a larger error through that breaks this rule; such an error is not expected.
+- Fall of the part when it is let go: 1.9 to 2.5 mm expected without errors of the pictures, 3 mm allowed. In 60 earlier draws 95 percent stay below 2.83 mm, the largest is 2.98 mm. One of the three earlier tests failed this rule (3.20 mm). If the part does not turn back a little between the contact and the opening, as it did in those tests, 3.3 to 3.5 mm: a fail. This is the least certain of the three.
+- Fingers touching the part again: last touch about 0.24 to 0.33 s after the opening begins, the hand starts at 0.60 s at the earliest, if the part behaves as in the earlier tests.
+These numbers belong to the withdrawn movement and must be looked at again for the new one.
+
+**Camera on the target rack at full depth, hand still closed (120 calculated depth pictures, one person, not reviewed, development).** Two of three places in front of and above the slot reach the wanted 1.0 mm sideways: 95 percent of the errors stay within 0.29 to 0.64 mm, depending on the case; all 20 of 20 pictures in each case were accepted and none was wrong (more than 1.0 mm sideways or 2.2 mm in height). In height 95 percent stay within 0.68 to 0.95 mm. The third place, first in the geometry of 02:37, fails: 3 to 5 of 20 pictures were wrong and were accepted all the same. The program refused no picture at all, so it does not notice a bad view yet. We go on with the place at which the placement check was calculated (91.2 percent), because one camera could then do both; it was not shown to be better than the other. Limits: one place of the part for each situation, empty neighbour slots, one slot (D01), the robot was drawn only 3 mm off its own estimate, while its bound is about 10 mm; ideal picture centre and no depth offset; 0 wrong of 20 still allows up to 14 percent (one-sided 95 percent). The pictures speak against the sentence of 24 December that no other place on the rack sees enough; why the old place saw nothing is not explained yet. Next: more places of the part, full neighbour slots, larger errors of the robot's own place.
+
+**Software for the test.** The judging program was read again: go for its large tests (they are not finished), and no test of this series can get the word "pass". The call of the control module with the withdrawn plan worked as intended, with ideal joints and a made-up force; it has to be repeated with the new one. The starting program had two more faults, found by reading: it did not refuse to start beside another large program of ours, and a test in which the arm had already moved a little could have been left out of the count of three. Both are being repaired.
+
+Next: changed movement, new plan, its reading, new draws with this rule, then dry run and registration. Most larger tests wait until about 6:30, because the computer is shared and our own old test folders fill part of the memory.
