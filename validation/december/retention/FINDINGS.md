@@ -13799,3 +13799,33 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Of the six test files left at 09:00 the first has passed, with 6 tests. Five have no result yet.
 
 7. **Station.** The film of the closed-hand test, missing at 09:00, was added at 09:50. Its name says NO PASS. It shows the run of this morning, not a new one.
+
+## 2026-12-28 10:38: Next live run: made-up runs with the force at the right place are no sign of a pass, the start of the lift is the larger risk; the calculation behind the changed following is usable with notes, the real lag is probably larger; limit for the closed-hand run set; one statement of 09:59 corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 09:59, point 4.** It said that a measured joint value that is not a number would reach the waist torque and that this must be closed before any run with lost sensor values. The calculated waist torque does become invalid, but it does not reach the motors: one check before the main step and one behind it end the run by an error. Both checks were only read, not tried; the coordinator has read the second one too.
+   - The replay of the waist torque has now also gone through the real main step of the live program, for the first 400 and the last 7,150 of 33,550 steps. Legs, arm and waist agree with the record except for rounding.
+   - Not run: the steps between, the places where the parts are put together, and the start of the lowering at full depth. Several parts were still stand-ins, and the later stretch began from a saved state.
+   - The condition stays met for the next live run, with named gaps. The lowering is still locked.
+
+2. **The calculation behind the chosen change of the following has been read by a second helper: usable, with notes.** The change has not been run.
+   - After the moment at which an opening would begin, neither the sizes nor the speeds of the calculation are shown to be right. The model answers too strongly and too fast. The change may therefore calm the real body less than calculated, and the real lag is probably larger.
+   - Named before the run: if the body answers only about half as strongly as calculated, the hand goes too far along the depth of the slot. The new limit then ends the run, and it is no pass. If the body moves as in the first closed-hand test, the rule for the turn is broken again as well; no change of the following alters that.
+   - The effect of noise was calculated with assumed noise only, and it was small. With three times that noise the run would end by an existing limit.
+   - The model of the standing robot, on which all of this rests, has been checked by nobody independently.
+
+3. **The limit missing at 09:59 is set for a closed-hand run: the hand may go at most 1.0 mm along the depth of the slot without being corrected.** It is decided with the first closed-hand test known, not registered, and not yet in the judging program.
+   - By a planner's drawn distances, not read by a second planner, nothing speaks against up to 2.5 mm; more was not calculated. How far the part slips in the fingers is not contained in these distances.
+   - For a run that opens the hand no limit is set. A first sign says that the change may leave hardly any room there. It is not shown that this change can be used for an opening.
+
+4. **Test files of the live program: four of the six left at 09:00 are green.** After the first one these are three more, with 5, 10 and 8 tests. The fifth is running and has no result yet; the last and longest is still to come. They were slow because a limit of one processor core held them back; it was raised. The last one gets a small starter that moves its child programs to other cores.
+
+5. **The made-up runs for the next live run were repeated with the force at the right place, as asked at 09:59. They are no sign that the run will pass.**
+   - They fit the two bench runs roughly up to the stop, but not at the start of the lift. The course of the force was adjusted after the comparison with the bench had been seen.
+   - In the runs with the measured course of the force, the evaluation says no to one point. The helper puts this down to the made-up run, not to the robot; with a smoothed course all points are yes.
+   - Of two named risks the start of the lift is the larger one: the program could stop itself there. The way of the hand after the contact has little room too. This order is the judgement of one helper from two bench runs.
+   - The new draft of the limits changes no number. One point is stricter: a run that exceeds its computing time does not fulfil it. The draft is not registered.
+   - Two tests of the newest evaluation program are open, and so is one made-up run with a softer contact.
