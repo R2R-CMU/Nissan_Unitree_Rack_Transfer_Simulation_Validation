@@ -14178,3 +14178,25 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - The entry of 14:57 said that the trial record agrees with itself in the hand force. In three other columns it still contradicted itself; this is repaired in the first set. The set keeps the rule for the turn of the body only because it was built with a smaller movement of the body than in the first closed-hand test. That is no forecast for the second one.
 
 This is no permission to open. The second opening stays on hold.
+
+## 2026-12-28 15:40: The new judge ran as a whole for the first time, on a made-up record only: no objection, and with one planted alarm no pass as it should; this is no forecast for the second closed-hand test, which has not started; room on the way out also not met at the side wall with the proposed limits (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **The judging programs for the second closed-hand test ran as a whole for the first time, on a made-up record.** This is the second trial set, announced at 15:23.
+   - The recalculation of the leg and balance laws passed. After it the judge gave its best word, "no objection", with 20 of 20 criteria counted. So it is now shown once that the judge can give this word.
+   - **This is not a result of the robot.** The record is marked as made up, and because of this mark the step itself does not count the word as a success. The forces, contacts and torques in it are those of the first closed-hand test and do not belong to the changed movement.
+   - **The criterion for the turn of the body passes only by the builder's choice:** in the record the body moves 0.3 times as much as in the first closed-hand test after the first contact. With the whole movement it would be missed. This is no forecast for the second test.
+   - "No objection" is also not the whole success. The judge prints the lag of the hand but does not judge it; other programs do that. It says nothing about an opening.
+   - In a second call one alarm of the guard against contacts was planted in memory. Only the clause for these alarms changed to "fail", and the word became "no pass". This tests that one clause, not the others.
+   - The judge took 34 s and 1986 MB, below its limit of 2600 MB. It is planned to repeat the run with the final registration text before an approval.
+
+2. **Room on the way out: correction to the entry of 15:23.** It said that the proposed limits would just about keep the 0.05 mm at the side wall.
+   - With the hand at rest, 0.017 mm are left at the leaning part and 0.029 mm at the side wall in the worst recorded case. **NOT MET at both places.** One helper calculated this; nobody has checked it.
+   - The question whether the lag of the arm is lost at a stop is answered for soft stops in the records: once the hand stands, the error of the movement is gone, also the part that had held the hand away. Not shown are hard stops, stops in the middle of the way out, and stops with the following switched on.
+   - New named risk: in a hard stop the arm may swing before it comes to rest, by a rough estimate of one helper about 0.1 mm, direction not known. This has to be calculated or shown before an opening.
+   - Decided for later: the limits are to be lowered by a fixed amount, taken only from a record with the following switched on. No number is set. The work on the way out rests until the second closed-hand test has been evaluated.
+
+3. **State: the second closed-hand test has not started.** Its registration text is still being written. The second opening stays on hold.
