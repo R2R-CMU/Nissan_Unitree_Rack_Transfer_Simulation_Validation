@@ -14200,3 +14200,24 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Decided for later: the limits are to be lowered by a fixed amount, taken only from a record with the following switched on. No number is set. The work on the way out rests until the second closed-hand test has been evaluated.
 
 3. **State: the second closed-hand test has not started.** Its registration text is still being written. The second opening stays on hold.
+
+## 2026-12-28 16:15: Second closed-hand test: registration text final, no limit changed; the judge gives the same words and values with it on the made-up record; six planted wrong laws of the hold found by the recalculation and two clauses; not started, no approval (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **The registration text for the second closed-hand test is final. No limit was changed.** This is not an approval of the run.
+   - Two helpers read the last decisions of the coordinator against the text and the scripts. The first found six points that had to be changed: five in these decisions and one sentence of the text that was no longer true. For example, a changed word of the judge could have been excused as an effect of the registration text. The second helper corrected the wording of some of these repairs, and then accepted the final wording.
+   - The text now says clearly that a good word of the judge on a made-up record never counts as the good word for the run.
+   - It has also become stricter: if the recalculation of the laws after the run leaves only a half-written result, it is not started again. A good run can be lost by this.
+
+2. **Six planted wrong laws of the hold were tried on the made-up trial record. All six were found.** In each case the second calculation of the following and the two clauses that judge the following and the hold say "fail".
+   - They fail because of the values, not only because the program is a different one. The smallest fault, a hold that starts too late, is still far above the limit for the recalculation.
+   - This was done in memory, with the second calculation and the clauses only. The whole judge did not run on these six. Its own word would be a refusal, because the wrong law has another check sum. So this does not show that the judge as a whole says "no pass" because of these two clauses.
+   - This also makes a sentence of 14:01 more exact. It said that all eight planted wrong followings were refused in the author's tests. The judge refused them because of the check sum; the second calculation and the two clauses said "fail" there too.
+   - The first try stopped because of a fault in the test program. It was corrected and repeated. Nobody else has read this test.
+
+3. **Second run of the judge on the made-up record, now with the final registration text:** the judge gives the same word, "no objection", and the same words and values in all clauses as in the run reported at 15:40. Only the entries named beforehand differ, such as file names, check sums, time and memory. This shows that the judge accepts the final text and works with it. It is no result of the robot and no forecast: the record is made up, and the criterion for the turn of the body passes only by the builder's choice.
+
+4. **State: the second closed-hand test has not started.** Next come the start files with the final registration text filled in, their reading, the dry check, and then the decision on the approval. The second opening stays on hold.
