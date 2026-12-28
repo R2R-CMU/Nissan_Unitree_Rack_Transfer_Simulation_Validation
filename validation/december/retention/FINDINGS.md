@@ -13952,3 +13952,31 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - No run and no replay with the lowering switched on exists. Its tests use a made-up setup without a simulation of the contact.
    - The test of the lowering to full depth stands in it with both starts: the first red, with 77 tests green and 6 red, the second green with 83 of 83. A limit on processor time is the likely cause of the red one, not proven. The green one depends partly on chance, and the measuring itself may have helped.
    - Two tests of another file and one check of a small one were not run. Many files count with a result from an older version.
+
+## 2026-12-28 12:49: Rules for the second closed-hand test made stricter before the run; the trial of its whole evaluation on a made-up good record is not passed yet; way of counting for a later opening changed (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **The second closed-hand test has not started. Its rule for a success is stricter now.** This was decided before the run, but with the result of the first one known.
+   - A "not decided" never counts as part of a success. In the first test this was still allowed for the slip of the part and for the reaction of the body.
+   - The two programs for the lag, named at 12:19, must both end with a good word. Any other word, a refusal or a missing value is no success, even if no rule names the case.
+   - No limit was changed. It is the second and last test of this kind. Even a success would not be a leave for an opening. The registration is a draft, and there is no approval.
+
+2. **The evaluation of that test was tried on a made-up good record. The trial of the whole chain is not passed yet.**
+   - The first record was refused, because a needed column was missing in it. The fault was in the made-up record, not in the program.
+   - With the second record both programs for the lag give good words. This says nothing about the coming run.
+   - A second count, made to check the first evaluation, ran on this record only after one column had been filled by hand. Nine columns of the record are too short. A new record is needed, and the whole chain has to run on it as it is. The judging program with the changed following also has to be part of that.
+   - The earlier second count did not know the changed following and would have given a wrong bad word. A new version is written; on the first closed-hand test it gives exactly the old numbers. It has not been read by a second helper. Its author knew the evaluation that it checks, so it is not fully independent.
+   - Closer bounds for the agreement of the two counts were added, because the old ones would not have noticed if the offset along the slot had been left out. The old bounds stay.
+   - Decided before the run: for the direction of the correction, only the value without the intended offset along the slot counts. Counted the old way, a right following would probably get a bad word, because it does not correct this direction on purpose. So this makes that word easier to fulfil, as named at 11:05. The value counted the old way is reported beside it.
+
+3. **A later opening of the hand: the way of counting is changed.** Correction to the entry of 11:39, which said that the limit will count the change of the offset since the fingers begin to open.
+   - Counted that way, the hand could move by up to twice the limit after it has let go, and fewer heights would keep enough room than the coordinator had assumed. Now the difference between the largest and the smallest offset since that moment counts.
+   - A second planner has calculated the heights again. Both calculations use the same shapes and errors, so a mistake in those would not show. The number is still only proposed, and it is open until when the limit is asked.
+   - A lost value of force, joints or fingers during an opening means no pass, although the program bridges up to two of them. By a helper's made-up cases the arm command also stops too abruptly in such a moment on the way out. This has to be solved before openings with sensor losses.
+   - The criteria for the waist tilt, unread at 12:00, have been read by a second helper: usable with notes, but only for an opening without the changed following.
+   - This is no permission to open. The second opening stays on hold.
+
+4. **The measurement of computing times for the live program is moved to after 16:00.** Until then the settings that depend on it stay open, and the first live run with a lowering cannot start. The lowering is still locked.
