@@ -13886,3 +13886,34 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - It is decided what the limit for an opening will count: the change since the fingers begin to open. Its number is only proposed. It is set after a second calculation and before the registration of an opening.
    - Not covered: a tilt of the body, other parts in the rack, and a finger that still touches the part and drags it along.
    - This is no permission to open. The second opening stays on hold.
+
+## 2026-12-28 12:00: The test of the lowering to full depth is green only at its second start: the program is halted again and again by our own limit on computing time; the evaluation of the lag for the next closed-hand run usable with notes, two checks still to be written; the judging does not know the changed following yet (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **Lowering to full depth: the second start on the new version is green, 83 of 83 tests, with a lighter robot model. The first start stays red.**
+   - The second start was measured. The slowest call of the contact calculation took 7.7 ms on the clock, but only 0.14 ms of computing; for the rest it was halted by our own limit on computing time. In this test 9 ms are allowed.
+   - The program was halted this way about 2,250 times in the second start, for about 20 ms on average. Whether such a halt falls into a call of the contact calculation is partly chance, and so is the green result. For the first start the same cause is likely, but not proven, because it was not measured.
+   - Decided, not built yet: the live run refuses to start if such a limit on computing time is active. How long a call may take in the live run has not been set; it will be set from measured times. The number in the test is not moved.
+
+2. **The other test files that ran on the new version are green.**
+   - The seven other repeats named at 11:05 are green; the last one, the rules of the start, has 38 tests.
+   - Correction to the entries of 11:05 and 11:39: not ten but twelve further files have now run there. All twelve are green. In one of them one check was not run, because the recording of a walk that it needs was not given.
+   - All other files count with their result from an older version, as named at 11:39. The lowering in the live program is still locked.
+
+3. **The changed following: the check against forbidden data is complete for the version that the second helper read. All 247 planted cases were found.** Nobody has read this result a second time.
+   - A second check beside it could be got around in two ways. The author's own reviewer found them. They are closed in a newer version of this second check, which no second helper has read. The bench program itself is unchanged, so the complete check stays valid for it.
+
+4. **The evaluation of the lag for the next closed-hand run: its second reader accepts the new version, with notes.** The gap named at 11:05 is closed: from the moment the correction rests in one direction, every wrong following that the reader built got a bad word, except for errors inside the accepted bounds. All these cases were made up.
+   - Two gaps were left: a wrong turn in the robot's own estimate, and a fault before that moment. Two stricter checks for them are decided but not yet written. The result will count only if the evaluation and these checks both give a good word.
+   - In two named cases the evaluation can refuse a right following: if the estimate is lost exactly when the correction begins to rest, and if several lost estimates are bridged. No limit is moved afterwards.
+   - It has not yet judged a record written by the bench program with the changed following. It is also open whether the bench uses the same version of the contact program that the reader looked at.
+
+5. **Judging programs: more is tested, none is ready for the next runs.**
+   - Evaluation of the first live lowering: the two open tests ended without a bad case, and a second helper is reading the program. The made-up run with a softer contact was made as well. The start of the lift stays the larger named risk, but the lead is small. This is no sign of a pass.
+   - Addition to the entry of 10:38: two of the made-up runs named there carried the mark for exceeded computing time, and so does the new one. The author had not named this. The newest evaluation counts this mark as a no. In the live run it can happen too, depending on the load of the computer, and is a risk of its own.
+   - Criteria for an opening: the part for the waist tilt is written and tested by its author, not read by a second helper. The condition of 09:33, that the shelf carries at least 90 percent of the weight, is now in these criteria. In one made-up record one criterion says no because of a state that the plan does not name; this stays strict. The judging program for an opening has not been built with them.
+   - The judging for a closed hand does not know the changed following yet. The extension is ordered.
+   - Missing before the second closed-hand run: this extension, the two checks of point 4, a trial of the whole judging on a good record from the bench program, the dry check of the bench program, the reading of the newer second check and of the start file, the registration and the approval. The further cases with the real shape of the robot, named as missing at 11:39, came out as wanted, 25 of 25, but on a later version of the program; for the version of this run they are still to be shown.
