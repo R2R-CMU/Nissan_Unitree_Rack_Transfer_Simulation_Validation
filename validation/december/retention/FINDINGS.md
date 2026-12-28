@@ -14149,3 +14149,32 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - The script for the evaluation after the run was changed again. Its author's tests are passed, with fixed texts in place of the judge. A second helper is reading it; it is not accepted yet.
 
 This is no permission to open. The second opening stays on hold.
+
+## 2026-12-28 15:23: Correction on the later opening: the room asked for was shown only for the moment a stop begins, not after the hand has come to rest; at the leaning part it is not met, neither with the present nor with the proposed limits; second closed-hand test not started, script for its evaluation accepted, first trial set for the judge had a rounding fault, the judge has not run on it (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 14:57.** It said that the stops 177 to 200 keep the 0.05 mm with normal waiting times if nothing is taken off for the lag. That holds only at the moment when the check begins to stop the movement. After that the hand runs on by up to about 2 mm, without this check.
+   - From now on the 0.05 mm is asked after the hand has come to rest. **At the leaning part this is not met, neither with the present limits nor with the proposed ones.**
+   - Two helpers agree on the room at the moment the stop begins, on the length of the run-on, and that the growth of the error at the side wall had been given too large. They share the robot model and the shapes, so a mistake in those would not show.
+   - They do not agree yet on what is left at the leaning part with the proposed limits. The second helper finds only about 0.01 to 0.03 mm: while the hand moves, the arm lags behind, which there holds the hand away from the part, and this may be lost at a stop. The first helper now agrees that this must not be left out, but finds that its size depends almost entirely on one delay that is not settled. Until they agree, the worse value counts.
+   - At the side wall the proposed limits would just about keep the 0.05 mm. This is open too.
+   - The palm, not shown at 14:57, was calculated by the second helper: with the present limits it also comes too close at some of the stops.
+   - Open: whether the lag of the arm really comes back at a stop. No recorded run shows a stop on the way out. Stops at other places in the records may help.
+
+2. **Between 70 and 80 mm of the way out the arm was far inside the limits in millimetres in all four recorded runs.** So the check would not have stopped them needlessly there.
+   - Two of the four are the same course. The faster run would have been ended much earlier by the joint limits of the present plan.
+   - The following was switched off in all four. How it is with the following on is not shown.
+
+3. **The 0.10 mm for the lag stays.** It is replaced only when each part that the check does not see has its own value with a source. No limit has a new number.
+   - Bending between the measured joints and the hand, and a movement of the body after the correction has been frozen, are named as not covered.
+
+4. **Second closed-hand test: not started.**
+   - The script for the evaluation after the run is accepted by a second helper. It was tested with fixed texts in place of the judge, never with the real one. If the judge needs more memory than expected, the script has to be changed again.
+   - The registration text was corrected several times more. Two decisions of the coordinator were also wrong and were replaced: one gave its rules to the wrong points of a list, one reached too far. The latest decision is a proposal and is still being read. The reader found no way in which these rules turn a failed run into a success. No limit was changed.
+   - The first trial set for the judge has a fault: by rounding, some values differ minimally from the first closed-hand test at places where they must be exactly equal. A second set is being made. **The judge has not run on either of them, and its best word has never been seen.**
+   - The entry of 14:57 said that the trial record agrees with itself in the hand force. In three other columns it still contradicted itself; this is repaired in the first set. The set keeps the rule for the turn of the body only because it was built with a smaller movement of the body than in the first closed-hand test. That is no forecast for the second one.
+
+This is no permission to open. The second opening stays on hold.
