@@ -14326,3 +14326,24 @@ Simulation only, exact sensors apart from drawn camera noise. Point 1 is one new
    - "From the first fault of the law on, `follow_hold_full_mm` is not compared with `tick_follow_shift_mm`. The two copies of the shift are still compared in every call." In this run there was no such fault.
    - Library files pass without being on the list of allowed files and are printed. Only in the dry check 20 such files and 14 such modules were seen, exactly the expected numbers.
    - "The evaluation chain has never run on a record written by bench v31i before the run; it was tried on a made-up record whose columns were compared with those of closed run 1." (Bench v31i is the bench program of this run, closed run 1 the first closed-hand test.)
+
+## 2026-12-28 18:07: Way out with an open hand: the fixed allowance for the error of the arm is larger than the room at all 31 planned stops, so this form of the guard is given up; a calculation, no new run; the second opening stays on hold (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+This is a calculation on stored simulation data. No new run was made, and no earlier result changes. Each statement comes from one AI helper unless a second one is named.
+
+1. **What the allowance is for.** While the hand moves out, the arm lags, and this can hold the hand away from a wall or the part. At a stop that help is lost. So the limit at which the hand is stopped was to be lowered by a fixed amount.
+   - The rule was written before the amount was calculated, and changed several times before that. Two changes made its check easier: a term for the acceleration was added and calls with shelf contact were left out; and the largest of the last three calls counts instead of one. Both were made before the check was run.
+   - Change to the entry of 15:40: it said that the amount is taken only from a record with the following switched on. No such record of a way out exists. The amount now comes from four recorded ways out without it, plus a calculated addition for the following. The second closed-hand test served only as a check.
+
+2. **Result: 0.48 to 1.28 mm, depending on the place.** Two helpers with their own programs agree.
+   - The check was passed. But the shoulder roll and the elbow pass only because of a margin of 0.02 mrad, which has no source.
+   - The recorded part is small, 0.03 to 0.12 mm. The rest is what the following is allowed to do in the worst case: all joints at their limits at once, each in the bad direction.
+   - **No stop keeps any room.** The coordinator calculated this, and a helper confirmed it with their own lines. As decided beforehand, the amount is not made smaller. This form of the guard is given up.
+   - This is no proof that a hand cannot come out: in the recorded ways out the errors were small.
+   - Correction of a note of the coordinator: a lower acceleration limit for the following, 0.045 instead of 0.16 rad/s2, was said to save no stop. In fact 15 stops would keep up to 0.034 mm. None reaches the 0.05 mm asked.
+
+3. **Next form: only an idea.** The error of the movement would be calculated in each call from the command and taken into account. First numbers of one helper, unchecked: on the recorded ways out this misses by at most 0.022 mrad per joint, in the second closed-hand test, with the following on, by up to 0.12 mrad. During shelf contact it does not help. It is chosen knowing the result above.
+
+The second opening stays on hold.
