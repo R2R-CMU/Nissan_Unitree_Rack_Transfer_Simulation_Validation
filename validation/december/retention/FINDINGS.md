@@ -14057,3 +14057,33 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - The number, 0.5 mm between the largest and the smallest offset, is still only proposed. A second planner agrees with the calculated room, with notes. Both use the same shapes and error values, so a mistake in those would not show.
    - Two questions about the errors of the arm have to be answered first. The joints may deviate more on the way out than the calculation allows for. And it is not shown that the larger error of the standing arm is gone before the hand comes to the narrow place.
    - This is no permission to open. The second opening stays on hold.
+
+## 2026-12-28 14:15: Second closed-hand test: the gap in the judge is closed and read, but the repaired judge has not run as a whole yet; the made-up good record very probably contradicts itself, so a good word on a complete record is still not shown; rule for the time limits of the first live lowering fixed before its measurement; no approval, no run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **The gap in the judge reported at 14:01 is closed.** Alarms of the guard against contacts that are recorded without stopping the run, up to the third picture, now make the run fail. If the columns for them are missing, the word is "invalid", which is no pass either.
+   - The author and a second helper tested this with planted cases, but only on this one part, taken out of the judge. **The repaired judge has not run as a whole yet.** That has to come before the start, once without and once with a planted alarm.
+   - A third helper read the other changed programs and found nothing that must be changed. The wrong call and the old wording of one sentence are corrected. A longer list of allowed files is now refused in the way the start control calls the comparison.
+   - The dry check still cannot start: the new names and check sums have to be filled into the start files and the registration text, and these differences have to be read.
+
+2. **Correction to the entry of 14:01: the made-up good record is still not right.** That entry named only missing inputs as the reason why the judge's best word has never been seen. There is a further reason, and the author takes back the earlier word that nothing in the form of the record speaks against a good word.
+   - Two clauses compare the same column of the hand force with two different sources. In the made-up record these very probably do not agree, because the arm joints were made new and the force was not. This was found by reading the code; the difference is not measured yet. Two other places also have to be made consistent.
+   - So it is still not shown that the judge can give its best word on a complete good record. A way to repair the record is proposed; whether it works is open.
+   - This concerns the made-up record, not a real run: the first closed-hand test met both clauses. It stays NO PASS for its other reasons.
+
+3. **The registration text for the second closed-hand test has a new draft, which is being read.** About a hundred blanks were open in it, most of them for forecasts. The checking program refuses it as long as they are open. With made-up fillings it accepts the form; that says nothing about the content.
+   - Open questions of the draft were decided before the run. No limit was changed. One tolerance that was missing, for comparing the time at which the contact is recognised, was newly set.
+   - If the clause for the waist fails, the run is no pass, and it is not used for an opening until the cause is named and changed.
+
+4. **Errors of the arm on the way out: the stored runs do not answer the question left open at 14:01.** One helper evaluated the joint values of the first opening run and of three older release runs. No second helper has checked the numbers.
+   - When the way out begins, practically no standing error is left in any of the four. So they do not show over which distance a standing error would go away once the hand moves. In the first opening run it went while the fingers opened, before the way out.
+   - The movement itself makes a new, small error. In the first opening run it is at most 0.044 mm, calculated at the wrist from the measured joints. This is not a distance to a wall or to the part, and the turn of the hand is not in it. The fastest of the older runs had about twice the joint error of the other two.
+   - Both questions about the arm stay open. The limit for a later opening is still only proposed, and the second opening stays on hold.
+
+5. **The rule for the time limits of the first live run with a lowering has its final text, before the measurement that it will be used on.** It is not changed any more once that measurement has started.
+   - **It was not chosen blind.** One time from an earlier trial was known: 0.748 s for the slowest fit of the hand to a picture, on the slower cores of the computer.
+   - This changes the entry of 12:00, which said that the limit for one call would be set from measured times. The number now comes from the 10 ms between two calls. The measurement only decides whether the run may start.
+   - By the author's report, a second helper accepted the rule and the program that applies it. The measurement itself is not released; another trial comes first. The lowering is still locked.
