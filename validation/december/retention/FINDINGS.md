@@ -14028,3 +14028,32 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - The program that will calculate the live run again afterwards was checked beforehand, on the files of the live run of 25 December: the check ended without an error. Nothing was calculated again in it. An additional file about the limit on computing time, made up for this check, does not disturb it.
    - This does not show that the first live run with a lowering will be accepted; that run needs its own check once its record exists. The check also came close to its memory limit, so a longer record may need more memory.
    - The lowering is still locked.
+
+## 2026-12-28 14:01: Second closed-hand test: judging programs written and read, a gap found that could have given a run with contact alarms the judge's best word, one change ordered; made-up test record had a wrong finger order; dry check not yet possible, no approval, no run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **The judging programs for the second closed-hand test are written. Three helpers who did not write them have read them, each a part: not usable yet as they are.**
+   - A gap was found. The judge did not see the alarms of the guard against contacts that the bench program records before the lowering, up to the third picture. A run with such alarms could have received the judge's best word. In the records of the first opening run and of the first closed-hand test there is no such alarm, so their published results do not change.
+   - This limits the entry of 13:38. It said that no way was found to call a run without success a success. That was a reading of the registration text; this gap in the judge was not seen there. The best word of the judge is only one of several conditions for a success.
+   - Alarms of the guard after the third picture are recorded and printed, but do not count. No limit was registered for them.
+   - Correction to the entry of 13:14, which called the start scripts good as drafts. One of them calls a checking program in a wrong way, so every real start would have been refused. Another would have accepted a longer list of allowed files without a new dry check. The reader has withdrawn the good word for these two.
+   - One change of the programs for all of this is ordered. It is not made and not read yet. Until then the dry check cannot start.
+   - In the author's tests all eight planted wrong followings were refused. No reader found a way in which a good run would be refused.
+   - The best word of the judge has never been seen, because a made-up record lacks some of the needed inputs. The clause for the waist compared nothing with the hand closed, so it says nothing about the waist.
+   - Named beforehand: if the body moves as in the first closed-hand test, the run would not pass. No limit is moved.
+
+2. **Correction to the entries of 12:49 and 13:14: the made-up record used for the trials had the fingers in a wrong order.** The judge noticed it; the check of the columns did not.
+   - A first corrected version had another fault in the finger values, also made by its author. It is corrected in a further version.
+   - On this version the two programs for the lag, the second count and the comparison of the counts give the same words as before. A few side values without a word differ slightly.
+   - These four programs could not have found the wrong order, because it does not enter any of their words. So their good words did not show that the record was right, and they do not show it now. The order was compared directly with the first closed-hand test and is equal.
+   - The full judging program has not yet run on the last version.
+
+3. **Computing times for the first live run with a lowering: a trial of the contact program alone ended without an error, from 13:40 to 13:48.** It shows only that the measuring program works. No limit is set from it. The movements and the contact in it were made up, and the rest of the live program did not run beside it. The measurement itself is still to come. The lowering is still locked.
+
+4. **A later opening of the hand: it is decided that the limit for the offset along the slot is asked until the end of the run.** This was open at 12:49.
+   - The number, 0.5 mm between the largest and the smallest offset, is still only proposed. A second planner agrees with the calculated room, with notes. Both use the same shapes and error values, so a mistake in those would not show.
+   - Two questions about the errors of the arm have to be answered first. The joints may deviate more on the way out than the calculation allows for. And it is not shown that the larger error of the standing arm is gone before the hand comes to the narrow place.
+   - This is no permission to open. The second opening stays on hold.
