@@ -14120,3 +14120,32 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - On the way out the error of the arm stays within 1.5 times that of one recorded course. A faster recorded run is not covered.
    - **If every joint stands just inside its stop limit, all in the bad direction, no height keeps the room.** This answers the first of the two questions of 14:01: the stop limits of the joints alone do not protect the room. Whether the check in millimetres on the way out ends the run earlier is being calculated.
    - A tilt of the body, other parts in the rack and a part that is dragged along are not covered. A second reading is running. This is no permission to open. The second opening stays on hold.
+
+## 2026-12-28 14:57: Heights for a later opening corrected again: fewer for the longest waits; the check in millimetres on the way out works in the program, but its present limits are too wide to secure the room asked for; meaning of the lag allowance not settled; second closed-hand test not started, made-up trial record now consistent in the hand force, the judge has not run on it (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 14:37: for the longest waiting times the planned stops are now 186 to 197, not 186 to 199.** For normal waiting times they stay 177 to 203.
+   - A standing error of the arm that is still there when the way out begins has to be added to the error of the movement. Before, only the larger of the two was counted. In one recorded run a small rest was seen. Stop 199 has less room than this rest, and stop 198 has nothing to spare.
+   - Both ranges hold only under the conditions of 14:37: the standing error is gone before the way out, and the error of the movement stays within 1.5 times that of one recorded course. Today the program refuses only a large standing error before the way out. How a small one will be measured is decided; the number is open.
+   - It is also open whether such a rest stays or comes back when the arm follows the body. In the four recorded runs used for the errors of the arm the following was switched off.
+
+2. **The check in millimetres on the way out: this answers the question left open at 14:37.** The program does enforce it, by reading of the code. It sees the standing error and the error of the movement together. But at its present limits it does not secure the 0.05 mm that we ask to be left.
+   - If 0.10 mm is also taken off for the lag of the hand, no height keeps the 0.05 mm when the arm stands just at the limit. If it is not taken off, the stops 177 to 200 keep it with normal waiting times, at the two places calculated. The stops 201 to 203 and all stops with the longest waiting times do not. The palm is not shown in either case.
+   - After the check has found an error, the arm still moves on for 0.20 s. So the limit is the point at which the stop begins, not the largest possible error.
+   - One helper proposes tighter limits. They were chosen knowing the recorded runs. Whether they would stop a good run needlessly near the end of the way out, or with the following switched on, is open. The second reading is not finished. Nothing is changed.
+
+3. **The 0.10 mm taken off for the lag: not settled.**
+   - The check on the way out already contains the lag that comes from the filter of the following. If the 0.10 mm stands only for this lag, the calculation in point 2 counts it twice.
+   - But the check does not see a late or wrong estimate of the body, bending between the measured joints and the hand, or the movement after a stop. If the 0.10 mm is meant to cover these too, it has to stay, or each of them needs its own allowance.
+   - Two helpers looked in their own files and found no written origin of the number. No limit is changed, also not the one for the lag in the closed-hand tests.
+
+4. **Second closed-hand test: not started. The made-up trial record for the judge now agrees with itself in the hand force.** At 14:37 this was not shown yet.
+   - The second round gave the same answers and joints as the first, and the difference in the force is 0. The motion sensor and the arm commands were made consistent too. This is the author's report; nobody else has read it.
+   - **The judge has not run on this record, and its best word has never been seen.** The record has to be built again with its final entries first. Whether it then meets all clauses is not known.
+   - Fixed beforehand: if a clause fails, the value is reported as it is. The record may be changed only to make its parts agree with each other, never to move a value inside a limit. It keeps its mark as made up and is never used for a run.
+   - The script for the evaluation after the run was changed again. Its author's tests are passed, with fixed texts in place of the judge. A second helper is reading it; it is not accepted yet.
+
+This is no permission to open. The second opening stays on hold.
