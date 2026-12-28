@@ -13917,3 +13917,38 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Criteria for an opening: the part for the waist tilt is written and tested by its author, not read by a second helper. The condition of 09:33, that the shelf carries at least 90 percent of the weight, is now in these criteria. In one made-up record one criterion says no because of a state that the plan does not name; this stays strict. The judging program for an opening has not been built with them.
    - The judging for a closed hand does not know the changed following yet. The extension is ordered.
    - Missing before the second closed-hand run: this extension, the two checks of point 4, a trial of the whole judging on a good record from the bench program, the dry check of the bench program, the reading of the newer second check and of the start file, the registration and the approval. The further cases with the real shape of the robot, named as missing at 11:39, came out as wanted, 25 of 25, but on a later version of the program; for the version of this run they are still to be shown.
+
+## 2026-12-28 12:19: Files for the second closed-hand test read and usable for a dry check, not yet for the run; two statements of 12:00 corrected; the live program with the lowering locked is stored in a local version, not fully tested and not to be used (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **Two corrections to the entry of 12:00.**
+   - It said that the further cases with the real shape of the robot were still to be shown for the version of the next closed-hand run. They had been run on this version before that entry: 25 of 25 came out as wanted. A second helper has checked the test and its saved records, but did not repeat the cases. They are calculations without a new robot run. One case is left open: with the real shape, the limit for the offset along the slot is passed only during the lowering. Passing it later, while lifting or holding, was tried only in a made-up world.
+   - It also said that the mark for exceeded computing time can happen in the first live run. It cannot: the live program refuses the setting that this mark needs. Instead, a calculation that comes too late ends the run by name, and the run then does not meet its limits. So late calculations stay a risk. The mark in the made-up runs came from a setting in a test program of the second helper, not from their author. Which calculation was late there was not traced.
+
+2. **Files for the second closed-hand test: a second helper has read them. Usable for the dry check, with notes; not yet for signing the run.**
+   - The dry check cannot start yet. Missing are the judging with the changed following, the registration, and the start file of the real run.
+   - The check against forbidden data: the reader counted the 247 planted cases again from the logs. None was missed.
+   - The second check beside it: the reader found no further way around it that reaches the run. Changes inside the functions of the dry check itself are not noticed. They do not touch the run, but they could make the dry check look better than it is. Only the fixed fingerprint of the file that was read protects against this.
+   - The bench program does not notice if a value of the changed following is missing in the record, unless the judging asks for it by name.
+   - The version of the contact program is settled; another one is refused. That the contact is recognised and the lowering ends in the same step was checked by another helper, in the program and in the record of the first closed-hand test. By reading, a lowering that ends without a recognised contact never gets a good word.
+
+3. **The two extra checks for the lag evaluation are written as a program of their own and read by a second helper: accepted, with notes.**
+   - The second closed-hand run counts only if both programs give a good word.
+   - Whether the arm follows its command is reported but not judged. This is a named gap: a planted error of the arm passed both programs without a word. Small errors of the robot's own estimate also stay unnoticed, inside the accepted bounds.
+   - Noise in the estimate, or lost values, can leave a right run undecided. The limits are not moved afterwards.
+   - Neither program has yet run on a record written by the bench program with the changed following. This has to be done before the run.
+
+4. **The check of the records of a later opening is not valid with the changed following.** It does not ask for the new values and would still say that the record is fit. It is ordered that every judging program that does not know these values refuses such a record; this is not built yet. A made-up record without its mark is also called fit, so the origin of a record has to be shown separately. The second opening stays on hold.
+
+5. **Evaluation of the first live lowering: read by a second helper, usable with notes, no change needed.**
+   - Of 52 made-up cases one did not come out as expected. If a joint value is not a number, one point drops it without a word and says yes. In a normal start the program stops at such a record before it judges.
+   - The rule for a valid result is stricter now, because a good word can lie in the result file although the start did not end properly. The rule goes into the registration, not into the program.
+   - No real record of a live run has been judged with it. The limits are still a draft.
+
+6. **The live program with the locked lowering is stored as a local version. It is not published, not fully tested and not to be used.**
+   - No run and no replay with the lowering switched on exists. Its tests use a made-up setup without a simulation of the contact.
+   - The test of the lowering to full depth stands in it with both starts: the first red, with 77 tests green and 6 red, the second green with 83 of 83. A limit on processor time is the likely cause of the red one, not proven. The green one depends partly on chance, and the measuring itself may have helped.
+   - Two tests of another file and one check of a small one were not run. Many files count with a result from an older version.
