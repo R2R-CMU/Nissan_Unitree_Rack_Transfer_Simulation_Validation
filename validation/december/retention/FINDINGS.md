@@ -13829,3 +13829,33 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Of two named risks the start of the lift is the larger one: the program could stop itself there. The way of the hand after the contact has little room too. This order is the judgement of one helper from two bench runs.
    - The new draft of the limits changes no number. One point is stricter: a run that exceeds its computing time does not fulfil it. The draft is not registered.
    - Two tests of the newest evaluation program are open, and so is one made-up run with a softer contact.
+
+## 2026-12-28 11:05: One test file of the live program is red because of a gap in a list, repair being tested; the evaluation of the lag for the next closed-hand run refused by its second reader: it would have called a wrong following good; program for the changed following built, tests not finished, not run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **Test files of the live program: of the six left at 09:00, five are green and one is red.**
+   - The red one is the replay, which had no result at 10:38. 48 of its 49 tests passed. The failed one compares lists of names: one setting was missing in a list. It does not concern the motor torques.
+   - By our own rule a red file stops the series. The coordinator set this rule aside once, so that one repair can cover everything, and the last file was started all the same.
+   - That last file is green with 2 tests. It ran on the slower processor cores. In one of its trials, in which the loss of the part in the fingers was planted, a calculation came too late and the end carries the mark for exceeded computing time. The refusal that was expected there came.
+
+2. **The repair changes one test file and not the program itself; it was read by a second helper.** It makes a new version of the whole package.
+   - Eight test files are to run again on it, one of them with a single test only. Four are green so far, with 2, 23, 1 and 23 tests. The repaired replay has not run yet.
+   - All other files keep their result from the version before. This will be named for each of them.
+   - Ten more test files, for which no green run is known, are to run once.
+   - The lowering in the live program is still locked.
+
+3. **The program for the changed following is built. It has not been run with the robot and is not cleared for a run.** It was missing in the entry of 09:59.
+   - Small tests with a made-up arm and a made-up movement: 76 of 76 cases are good. In the first try it was 69 of 73. By the author three of these were mistakes of the test; for the others one bound was widened and a stricter check was added beside it.
+   - With the change switched off it gives the same as the bench program before it in 22 of 22 comparisons, to the last bit. That program has never made a real run either.
+   - All 34 planted faults were found; one had been planted wrongly and was repeated.
+   - The large tests with the real shape of the robot came out as wanted, with 20 of 20, 26 of 26 and 35 of 35 cases; they are calculations without a new robot run. The full check against forbidden data has no result yet. The author's own reviewer found nothing that blocks; a second helper is reading the program.
+
+4. **The evaluation of the lag for the next closed-hand run was refused by its second reader.** It judges the lag with and without the offset along the depth of the slot, the size of this offset, and whether the correction really rests in this direction only.
+   - The numbers are right: the second reader calculated them on a way of its own and finds the same.
+   - The word for the resting direction is not safe. If the following wrongly rested in a second direction as well, the evaluation could have called everything good, although the hand was in the wrong place. The author's tests had not shown this. Three more faults of other kinds also passed without a word.
+   - Five stricter checks and two more printed values are ordered. No older limit is moved. They are decided before the next run exists, but with the first one known. The new version is not written yet.
+   - Named beforehand: with this change one older word, the one for the direction of the correction, becomes easier to fulfil. Another one, the rule for the reaction of the body, can say "above" without the body reacting more. Its limit is not moved.
+   - Addition to the entry of 10:38: if the body moves as in the first closed-hand test, the new limit would, by a trial with made-up data, end the run before the moment at which an opening would begin. Then there is no word on the lag. This would be the last closed-hand run of the series.
