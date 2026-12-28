@@ -14347,3 +14347,39 @@ This is a calculation on stored simulation data. No new run was made, and no ear
 3. **Next form: only an idea.** The error of the movement would be calculated in each call from the command and taken into account. First numbers of one helper, unchecked: on the recorded ways out this misses by at most 0.022 mrad per joint, in the second closed-hand test, with the following on, by up to 0.12 mrad. During shelf contact it does not help. It is chosen knowing the result above.
 
 The second opening stays on hold.
+
+## 2026-12-28 18:46: A faster program for the plan of the lowering gives equal plans in the cases compared, but its time is not measured by the rule, so the limit is still not met; at a hard stop the arm swings towards the part by more than the rough estimate, by two calculations that did not pass their own tests; the judge for an opening with the hold is not ready (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations and program tests on stored and made-up simulation data. No new robot run was made, and no result of an earlier run changes. Two statements of earlier entries change; they are named below. Each statement comes from one AI helper unless a second one is named.
+
+1. **Faster program for the plan of the lowering: equal plans, time limit still NOT MET.** It is a draft and not yet part of the program for the robot.
+   - **Time, counted on a slow core with one thread:** 598 instead of 1146 ms for the recorded case with 4 search rounds (48 % less), and 951 instead of 1764 ms for a made-up case with 6 rounds (46 % less).
+   - **These times do not count for the limit of 0.37 s.** The limit stays NOT MET until the whole set of measurements is made anew on the fast cores. An estimate, which decides nothing: 0.27 to 0.28 s with 4 rounds, but 0.43 to 0.44 s with 6 rounds, which would be above the limit.
+   - Change to the entry of 16:54: it said that the main cost was not measured. Now it is counted: the check named there took about a quarter of the time. Leaving out its repetition gives about half of the saving.
+   - **Comparison with the present program on the real robot model:** equal in all 170 cases, 78 with a plan and 90 refused; 2 are in neither group. 31 of the refusals came before the first search round, so they test little of the change. The values for all poses of the search grid are equal too. A second helper read the log and accepts the result for one thread and for these inputs, which are partly made up.
+   - **Planted faults:** two were planted on the real model and both were found, one of them only in the comparison over the whole grid. Earlier versions of the comparison program had missed that one. The full list of 25 faults was found only on a simplified model.
+   - **Not covered:** two threads, more than 6 rounds, and a real opening plan with today's limits. With today's limits a made-up opening was refused by both programs alike. Two opening plans were equal, but only with limits moved by 60 mm.
+   - The tests of the program package have not been run with the draft. The lowering stays locked.
+
+2. **Swing of the arm at a hard stop on the way out: two calculations, neither model passed its own test.** The values are therefore not settled. No record of a hard stop exists.
+   - The first model missed its limit narrowly at one of six recorded soft stops, also after it had been widened. The second failed at two of six. One stop is the same in both.
+   - **Change to the entry of 15:40:** it gave a rough 0.1 mm, direction not known. Both calculations now give more at the leaning part, and towards it: up to 0.24 and 0.22 mm. Towards the side wall it is up to 0.07 and 0.05 mm. After 0.8 s almost nothing of the swing is left. These values are for the normal brake of 20 steps. Two of the program's own safety stops brake in 5 steps; for those the first calculation gives 0.41 to 0.43 mm at the leaning part.
+   - This is a movement inside the safety distances, so it is not a touch by itself. But it is far more than the 0.05 mm asked.
+   - Lost control periods act in a similar way: one moves the hand by 0.09 or 0.13 mm towards the leaning part, two by 0.18 or 0.25 mm (first and second calculation).
+   - **Open is how much the pelvis gives way in a hard stop.** If it acts like a spring on the legs, the swing could be larger, up to 0.30 mm at the leaning part and 0.25 mm at the side wall. This is the result of one helper with assumed springs, unchecked. The recorded soft movements do not rule it out. An added command that would reduce the swing helps in the calculation if the pelvis is fixed, and makes most cases worse if it gives way by half.
+   - **This needs a measurement.** A run with planned hard stops and an empty hand is designed, but nothing is built or started. First the stored records are to be searched for the movement of the pelvis; after that the run may turn out not to be needed for this question. It would give no leave for an opening.
+
+3. **Distance after an unplanned stop: still not shown.** As published at 18:07, 0 of 31 planned stops keep the 0.05 mm asked.
+   - There is a proposal to report this as an open shortfall for one single development opening, instead of requiring it before the start. **It is NOT in force.** It would drop a condition for the start right after the condition was missed.
+   - It needs three things: a new clause in the judge for lost input, certain columns in a record of an opening with the hold, and the yes of the project's owner. None of them is there; the owner has been asked and has not answered yet.
+   - Even then, a run with such a stop would be no pass, and the condition would stay for every series, every statement on reliability and every real robot. The distance in a run without a stop would stay a condition as well; it is not shown yet either.
+
+4. **The judge for an opening with the hold is not ready.** The hold is the function that keeps the hand in place when the body moves.
+   - A second helper finds that the new clause counts as decided. **But five of six planted bad openings came through this clause as OK.** One of the five was caught by another clause. One was caught by none of the clauses tried. For the other three the remaining clauses were not run.
+   - The planted openings are made up. Their columns were filled in by the checking program itself, so they show what happens when the program is wrong everywhere in the same way.
+   - The other way round, a good opening can be refused by mistake, because an old clause was left in beside the new one.
+   - Four repairs are ordered; none is built. After them all planted cases have to be run again. Two gaps are not closed by these repairs: a wrong direction of the slot in plan, record and run alike, and a movement of the body between two calls.
+
+The second opening stays on hold.
