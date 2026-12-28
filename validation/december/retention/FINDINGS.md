@@ -14000,3 +14000,31 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - The text of the registration has been read by a helper who did not write it: usable as a text, but ten places have to be changed before an approval. The changes are decided, not yet written in and read. No limit moves. Three are important. A success needs the agreed words in both counts, and if they differ, the stricter word counts. A program that is repaired after the run never makes a success; the first result stays. A repeat is possible only if the arm did not move, at most once, and only after a fault of the computer or a named and repaired error of a program.
 
 4. **Computing times of the live program: a first trial of the measurement gave no result.** It ran from 12:49 to 12:58 and ended before the lowering. The likely reason, not proven, is that the measuring program showed the same picture twice. For the next trial a made-up slip of the part will be used, for the timing only. A second trial is planned for later today. The settings that depend on these times stay open, and the lowering is still locked.
+
+## 2026-12-28 13:38: Second closed-hand test: registration text read again, no way to a false success found by reading, one sentence still to change when the blanks are filled; list of the files the run may open read, part of it waits for the new judging program; no approval, no run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **Registration text of the second closed-hand test: usable with notes as a draft with blanks.** The same helper, who did not write it, has now read it three times; the last time only the changes. The ten changes named at 13:14 are in the text, and so are four further ones that the second reading asked for.
+   - The reader found no way in which a run without success could be called a success. This is by reading the text and the programs, not by a run.
+   - A good end now needs six recorded things at once: no fault of the following in any step, the right end named by the bench program and by the contact program, the note that the sequence is complete, no mark for a failed run, and no mark for a void one.
+   - An end that is in no list, or a missing value, is no success.
+   - One sentence still has to be changed. An alarm for a contact that is only recorded, while the run goes on, must be judged as a finding. As the sentence stands, such a run could be read as void, and that would open the way to a repeat. The change is decided and goes in when the blanks are filled.
+   - The rule for a repeat is stricter than published at 13:14: the fault must also have come before the first step of the contact program. An earlier version could have been read as allowing further starts; this is closed. A further run would need a new decision and a new registration.
+   - No limit moves.
+
+2. **The list of files that the bench program may open in this run has been read by a second helper: usable with notes.** No wrong, missing or superfluous entry was found for the bench program and the following.
+   - Six files are exchanged against the first closed-hand test. All others on the list are unchanged on disk.
+   - This comes from the text of the programs and the lists of the first test. Only the dry check will show which files are really read.
+   - The part for the dry check depends on the new judging program and has to be confirmed when that is final.
+   - A file that is not on the list stops the start. The list then has to be changed and read, and the whole dry check repeated.
+
+3. **Still missing before the dry check:** the final judging program, the program that compares the dry check with the lists, and the entries for the blanks in the start files and in the registration.
+
+4. **First live run with a lowering.**
+   - The computing times of the lowering are still not measured. A trial of the contact program alone is planned.
+   - The program that will calculate the live run again afterwards was checked beforehand, on the files of the live run of 25 December: the check ended without an error. Nothing was calculated again in it. An additional file about the limit on computing time, made up for this check, does not disturb it.
+   - This does not show that the first live run with a lowering will be accepted; that run needs its own check once its record exists. The check also came close to its memory limit, so a longer record may need more memory.
+   - The lowering is still locked.
