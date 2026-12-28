@@ -14251,3 +14251,78 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Dry check, started at 16:33: it is not evaluated yet. Without a good result and a good comparison there is no approval.
 
 The second opening stays on hold.
+
+## 2026-12-28 17:33: Second closed-hand test in simulation: success by its registered rule, for this closed-hand test only; the hand stayed closed, nothing was let go; the first test stays NO PASS; one run, exact sensors, no leave for an opening (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, exact sensors apart from drawn camera noise. Point 1 is one new run of the simulated robot, the second and last of its kind. The first closed-hand test, reported at 07:45, ended NO PASS and stays so. No limit was changed. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second bench test with the hand kept closed: SUCCESS by the rule written before the run, and only for this closed-hand test.** The robot stood at the rack with the part in its hand. It lowered the part in slot D01 until its own arm torques told it that the shelf was reached, stopped, waited, lifted the part again and held it for 0.4 s.
+   - The test plan says for this result: "In simulation with exact sensors the contact finding worked with the following on; no fault of the following was named in about 5 s." And: "contact finding, body reaction, hold and program are tested; NO USE FOR AN OPENING, not even as SUCCESS, by itself. The waist is checked, not followed. An opening needs its own registration and approval." And: "A success is no leave to open."
+   - **Who checked:** the rule has nine points. The judge's word is "no objection", with 20 of 20 counted criteria; that is only the first point. A second reader has read the results, refuted no value, and agrees that all nine points are met. The reader repeated only the way after the contact by an own calculation, not the lag, the slip or the reaction. The check by hand that the plan asks from another helper: made and written down by the helper who also wrote the second count; all three conditions are met.
+   - **Turn of the body:** 0.036 deg backwards from the third picture to the moment at which an opening would begin; at most 0.07 deg is covered. In the first test it was 0.073 deg.
+   - **Lag of the hand:** the rule counts the part that brings the hand nearer to the shelf or the leaning part, calculated from the commands, in the half second before the lifting. It was at most 0.0014 mm, towards the shelf; the limit is 0.10 mm. In the first test it was 0.109 mm. Without the wanted offset along the slot it was 0.0014 mm by the evaluation and 0.0018 mm by a second count. The two counts agree in all their words.
+   - **Offset along the slot:** it is now held on purpose, so in this direction the hand moves with the body. It was at most 0.415 mm by the robot's own estimate and 0.424 mm by the true body (evaluation program); the limit is 1.0 mm.
+   - **Reaction of the body:** 0.1133, limit 0.12. This is close. It covers only the time before the contact, and there the body moved as in the first test. So it says nothing about the time after the contact.
+   - **Contact:** the shelf was recognised 0.21 s after the first true contact. The hand went on by at most 2.12 mm after the contact; 2.4 mm are allowed. In the first test it was 1.91 mm.
+   - **Slip of the part in the hand:** 2.82 mm up to the stop, 0.03 mm more than in the first opening run at the same moment; 0.5 mm of difference is allowed. By the end it was 4.64 mm and still growing (limit 6 mm, an assumption).
+   - The robot did not touch the rack, and the part touched nothing but the shelf and the fingers.
+
+2. **What was changed after the first test, and what the comparison can show.**
+   - Two things were changed together. From the planned contact window on, the correction along the slot is held. After the contact is recognised, the other corrections follow faster. This run cannot show which of the two helped, and it does not prove the cause of the turn in the first test.
+   - **The design was changed knowing the first test.** Up to the third picture the run is equal to an earlier recorded run, with the same drawn camera noise. So it is no independent draw, and the two tests together say nothing about how often this works.
+   - **Beside the first closed-hand test** (values only, no condition; made by the helper who wrote the second count, not by the one the test plan names; nobody else has checked it): after the hold began, the body moved the wrist along the slot by at most 0.42 mm, in the first test by 2.13 mm. The largest turn backwards was 0.044 deg instead of 0.180 deg. The slip up to the stop was about the same, 2.82 and 2.79 mm. **Two values moved towards their limit:** the way after the contact from 1.91 to 2.12 mm (limit 2.4), and the reaction of the body from 0.109 to 0.113 (limit 0.12).
+
+3. **Forecasts beside the values. Two were wrong.**
+   - **Lag:** the model gave 0.018 mm, and the forecast said that the real lag is "probably larger". It was smaller: 0.0014 mm, and 0.0018 mm by the second count. This is on the good side, but the model did not describe the lag well.
+   - **Slip:** the difference to the first opening run was forecast between -0.11 and 0.00 mm; it was +0.03 mm. The forecast word was right.
+   - The turn and the held offset at the start of the lifting (0.39 mm) lie between the two calculated cases. An end by a too large offset had been named as a realistic outcome; it did not come. The reaction of the body was forecast at 0.113; this is little evidence, because the forecast used the recorded movement of the first test.
+
+4. **Values without a limit, and lines that can be misread.**
+   - **Length of the lag:** the whole length at the wrist, without the wanted offset, was at most 0.026 mm in the half second before the lifting, by both counts. With the offset it was 0.431 mm.
+   - **With the measured arm and waist** instead of the command, the lag in the same half second was 0.003 mm by one count and -0.001 mm by the other. During the lowering it was up to 0.134 mm towards the leaning part and 0.107 mm towards the shelf. An arm that does not follow its command is not judged; this is a known gap.
+   - **The judge's own lag values do not count for the lag rule.** In the lowering, the standing, the lifting and the hold they are 0.092, 0.036, 0.015 and 0.017 mm by the correction, and 0.303, 0.275, 0.194 and 0.097 mm with the measured arm. For the first three the judge prints that 0.10 mm is reached.
+   - **Way after the contact:** the second count prints a commanded way of 2.42 mm beside the limit 2.4. It puts the command on the body as it stood at the contact and leaves out the body's movement. With the moving body the same command gives 2.10 mm. The second reader confirmed this with an own calculation. The two criteria for this way are met with 2.12 mm of 2.4 mm; the margin is 0.28 mm.
+   - **Lost estimates:** the running counter stands at 1 in all 504 calls. The one lost estimate belongs to the first call, as expected in a good run and as in the first test. By the judge none of the 504 calls was lost.
+   - **The bench program itself prints "NOT PASSED"** and a slip of 10.47 mm. These come from older limits of the bench for another kind of test; by the test plan they are no result. The first test printed the same word.
+   - **A field of the record named "sequence complete" says no,** as in the first test, although the note at the end of the run says "sequence complete". No rule asks for this field, and the rule uses the note. Where the field comes from was not looked up.
+
+5. **Two departures from the test plan, named at 16:54 before the run, and two notes on the checks.** No limit and no rule for a success was changed.
+   - The rehearsal of the start was made after the dry check instead of before it. The dry check, its comparison and the rehearsal ended well, and the four counting programs gave the same values twice before the approval.
+   - The dry check did not write and read back the columns of the hold. This condition stays NOT FULFILLED. In its place the bench's own save function wrote and read back the 17 hold columns of a made-up record without a difference. The record of the run does contain these columns and they could be read, so the feared loss of the result did not come.
+   - Which columns were compared after the dry check: the 274 names in the file of the live laws, against the real file of the first closed-hand test. Names, kinds and shapes are the same; 14 of them had no rows, so their shape is not shown. The full list is kept with the files of the run. The main record is not saved by a dry check, so it could only be compared indirectly: the made-up record holds the 347 columns of the first test, and the 44 new ones are named in the code. The new ones were not compared with a real record before the run.
+   - The check sums of the five counting programs were right before and after the count. The script of the count checks only three of them; the other two were checked beside it.
+
+6. **What this run does not show:** an opening, a part that is let go, how often this works, a slow swing, the behaviour with sensor noise, an arm that follows its command, a body that moves as in the first test, a following of the waist's roll and pitch, or anything about a real robot. A kept lag with the hand closed says nothing about 0.10 mm at an opening. Rack, part and robot model in the program were exactly those of the simulation, and the simulation stands still while pictures are fitted and plans are calculated. The second opening stays on hold.
+
+7. **Sentences that the test plan asks for, word for word.** (v6b is the evaluation program for lag and hold; TOTAL is the lag with the offset along the slot, LAG ALONE without it; L5, N5 and F10 are clauses of the judge.)
+   - "Simulation only, with exact sensors apart from the drawn camera noise. The program was told exactly where the robot stood at the start; a robot that has walked does not know this." The first head picture has no noise. Nobody has read the matrices of the standing model independently; the forecasts rest on them.
+   - "The hand stays closed in this run. It is not an opening and does not count toward the three openings."
+   - "The arm and the turn of the waist about the vertical follow the robot's own estimate of its body movement from picture 3 on; the waist's roll and pitch are only checked. From the planned contact window on, the correction along the slot is held; the hand then moves with the body in that direction."
+   - "The run follows for a few seconds only, so it cannot show that there is no swing."
+   - "The lag of the hand is judged by two programs of its own beside the judge; the judge's own lag values are no verdict."
+   - "Case A: the reserve of the estimate is checked against the simulator only after the run."
+   - "The sensors are exact in this run, and some inputs were taken from the simulator beforehand; they are listed in the registration."
+   - "At a body movement inside the limits the shelf can be found about 0.3 mm off without an end by name."
+   - "This is one run. It says nothing about reliability, and no part is placed."
+   - "Whether the arm follows its command is reported, not judged."
+   - "This is the second and last closed-hand run; the first one did not pass."
+   - "Only the named judging programs decide. TOTAL lines and the exit code of the bench are no result."
+   - "TOTAL and LAG ALONE are judged by the command. Whether the arm follows it is not judged. The value with measured arm and waist is reported beside them."
+   - "Not judged: arm movement that leaves the hand in place; a give-back below 0.01 mm; the size of a lag to the opening side."
+   - "An estimate that is wrong by up to 0.05 mm at the wrist and 0.01 deg is not detected, for example one that is one call old."
+   - "A hold makes the direction word easier; both values are reported." They are -0.95 without the held offset, which counts (below -0.5 is asked), and -0.63 with it.
+   - "The direction word counts only together with v6b's word HELD." The word was HELD.
+   - "Agreement of the two counts says nothing about whether the hold was carried out; v6b decides that alone."
+   - "The value of the direction for TOTAL may lie on either side of -0.5."
+   - On the reaction of the body: "1.6 s is about one swing; it cannot show a slow swing that builds up over several seconds."
+   - On the slip, a weak point: after about 30.55 s the slip of the first opening run rises faster, because its hand force fades. This run stopped before that, at 30.47 s.
+   - "The contact guard that L5 judges is active only until about 27.0 s. Alarms recorded after picture 3 are printed by N5 and do not count." There were no early alarms and none in the lowering.
+   - "F10 compared 0 calls and says nothing about the waist."
+   - "No objection (exit 10) is only point 1 of the success rule."
+   - The robot's own value for the error of its estimate is read by no program. The time of the recognition is taken from the record; by hand, three places give the same time, 30.37 s. An estimate lost at the moment when the hold begins would have been not decided, so no success. The order of the names is checked by the judge, not by the check of the columns.
+   - Check of the columns: "Not noticed: exchanged count columns, copied rows of counts, live attitude in another order of its numbers, contact forces wrong in the same way in both rows, and single columns without a second copy that are constant, late or in another unit, among them shelf_N, wall_true_mm, glog_dev, tau, f_est and tick_f_in." It does not ask for the force columns at all. It also does not notice faults in the time of the recognition, in the measured finger joints of the calls, in the name lists of fingers, contacts and walls, and exchanged arm names.
+   - "From the first fault of the law on, `follow_hold_full_mm` is not compared with `tick_follow_shift_mm`. The two copies of the shift are still compared in every call." In this run there was no such fault.
+   - Library files pass without being on the list of allowed files and are printed. Only in the dry check 20 such files and 14 such modules were seen, exactly the expected numbers.
+   - "The evaluation chain has never run on a record written by bench v31i before the run; it was tried on a made-up record whose columns were compared with those of closed run 1." (Bench v31i is the bench program of this run, closed run 1 the first closed-hand test.)
