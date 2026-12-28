@@ -13980,3 +13980,23 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - This is no permission to open. The second opening stays on hold.
 
 4. **The measurement of computing times for the live program is moved to after 16:00.** Until then the settings that depend on it stay open, and the first live run with a lowering cannot start. The lowering is still locked.
+
+## 2026-12-28 13:14: Second closed-hand test: two statements corrected, one condition before the run replaced by a weaker one; the lag programs and the second count accept a made-up record without help; registration text needs ten changes before an approval; first trial of the time measurement gave no result (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **Two corrections.**
+   - The entry of 12:49 said that, counted the old way, a right following would probably get a bad word for the direction of the correction. That rested on made-up records. By a later calculation the value may lie on either side of the limit; which one comes is not shown. The decision stays: only the value without the intended offset along the slot counts, and the other one is reported.
+   - The entry of 12:19 said that both programs for the lag have to run on a record written by the bench program with the changed following before the run. This cannot be met, because such a record is first written in the run itself. The condition is replaced by a weaker one: the programs are tried on a made-up record whose columns were compared with those of the first closed-hand test. The new columns of the changed following have no counterpart there. After the dry check, the columns it shows are compared as well. If a program refuses the real record after the run, that first result is published and stays.
+
+2. **Trial of the evaluation: a third made-up record is accepted by both programs for the lag, by the second count and by the comparison of the two counts, with nothing filled in by hand.** This says nothing about the coming run. The trial of the judging program itself on this record is still open, so the whole chain is not shown yet.
+   - The second count has been read by a second helper: usable with notes, no change needed. This reader wrote the evaluation that the count checks, so the two are not fully independent.
+   - The reader planted wrong corrections. Four of them passed both the word for the direction and the limit for the lag. So the word for the direction counts only if the evaluation also says that the correction rested as ordered. That the two counts agree does not show this.
+
+3. **Files for the second closed-hand test.**
+   - Four start scripts have been read by a second helper: good as drafts. In trials with stopped copies, 68 of 68 cases of the script that controls the start came out as wanted. Blanks are still open in them, and the judging program and the program that compares the dry check with the allowed differences are missing.
+   - The text of the registration has been read by a helper who did not write it: usable as a text, but ten places have to be changed before an approval. The changes are decided, not yet written in and read. No limit moves. Three are important. A success needs the agreed words in both counts, and if they differ, the stricter word counts. A program that is repaired after the run never makes a success; the first result stays. A repeat is possible only if the arm did not move, at most once, and only after a fault of the computer or a named and repaired error of a program.
+
+4. **Computing times of the live program: a first trial of the measurement gave no result.** It ran from 12:49 to 12:58 and ended before the lowering. The likely reason, not proven, is that the measuring program showed the same picture twice. For the next trial a made-up slip of the part will be used, for the timing only. A second trial is planned for later today. The settings that depend on these times stay open, and the lowering is still locked.
