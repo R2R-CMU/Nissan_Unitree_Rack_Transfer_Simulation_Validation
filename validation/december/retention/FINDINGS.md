@@ -14221,3 +14221,33 @@ All of it is preparation in simulation. No new run of the robot was made since t
 3. **Second run of the judge on the made-up record, now with the final registration text:** the judge gives the same word, "no objection", and the same words and values in all clauses as in the run reported at 15:40. Only the entries named beforehand differ, such as file names, check sums, time and memory. This shows that the judge accepts the final text and works with it. It is no result of the robot and no forecast: the record is made up, and the criterion for the turn of the body passes only by the builder's choice.
 
 4. **State: the second closed-hand test has not started.** Next come the start files with the final registration text filled in, their reading, the dry check, and then the decision on the approval. The second opening stays on hold.
+
+## 2026-12-28 16:54: Computing times for the first live lowering measured: the plan of the lowering takes too long by the rule fixed before, NOT MET, limit unchanged, so this program version may not make that run; second closed-hand test not started, two conditions of its registration cannot be met as written and are named as departures before the run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **Computing times for the first live run with a lowering: measured twice on the fast cores. By the rule fixed before the measurement: NOT MET.**
+   - The plan of the lowering took 0.520 s and 0.531 s. The rule allows 0.37 s. The limit is not changed. So this version of the program may not make the first live lowering.
+   - The program itself gives the plan 0.74 s, and in both repeats it was ready in that time. The rule asks for half of it as a reserve. This reserve is a judgment, not a calculated value.
+   - The fit of the hand to the picture at full depth took 0.463 s and 0.433 s; 0.80 s are allowed. No call of the contact program took longer than 0.110 ms. These parts alone would have been within the rule.
+   - The third part of the measurement, the contact program alone, was not run for this version. It could not change the result.
+   - **What was measured:** only the computing time of the control program, on made-up samples. Physics, sensors and cameras did not run beside it, so times in a real run of the simulation can be longer. The lowering ended without a contact, so calls after a contact are not included. It is no proof of real time and says nothing about the computer on the robot.
+   - Other load: a watchdog of another project used a part of one core. During the second repeat a test of our own ran for 31 s on the slow cores and was larger than allowed, 183 MB instead of 100 MB.
+   - An earlier trial on the slow cores took 1.203 s for the plan. By the rule trials do not count.
+
+2. **A faster version of the plan is being written.** Today one check is calculated again for every candidate pose, although most of it stays the same. It is to be calculated only once for each angle, and the plan is to stay the same to the last bit.
+   - This comes from reading the program. That this check is the main cost is not confirmed by a measurement. Nobody else has read the proposal. Whether it reaches 0.37 s is open.
+   - The new version needs its tests again and a whole new set of time measurements. The lowering stays locked.
+
+3. **Second closed-hand test: not started.** No limit, no clause and no rule for a success was changed.
+   - The start files with the final registration text were read by a second helper, who asks for no change. This was a reading only.
+   - The four counting programs were repeated on a made-up record. All values are equal to the first time, to the last digit. This shows that nothing has changed since then, not that the values are right. It is no forecast.
+   - **Two conditions of the fixed registration cannot be met as they are written.** They are named here as departures, before the run. The decision about them was written before the dry check started. A second helper read the decision, asked for three changes, which are made, and agreed to start the dry check first.
+   - First departure: the rehearsal of the start was to come before the dry check. But the start script needs the result of the dry check to reach its end. So the rehearsal comes after the dry check and before the approval. If it does not end well, there is no approval. By reading, this costs time at most, not a run.
+   - Second departure: the dry check was to write and read back the columns of the hold. It does not write the main record at all. **This condition is not fulfilled.** In its place the saving function alone wrote and read back all 17 of these columns correctly, on a made-up record. That the same works inside the whole bench program is not shown.
+   - The price of the second departure: if one of these columns is missing or damaged in the run, the run has no success, and once the arm has moved there is no other closed-hand run. In tests with damaged columns no case was found in which a failure became a success. The judge itself was not run on them.
+   - Dry check, started at 16:33: it is not evaluated yet. Without a good result and a good comparison there is no approval.
+
+The second opening stays on hold.
