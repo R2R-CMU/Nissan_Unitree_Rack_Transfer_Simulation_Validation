@@ -14087,3 +14087,36 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - **It was not chosen blind.** One time from an earlier trial was known: 0.748 s for the slowest fit of the hand to a picture, on the slower cores of the computer.
    - This changes the entry of 12:00, which said that the limit for one call would be set from measured times. The number now comes from the 10 ms between two calls. The measurement only decides whether the run may start.
    - By the author's report, a second helper accepted the rule and the program that applies it. The measurement itself is not released; another trial comes first. The lowering is still locked.
+
+## 2026-12-28 14:37: Second closed-hand test: registration text and start files read and accepted, but neither is final; three decisions corrected before the text is fixed; the script for the steps after the run is not ready; the judge's best word must be seen once on made-up data before the start and has not been seen; heights for a later opening hold only under conditions; no approval, no run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. The second one has not started and has no approval. Each statement comes from one AI helper unless a second one is named.
+
+1. **The registration text and the start files for the second closed-hand test are read, but not final.**
+   - **Registration text:** it is filled, and the checking program accepts its form. A second helper accepts it as the base for one more version. "Filled" does not mean that everything is known. 15 entries, among them results of checks that have not run yet, are left to the approval file. For all 66 single clauses in the table of forecasts the text says "no forecast".
+   - **Three decisions of the coordinator were wrong and are corrected before the text is fixed.** If the judge is ended by lack of memory, its call may be repeated once on the same record with more memory; this never allows a repeat of the run. The new order of the steps after the run replaces only three of the nine old steps, not all. A run that ended early is not given to the judge and is no success; which row of the result table it gets is now fixed. A part of the first error came from the reader's own proposal.
+   - No limit was changed. The text is fixed only after the repaired judge has run as a whole.
+   - **Start files:** the names and check sums of the repaired judging programs, missing at 14:15, are filled in. Another helper read these changes and asks for no further one. The place and check sum of the final registration text are still missing. After that the finished files have to be read again.
+   - Not tested yet: the real dry check, the comparison after it, the start and the judge as a whole.
+
+2. **The script that leads through the evaluation after the run is not ready.** A second helper refused its second version for three reasons.
+   - A judge call ended by lack of memory could be repeated without more memory. It could also be repeated with other inputs, and so get a better word. And for a run that ended early, the script promised a judge call that cannot happen.
+   - The third version answers all three by its author's tests, with fixed texts in place of the judge. The second helper has read the changes and sees the three points answered, but has not tested them and has not accepted this version.
+   - A fourth version is ordered because of the corrected decisions in point 1. For it the helper names two more points: the script would not recognise every form in which the judge reports a lack of memory. This could only refuse a permitted repeat, not allow a wrong one.
+
+3. **The judge's best word has to be seen once, on marked made-up data, before the second closed-hand test may start.** This condition stays. If it cannot be met this way, the approval waits. It has not been seen yet.
+   - The entry of 14:15 said that the made-up record very probably contradicts itself. This is now measured: the hand force calculated from its arm joints differs from the recorded one by up to 0.352 N. The cause is that these joints do not carry the push of the shelf. Repeating the calculation on that record would not help.
+   - A separate trial record is being made from the arm joints of the first closed-hand test. After one round the difference is at most 0.010 N. It is not shown yet that it settles. Such a record can only show that the judge is able to give the word; it says nothing about how the run will end.
+
+4. **The program version for an opening with the changed following was read by a second helper: usable with notes.** No error was found in the three control programs. They were tested by calculation only, with made-up data; the whole bench program with an opening has not run.
+   - Before an opening, the start script has to refuse three unsafe settings, because the programs do not refuse all of them themselves.
+   - If the offset grows too large during the opening, the hand stops in the rack and some fingers can still touch the part. Until the end of the run no force or limit is watched then. It is decided that this is no pass, whatever happens to the part afterwards.
+   - For a real robot: an error of 0.1 degree in the forward or backward tilt from the motion sensor would look like an offset of 2.0 mm. The limit proposed for the opening is 0.5 mm. On the simulated bench the sensors are exact, so a success there would say nothing about this.
+
+5. **Heights for a later opening: they hold only under conditions.** The entry of 22:03 on 27 December named the planned stops 173 to 203 for normal waiting times and 184 to 199 for the longest ones. By the present calculation it is 177 to 203 and 186 to 199, and only if both of these are true:
+   - The standing error of the arm is gone before the way out begins. This will be required; the number is not set.
+   - On the way out the error of the arm stays within 1.5 times that of one recorded course. A faster recorded run is not covered.
+   - **If every joint stands just inside its stop limit, all in the bad direction, no height keeps the room.** This answers the first of the two questions of 14:01: the stop limits of the joints alone do not protect the room. Whether the check in millimetres on the way out ends the run earlier is being calculated.
+   - A tilt of the body, other parts in the rack and a part that is dragged along are not covered. A second reading is running. This is no permission to open. The second opening stays on hold.
