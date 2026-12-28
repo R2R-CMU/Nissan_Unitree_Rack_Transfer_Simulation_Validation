@@ -13761,3 +13761,41 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Four tests demand that the lowering is locked. They will be red as soon as it is unlocked, and will be named as such.
 
 7. **A mistake of the coordinator.** The watch over memory, disk and station watched nothing from 08:33 to 09:03, because it only restarted itself; single readings at 08:43, 08:56 and 09:03 were fine, no run of the robot was going on, but tests and calculations of the helpers were, and the watch is corrected.
+
+## 2026-12-28 09:59: Closed-hand test: the second helper agrees with the calculated causes, with notes; a change of the following is chosen, not built and not run; check of opening records sent back for two repairs; start file of the next live run still refuses to start; one statement of 09:00 withdrawn (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 09:00, point 4.** It said that one point, the way of the hand after the contact, "is met only by a hair" and that "with another softness it could fail". Both sentences are withdrawn. In the made-up lowering behind them the force of the shelf acted at the wrist; on the bench it acts at the far end of the part. This is no all-clear: how much room there is, is not known. The "yes to every point" on that made-up lowering shows only that the logic of the programs works. The trials have to be repeated with the force at the right place.
+
+2. **Causes in the closed-hand test: a second helper agrees, with notes.** All of this is calculated, from one pair of runs.
+   - The lag: the second helper split it again with a calculation of its own and finds the same. Nearly all of it comes from the smoothing of the correction. Note to the entry of 09:33, which said that the limits for speed and acceleration are not the reason: this holds for the moment of the largest lag. Before that, the limit for the acceleration also shapes the lag. The hand also entered the judged time with a small gain; without it the lag would have been larger.
+   - The sideways movement of the body, open at 09:33: by calculation it comes from the same push into the rack as the turn. The robot does not tip sideways; it stands at an angle to the rack, so leaning back and turning move the hand sideways too. The correction in height has a share in it.
+   - The order in time and the split of the lag are the second helper's own work. For the cause of the sideways movement it used the model of the first helper, so this is no independent confirmation.
+
+3. **A change of the following is chosen. It has not been built or run.** From the start of the search for the contact, the hand is no longer corrected along the depth of the slot; in this direction it goes along with the body, and this is not made up for later. The other directions and the turns are still followed. After the robot has recognised the contact, the following gets faster.
+   - The reason: without the push into the rack, the turn, the sideways movement and the lag should all become smaller. The faster following is a reserve in case the body reacts less than calculated.
+   - This rests on a calculation by one helper that no second one has read. It fits the recorded movement up to the moment at which an opening would begin. After that its sizes are clearly too large, so it does not show that the limits will be kept.
+   - If the body moves as before in spite of the change, the hand ends up farther from its planned place than the judging will allow. By one helper's calculation, not read by a second one, the part could then slip too far in the fingers. This assumes that the whole offset becomes slip; the one pair of runs that can be compared suggests much less. A new limit will end such a run, and it would be no pass; the final number in the robot's program is still missing.
+   - Also missing are the changed program, a calculation of how noise passes through the faster following, the registration and the approval.
+   - It would be the second and last closed-hand run of this series. It is no opening and places no part, and even a success gives no leave for the opening. The second opening stays on hold.
+
+4. **Waist torque in the live program: a second helper has read the replay of 09:33. The condition counts as met for the next live run, with eight named gaps.** The second helper ran nothing.
+   - The replay shows that the live program connects its parts correctly. It is no second calculation of the legs, because bench and live program use the same code there.
+   - The frame that calls everything in each step, and the places where the parts are put together, were only read. How the robot answers is not shown.
+   - New, by reading: a measured joint value that is not a number would reach the waist torque. The simulation has no such sensor faults, so this does not stop the next live run. It must be closed before any run with lost sensor values.
+   - The lowering is still locked.
+
+5. **The check that a record of an opening contains every needed value: refused by its reader, two repairs asked.** The reader found no good opening that it would refuse.
+   - It does not compare values that are stored twice. A record that contradicts itself can therefore pass, and in some cases the criteria for the opening do not notice it either.
+   - It wrongly refuses a run that ends with a named fault right at the start of the opening.
+   - Of about 75 faults planted by the reader the check found 3. Most of the others are found by later programs, some of them by reading only. A few, among them faults in the values of the waist, were found by nothing that was run.
+   - The complete judging program was not run, and no real record from the newest bench program exists.
+
+6. **The start file for the next live run still refuses to start.** 11 of the 18 places named at 09:33 are open, among them the five that wait for time measurements. Registration and approval are missing too. A second helper has read the newest draft and accepts it.
+   - The two test files that had to be repeated in the new version are green: 83 tests for the lowering to full depth, with a lighter robot model, and 38 tests for the rules of the start.
+   - Of the six test files left at 09:00 the first has passed, with 6 tests. Five have no result yet.
+
+7. **Station.** The film of the closed-hand test, missing at 09:00, was added at 09:50. Its name says NO PASS. It shows the run of this morning, not a new one.
