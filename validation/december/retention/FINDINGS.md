@@ -13859,3 +13859,30 @@ All of it is preparation in simulation. No new run of the robot was made since t
    - Five stricter checks and two more printed values are ordered. No older limit is moved. They are decided before the next run exists, but with the first one known. The new version is not written yet.
    - Named beforehand: with this change one older word, the one for the direction of the correction, becomes easier to fulfil. Another one, the rule for the reaction of the body, can say "above" without the body reacting more. Its limit is not moved.
    - Addition to the entry of 10:38: if the body moves as in the first closed-hand test, the new limit would, by a trial with made-up data, end the run before the moment at which an opening would begin. Then there is no word on the lag. This would be the last closed-hand run of the series.
+
+## 2026-12-28 11:39: The repaired replay test is green on the new version, but the test of the lowering to full depth is red there: single calculations took too long, cause not known; the code of the changed following accepted with notes by a second helper, not yet cleared for a run; room for a later opening calculated: the planned opening itself has too little room at some heights (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+All of it is preparation in simulation. No new run of the robot was made since the entry of 07:45, and no result of an earlier run changes. The closed-hand test stays NO PASS. Each statement comes from one AI helper unless a second one is named.
+
+1. **Test files of the live program: the repaired replay is green on the new version, with 50 tests, one of them new.** No calculation in it exceeded its time.
+   - Of the eight repeats named at 11:05, six are green: 2, 23, 1, 23, 38 and 50 tests. The lowering to full depth is RED: 77 of its 83 tests passed and six failed. The rules of the start have no result yet.
+   - In all six failed tests the run ended by the same rule: one call of the contact calculation took 23 to 28 ms on the clock, and 9 ms are allowed in this test file. On the version before, the same tests were green, and the only file that differs is not used by them. Why the calls were slow is not known. The limit is not moved. The file runs once more with measurements of the computing time; the red result stays on record whatever comes out. In a real run such a delay would end the lowering with the hand closed.
+   - Of the ten files for which no green run was known, two are green with 2 and 5 tests. They use recorded true values of the simulator, so they test the calculation and not sensor noise. The others have no result yet.
+   - All other files count with their result from an older version, many of them from the one before the last. Three of these need naming. The last file of 11:05 carries the mark for exceeded computing time in one trial. The file for the late picture has only one of its tests repeated on the new version. In the file that was run in three parts, two tests have still not been run.
+   - The lowering in the live program is still locked.
+
+2. **The code of the changed following has been read by a second helper: accepted, with notes. This is no clearance for a run.** The change also rests on a calculation by this same helper.
+   - It does what was decided, and none of the older checks of the body movement became weaker.
+   - A note on the small tests of 11:05: the widened bound looks only at calm moments. In a trial with a made-up movement, the sideways lag while the body moves was larger with the change than without it. It is to be printed, without a limit.
+   - The check against forbidden data: the basic part passed. Of eight parts with planted faults seven are done, and every planted fault was found; the eighth is missing. The second helper planted 29 more. All were found, one of them only because the text of the program had changed, not by a rule.
+   - Missing before a run: more cases with the real shape of the robot, a dry check of the whole bench program, the judging with the new end and the new evaluation of the lag, the registration and the approval.
+   - Laid down for the registration: if the body moves as in the first closed-hand test, the limit of 1.0 mm ends the run before the moment at which an opening would begin. The second helper has now calculated this with the built program as well. It would mean that the body did not react as calculated, and it is no pass. The limit is not moved.
+
+3. **Room for a later opening of the hand: calculated by a planner, not repeated by a second one.** Correction to the entry of 10:38, which said that the changed following may leave hardly any room there.
+   - By the drawn distances, an offset along the depth of the slot that already exists when the hand lets go costs no height of the plan. What takes room is a change of this offset afterwards, because the part then stays where it is.
+   - The old sentence still holds in part. At the first heights there is hardly any room for such a change into the rack, even with normal waiting times. With the longest waiting times the first heights are not met at all, and neither are the last ones. This is so without any offset; it comes from the plan of the opening, not from the changed following.
+   - It is decided what the limit for an opening will count: the change since the fingers begin to open. Its number is only proposed. It is set after a second calculation and before the registration of an opening.
+   - Not covered: a tilt of the body, other parts in the rack, and a finger that still touches the part and drags it along.
+   - This is no permission to open. The second opening stays on hold.
