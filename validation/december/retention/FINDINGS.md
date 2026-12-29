@@ -15254,3 +15254,29 @@ Simulation only. These are calculations and readings; no new run of the robot in
    - The sentence on the hold and the pair (12:12, point 2) and the limits named at 09:58, point 1, go with points 2 and 3.
 
 The second opening on the bench and the first live lowering have not started.
+
+## 2026-12-29 13:12: Second opening on the bench: room around the hand also calculated with the expected true joints, the check of the standing hand stays not met; first live opening: a rule for its plan is written before its table, with one demand on the part loosened; neither run has started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only. These are calculations, readings and decisions; no new run of the robot in the simulator is reported here. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second opening on the bench, room around the hand (12:39, point 2): now also with the expected true joints.** With normal waits and a lag of 0.171 mm, all 23 stops keep at least 0.05 mm while the hand opens, moves and leaves: at least 0.078 mm with the hand held 1.90 mm outward and 0.099 mm with 1.90 mm into the rack. One helper, one program.
+   - The check of the standing hand is NOT met in at least one of the two directions, in each of the 23 stops.
+   - Without a held way, the commanded joints are now repeated for all 23 stops: the rooms keep 0.05 mm, the check of the standing hand is not met in 8 stops. The true joints were calculated for only 12 of 23. The 0.90 mm of 11:38 and the longest waits are still not repeated.
+
+2. **Second opening, settled for the registration and the judge.**
+   - **An error of the coordinator, corrected after a few minutes:** a decision said that a file named for the judge is no second calculation of the limits, and named another file. It is the second calculation, made on the draft plan. The limits table did not change.
+   - 44 of the 352 limits are larger than the number of the second calculation by more than the 0.01 mm of our rule, by at most 0.0121 mm, all at the leaning part. This belongs to the exception of 07:54, point 2, where a rule was loosened after the value was known. The count was not repeated with the repaired program. For 15 limits the second calculation found nothing near.
+   - Named before the run: while the hand moves, it comes closer than 3.0 mm to the leaning part in every stop, 2.05 to 2.26 mm by the plan, without errors. A part leaning more than 15.5 degrees was not calculated and leaves less.
+   - The lag of 0.171 mm against the limit of 0.10 mm stays NOT met (12:12, point 3). The run can never be a pass.
+   - Correction to 11:08, point 1: the direction that must be covered for the opening run's movement gains room at the leaning part by the held way on the way out. At the opening it takes room. For the lag alone it is the harder direction there, by a quick count nobody has read. Lag and held way together, moment by moment, are not calculated.
+   - The sentence on the hold and the pair (12:12, point 2) and the limits named at 09:58, point 1, go with points 1 and 2. For the opening run: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December."
+
+3. **First live opening: the rule for the plan is written before its table.** A second helper has read it against the program and says go, with notes. No map has been calculated yet. Whether any opening has enough room is open.
+   - The coordinator had first asked for 1.5 mm plus 2.0 mm per second for the drift of the part. On the pose of one earlier walking run this would close most places by the end of the opening; only small sides stay open. When replacing it, the coordinator took it to close every place.
+   - By the program the change is right: after the stop the live program does not use the old line either. But its own rule there was made for a closed hand.
+   - The change loosens the demand: the assumed sideways movement of the part falls from 8.0 to about 3.7 mm in 4 s. It rests on a creep rate that is assumed, not measured; it comes from pictures calculated afterwards from the recorded states of one bench run, with a closed hand.
+   - The second helper accepts the change only together with the lowering's own rule for the distance to the walls, for a labelled development run. That rule is now part of ours.
+
+The second opening on the bench and the first live lowering have not started.
