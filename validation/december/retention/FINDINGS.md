@@ -14492,3 +14492,38 @@ These are decisions, calculations and program tests. No new robot run was made i
 6. **Two questions to the project's owner are open.** May the next opening runs go ahead although they are forecast to miss the rule for the finger setting? It asks for the setting with the largest room without errors. For the last plan of the second opening the forecast misses it by 0.197 mm; that plan still has to change. The rule would stay unchanged, and the miss would be reported as a NO PASS on that point. And may one development opening start although the distance after an unplanned stop is not shown?
 
 The second opening stays on hold.
+
+## 2026-12-28 21:07: The changed program for following the body is written and read by a second helper, but never run in the simulator; the bench program for the empty-hand run is not ready to start; the judge for an opening needs corrections before its full test; more tests of the faster lowering plan are green, its time is still not measured anew (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are programs, calculations and program tests. No new robot run was made in the simulator since the entry of 20:28. Each statement comes from one AI helper unless a second one is named.
+
+1. **The changed program for following the body is written. A second helper read it and agrees, with notes. It is calculated only and has never run in the simulator.**
+   - Outside a final stop it gives exactly the same commands as the old program: no difference in 240 made-up runs. In a final stop the correction slows down as decided.
+   - The moves of both closed-hand runs were calculated again with it: equal in all 504 calls of each run. **Neither run had such a stop.** So the fault named at 19:57 did not act in them, but they also show nothing about the new slowing.
+   - Five new values are recorded in each call, so that a judge can check the slowing. In one trial with made-up sensor values the bench's own parts stored them correctly.
+   - The program is not released for any run. The list of end words does not know its new fault yet.
+
+2. **Empty-hand run: the second helper says NOT GO for a dry start of the bench program.** Six points have to be built in first. For example, contacts in the very last step are not recorded, and the timing of the calls is not checked. The draft has never been started.
+   - **What the planner is given:** the arm angles from an earlier record, not those of this run. The plan is accepted only for exactly the angles it was made for, and an empty arm stands slightly differently. In this way the planned commands and the brake are the ones that the run is to measure.
+   - Only the planner gets these angles, and both sets are recorded. All else that the program reads while moving is the run's own.
+   - The price: the difference may end the run early. That would count as one of the two runs. No limit is changed for it.
+
+3. **Judge for an opening with the hold: version 5 is written. The second helper says NOT GO for the full test.**
+   - Two gaps are in the judge. In one, a stop whose slowing begins two calls late can pass. In the other, nobody compares the command with the plan after a fault with the hand open.
+   - Five faults are in its tests. The corrections are ordered. Nine cases are added, eight bad openings and one sound one, with the expected words written before they run.
+   - The checks announced at 19:57 for a late start, an early release and the body between two calls are written. They refuse none of the good cases tried. **Whether they find the bad ones has not been run yet.**
+
+4. **Waiting times: the programs that make and check the plan now know the rule of 20:28.** No independent helper has read them yet.
+   - They were tried on 7 planned stops with a test plan. The checker found all 17 faults planted in the new fields. The real plan is not made.
+   - The question of 20:28 about 11 planned stops: by this calculation the present limits also protect with normal waiting times. The smallest rest is 0.0002 mm, so there is no reserve. With the full correction of the arm added, this is not shown at one place at the side wall.
+   - The opening program itself still has no such end. **No planned stop is released for an opening.**
+
+5. **Faster plan of the lowering: 588 tests in 19 modules are green on the test package. The time is still not measured anew, and the limit of 0.37 s is still NOT MET.**
+   - Update to the entry of 20:28: the judge module and five of the seven large modules named there as not run are now green.
+   - **Not run:** the modules for the start check and for the replay of a run, which come only if the times are met; two tests of a whole control loop; and one module with the full robot model. By a text search, the other test modules of the program do not use the changed files; they were not run either.
+   - The trial that was ended by its memory watch at 19:57 was repeated and came to its end. Its time is not used.
+   - The results hold for exactly this package. If it changes, the tests have to be repeated. The lowering stays locked.
+
+The second opening stays on hold.
