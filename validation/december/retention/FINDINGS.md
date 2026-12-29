@@ -14455,3 +14455,40 @@ These are calculations and program tests on stored and made-up simulation data. 
    - One more large test module is green, with 11 tests; that makes two large modules with 26 tests. The other large modules are open. The lowering stays locked.
 
 The second opening stays on hold.
+
+## 2026-12-28 20:28: The change against the fault in the following of the body is decided, but calculated only; a new limit for an opening is proposed; the opening program has no end at the calculated waiting time, so no planned stop is released for an opening; the forecast program for the empty-hand run is frozen (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are decisions, calculations and program tests. No new robot run was made in the simulator since the entry of 19:57. Each statement comes from one AI helper unless a second one is named.
+
+1. **The change against the fault of 19:57 is decided. It is calculated only, still being built and not run in the simulator.** When the hand stops for good, the correction for the body now always slows down with its full allowed value until it is at rest. While the hand follows the body, and after a lost control period, everything stays as it was.
+   - **This loosens a limit of the project itself.** Plan and correction together were allowed 0.20 rad/s2 with the hand open and 0.80 with it closed. In such a stop the sum may now be higher: the plan's own braking plus at most 0.16. The largest calculated values are 0.825 rad/s2 in the normal brake of 20 steps and 2.80 in the one of 5 steps. Most of this is the plan's own braking, which is not changed. A second helper calculated one planned stop and got 0.787 and 2.74.
+   - **Calculated effect at one planned stop, for an assumed body movement of 0.5 mm within 1 s:** the hand comes 0.007 mm nearer to the leaning part instead of 0.57 mm in the normal brake, and instead of 0.10 mm in the short one. At the side wall it is 0.005 mm.
+   - **Not solved by this:** the swing of the arm, and a body that keeps moving after the stop. Not calculated: other planned stops, a brake during the lowering, and a real body movement.
+
+2. **New limit proposed for an opening: 1.00 mm instead of 0.5 mm. It is not in force.** It limits how much the held way may change from the start of the opening on.
+   - The proposal is twice the earlier one. It holds only with the changed program of point 1, and it rests on the same assumed 0.5 mm of body movement.
+   - It keeps the 0.05 mm asked for the held way alone. After 1 s of standing, only about 0.03 mm is left at the tightest stops.
+   - The swing of a hard stop and the full allowance for the arm error fit in together at only 4 planned stops, and only with normal waiting times.
+   - It would apply to 23 of the 31 planned stops with normal waiting times, and to 9 of them also with the longest. For 11 of the 23 it is still to be checked whether the room is smaller with normal waiting times.
+
+3. **Fault found: the opening program has no end at the calculated waiting time.** The room was calculated for a normal wait, in which the hand starts at most 0.63 s after the opening begins. The program ends such a wait only after 2.0 s. The first part of the opening has no time limit of its own, only the 25.2 s for everything.
+   - Lost samples or late calls can make the wait longer. A second helper found this right in substance, by reading the programs.
+   - The rule is decided, not built: a wait that is too long ends the run by name, and the run is then no pass. This end does not bring the hand back into the calculated room.
+   - **So no planned stop is released for an opening with the present program.** For the 9 stops calculated with the longest waits this is caution: without losses they would stay inside their time.
+   - **Open gap:** a slow way out has no time limit of its own. It could take about 23 s instead of about 12 s, and the calculation does not cover this. By a rough estimate of the second helper it would cost 0.23 to 0.28 mm, far more than the 0.05 mm asked.
+
+4. **The forecast program for the empty-hand run is now frozen, before the run.** The entry of 19:57 said that the first version was not accepted. The three changes are made. A second helper read the changed lines and agrees, with notes.
+   - On three recorded runs the new version gives the same answers as the first. These had gentle stops. The program has never been tested on a hard brake or on a run in which the hand follows the body.
+   - The rule was made stricter before the run: the allowed miss for the three deciding movements of the pelvis now has a fixed upper limit. If a needed value is missing, the run is not judged.
+   - **The best answer would mean:** the pelvis gives way, the leg friction acts about as set, and the damping is right within about a factor of 2. **It would not mean** that the leg stiffness or the exact friction limit is right. It says nothing about distances, the slow movement after the stop or the real robot, and it gives no leave for an opening.
+   - The leg friction that the program forecasts is off by about 0.02 Nm, so it is not used as a margin; the "almost no margin" of 19:57 rests on calculated friction too and is less certain than it sounded.
+
+5. **Faster plan of the lowering: more tests are green, the time is still not measured anew. The limit of 0.37 s is still NOT MET.**
+   - Five large test modules are green, with 237 tests together. Only one of them, with 38 tests, loads the package with the changed files when it starts. The other four could reach it only through later steps in the program; whether any of their tests does so was not checked. Two small modules that were green at 19:24, with 96 tests, load it directly.
+   - The large module for the judge is still running. Seven more large modules have not been run on this package, among them those for the start and for the replay of a run. The lowering stays locked.
+
+6. **Two questions to the project's owner are open.** May the next opening runs go ahead although they are forecast to miss the rule for the finger setting? It asks for the setting with the largest room without errors. For the last plan of the second opening the forecast misses it by 0.197 mm; that plan still has to change. The rule would stay unchanged, and the miss would be reported as a NO PASS on that point. And may one development opening start although the distance after an unplanned stop is not shown?
+
+The second opening stays on hold.
