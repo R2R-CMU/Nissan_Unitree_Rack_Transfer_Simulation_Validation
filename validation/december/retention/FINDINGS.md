@@ -15364,3 +15364,33 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - Thumb against palm is still open, and nothing tests the part while the fingers begin to open. Calculations continue.
 
 3. **First live lowering, hand closed:** nothing new since 14:16. The counted slot check is held and has not started; by the coordinator, the run itself is held too.
+
+## 2026-12-29 15:37: Second opening on the bench, result: NO PASS; the hand let go of the part, then the program stopped itself with the hand still in the slot; a number in the registration is corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second opening on the bench, run 2 of at most 3: RESULT, NO PASS.** An independent second count came to the same word; some clauses rest on the judge alone.
+   - What ended it: the robot's body carried the hand along the slot. By the program's own value this reached 0.902 mm; 0.90 mm is allowed. The true body reached at most 0.894 mm.
+   - The body moved more than assumed after this stop: it turned 0.035 degrees within 0.25 s, 0.033 were assumed. Up to the stop it did not (one helper, not checked).
+   - Failed: the end state (R1), the part's final place, because the way out was not completed (R9), the hold along the slot (F11), and the finger setting (N25), registered as a fail before the run.
+   - Not counted: five clauses. Four need distances on drawn surfaces, and the hand did not come out far enough for the measuring program (N11, N11b, N11e, N35). For the fifth, the part's angle at first contact, no range was named before the run (N31). So no clearance on drawn surfaces is shown.
+   - The stop had been named as likely before the run. The forecasts that R9, N11 and N35 would be met were wrong.
+   - "The best word of the judge, no objection, could not be reached in this run, because N25 fails by numbers known before it. Whatever the end, this run is no pass and no evidence of reliability."
+   - Run 1 of this opening, on 27 December, was also NO PASS (N25). "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December."
+
+2. **What was seen of the part, by the second count (one helper, programs not reviewed).** "In the simulation the hand let go of the part. From 31.284 s to the end of the record, 4.28 s, nothing of the robot touched it; it stood inside slot D01 on the shelf, leaning 14.0 degrees against the divider, and moved by less than 0.02 mm after the hand began to move away. The run was then ended by its own limit after 8.4 of 223.5 mm of the way out. The hand was still in the slot, so this is no pass and the part is not counted as placed."
+   - Not known: whether the part stays while the hand goes the other 215 mm out; anything later than 1.19 s after the fault; distances on drawn surfaces; right way round and easy to take out (a person has to look); whether it repeats.
+   - Beside it, as ordered: "This run does not show that the hand can stop safely on the way out." "If the held way becomes too large during the opening or the way out (end word held_way_too_large), the hand stands in the rack and some fingers can still be at the part. In that second (until the end of the run) NO force rule, line check or limit is asked. It counts as a named NO PASS, whatever happens to the part afterwards; the report says that the part may be pushed and that nothing watched it. It is not used as evidence that the part stood freely."
+
+3. **Where the settings came from.** "The idea to hold the correction along the slot and to use other values from the contact on, and the row at which the hold begins, were first chosen with the help of simulator truth from earlier runs. The row has not been derived anew. The new values from the contact on are calculated without simulator truth, but the way of choosing them was changed after results had been seen."
+   - The full report with all required texts, among them the list of what the program takes from the simulator, is kept on the workstation.
+
+4. **Why the hand was carried, counted by two helpers from the true body.** After the contact the body dips. It comes back by 0.56 mm until the way out begins. At the start of the way out it moves on by another 0.33 mm; one helper takes this for the body's answer to the arm speeding up. The arm's own lag is not in this value, by the way it is defined.
+
+5. **Correction to the registration.** It says that the whole course of run 1 reaches 1.04 mm. That is not the whole course: the true body reaches 1.52 mm at the release (two helpers) and 1.90 mm at the last row (one helper). The limit of 0.90 mm came from the first second after the opening call, never from a whole way out.
+   - Run 1 passes the limit about 73 mm out. So with this limit and the hold along the slot, a body that moves like that cannot finish the way out. Run 1 had another stop row, an older plan and no following of the body.
+   - The coordinator plans no third attempt with the present design. The direction is that the arm follows the body along the slot again once the fingers are clear. New values may come only from sources that are not this run. None of this is calculated or tested yet.
+
+6. **First live opening, planning only, still not usable; reported by the coordinator.** For the stand of one earlier walking run (limits: 10:51, point 6): with the part side that the lowering takes by itself (5.9 mm), the settings tried give no opening. With a side told to it (6.8 mm), the room is just above zero: +0.04 mm, in three of 23 stop rows, one helper, unreviewed.
