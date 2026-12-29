@@ -14418,3 +14418,40 @@ These are calculations and program tests on stored and made-up simulation data. 
    - **Open:** the other large test modules, and the whole set of time measurements on the fast cores. Still not covered are more than 6 search rounds and a real opening plan with today's limits. The lowering stays locked.
 
 The second opening stays on hold.
+
+## 2026-12-28 19:57: Second correction this evening of the calculated movement of the hand in a hard stop; a new fault found by calculation in the program that lets the hand follow the body; the repaired judge for an opening with the hold still misses some made-up bad openings; the forecast program for the measuring run is not accepted yet (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations and program tests on stored and made-up simulation data. No new robot run was made. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 19:24: 0.18 to 0.25 mm is too narrow.** This is the second correction of this number in one evening.
+   - The old range holds only if nothing else moves the pelvis. With the corrections that the model needs to follow two recorded runs, the hand comes about 0.1 to 0.3 mm nearer to the leaning part than planned, in a hard brake at 9 mm, within the first 0.3 s after standstill. Of this, only about 0.04 to 0.06 mm is swing after standstill. **Calculated from two records, not measured, and not an upper limit.** Another way of calculating gave up to 0.41 mm.
+   - Two helpers find that the old range is too narrow. The split into swing and the rest comes from one of them.
+   - The corrections are fitted. They even change sign within one run, so they stand for something that the model leaves out.
+   - The entry of 19:24 said that the slow movement afterwards cannot be forecast at the side wall. The same is true at the leaning part.
+   - In a hard brake far out, the calculated friction in the legs reaches 0.085 to 0.100 of the 0.1 Nm allowed. So there is almost no margin to the case of about 0.7 mm named at 19:24.
+
+2. **New fault in the program that lets the hand follow the body.** In a hard stop on the way out its correction should be slowed to zero. In joints where the plan alone already brakes harder than the total limit, a correction in the same direction is not slowed until the brake ends. Other joints stop at once, and this uneven stop moves the hand.
+   - Two helpers calculated it with their own programs for the same planned stop: up to 0.54 and 0.57 mm nearer to the leaning part. At the side wall it is at most 0.08 and 0.005 mm.
+   - **Both assume the movement of the body: 0.5 mm upwards within 1 s. This is not measured.** With 0.1 mm it would be 0.12 mm; with 0.5 mm at a steady speed, 0.32 mm.
+   - It adds to the swing of the arm: together 0.84 mm, by one helper, with the arm model that had narrowly failed its own test. By the other helper's calculation, the room left at this stop is 0.39 to 0.52 mm. Nobody else has checked that room yet.
+   - **A change of the program is calculated only, not built:** if the correction may always slow down, at most 0.007 mm of this movement is left. The joints would then brake harder than the present total limit, and another check in the program would have to be changed. Whether this disturbs the body is not checked. The swing itself would stay, and so would the effect of a body that keeps moving after the stop.
+
+3. **The judge for an opening with the hold: repaired, read by a second helper, not yet good enough.**
+   - All 51 test cases have a run with the expected words; some words had no expectation written beforehand. One more run did not come out as expected. The planted case was wrong; it was repeated with the opposite sign, chosen after seeing the result. The reader agrees with the explanation, and both signs stay as cases.
+   - Of the five bad openings that came through at 18:46, two now fail and one is not counted. The other two stay open: a wrong slot direction, and a body that moves away only between two calls.
+   - **The reader made new bad openings, and two kinds are still not found by the checks that could be used:** a start recorded too late in all values alike, and a release recorded too early in all values alike. In one case with a late start the recalculation passed and the four checks asked said OK, although the limit was exceeded. About 45 other checks could give no usable word on this made-up record, so it is open whether they would find it in a real one.
+   - By reading, the check of the held way does not see the fault of point 2 either: it judges the movement of the body, not that of the correction. If this is to be judged, it needs a check of its own.
+   - Checks for these two kinds and for the body between two calls are being written; the wrong slot direction stays a named gap. The judge is not used for an opening before that, and before all tests are repeated. Its last word is not tested yet.
+
+4. **Forecast program for the measuring run: the first version is not accepted.** A second helper finds the calculation itself sound. But with the following on, the program can look for the brake in the wrong place. Three changes are being made.
+   - There are now written ranges for the stop far out, for joints and pelvis, but not for the distance to the wall. They were made for a plan without following.
+   - Decided before the run: three movements of the pelvis count, and all three must fit. Eleven other values are only shown.
+   - **Even the best answer will mean little:** the pelvis gives way, the leg friction acts about as set, and the damping is right within about a factor of 2. In a test, half or double the leg stiffness was not noticed. The answer says nothing about distances, the slow movement afterwards or the real robot, and it gives no leave for an opening.
+
+5. **Tests of the faster plan of the lowering: the time is still not measured, and the limit of 0.37 s is still NOT MET.**
+   - A trial of an additional time measurement was ended by its memory watch after 4 s, at 2,005 MB with 1,980 MB allowed. It gave no result.
+   - One more large test module is green, with 11 tests; that makes two large modules with 26 tests. The other large modules are open. The lowering stays locked.
+
+The second opening stays on hold.
