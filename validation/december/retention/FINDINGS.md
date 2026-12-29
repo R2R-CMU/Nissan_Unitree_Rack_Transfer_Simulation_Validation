@@ -14657,3 +14657,28 @@ These are readings and calculations. No new robot run was made in the simulator 
    - Not included: a moving pelvis, contact forces and a part in the hand.
 
 The second opening stays on hold.
+
+## 2026-12-28 23:26: Correction to three simulated bench runs (27 December, 17:40; 28 December, 07:45 and 17:33): their lists of inputs that came from the simulator were not complete; the words of the judging programs are not changed (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+This entry corrects three earlier entries. At 23:15 the journal named the origin of fixed numbers of the live lowering program. The three bench runs used such numbers too, with the same values in all three, and their entries did not say so. One AI helper found this by reading programs and registrations; nobody else has checked it, and no record of a run was opened for it.
+
+1. **Entry of 27 December, 17:40 (first opening run): the list of inputs from the simulator was not complete.**
+   - **From true values of earlier simulator runs:** the table of rest poses of the part, the sizes assumed for the mount error and the picture error, and the speed expected at the shelf. The plan for lowering the part used them. Neither the entry nor the registration said so.
+   - **Of mixed origin, set with such values at hand:** among others the force limit that recognises the shelf, and a second force limit that shows that the part rests. **In this run the second one was also one of the conditions for letting the hand open.** Neither text said so.
+   - **No source found:** some other fixed numbers, among them the allowance for movement of the body. Neither text said so.
+   - **Some numbers were used a second time, in the plan of the opening:** among them the assumed height error of the mount, the allowance for movement of the body and the assumed creep of the part in the hand. That plan also used delays and standing errors of the arm from earlier simulator runs. The registration names these delays and errors and the creep rate; the entry did not.
+   - The numbers of the opening movement itself were not traced to their source.
+
+2. **Entry of 28 December, 07:45 (first closed-hand test): the sentence "they are listed in the registration" was not right.** The list there was not complete. The same numbers from true values, of mixed origin and without a source as in point 1 were missing. The second force limit only gave the end of the lowering its name here; the hand stayed closed either way.
+
+3. **Entry of 28 December, 17:33 (second closed-hand test): the same sentence was not right here either, and the same numbers were missing.** This comes in addition to the correction of 22:12. Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run.
+
+4. **For all three runs.**
+   - No true state of the run in progress was found to enter through these numbers; all were fixed before the start. Only these numbers were looked at, not the whole bench program.
+   - **The words of the judging programs on the three runs are not changed by this.** How far these numbers decided the results was not calculated. The judging programs and their limits were not looked at for this entry.
+   - The registrations are not edited afterwards. This entry is the correction.
+   - The coordinator has decided that the next test plans have to name these numbers one by one.
+
+The second opening stays on hold.
