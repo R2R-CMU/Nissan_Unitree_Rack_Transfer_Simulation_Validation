@@ -15489,3 +15489,22 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 3. **Rule for the hold along the slot in the first live opening: fixed by the coordinator, after one helper had read the draft.** It was written after the results of its first part were known, and it is for one development run, not for a series. The row at which the hold begins stays an assumption, not derived. Whether the hold is needed at all stays unanswered; that is owed before a series. The calculations it asks for have not been made yet.
 
 The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 18:14: Last bench opening: bench program and judge are built and read, the whole rehearsal is still missing; live lowering program: a setting for a told part side is written, not yet taken over (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Third and last opening on the bench: not started.** It can never be called a pass; both earlier runs were NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The sentences at 17:13, point 2, on the hold and where its settings came from apply here too.
+   - Bench program, list of end words and leak check (whether simulator truth reaches the program) are built. All their tests pass, without a simulator step. A reviewer read the text: go. By the coordinator, they also read the seven changed lines of the bench program.
+   - The judge is built. On the record of run 2 it gives the same outcome as the old judge, NO PASS. The author found and closed one gap: a run ended by the new fault word (correction at its limit on the way out) would have got a wrong FAIL in one check. A second helper read the judge: go with notes, no error that needs repair; reading only, no test of their own.
+   - Missing: some file marks in the judge, a rehearsal of the whole chain on a made-up record, the rooms for all stop rows, the start script, the final registration, and the two answers of the owner (17:13, point 2).
+
+2. **Live lowering program: a setting for a part side told beforehand is written, not committed.** A second helper read it: go with notes. This is calculation only, no simulator step.
+   - Switched off, the plan is the same bit for bit in 7 of 7 cases. A told side goes through the same refusal rules as before. For 6.9 mm the second helper's own calculation is accepted, but without the extra room for 1.25 times the planned creep.
+   - Four test modules have run: 120 tests good, 3 red. The three were red before; they still ask for a mark that was removed on purpose. Many other test modules have not run, and some of them must run before the commit. No plan has been made with the full robot model.
+
+3. **Program that prepares the live opening plan from a recorded run's own estimates:** ordered; by the coordinator, it is being written. No result.
+
+The third opening on the bench, the first live lowering and the first live opening have not started.
