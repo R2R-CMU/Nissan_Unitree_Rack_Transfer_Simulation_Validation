@@ -14859,3 +14859,32 @@ Points 3 and 4 use the record of the second closed-hand test. Its two fixed sent
    - **Limits:** a correction that still moves during the braking was not shown with these records. Body, torques and touch columns are made up. The new programs of point 1 are not covered. The words that the program printed were not looked at and mean nothing.
 
 The second opening stays on hold.
+
+## 2026-12-29 05:11: Empty-hand run, not started: contradictions in the rules for its evaluation found before any run, five of the coordinator's answers were wrong or incomplete; the draft registration had left out inputs from the simulator, first of all the place of the part used in the hand force; second part of the judge for an opening built, a second helper asks for three required changes (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings and program tests. No simulation of the robot ran since the entry of 04:05. Each statement comes from one AI helper unless a second one is named.
+
+1. **Rules for the evaluation of the empty-hand run: tested on paper again, before any run.**
+   - The helper who is to write the evaluation program found four contradictions in the rules and six cases without a rule, and stopped before writing it. Example: after a fall during the braking, a wrong file could have given "not judged" instead of "the model fails".
+   - **The coordinator's draft answers were read by a second helper. Five were wrong or incomplete and are withdrawn.** One of them could have lost a good run: a copy of the record would have been cut a few milliseconds too late. An earlier decision of the coordinator is withdrawn as well: with it, some runs would have got no word at all.
+   - **The same reader then found a mistake of their own in the rules:** if the body moves too far or touches something and the program then breaks off, the word would have been "void" and not "the model fails". This is corrected too.
+   - By reading, no way was found for a bad run to get a good word. **Limits:** these faults were found by reading, not provoked. The evaluation program is written and is being tested by its author; no second helper has given a word on it.
+
+2. **Registration of the empty-hand run: drafts 4 and 5 were read, neither is valid for a start.** The reader asked for 9 required and 11 recommended changes in draft 4, and for 8 and 12 in draft 5. All are taken over. Draft 5 still had 18 open places.
+   - **The most important gap: the place of the part in the hand, as the live laws use it, contains true values of an earlier simulated run.** It also acts in the hand force, and so in the stop at 2.0 N, although this run holds no part. Draft 4 did not say so. In draft 5 it is the first point.
+   - **For the three bench runs of 27 and 28 December this input had been named,** in all three registrations and in the entries of 17:40 and 07:45. The entry of 17:33 only pointed to the registration. For each of these runs: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." For the second closed-hand test also: "Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run."
+   - Also missing in draft 4: the joint and motion sensors without any error, the true height of the pelvis that ends a run after a fall, and the robot model. The start state was said to come from the wrong file.
+   - **Two model files stood in no list that the start script checks. Nobody would have noticed a change in them.** They are added.
+   - **Dry start and real run now use the same bench program file.** The coordinator's first decision on this could not be carried out: the check against forbidden data does not allow the changed line. That check has to be changed as well, and read.
+   - **Memory limits raised:** from 5,500 to 5,800 MB for the dry start, and 6,800 MB for the real run. The reserve of 25 percent is not shown for a run of this length; the first real run will be the first measurement. No other program of ours may run beside it.
+   - **Named risk:** on the way out a hard correction can end the run by the limit for the arm, without a fault of the forecast. That would cost one of the two runs.
+
+3. **Judge for the second opening: the second part is built. A second helper has read it and asks for three required and three recommended changes; all are taken over, none is built yet.**
+   - **One of them:** in two kinds of cases the new program for the waist says plain "pass" although a period was over the room. The other new question says "fail" there, but the two are only safe together. With results that the programs wrote themselves, no made-up bad opening got the last word "no objection". One list altered by hand did get "OK" from both new questions; the reader knows no real record that makes such a list. This is one of the recommended changes.
+   - It now asks for periods over the room while the fingers open. On made-up records 77 and 11 cases came out as expected, and 22 of 22 planted program faults were found.
+   - **Two expected words were changed after a result had been seen, and two cases had been too weak and were made stricter.** All four are named by the author.
+   - **It cannot be used:** several places are still open, and until they are filled it refuses every run in which the hand is to open. It was not tried with the new opening programs, not loaded as a whole and never run on a real record.
+
+The second opening stays on hold.
