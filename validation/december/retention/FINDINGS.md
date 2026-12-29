@@ -15343,3 +15343,24 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - A positive value is not yet an opening: thumb against palm has to be tested with the drawn surfaces, and the whole way down and out has to be calculated in every stop row.
 
 By the coordinator, the first live lowering waits for memory on the workstation; the question is with the owner of the project. The second opening on the bench and the first live lowering have not started.
+
+## 2026-12-29 15:10: Second opening on the bench: the run is done, first look only: the hand opened, then the program stopped itself on the way out; never a pass, evaluation still to come (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second opening on the bench, run 2 of at most 3: first look, NOT EVALUATED.** The dry start ended at 14:28 without a fault; it does not run through this opening. The run went from 14:44 to 15:02.
+   - By the bench's own output, the hand opened and the bench reports the part as let go of. While the hand was moving out, the program stopped itself: its check found that the arm was held back too far. The bench's general checklist says NOT PASSED; it is not the verdict.
+   - By the rules fixed before the run, such a stop is a failed run and a NO PASS, and the run counts. The owner of the project had been told before the start that a stop of this kind was likely. The run could never be a pass (13:50, point 3).
+   - "Let go of" does not mean placed. Required sentence: "If the held way becomes too large during the opening or the way out (end word held_way_too_large), the hand stands in the rack and some fingers can still be at the part. In that second (until the end of the run) NO force rule, line check or limit is asked. It counts as a named NO PASS, whatever happens to the part afterwards; the report says that the part may be pushed and that nothing watched it. It is not used as evidence that the part stood freely."
+   - Required sentence: "The idea to hold the correction along the slot and to use other values from the contact on, and the row at which the hold begins, were first chosen with the help of simulator truth from earlier runs. The row has not been derived anew. The new values from the contact on are calculated without simulator truth, but the way of choosing them was changed after results had been seen."
+   - No result of the judge, the recalculations or the independent second count is known here; no other number of the run is given until then. The limits named at 09:58, point 1, still apply. The other sentences that the registration asks for come with the evaluated result.
+
+2. **First live opening, planning only: one candidate, not usable as it stands.** For the stand of one earlier walking run (limits: 10:51, point 6), one helper calculated that it keeps a small room in all 23 stop rows. A second helper read the programs: they place part and hand correctly for this one setting. The numbers have not been calculated a second time.
+   - The live lowering chooses the side of the part by itself and, by a hand estimate, would take another one.
+   - The candidate needs a hand turn of 1.15 degrees; the lowering accepts at most 1.0 today.
+   - By a hand estimate, the turn error of the picture alone is about three times the whole room.
+   - Thumb against palm is still open, and nothing tests the part while the fingers begin to open. Calculations continue.
+
+3. **First live lowering, hand closed:** nothing new since 14:16. The counted slot check is held and has not started; by the coordinator, the run itself is held too.
