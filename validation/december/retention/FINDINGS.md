@@ -15164,3 +15164,22 @@ Simulation only. Each statement comes from one AI helper unless a second one is 
 7. **Correction to the entry of 25 December, 23:10.** It named one setting of unknown origin. Two more, both settings for the pictures, were in that run too and were not declared. So at least three settings were of unknown origin, not one.
 
 The second opening on the bench and the first live lowering have not started.
+
+## 2026-12-29 11:08: Second opening on the bench: one development run decided that cannot be a pass, because the limit on the lag of the hand is openly not met; the first pair of settings is refused, no pair chosen yet, not started; first live lowering: test of the start rules renewed and green, not started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only. These are decisions, calculations and program tests; no simulation run is reported here. Each calculation comes from one AI helper unless a second one is named.
+
+1. **Second opening on the bench: how to go on is decided (10:51, point 1).** There will be ONE development run in which the limit on the lag of the hand, 0.10 mm, is named beforehand as NOT met. This run can never be a pass. The limits for a pass stay as they are.
+   - This was decided after the empty table, and after the leading pair of settings had been seen. The start conditions are looser than before: the lag and two conditions that depend on it no longer stop a start; they are calculated and named as not met. Of the room around the hand, only part of the recorded body movements must still be covered; the harder ones are only reported. For the opening run's movement the direction that must be covered is the one that gains room at the leaning part. This was known when it was chosen.
+   - After the opening call the limit on the held way of the hand along the slot is 0.90 mm instead of 1.00 mm. Before the call it stays 1.0 mm. The new number is stricter, but it does not make the room safe: with the lag of the pair the room can end earlier, at about 0.65 mm in one stop with the longest waits. The check of the room for the chosen pair decides that, and it is not done yet. The number counts only the movement of the body after the opening call in the opening run. The movements in the two closed-hand runs are larger and are left out of it; with that of the first closed-hand run no limit would be left.
+   - The limits named at 09:58, point 1, apply here too. For each of the three earlier bench runs: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." For the second closed-hand test also: "Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run."
+
+2. **The first pair of settings by the new rule is refused.** It is a filter time of 0.02 s with an acceleration of 0.20 rad/s2. With the inertia of the arm it overshoots by 0.0182 mm with the empty hand and by 0.0290 mm with the closed hand and the part, in one stop with normal waits; the limit is 0.01 mm. Calculated by one helper, unreviewed. The limit stays. After this result it was decided to try the next pairs in the order of the rule, at most the first eight (CHOSEN, no source). If none passes, it goes back to the coordinator and nothing is loosened.
+
+3. **Forecast for that run, calculated, not measured.** If the body moves as recorded in the opening run, the run ends by the limit on the held way about 7.2 s after the opening call; if it moves half as much again, after about 2.8 s. This was calculated with a limit of 0.91 mm, before it was set to 0.90 mm. If the body moves as in the first closed-hand run, the run ends before the opening call, with the hand closed.
+
+4. **First live lowering, hand closed: not started.** The entry of 10:51 named the test of the rules in the start file as RED. That was out of date: a new version of the test had already run at 10:45 and is green. By the test's own count it tried 16 planted values and parts, none red. The two settings that no test had covered are now among them, with three wrong values each. It ran on the locked version. The run also still waits for memory (10:51, point 6).
+
+The second opening on the bench and the first live lowering have not started.
