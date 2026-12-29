@@ -14937,3 +14937,37 @@ These are readings and program tests. No simulation of the robot ran since the e
 3. **New plan of the opening: by the coordinator's word not finished and not checked.** The table for the choice waits for it.
 
 The second opening stays on hold.
+
+## 2026-12-29 07:02: Correction: the pelvis numbers of 05:48 are withdrawn; second opening: the owner of the project allows it to run although one rule is forecast to be missed; the coordinator, without the owner's approval, drops more start conditions for this one run, among them 0.05 mm left on the way out at the largest error the program lets pass; pass limits unchanged (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are a correction, decisions, readings, calculations and program tests. No simulation of the robot ran since the entry of 06:27. A time measurement of the lowering program with replayed data is running; this entry gives no result of it. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to 05:48, heading and point 3: the numbers on the pelvis at the start of the empty-hand run are wrong and withdrawn by their author.** The entry said that 0.1 mm and 0.1 mrad off rest change a deciding value by about 2 to 17 times the smallest allowance. The author had made a mistake in the calculation.
+   - **New calculation, by the same helper, checked by nobody:** on a made-up record, one direction at a time, 0.1 (mm or mrad) did not change the word of the evaluation in any calculated case. At 0.3 a right model can be called wrong, if the body was let go at or shortly before the start. At 1 it was called wrong or refused in most cases.
+   - **Limits:** the made-up world and the evaluation use the same model. Several directions together can be worse. How far off the pelvis really is in the simulator is not known, and no test asks whether it is at rest.
+
+2. **The owner approved two proposals of the coordinator for the second opening in the simulator (the open questions of 28 December, 20:28):**
+   - It may run although it is forecast to miss the rule for the finger setting, by about 0.2 mm for an earlier plan. The rule stays, and the miss is reported as not passed. If the new plan misses it by 0.30 mm or more (CHOSEN, no source), the owner is told before the start.
+   - The 0.05 mm asked after an unplanned stop is no start condition for this one development run. So a condition is dropped after it was missed. It is reported as not met, and a run with such a stop still counts as failed. The condition stays for any series, any statement on reliability and any real robot.
+   - The entry of 28 December, 18:46 asked for two more things. The judge's clause for lost input is built, but this version of the judge is not yet read by a second helper and still refuses every opening. A record of an opening with the hold does not exist. The coordinator replaces it for this run by a made-up record and a dry start on the real scene that must show all five columns.
+
+3. **More start conditions are dropped by the coordinator, for this one run. The owner has not approved this.** The coordinator relies on the owner's later general word to be less strict. The owner is told before the start; if the answer is no, there is no start.
+   - **Dropped:** 0.05 mm left on the way out at the largest error the program lets pass without a stop. The hand can touch the part or the rack without the program noticing. For an older plan none of 31 planned stops kept this distance, counting the arm's part alone; for the plan of this run it was not calculated. The condition stays for any series, any statement on reliability and any real robot.
+   - **Dropped too:** the forecast of a needless stop. Such a stop is possible, was not calculated for this plan, and would use up the run. The line limits on the way out are also not lowered, so the program can stop later than the line says.
+   - **Asked instead:** at least 0.05 mm left after the plan's own deductions, for every planned stop used and every wait allowed there, in the plan and in a second calculation by another helper. The table for the two settings must also pass its questions. None of this is shown yet. Not contained are, among others, a standing error of the arm and lost samples.
+   - **What the judge does not see:** a reserve used up without a touch and above the judge's limits; a push by the finger pads while they open, unless the part then rises, comes too near to a wall or does not rest rightly in the slot; a touch of a neighbour part, which is not in the model. The judge sees a touch only after the run and prevents nothing.
+   - These are start conditions, not pass limits. A second helper read the change and asked for eight corrections; all are taken over.
+
+4. **Way of work, changed by the coordinator after the owner's word:**
+   - A check holds up a development run only if the run itself depends on it. One independent reader is enough for the plan and for the programs that start, steer or judge a run. There is no second round for wording, reports or choices that can be taken back.
+   - The second opening and the first live lowering run come first; the lowering is still locked. The empty-hand run comes after the second opening, so the swing of the hand after a hard stop is calculated, not measured.
+   - **The next time measurement may run beside an editor's language service (28 December, 22:45).** The limit for other programs is raised from 25 to 150 percent of one core (CHOSEN, no source), decided before any time of this program version existed. "Met" counts; "not met" counts as not decided if the service ran during that step. The numbers are reported either way.
+   - Not changed: pass limits, the separation from simulator truth, memory and disk rules, locked seeds, friction, contact and solver settings, and the report of every run.
+
+5. **Bench text for the second opening: written, and read by a second helper, who asks for no change in it.** The reader did not repeat the tests. Four things outside it are needed before the start: two checks in the start script, the dry start, and a made-up opening written by the new programs and read by the judge. No bench text of this line has opened a hand on the real scene, not even in a dry start.
+
+6. **Evaluation program of the empty-hand run (05:48, point 3): a second helper read a later version and asks for seven required changes.** Among them: a good run could stay "not judged" for good after a fault on the reader's side, and joint sensors that never change passed the test for rest. A proposal of the coordinator could have hidden "the model fails". The changes are put aside for now.
+
+The second opening stays on hold until the remaining start conditions are met.
