@@ -15416,3 +15416,29 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - Part side 6.9 mm, told beforehand: a small positive calculated room in two of the four settings tried, below zero in the other two. One of the two positive settings is refused by the lowering's own rules today. Only a few stop rows are calculated. A told side would be a new declared setting.
 
 The first live lowering and the first live opening have not started.
+
+## 2026-12-29 16:46: First live lowering: the repeat program is repaired; bench opening: the last of three attempts is being prepared and cannot be called a pass; first live opening: a place with small calculated room, not yet usable (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **First live lowering, hand closed: the program that repeats the calculation after the run is repaired (16:14, point 2).** A second helper read it: go with notes.
+   - Its check without steps on an earlier whole run passed. The old test set gives 156 of 156; it does not test the one new setting, which the author's own 28 cases do.
+   - No whole repeat of this kind of run has been made yet. By the coordinator, the run itself still waits for memory.
+
+2. **Opening on the bench: one change before the last of three attempts.** The hold along the slot will end when the way out begins; from then on the arm follows the body again. That the hold ends when the way out begins was decided after both earlier opening runs had been seen. Limits, plan and all other settings stay as in run 2. The changes to the program and the judge are ordered; by the coordinator, they are being written.
+   - Forecast of the way not made up, up to the release, limit 0.90 mm (calculated, one helper, unread): 0.61 mm with the known body movement, 0.92 mm with 1.5 times that movement. The second value misses the limit; the program would stop the run on the way out again.
+   - More than half of this arises before the way out begins (0.57 of 0.61 mm, 0.85 of 0.92 mm). The change does not remove that part.
+   - Our own allowance of 0.10 mm for the lag of the arm is not met: up to 0.102 and 0.153 mm.
+   - The forecast covers two stop rows. For most of the way out it rests on run 1, which had another stop row, an older plan and no following of the body. How the body answers the added arm movement is not known.
+   - By our own conditions this attempt cannot be called a pass, whatever happens. The finger setting (N25) misses as before.
+   - Beside it: run 1 (27 December) and run 2 (15:37) were both NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The sentence at 15:37, point 3, on where the settings came from applies here too.
+
+3. **First live opening: planning calculation only, no result about the robot.** For the stand of one earlier walking run (limits: 10:51, point 6), with the part side told beforehand as 6.9 mm: positive room in all 23 stop rows at the places calculated, smallest 0.19 mm. A second helper recounted it, with the same drawings and allowances; a fault in those would not show.
+   - Not met: with 0.16 degrees of turn error in the picture, the room falls below zero in all three rows calculated, in 16 of 24 cases, lowest -0.58 mm (one helper, unread). One term is counted twice there, on the strict side.
+   - In stop row 181 the way out must begin within 9.6 s after the end of the opening movement (calculated, unread).
+   - Open: thumb against palm cannot be decided from the drawings; the falling of the part, forces and friction are not covered. It does not hold with a measuring error of 5.0 mm, only with 2.0 mm.
+   - The live program still takes 5.9 mm by itself; it has no setting for a told side yet.
+
+The third opening on the bench, the first live lowering and the first live opening have not started.
