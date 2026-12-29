@@ -15280,3 +15280,34 @@ Simulation only. These are calculations, readings and decisions; no new run of t
    - The second helper accepts the change only together with the lowering's own rule for the distance to the walls, for a labelled development run. That rule is now part of ours.
 
 The second opening on the bench and the first live lowering have not started.
+
+## 2026-12-29 13:50: First live lowering: two bench tests of the take-over, the second does not count yet; evaluation of the second opening tried on a made-up record; first map for a live opening (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **First live lowering, hand closed: two diagnostic benches, one run each.** Both start from simulator truth, the recorded state of an earlier walk. The forecast was written before.
+   - Control: repeats the walk within 0.0001 degrees and 0.0006 mm (forecast: below 0.001 each).
+   - With the settings of the live lowering: largest body turn 0.427 degrees (forecast 0.40 to 0.45, limit 0.45), no contact. Its word is OPEN: it needs the rehearsal and does not count yet. Counted from one record row (0.04 s) earlier, the turn is 0.712 degrees. It speaks for the live run only if that run repeats the walk up to the take-over.
+   - Not shown: stage 1 and everything after it (insertion, picture, lowering, contact), the live program as a whole, computing times.
+
+2. **Trials for the same run, none counted.**
+   - Replay of an earlier walking run (limits: 10:51, point 6): take-over law at most 0.141 of 0.38 s, second leg at most 0.507 of 0.77 s, without the new settings; by reading, not by measurement, they are no part of these times.
+   - Slot check, on another run and part: 0.869 of 1.20 s and 0.615 of 0.80 s.
+   - Reported by the coordinator: a timing trial with 3.122 of 6.0 s and 0.494 of 2.5 s, 10 of 10 repeats equal, lowering not included.
+   - A date check stood in the way of the rehearsal: a software library had new file dates, but unchanged contents. By the coordinator, the check now compares contents and a second helper has read it.
+
+3. **Second opening on the bench: the evaluation programs ran once on a made-up record,** with a stand-in for the registration. The script that will start them was not tested.
+   - None of 107 words went against what was written down before; for many that was only "no FAIL", for two nothing. Last word: NO PASS, as expected.
+   - Two checks found a planted missing call. Seven other words changed too: for two, a fault of the planted record is seen as the reason; for five it is not tested.
+   - At 13:36 the owner of the project was told the limits not met and why the run can never pass: the finger opening misses its rule by about 0.2 mm; the older criteria do not cover this plan's stops; no proof that the full arm error fits into the room; no range named for the part's angle and lean at first contact. No answer was on file then. At about 13:46 five of these points were told again more clearly, among them that enough room for the moving hand is not shown, and that the coordinator set aside the rule for the standing hand for this run.
+   - 12:12, point 2, and 09:58, point 1, still apply. Contacts and forces came from the opening run: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December."
+
+4. **First live opening: step 1 of the map, hand still closed, not yet an opening.** Unreviewed; stand of the walking run of point 2.
+   - 6 of 24 calculated places are open. Read between them: part sides of about 5.5 to 8.15 mm, turns from about 0.53 degrees; 1.0 is the largest calculated. At 5.6 mm only 0.11 mm is left.
+   - This assumes 2.0 mm of measuring error; with 5.0 mm no place is open.
+   - One heading only, 0.477 degrees; at the three others the lowering's own table refuses every side.
+   - The whole way down is not calculated; the creep rate of the part is assumed.
+
+The second opening on the bench and the first live lowering have not started.
