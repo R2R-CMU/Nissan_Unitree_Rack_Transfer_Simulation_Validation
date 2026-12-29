@@ -15394,3 +15394,25 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - The coordinator plans no third attempt with the present design. The direction is that the arm follows the body along the slot again once the fingers are clear. New values may come only from sources that are not this run. None of this is calculated or tested yet.
 
 6. **First live opening, planning only, still not usable; reported by the coordinator.** For the stand of one earlier walking run (limits: 10:51, point 6): with the part side that the lowering takes by itself (5.9 mm), the settings tried give no opening. With a side told to it (6.8 mm), the room is just above zero: +0.04 mm, in three of 23 stop rows, one helper, unreviewed.
+
+## 2026-12-29 16:14: First live lowering: the counted slot check passed, the registration draft was read and needs three repairs before the start; first live opening: still searching for a place (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **First live lowering, hand closed: the counted slot check is done, word WITHIN 80 PERCENT.** One start, 15:49 to 15:53. The place correction and the rack check were timed together, 11 calls at each of two places.
+   - Largest time before the first leg into the slot: 0.499 s, limit 1.20 s. At the stop after 0.20 m: 0.657 s, limit 0.80 s. The limits are 80 percent of the planned time.
+   - Memory peak 4,011 of 6,000 MB. Machine load 14.67 at the start, up to 20.5 during the calls.
+   - "Measured on the recorded run m1, part S15. No S13 picture shows the slot, so the times of S13 are not measured."
+
+2. **The registration draft of this run was read by a second helper: go with notes, three points must be repaired before the start.** They found no wrong limit or setting.
+   - The important one: the program that repeats the calculation after the run refuses seven settings of this run. Even a complete, good run would have ended with "no word". This was found before the run, with a made-up settings file. A repaired version is written; its last check and a second reader are still missing.
+   - The other two: a required file was missing (now written), and one kind of ending had no rule.
+   - The run has NOT been started. One test before it, the counted picture check, still waits for memory.
+
+3. **First live opening: search for a place, unreviewed planning calculation, no result about the robot.** For the stand of one earlier walking run (limits: 10:51, point 6).
+   - Part side 5.9 mm, which the lowering takes by itself: no room. The least calculated room is below zero at the last stop row for all three settings tried.
+   - Part side 6.9 mm, told beforehand: a small positive calculated room in two of the four settings tried, below zero in the other two. One of the two positive settings is refused by the lowering's own rules today. Only a few stop rows are calculated. A told side would be a new declared setting.
+
+The first live lowering and the first live opening have not started.
