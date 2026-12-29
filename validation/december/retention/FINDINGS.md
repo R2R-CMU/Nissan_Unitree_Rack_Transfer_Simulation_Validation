@@ -15442,3 +15442,28 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - The live program still takes 5.9 mm by itself; it has no setting for a told side yet.
 
 The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 17:13: Correction to 16:46 (time limit for the way out); last bench opening: the changed program is written and tested without simulator steps, the run waits for two answers of the owner (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to 16:46, point 3 (first live opening, planning calculation).** The entry said that in stop row 181 the way out must begin within 9.6 s after the end of the opening movement. Right is: the first 0.5 mm of the way out must be reached within 9.5 s. The calculated time is 9.56 s and had been rounded the wrong way.
+   - A second condition was missing: every other calculated place on the way out must be reached within 12 s.
+   - It is not shown that the live arm keeps these times. The calculation with these times has not been repeated by a second helper.
+
+2. **Third and last opening on the bench: the one change is written, the run has not started.** The hold along the slot ends when the way out begins; the way held until then stays as a fixed offset. That the hold ends when the way out begins was decided after both earlier opening runs had been seen.
+   - The program that follows the body, its link to the bench and the settings are written. Tests by the author, without simulator steps: 23 of 23 and 14 of 14. Of 20 errors planted on purpose, 19 were found by the test named for each, the last one by a separate test. One reviewer found nothing that blocks. A second reading is not finished.
+   - Not tested: the new files in the simulator. Bench, judge and registration are not finished.
+   - The run needs a yes from the owner of the project to two questions: may it run although the finger setting (N25) is forecast to miss its rule; and may the 0.05 mm of clearance after an unplanned stop be dropped once more as a condition for the start. The second loosens our own rule. A run with such a stop still counts as failed.
+   - Whatever happens, this run can never be called a pass. Run 1 (27 December) and run 2 (15:37) were both NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December."
+   - "The idea to hold the correction along the slot and to use other values from the contact on, and the row at which the hold begins, were first chosen with the help of simulator truth from earlier runs. The row has not been derived anew. The new values from the contact on are calculated without simulator truth, but the way of choosing them was changed after results had been seen."
+
+3. **Forecast for this run, new numbers (they replace 0.61 and 0.92 mm at 16:46, point 2).** A second helper read the first forecast: go with notes. It had used another definition of the way than the program will use.
+   - With the program's definition, the way not made up along the slot reaches 0.617 mm up to the release with the known body movement, and 0.925 mm with 1.5 times that movement. The limit is 0.90 mm: kept in the first case, broken in the second. Calculated by one program that nobody else has read, for one stop row.
+   - From the start of the way out on, the forecast rests on the body movement of run 1, which had another stop row, an older plan and no following of the body.
+
+4. **First live lowering, hand closed:** unchanged. By the coordinator, it waits for memory; the counted picture check comes first.
+
+The third opening on the bench, the first live lowering and the first live opening have not started.
