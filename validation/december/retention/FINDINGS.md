@@ -15508,3 +15508,22 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 3. **Program that prepares the live opening plan from a recorded run's own estimates:** ordered; by the coordinator, it is being written. No result.
 
 The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 18:33: Last bench opening: calculated room on the way out in all 23 stop rows, start script written, not started; live lowering program: it does not yet record its lowering plan (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Third and last opening on the bench: not started; it waits for the answer of the owner of the project, and there is no start without it.** It can never be called a pass; both earlier runs were NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The sentences at 17:13, point 2, on the hold and where its settings came from apply here too.
+   - Room on the way out, calculated for all 23 planned stop rows (one helper, no second reader): the smallest room of a row lies between 0.226 mm (row 203) and 0.385 mm (rows 181 and 182); 0.05 mm is asked.
+   - These smallest values belong to 1.5 times the known body movement. There the program would stop the run on the way out (17:13, point 3), so they hold only as if the run had gone on. With the known movement the smallest is 0.256 mm.
+   - Not in it: a stop in another row shifts the whole clock, by -0.09 to +0.13 s. Only normal waits are calculated. The body movement comes from two bench runs with one stop row each; whether the body moves alike in other rows is not known.
+   - Four older lists and definitions for this opening were carried over by reading, not calculated again. They still name the programs and settings of run 2.
+   - The start script is written; 42 places in it are still open. All 324 test cases are good, with stand-ins for the other programs; a reviewer says go. It is not tested with the real bench program, registration checker, judge or plan.
+
+2. **Live lowering program: it does not record its lowering plan.** This was found before any run that would have needed it. A live opening could not be planned from such a record.
+   - An addition that records the plan is written, and a second helper read it: go with notes. One existing test must be changed first. By the coordinator, it is being built in; it is not merged.
+   - The program that takes the needed values out of a record is written; no real run with a lowering has gone through it yet. The second helper found that the stop always lies half way between two rows, so rounding decides which row is named. The program must give both rows, and the opening must be planned for both. This is not repaired yet.
+
+By the coordinator, the packing of old test files also waits for the owner's answer. The third opening on the bench, the first live lowering and the first live opening have not started.
