@@ -14682,3 +14682,38 @@ This entry corrects three earlier entries. At 23:15 the journal named the origin
    - The coordinator has decided that the next test plans have to name these numbers one by one.
 
 The second opening stays on hold.
+
+## 2026-12-29 00:15: Second readings before the next simulated runs: the rule for two new settings and the bench program for the empty-hand run are not good enough yet; the start script is accepted but not filled in; by reading, no way found for a bad opening to pass the new judge, which may not be used for a real run yet; several faults came from the coordinator's own answers (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings and program tests. No new robot run was made in the simulator since the entry of 23:26. Each statement comes from one AI helper unless a second one is named.
+
+1. **Rule for deriving the two settings of 22:12 anew: the second helper says NOT GO for a table of values with version 5.** No value exists.
+   - Eight changes are required. A new version is being written.
+   - One check counted normal lag of the moving hand as overshoot. So it could have thrown out good settings for the wrong reason.
+   - A value that is not a number would have passed without a word. The plan's distances and levers are all proper numbers today, so only the protection is missing.
+   - Apart from such missing protections the reader found no way for a bad setting to pass. Two of the errors were in the reader's own earlier words.
+   - The full calculation would take about 80 hours. With cuts that lose nothing, the reader estimates about 14 if no setting drops out early; this is not measured.
+
+2. **Bench program for the empty-hand run: NOT GO for a dry start, because of two points. Both come from the coordinator's decisions, not from the author.**
+   - The check that the program goes into its stop correctly has to look at every row of the record. The reader tried this rule on two made-up records: it refuses neither, and finds the four planted faults in both.
+   - The old arm delays (22:45) may no longer be read from their file. Simply refusing the file would have ended the dry start, so the exact change is now written down.
+   - A new version is being written. A dry start also needs the new arm delays, a new plan with them and the filled start script.
+
+3. **Start script for that dry start: version 6 was refused, the corrected version is accepted for filling in later.**
+   - Three changes were needed. Two came from the coordinator's answers, among them a memory sum that used the wrong limit. The third is a note on the rule for free disk space.
+   - The author's test gives 149 of 149 as wanted, with a stand-in in place of the bench program. The second helper read the changes and did not repeat the test.
+   - 22 places in the script are still open. **The bench program has not been started.**
+
+4. **Judge for the next opening, version 7b: by reading, the second helper found no way for a bad opening to get the word "no objection".** It may not be used for a real run yet.
+   - It has never judged a whole record. Only made-up data were used, and a list that it needs is still empty. No run may start while that list is empty.
+   - **The coordinator had answered eight questions of the author. The reader found one answer wrong and one too wide;** in two more a detail had to be changed. The wrong one would have asked for a test case that cannot be built. The coordinator has taken over the corrections, and a new version is being written.
+   - Still to be shown, among other things: an otherwise sound opening with a gap between two calls on the way out must not pass, and the end codes must be right with the real judge.
+
+5. **Plan of the lowering: the test module for the start check is green, 6 of 6.** Together 607 tests in 21 modules are green on the same test package.
+   - It ran on the slow processor cores, so it says nothing about computing times.
+   - The entry of 21:07 said that this module comes only if the times are met. The coordinator changed this order before the start; the reason: its six tests judge results, not times, and the time measurement waits for a quiet computer.
+   - **Not run:** the time measurement, still blocked by an editor's language service on the same computer, and the replay of a whole run. The limit of 0.37 s is still NOT MET, and the lowering stays locked.
+
+The second opening stays on hold.
