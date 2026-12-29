@@ -15311,3 +15311,35 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - The whole way down is not calculated; the creep rate of the part is assumed.
 
 The second opening on the bench and the first live lowering have not started.
+
+## 2026-12-29 14:16: First live lowering: rehearsal and stand test stay below their limits, the counted timing fits; second opening on the bench: registration closed; first live opening: no finger opening found yet (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **First live lowering, hand closed: rehearsal on the bench, one run.** It starts from simulator truth, the recorded state of an earlier walk, and plays a stored arm path to full depth.
+   - Word: PASSES THE TURN LIMIT. Largest body turn 0.0815 degrees (limit 0.40), largest shift 0.65 mm (limit 3), no contact.
+   - The part slipped 7.02 mm in the hand. No limit of this word asks for it.
+   - It repeats an earlier rehearsal, as in the entry of 25 December, 21:16, so it is not a second independent trial: 49 compared fields of the record are the same bit for bit, 6 others have another shape or text. The forecast was made knowing the earlier value.
+   - The bench's general checklist says NOT PASSED, because the alarm guard was switched off in this test.
+   - Not shown: the lowering, the contact stop, any picture, settling before stage 1.
+
+2. **Stand test after the take-over (13:50, point 1): the word that was open is now SETTLES WITHIN THE LIMIT.** No new run; the rehearsal was added.
+   - Largest turn while standing 0.4273 degrees; rehearsal plus the turn left over 0.1203 degrees. Limit for both: 0.45.
+   - This holds only if the live run repeats the earlier walk up to the take-over; that is known only up to 0.5 s before it. Counted from one record row (0.04 s) earlier, the turn is 0.71 degrees, above the limit.
+
+3. **Counted timing for the same run: FITS.** The four calculations before stage 1 need 4.357 s by the rule, which adds a reserve to the measured times; 6.0 s are allowed. The row check alone needs 0.689 of 2.5 s, first pass included. All 10 repeats gave the same results as the first pass.
+   - The lowering was not played, so its time is not measured. The late picture may take longer than the one used here.
+   - The counted slot check is next.
+
+4. **Second opening on the bench: the registration was closed at 13:53.** A second helper has read the closed text and found nothing that must change; this is no approval to start. The settings of the evaluation are made. The start script is filled in; a third helper read it and found nothing that must change. A dry start (all checks, no simulation step) was started at 14:05 and has not ended yet. The run itself has NOT started.
+   - It can never be a pass: among other reasons, the finger opening is expected to miss its rule by about 0.2 mm (all four: 13:50, point 3). 12:12, point 2, and 09:58, point 1, still apply.
+
+5. **First live opening: search for a finger opening, none found so far.** One helper, unreviewed, a first simplified calculation, for the stand of one earlier walking run (limits: 10:51, point 6). After the first place failed, more finger positions were added to the search; no limit was changed.
+   - **The numbers of this search up to 14:08 are only approximate, and so is the first map in the entry of 13:50.** A reviewer found a fault in the way the search placed part and hand. Older values (short by 0.88 and 0.68 mm at 1.0 degrees, 0.28 and 0.25 mm at 1.3 degrees) are not used for a find. The corrected search follows.
+   - Hand turn 1.0 degrees, the most the lowering program allows today, part side 7.8 mm: -0.20, +0.07 and -0.14 mm of room in the three stop rows. All three must be positive.
+   - Hand turn 1.3 degrees, same side, deepest stop row only: +0.56 mm of room. This turn is outside the range fixed before the search and outside what the lowering program allows; it was added after results at 1.0 were seen. Whether to use it is not decided.
+   - A positive value is not yet an opening: thumb against palm has to be tested with the drawn surfaces, and the whole way down and out has to be calculated in every stop row.
+
+By the coordinator, the first live lowering waits for memory on the workstation; the question is with the owner of the project. The second opening on the bench and the first live lowering have not started.
