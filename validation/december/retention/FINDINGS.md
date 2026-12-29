@@ -14557,3 +14557,20 @@ These are calculations, program tests and readings. No new robot run was made in
    - The program has never given its best word on a real opening record, because no such record with the hold exists.
 
 The second opening stays on hold.
+
+## 2026-12-28 21:48: Correction: the checker of the opening plan missed 23 of 45 planted faults, not 22 of 48; the value-by-value comparison is written and read by a second helper, but no real plan is made yet (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are program tests and readings. No new robot run was made in the simulator since the entry of 21:37.
+
+1. **Correction to the entry of 21:37:** the second helper had miscounted the faults planted for the checker of the opening plan. There were 45, and the checker missed **23 of 45**, not 22 of 48. The author of the plan programs noticed it, and the second helper counted again and agrees. The conclusion stays: the checker alone is not enough.
+
+2. **The value-by-value comparison of the new opening plan with the present one is written and tested, and a second helper agrees, with notes.**
+   - In its author's tests it found all 45 of these faults, also the 23 that the checker missed, and 54 more planted by its author. The second helper planted 32 wrong or unusable plans of their own: all were refused. The good plans passed.
+   - The notes concern how it is called and how its result is read. They are now fixed as rules; the program itself stays as it is.
+   - One of them: in the comparison of the settings, a value that is missing or has a misspelt name does not make the result bad. So the list of missing and extra values has to be read each time.
+   - **What a good result means:** the new plan is equal to the present one apart from the changes decided. It does not show that the present plan is right.
+   - The real plan is not made yet, and no planned stop is released for an opening.
+
+The second opening stays on hold.
