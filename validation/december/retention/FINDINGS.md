@@ -14632,3 +14632,28 @@ No new robot run was made in the simulator since the entry of 22:12. Each statem
 3. **The two settings chosen with the help of simulator truth (22:12):** the rule for deriving them anew is still being written. No new number exists. Until then no further run uses them.
 
 The second opening stays on hold.
+
+## 2026-12-28 23:15: Several fixed numbers of the live lowering program come from true values of earlier simulator runs; they stay for one development run with the hand closed and have to be derived anew before any series; calculation: the inertia of the arm can cause a needless stop on the way out (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings and calculations. No new robot run was made in the simulator since the entry of 22:45. Each statement comes from one AI helper unless a second one is named.
+
+1. **Where the fixed numbers of the live lowering program come from.** The entry of 06:05 today said that some of them come from earlier simulator records. One helper has now followed them one by one, and a second one checked the main points. Both only read; nothing was measured.
+   - **No number was found that shows the program the true state of the run in progress.** All are fixed before the start.
+   - **Several were set from true values of earlier simulator runs:** the table of rest poses of the part, the sizes assumed for the mount error and the picture error, and the speed expected at the shelf. The table changes the way of the arm even with the hand closed, because it helps to choose where the part is put down.
+   - **Others have a mixed origin,** among them the force at which the shelf is recognised, the assumed creep of the part in the hand, and the goal angle of the part.
+   - **For others no source was found,** among them the allowance for movement of the body. That one probably comes from true positions.
+   - **This is the same kind of fault as at 22:12:** settings of the robot's program must not be chosen from true values. Even so, these numbers stay unchanged for one development run with the hand closed. The coordinator decided this. The reason: whoever chose new values now would know the results of the bench runs.
+   - That run cannot serve as proof of these numbers. Its test plan has to name them one by one, and no report of it may say "without simulator truth". The run is not approved, and the lowering stays locked.
+   - **Before any series, any statement on reliability and any final test,** the numbers on a fixed list are derived anew. The rules are written first, by someone who does not know the bench results.
+   - **What may be used for this:** design data; the robot's own sensors and estimates, with sensor errors; and simulations of part and rack alone, made beforehand by a fixed rule. Not allowed are values read from the true state of a recorded robot run. This is the coordinator's reading of the assignment. The owner has been told and can overrule it.
+
+2. **Delay and inertia of the arm: calculated from design numbers by two helpers, without a run.** This continues the entry of 22:45.
+   - **Delay at even speed:** 1.76 ms for shoulder and elbow, 3.75 ms for the wrist and 0.75 ms for the waist. The second helper gets the same. This holds only because the program also sends the target speed to the joints. The moment of reading can shift it by about 1 ms. The values are not in use yet.
+   - **Inertia is a second error, and no delay:** it grows with the acceleration. If a hard correction starts suddenly, the error rises for a short time to about 1.2 to 1.3 times its steady value.
+   - **On the way out with an open hand this can cause a needless stop.** The planned movement alone stays within the tolerance. With the hardest correction allowed on top, the steady error is 0.51 mrad at one shoulder joint and 0.43 at the waist; 0.24 is allowed for each. How likely this is in a run is not known.
+   - The tolerance is not widened, because the calculated distances depend on it. Possible changes are a smaller acceleration, or a calculation of the expected error that runs along in the program. None is chosen. Such a calculation would prevent needless stops, but not the real error of the hand's place.
+   - Not included: a moving pelvis, contact forces and a part in the hand.
+
+The second opening stays on hold.
