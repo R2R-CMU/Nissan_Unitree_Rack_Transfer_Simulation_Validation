@@ -14717,3 +14717,44 @@ These are readings and program tests. No new robot run was made in the simulator
    - **Not run:** the time measurement, still blocked by an editor's language service on the same computer, and the replay of a whole run. The limit of 0.37 s is still NOT MET, and the lowering stays locked.
 
 The second opening stays on hold.
+
+## 2026-12-29 01:46: Empty-hand run: the bench program is accepted as text for a dry start only, never started; the rule for two new settings is accepted, but its first start on the real plan was ended by our own memory guard, no value yet; the new judge is in an uncounted trial, no result; station notes of three bench runs corrected (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings, calculations and program tests. No new robot run was made in the simulator since the entry of 00:15. Each statement comes from one AI helper unless a second one is named.
+
+1. **Bench program for the empty-hand run: the newest draft is accepted, but only as the text of a dry start, not for the run itself.** It has never been started in the simulator.
+   - The draft before it was not accepted: if the last calls of the stop were cut off the record, nothing noticed it. Two new rules now find this. Both good made-up records still pass.
+   - The author's tests came out as wanted; the second helper read the change and did not repeat them.
+   - Before the dry start, the arm delays, the settings and the plan must be final, the tests repeated with them, and the start script filled in and read.
+   - Some points can only be shown by the dry start, among them the whole program with its new switch on, and the timing of the steps.
+
+2. **Rule for deriving the two settings of 22:12 anew, version 6: the second helper finds no error that must be corrected first.** The table may be calculated up to its first row, but only after a time run and a proof run have passed.
+   - **Neither passed at the first try.** Both first starts on the real plan were ended by our own memory guard of 390 MB. It is built into a shared program file.
+   - The proof run was started after the time run had already been stopped, before that stop was reported.
+   - The first part of the proof, 20 single cases, was within its limit. The second part did not finish. That time run gave no time for the table.
+   - A copy with a guard of 800 MB is in use: its time run ended without an error, its proof run is still going, and neither is reported or read yet. The limits for all our programs together are not raised. The second helper has to read the change before the table may start. **No value exists.**
+
+3. **Judge for an opening with the hold: the corrections of 00:15 are in version 7d. The second helper asked for a further version, 7e. It is written and not yet read by a second helper.**
+   - **Two of the coordinator's own proposals would not have worked.** One would have called ordinary single gaps in the record unexplained. The other asked for a test that the made-up records cannot carry. The second helper found this, and both were replaced before anything was built.
+   - In the small tests of 7e one case ended differently than expected: an earlier check already refuses that record. No pass comes from it.
+   - **A trial of 21 groups of made-up records, with some groups added, is running. It is not counted, and there is no result.** For one group it was written down beforehand that it will not end as expected.
+   - Not shown: the judging of a whole record with a gap between two calls. The one full test comes only with the final plan. This judge may not be used for a real run yet.
+
+4. **Station: the notes of the three bench runs of 27 and 28 December are corrected (29 December).** All three now say: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December in the project journal." The second closed-hand test also carries this sentence: "Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run."
+
+5. **Planned change of the opening, a PROPOSAL only, not built.** Today a single control period in which a distance is over its allowed room ends the opening for good. If this happens while the fingers open, they stop where they are, and the part may be half released. But the arm command already stands still then, so stopping does not make the error smaller.
+   - **Proposed:** while the fingers open and the arm command stands, such a period is recorded and the opening goes on. The hand starts to move away only after a fixed number of good periods in a row. No limit is changed, and the judge still counts every such period as a fail. So this can only make the end safer, never turn a run into a pass.
+   - The reason given is the state of the hand, not a result. But a forecast from the record of the opening run of 27 December was known when the proposal was written; it is calculated by one helper and not read by a second one. The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December.
+   - **Known gap:** for up to 0.5 s a growing real error would be guarded only by the force limit.
+   - The number of good periods is open. A first rule for it gave a number, but its author found three defects in the rule and advises against using it. A second version is needed.
+
+6. **Limit for the acceleration of the correction while the hand is closed: calculated again with the planned pose of the part, 0.048 rad/s2 instead of 0.045.** One helper, not read by a second one, not adopted.
+   - The limit keeps the arm's own inertia from looking like more than 0.05 N of contact force. The shelf is recognised at 0.2 N or more.
+   - If the part sits turned by 10 degrees in the hand, the lowest value is 0.046.
+   - **Open:** by the same calculation the damping of the joints alone can look like 0.05 N. Together with the inertia that would be almost half of the 0.2 N. Whether the program takes the damping off is being checked.
+
+7. **Computing time of the live program: still NOT MEASURED.** An editor's language service still keeps a fast processor core busy. The limit of 0.37 s is still NOT MET, and the lowering stays locked.
+
+The second opening stays on hold.
