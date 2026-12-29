@@ -14796,3 +14796,30 @@ These are readings, calculations and program tests. No simulation of the robot r
    - Still not shown: the judging of a whole record with a gap between two calls. The judge may not be used for a real run. Version 8, for the changes of points 3 and 4, is being built.
 
 The second opening stays on hold.
+
+## 2026-12-29 03:33: Table of good periods read by a second helper: the numbers agree, but they are no strict upper bound, and the coordinator's rule for values in between is dropped; judge version 8 only partly built; registration of the empty-hand run is a draft with many open places (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings, calculations and program tests. No simulation of the robot ran since the entry of 02:30. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to 02:30, point 4: the table of good periods has now been read by a second helper.** With a program of their own they get the same number at all 180 places.
+   - **But the numbers are no strict upper bound.** The table was calculated with four speeds. With 60 speeds, 11 places come out 1 to 3 periods higher.
+   - **The coordinator's rule for a pair of settings between the places of the table could come out too low. It is dropped.** Only the 180 pairs of the table count; for any other pair there is no value and no opening.
+   - The number is no longer simply read from the table. It is the largest of three: the table, a finer calculation for the one pair chosen, and the same for a second line that the program also checks. The last two are calculated by two helpers.
+   - **Still not contained:** a correction that turns back just before a joint stands still. Then one joint alone can look good for longer than the number asks. The measured tilt of the waist is missing too.
+   - For 82 of the 180 pairs the number is 63 or more. With the normal wait the hand then does not start after a period over the room.
+   - The table also rests on the start pose told by the simulator (02:30, point 1).
+
+2. **Judge version 8: part 1 is built and tested on made-up records only, not read by a second helper. Part 2 is not built.**
+   - All tests that ran came out as expected. **Two expected words had been changed after the result of version 7e was seen;** they are marked so. One group now counts as expected only because of that. 22 groups were not run again.
+   - **The first design of part 2 would have given NOT COUNTED for every good run.** A reader found this before anything was built. The second design was read as well, and the reader's changes are taken over.
+   - **The reader names 19 further points outside this part, 16 of them as musts before a good opening can be accepted at all.** The list may not be complete.
+
+3. **Measuring run with the empty hand: its registration is a draft, not valid for a start.** Two helpers read parts of the first draft. The second draft is read by nobody yet; it lists 33 open places.
+   - **Main point: a failure of the forecast could have ended as "void".** This holds, for example, for a fall after the planned stop, or for a fault of the following caused by the swing of the body. The rule for the words is being rewritten, sorted by time. It is not decided yet.
+   - The risk of a needless refusal at 0.10 N (02:30, point 2) does not act in this run, by the reading of both helpers: that check is replaced there. The force limit of 2.0 N does act and was missing in one table of the draft.
+
+4. **Table for the two settings of 22:12: still not started, no value.** How far the two inputs from the simulator may be off is still being calculated.
+
+The second opening stays on hold.
