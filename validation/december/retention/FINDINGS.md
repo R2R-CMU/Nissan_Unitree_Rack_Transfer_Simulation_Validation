@@ -15230,3 +15230,27 @@ Simulation only. These are calculations, replays and program tests; no new run o
 5. **First live lowering, hand closed: the counted replay check up to the take-over says SAME** on the committed version: 37,841 steps with 43 commands each. A trial of the picture check says "PRELIMINARY: ACCEPTED"; it does not count. Both say nothing about the lowering. A finer reading in a trial showed 66 MB more than the reading every 2 s, so the 7,253 MB of 10:51 may be somewhat too low.
 
 The second opening on the bench and the first live lowering have not started.
+
+## 2026-12-29 12:39: Correction to 11:38: the range of 0.64 mm for the first live opening does not hold for what the live program does, and with its full measuring error there is none on that pose; second opening on the bench: room around the hand partly calculated again, one of our own rules set aside for this run; neither run has started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only. These are calculations and readings; no new run of the robot in the simulator is reported here. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 11:38, point 6 (first live opening, sideways range of 0.64 mm).** A second helper got the same numbers with the same programs. But the range does not hold for what the live program does. The same holds for 10:51, point 2.
+   - The live program also counts 2.0 mm of measuring error between hand and rack, on top of its limit of 5.0 mm. The trial left this out. With it there is no range on this pose.
+   - Even without it: the live lowering chooses side and turn itself. In the one example calculated it takes a side outside the range. With its present goal for the angle at the contact there is no range on this pose at any side. No source derives that goal.
+   - Only about 0.09 degrees of turn were usable (estimated, one pose, stand-in for the lowering). The program's own picture error is 0.16 degrees.
+   - Now a rule is fixed first, then a map over all sides and turns is calculated. Nothing is built before that. Whether any opening has enough room is open.
+
+2. **Second opening on the bench: room around the hand, partly repeated with the repaired program (12:12, point 1).** With normal waits, a lag of 0.171 mm and the commanded joints, all 23 stops keep at least 0.05 mm while the hand opens, moves and leaves: at least 0.065 mm with the hand held 1.90 mm outward, 0.090 mm with 1.90 mm into the rack.
+   - Not repeated yet: the 0.90 mm of 11:38, the longest waits, and the lag values of 10:51, point 1. The fault can only have made rooms too large. The larger lag of 12:12, point 3, is not covered.
+   - For the expected true joints the calculation is still running.
+   - The separate check of the standing hand stays NOT met for all 23 stops, each in at least one direction.
+
+3. **Second opening: one of our own rules is set aside.** It says that a stop with less than 0.05 mm of room is not used. For the standing hand, in this one development run, such stops are used all the same. The lag is the main reason, not the only one: six stops would miss even with the lag at its limit of 0.10 mm. The run can never be a pass.
+   - The plan is final and holds the 61 good periods of 12:12.
+   - The judge does not see a run that ends before the opening is decided. The coordinator reports such an end in words, and it counts as a failed attempt. Only a refusal at the third picture, with nothing moved, does not count.
+   - The sentence on the hold and the pair (12:12, point 2) and the limits named at 09:58, point 1, go with points 2 and 3.
+
+The second opening on the bench and the first live lowering have not started.
