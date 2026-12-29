@@ -15021,3 +15021,20 @@ These are decisions, readings, calculations and a time measurement. Nothing ran 
 6. **Choice of the two settings:** the time measurement of the calculation has ended; the check of its accuracy is running. No result yet.
 
 The second opening stays on hold until the remaining start conditions are met.
+
+## 2026-12-29 08:15: First live lowering: one more software test of its program passed, the lowering stays locked; memory run not started, its registration corrected before any start; first live opening: rules and an assumed distance allowance decided, nothing built (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, idealised sensors, our workstation only. Nothing ran in the simulator since the entry of 07:53. Each statement comes from one AI helper unless a second one is named.
+
+1. **Program of the first live lowering:** the grip check passed 2 of 2 tests in 781 s, with at most 6,961 MB. This is a software test, no result of the robot or of the lowering. The program is stored locally, not pushed, and marked "not fully tested, not to be used". The lowering stays locked.
+
+2. **Memory run with the lowering switched off: not started. It cannot start until about 1,700 MB of old test folders held in memory are freed.** Correction: its registration first said that nothing differs by design from the earlier run that reached full depth. In fact 15 program changes lie between. Two readers found none that reaches a motor command with these settings. An exact repeat is not shown. File cache is no longer counted as memory.
+
+3. **Rules for the open hand: decided, not built.** From the opening call on nothing in the program watches the part itself.
+
+4. **Distance of the hand to the slot in the first live opening:** 2.0 mm are taken off, an ASSUMPTION for one labelled run, not a bound. The sensors support about 5 mm at the last picture stop. From there to full depth no bound from sensors is known.
+   - For evaluation only, by one helper, unchecked: in four earlier runs the robot's own estimate of the index finger tip at full depth was at most 0.6 mm off per axis. For the part in the hand it was worse, up to 2.8 mm. This set no number.
+
+The second opening on the bench is still being prepared; it has not started.
