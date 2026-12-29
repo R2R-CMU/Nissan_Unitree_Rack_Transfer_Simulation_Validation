@@ -15065,3 +15065,28 @@ These are calculations, readings and file comparisons. Nothing ran in the simula
    - A second helper read the evaluation script and says go.
 
 The second opening on the bench has not started.
+
+## 2026-12-29 09:38: Second opening on the bench: the assumed body movement is replaced by a rule written after the empty table was seen, no result yet; the judge would have refused every record of the present bench, repair under way; first live lowering: not started, still locked, 21 of its settings come from simulator truth (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations, readings and program tests. Nothing ran in the simulator since the entry of 08:55. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second opening, body movement (08:55, point 1): new rule.** The assumption without a source is replaced by the courses of the body in the three bench runs of 27 and 28 December, by the robot's own estimate, enlarged by 1.5 (CHOSEN, taken from another rule). The allowed lag of 0.10 mm stays; its origin was not found. No result yet.
+   - **The rule was written after the empty table and the boundary below had been seen.** The coordinator first wrote that nobody had looked at these courses. That was not right: sizes from two of the runs were known to the coordinator. Right is: the planner has not seen the courses, and nobody has calculated the table with them.
+   - All three runs have the same start, so a pass would say nothing about other starts.
+   - For each of these runs: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." For the second closed-hand test also: "Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run."
+   - **Boundary, planning numbers for ten pairs:** the turn of the body decides. With the full assumed shift and no turn eight pairs pass; with the full turn and no shift none does. Only some start cases were calculated, so passes can still fall.
+
+2. **Judge for the second opening:** its main questions were tried on a made-up record. Every opening written by the present bench program would have ended as NO PASS, also a perfect one, because the checks did not know its new file names and one new field. No bad run could have passed by this. The repair is not finished.
+   - The program that checks the registration had four gaps. They are closed, and a second helper says go. A full pass was shown with made-up files only.
+
+3. **First live opening, trial calculation on the pose of an earlier walking run; no verdict.** Lowered straight down, the hand has no room over the shelf at any planned stop; about 2 to 4 mm are missing.
+   - With the hand turned on the way down the shelf is no longer the obstacle. But then about 0.6 to 0.7 mm of the reserve is missing at the leaning part. This was calculated for three stops and one assumed place of the part in the hand. Side and direction of the hand are being calculated.
+
+4. **First live lowering, hand closed: not started, still locked.**
+   - On the final program version 130 tests of three groups passed and 4 failed. These four fail by design, because the lock is open there. Most small test modules have not run yet.
+   - A fault in the program that checks the settings was found by reading, before any start, and corrected.
+   - **21 settings were set or calibrated with simulator truth of earlier runs; the origin of two more is unknown.** The coordinator accepts them for this one development run (28 December, 23:15). They are named one by one and derived anew before any series.
+
+The second opening on the bench has not started.
