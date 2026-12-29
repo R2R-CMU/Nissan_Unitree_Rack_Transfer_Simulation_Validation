@@ -14914,3 +14914,26 @@ These are readings, calculations and program tests. No simulation of the robot r
    - The memory limit for the real run was raised again, from 6,800 (05:11) to 6,900 MB: the old one did not hold its own rule.
 
 The second opening stays on hold.
+
+## 2026-12-29 06:27: Empty-hand run, not started: its start programs are written and tested with a stand-in for the bench, but a second helper found that unfinished evaluation settings could have passed the start; second opening: a test question of the rule for the two settings is worded anew, its first test was not passed, the second was; no value chosen (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings and program tests. No simulation of the robot ran since the entry of 05:48; neither the empty-hand run nor its dry start was started. Each statement comes from one AI helper unless a second one is named.
+
+1. **Start programs of the empty-hand run (one for the dry start, one for the real run): written, not ready for use.**
+   - The author's tests came out as wanted: 188 of 188 and 289 of 289. They used a stand-in for the bench program, made from an older bench text. Some of the expected results came from the program or its author, not from a rule. The real bench was not started.
+   - **A second helper read both programs and found a gap: unfinished or wrong evaluation settings could have passed the start of the real run.** After the run this could not have been put right. The start program must now first have the settings checked by the evaluation program, and refuse if anything is open. This is ordered.
+   - Both tests must be repeated with the final set of programs before the dry start. Seven smaller changes are ordered too.
+   - If the memory watch is killed, the start program now waits until the bench has ended. This was shown with the stand-in only, and it does not help if the start program itself is killed.
+   - Not tried: the final bench text, a real registration and a real dry start. Both programs still have open places and refuse to start anything until these are filled.
+
+2. **Rule for the choice of the two settings (05:48, point 2): new wording, still no value.**
+   - In the test question that could change its word through a tiny difference, each stored place now has its own range. After the stop the difference may lie outside it by at most 0.01 mm (CHOSEN, no source). With one common range, one place could hide the other. This was decided before anybody had seen a result.
+   - **The first test of the new program was NOT passed: 1 of 87 checks failed.** A fault planted on purpose was not seen, because the made-up case gave zero with and without it. The case was replaced after this result, the program was not changed; then all 87 checks passed. This shows the program on made-up cases only.
+   - **Named limit:** the question lets a loss pass that changes while the joints stand still. Another question still holds the loss to 0.10 mm.
+   - A second helper is to test the program with a separate calculation. There is no result yet.
+
+3. **New plan of the opening: by the coordinator's word not finished and not checked.** The table for the choice waits for it.
+
+The second opening stays on hold.
