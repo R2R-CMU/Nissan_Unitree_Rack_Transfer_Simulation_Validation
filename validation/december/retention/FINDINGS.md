@@ -14609,3 +14609,26 @@ This entry reports a breach of one of the project's own rules: settings of the r
 This is not the first breach of this kind: the entry of 27 December, 11:28, reported that a planner had seen true values.
 
 The second opening stays on hold.
+
+## 2026-12-28 22:45: Time measurement of the faster lowering plan: NOT MEASURED, because another program kept the processor cores busy; the limit is still not met; a new fit of the eight arm delays gave no value, so the old ones are not used in any further run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+No new robot run was made in the simulator since the entry of 22:12. Each statement comes from one AI helper or the coordinator unless a second one is named.
+
+1. **Time measurement of the faster plan of the lowering: NOT MEASURED.** No step of it was started, so no time exists.
+   - The rule fixed beforehand allows a start only when the fast processor cores are quiet: no other program may use more than 25 % of a core, with one named exception. An editor's language service on the same computer, which is not ours, was there at every look between 22:20 and 22:44. It used about one full core or more at nearly every look, never less than half a core. It ended and started again and again.
+   - The start was refused, and the time planned for tonight is over. The rule was not loosened, and no exception was made for this service.
+   - **The limit of 0.37 s is still NOT MET.** The last measured times are 0.520 and 0.531 s, on the older package. The new package has no measured time that counts.
+   - A later attempt uses the same programs and the same rules. It is no repetition, because nothing was measured.
+   - Two large test modules planned for tonight, for the start check and for the replay of a run, have not run on the new package. The tests named at 21:07 and 21:37 as not run are still open too. The lowering stays locked.
+
+2. **The eight arm delays: the new fit gave NO VALUE for any joint.** This continues the entry of 22:12.
+   - The rule for the fit was written before it by a helper who does not know the true contact time of any run. It asks for at least 50 rows of the record for each joint. The permitted part of the one run used has only 37 to 39.
+   - The result is final: the rule, the number of rows and the run are not changed afterwards.
+   - **The eight old values now count as "without source" and are not used in any further run.** The values from the cleaner fits named at 22:12 do not replace them.
+   - New values are being derived from design numbers only, not from a record. None is decided yet. The empty-hand run is to check them later; how far they may differ is fixed before that run.
+
+3. **The two settings chosen with the help of simulator truth (22:12):** the rule for deriving them anew is still being written. No new number exists. Until then no further run uses them.
+
+The second opening stays on hold.
