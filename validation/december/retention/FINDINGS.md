@@ -14383,3 +14383,38 @@ These are calculations and program tests on stored and made-up simulation data. 
    - Four repairs are ordered; none is built. After them all planted cases have to be run again. Two gaps are not closed by these repairs: a wrong direction of the slot in plan, record and run alike, and a movement of the body between two calls.
 
 The second opening stays on hold.
+
+## 2026-12-28 19:24: Correction to the swing at a hard stop: the assumed springs of the pelvis are withdrawn, and a new calculation adds a slow movement after the stop; the measuring run gets a narrower purpose and has not been made; the faster plan of the lowering is now in a locked test package, equal with two threads in two cases, its time still not measured by the rule (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations and program tests on stored and made-up simulation data. No new robot run was made, and no result of an earlier run changes. Statements of the entry of 18:46 change; they are named below. Each statement comes from one AI helper unless a second one is named.
+
+1. **Correction to the entry of 18:46: swing at a hard stop.** That entry said that a pelvis on springs could make the swing larger, up to 0.30 mm at the leaning part and 0.25 mm at the side wall. The author of these springs, 2 to 5 Hz with little damping, has withdrawn them: they have no support. The two values rest on them and are withdrawn too. In their place:
+   - "Calculated, not measured: with the simulator's creeping leg friction, a hard brake of row 197 at 9 mm would swing the hand by about 0.2 mm (0.18 to 0.25) towards the leaning part; afterwards the pelvis carries the hand slowly for more than 5 s, by an amount we cannot yet forecast at the side wall."
+   - Row 197 is one of the planned stops. The basis is one calculation and one second reading, which finds it right with notes. The model did not meet its own test in full, and no record contains a hard brake.
+   - **The 0.2 mm has a condition:** the leg joints must not slip for long. If their friction is already near its limit when the brake begins, the calculation gives about 0.7 mm. The two records checked for this show no such start. Whether the joints slip in a hard brake is not known.
+   - **A second sentence of 18:46 changes:** it said that after 0.8 s almost nothing of the swing is left. That holds only for a pelvis that does not move. In two recorded normal stops the pelvis was still turning after 5 s. So a statement about the distance after a stop has to name a time as well as a place.
+   - More than half of the slow carry comes from the softness of the simulator's friction setting. This is calculated by the second reader and not checked by anyone else. The setting is not changed. Nothing follows from this for the real robot.
+
+2. **The measuring run has a new, narrower purpose. It is not built and not run.** The entry of 18:46 said that it might turn out not to be needed. It stays planned, for two questions:
+   - How well does the arm follow its command on the way out while the hand follows the body? No record holds this.
+   - Does a calculation that was written down and frozen beforehand forecast one hard stop rightly? So far there is a forecast number only for the stop at 9 mm. The slow carry at the side wall has none.
+   - There is one stop in each run and there are at most two runs. At least 5 s are recorded after the hand has come to rest. As the pelvis may still move then, the end of the slow carry may not be seen.
+   - The hand is empty, so the run does not show the swing of an opening. Only the normal brake of 20 steps is measured, not the one of 5 steps. The run has no pass word and gives no leave for an opening.
+
+3. **Table of the held way on the way out: a second helper agrees, with notes.** The held way is how far the hand has been moved away from its plan by the function that makes it follow the body. The table gives the calculated distance that is left for each held way.
+   - 1,635 values were calculated again with a program of their own; the largest difference is below 0.00001 mm. This shows that the arithmetic is right. The robot model, the position of the leaning part and the allowances are the same in both calculations and were not checked.
+   - Four planned stops were calculated again over the whole way out and three more in part. For the other 20 only the result files were searched.
+   - **The table covers the way out only.** Before it the room is as tight or tighter, so the table is not enough on its own.
+   - **2.5 mm is the end of the calculation,** not room that has been shown.
+   - With the longest waiting times, planned stops 201 to 203 miss the 0.05 mm asked at the side wall even without any held way. At stop 197 it is 0.07 mm there.
+   - The swing at a hard stop, the slow carry and the error of the arm are not included. No limit is proposed or changed.
+
+4. **Faster plan of the lowering: now in a test package, which is locked. The time limit of 0.37 s is still NOT MET.**
+   - **Two threads:** the entry of 18:46 named this as not covered. Now the old and the new program give equal results with two threads and with one, in two cases: the recorded one with 4 search rounds and a made-up one with 6. One planted fault was found. This was done with the draft, before the package was built.
+   - **Tests on the locked package:** six small modules with 134 tests are green, and one large module with 15 tests. Two of the small modules, with 96 of the tests, used a lighter robot model without the display shapes.
+   - One test file was changed for this package, because its stand-in for the robot geometry lacked something that the real one has. By the author, no expected value and no limit was changed.
+   - **Open:** the other large test modules, and the whole set of time measurements on the fast cores. Still not covered are more than 6 search rounds and a real opening plan with today's limits. The lowering stays locked.
+
+The second opening stays on hold.
