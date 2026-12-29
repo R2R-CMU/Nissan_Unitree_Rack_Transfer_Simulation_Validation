@@ -15090,3 +15090,31 @@ These are calculations, readings and program tests. Nothing ran in the simulator
    - **21 settings were set or calibrated with simulator truth of earlier runs; the origin of two more is unknown.** The coordinator accepts them for this one development run (28 December, 23:15). They are named one by one and derived anew before any series.
 
 The second opening on the bench has not started.
+
+## 2026-12-29 09:58: Second opening on the bench: the new rule also leaves 0 of 180 pairs, calculated by one helper and unchecked; correction to the entry of 09:38: 36 settings and files of the first live lowering come from simulator truth, not 21; body movement of four walking runs (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations, readings and program tests on simulation data. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second opening on the bench: 0 of 180 pairs are left under the new rule.** One helper calculated this; nobody has checked it.
+   - No pair was left after the first planned stop. By the rule, the other stops were then not calculated.
+   - The rule uses the body's own courses from the opening run of 27 December and the two closed-hand runs of 28 December, times 1.5 (CHOSEN, taken from another rule). Rule and factor were fixed before the planning helper saw the courses, but after the empty table of the older rule and its pass boundary had been seen. Sizes from two of the runs were already known to the coordinator.
+   - Most pairs fail first because the hand lags behind, the others because it overshoots. The overshoot failures looked at lie after the end of a recorded course; part of them may come from the sudden stop the rule makes there. Most of the lag failures lie inside the recorded movement.
+   - The calculation would also end a run by the limit on the held way of the hand along the slot, whatever pair is chosen: 2.883 mm with the hand closed and 3.162 mm with it open, limit 1.0 mm. In which course and when is not yet worked out. This is being checked against the records of the two closed-hand runs. The second of them did not end by this limit.
+   - The last variant of the rule, a way out 1.5 times slower, is being calculated. It was fixed together with the rule.
+   - Limits: In the closed-hand runs following was on in every phase, in the opening run it was off, so the courses are partly an answer to that run's arm. All three records have the same start state and seed; a pass is no evidence for other starts. The run's own check uses the same estimate and cannot report what the estimate cannot see. The swing of a hard stop has its own decision and is not covered. The body attitude rests on the told start pose, and the posture on simulator states of earlier runs. One bound was loosened after an early value was known (entry of 07:29).
+   - For each of these three runs: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." For the second closed-hand test also: "Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run."
+
+2. **Correction to the entry of 09:38, heading and point 4.** It said that 21 settings of the first live lowering were set or calibrated with simulator truth and that the origin of two more is unknown. That counted only the settings blocks. The whole count is 36 and 3. The 36 are the 21 from the blocks, 9 more settings equal to those of the walk, and 6 files.
+
+3. **Body movement in four walking runs, by the robot's own simulated sensors.** Largest shift and turn of the pelvis within one second, from the lowest to the highest of the four runs:
+   - arm still: 0.075 to 0.164 mm, 0.005 to 0.033 degrees
+   - arm moving toward the rack: 0.318 to 0.590 mm, 0.051 to 0.084 degrees
+   - first arm path: 0.373 to 1.758 mm, 0.052 to 0.790 degrees
+
+   The older assumption was 0.5 mm and 0.25 degrees. A second helper compared 240 values and all were equal; both used the same method and robot model. The runs were not taken as basis for the bench: in no phase does the arm move like the way out, only one of the four stands on the leg control of the bench, and the bench gets no planned reaction torque in these phases. Limits: the simulated sensors are exact, the feet are assumed not to move, and the pelvis is not the hand. These are four single runs, two of them nearly the same.
+
+4. **Program tests for the first live lowering, not finished.** Of 30 small test modules 21 passed and none failed; one check in one of them did not run. Nine have no result yet. Four modules were ended by the memory limit at their first start; one of these passed at its second start. Two further modules were left out because they do not fit. The three large modules, two of them with the light robot model, gave exactly the four expected failures.
+
+The second opening on the bench and the first live lowering have not started.
