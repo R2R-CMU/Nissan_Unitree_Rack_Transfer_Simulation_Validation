@@ -14758,3 +14758,41 @@ These are readings, calculations and program tests. No new robot run was made in
 7. **Computing time of the live program: still NOT MEASURED.** An editor's language service still keeps a fast processor core busy. The limit of 0.37 s is still NOT MET, and the lowering stays locked.
 
 The second opening stays on hold.
+
+## 2026-12-29 02:30: The table for the two new settings was not started: two of its inputs come from the simulator, and the coordinator's first approval had not asked where the inputs come from; new rule for a distance over its room while the fingers open, for building only; judge version 7e read without a required change, its uncounted trial has ended (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings, calculations and program tests. No simulation of the robot ran since the entry of 01:46. Each statement comes from one AI helper unless a second one is named.
+
+1. **Table for the two settings of 22:12: NOT started. The second helper says NOT GO, because two inputs come from the simulator.** No value exists.
+   - **The two inputs:** the tilt and heading of the robot's body rest on a start pose that the bench takes from the simulator and tells the program. The posture of the other joints, two waist joints among them, comes from simulator states of earlier runs. Both reach the choice of the settings.
+   - **This was the coordinator's fault.** The coordinator had approved the table (that approval already no longer held for the new copy) without asking where the input files come from. The second helper had not named it in the reading of version 6 either.
+   - Time run and proof run of the copy with the larger memory guard passed. The largest differences in the proof were 0.00019 and 0.00043 mm; 0.0005 are allowed. This says that the program calculates correctly, not that its inputs may be used.
+   - **First comparison of the two inputs with the robot's own sensors: no conclusion yet.** One helper, not checked. The joint sensors in the simulation are exact, so it shows only how one run differs from another, not the error of a real sensor. For the heading there is one camera fit from one walk. The robot's own heading, used in its place, also began with a told one.
+   - A second helper now calculates how far the inputs may be off, without knowing the numbers of this comparison. So they are not given here.
+   - The plan of the opening that the table uses still contains the old arm delays withdrawn at 22:45. For the two settings the program replaces them, but they also helped to shape the way out in that plan.
+
+2. **Limit for the acceleration of the correction with the hand closed: it stays at 0.045 rad/s2.** The 0.048 of 01:46 is not adopted; the smaller value is kept.
+   - **The open question of 01:46 is answered: the program does not take the damping of the joints out of the force.** Two helpers calculate about 0.05 N for it in the worst case.
+   - By one helper's calculation the correction alone does not reach the 0.2 N of the shelf as long as the body stays within 1 mm and 0.5 degrees. A cruder upper bound from the speed and acceleration limits alone is 0.21 N. A true contact may be noticed 30 to 60 ms later.
+   - **Named risk: a needless refusal before the contact.** A load check just before it allows 0.10 N, and up to 0.11 N are possible at the limits. The hand is still closed then. No limit is changed.
+   - The live program is not affected today, because no such correction moves its joints.
+
+3. **A distance over its room while the fingers open: the rule proposed at 01:46 is now released for building only, not for a run.**
+   - A reader found five faults in the coordinator's second version before anything was built. Among them: tried with 20 good periods, every run with the normal wait would have ended by that wait. Version 3 corrects them.
+   - **Correction to 01:46:** the time in which an error of the arm alone is guarded only by the force limit is not up to 0.5 s. It is up to 0.66 s with the normal wait and about 2.5 s with the long one. By the reader there are cases in which going on is worse than stopping.
+   - **Any period over the room still means NO PASS.** The judge gets its own question for this.
+
+4. **How many good periods in a row are asked before the hand moves: the rule is fixed for building, the number is not known yet.** It is read from a table once the two settings of point 1 exist.
+   - The count is asked only after a period over the room. A run without such a period starts the hand as today, unless its fingers are so late that the wait is exceeded; then it now ends.
+   - **The table uses a distance of 0.05 mm. It is CHOSEN and has no source.** It was fixed before the two settings are known and is not changed afterwards. The table is by one helper and not read by a second one.
+   - With the normal wait there are 63 periods. If the number is 63 or more, a single period over the room means that the hand does not start; it then stands open. With the long wait the run can recover.
+   - The count does not protect the part. Not contained are, for example, a body that keeps swaying and the last change of load by the fingers.
+
+5. **Judge for an opening, version 7e: read by a second helper, no required change, three recommended ones.** By reading, no new way was found for a bad opening to get the word "no objection".
+   - **The uncounted trial has ended:** 30 groups with 123 result lines, which hold 118 different planted cases. 122 lines are as expected, one is not. That one was foretold: the expected word was wrong, not the judge. The second helper counted the lines again from the outputs and agrees.
+   - These are made-up records only. They say nothing about a real run, and nothing of it is counted.
+   - Still not shown: the judging of a whole record with a gap between two calls. The judge may not be used for a real run. Version 8, for the changes of points 3 and 4, is being built.
+
+The second opening stays on hold.
