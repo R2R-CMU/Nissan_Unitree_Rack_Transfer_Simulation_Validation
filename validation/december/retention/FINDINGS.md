@@ -14823,3 +14823,39 @@ These are readings, calculations and program tests. No simulation of the robot r
 4. **Table for the two settings of 22:12: still not started, no value.** How far the two inputs from the simulator may be off is still being calculated.
 
 The second opening stays on hold.
+
+## 2026-12-29 04:05: Opening programs with waiting times: a second helper found no way to a wrong start of the hand, but asks for three changes; empty-hand run: the words for its result are now sorted by time, one of the coordinator's answers would have failed a good run; the forecast program can read a made-up record but does not refuse two kinds of bad ones (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are readings, calculations and program tests. No simulation of the robot ran since the entry of 03:33. Each statement comes from one AI helper unless a second one is named.
+
+Points 3 and 4 use the record of the second closed-hand test. Its two fixed sentences: "Two settings of the program that follows the body had been chosen with the help of simulator truth from the first closed-hand run and an older run." "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The second sentence also holds for the opening run of 27 December, from which point 4 uses one row.
+
+1. **Programs for the opening movement with the waiting times (02:30, points 3 and 4): built, not finished. The second helper says: go after three changes, in one further version.** That version is ordered.
+   - **The second helper found no way for the hand to start with a distance over its room, with too few good periods, or after the allowed wait.** They tried 60 random runs of their own; in 16 of them the hand started after a period over its room, each time by the rule.
+   - The author's tests: 112 of 112 cases, 20 of 20 comparisons with the old programs, 22 of 22 for the last possible call. All 63 planted faults were found, but 15 of them only on an older version. The second helper read these results and did not repeat the tests.
+   - **The three changes:** a missed call must set the count of good periods back; a missing waist value must be refused before the hand can open; six recorded fields need one fixed form. The first two correct draft answers of the coordinator.
+   - If a run is ended in the same call, the recorded number of periods over the room can be one too small. So the judge must also ask for every named end.
+   - **Limits:** everything ran on a made-up arm with a made-up plan. The programs have never run in the simulator, nor with the real plan, the real rooms or the real bench program. Whether the number of good periods is large enough is not shown.
+
+2. **Empty-hand run: the rule for the words of its result is decided, before any run (03:33, point 3).** What counts is when something happens, and the earliest event decides.
+   - **A fall, a forbidden contact or a reset between the planned stop and the end of the judged time is now a failure of the forecast, no longer "void".** After such an event there is no second run without a new decision.
+   - The body counts as moved too far from 10 mm or 20 mrad on. **These numbers are CHOSEN and have no source.**
+   - The third draft of the registration was read in part by a second helper. **Of eight draft answers of the coordinator on open questions, one was wrong, five had to be changed and two hold.**
+   - **The wrong one would have failed a good run:** if only the last step of the record had not been written, the result would have been "the model fails", without any contact. The corrected wording is taken over.
+   - **Limits:** the evaluation program that has to apply this rule is not written yet. The registration is not final, and nothing may start.
+
+3. **Automatic reset of the simulator: a way to find it is chosen.** If numbers become invalid, the simulator puts the robot back to a default position by itself. The usual question for invalid numbers might then see nothing. The switch is not changed.
+   - **The question:** does every joint, and the attitude of the pelvis, move in each millisecond exactly as far as its recorded speed says? A difference of 0.000001 rad or more counts as a jump. The simulator's clock is compared with the number of steps as well.
+   - **Tried on one existing record, the second closed-hand test:** 33,550 rows, 43 joints and the attitude of the pelvis. The largest difference is only rounding. So this good record is not flagged.
+   - **Limits:** one record, one helper, not read by a second. No reset has been provoked, so finding one is not shown. The place of the pelvis could not be tried; it is written down and decides nothing.
+
+4. **Can the frozen forecast program read such records? Yes for a made-up record of a planned stop, but it does not refuse every bad one.**
+   - The record of the second closed-hand test was refused, because the fingers hold the part. That record is no hard stop, so this says nothing about the forecast.
+   - Five further cases on made-up records came out as written down before the start. An invalid number was refused, and a copy cut before it could be read.
+   - **Two kinds of bad record were read without a refusal:** one without the column of the correction, and one in which the program's calls end during the braking. The evaluation therefore has to ask for both before it starts the program.
+   - The program takes the start of the braking 9 ms too early, so 9 ms at full speed are judged as well. It is frozen and not changed.
+   - **Limits:** a correction that still moves during the braking was not shown with these records. Body, torques and touch columns are made up. The new programs of point 1 are not covered. The words that the program printed were not looked at and mean nothing.
+
+The second opening stays on hold.
