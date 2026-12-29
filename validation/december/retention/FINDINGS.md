@@ -15038,3 +15038,30 @@ Simulation only, idealised sensors, our workstation only. Nothing ran in the sim
    - For evaluation only, by one helper, unchecked: in four earlier runs the robot's own estimate of the index finger tip at full depth was at most 0.6 mm off per axis. For the part in the hand it was worse, up to 2.8 mm. This set no number.
 
 The second opening on the bench is still being prepared; it has not started.
+
+## 2026-12-29 08:55: Second opening on the bench: none of the 180 pairs of settings passes the calculation, so there is no date for this opening; with the part in the closed hand the inertia of the arm is higher than the rule said; first live lowering: two conflicts in its start conditions found before any start, lowering still locked (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations, readings and file comparisons. Nothing ran in the simulator since the entry of 08:15. Each statement comes from one AI helper unless a second one is named.
+
+1. **Second opening on the bench, choice of the two settings (filter time and acceleration, 07:54, point 6): 0 of 180 pairs pass.** These are planning numbers, not read by a second helper.
+   - In the first case that throws a pair out, the correction lags by more than the allowed 0.10 mm for 179 pairs; one pair falls by the question on overshoot. Counting only the time before the opening call, the lag throws out all 180.
+   - Seven pairs were calculated through all 777 start cases. Their largest lag was 1.04 to 1.07 mm after the opening call and 0.42 to 0.62 mm before it. These seven do not miss narrowly.
+   - The speed limit of the correction is not the reason. With the arm delay set to zero all 180 pairs fail too.
+   - **The assumed movement of the body, 0.5 mm and 0.25 degrees within 1 s, is an ASSUMPTION without a source.** The result depends on it.
+   - The plan behind the table uses the bound loosened at 07:29 (point 3). The body attitude rests on the told start pose, and the posture on simulator states of earlier runs.
+   - Without a pair the second opening cannot start. There is no date for it.
+
+2. **Inertia of the arm in this calculation:** a second helper calculated the table for the empty hand with an own program and got the same values. Both use the same robot model and plan.
+   - **With the part in the closed hand the inertia is 11 to 59 percent higher, depending on the joint, calculated by one helper.** The rule said at most 6 percent; that was wrong for this part. A pair that passes must be calculated again with the part.
+
+3. **Release programs in the live package:** three files were rewritten for speed. In all cases compared, their results equal those of the bench files bit for bit. One switch of the lowering was not compared. Other parts for an opening are still missing in the live package (07:54, point 1).
+
+4. **First live lowering, hand closed: not started, still locked.**
+   - **Two conflicts were found before any start.** The start file asked for a program folder with an uncommitted change, and several check programs refuse such a folder. And three checks replay the run with its settings, but the replay refuses every run with the lowering switched on.
+   - **Decided, not done:** one more local version with the lock open, only after a separate word of the coordinator. The checks leave the lowering settings out by name and say so. They then cover only the time before the lowering.
+   - **Correction to 07:29:** it said that the load of other programs makes the times longer, not shorter. That holds for single times. The scaled estimate for 6 rounds can become smaller by it. The stricter value was made for that, and it also kept its limit.
+   - A second helper read the evaluation script and says go.
+
+The second opening on the bench has not started.
