@@ -15467,3 +15467,25 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **First live lowering, hand closed:** unchanged. By the coordinator, it waits for memory; the counted picture check comes first.
 
 The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 17:44: First live opening: a planning basis is chosen, still a candidate with conditions not met; last bench opening: the changed program was read by a second helper, the run still waits (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **First live opening: the place with the part side told as 6.9 mm is now the planning basis. It is a candidate, not a find, and no leave for a run.** Calculated only; for the stand of one earlier walking run (limits: 10:51, point 6).
+   - With the longer creep time of 6.34 s only three of 23 stop rows are calculated; smallest room +0.20 mm (row 181), +0.38 mm (196) and +0.50 mm (203). A second helper recounted row 181 with their own program and the same drawings and got the same; rows 196 and 203 are not recounted.
+   - Condition added by the second helper: the planned stop must come at most 3.56, 3.71 or 3.78 s after the picture of the part in the hand (at 1.20, 2.39 and 2.95 mm depth), plus 0.05 s. If it comes later, there is no opening. The time limits of 17:13, point 1, stay; the way out just fits into the 12 s, by an estimate.
+   - Covered are only stops 1.20 to 2.95 mm below the planned contact. The window of the lowering is much wider, about -4.7 to +6.3 mm, so many permitted stops would end with the hand closed and no opening.
+   - Not met: the turn error of 0.16 degrees in the picture (not calculated at 6.34 s) and a measuring error of 5.0 mm. Only the owner of the project can allow a run with the turn error open.
+   - Open: thumb against palm, the drop of the part's rear end, forces, a touch before the planned stop, and whether the live arm keeps the times.
+
+2. **Third and last opening on the bench: a second helper read the four changed files: go with notes, nothing that must be changed for this run.** They did not read the tests.
+   - Owed before a live opening: if the program refuses to end the hold, that refusal must end the run. Today it does not do so by itself; the reader found no path that leads there.
+   - A program that checks the registration is built, but not final; nobody has read its last version. Bench program, judge and the rooms for all stop rows are not finished. The two answers of the owner (17:13, point 2) are missing.
+   - This run can never be called a pass; both earlier runs were NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The sentences at 17:13, point 2, on the hold and where its settings came from apply here too.
+
+3. **Rule for the hold along the slot in the first live opening: fixed by the coordinator, after one helper had read the draft.** It was written after the results of its first part were known, and it is for one development run, not for a series. The row at which the hold begins stays an assumption, not derived. Whether the hold is needed at all stays unanswered; that is owed before a series. The calculations it asks for have not been made yet.
+
+The third opening on the bench, the first live lowering and the first live opening have not started.
