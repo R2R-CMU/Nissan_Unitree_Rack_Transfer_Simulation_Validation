@@ -14527,3 +14527,33 @@ These are programs, calculations and program tests. No new robot run was made in
    - The results hold for exactly this package. If it changes, the tests have to be repeated. The lowering stays locked.
 
 The second opening stays on hold.
+
+## 2026-12-28 21:37: Second readings before the next opening: the checker of the plan missed 22 of 48 planted faults, so a value-by-value comparison is ordered; the program that checks a record before the judge reads it needs five corrections; 601 tests of the faster lowering plan are green, its time is still not measured anew (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+These are calculations, program tests and readings. No new robot run was made in the simulator since the entry of 21:07. Each statement comes from one AI helper unless a second one is named.
+
+1. **Faster plan of the lowering: one more test module is green. The time is still not measured anew, and the limit of 0.37 s is still NOT MET.**
+   - New is the module for watching the grip, with 13 tests. Together 601 tests in 20 modules are green on the test package.
+   - **Not run:** a second test module for watching the grip. It needed about 7,000 MB on an earlier package, and 5,500 MB are allowed. So the watching of the grip is not fully tested on this package. The modules named at 21:07 as not run have still not run.
+   - **The words for the result of the time measurement were fixed before any of its numbers exist.** One usable run that breaks a limit makes the whole NOT MET, even if other runs are good or cannot be used. A run may be set aside only for a reason that does not look at its times, and it stays in the list. If a needed value is missing and no limit is broken, the word is NOT MEASURED, and the earlier NOT MET stays in force.
+
+2. **Plan of the next opening: a second helper has now read the programs that make and check it, and agrees, with notes.** The real plan is still not made.
+   - **The checker alone is not enough: it missed 22 of 48 faults that the second helper planted.** Among them were a doubled joint limit, changed force limits and room values that were too large. The 17 of 17 found at 21:07 were the author's own faults, and only in the new fields.
+   - One fault was missed by every check: wrong signs for the leaning part in two lists at once. In the calculation this gave up to 0.66 mm too little room.
+   - **Ordered and being written, not tested yet:** the new plan is compared with the present one value by value. Only the new waiting times, the removed stops with their reasons and the computing time may differ. The comparison is tested first with the faults that the checker missed. It is enough only as long as the limits along the way stay unchanged.
+   - Good plans were not refused in these tests.
+   - **The limits made for the longest waits also protect with normal waits, in everything the second helper calculated.** But the spare room is practically zero in places: 0.00003 mm at the side wall, not 0.0002 mm as written at 21:07. 0.30 mm is already taken off before that. The leaning part was calculated for 4 of the 20 stops only, and not over the whole way out.
+   - Change to the entry of 21:07: it named one place at the side wall where this is not shown with the full correction of the arm. The second helper finds no real gap there. When the body moves and the arm follows, the distance changes by at most 0.003 mm, calculated for four stops.
+   - **Not covered:** a wrong estimate of the body's position. It moves the hand for real, and none of these limits sees it.
+   - No planned stop is released for an opening.
+
+3. **Check of the record before the judge for an opening reads it.** This program looks whether all needed columns are there and usable. A second helper read it and agrees, with notes; five corrections are needed.
+   - The reader found no way for a bad record to end as a pass of the judge. Part of this is by reading only, and two kinds of planted faults were not tried on all columns.
+   - **But the program called a record fit when it should not.** Seven columns could be without a single number. Later checks would stop five of them; two are read by none of the programs looked at. A record made with an unknown program for following the body was called fit too.
+   - On some faulty records it crashed. The end code of such a crash looks like a statement about the record.
+   - The five corrections and three smaller ones are ordered. The made-up test records also have faults of their own; these are corrected where the records are made, not in the check.
+   - The program has never given its best word on a real opening record, because no such record with the hold exists.
+
+The second opening stays on hold.
