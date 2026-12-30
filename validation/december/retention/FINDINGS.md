@@ -15760,3 +15760,16 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - The run cannot show "a placed part, a letting go, a transfer, a rate, other seeds, parts or slots, real sensors".
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 07:42: Correction to the entry on the recording run (live run 3): the hand check of the live judge's gaps is partly open; the word NOT PASSED does not change (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+The entry on the recording run of 30 December said in its point 3 that in the six known gaps of the live judge "no difference was found". That said too much. It was taken from a first draft of the hand check, before the helper's final report was there; this was an error of the coordinator. The sentences that hold are:
+
+"The hand check that the registration asks for was made after the recording run (simulation, development, gates not met): five of the six known gaps of the live judge show no difference, and the sixth, the fits of the head pictures, agrees within the run's own records but was not calculated anew from its pictures, so that part stays open; the two legs were compared with the replay of the earlier reference run, whose pictures and motion are the same up to full depth. No picture was refused by a fit or a rack check; 22 head pictures from 37.4 to 39.5 s (one every 0.1 s) were left out before any fit by a rule of the program, because the robot was not yet standing still."
+
+- Closing the open part needs one replay of this run from its own pictures. It has not been made.
+- For live run 2 no record was found that this hand check was made at the time. It was made now with the same program: four of the six gaps show no difference, the head picture fits are open in the same way, and the check of the path files, settings and program files was not made.
+- The check program was not read by a second helper.
+- Nothing else in the entry changes: NOT PASSED; not met: 7 (slip 7.922 mm, 6 mm allowed).
