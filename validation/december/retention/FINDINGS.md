@@ -15551,3 +15551,22 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **Program that plans the live opening: first results, unreviewed, from an earlier version of it.** Test A passed: at most 0.0003 mm off, limit 0.01 mm. Test B MISSED its limit, set beforehand: the largest difference is 0.063 mm, 0.02 mm is allowed. The limit is not changed; the reason is not known yet. The fault test of the present version has no result.
 
 The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 20:25: Third and last bench opening: approved by the owner, registration closed, two misses forecast, not started; it can never count as a pass (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Third bench opening, the last of its kind: NOT STARTED.** The owner of the project said yes at 19:53 to both questions of 17:13, point 2, for this run only. The registration was then closed. Second helpers read it and the filled start script: no must. By the coordinator, the dry start is running; result not known.
+   - It can never count as a pass. Runs 1 and 2 were NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The sentences at 17:13, point 2, on the hold and where its settings came from apply here too.
+   - Forecast as not met: the finger rule (N25), missed by about 0.2 mm. With 1.5 times the known body movement, the way along the slot reaches 0.925 mm (calculated; limit 0.90 mm), and the run would stop itself.
+   - The repeated judge call (19:09, point 1) came as expected, with two stand-ins; unreviewed.
+
+2. **Memory:** with the owner's yes, 1,629 old test files and folders were packed, compared and removed from memory. By the coordinator, the counted picture check for the first live lowering can now run; it has not yet.
+
+3. **Live program, not committed:** five more test modules are good (102 tests, 1 skipped), one of them only after a line in a test was changed. Twelve large modules are still open.
+
+4. **Planning program for the live opening: not for use in a run.** One planted fault was not refused; the fault test is incomplete. Test B stays MISSED.
+
+The third opening on the bench, the first live lowering and the first live opening have not started.
