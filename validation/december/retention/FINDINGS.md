@@ -15570,3 +15570,29 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **Planning program for the live opening: not for use in a run.** One planted fault was not refused; the fault test is incomplete. Test B stays MISSED.
 
 The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 20:58: Third and last bench opening, first look only: the hand opened and the way out ran to its planned end; not evaluated, never a pass (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Third bench opening, run 3 of at most 3: first look, the bench program's own output; NOT EVALUATED, not counted a second time.** Started at 20:30, ended at 20:55. Times below are in the simulation.
+   - Contact recognised at 30.37 s, stopped at 30.47 s, opening from 30.97 s, way out from 33.17 s. By its own end word the way out was finished at 44.27 s. The record ends at the planned 50.27 s. Run 2 had stopped itself after 8.4 of 223.5 mm of the way out.
+   - Contact between robot and rack: 0 steps. The body turned by at most 0.363 degrees. In the last 3 s the part moved by 0.00 mm (rounded).
+   - The bench's general checklist says NOT PASSED, because of "part held". A hand that lets go cannot meet that. The checklist is not the verdict; the verdict is the judge's.
+   - Not known yet: how the part stands, whether the hand touched it again, and whether the hold really ended when the way out began.
+
+2. **What was fixed before the start.** This run can never be a pass and does not count as a placed part. The finger rule (N25) was forecast as missed.
+   - "Whatever the end, this run is no pass and no evidence of reliability." Runs 1 and 2 were NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December."
+   - "The idea to hold the correction along the slot and to use other values from the contact on, and the row at which the hold begins, were first chosen with the help of simulator truth from earlier runs. The row has not been derived anew. The new values from the contact on are calculated without simulator truth, but the way of choosing them was changed after results had been seen. That the hold ends when the way out begins was decided after both earlier opening runs had been seen."
+   - "From the simulator, without added error: the recorded start state; the start pose told to the program; the angles and rates of all joints; gyro and accelerometer." "The body attitude rests on the told start pose, and the posture on simulator states of earlier runs."
+   - The other sentences that the registration asks for come with the evaluated result.
+
+3. **First live opening, planning: the usable depth is narrower than published at 17:44 (1.20 to 2.95 mm).** On the live tables of the one earlier stand, the planning program accepts a stop only at about 1.3 to 2.8 mm below the contact, because it needs one covered row on each side. Calculated by one helper, unread; the program is not for use in a run yet.
+
+4. **Live program, told part side:** by the coordinator, a second helper read the one changed test line (20:25, point 3): go with notes, no must. Twelve large test modules are still to run; not committed.
+
+5. **Counted picture check for the first live lowering: PASSED, valid** (20:56, one start; the program's own word, not read by a second helper). It is a software and memory condition before the live run, no robot result.
+
+The first live lowering and the first live opening have not started.
