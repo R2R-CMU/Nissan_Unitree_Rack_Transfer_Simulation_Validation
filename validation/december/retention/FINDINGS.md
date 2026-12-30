@@ -15798,3 +15798,25 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 6. **Interruption on 30 December.** Work stood still for some hours, because the project folders had been moved to another place. Links to the new place were set. The fingerprints of the checked program files were compared and were as before. No record was lost, as far as checked. Why the folders were moved is not known.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 18:29: Preparation of the first live opening: development plan made by the second row rule, clearance requirement calculated on it and NOT MET; tests of the driver and of the judging program not finished; no run has taken place (development; gates not met)
+
+Everything here is preparation. No run has taken place. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **The plan.** By the registered rule the word for the recording run is NO PLAN, and it stays. "The plan used here is a development plan by a second row rule, decided after the result of the recording run had been seen." It covers the stop rows 189 to 198. "This is a change of the reading made AFTER the refusal was seen." "The bench opening was known when the arm check was written."
+   - The old bound for the latest stop was kept. A planned stop has only 0.006 to 0.017 s to spare; a later stop ends the run with the hand closed.
+
+2. **Clearance with the lag of the body following: NOT MET** (calculated by one person, unreviewed, on the draft of this plan). 0.05 mm are asked. The room at the part is short by 0.188 mm in row 189, 0.142 mm in row 190, 0.094 mm in row 191 and 0.048 mm in row 192; row 193 is short by 0.0002 mm, which is less than the accuracy of the calculation, and counts as not met; rows 194 to 198 have enough. The side wall (smallest room 0.054 mm) and the other calculated lines have enough.
+   - Not complete: 720 of 3,060 values, all of one phase (part against the walls), were not calculated. For them there is only an upper bound of the lag; with it the room is at least 4.576 mm.
+   - Two further limits of the body following are broken: C3 by 18 and C6 by 27 of the calculated courses. By our rule the owner of the project is told this before a start.
+   - "With the calculated real lag of the following in place of the flat 0.10 mm, the plan does not have the 0.05 mm asked for. This requirement is NOT MET; the run was allowed by the user with this known." The owner was told "up to about 0.2 mm short at the part" and allowed one development run; above 0.20 mm they would be asked again. The three other requirements of the last entry (turn error, measuring error, right shoulder to torso) are NOT MET as before.
+
+3. **The driver.** The first group of tests is complete: 27 of 27 modules, 663 tests ok, none failed. In the start files 90 of 90 planted faults were found. The second group (11 modules) is running and the long repeat test has not been run.
+
+4. **The judging program.** It is not finished. It was tested on made-up records and on lists of earlier closed-hand runs; there is no record of a live opening yet, and its long test has not been run on this version.
+   - One row, N7, could never have been met with this plan: it asked a yes for every line that any row of the plan names, but a run plays only one row. It was decided, before any run, to ask it for every line of the played row. This is a correction of the form, not of a limit. When it was decided, one test was still red because of this.
+   - Two inputs that the plan must give are still open; while they are open, the judging program gives no word.
+
+The hand has not been opened in the live program yet.
