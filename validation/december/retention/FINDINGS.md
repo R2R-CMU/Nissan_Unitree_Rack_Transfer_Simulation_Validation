@@ -15773,3 +15773,28 @@ The entry on the recording run of 30 December said in its point 3 that in the si
 - For live run 2 no record was found that this hand check was made at the time. It was made now with the same program: four of the six gaps show no difference, the head picture fits are open in the same way, and the check of the path files, settings and program files was not made.
 - The check program was not read by a second helper.
 - Nothing else in the entry changes: NOT PASSED; not met: 7 (slip 7.922 mm, 6 mm allowed).
+
+## 2026-12-30 16:00: No plan for the first live opening from the recording run, by the registered rule; one development run with the hand opening is allowed by the owner of the project, with four requirements NOT MET; no such run has been started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. This entry reports decisions and one interruption, no new result of a run.
+
+1. **By the registered rule there is NO PLAN.** The plan program refused the record of the recording run of 30 December, because the stop rows that it needs are not all covered. This word stays, whatever comes later.
+
+2. **A second row rule, decided after the result had been seen.** "This is a change of the reading made AFTER the refusal was seen." It holds for one run only. A plan made by it is a development plan and does not replace the word in point 1. If this rule gives no plan either, the word is again NO PLAN: "There is no third reading."
+
+3. **What the owner of the project allowed on 30 December:** one simulated development run in which the robot opens its hand in slot D01, after the control program, the judging program and the plan have each come through their checks. A second run, changed limits and changed solver, friction or contact settings are not covered. The owner knew that four requirements are NOT MET:
+   - **Clearance:** at least 0.05 mm is asked. With the calculated real lag of the arm correction, the worst case is short of this by up to about 0.2 mm at the part and by 0.004 to 0.010 mm at the side wall.
+   - **Turn error:** 0.16 degrees of uncertainty, against 0.03 to 0.09 degrees of room.
+   - **Measuring error:** the plan does not hold for the strict measuring error of 5.0 mm.
+   - **Right shoulder to torso:** 2.24 mm in the drawn model; 5 mm are asked.
+
+4. **The clearance numbers are calculated and not yet done on the real plan.** They have to be calculated on it and read before the run is registered. In the present calculation one row that the plan could contain is already short by 0.24 mm at the part. If a row of the real plan is short by more than 0.20 mm at the part or 0.010 mm at the side wall, or if any other line has less than 0.05 mm, the owner is told the number and asked again before a start.
+   - Among the things not shown: that the load leaves the hand when the fingers open, that the part stays still when a finger touches it, and how real sensor errors act, because the sensors of the simulation are ideal.
+
+5. **No run has been started.** If it is made, it will be reported whatever its result, and it does not count towards the KPI.
+
+6. **Interruption on 30 December.** Work stood still for some hours, because the project folders had been moved to another place. Links to the new place were set. The fingerprints of the checked program files were compared and were as before. No record was lost, as far as checked. Why the folders were moved is not known.
+
+The hand has not been opened in the live program yet.
