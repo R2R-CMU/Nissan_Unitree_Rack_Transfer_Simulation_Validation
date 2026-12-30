@@ -15596,3 +15596,35 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 5. **Counted picture check for the first live lowering: PASSED, valid** (20:56, one start; the program's own word, not read by a second helper). It is a software and memory condition before the live run, no robot result.
 
 The first live lowering and the first live opening have not started.
+
+## 2026-12-29 21:19: Third and last bench opening, result: NO PASS; the hand came all the way out, the part tipped onto the divider and stood in the slot to the end; no second proof, not counted as placed (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Third bench opening, run 3 of at most 3: RESULT, NO PASS.** Three of three attempts are used, none passed. A second helper counted the run with their own programs and came to no other word; some clauses rest on the judge alone.
+   - "In the simulation the hand let go of the part and moved its whole way out, 223.5 mm. When it was let go, the part tipped by about 13 degrees onto the divider. From 31.284 s to the end of the record, 18.99 s, nothing of the robot touched it; at the end it stood inside slot D01 on the shelf, leaning 14.0 degrees against the divider, and its middle had moved by about 0.02 mm since the hand began to leave. This is development run 3 of at most 3 and no pass: N25 failed, F11 and N31 could not be counted."
+   - N25, the choice of the finger setting: FAILED, as forecast. Room 1.673 mm; the best of 13 settings has 1.870 mm.
+   - F11, the hold along the slot: NOT COUNTED. The program's own estimate and the true body were up to 0.095 mm apart; 0.05 mm is allowed for this comparison. Before the run it was expected that this clause would not be decided. The way itself was at most 0.620 mm, limit 0.90 mm.
+   - N31, the angle of the part at the first contact: NOT COUNTED. It was -0.88 and -0.38 degrees, but no allowed range had been named before the run.
+   - The body moved less than assumed: at most 0.78 of the assumed largest movement. For opening and way out this assumption rests on run 1 alone, and the rule for choosing the settings had first given an empty table.
+   - Two values that the judge prints but does not ask: after the last command the body carried the standing hand on by about 0.63 mm in 6 s, back towards the rack; if this were asked too, the limit of 0.90 mm would be passed. And the arm lagged by up to 0.177 mm with the true body, where our own figure was 0.10 mm.
+
+2. **How the part was let go.** It was not set down: it tipped, from about 1 to 14 degrees, within about 0.2 s. After it counted as free, the thumb touched it twice more while the hand was opening, 7 and 9 ms, 16 ms together (limits 50 and 100 ms). During the way out the hand touched neither rack nor part. This answers what the first look (20:58, point 1) had left open.
+
+3. **No second, independent proof.** Up to the way out, the commands to arm and fingers are equal to run 2 to the last bit, and so is the part up to the last row of run 2. It is the same letting go, played again. Only the longer way out is new.
+   - The hold really ended when the way out began, at 33.17 s. By one helper's calculation, the old rule would have stopped the run at about 34.3 s, as in run 2.
+   - The second counter corrected one number of their own after the judge's text was open: the gap in F11 is 0.095 mm, not 0.069. The word does not change.
+
+4. **Not known.** The part still creeps by 0.0012 mm/s and this does not fade; whether it ever stops, and whether it is the simulator's soft contact or real sliding. What happens later than 6 s after the release. Whether the part stays when the rack or a neighbour is touched. Whether 14 degrees of lean is acceptable, the part is the right way round and easy to take out (a person has to look). Whether any of it repeats from another start, with real sensors, with a rack not exactly as drawn, or with another part.
+   - "This run does not show that the hand can stop safely on the way out."
+
+5. **What belongs to every result of this run.**
+   - "The best word of the judge, no objection, could not be reached in this run, because N25 fails by numbers known before it. Whatever the end, this run is no pass and no evidence of reliability." For run 1 (NO PASS): "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December."
+   - "The idea to hold the correction along the slot and to use other values from the contact on, and the row at which the hold begins, were first chosen with the help of simulator truth from earlier runs. The row has not been derived anew. The new values from the contact on are calculated without simulator truth, but the way of choosing them was changed after results had been seen. That the hold ends when the way out begins was decided after both earlier opening runs had been seen."
+   - "The body attitude rests on the told start pose, and the posture on simulator states of earlier runs." The start pose was told exactly and the sensors were exact; the program's own attitude was at most 0.0002 degrees off, so this says nothing about real sensors.
+   - "The opening was calculated before the run, in 60 s, and read from a file. On a robot this plan would come too late."
+   - The written report with all sentences that the registration asks for is still to be made.
+
+The first live lowering and the first live opening have not started.
