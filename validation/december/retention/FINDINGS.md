@@ -15527,3 +15527,27 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - The program that takes the needed values out of a record is written; no real run with a lowering has gone through it yet. The second helper found that the stop always lies half way between two rows, so rounding decides which row is named. The program must give both rows, and the opening must be planned for both. This is not repaired yet.
 
 By the coordinator, the packing of old test files also waits for the owner's answer. The third opening on the bench, the first live lowering and the first live opening have not started.
+
+## 2026-12-29 19:09: Last bench opening: judge and registration text are read, three extra checks did not go as expected, no start; live program: it can record its lowering plan, tests not finished; planning program misses one of its own limits (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named. Since 18:33 nothing new was run in the simulator with a robot.
+
+1. **Third and last opening on the bench: not started.** The two answers of the owner of the project are missing. This attempt can never count as a pass; both earlier runs were NO PASS. For run 1: "The list of inputs from the simulator in the registration of this run was not complete; see the correction of 28 December." The sentences at 17:13, point 2, on the hold and where its settings came from apply here too.
+   - The judge is frozen, and a second helper read it: go with notes. The whole chain ran once on a made-up record and gave every word as written down before. This shows that the programs fit each other, nothing about the run.
+   - **Three extra checks did not go as expected.** By the builder, unreviewed, the causes lie in their test files and expectations, not in the judge:
+     - Correction at its limit on the way out: one clause refused, because the test needed other settings than the decided ones.
+     - Refused end of the hold: not reached. With the body estimate lost, the program ends with another fault before the way out begins. So this case is not shown with the real program. The test record also had missing rows, which failed one check.
+     - Whole judge on the record of run 2: NO PASS as before, but one clause was not counted, because the builder had handed over an older result file. By the coordinator, this call is being repeated; its result is not known yet.
+   - The text of the registration was read by a second helper: yes with notes, nothing that must be changed. It is NOT closed; four lines are open, two of them the owner's answers.
+
+2. **Live program: it can now record its lowering plan (18:33, point 2). This is a change that is not committed.** A second helper read it: go, once the open test modules are good.
+   - Good so far: 189 tests in six modules, and 52 tests in five modules on the version before. The three red tests of 18:14 were repaired.
+   - Not shown: four modules that were cut off, by the coordinator at the memory limit of 2,000 MB. Among them is the one with the test that locked starts are refused. Seven more were waiting, and six large ones have never been started.
+
+3. **Program that takes the needed values out of a record: final version.** It now gives both rows next to the stop. All 88 checks are good, and a second helper read it: go. No real run with a lowering has gone through it.
+
+4. **Program that plans the live opening: first results, unreviewed, from an earlier version of it.** Test A passed: at most 0.0003 mm off, limit 0.01 mm. Test B MISSED its limit, set beforehand: the largest difference is 0.063 mm, 0.02 mm is allowed. The limit is not changed; the reason is not known yet. The fault test of the present version has no result.
+
+The third opening on the bench, the first live lowering and the first live opening have not started.
