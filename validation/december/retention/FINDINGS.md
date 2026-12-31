@@ -16319,3 +16319,31 @@ Simulation only, on a workstation. Calculated pictures, not a walk. Two helpers 
 7. **The first live opening** has not been started; it waits for the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 10:29: Walk back with an empty hand: the last picture calculation FAILED by one limit, 15.4 mm where 15 are allowed; this route is ended, no walk was run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculated pictures, not a walk; nothing about reliability. Two helpers counted; the numbers are the same.
+
+1. **Changed against the first calculation:** one strip of the picture for both ways, the parts drawn in, the walking program's own stop, steps of 20 mm, and the judged area up to 1.15 m. The limits were the same or stricter, fixed before.
+
+2. **Result: FAIL.**
+   - Rack found and accepted on the way forward: 100 % of 11,340 (95 % asked), in every cell 5 of 5. MET.
+   - Largest error there: 9.8 mm in distance, 15.4 mm sideways (15 allowed). MISSED.
+   - Accepted, but wrong by more than 30 mm: 0. MET.
+   - Distance on the way back: 100 % of 14,040 taken, largest error 12.7 mm (15 allowed). MET.
+
+3. **The route ends.** Before the calculation it was written that any miss ends it. The miss is small, but the limit does not move.
+
+4. **Reported apart; this does not decide the word.**
+   - Table B, sideways place on the way back: 16.2 mm (15 allowed). MISSED.
+   - Table C, camera at rest near the rack: 100 % of 4,620, largest error 7.2 mm in distance and 13.1 mm sideways. MET.
+   - Table C holds only for two postures, 0.40 to 0.60 m from the rack, and headings of 0 to 9 degrees to the left. An error of the robot's own heading was not tested.
+
+5. **Next plan:** after the walk the camera measures at rest; if needed, at most one short step to the right follows, otherwise the run ends by name. First a page with limits and a second reader, then one bench run.
+   - The test of short side steps named in the last entry is not built in that form: the robot's own leg estimate would not have ordered the step for the one walk that needed it.
+
+6. **The first live opening** has not been started; it waits for the owner of the project.
+
+The hand has not been opened in the live program yet.
