@@ -15920,3 +15920,23 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **The owner of the project** has not answered yet.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 22:24: Preparation of the first live opening, sixth part: judging program read by a second reader, go with notes for one development run; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Judging program: GO WITH NOTES** by a second reader, for one development run.
+   - In 3,071 made-up cases with something missing or bad, the word "placed" was never reached.
+   - It ran whole only on a made-up record; evaluation, unpacking, laws and links were stand-ins. A test of the real parts follows.
+   - Before the start, the registration must be complete and compared with the files.
+   - Known weakness, as on the bench: "hand does not rise" is measured from the height at the first contact. The hand then sinks; a later rise up to about 2 mm is not seen. The largest rise from the lowest point will be printed.
+
+2. **Recalculation program:** by its author's reading, the closed-hand version would have called any opening run "not valid". An open-hand version is being written.
+
+3. **Tests of the repaired driver:** 26 of 41 modules green at 22:24, the others not finished.
+
+4. **The owner of the project** has not answered yet.
+
+The hand has not been opened in the live program yet.
