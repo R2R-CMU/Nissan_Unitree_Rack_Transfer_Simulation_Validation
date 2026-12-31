@@ -15820,3 +15820,29 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - Two inputs that the plan must give are still open; while they are open, the judging program gives no word.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 19:44: Preparation of the first live opening, second part: a gap found in the clearance calculation, the judging program is NOT GO, second group of driver tests complete; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Clearance with the lag of the body following: still NOT MET, and the calculation has a gap.** A second reader calculated rows 189, 190, 193 and 198 anew and got the same shortfalls at the part as in the last entry (0.1883 mm in row 189; 0.05 mm are asked). The other six rows were not calculated anew, and the rooms of the planner were taken over.
+   - The gap: body movements that begin while the hand is leaving are not in the table. With them the part would be short by about 0.3 to 0.5 mm in row 189, and by 0.30 to 0.45 mm in rows 190, 193 and 198. With another movement that begins late, the side wall would be short by about 0.04 to 0.06 mm. These are estimates of the reader, not largest values. Firm numbers for all ten rows are being calculated.
+   - This is more than the 0.20 mm at the part and the 0.010 mm at the side wall above which the owner of the project is asked again. Whether such late movements count is not decided yet.
+   - Such a movement is possible if the load leaves the hand only as the hand withdraws. When the load leaves has not been shown for the live run.
+
+2. **The way out of the arm, calculated in an arm-only simulation (unreviewed).** The program ends the run if one joint is outside its tolerance for a single period of 10 ms.
+   - With no correction by the body following, all ten rows stay inside the tolerance; the tightest joint is the shoulder roll, at 0.64 of it.
+   - With the hardest correction that the control law allows, in the worst direction, all ten rows end on the shoulder roll, at 1.46 times its tolerance or more, first at about 0.82 s after the way out begins. The hand is then open in the rack.
+   - Which correction the live run will bring is not known. The model leaves much out: the body is fixed, there is no part and no contact, and the standing error of the arm is not in it. It was compared only with records of the simulator, not with a real arm.
+
+3. **The judging program is NOT GO.** A reader found nothing that would call a bad run "placed", but three points that must be changed; the changes are ordered.
+   - It asks for the word of the bench test in the plan. The real plan says "live", so every run would be refused, also a clean one.
+   - Nothing stops a second verdict on the same record.
+   - A mark for made-up inputs does not stop the verdict.
+   - The program has never run from end to end, and there is no real record of a live opening yet. Several of its parts have not been read by the reader.
+
+4. **The driver.** The second group of tests is complete: 11 of 11 modules, 203 tests ok, none failed, none skipped. The long replay test has not been run.
+
+The hand has not been opened in the live program yet.
