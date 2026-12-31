@@ -16190,3 +16190,30 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 7. **The opening run** still waits for the answer of the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 05:52: Bench run of the change from standing to walking, empty hand: MOVED, NOT CURED; the robot came to rest, but turned by up to 9.56 degrees; way back of the arm planned only (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Result, in the words fixed before the run:** "Development bench test, one run in simulation: MOVED, NOT CURED. After the hand-over the robot came to rest after 7.7 s; from then on it had turned up to 9.56 deg against the take-over, more than the 3.4 deg from which one walk is known to start; the largest turn at any time was 9.56 deg, the largest shift 18.3 mm." "Largest turn in the arm phase 0.19 deg, limit 0.5: kept."
+   - A second helper counted the record with an own program: same word, same numbers.
+   - "At rest" is the rule of the test. The turn was still growing slowly at the end, 12 s after the hand-over.
+   - The turn sits in both hip yaw joints. The left foot also twisted by 0.99 degrees on the floor. Why the walking network does this is not known.
+   - No touch in the whole run. The smallest distance to a rack was 119 mm, measured every 40 ms, not in between.
+   - Close to a limit: the part moved 18.7 mm while settling before the start; 20 mm are allowed.
+
+2. **What it does not show.** No step was made. Only the first run of a planned pair was done, so nobody can tell what the running along of the network before the hand-over did. The start is not the stand after an opening.
+
+3. **Before the run:** three faults were repaired, two in the judging program and one missing check in the last step. The dry run without physics is no outcome. The forecast was "moved, not cured" as likely; it came out so.
+   - From the simulator or from recorded states come: the start state, the part in the slot, the sensors (exact, no noise), the robot's own model (exact), the last torques and the arm movement. The judging uses the true body pose; the control program does not get it.
+
+4. **Way back of the arm after an opening: planning only.** A second helper calculated the distances with an own program; all ten places agree. It is a basis for planning, not for the live program: five points must be settled first.
+   - Between shoulder and torso there are 2.41 mm at the start and 2.56 mm at the end; 5 mm are asked: NOT MET. The owner of the project will be asked before a run uses it.
+   - From a recorded run, in which the arm carried the part, we took how far arm and waist lag behind their commands: at most 2.3 mrad. This is the largest value of one record, no bound.
+   - A new version of the plan is being written.
+
+5. **The first live opening** has not been started. It waits for an answer of the owner of the project.
+
+The hand has not been opened in the live program yet.
