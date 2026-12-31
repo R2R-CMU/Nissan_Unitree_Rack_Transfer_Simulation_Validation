@@ -16439,3 +16439,27 @@ Simulation only, on a workstation. Read from existing records, no new run. One h
 5. **Next:** in the next bench run the feet are recorded and compared with the robot's own estimate. No limit has been chosen.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 13:28: Walk back with an empty hand: the warning of 13:14 about the feet is weaker than it read; in eleven recorded picks the toe number does not separate falls from stands at the end of the walk (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Read from existing records, no new run. One helper's count; the program has not been read by another person.
+
+1. **Correction in weight to the entry of 13:14:** in the eleven recorded runs with a walk and a pick studied on 26 December (4 fell, 7 stood) the toe number separates the falls only when the robot is ready for the pick, NOT at the end of the walk. In between the program moves the pelvis to a fixed place while the feet stay.
+2. **The ranges,** in mm, means over 0.4 s. "Stood" = did not tip before the record ends, not that the pick was right.
+
+| Measure | End of walk: fell | End of walk: stood | Ready: fell | Ready: stood |
+|---|---|---|---|---|
+| A: toe of the rear foot ahead of the centre of mass, along the body heading | 20 to 39 | 25 to 71 | -9 to 18 | 53 to 94 |
+| B: one ankle ahead of the other, along the body heading, without sign | 126 to 137 | 16 to 121 | 119 to 148 | 9 to 107 |
+| C: the same along the mean direction of the feet | 104 to 170 | 4 to 89 | 104 to 170 | 4 to 90 |
+| D: ankles apart, across the body heading | 265 to 280 | 255 to 268 | 268 to 273 | 255 to 274 |
+
+3. **Ankle to ankle (B, C) separates at both moments, but B only narrowly at the end of the walk:** 5 mm, while the body still moves by 1 to 4 mm. This can be chance: the falls come from two starting cases (three stands), the others from five, and four numbers were looked at. One number chosen before would do it by chance in 2 of 21 orders.
+   - Two runs stood with 112 and 121 mm in B. So "over 100 mm", quoted at 13:14, is no line between falling and standing.
+4. **The five walks back:** by B and C all lie with the runs that stood. By A three of them, the one of 13:12 included (-4 mm), lie in the range of the falls at "ready". That compares different moments: a warning sign, no forecast.
+5. **Consequence:** no foot check is built and no limit is chosen.
+6. The ranges of 26 December, 21:37 (-5 to 18 and 51 to 92 mm) were single instants; the means here differ by up to 4 mm.
+
+The hand has not been opened in the live program yet.
