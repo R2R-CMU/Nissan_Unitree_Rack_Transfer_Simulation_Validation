@@ -16155,3 +16155,38 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 6. **State:** the version of the driver is committed locally and not published. The disk had 39,497 MiB free at 03:48; 38,600 MiB are needed for the start.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 05:04: Preparation of the walk back with an empty hand: test bench for the change from standing to walking built and read twice, two faults still open; no run has taken place (development; gates not met)
+
+Everything here is preparation. No bench run with physics and no opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **What it is for.** After letting go of the part, the robot has to walk back. The bench is to test one step of this: handing a standing robot over from the standing law to the walking network.
+
+2. **First reading by a second helper: four main faults.**
+   - A second run could start after a bad first one.
+   - A bad run could get the word "not valid" instead of "bad".
+   - A short calm could count as rest.
+   - The page expected a turn that the program may refuse.
+   - By the second reading they are repaired. No limit was loosened.
+
+3. **Tests:** 94 of 94, 7 of 7 and 24 of 24 ok. They use made-up records and a stand-in for the walking network, and no physics. They show nothing about whether the robot stays standing.
+
+4. **Second reading: two faults open, being repaired.**
+   - The judging program stops with an error on a record without any row. The test for this was green, because its made-up record had the wrong shape.
+   - A solver warning, a time jump or an invalid state is called a fall, also without a fall.
+   - The reader corrected an own statement: the planned dry run cannot show that both runs are equal up to the hand-over.
+   - Even the best word of the bench does not exclude slow steady turning (0.28 degrees per second for 12 s) or a shift of up to 100 mm.
+
+5. **Three facts about the end of the opening run,** read in the program by one helper, not checked by the second.
+   - The arm stays in front of the slot. Nothing brings it back yet.
+   - The standing law without the part is active.
+   - The correction for the body movement is held, not zero.
+   - So the bench starts from another stand than the one after an opening. It can test the method, not the whole way.
+
+6. **Missing in the live program, five pieces:** going on after the opening instead of ending; the way back of arm and waist; a standing law for this way; the hand-over itself; a check that the rest lasts. The planning of the way back has been ordered; no result yet.
+
+7. **The opening run** still waits for the answer of the owner of the project.
+
+The hand has not been opened in the live program yet.
