@@ -15963,3 +15963,27 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **No start:** the run waits for two answers of the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 00:04: Preparation of the first live opening, eighth part: an error of our own in the settings check would have made every opening run invalid afterwards, repair ordered; judging program again go with notes; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Error of our own, found by the second reader before the run.** After the run, the settings check compares the settings with the registered ones. Two new settings, the paths of the opening plan and of the file for the body following, were missing in its list of paths.
+   - Every opening run, also one without any fault, would have been called "invalid, not the registered run". No wording of the registration could have avoided this.
+   - Our tests did not show it, because they used stand-ins for this check.
+   - A repair is ordered, but not yet shown to work. No opening run starts before that.
+
+2. **Judging program, new version: GO WITH NOTES** by the second reader. No limit was changed.
+   - The three evaluation rows left open in the last entry are now calculated to their end, on a short made-up opening that ends by a fault. For one of them, half of the calculation rests on a recalculation with stand-in inputs.
+   - New check: if the driver's tables go on after the end of the main record, the word "placed" is impossible.
+   - Still untested: the other judging parts on this short record, and the evaluation script as a whole on an opening. No real opening record exists.
+
+3. **Tests of the repaired driver:** 38 of 41 modules green at 00:04 on 31 December, with 869 tests, none red, none skipped. The long replay and two modules have no result yet.
+
+4. **No start:** the run waits for two answers of the owner of the project.
+   - The larger possible shortfall of the clearance: up to 0.67 mm at the part and 0.07 mm at the side wall.
+   - The deletion of 11.8 GB of our own made-up test folders, for disk space.
+
+The hand has not been opened in the live program yet.
