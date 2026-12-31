@@ -15940,3 +15940,26 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **The owner of the project** has not answered yet.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 23:17: Preparation of the first live opening, seventh part: recalculation program for the open hand read by a second reader, go with notes; real judging parts run on a made-up opening for the first time, a program error found and repaired; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Tests of the repaired driver:** 37 modules with 791 tests are green at 23:16, none red, none skipped. The long replay and further modules are still to come. This version is not committed yet.
+
+2. **Recalculation program for the open hand: GO WITH NOTES** by a second reader, by reading.
+   - In an opening run the old version would have given "not valid" for a wrong reason. It would also have left the finger targets and the opening settings unchecked, without saying so.
+   - The new version was tested on the recording run (hand closed) and on made-up opening runs only. A record of a real opening does not exist.
+   - All 26 planted faults gave "not valid"; one of them was found by other checks than expected.
+   - An end by a fall was only read, not tested.
+
+3. **Judging programs:** unpacking, laws, links, evaluation and the run judge ran on a made-up opening for the first time. Unreviewed; one more small round is running.
+   - We found an error in our own program: the laws part stopped when a call of the contact module had no matching row in the record. In a real run all rows of this part could have been lost. It is repaired.
+   - Three rows of the evaluation were not calculated to their end: the made-up opening ends at 86.08 s, the other files, from an earlier closed-hand run, at 72.73 s. Three more rows lack a valid recalculation.
+   - The other judging parts have not run on this record, so this says nothing about all 130 rows.
+
+4. **No start:** the run waits for two answers of the owner of the project.
+
+The hand has not been opened in the live program yet.
