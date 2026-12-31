@@ -16414,3 +16414,28 @@ Simulation only, on a workstation. One start, one run, no repeat.
    - Not shown: a real release, another start, a repeat, real pictures or sensors, a wrong own heading, a pick. The result does not say that the live program does this.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 13:14: Walk back with an empty hand: the PASS of 13:12 stays, but it asked nothing about the feet; by one measure they stand as in earlier picks that fell (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Read from existing records, no new run. One helper's count; the programs have not been read by another person.
+
+1. **"At the stand" does not show that a pick could begin there.** At the end of the run the left foot stood 101 mm ahead of the right, and the toe of the rear foot 4 mm behind the centre of mass, both along the heading of the body.
+   - Entry of 26 December, 21:37: this toe was -5 to 18 mm ahead of the centre of mass in the runs that fell and 51 to 92 mm in those that stood. Entry of 22:38: with one foot over 100 mm behind the other "the robot fell twice before a pick".
+   - Limits of this comparison: here it is the end of the walk, there the moment before the pick, after the body had been moved. The falls came from two starting cases only, and it is not proven that the feet cause them. Along the mean direction of the feet the 101 mm are only 18 mm.
+2. **The five walks back.** A and B along the heading of the body, plus is forward. C and D sideways, plus is left, the walking direction. All in mm.
+
+| Walk (entry) | A: left foot ahead of the right | B: toe of the rear foot ahead of the centre of mass | C: run-on in the 3.1 s after the stop | D: last landing of the right foot, from the pelvis at the stop |
+|---|---|---|---|---|
+| 24 December, 06:31 | 5 | 63 | 5 | -106 |
+| 26 December, 22:38 | 85 | -4 | 41 | -94 |
+| 31 December, 13:12 | 101 | -4 | 62 | -82 |
+| 24 December, 08:17 | -18 | 60 | 81 | -48 |
+| 31 December, 07:11 | -9 | 3 | 125 | -7 |
+
+3. **The run-on (C) is not ordered by the moment of the stop within the step:** two walks were stopped at almost the same point, 0.04 and 0.03 s before the left foot landed, and ran on by 62 and 125 mm. It follows D, but that landing comes after the stop, so it is no forecast. Five walks, no proof.
+4. **The line from ankle to ankle** (level length and direction; changed by 20.2 mm since the robot had settled, limit 40) was still growing in its change at the end: 0.54 mm/s in the last 2 s, 0.64 mm/s over the last 8 s. It slows down.
+5. **Next:** in the next bench run the feet are recorded and compared with the robot's own estimate. No limit has been chosen.
+
+The hand has not been opened in the live program yet.
