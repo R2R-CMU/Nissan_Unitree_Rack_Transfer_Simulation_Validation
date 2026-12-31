@@ -15873,3 +15873,29 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 5. **Numbers of the last entry that are not to be used for now:** the arm-only simulation of the way out (point 2 there, 0.64 and 1.46 times the tolerance) is being recalculated by its author.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 21:05: Preparation of the first live opening, fourth part: a fault in the open-hand driver was found, its calls take too long, and this version will not be used; numbers of the arm-only simulation corrected; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Fault in the open-hand driver: its calls take too long.** Reported by the author of the driver, not yet confirmed by a second person.
+   - In a trial in open mode one call of the contact module took about 18 ms (median), at most 24 ms. The limit is 9.99 ms; 1,349 of 1,349 calls were above it. The trial ran on a slow core of the workstation; the fast cores have not been measured.
+   - By a profile of the program, the pose of the hand is asked for about 25 times in each call, from a function that was written for many rows at once.
+   - Our earlier tests missed this, because they ran with this time limit switched off.
+   - This version will not be used for the run. A repair is being made. No limit, no plan and no setting is changed for it.
+   - The start of the lowering module also takes about 5.6 s once, while the simulated clock stands still. This is a named shortfall: on a robot the clock would go on.
+
+2. **Correction of the entry of 19:44, point 2 (way out of the arm).** The cases with a correction by the body following had been calculated with a wrong formula and came out too pessimistic. The new numbers replace them. Arm-only simulation, one author, unreviewed.
+   - With the hardest correction that the control law allows, the shoulder roll reaches 0.321 mrad; 0.24 mrad are allowed. That is 1.34 times the tolerance, not 1.46 times. The conclusion stays: all ten rows end by name, with the hand open in the rack.
+   - The case without a correction was not affected: 0.154 mrad, 0.64 of the tolerance. New is the sum with all known extras: 0.199 mrad, so 0.041 mrad are left. The standing error of the arm in the live run is not known; the one from the bench was used.
+   - A way out 1.5 times slower would hold also with the hardest correction (0.217 mrad). It was not chosen: it needs a new plan file and all checks that depend on it, for an assumed case. The plan keeps its speed.
+
+3. **Count for the final plan.** The number of periods that have to be in order before the hand moves was calculated anew on the final plan: 61, the same as on its draft.
+
+4. **Long replay test of the driver:** 50 of 50 tests ok, in 1,041 s. It replays a record with the hand closed and says nothing about the opening. It was made with the version that has the fault of point 1.
+
+5. **The owner of the project has been asked** to decide on the larger possible shortfall of the clearance for this one development run: 0.67 mm at the part and 0.07 mm at the side wall. There is no answer yet, and no run is started without it.
+
+The hand has not been opened in the live program yet.
