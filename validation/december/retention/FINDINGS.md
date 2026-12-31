@@ -16463,3 +16463,51 @@ Simulation only, on a workstation. Read from existing records, no new run. One h
 6. The ranges of 26 December, 21:37 (-5 to 18 and 51 to 92 mm) were single instants; the means here differ by up to 4 mm.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 15:51: Bench run of the walk back with an empty hand, short step to the right forced by a moved aim: FAIL; a sway of the body tripped the stop line after 0.58 s, the robot came to rest 6.9 mm to the left, 68.2 mm to the right were ordered (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One start, one run, no repeat; no limit was changed.
+
+1. **Result, in the sentence fixed before the run:** "Development bench test, one run in simulation, leg forced by a moved aim: the robot does not reach the real stand. FAIL. The leg did not go where it was sent (true way -6.9 mm for A 68.2 mm), and the true side after it is outside the lines. A PASS does not show that the leg is accurate. Look 1 is an exact repeat of return-route-c-r1 and no new evidence. The part had been put into the slot by the test, not by the robot; the pictures were drawn by the simulator; one run, no repeat."
+   - "Leg" is the short sideways step, "A" its ordered length, "return-route-c-r1" the run of 13:12. Minus means to the LEFT; the order was to the right.
+   - The registered judging program gives FAIL with these reasons: true way -6.9 mm for 68.2 mm ordered; true side 76.2 mm at the moved aim, outside -65 to +75 mm. The reason in the sentence is in the words of a second helper, who fixed the same word before opening the judge's result.
+   - The robot ended by name: "still outside to the left". That is true, 76.2 mm against its own line of 60 mm (the judge allows 15 mm for the picture on top). It does not count as "refused rightly", because two limits were missed. The judge lists this end as a third reason, the second helper does not.
+2. **The test:** the same run as the one of 13:12 up to the first look. ONE number was changed, chosen with that result known: the aim lies 40 mm to the right, so that the first look orders the step that was not tested there. The robot is meant to leave the real stand.
+3. **Limits.** Side = the true sideways coordinate along the rack minus 809.5 mm (the moved aim), plus is left. Range = to the front plane of the rack. Between the two counts no word and no clause differs.
+
+| Asked | Limit | Measured | Word |
+|---|---|---|---|
+| repeat of the run of 13:12 | identical up to tick 20,819 | identical | MET |
+| step ordered at the first look | yes | 68.2 mm to the right | MET |
+| walk stopped by its line, own estimate | 819 mm | 820.8 mm at 17.32 s | MET |
+| settled after each stop | 8.1 s | 3.08 s, twice | MET |
+| first look, picture minus truth, side and range | 15 mm each | -1.7 and +1.9 mm | MET |
+| second look, the same | 15 mm each | -1.6 and +2.0 mm | MET |
+| step ended by its line, not by its timer | yes | yes, after 0.58 s | MET |
+| **true way of the step against the order** | at most 60 mm off | 75.1 mm off (way -6.9 mm) | **MISSED** |
+| **true side after the step** | -65 to +75 mm | +76.2 mm | **MISSED** |
+| drawn feet apart, walk and step | above 0 | 9.93 and 228.0 mm | MET |
+| standing: change of the line from ankle to ankle | 40 mm | 1.4 and 6.3 mm | MET |
+| standing: foot tilt | 5 degrees | 0.40 degrees | MET |
+| standing: load on each foot | not under 5 N for 0.1 s | at least 134 N | MET |
+| no fall, no touch, no drawn cut | none | none | MET |
+| drawn distances | 30 and 10 mm | whole run 119 mm, left hand to the source rack (30; judge); from 20.80 s at least 290 mm (second count) | MET |
+| "at the stand" only if true | true | never said | NOT COUNTED |
+| stands after the named end | 8 s | 8.0 s | MET |
+
+   - The third look and the rest rule were not reached, because the run ended by name at the second look. The camera had the same, already known mounting error as at 13:12, so the looks are weaker evidence than there.
+4. **SEEN in the record** (details by the second helper only): the body swayed over standing feet; it was not a step to the right.
+   - The line that stops the step lay at 16.2 mm of own way: the order less a fixed 52 mm, a value from long walks, not measured for short steps. It was crossed when the body had moved 18.7 mm to the right. At that moment both feet stood flat and loaded, and neither had moved more than 1 mm.
+   - The right foot never lost its load (at least 122 N). The left foot lost it only after the stop order (0 N for a moment) and came down 21 mm further back and 4 mm further left. It tilted by up to 5.7 degrees then; the limit of 5 counts only while standing.
+   - The body swung up to 49.5 mm to the right, came back and rested 6.9 mm to the left of its start.
+   - The robot's own estimate from the leg load was right to about 1 mm. A true movement crossed the line, not a wrong number.
+5. **SUPPOSED, not shown:** the sway was the start of a first step. The record does not show which foot would have stepped, or whether the stop prevented it. Why the body swayed was not looked at.
+6. **Forecast:** the outcome named as likely, "look 2 does not see the edge" after running on too far, did NOT come. The sway over the stop line was named under "Also possible", with 7.6 mm as the largest known standing movement to the right within 1.5 s. A PASS was not expected and not excluded.
+7. **What this means:** the PASS of 13:12 is unchanged; it had not tested the step. The step stays unproven, and as built it did not work in this run. How a short step is stopped is being looked at.
+8. **NOT MET, known before:** shoulder and torso are 2.48 mm (right) and 3.49 mm (left) apart in the drawing; 5 mm are asked for a live run.
+9. **Limits of the second count:** distances and cuts only from 20.80 s on, one row every 40 ms. Its extra test for cuts was not finished (12 of 33 rows at the right shoulder, none at the left). No other person has read its programs.
+10. **Not shown:** that the real stand is reached or that a step helps when it is needed; how accurate the step is; another start, a repeat, a longer step or one to the left; another mounting error of the camera; a real release and a step after it; real pictures or sensors, a wrong own heading or mass; a pick; any repair of the foot position or of the drift of the body.
+
+The hand has not been opened in the live program yet.
