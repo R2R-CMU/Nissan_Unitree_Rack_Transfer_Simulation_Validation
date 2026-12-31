@@ -15987,3 +15987,24 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
    - The deletion of 11.8 GB of our own made-up test folders, for disk space.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 00:34: Preparation of the first live opening, ninth part: planned driver tests green, settings check repaired, a second fault found in the check at the start; correction: disk space does not stop the preparation; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Repaired driver: all 41 planned test logs are green,** with 957 test calls, 937 of them different, none skipped.
+   - Correction: we wrote "41 modules". It is 40 whole modules and one single test from each of two others. All other modules were not run on this version.
+   - One module was red at its first start: two folders of recorded walks were missing under their old names, after we had moved our run folders. The names work again; the program was not changed, and the second start was green.
+   - The version is committed locally, not pushed. Its text says "not fully tested, for one development run".
+
+2. **Settings check of the last entry: repaired.** Its 8 tests with the real programs are ok, and a second reader has read it. The same error was found and repaired in one program that prepares the run; that program has not run as a whole yet.
+
+3. **Registration text:** draft 5 is built, with 58 places still open. While building it, a second fault of our own was found: the check at the start cannot find values that it needs in one of its input files. It would have refused every start. A repair is ordered, but not yet shown to work.
+
+4. **Correction of the last entry, point 4:** disk space does not stop the preparation. The 44,000 MiB that we asked for came from an outdated rule of ours. By the rule in force it is 38,600 MiB. The run now waits for one answer of the owner of the project, on the larger possible shortfall of the clearance.
+
+5. **Next:** a rehearsal and the conditions before the start.
+
+The hand has not been opened in the live program yet.
