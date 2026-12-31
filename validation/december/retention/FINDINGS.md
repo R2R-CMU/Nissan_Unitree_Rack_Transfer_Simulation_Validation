@@ -15899,3 +15899,24 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 5. **The owner of the project has been asked** to decide on the larger possible shortfall of the clearance for this one development run: 0.67 mm at the part and 0.07 mm at the side wall. There is no answer yet, and no run is started without it.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 21:36: Preparation of the first live opening, fifth part: open-hand driver repaired, its calls are within the time limit on one fast core; fourth draft of the registration refused by its reader; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Open-hand driver repaired** (fault of the last entry). A short function now calculates the pose of the hand for one row.
+   - Its author reports the same words, rows and times in all ten stop rows; the largest difference of a commanded joint is 4.1e-13 rad.
+   - Largest of 27,050 calls: 3.048 ms, limit 9.99 ms (calculation only, one fast core, rows 191 and 198, 20 passes). Not measured: the rest of the live step, calls that end in a fault, other rows.
+   - The time per call is now a condition for a start.
+   - The start of the lowering takes 0.64 to 0.66 s once, while the simulated clock stands still. This shortfall stays.
+   - All 41 test modules are being run again; not finished.
+
+2. **Registration text: NO GO** by its independent reader for the fourth draft, with seven points. Among them: some ends of a run had no fixed word, "failed" was worded too softly, and not every input that goes back to simulator data was declared. By reading, the start check would have let the larger shortfall pass under the older approval; it now demands a second approval with the same numbers (read by a second helper). All are accepted. The order of words is now fixed: after "not the registered run", a fall, a late call and a lost part come first.
+
+3. **Judging program.** In a trial on a made-up record, one row took the moment of the stop differently from the plan and could not have been met. Corrected, no limit changed; being tested.
+
+4. **The owner of the project** has not answered yet.
+
+The hand has not been opened in the live program yet.
