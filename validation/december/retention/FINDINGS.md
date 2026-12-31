@@ -16525,3 +16525,27 @@ Simulation only, on a workstation. Points 1 and 2 are calculation and decision o
 3. **Next:** three bench walks, the same walk as at 13:12 with three different stop lines. They test one forecast of how far the robot runs on after the stop. The rule behind it was chosen after older walks had been seen, so this is its first test. The forecast is fixed before the walks. No walk is repeated.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 18:28: Walk back with an empty hand, three bench walks with three stop lines: RULE DOES NOT CARRY; the forecast of the run-on was MISSED twice and HELD once, all safety limits were kept (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Three runs, one start each, no repeat. No PASS word was planned.
+
+1. **Series word: RULE DOES NOT CARRY.** The rule: if the left foot already stands when the stop order comes, the body comes to rest about 111 mm to the right of it. The registered judging program and a second helper agree in every word and every safety limit. The second helper had made the forecast; the programs of the second count have not been read by another person.
+
+| Run | Stop line | Run-on forecast | Run-on true | Off by (25 allowed) | Moved towards the rack during the forward order | End: range | End: side | Forecast |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 910.5 | +35 | -19.7 | -54.7 | 36 | 537.9 | +50.4 | MISSED |
+| 2 | 873.4 | +70 | -1.7 | -71.7 | 16 | 552.5 | +30.5 | MISSED |
+| 3 | 940.5 | +4 | -0.5 | -4.5 | 83 | 487.1 | +91.2 | HELD |
+
+   - All in mm. Run-on = true sideways way of the body in the 3.1 s after the stop order, plus is left. Range = to the front plane of the rack. Side = true sideways coordinate minus 849.5 mm, plus is left.
+2. **Run 3 is no support:** a forecast of +4 mm cannot be told from "no run-on". The rule is given up, and no new rule is fitted to these runs.
+3. **The look at rest:** "outside to the left" was expected three times and came once, in run 3. In runs 1 and 2 it said "stay"; that is no PASS and does not mean "ready to pick". The refusal decided at 17:32 is now in the bench program: in run 3 the robot refused by name and stood still.
+4. **Seen, no rule:** while a small forward order ran after the stop (0.10 m/s, about 210 mm in all), the body moved towards the rack by 36, 16 and 83 mm. The order lasted 2.12 s in runs 2 and 3, where 2.1 s are registered; no limit asks for this.
+5. **Correction to 17:32, point 1:** the align move is not simply the next thing to try. It accepts slot S13 only. By one helper's report it would also need a hand-over from the walking network to a leg law, which the bench lacks. Being calculated now: whether a pick can be planned with the body left where it stands.
+6. **Not covered:** another walk or start, other picture noise, a part in the hand, real sensors or pictures. **NOT MET, known before:** shoulder and torso are 2.48 mm (right) and 3.49 mm (left) apart in the drawing; 5 mm are asked for a live run.
+7. A first check of the start conditions failed for lack of disk space. No run had begun, so no start was used.
+
+The hand has not been opened in the live program yet.
