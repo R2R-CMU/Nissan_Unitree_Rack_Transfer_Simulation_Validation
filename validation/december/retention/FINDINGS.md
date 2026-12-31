@@ -16244,3 +16244,24 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 6. **The first live opening** has not been started. It waits for an answer of the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 07:45: Failed walk back with an empty hand: the sideways error comes mainly from odometry that trusted the wrong foot; why the body came forward is not known; the result stays FAILED, nothing new was built or run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculated from the records of four walks, with true positions, for evaluation only. Two helpers counted.
+
+1. **Sideways.** The odometry takes one foot as standing still. Often it chose the foot with less load, which was moving.
+   - It was short by 314 mm in this run, and by 186, 67 and 78 mm in three earlier walks; all four counted twice. While the foot with less load was trusted, 250, 150, 23 and 30 mm of this arose. In the last two walks other causes lead.
+   - An existing odometry that chooses the foot by leg load would have left 57, 45, 10 and 14 mm. This was calculated afterwards; the walk did not use it.
+
+2. **Towards the rack.** After the last walking command the body came forward by 41 mm over standing feet. The cause is not known; odometry does not repair it.
+   - At the end of the records the movement had stopped in one walk and become very small in this run. In one it was quiet only for the last 3 s, in one it is not decided.
+
+3. **Correction of our own page.** It said that the rack picture is accepted only within 240 mm of the odometry. Wrong: the 240 mm count from the planned standing place. The second helper found this.
+
+4. **What follows:** one design, not built. Leg load for the sideways stop line only; at rest a fresh head camera picture; then a correction walk. The next slot in the work order is S14.
+
+5. **The first live opening** has not been started; it waits for the owner of the project.
+
+The hand has not been opened in the live program yet.
