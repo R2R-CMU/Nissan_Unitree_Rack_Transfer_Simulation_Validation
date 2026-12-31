@@ -16370,3 +16370,15 @@ Simulation only, on a workstation. Calculations only: no new run exists, and the
    - **Forecast:** about 94 mm to the left at the first look (60 allowed), so the step is likely, not certain. If the first look says stay, the step is not tested. The most likely end is "too near", at about 0.438 m where at least 0.445 is asked. That line does not move.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 11:31: CORRECTION to the return walk of 24 December, 08:17: the drawn feet crossed by up to 0.115 mm, which was not reported; its result stays NOT PASSED (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Counted from existing records; no new run.
+
+- **Correction to the entry of 24 December, 08:17 (corrected at 08:38), third return walk:** the drawn feet crossed for 0.079 s, by at most 0.115 mm. The rule of 23 December, 15:55, asks for a distance above 0 in every walk and has no allowance, so it is NOT MET. The simulation has no contact between the feet and did not stop this.
+- **Our omission:** the value stood in the run's own result file from the start, and we did not report it.
+- **Its result does not change:** it was already NOT PASSED, because of the sideways place and the rest rule. The entry names no limit for the feet; whether the registration had one cannot be told from there.
+- **The other three walks back keep the rule.** Smallest distances: 34.9 mm (entry of 24 December, 06:31), 37.0 mm (26 December, 22:38) and 9.9 mm (31 December, 07:11). This closes the point "still to be checked" in today's entry of 11:28.
+- One helper's count, program not read by a second person. For two of the four walks the runs had stored the same smallest distance.
