@@ -16511,3 +16511,17 @@ Simulation only, on a workstation. One start, one run, no repeat; no limit was c
 10. **Not shown:** that the real stand is reached or that a step helps when it is needed; how accurate the step is; another start, a repeat, a longer step or one to the left; another mounting error of the camera; a real release and a step after it; real pictures or sensors, a wrong own heading or mass; a pick; any repair of the foot position or of the drift of the body.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 17:32: Walk back with an empty hand: the PASS of 13:12 does not mean "ready to pick"; the short step to the right is closed, not cured; three bench walks come next (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Points 1 and 2 are calculation and decision only: nothing was driven, no new run exists.
+
+1. **The PASS of 13:12 stays, but it does not mean "ready to pick".** In one calculation, read by a second helper, the pick planner as it is set finds no plan at that end stand without the align move. (This move brings the body over the standing feet to the nominal stand before the grasp.)
+   - The cause is where the planner's wrist calculation starts, not a lack of reach: other start values give a plan, on paper only. They are off for picks and stay off.
+   - The program has an align move, but it has not been tested after a walk back, and the version that was read accepts only another slot. Not shown: whether the feet stay, and the hand-over from this move to the pick. In earlier picks with such a move (entry of 26 December, 21:37) some runs fell; the cause is not proven.
+2. **Correction to 15:51, point 7** ("How a short step is stopped is being looked at"): this has ended. The short step is closed, not cured. A robot that stands 60 to 150 mm to the left of its aim at the first look is to refuse by name and stand still; up to now the step was ordered there. This is a decision; it is not reported as built yet. The step in the plans of 10:29 and 11:28 falls away.
+3. **Next:** three bench walks, the same walk as at 13:12 with three different stop lines. They test one forecast of how far the robot runs on after the stop. The rule behind it was chosen after older walks had been seen, so this is its first test. The forecast is fixed before the walks. No walk is repeated.
+
+The hand has not been opened in the live program yet.
