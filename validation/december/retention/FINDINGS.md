@@ -16347,3 +16347,26 @@ Simulation only, on a workstation. Calculated pictures, not a walk; nothing abou
 6. **The first live opening** has not been started; it waits for the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 11:28: Walk back with an empty hand: preparation of the next test, calculations only, no new run; camera look at rest within its limits, two drawn checks MISSED (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculations only: no new run exists, and the control for the next run is not built yet.
+
+1. **Camera look at rest: limits met, in calculated pictures.** In 14 judged standing states of four recorded walks (6 as recorded, 8 at the places the plan expects) the largest errors were 8.9 mm in distance and 10.6 mm sideways (15 allowed for each), and 0.87 degrees in angle.
+   - The decision that follows from the picture was judged in only 6 of the 14 states; the others lie near a line.
+   - For two of the walks the robot's own attitude started from the true one. No second person has read the final version of this program.
+2. **Drawn checks for the short step to the right: two MISSED.** They use longer recorded walks; a short step from rest was not covered.
+   - Legs to the rack: 24 mm at a heading of 15 degrees and 17 mm at 17 degrees, where 30 are asked, at the smallest allowed distance of 0.34 m. This came only from a walk to the left that was mirrored by calculation. For this step the smallest distance is now 0.36 m; the author counts 37 mm there.
+   - Foot to foot: the drawn feet overlap in three of six walks, two recorded walks to the right with a part and one mirrored walk. The simulation has no contact between the feet and does not show this.
+   - The rule of the entry of 23 December, 15:55, holds here too: the distance between the feet must be above 0. In the coming run an overlap is a FAIL. Whether the recorded walks back overlap as they were walked is still to be checked.
+3. **Why the body comes forward after the stop (open in the entry of 07:45): a likely cause, not proven.** From 2.1 s after the stop, no place forward or back is measured or held. The wanted posture ties the body only softly to the feet.
+   - In one walk the body was coming to rest, but with its centre of mass only 10 mm inside the front edge of the feet. More drift there could end in a step or a fall; this was not tested.
+   - This rests on four records. Nobody has recounted the numbers for the centre of mass. The next run does not change it.
+4. **Plan: one bench run.** The camera looks at rest; if the robot stands too far left, one step of 60 to 150 mm to the right follows. Only the last look can say "at the stand".
+   - Fixed before the run: the robot may stay between 50 mm to the right and 60 mm to the left, 0.445 to 0.575 m from the rack. If the first look is wrong by more than 15 mm, the run is a FAIL whatever follows.
+   - The second reader's word on the plan is GO WITH NOTES; all six points were taken into the plan, not yet into a program.
+   - **Forecast:** about 94 mm to the left at the first look (60 allowed), so the step is likely, not certain. If the first look says stay, the step is not tested. The most likely end is "too near", at about 0.438 m where at least 0.445 is asked. That line does not move.
+
+The hand has not been opened in the live program yet.
