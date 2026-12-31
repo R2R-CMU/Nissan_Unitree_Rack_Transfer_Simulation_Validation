@@ -16288,3 +16288,34 @@ Simulation only, on a workstation. Records of earlier runs with true positions, 
 4. **The first live opening** has not been started; it waits for the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 08:55: Walk back with an empty hand: the picture calculation for the new plan FAILED, three of four limits missed; one changed calculation follows, no walk was run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculated pictures, not a walk. Two helpers counted; the result is the same.
+
+1. **Question:** does the head camera show the robot its place at the rack well enough to step back and then approach the stand of S16? The limits were fixed before any picture was drawn.
+
+2. **Result: FAIL.** This word does not change.
+   - Rack found and accepted on the way forward: 99.8 % of 5,670 pictures (95 % asked), but in 6 of 1,134 cells only 3 of 5 (4 asked). MISSED.
+   - Largest error there: 10.1 mm in distance, 13.2 mm sideways (15 allowed). MET.
+   - Accepted, but wrong by more than 30 mm: 145 (none allowed). MISSED.
+   - Distance on the way back: 96.7 % of 6,840 taken (95 % asked), but the largest error is 246 mm (15 allowed). MISSED.
+
+3. **Reported apart, fixed before the grid but after the control had run; second helper's count only.** They do not decide the word.
+   - Table A, start of the approach at 1.15 m: 99.4 % of 315, one cell with 3 of 5. MISSED.
+   - Table B, sideways place on the way back: 100 % of 3,360, largest error 14.3 mm (15 allowed). MET.
+
+4. **Looked up after the result; it changes no word.**
+   - The 145 wrong edges all lie on the way forward, at the two outermost sideways places.
+   - By one count they all come after the point where the walking program would have stopped by itself. This holds for picture steps of 50 mm; for the real spacing of the pictures it is not shown.
+   - The large distance errors come from the first picture of the way back, in a lower strip of the picture.
+
+5. **What follows:** one changed calculation, with the same or stricter limits and with the parts drawn. If it misses any limit, this route ends and a test of short side steps comes.
+
+6. **What this is not:** no parts were drawn, the fit was given the true attitude, no robot walked. It says nothing about reliability.
+
+7. **The first live opening** has not been started; it waits for the owner of the project.
+
+The hand has not been opened in the live program yet.
