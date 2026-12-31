@@ -15846,3 +15846,30 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 4. **The driver.** The second group of tests is complete: 11 of 11 modules, 203 tests ok, none failed, none skipped. The long replay test has not been run.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-30 20:45: Preparation of the first live opening, third part: with late body movements the clearance is short in all ten rows, by more than the owner of the project has approved; joining test of driver and plan complete; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Late body movements: the clearance is NOT MET in any row.** This replaces the estimates of the last entry. The recorded body movements were taken 1.5 times as large and were allowed to begin at any moment from the opening on. 0.05 mm are asked.
+   - At the part, the movement recorded at the opening leaves the room short by 0.430 mm in row 189, falling to 0.285 mm in row 198. The worst other movement leaves it short by 0.522 mm, falling to 0.384 mm.
+   - At the side wall the first of these is not short. The worst other movement is short by 0.033 mm in row 189, rising to 0.039 mm in row 198.
+   - A second reader calculated rows 189 and 198 with an own calculation and got the same values; rows 190 to 197 were not checked, and the rooms of the planner were taken over. As one upper number for all rows the reader proposes 0.67 mm at the part, which rests partly on an estimate, and 0.07 mm at the side wall.
+   - The reader calls such a movement unlikely, but not excluded: it would have to begin in a window of about 0.4 s while the hand leaves. One record is too little for a probability.
+   - A shortfall is not a contact. A limit of 0.5 mm at the part is still held back. At 0.67 mm it would be exceeded by about 0.12 mm, if all other deductions were used up at the same time.
+   - The approval of the owner of the project covers about 0.2 mm at the part and 0.010 mm at the side wall. They have to be asked again before any start. This has not been done yet.
+
+2. **With the movements at their recorded size and time, the 0.05 mm is met** in the four rows calculated (189, 191, 194, 198), at the part and at the side wall. This is unreviewed. The smallest room left is 0.066 mm, at the part in row 189. One of the two records covers only the first 0.9 s of the way out.
+   - This does not agree with point 1 without a remark: at the recorded size, but begun late, the reader finds the part short by about 0.20 to 0.21 mm in row 189. By our reading the time of the beginning makes the difference; nobody has compared the two calculations.
+
+3. **Finger positions.** For six pairs of positions of the index finger the smallest room was calculated in all ten rows. The chosen pair has the largest, 0.0539 mm; the other five are negative. The chosen pair lies at the corner of the table; smaller values were not tested. Planning data, unreviewed.
+
+4. **Driver and plan together.** A joining test with the final plan is green in all ten rows. It has no physics and ideal inputs, and it says nothing about the robot.
+   - A table shows how much standing error of the arm the plan can take. On the way out the tightest joints are the shoulder roll with 0.105 mrad, the waist with 0.143 mrad and the elbow with 0.180 mrad. The check before the way out lets through more (0.240, 0.240 and 0.450 mrad). An error in between would end the run with the hand open in the rack. What follows from this is not decided. The final programs of this table have not been read by a second person.
+   - Before a start, eight checks have to be run again on the new program, about 50 minutes in total. One of them is a simulation that needs its own approval. A ninth, the take-over bench, keeps its run, but its evaluation has to be made again.
+
+5. **Numbers of the last entry that are not to be used for now:** the arm-only simulation of the way out (point 2 there, 0.64 and 1.46 times the tolerance) is being recalculated by its author.
+
+The hand has not been opened in the live program yet.
