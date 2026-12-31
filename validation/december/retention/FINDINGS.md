@@ -16063,3 +16063,34 @@ None of the points below says that a condition is met for the opening itself.
 6. **The owner of the project** has not answered the question about the possible shortfall of the clearance.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 02:28: Preparation of the first live opening, twelfth part: conditions measured on the committed driver; clearance calculated for all phases, short at the part and slightly at the side wall, not at the shelf; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Conditions measured on the committed driver.** Five more are within their limits. None of them plays the lowering or the opening.
+   - Calculations before leg 1 and at the 0.20 m stop: at most 0.502 s (limit 1.2 s) and 0.372 s (limit 0.8 s). Measured with pictures of part S15, not of S13, the part of this run.
+   - Replay up to the take-over: all commands equal to the record in 37,841 steps. It says nothing about the lowering.
+   - Position at the gate: the same as in the recorded walk.
+   - Calculations before stage 1: 2.94 s by our rule, limit 6.0 s. A late picture may take longer.
+   - Camera check: the pose of the part in the hand was accepted, in 1.295 s (limit 3.5 s). This does not show that the pose is true. The first call was refused, because the computer was too busy.
+   - The check at the start is ok in a test with a made-up registration. The real registration is not finished.
+
+2. **Clearance in all phases, ten stop rows** (0.05 mm asked). Calculated for the recorded body movements, up to 1.5 times as large. Way down, late phases and ends: by one helper, not yet read by a second person.
+   - Way down with the hand closed: kept in all ten rows; the smallest room is 0.117 mm, at the side wall. The shelf, open in the last entry, is not short in any phase.
+   - Largest shortfall: 0.522 mm at the part (row 189) and 0.038 mm at the side wall (row 198), both when the body moves late, during the way out.
+   - In 36,602 of 383,240 calculated cases, about one in ten, a limit ends the run. This is a count, not a probability. In 28,956 of them the end comes after the opening call, so the hand stays open in the rack.
+
+3. **Second count of the body lag:** a second reader has now counted it in all ten rows with an own program. The rooms are nowhere worse than in the first count by more than 0.0006 mm. The rooms of the planner were taken over, not counted again. "Covered" does not mean "enough room": the part is short in rows 189 to 193 at normal starts, and in every row at late starts.
+
+4. **After such an end the body may move on,** and nothing corrects it. With the hand open, this can take up to 2.03 mm more at the part, 1.39 mm at the side wall and 1.65 mm at the shelf (calculated by the second reader).
+   - Contact with the part cannot be excluded. It would need all other deductions to be used up at once. Contact with the rack: no, by this count.
+   - No upper number that we ask the owner of the project to allow covers this.
+
+5. **A decision made after the numbers were known:** rooms of the way down are compared only with the body lag of the way down, and rooms after the stop only with the lag after it. Mixed pairs would be short: 0.596 mm at the side wall and 0.257 mm at the shelf. By our reasoning the two never occur at the same moment.
+
+6. **The owner of the project** has not answered the question about the shortfall.
+
+The hand has not been opened in the live program yet.
