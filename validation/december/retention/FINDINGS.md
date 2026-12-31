@@ -16217,3 +16217,30 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 5. **The first live opening** has not been started. It waits for an answer of the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 07:11: Bench run of the walk back with an empty hand: FAILED, end place 0.418 m not in 0.42 to 0.53 m; the robot walked 1.24 m instead of about 0.85 m and stood beside the rack, not in front of it; way back of the arm written as a program, not yet used (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Result, in the words fixed before the run:** "Development bench test, one run in simulation: FAILED: end place 0.418 m not in 0.42 to 0.53 (at 36.70 s). The walk began at 12.28 s." A second helper counted the record with an own program: same word, same reason.
+   - The end place misses the limit by 2.2 mm. The limit does not move. Measured at another moment, when the robot decided that it was at rest, it was 0.424 m, inside. The registered way of measuring, the final state, decides.
+   - The other registered limits were kept: no touch, no fall, no cut between drawn shapes; body turn in the arm phase 0.19 degrees (limit 0.5); before the step 4.86 degrees and 9.4 mm (12 and 100); smallest distance of the left hand to a rack 119 mm (30), of the right hand 199 mm (10); the lying part moved 0.05 mm (1); joint margin 0.226 rad (0.05); the robot's own rest rule met; upright for 8.0 s at the end (5).
+
+2. **This was not a near miss.** At the end the robot stood 169 mm past the side end of the source rack, not in front of it. No registered limit asks for this.
+   - Its own odometry was 314 mm short. It stopped at its own line of 0.852 m, but really went 1.24 m sideways.
+   - The end place to the side, 1.219 m, lies outside the forecast. Why the odometry was short is being looked at; the cause is not known.
+
+3. **Before the run.** Question: does the robot, with the hand empty, step back 1.0 s after the hand-over, walk sideways, and arrive upright without touching anything? The forecast called a "PASS" possible, but not expected; after a fall, the end place was named as the most likely way to a "FAIL".
+   - From the simulator or from recorded states: the start state, the part in the slot, exact sensors, an exact own model, and the last torques. The 1.0 s was chosen with true headings of earlier runs.
+   - Shoulder and torso are 2.56 mm apart in the drawing while the arm is held; 5 mm are asked for a live run: NOT MET.
+   - Not shown: letting go of a part, another stand, sensor noise or delay, a repeat, or whether the hand-over or the feet were the cause.
+
+4. **Side result:** in the compared columns the run is identical with the earlier hand-over run up to 12.279 s, the last millisecond before the robot steps back. In this comparison the bench repeats exactly on this workstation.
+
+5. **Way back of the arm:** the program is written. 83 tests are ok and all 55 planted faults were found. A second helper first said NO GO, because of real faults; after the repair, GO. It has never run with the live program or with physics.
+
+6. **The first live opening** has not been started. It waits for an answer of the owner of the project.
+
+The hand has not been opened in the live program yet.
