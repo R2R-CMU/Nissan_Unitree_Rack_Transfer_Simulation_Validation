@@ -16094,3 +16094,36 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 6. **The owner of the project** has not answered the question about the shortfall.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 03:25: Preparation of the first live opening, thirteenth part: corrections of the twelfth part; way down, ends and late phases now read by a second person; registration text read as a whole; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Corrections of the twelfth part** (02:28), found by the second reader.
+   - Point 2, number of cases: about 1,300 cases per stop row were counted twice. Of about 38,300 per row, about 37,000 are different. The ended cases were counted once. "About one in ten" stays.
+   - Point 4, how far the body may move on after an end: 2.03, 1.39 and 1.65 mm (part, side wall, shelf) hold only if a limit of the body following ends the run, with the hand open but before the way out. They were counted for stop row 189 only. For an end at another moment for another reason it was up to 2.65, 2.05 and 2.23 mm. An end on the way out was not counted.
+   - Same point: "contact with the rack: no" also needs the 5.0 mm limit that the rooms at the rack still hold.
+   - Point 5, mixed pairs: there is one for the part too, short by 0.895 mm. This is more than the 0.67 mm we ask the owner of the project to allow. By our reasoning it does not occur either.
+
+2. **Now read by a second person; the numbers hold.**
+   - Counted anew: the way down for stop rows 189 and 198, and the ends for row 198, where all 3,667 cases were found with the same first limit.
+   - Compared with the reader's own earlier count: the late phases before the way out, all ten rows.
+   - Not counted anew: the way down in rows 190 to 197 and the ends in rows 189 to 197. The rooms of the planner were taken over.
+
+3. **What the program does after an early end.** Read in the code; no run has checked it.
+   - Hand closed: it lifts the part again after a limit of the body following, a late stop, or a stop row outside the plan. After a refusal from outside, or a finding of the driver itself, it stands and does not lift.
+   - Once the hand has begun to open, it never closes again and nothing lifts.
+   - The room during such a lift has not been calculated.
+
+4. **Registration text:** read as a whole by one reader: go, with two changes. Both are built in. If the hand never opens, no word on the lowering is given. The memory rule of the owner of the project, which was missing, is named.
+
+5. **Rooms of the plan:** until now calculated by the planner only. A second person has now calculated the tightest ones with an own program: stop rows 189 and 198, part, side wall, shelf and divider, three states.
+   - At the same places none is smaller than the planner's by more than 0.000001 mm. The smallest is 0.054 mm at the part (0.05 mm asked), before the real body lag is taken off.
+   - Rules, allowances and load share were taken over; a mistake in those would be in both counts.
+   - Not counted anew: rows 190 to 197, the leaning part, the other rack, and places during the hand movement.
+
+6. **The owner of the project** has not answered the question about the shortfall.
+
+The hand has not been opened in the live program yet.
