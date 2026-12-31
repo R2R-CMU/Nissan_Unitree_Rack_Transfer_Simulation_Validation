@@ -16127,3 +16127,31 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 6. **The owner of the project** has not answered the question about the shortfall.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 03:49: Preparation of the first live opening, fourteenth part: second reader's word on the whole final plan is go for one development run, if the owner of the project allows the named shortfalls; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Final plan file, read as a whole by the second reader: GO for one development run,** on condition that the owner of the project allows the named shortfalls. Nothing in the file has to be changed. This is no approval of a start and says nothing about how a run will end. By the registered rule the word stays NO PLAN; this is a development plan by a second row rule.
+   - New since the last entry: the arm rows were calculated anew for all ten stop rows (every third row and the corners), and the stored line tables were tested with 17,224 made-up joint errors. Each of these uses up a line in the reader's own calculation; the tables miss 303 of them, by at most 0.028 mm. The last 0.008 mm of this are not explained. The reader sets against it that each line already takes off 0.10 mm.
+   - No reserve: in row 189 the smallest room is 0.0039 mm above the 0.05 mm asked for, before the real body lag is taken off. With that lag the 0.05 mm is not kept. The latest stop leaves 0.016 to 0.017 s after the planned stop; a later stop ends the run with the hand closed.
+   - Not covered: the rules and allowances themselves, which were taken over; the rooms of rows 190 to 197 and six of the nine states; what happens after an early end; the programs that read the plan; the live run; any second run.
+
+2. **If the body following stops during the opening:** a sensitivity, not a forecast. Calculated by the planner for the recorded body movement, in its recorded direction only.
+   - With 0.61 of the load left, the side wall is short: the room is -0.157 mm in row 190 and -0.161 mm in row 198. Row 189 was not calculated.
+   - With the load gone, the part is the tightest in rows 189 and 190: +0.023 and +0.068 mm. The second reader found the same, and for a stop half a row shallower only +0.0001 mm in row 189 and +0.045 mm in row 190.
+   - If the following were already missing when the part is set down, the reader's number for the part in row 189 is -0.282 mm. By our reading of the program the hand would not open then.
+
+3. **Registration draft:** the second reader has read the lines changed since the last reading, and the program that fills the open places. Both carry. The program cannot tell a yes from a no: the coordinator may use it only after a clear yes of the owner. The answer and the approval are entered by hand and have to be compared by eye.
+
+4. **Page with the readers' words on the plan:** written by the coordinator. It says that no point the reader demanded is open. It does not say that the rooms are large enough.
+
+5. **Still open before a start:**
+   - the answer of the owner of the project on the larger shortfall, 0.67 mm at the part and 0.07 mm at the side wall;
+   - the reader's word on each file of the control program in its final version.
+
+6. **State:** the version of the driver is committed locally and not published. The disk had 39,497 MiB free at 03:48; 38,600 MiB are needed for the start.
+
+The hand has not been opened in the live program yet.
