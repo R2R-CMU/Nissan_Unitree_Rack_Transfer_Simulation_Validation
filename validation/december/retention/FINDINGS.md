@@ -16265,3 +16265,26 @@ Simulation only, on a workstation. Calculated from the records of four walks, wi
 5. **The first live opening** has not been started; it waits for the owner of the project.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 08:04: Walk back with an empty hand: two corrections (the target stays S16; an older paragraph on the head camera does not hold as written) and a new plan for the end of the walk, nothing built or run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Records of earlier runs with true positions, for evaluation only. One helper's count, not checked by a second.
+
+1. **Correction of the entry of 07:45, point 4.** "The next slot in the work order is S14" was wrong: no order of the source slots is fixed. The failed run was aimed at the stand of S16. S14 would have moved the target after the failure, towards the true end place. The target stays S16.
+
+2. **Correction of the paragraph "Head camera at the end of the return walk"** (24 December, 07:02).
+   - It called the program "the estimator of the normal walking approach". The test looked at another height band of the picture, with the floor in it. So nothing in the paragraph holds for the approach's own picture.
+   - The reason for dropping S13 does not hold.
+   - The stand of S16 is at x -510, y 849.5 mm, not -460, 870.
+
+3. **Plan:** after the sideways walk the robot steps back to about 1.0 to 1.1 m from the rack, measured by the camera picture. Then the existing forward approach brings it to the stand.
+   - Recorded for this approach at S13, without a part, started almost straight ahead: 401 of 413 runs arrived, 12 stopped.
+   - In picks after such a walk the robot fell in 4 of 11. Often one foot stands ahead of the other; the plan does not solve this.
+   - Not shown for S16, nor from the posture after a walk back.
+   - A picture calculation without physics decides first.
+
+4. **The first live opening** has not been started; it waits for the owner of the project.
+
+The hand has not been opened in the live program yet.
