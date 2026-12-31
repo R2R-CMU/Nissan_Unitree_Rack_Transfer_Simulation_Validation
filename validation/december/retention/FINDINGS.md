@@ -16008,3 +16008,29 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 5. **Next:** a rehearsal and the conditions before the start.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 01:04: Preparation of the first live opening, tenth part: no reading of true simulator states found in the opening program, start check repaired, bench rehearsal within its turn limit; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+1. **Does the opening program read true states of the simulation?** An independent reader looked for this in the committed version: none found. Three points belong beside this result:
+   - 37 settings of the recording run, several of them for the lowering, were set or calibrated with true simulator values. The run is not free of that knowledge. The settings of the opening itself are not in that list yet. Not checked: how the camera calibration, the grasp library and some limits were made.
+   - The live program and the simulator share one disk. The separation holds because the program does not open the files with true values, not because it could not.
+   - Some tests need more memory than the reader had allowed. For these the reader has no own result, only our test logs. Joint sensors, gyro and accelerometer are ideal, without error.
+
+2. **Check at the start (fault of the last entry): repaired.** 37 tests are ok by the log. The same reader read the new version and let it through, without running the tests again. One gap was named: a wrong row number for the take-over would not be noticed. By the reader's calculation this changes no result today.
+
+3. **Computing time of the row check,** measured again, because one of its program files had changed and the old measurement no longer counted: at most 0.336 s in ten measurements; 2.5 s are allowed.
+
+4. **Rehearsal on the bench,** a diagnostic simulation: valid. The largest turn was 0.0815 degrees, limit 0.40, with no contact in the record; touches shorter than 10 ms would not be seen.
+   - It started from a recorded simulator state and played a stored arm path. It has no lowering and no opening, and shows nothing about them.
+   - By the driver's author it is bit for bit equal to an earlier rehearsal, so it is no independent proof. The forecast, 0.07 to 0.10 degrees, was made knowing the earlier value.
+   - The first check before it was refused, because old folder names were missing after our clean-up. No simulation had started then.
+
+5. **A mistake of the coordinator:** the judging program was to get a count file that it would not have counted. This was found before use and taken back. The numbers in both files are the same.
+
+6. **Still open:** time measurements and conditions, the plan document, and one clear answer of the owner of the project on the possible shortfall of the clearance.
+
+The hand has not been opened in the live program yet.
