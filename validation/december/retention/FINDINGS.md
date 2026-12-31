@@ -16382,3 +16382,35 @@ Simulation only, on a workstation. Counted from existing records; no new run.
 - **Its result does not change:** it was already NOT PASSED, because of the sideways place and the rest rule. The entry names no limit for the feet; whether the registration had one cannot be told from there.
 - **The other three walks back keep the rule.** Smallest distances: 34.9 mm (entry of 24 December, 06:31), 37.0 mm (26 December, 22:38) and 9.9 mm (31 December, 07:11). This closes the point "still to be checked" in today's entry of 11:28.
 - One helper's count, program not read by a second person. For two of the four walks the runs had stored the same smallest distance.
+
+## 2026-12-31 13:12: Bench run of the walk back with an empty hand, camera looks at rest: PASS by the words fixed before, one run; the side step was not tested and the forecast was wrong (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One start, one run, no repeat.
+
+1. **Result, in the sentence fixed before the run:** "Development bench test, one run in simulation: PASS. Every limit that was asked is kept; look 1 said stay, so the leg was not tested. The part had been put into the slot by the test, not by the robot; the pictures were drawn by the simulator; one run, no repeat."
+   - The word PASS comes from the registered judging program. The reason after it is in the words of a second helper, who counted the record with own programs and wrote down the same word before the judging program's file existed.
+   - Drawn distances (30 and 10 mm) and drawn cuts were counted once only, by the unchanged judging programs, the cuts on one row every 40 ms. For the distances the second helper has only a bound: after the stop every drawn point of the robot is at least 280 mm before the racks, and before it the run equals the failed one. The second helper's programs have not been read by another person.
+2. **The test:** the robot walks back sideways with an empty hand, as in the FAILED run of the entry of 07:11, and is identical with it in the 13 compared columns up to the stop order. New: it stops earlier, by a sideways estimate from the load on its legs; then the head camera looks at rest. At most one short step to the right may follow. The last look alone decides "at the stand".
+3. **Numbers, limit in brackets.** Side = the true sideways coordinate along the rack minus 849.5 mm, plus is left. Range = to the front plane of the rack.
+   - Stop: at 17.32 s, own estimate 820.8 mm (line 819). Settled 3.08 s later (8.1).
+   - First look, picture minus truth: side -1.7 mm, range +1.9 mm (15 each). It said "stay".
+   - Last look, picture minus truth: side -1.6 mm, range +1.8 mm (15 each). It said "at the stand".
+   - True place at the last look: side +32.7 mm (75), range 542.3 mm (435 to 585), heading 3.78 degrees (9.17).
+   - True place after 8 s more of standing: side +35.7 mm, range 543.9 mm, heading 3.44 degrees (same limits).
+   - Drawn feet: smallest distance 9.93 mm (above 0), in the part that is identical with the failed run; after the stop at least 237.8 mm.
+   - Standing: the line from ankle to ankle changed by 20.2 mm (40); feet tilted by at most 0.28 degrees (5); load on each foot at least 134 N (not under 5 N for 0.1 s).
+   - No fall, no touch, no cut between drawn shapes. Arm joints at least 0.226 rad from their bounds (0.05). The robot's own rest rule was met at 26.52 s (no limit).
+   - Balance room (the second helper's measure), from the centre of mass to the edge of the area under both feet: 53.0 mm when settled, 40.2 mm at the smallest, 44.4 mm at the end (no limit). The failed run ended at 10 mm.
+4. **The side step ("leg" in the sentence above) was NOT TESTED:** the first look said "stay", so none was ordered.
+5. **The forecast was wrong.**
+   - Side at the first look: +94 mm expected, +30 mm true. Range at the end: 438 mm expected ("too near"), 544 mm true. "A PASS is not expected" was wrong too.
+   - In the 3.1 s after the stop order the body ran on sideways by 62 mm, in the failed run by 125 mm. The cause of the difference is not known. In five walks this was between 5 and 125 mm, so one run says nothing about how often this ends at the right place.
+6. **Open:** the left foot again presses near its front edge (108 to 118 of 120 mm) and turned on the floor from 16.5 to 6.4 degrees. The change from ankle to ankle was still growing at the end.
+7. **NOT MET, known before:** shoulder and torso are 2.48 mm apart in the drawing; 5 mm are asked for a live run. Before a live run the owner of the project is asked.
+8. **Chosen with simulator truth of earlier runs:** the stop line, a fixed 52 mm in the stop rule, and the limits for "stay" were chosen with the true end places of four recorded walks known. The angle line was chosen after an earlier result table had been seen.
+   - The camera pictures were drawn from the true state, with noise and a mounting error. Joint values and the robot's own model were exact; the leg load comes from commanded torques, not measured ones.
+   - Not shown: a real release, another start, a repeat, real pictures or sensors, a wrong own heading, a pick. The result does not say that the live program does this.
+
+The hand has not been opened in the live program yet.
