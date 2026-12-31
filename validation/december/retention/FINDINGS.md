@@ -16034,3 +16034,32 @@ Simulation only, on a workstation; no statement about the robot's own computer. 
 6. **Still open:** time measurements and conditions, the plan document, and one clear answer of the owner of the project on the possible shortfall of the clearance.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 01:35: Preparation of the first live opening, eleventh part: computing times measured with the hand closed, a control step takes longer than a real robot would allow; take-over bench evaluated anew, close to its limit; no opening run has been started (development; gates not met)
+
+Everything here is preparation. No opening run has been started. Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation; no statement about the robot's own computer. Each statement comes from one AI helper unless a second one is named.
+
+None of the points below says that a condition is met for the opening itself.
+
+1. **Take-over bench, evaluated anew** with the new rehearsal. The bench run is the old one, made before live run 1; there is no new physics in it. It started from a recorded simulator state.
+   - The largest turn after the take-over is 0.427 degrees, limit 0.45. Only 0.023 degrees are left. Counted from one record row (0.04 s) earlier, the turn is 0.712 degrees, above the limit.
+   - It belongs to the opening run only if that run repeats the recorded walk up to the take-over.
+
+2. **Computing time of the control steps:** a named shortfall. Measured twice on a recorded run, partly with made-up inputs, with the hand closed.
+   - A control step is 1 ms long. On the way down, a whole step takes 6.3 to 6.4 ms in the middle (median) to compute. All 5,161 steps took longer than 1 ms, in both measurements.
+   - In the steps with a call of the contact module it is 9.4 to 9.6 ms in the middle and at most 57.2 ms. The call itself took at most 0.13 ms of this.
+   - Single steps with a large calculation take much longer: up to 0.45 s between the second leg and the way down, up to 2.3 s before that, and 11.9 s in one early step.
+   - The simulated clock stands still meanwhile. A real robot could not do this in time with this program.
+   - The simulator and the cameras did not run beside the measurement; in the run the largest times can be higher.
+
+3. **Plan of the lowering:** the calculation took at most 0.290 s, 0.74 s are allowed. The longest case measured has two plus two rounds. For three plus three rounds, 0.448 s is calculated, not measured.
+
+4. **Three replays of a recorded run:** the take-over calculation took at most 0.125 s (our line: 0.38 s), the correction of the second leg at most 0.321 s (our line: 0.77 s). These are times of this workstation only.
+
+5. **Clearances of the way down with the hand closed:** calculated by one helper. The lag of the body is not subtracted yet. The room at the shelf may be too small if the body moves late; the exact calculation is running.
+
+6. **The owner of the project** has not answered the question about the possible shortfall of the clearance.
+
+The hand has not been opened in the live program yet.
