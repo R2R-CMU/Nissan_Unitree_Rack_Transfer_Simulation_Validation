@@ -16549,3 +16549,23 @@ Simulation only, on a workstation. Three runs, one start each, no repeat. No PAS
 7. A first check of the start conditions failed for lack of disk space. No run had begun, so no start was used.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 20:19: Walk back with an empty hand: at the end stands of runs 1 and 2 of 18:28 the planned pick would not be balanced, so none is made there; little room at the front is not confirmed as the reason for the earlier falls (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculations from existing records, no new run. Room = from the centre of mass to the front edge of the soles; minus means in front of them.
+
+1. **The open question of 18:28, point 5, body left where it stands (calculated):** from the robot's real arm postures the planner finds a plan at the end stands of runs 1 and 2; from the program's observe posture it finds none. But the plan is not balanced.
+   - First calculation: room -10 mm in run 1 and -5 mm in run 2 at the end of the approach, -13 and -9 mm at the start of the lift.
+   - Second calculation, by another helper: smallest room -9.5 and -5.0 mm. At the nominal stand both give 37 to 41 mm.
+   - The edge is that of the contact points which carry the robot in the simulation. With the drawn soles the second gives +4.5 and +8.7 mm. So the sign in run 2 is not firm; that very little room is left is firm. No pick is made at these stands.
+   - Run 3: the balance was not calculated in the second calculation, and the report on the first gives no number for it.
+2. **The part was found in 0 of 10 pictures of the first look** (one helper). By geometry only 2 and 11 % of the slot opening were in view in runs 1 and 2.
+3. **Checked and NOT confirmed, no cause is shown:**
+   - That little room at the front explains the four falls after a walk (one calculation, not read by another person). The smallest planned room was 15.5 to 28.9 mm in the runs that fell and 30.7 to 65.3 mm in the others. The gap of 1.8 mm is smaller than the usual difference between plan and record (7 to 11 mm). Three of the four falls began with 27 to 31 mm of room left. A test of the support to the front and back is needed in the planner, but it would not be enough.
+   - That one foot behind the other alone explains little room. In the failed walk of 07:11 the feet stood level to 29 mm along the rack, and its room was the smallest of the walks back.
+   - Seen by one helper: in the four falls (two starting cases) the heel of the rear foot rises first; the cause is not shown.
+4. **What follows:** the line paused on 27 December is taken up again: body over the feet, a leg law for each foot, and refusal with a new approach if it does not fit. Its start limit still refuses 20 of 20 cases with the declared errors; that comes first. No new rule, no new limit. No run yet.
+
+The hand has not been opened in the live program yet.
