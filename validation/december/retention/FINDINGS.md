@@ -17088,3 +17088,30 @@ Simulation only, on a workstation. One development run with a used seed, slot S1
    - The code is saved locally, not pushed, and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 13:47: Why the part turns in the hand after the pick: at rest it is a steady creep of the SIMULATED contact, and it turns more while arm or body moves, which is not creep alone (one helper's calculation, not read by a second person); for the way into D01 an insertion on the stored grip pose would hit the divider, so the robot must look at the part in the hand; no new run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. No new run. Calculated from existing records, with simulator truth.
+
+1. **Why it turns. ONE helper's calculation, not read by a second person.**
+   - At rest, in the hold of 18 picks, the part turned steadily by 0.17 to 0.27 degrees per second. A creep law of the simulated contact gives the turn in the hold within 1 to 6 percent.
+   - It turns fastest on the way to the carry posture, 1.4 to 1.7 degrees per second. While arm or body moves the law misses by 17 to 179 percent: there it is not creep alone; slip of the index finger comes on top.
+   - This is the creep of the SIMULATED contact. A real grip may behave otherwise.
+   - In the hold the energy for it comes from the squeeze of the fingers, which even lift the part a little. Standing after the leg the weight gives about a third. That is a share of energy, no proof of cause.
+2. **What it means at D01 (read by a second person, their corrections used).**
+   - Against the stored grip pose the part was turned by 9.6, 10.1 and 13.5 degrees: at the end of the carries 94228 and 94220, and at full depth in one older walk. The tip that enters first was 55, 70 and 75 mm off to the side. An insertion that trusts the stored pose would hit the divider in each case. For the two carries, and the older walk at rest before D01, the overlap is 15 to 25 mm, if the hand went where the older walk had it.
+   - In the older walk the robot's own hand pictures saw the turn within 0.12 to 0.19 degrees of the truth. From the last picture to the end it changed by another 0.9 degrees and about 5 mm at the tip. That such pictures are accepted after a carry like 94228 or 94220 is not shown.
+3. **How much time there is.** Only the older walk shows the full time: full depth in D01 46.0 s after the start of the carry. Its two records count as ONE walk. Lowering and letting go are in no record.
+   - A hand picture is accepted up to 20 degrees from the stored pose. At its last rate 94220 would reach this 43 s after the start of the carry. In the older walk the last picture came at 41.4 s, with 13.9 degrees.
+   - Our limit of 50 mm counts from the lift, not from the start of the carry. Above it our evaluation of the joined run gives no answer on "held". 94220 had used 27.6 mm at its end; at its last rate 50 mm would come about 24 s later.
+   - The 43 s and 24 s are the second reader's own calculation, not counted again: straight lines from one rate, no bounds. A sudden loss is not covered by any rate.
+4. **The check before the walk (read by a second person).** It moves the body by the largest movements recorded and asks for 20 mm of room.
+   - With the largest recorded values 18 of 20 stands are accepted; 94222 and 94226 are refused for their arm posture. With 10 percent on top 15 are accepted, and that hangs on 0.8 mm at one stand.
+   - Rule, decided: the largest recorded movement, rounded up, no percentage on top; the 20 mm are the reserve. Standing 69 mm, 7.6 and 3.3 degrees; leg 115 mm, 17.9 and 12.0 degrees (forward, left turn, lean). Not yet in the program. The values were chosen with simulator truth of recorded runs and are no upper bound: the largest forward way comes from a record that ended while the body was still moving.
+   - Legs 2 and 3 are not covered, and neither are long walks without a sideways leg, which leaned 12.1 and 12.2 degrees.
+5. **What follows, decided, not built.** One program for walk back, pick, carry and the way into D01. It must use the robot's own hand pictures and never insert on the stored pose; lowering and opening stay off.
+6. **Unchanged.** The limits of the closure check and of retention stay as published, and so does every NOT MET. Figures of the runs of 10:16 and 13:04 from before the carry, which wait for the owner's answer, were not used. Other grips, other slots and a real hand are not covered.
+
+The hand has not been opened in the live program yet.
