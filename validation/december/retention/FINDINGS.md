@@ -16877,3 +16877,26 @@ Simulation only, on a workstation. One development run with a used seed, 94228, 
    - The code is saved locally and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 09:07: Follow-up to 1 January, 08:42, with a correction: our own planning error held the part too near to the rack; the hand target was read 62 mm nearer; calculated from the records by one helper; a change is decided and not run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. No new run. Why was the part lost in the run with seed 94228? This is ONE helper's calculation from the records, with simulator truth. No second person has read it, except the code line in point 1. It is compared with one older carry from the same slot that touched nothing.
+
+1. **Our own planning error.** The code reads the hand's target after the waist has been turned to 0. That swings the hand 62 mm nearer to the rack (recomputed with the planner). The older carry took its target from the hold posture.
+   - Recorded: shoulder pitch target 0.682 rad, in the older carry 1.013 rad.
+   - The push forward after the switch is NOT what differs (recomputed from recorded poses): the pelvis moved 59 mm, in the older carry 60 mm.
+   - The error is not the whole gap. With the target read from the hold posture, the part would keep 88 mm standing, against 152 mm with the older carry's arm angles, and would still touch a rack post just after the leg (calculated on this run's body motion).
+2. **Correction to 08:42, point 5.** "At least 50 mm between part and rack" was a cap, not a measure: the plan check asks only up to 50 mm. The model's real value was 54 mm at the end of the way up, in the recorded pose at the switch 60 mm.
+   - The check was right for standing. It did not know the way after the switch. With the pelvis 50 mm forward, its own model leaves 4 mm; with 60 mm it overlaps by 6 mm.
+3. **The robot's own signals.** An existing grip rule, calculated on the recorded encoders, would fire at 31.121 s, before the part had fully left the hand. It does not fire in the older carry, in the part looked at. This program has no such rule.
+4. **Own records against true movement** (recomputed from recorded gyro and encoders). In the first 2 s after the switch the robot's own forward way is right within 1 mm in this run. At the end of the sideways leg it believes itself 6 to 14 mm too far from the rack in four carries, 14 mm in this run. That is the unsafe direction.
+5. **The change: decided, NOT run.** It was chosen after the failure, with simulator truth of two recorded runs.
+   - The hand target is read from the hold posture and set 40 mm farther from the rack.
+   - Smallest distance, calculated with the body motion taken as unchanged (supposed): 210 mm standing and 96 mm in the leg or just after; on the older carry's motion 211 and 125 mm.
+   - A new check must keep the part at least 20 mm behind the rack front, with the body moved as after the switch and in the leg. All 18 picked stands are checked again.
+   - Not checked: the foot rule and the leg torques with the new arm. A new run of 94228 is not an independent test.
+6. **Open.** 94230 was not calculated. It uses the same code, so the same error is supposed there.
+
+The hand has not been opened in the live program yet.
