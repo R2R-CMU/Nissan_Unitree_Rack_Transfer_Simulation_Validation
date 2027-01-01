@@ -16569,3 +16569,42 @@ Simulation only, on a workstation. Calculations from existing records, no new ru
 4. **What follows:** the line paused on 27 December is taken up again: body over the feet, a leg law for each foot, and refusal with a new approach if it does not fit. Its start limit still refuses 20 of 20 cases with the declared errors; that comes first. No new rule, no new limit. No run yet.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 23:07: Development run, pick after a walk with the new standing rule on: STANDS in both counts, and the part was still sliding in the hand at the end; one run, no transfer (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One run with one start: no proof, no rate. Seed 3, slot S13, full rack.
+
+1. **Word and grip, both with the same weight.**
+   - **STANDS:** the robot stayed on its feet through the turn, the pull and the whole hold of 7.0 s, never leaning above 10 degrees. Largest lean 4.3 degrees, still in the walk; from "ready" on at most 1.5 degrees. The word is only about staying upright.
+   - **The part was still sliding in the hand at the end.** From the lift to the end it moved 11.5 mm and 4.6 degrees; the run's closure check allows 5 mm and 3 degrees and is NOT MET. In the hold alone it moved 3.7 mm, at 0.30 mm/s in the first 2 s and 0.61 mm/s in the last second, not slowing. The check of the hold (5 mm) is met only because the hold ends at 7 s; in a straight line (supposed) 5 mm would come about 2 s later. The cause was not examined.
+   - **Not new with the walk or the rule:** one recorded pick from a docked start, with the same grip, slides too: 2.81 mm and 1.31 degrees over the hold, 0.46 mm/s at the end, not slowing. Why it is faster here is open; the two runs differ in several settings. An early entry calls this drift "mainly solver creep". The six grips of 25 December, 11:26 held for 33 s in another test, and the part had moved 38 to 46 mm in the hand.
+   - The thumb touched the part 0.2 s before the hand began to close and pushed it about 5 mm, mostly deeper into the rack. The program's check for early contact did not end the run.
+2. **Beside the word:** drawn shapes NO CUT; no touch of rack or neighbour; left arm no contact; part not lost. Against a neighbour this was looked at every 40 ms only. In the turn, the alignment of the arm and the pull the rear foot stood on its toe edge in 36 of the recorded rows, and a sole point lifted by up to 2.6 mm. The smallest room ahead in the turn was 38.3 mm. At the end both feet were loaded and the body had not sunk (pelvis 0.78 m).
+3. **The pair:** the same start with the rule off had fallen in the pull at 15.4 s, with 20.0 degrees of lean; its room ahead had gone to 0.0 mm. The rule places the pelvis by the load line, here 57 mm farther back. The leg law was on in both runs. Both counts call the pair FAIR; that "rule off" gives the earlier commands rests on a stored test, which the second count did not repeat. It shows rule on against rule off, not that the load line is the cause.
+4. **Two counts, the second blind: same word, same pair.** Its programs were not read by another person. Two differences are worth naming.
+   - Last equal tick: 4960 in the first, 5241 (sensors) and 5240 (commands) in the second. The first asks only up to the start of the alignment, as defined; the second looked for the first difference.
+   - Slide in the hold: 3.672 mm and 1.588 degrees in the first, the program's own value; 3.69 mm and 1.58 degrees in the second, from states 40 ms apart. Neither count gives a reason.
+5. **Forecast.** STANDS was expected (a guess). Outside their range:
+
+| Line | Forecast | Run |
+|---|---|---|
+| load line to the toes at "ready", encoders more than the record | 1.6 to 1.7 mm | 1.2 |
+| room behind in the turn | not below 40 mm | 38.4 |
+| part to the next part, S07 | 18 to 20 mm | 28.9 (second count only) |
+| hand to rack | 15 to 17 mm | 12.9 |
+
+   - The search took 0.04 s, about 0.1 s was expected. The rear toe was to stay behind the centre of mass; it did so at the start of the pull, not over the whole pick.
+   - Three planned values are NOT IN THE RECORD. The same sums on the true state: load line to the toes in the turn 61.5 mm (71 to 77 planned), to the heels 64.1 mm (74 to 80), to the toes at the start of the pull 49.3 mm (48 to 54).
+6. **Limits of this run.**
+   - Gyro and encoders exact, masses of the drawing, level start. The first picture comes from an idealised camera.
+   - The need of 37.9 mm was chosen with the falls known, from simulator truth of earlier runs. With the declared sensor errors the start limit refuses 20 of 20.
+   - Known before: the load line at the start of the pull is 2.4 mm below the sum with the allowance for the alignment; the heel of the front foot is only 4.8 mm behind the centre of mass; the rear toe lies behind it. At "ready" the load line moves only with the measured attitude; the encoder numbers stand beside it.
+   - Two tests gave no result: one needs more than 6 GB of memory, in the other nothing ran.
+   - The exit check is not cleared. This is a pick and a hold, no transfer; no part was set down.
+7. **Correction of the entry of 20:19, point 4:** "that comes first" was wrong. The start limit with sensor errors had been published on 27 December, 00:46. The refusal is real and comes back with the sensor errors; it blocks nothing in development runs with exact sensors, so it does NOT come first.
+8. **What follows:** seed 7. Two runs, rule off first, then rule on; what each outcome means is fixed beforehand. If the run with the rule falls, the line ends, and no second value of the need is tried. Seeds 3 and 7 both helped to choose the needs, and 37.9 mm is the room used in seed 7's own earlier fall: seed 7 is the least independent start there is. Both runs are published whatever they give.
+9. The code is saved locally and is not in the public repository.
+
+The hand has not been opened in the live program yet.
