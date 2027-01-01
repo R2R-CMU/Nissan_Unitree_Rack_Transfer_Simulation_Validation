@@ -16643,3 +16643,72 @@ Simulation only, on a workstation. Two runs, one start each: no proof, no rate. 
 7. **What follows:** a registered series of fresh starts, named beforehand, with the rule frozen. It has not been started.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 02:08: Development series, 20 fresh starts, pick after a walk with the standing rule on: STOOD 19 of 20 (at least 78.4 %), PICKED 18 of 20 (at least 71.7 %); over the longer stretch the part slid more than 5 mm in all 19 runs that held it; no transfer (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Slot S13, full rack, rule on in every run, one frozen setting; only the seed differs.
+
+1. **The two words, the same in both counts, run by run; the second count was blind.** Lower limits are one-sided, 95 %, from the second count.
+   - STOOD: 19 of 20, at least 78.4 %. It means: through turn, pull and the whole hold of 7 s, lean never above 10 degrees, also in the walk.
+   - PICKED: 18 of 20, at least 71.7 %. It means: STOOD, the part slid at most 5 mm and turned at most 3 degrees in the hold, no cut of the drawn shapes, no touch of a rack, left arm no contact, only the three allowed finger links on the part.
+   - No robot fell.
+2. **The two starts that were not picked.**
+   - 94221 stood. The part slid 5.09 mm in the hold; 5.0 is allowed.
+   - 94233 did not stand by the fixed words. After the walk, at 7.302 s, the run ended with the robot on its feet: "no feasible grasp at this dock". The hand never touched the part. Why is being looked at; no cause is named here. "It had moved too far back" alone does not explain it: it moved 60 mm back, and 94238 moved 61 mm back and picked.
+3. **All 20 runs.** The slide over the longer stretch is from the second count, the other numbers from the first. Foot offset: left foot minus right foot along the way to the rack, before the pick.
+
+| Seed | Stood | Picked | Slide in hold, mm | Slide, longer stretch, mm | Largest lean in walk, degrees | Moved back, mm | Foot offset, mm |
+|---|---|---|---|---|---|---|---|
+| 94220 | yes | yes | 4.43 | 8.18 | 7.2 | 29 | 106.1 |
+| 94221 | yes | NO | 5.09 | 9.28 | 7.2 | 56 | -154.1 |
+| 94222 | yes | yes | 4.70 | 8.32 | 6.6 | 43 | 79.0 |
+| 94223 | yes | yes | 4.10 | 8.41 | 4.4 | 18 | 44.0 |
+| 94224 | yes | yes | 3.37 | 8.27 | 4.2 | 49 | 124.1 |
+| 94225 | yes | yes | 4.44 | 8.25 | 6.0 | 44 | 27.0 |
+| 94226 | yes | yes | 4.00 | 7.83 | 7.3 | 45 | -1.4 |
+| 94227 | yes | yes | 3.98 | 9.97 | 4.7 | 20 | 41.1 |
+| 94228 | yes | yes | 4.17 | 8.57 | 4.7 | 17 | -3.9 |
+| 94229 | yes | yes | 3.89 | 8.61 | 4.2 | 32 | 122.3 |
+| 94230 | yes | yes | 2.90 | 7.80 | 4.4 | 21 | 147.2 |
+| 94231 | yes | yes | 4.22 | 8.22 | 4.3 | 5 | 107.5 |
+| 94232 | yes | yes | 3.63 | 9.14 | 4.2 | 53 | 129.9 |
+| 94233 | NO | NO | none | none | 4.8 | 60 | 165.7 |
+| 94234 | yes | yes | 4.07 | 8.13 | 4.3 | 54 | 115.3 |
+| 94235 | yes | yes | 4.16 | 8.22 | 5.3 | 10 | 33.3 |
+| 94236 | yes | yes | 4.22 | 9.34 | 4.2 | 7 | 139.7 |
+| 94237 | yes | yes | 4.28 | 7.98 | 4.2 | 32 | 106.2 |
+| 94238 | yes | yes | 3.36 | 8.03 | 4.3 | 61 | 121.1 |
+| 94239 | yes | yes | 3.95 | 8.39 | 4.4 | 15 | 33.3 |
+
+4. **With the same weight as the two counts:**
+   - (a) Over the longer stretch without rack contact, arm turn included (9.1 to 10.7 s, second count), the part slid 7.8 to 10.0 mm: above 5 mm in 19 of 19 runs. Counted over that stretch, no run would be PICKED. The hold was fixed as the measure before run 1.
+   - (b) The closure check is NOT MET in 19 of 19.
+   - (c) There are no runs with the rule off. So the series does not show that the rule is needed, or that it is why the robot stood. The switch turns the whole rule on or off, so nothing is said about the load line as the cause.
+   - (d) Gyro and encoders exact, no noise in the picture for the pick, masses of the drawing, level start. Not from these runs: in a calculation of 27 December with assumed sensor errors, the start limit refused all 20 drawn cases. That was no robot run and none of these 20 starts.
+   - (e) One slot, one part. Nothing was carried, nothing was placed.
+5. **Forecast, written before run 1, against the result.** Stood 17 expected (13 to 20), came 19; picked 15 (10 to 19), came 18. Refusals 1 (0 to 3), came 1, the end of 94233; falls 1 (0 to 4), came 0; lean above 10 degrees in the walk 1 (0 to 3), came 0. Middle slide in the hold 4.0 mm, came 4.1; 1 or 2 runs above 5 mm, came 1. Foot offset above 112 mm in 5 starts (1 to 10), came 9. The list "WRONG IF", line by line:
+   - Stood below 13, or picked below 10: not true (19 and 18).
+   - Stopped at a look: not true.
+   - More than 3 refusals: not true (1).
+   - More than 3 starts above 10 degrees in the walk: not true (0; largest 7.3, 7.4 in the second count).
+   - More than 4 slides above 5 mm: not true in the hold, which was the measure (1). Over the longer stretch it is 19.
+   - A cut of the drawn shapes: not true in 19 runs. For 94233 the check gave no word (its touch list is empty).
+   - A touch of the left arm: not true (0 of 20).
+6. **When the rules were fixed.** Decision 23:29 and registration 23:44 on 31 December, before run 1. Three additions came later, all before any count was made:
+   - 23:57, before run 1: how a run ended by an error or without a record counts; not picked if a neighbour part moves more than 1.0 mm (largest later: 0.06).
+   - 00:16 and 00:20 on 1 January, after three runs had ended and while the next block was walking: how unclear values are treated, and which version of the table program counts. By the note written then, only the normal end of the three runs was known.
+7. **Looks,** fixed before run 1, with a stop at 3 or more not stood. After 6 runs: 6 stood. After 12: 12 stood. The series went on.
+8. **Split by foot offset, a description only.** The line of 112 mm was fixed before run 1, with earlier falls known. Up to 112 mm: 11 of 11 stood and picked. Above: 8 of 9 stood, 7 of 9 picked. No conclusion.
+9. **Limits.**
+   - The starts are fresh seeds of the same kind, not the held-out seeds of the project. 94220 to 94225 had been named in a December series that was stopped before it reached them. The lower limits hold for such starts only. This is not the retention gate, which asks 100 of 100.
+   - Seeds 94220 to 94239 are used now. A changed program needs new seeds, and this result does not carry over to it.
+   - The need of the rule, 37.9 mm, was chosen with two falls known, from simulator truth of earlier runs.
+   - Helper programs ran on the same workstation beside part of the series, the last blocks included. The papers of the series name no test of whether that changes anything.
+   - For 94233 the second count used a short version of its program, with one self-check left out, because that record ends 1 ms after "ready". Its words there follow from the written definition, not from the usual word program. No other person has read the programs of the second count.
+   - The second count looked at how far neighbour parts moved, not at contact with them.
+   - The code is saved locally and is not in the public repository.
+10. **Addition to the entry of 31 December, 23:29, point 6.** It says that the walk pictures have the built-in noise. To be added: the picture used for the pick has NONE. This holds for those two runs and for these 20.
+
+The hand has not been opened in the live program yet.
