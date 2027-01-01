@@ -16780,3 +16780,36 @@ Simulation only, on a workstation. Walking without a part. Repeats of used seeds
 7. **Limits.** The start script was changed twice after its review: the allowed load of the machine (45 instead of 30), then the memory guard (10,000 MB instead of 6,000) with the free memory asked at the start (32,000 instead of 26,000). Two system packages were updated after the December test. Joints were recorded beside the repeats, without giving anything to the robot's program.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 06:16: Two development runs, walk to S13 and pick from the recorded end of a walk back: BOTH REFUSED before the pick by our own balance rule; no fall, no part touched; our forecast was wrong; the cause is not known (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Two runs with used seeds, no rate. The test placed the robot where the two finished walks back of 05:11 had ended; from there it was to walk to slot S13 and pick. By a new switch it was told its tilt, heading, distance and side, made only from its own sensors in those walks. Motor targets and the walking network began as in every walk run, not as they were at the end of the walk back.
+
+1. **What happened.** Counted for this entry from the records of the runs, beside the evaluation. Places and tilt are true values of the simulator, one state every 40 ms.
+
+| | 3221 | 3222 |
+|---|---|---|
+| end | 4.961 s, on its feet | 5.541 s, on its feet |
+| largest tilt of the body (above 10 degrees = a fall) | 5.6 degrees | 5.1 degrees |
+| touch of hand, arm or body with rack or part | none | none |
+| alignment for the pick | never reached | never reached |
+| distance to the rack at the end | 530 mm | 573 mm |
+| side at the end | 20 mm | 23 mm |
+| most memory seen | 4,512 MB | 4,517 MB |
+
+   - Touches: in the stored states only the soles touch anything, the floor. The run's own counters, every 1 ms, also show no touch of a rack and none of the left arm. No part moved by more than 0.01 mm after the first second, in which all parts settle.
+2. **Why they ended.** Our own balance rule refused: the place for the pick would be more than 75 mm behind the goal. It asks for 108.9 mm of room to the toes; the last place it tried had 106.2 mm in 3221 and 12.2 mm in 3222. The 20 pick runs of 02:08 needed 5 to 61 mm of way back.
+   - This was not a refusal because of the lean they started with: by the order in the program the tilt check (limit 1.0 degrees) comes first, and it did not refuse. Whether the way they stood at the start plays a part is open.
+3. **The forecast, written before the runs.**
+   - F1, both reach "ready": WRONG in both, by a refusal before it, not by a fall or a touch.
+   - F2, both stand like the 20 at the end of the walk: NO ANSWER, as the moment at which it is measured was never reached.
+   - F3, both end like 19 of the 20: WRONG.
+4. **The cause is not known.** It is being looked for by calculation. No limit is moved, and there is no third run of this registration.
+5. **Wrong wording in our evaluation.** For both runs the judge of the drawn shapes writes that its touch list is empty "although the part was held". No part was held; the line is no finding.
+6. **Said in every report.** The test placed the robot in a recorded end state; no run has walked back and then on. Both starts lie inside the box from which the pick runs were started (75 mm, 30 mm, 3.15 degrees). Two runs, no rate. The told tilt comes from the soles by encoders, and the rule compares with the soles by encoders: its first check then tests only the change since the start, not the told tilt itself. Gyro and encoders exact, masses of the drawing; tags were used in the walk back.
+7. **To make the entry of 05:11, point 4, clear:** "still moved at the end, at 11 and 17 mm/s" means 17 mm/s in run 3221 and 11 mm/s in run 3222.
+8. The code is saved locally and is not in the public repository.
+
+The hand has not been opened in the live program yet.
