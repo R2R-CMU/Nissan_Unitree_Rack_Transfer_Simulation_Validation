@@ -16813,3 +16813,20 @@ Simulation only, on a workstation. Two runs with used seeds, no rate. The test p
 8. The code is saved locally and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 06:46: Correction to 1 January, 06:16: one of the two refusals came, by 7 mm, from a wrong tilt that our own test told the robot, in a stance already worse than all 20 pick runs; the other was right; calculated from the records, no new run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. A calculation from the records of the two runs, no new run; one helper calculated, a second helper checked the main numbers. What was told to the robot came from its own sensors; the comparison uses simulator truth, for evaluation only. Two runs, no rate.
+
+1. **Correction to 06:16, point 2.** "This was not a refusal because of the lean they started with" does not hold for run 3221. That the tilt check did not refuse says nothing here: it only tests the change since the start and cannot see a wrong told tilt. "The cause is not known" (heading and point 4) is narrowed by points 2 and 3. The words on the forecast do not change.
+2. **Run 3221: refused because of a wrong told tilt.** The tilt told at the start was off by 0.71 degrees to the side and 0.21 degrees in the lean. Together the errors cost 7 mm: 78 mm of way back were asked, 75 are allowed, and it would be 71 mm on the true pose. With either error alone it would just have stayed inside.
+   - So the PLACE would have been allowed, not the run: whether it would have reached the pick cannot be decided. 71 mm is still more than any of the 20 pick runs needed (at most 61 mm); why is not known.
+   - Why the told tilt was wrong: it is made from the last half second of the walk back and assumes that both soles lie flat. The left sole was tilted to the side by 1.23 degrees on average; that explains 0.62 of the 0.71 degrees. This is a fault of our test preparation. The sideways error was written down before the runs; its cost was not seen.
+3. **Run 3222: refused rightly.** It needed 125 mm of way back, and 121 mm on the true pose. Its first step was short, 198 mm against 333 and 345 mm in two of the 20 pick runs from the same distance, though inside the spread of the 20, and the body was behind before it.
+   - The cause cannot be decided: lean, foot offset and a freshly started walking network changed together. Run 3221 began in the same way, and its first step was 447 mm.
+4. **"No fall" and "on its feet" hold only up to the end of the records.** Run 3222 was still moving then, at about 35 mm/s (counted for these entries, not by the second helper).
+5. **What follows.** No limit is moved, and no cure is built from this. Next, the test shall not cut the walk: back, on to the rack and the pick in one run, with the same walking network, tilt and own place carried on. This is not built yet.
+
+The hand has not been opened in the live program yet.
