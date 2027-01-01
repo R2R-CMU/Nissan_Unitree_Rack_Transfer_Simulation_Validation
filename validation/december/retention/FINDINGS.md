@@ -17041,3 +17041,50 @@ Simulation only, on a workstation. One development run with a used seed, 94220, 
    - The code is saved locally, not pushed, and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 13:04: Walk back, approach, pick and carry for the first time in ONE program, seed 3221, from a start told to the robot: registered word CHAIN GOOD in the first count; the second count covers the walk back and the carry, not the pick; only the carry is new; the part slid 27.7 mm and turned 9.1 degrees in the hand, NOT MET, and was still creeping; the sideways way was shorter than forecast; the lean in the leg was larger than our check had asked; nothing was put down, no transfer (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One development run with a used seed, slot S13: walk back from the destination rack, up to the source rack, pick, rise with the feet planted, one sideways leg with the part, stand. One run shows possible or not, never a rate.
+
+1. **Registered word CHAIN GOOD in the first count; the second count covers the walk back and the carry, not the pick.** It is blind and has no NO in what it covers, so it does not give the whole word. The carry alone: CARRY GOOD in each count. The words mean that every measure is YES. They say that the part is with the hand, not that the grip did not shift. Where two values stand, the first is of the first count.
+
+| Measure, fixed before | First count | Second count |
+|---|---|---|
+| M1 stands up to the carry, M2 walk back hands over, M3 "ready", M6 no rack touch before it | YES: lean 6.9 degrees, 31.82 s, 39.30 s, no touch | YES, the same |
+| M4 standing rule finds a place, M5 picks | YES: 47 mm back, slide in the hold 3.8 mm and 1.3 degrees | NOT COUNTED |
+| B stands up to the leg, lean at most 10 degrees | YES, 2.4 degrees | YES, 2.4 degrees |
+| C walks the leg, ends by its rule, stands 2 s | YES, end at 69.42 s | YES, the same |
+| D part held, at most 0.35 m from the wrist | YES, 0.331 m | YES, 0.331 m |
+| E no touch in the carry | YES | YES |
+| N neighbour moved at most 1.0 mm | YES, 0.05 mm in the whole run | for the carry only: YES, 0.02 mm in the carry |
+
+   - Stood at the end 3.04 / 2.02 s: the first counts from the end of the leg, the second from the end of the distance check after it, close to the 2 s asked.
+   - Why the pick is not counted again: the calculation was refused by the permission system of our workstation and waits for the owner's answer. This also holds for everything in the hand before the carry.
+2. **With the same weight: the start was TOLD.** The test put the robot at the destination rack. It did not come there itself in this run.
+3. **With the same weight: only the carry is new.** Up to the last step of the hold, 56,585 control steps, the run is equal to the run with seed 3221 of 10:16, in each count. So M1 to M6 say nothing new about the robot. The closure check was not met there either, and the second count of that pick is still not complete.
+4. **With the same weight: the part slid and turned in the hand.** The development limits of 5 mm and 3 degrees are NOT MET.
+   - First count only: from the lift to the end 27.7 mm and 9.1 degrees, before the carry 10.5 mm and 3.3 degrees.
+   - In the carry 17.9 / 18.0 mm and 5.9 / 6.0 degrees. In the last 3 s it still moved 2.8 mm and 1.0 degrees and did not slow down.
+5. **With the same weight: the sideways way missed the forecast:** 0.43 m, 0.45 to 0.75 m expected. Measure C asks no length.
+6. **With the same weight: our check asked too little in one place.** The lean in the leg was 11.9 / 11.98 degrees, the check had asked 11.8: OUTSIDE. This is the third run in a row with one movement just outside what the check asked. (The 10 degrees of B do not count in the leg.) Forward while standing was inside, 59 of 67 mm. The promised room was kept: 312.7 mm standing (219.2 promised), 123.5 mm in the leg or after it (58.9 promised).
+7. **The rest of the forecast.** It was written before the run of 12:48 was known to its author; no number was changed after.
+   - MISSED: computing time 225 / 227 s, 4 to 6 minutes expected.
+   - MISSED in part: step of a leg torque at the switch, 19.5 N m calculated; 20.3 N m in the first step, up to 29.2 N m within the first 21.
+   - Inside: forward in the carry 105 mm (80 to 120), left turn 14.4 degrees (12 to 18), lean in the leg (8 to 16), part to rack on the way up 219 mm (180 to 300) and after the switch 124 mm (80 to 190), slide from the lift (15 to 40 mm) and in the carry (8 to 25 mm), creep (1 to 6 mm), time (68 to 73 s), memory 6,084 MB (5,900 to 6,500), disk 276 MB (240 to 320). Times, lean and slide before the carry were as at 10:16.
+   - Came: equal to that run (17 in 20), M1 to M6 (9 in 10), plan accepted (19 in 20), B (9 in 10), C to E (2 in 3), CHAIN GOOD (1 in 2); M1 to M6 and the whole word by the first count only.
+8. **Follow-up to 12:48, point 4: why the robot misjudged its sideways way with seed 94220.** Cause and leg-load figures are calculated by ONE reader, not counted twice.
+   - The same cause as on 31 December, 07:45: the odometry trusted the foot in the air, here the right foot. In the replay 240 of 241 mm arose while the less loaded foot was counted as standing. The error did not end the leg; time did, after the set 3.2 s.
+   - An existing odometry that goes by leg load would have been 4 and 5 mm off sideways and 14 and 6 mm towards the rack (94220 and 94228). Calculated afterwards, not used in these runs.
+   - Correction, our mistake: for 94228 the error is 47 mm, not 0.06 m; two frames were mixed. For 94220 it stays 247 mm.
+   - In this run the robot's own estimate says 409 mm, the true way was 434 mm: 25 mm apart. Its left foot again stepped with an edge near the floor, at most 3.9 mm up.
+9. **Said in every report.**
+   - The 75 mm farther for the hand and the values of the check were chosen after the failure of 08:42, from simulator truth of recorded runs; no proof for other stands. An error of the robot's own place is not covered.
+   - The end of the walk back had never been played with the settings of the carry. The control log has no lines of the walk back. No replay is possible. A neighbour that is pushed and comes back is not seen by the first count.
+   - Tests before say nothing about the robot. Not shown: the robot's own program past the start with these files. The evaluation had seen only made-up joined records; 14 tests were skipped, four groups not run.
+   - The second count recomputes touches from poses every 40 ms; a touch of a few milliseconds could be missed. No other person has read its programs.
+   - Only the built-in picture noise, easier than in the runs with tags; none in the picture of the pick. Gyro and encoders exact, masses of the drawing. The check of the drawn shapes is the one of 10:16 and says nothing about the carry.
+   - The code is saved locally, not pushed, and is not in the public repository.
+
+The hand has not been opened in the live program yet.
