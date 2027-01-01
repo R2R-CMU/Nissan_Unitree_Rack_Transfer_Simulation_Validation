@@ -16608,3 +16608,38 @@ Simulation only, on a workstation. One run with one start: no proof, no rate. Se
 9. The code is saved locally and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2026-12-31 23:29: Two development runs, pick after a walk from seed 7, standing rule off and on: BOTH STAND, no difference seen; this is NOT a second success of the rule, and our forecast was wrong (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Two runs, one start each: no proof, no rate. Seed 7, slot S13, full rack.
+
+1. **Words, the same in both counts, the second blind:** rule off STANDS, rule on STANDS, each through turn, pull and the hold of 7.0 s. Largest lean 7.3 degrees in both, in the walk (10 allowed); from "ready" on about 1 degree.
+   - Fixed before the runs for this outcome: "no difference seen: the rule did no harm here, nothing for it". It is no second success of the rule. A start that stands without the rule cannot test it.
+   - The pair is FAIR by both counts; that "rule off" gives the earlier commands rests on a stored test. It shows rule on against off, not the load line as the cause.
+   - Drawn shapes NO CUT, no touch of rack or neighbour, left arm no contact, in both runs.
+2. **Our forecast was wrong.** Rule off was expected to fall. By its own sentence "MY FORECAST IS WRONG IF" it is wrong: one word, and two values more than 17 mm outside.
+   - Outside, rule on: place 22 mm back (38 to 60); end of the walk 5.56 s (4.7 to 5.1); room ahead in the turn 50.7 mm (23 to 47). The rear toe was expected behind the centre of mass and never was; there is no rear foot here. The lean was to stay below 6 degrees: kept in the hold, not in the walk.
+   - Outside, rule off: the word; the load line to the toes, 91.2 mm at the goal and 87.2 mm at "ready" (72 to 80); room ahead in the turn 33.7 mm (0 to 12).
+   - Not in the record: two planned values. The same sums on the true state give 70.6 mm in the turn (61 to 67) and 58.5 mm at the start of the pull (53 to 59).
+   - After the run with the rule off and before the other, 22 mm and STANDS were written down for the rule run. Both were right.
+3. **What the rule did:** it moved about 17 mm of room from behind to ahead. Smallest room from the centre of mass to the edge of the soles, mm:
+
+| Phase | Off: ahead | Off: behind | On: ahead | On: behind |
+|---|---|---|---|---|
+| turn | 33.7 | 59.3 | 50.7 | 40.0 |
+| pull | 30.1 | 79.2 | 46.8 | 61.7 |
+
+4. **With the same weight: the part was still sliding in the hand at the end of both runs.** In the hold it moved 4.54 mm (off) and 4.01 mm (on), 5 allowed, and at the end still 0.57 and 0.63 mm/s. In a straight line (supposed) 5 mm would come 0.8 and 1.6 s later. From the lift to the end it moved 11.4 and 11.2 mm; the closure check (5 mm) is NOT MET in both.
+   - This is no comparison of the rule: the run with the rule off took the fallback turn of the arm (1.30), the other the normal one (1.45).
+5. **The feet** stood side by side here, the toes 1.3 mm apart; at seed 3 the right foot stood 131 mm behind. No edge of a sole was reached. That this is why the robot stood is supposed, not shown.
+6. **Limits.**
+   - Gyro and encoders exact, masses of the drawing, level start; the walk pictures have the built-in noise (0.6 mm, 5 % missing). With the declared sensor errors the start limit refused 20 of 20 in the calculation.
+   - Seed 7 is the least independent start there is: it helped to choose the needs, with the falls known, and 37.9 mm is the room used in its own old fall. That fall was on other code with the arm hanging; the run with the rule off does not show what removed it.
+   - At seed 3 the need was used up, by a rough count. So STANDS is no sign of reserve.
+   - Two tests gave no result: one needs more than 6 GB of memory, in the other nothing ran.
+   - Pick and hold only, no transfer; the exit check is not cleared. No other person has read the programs of the second count.
+7. **What follows:** a registered series of fresh starts, named beforehand, with the rule frozen. It has not been started.
+
+The hand has not been opened in the live program yet.
