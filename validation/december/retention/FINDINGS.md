@@ -16734,3 +16734,23 @@ Simulation only, on a workstation. This is calculation on the stored records, wi
 7. The counts do not change: stood 19 of 20 (at least 78.4 %), picked 18 of 20 (at least 71.7 %).
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 04:06: Correction to 1 January, 03:25: one new approach after a refusal is only a candidate, not decided; the piece it shares with a pick after a real walk back is parked after calculation: 31 of 84 old runs ended in a turn there or without seeing the rack (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculation and old records only, no new run. One helper calculated, a second helper read it once; some last checks came after that reading.
+
+1. **Correction to 1 January, 03:25, heading ("decided but not built") and point 5.** One new approach after a refusal is now only a CANDIDATE, not decided. Today's named refusal stays. It would use the same piece as a pick after a walk back: turn near the rack if needed, walk back to 1.45 m, look, approach. From the stand of 94233 no turn would be ordered; whether the legs can walk off from that stand is not shown.
+2. **That piece in old runs,** with an older program, so for the order of size only: 31 of 84 runs that reached it ended there, 12 in a turn that took too long and 19 because the rack was not visible at the first look. Counted to its end it is 43 of 84: 8 more lost the rack after a correction, 3 had their place rejected, 1 reached the limit of corrections. The 43 were counted for this entry, twice, from the recorded ends of the runs.
+3. **The stands at the end of five recorded walks back do not fit the 20 pick runs of 02:08** (true places of the simulator). Outside at all five: side (31 to 91 mm against -57 to 25 mm), lean (0.9 to 2.3 degrees forward against 2.1 to 4.4 back), sideways tilt, direction of the feet, centre of mass over the feet, room to the toes (27 to 43 mm against 71 to 120); at four of the five also the width between the feet. Inside are heading and foot offset, and the distance at four. So going back to 1.45 m first was planned.
+4. **Does the camera find the rack from there?** Calculated pictures, not the robot's own.
+   - First question, every picture must be right: NO (20 of 25 near the rack, 13 of 25 at 1.45 m).
+   - Second question, asked after that result, its rule fixed before its numbers: 3 of ten pictures are enough, as in the program. YES, 100 of 100, but the look takes five today, and at 1.45 m it holds only for a body leaning 1 to 2 degrees forward.
+   - The old runs leaned about 4 degrees back there. At that lean, asked after the result and at one heading, it is 20 of 25 with ten pictures and 23 of 25 with twenty.
+   - This way of calculating missed its own bar at first (54 of 72 old runs agreed, 80 % asked). Repaired after that result it has 58 of 72, but misses 9 of the 19 recorded losses.
+5. **After the walk back** only 21 of 72 old runs stood inside the starting places of the 20 pick runs. How their feet stood is unknown: the records hold no joints and no feet.
+6. **Room: yes.** The smallest distance to a rack is 214 mm in the planned order, and 201 mm from the stand of 94233; 30 mm are asked. Steps and sway were not asked.
+7. **What follows:** the piece is parked in its present form. One bench run is being prepared to show whether the legs can walk off from the stand of 94233, and how the robot then stands and leans at 1.45 m; it has not been approved or started. The counts of the 20 pick runs do not change.
+
+The hand has not been opened in the live program yet.
