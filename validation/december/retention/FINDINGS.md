@@ -16900,3 +16900,46 @@ Simulation only, on a workstation. No new run. Why was the part lost in the run 
 6. **Open.** 94230 was not calculated. It uses the same code, so the same error is supposed there.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 10:16: Walk back from the destination rack, approach to the source rack and pick in one program, without a new start in between: by the first count the part was PICKED with seed 3221 and with seed 3222; the second count of the pick is not complete; the closure check is not met in either run; nothing was carried (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Two development runs with used seeds, slot S13, full rack. The test placed the robot in the recorded state "Destination dock ready" of two walking runs. From there it walked back, went up to the source rack and picked, in one program with one walking network. One run a start shows possible or not, NEVER A RATE. The second run was started after the first had been looked at.
+
+1. **Result, measure by measure.** The second count is by another person, blind to the first count; they had read the run's own audit before counting.
+
+| Measure | 3221, first count | 3222, first count | Second count, both runs |
+|---|---|---|---|
+| M1 stands, lean at most 10 degrees, pelvis never below 0.5 m: largest lean in walk back / approach / pick and hold | YES: 6.9 / 5.1 / 1.4 | YES: 5.7 / 5.5 / 1.4 | YES, from the states |
+| M2 walk back ends by its own check and hands over | YES, 31.82 s | YES, 37.28 s | YES; the event from the log |
+| M3 stops and aligns, "ready" | YES, 39.30 s | YES, 44.70 s | YES, only read from the log |
+| M4 word of the standing rule | PLACE FOUND, 47 mm back | PLACE FOUND, 29 mm back | the same, only read from the log |
+| M5 STOOD and PICKED | YES and YES | YES and YES | NOT FULLY COUNTED, the run's own audit fits a yes |
+| M6 robot touches a rack before "ready", walk back and approach apart | none, none | none, none | none, none, from the states, both racks |
+
+   - M1: lowest pelvis 0.756 m in each run.
+   - M5, hold of 7 s: the part slid 3.80 mm and turned 1.30 degrees in 3221, 4.37 mm and 1.50 degrees in 3222 (5 mm and 3 degrees allowed). Neighbours moved 0.03 mm.
+   - With the same weight: the closure check is NOT MET in either run: 10.5 mm and 3.3 degrees in 3221, 11.5 mm and 3.7 degrees in 3222 (5 mm and 3 degrees allowed). These values are from the run's own audit, not counted a second time.
+   - Each run ended by name, as planned: "Grip and full clearance need independent confirmation".
+2. **Not counted a second time:** slide and turn in the hand, the movement of the neighbours, and the true room at toes and heels. A command of the second counter was refused by the permission system; nothing of it ran. Counted from the states: only the three allowed finger links touched the part, the robot touched no rack and no neighbour, and the part was in the hand in the last recorded pose. These touches are recomputed from recorded poses, partly interpolated between them. The check of the drawn shapes (NO CUT) was run only once. No other person has read the programs of the second count.
+3. **What stands beside the words.**
+   - 3222 was close to a refusal: at "ready" the toes had 105.2 mm of room, 102.9 are needed, so 2.3 mm to spare, by the robot's own numbers. In 3221 it was 3.8 mm.
+   - The walk back ended off its goal, by its own check 69 mm in range and 34 mm to the side in 3221, 30 and 20 mm in 3222. The last correction was skipped as "within tolerance".
+   - In 3222 the robot's own side estimate was about 0.26 m wrong after the second turn: 1.535 m, true 1.277 m. The look at the rack edges then set it to 1.306 m. In 3221 the error was about 0.02 m. The readings may not be from exactly the same moment.
+   - Smallest distance between shoulder and torso in the drawn shapes: right 2.15 mm in 3221 and 2.20 mm in 3222, left 3.40 mm in each, the left one during the walk back.
+4. **Forecast, written before the first run.**
+   - MISSED, 3221: true range at the end of the walk back 1,383 mm (1,430 to 1,500); memory 5,766 MB (5,000 to 5,600). It also took 175 s of real time; 4 to 9 minutes were named.
+   - MISSED, 3222: true range 1,421 mm (1,430 to 1,500); way back 29 mm (60 to 150); memory 5,672 MB (5,000 to 5,600).
+   - A refusal by the standing rule was expected with 1 in 2 for 3221 and 3 in 4 for 3222; it did not come. All measures yes was expected with 1 in 5 and 1 in 10; by the first count it came.
+   - Inside: time of the walk back, side, attitude, largest lean, simulated time (56.6 and 62.0 s), and in 3221 the way back.
+5. **Beside the entries of 06:16 and 06:46.** There both seeds were refused by the standing rule (called "our own balance rule" there). Those runs began with a separate fresh start of the walk, and in 3221 our test had told a wrong tilt. That is another start, so this is no proof that the hand-over is the reason for the difference.
+6. **Said in every report.**
+   - The robot was told its attitude, range and side as it had estimated them itself in the recorded run; the true state went only to the simulator. The told entry was off by at most 4.2 mm and 0.10 degrees. The start is not bit-equal to the recorded run.
+   - Only the built-in picture noise: 0.6 mm and 5 percent dropped points. This is EASIER than the walking runs with tags, which had a depth error growing with distance and an error of the head camera's mounting. Depth for the walk back is every second pixel of 540 x 960.
+   - Gyro and encoders exact, masses of the drawing. Seeds used before.
+   - The whole way is not covered: no walk to the destination, no carrying, no letting go.
+   - No replay is possible: the pictures of the walk back are not kept. The one picture for the pick is taken in a scene with the tag board; the pick reads no tag. A file of the run holds the true place of that board; the robot's program does not read it.
+   - The code is saved locally, not pushed, and is not in the public repository.
+
+The hand has not been opened in the live program yet.
