@@ -16943,3 +16943,47 @@ Simulation only, on a workstation. Two development runs with used seeds, slot S1
    - The code is saved locally, not pushed, and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 11:57: Repeat of the failed walk, pick and carry run with seed 94228 after a change of the plan: registered word CHAIN GOOD in both counts, which means only that the part was still with the hand after one sideways leg and the robot stood; in the carry the part slid 14.6 mm in the hand, outside the development limit, and was still creeping at the end; no independent test; nothing was placed (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One development run with a used seed, 94228, slot S13: walk to the rack, pick, rise with the feet planted, hand over to the walking network, one sideways leg with the part, stand. In the run of 08:42 the part was lost here; the entry of 09:07 gives the calculated reason. The change was chosen AFTER that failure, with simulator truth, on this very stand. So this is NO INDEPENDENT TEST. One run shows possible or not, never a rate.
+
+1. **Word, the same in both counts, the second blind: CHAIN GOOD.** It is a registered word and means: the part was with the hand, the robot walked one sideways leg and stood. It does not say that the grip did not shift.
+
+| Measure, fixed before | Both counts |
+|---|---|
+| A: equal to the walk and pick of the same seed in the series of 02:08 | YES, 24,130 control steps |
+| B: stands through the way up and the hand-over, lean at most 10 degrees | YES, 1.7 degrees |
+| C: walks the leg, ends by its own rule, stands 2 s | YES, 0.57 m sideways, stood 3.06 / 2.02 s (first / second count), end at 36.96 s |
+| D: part still held | YES, at most 0.329 m from the wrist; above 0.35 m is LOST |
+| E: no touch of part, rack, floor and other robot parts | YES, no touch |
+
+   - Beside the word: the largest lean in the leg was 11.3 degrees. The 10 degrees do not count there, by the rule fixed before.
+   - Standing time: the first count begins at the end of the leg, the second at the end of the distance check after it. The second is close to the 2 s asked.
+2. **With the same weight: the part slid far in the hand and was still creeping in the hand at the end.** The same in both counts: in the carry 14.6 mm and 4.7 degrees, outside the development limits of 5 mm and 3 degrees; from the lift to the end 25.2 mm and 8.5 degrees. It moved 2.3 mm in the last 3 s (second count). How it would go on is not known.
+   - 0.329 m leaves 21 mm to the word LOST. An older carry that kept its part also reached 0.329 m.
+3. **With the same weight: our check before the walk asked too little in one place.** Standing after the switch, the body moved 66 / 66.8 mm forward (first / second count); the check had asked 63 mm: OUTSIDE. It was written before the run that the body may move differently with another arm posture. The value will be raised; the change is being tested. The other movements asked were inside.
+   - The promised room was kept: standing 351.9 / 347.8 mm (282.7 promised), in the leg or after it 222.2 mm (129.9 promised). The second count looks one record later, 0.04 s, where the body was farther forward.
+4. **Against the run of 08:42.** There the part touched the rack 0.7 s after the switch. Here it touched nothing. The walk and the pick before were the same. One run each.
+5. **Forecast, written before the run, line by line.**
+   - OUTSIDE, three lines, all on the better side: distance part to rack on the way up 273.7 mm, 50 to 100 expected; the same from the switch to the end 222.4 mm, 100 to 220 expected; slide from the switch to the end 8.5 mm, 15 to 35 expected.
+   - MISSED in part: the step of a leg torque at the switch, 15.2 N m calculated. It was 15.0 N m in the first step, but up to 24.9 N m within the first 21.
+   - Inside: forward 82 mm (80 to 120), left turn 14.9 degrees (12 to 18), lean in the leg (8 to 16), sideways way (0.45 to 0.75 m), time (34 to 40 s), memory 5,359 MB (5.2 to 6.2 GB).
+   - Came: A and the plan accepted (19 in 20 each), B (9 in 10), no touch of the rack (17 in 20), B to E all (2 in 3).
+6. **What was changed.** The hand target is read from the hold posture and set 75 mm farther from the rack. This replaces "40 mm farther" in the entry of 09:07, point 5. For the leg the check now moves the body by 114 mm forward, 17.8 degrees left, 11.7 degrees lean. The robot now names a loss when its finger effort is below 0.045 N m for 0.065 s; the smallest here was 0.328 N m. This watch saves no part.
+   - All 18 picked stands and seeds 3221 and 3222 are now accepted, by calculation. This replaces "refused 3 of the 18" in the entry of 08:42, point 7. At 94222 and 94226 the plan jumps to another arm posture, the wrist about 0.4 rad off its usual place. The check accepts that today; a refusal is to be added. This run had no such jump.
+   - 94230 was not started and will not be under the old registration.
+7. **Said in every report.**
+   - The 75 mm and the leg values come from recorded runs and from the very stands used here. They are no proof for new stands.
+   - In the run of 08:42 the body was still moving forward when the record ended; it is not known how far it would have gone.
+   - Not covered by the check: an error of the robot's own place at the start, sideways way, height, right turn, shaking.
+   - The feet stay planted by decision, not because it was better; the other way was not run. They are taken as unmoved since the picture of the pick.
+   - Gyro and encoders exact, masses of the drawing, noise in the pictures of the walk-up, none in the picture of the pick. There is no full replay, and the carry pictures are stored only at half size.
+   - The limits of the measures are unchanged. Only the memory limits were lowered: 6,600 and 7,600 MB, before 7,800 and 8,000.
+   - The second count recomputes touches from poses recorded every 40 ms; a touch of a few milliseconds could be missed. No other person has read its programs.
+   - Tests before, without physics, say nothing about the robot. Most guard tests ran on the version before; only constants and their tests differ. NOT SHOWN, cut by our memory watch: both plays of an older recorded carry through the changed program, 14 of 20 tests of one judge, one start test, one fold test in one piece. Three more tests were not run. None of them was seen to fail.
+   - The code is saved locally, not pushed, and is not in the public repository.
+
+The hand has not been opened in the live program yet.
