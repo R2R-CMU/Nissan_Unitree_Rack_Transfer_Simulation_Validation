@@ -16987,3 +16987,57 @@ Simulation only, on a workstation. One development run with a used seed, 94228, 
    - The code is saved locally, not pushed, and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 12:48: Walk, pick and carry run on a second stand, seed 94220: registered word CHAIN GOOD in both counts, the part was still with the hand after one sideways leg and the robot stood, but the part had turned 9.1 degrees and moved 27.6 mm in the hand, above the 3 degrees and 5 mm we compare with, and was still creeping at the end; the sideways way was shorter than forecast, and the robot's own estimate of it was 0.25 m off; our check before the walk again asked too little; nothing was put down (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One development run with a used seed, 94220, slot S13: walk to the rack, pick, rise with the feet planted, hand over to the walking network, one sideways leg with the part, stand. It is the program of 11:57 with the changes of point 7. A fresh carry on a known pick, not a fresh start: walk and pick are those of the series of 02:08. By our own statement no carry from this stand had been run or seen; none is in our two stores of such runs. One run a stand shows possible or not, never a rate.
+
+1. **Word, the same in both counts, the second blind: CHAIN GOOD.** It is a registered word and means: the robot walked one sideways leg and stood, and the part was with the hand, though turned by 9.1 degrees in it. Where two values stand, the first is of the first count.
+
+| Measure, fixed before | Both counts |
+|---|---|
+| A: equal to the walk and pick of the same seed in the series of 02:08 | YES, 24,631 control steps |
+| B: stands through the way up and the hand-over, lean at most 10 degrees | YES, 2.4 / 2.5 degrees |
+| C: walks the leg, ends by its own rule, stands 2 s | YES, 0.38 m sideways, stood 3.04 / 2.02 s, end at 37.46 s |
+| D: part still held, and how far it turned (point 2) | YES, at most 0.332 m from the wrist (above 0.35 m is LOST), but turned 9.1 degrees |
+| E: no touch of part, rack, floor and other robot parts | YES, no touch |
+
+   - Beside the word: the largest lean in the leg was 11.5 degrees. The 10 degrees do not count there, by the rule fixed before.
+   - Measure C asks no length of the way. Standing time: the first count begins at the end of the leg, the second at the end of the distance check after it; that is close to the 2 s asked.
+2. **With the same weight: the part was held, but it turned and moved in the hand, above 3 degrees and 5 mm.** From the lift to the end 9.1 degrees and 27.6 mm. Much of it was there before the carry: 3.5 degrees and 11.4 mm. In the carry 5.7 degrees and 17.0 mm. The point of the part that lay between the finger ends moved at most 3.1 mm, less than 5. The largest distance from the wrist leaves 18 mm to the word LOST; at 11:57 it was 21 mm.
+3. **With the same weight: it was still creeping at the end, and did not slow down** (second count). In the last 3 s the part turned 0.33 degrees and moved 0.96 mm per second. The turning was 0.23 in the hold of the pick, 0.31 degrees per second in the 3 s before and 0.32 in the last second. How a longer carry would end is not known.
+4. **With the same weight: the robot did not know how far it had walked** (second count). Its own estimate says 134 mm sideways in the leg, the true way was 381 mm: 0.25 m apart. At 11:57 it was 0.06 m. The cause is not known.
+   - The left foot moved three times, each time while the right foot stood, but never came clear of the floor: its lowest point was at most 0.8 mm above it. At 11:57 it came clear twice. The forces were not looked at.
+   - None of this is named as a reason for the short way.
+5. **With the same weight: our check before the walk again asked too little.** Standing after the switch, the body moved 68.1 mm forward; the check had asked 67 mm: OUTSIDE, by 1.1 mm. After the run of 11:57 this value had just been raised from 63 to 67. So it was too small in each of these two runs. The other movements asked were inside. The promised room was kept: 347.5 mm standing (260.7 promised), 192.8 mm in the leg or after it (98.7 promised).
+6. **Forecast, written before the run, line by line.** The ranges were set anew after the three misses of 11:57.
+   - MISSED: sideways way in the leg 0.38 m, 0.50 to 0.65 m expected. On the way the body was up to 0.43 m to the side and turned up to 6.2 degrees to the right; the check asks neither. Why the way was short is not known.
+   - MISSED in part: the step of a leg torque at the switch, 18.4 N m calculated. It was 19.1 N m in the first step and up to 29.8 N m within the first 21. The later steps were not calculated.
+   - Came, but is no gain: forward while standing above 67 mm (1 in 4); turn and way in the hand above 3 degrees and 5 mm (19 in 20).
+   - Inside, in the hand: on the way up 7.2 / 7.3 mm and 2.6 degrees (5 to 10, 1.5 to 3), from the switch to the end 10.7 mm and 3.9 degrees (6 to 15, 2.5 to 5.5), from the lift to the end (20 to 33, 7 to 11.5), at the grip point 2.9 / 3.0 mm (1.5 to 5).
+   - Inside, the rest: part to rack on the way up 259.9 mm (200 to 300), from the switch to the end 192.8 mm (140 to 235), forward while standing 68.1 mm (57 to 72), in the whole carry 81 mm (75 to 120), left turn 16.1 degrees (12 to 18), lean in the leg (9 to 14), time (35 to 41 s), memory 5,331 MB (5.2 to 6.0 GB).
+   - Came: A, the plan accepted and no touch of the rack (19 in 20 each), B (17 in 20), B to E all (3 in 4).
+7. **What was new.** The left foot stood 107 mm ahead of the right (94228: 3.6 mm behind). By calculation the foot rule of the pick acts during the whole rise; for 94228 it never did. Neither had been tried in a carry from a picked stand before.
+   - The check moves the body farther: standing 67 mm, for the leg 115 mm, 17.9 degrees, 11.8 degrees. A plan with a wrist more than 0.2 rad off its usual place is now refused. So 16 of the 18 picked stands are accepted, 94222 and 94226 are refused; this replaces "All 18 picked stands" in the entry of 11:57, point 6. The program also holds a new part for the walk back, which this run does not switch on.
+   - How the stand was chosen: the smallest accepted seed, a rule written before the run of 11:57. THE RULE HAD A GAP: seeds 3221 and 3222 are accepted too and are smaller. That they are not in the choice had not been written down before.
+
+| Two single runs | 94228 (11:57) | 94220 |
+|---|---|---|
+| sideways way of the leg | 0.57 m | 0.38 m |
+| lift to the end, way / turn in the hand | 25.2 mm / 8.5 degrees | 27.6 mm / 9.1 degrees |
+| forward while standing, of the value asked | 66 / 66.8 of 63 mm | 68 / 68.1 of 67 mm |
+
+8. **Said in every report.**
+   - The 75 mm farther for the hand, the values of the check and the 0.2 rad were chosen from simulator truth of recorded runs, with the picked stand of 94220 among the calculated ones. No upper bound, no proof for new stands.
+   - "Held" says that the part is with the hand, not that the grip did not shift.
+   - The feet stay planted by decision, not because it was better; the other way was not run. They are taken as unmoved since the picture of the pick.
+   - Gyro and encoders exact, masses of the drawing, noise in the pictures of the walk-up, none in the picture of the pick. There is no full replay, and the carry pictures are stored only at half size.
+   - Not covered by the check: an error of the robot's own place at the start, sideways way, height, right turn, shaking, and the turning of the part in the hand. Its values come from runs whose foot offset was not compared with the 107 mm.
+   - The second count recomputes touches from poses recorded every 40 ms; a touch of a few milliseconds could be missed. No other person has read its programs.
+   - Tests before, without physics, say nothing about the robot. In a playback of the run of 11:57 all 24,130 commands of walk and pick and the first 300 of the carry were equal; this was shown on 94228, not on 94220. The part for the walk back was tested only by its author. What was NOT SHOWN or not run at 11:57, point 7, is still open; nothing of that was made up for since.
+   - The watch for a lost part only names a loss. Smallest finger effort here 0.312 N m.
+   - The code is saved locally, not pushed, and is not in the public repository.
+
+The hand has not been opened in the live program yet.
