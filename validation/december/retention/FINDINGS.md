@@ -16830,3 +16830,50 @@ Simulation only, on a workstation. A calculation from the records of the two run
 5. **What follows.** No limit is moved, and no cure is built from this. Next, the test shall not cut the walk: back, on to the rack and the pick in one run, with the same walking network, tilt and own place carried on. This is not built yet.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 08:42: First run with walk, pick and carry in one: CHAIN FAILED, the part was LOST (largest lean in the leg 11.3 degrees); it touched the source rack, left the hand in the sideways leg and fell to the floor; the robot named no loss; the second run was not started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. One development run with a used seed, 94228, slot S13: walk to the rack, pick, rise with the feet planted, hand over to the walking network, one sideways leg with the part, stand. One run a stand shows possible or not, never a rate. Nothing was placed.
+
+1. **Word, the same in both counts, the second blind: CHAIN FAILED.**
+
+| Measure, fixed before | Word |
+|---|---|
+| A: equal to the walk and pick of the same seed in the series of 02:08 | YES, 24,130 control steps |
+| B: stands through the way up and the hand-over, lean at most 10 degrees | YES, 1.2 degrees |
+| C: walks the leg, ends by its own rule, stands 2 s | YES, 0.57 m sideways, end at 37.46 s |
+| D: part still held | NO, LOST: up to 0.89 m from the wrist, on the floor |
+| E: no touch | NO: part with rack 3,915, part with floor 28,543, part with right knee 29; robot with rack 0, left arm 0 (contact counts of the run itself) |
+
+   - Beside the word: the largest lean in the leg was 11.3 degrees. The 10 degrees do not count there, by the rule fixed before. No fall.
+   - LOST by the rule and by the recorded poses: more than 0.35 m from the wrist from 31.32 s, below 0.05 m from 31.73 s.
+   - By the rule written before, 94230 was NOT STARTED, because the chain itself failed.
+2. **The order of events,** from the second count only. Touches and places are recomputed from recorded poses, one every 40 ms; times between them are estimates.
+   - 25.63 s: switch to the walking network. The part had already moved 8.2 mm in the hand since the start of the carry, before any touch.
+   - 26.33 s (the run's own mark; recomputed 26.36 s): the part touches the edge of a shelf of the source rack, until 27.70 s. E was no from here. In this time its slide grew from 8.7 to 21.1 mm.
+   - 27.64 s: the leg begins. 30.72 s: the part strikes a side plate of the source rack; 30.80 s: the next shelf.
+   - 31.38 s: the part leaves the hand. 31.71 s: it is on the floor.
+   - That the strike caused the loss is a reading of this order. No run without the strike exists. A cause study is running; no cause beyond this is named here.
+3. **The robot named no loss** (second count). Both pads read about zero from 31.2 s to the end, so a sign was in its sensors. None of its events names a lost part. It kept a walking command until 1.6 s after the part had left the hand and ended by name, "transit test complete".
+4. **What was reached before the loss, in this one run:** the robot walked up, picked, rose, stood at the switch and began the leg with the part in the hand. It stayed upright to the end.
+5. **Forecast, written before the run.**
+   - MISSED: part held, if B and C hold (9 in 10). B to E all yes (1 in 2): did not come.
+   - MISSED in part: the step of a leg torque at the switch, 15.2 N m calculated for the first step. It was 14.8 N m there, but 23.8 N m nine steps later.
+   - Came: A (4 in 5; a reason given for it did not hold, a reader found this before the run), B (3 in 5). Inside: sideways way (0.45 to 0.75 m), lean in the leg (8 to 16 degrees), time (34 to 40 s). The part moved 20.6 mm in the hand before the strike (20 to 45 mm expected; the development limits 5 mm and 3 degrees are not met), then it was lost.
+   - Calculated before: at least 50 mm between part and rack on the way up. The first touch came after that, 0.7 s after the switch.
+6. **Where the two counts differ.**
+   - Standing at the end: 3.04 s in the first, counted from the end of the leg; 2.02 s in the second, counted from the end of the distance check after it. The body still moved at up to 0.03 m/s then.
+   - Right knee: the run itself counts 29 contacts. The second count finds no touch in its poses, nearest 2.4 mm, at about 31.75 s; so short a touch can lie between two rows.
+   - The second count is in its second version; A to E did not change. No other person has read its programs.
+7. **Said in every report.**
+   - The plan check refused 3 of the 18 picked stands. 94226 was named first and is not run; the pair was changed after the plan check was seen. Foot offset: 94228 -3.6 mm, 94230 148.8 mm.
+   - The feet stay planted by decision, not because it was better; the other way was not run. They are taken as unmoved since the picture of the pick.
+   - Gyro and encoders exact, masses of the drawing, noise in the pictures of the walk-up, none in the picture of the pick.
+   - "Held" would say that the part is with the hand, not that the grip did not shift; in the carry no measure looks at the single fingers.
+   - There is no replay for such a run, and the carry pictures are stored only at half size.
+   - Tested before, without physics: with the new switch off 4 of 4 cases of the loop, 24,632 steps of an old pick and the first 50 steps of the real program were equal; with it on, 5 of 5 made-up cases ended as planned. Two of these tests failed at first by the test setup. The check of the old pick let two files through by name; in two comparisons design files were linked, not copied. None of these tests calculates a command of the carry.
+   - The code is saved locally and is not in the public repository.
+
+The hand has not been opened in the live program yet.
