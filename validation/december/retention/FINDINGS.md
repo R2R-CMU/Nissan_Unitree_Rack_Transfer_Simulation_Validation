@@ -16712,3 +16712,25 @@ Simulation only, on a workstation. Slot S13, full rack, rule on in every run, on
 10. **Addition to the entry of 31 December, 23:29, point 6.** It says that the walk pictures have the built-in noise. To be added: the picture used for the pick has NONE. This holds for those two runs and for these 20.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 03:25: Why run 94233 of the 20 fresh starts ended without a pick: in the calculation only the wrist solver refused, the robot stood farthest back of all 20; distance as the main cause is supposed; decided but not built: one new approach after a refusal (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. This is calculation on the stored records, with no new run. It follows the entry of 1 January, 02:08, point 2. One helper calculated. A second helper checked what refused, the grasp of point 3 and the heights of point 4; the numbers of point 2 are from the first helper only.
+
+1. **What refused.** Only the solver that looks for the arm and wrist angles: 13 grasp candidates, 182 failed tries, all on the way to the part. No candidate reached the later checks.
+2. **Where the robot stood.** By its own record its pelvis was the farthest back of the 20: -577.2 mm along the way to the rack; the 19 others stood at -570.5 to -513.4 mm. In the calculation a stand 10 mm nearer gives a grasp; 8 mm was not enough.
+   - That the distance is the main cause is SUPPOSED. It is one run.
+   - The picture is not clean. In the calculation 94222, 94226 and 94228 have their last grasp already at -559 to -557 mm, not explained. And 94238 loses its grasp with the part pose of 94233 alone.
+   - The body ended 7.2 mm behind its own plan. Why was not examined.
+3. **Lack of reach is not proven.** With 20 further starts of the solver, a grasp is found at the same stand. We do not use it:
+   - In the lift the wrist would be 1.8 mm under the shelf; in 94238 it has 19.7 mm to the nearest rack surface there. One joint is 0.7 degrees from its stop.
+   - The index finger misses its 5.0 mm of clearance, so the grasp needs a fallback that none of the 19 runs that went on to the pick used (5.01 to 5.24 mm there). How much it gets depends on the time limit of the search: 3.59 mm with 5 s, 4.65 mm with no limit. With today's 20 s it was 4.65 mm in the first calculation and 4.46 mm in the second.
+   - If the full 5.0 mm is demanded, another grasp is found (7.6 mm). On paper its grip is weak: library score 6.3 against 50.4, and the mass centre 77 mm beside the pinch. Whether it holds is not shown.
+4. **Seen on the way.** In 94221 and 94233, and in no other of the 20, the rule gave up the planned body height of 779 mm for 772 mm, because the place without moving back could not be reached. Without that, the calculation gives 52 and 55 mm back instead of 56 and 60, and still no grasp for 94233. No cause is claimed for either run, and nothing is changed now.
+5. **Decision.** After a refusal at the source rack: one new approach with other feet, then the rule and the pick unchanged. A second refusal ends the run. This is not built and not tested. Whether the second stand is better is not known.
+6. **Limits.** The simulated clock stands still while the robot plans, and the run ends at the refusal. The robot was on its feet then; nothing after that moment is shown. So it is not shown that it stays standing after a refusal.
+7. The counts do not change: stood 19 of 20 (at least 78.4 %), picked 18 of 20 (at least 71.7 %).
+
+The hand has not been opened in the live program yet.
