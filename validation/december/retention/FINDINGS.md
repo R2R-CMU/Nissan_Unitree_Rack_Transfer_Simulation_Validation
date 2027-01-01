@@ -16754,3 +16754,29 @@ Simulation only, on a workstation. Calculation and old records only, no new run.
 7. **What follows:** the piece is parked in its present form. One bench run is being prepared to show whether the legs can walk off from the stand of 94233, and how the robot then stands and leans at 1.45 m; it has not been approved or started. The counts of the 20 pick runs do not change.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 05:11: Three December walking runs with tags on the source rack repeat exactly in today's code, one failure included; no part, no new rate; only 29 of the 60 finished December loops end where the published pick runs started (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Walking without a part. Repeats of used seeds, so this is no new test.
+
+1. **Why.** A December test counted whole walking loops with older code. Does that count still speak for the code of the 20 pick runs of 1 January, 02:08? By reading, one helper and a reviewer found no difference that can change such a run. Three repeats were to show it.
+2. **Which runs.** The rule was written before the ends were listed: the two lowest seeds with a finished loop (3221, 3222) and the lowest that ended by a time-out of a turn (3260). All runs made:
+
+| Run | Result |
+|---|---|
+| 3221, first | NO RESULT: ended after 56 s by our own memory guard (6,158 MB, limit 6,000); no trace, nothing known about the walk |
+| 3221, second | equal to December in 6,989 rows; loop finished, 69.88 s |
+| 3222 | equal to December in 7,347 rows; loop finished, 73.46 s |
+| 3260 | equal to December in 6,939 rows; the SAME FAILURE, time-out of a turn, 69.38 s |
+
+   - "Equal" means the whole trace (place of the body every 10 ms) and every depth picture. The second run of 3221 is an exception to "no repeat", allowed because the stop was ours.
+3. **The December test** (published then, 95 % intervals; loops declared finished by the robot's program): without tags 32 of 80 (0.30 to 0.51); tag board on the source rack 49 of 80 (0.50 to 0.71); tag board and start check V2 60 of 80 (0.65 to 0.83). Against the true places it was 32, 48 and 59. All without a part. The tags are an additional sensor aid.
+   - The 60 of 80 may now be quoted for today's code as a December count, with the tags named. That rests on three repeats and on reading. It says nothing about a part in the hand.
+4. **One forecast was WRONG.** At the end of 3221 the width between the feet was 182 mm; 235 to 320 mm were expected, and the 20 pick runs had 238 to 315 mm after their walk. Equal repeats were expected and came. In the two finished runs the body still moved at the end, at 11 and 17 mm/s.
+5. **The pick count does not carry over.** Only 29 of the 60 finished December loops end inside the box from which the pick runs were started (75 mm, 30 mm and 3.15 degrees). Outside by heading 22, side 13, distance 1; one loop can be outside by more than one. Counted by two people with separate programs, equal. Both repeated loops that finished end inside. So the 18 of 20 (at least 71.7 %) does not carry over to a pick after a real walk back.
+6. **Correction to 1 January, 04:06, heading and points 2, 4 and 5.** The old runs named there (31 of 84, 43 of 84, 21 of 72 and the lean) were runs WITHOUT tags on the source rack. The entry did not say so. In December the 80 runs with tags and start check V2 had no failure counted in the start check, 23 without tags; 4 time-outs of a turn remained.
+7. **Limits.** The start script was changed twice after its review: the allowed load of the machine (45 instead of 30), then the memory guard (10,000 MB instead of 6,000) with the free memory asked at the start (32,000 instead of 26,000). Two system packages were updated after the December test. Joints were recorded beside the repeats, without giving anything to the robot's program.
+
+The hand has not been opened in the live program yet.
