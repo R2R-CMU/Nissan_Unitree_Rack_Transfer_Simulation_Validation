@@ -17577,3 +17577,46 @@ Simulation only, on a workstation, 2 January. One development run with a used se
 7. **Said in every report of this run.** NO TRANSFER: nothing is placed, the arm does not move into the slot; standing in front of D01 is not a transfer. The start is told. Three legs with this stop rule were recorded once before, a step back after three legs never; the room check at the source rack asks for one leg only. One template file goes back to simulator truth; it does not act in this mode. The hand 75 mm back, the room values and the settings of the program part for the stand were chosen with simulator truth of recorded runs. Held means the part is with the hand, not that the grip did not shift. Gyro and encoders exact, drawn masses, picture noise of the engine only.
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-02 08:28: Calculated afterwards, no new run: with today's carry posture the insertion at the end of the joined run, seed 3221, would not get through, if the part goes on sliding in the hand; with the 10 degree posture it would fit in time only by a straight line drawn beyond a bench record of the standing robot, and only after a wait; no insertion, no transfer (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Calculated from the records of 1 January, 17:35, and 2 January, 02:31 and 07:33, with simulator truth. No new run, no insertion, never a rate.
+
+1. **The question.** In both runs the robot stood in front of D01 with the part in the closed hand. Would the program have brought the part into the slot from there? On the way it takes four pictures of the hand: the first, a late one before the arm starts, picture 3 at the waiting point, picture 4 in the slot. Each is refused if the part is more than 60 mm or 20 degrees from the stored grip pose.
+
+| Part from the stored pose, true values, limit 60 mm / 20 degrees | Run of 07:33 | Run of 17:35 |
+|---|---|---|
+| First picture, second count | 49.1 mm / 15.6 | 45.4 mm / 14.4 |
+| Late picture, 9 s later | 55.5 mm / 17.7 | 51.0 mm / 16.1 |
+| Picture 3, 19 s after the first | **65.6 mm / 20.9, REFUSED** | 60.4 mm / 19.2, on the edge |
+
+   - **Only if the part goes on sliding while the arm moves as it did while standing.** No record of these runs shows that. In an older walk it did not go on.
+   - In the run of 17:35 picture 3 is over the limit by less than the error of the fit, about 2 mm. So it is open. If picture 3 is accepted and the sliding goes on, picture 4 would end it, with the part in the slot and no way back.
+   - A second person calculated this again with a program of their own; the later two rows agree. For the first picture the first count has the robot's own values, up to 0.2 mm less. They also found that two times in the plan are assumed: 3.0 s for a correction that is not in the program yet, and 6.0 s for the first arm movement. Without the 3.0 s the run of 07:33 would still be refused.
+   - Left aside here: that correction would already refuse the stand of 07:33.
+2. **Is there any start time that fits?** From the first picture to picture 4 the plan needs 25.3 s. Before that, the calculated way into the slot must have room; after it, the part must still be inside the limit. Seconds after the carry start; in brackets with the stricter room that the program asks today (rough):
+
+| Seed and posture | Way in from | Inside until | Window, needed 25.3 s | Fits |
+|---|---|---|---|---|
+| 3221 today's, bench | 23.3 (27.2) | 47.8, extrapolated | 24.5 (20.6) | **NO** |
+| 3221 today's, run of 17:35 | 22.0 (24.5) | 45.7 | 23.7 (21.2) | **NO** |
+| 3221 today's, run of 07:33 | taken from 17:35 | 46.5 | 24.5 (22.0) | **NO** |
+| 3221 10 degrees, bench | 37.2 (43.3) | 95, extrapolated | 57.7 (51.6) | only extrapolated |
+| 94220 today's, bench | 24.3 (26.9) | 36.5 | 12.2 (9.6) | **NO** |
+| 94220 10 degrees, bench | 37.5 (44.4) | 88, extrapolated | 50.6 (43.7) | only extrapolated |
+| 94230 today's, bench, NO CONTROL | 15.8 (21.5) | past 120, extrapolated | over 104 (98) | yes, measured for a first picture up to 21.9 s |
+| 94230 10 degrees, bench, NO CONTROL | 27.0 (32.9) | past 120, extrapolated | over 93 (87) | only extrapolated |
+| 94228 today's, bench, GATE MISSED | 25.1 (33.8) | 83, extrapolated | 58.1 (49.4) | only extrapolated |
+| 94228 10 degrees | no bench run | | | not known |
+
+   - **With the same weight: the 10 degree posture is not shown to fit.** Its rows come from the standing robot alone; no walk with it goes beyond about 13 s after the carry start. Measured are windows of 10.0, 9.7 and 20.2 s (3221, 94220, 94230), all shorter than 25.3 s. For 3221 picture 4 would come 15 s after the end of the bench, and a straight line is a weak guess. With today's posture the bench slid 2.5 mm less than the walk, so its times are a little kind.
+   - With it there is at first no way in. After a stand reached as at 07:33 the robot would have to wait 3.9 s (10.0 s), without any reserve of room. The program has no such wait.
+   - **Correction by the second person:** today's posture on 3221 misses by only 0.6 to 1.9 mm at the earliest start, inside the error of the fit, and this hangs on the assumed 3.0 s. With 1.4 s (17:35) or 2.2 s (07:33) one start would just fit. That start was earlier than either run was ready; at the real times it is clearly out. The limit for the creep, 2.0 mm/s, is broken too.
+   - Both runs have the same calculated room, though the part lay differently in the hand. The second person found this to be real, no program fault.
+   - They checked the 3221 rows and the 25.3 s. The way in and the other seeds are a single count, calculated with the stand and legs of 3221.
+3. **What follows.** The next run is planned with the 10 degree posture and a longer stand, to at least 75 s after the carry start, again without insertion. No limit is changed. **The posture was chosen after seeing these runs and the bench on the same seed.** At 04:53 we wrote that it is not used further until the cause of the other end place is known. The entry of 05:10 answers this only in part: a clock ended those legs, the difference comes from the new setting (calculated), how is not known.
+4. **Not shown:** the part while the arm moves, the first move into the slot, picture 4. True poses stand for pictures that were not taken. The next run will not show the part under a moving arm either.
+
+The code is saved locally, not pushed, and is not in the public repository.
