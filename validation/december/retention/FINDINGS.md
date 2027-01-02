@@ -17620,3 +17620,49 @@ Simulation only, on a workstation. Calculated from the records of 1 January, 17:
 4. **Not shown:** the part while the arm moves, the first move into the slot, picture 4. True poses stand for pictures that were not taken. The next run will not show the part under a moving arm either.
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-02 09:38: Walk back, pick, carry and a longer stand near slot D01 with the 10 degree posture, seed 3221: in both counts the part slid 33.4 mm and turned 11.7 degrees in the hand, NOT MET; NO TRANSFER; the robot stood about 16 cm past its aim in front of D01, and no insertion could have followed from there; standing, the part stayed inside the limits of the hand pictures until the record ends, 72.3 s after the carry start (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation, 2 January. One development run with a used seed, never a rate. The arm was not meant to move into the slot, and it did not.
+
+1. **NOT MET, in both counts.** From carry start to the end the part slid 33.4 mm and turned 11.7 degrees in the hand, limit 5 mm and 3 degrees. It was still growing at the end. The closure check of the grip was NOT MET already before the carry: 10.5 mm and 3.3 degrees, as the engine wrote it; neither count calculated it.
+2. **There is no word for the whole run.** It reached its planned end. The second count was made without sight of the first; no second person has read its programs.
+
+| Measure, fixed before | First count | Second count |
+|---|---|---|
+| Three legs, take-over, 44 s of standing | YES | YES |
+| Part held, no touch of rack or floor, no fall, neighbour not moved | YES | YES |
+| Step back after leg 3 | **NOT REACHED:** own distance 0.489 m, asked only below 0.45 m | **NOT REACHED,** the same |
+| S1 own measurement accepts a stand after a step back | **NOT REACHED** | **NOT REACHED** |
+| Beside it: the answer of the fit for the stand without a step | accepted, -0.5 mm, -0.1 mm, 0.01 degrees from the true place | accepted, -0.5 mm, -0.1 mm, 0.00 degrees |
+| Part against the stored grip pose, limits of the hand pictures 60 mm and 20 degrees | inside to the end: 49.6 mm, 15.8 degrees | the same |
+
+   - The pick is that of the run of 07:33: both are equal up to the carry start. The pick was not counted again.
+3. **With the same weight: the robot stood in the wrong place.** In truth it stood at -0.142 m sideways when the measurement began; the aim was +0.02 m. That is about 16 cm past it. From the place of the older walk on which our check of the arm is built it is 12 cm (first count).
+   - Leg 3 ended with "y reached": the walking program had itself at -0.014 m, past the stop line at 0.09 m; in truth it was at -0.147 m (second count). At the stand this reckoning was 133 mm wrong. The value from the leg load was 4.8 mm wrong. The program uses that one for the fit of the stand, not for the stop.
+   - In our check of the arm a step this far failed, sideways and also away from the rack (first count). **So no insertion could have followed from this stand.**
+   - The calculated range for the arm, 0.400 to 0.495 m from the rack, says the same: 0.505 m by the fit and in truth is too far. By the walking program's own 0.489 to 0.491 m it would be inside. The range was calculated with the old posture, so it is only a mark. An accepted stand means only that the robot knew where it stood.
+4. **What the run answers about the straight line of 08:28.** That entry had the 10 degree posture only from a bench up to 47.2 s after the carry start, and a line drawn on from there.
+   - Measured now: 43.4 mm and 13.6 degrees at 47 s, the same as on the bench. At 72.3 s it was 49.6 mm and 15.8 degrees. The line had given 53 mm and 17 degrees for 75 s.
+   - **75 s was NOT REACHED:** the record ends 2.7 s before. Later times stay open.
+   - The creep was above 2.0 mm/s for the last time at 14.3 s (first count) or in windows ending up to 19.2 s (second count); the two define it differently. From 30 s on it was at most 1.20 in both.
+   - Gravity in the hand was not within 10 degrees all the time: up to 42.3 degrees on the way into the posture, 5.3 to 12.9 in the legs, 9.3 to 9.5 in the last stand (second count).
+   - Not shown: the part while the arm moves, and the way into the slot from this stand.
+5. **Beside the run of 07:33, at the same time only.** 53.8 s after the carry start: this run 29.4 mm and 10.2 degrees, that run 51.2 mm and 17.4 degrees (second count). Three settings differ: posture, time of standing and target of the step back; the program version too. We name no cause.
+6. **The forecast, written before the run.** Missed:
+
+| Forecast | Result, second count |
+|---|---|
+| Sideways place at the stand +0.02 to +0.40 m, own value | -0.137 m (leg-load value) |
+| Creep 1.3 to 2.0 mm/s from 10 to 30 s; 0.7 to 1.5 from 40 s on | 1.05 to 2.47; down to 0.55. First count, each full second: 1.13 to 2.33; 0.55 |
+| Gravity 8 to 13 degrees from 2 s on | 5.3 to 12.9 |
+| Disk 850 to 930 MB | 751 MB |
+
+   - For the sideways place we had expected too little way, not too much.
+   - Came although held less likely: hand picture accepted (1 in 3), creep above 2.0 mm/s after 10 s (1 in 4), stand accepted by the fit (2 in 5). The run went on with the stored pose all the same, 36.0 mm and 11.1 degrees off (second count).
+   - Inside: own distance after leg 3, take-over (84.9 s), the part at 47 s, slide and turn, end, memory and computing time. No answer: the step back, and the part at 75 s.
+7. **Said in every report of this run.** NO TRANSFER: nothing is placed; standing in front of D01 is not a transfer. The start is told. The distance rule and the picture window were chosen after the failure of 1 January, 17:35; the target of the step, the posture and the 44 s after that run, the run of 07:33 and the bench, all on this same seed. The target was sized for a start that the legs of this posture need not reach. S1 counts only together with the place it gives. Three legs with this stop rule and a step back were recorded once before. The cause of the other end place in this posture (04:53, 05:10) is known only in part. The room check at the source rack asks for one leg only; in leg 1 the body went 195 mm forward, asked were 115. One template file goes back to simulator truth; it does not act here. The hand 75 mm back, the room values and the settings of the program part for the stand were chosen with simulator truth of recorded runs. Held means the part is with the hand, not that the grip did not shift. Gyro and encoders exact, drawn masses, picture noise of the engine only.
+
+The code is saved locally, not pushed, and is not in the public repository.
