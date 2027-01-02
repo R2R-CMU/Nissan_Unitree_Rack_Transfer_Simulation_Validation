@@ -17349,3 +17349,54 @@ Simulation only, on a workstation. A bench, 20:15 to 20:56, with one grip and tw
 The code is saved locally, not pushed, and is not in the public repository.
 
 Correction to 1 January, 20:39: the start checks began at 18:42; the run itself began at 18:53 and ended by 19:02. Nothing else changes.
+
+## 2027-01-01 23:22: Grip bench 2, three cases with two starts each: the grip of the 17:35 run was LOST again, now with the arm starting 1 s after the recorded state; a grip taken from an older walk was held on the same calculated arm way into D01; registered outcome in each of two counts: the grip is already too weak on arrival at the stand; why it is weak is not known (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. A bench, 22:32 to 23:12, registered at 22:26 before any physics step. The robot stands, the racks are far away. No walk, no rack contact, no transfer, never a rate. Every case starts from recorded simulator states, and the evaluation uses simulator truth. No value for the robot program comes out of it.
+
+1. **What was asked.** Does this bench carry a grip with a moving arm as the live run did? And is the grip of the 17:35 run already too weak when it arrives at the stand? Three cases, each with two starts 40 ms apart, fixed finger targets as today:
+   - **KF:** grip, robot and arm way of one older walk, the one used for comparison at 17:35. The arm starts about 1.0 s after the start of the case. This is the gate: the bench is compared with the record of that walk.
+   - **KL:** the grip of that older walk, put into the robot state of the 17:35 run, with the arm way of case A of 21:25. The arm starts 1.00 s after the start of the case, then 10 s of holding at full depth.
+   - **L:** the grip of the 17:35 run itself, at 84.76 and 84.80 s of its clock. Arm way and times as in KL.
+2. **Results.** Where two values stand, they are the two starts. First count; the turns in the second table are from the second.
+
+| KF against the record of the older walk | Largest difference | Limit |
+|---|---|---|
+| Place of the part in the hand | 0.18 / 0.22 mm | 2.2 mm |
+| Turn of the part in the hand | 0.08 / 0.10 degrees | 0.8 degrees |
+| Finger torque, means of 1 s | 2.4 / 4.5 mNm | 20 mNm, 30 at one thumb joint |
+| Direction of gravity in the hand | 0.20 / 0.20 degrees | 1.0 degree |
+| Way of the feet (bench alone) | 0.40 / 0.40 mm | 2 mm |
+
+| | KF | KL | L | Limit |
+|---|---|---|---|---|
+| Registered word | GOOD, both | HELD, both | **LOST, both** | |
+| Slide and turn in degrees before the arm start | 0.29 / 0.28 mm, 0.12 / 0.11 | 0.44 / 0.44 mm, 0.19 / 0.19 | 0.64 / 0.64 mm, 0.215 / 0.215 | 2 mm and 0.6 degrees, KF only printed |
+| Largest way in the hand from the arm start | 7.1 / 7.1 mm | 12.4 / 12.4 mm | 1,059 / 1,065 mm, the fall included | 50 mm |
+| Largest way within 0.5 s | 0.8 / 0.8 mm | 0.5 / 0.5 mm | 738 / 740 mm | 100 mm |
+| First above 50 mm, after the arm start | never | never | 3.63 / 3.62 s | never |
+| Turn since the arm start, degrees | 2.60 / 2.61 at the end | 4.03 / 4.03 at the end | 15.9 / 16.5 when first above 50 mm | none |
+
+   - The limit before the arm start is a test for KL. For L it is NO REAL TEST: its first second is the first second of case A of 21:25.
+   - The torque limit of 30 mNm at the one thumb joint tests little: the record itself changes there by only 34 mNm.
+   - The robot stood in all six cases. L was lost long before full depth.
+   - **With the same weight: HELD does not mean at rest.** In KL the part was still sliding at full depth, 5.1 mm and 1.5 degrees in those 10 s (second count). From the arm start to the end it moved 12.4 mm and turned 4.03 degrees. That is above the development limits of 5 mm and 3 degrees, which this bench does not ask.
+3. **Two counts, the second blind: the same six words and the same outcome.** Values differ only in the way of the feet (0.40 against 0.41 mm, 0.17 against 0.18 mm, 0.09 against 0.10 mm) and by rounding (turn 0.11 against 0.12 degrees). Both counts read the same bench records. No second person has read the programs of the second count.
+4. **The registered outcome, word for word:** "KF good, KL held, L lost: the grip is already too weak on arrival at the stand; walk, time and pick stay open".
+5. **What this says about the entry of 21:25.** Its registered outcome stays: "both lost: the grip at the pick is the subject". It is a registered word and does not show that the pick is the reason.
+   - The same arm way can be survived on this bench: with the grip of the older walk it was. So the arm way alone does not explain the loss.
+   - In case A of 21:25 the robot stood 11.5 s before the arm started, here 1.00 s, and the part was lost again. So on this bench those 11.5 s of standing are not needed for the loss, and the wait alone is not the cause there.
+   - One helper's sentence on the loss of 21:25, from our working notes and quoted in the registration, was not in the journal until now: "Nine tenths of the difference to [the older walk] arise after the first carry tick. Whether they follow from the pick, the walk or the standing is not known." This bench did not check the nine tenths. Of the open part it excludes only one thing: that the 11.5 s of standing are needed for the loss. The pick, the walk with its stands, and all the time before the arrival stay open.
+   - The part was first above 50 mm 3.63 and 3.62 s after the arm start here, 2.64 and 2.75 s in case A. That is no measure of what the standing does: L also differs from A in the start of the leg control.
+6. **Not covered, by the registration.**
+   - KF is compared with one run, and its grip has reserve. A small error of the bench could stay unseen there and still decide L.
+   - In KL the grip was put into another robot state. It lies 26.9 mm and 8.6 degrees from the weak grip in the hand, and 9.3 degrees otherwise against gravity than it did live.
+   - The balance law is an older one, not that of either walk. The leg control blends in over the first 1.5 s, but the arm starts after about 1 s.
+   - The record of the older walk ends 0.98 s after full depth, so KF does not test the 10 s of holding.
+   - One weak grip and one other grip, two starts each: no rate. No walk, no rack contact, no seating, no pictures or corrections on the way.
+   - The guard of the bench was off. So its own last line says "TOTAL NOT PASSED" for KF and KL. For L it says "TOTAL NOT COMPLETE"; there the body also turned 0.682 and 0.685 degrees against the bench's own limit of 0.5. That limit is not in the registration.
+7. **The forecast, written before any step.** KF good, 70 %: it came. KL held, if KF is good, 75 %: it came. L held, if KL held, 45 %: it was not held, as was slightly more likely.
+
+The code is saved locally, not pushed, and is not in the public repository.
