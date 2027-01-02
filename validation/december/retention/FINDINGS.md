@@ -17477,3 +17477,34 @@ Simulation only, on a workstation. Part 1 is a bench with simulated physics, 2 J
 13. **A single count.** One helper made the table from the robot's own estimates, without simulator truth. No second person has read it. For this entry only the rows were counted again, not the values behind them. The leg load comes from commanded torques, not measured ones.
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-02 04:53: Two walks with pick and carry and the gravity posture, seeds 94228 and 94220: ROWS NOT MET in both, each time the end place; the setting is not used further until the cause is known; the part slid 11.8 and 11.5 mm in the hand, with today's posture 14.5 and 17.0 mm, all outside the carry limit (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation, 2 January, 04:35 to 04:41, registered before any physics step. Two known stands, one walk each: no rate, no test of new stands. Evaluated with simulator truth.
+
+1. **Result: ROWS NOT MET in both pairs, by the same row, the end place.** Along the rack the robot ended 84 mm (94228) and 215 mm (94220) from the end of the walk it is compared with, limit 60 mm. In 94220 it was also 59 mm off in x, at right angles to that, limit 50 mm. By the rule the setting is not used further until the cause is known. We name no cause. The row compares single walks, and a whole step is about 200 mm: no proof that the posture caused it.
+2. **The pairs.** **A** is the recorded walk with today's carry posture (1 January, 11:57 and 12:48). **B** is the same pick, then a posture planned for 10 degrees of gravity turn in the hand, by a new switch that is off by default. The true angle was 10.0 and 10.3 degrees when the walk began, but up to 40.8 and 41.7 on the way to the posture and up to 12.6 and 11.2 in the leg. B ran on a newer program. In our playback with the switch off it gave every command of both A walks; the second count did not check this.
+3. **All other rows were met.** The pick was equal to A, no fall, the part still held, no touch of rack, floor or body. First count; the second in brackets where it differs by more than rounding. The gravity angles differ by up to 0.15 degrees between the counts.
+
+| | 94228 B | 94228 A | 94220 B | 94220 A | Limit for B |
+|---|---|---|---|---|---|
+| True gravity angle at the switch to walking, degrees | 10.0 | 40.4 | 10.3 | 47.0 | 20 |
+| Largest on the way to the posture, degrees | **40.8** | 58.3 | **41.7** | 64.0 | none |
+| Smallest gap between the feet, mm | 72 | 72 | 122 | 81 | above 0 |
+| Ankle distance at the end of the leg, mm | 291 | 257 | 318 | 338 | A less 30 |
+| Part to rack, mm | at least 300 (350) | 222 | at least 300 (318) | 193 | 20 |
+| Slide from carry start to the end, mm | **11.8** | 14.5 (14.6) | **11.5** (11.4) | 17.0 | 5, not a row |
+| Turn from carry start to the end, degrees | **3.4** | 4.6 (4.7) | **3.6** | 5.7 | 3, not a row |
+
+   - **With the same weight: the carry limit of 5 mm and 3 degrees is NOT MET, in B and in A.**
+   - The 20 degree limit was added before the first run; it is a judgement.
+4. **The forecast, a judgement written before the runs.** Slide of 9 to 13 mm and turn of 3 to 4.5 degrees in B: it came. End place missed, 15 % a run: it came in both. Feet closer together than allowed, 35 % a run: it did not come. All rows met in both pairs, 30 %: it did not come.
+5. **Two counts, the second made without opening the first: the same words.** No second person has read the program of the second count.
+6. **Not covered.**
+   - On 24 December (00:32) the camera did not measure the resting place in any of three walks with this angle. These walks end before that look, so this failure stays open.
+   - Gyro and joint sensors were exact, the picture of the pick had no noise, the masses were as drawn.
+   - Stands, pick settings, grip library and end place limits were chosen with simulator truth. The 10 degrees are the old setting of December, kept after the bench of 02:31 with these same grips.
+
+The code is saved locally, not pushed, and is not in the public repository.
