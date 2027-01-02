@@ -17400,3 +17400,80 @@ Simulation only, on a workstation. A bench, 22:32 to 23:12, registered at 22:26 
 7. **The forecast, written before any step.** KF good, 70 %: it came. KL held, if KF is good, 75 %: it came. L held, if KL held, 45 %: it was not held, as was slightly more likely.
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-02 02:31: Gravity bench, robot standing: with an arm posture that keeps gravity in the hand near its direction at the pick, the part slid less in both grips that met their gate, registered words COUNTS FOR CODE in each of two counts; but it still slid 26.7 and 27.2 mm and turned 9.3 and 9.7 degrees there, outside the carry limit, and was not at rest; separately, a planned change of the sideways stop was not walked, by our own rule (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Part 1 is a bench with simulated physics, 2 January, 01:36 to 02:19, registered at 01:35 before any physics step. The robot stands. No walk, no rack contact, no transfer, one start per grip, never a rate. Every case starts from a recorded simulator state, and the evaluation uses simulator truth. Part 2 is a calculation on old records, without physics.
+
+**Part 1: the direction of gravity in the hand**
+
+1. **What was asked.** After the pick the arm turns into the carry posture. That turns the direction of gravity in the hand by about 40 to 50 degrees. Does the part slide less if the arm goes into a posture that keeps this direction within about 10 degrees?
+   - **A** is today's carry posture, **B** the other one. Within a grip A and B share the start, the way of the body and the finger targets. Only the seven joints of the right arm differ.
+   - Each case: 1 s of standing, 1.5 s of arm and body way, then standing until 47.2 s after the arm start.
+   - Four known grips, seeds 3221, 94228, 94220 and 94230. Grips and posture were chosen after losses had been seen with simulator truth.
+2. **The gate, before any word about B.** Case A is compared with the record of the live run of the same grip, over the first 3.5 s. Largest differences, limits in brackets:
+
+| | 3221 | 94228 | 94220 |
+|---|---|---|---|
+| Place of the part in the hand, mm | 1.47 (2.6) | 0.75 (2.3) | 1.34 (2.5) |
+| Turn of the part in the hand, degrees | 0.56 (0.9) | 0.22 (0.6) | 0.51 (0.8) |
+| Direction of gravity in the hand, first 1.5 s, degrees | 1.02 (1.5) | **1.76 (1.5), MISSED** | 1.07 (1.5) |
+| Finger torque, largest of seven joints, mNm | 19.0 (49) | 10.3 (41) | 14.8 (45) |
+| Way of the feet, mm | 0.31 (2.0) | 0.31 (2.0) | 0.26 (2.0) |
+| Gate | met | **MISSED** | met |
+
+   - 94228 missed by one row. By the rule it has no case B, and we say nothing about B for that grip.
+   - 94230 was never carried live. It has no record and so **no control**.
+   - **With the same weight: the gate words hang on some milliseconds.** If the bench is read 5 ms later or earlier against the record, the gravity row moves by about 0.5 degrees. Read 5 ms earlier, all three grips would miss; 5 ms later, all three would meet it. The second count found no reason to move the clock, and it was not moved.
+3. **Results.** Slide in mm and turn in degrees since the arm start, first count:
+
+| After the arm start | 3221 A | 3221 B | 94220 A | 94220 B | 94230 A, no control | 94230 B, no control |
+|---|---|---|---|---|---|---|
+| 1.5 s | 8.4 / 3.2 | 7.1 / 2.3 | 7.4 / 2.7 | 6.6 / 2.1 | 9.1 / 2.5 | 7.9 / 2.1 |
+| 10 s | 15.1 / 4.9 | 10.0 / 3.0 | 13.7 / 4.5 | 9.2 / 2.8 | 14.9 / 4.8 | 10.2 / 2.6 |
+| 20 s | 22.9 / 7.7 | 15.0 / 5.0 | 21.7 / 7.4 | 14.0 / 4.8 | 22.9 / 7.7 | 14.4 / 4.3 |
+| 30 s | 30.2 / 10.3 | 20.4 / 7.0 | 32.1 / 11.1 | 19.7 / 6.9 | 25.7 / 8.5 | 19.1 / 6.1 |
+| 40 s | 36.5 / 12.5 | 24.3 / 8.4 | 46.3 / 15.9 | 24.6 / 8.8 | 27.8 / 9.1 | 22.6 / 7.4 |
+| 47 s | 42.8 / 14.6 | 26.7 / 9.3 | 49.8 / 17.0 | 27.2 / 9.7 | 28.6 / 9.4 | 24.0 / 7.9 |
+
+| B minus A of the slide, mm | 20 s | 30 s | 40 s | 47 s | Registered word |
+|---|---|---|---|---|---|
+| 3221 | -7.8 | -9.8 | -12.3 | -16.1 | less |
+| 94220 | -7.7 | -12.5 | -21.7 | -22.6 | less |
+| 94230, WITHOUT CONTROL | -8.5 | -6.6 | -5.1 | -4.6 | less |
+
+   - B slid less in both grips that met their gate, at all four times.
+   - **With the same weight: in B the part still slid 24 to 27 mm and turned 8 to 10 degrees.** That is outside the carry limit of 5 mm and 3 degrees. It was not at rest either: at 47 s it was still sliding at 0.23 to 0.34 mm/s (first count only).
+   - **With the same weight: in 94230 the advantage shrinks with time,** from 8.5 mm at 20 s to 4.6 mm at 47 s, and this grip has no control.
+   - 6.6 to 7.9 mm of the slide in B come in the first 1.5 s, while the arm turns. There B is only 0.8 to 1.3 mm below A.
+   - For comparison, 94228 in posture A, gate missed: 30.0 mm and 10.3 degrees at 47 s.
+   - The bench calls a part lost at 50 mm. No case reached that, so there is no time of loss, and no robot fell. A of 94220 ended at 49.9 mm, just below.
+   - While standing, gravity in B was at most 10.5 degrees from its direction at the start, limit 11, counted from 2.0 s on. This was narrow: at 1.5 s it was 10.96 degrees in 94230. On the way there it was up to 42 degrees. These values are from the second count.
+4. **Two counts, the second made without sight of the first: the same gate words, the same three words and the same last line.** The 98 values of slide and turn differ by 0.01 at most. Other differences: the direction of gravity by about 0.1 degrees, the way of the feet by 0.01 mm. Both counts read the same bench records. The second reader knew before their gate count that 3221 and at least two gates had been met. No second person has read their programs.
+5. **The last line, in the registered words:** "COUNTS FOR CODE: B slides less in every grip that passed its gate (2 of 3 control grips passed the gate), and no grip is lost earlier; standing robot only". These words mean no more than this rule. They do not say that the walking program may use posture B. By the rule they would also be possible if B lost the part in every grip, only later than A; here no case has a loss.
+6. **What this does not show.**
+   - **The gate tests 3.5 s, not the 44 s of standing that decide.** For those there is no record. By the registration, a slide about 29 percent too small or too large throughout would still meet the gate. So would a 3221 part that does not creep at all after the first 1.7 s, standing creep about three quarters wrong in the other two, gravity wrong by up to 1.5 degrees, or finger torque wrong by 41 to 49 mNm. For the standing we rely on grip bench 2 (1 January, 23:22), which has the same physics, and on A and B having the same error.
+   - A moving body is new in this bench, and only the gate tests it. 3221 was not recounted against its joint sensors.
+   - **Today's walking program refuses posture B.** Its rule allows the wrist 0.2 rad from its home position; the three B cases here need 0.43 to 0.47 rad.
+   - **The turn at the destination is only postponed.** Towards D01 gravity still has to turn by about 85 degrees in the hand (calculated; from today's posture 105 to 110), in a grip that has then carried for longer. The insertion is not shown.
+   - Standing only: no steps, no body sway, no room at the rack, no other part, no real robot.
+7. **This angle is not new, and the older trials had failures.**
+   - **19 December, updates of 11:15 and 11:55:** with gravity held within 10 degrees, 4 of 6 runs stayed inside 5 mm and 3 degrees at 10 s. At 40 s, 3 of 3 runs were outside, with 7.8 to 17.1 mm and 3.5 to 5.7 degrees.
+   - **24 December, 00:32:** three pairs of walks. The part slid 14.5 to 15.4 mm instead of 23.2 to 26.2 mm, also outside the limit. The posture was not adopted. In one walk the feet went through each other in the simulation and the robot ended 293 mm too far to the side. In the other two the feet stood 55 and 46 mm closer together than with today's posture, limit 30. The camera measured the resting place in 0 of 3 walks, against 3 of 3 with today's posture.
+   - By the registration nobody had walked with exactly the arm positions of B before this bench.
+   - This bench has no steps, so it says nothing about those failures.
+8. **The forecast, written before any step.** Gate met: 3221 60 %, it came; 94228 65 %, it did not come; 94220 65 %, it came. The most likely miss was expected in place or turn; it came in the direction of gravity. B slides less at all four times, if the gate is met: 65 % per grip and 50 % for all of them; it came.
+
+**Part 2: the sideways place from the leg load during the walk**
+
+9. **What was planned.** The robot ends its sideways leg at a stop line. Today it reckons its sideways place from the ankles, and that was wrong by up to 0.25 m (1 January, 12:48 and 13:04). A new switch takes the place from the load on the legs instead. It needs its own stop line: today's line was found on walks steered by the ankles and is not valid for it.
+10. **The rule, fixed before the table.** The line comes from all recorded last sideways legs that ended by the stop line or by the clock. It uses the run-on, which is the place at the stop minus the place at rest. If the run-on spreads by more than the 58 mm window for the place at rest, no walk is started.
+11. **The table.** 118 walks were counted and 6 left out. Two of the 118 have the same name but different values; they count as two. The run-on went from -64.4 to +218.7 mm, middle value +110.7 mm. Minus means that the robot came to rest short of the place where it was at the stop. **Spread 283 mm against 58 mm. So no walk is started.**
+    - The table mixes walks with other speeds and settings. The 23 walks with today's settings spread by 64 mm. We looked at them only afterwards, and they would miss the window too. The rule was not changed.
+    - So one fixed line is not enough. What to do about the run-on is open.
+12. **State of the switch.** It is written, not committed and not fully tested. Several older test groups were stopped at their memory limit or not started. The test that the program is unchanged with the switch off has not been run.
+13. **A single count.** One helper made the table from the robot's own estimates, without simulator truth. No second person has read it. For this entry only the rows were counted again, not the values behind them. The leg load comes from commanded torques, not measured ones.
+
+The code is saved locally, not pushed, and is not in the public repository.
