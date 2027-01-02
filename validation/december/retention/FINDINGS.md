@@ -17508,3 +17508,21 @@ Simulation only, on a workstation, 2 January, 04:35 to 04:41, registered before 
    - Stands, pick settings, grip library and end place limits were chosen with simulator truth. The 10 degrees are the old setting of December, kept after the bench of 02:31 with these same grips.
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-02 05:10: Follow-up to 2 January, 04:53: in all four legs compared there the clock of 3.2 s stopped the robot, far before the stop line, also with today's posture; both walks stay NOT MET; no new run (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only. Calculated from records by one helper, recounted by a second.
+
+1. **The clock ended all four legs.** By its own estimate the robot never came nearer to the line than 0.64 to 1.08 m. So the end place row compares two stops made by a clock. We say this afterwards. Both walks stay **NOT MET**, the limits stay, no row is judged again.
+2. **Where the difference arose,** B (gravity posture) minus A (today's) along the rack, calculated, mm:
+
+| | Start | Until the stop | After the stop | Sum |
+|---|---|---|---|---|
+| 94228 | +2 | +79 | +4 | +85 |
+| 94220 | -1 | +229 | -14 | +215 |
+
+   Parts are rounded. Up to the carry start each pair was equal, so here the difference comes from the new setting (calculated). How is not known.
+3. **Open: does B stay behind?** In the three older pairs (24 December, 00:32) B was also behind at 3.2 s. Two caught up before the line, one did not. All three had about the same start.
+4. **Next:** calculate from records the creep speed of the part in the hand in front of D01 and where legs end. No run was started.
