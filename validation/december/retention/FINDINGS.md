@@ -17292,3 +17292,60 @@ Simulation only, on a workstation. One run, 18:42 to 19:02, "development; repeat
    - Bench of the take-over: "The turn after the take-over was 0.427 degrees against a limit of 0.45 degrees, only 0.023 degrees below; this is an old bench run, evaluated anew."
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-01 21:25: Grip bench, the grip of the 17:35 run with a calculated arm way into D01 that that run did not make, two starts: the part was NOT HELD in all four cases, in each of two counts, neither with today's fixed finger targets nor with a minimum finger force; it had moved more than 50 mm in the hand 2.6 to 4.6 s after the arm began to move; the forecast was wrong for the minimum force; cause not shown (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. A bench, 20:15 to 20:56, with one grip and two starts: no rate. The robot stands, the racks are far away. No walk, no planning, no rack contact, no transfer. Simulator truth is used by the evaluation, and also to set up the bench. No value for the robot program comes out of it.
+
+1. **The question, fixed before any physics step:** does the grip of the 17:35 run survive the arm's way to full depth in D01, and does a minimum finger force change that? Each case begins in a recorded state of that run, at 84.76 and 84.80 s of its clock, after the carry. The 17:35 run itself made no arm movement into the slot; the way was calculated for the bench.
+   - V: arm still, fixed finger targets. It tests the bench against the record.
+   - A: fixed finger targets, as today. The arm starts at 96.28 s, full depth would come 19.1 s later, then 10 s of holding.
+   - C2: as A, but each finger gets a minimum force from the start of the case on, taken from its torque at the first step of the carry (called floor mode; never above 1.05 N m).
+2. **Gate V: PASSED in both counts, both starts.** It only says that the bench repeats the record while the arm stands still. Where two values stand, they are the two starts.
+
+| Gate V | Limit | First count | Second count, blind |
+|---|---|---|---|
+| Largest difference of a finger torque | 20 mNm | 2.8 / 2.1 mNm | 3.7 / 2.7 mNm |
+| A middle finger torque goes through zero | within 1.5 s of 95.9 s | 95.86 / 95.82 s | 95.76 to 95.96 / 95.80 to 96.00 s |
+| The middle finger opens a gap | within 1.5 s of 97.0 to 97.5 s | 97.26 / 97.30 s | 97.20 / 97.20 s |
+| Turn in the hand | within 15 % of the record | 6.55 / 6.54 degrees (record 6.48 / 6.47) | the same |
+| Way in the hand | within 15 % of the record | 20.25 / 20.22 mm (20.03 / 20.01) | the same |
+| Turn speed, last 5 s | at most 0.08 apart | 0.382 / 0.383 degrees per second (0.379) | the same |
+| Feet | 2 mm, no loss | 0.10 / 0.09 mm, no loss | the same |
+
+   - The registration does not say that turn and way are meant in the hand. In the room the way is 14.0 and 13.3 % off, met with little left (second count).
+3. **With the same weight: NOT HELD in all four cases, in each count.** HELD was fixed as: "the part moves at most 50 mm in the hand from the arm start until 10 s after full depth, and never 100 mm within 0.5 s, and the robot stands". The robot stood. The part fell long before full depth.
+
+| | A, start 1 | A, start 2 | C2, start 1 | C2, start 2 |
+|---|---|---|---|---|
+| Slide and turn in degrees from the start of the case to the arm start (second count) | 10.27 mm, 3.40 | 10.21 mm, 3.38 | 14.13 mm, 3.35 | 14.10 mm, 3.34 |
+| More than 50 mm from, both counts | 98.92 s | 99.03 s | 100.85 s | 100.86 s |
+| That is after the arm start | 2.64 s | 2.75 s | 4.57 s | 4.58 s |
+| Turn since the arm start at that moment, degrees (second count) | 15.3 | 15.2 | 18.7 | 18.8 |
+| Middle finger without force to the end of the record, from (first count) | 96.87 s | 96.88 s | 100.87 s | 100.87 s |
+| Largest way in the record, the fall included | 1,010 mm | 1,062 mm | 1,157 mm | 1,155 mm |
+
+   - In A the middle finger is empty soon after the arm start. That does not show that the arm caused it: with the arm still it opens its gap at about the same time (gate V), and in the 17:35 run it last touched the part at 97.08 s.
+   - Each case ended by the registered stop, 2 s after the part had moved more than 100 mm, not by a fall of the robot.
+   - The times of C2 are later, its slide before the arm start is larger. Neither is a result for or against it: the rule asks only whether the part is held, and it was not.
+4. **The registered rule, word for word, and its outcome:**
+   - A held: "the grip needs no cure for the holding"
+   - C2 held and A not: "the floor mode is the candidate"
+   - both lost: "the grip at the pick is the subject"
+   - "otherwise, or two starts of one arm disagree: no decision"
+   - **Outcome in both counts: "both lost: the grip at the pick is the subject".** This says where to look next. It does not show the cause.
+5. **The forecast, written before any step.** Gate V passed, 60 %: it came. A held, 20 %: it was not held, as was more likely. **C2 held, 55 %: WRONG, it was not held.** That A misses criteria 5 and 10 came. That C2 may miss criterion 5 came too, but by the loss of the part, not by the jump that was expected.
+6. **Criteria 5 and 10 MISSED in all four cases (first count only).** They ask how far the part moves between the robot's pictures and its movements into the slot. The part was lost before that, so there are no values.
+7. **Where the counts differ.** No word differs. The torque values are up to 0.9 mNm apart and the times of the gap up to 0.10 s; the reason was not looked for. The middle finger's times are at most 0.03 s apart, because the first count takes 0.05 N or less as no force. The first count also prints turns of 173.9, 77.1, 144.3 and 145.1 degrees: those are at the end of the record, after the fall, and not turns in the grip. Both counts read the same records of the bench; there is no second simulation. No second person has read the programs of the second count.
+8. **Limits of this bench.**
+   - Its balance law is an older one, not that of the 17:35 run. It was checked against the record only while the arm stands still, never during the arm's way.
+   - The minimum force mode is not checked against any record. Its lower bound can be off by about 22 mNm. It closes the finger again at the stand, by 2 mrad per step; the real mode would hold it from the start of the carry.
+   - The arm's way was planned with the true stand, which is more than the robot could have: its own check accepts no stand of that run. The pose of the part came from the robot's hand picture by a fit calculated after the run, 1.82 mm and 0.59 degrees off; the robot's program had refused that picture.
+   - In the 17:35 run the part moved on after that picture, 11.35 mm and 3.79 degrees until 96.76 s. The way was not corrected for it, as the real program would do.
+   - Two starts of ONE grip say nothing about other grips. Nothing is shown about planning, contact in the slot or setting down.
+
+The code is saved locally, not pushed, and is not in the public repository.
+
+Correction to 1 January, 20:39: the start checks began at 18:42; the run itself began at 18:53 and ended by 19:02. Nothing else changes.
