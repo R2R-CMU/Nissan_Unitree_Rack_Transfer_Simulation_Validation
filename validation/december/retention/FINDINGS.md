@@ -17221,3 +17221,26 @@ Simulation only, on a workstation. One development run with a used seed, slot S1
 The code is saved locally, not pushed, and is not in the public repository.
 
 The hand has not been opened in the live program yet.
+
+## 2027-01-01 19:59: Second count of slide and turn in the hand for the three pick records of 10:16 and 13:04, seeds 3221 and 3222: inside 5 mm and 3 degrees during the hold, but NOT MET from the lift to the end of the hold in all three and from the lift to the end of the carry in the one run with a carry; nothing came out as NO, but the pick measure M5 is not confirmed as a whole (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. No new run: a second person calculated from the records. Development, no proof, never a rate. The three records are two separate picks: up to control step 56,584 the run of 13:04 is bit-equal to the run with seed 3221 of 10:16.
+
+1. **The counted values beside their limits, with equal weight.** From simulator truth, used for evaluation only.
+
+| Second count | 3221, 10:16 | 3222, 10:16 | 3221, 13:04 (same pick) | Limit | |
+|---|---|---|---|---|---|
+| Slide in the hold of 7 s | 3.81 mm | 4.37 mm | 3.80 mm | 5 mm | inside |
+| Turn in the hold | 1.32 degrees | 1.51 degrees | 1.32 degrees | 3 degrees | inside |
+| Lift to the end of the hold | 10.48 mm, 3.33 degrees | 11.52 mm, 3.65 degrees | 10.48 mm, 3.33 degrees | 5 mm, 3 degrees | **NOT MET**, all three |
+| Lift to the end of the carry | no carry | no carry | 27.7 mm, 9.1 degrees | 5 mm, 3 degrees | **NOT MET** |
+| Last second of the hold, the part still creeps | 0.59 mm, 0.20 degrees | 0.66 mm, 0.22 degrees | 0.59 mm, 0.20 degrees | none | |
+| Neighbours, "ready" to the end of the hold | 0.027 mm | 0.026 mm | 0.026 mm | 1.0 mm | inside |
+
+   - The slides in the hold equal the earlier values; the turns are 0.01 to 0.02 degrees larger, cause not looked for. To the end of the carry of 13:04 the neighbours moved 0.046 mm.
+2. **With the same weight: nothing came out as NO; M5 is not confirmed as a whole.** Every condition this count looked at is met. Two things are missing: the check of the drawn shapes (NO CUT) was not counted again, and the second counter did not find how the word STOOD is defined, so they give only lean and height for it.
+3. **Closed by this:** the open items of 10:16, point 2 (slide and turn in the hand, the movement of the neighbours, and the true room at toes and heels), and of 13:04, point 1, slide and turn before the carry. True room to spare at the toes at "ready": 5.4 mm with seed 3221 and 4.1 mm with 3222; by the robot's own numbers it was 3.8 and 2.3 mm.
+4. **Not closed:** M5 as a whole, and so the whole word CHAIN GOOD of 13:04 in the second count. The run of 17:35 is NOT covered by this count; its point 3 stays open. Every NOT MET stays.
+5. **Limits of this count.** Not fully blind: the counter knew the runs' own audits of 10:16 and the closure values before. Light touches could be missed. No second person has read the program. The calculation had been refused by our permission system; the owner's yes was passed on to the counter, and it then ran without a refusal.
