@@ -17526,3 +17526,54 @@ Simulation only. Calculated from records by one helper, recounted by a second.
    Parts are rounded. Up to the carry start each pair was equal, so here the difference comes from the new setting (calculated). How is not known.
 3. **Open: does B stay behind?** In the three older pairs (24 December, 00:32) B was also behind at 3.2 s. Two caught up before the line, one did not. All three had about the same start.
 4. **Next:** calculate from records the creep speed of the part in the hand in front of D01 and where legs end. No run was started.
+
+## 2027-01-02 07:33: Walk back, pick, carry and stand at slot D01 once more, seed 3221, with two settings chosen after the failure of 1 January, 17:35: NO TRANSFER; in both counts the robot stepped back from the rack and its own measurement accepted the stand, 0.4 and 0.6 mm from the true place, the stop line was not reached, and the part slid 51.2 mm and turned 17.4 degrees in the hand, NOT MET; by the first count the stand lies outside the range from which a way of the arm into the slot was shown (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation, 2 January. One development run with a used seed, approved at 07:05, to find out, never a rate. The plan had no insertion.
+
+1. **What was changed, after the failure on this same seed.** On 1 January the robot stood at 0.413 m from the rack by its own value, no correction came, and its measurement refused the stand.
+   - The robot now corrects its distance below 0.45 m instead of 0.41 m. It aims at 0.49 m as before.
+   - The fit of the rack edge uses another picture window with stricter rules. On the old pictures this version refuses too.
+2. **There is no word for the whole run.** It reached its planned end, with "STOP LINE NOT REACHED" after leg 3, in both counts. The second count was made without sight of the first; no second person has read its programs.
+
+| Measure, fixed before | First count | Second count |
+|---|---|---|
+| M1 to M3, M6, B: stands, walk back, ready, no touch before, stands up to leg 1 | YES | no word on these; equal to the run of 17:35 up to there |
+| M4, M5 pick | YES, taken from the run of 1 January, 13:04 | NOT COUNTED |
+| C three legs, take-over, stands to the end; E no touch; N neighbour not moved | YES | three legs accepted: YES; take-over, planned end, no fall and no touch as in the first; neighbour not moved |
+| D part held to the end | YES, smallest finger effort 0.206 Nm | YES, the same |
+| T step back after leg 3 | YES: own distance 0.413 to 0.498 m, true 0.416 to 0.508 m | YES: the same, true 0.416 to 0.507 m |
+| S1 own measurement accepts the stand | YES | YES |
+| S2 own place minus true place | -0.4 mm, -0.6 mm, 0.00 degrees | the same |
+| S3 stand against the range shown for the arm | **OUTSIDE** in the distance to the rack; combined step NOT COVERED | no word on it |
+| S5 slide and turn, limit 5 mm and 3 degrees | 51.2 mm, 17.4 degrees, **NOT MET** | the same, **NOT MET** |
+
+   - YES for T means only: the step was made and settled, the robot's second check accepted it, and it stood farther away by its own and by the true distance.
+   - S1 counts only together with S2. Neither says anything about an insertion.
+   - **Stop line, 0.09 m sideways.** At the end of leg 3 the robot had itself at 0.108 m (second count), in truth at 0.013 m. When the measurement began it was 0.099 m (first count) and 0.097 m (second count), in truth 0.028 m. The first count prints its 0.099 m as "after leg 3"; by the numbers it belongs to this later moment (own comparison). The word is the same.
+   - Up to step 83,559 the run is equal to that of 17:35. New are only the step back and the stand after it.
+3. **With the same weight: this is not "ready to insert".** First count only: the stand is 58 mm farther from the rack, 49 mm farther left and turned 3.3 degrees less to the left than in the older walk from which our check of the arm starts. A step this far from the rack failed in that check, and the three together are not covered.
+4. **With the same weight: the part slid and turned in the hand.** From carry start to the end 51.2 mm and 17.4 degrees, on 1 January 46.3 mm and 15.7 degrees in a shorter run. In the 20 s after the take-over alone it moved 22.5 mm; the way since carry start grew there from 33.4 to 51.2 mm (second count). In the last 3 s it still moved 3.4 mm (first count). It was not at rest. The middle finger last touched the part at 98.6 s; after that only thumb and index finger did (second count). We name no cause.
+5. **With the same weight: the closure check of the grip was NOT MET,** already before the carry: 10.5 mm and 3.3 degrees, as the engine wrote it.
+6. **The forecast, written before the run.** Missed:
+
+| Forecast | Result |
+|---|---|
+| Own distance after the step 0.433 to 0.453 m; recorded steps gained 9 to 41 mm | 0.498 m; gained 85 mm |
+| Heading swings down by 11 to 15 degrees | from 16.4 down to -1.0 degrees |
+| Smallest gap between the feet 130 to 230 mm | 107 mm, first count only |
+| Slide in the step 5 to 16 mm | 2.9 mm in the 4.8 s from check to check, on 1 January, standing, 3.2 mm in the same seconds; 2.2 mm in the movement alone |
+| Measurement 87.7 to 88.7 s, take-over 88.0 to 89.2 s, end 108 to 109.5 s | 89.9 s, 90.4 s, 110.4 s |
+| Part to rack at the stand 55 to 100 mm | 224 mm |
+| Disk about 200 MB | 636 MB |
+| Hand picture refused (2 in 3) | accepted, 2.4 mm and 0.4 degrees from the true pose. Second count, from the run's own text: it was only recorded, the run went on with the stored pose, 49.1 mm and 15.6 degrees off |
+
+   - It came as written: first different step 83,500 to 83,620 (83,560); M1 to M6, N, B, C, D, E and T yes; no second step; 8 to 16 degrees when the measurement begins (9.4); sideways -14 to +12 mm in the movement alone (-5 mm, true); own place within 2 mm, 2 mm and 0.5 degrees; stop line not reached; carry 45 to 65 mm and 15 to 21 degrees; 6 to 12 minutes of computing (456 s); memory 6,800 to 7,600 MB (6,998).
+   - **Turn rate at the pictures, forecast 0.5 to 1.8 degrees/s: no word.** First count, one value for the whole picture time of 1.4 s, from the robot's own heading: 0.17. Second count, method not stated: up to about 5 in the first 0.3 s, under 0.1 from 0.6 s on; it lists this as outside the forecast.
+   - Undecided: S1, an even forecast. Turn of the part in the step, 1 to 3 degrees: 1.0 from check to check (first count), 0.8 in the movement alone. The slide between the late picture and the first move of the arm was expected NOT MET for any insertion from such a stand; the arm never started, so it has no word.
+   - The step was asked for 77 mm (calculated). It gained a little more than that, while the recorded ones, all after one leg, stayed far below. Why is not known.
+7. **Said in every report of this run.** NO TRANSFER: nothing is placed, the arm does not move into the slot; standing in front of D01 is not a transfer. The start is told. Three legs with this stop rule were recorded once before, a step back after three legs never; the room check at the source rack asks for one leg only. One template file goes back to simulator truth; it does not act in this mode. The hand 75 mm back, the room values and the settings of the program part for the stand were chosen with simulator truth of recorded runs. Held means the part is with the hand, not that the grip did not shift. Gyro and encoders exact, drawn masses, picture noise of the engine only.
+
+The code is saved locally, not pushed, and is not in the public repository.
