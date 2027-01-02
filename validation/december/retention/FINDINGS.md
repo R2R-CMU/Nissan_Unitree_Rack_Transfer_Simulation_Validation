@@ -17666,3 +17666,40 @@ Simulation only, on a workstation, 2 January. One development run with a used se
 7. **Said in every report of this run.** NO TRANSFER: nothing is placed; standing in front of D01 is not a transfer. The start is told. The distance rule and the picture window were chosen after the failure of 1 January, 17:35; the target of the step, the posture and the 44 s after that run, the run of 07:33 and the bench, all on this same seed. The target was sized for a start that the legs of this posture need not reach. S1 counts only together with the place it gives. Three legs with this stop rule and a step back were recorded once before. The cause of the other end place in this posture (04:53, 05:10) is known only in part. The room check at the source rack asks for one leg only; in leg 1 the body went 195 mm forward, asked were 115. One template file goes back to simulator truth; it does not act here. The hand 75 mm back, the room values and the settings of the program part for the stand were chosen with simulator truth of recorded runs. Held means the part is with the hand, not that the grip did not shift. Gyro and encoders exact, drawn masses, picture noise of the engine only.
 
 The code is saved locally, not pushed, and is not in the public repository.
+
+## 2027-01-02 12:20: Follow-up to 2 January, 08:28 and 09:38, calculated from records, no new run: why the robot stopped about 16 cm past its aim before D01: its own side place was wrong, and it ran on farther than the stop line allows for; why it ran on so far is not known; with the first hand picture of that run there was no way into the slot from any of 36 places tried; no insertion, no transfer (development; gates not met)
+
+Placed parts by the KPI definition: 0. Full transfers: 0.
+
+Simulation only, on a workstation. Development. Calculated afterwards from records, with simulator truth. No new run, no insertion, never a rate. "Two counts": a second person calculated it again with programs of their own, but with the same planner function, grip library and true poses. "One count": nobody else has read it.
+
+1. **Why the third leg ended too far.** The stop line ended it, not the clock. The aim was +0.020 m sideways. At the end of the leg the robot was at -0.147 m, 167 mm past it (at the start of the measurement -0.142 m, the 16 cm of 09:38). Two counts, parts rounded:
+
+| Part of the 167 mm | mm |
+|---|---|
+| The walking program's own side place was wrong, at the moment of the stop (133 mm at the later stand) | 124 |
+| The robot ran on 108 mm after the stop; the line allows for 70 | 38 |
+| One time step of the program | 4 |
+
+   - The sum is firm. The split is good to about 15 mm only, because it hangs on which time step is called the stop.
+   - The value from the leg load was within 6 mm at the end of each leg (one count). It was not used for the stop.
+   - **Why it ran on so far is not known.** It fits the place of the right foot at the stop: 275 mm beside the body here (287 in the first count), 102 mm in the run of 1 January, 17:35, which came back 24 mm. That is a fit, not a proof. The speed at the stop differed too, 0.68 against 0.35 m/s.
+   - In 28 older single legs with the old posture, also ended by the line, the robot ran on between -64 and +163 mm; the three largest come from one start (one count). So the new posture is not needed to explain it, and it is not excluded.
+2. **Would the arm have found a way from a better place?** With the robot's first hand picture of that run: no, at none of 36 places tried, 0.40 to 0.50 m from the rack (two counts). The best one misses by 0.39 mm, by the strict rule by 1.19 mm. It lies at the corner of the grid, so places beyond it are open.
+   - From the real stand no way was found at any time tried. It lies about 90 mm outside to the side (one count).
+   - **To point 3 of 09:38:** there 0.505 m from the rack was too far by a range made with the old posture. Here ways exist at 0.50 m from 47 s after the carry start on, at 0.52 m none up to 47 s (one count).
+   - As the part creeps on, a way opens by the strict rule: at 36.0 s at 0.40 m from the rack (one count), at 39.5 s at 0.46 m (two counts; at one single place 1.25 s earlier).
+   - **This time is a bound for the picture at the stop inside the slot, not for the first picture** (second person). A later first picture is needed, but not "wait until 39.5 s".
+   - At 0.46 m the side place may then be -0.045 to +0.020 m at 40 s (+0.025 in the second count) and -0.050 to +0.060 m at 47 s.
+   - **These times and windows come from the TRUE place of the part. They are a diagnosis, never a setting.**
+   - In the second arm movement the strict rule leaves at most about 0.5 mm. The second person found that this comes from how the program chooses its goal, not from a wall of the slot (one stand, two times).
+3. **Stop short, measure, correct by one more leg: closed** (one count). Short legs do not repeat: four equal orders of 1.1 s, in one older walk with the old posture, gave 23, 49, 68 and 204 mm. No such correcting leg to the left, as needed here, is on record.
+4. **Can the resting place be forecast from the moment of the stop?** One count. **Both formulas together do not carry.** Of 14 seeds, 11 were already used to make them.
+   - **Right foot standing, left foot up for at most 0.28 s, 0.30 m/s:** largest error 30 mm, with the new posture 29 mm. This gives only one place for each stride. With the left foot up for longer it missed by 62 to 196 mm, and at 0.27 m/s by 181 mm.
+   - **Right foot in the air:** not decided. Only two legs not used for the formula had it; they missed by 40 and 57 mm.
+   - The rule that names the phase was changed after a look at five legs. The third leg of this run misses by 57 mm with the new naming, by 21 mm with the first one.
+   - So we do not say that the robot can forecast where it comes to rest.
+5. **What follows.** The side of the arm is calculated next, with the stored grip pose. No limit is changed. Program code for an insertion after the walk exists on the workstation; it has not been run.
+6. **Not shown:** a physical limit. This is one setting of the gait and few starts; with the new posture there are five legs from three seeds. No record shows the part while the arm moves.
+
+The code is saved locally, not pushed, and is not in the public repository.
